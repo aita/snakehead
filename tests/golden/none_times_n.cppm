@@ -65,10 +65,10 @@ struct Slots : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<list<Optional<T>>> items{};
-    Int used{};
+    std::int64_t used{};
 
     // L6: def __init__(self, size: int = 0) -> None:
-    SNK_SMALL void init_(Int size = 0);
+    SNK_SMALL void init_(std::int64_t size = 0);
 
     // L10: def add(self, x: T) -> None:
     void add(T x);
@@ -77,7 +77,7 @@ struct Slots : Object {
 };
 
 // L6: def __init__(self, size: int = 0) -> None:
-template <class T> SNK_SMALL void Slots<T>::init_(Int size)
+template <class T> SNK_SMALL void Slots<T>::init_(std::int64_t size)
 {
     SNK_DEF("__init__", 6, void);
 
@@ -105,7 +105,7 @@ template <class T> void Slots<T>::add(T x)
                 list<Optional<T>>::filled(2, py::none_of<T>())};  SNK_GC_WITH(this, x, items);
         this->items = py::stored<Optional<list<Optional<T>>>>(this, items);
     } else {
-        if (this->used == py::len(*items)) {
+        if (py::small(this->used) == py::len(*items)) {
             // L16: more: list[T | None] = [None] * (2 * len(items))
             list<Optional<T>> value_1 = list<Optional<T>>::filled(2 * py::len(*items).value(),
                     py::none_of<T>());  SNK_CHECK(16); SNK_GC_WITH(this, x, items, value_1);
@@ -144,7 +144,7 @@ template <class T> void Slots<T>::add(T x)
                 SNK_GC_WITH(this, x, items);
     }
     SNK_REQUIRE((*items).put(this->used, py::some_of<T>(x)), 20);  SNK_GC_WITH(this);
-    this->used += 1;
+    this->used = py::counted(this->used, 1, "Slots.used");
 }
 
 template <class T> void Slots<T>::trace_fields(py::Tracer& t) const
@@ -185,10 +185,10 @@ inline Optional<list<Optional<Int>>> ys = Optional<list<Optional<Int>>>{std::mon
 inline list<Any> top = list<Any>::of_object(nullptr);
 
 // L32: def either(n: int) -> list[str | None] | int:
-SNK_SMALL std::variant<Int, list<Optional<str>>> either(Int n);
+SNK_SMALL std::variant<Int, list<Optional<str>>> either(std::int64_t n);
 
 // L60: def tree(depth: int) -> list[Any]:
-list<Any> tree(Int depth);
+list<Any> tree(std::int64_t depth);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

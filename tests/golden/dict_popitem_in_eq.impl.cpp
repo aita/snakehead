@@ -22,11 +22,11 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "dict_popitem_in_eq.py";
 
 // L9: def __init__(self, n: int, h: int, pops: int) -> None:
-void K::init_(Int n, Int h, Int pops)
+void K::init_(Int n, Int h, std::int64_t pops)
 {
     this->n = py::stored<Int>(this, n);
     this->h = py::stored<Int>(this, h);
-    this->pops = py::stored<Int>(this, pops);
+    this->pops = pops;
 }
 
 // L14: def __hash__(self) -> int:
@@ -64,52 +64,23 @@ bool K::eq_(K* other)
 }
 
 // L29: def fill(n: int, pops: int) -> None:
-void fill(Int n, Int pops)
+void fill(std::int64_t n, std::int64_t pops)
 {
     SNK_DEF("fill", 29, void);
-    SNK_ROOTS(n, pops, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (py::shadow::ErasedWide) held);
 
     dict_popitem_in_eq::D.clear();  SNK_GC();
-    // L31: for i in range(n):
-    //          D[K(i, i // 3, 0)] = "v" * i
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(31);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L32: D[K(i, i // 3, 0)] = "v" * i
-            str value_1 = str("v") * i_big_1;  SNK_CHECK(32);
-            dict_popitem_in_eq::D.set(py::init(py::make<K>(), i_big_1,
-                    py::floordiv(i_big_1, Int(3)), 0), value_1);  SNK_CHECK(32);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(31);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L32: D[K(i, i // 3, 0)] = "v" * i
-                str value_2 = str("v") * i;  SNK_CHECK(32);
-                dict_popitem_in_eq::D.set(py::init(py::make<K>(), i, py::floordiv(Int(i), Int(3)),
-                        0), value_2);  SNK_CHECK(32);
-            }
+            str value_1 = str("v") * i;  SNK_CHECK(32);
+            dict_popitem_in_eq::D.set(py::init(py::make<K>(), py::small(i),
+                    py::small(py::floordiv64(i, 3)), 0), value_1);  SNK_CHECK(32);
         }
     }
-    {
-        auto&& held = dict_popitem_in_eq::D;  SNK_KEEP(held);
-        for (K* key : held) {  SNK_POLL(33);
-            key->pops = py::stored<Int>(key, pops);
-        }
+    for (K* key : dict_popitem_in_eq::D) {  SNK_POLL(33);
+        key->pops = pops;
     }
-            SNK_DROP(pops);
     dict_popitem_in_eq::LOG.clear();  SNK_GC();
 }
 
@@ -127,14 +98,14 @@ void main()
             {
                 auto&& held = list<Int>{0, 2, 3, 5, 7};  SNK_KEEP(held);
                 for (Int wanted : held) {  SNK_KEEP(wanted); SNK_GC_POLL(40);
-                    dict_popitem_in_eq::fill(6, py::small(pops));  SNK_CHECK(41);
+                    dict_popitem_in_eq::fill(6, pops);  SNK_CHECK(41);
                     str found = dict_popitem_in_eq::D.get(
                             py::init(py::make<K>(), wanted, py::floordiv(wanted, Int(3)), 0),
                             "none");  SNK_CHECK(42);
                     // L43: print(pops, wanted, found, len(D), LOG)
                     Int tmp_1 = py::len(dict_popitem_in_eq::D);  SNK_CHECK(43);
                     py::print(pops, wanted, found, tmp_1, dict_popitem_in_eq::LOG);  SNK_CHECK(43);
-                    dict_popitem_in_eq::fill(6, py::small(pops));  SNK_CHECK(44);
+                    dict_popitem_in_eq::fill(6, pops);  SNK_CHECK(44);
                     dict_popitem_in_eq::D.set(py::init(py::make<K>(), wanted,
                             py::floordiv(wanted, Int(3)), 0), "new");  SNK_CHECK(45);
                     // L46: print([k.n for k in D], list(D.values()), LOG)

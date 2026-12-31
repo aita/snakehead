@@ -26,10 +26,10 @@ export namespace snk::closures_assign_set_fields {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
     // L8: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -64,7 +64,7 @@ struct act_closure_0 {
 };
 
 // L21: def f(op: int) -> None:
-void f(Int op);
+void f(std::int64_t op);
 
 // L36: def act() -> None:
 struct act_closure_1 {

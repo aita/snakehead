@@ -25,7 +25,7 @@ using py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::str
 constexpr const char* snk_file_ = "local_declared.py";
 
 // L4: def pick(n: int) -> str:
-str pick(Int n)
+str pick(std::int64_t n)
 {
     SNK_DEF("pick", 4, str);
 
@@ -34,7 +34,7 @@ str pick(Int n)
         out_ = "big";
     } else if (n < 0) {
         // L9: raise ValueError(n)
-        SNK_RAISE(py::exception_with<ValueError>(py::box(n)), 9);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(Int(n))), 9);
     } else {
         out_ = "small";
     }

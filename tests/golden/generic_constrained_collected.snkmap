@@ -44,11 +44,11 @@ f 35 56 31 length
 f 60 81 31 length
 84 11 def churn(n: int) -> int:
 88 12 kept: list[Node] = []
-91 13 for i in range(n):
-105 14 kept.append(Node("n" + str(i), None))
-117 15 return len(kept)
-f 85 118 11 churn
-121 42 def main() -> None:
-130 43 print(Joiner("-").length("abc", 12))
-134 44 print(Joiner(b"-").length(b"abc", 12))
-f 122 138 42 main
+89 13 for i in range(n):
+92 14 kept.append(Node("n" + str(i), None))
+95 15 return len(kept)
+f 85 96 11 churn
+99 42 def main() -> None:
+108 43 print(Joiner("-").length("abc", 12))
+112 44 print(Joiner(b"-").length(b"abc", 12))
+f 100 116 42 main

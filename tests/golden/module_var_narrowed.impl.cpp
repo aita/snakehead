@@ -11,6 +11,7 @@
 //         changed it.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -152,7 +153,7 @@ SNK_SMALL str short_()
 }
 
 // L27: def size(n: int) -> int:
-SNK_SMALL Int size(Int n)
+SNK_SMALL Int size(std::int64_t n)
 {
     SNK_DEF_LEAF("size", 27, Int);
 
@@ -161,14 +162,14 @@ SNK_SMALL Int size(Int n)
     if (module_var_narrowed::limit != none) {
         SNK_REQUIRE(py::holds_member<0>(module_var_narrowed::limit, nullptr, "int", "int|NoneType"),
                 28);
-        if (n > *module_var_narrowed::limit) {
+        if (py::small(n) > *module_var_narrowed::limit) {
             // L29: return limit
             SNK_REQUIRE(py::holds_member<0>(module_var_narrowed::limit, nullptr, "int",
                     "int|NoneType"), 29);
             return *module_var_narrowed::limit;
         }
     }
-    return n;
+    return py::small(n);
 }
 
 // L33: def kind() -> str:

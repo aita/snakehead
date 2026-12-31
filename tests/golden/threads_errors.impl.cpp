@@ -103,30 +103,31 @@ void divide(list<str> out_, Int n)
 }
 
 // L24: def deep(n: int) -> int:
-Int deep(Int n)
+Int deep(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("deep", 24, Int);
 
     // L25: return 0 if n == 0 else 1 + deep(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) deep_1);
+    Int value_1;  SNK_ROOTS(value_1, (Int) deep_1);
     if (n == 0) {
         value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
-        Int deep_1 = threads_errors::deep(n - 1);  SNK_KEEP(deep_1); SNK_CHECK_GC(25);
+        Int deep_1 = threads_errors::deep(py::counted_to(n - 1, "deep(n)"));
+                SNK_KEEP(deep_1); SNK_CHECK_GC(25);
         value_1 = 1 + deep_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L28: def endless(n: int) -> int:
-Int endless(Int n)
+std::int64_t endless(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("endless", 28, Int);  SNK_ROOTS(n, (Int) endless_1);
+    SNK_DEF_RECURSIVE("endless", 28, std::int64_t);
 
     // L29: return endless(n + 1) + 1
-    Int endless_1 = threads_errors::endless(n + 1);
-            SNK_KEEP(endless_1); SNK_DROP(n); SNK_CHECK_GC(29);
-    return endless_1 + 1;
+    std::int64_t endless_1 = threads_errors::endless(py::counted_to(n + 1, "endless(n)"));
+            SNK_CHECK_GC(29);
+    return py::counted_to(endless_1 + 1, "endless(return)");
 }
 
 // L32: def recurse(out: list[str], gate: Event) -> None:

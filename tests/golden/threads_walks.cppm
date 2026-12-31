@@ -73,10 +73,10 @@ struct Held : Object {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     list<Key*> own{};
 
-    SNK_SMALL void init_(Int n, list<Key*> own);
+    SNK_SMALL void init_(std::int64_t n, list<Key*> own);
 
     SNK_SMALL bool eq_(Key* other);
 

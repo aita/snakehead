@@ -27,9 +27,9 @@ using py::Int, py::Optional, py::ValueError, py::dict, py::frozenset, py::list, 
 constexpr const char* snk_file_ = "list_of_containers.py";
 
 // L4: def __init__(self, v: int) -> None:
-SNK_SMALL void K::init_(Int v)
+SNK_SMALL void K::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L7: def __eq__(self, o: object) -> bool:
@@ -41,13 +41,13 @@ SNK_SMALL bool K::eq_(K* o)
 // L10: def __hash__(self) -> int:
 SNK_SMALL Int K::hash_()
 {
-    return this->v;
+    return py::small(this->v);
 }
 
 // L51: def __init__(self, v: int) -> None:
-SNK_SMALL void N::init_(Int v)
+SNK_SMALL void N::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L54: def __eq__(self, o: object) -> bool:

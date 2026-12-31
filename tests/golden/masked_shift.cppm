@@ -51,7 +51,7 @@ struct Rng : Object {
 SNK_SMALL list<Int> masked(Int x, Int n);
 
 // L32: def calls(log: list[int], v: int) -> int:
-SNK_SMALL Int calls(list<Int> log, Int v);
+SNK_SMALL std::int64_t calls(list<Int> log, std::int64_t v);
 
 // L37: def mods(a: int, b: int) -> list[int]:
 SNK_SMALL list<Int> mods(Int a, Int b);

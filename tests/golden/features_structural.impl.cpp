@@ -141,9 +141,9 @@ str Options::repr_() const
 }
 
 // L57: def speed(m: Mode) -> int:
-SNK_SMALL Int speed(str m)
+SNK_SMALL std::int64_t speed(str m)
 {
-    SNK_DEF("speed", 57, Int);
+    SNK_DEF("speed", 57, std::int64_t);
 
     if (m == "fast") {
         return 10;
@@ -166,14 +166,12 @@ SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x)
 }
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-SNK_SMALL Optional<str> find(Int k, bool missing_ok)
+SNK_SMALL Optional<str> find(std::int64_t k, bool missing_ok)
 {
-    SNK_DEF("find", 80, Optional<str>);  SNK_ROOTS(k, (str) value_1);
+    SNK_DEF("find", 80, Optional<str>);
 
     if (k > 0) {
-        // L82: return "v" + str(k)
-        str value_1 = py::format("v", k);  SNK_KEEP(value_1); SNK_CHECK_GC(82);
-        return Optional<str>{py::some, value_1};
+        return Optional<str>{py::some, py::format("v", k)};
     }
     if (missing_ok) {
         return Optional<str>{py::nothing};
@@ -242,8 +240,8 @@ void main()
     py::print(m->eq_(movie_obj_1.make(py::KeyOrder<2>{0, 1}, "T", 2020)));  SNK_DROP(m); SNK_GC();
 
     // L110: print(speed("fast"), speed("slow"))
-    Int speed_1 = features_structural::speed("fast");  SNK_CHECK(110);
-    Int speed_2 = features_structural::speed("slow");  SNK_CHECK(110);
+    std::int64_t speed_1 = features_structural::speed("fast");  SNK_CHECK(110);
+    std::int64_t speed_2 = features_structural::speed("slow");  SNK_CHECK(110);
     py::print(speed_1, speed_2);  SNK_CHECK_GC(110);
     // L111: print(double(4), double("ab"))
     Int tmp_2 = py::overload_member<0>(

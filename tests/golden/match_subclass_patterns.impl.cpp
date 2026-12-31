@@ -10,6 +10,7 @@
 // already narrowed to one type.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -31,9 +32,9 @@ str A::name()
 }
 
 // L13: def __init__(self, k: int) -> None:
-SNK_SMALL void B::init_(Int k)
+SNK_SMALL void B::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L16: def name(self) -> str:
@@ -188,7 +189,7 @@ str m4(std::variant<K*, Int> v)
 }
 
 // L77: def m5(x: int | str) -> int:
-SNK_SMALL Int m5(std::variant<Int, str> x)
+SNK_SMALL std::int64_t m5(std::variant<Int, str> x)
 {
     if (x.index() == 0) {
         return 1;
@@ -196,7 +197,7 @@ SNK_SMALL Int m5(std::variant<Int, str> x)
         return 0;
     } else {
         str s = *std::get_if<1>(&x);
-        return py::len(s);
+        return py::len(s).value();
     }
 }
 

@@ -29,11 +29,11 @@ using py::ArithmeticError, py::Exception, py::Int, py::LookupError, py::Optional
 constexpr const char* snk_file_ = "lines_of_operations.py";
 
 // L6: def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:
-void fails(Int k, Int big, Int zero, list<Int> xs, str s)
+void fails(Int k, Int big, std::int64_t zero, list<Int> xs, str s)
 {
     SNK_DEF("fails", 6, void);
-    SNK_ROOTS(k, big, zero, xs, s, (Int) tmp_1, (str) value_1, (str) tmp_2, (Int) tmp_3,
-            (Int) item_1, (Int) lshift_1, (Int) floordiv_1, (Int) mod_1);
+    SNK_ROOTS(k, big, xs, s, (Int) tmp_1, (str) value_1, (str) tmp_2, (Int) tmp_3, (Int) item_1,
+            (Int) lshift_1, (Int) floordiv_1, (Int) mod_1);
 
     if (k == 0) {
         // L8: print("a" + s +
@@ -67,10 +67,8 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
     } else if (k == 4) {
         // L22: print(s,
         //            1.0 / zero)
-        double value_3{};
-        SNK_REQUIRE(py::to_float(zero, value_3), 23);
         double div_1{};
-        SNK_REQUIRE(py::div(1.0, value_3, div_1), 23);
+        SNK_REQUIRE(py::div(1.0, static_cast<double>(zero), div_1), 23);
         py::print(s,
                 py::line_arg(div_1));  SNK_CHECK_GC(23);
     } else if (k == 5) {
@@ -86,7 +84,7 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         // L29: print(s,
         //            1 << (zero - 1))
         Int lshift_1{};
-        SNK_REQUIRE(py::lshift(Int(1), zero - 1, lshift_1), 30);  SNK_KEEP(lshift_1);
+        SNK_REQUIRE(py::lshift(Int(1), py::small(zero - 1), lshift_1), 30);  SNK_KEEP(lshift_1);
         py::print(s,
                 py::line_arg(lshift_1));  SNK_CHECK_GC(30);
     } else if (k == 7) {
@@ -94,14 +92,14 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         //            big // zero,
         //            len(s))
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(big, zero, floordiv_1), 33);  SNK_KEEP(floordiv_1);
+        SNK_REQUIRE(py::floordiv(big, py::small(zero), floordiv_1), 33);  SNK_KEEP(floordiv_1);
         py::print(s,
                 py::line_arg(floordiv_1), py::len(s));  SNK_CHECK_GC(33);
     } else if (k == 8) {
         // L36: print(s,
         //            big % zero)
         Int mod_1{};
-        SNK_REQUIRE(py::mod(big, zero, mod_1), 37);  SNK_KEEP(mod_1);
+        SNK_REQUIRE(py::mod(big, py::small(zero), mod_1), 37);  SNK_KEEP(mod_1);
         py::print(s,
                 py::line_arg(mod_1));  SNK_CHECK_GC(37);
     } else if (k == 9) {
@@ -109,10 +107,8 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         //          0.0 ** (zero - 1),
         //          1.0,
         //      ])
-        double value_4{};
-        SNK_REQUIRE(py::to_float(zero - 1, value_4), 40);
         double fpow_1{};
-        SNK_REQUIRE(py::fpow(0.0, value_4, fpow_1), 40);  SNK_GC();
+        SNK_REQUIRE(py::fpow(0.0, static_cast<double>(zero - 1), fpow_1), 40);  SNK_GC();
         py::print(s, list<double>{
                 fpow_1, 1.0});  SNK_CHECK_GC(40);
     }

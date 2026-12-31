@@ -30,11 +30,11 @@ using py::Int, py::Optional, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "threads_waits.py";
 
 // L12: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 12, void);
 
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
     py::store(this, this->pair, py::stored<std::pair<Int, list<Int>>>(this,
             std::pair<Int, list<Int>>{n, list<Int>{n}}));
 }
@@ -58,9 +58,9 @@ SNK_SMALL void nap()
 
 // L37: def garbage() -> int:
 // Objects of the sizes that were freed, so that a freed one's place is taken again.
-Int garbage()
+std::int64_t garbage()
 {
-    SNK_DEF("garbage", 37, Int);
+    SNK_DEF("garbage", 37, std::int64_t);
 
     list<std::variant<::snk::threading::Condition*, ::snk::threading::Event*,
             ::snk::threading::Lock*, Node*>> kept;  SNK_ROOTS(kept);
@@ -68,7 +68,7 @@ Int garbage()
         const std::int64_t i_end_1 = py::range_block_end(i, 700, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L41: kept.append(Node(i))
-            Node* node_1 = py::init_rooted(py::make<Node>(), py::small(i));  SNK_CHECK(41);
+            Node* node_1 = py::init_rooted(py::make<Node>(), i);  SNK_CHECK(41);
             kept.append(
                     std::variant<::snk::threading::Condition*, ::snk::threading::Event*,
                     ::snk::threading::Lock*, Node*>{std::in_place_index<3>, node_1});
@@ -90,7 +90,7 @@ Int garbage()
             }
         }
     }
-    return py::len(kept);
+    return py::len(kept).value();
 }
 
 // L49: def on_lock() -> None:
@@ -191,7 +191,7 @@ void during(fn<void()> wait, fn<void()> replace)
 {
     SNK_DEF("during", 87, void);
     SNK_ROOTS(wait, replace, (fn<void()>) _call1_1, (::snk::threading::Thread*) waiter,
-            (Int) garbage_1, (Int) n, (str) tmp_1);
+            (str) tmp_1);
 
     py::load_global(threads_waits::STARTED)->clear();  SNK_CHECK_GC(88);
     // L89: waiter = Thread(target=begin, args=(wait,))
@@ -206,9 +206,9 @@ void during(fn<void()> wait, fn<void()> replace)
     py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.05});  SNK_CHECK_GC(92);
     replace();  SNK_DROP(replace); SNK_CHECK_GC(93);
     // L94: n = garbage() + garbage()
-    Int garbage_1 = threads_waits::garbage();  SNK_KEEP(garbage_1); SNK_CHECK(94);
-    Int garbage_2 = threads_waits::garbage();  SNK_CHECK(94);
-    Int n = garbage_1 + garbage_2;  SNK_KEEP(n);
+    std::int64_t garbage_1 = threads_waits::garbage();  SNK_CHECK(94);
+    std::int64_t garbage_2 = threads_waits::garbage();  SNK_CHECK(94);
+    std::int64_t n = garbage_1 + garbage_2;
     waiter->join(Optional<double>{py::nothing});  SNK_DROP(waiter); SNK_CHECK(95);
     // L96: print(OUT.pop(), n)
     str tmp_1 = py::load_global(threads_waits::OUT_).pop();  SNK_KEEP(tmp_1); SNK_CHECK_GC(96);

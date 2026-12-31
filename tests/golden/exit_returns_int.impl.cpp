@@ -25,22 +25,22 @@ using py::BaseException, py::Int, py::KeyError, py::OSError, py::ValueError, py:
 constexpr const char* snk_file_ = "exit_returns_int.py";
 
 // L5: def __init__(self, left: int) -> None:
-SNK_SMALL void Tries::init_(Int left)
+SNK_SMALL void Tries::init_(std::int64_t left)
 {
-    this->left = py::stored<Int>(this, left);
+    this->left = left;
 }
 
 // L8: def __enter__(self) -> int:
 SNK_SMALL Int Tries::enter_()
 {
-    return this->left;
+    return py::small(this->left);
 }
 
 // L11: def __exit__(self, t: object, v: object, tb: object) -> int:
 SNK_SMALL Int Tries::exit_(BaseException*)
 {
-    this->left -= 1;
-    return this->left;
+    this->left = py::counted(this->left, -1, "Tries.left");
+    return py::small(this->left);
 }
 
 // L17: def __init__(self, s: str) -> None:

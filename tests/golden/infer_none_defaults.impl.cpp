@@ -9,6 +9,7 @@
 //         results in, and `x or {}`.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -45,10 +46,10 @@ SNK_SMALL void Tree::add(str k)
 }
 
 // L5: def fib(n, memo=None):
-Int fib(Int n, Optional<dict<Int, Int>> memo)
+Int fib(std::int64_t n, Optional<dict<Int, Int>> memo)
 {
     SNK_DEF_RECURSIVE("fib", 5, Int);
-    SNK_ROOTS(n, memo, (Int) item_1, (Int) value_1, (Int) fib_1, (Int) item_2);
+    SNK_ROOTS(memo, (Int) item_1, (Int) value_1, (Int) fib_1, (Int) item_2);
 
     if (memo == none) {
         memo = Optional<dict<Int, Int>>{py::some, dict<Int, Int>()};  SNK_KEEP(memo); SNK_GC();
@@ -63,7 +64,7 @@ Int fib(Int n, Optional<dict<Int, Int>> memo)
     // L10: memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
     Int value_1;  SNK_KEEP(value_1);
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = py::small(n);  SNK_KEEP(value_1);
     } else {
         Int fib_1 = infer_none_defaults::fib(n - 1, memo);  SNK_KEEP(fib_1); SNK_CHECK(10);
         Int fib_2 = infer_none_defaults::fib(n - 2, memo);  SNK_CHECK(10);
@@ -72,7 +73,7 @@ Int fib(Int n, Optional<dict<Int, Int>> memo)
     (*memo).set(n, value_1);  SNK_GC();
     // L11: return memo[n]
     Int item_2{};
-    SNK_REQUIRE((*memo).item(n, item_2), 11);  SNK_KEEP(item_2); SNK_DROP(memo, n); SNK_GC();
+    SNK_REQUIRE((*memo).item(n, item_2), 11);  SNK_KEEP(item_2); SNK_DROP(memo); SNK_GC();
     return item_2;
 }
 

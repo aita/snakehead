@@ -28,9 +28,9 @@ using py::Int, py::Optional, py::fn, py::list, py::set, py::str;
 constexpr const char* snk_file_ = "threads_first_start_hash.py";
 
 // L27: def __init__(self, n: int) -> None:
-SNK_SMALL void W::init_(Int n)
+SNK_SMALL void W::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L30: def __hash__(self) -> int:
@@ -40,7 +40,7 @@ SNK_SMALL Int W::hash_()
 
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     threads_first_start_hash::start();  SNK_CHECK_GC(31);
-    return py::load(this->n);
+    return py::small(py::load(this->n));
 }
 
 // L12: def grow() -> None:
@@ -83,9 +83,9 @@ SNK_SMALL void start()
 }
 
 // L35: def work(ws: list[W]) -> int:
-Int work(list<W*> ws)
+std::int64_t work(list<W*> ws)
 {
-    SNK_DEF("work", 35, Int);
+    SNK_DEF("work", 35, std::int64_t);
 
     list<Int> xs = py::load_global(threads_first_start_hash::TABLE);
     std::int64_t bad = 0;  SNK_ROOTS(ws, xs);
@@ -111,7 +111,7 @@ Int work(list<W*> ws)
             }
         }
     }
-    return py::small(bad);
+    return bad;
 }
 
 // L47: def main() -> None:
@@ -120,11 +120,10 @@ void main()
     SNK_DEF("main", 47, void);
 
     W* w = py::init(py::make<W>(), 1);
-            SNK_ROOTS(w, (Int) work_1, (py::shadow::ErasedWide) held,
-                    (::snk::threading::Thread*) t);
+            SNK_ROOTS(w, (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t);
     // L49: print(work([w]))
-    Int work_1 = threads_first_start_hash::work(list<W*>{w});
-            SNK_KEEP(work_1); SNK_DROP(w); SNK_CHECK_GC(49);
+    std::int64_t work_1 = threads_first_start_hash::work(list<W*>{w});
+            SNK_DROP(w); SNK_CHECK_GC(49);
     py::print(work_1);  SNK_CHECK(49);
     SNK_REQUIRE(py::load_global(threads_first_start_hash::STOP).put(0, true), 50);  SNK_GC();
     {

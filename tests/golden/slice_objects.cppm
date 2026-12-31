@@ -8,6 +8,7 @@
 //         class's methods.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -95,7 +96,7 @@ struct Text : Object {
 void show(::snk::snakehead_slice::slice* s);
 
 // L45: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n);
+SNK_SMALL std::int64_t noisy(std::int64_t n);
 
 // L50: def every() -> None:
 void every();

@@ -8,6 +8,7 @@
 // CPython's AttributeError where its attribute is read, never a read through None.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -28,13 +29,13 @@ export namespace snk::threads_none {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L10: def twice(self) -> int:
-    SNK_SMALL Int twice();
+    SNK_SMALL std::int64_t twice();
 
     void trace_fields(py::Tracer& t) const;
 };

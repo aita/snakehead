@@ -11,6 +11,7 @@
 // __init__ never set (AttributeError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module skipped;
@@ -21,16 +22,16 @@ import parts;
 namespace snk::skipped {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "skipped.py";
 
 // L10: def __init__(self, n: int, ready: bool) -> None:
-SNK_SMALL void Maybe::init_(Int n, bool ready)
+SNK_SMALL void Maybe::init_(std::int64_t n, bool ready)
 {
     SNK_DEF("__init__", 10, void);
 
-    this->ready = ready;  SNK_ROOTS(this, n);
+    this->ready = ready;  SNK_ROOTS(this);
     if (ready) {
         ::snk::parts::Part::init_(n);  SNK_CHECK_GC(13);
     }

@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file list_joined_parts.cppm list_joined_parts.py
-32 7 class Node:
+33 7 class Node:
 file list_joined_parts.impl.cpp list_joined_parts.py
 31 8 def __init__(self, n: int) -> None:
 33 9 self.n = n
@@ -48,7 +48,7 @@ f 80 102 34 shared
 199 59 for i in range(3000):
 202 60 objects_to_front(nodes, i % 50)
 203 61 nodes[-1:] = [Node(i)][:] + nodes[:0]
-210 62 print([x.n for x in nodes][:10], sum(x.n for x in nodes))
-f 106 221 41 main
-224 65 main()
-f 225 229 1 <module>
+209 62 print([x.n for x in nodes][:10], sum(x.n for x in nodes))
+f 106 220 41 main
+223 65 main()
+f 224 228 1 <module>

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fault_raise_end_of_if;
@@ -15,7 +16,7 @@ import snakehead;
 namespace snk::fault_raise_end_of_if {
 
 namespace py = snakehead;
-using py::IndexError, py::Int, py::Object, py::str;
+using py::IndexError, py::Object, py::str;
 
 }  // namespace snk::fault_raise_end_of_if
 
@@ -27,13 +28,13 @@ inline constexpr const char* snk_file_ = "fault_raise_end_of_if.py";
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
 
     // L6: def __init__(self, a: int) -> None:
-    SNK_SMALL void init_(Int a);
+    SNK_SMALL void init_(std::int64_t a);
 
     // L9: def get(self, limit: int) -> int:
-    Int get(Int limit);
+    std::int64_t get(std::int64_t limit);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -44,26 +45,26 @@ struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     T a{};
-    Int n{};
+    std::int64_t n{};
 
     // L16: def __init__(self, a: T, n: int) -> None:
-    SNK_SMALL void init_(T a, Int n);
+    SNK_SMALL void init_(T a, std::int64_t n);
 
     // L20: def first(self, limit: int) -> T:
-    T first(Int limit);
+    T first(std::int64_t limit);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L16: def __init__(self, a: T, n: int) -> None:
-template <class T> SNK_SMALL void Pair<T>::init_(T a, Int n)
+template <class T> SNK_SMALL void Pair<T>::init_(T a, std::int64_t n)
 {
     this->a = py::stored<T>(this, a);
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L20: def first(self, limit: int) -> T:
-template <class T> T Pair<T>::first(Int limit)
+template <class T> T Pair<T>::first(std::int64_t limit)
 {
     SNK_DEF("first", 20, T);
 

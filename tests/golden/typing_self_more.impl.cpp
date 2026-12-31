@@ -91,36 +91,16 @@ void A::init_()
 }
 
 // L46: def each(self, k: int) -> Self:
-A* A::each(Int k)
+A* A::each(std::int64_t k)
 {
     SNK_DEF("each", 46, A*);
 
     fn<void(Int)> add = add_closure_0{this};
-    fn<A*()> f = lambda_closure_1{this};
-    // L50: for i in range(k):
-    //          add(i)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = k;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(add, f, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            add(i_big_1);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(50);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                add(Int(i));
-            }
+    fn<A*()> f = lambda_closure_1{this};  SNK_ROOTS(add, f);
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_POLL(50);
+        const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            add(Int(i));
         }
     }
             SNK_DROP(add);
@@ -164,7 +144,7 @@ void main()
 {
     SNK_DEF("main", 72, void);
     SNK_ROOTS((E*) of_1, (F*) tmp_1, (F*) tmp_2, (str) tmp_3, (Box<Int>*) b, (Int) snk_u,
-            (Int) snk_u_1, (Int) snk_u_4, (B*) tmp_4, (Int) snk_u_5);
+            (Int) snk_u_4, (B*) tmp_4, (Int) snk_u_5);
 
     SNK_TRY {
         // L74: raise F.of(3).tagged("note")
@@ -185,7 +165,7 @@ void main()
     Box<Int>* b = put_1->put(5);  SNK_KEEP(b);
     // L79: print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
     Int snk_u = b->x;  SNK_KEEP(snk_u);
-    Int snk_u_1 = b->n;  SNK_KEEP(snk_u_1);
+    std::int64_t snk_u_1 = b->n;
     list<Box<Int>*> both_1 = b->both(py::init(py::make<Box<Int>>(), 1));  SNK_CHECK(79);
     Int snk_u_2 = py::len(both_1);
     Box<str>* put_2 = py::init(py::make<Box<str>>(), "a")->put("b");  SNK_DROP(b);

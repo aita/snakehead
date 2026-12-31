@@ -41,22 +41,21 @@ SNK_SMALL void Late::init_(py::Traceback* tb, double at, bool urgent)
 }
 
 // L19: def fail(n: int) -> None:
-void fail(Int n)
+void fail(std::int64_t n)
 {
     SNK_DEF("fail", 19, void);
 
     // L20: raise ValueError(f"number {n}")
-    str value_1 = py::format("number ", n);  SNK_CHECK(20);
-    SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 20);
+    SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("number ", n))), 20);
 }
 
 // L23: def report(n: int) -> Report:
-Report* report(Int n)
+Report* report(std::int64_t n)
 {
     SNK_DEF("report", 23, Report*);
 
     Report* result = nullptr;
-    bool returning = false;  SNK_ROOTS(n, result);
+    bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
         traceback_field::fail(n);  SNK_CHECK(25);
     } SNK_EXCEPT(ValueError, e) {
@@ -66,19 +65,16 @@ Report* report(Int n)
         }
         // L29: return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
         Report* value_1;
-        if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
-            double truediv_1{};
-            SNK_REQUIRE(py::truediv(n, 2, truediv_1), 29);
-            value_1 = py::init(py::make<Report>(), tb, truediv_1);
+        if (py::mod64(n, 2) == 0) {
+            value_1 = py::init(py::make<Report>(), tb, py::truediv(n, 2));
         } else {
-            double truediv_2{};
-            SNK_REQUIRE(py::truediv(n, 2, truediv_2), 29);
-            Late* late_1 = py::init(py::make<Late>(), tb, truediv_2, n % 3 == 0);  SNK_CHECK(29);
+            Late* late_1 = py::init(py::make<Late>(), tb, py::truediv(n, 2), py::mod64(n, 3) == 0);
+                    SNK_CHECK(29);
             value_1 = static_cast<Report*>(late_1);
         }
         result = value_1;  SNK_KEEP(result);
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     // L30: raise AssertionError
@@ -86,46 +82,21 @@ Report* report(Int n)
 }
 
 // L33: def churn(n: int) -> int:
-Int churn(Int n)
+std::int64_t churn(std::int64_t n)
 {
-    SNK_DEF("churn", 33, Int);
+    SNK_DEF("churn", 33, std::int64_t);
 
-    list<list<Int>> kept;
-    // L35: for i in range(n):
-    //          kept.append([i, i + 1])
-    //          if len(kept) > 100:
-    //              kept.clear()
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
-            kept.append(list<Int>{i_big_1, i_big_1 + 1});
+    list<list<Int>> kept;  SNK_ROOTS(kept);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(35);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            kept.append(list<Int>{i, i + 1});
             if (py::len(kept) > 100) {
                 kept.clear();
             }
         }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(35);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(list<Int>{i, Int(i) + 1});
-                if (py::len(kept) > 100) {
-                    kept.clear();
-                }
-            }
-        }
     }
-    return py::len(kept);
+    return py::len(kept).value();
 }
 
 // L42: def names(tb: TracebackType) -> list[str]:
@@ -152,19 +123,19 @@ void main()
     SNK_DEF("main", 46, void);
 
     list<Report*> comp;
-            SNK_ROOTS(comp, (list<Report*>) reports, (Int) churn_1, (Report*) r, (Report*) r_2,
-                    (set<str>) comp_2, (Report*) r_3, (list<str>) names_1);
+            SNK_ROOTS(comp, (list<Report*>) reports, (Report*) r, (Report*) r_2, (set<str>) comp_2,
+                    (Report*) r_3, (list<str>) names_1);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(47);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L47: [report(i) for i in range(50)]
-            Report* report_1 = traceback_field::report(py::small(i));  SNK_CHECK(47);
+            Report* report_1 = traceback_field::report(i);  SNK_CHECK(47);
             comp.append(report_1);
         }
     }
     list<Report*> reports = comp;  SNK_KEEP(reports); SNK_DROP(comp);
     // L48: print(churn(200000))
-    Int churn_1 = traceback_field::churn(200000);  SNK_KEEP(churn_1); SNK_CHECK_GC(48);
+    std::int64_t churn_1 = traceback_field::churn(200000);  SNK_CHECK_GC(48);
     py::print(churn_1);  SNK_CHECK_GC(48);
     for (Report* r : reports) {  SNK_KEEP(r); SNK_GC_POLL(49);
         // L50: r.tb = reports[(int(r.at * 2) + 1) % 50].tb
@@ -174,7 +145,7 @@ void main()
         r->tb = py::stored<py::Traceback*>(r, item_1->tb);
     }
     // L51: print(churn(200000))
-    Int churn_2 = traceback_field::churn(200000);  SNK_CHECK(51);
+    std::int64_t churn_2 = traceback_field::churn(200000);  SNK_CHECK(51);
     py::print(churn_2);  SNK_CHECK_GC(51);
     // L52: print(sum((r.at for r in reports), 0.0), sorted({" ".join(names(r.tb)) for r in
     //         reports}))

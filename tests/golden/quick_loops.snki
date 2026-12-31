@@ -34,4 +34,4 @@ def deep(n: int, g: Grid) -> int: may raise KeyboardInterrupt, RecursionError, I
 def deepest() -> bool: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise AttributeError, IndexError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, NameError, ValueError, TypeError, MemoryError; may allocate
 def $start() -> None: may raise AttributeError, IndexError, OverflowError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, NameError, ValueError, TypeError, MemoryError; may allocate
-cpp-interface baf3df0abf35d6d3824709c3ef90d8e4
+cpp-interface bd516374082345e94656df077bca2bea

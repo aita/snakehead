@@ -123,11 +123,11 @@ void ops(bool p, bool q, Int n, str s)
 }
 
 // L68: def divided(p: bool, zero: int) -> None:
-void divided(bool p, Int zero)
+void divided(bool p, std::int64_t zero)
 {
     SNK_DEF("divided", 68, void);
 
-    bool q = p;  SNK_ROOTS(zero, (str) tmp_1, (str) tmp_2);
+    bool q = p;  SNK_ROOTS((str) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L71: p = 0 / p >= 0
         double truediv_1{};

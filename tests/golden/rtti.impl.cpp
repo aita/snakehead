@@ -70,12 +70,12 @@ SNK_SMALL double Square::area()
 }
 
 // L38: def __init__(self, side: float, depth: int) -> None:
-SNK_SMALL void Cube::init_(double side, Int depth)
+SNK_SMALL void Cube::init_(double side, std::int64_t depth)
 {
     SNK_DEF("__init__", 38, void);
 
     Square::init_(side);  SNK_CHECK(39);
-    this->depth = py::stored<Int>(this, depth);
+    this->depth = depth;
 }
 
 // L44: def __init__(self, item: Shape | None) -> None:
@@ -280,8 +280,8 @@ void attributes(Shape* s)
     }
     py::print(snk_u, py::is<Circle>(s), value_1, s->name);  SNK_CHECK_GC(129);
     if (py::is<Cube>(s)) {
-        static_cast<Cube*>(s)->depth = py::stored<Int>(static_cast<Cube*>(s),
-                static_cast<Cube*>(s)->depth + 1);
+        static_cast<Cube*>(s)->depth = py::counted_to(static_cast<Cube*>(s)->depth + 1,
+                "Cube.depth");
         py::print("depth", static_cast<Cube*>(s)->depth);  SNK_CHECK_GC(132);
     }
 }

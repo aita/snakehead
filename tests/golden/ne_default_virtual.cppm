@@ -11,6 +11,7 @@
 // takes Any, and a __ne__ that takes object and narrows it to the base class.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module ne_default_virtual;
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::ne_default_virtual {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Object;
 
 }  // namespace snk::ne_default_virtual
 
@@ -30,7 +31,7 @@ export namespace snk::ne_default_virtual {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -38,7 +39,7 @@ struct Base : Object {
     virtual bool ne_(Any other);
 
     // L10: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L13: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Base* other);
@@ -69,7 +70,7 @@ struct Plain : Base {
 struct AnyBase : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
@@ -77,7 +78,7 @@ struct AnyBase : Object {
     virtual bool ne_(Any other);
 
     // L32: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L35: def __eq__(self, other: Any) -> bool:
     SNK_SMALL bool eq_(Any other);

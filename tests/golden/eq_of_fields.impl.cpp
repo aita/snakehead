@@ -7,6 +7,7 @@
 // == and != where one operand is a field and the other a local or another field.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -65,9 +66,9 @@ bool Q::eq_(const P* other_) const
 }
 
 // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
-SNK_SMALL void Own::init_(Int k, Own* o)
+SNK_SMALL void Own::init_(std::int64_t k, Own* o)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
     this->o = o;
 }
 

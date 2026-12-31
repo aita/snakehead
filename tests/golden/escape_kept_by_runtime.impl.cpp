@@ -41,9 +41,9 @@ str T::format_(str)
 }
 
 // L10: def __init__(self, n: int) -> None:
-void K::init_(Int n)
+void K::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L13: def __hash__(self) -> int:
@@ -51,7 +51,7 @@ Int K::hash_()
 {
     py::Unrooted unrooted_;
     escape_kept_by_runtime::KEPT.append(this);
-    return py::small(static_cast<std::int64_t>(this->n.low_bits() & 1ULL));
+    return py::small(py::mod64(this->n, 2));
 }
 
 // L17: def __eq__(self, o: object) -> bool:
@@ -81,9 +81,9 @@ str R::repr_()
 }
 
 // L32: def __init__(self, n: int) -> None:
-void T::init_(Int n)
+void T::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L35: def __str__(self) -> str:
@@ -99,12 +99,12 @@ str T::str_()
 }
 
 // L40: def use(how: int, n: int, s: set[K], d: dict[K, int], fs: frozenset[K], xs: list[K]) -> str:
-str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> xs)
+str use(std::int64_t how, std::int64_t n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> xs)
 {
     SNK_DEF("use", 40, str);
-    SNK_ROOTS(how, n, s, d, fs, xs, (str) tmp_1, (str) formatted, (str) tmp_2, (str) tmp_3,
-            (str) tmp_4, (Int) _hash_1, (str) tmp_5, (dict<K*, Int>) snk_u, (Int) tmp_6,
-            (str) tmp_7, (R*) r, (str) print_sep, (str) tmp_8, (str) tmp_9);
+    SNK_ROOTS(s, d, fs, xs, (str) tmp_1, (str) formatted, (str) tmp_2, (str) tmp_3, (str) tmp_4,
+            (Int) _hash_1, (str) tmp_5, (dict<K*, Int>) snk_u, (Int) tmp_6, (str) tmp_7, (R*) r,
+            (str) print_sep, (str) tmp_8, (str) tmp_9);
 
     if (how == 0) {
         return py::to_str(s.contains(py::init(py::make<K>(), n)));
@@ -124,27 +124,27 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     }
     if (how == 5) {
         // L46: return str(R(n))
-        str _str_1 = py::init(py::make<R>(), n)->str_();  SNK_CHECK(46);
+        str _str_1 = py::init(py::make<R>(), py::small(n))->str_();  SNK_CHECK(46);
         return _str_1;
     }
     if (how == 6) {
         // L47: return f"{R(n)}"
-        str _format_1 = py::init(py::make<R>(), n)->format_("");  SNK_CHECK(47);
+        str _format_1 = py::init(py::make<R>(), py::small(n))->format_("");  SNK_CHECK(47);
         return py::format(_format_1);
     }
     if (how == 7) {
         // L48: return "%s" % R(n)
-        str _str_2 = py::init(py::make<R>(), n)->str_();  SNK_CHECK(48);
+        str _str_2 = py::init(py::make<R>(), py::small(n))->str_();  SNK_CHECK(48);
         return py::format(_str_2);
     }
     if (how == 8) {
         // L49: return format(R(n))
-        str _format_2 = py::init(py::make<R>(), n)->format_("");  SNK_CHECK(49);
+        str _format_2 = py::init(py::make<R>(), py::small(n))->format_("");  SNK_CHECK(49);
         return py::format(_format_2);
     }
     if (how == 9) {
         // L51: print(R(n))
-        str _str_3 = py::init(py::make<R>(), n)->str_();  SNK_CHECK(51);
+        str _str_3 = py::init(py::make<R>(), py::small(n))->str_();  SNK_CHECK(51);
         py::print(_str_3);  SNK_CHECK_GC(51);
         return "";
     }
@@ -160,12 +160,13 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     }
     if (how == 12) {
         // L55: return f"{R(n)!r}"
-        str tmp_1 = str(repr_text(py::init(py::make<R>(), n)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+        str tmp_1 = str(repr_text(py::init(py::make<R>(), py::small(n))));
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
         return py::format(tmp_1);
     }
     if (how == 13) {
         // L56: return "{}".format(R(n))
-        R* arg0 = py::init(py::make<R>(), n);
+        R* arg0 = py::init(py::make<R>(), py::small(n));
         str _format_5 = arg0->format_("");  SNK_CHECK(56);
         str formatted = py::format(_format_5);  SNK_KEEP(formatted); SNK_GC();
         return formatted;
@@ -186,7 +187,7 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
             SNK_DROP(xs);
     if (how == 16) {
         // L59: return str([R(n)])
-        str tmp_4 = str(repr_text(list<R*>{py::init(py::make<R>(), n)}));
+        str tmp_4 = str(repr_text(list<R*>{py::init(py::make<R>(), py::small(n))}));
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(59);
         return tmp_4;
     }
@@ -210,7 +211,7 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     }
             SNK_DROP(s);
     if (how == 21) {
-        R* r = py::init(py::make<R>(), n);  SNK_KEEP(r);
+        R* r = py::init(py::make<R>(), py::small(n));  SNK_KEEP(r);
         // L65: print("a", r, sep=str(T(n)))
         str print_sep = py::init(py::make<T>(), n)->str_();  SNK_KEEP(print_sep); SNK_CHECK_GC(65);
         py::print_with(print_sep, "\n", "a", py::text_of(r));
@@ -221,7 +222,8 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     }
     if (how == 22) {
         // L67: return str((R(n), 1))
-        str tmp_9 = str(py::repr_text(std::pair<R*, Int>{py::init(py::make<R>(), n), 1}));
+        str tmp_9 =
+                str(py::repr_text(std::pair<R*, Int>{py::init(py::make<R>(), py::small(n)), 1}));
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(67);
         return tmp_9;
     }
@@ -229,18 +231,20 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
 }
 
 // L71: def burn(n: int) -> int:
-Int burn(Int n)
+Int burn(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("burn", 71, Int);  SNK_ROOTS(n, (py::stack<R>) r_obj, (R*) k, (Int) value_1);
+    SNK_DEF_RECURSIVE("burn", 71, Int);
+    SNK_ROOTS((py::stack<R>) r_obj, (R*) k, (Int) value_1, (Int) burn_1);
 
     py::stack<R> r_obj;  SNK_KEEP(r_obj);
-    R* k = py::init(r_obj.make(), n * 1000);  SNK_KEEP(k); SNK_GC();
+    R* k = py::init(r_obj.make(), py::small(n) * 1000);  SNK_KEEP(k); SNK_GC();
     // L73: return k.n if n == 0 else burn(n - 1) + k.n
     Int value_1;  SNK_KEEP(value_1);
     if (n == 0) {
         value_1 = k->n;  SNK_KEEP(value_1);
     } else {
-        Int burn_1 = escape_kept_by_runtime::burn(n - 1);  SNK_CHECK(73);
+        Int burn_1 = escape_kept_by_runtime::burn(py::counted_to(n - 1, "burn(n)"));
+                SNK_KEEP(burn_1); SNK_CHECK_GC(73);
         value_1 = burn_1 + k->n;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -270,8 +274,7 @@ void main()
             auto& [s, d, fs, xs] = held;
             escape_kept_by_runtime::KEPT.clear();
             // L80: print(how, use(how, how, s, d, fs, xs))
-            str use_1 = escape_kept_by_runtime::use(py::small(how), py::small(how), s, d, fs, xs);
-                    SNK_CHECK(80);
+            str use_1 = escape_kept_by_runtime::use(how, how, s, d, fs, xs);  SNK_CHECK(80);
             py::print(how, use_1);  SNK_CHECK(80);
             escape_kept_by_runtime::burn(20);  SNK_CHECK(81);
             // L82: print([k.n for k in KEPT], [r.n for r in REPR], [t.n for t in STR])
@@ -280,7 +283,7 @@ void main()
             {
                 auto&& held_2 = escape_kept_by_runtime::KEPT;  SNK_KEEP(held_2);
                 for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(82);
-                    comp.append(k->n);
+                    comp.append(py::small(k->n));
                 }
             }
             list<Int> comp_2 = list<Int>::with_room(py::room_of(escape_kept_by_runtime::REPR));
@@ -296,7 +299,7 @@ void main()
             {
                 auto&& held_4 = escape_kept_by_runtime::STR;  SNK_KEEP(held_4);
                 for (T* t : held_4) {  SNK_KEEP(t); SNK_GC_POLL(82);
-                    comp_3.append(t->n);
+                    comp_3.append(py::small(t->n));
                 }
             }
             py::print(comp, comp_2, comp_3);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK(82);

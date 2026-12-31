@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -59,7 +60,7 @@ struct Account : Object {
     SNK_SMALL void init_(str owner);
 
     // L23: def pay(self, n: int, who: str) -> None:
-    void pay(Int n, str who);
+    void pay(std::int64_t n, str who);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -69,11 +70,11 @@ struct Worker : ::snk::threading::Thread {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<Account> account{};
-    Int n{};
+    std::int64_t n{};
     dict<str, Int> seen{};
 
     // L35: def __init__(self, account: Account, n: int) -> None:
-    SNK_SMALL void init_(Account* account, Int n);
+    SNK_SMALL void init_(Account* account, std::int64_t n);
 
     // L41: def run(self) -> None:
     void run() override;
@@ -86,12 +87,12 @@ struct Queue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<str> items{};
-    Int size{};
+    std::int64_t size{};
     py::member<::snk::threading::Condition> cond{};
     bool closed{};
 
     // L48: def __init__(self, size: int) -> None:
-    SNK_SMALL void init_(Int size);
+    SNK_SMALL void init_(std::int64_t size);
 
     // L54: def put(self, s: str) -> None:
     void put(str s);

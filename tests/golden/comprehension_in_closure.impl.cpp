@@ -292,9 +292,9 @@ set<Int> lambda_closure_7::operator()()
 }
 
 // L52: def st(d: list[list[int]]) -> int:
-Int st(list<list<Int>> d)
+std::int64_t st(list<list<Int>> d)
 {
-    SNK_DEF("st", 52, Int);
+    SNK_DEF("st", 52, std::int64_t);
 
     fn<dict<Int, Int>()> f = lambda_closure_6{d};
     fn<set<Int>()> g = lambda_closure_7{d};
@@ -311,7 +311,7 @@ Int st(list<list<Int>> d)
     Int tmp_1 = py::len(result_1);  SNK_KEEP(tmp_1); SNK_DROP(result_1);
     set<Int> result_2 = g();  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(57);
     Int tmp_2 = py::len(result_2);
-    return py::small(tmp_1.value() + tmp_2.value());
+    return tmp_1.value() + tmp_2.value();
 }
 
 Int g_closure_8::operator()()
@@ -463,7 +463,7 @@ void snk_h_top()
     comprehension_in_closure::m = py::stored_global<list<list<Int>>>(
             list<list<Int>>{list<Int>{1, 2}, list<Int>{3}});
             SNK_ROOTS((Int) a_1, (Int) b_1, (list<Int>) c_1, (Int) h_1, (Int) k_1, (Int) one_1,
-                    (Int) st_1, (Int) after_1);
+                    (Int) after_1);
     // L83: print(a(m), b(m), c(m), h(m), k(m), one([1, 2]), st(m), after(m), still(m))
     Int a_1 = comprehension_in_closure::a(comprehension_in_closure::m);
             SNK_KEEP(a_1); SNK_CHECK_GC(83);
@@ -476,8 +476,7 @@ void snk_h_top()
     Int k_1 = comprehension_in_closure::k(comprehension_in_closure::m);
             SNK_KEEP(k_1); SNK_CHECK(83);
     Int one_1 = comprehension_in_closure::one(list<Int>{1, 2});  SNK_KEEP(one_1); SNK_CHECK(83);
-    Int st_1 = comprehension_in_closure::st(comprehension_in_closure::m);
-            SNK_KEEP(st_1); SNK_CHECK(83);
+    std::int64_t st_1 = comprehension_in_closure::st(comprehension_in_closure::m);  SNK_CHECK(83);
     Int after_1 = comprehension_in_closure::after(comprehension_in_closure::m);
             SNK_KEEP(after_1); SNK_CHECK(83);
     Int still_1 = comprehension_in_closure::still(comprehension_in_closure::m);  SNK_CHECK(83);

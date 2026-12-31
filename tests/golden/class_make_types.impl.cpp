@@ -382,7 +382,7 @@ Tag* Number::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0
 }
 
 // L51: def __init__(self, value: list[int], animal: Animal | None = None, scale: int = 1) -> None:
-SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, Int scale)
+SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, std::int64_t scale)
 {
     SNK_DEF("__init__", 51, void);
 

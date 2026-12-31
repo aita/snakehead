@@ -131,9 +131,10 @@ bool gen::next(Int& out)
 }
 
 // L29: def plain() -> int:
-Int plain()
+std::int64_t plain()
 {
-    SNK_DEF("plain", 29, Int);  SNK_ROOTS((Res*) r, (py::shadow::ErasedWide) held, (Res*) r_1);
+    SNK_DEF("plain", 29, std::int64_t);
+    SNK_ROOTS((Res*) r, (py::shadow::ErasedWide) held, (Res*) r_1);
 
     Res* r;
     {
@@ -145,7 +146,7 @@ Int plain()
         });
     }
             py::expect_none_left(); SNK_GC();
-    return py::small(r->n);
+    return r->n;
 }
 
 // L35: def swallowed() -> int:
@@ -225,12 +226,12 @@ Int shared()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) plain_1, (Int) swallowed_1, (Int) maybe_1, (Int) maybe_2, (Int) shared_1,
-            (list<Int>) comp, (Int) elt, (with_target_after::gen*) gen_1);
+    SNK_ROOTS((Int) swallowed_1, (Int) maybe_1, (Int) maybe_2, (Int) shared_1, (list<Int>) comp,
+            (Int) elt, (with_target_after::gen*) gen_1);
 
     // L64: print(plain(), swallowed(), maybe(True), maybe(False), shared(), list(gen()))
 
-    Int plain_1 = with_target_after::plain();  SNK_KEEP(plain_1); SNK_CHECK_GC(64);
+    std::int64_t plain_1 = with_target_after::plain();  SNK_CHECK_GC(64);
     Int swallowed_1 = with_target_after::swallowed();  SNK_KEEP(swallowed_1); SNK_CHECK(64);
     Int maybe_1 = with_target_after::maybe(true);  SNK_KEEP(maybe_1); SNK_CHECK(64);
     Int maybe_2 = with_target_after::maybe(false);  SNK_KEEP(maybe_2); SNK_CHECK(64);

@@ -876,32 +876,32 @@ l 108 112
 113 13 try:
 f 72 115 11 read
 118 23 def written(m: mmap.mmap, n: int) -> None:
-133 24 whole = memoryview(m)
-138 25 threads = [threading.Thread(target=fill, args=(whole[k * n : (k + 1) * n], k + 1)) for k in range(4)]
-162 26 for t in threads:
-164 27 t.start()
-166 28 for t in threads:
-168 29 t.join()
-172 30 print([whole[k * n : (k + 1) * n] == bytes((i * (k + 1)) & 255 for i in range(n)) for k in range(4)])
-f 119 219 23 written
-222 33 def main() -> None:
-230 34 m = mmap.mmap(-1, 20_000)
-233 35 written(m, 5000)
-234 36 m.close()   # (the threads' views are gone with them)
-236 37 print(m.closed)
-238 38 for _ in range(3):
-241 39 z = mmap.mmap(-1, 4096)
-244 40 out = ["", "", ""]
-245 41 readers = [threading.Thread(target=read, args=(z, out, k)) for k in range(3)]
-261 42 for r in readers:
-263 43 r.start()
-265 44 z.close()
-266 45 for r in readers:
-268 46 r.join()
-271 47 print(out, z.closed)
-f 223 275 33 main
-278 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""
-284 2 import mmap
-286 50 main()
-f 279 287 1 <module>
-291 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""
+132 24 whole = memoryview(m)
+137 25 threads = [threading.Thread(target=fill, args=(whole[k * n : (k + 1) * n], k + 1)) for k in range(4)]
+160 26 for t in threads:
+162 27 t.start()
+164 28 for t in threads:
+166 29 t.join()
+170 30 print([whole[k * n : (k + 1) * n] == bytes((i * (k + 1)) & 255 for i in range(n)) for k in range(4)])
+f 119 194 23 written
+197 33 def main() -> None:
+205 34 m = mmap.mmap(-1, 20_000)
+208 35 written(m, 5000)
+209 36 m.close()   # (the threads' views are gone with them)
+211 37 print(m.closed)
+213 38 for _ in range(3):
+216 39 z = mmap.mmap(-1, 4096)
+219 40 out = ["", "", ""]
+220 41 readers = [threading.Thread(target=read, args=(z, out, k)) for k in range(3)]
+236 42 for r in readers:
+238 43 r.start()
+240 44 z.close()
+241 45 for r in readers:
+243 46 r.join()
+246 47 print(out, z.closed)
+f 198 250 33 main
+253 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""
+259 2 import mmap
+261 50 main()
+f 254 262 1 <module>
+266 1 """Threads that write the parts of one mapping through views, and a mapping closed under others' reads."""

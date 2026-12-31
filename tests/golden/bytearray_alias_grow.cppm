@@ -10,6 +10,7 @@
 // length (review).
 module;
 
+#include <cstdint>
 #include <string_view>
 #include "snakehead/check.hpp"
 
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::bytearray_alias_grow {
 
 namespace py = snakehead;
-using py::Int, py::bytearray;
+using py::bytearray;
 
 }  // namespace snk::bytearray_alias_grow
 
@@ -29,7 +30,7 @@ export namespace snk::bytearray_alias_grow {
 inline bytearray BUFFER = bytearray::of_object(nullptr);
 
 // L8: def grow(ba: bytearray) -> int:
-Int grow(bytearray ba);
+std::int64_t grow(bytearray ba);
 
 // L17: def main() -> None:
 void main();

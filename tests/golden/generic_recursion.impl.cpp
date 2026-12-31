@@ -29,7 +29,7 @@ void main()
 {
     SNK_DEF("main", 75, void);
     SNK_ROOTS((py::stack<Node<Int>>) node_obj, (Int) swap_1, (Int) swap_2, (str) fixed_1,
-            (Node<Int>*) n, (Int) count_1, (Node<list<Int>>*) wrap_1, (list<list<Int>>) snk_u,
+            (Node<Int>*) n, (Node<list<Int>>*) wrap_1, (list<list<Int>>) snk_u,
             (Node<std::pair<Int, str>>*) of_1,
             (Node<std::pair<std::pair<Int, str>, double>>*) of_2);
 
@@ -48,7 +48,7 @@ void main()
     Node<Int>* n = py::init(node_obj.make(), 1, py::init(py::make<Node<Int>>(), 2, nullptr));
             SNK_KEEP(n); SNK_GC();
     // L79: print(n.count(), n.wrap().wrap().x, n.of("y").of(2.5).x)
-    Int count_1 = n->count();  SNK_KEEP(count_1); SNK_CHECK(79);
+    std::int64_t count_1 = n->count();  SNK_CHECK(79);
     Node<list<Int>>* wrap_1 = n->wrap();  SNK_KEEP(wrap_1); SNK_CHECK(79);
     Node<list<list<Int>>>* wrap_2 = wrap_1->wrap();  SNK_DROP(wrap_1); SNK_CHECK(79);
     list<list<Int>> snk_u = wrap_2->x;  SNK_KEEP(snk_u);

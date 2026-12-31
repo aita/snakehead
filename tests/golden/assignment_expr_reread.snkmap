@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file assignment_expr_reread.cppm assignment_expr_reread.py
-30 35 class P:
-48 65 class Holder:
+31 35 class P:
+49 65 class Holder:
 file assignment_expr_reread.impl.cpp assignment_expr_reread.py
 29 36 def __init__(self, v: int) -> None:
 31 37 self._v = v
@@ -98,10 +98,10 @@ f 221 338 74 texts
 450 120 print(n, i)
 f 342 451 92 stores
 454 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-476 60 comps([1, 2, 3])
+475 60 comps([1, 2, 3])
 477 61 make(1).v = num(2)
-481 62 make(3).v += num(4)
-487 123 texts()
-488 124 stores()
-f 455 489 1 <module>
-493 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+482 62 make(3).v += num(4)
+488 123 texts()
+489 124 stores()
+f 455 490 1 <module>
+494 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))

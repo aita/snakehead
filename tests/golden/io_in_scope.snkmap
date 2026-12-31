@@ -2705,12 +2705,12 @@ l 2372 2376
 2426 44 tempdir: str | None = None
 2431 19 import os
 file io_in_scope.cppm io_in_scope.py
-33 25 class Holder:
-46 31 class Outer:
-107 93 class Job:
-120 101 class Steps:
-137 83 def workdir() -> Iterator[str]:
-184 108 return lambda: d.name
+34 25 class Holder:
+47 31 class Outer:
+108 93 class Job:
+121 101 class Steps:
+138 83 def workdir() -> Iterator[str]:
+185 108 return lambda: d.name
 file io_in_scope.impl.cpp io_in_scope.py
 38 26 def __init__(self, path: str) -> None:
 48 27 self.file = open(path, "w")

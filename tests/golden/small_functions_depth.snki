@@ -18,4 +18,4 @@ def four(n: int) -> int: may allocate
 def down(n: int, t: Table) -> float: may raise IndexError, RecursionError, OverflowError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise OverflowError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError, TypeError, MemoryError, NameError; may allocate
 def $start() -> None: may raise OverflowError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError, TypeError, MemoryError, NameError; may allocate
-cpp-interface e616607de773bfdf5c4ec97f775337a4
+cpp-interface b06a84a21a2fcb390112afc55e2dc801

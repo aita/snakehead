@@ -33,7 +33,7 @@ SNK_SMALL str Node::repr_()
 }
 
 // L32: def either(n: int) -> list[str | None] | int:
-SNK_SMALL std::variant<Int, list<Optional<str>>> either(Int n)
+SNK_SMALL std::variant<Int, list<Optional<str>>> either(std::int64_t n)
 {
     SNK_DEF("either", 32, std::variant<Int, list<Optional<str>>>);
 
@@ -47,10 +47,9 @@ SNK_SMALL std::variant<Int, list<Optional<str>>> either(Int n)
 }
 
 // L60: def tree(depth: int) -> list[Any]:
-list<Any> tree(Int depth)
+list<Any> tree(std::int64_t depth)
 {
-    SNK_DEF_RECURSIVE("tree", 60, list<Any>);
-    SNK_ROOTS(depth, (list<Any>) out_, (list<Any>) tree_1);
+    SNK_DEF_RECURSIVE("tree", 60, list<Any>);  SNK_ROOTS((list<Any>) out_, (list<Any>) tree_1);
 
     list<Any> out_ = list<Any>::filled(2, Any());  SNK_KEEP(out_); SNK_GC();
     if (depth > 0) {

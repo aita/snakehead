@@ -93,47 +93,22 @@ bool gen::next(Int& out)
 }
 
 // L18: def churn(k: int) -> int:
-Int churn(Int k)
+std::int64_t churn(std::int64_t k)
 {
-    SNK_DEF("churn", 18, Int);
+    SNK_DEF("churn", 18, std::int64_t);
 
     list<list<Int>> xs;
-    const bool xs_own_1 = xs.unshared();
-    // L20: for i in range(k):
-    //          xs.append([i])
-    //          if len(xs) > 100:
-    //              xs.pop()
-    Int i_from_1 = Int(0);
-    Int i_to_1 = k;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
-            xs.append(list<Int>{i_big_1}, py::Asked{xs_own_1});
+    const bool xs_own_1 = xs.unshared();  SNK_ROOTS(xs);
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_POLL(20);
+        const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            xs.append(list<Int>{i}, py::Asked{xs_own_1});
             if (xs.size_asked(xs_own_1) > 100) {
                 xs.pop(py::Asked{xs_own_1});
             }
         }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(20);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                xs.append(list<Int>{i}, py::Asked{xs_own_1});
-                if (xs.size_asked(xs_own_1) > 100) {
-                    xs.pop(py::Asked{xs_own_1});
-                }
-            }
-        }
     }
-    return py::len(xs);
+    return py::len(xs).value();
 }
 
 // L27: def make(box: list[Iterator[int]], back: list[Iterator[int]], h: Holder, made: Event, taken:

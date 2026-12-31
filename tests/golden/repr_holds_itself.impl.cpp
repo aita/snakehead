@@ -9,6 +9,7 @@
 //         (...).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::repr_holds_itself {
 
 namespace py = snakehead;
-using py::Int, py::dict, py::list, py::str, py::tuple_of;
+using py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "repr_holds_itself.py";
 
@@ -30,11 +31,11 @@ str InList::str_()
 }
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void InList::init_(Int n)
+SNK_SMALL void InList::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 6, void);
 
-    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this);
+    this->n = n;  SNK_ROOTS(this);
     this->items = py::stored<list<InList*>>(this, list<InList*>());  SNK_GC();
 }
 

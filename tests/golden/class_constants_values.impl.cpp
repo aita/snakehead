@@ -25,9 +25,9 @@ using py::Int, py::TypeError, py::bytes, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "class_constants_values.py";
 
 // L17: def __init__(self, n: int) -> None:
-SNK_SMALL void Dog::init_(Int n)
+SNK_SMALL void Dog::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L43: class Other(Values):
@@ -67,9 +67,9 @@ Int Calls::through()
 }
 
 // L64: def make(self) -> int:
-Int Calls::make()
+std::int64_t Calls::make()
 {
-    SNK_DEF("make", 64, Int);
+    SNK_DEF("make", 64, std::int64_t);
     SNK_ROOTS(this, (py::stack<Dog>) dog_obj, (Dog*) tcall_value,
             (const py::Descriptor*) tcall_type);
 
@@ -80,8 +80,7 @@ Int Calls::make()
             SNK_KEEP(tcall_type);
     std::int64_t tcall_arg0 = 3;
     if (tcall_type == &Dog::descriptor) {
-        tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
+        tcall_value = py::init(dog_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -109,7 +108,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Calls>) calls_obj, (py::stack<Dog>) dog_obj, (py::shadow::ErasedWide) held,
             (Values*) v_item_1, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3,
-            (Int) through_1, (Dog*) tcall_value, (Int) make_1, (const py::Descriptor*) tcall_type);
+            (Int) through_1, (Dog*) tcall_value, (const py::Descriptor*) tcall_type);
 
     py::stack<Calls> calls_obj;  SNK_KEEP(calls_obj);
     py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
@@ -177,13 +176,12 @@ void snk_h_top()
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1);  SNK_CHECK_GC(69);
     Dog* tcall_value;
     // L70: print(Calls().make(), Calls.kind(5).n)
-    Int make_1 = calls_obj.make()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(70);
+    std::int64_t make_1 = calls_obj.make()->make();  SNK_CHECK_GC(70);
     const py::Descriptor* tcall_type = class_constants_values::snk_h_class_CallsZd_kind;
             SNK_KEEP(tcall_type);
     std::int64_t tcall_arg0 = 5;
     if (tcall_type == &Dog::descriptor) {
-        tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
-                SNK_KEEP(tcall_value); SNK_GC();
+        tcall_value = py::init(dog_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(

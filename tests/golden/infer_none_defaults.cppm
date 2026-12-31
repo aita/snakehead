@@ -9,6 +9,7 @@
 //         results in, and `x or {}`.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -45,7 +46,7 @@ struct Tree : Object {
 inline Tree* t{};
 
 // L5: def fib(n, memo=None):
-Int fib(Int n, Optional<dict<Int, Int>> memo = Optional<dict<Int, Int>>{py::nothing});
+Int fib(std::int64_t n, Optional<dict<Int, Int>> memo = Optional<dict<Int, Int>>{py::nothing});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

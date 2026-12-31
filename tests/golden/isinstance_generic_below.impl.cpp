@@ -8,6 +8,7 @@
 // isinstance() and a class pattern of a generic class below another generic one.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module isinstance_generic_below;

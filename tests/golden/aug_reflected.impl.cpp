@@ -22,15 +22,15 @@ using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "aug_reflected.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void More::init_(Int n)
+SNK_SMALL void More::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def __radd__(self, o: int) -> int:
 SNK_SMALL Int More::snk_u_ZuZuradd_Zu(Int o)
 {
-    return o + this->n;
+    return o + py::small(this->n);
 }
 
 // L14: def __rmul__(self, o: str) -> str:
@@ -44,17 +44,17 @@ SNK_SMALL str More::snk_u_ZuZurmul_Zu(str o)
 }
 
 // L36: def __init__(self, n: int) -> None:
-SNK_SMALL void Plain::init_(Int n)
+SNK_SMALL void Plain::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L41: def __radd__(self, o: Plain) -> Plain:
 SNK_SMALL Plain* Adds::snk_u_ZuZuradd_Zu(Plain* o)
 {
-    SNK_DEF("__radd__", 41, Plain*);
+    SNK_DEF("__radd__", 41, Plain*);  SNK_ROOTS(this, o);
 
-    return py::init(py::make<Plain>(), o->n + 100);
+    return py::init(py::make<Plain>(), py::counted_to(o->n + 100, "Plain.__init__(n)"));
 }
 
 // L46: def __init__(self) -> None:

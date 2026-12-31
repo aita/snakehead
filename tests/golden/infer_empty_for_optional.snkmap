@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file infer_empty_for_optional.cppm infer_empty_for_optional.py
-33 9 def first[T](xs: list[T] | None, d: T) -> T:
-35 10 return d if xs is None or not xs else xs[0]
+34 9 def first[T](xs: list[T] | None, d: T) -> T:
+36 10 return d if xs is None or not xs else xs[0]
 file infer_empty_for_optional.impl.cpp infer_empty_for_optional.py
-28 5 def count(xs: list[str] | None) -> int:
-30 6 return 0 if xs is None else len(xs)
-34 13 def sizes(d: dict[str, int] | None, s: set[int] | None = None) -> int:
-36 14 return (0 if d is None else len(d)) + (0 if s is None else len(s))
+29 5 def count(xs: list[str] | None) -> int:
+31 6 return 0 if xs is None else len(xs)
+35 13 def sizes(d: dict[str, int] | None, s: set[int] | None = None) -> int:
+37 14 return (0 if d is None else len(d)) + (0 if s is None else len(s))
 41 17 def main():
 45 18 names = []
 46 19 print(count(names))

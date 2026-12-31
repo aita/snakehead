@@ -1,51 +1,51 @@
 snakehead-sourcemap 1
 file id_identity.cppm id_identity.py
-28 5 class Node:
+29 5 class Node:
 file id_identity.impl.cpp id_identity.py
 27 6 def __init__(self, n: int) -> None:
 29 7 self.n = n
 33 10 def fill(into: list[Node], n: int) -> None:
-39 11 for j in range(n):
-50 12 into.append(Node(j))
-f 34 61 10 fill
-64 15 def main() -> None:
-76 16 a = Node(1)
-77 17 b = a
-78 18 c = Node(1)
-79 19 print(id(a) == id(b), id(a) == id(c), id(a) != id(c))
-81 20 xs = [1]
-82 21 ys = xs
-83 22 zs = [1]
-84 23 print(id(xs) == id(ys), id(xs) == id(zs), xs == zs)
-86 24 d: dict[str, int] = {}
-87 25 s = {1, 2}
-88 26 ba = bytearray(b"x")
-89 27 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
-91 28 seen = {id(a): "a", id(c): "c"}
-94 29 print(seen[id(b)], len(seen))
-98 30 try:
-100 31 raise ValueError("v")
-l 99 101
-102 33 err = e
-l 102 103
-104 34 print(id(err) == id(err))
-105 38 below: list[Node] = []
-106 39 fill(below, 300)
-107 40 keep: list[Node] = []
-108 41 fill(keep, 50)
-109 42 ids = [id(x) for x in keep]
-114 43 below.clear()
-115 44 total = 0
-116 45 for i in range(300):
-119 46 junk = [Node(j) for j in range(i % 40)]
-127 47 total += len(junk)
-130 48 same = True
-134 49 for k in range(len(keep)):
-149 50 if id(keep[k]) != ids[k]:
-155 51 same = False
-165 50 if id(keep[k]) != ids[k]:
-171 51 same = False
-178 52 print(same, total, len(set(ids)), len(below))
-f 65 180 15 main
-183 55 main()
-f 184 188 1 <module>
+37 11 for j in range(n):
+40 12 into.append(Node(j))
+f 34 43 10 fill
+46 15 def main() -> None:
+58 16 a = Node(1)
+59 17 b = a
+60 18 c = Node(1)
+61 19 print(id(a) == id(b), id(a) == id(c), id(a) != id(c))
+63 20 xs = [1]
+64 21 ys = xs
+65 22 zs = [1]
+66 23 print(id(xs) == id(ys), id(xs) == id(zs), xs == zs)
+68 24 d: dict[str, int] = {}
+69 25 s = {1, 2}
+70 26 ba = bytearray(b"x")
+71 27 print(id(d) == id(d), id(s) == id(s), id(ba) == id(ba))
+73 28 seen = {id(a): "a", id(c): "c"}
+76 29 print(seen[id(b)], len(seen))
+80 30 try:
+82 31 raise ValueError("v")
+l 81 83
+84 33 err = e
+l 84 85
+86 34 print(id(err) == id(err))
+87 38 below: list[Node] = []
+88 39 fill(below, 300)
+89 40 keep: list[Node] = []
+90 41 fill(keep, 50)
+91 42 ids = [id(x) for x in keep]
+96 43 below.clear()
+97 44 total = 0
+98 45 for i in range(300):
+101 46 junk = [Node(j) for j in range(i % 40)]
+109 47 total += len(junk)
+112 48 same = True
+116 49 for k in range(len(keep)):
+131 50 if id(keep[k]) != ids[k]:
+137 51 same = False
+147 50 if id(keep[k]) != ids[k]:
+153 51 same = False
+160 52 print(same, total, len(set(ids)), len(below))
+f 47 162 15 main
+165 55 main()
+f 166 170 1 <module>

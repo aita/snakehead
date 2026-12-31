@@ -21,7 +21,7 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "fault_continuation_line.py";
 
 // L6: def pick(xs: list[int], i: int) -> int:
-SNK_SMALL Int pick(list<Int> xs, Int i)
+SNK_SMALL Int pick(list<Int> xs, std::int64_t i)
 {
     SNK_DEF_LEAF("pick", 6, Int);
 

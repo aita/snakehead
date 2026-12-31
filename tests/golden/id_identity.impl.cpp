@@ -24,38 +24,20 @@ using py::Int, py::ValueError, py::bytearray, py::dict, py::list, py::set, py::s
 constexpr const char* snk_file_ = "id_identity.py";
 
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L10: def fill(into: list[Node], n: int) -> None:
-void fill(list<Node*> into, Int n)
+void fill(list<Node*> into, std::int64_t n)
 {
     SNK_DEF("fill", 10, void);
 
-    // L11: for j in range(n):
-    //          into.append(Node(j))
-    Int j_from_1 = Int(0);
-    Int j_to_1 = n;
-    std::int64_t j_a_1 = 0;
-    std::int64_t j_b_1 = 0;
-    bool j_cut_1 = false;
-    py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-    if (j_cut_1) {
-        py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                SNK_GC_WITH(into, j_range_1);
-        Int j_big_1;
-        for (; j_range_1.next(j_big_1); ) {  SNK_GC_WITH(into, j_range_1, j_big_1); SNK_POLL(11);
-            into.append(py::init(py::make<Node>(), j_big_1));
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t j = j_a_1; j < j_b_1; ) {  SNK_GC_WITH(into); SNK_POLL(11);
-            const std::int64_t j_end_1 = py::range_block_end(j, j_b_1, 1);
-            for (; j < j_end_1; j++) {  SNK_GC_WITH(into);
-                into.append(py::init(py::make<Node>(), j));
-            }
+    for (std::int64_t j = 0; j < n; ) {  SNK_GC_WITH(into); SNK_POLL(11);
+        const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
+        for (; j < j_end_1; j++) {  SNK_GC_WITH(into);
+            into.append(py::init(py::make<Node>(), j));
         }
     }
 }
@@ -120,7 +102,7 @@ void main()
             for (std::int64_t j = 0; j < py::mod64(i, 40); ) {  SNK_GC_POLL(46);
                 const std::int64_t j_end_1 = py::range_block_end(j, py::mod64(i, 40), 1);
                 for (; j < j_end_1; j++) {  SNK_GC();
-                    comp_2.append(py::init(py::make<Node>(), py::small(j)));
+                    comp_2.append(py::init(py::make<Node>(), j));
                 }
             }
             list<Node*> junk = comp_2;  SNK_DROP(comp_2);

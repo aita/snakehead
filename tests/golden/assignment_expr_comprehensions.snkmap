@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file assignment_expr_comprehensions.cppm assignment_expr_comprehensions.py
-34 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
+35 23 print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
 file assignment_expr_comprehensions.impl.cpp assignment_expr_comprehensions.py
 28 6 def f(x: int) -> int:
 30 7 return x * x

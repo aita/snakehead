@@ -3,63 +3,63 @@ file int_large_products.cppm int_large_products.py
 file int_large_products.impl.cpp int_large_products.py
 29 6 def spread(bits: int, seed: int) -> int:
 33 7 x = seed * 0x9E3779B97F4A7C15 + 1
-38 8 n = 0
-39 9 while n.bit_length() < bits:
-40 10 x = (x * 6364136223846793005 + 1442695040888963407) % 2**64
-42 11 n = n * 2**64 + x
-50 12 return n >> (n.bit_length() - bits)
-f 30 53 6 spread
-56 15 def folded(n: int) -> int:
-58 16 return n % (2**61 - 1)
-62 19 def products() -> int:
-66 20 total = 0
-67 21 for a in range(20, 400, 17):
-71 22 for b in range(25, 420, 19):
-75 23 x, y = spread(a, a + b), spread(b, a * b)
-81 24 z = x * y
-82 25 total = folded(total * 31 + z)
-86 26 if z % x != 0 or z // y != x:
-95 27 print("wrong", a, b)
-101 28 return total
-f 63 102 19 products
-105 31 def filled() -> int:
-109 32 total = 0
-110 33 for a in range(29, 260, 7):
-113 34 for b in (30, 60, 61, 89, 90, 120, 150, 151, 700):
-130 35 total = folded(total * 31 + (2**a - 1) * (2**b - 1))
-142 36 return total
-f 106 143 31 filled
-146 39 def quotients() -> int:
-150 40 total = 0
-156 41 for bits in (70, 90, 91, 150, 330, 1000, 1801):
-159 42 for seed in range(40):
-162 43 b = spread(bits, seed)
-164 44 for q in (0, 1, 2, 9, 10, 1023, 2**29, 2**31 + 5):
-179 45 for r in (0, 1, b - 1, b // 2):
-183 46 a = q * b + r
-185 47 for x, y in ((a, b), (-a, b), (a, -b), (-a, -b)):
-194 48 total = folded(total * 31 + x // y)
-201 49 if x // y * y + x % y != x:
-208 50 print("wrong", bits, seed, q)
-214 51 if a // b != q:
-218 52 print("wrong", bits, seed, q)
-228 53 return total
-f 147 229 39 quotients
-232 56 def sums() -> int:
-236 57 total = 0
-242 58 for a in range(60, 400, 13):
-245 59 for b in range(59, 400, 29):
-249 60 x, y = spread(a, b), spread(b, a)
-260 61 for u, v in ((x, y), (2**a - 1, 2**b - 1), (2**a, 1), (2**a, y), (2**a - 1, 1)):
-282 62 if u + v - v != u or v - u + u != v or u - v != -(v - u):
-284 63 print("wrong", a, b)
-286 64 total = folded(total * 31 + (u + v) * 7 + (u - v))
-295 65 return total
-f 233 296 56 sums
-299 68 def main() -> None:
-304 69 print(products(), filled(), quotients(), sums())
-309 70 print(-(2**100) // 2**101, 2**100 // -(2**101), -(2**100) // 2**100, 2**100 // (2**100 - 1), (2**100 - 1) // 2**100)
-310 71 print((10**300 - 1) // 10**299, -(10**300 - 1) // 10**299, 10**300 // 10**299, -(10**300) // 10**299)
-f 300 311 68 main
-314 74 main()
-f 315 319 1 <module>
+37 8 n = 0
+38 9 while n.bit_length() < bits:
+39 10 x = (x * 6364136223846793005 + 1442695040888963407) % 2**64
+41 11 n = n * 2**64 + x
+49 12 return n >> (n.bit_length() - bits)
+f 30 52 6 spread
+55 15 def folded(n: int) -> int:
+57 16 return n % (2**61 - 1)
+61 19 def products() -> int:
+65 20 total = 0
+66 21 for a in range(20, 400, 17):
+70 22 for b in range(25, 420, 19):
+74 23 x, y = spread(a, a + b), spread(b, a * b)
+79 24 z = x * y
+80 25 total = folded(total * 31 + z)
+84 26 if z % x != 0 or z // y != x:
+93 27 print("wrong", a, b)
+99 28 return total
+f 62 100 19 products
+103 31 def filled() -> int:
+107 32 total = 0
+108 33 for a in range(29, 260, 7):
+111 34 for b in (30, 60, 61, 89, 90, 120, 150, 151, 700):
+128 35 total = folded(total * 31 + (2**a - 1) * (2**b - 1))
+140 36 return total
+f 104 141 31 filled
+144 39 def quotients() -> int:
+148 40 total = 0
+154 41 for bits in (70, 90, 91, 150, 330, 1000, 1801):
+157 42 for seed in range(40):
+160 43 b = spread(bits, seed)
+161 44 for q in (0, 1, 2, 9, 10, 1023, 2**29, 2**31 + 5):
+176 45 for r in (0, 1, b - 1, b // 2):
+180 46 a = q * b + r
+182 47 for x, y in ((a, b), (-a, b), (a, -b), (-a, -b)):
+191 48 total = folded(total * 31 + x // y)
+198 49 if x // y * y + x % y != x:
+205 50 print("wrong", bits, seed, q)
+211 51 if a // b != q:
+215 52 print("wrong", bits, seed, q)
+225 53 return total
+f 145 226 39 quotients
+229 56 def sums() -> int:
+233 57 total = 0
+239 58 for a in range(60, 400, 13):
+242 59 for b in range(59, 400, 29):
+246 60 x, y = spread(a, b), spread(b, a)
+256 61 for u, v in ((x, y), (2**a - 1, 2**b - 1), (2**a, 1), (2**a, y), (2**a - 1, 1)):
+278 62 if u + v - v != u or v - u + u != v or u - v != -(v - u):
+280 63 print("wrong", a, b)
+282 64 total = folded(total * 31 + (u + v) * 7 + (u - v))
+291 65 return total
+f 230 292 56 sums
+295 68 def main() -> None:
+300 69 print(products(), filled(), quotients(), sums())
+305 70 print(-(2**100) // 2**101, 2**100 // -(2**101), -(2**100) // 2**100, 2**100 // (2**100 - 1), (2**100 - 1) // 2**100)
+306 71 print((10**300 - 1) // 10**299, -(10**300 - 1) // 10**299, 10**300 // 10**299, -(10**300) // 10**299)
+f 296 307 68 main
+310 74 main()
+f 311 315 1 <module>

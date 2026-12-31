@@ -49,12 +49,11 @@ SNK_SMALL Int total(Counter* c)
 }
 
 // L19: def bump(c: Counter, n: int) -> None:
-SNK_SMALL void bump(Counter* c, Int n)
+SNK_SMALL void bump(Counter* c, std::int64_t n)
 {
     SNK_DEF("bump", 19, void);
 
-    c->hits = py::fixed_add<std::uint64_t>(c->hits,
-            static_cast<std::uint64_t>(static_cast<std::int64_t>(n.low_bits())));
+    c->hits = py::fixed_add<std::uint64_t>(c->hits, static_cast<std::uint64_t>(n));
 }
 
 // L23: def main() -> None:

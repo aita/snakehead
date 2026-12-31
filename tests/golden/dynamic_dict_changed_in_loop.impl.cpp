@@ -22,15 +22,15 @@ using py::Int, py::RuntimeError, py::dict, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_dict_changed_in_loop.py";
 
 // L4: def __init__(self, x: int) -> None:
-SNK_SMALL void K::init_(Int x)
+SNK_SMALL void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L7: def __hash__(self) -> int:
 SNK_SMALL Int K::hash_()
 {
-    return this->x;
+    return py::small(this->x);
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -231,19 +231,18 @@ void main()
             }
         }
     }
-            SNK_DROP(act, seen);
     dict<K*, Int> o = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
             {py::init(py::make<K>(), 2), 2}};  SNK_KEEP(o);
     SNK_TRY {
         for (K* q : o) {  SNK_KEEP(q); SNK_GC_POLL(72);
-            o.set(py::init(py::make<K>(), q->x + 10), 1);
+            o.set(py::init(py::make<K>(), py::counted_to(q->x + 10, "K.__init__(x)")), 1);
         }
                 SNK_CHECK(72);
     } SNK_EXCEPT(RuntimeError, e) {
         // L75: print(e, o)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
         py::print(tmp_1, o);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
-    } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(act, o, seen); SNK_PASS();
     dict<double, Int> f = dict<double, Int>{{1.5, 1}};  SNK_KEEP(f);
     SNK_TRY {
         {

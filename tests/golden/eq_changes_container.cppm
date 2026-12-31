@@ -43,9 +43,9 @@ struct World : Object {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     bool eq_(Item* other);
 
@@ -61,7 +61,7 @@ inline bool key_equal(Item* a, Item* b) { return py::py_eq(a, b); }
 inline World* W{};
 
 // L43: def attempt(k: int) -> str:
-str attempt(Int k);
+str attempt(std::int64_t k);
 
 // L71: def main() -> None:
 void main();

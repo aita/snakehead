@@ -19,30 +19,30 @@ f 34 42 14 __hash__
 63 26 return self.n == other.n
 f 46 64 18 __eq__
 67 29 def fill(n: int, pops: int) -> None:
-73 30 D.clear()
-76 31 for i in range(n):
-90 32 D[K(i, i // 3, 0)] = "v" * i
-106 33 for key in D:
-109 34 key.pops = pops
-113 35 LOG.clear()
-f 68 114 29 fill
-117 38 def main() -> None:
-124 39 for pops in range(4):
-127 40 for wanted in (0, 2, 3, 5, 7):
-130 41 fill(6, pops)
-131 42 found = D.get(K(wanted, wanted // 3, 0), "none")
-135 43 print(pops, wanted, found, len(D), LOG)
-137 44 fill(6, pops)
-138 45 D[K(wanted, wanted // 3, 0)] = "new"
-141 46 print([k.n for k in D], list(D.values()), LOG)
-154 48 e: dict[tuple[str, int], int] = {}
-155 49 for step in range(200):
-156 50 e[(str(step % 17), step % 5)] = step
-157 51 if step % 3 == 0:
-159 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
-f 118 166 38 main
-169 4 D: dict["K", str] = {}
-174 5 LOG: list[str] = []
-176 55 main()
-f 170 177 1 <module>
-181 4 D: dict["K", str] = {}
+71 30 D.clear()
+72 31 for i in range(n):
+76 32 D[K(i, i // 3, 0)] = "v" * i
+81 33 for key in D:
+82 34 key.pops = pops
+84 35 LOG.clear()
+f 68 85 29 fill
+88 38 def main() -> None:
+95 39 for pops in range(4):
+98 40 for wanted in (0, 2, 3, 5, 7):
+101 41 fill(6, pops)
+102 42 found = D.get(K(wanted, wanted // 3, 0), "none")
+106 43 print(pops, wanted, found, len(D), LOG)
+108 44 fill(6, pops)
+109 45 D[K(wanted, wanted // 3, 0)] = "new"
+112 46 print([k.n for k in D], list(D.values()), LOG)
+125 48 e: dict[tuple[str, int], int] = {}
+126 49 for step in range(200):
+127 50 e[(str(step % 17), step % 5)] = step
+128 51 if step % 3 == 0:
+130 52 print(e.popitem(), len(e), (str(step % 11), step % 5) in e)
+f 89 137 38 main
+140 4 D: dict["K", str] = {}
+145 5 LOG: list[str] = []
+147 55 main()
+f 141 148 1 <module>
+152 4 D: dict["K", str] = {}

@@ -37,11 +37,11 @@ SNK_SMALL void Bad::init_(Int code)
 }
 
 // L19: def __init__(self, n: int) -> None:
-SNK_SMALL void Base::init_(Int n)
+SNK_SMALL void Base::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 19, void);
 
-    py::set_field(this, &Base::n, &Base::fields_set_, 0) = py::stored<Int>(this, n);
+    py::set_field(this, &Base::n, &Base::fields_set_, 0) = py::small(n);
     py::set_field(this, &Base::label, &Base::fields_set_, 1) = py::stored<str>(this, "");
             SNK_ROOTS(this, (str) describe_1);
     // L22: self.label = self.describe()
@@ -93,15 +93,15 @@ SNK_SMALL void Matched::init_(str kind)
 }
 
 // L51: def __init__(self, n: int) -> None:
-void Tried::init_(Int n)
+void Tried::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 51, void);
 
-    this->ok = false;  SNK_ROOTS(this, n);
+    this->ok = false;  SNK_ROOTS(this);
     SNK_TRY {
         if (n < 0) {
             // L55: raise Bad(n)
-            Bad* bad_1 = py::init(py::make<Bad>(), n);  SNK_CHECK(55);
+            Bad* bad_1 = py::init(py::make<Bad>(), py::small(n));  SNK_CHECK(55);
             SNK_RAISE(bad_1, 55);
         }
         Base::init_(n);  SNK_CHECK_GC(56);
@@ -125,11 +125,11 @@ SNK_SMALL bool Quiet::exit_(BaseException*)
 }
 
 // L72: def __init__(self, n: int) -> None:
-void Within::init_(Int n)
+void Within::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 72, void);
 
-    this->extra = py::stored<Int>(this, n);  SNK_ROOTS(this, n, (py::shadow::ErasedWide) held);
+    this->extra = n;  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
     {
         auto&& held = py::make<Quiet>();  SNK_KEEP(held);
         SNK_WITH(held, 74, Quiet*) {
@@ -170,16 +170,13 @@ SNK_SMALL void D::init_()
 }
 
 // L110: def __init__(self, n: int) -> None:
-SNK_SMALL void Checked::init_(Int n)
+SNK_SMALL void Checked::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 110, void);
 
-    py::set_field(this, &Checked::n, &Checked::fields_set_, 0) = py::stored<Int>(this, n);
-            SNK_ROOTS(this, n, (str) value_1);
-    // L112: self.names = ["n" + str(n)]
-    str value_1 = py::format("n", n);  SNK_KEEP(value_1); SNK_CHECK_GC(112);
+    py::set_field(this, &Checked::n, &Checked::fields_set_, 0) = n;  SNK_ROOTS(this);
     py::set_field(this, &Checked::names, &Checked::fields_set_, 1) =
-            py::stored<list<str>>(this, list<str>{value_1});
+            py::stored<list<str>>(this, list<str>{py::format("n", n)});  SNK_GC();
     py::set_field(this, &Checked::tail, &Checked::fields_set_, 2) =
             py::stored<list<Int>>(this, list<Int>{n, n});
     check();  SNK_CHECK(114);
@@ -208,24 +205,23 @@ void Picky::check()
     // L123: if self.n % 3 == 0:
     //           raise Bad(self.n)
     SNK_REQUIRE(py::field_set_ok(this, &Checked::fields_set_, 0, "n"), 123);
-    if (py::get_field(this, &Checked::n, &Checked::fields_set_, 0, "n") % 3 == 0) {
+    if (py::mod64(py::get_field(this, &Checked::n, &Checked::fields_set_, 0, "n"), 3) == 0) {
         // L124: raise Bad(self.n)
         SNK_REQUIRE(py::field_set_ok(this, &Checked::fields_set_, 0, "n"), 124);
         Bad* bad_1 = py::init(py::make<Bad>(),
-                py::get_field(this, &Checked::n, &Checked::fields_set_, 0, "n"));  SNK_CHECK(124);
+                py::small(py::get_field(this, &Checked::n, &Checked::fields_set_, 0, "n")));
+                SNK_CHECK(124);
         SNK_RAISE(bad_1, 124);
     }
 }
 
 // L128: def __init__(self, n: int) -> None:
-SNK_SMALL void Lazy::init_(Int n)
+SNK_SMALL void Lazy::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 128, void);  SNK_ROOTS(this, n, (str) tmp_1);
+    SNK_DEF("__init__", 128, void);  SNK_ROOTS(this);
 
-    // L129: self.mine = [str(n)] * 3
-    str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(129);
-    this->mine = py::stored<list<str>>(this, list<str>{tmp_1} * 3);  SNK_DROP(tmp_1); SNK_GC();
-    if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
+    this->mine = py::stored<list<str>>(this, list<str>{py::to_str(Int(n))} * 3);  SNK_GC();
+    if (py::mod64(n, 2) == 0) {
         Checked::init_(n);  SNK_CHECK_GC(131);
     }
 }
@@ -246,78 +242,33 @@ SNK_SMALL str show(Base* b)
 }
 
 // L138: def churn(count: int) -> None:
-void churn(Int count)
+void churn(std::int64_t count)
 {
     SNK_DEF("churn", 138, void);
 
-    Int made = 0;
-    Int bad = 0;
-    list<Checked*> kept;
-            SNK_ROOTS(made, bad, kept, (Checked*) p, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) t, (Checked*) p_item_1);
+    std::int64_t made = 0;
+    std::int64_t bad = 0;
+    list<Checked*> kept;  SNK_ROOTS(kept, (Checked*) p, (Int) t, (Checked*) p_item_1);
     Checked* p;
-    // L142: for i in range(count):
-    //           try:
-    //               p: Checked = Picky(i)
-    //               if i % 5 == 0:
-    //                   p = Lazy(i)
-    //               made += 1
-    //               if i % 997 == 0:
-    //                   kept.append(p)
-    //           except Bad as e:
-    //               bad += e.code % 7
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = count;  SNK_KEEP(i_to_1);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(142);
+    for (std::int64_t i = 0; i < count; ) {  SNK_GC_POLL(142);
+        const std::int64_t i_end_1 = py::range_block_end(i, count, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             SNK_TRY {
                 // L144: p: Checked = Picky(i)
-                Picky* picky_1 = py::init_rooted(py::make<Picky>(), i_big_1);  SNK_CHECK(144);
+                Picky* picky_1 = py::init_rooted(py::make<Picky>(), i);  SNK_CHECK(144);
                 p = picky_1;  SNK_KEEP(p);
-                if (i_big_1 % 5 == 0) {
+                if (py::mod64(i, 5) == 0) {
                     // L146: p = Lazy(i)
-                    Lazy* lazy_1 = py::init_rooted(py::make<Lazy>(), i_big_1);  SNK_CHECK(146);
+                    Lazy* lazy_1 = py::init_rooted(py::make<Lazy>(), i);  SNK_CHECK(146);
                     p = lazy_1;  SNK_KEEP(p);
                 }
-                made += 1;  SNK_KEEP(made);
-                if (i_big_1 % 997 == 0) {
+                made += 1;
+                if (py::mod64(i, 997) == 0) {
                     kept.append(p);
                 }
             } SNK_EXCEPT(Bad, e) {
-                bad += e->code % 7;  SNK_KEEP(bad);
+                bad += (e->code % 7).value();
             } SNK_END_TRY
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(142);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                SNK_TRY {
-                    // L144: p: Checked = Picky(i)
-                    Picky* picky_2 = py::init_rooted(py::make<Picky>(), i);  SNK_CHECK(144);
-                    p = picky_2;  SNK_KEEP(p);
-                    if (Int(i) % 5 == 0) {
-                        // L146: p = Lazy(i)
-                        Lazy* lazy_2 = py::init_rooted(py::make<Lazy>(), i);  SNK_CHECK(146);
-                        p = lazy_2;  SNK_KEEP(p);
-                    }
-                    made += 1;  SNK_KEEP(made);
-                    if (Int(i) % 997 == 0) {
-                        kept.append(p);
-                    }
-                } SNK_EXCEPT(Bad, e) {
-                    bad += e->code % 7;  SNK_KEEP(bad);
-                } SNK_END_TRY
-            }
         }
     }
     Int t = 0;  SNK_KEEP(t);

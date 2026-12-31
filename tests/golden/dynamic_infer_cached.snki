@@ -24,4 +24,4 @@ def $info_Grid$_paths() -> CacheInfo: may allocate
 def $clear_Grid$_paths() -> None: noalloc
 def $init() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, KeyError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError; may allocate
-cpp-interface 6f2b851f5ba69b6a68a68ced44d1d04b
+cpp-interface 2e468b79a3cf1ec650b8f92d8d78c31e

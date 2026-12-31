@@ -10,6 +10,7 @@
 // a conditional expression, of a parameter, a field and an element, against itself and a constant.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module float_nan_branches;
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::float_nan_branches {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
+using py::Object, py::list, py::str;
 
 }  // namespace snk::float_nan_branches
 
@@ -49,7 +50,7 @@ void raises(double x);
 list<bool> answers(double x, double y);
 
 // L43: def steps(x: float) -> int:
-Int steps(double x);
+std::int64_t steps(double x);
 
 // L51: def main() -> None:
 void main();

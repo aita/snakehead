@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -82,10 +83,10 @@ export namespace snk::with_reraising_manager {
 Int boom(Int n);
 
 // L11: def a(x: int | str, n: int) -> str:
-str a(std::variant<Int, str> x, Int n);
+str a(std::variant<Int, str> x, std::int64_t n);
 
 // L21: def b(x: int | None, n: int) -> int:
-Int b(Optional<Int> x, Int n);
+Int b(Optional<Int> x, std::int64_t n);
 
 // L33: def logged(name: str) -> Iterator[str]:
 SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* logged(str name);

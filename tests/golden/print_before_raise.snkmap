@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file print_before_raise.cppm print_before_raise.py
-28 6 class X:
+29 6 class X:
 file print_before_raise.impl.cpp print_before_raise.py
 g 27
 33 7 def __init__(self, n: int) -> None:

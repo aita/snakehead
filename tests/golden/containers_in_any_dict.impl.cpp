@@ -31,7 +31,7 @@ using py::operator*;
 constexpr const char* snk_file_ = "containers_in_any_dict.py";
 
 // L12: def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
-SNK_SMALL Optional<std::pair<list<Int>, Int>> t(Int n, list<Int> xs)
+SNK_SMALL Optional<std::pair<list<Int>, Int>> t(std::int64_t n, list<Int> xs)
 {
     return n != 0 ? Optional<std::pair<list<Int>, Int>>{py::some, std::pair<list<Int>, Int>{xs, n}}
             : Optional<std::pair<list<Int>, Int>>{py::nothing};
@@ -39,8 +39,8 @@ SNK_SMALL Optional<std::pair<list<Int>, Int>> t(Int n, list<Int> xs)
 
 // L16: def f(n: int, xs: list[E], m: dict[int, E]) -> tuple[list[E], dict[int, E]] | list[tuple[E,
 //         ...]] | None:
-SNK_SMALL std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f(Int n,
-        list<E> xs, dict<Int, E> m)
+SNK_SMALL std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f(
+        std::int64_t n, list<E> xs, dict<Int, E> m)
 {
     SNK_DEF("f", 16,
             std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate>);

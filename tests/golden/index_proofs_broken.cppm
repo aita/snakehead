@@ -29,13 +29,13 @@ struct Popper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> xs{};
-    Int n{};
+    std::int64_t n{};
 
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
 
     // L10: def __init__(self, xs: list[int], n: int) -> None:
-    SNK_SMALL void init_(list<Int> xs, Int n);
+    SNK_SMALL void init_(list<Int> xs, std::int64_t n);
 
     // L14: def cut(self) -> None:
     SNK_SMALL void cut();
@@ -91,10 +91,10 @@ struct popping final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L53: def by(k: int, xs: list[int], p: Popper, f: Callable[[int], int]) -> int:
-Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f);
+Int by(std::int64_t k, list<Int> xs, Popper* p, fn<Int(Int)> f);
 
 // L196: def strs(k: int, s: str, n: int) -> str:
-str strs(Int k, str s, Int n);
+str strs(std::int64_t k, str s, Int n);
 
 // L217: def cut(i: int) -> int:
 struct cut_closure_0 {

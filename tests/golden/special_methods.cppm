@@ -8,6 +8,7 @@
 // < and the operators, with their in-place forms.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -125,10 +126,10 @@ struct Bag_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L67: def key(i: int) -> int:
-SNK_SMALL Int key(Int i);
+SNK_SMALL std::int64_t key(std::int64_t i);
 
 // L72: def val(i: int) -> int:
-SNK_SMALL Int val(Int i);
+SNK_SMALL std::int64_t val(std::int64_t i);
 
 // L77: def bag(b: Bag) -> Bag:
 SNK_SMALL Bag* bag(Bag* b);

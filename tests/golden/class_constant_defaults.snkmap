@@ -10,10 +10,9 @@ f 27 34 10 pick
 42 14 return xs[how]
 f 38 45 13 last
 48 16 def scale(self, n: float, by: float = RATIO, more: int = WHERE) -> float:
-53 17 return n * by + more
-f 49 56 16 scale
-59 24 w = Walk()
-68 25 print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b", "c"]), w.scale(3.0))
-75 26 print(Below().pick(["a", "b"]), Below.FIRST)
-f 60 78 1 <module>
-82 24 w = Walk()
+50 17 return n * by + more
+54 24 w = Walk()
+63 25 print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b", "c"]), w.scale(3.0))
+70 26 print(Below().pick(["a", "b"]), Below.FIRST)
+f 55 73 1 <module>
+77 24 w = Walk()

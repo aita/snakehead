@@ -28,9 +28,9 @@ using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "enum_many_members.py";
 
 // L94: def __init__(self, n: int) -> None:
-SNK_SMALL void P::init_(Int n)
+SNK_SMALL void P::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 walk::walk() {}
@@ -293,7 +293,7 @@ Int objs()
 {
     SNK_DEF("objs", 110, Int);
 
-    Int k = 0;
+    std::int64_t k = 0;
     {
         auto held = list<P*>{py::init(py::make<P>(), 0), py::init(py::make<P>(), 1),
                 py::init(py::make<P>(), 2), py::init(py::make<P>(), 3), py::init(py::make<P>(), 4),
@@ -314,11 +314,11 @@ Int objs()
                 py::init(py::make<P>(), 35), py::init(py::make<P>(), 36),
                 py::init(py::make<P>(), 37), py::init(py::make<P>(), 38),
                 py::init(py::make<P>(), 39)};
-        for (P* p : held) {  SNK_GC_WITH(k, held, p); SNK_POLL(112);
-            k = py::own::add<1>(k, p->n);
+        for (P* p : held) {  SNK_GC_WITH(held, p); SNK_POLL(112);
+            k += p->n;
         }
     }
-    return k;
+    return py::small(k);
 }
 
 // L125: def many() -> tuple[str, str, str, str, str, str, str, str, str, str, str, str, str, str,

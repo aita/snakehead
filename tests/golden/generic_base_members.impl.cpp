@@ -11,6 +11,7 @@
 // arguments of generic functions.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_base_members;
@@ -23,19 +24,19 @@ namespace py = snakehead;
 using py::Int, py::list, py::none, py::str;
 
 // L30: def set(self, item: int) -> int:
-SNK_SMALL Int IntBox::set(Int item)
+SNK_SMALL std::int64_t IntBox::set(std::int64_t item)
 {
-    this->item = py::stored<Int>(this, item);
-    Int size = this->size();
+    this->item = py::small(item);
+    std::int64_t size = this->size();
     return size;
 }
 
 // L35: def add(self, x: int) -> int:
-SNK_SMALL Int IntBox::add(Int x)
+SNK_SMALL std::int64_t IntBox::add(std::int64_t x)
 {
     list<Int> items = this->items;
-    items.append(x);
-    return py::len(items);
+    items.append(py::small(x));
+    return py::len(items).value();
 }
 
 // L42: def __init__(self) -> None:
@@ -63,8 +64,8 @@ Int held()
         IntBox* ib = py::narrow_object<IntBox, Box<Int>>(self_result);
                 SNK_KEEP(ib); SNK_CHECK_GC(103);
         // L104: return ib.set(9) + ib.item
-        Int set_1 = ib->set(9);
-        result = set_1 + ib->item;  SNK_KEEP(result);
+        std::int64_t set_1 = ib->set(9);
+        result = py::small(set_1) + ib->item;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
 }
@@ -74,13 +75,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<IntBox>) intbox_obj, (py::stack<Pair<str, double>>) pair_obj,
-            (py::stack<IntBox>) intbox_obj_1, (IntBox*) intbox_1, (Int) set_1, (Int) snk_u,
-            (Late*) late_1, (Below<Int>*) below_1, (Below<Int>*) tmp_1, (Int) snk_u_1,
-            (Below<str>*) below_2, (Below<str>*) tmp_2, (str) get_1, (Text*) text_1, (Text*) tmp_3,
-            (Text*) tmp_4, (Text*) tmp_5, (Text*) text_2, (Below<Int>*) below_3,
-            (Box<Int>*) self_result, (Below<Int>*) self_narrowed, (Int) get_3,
-            (Below<Int>*) below_4, (Box<Int>*) self_result_2, (Below<Int>*) self_narrowed_2,
-            (Below<Int>*) below_5, (Box<Int>*) self_result_3, (Below<Int>*) tmp_6, (Text*) text_3,
+            (py::stack<IntBox>) intbox_obj_1, (IntBox*) intbox_1, (Int) snk_u, (Late*) late_1,
+            (Below<Int>*) below_1, (Below<Int>*) tmp_1, (Int) snk_u_1, (Below<str>*) below_2,
+            (Below<str>*) tmp_2, (str) get_1, (Text*) text_1, (Text*) tmp_3, (Text*) tmp_4,
+            (Text*) tmp_5, (Text*) text_2, (Below<Int>*) below_3, (Box<Int>*) self_result,
+            (Below<Int>*) self_narrowed, (Int) get_3, (Below<Int>*) below_4,
+            (Box<Int>*) self_result_2, (Below<Int>*) self_narrowed_2, (Below<Int>*) below_5,
+            (Box<Int>*) self_result_3, (Below<Int>*) tmp_6, (Text*) text_3,
             (Box<str>*) self_result_4, (Text*) tmp_7, (Text*) tmp_8, (IntBox*) intbox_2,
             (Int) swap_in_1, (Pair<str, double>*) pair_1, (IntBox*) intbox_3, (IntBox*) intbox_4);
 
@@ -94,9 +95,9 @@ void snk_h_top()
     generic_base_members::b = py::stored_global<IntBox*>(intbox_1);
             SNK_DROP(intbox_1); SNK_CHECK(83);
     // L84: print(b.set(5), b.item, b.add(3), b.items)
-    Int set_1 = generic_base_members::b->set(5);  SNK_KEEP(set_1);
+    std::int64_t set_1 = generic_base_members::b->set(5);
     Int snk_u = generic_base_members::b->item;  SNK_KEEP(snk_u);
-    Int add_1 = generic_base_members::b->add(3);
+    std::int64_t add_1 = generic_base_members::b->add(3);
     py::print(set_1, snk_u, add_1, generic_base_members::b->items);  SNK_CHECK_GC(84);
     // L85: late = Late()
     Late* late_1 = py::init_rooted(py::make<Late>());  SNK_KEEP(late_1); SNK_CHECK_GC(85);

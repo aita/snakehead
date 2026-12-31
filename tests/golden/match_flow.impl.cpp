@@ -152,18 +152,18 @@ bool tokens::next(str& out)
 }
 
 // L37: def next_value(n: int) -> int:
-SNK_SMALL Int next_value(Int n)
+SNK_SMALL std::int64_t next_value(std::int64_t n)
 {
-    SNK_DEF("next_value", 37, Int);
+    SNK_DEF("next_value", 37, std::int64_t);
 
-    py::print("evaluating", n);  SNK_CHECK(38);
+    py::print("evaluating", n);
     return n * 10;
 }
 
 // L62: def guard_binds(n: int) -> int:
-SNK_SMALL Int guard_binds(Int n)
+SNK_SMALL std::int64_t guard_binds(std::int64_t n)
 {
-    Int k = -1;
+    std::int64_t k = -1;
     k = n;
     if (k > 100) {
         return 0;
@@ -172,20 +172,26 @@ SNK_SMALL Int guard_binds(Int n)
 }
 
 // L72: def evaluated_once(n: int) -> str:
-SNK_SMALL str evaluated_once(Int n)
+SNK_SMALL str evaluated_once(std::int64_t n)
 {
     SNK_DEF("evaluated_once", 72, str);
 
-    Int subject = match_flow::next_value(n);  SNK_CHECK(73);  SNK_ROOTS(subject, (str) value_1);
+    // L73: match next_value(n):
+    //          case 10:
+    //              return "ten"
+    //          case 20:
+    //              return "twenty"
+    //          case other:
+    //              return f"other {other}"
+    std::int64_t next_value_1 = match_flow::next_value(n);  SNK_CHECK(73);
+    std::int64_t subject = next_value_1;
     if (subject == 10) {
         return "ten";
     } else if (subject == 20) {
         return "twenty";
     } else {
-        Int other = subject;
-        // L79: return f"other {other}"
-        str value_1 = py::format("other ", other);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
-        return value_1;
+        std::int64_t other = subject;
+        return py::format("other ", other);
     }
 }
 

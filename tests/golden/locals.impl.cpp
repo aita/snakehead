@@ -29,14 +29,14 @@ using py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "locals.py";
 
 // L12: def __init__(self, value: int) -> None:
-SNK_SMALL void Node::init_(Int value)
+SNK_SMALL void Node::init_(std::int64_t value)
 {
-    this->value = py::stored<Int>(this, value);
+    this->value = value;
     this->next = nullptr;
 }
 
 // L17: def sign(x: int) -> str:
-SNK_SMALL str sign(Int x)
+SNK_SMALL str sign(std::int64_t x)
 {
     str word;
     if (x < 0) {
@@ -86,41 +86,18 @@ Int last_even(list<Int> xs)
 }
 
 // L46: def chain(n: int) -> Node:
-Node* chain(Int n)
+Node* chain(std::int64_t n)
 {
     SNK_DEF("chain", 46, Node*);
 
     Node* head = py::init(py::make<Node>(), 0);
     Node* cur = head;
-    // L49: for i in range(1, n):
-    //          nxt = Node(i)
-    //          cur.next = nxt
-    //          cur = nxt
-    Int i_from_1 = Int(1);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(head, cur, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(head, cur, i_range_1, i_big_1); SNK_POLL(49);
-            Node* nxt = py::init(py::make<Node>(), i_big_1);
+    for (std::int64_t i = 1; i < n; ) {  SNK_GC_WITH(head, cur); SNK_POLL(49);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(head, cur);
+            Node* nxt = py::init(py::make<Node>(), i);
             cur->next = nxt;
             cur = nxt;
-        }
-                SNK_GC_WITH(head);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(head, cur); SNK_POLL(49);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(head, cur);
-                Node* nxt = py::init(py::make<Node>(), i);
-                cur->next = nxt;
-                cur = nxt;
-            }
         }
     }
     return head;
@@ -133,14 +110,14 @@ Int total(Node* node)
 
     Int s = 0;
     while (node != none) {  SNK_GC_WITH(node, s); SNK_POLL(58);
-        s = py::own::add<1>(s, node->value);
+        s = py::own::add<1>(s, Int(node->value));
         node = node->next;
     }
     return s;
 }
 
 // L64: def first_value(node: Node | None) -> int:
-SNK_SMALL Int first_value(Node* node)
+SNK_SMALL std::int64_t first_value(Node* node)
 {
     if (node != none) {
         return node->value;
@@ -152,7 +129,7 @@ SNK_SMALL Int first_value(Node* node)
 void main()
 {
     SNK_DEF("main", 70, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) total_1, (Int) total_2, (Int) snk_u);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) total_1, (Int) total_2);
 
     py::print(locals::sign(-3), locals::sign(0), locals::sign(8));  SNK_CHECK_GC(71);
     auto held = locals::bounds(list<Int>{4, -2, 9, 0});  SNK_KEEP(held);
@@ -164,9 +141,9 @@ void main()
     Node* chain_1 = locals::chain(5);  SNK_CHECK(74);
     Int total_1 = locals::total(chain_1);  SNK_KEEP(total_1); SNK_CHECK(74);
     Int total_2 = locals::total(nullptr);  SNK_KEEP(total_2); SNK_CHECK(74);
-    Int snk_u = locals::first_value(nullptr);  SNK_KEEP(snk_u);
+    std::int64_t snk_u = locals::first_value(nullptr);
     Node* chain_2 = locals::chain(2);  SNK_CHECK(74);
-    Int snk_u_1 = locals::first_value(chain_2);
+    std::int64_t snk_u_1 = locals::first_value(chain_2);
     py::print(total_1, total_2, snk_u, snk_u_1);  SNK_CHECK_GC(74);
 }
 

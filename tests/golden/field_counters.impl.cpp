@@ -55,7 +55,7 @@ void Tally::step()
     this->longer += 257;
     this->shifted = py::lshift(this->shifted, Int(1));
     this->given += 1;
-    this->summed = py::stored<Int>(this, this->summed + 1);
+    this->summed = py::counted_to(this->summed + 1, "Tally.summed");
 }
 
 // L43: def reset(self) -> None:

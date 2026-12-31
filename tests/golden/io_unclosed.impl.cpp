@@ -60,28 +60,14 @@ SNK_SMALL void Log::add(bytes line)
 
 // L19: def many(n: int) -> int:
 // More files than a process may have open, each dropped: closed as the program goes on.
-Int many(Int n)
+std::int64_t many(std::int64_t n)
 {
-    SNK_DEF("many", 19, Int);
+    SNK_DEF("many", 19, std::int64_t);
 
-    Int total = 0;
-    // L22: for i in range(n):
-    //          f = open(path, "rb")
-    //          total += len(f.read(2))
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (::snk::io::BufferedReader*) f);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(22);
+    std::int64_t total = 0;  SNK_ROOTS((::snk::io::BufferedReader*) f);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(22);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L23: f = open(path, "rb")
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
@@ -96,29 +82,7 @@ Int many(Int n)
                     SNK_KEEP(f); SNK_CHECK(23);
             // L24: total += len(f.read(2))
             bytes read_1 = f->read(Optional<Int>{py::some, 2});  SNK_CHECK(24);
-            total = py::own::add<1>(total, py::len(read_1));  SNK_KEEP(total);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(22);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L23: f = open(path, "rb")
-                std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-                        ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                        ::snk::io::TextIOWrapper*> open_2 =
-                        ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
-                        std::in_place_index<2>, io_unclosed::path}, "rb", -1,
-                        Optional<str>{py::nothing}, Optional<str>{py::nothing},
-                        Optional<str>{py::nothing}, true);  SNK_CHECK(23);
-                ::snk::io::BufferedReader* f =
-                        py::overload_member<1>(open_2, "open", "BufferedReader",
-                        "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-                        SNK_KEEP(f); SNK_CHECK(23);
-                // L24: total += len(f.read(2))
-                bytes read_2 = f->read(Optional<Int>{py::some, 2});  SNK_CHECK(24);
-                total = py::own::add<1>(total, py::len(read_2));  SNK_KEEP(total);
-            }
+            total += py::len(read_1).value();
         }
     }
     return total;
@@ -143,7 +107,7 @@ void main()
     log->add(py::bytes_literal<"log\012">());  SNK_CHECK_GC(32);
     log->file->flush();  SNK_CHECK(33);
     // L34: print(many(3000))
-    Int many_1 = io_unclosed::many(3000);  SNK_CHECK(34);
+    std::int64_t many_1 = io_unclosed::many(3000);  SNK_CHECK(34);
     py::print(many_1);  SNK_CHECK_GC(34);
     // L35: with open(path, "rb") as f:
     //          print(f.read())

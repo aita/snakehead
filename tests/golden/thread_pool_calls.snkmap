@@ -2241,10 +2241,10 @@ file concurrent.futures.impl.cpp ../../stdlib/concurrent/futures/__init__.py
 38 8 from ._base import (ALL_COMPLETED, FIRST_COMPLETED, FIRST_EXCEPTION, BrokenExecutor, CancelledError, Future,
 file thread_pool_calls.cppm thread_pool_calls.py
 0 89 main()
-62 34 class Pooled:
-98 53 print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda: len(table)).result())
-105 54 print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
-147 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
+63 34 class Pooled:
+99 53 print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda: len(table)).result())
+106 54 print(list(ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
+148 85 left.submit(note, "left", i).add_done_callback(lambda f: print("left", f.done()))
 file thread_pool_calls.impl.cpp thread_pool_calls.py
 0 89 main()
 39 35 def __init__(self, k: int) -> None:

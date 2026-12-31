@@ -31,9 +31,9 @@ str N::format_(str)
 }
 
 // L10: def __init__(self, k: int) -> None:
-void N::init_(Int k)
+void N::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L13: def __str__(self) -> str:
@@ -133,7 +133,7 @@ SNK_SMALL Int text()
         str s = py::format(_format_1);  SNK_KEEP(s); SNK_GC();
         // L41: return cur.k + len(s)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_code::cur, "k"), 41);
-        return py::not_none(global_narrowed_code::cur)->k + py::len(s);
+        return py::small(py::not_none(global_narrowed_code::cur)->k + py::len(s).value());
     }
     return 0;
 }
@@ -148,7 +148,7 @@ SNK_SMALL Int prop()
         Int t = global_narrowed_code::cur->p();
         // L50: return cur.k + t
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_code::cur, "k"), 50);
-        return py::not_none(global_narrowed_code::cur)->k + t;
+        return py::small(py::not_none(global_narrowed_code::cur)->k) + t;
     }
     return 0;
 }
@@ -163,7 +163,7 @@ SNK_SMALL Int same()
         // L58: return cur.p + cur.k
         Int p_1 = global_narrowed_code::cur->p();
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_code::cur, "k"), 58);
-        return p_1 + py::not_none(global_narrowed_code::cur)->k;
+        return p_1 + py::small(py::not_none(global_narrowed_code::cur)->k);
     }
     return 0;
 }

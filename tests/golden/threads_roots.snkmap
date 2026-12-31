@@ -248,12 +248,12 @@ l 769 773
 803 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_roots.cppm threads_roots.py
 0 211 main()
-36 10 class Node:
-48 15 class Box:
-60 38 class Base:
-71 43 class Waits(Base):
-81 49 class Spins(Base):
-102 83 class Above(Waits):
+37 10 class Node:
+49 15 class Box:
+61 38 class Base:
+72 43 class Waits(Base):
+82 49 class Spins(Base):
+103 83 class Above(Waits):
 file threads_roots.impl.cpp threads_roots.py
 0 211 main()
 35 11 def __init__(self, v: int) -> None:
@@ -301,126 +301,126 @@ f 110 116 72 __bool__
 f 120 126 77 __contains__
 129 27 def make(n: int, base: int) -> list[Node]:
 133 28 return [Node(base + i) for i in range(n)]
-f 130 160 27 make
-163 31 def total(xs: list[Node]) -> int:
-167 32 t = 0
-168 33 for x in xs:
-170 34 t += x.v
-172 35 return t
-f 164 173 31 total
-176 88 def fill() -> None:
-181 89 BOX.held = make(200, 7)
-f 177 184 88 fill
-188 92 def by_acquire() -> list[Node]:
-192 94 xs = BOX.held
-193 95 BOX.held = EMPTY
-196 96 GATE.acquire()
-197 97 GATE.release()
-198 98 return xs
-f 189 199 92 by_acquire
-202 101 def by_method(b: Base) -> list[Node]:
-206 102 xs = BOX.held
-207 103 BOX.held = EMPTY
-210 104 b.wait()
-211 105 return xs
-f 203 212 101 by_method
-215 108 def by_property(s: Spins) -> list[Node]:
-219 109 xs = BOX.held
-220 110 BOX.held = EMPTY
-224 111 return xs if s.done else EMPTY
-f 216 226 108 by_property
-229 114 def by_index(s: Spins) -> list[Node]:
-233 115 xs = BOX.held
-234 116 BOX.held = EMPTY
-237 117 n = s[3]
-238 118 return xs if n == 3 else EMPTY
-f 230 239 114 by_index
-242 121 def by_truth(s: Spins) -> list[Node]:
-246 122 xs = BOX.held
-247 123 BOX.held = EMPTY
-251 124 return xs if s else EMPTY
-f 243 253 121 by_truth
-256 127 def by_contains(s: Spins) -> list[Node]:
-260 128 xs = BOX.held
-261 129 BOX.held = EMPTY
-265 130 return xs if 5 in s else EMPTY
-f 257 267 127 by_contains
-270 133 def by_join(t: Thread) -> list[Node]:
-274 134 xs = BOX.held
-275 135 BOX.held = EMPTY
-278 136 t.join()
-279 137 return xs
-f 271 280 133 by_join
-283 140 def by_with() -> list[Node]:
-287 141 xs = BOX.held
-288 142 BOX.held = EMPTY
-292 143 with GATE:
-l 294 295
-298 145 with AGAIN:
-l 300 301
-304 147 return xs
-f 284 305 140 by_with
-309 150 def churn(n: int) -> None:
-315 152 b = Box()
-316 153 SHARED.append(b)
-319 154 for i in range(n):
-333 155 b.held = make(200, i)
-348 156 SHARED.clear()
-f 310 349 150 churn
-353 162 def held_up(started: Event, n: int) -> None:
-357 164 with GATE:
-360 165 started.set()
-361 166 churn(n)
-l 359 362
-364 164 with GATE:
-f 354 365 162 held_up
-368 169 def main() -> None:
-381 170 want = total(make(200, 7))
-383 171 waits = Waits()
-384 172 spins = Spins()
-385 173 above = Above()
-386 174 bad: list[str] = []
-387 175 for r in range(2):
-390 176 for which in range(10):
-393 177 fill()
-394 178 started = Event()
-398 179 t = Thread(target=held_up, args=(started, ROUNDS))
-405 180 t.start()
-406 181 started.wait()
-409 182 if which == 0:
-410 183 xs = by_acquire()
-411 184 elif which == 1:
-412 185 xs = by_method(waits)
-413 186 elif which == 2:
-414 187 xs = by_method(spins)
-415 188 elif which == 3:
-416 189 xs = by_method(above)
-417 190 elif which == 4:
-418 191 xs = by_property(spins)
-419 192 elif which == 5:
-420 193 xs = by_index(spins)
-421 194 elif which == 6:
-422 195 xs = by_truth(spins)
-423 196 elif which == 7:
-424 197 xs = by_contains(spins)
-425 198 elif which == 8:
-426 199 xs = by_join(t)
-428 201 xs = by_with()
-430 202 ys = make(200, 1000)
-431 203 got = total(xs)
-433 204 if got != want or len(ys) != 200:
-435 205 bad.append(f"round {r}, {which}: {got} for {want}")
-440 206 t.join()
-446 207 print(bad)
-f 369 447 169 main
-450 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-456 20 GATE = Lock()
-459 21 AGAIN = RLock()
-462 22 ROUNDS = 12
-464 23 BOX = Box()
-467 24 EMPTY: list[Node] = []
-470 159 SHARED: list[Box] = []
-f 451 471 1 <module>
-475 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-492 169 def main() -> None:
-497 211 main()
+f 130 141 27 make
+144 31 def total(xs: list[Node]) -> int:
+148 32 t = 0
+149 33 for x in xs:
+151 34 t += x.v
+153 35 return t
+f 145 154 31 total
+157 88 def fill() -> None:
+162 89 BOX.held = make(200, 7)
+f 158 165 88 fill
+169 92 def by_acquire() -> list[Node]:
+173 94 xs = BOX.held
+174 95 BOX.held = EMPTY
+177 96 GATE.acquire()
+178 97 GATE.release()
+179 98 return xs
+f 170 180 92 by_acquire
+183 101 def by_method(b: Base) -> list[Node]:
+187 102 xs = BOX.held
+188 103 BOX.held = EMPTY
+191 104 b.wait()
+192 105 return xs
+f 184 193 101 by_method
+196 108 def by_property(s: Spins) -> list[Node]:
+200 109 xs = BOX.held
+201 110 BOX.held = EMPTY
+205 111 return xs if s.done else EMPTY
+f 197 207 108 by_property
+210 114 def by_index(s: Spins) -> list[Node]:
+214 115 xs = BOX.held
+215 116 BOX.held = EMPTY
+218 117 n = s[3]
+219 118 return xs if n == 3 else EMPTY
+f 211 220 114 by_index
+223 121 def by_truth(s: Spins) -> list[Node]:
+227 122 xs = BOX.held
+228 123 BOX.held = EMPTY
+232 124 return xs if s else EMPTY
+f 224 234 121 by_truth
+237 127 def by_contains(s: Spins) -> list[Node]:
+241 128 xs = BOX.held
+242 129 BOX.held = EMPTY
+246 130 return xs if 5 in s else EMPTY
+f 238 248 127 by_contains
+251 133 def by_join(t: Thread) -> list[Node]:
+255 134 xs = BOX.held
+256 135 BOX.held = EMPTY
+259 136 t.join()
+260 137 return xs
+f 252 261 133 by_join
+264 140 def by_with() -> list[Node]:
+268 141 xs = BOX.held
+269 142 BOX.held = EMPTY
+273 143 with GATE:
+l 275 276
+279 145 with AGAIN:
+l 281 282
+285 147 return xs
+f 265 286 140 by_with
+290 150 def churn(n: int) -> None:
+296 152 b = Box()
+297 153 SHARED.append(b)
+300 154 for i in range(n):
+314 155 b.held = make(200, i)
+329 156 SHARED.clear()
+f 291 330 150 churn
+334 162 def held_up(started: Event, n: int) -> None:
+338 164 with GATE:
+341 165 started.set()
+342 166 churn(n)
+l 340 343
+345 164 with GATE:
+f 335 346 162 held_up
+349 169 def main() -> None:
+362 170 want = total(make(200, 7))
+364 171 waits = Waits()
+365 172 spins = Spins()
+366 173 above = Above()
+367 174 bad: list[str] = []
+368 175 for r in range(2):
+371 176 for which in range(10):
+374 177 fill()
+375 178 started = Event()
+379 179 t = Thread(target=held_up, args=(started, ROUNDS))
+386 180 t.start()
+387 181 started.wait()
+390 182 if which == 0:
+391 183 xs = by_acquire()
+392 184 elif which == 1:
+393 185 xs = by_method(waits)
+394 186 elif which == 2:
+395 187 xs = by_method(spins)
+396 188 elif which == 3:
+397 189 xs = by_method(above)
+398 190 elif which == 4:
+399 191 xs = by_property(spins)
+400 192 elif which == 5:
+401 193 xs = by_index(spins)
+402 194 elif which == 6:
+403 195 xs = by_truth(spins)
+404 196 elif which == 7:
+405 197 xs = by_contains(spins)
+406 198 elif which == 8:
+407 199 xs = by_join(t)
+409 201 xs = by_with()
+411 202 ys = make(200, 1000)
+412 203 got = total(xs)
+414 204 if got != want or len(ys) != 200:
+416 205 bad.append(f"round {r}, {which}: {got} for {want}")
+421 206 t.join()
+427 207 print(bad)
+f 350 428 169 main
+431 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
+437 20 GATE = Lock()
+440 21 AGAIN = RLock()
+443 22 ROUNDS = 12
+445 23 BOX = Box()
+448 24 EMPTY: list[Node] = []
+451 159 SHARED: list[Box] = []
+f 432 452 1 <module>
+456 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
+473 169 def main() -> None:
+478 211 main()

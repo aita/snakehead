@@ -10,6 +10,7 @@
 // whose __post_init__ may raise. The last line indexes past the cells of a grid (IndexError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module two_phase;
@@ -41,15 +42,15 @@ struct BadSize : Exception {
 struct Grid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int w{};
-    Int h{};
+    std::int64_t w{};
+    std::int64_t h{};
     list<Int> cells{};
 
     // L15: def __init__(self, w: int, h: int) -> None:
-    void init_(Int w, Int h);
+    void init_(std::int64_t w, std::int64_t h);
 
     // L22: def area(self) -> int:
-    SNK_SMALL Int area();
+    SNK_SMALL std::int64_t area();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -62,7 +63,7 @@ struct LabelledGrid : Grid {
     str title{};
 
     // L27: def __init__(self, label: str, side: int) -> None:
-    SNK_SMALL void init_(str label, Int side);
+    SNK_SMALL void init_(str label, std::int64_t side);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,10 +73,10 @@ struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int sides{};
+    std::int64_t sides{};
 
     // L34: def __init__(self, name: str, sides: int) -> None:
-    SNK_SMALL void init_(str name, Int sides);
+    SNK_SMALL void init_(str name, std::int64_t sides);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -96,10 +97,10 @@ struct Square : Shape {
 struct Polygon : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int extra{};
+    std::int64_t extra{};
 
     // L46: def __init__(self, sides: int) -> None:
-    SNK_SMALL void init_(Int sides);
+    SNK_SMALL void init_(std::int64_t sides);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -128,7 +129,7 @@ struct Range : Object {
 };
 
 // L61: def make_grid(n: int) -> int:
-SNK_SMALL Int make_grid(Int n);
+SNK_SMALL std::int64_t make_grid(std::int64_t n);
 
 // L66: def main() -> None:
 void main();

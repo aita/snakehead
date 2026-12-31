@@ -8,6 +8,7 @@
 // this module is still initialising; a variable that shapes_b's function reads when called.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module shapes_b.cycle_;
@@ -28,7 +29,7 @@ Int Shape::area()
 }
 
 // L17: def make_square(n: int) -> shapes_b.Square:
-SNK_SMALL ::snk::shapes_b::Square* make_square(Int n)
+SNK_SMALL ::snk::shapes_b::Square* make_square(std::int64_t n)
 {
     SNK_DEF("make_square", 17, ::snk::shapes_b::Square*);
 

@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -45,7 +46,7 @@ SNK_SMALL Iterator<str>* Seen::snk_u_ZuZuiter_Zu()
 }
 
 // L16: def nothing(x: dict[int, None], k: int) -> None:
-SNK_SMALL void nothing(dict<Int, py::NoneType> x, Int k)
+SNK_SMALL void nothing(dict<Int, py::NoneType> x, std::int64_t k)
 {
     SNK_DEF("nothing", 16, void);
 

@@ -21,9 +21,9 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "print_in_turn_kept.py";
 
 // L3: def __init__(self, n: int) -> None:
-SNK_SMALL void R::init_(Int n)
+SNK_SMALL void R::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L6: def __repr__(self) -> str:
@@ -38,21 +38,21 @@ str R::repr_()
     }
     list<list<Int>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
     // L8: return "R" + str(self.n + len(junk))
-    str value_1 = py::format("R", this->n + py::len(junk));
+    str value_1 = py::format("R", this->n + py::len(junk).value());
             SNK_KEEP(value_1); SNK_DROP(junk); SNK_CHECK_GC(8);
     return value_1;
 }
 
 // L11: def mk(n: int) -> list[R]:
-list<R*> mk(Int n)
+list<R*> mk(std::int64_t n)
 {
     SNK_DEF("mk", 11, list<R*>);
 
     list<R*> comp;
-    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(n, comp); SNK_POLL(12);
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(comp); SNK_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(n, comp);
-            comp.append(py::init(py::make<R>(), n + py::small(i)));
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
+            comp.append(py::init(py::make<R>(), n + i));
         }
     }
     return comp;
@@ -69,16 +69,13 @@ void main()
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L17: print(mk(i), mk(i + 10), mk(i + 20))
-            list<R*> held17 = print_in_turn_kept::mk(py::small(i));
-                    SNK_KEEP(held17); SNK_CHECK(17);
-            list<R*> held17_2 = print_in_turn_kept::mk(py::small(i + 10));
-                    SNK_KEEP(held17_2); SNK_CHECK(17);
-            list<R*> held17_3 = print_in_turn_kept::mk(py::small(i + 20));
-                    SNK_KEEP(held17_3); SNK_CHECK(17);
+            list<R*> held17 = print_in_turn_kept::mk(i);  SNK_KEEP(held17); SNK_CHECK(17);
+            list<R*> held17_2 = print_in_turn_kept::mk(i + 10);  SNK_KEEP(held17_2); SNK_CHECK(17);
+            list<R*> held17_3 = print_in_turn_kept::mk(i + 20);  SNK_KEEP(held17_3); SNK_CHECK(17);
             py::print_in_turn(held17, held17_2, held17_3);
                     SNK_DROP(held17, held17_2, held17_3); SNK_CHECK(17);
-            list<R*> a = print_in_turn_kept::mk(py::small(i));  SNK_KEEP(a); SNK_CHECK(18);
-            list<R*> b = print_in_turn_kept::mk(py::small(i + 5));  SNK_KEEP(b); SNK_CHECK(19);
+            list<R*> a = print_in_turn_kept::mk(i);  SNK_KEEP(a); SNK_CHECK(18);
+            list<R*> b = print_in_turn_kept::mk(i + 5);  SNK_KEEP(b); SNK_CHECK(19);
             py::print_in_turn(a, b);  SNK_DROP(a, b); SNK_CHECK(20);
         }
     }

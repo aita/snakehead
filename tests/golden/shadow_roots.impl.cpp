@@ -258,62 +258,36 @@ bool pairs::next(std::pair<str, list<Int>>& out)
 }
 
 // L13: def churn(n: int) -> int:
-Int churn(Int n)
+std::int64_t churn(std::int64_t n)
 {
-    SNK_DEF("churn", 13, Int);
+    SNK_DEF("churn", 13, std::int64_t);
 
-    Int t = 0;
-    // L15: for i in range(n):
-    //          xs = [str(i)] * 20
-    //          t += len(xs)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
-            // L16: xs = [str(i)] * 20
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(16);
-            list<str> xs = list<str>{tmp_1} * 20;  SNK_DROP(tmp_1);
-            t = py::own::add<1>(t, py::len(xs));  SNK_KEEP(t);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(15);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                list<str> xs = list<str>{py::to_str(Int(i))} * 20;
-                t = py::own::add<1>(t, py::len(xs));  SNK_KEEP(t);
-            }
+    std::int64_t t = 0;
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(15);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            list<str> xs = list<str>{py::to_str(Int(i))} * 20;
+            t += py::len(xs).value();
         }
     }
     return t;
 }
 
 // L58: def inner(i: int) -> int:
-Int inner(Int i)
+Int inner(std::int64_t i)
 {
     SNK_DEF("inner", 58, Int);
 
-    Int result = 0;  SNK_ROOTS(i, result, (str) value_1, (Boom*) boom_1, (Int) churn_1);
+    Int result = 0;  SNK_ROOTS(result, (Boom*) boom_1);
     SNK_TRY {
         // L60: raise Boom("inner" + str(i))
-        str value_1 = py::format("inner", i);  SNK_KEEP(value_1); SNK_CHECK_GC(60);
-        Boom* boom_1 = py::init_rooted(py::make<Boom>(), value_1);
-                SNK_KEEP(boom_1); SNK_DROP(value_1); SNK_CHECK_GC(60);
+        Boom* boom_1 = py::init_rooted(py::make<Boom>(), py::format("inner", i));
+                SNK_KEEP(boom_1); SNK_CHECK_GC(60);
         SNK_RAISE(boom_1, 60);
     } SNK_EXCEPT(Boom, e) {
         // L62: return churn(3) + len(e.tag)
-        Int churn_1 = shadow_roots::churn(3);  SNK_KEEP(churn_1); SNK_CHECK_GC(62);
-        result = churn_1 + py::len(e->tag);  SNK_KEEP(result);
+        std::int64_t churn_1 = shadow_roots::churn(3);  SNK_CHECK_GC(62);
+        result = py::small(churn_1 + py::len(e->tag).value());  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -332,7 +306,7 @@ SNK_SMALL Int both(list<Int> a, list<Int> b)
 }
 
 // L69: def made(i: int) -> list[int]:
-SNK_SMALL list<Int> made(Int i)
+SNK_SMALL list<Int> made(std::int64_t i)
 {
     SNK_DEF("made", 69, list<Int>);
 
@@ -420,10 +394,10 @@ Int withs()
                 SNK_WITH(held, 96, list<str> more) {
                             SNK_KEEP(more);
                     // L97: total += churn(2) + len(more[2])
-                    Int churn_2 = shadow_roots::churn(2);  SNK_CHECK(97);
+                    std::int64_t churn_2 = shadow_roots::churn(2);  SNK_CHECK(97);
                     str item_2{};
                     SNK_REQUIRE(more.item(2, item_2), 97);
-                    total += churn_2 + py::len(item_2);  SNK_KEEP(total);
+                    total += churn_2 + py::len(item_2).value();  SNK_KEEP(total);
                 } SNK_END_WITH
             }
                     SNK_PASS();
@@ -438,7 +412,7 @@ Int excepts()
 {
     SNK_DEF("excepts", 102, Int);
 
-    Int total = 0;  SNK_ROOTS(total, (str) value_1, (Int) churn_1);
+    Int total = 0;  SNK_ROOTS(total, (str) value_1);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(104);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -450,16 +424,16 @@ Int excepts()
                 SNK_RAISE(boom_1, 106);
             } SNK_EXCEPT(Boom, e) {
                 // L108: total += inner(i)
-                Int inner_1 = shadow_roots::inner(py::small(i));  SNK_CHECK(108);
+                Int inner_1 = shadow_roots::inner(i);  SNK_CHECK(108);
                 total += inner_1;  SNK_KEEP(total);
                 SNK_TRY {
                     // L110: raise ValueError("v" + str(i))
                     SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("v", i))), 110);
                 } SNK_EXCEPT(ValueError, v) {
                     // L112: total += churn(2) + len(str(v))
-                    Int churn_1 = shadow_roots::churn(2);  SNK_KEEP(churn_1); SNK_CHECK(112);
+                    std::int64_t churn_1 = shadow_roots::churn(2);  SNK_CHECK(112);
                     str tmp_1 = py::exception_str(v);  SNK_CHECK(112);
-                    total += churn_1 + py::len(tmp_1);  SNK_KEEP(total);
+                    total += churn_1 + py::len(tmp_1).value();  SNK_KEEP(total);
                 } SNK_FINALLY {
                     // L114: total += churn(1)
                     Int churn_2 = shadow_roots::churn(1);  SNK_CHECK(114);
@@ -483,12 +457,12 @@ Int calls()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L122: total += both([i, i, i], made(i))
             list<Int> a = list<Int>{i, i, i};  SNK_KEEP(a);
-            list<Int> made_1 = shadow_roots::made(py::small(i));  SNK_CHECK(122);
+            list<Int> made_1 = shadow_roots::made(i);  SNK_CHECK(122);
             Int both_1 = shadow_roots::both(a, made_1);  SNK_CHECK(122);
             total = py::own::add<1>(total, both_1);  SNK_KEEP(total);
             // L123: total += both(made(i), made(i + 1))
-            list<Int> made_2 = shadow_roots::made(py::small(i));  SNK_KEEP(made_2); SNK_CHECK(123);
-            list<Int> made_3 = shadow_roots::made(py::small(i + 1));  SNK_CHECK(123);
+            list<Int> made_2 = shadow_roots::made(i);  SNK_KEEP(made_2); SNK_CHECK(123);
+            list<Int> made_3 = shadow_roots::made(i + 1);  SNK_CHECK(123);
             Int both_2 = shadow_roots::both(made_2, made_3);  SNK_DROP(made_2); SNK_CHECK(123);
             total = py::own::add<1>(total, both_2);  SNK_KEEP(total);
             // L124: total += len(str(i) + textwrap.indent("a\nb", "> " + str(i)))
@@ -502,15 +476,15 @@ Int calls()
 }
 
 // L128: def big(i: int) -> int:
-SNK_SMALL Int big(Int i)
+SNK_SMALL Int big(std::int64_t i)
 {
-    SNK_DEF("big", 128, Int);  SNK_ROOTS(i);
+    SNK_DEF("big", 128, Int);
 
     shadow_roots::churn(1);  SNK_CHECK_GC(129);
     return (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {971519961u, 1061846039u, 981399809u, 2022032u}}; return py::bigint::constant_int(k);
-            }()) + i;
+            }()) + py::small(i);
 }
 
 // L133: def bigints() -> int:
@@ -527,7 +501,7 @@ Int bigints()
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                     &py::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
                     return py::bigint::constant_int(k); }()) + py::small(i);  SNK_KEEP(x);
-            Int y = shadow_roots::big(py::small(i));  SNK_KEEP(y); SNK_CHECK(137);
+            Int y = shadow_roots::big(i);  SNK_KEEP(y); SNK_CHECK(137);
             shadow_roots::churn(2);  SNK_CHECK(138);
             // L139: total += (x * y) % 1000003 + len(str(x)) + len(str(y))
             str tmp_1 = py::to_str(x);  SNK_CHECK(139);
@@ -541,79 +515,32 @@ Int bigints()
 }
 
 // L143: def dead(n: int, first: Resource) -> int:
-Int dead(Int n, Resource* first)
+Int dead(std::int64_t n, Resource* first)
 {
     SNK_DEF("dead", 143, Int);
 
     Int total = py::len(first->name);
-            SNK_ROOTS(n, total, (list<Int>) before, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) a, (list<Int>) b,
-                    (list<Int>) c);
+            SNK_ROOTS(total, (list<Int>) before, (list<Int>) a, (list<Int>) b, (list<Int>) c);
     list<Int> before = shadow_roots::made(n);  SNK_KEEP(before); SNK_CHECK_GC(146);
     total += py::len(before);  SNK_KEEP(total);
-    // L148: for i in range(n):
-    //           a = made(i)
-    //           if i % 3 == 0:
-    //               total += len(a)
-    //               continue
-    //           b = a
-    //           a = made(i + 1)
-    //           total += both(a, b)
-    //           churn(1)
-    //           c = b if i % 2 == 0 else a
-    //           total += churn(1) + len(c)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(148);
-            list<Int> a = shadow_roots::made(i_big_1);  SNK_KEEP(a); SNK_CHECK(149);
-            if (i_big_1 % 3 == 0) {
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(148);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            list<Int> a = shadow_roots::made(i);  SNK_KEEP(a); SNK_CHECK(149);
+            if (py::mod64(i, 3) == 0) {
                 total += py::len(a);  SNK_KEEP(total);
                 continue;
             }
             list<Int> b = a;  SNK_KEEP(b);
-            a = shadow_roots::made(i_big_1 + 1);  SNK_KEEP(a); SNK_CHECK(154);
+            a = shadow_roots::made(i + 1);  SNK_KEEP(a); SNK_CHECK(154);
             // L155: total += both(a, b)
             Int both_1 = shadow_roots::both(a, b);  SNK_CHECK(155);
             total += both_1;  SNK_KEEP(total);
             shadow_roots::churn(1);  SNK_CHECK(156);
-            list<Int> c = static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) == 0 ? b : a;
-                    SNK_KEEP(c); SNK_DROP(a, b);
+            list<Int> c = py::mod64(i, 2) == 0 ? b : a;  SNK_KEEP(c); SNK_DROP(a, b);
             // L158: total += churn(1) + len(c)
-            Int churn_1 = shadow_roots::churn(1);  SNK_CHECK(158);
-            total += churn_1 + py::len(c);  SNK_KEEP(total); SNK_DROP(c);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(148);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                list<Int> a = shadow_roots::made(i);  SNK_KEEP(a); SNK_CHECK(149);
-                if (Int(i) % 3 == 0) {
-                    total += py::len(a);  SNK_KEEP(total);
-                    continue;
-                }
-                list<Int> b = a;  SNK_KEEP(b);
-                a = shadow_roots::made(Int(i) + 1);  SNK_KEEP(a); SNK_CHECK(154);
-                // L155: total += both(a, b)
-                Int both_2 = shadow_roots::both(a, b);  SNK_CHECK(155);
-                total += both_2;  SNK_KEEP(total);
-                shadow_roots::churn(1);  SNK_CHECK(156);
-                list<Int> c = static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) == 0
-                        ? b : a;  SNK_KEEP(c); SNK_DROP(a, b);
-                // L158: total += churn(1) + len(c)
-                Int churn_2 = shadow_roots::churn(1);  SNK_CHECK(158);
-                total += churn_2 + py::len(c);  SNK_KEEP(total); SNK_DROP(c);
-            }
+            std::int64_t churn_1 = shadow_roots::churn(1);  SNK_CHECK(158);
+            total += churn_1 + py::len(c).value();  SNK_KEEP(total); SNK_DROP(c);
         }
     }
     before = shadow_roots::made(2);  SNK_KEEP(before); SNK_CHECK(159);
@@ -635,7 +562,7 @@ str nested(Quiet* q, Mgr* m, bool flag)
     }
     SNK_WITH(m, 194, Res* r) {
                 SNK_KEEP(r);
-        shadow_roots::churn(py::small(20 + t));  SNK_CHECK_GC(195);
+        shadow_roots::churn(20 + t);  SNK_CHECK_GC(195);
         result = r->name;  SNK_KEEP(result);
     } SNK_END_WITH  SNK_PASS();
     return result;
@@ -687,15 +614,13 @@ str replaced()
 }
 
 // L241: def fresh(k: int) -> list[str]:
-list<str> fresh(Int k)
+list<str> fresh(std::int64_t k)
 {
     SNK_DEF("fresh", 241, list<str>);
 
-    list<str> comp;  SNK_ROOTS(k, comp);
+    list<str> comp;  SNK_ROOTS(comp);
     for (std::int64_t i = 0; i < 6; i++) {  SNK_GC();
-        // L242: ["item" + str(k + i) for i in range(6)]
-        str value_1 = py::format("item", k + py::small(i));  SNK_CHECK(242);
-        comp.append(value_1);
+        comp.append(py::format("item", k + i));
     }
     return comp;
 }
@@ -840,7 +765,7 @@ Int mapping()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L301: {"a" + str(i): fresh(i) for i in range(4)}
             str snk_u = py::format("a", i);  SNK_KEEP(snk_u);
-            list<str> fresh_1 = shadow_roots::fresh(py::small(i));  SNK_CHECK(301);
+            list<str> fresh_1 = shadow_roots::fresh(i);  SNK_CHECK(301);
             comp.set(snk_u, fresh_1);  SNK_DROP(snk_u);
         }
     }

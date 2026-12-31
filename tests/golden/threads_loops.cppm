@@ -88,10 +88,10 @@ inline State* s{};
 list<Item*> items(Int k);
 
 // L45: def churn(k: int) -> int:
-Int churn(Int k);
+std::int64_t churn(std::int64_t k);
 
 // L54: def check(x: Item) -> int:
-SNK_SMALL Int check(Item* x);
+SNK_SMALL std::int64_t check(Item* x);
 
 // L59: def replaces(rounds: int) -> None:
 void replaces(Int rounds);
@@ -100,7 +100,7 @@ void replaces(Int rounds);
 void reads(Int rounds, list<Int> out_);
 
 // L93: def own() -> int:
-Int own();
+std::int64_t own();
 
 // L105: def main() -> None:
 void main();

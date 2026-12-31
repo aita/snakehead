@@ -28,13 +28,13 @@ using py::BaseException, py::IndexError, py::Int, py::KeyError, py::Optional, py
 constexpr const char* snk_file_ = "std_traceback_frames.py";
 
 // L22: def __init__(self, n: int) -> None:
-SNK_SMALL void Box::init_(Int n)
+SNK_SMALL void Box::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L25: def get(self, i: int) -> int:
-SNK_SMALL Int Box::get(Int i)
+SNK_SMALL Int Box::get(std::int64_t i)
 {
     SNK_DEF("get", 25, Int);
 
@@ -42,11 +42,11 @@ SNK_SMALL Int Box::get(Int i)
     // L27: return xs[i] + self.n
     Int item_1{};
     SNK_REQUIRE(xs.item(i, item_1), 27);
-    return item_1 + this->n;
+    return item_1 + py::small(this->n);
 }
 
 // L29: def twice(self, i: int) -> int:
-SNK_SMALL Int Box::twice(Int i)
+SNK_SMALL Int Box::twice(std::int64_t i)
 {
     SNK_DEF("twice", 29, Int);  SNK_ROOTS(this, (Int) get_1);
 
@@ -87,7 +87,7 @@ list<str> names(BaseException* e)
 }
 
 // L33: def fails(k: int) -> bool:
-bool fails(Int k)
+bool fails(std::int64_t k)
 {
     SNK_DEF("fails", 33, bool);
 
@@ -99,7 +99,7 @@ bool fails(Int k)
 }
 
 // L39: def cleanup(k: int) -> int:
-Int cleanup(Int k)
+Int cleanup(std::int64_t k)
 {
     SNK_DEF("cleanup", 39, Int);
 
@@ -107,10 +107,10 @@ Int cleanup(Int k)
     SNK_TRY {
         // L41: return 10 // k
         Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(Int(10), k, floordiv_1), 41);
+        SNK_REQUIRE(py::floordiv(Int(10), py::small(k), floordiv_1), 41);
         result = floordiv_1;
     } SNK_FINALLY {
-        py::print("cleanup", k);  SNK_CHECK(43);
+        py::print("cleanup", k);
     } SNK_END_TRY
     return result;
 }

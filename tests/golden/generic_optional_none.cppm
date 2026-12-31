@@ -64,10 +64,10 @@ export namespace snk::generic_optional_none {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -95,7 +95,7 @@ struct Cell : Object {
     SNK_SMALL T get_or(T d);
 
     // L52: def walrus(self) -> int:
-    Int walrus();
+    std::int64_t walrus();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -153,9 +153,9 @@ template <class T> SNK_SMALL T Cell<T>::get_or(T d)
 }
 
 // L52: def walrus(self) -> int:
-template <class T> Int Cell<T>::walrus()
+template <class T> std::int64_t Cell<T>::walrus()
 {
-    SNK_DEF("walrus", 52, Int);
+    SNK_DEF("walrus", 52, std::int64_t);
 
     Optional<T> y = py::unset<Optional<T>>();
     // L53: if (y := self.v) is not None:

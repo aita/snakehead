@@ -9,6 +9,7 @@
 // each thread's own.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -50,10 +51,10 @@ struct Reader : ::snk::threading::Thread {
 struct Own : ::snk::threading::Thread {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int who{};
+    std::int64_t who{};
     Int total{};
 
-    SNK_SMALL void init_(Int who);
+    SNK_SMALL void init_(std::int64_t who);
 
     void run() override;
 
@@ -68,7 +69,7 @@ inline ::snk::io::BufferedWriter* RAW{};
 void writes(Int who);
 
 // L54: def garbage(turns: int) -> int:
-Int garbage(Int turns);
+Int garbage(std::int64_t turns);
 
 // L65: def main() -> None:
 void main();

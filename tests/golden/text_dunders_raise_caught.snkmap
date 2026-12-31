@@ -32,40 +32,40 @@ g 97
 123 40 print(str((1, Bad())))
 126 41 case 3:
 128 42 print(f"a{Bad()}b{k}")
-132 43 case 4:
-134 44 print(Box(Bad(), 1))
-137 45 case 5:
-139 46 print([Odd(3)] == [Odd(3)])
-142 47 case 6:
-144 48 print(Odd(1) in [Odd(3)])
-147 49 case 7:
-149 50 print({Odd(3): 1}[Odd(1)])
-155 51 case 8:
-157 52 print(len({Odd(4): 1}))
-160 53 case 9:
-162 54 print([Odd(3)].index(Odd(2)))
-165 55 case 10:
-166 56 [Odd(3)].remove(Odd(2))
-168 57 case 11:
-170 58 print([Odd(2), Odd(3)].count(Odd(1)))
-174 59 case 12:
-175 60 print("a\ud800", "b")
-176 61 case 13:
-178 62 print("b", chr(0xD801))
-180 63 case 14:
-182 64 print(len({Odd(1), Odd(4)}))
-186 65 case 15:
-188 66 print(repr([[Bad()]]), "after")
-192 68 print("end")
-f 104 194 33 show
-197 71 def main() -> None:
-201 72 for k in range(19):
-204 73 try:
-205 74 show(k)
-l 205 206
-207 76 print()
-209 77 print(k, type(e).__name__, e)
-l 207 212
-f 198 215 71 main
-218 80 main()
-f 219 223 1 <module>
+130 43 case 4:
+132 44 print(Box(Bad(), 1))
+135 45 case 5:
+137 46 print([Odd(3)] == [Odd(3)])
+140 47 case 6:
+142 48 print(Odd(1) in [Odd(3)])
+145 49 case 7:
+147 50 print({Odd(3): 1}[Odd(1)])
+153 51 case 8:
+155 52 print(len({Odd(4): 1}))
+158 53 case 9:
+160 54 print([Odd(3)].index(Odd(2)))
+163 55 case 10:
+164 56 [Odd(3)].remove(Odd(2))
+166 57 case 11:
+168 58 print([Odd(2), Odd(3)].count(Odd(1)))
+172 59 case 12:
+173 60 print("a\ud800", "b")
+174 61 case 13:
+176 62 print("b", chr(0xD801))
+178 63 case 14:
+180 64 print(len({Odd(1), Odd(4)}))
+184 65 case 15:
+186 66 print(repr([[Bad()]]), "after")
+190 68 print("end")
+f 104 192 33 show
+195 71 def main() -> None:
+199 72 for k in range(19):
+202 73 try:
+203 74 show(k)
+l 203 204
+205 76 print()
+207 77 print(k, type(e).__name__, e)
+l 205 210
+f 196 213 71 main
+216 80 main()
+f 217 221 1 <module>

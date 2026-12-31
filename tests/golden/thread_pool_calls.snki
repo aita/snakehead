@@ -15,4 +15,4 @@ class Pooled: heap
 def main() -> None: may raise ValueError, OverflowError, RuntimeError, KeyboardInterrupt, AssertionError, TimeoutError, KeyError, IndexError, NotImplementedError, RecursionError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, BaseException, StopIteration; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, OverflowError, RuntimeError, KeyboardInterrupt, AssertionError, TimeoutError, KeyError, IndexError, NotImplementedError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, TypeError, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, BaseException, StopIteration; may allocate
-cpp-interface 57ea9071c3110e389a2335db2016dda3
+cpp-interface 1c8259eac9e6dd0ed8f964a73b83e441

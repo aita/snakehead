@@ -110,13 +110,13 @@ bool gen::next(str& out)
 }
 
 // L17: def t(i: int) -> T10:
-SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(Int i)
+SNK_SMALL std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t(std::int64_t i)
 {
     SNK_DEF("t", 17, std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int>);
-    SNK_ROOTS(i, (str) tmp_1, (str) value_1);
+    SNK_ROOTS((str) tmp_1, (str) value_1);
 
     // L18: return (str(i), "b" * i, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4)
-    str tmp_1 = py::to_str(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+    str tmp_1 = py::to_str(Int(i));  SNK_KEEP(tmp_1); SNK_GC();
     str value_1 = str("b") * i;  SNK_KEEP(value_1); SNK_CHECK_GC(18);
     return {tmp_1, value_1, "c", "d", "e", i, i + 1, i + 2, i + 3, i + 4};
 }
@@ -246,7 +246,7 @@ void snk_h_top()
 
             // L39: [t(i) for i in range(4)]
             std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t_1 =
-                    unpack_wide_loops::t(py::small(i));  SNK_CHECK(39);
+                    unpack_wide_loops::t(i);  SNK_CHECK(39);
             comp.append(t_1);
         }
     }
@@ -384,7 +384,7 @@ void snk_h_top()
         for (; i_4 < i_end_1_2; i_4++) {  SNK_GC();
             str snk_u = py::to_str(Int(i_4));  SNK_KEEP(snk_u);
             std::tuple<str, str, str, str, str, Int, Int, Int, Int, Int> t_2 =
-                    unpack_wide_loops::t(py::small(i_4));  SNK_CHECK(48);
+                    unpack_wide_loops::t(i_4);  SNK_CHECK(48);
             comp_5.set(snk_u, t_2);  SNK_DROP(snk_u);
         }
     }

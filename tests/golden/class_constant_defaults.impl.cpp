@@ -18,12 +18,12 @@ import snakehead;
 namespace snk::class_constant_defaults {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::list, py::str;
 
 constexpr const char* snk_file_ = "class_constant_defaults.py";
 
 // L10: def pick(self, xs: list[str], how: int = FIRST) -> str:
-SNK_SMALL str Walk::pick(list<str> xs, Int how)
+SNK_SMALL str Walk::pick(list<str> xs, std::int64_t how)
 {
     SNK_DEF_LEAF("pick", 10, str);
 
@@ -34,7 +34,7 @@ SNK_SMALL str Walk::pick(list<str> xs, Int how)
 }
 
 // L13: def last(self, xs: list[str], *, how: int = LAST) -> str:
-SNK_SMALL str Walk::last(list<str> xs, Int how)
+SNK_SMALL str Walk::last(list<str> xs, std::int64_t how)
 {
     SNK_DEF_LEAF("last", 13, str);
 
@@ -45,14 +45,9 @@ SNK_SMALL str Walk::last(list<str> xs, Int how)
 }
 
 // L16: def scale(self, n: float, by: float = RATIO, more: int = WHERE) -> float:
-SNK_SMALL double Walk::scale(double n, double by, Int more)
+SNK_SMALL double Walk::scale(double n, double by, std::int64_t more)
 {
-    SNK_DEF_LEAF("scale", 16, double);
-
-    // L17: return n * by + more
-    double value_1{};
-    SNK_REQUIRE(py::to_float(more, value_1), 17);
-    return n * by + value_1;
+    return n * by + static_cast<double>(more);
 }
 
 // class_constant_defaults.py's top, which the initialisation runs.

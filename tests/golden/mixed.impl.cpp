@@ -47,9 +47,9 @@ str Item::str_()
 }
 
 // L21: def __init__(self, value: int) -> None:
-SNK_SMALL void Node::init_(Int value)
+SNK_SMALL void Node::init_(std::int64_t value)
 {
-    this->value = py::stored<Int>(this, value);
+    this->value = value;
     this->next = nullptr;
 }
 
@@ -107,58 +107,33 @@ bool evens::next(Int& out)
 }
 
 // L26: def tick(label: str, n: int) -> int:
-SNK_SMALL Int tick(str label, Int n)
+SNK_SMALL std::int64_t tick(str label, std::int64_t n)
 {
-    SNK_DEF("tick", 26, Int);
+    SNK_DEF("tick", 26, std::int64_t);
 
     py::print("tick", label);  SNK_CHECK(27);
     return n;
 }
 
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-SNK_SMALL Item* make(Int n, double weight, Int tag)
+SNK_SMALL Item* make(std::int64_t n, double weight, std::int64_t tag)
 {
-    SNK_ROOTS_IN(py::ctx(), n, tag);
-
-    return py::init_rooted(py::make<Item>(), n, weight, tag);
+    return py::init_rooted(py::make<Item>(), py::small(n), weight, py::small(tag));
 }
 
 // L35: def chain(n: int) -> Node:
-Node* chain(Int n)
+Node* chain(std::int64_t n)
 {
     SNK_DEF("chain", 35, Node*);
 
     Node* head = py::init(py::make<Node>(), 0);
     Node* cur = head;
-    // L38: for i in range(1, n):
-    //          nxt = Node(i * i)
-    //          cur.next = nxt
-    //          cur = nxt
-    Int i_from_1 = Int(1);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(head, cur, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(head, cur, i_range_1, i_big_1); SNK_POLL(38);
-            Node* nxt = py::init(py::make<Node>(), i_big_1 * i_big_1);
+    for (std::int64_t i = 1; i < n; ) {  SNK_GC_WITH(head, cur); SNK_POLL(38);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(head, cur);
+            Node* nxt = py::init(py::make<Node>(), i * i);
             cur->next = nxt;
             cur = nxt;
-        }
-                SNK_GC_WITH(head);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(head, cur); SNK_POLL(38);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(head, cur);
-                Node* nxt = py::init(py::make<Node>(), Int(i) * Int(i));
-                cur->next = nxt;
-                cur = nxt;
-            }
         }
     }
     return head;
@@ -202,19 +177,19 @@ std::pair<Int, Int> minmax(list<Int> xs)
 void main()
 {
     SNK_DEF("main", 72, void);
-    SNK_ROOTS((Item*) a, (Item*) b, (Item*) c, (Int) tick_1, (Int) tick_2, (Int) tick_3,
-            (Int) length_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x,
-            (Int) v, (mixed::evens*) evens_1, (list<Item*>) items, (Item*) print_arg3);
+    SNK_ROOTS((Item*) a, (Item*) b, (Item*) c, (Int) length_1, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Int) x, (Int) v, (mixed::evens*) evens_1,
+            (list<Item*>) items, (Item*) print_arg3);
 
     Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a); SNK_GC();
     Item* b = mixed::make(4, 2.5, 9);  SNK_KEEP(b);
     Item* c = mixed::make(5, 0.25, 7);  SNK_KEEP(c);
     py::print(py::text_of(a), py::text_of(b), py::text_of(c));  SNK_DROP(a, b, c); SNK_CHECK_GC(76);
     // L77: print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-    Int tick_1 = mixed::tick("ab", 2);  SNK_KEEP(tick_1); SNK_CHECK(77);
-    Int tick_2 = mixed::tick("cde", 3);  SNK_KEEP(tick_2); SNK_CHECK(77);
-    Int tick_3 = mixed::tick("f", 1);  SNK_KEEP(tick_3); SNK_CHECK(77);
-    py::print(py::own::add<2>(tick_1, tick_2 * tick_3));  SNK_CHECK_GC(77);
+    std::int64_t tick_1 = mixed::tick("ab", 2);  SNK_CHECK(77);
+    std::int64_t tick_2 = mixed::tick("cde", 3);  SNK_CHECK(77);
+    std::int64_t tick_3 = mixed::tick("f", 1);  SNK_CHECK(77);
+    py::print(tick_1 + tick_2 * tick_3);  SNK_CHECK_GC(77);
     // L78: print(length(chain(5)), length(None))
     Node* chain_1 = mixed::chain(5);  SNK_CHECK(78);
     Int length_1 = mixed::length(chain_1);  SNK_KEEP(length_1); SNK_CHECK(78);

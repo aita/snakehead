@@ -8,6 +8,7 @@
 // assignment that gives one object to two targets, and one whose targets a closure shares.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -26,7 +27,7 @@ using py::Int, py::fn;
 export namespace snk::big_int_owners {
 
 // L6: def twice(n: int) -> None:
-void twice(Int n);
+void twice(std::int64_t n);
 
 // L19: lambda:
 struct lambda_closure_0 {
@@ -38,10 +39,10 @@ struct lambda_closure_0 {
 };
 
 // L17: def shared(n: int) -> Callable[[], int]:
-fn<Int()> shared(Int n);
+fn<Int()> shared(std::int64_t n);
 
 // L31: def rotated(n: int) -> None:
-void rotated(Int n);
+void rotated(std::int64_t n);
 
 // L45: def main() -> None:
 SNK_SMALL void main();

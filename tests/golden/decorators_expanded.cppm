@@ -10,6 +10,7 @@
 // a result of None, and f.__name__.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_expanded;
@@ -25,7 +26,7 @@ using py::Int, py::fn, py::str, py::tuple_of;
 
 export namespace snk::decorators_expanded {
 
-Int down(Int x);
+std::int64_t down(std::int64_t x);
 
 inline Int snk_u_Zudecorated_decZd_n{};
 inline Int snk_u_Zudecorated_decZd_m{};
@@ -46,8 +47,8 @@ fn<Int(Int)> twice(fn<Int(Int)> f);
 // L22: def inner(x: int) -> int:
 struct inner_closure_1 {
     fn<Int(Int)> f;
-    Int m;
-    Int n;
+    std::int64_t m;
+    std::int64_t n;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer& t) const;
@@ -55,15 +56,15 @@ struct inner_closure_1 {
 
 // L21: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_2 {
-    Int m;
-    Int n;
+    std::int64_t m;
+    std::int64_t n;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def add(n: int, m: int = 1) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
-fn<fn<Int(Int)>(fn<Int(Int)>)> add(Int n, Int m = 1);
+fn<fn<Int(Int)>(fn<Int(Int)>)> add(std::int64_t n, std::int64_t m = 1);
 
 }  // namespace snk::decorators_expanded
 
@@ -94,21 +95,21 @@ Int snk_u_Zudecorated_decZd_2(Int x);
 export namespace snk::decorators_expanded {
 
 // L59: twice @add(10, m=2) def dec(x: int) -> int:
-SNK_SMALL Int dec(Int x);
+SNK_SMALL Int dec(std::int64_t x);
 
 }  // namespace snk::decorators_expanded
 
 namespace snk::decorators_expanded {
 
 // L65: @log def area(w: int, h: int = 2, *more: int, unit: str = "cm") -> str:
-SNK_SMALL str _decorated_area(Int w, Int h, tuple_of<Int> more, str unit = "cm");
+SNK_SMALL str _decorated_area(std::int64_t w, std::int64_t h, tuple_of<Int> more, str unit = "cm");
 
 }  // namespace snk::decorators_expanded
 
 export namespace snk::decorators_expanded {
 
 // L65: log def area(w: int, h: int = 2, *more: int, unit: str = "cm") -> str:
-SNK_SMALL str area(Int w, Int h, tuple_of<Int> more, str unit = "cm");
+SNK_SMALL str area(std::int64_t w, std::int64_t h, tuple_of<Int> more, str unit = "cm");
 
 }  // namespace snk::decorators_expanded
 
@@ -146,14 +147,14 @@ SNK_SMALL void nothing();
 namespace snk::decorators_expanded {
 
 // L81: @twice def down(n: int) -> int:
-Int _decorated_down(Int n);
+std::int64_t _decorated_down(std::int64_t n);
 
 }  // namespace snk::decorators_expanded
 
 export namespace snk::decorators_expanded {
 
 // L81: twice def down(n: int) -> int:
-Int down(Int x);
+std::int64_t down(std::int64_t x);
 
 // L86: def main() -> None:
 void main();

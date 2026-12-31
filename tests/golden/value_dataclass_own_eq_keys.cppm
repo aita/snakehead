@@ -70,7 +70,7 @@ inline std::uint64_t hash_key(Signed* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Signed* a, Signed* b) { return py::py_eq(a, b); }
 
 // L31: def give(n: int) -> Never | None:
-SNK_SMALL Never* give(Int n);
+SNK_SMALL Never* give(std::int64_t n);
 
 // L35: def main() -> None:
 void main();

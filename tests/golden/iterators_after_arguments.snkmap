@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file iterators_after_arguments.cppm iterators_after_arguments.py
-29 6 class It:
-47 15 def __next__(self) -> int:
-81 40 return lambda a, b: a + b + n
+30 6 class It:
+48 15 def __next__(self) -> int:
+82 40 return lambda a, b: a + b + n
 file iterators_after_arguments.impl.cpp iterators_after_arguments.py
 37 15 def __next__(self) -> int:
 l 41 53

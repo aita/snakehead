@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -57,13 +58,13 @@ struct Grid : Object {
     list<double> fs{};
     Optional<list<Int>> opt{};
     list<set<Int>> sets{};
-    Int w{};
+    std::int64_t w{};
 
     // L5: def __init__(self, w: int, h: int) -> None:
-    void init_(Int w, Int h);
+    void init_(std::int64_t w, std::int64_t h);
 
     // L13: def reset(self, n: int) -> None:
-    void reset(Int n);
+    void reset(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,7 +83,7 @@ struct Sq : Shape {
     static const py::Descriptor descriptor;
 
     // L26: def area(self) -> int:
-    SNK_SMALL Int area();
+    SNK_SMALL std::int64_t area();
 
     void trace_fields(py::Tracer& t) const;
 };

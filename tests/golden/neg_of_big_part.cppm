@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module neg_of_big_part;
@@ -14,14 +15,13 @@ import snakehead;
 namespace snk::neg_of_big_part {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::neg_of_big_part
 
 export namespace snk::neg_of_big_part {
 
 // L2: def two(n: int) -> int:
-SNK_SMALL Int two(Int n);
+SNK_SMALL std::int64_t two(std::int64_t n);
 
 // L6: def main() -> None:
 void main();

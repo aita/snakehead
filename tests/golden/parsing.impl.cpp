@@ -9,6 +9,7 @@
 // is not an int literal (ValueError).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module parsing;
@@ -23,9 +24,9 @@ using py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "parsing.py";
 
 // L8: def __init__(self, v: int) -> None:
-SNK_SMALL void Box::init_(Int v)
+SNK_SMALL void Box::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L12: def biggest(boxes: list[Box]) -> Box | None:

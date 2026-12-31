@@ -33,11 +33,11 @@ export namespace snk::threads_asked_operators {
 struct W : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     list<Int> xs{};
     str how{};
 
-    SNK_SMALL void init_(Int n, list<Int> xs, str how);
+    SNK_SMALL void init_(std::int64_t n, list<Int> xs, str how);
 
     SNK_SMALL void give(str how);
 

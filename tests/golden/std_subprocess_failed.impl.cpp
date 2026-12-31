@@ -381,10 +381,10 @@ void shown()
 }
 
 // L38: def start(case: int) -> None:
-void start(Int case_)
+void start(std::int64_t case_)
 {
     SNK_DEF("start", 38, void);
-    SNK_ROOTS(case_,
+    SNK_ROOTS(
             (
             std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
             ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
@@ -616,7 +616,7 @@ void leaks()
                 const std::int64_t _end_1 = py::range_block_end(_, 20, 1);
                 for (; _ < _end_1; _++) {  SNK_GC();
                     SNK_TRY {
-                        std_subprocess_failed::start(py::small(case_));  SNK_CHECK(62);
+                        std_subprocess_failed::start(case_);  SNK_CHECK(62);
                     } SNK_EXCEPT_OF(Exception, (OSError, ValueError), e) {
                         // L64: told = f"{type(e).__name__}: {e}"
                         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1);

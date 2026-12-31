@@ -26,29 +26,29 @@ file classreg.impl.cpp classreg.py
 f 23 27 1 <module>
 file decorated.cppm decorated.py
 0 33 main()
-28 21 @twice
-35 18 @classreg.register
+29 21 @twice
+36 18 @classreg.register
 file decorated.impl.cpp decorated.py
 0 33 main()
-26 20 def m(self, k: int) -> int:
-30 21 @twice
-36 25 return local(0)
-f 27 38 20 m
-41 21 @twice
-43 23 return x + k
-51 8 @twice
-53 10 return x * 3
-57 13 @decolib.twice
-59 15 return x - 1
-67 28 def main() -> None:
-75 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
-f 68 82 28 main
-85 3 import decolib
-90 4 import classreg
-93 8 @twice
-98 13 @decolib.twice
-101 18 @classreg.register
-f 86 102 1 <module>
-106 3 import decolib
-125 28 def main() -> None:
-130 33 main()
+27 20 def m(self, k: int) -> int:
+31 21 @twice
+37 25 return local(0)
+f 28 39 20 m
+42 21 @twice
+44 23 return x + k
+52 8 @twice
+54 10 return x * 3
+58 13 @decolib.twice
+60 15 return x - 1
+68 28 def main() -> None:
+76 29 print(classreg.names, a(1), b(1), inc(1), decolib.inc(5), log, K().m(4))
+f 69 83 28 main
+86 3 import decolib
+91 4 import classreg
+94 8 @twice
+99 13 @decolib.twice
+102 18 @classreg.register
+f 87 103 1 <module>
+107 3 import decolib
+126 28 def main() -> None:
+131 33 main()

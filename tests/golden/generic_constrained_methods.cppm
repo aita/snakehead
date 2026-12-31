@@ -11,6 +11,7 @@
 // specialisation of the member template, and calls name their type arguments.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_constrained_methods;
@@ -63,10 +64,10 @@ struct Calc : Object {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L28: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     template <class T> T add(T x);
 
@@ -154,13 +155,13 @@ template <> inline double Calc::last_of<double>(list<double> xs)
 // L31: def add[T: (int, float)](self, x: T) -> T:
 template <> inline Int Counter::add<Int>(Int x)
 {
-    this->n = py::stored<Int>(this, this->n + 1);
+    this->n = py::counted_to(this->n + 1, "Counter.n");
     return x * 2;
 }
 // L31: def add[T: (int, float)](self, x: T) -> T:
 template <> inline double Counter::add<double>(double x)
 {
-    this->n = py::stored<Int>(this, this->n + 1);
+    this->n = py::counted_to(this->n + 1, "Counter.n");
     return x * 2.0;
 }
 

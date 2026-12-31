@@ -10,6 +10,7 @@
 // which their top bits tell or do not tell: exact ones, ones just below, of either sign.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -27,7 +28,7 @@ using py::Int;
 export namespace snk::int_large_products {
 
 // L6: def spread(bits: int, seed: int) -> int:
-Int spread(Int bits, Int seed);
+Int spread(Int bits, std::int64_t seed);
 
 // L15: def folded(n: int) -> int:
 SNK_SMALL Int folded(Int n);

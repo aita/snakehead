@@ -9,6 +9,7 @@
 // function, a counter (nonlocal), and decorators of nested functions that are locals or closures.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module decorators_state;
@@ -70,7 +71,7 @@ export namespace snk::decorators_state {
 
 // L43: def wrapper(x: int) -> int:
 struct wrapper_closure_2 {
-    Int k;
+    std::int64_t k;
     fn<Int(Int)> f;
     Int operator()(Int x);
 
@@ -79,7 +80,7 @@ struct wrapper_closure_2 {
 
 // L42: def scaled(f: Callable[[int], int]) -> Callable[[int], int]:
 struct scaled_closure_3 {
-    Int k;
+    std::int64_t k;
     fn<Int(Int)> operator()(fn<Int(Int)> f);
 
     void trace_fields(py::Tracer& t) const;
@@ -87,14 +88,14 @@ struct scaled_closure_3 {
 
 // L48: @scaled @counted def inner(x: int) -> int:
 struct _decorated_inner_closure_4 {
-    Int k;
+    std::int64_t k;
     Int operator()(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L41: def outer(k: int) -> int:
-Int outer(Int k);
+Int outer(std::int64_t k);
 
 // L56: def main() -> None:
 SNK_SMALL void main();

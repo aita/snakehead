@@ -10,6 +10,7 @@
 // finally and a with.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module catch_builtin;
@@ -69,7 +70,7 @@ Int lookup(dict<str, Int> d, str k)
 }
 
 // L34: def element(xs: list[int], i: int) -> int:
-SNK_SMALL Int element(list<Int> xs, Int i)
+SNK_SMALL Int element(list<Int> xs, std::int64_t i)
 {
     SNK_DEF_LEAF("element", 34, Int);
 
@@ -80,7 +81,7 @@ SNK_SMALL Int element(list<Int> xs, Int i)
 }
 
 // L38: def nested(xs: list[int], i: int) -> int:
-Int nested(list<Int> xs, Int i)
+Int nested(list<Int> xs, std::int64_t i)
 {
     SNK_DEF("nested", 38, Int);
 
@@ -96,29 +97,29 @@ Int nested(list<Int> xs, Int i)
 }
 
 // L46: def divide(a: int, b: int) -> int:
-Int divide(Int a, Int b)
+std::int64_t divide(std::int64_t a, std::int64_t b)
 {
-    SNK_DEF("divide", 46, Int);
+    SNK_DEF("divide", 46, std::int64_t);
 
-    Int result = 0;  SNK_ROOTS(a, b, result);
+    std::int64_t result = 0;
     SNK_TRY {
         // L48: return a // b
-        Int floordiv_1{};
-        SNK_REQUIRE(py::floordiv(a, b, floordiv_1), 48);
-        result = floordiv_1;  SNK_KEEP(result);
+        std::int64_t floordiv64_1{};
+        SNK_REQUIRE(py::floordiv64(a, b, floordiv64_1), 48);
+        result = floordiv64_1;
     } SNK_EXCEPT(ArithmeticError) {
         py::print("arithmetic");  SNK_GC();
-        result = 0;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(a, b); py::expect_none_left(); SNK_GC();
+        result = 0;
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
 // L54: def either(d: dict[str, int], xs: list[int], k: str, i: int) -> int:
-Int either(dict<str, Int> d, list<Int> xs, str k, Int i)
+Int either(dict<str, Int> d, list<Int> xs, str k, std::int64_t i)
 {
     SNK_DEF("either", 54, Int);
 
-    Int result = 0;  SNK_ROOTS(d, xs, k, i, result);
+    Int result = 0;  SNK_ROOTS(d, xs, k, result);
     SNK_TRY {
         // L56: return d[k] + xs[i]
         Int item_1{};
@@ -168,13 +169,13 @@ Int broad(str s)
 }
 
 // L77: def check(n: int) -> int:
-Int check(Int n)
+std::int64_t check(std::int64_t n)
 {
-    SNK_DEF("check", 77, Int);
+    SNK_DEF("check", 77, std::int64_t);
 
     if (n < 0) {
         // L79: raise ValueError("negative", n)
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative")), py::box(n)), 79);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative")), py::box(Int(n))), 79);
     }
     if (n == 0) {
         // L81: raise Codes()
@@ -184,15 +185,15 @@ Int check(Int n)
 }
 
 // L85: def checked(n: int) -> str:
-str checked(Int n)
+str checked(std::int64_t n)
 {
     SNK_DEF("checked", 85, str);
 
-    str result = {};  SNK_ROOTS(n, result, (str) tmp_1);
+    str result = {};  SNK_ROOTS(result, (str) tmp_1);
     SNK_TRY {
         // L87: return str(check(n))
-        Int check_1 = catch_builtin::check(n);  SNK_CHECK(87);
-        str tmp_1 = py::to_str(check_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
+        std::int64_t check_1 = catch_builtin::check(n);  SNK_CHECK(87);
+        str tmp_1 = py::to_str(Int(check_1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Codes) {
         result = "codes";  SNK_KEEP(result);
@@ -289,11 +290,11 @@ Int outer_catches(dict<str, Int> d)
 }
 
 // L124: def asserts(n: int) -> str:
-str asserts(Int n)
+str asserts(std::int64_t n)
 {
     SNK_DEF("asserts", 124, str);
 
-    str result = {};  SNK_ROOTS(n, result);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         if (!(n > 0)) {
             py::raise_assertion(str("must be positive"));  SNK_CHECK_GC(126);
@@ -301,7 +302,7 @@ str asserts(Int n)
         result = "ok";  SNK_KEEP(result);
     } SNK_EXCEPT(AssertionError) {
         result = "assert";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -312,9 +313,8 @@ void main()
 
     dict<str, Int> d = dict<str, Int>{{"a", 1}};
     list<Int> xs{1, 2, 3};
-            SNK_ROOTS(d, xs, (Int) lookup_1, (Int) nested_1, (Int) divide_1, (Int) either_1,
-                    (Int) either_2, (Int) broad_1, (str) checked_1, (str) checked_2,
-                    (str) asserts_1);
+            SNK_ROOTS(d, xs, (Int) lookup_1, (Int) nested_1, (Int) either_1, (Int) either_2,
+                    (Int) broad_1, (str) checked_1, (str) checked_2, (str) asserts_1);
     // L135: print(lookup(d, "a"), lookup(d, "b"))
     Int lookup_1 = catch_builtin::lookup(d, "a");  SNK_KEEP(lookup_1); SNK_CHECK_GC(135);
     Int lookup_2 = catch_builtin::lookup(d, "b");  SNK_CHECK(135);
@@ -324,8 +324,8 @@ void main()
     Int nested_2 = catch_builtin::nested(xs, 9);  SNK_CHECK(136);
     py::print(nested_1, nested_2);  SNK_CHECK_GC(136);
     // L137: print(divide(7, 2), divide(7, 0))
-    Int divide_1 = catch_builtin::divide(7, 2);  SNK_KEEP(divide_1); SNK_CHECK(137);
-    Int divide_2 = catch_builtin::divide(7, 0);  SNK_CHECK(137);
+    std::int64_t divide_1 = catch_builtin::divide(7, 2);  SNK_CHECK(137);
+    std::int64_t divide_2 = catch_builtin::divide(7, 0);  SNK_CHECK(137);
     py::print(divide_1, divide_2);  SNK_CHECK_GC(137);
     // L138: print(either(d, xs, "a", 0), either(d, xs, "b", 0), either(d, xs, "a", 5))
     Int either_1 = catch_builtin::either(d, xs, "a", 0);  SNK_KEEP(either_1); SNK_CHECK(138);

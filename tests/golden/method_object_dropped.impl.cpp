@@ -63,22 +63,26 @@ str Node::leave()
 }
 
 // L21: def twice(self) -> int:
-Int Node::twice()
+std::int64_t Node::twice()
 {
-    SNK_DEF("twice", 21, Int);  SNK_ROOTS(this, (Int) a);
+    SNK_DEF("twice", 21, std::int64_t);  SNK_ROOTS(this);
 
-    Int a = grown(1);  SNK_KEEP(a); SNK_CHECK_GC(22);
-    Int b = grown(a);  SNK_CHECK(23);
-    return py::own::add<1>(a + b, py::len(this->items));
+    // L22: a = self.grown(1)
+    std::int64_t grown_1 = grown(1);  SNK_CHECK_GC(22);
+    std::int64_t a = grown_1;
+    // L23: b = self.grown(a)
+    std::int64_t grown_2 = grown(a);  SNK_CHECK(23);
+    std::int64_t b = grown_2;
+    return a + b + py::len(this->items).value();
 }
 
 // L26: def grown(self, k: int) -> int:
-SNK_SMALL Int Node::grown(Int k)
+SNK_SMALL std::int64_t Node::grown(std::int64_t k)
 {
-    SNK_DEF("grown", 26, Int);
+    SNK_DEF("grown", 26, std::int64_t);
 
     this->items = py::stored<list<Int>>(this, this->items + list<Int>{k} * 3);  SNK_GC_WITH(this);
-    return py::len(this->items);
+    return py::len(this->items).value();
 }
 
 // L31: def main() -> None:
@@ -87,7 +91,7 @@ void main()
     SNK_DEF("main", 31, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1,
             (py::stack<Node>) node_obj_2, (Holder*) h, (Node*) node_1, (Node*) node_2,
-            (str) leave_2, (Node*) node_3, (Int) twice_1, (Node*) node_4);
+            (str) leave_2, (Node*) node_3, (Node*) node_4);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
@@ -104,10 +108,10 @@ void main()
     Node* node_2 = py::init_rooted(node_obj.make(), h, "b");  SNK_KEEP(node_2); SNK_CHECK_GC(35);
     str leave_2 = node_2->leave();  SNK_KEEP(leave_2); SNK_DROP(node_2); SNK_CHECK(35);
     Node* node_3 = py::init_rooted(node_obj_1.make(), h, "c");  SNK_KEEP(node_3); SNK_CHECK_GC(35);
-    Int twice_1 = node_3->twice();  SNK_KEEP(twice_1); SNK_DROP(node_3); SNK_CHECK(35);
+    std::int64_t twice_1 = node_3->twice();  SNK_DROP(node_3); SNK_CHECK(35);
     Node* node_4 = py::init_rooted(node_obj_2.make(), h, "d");
             SNK_KEEP(node_4); SNK_DROP(h); SNK_CHECK_GC(35);
-    Int twice_2 = node_4->twice();  SNK_DROP(node_4); SNK_CHECK(35);
+    std::int64_t twice_2 = node_4->twice();  SNK_DROP(node_4); SNK_CHECK(35);
     py::print(leave_2, twice_1, twice_2);  SNK_DROP(leave_2); SNK_CHECK_GC(35);
 }
 

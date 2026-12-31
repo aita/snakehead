@@ -13,6 +13,7 @@
 // objects made by one thread and read by others.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -56,10 +57,10 @@ struct Account : Object {
     SNK_SMALL void init_();
 
     // L23: def add(self, n: int) -> None:
-    void add(Int n);
+    void add(std::int64_t n);
 
     // L28: def note(self, n: int) -> None:
-    void note(Int n);
+    void note(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -70,11 +71,11 @@ struct Channel : Object {
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Condition> changed{};
     list<Node*> items{};
-    Int room{};
+    std::int64_t room{};
     bool closed{};
 
     // L34: def __init__(self, room: int) -> None:
-    SNK_SMALL void init_(Int room);
+    SNK_SMALL void init_(std::int64_t room);
 
     // L40: def put(self, node: Node) -> None:
     void put(Node* node);

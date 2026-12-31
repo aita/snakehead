@@ -54,12 +54,12 @@ export namespace snk::union_family_equal {
 struct Address : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L10: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Address* other);
@@ -105,10 +105,10 @@ struct Named : Address {
 };
 
 // L38: def make(kind: int, n: int) -> V4 | V6 | Named:
-SNK_SMALL std::variant<Named*, V4*, V6*> make(Int kind, Int n);
+SNK_SMALL std::variant<Named*, V4*, V6*> make(Int kind, std::int64_t n);
 
 // L44: def maybe(kind: int, n: int) -> V4 | Named | None:
-SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(Int kind, Int n);
+SNK_SMALL std::variant<Named*, V4*, std::monostate> maybe(Int kind, std::int64_t n);
 
 // L50: def main() -> None:
 void main();

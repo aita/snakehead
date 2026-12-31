@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file next_default_order.cppm next_default_order.py
-28 8 def gen(n: int) -> Iterator[int]:
-62 31 elif k == 4: print(max(xs, key=lambda x: -x))
+29 8 def gen(n: int) -> Iterator[int]:
+63 31 elif k == 4: print(max(xs, key=lambda x: -x))
 file next_default_order.impl.cpp next_default_order.py
 37 9 for i in range(n):
 42 10 LOG.append(f"y{i}")

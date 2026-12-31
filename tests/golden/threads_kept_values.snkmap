@@ -252,8 +252,8 @@ l 769 773
 798 401 _counter: int = 0
 803 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_kept_values.cppm threads_kept_values.py
-33 9 class Node:
-48 17 class Shared:
+34 9 class Node:
+49 17 class Shared:
 file threads_kept_values.impl.cpp threads_kept_values.py
 32 10 def __init__(self, n: int, x: float) -> None:
 34 11 self.n = n
@@ -314,101 +314,101 @@ f 117 134 70 chain
 145 83 a.n = a.n + 1
 146 84 elif k == 1:
 147 85 a = Node(50, 0.0)
-150 86 out = a.n
-151 87 for _ in range(3):
-152 88 out = out * 2 + a.n
-153 89 a.n = out % 7
-155 90 out += a.n
-157 91 return out + a.n
-f 138 158 80 branches
-161 94 def poll(s: Shared) -> int:
-165 95 turns = 0
-166 96 s.done = s.done or False
-167 97 while not s.done:
-168 98 turns += 1
-170 99 return 1 if turns >= 0 else 0
-f 162 171 94 poll
-174 102 def poll_counted(s: Shared) -> bool:
-178 103 s.ready = False
-179 104 s.seen.set()
-180 105 for _ in range(10**12):
-183 106 if s.ready:
-184 107 return True
-188 108 return False
-f 175 189 102 poll_counted
-193 111 def published(s: Shared) -> bool:
-197 113 good = True
-198 114 for _ in range(300):
-201 115 s.count = 0
-202 116 s.box = None
-203 117 got = 0
-204 118 while got == 0:
-205 119 box = s.box
-206 120 if box is not None:
-207 121 got = box.n
-210 122 if s.count != got:
-211 123 good = False
-215 124 return good
-f 194 216 111 published
-219 127 def answer(s: Shared) -> None:
-223 128 s.seen.wait()
-224 129 for _ in range(200):
-225 130 s.ready = False
-227 131 s.ready = True
-f 220 228 127 answer
-231 134 def publish(s: Shared) -> None:
-235 135 for i in range(1, 301):
-238 136 while s.box is not None:
-240 138 s.count = i
-241 139 s.box = Node(i, 0.0)
-f 232 244 134 publish
-247 142 def add(s: Shared, n: int) -> None:
-257 143 for i in range(n):
-271 144 with s.lock:
-274 145 s.count += 1
-275 146 s.total += 0.5
-276 147 s.last = Node(s.count, s.total)
-278 148 assert s.last.n == s.count and s.last.x == s.total
-l 273 282
-284 144 with s.lock:
-294 145 s.count += 1
-295 146 s.total += 0.5
-296 147 s.last = Node(s.count, s.total)
-298 148 assert s.last.n == s.count and s.last.x == s.total
-l 293 302
-304 144 with s.lock:
-f 248 308 142 add
-311 151 def finish(s: Shared) -> None:
-313 152 s.done = True
-317 155 def main() -> None:
-329 156 a = Node(0, 0.0)
-333 157 print(
-338 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
-339 157 print(
-340 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
-342 160 print([branches(Node(0, 0.0), k) for k in range(5)])
-352 161 s = ALL
-354 162 t = Thread(target=finish, args=(s,))
-359 163 t.start()
-361 164 print(poll(s))
-363 165 t.join()
-365 166 t = Thread(target=answer, args=(s,))
-369 167 t.start()
-371 168 print(poll_counted(s))
-373 169 t.join()
-374 170 s.box = Node(0, 0.0)
-376 171 t = Thread(target=publish, args=(s,))
-380 172 t.start()
-382 173 print(published(s))
-384 174 t.join()
-385 175 s.count = 0
-386 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
-400 177 for t in ts:
-402 178 t.start()
-404 179 for t in ts:
-406 180 t.join()
-409 181 print(s.count, s.total, s.last.n == s.count)
-f 318 411 155 main
+149 86 out = a.n
+150 87 for _ in range(3):
+151 88 out = out * 2 + a.n
+152 89 a.n = out % 7
+154 90 out += a.n
+156 91 return out + a.n
+f 138 157 80 branches
+160 94 def poll(s: Shared) -> int:
+164 95 turns = 0
+165 96 s.done = s.done or False
+166 97 while not s.done:
+167 98 turns += 1
+169 99 return 1 if turns >= 0 else 0
+f 161 170 94 poll
+173 102 def poll_counted(s: Shared) -> bool:
+177 103 s.ready = False
+178 104 s.seen.set()
+179 105 for _ in range(10**12):
+182 106 if s.ready:
+183 107 return True
+187 108 return False
+f 174 188 102 poll_counted
+192 111 def published(s: Shared) -> bool:
+196 113 good = True
+197 114 for _ in range(300):
+200 115 s.count = 0
+201 116 s.box = None
+202 117 got = 0
+203 118 while got == 0:
+204 119 box = s.box
+205 120 if box is not None:
+206 121 got = box.n
+209 122 if s.count != got:
+210 123 good = False
+214 124 return good
+f 193 215 111 published
+218 127 def answer(s: Shared) -> None:
+222 128 s.seen.wait()
+223 129 for _ in range(200):
+224 130 s.ready = False
+226 131 s.ready = True
+f 219 227 127 answer
+230 134 def publish(s: Shared) -> None:
+234 135 for i in range(1, 301):
+237 136 while s.box is not None:
+239 138 s.count = i
+240 139 s.box = Node(i, 0.0)
+f 231 243 134 publish
+246 142 def add(s: Shared, n: int) -> None:
+256 143 for i in range(n):
+270 144 with s.lock:
+273 145 s.count += 1
+274 146 s.total += 0.5
+275 147 s.last = Node(s.count, s.total)
+277 148 assert s.last.n == s.count and s.last.x == s.total
+l 272 281
+283 144 with s.lock:
+293 145 s.count += 1
+294 146 s.total += 0.5
+295 147 s.last = Node(s.count, s.total)
+297 148 assert s.last.n == s.count and s.last.x == s.total
+l 292 301
+303 144 with s.lock:
+f 247 307 142 add
+310 151 def finish(s: Shared) -> None:
+312 152 s.done = True
+316 155 def main() -> None:
+328 156 a = Node(0, 0.0)
+332 157 print(
+337 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
+338 157 print(
+339 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
+341 160 print([branches(Node(0, 0.0), k) for k in range(5)])
+351 161 s = ALL
+353 162 t = Thread(target=finish, args=(s,))
+358 163 t.start()
+360 164 print(poll(s))
+362 165 t.join()
+364 166 t = Thread(target=answer, args=(s,))
+368 167 t.start()
+370 168 print(poll_counted(s))
+372 169 t.join()
+373 170 s.box = Node(0, 0.0)
+375 171 t = Thread(target=publish, args=(s,))
+379 172 t.start()
+381 173 print(published(s))
+383 174 t.join()
+384 175 s.count = 0
+385 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
+399 177 for t in ts:
+401 178 t.start()
+403 179 for t in ts:
+405 180 t.join()
+408 181 print(s.count, s.total, s.last.n == s.count)
+f 317 411 155 main
 414 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
 421 29 ALL = Shared()
 424 30 BIG = 1 << 62

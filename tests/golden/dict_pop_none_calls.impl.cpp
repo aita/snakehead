@@ -24,9 +24,9 @@ using py::Int, py::Optional, py::dict, py::fn, py::list;
 constexpr const char* snk_file_ = "dict_pop_none_calls.py";
 
 // L6: def __init__(self, x: int) -> None:
-void K::init_(Int x)
+void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L9: def __hash__(self) -> int:
@@ -58,7 +58,7 @@ void grow_closure_0::operator()()
     for (std::int64_t i = 10; i < 20; ) {  SNK_GC_POLL(32);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            d->value.set(py::init(py::make<K>(), py::small(i)), i);  SNK_CHECK(33);
+            d->value.set(py::init(py::make<K>(), i), i);  SNK_CHECK(33);
         }
     }
 }

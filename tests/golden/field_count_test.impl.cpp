@@ -152,55 +152,20 @@ str tests(Timer* t)
 }
 
 // L48: def nested(h: Holder, n: int) -> int:
-Int nested(Holder* h, Int n)
+std::int64_t nested(Holder* h, std::int64_t n)
 {
-    SNK_DEF("nested", 48, Int);
+    SNK_DEF("nested", 48, std::int64_t);
 
-    Int fired = 0;
-    // L50: for i in range(n):
-    //          h.t.left -= 7
-    //          # a comment between the two
-    //          if h.t.left <= 0:
-    //              h.t.left += 20
-    //              h.t.log.append(f"{i}")
-    //              fired += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(h, fired, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<str>) snk_u);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            const bool snk_test_2 = py::shadow::update_test<true, py::shadow::Cmp::Le, false>(
+    std::int64_t fired = 0;  SNK_ROOTS(h);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(50);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
+            const bool snk_test_1 = py::shadow::update_test<true, py::shadow::Cmp::Le, true>(
                     h->t->left, 7, 0);
-            if (snk_test_2) {
+            if (snk_test_1) {  SNK_GC();
                 h->t->left += 20;
-                // L55: h.t.log.append(f"{i}")
-                list<str> snk_u = h->t->log;  SNK_KEEP(snk_u);
-                str value_1 = py::format(i_big_1);  SNK_CHECK(55);
-                snk_u.append(value_1);  SNK_DROP(snk_u);
-                fired = py::own::add<1>(fired, Int(1));  SNK_KEEP(fired);
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(50);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                const bool snk_test_1 = py::shadow::update_test<true, py::shadow::Cmp::Le, true>(
-                        h->t->left, 7, 0);
-                if (snk_test_1) {  SNK_GC();
-                    h->t->left += 20;
-                    h->t->log.append(py::format(i));
-                    fired = py::own::add<1>(fired, Int(1));  SNK_KEEP(fired);
-                }
+                h->t->log.append(py::format(i));
+                fired += 1;
             }
         }
     }
@@ -208,64 +173,25 @@ Int nested(Holder* h, Int n)
 }
 
 // L60: def across(t: Timer, n: int, step_up: bool) -> list[int]:
-list<Int> across(Timer* t, Int n, bool step_up)
+list<Int> across(Timer* t, std::int64_t n, bool step_up)
 {
     SNK_DEF("across", 60, list<Int>);
 
     list<Int> seen;
-    // L62: for _ in range(n):
-    //          if step_up:
-    //              t.left += 1
-    //              if t.left > 0:
-    //                  seen.append(t.left)
-    //          else:
-    //              t.left -= 1
-    //              if t.left < 0:
-    //                  seen.append(t.left)
-    Int _from_1 = Int(0);
-    Int _to_1 = n;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(t, seen, _range_1);
-        Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(t, seen, _range_1, _big_1); SNK_POLL(62);
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_WITH(t, seen); SNK_POLL(62);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {
             if (step_up) {
-                const bool snk_test_4 = py::shadow::update_test<false, py::shadow::Cmp::Gt, false>(
-                        t->left, 1, 0);
-                if (snk_test_4) {
+                const bool snk_test_2 = py::shadow::update_test<false, py::shadow::Cmp::Gt, true>(
+                        t->left, 1, 0, t, seen);
+                if (snk_test_2) {  SNK_GC_WITH(t, seen);
                     seen.append(t->left);
                 }
             } else {
-                const bool snk_test_3 = py::shadow::update_test<true, py::shadow::Cmp::Lt, false>(
-                        t->left, 1, 0);
-                if (snk_test_3) {
+                const bool snk_test_1 = py::shadow::update_test<true, py::shadow::Cmp::Lt, true>(
+                        t->left, 1, 0, t, seen);
+                if (snk_test_1) {  SNK_GC_WITH(t, seen);
                     seen.append(t->left);
-                }
-            }
-        }
-                SNK_GC_WITH(seen);
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(t, seen); SNK_POLL(62);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {
-                if (step_up) {
-                    const bool snk_test_2 =
-                            py::shadow::update_test<false, py::shadow::Cmp::Gt, true>(t->left, 1, 0,
-                            t, seen);
-                    if (snk_test_2) {  SNK_GC_WITH(t, seen);
-                        seen.append(t->left);
-                    }
-                } else {
-                    const bool snk_test_1 =
-                            py::shadow::update_test<true, py::shadow::Cmp::Lt, true>(t->left, 1, 0,
-                            t, seen);
-                    if (snk_test_1) {  SNK_GC_WITH(t, seen);
-                        seen.append(t->left);
-                    }
                 }
             }
         }
@@ -274,42 +200,18 @@ list<Int> across(Timer* t, Int n, bool step_up)
 }
 
 // L74: def count_only(t: Timer, n: int) -> int:
-Int count_only(Timer* t, Int n)
+std::int64_t count_only(Timer* t, std::int64_t n)
 {
-    SNK_DEF("count_only", 74, Int);
+    SNK_DEF("count_only", 74, std::int64_t);
 
-    Int k = 0;
-    // L76: for _ in range(n):
-    //          t.left += 1
-    //          if t.left == 0:
-    //              k += 1
-    Int _from_1 = Int(0);
-    Int _to_1 = n;
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(t, k, _range_1);
-        Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(t, k, _range_1, _big_1); SNK_POLL(76);
-            const bool snk_test_2 = py::shadow::update_test<false, py::shadow::Cmp::Eq, false>(
-                    t->left, 1, 0);
-            if (snk_test_2) {
-                k = py::own::add<1>(k, Int(1));
-            }
-        }
-                SNK_GC_WITH(k);
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(t, k); SNK_POLL(76);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {
-                const bool snk_test_1 = py::shadow::update_test<false, py::shadow::Cmp::Eq, true>(
-                        t->left, 1, 0, t, k);
-                if (snk_test_1) {  SNK_GC_WITH(t, k);
-                    k = py::own::add<1>(k, Int(1));
-                }
+    std::int64_t k = 0;
+    for (std::int64_t _ = 0; _ < n; ) {  SNK_GC_WITH(t); SNK_POLL(76);
+        const std::int64_t _end_1 = py::range_block_end(_, n, 1);
+        for (; _ < _end_1; _++) {
+            const bool snk_test_1 = py::shadow::update_test<false, py::shadow::Cmp::Eq, true>(
+                    t->left, 1, 0, t);
+            if (snk_test_1) {
+                k += 1;
             }
         }
     }
@@ -327,9 +229,9 @@ void main()
             (py::stack<Timer>) timer_obj_6, (py::stack<Clock>) clock_obj,
             (py::shadow::ErasedWide) held, (Int) v, (Timer*) t, (Timer*) timer_1, (Holder*) h,
             (Timer*) timer_2, (Holder*) big, (Timer*) timer_3, (Timer*) timer_4, (Timer*) timer_5,
-            (list<Int>) across_3, (Timer*) timer_6, (Timer*) timer_7, (Int) count_only_1,
-            (Timer*) timer_8, (Clock*) c, (list<bool>) comp, (list<Int>) comp_2, (Int) elt,
-            (Timer*) timer_9, (field_count_test::drip*) drip_1);
+            (list<Int>) across_3, (Timer*) timer_6, (Timer*) timer_7, (Timer*) timer_8, (Clock*) c,
+            (list<bool>) comp, (list<Int>) comp_2, (Int) elt, (Timer*) timer_9,
+            (field_count_test::drip*) drip_1);
 
     py::stack<Timer> timer_obj;  SNK_KEEP(timer_obj);
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
@@ -365,7 +267,7 @@ void main()
     Timer* timer_1 = py::init_rooted(py::make<Timer>(), 10);  SNK_KEEP(timer_1); SNK_CHECK_GC(109);
     Holder* h = py::init(holder_obj.make(), timer_1);  SNK_KEEP(h); SNK_DROP(timer_1); SNK_GC();
     // L110: print(nested(h, 50), h.t.left, h.t.log)
-    Int nested_1 = field_count_test::nested(h, 50);  SNK_CHECK(110);
+    std::int64_t nested_1 = field_count_test::nested(h, 50);  SNK_CHECK(110);
     py::print(nested_1, h->t->left, h->t->log);  SNK_DROP(h); SNK_CHECK_GC(110);
     // L111: big = Holder(Timer(10**25))
     Timer* timer_2 = py::init_rooted(py::make<Timer>(),
@@ -376,7 +278,7 @@ void main()
     Holder* big = py::init(holder_obj_1.make(), timer_2);
             SNK_KEEP(big); SNK_DROP(timer_2); SNK_GC();
     // L112: print(nested(big, 50), big.t.left)
-    Int nested_2 = field_count_test::nested(big, 50);  SNK_CHECK(112);
+    std::int64_t nested_2 = field_count_test::nested(big, 50);  SNK_CHECK(112);
     py::print(nested_2, big->t->left);  SNK_DROP(big); SNK_CHECK_GC(112);
     // L113: print(across(Timer(EDGE - 3), 5, True))
     Timer* timer_3 = py::init_rooted(timer_obj_1.make(), field_count_test::EDGE - 3);
@@ -409,12 +311,12 @@ void main()
     py::print(across_3, across_4);  SNK_DROP(across_3); SNK_CHECK_GC(115);
     // L116: print(count_only(Timer(-4), 10), count_only(Timer(-EDGE - 2), 10))
     Timer* timer_7 = py::init_rooted(timer_obj_5.make(), -4);  SNK_KEEP(timer_7); SNK_CHECK_GC(116);
-    Int count_only_1 = field_count_test::count_only(timer_7, 10);
-            SNK_KEEP(count_only_1); SNK_DROP(timer_7); SNK_CHECK(116);
+    std::int64_t count_only_1 = field_count_test::count_only(timer_7, 10);
+            SNK_DROP(timer_7); SNK_CHECK(116);
     Timer* timer_8 = py::init_rooted(timer_obj_6.make(),
             py::own::sub<1>(-field_count_test::EDGE, Int(2)));
             SNK_KEEP(timer_8); SNK_CHECK_GC(116);
-    Int count_only_2 = field_count_test::count_only(timer_8, 10);
+    std::int64_t count_only_2 = field_count_test::count_only(timer_8, 10);
             SNK_DROP(timer_8); SNK_CHECK(116);
     py::print(count_only_1, count_only_2);  SNK_CHECK_GC(116);
     Clock* c = py::init(clock_obj.make());  SNK_KEEP(c); SNK_GC();

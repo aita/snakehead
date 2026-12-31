@@ -109,55 +109,28 @@ list<Item*> items(Int k)
 }
 
 // L45: def churn(k: int) -> int:
-Int churn(Int k)
+std::int64_t churn(std::int64_t k)
 {
-    SNK_DEF("churn", 45, Int);
+    SNK_DEF("churn", 45, std::int64_t);
 
     list<str> kept;
-    const bool kept_own_1 = kept.unshared();
-    // L47: for i in range(k):
-    //          kept.append(f"{i}")
-    //          if len(kept) > 20:
-    //              kept.clear()
-    Int i_from_1 = Int(0);
-    Int i_to_1 = k;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(47);
-            // L48: kept.append(f"{i}")
-            str value_1 = py::format(i_big_1);  SNK_CHECK(48);
-            kept.append(value_1, py::Asked{kept_own_1});
+    const bool kept_own_1 = kept.unshared();  SNK_ROOTS(kept);
+    for (std::int64_t i = 0; i < k; ) {  SNK_GC_POLL(47);
+        const std::int64_t i_end_1 = py::range_block_end(i, k, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            kept.append(py::format(i), py::Asked{kept_own_1});
             if (kept.size_asked(kept_own_1) > 20) {
                 kept.clear();
             }
         }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(47);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(py::format(i), py::Asked{kept_own_1});
-                if (kept.size_asked(kept_own_1) > 20) {
-                    kept.clear();
-                }
-            }
-        }
     }
-    return py::len(kept);
+    return py::len(kept).value();
 }
 
 // L54: def check(x: Item) -> int:
-SNK_SMALL Int check(Item* x)
+SNK_SMALL std::int64_t check(Item* x)
 {
-    SNK_DEF("check", 54, Int);
+    SNK_DEF("check", 54, std::int64_t);
 
     // L55: assert x.word == f"w{x.n}"
     str tmp_1 = py::load(x->word);  SNK_ROOTS(x, tmp_1, (str) value_1);
@@ -320,8 +293,8 @@ void reads(Int rounds, list<Int> out_)
                 for (Item* x_item_5 : held_2) {  SNK_KEEP(x_item_5); SNK_GC();
                     x = x_item_5;  SNK_KEEP(x); SNK_POLL(77);
                     // L78: n += check(x) * (2 if even else 1)
-                    Int check_2 = threads_loops::check(x);  SNK_CHECK(78);
-                    n += check_2 * (even ? Int(2) : Int(1));  SNK_KEEP(n);
+                    std::int64_t check_2 = threads_loops::check(x);  SNK_CHECK(78);
+                    n += check_2 * (even ? Int(2) : Int(1)).value();  SNK_KEEP(n);
                     threads_loops::churn(3);  SNK_CHECK(79);
                 }
             }
@@ -345,8 +318,8 @@ void reads(Int rounds, list<Int> out_)
                     x = values_2.second;  SNK_KEEP(x);
                     count82_20 += 1;
                     // L83: n += check(x) + k * 0
-                    Int check_4 = threads_loops::check(x);  SNK_CHECK(83);
-                    n += check_4 + py::small(k.value() * 0);  SNK_KEEP(n);
+                    std::int64_t check_4 = threads_loops::check(x);  SNK_CHECK(83);
+                    n += check_4 + k.value() * 0;  SNK_KEEP(n);
                 }
             }
                     SNK_DROP(x);
@@ -392,8 +365,8 @@ void reads(Int rounds, list<Int> out_)
                     for (Item* x_item_2 : held_8) {  SNK_KEEP(x_item_2); SNK_GC();
                         x = x_item_2;  SNK_KEEP(x); SNK_POLL(77);
                         // L78: n += check(x) * (2 if even else 1)
-                        Int check_6 = threads_loops::check(x);  SNK_CHECK(78);
-                        n += check_6 * (even ? Int(2) : Int(1));  SNK_KEEP(n);
+                        std::int64_t check_6 = threads_loops::check(x);  SNK_CHECK(78);
+                        n += check_6 * (even ? Int(2) : Int(1)).value();  SNK_KEEP(n);
                         threads_loops::churn(3);  SNK_CHECK(79);
                     }
                 }
@@ -418,8 +391,8 @@ void reads(Int rounds, list<Int> out_)
                         x = values_1.second;  SNK_KEEP(x);
                         count82_20 += 1;
                         // L83: n += check(x) + k * 0
-                        Int check_8 = threads_loops::check(x);  SNK_CHECK(83);
-                        n += check_8 + py::small(k.value() * 0);  SNK_KEEP(n);
+                        std::int64_t check_8 = threads_loops::check(x);  SNK_CHECK(83);
+                        n += check_8 + k.value() * 0;  SNK_KEEP(n);
                     }
                 }
                         SNK_DROP(x);
@@ -454,12 +427,12 @@ void reads(Int rounds, list<Int> out_)
 }
 
 // L93: def own() -> int:
-Int own()
+std::int64_t own()
 {
-    SNK_DEF("own", 93, Int);
+    SNK_DEF("own", 93, std::int64_t);
 
-    Int n = 0;
-            SNK_ROOTS(n, (py::shadow::ErasedWide) held, (Item*) x, (py::shadow::ErasedWide) held_2,
+    std::int64_t n = 0;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Item*) x, (py::shadow::ErasedWide) held_2,
                     (Gate*) gate_1);
     {
         auto held = py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held);
@@ -468,8 +441,8 @@ Int own()
                     py::stored<list<Item*>>(py::load_global(threads_loops::s), list<Item*>()));
             threads_loops::churn(30);  SNK_CHECK(97);
             // L98: n += check(x)
-            Int check_1 = threads_loops::check(x);  SNK_CHECK(98);
-            n += check_1;  SNK_KEEP(n);
+            std::int64_t check_1 = threads_loops::check(x);  SNK_CHECK(98);
+            n += check_1;
         }
     }
     {
@@ -529,7 +502,7 @@ void main()
     }
             SNK_DROP(t, ts);
     // L112: print(out, own(), s.cm.n, s.cm.inside)
-    Int own_1 = threads_loops::own();  SNK_CHECK(112);
+    std::int64_t own_1 = threads_loops::own();  SNK_CHECK(112);
     py::print(out_, own_1, py::load(py::load(py::load_global(threads_loops::s)->cm)->n),
             py::load(py::load(py::load_global(threads_loops::s)->cm)->inside));
             SNK_DROP(out_); SNK_CHECK_GC(112);

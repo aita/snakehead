@@ -9,6 +9,7 @@
 // type until its next assignment, as in mypy.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -29,12 +30,12 @@ export namespace snk::narrowed_by_assignment {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
     list<str> names{};
     py::member<Node> nxt{};
 
     // L7: def __init__(self, k: int, nxt: "Node | None") -> None:
-    SNK_SMALL void init_(Int k, Node* nxt);
+    SNK_SMALL void init_(std::int64_t k, Node* nxt);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -46,7 +47,7 @@ Int f();
 SNK_SMALL Int g(std::variant<Int, str> v, bool c);
 
 // L31: def h(n: Node | None) -> int:
-Int h(Node* n);
+std::int64_t h(Node* n);
 
 // narrowed_by_assignment.py's top, which the initialisation runs.
 void snk_h_top();

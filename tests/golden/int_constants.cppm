@@ -148,7 +148,7 @@ SNK_SMALL Int ret_const();
 SNK_SMALL Optional<Int> opt(bool b);
 
 // L48: def either(b: bool, n: int) -> int:
-SNK_SMALL Int either(bool b, Int n);
+SNK_SMALL Int either(bool b, std::int64_t n);
 
 // L53: def default(n: int = LOW) -> int:
 SNK_SMALL Int default_(Int n = py::int_constant<LOW>());
@@ -157,13 +157,13 @@ SNK_SMALL Int default_(Int n = py::int_constant<LOW>());
 SNK_SMALL Int aug(Int n);
 
 // L67: def local(n: int) -> int:
-Int local(Int n);
+Int local(std::int64_t n);
 
 // L76: def shows(n: int) -> str:
-str shows(Int n);
+str shows(std::int64_t n);
 
 // L90: def fns(n: int) -> list[int]:
-list<Int> fns(Int n);
+list<Int> fns(std::int64_t n);
 
 // L96: lambda a:
 struct lambda_closure_0 {
@@ -180,7 +180,7 @@ struct lambda_closure_1 {
 };
 
 // L95: def lam(n: int) -> int:
-Int lam(Int n);
+Int lam(std::int64_t n);
 
 // L107: def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
 SNK_SMALL list<bool> cmps(Int n, list<Int> xs, dict<Int, Int> d);

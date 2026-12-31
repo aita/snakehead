@@ -256,7 +256,7 @@ SNK_SMALL void Base::init_()
 // L151: def change(self) -> None:
 void Base::change()
 {
-    this->kept = py::small(static_cast<std::int64_t>(this->kept.low_bits() * 5ULL & 255ULL));
+    this->kept = static_cast<std::int64_t>(static_cast<std::uint64_t>(this->kept) * 5ULL & 255ULL);
 }
 
 // L154: def around(self) -> int:
@@ -396,15 +396,15 @@ SNK_SMALL Int Late::bump()
     // L234: self.late = (self.late + 1) % 100
     SNK_REQUIRE(py::field_set_ok(this, &Late::fields_set_, 0, "late"), 234);
     py::set_field(this, &Late::late, &Late::fields_set_, 0) =
-            py::stored<Int>(this,
-            py::own::mod<1>(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") + 1,
-            Int(100)));
+            py::mod64(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") + 1, 100);
     // L235: self.late += 1
     SNK_REQUIRE(py::field_set_ok(this, &Late::fields_set_, 0, "late"), 235);
-    py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") += 1;
+    py::get_field(this, &Late::late, &Late::fields_set_, 0, "late") =
+            py::counted(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late"), 1,
+            "Late.late");
     // L236: return self.late
     SNK_REQUIRE(py::field_set_ok(this, &Late::fields_set_, 0, "late"), 236);
-    return py::get_field(this, &Late::late, &Late::fields_set_, 0, "late");
+    return py::small(py::get_field(this, &Late::late, &Late::fields_set_, 0, "late"));
 }
 
 steps::steps(Base* b) : b(b) {}
@@ -421,7 +421,7 @@ bool steps::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         while (b->kept != 0) {  SNK_GC(); SNK_LEAVE_POLL();
-            b->kept -= 1;
+            b->kept = py::counted(b->kept, -1, "Base.kept");
             // L242: yield b.kept
             out = b->kept;  SNK_KEEP(out);
             state = 1;
@@ -474,9 +474,9 @@ fn<Int(Int)> adder(Pair* b)
 }
 
 // L253: def attempt(h: Halfway, what: int) -> None:
-void attempt(Halfway* h, Int what)
+void attempt(Halfway* h, std::int64_t what)
 {
-    SNK_DEF("attempt", 253, void);  SNK_ROOTS(h, what);
+    SNK_DEF("attempt", 253, void);  SNK_ROOTS(h);
 
     SNK_TRY {
         if (what == 0) {
@@ -536,12 +536,11 @@ void main()
             (Int) local_1, (list<Int>) comp_4, (Ball*) b_4, (Counter*) c, (list<Int>) comp_5,
             (Halfway*) h, (py::shadow::ErasedWide) held, (fn<Int(Int)>) add, (list<Int>) comp_6,
             (py::shadow::ErasedWide) held_2, (Int) k_3, (py::shadow::ErasedWide) held_3,
-            (list<Int>) comp_7, (Int) snk_u_10, (Int) snk_u_11, (list<Int>) comp_8,
-            (list<Int>) comp_9, (Int) elt, (field_ranges::steps*) steps_1, (Any) copy_1,
-            (Base*) tmp_3, (Int) snk_u_12, (Any) deepcopy_1, (Below*) tmp_4, (Operations*) o,
-            (py::shadow::ErasedWide) held_4, (Int) k, (Int) print_arg2, (Int) print_arg2_2,
-            (Constant*) con, (list<Int>) comp_10, (py::shadow::ErasedWide) held_5, (Int) up,
-            (Late*) late, (Int) bump_3, (str) tmp_5);
+            (list<Int>) comp_7, (Int) snk_u_11, (list<Int>) comp_8, (list<Int>) comp_9, (Int) elt,
+            (field_ranges::steps*) steps_1, (Any) copy_1, (Base*) tmp_3, (Any) deepcopy_1,
+            (Below*) tmp_4, (Operations*) o, (py::shadow::ErasedWide) held_4, (Int) k,
+            (Int) print_arg2, (Int) print_arg2_2, (Constant*) con, (list<Int>) comp_10,
+            (py::shadow::ErasedWide) held_5, (Int) up, (Late*) late, (Int) bump_3, (str) tmp_5);
 
     py::stack<Edges> edges_obj;  SNK_KEEP(edges_obj);
     py::stack<Turned> turned_obj;  SNK_KEEP(turned_obj);
@@ -635,7 +634,7 @@ void main()
             for (std::int64_t what = 0; what < 3; ) {  SNK_GC_POLL(302);
                 const std::int64_t what_end_1 = py::range_block_end(what, 3, 1);
                 for (; what < what_end_1; what++) {  SNK_GC();
-                    field_ranges::attempt(h, py::small(what));  SNK_CHECK(303);
+                    field_ranges::attempt(h, what);  SNK_CHECK(303);
                 }
             }
             h->shows();  SNK_CHECK(304);
@@ -690,7 +689,7 @@ void main()
             comp_7.append(around_1);
         }
     }
-    Int snk_u_10 = b->kept;  SNK_KEEP(snk_u_10);
+    std::int64_t snk_u_10 = b->kept;
     Int snk_u_11 = b->shared;  SNK_KEEP(snk_u_11);
     list<Int> comp_8;  SNK_KEEP(comp_8);
     for (std::int64_t ZuZu318_60 = 0; ZuZu318_60 < 3; ) {  SNK_GC_POLL(318);
@@ -714,7 +713,7 @@ void main()
     Any copy_1 = ::snk::copy::copy(py::box(b));  SNK_KEEP(copy_1); SNK_CHECK_GC(320);
     Base* tmp_3 = py::dyn::to_object<Base>(copy_1, false);
             SNK_KEEP(tmp_3); SNK_DROP(copy_1); SNK_CHECK_GC(320);
-    Int snk_u_12 = tmp_3->kept;  SNK_KEEP(snk_u_12); SNK_DROP(tmp_3);
+    std::int64_t snk_u_12 = tmp_3->kept;  SNK_DROP(tmp_3);
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(d), Any());
             SNK_KEEP(deepcopy_1); SNK_CHECK_GC(320);
     Below* tmp_4 = py::dyn::to_object<Below>(deepcopy_1, false);
@@ -1148,9 +1147,8 @@ static const py::dyn::ClassTable snk_dyn_Pair_{&Pair::descriptor, snk_dyn_Pair_f
 static const bool snk_dyn_Pair_registered_ = py::dyn::register_class(&snk_dyn_Pair_);
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Base_fields_[] = {
-    {"kept", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->kept); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Base*>(o)->kept = py::stored<Int>(o, x); }, true},
+    {"kept", [](Object* o) -> Any { return py::box(Int(static_cast<Base*>(o)->kept)); }, nullptr,
+        true},
     {"shared", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->shared); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Base*>(o)->shared = py::stored<Int>(o, x); }, true},
@@ -1248,10 +1246,8 @@ static const bool snk_dyn_Constant_registered_ = py::dyn::register_class(&snk_dy
 static const py::dyn::Field snk_dyn_Late_fields_[] = {
     {"first", [](Object* o) -> Any { return py::box(Int(static_cast<Late*>(o)->first)); }, nullptr,
         true},
-    {"late", [](Object* o) -> Any { return py::box(static_cast<Late*>(o)->late); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Late*>(o), &Late::late, &Late::fields_set_, 0) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"late", [](Object* o) -> Any { return py::box(Int(static_cast<Late*>(o)->late)); }, nullptr,
+        true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Late*>(o), &Late::fields_set_,
         0); }},
 };

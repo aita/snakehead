@@ -13,4 +13,4 @@ def chained() -> None: may raise ValueError, RuntimeError, RecursionError; may a
 def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
-cpp-interface 31902f03ee108d4ea343d5327a9049fa
+cpp-interface a70b1600ea34982607f70ac955801e1d

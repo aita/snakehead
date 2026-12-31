@@ -50,10 +50,10 @@ SNK_SMALL void show(str what, Exception* e)
 }
 
 // L20: def lists(n: int) -> None:
-void lists(Int n)
+void lists(std::int64_t n)
 {
     SNK_DEF("lists", 20, void);
-    SNK_ROOTS(n, (list<Int>) value_1, (list<Int>) value_2, (list<double>) value_3, (list<Int>) xs,
+    SNK_ROOTS((list<Int>) value_1, (list<Int>) value_2, (list<double>) value_3, (list<Int>) xs,
             (list<str>) words, (list<str>) value_4, (list<Int>) empty, (list<Int>) value_5,
             (Int) snk_u, (list<Int>) value_6);
 
@@ -98,15 +98,15 @@ void lists(Int n)
     // L45: print(len(empty * n), len([7] * -n))
     list<Int> value_5 = empty * n;  SNK_KEEP(value_5); SNK_DROP(empty); SNK_CHECK_GC(45);
     Int snk_u = py::len(value_5);  SNK_KEEP(snk_u); SNK_DROP(value_5);
-    list<Int> value_6 = list<Int>::filled(-n, 7);  SNK_KEEP(value_6); SNK_DROP(n); SNK_CHECK_GC(45);
+    list<Int> value_6 = list<Int>::filled(-n, 7);  SNK_KEEP(value_6); SNK_CHECK_GC(45);
     py::print(snk_u, py::len(value_6));  SNK_DROP(value_6); SNK_GC();
 }
 
 // L48: def strs(n: int) -> None:
-void strs(Int n)
+void strs(std::int64_t n)
 {
     SNK_DEF("strs", 48, void);
-    SNK_ROOTS(n, (str) value_1, (str) value_2, (str) value_3, (str) value_4, (str) value_5,
+    SNK_ROOTS((str) value_1, (str) value_2, (str) value_3, (str) value_4, (str) value_5,
             (str) value_6, (str) s, (str) r_1, (str) value_7);
 
     SNK_TRY {
@@ -166,15 +166,15 @@ void strs(Int n)
         memory_sizes::show("s *= 2**62", e);  SNK_CHECK_GC(77);
     } SNK_END_TRY
     // L78: print(s, "" * n == "")
-    str value_7 = str("") * n;  SNK_KEEP(value_7); SNK_DROP(n); SNK_CHECK_GC(78);
+    str value_7 = str("") * n;  SNK_KEEP(value_7); SNK_CHECK_GC(78);
     py::print(s, value_7 == "");  SNK_DROP(s, value_7); SNK_CHECK_GC(78);
 }
 
 // L81: def byte_seqs(n: int) -> None:
-void byte_seqs(Int n)
+void byte_seqs(std::int64_t n)
 {
     SNK_DEF("byte_seqs", 81, void);
-    SNK_ROOTS(n, (bytes) value_1, (bytes) value_2, (bytearray) value_3, (bytearray) ba,
+    SNK_ROOTS((bytes) value_1, (bytes) value_2, (bytearray) value_3, (bytearray) ba,
             (bytes) value_4, (bytes) tmp_1, (bytes) tmp_2, (bytearray) tmp_3);
 
     SNK_TRY {
@@ -247,7 +247,7 @@ void main()
             SNK_KEEP(small_repeats_1); SNK_CHECK_GC(115);
     py::print(small_repeats_1);  SNK_CHECK_GC(115);
     std::int64_t n = std::int64_t{1000000000000000000};
-    memory_sizes::lists(py::small(n));  SNK_CHECK(117);
+    memory_sizes::lists(n);  SNK_CHECK(117);
     memory_sizes::strs(std::int64_t{2305843009213693952});  SNK_CHECK(118);
     memory_sizes::byte_seqs(std::int64_t{2305843009213693952});  SNK_CHECK(119);
 }

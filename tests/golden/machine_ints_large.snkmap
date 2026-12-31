@@ -31,19 +31,19 @@ f 72 76 35 least
 88 45 return TOP if b else n
 92 48 def loop(n: int) -> int:
 96 49 x = n
-99 50 for i in range(n):
-109 51 x = TOP if i == 2 else n
-119 52 return x
-f 93 120 48 loop
-123 55 def both(b: bool, n: int) -> tuple[int, list[int]]:
-127 56 x = LOW if b else n
-128 57 return (x, [x, n])
-f 124 129 55 both
-132 60 def main() -> None:
-141 61 k = Kept(5000)
-142 62 for b in (True, False):
-147 63 print(k.greatest(), k.chosen(b), k.direct(b), k.again(b), greatest(3), least(4), chosen(b, 5), direct(b, 6), loop(2), loop(5), both(b, 9))
-161 64 print(max(k.chosen(b), direct(b, 1)), chosen(b, 2) + 1, loop(3) - loop(1))
-f 133 168 60 main
-171 67 main()
-f 172 176 1 <module>
+97 50 for i in range(n):
+100 51 x = TOP if i == 2 else n
+103 52 return x
+f 93 104 48 loop
+107 55 def both(b: bool, n: int) -> tuple[int, list[int]]:
+111 56 x = LOW if b else n
+112 57 return (x, [x, n])
+f 108 113 55 both
+116 60 def main() -> None:
+125 61 k = Kept(5000)
+126 62 for b in (True, False):
+131 63 print(k.greatest(), k.chosen(b), k.direct(b), k.again(b), greatest(3), least(4), chosen(b, 5), direct(b, 6), loop(2), loop(5), both(b, 9))
+145 64 print(max(k.chosen(b), direct(b, 1)), chosen(b, 2) + 1, loop(3) - loop(1))
+f 117 152 60 main
+155 67 main()
+f 156 160 1 <module>

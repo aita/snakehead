@@ -69,7 +69,7 @@ SNK_SMALL double _decorated_half(double x)
 namespace snk::nan_containers {
 
 // L22: cache(maxsize=2) def half(x: float) -> float:
-double snk_h_cached_half(Int how, double x)
+double snk_h_cached_half(std::int64_t how, double x)
 {
     SNK_LIB_FRAME(double);
 
@@ -146,7 +146,7 @@ void snk_h_clear_half()
 namespace snk::nan_containers {
 
 // L28: @cache def pair(x: float, n: int) -> int:
-SNK_SMALL Int _decorated_pair(double x, Int n)
+SNK_SMALL std::int64_t _decorated_pair(double x, std::int64_t n)
 {
     nan_containers::calls.append("pair");
     return n;
@@ -157,12 +157,12 @@ SNK_SMALL Int _decorated_pair(double x, Int n)
 namespace snk::nan_containers {
 
 // L28: e def pair(x: float, n: int) -> int:
-Int snk_h_cached_pair(Int how, double x, Int n)
+Int snk_h_cached_pair(std::int64_t how, double x, std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, double, Int> key = std::tuple<Int, double, Int>{how, x, n};
-            SNK_ROOTS_IN(py::ctx(), n, key);
+            SNK_ROOTS_IN(py::ctx(), key);
 
     if (nan_containers::snk_h_cache_pair.contains(key)) {
         nan_containers::snk_h_hits_pair += 1;
@@ -177,15 +177,17 @@ Int snk_h_cached_pair(Int how, double x, Int n)
     nan_containers::snk_h_misses_pair += 1;
     nan_containers::snk_h_misses_pair = py::stored_global<Int>(nan_containers::snk_h_misses_pair);
 
-    Int result = nan_containers::_decorated_pair(x, n);
+    // L28: cache
+    std::int64_t _decorated_pair_1 = nan_containers::_decorated_pair(x, n);
+    std::int64_t result = _decorated_pair_1;
 
     nan_containers::snk_h_cache_pair.set(key, result);
 
-    return result;
+    return py::small(result);
 }
 
 // L28: def pair(x: float, n: int) -> int:
-Int snk_h_value_pair(double x, Int n)
+Int snk_h_value_pair(double x, std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
@@ -195,7 +197,7 @@ Int snk_h_value_pair(double x, Int n)
 }
 
 // L28: def pair(x: float, n: int) -> int:
-SNK_SMALL Int pair(double x, Int n)
+SNK_SMALL Int pair(double x, std::int64_t n)
 {
     SNK_DEF("pair", 28, Int);  SNK_ROOTS((Int) cached_pair_1);
 

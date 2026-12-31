@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file comprehension_in_closure.cppm comprehension_in_closure.py
-28 5 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
-39 13 def g() -> int:
-50 22 f: Callable[[], list[int]] = lambda: [v for e in d for v in e]
-61 31 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
-72 36 def g() -> list[int]:
-83 46 f: Callable[[], int] = lambda: sum(v for v in d)
-94 53 f: Callable[[], dict[int, int]] = lambda: {v: e for e in range(2) for v in d[e]}
-102 54 g: Callable[[], set[int]] = lambda: {v for e in d for v in e}
-113 64 def g() -> int:
-121 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
-132 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
+29 5 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
+40 13 def g() -> int:
+51 22 f: Callable[[], list[int]] = lambda: [v for e in d for v in e]
+62 31 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
+73 36 def g() -> list[int]:
+84 46 f: Callable[[], int] = lambda: sum(v for v in d)
+95 53 f: Callable[[], dict[int, int]] = lambda: {v: e for e in range(2) for v in d[e]}
+103 54 g: Callable[[], set[int]] = lambda: {v for e in d for v in e}
+114 64 def g() -> int:
+122 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
+133 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
 file comprehension_in_closure.impl.cpp comprehension_in_closure.py
 24 5 f: Callable[[], int] = lambda: sum(v for e in d for v in e)
 f 25 36 5 <lambda>
@@ -101,5 +101,5 @@ f 424 435 77 <lambda>
 f 439 456 75 still
 459 82 m = [[1, 2], [3]]
 468 83 print(a(m), b(m), c(m), h(m), k(m), one([1, 2]), st(m), after(m), still(m))
-f 460 486 1 <module>
-490 82 m = [[1, 2], [3]]
+f 460 485 1 <module>
+489 82 m = [[1, 2], [3]]

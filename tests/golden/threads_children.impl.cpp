@@ -33,12 +33,12 @@ using py::Int, py::Optional, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "threads_children.py";
 
 // L10: def __init__(self, who: int) -> None:
-SNK_SMALL void Runs::init_(Int who)
+SNK_SMALL void Runs::init_(std::int64_t who)
 {
-    SNK_DEF("__init__", 10, void);  SNK_ROOTS(this, who);
+    SNK_DEF("__init__", 10, void);  SNK_ROOTS(this);
 
     ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(11);
-    py::store(this, this->who, py::stored<Int>(this, who));
+    py::store(this->who, who);
     py::store(this, this->right, 0);
 }
 
@@ -144,46 +144,19 @@ SNK_SMALL void Waits::run()
 }
 
 // L34: def garbage(turns: int) -> int:
-Int garbage(Int turns)
+Int garbage(std::int64_t turns)
 {
     SNK_DEF("garbage", 34, Int);
 
     list<list<Int>> kept;
-    Int n = 0;
-    // L37: for i in range(turns):
-    //          kept.append([i, i + 1])
-    //          if len(kept) > 100:
-    //              n += len(kept)
-    //              kept = []
-    Int i_from_1 = Int(0);
-    Int i_to_1 = turns;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(37);
-            kept.append(list<Int>{i_big_1, i_big_1 + 1});
+    Int n = 0;  SNK_ROOTS(kept, n);
+    for (std::int64_t i = 0; i < turns; ) {  SNK_GC_POLL(37);
+        const std::int64_t i_end_1 = py::range_block_end(i, turns, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            kept.append(list<Int>{i, i + 1});
             if (py::len(kept) > 100) {
                 n = py::own::add<1>(n, py::len(kept));  SNK_KEEP(n);
                 kept = list<list<Int>>();  SNK_KEEP(kept);
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(37);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                kept.append(list<Int>{i, Int(i) + 1});
-                if (py::len(kept) > 100) {
-                    n = py::own::add<1>(n, py::len(kept));  SNK_KEEP(n);
-                    kept = list<list<Int>>();  SNK_KEEP(kept);
-                }
             }
         }
     }
@@ -205,7 +178,7 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             // L46: [Runs(k) for k in range(4)]
-            Runs* runs_1 = py::init_rooted(py::make<Runs>(), py::small(k));  SNK_CHECK(46);
+            Runs* runs_1 = py::init_rooted(py::make<Runs>(), k);  SNK_CHECK(46);
             comp.append(runs_1);
         }
     }

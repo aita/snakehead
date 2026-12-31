@@ -53,9 +53,9 @@ struct Box : Object {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL Int hash_();
 
@@ -91,13 +91,13 @@ void change(Box* box);
 SNK_SMALL Int key_of(Int n);
 
 // L66: def joined(words: list[str], rounds: int) -> int:
-Int joined(list<str> words, Int rounds);
+std::int64_t joined(list<str> words, std::int64_t rounds);
 
 // L76: def extremes(nums: list[int], rounds: int) -> int:
-Int extremes(list<Int> nums, Int rounds);
+std::int64_t extremes(list<Int> nums, std::int64_t rounds);
 
 // L95: def collected(nums: list[int], floats: list[float], rounds: int) -> int:
-Int collected(list<Int> nums, list<double> floats, Int rounds);
+Int collected(list<Int> nums, list<double> floats, std::int64_t rounds);
 
 // L115: def grow(box: Box, n: int) -> None:
 void grow(Box* box, Int n);

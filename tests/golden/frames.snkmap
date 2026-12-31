@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file frames.cppm frames.py
 0 79 main()
-29 10 class Vec:
-45 18 class Shape:
-60 26 class Circle(Shape):
+30 10 class Vec:
+46 18 class Shape:
+61 26 class Circle(Shape):
 file frames.impl.cpp frames.py
 0 79 main()
 34 14 def length2(self) -> float:
@@ -25,31 +25,31 @@ f 66 70 36 total_area
 78 43 return d.length2()
 82 46 def depth(n: int) -> int:
 88 47 v = Vec(float(n), 1.0)
-91 48 if n == 0:
-93 49 return int(v.x)
-97 50 return depth(n - 1) + int(v.y)
-f 83 100 46 depth
-103 53 def main() -> None:
-115 54 acc = 0.0
-116 55 for i in range(5):
-119 56 v = Vec(float(i), 2.0)
-120 57 scale(v, 0.5)
-121 58 acc += v.length2()
-124 59 print(acc)
-125 60 a = Vec(1.0, 1.0)
-126 61 b = a
-127 62 scale(b, 3.0)
-128 63 print(a.x, b.y)
-129 64 shapes = 0.0
-130 65 for k in range(3):
-133 66 s: Shape = Shape(float(k))
-134 67 if k % 2 == 0:
-135 68 s = Circle(float(k))
-138 69 shapes += total_area(s)
-141 70 print(k, s.area())
-146 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
-149 72 xs = [1, 2, 3]
-150 73 w = Vec(7.0, 8.0)
-151 74 print(w.x, w.length2())
-153 75 print(xs[int(w.y)])
-f 104 157 53 main
+89 48 if n == 0:
+91 49 return int(v.x)
+95 50 return depth(n - 1) + int(v.y)
+f 83 99 46 depth
+102 53 def main() -> None:
+114 54 acc = 0.0
+115 55 for i in range(5):
+118 56 v = Vec(float(i), 2.0)
+119 57 scale(v, 0.5)
+120 58 acc += v.length2()
+123 59 print(acc)
+124 60 a = Vec(1.0, 1.0)
+125 61 b = a
+126 62 scale(b, 3.0)
+127 63 print(a.x, b.y)
+128 64 shapes = 0.0
+129 65 for k in range(3):
+132 66 s: Shape = Shape(float(k))
+133 67 if k % 2 == 0:
+134 68 s = Circle(float(k))
+137 69 shapes += total_area(s)
+140 70 print(k, s.area())
+145 71 print(shapes, dist2(0.0, 0.0, 3.0, 4.0), depth(5))
+148 72 xs = [1, 2, 3]
+149 73 w = Vec(7.0, 8.0)
+150 74 print(w.x, w.length2())
+152 75 print(xs[int(w.y)])
+f 103 156 53 main

@@ -8,6 +8,7 @@
 //         pieces.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module gc_long_lists;
@@ -27,11 +28,11 @@ export namespace snk::gc_long_lists {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int value{};
+    std::int64_t value{};
     list<Item*> held{};
 
     // L7: def __init__(self, value: int, held: "list[Item]") -> None:
-    SNK_SMALL void init_(Int value, list<Item*> held);
+    SNK_SMALL void init_(std::int64_t value, list<Item*> held);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -42,7 +43,7 @@ inline list<Item*> NONE = list<Item*>::of_object(nullptr);
 Int total(list<Item*> items);
 
 // L19: def nest(depth: int, width: int) -> list[Item]:
-list<Item*> nest(Int depth, Int width);
+list<Item*> nest(std::int64_t depth, std::int64_t width);
 
 // L29: def main() -> None:
 void main();

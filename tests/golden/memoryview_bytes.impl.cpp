@@ -86,7 +86,7 @@ Int total(::snk::snakehead_memoryview::memoryview* v)
 }
 
 // L21: def fill(v: memoryview, n: int) -> None:
-void fill(::snk::snakehead_memoryview::memoryview* v, Int n)
+void fill(::snk::snakehead_memoryview::memoryview* v, std::int64_t n)
 {
     SNK_DEF("fill", 21, void);
 
@@ -99,7 +99,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(v, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(v, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -108,7 +108,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int n)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(22);
             v->_put(i_big_1,
                     py::small(static_cast<std::int64_t>(i_big_1.low_bits() *
-                    n.low_bits() & 255ULL)));  SNK_CHECK(23);
+                    static_cast<std::uint64_t>(n) & 255ULL)));  SNK_CHECK(23);
         }
                 SNK_GC();
     } else {
@@ -117,7 +117,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int n)
             for (; i < i_end_1; i++) {  SNK_GC();
                 v->_put(i,
                         py::small(static_cast<std::int64_t>(static_cast<std::uint64_t>(i) *
-                        n.low_bits() & 255ULL)));  SNK_CHECK(23);
+                        static_cast<std::uint64_t>(n) & 255ULL)));  SNK_CHECK(23);
             }
         }
     }

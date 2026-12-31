@@ -10,6 +10,7 @@
 // the last one is uncaught.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module eq_raises_checked;
@@ -19,14 +20,14 @@ import snakehead;
 namespace snk::eq_raises_checked {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::ValueError, py::str;
+using py::Any, py::KeyError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "eq_raises_checked.py";
 
 // L8: def __init__(self, v: int) -> None:
-SNK_SMALL void Strict::init_(Int v)
+SNK_SMALL void Strict::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L11: def __eq__(self, other: object) -> bool:
@@ -58,9 +59,9 @@ bool Strict::ne_(Any other)
     // L21: return not isinstance(other, Strict) or self.v != other.v
     bool or_1 = !py::any_is_object<Strict>(other);
     if (!or_1) {
-        Int tmp_2 = this->v;
+        std::int64_t tmp_2 = this->v;
         Strict* tmp_3 = py::unbox_object<Strict>(other, nullptr);  SNK_CHECK(21);
-        Int tmp_4 = tmp_3->v;
+        std::int64_t tmp_4 = tmp_3->v;
         or_1 = tmp_2 != tmp_4;
     }
     return or_1;

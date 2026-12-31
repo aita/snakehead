@@ -8,6 +8,7 @@
 // A method whose object nothing else holds while it runs: its fields are read after collections.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module method_object_dropped;
@@ -52,10 +53,10 @@ struct Node : Object {
     str leave();
 
     // L21: def twice(self) -> int:
-    Int twice();
+    std::int64_t twice();
 
     // L26: def grown(self, k: int) -> int:
-    SNK_SMALL Int grown(Int k);
+    SNK_SMALL std::int64_t grown(std::int64_t k);
 
     void trace_fields(py::Tracer& t) const;
 };

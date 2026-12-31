@@ -36,11 +36,11 @@ using py::Any, py::BaseException, py::IndexError, py::Int, py::Iterator, py::Opt
 constexpr const char* snk_file_ = "thread_pool_calls.py";
 
 // L35: def __init__(self, k: int) -> None:
-SNK_SMALL void Pooled::init_(Int k)
+SNK_SMALL void Pooled::init_(std::int64_t k)
 {
     SNK_DEF("__init__", 35, void);
 
-    py::store(this, this->k, py::stored<Int>(this, k));
+    py::store(this->k, k);
             SNK_ROOTS(this,
                     (::snk::concurrent::futures::thread::ThreadPoolExecutor*) threadpoolexecutor_1);
     // L37: self.pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="own")

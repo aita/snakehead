@@ -71,7 +71,7 @@ SNK_SMALL str Holder::text()
 }
 
 // L179: def kind(self) -> int:
-SNK_SMALL Int Holder::kind()
+SNK_SMALL std::int64_t Holder::kind()
 {
     if (this->held.index() == 0) {
         return 1;
@@ -176,7 +176,7 @@ SNK_SMALL str values(std::variant<Dot, Pair*, Int, str> v)
 }
 
 // L85: def tests(v: Circle | Rect | None) -> int:
-SNK_SMALL Int tests(std::variant<Circle*, Rect*, std::monostate> v)
+SNK_SMALL std::int64_t tests(std::variant<Circle*, Rect*, std::monostate> v)
 {
     if (v == none) {
         return 0;
@@ -188,7 +188,7 @@ SNK_SMALL Int tests(std::variant<Circle*, Rect*, std::monostate> v)
 }
 
 // L95: def either(v: int | str | Circle) -> int:
-SNK_SMALL Int either(std::variant<Circle*, Int, str> v)
+SNK_SMALL std::int64_t either(std::variant<Circle*, Int, str> v)
 {
     if (v.index() == 1 || v.index() == 2) {
         return 1;
@@ -245,9 +245,9 @@ SNK_SMALL str containers(std::variant<Box<Int>*, dict<str, Int>, list<Int>> v)
 }
 
 // L140: def object_first(a: Circle | None) -> int:
-SNK_SMALL Int object_first(Circle* a)
+SNK_SMALL std::int64_t object_first(Circle* a)
 {
-    SNK_DEF("object_first", 140, Int);
+    SNK_DEF("object_first", 140, std::int64_t);
 
     if (a != none) {
         return 1;
@@ -260,9 +260,9 @@ SNK_SMALL Int object_first(Circle* a)
 }
 
 // L150: def object_tested(a: Circle | None) -> int:
-SNK_SMALL Int object_tested(Circle* a)
+SNK_SMALL std::int64_t object_tested(Circle* a)
 {
-    SNK_DEF("object_tested", 150, Int);
+    SNK_DEF("object_tested", 150, std::int64_t);
 
     if (a != none) {
         return 1;
@@ -275,9 +275,9 @@ SNK_SMALL Int object_tested(Circle* a)
 }
 
 // L158: def number_tested(a: int | None) -> int:
-SNK_SMALL Int number_tested(Optional<Int> a)
+SNK_SMALL std::int64_t number_tested(Optional<Int> a)
 {
-    SNK_DEF("number_tested", 158, Int);
+    SNK_DEF("number_tested", 158, std::int64_t);
 
     if (a.index() == 0) {
         return 1;
@@ -371,12 +371,12 @@ void main()
             exhausted_cases::optional(Optional<Int>{py::some, 5}));  SNK_CHECK_GC(196);
     // L197: print(object_first(c), object_first(None), object_tested(None), number_tested(3),
     //         number_tested(None))
-    Int object_first_1 = exhausted_cases::object_first(c);  SNK_CHECK(197);
-    Int object_first_2 = exhausted_cases::object_first(nullptr);  SNK_CHECK(197);
-    Int object_tested_1 = exhausted_cases::object_tested(nullptr);  SNK_CHECK(197);
-    Int number_tested_1 = exhausted_cases::number_tested(Optional<Int>{py::some, 3});
+    std::int64_t object_first_1 = exhausted_cases::object_first(c);  SNK_CHECK(197);
+    std::int64_t object_first_2 = exhausted_cases::object_first(nullptr);  SNK_CHECK(197);
+    std::int64_t object_tested_1 = exhausted_cases::object_tested(nullptr);  SNK_CHECK(197);
+    std::int64_t number_tested_1 = exhausted_cases::number_tested(Optional<Int>{py::some, 3});
             SNK_CHECK(197);
-    Int number_tested_2 = exhausted_cases::number_tested(Optional<Int>{py::nothing});
+    std::int64_t number_tested_2 = exhausted_cases::number_tested(Optional<Int>{py::nothing});
             SNK_CHECK(197);
     py::print(object_first_1, object_first_2, object_tested_1, number_tested_1, number_tested_2);
             SNK_CHECK_GC(197);

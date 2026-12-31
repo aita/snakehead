@@ -7,6 +7,7 @@
 // == and != where one operand is a field and the other a local or another field.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -76,13 +77,13 @@ struct Q : P {
 struct Own : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
     py::member<Own> o{};
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L23: def __init__(self, k: int, o: "Own | None" = None) -> None:
-    SNK_SMALL void init_(Int k, Own* o = nullptr);
+    SNK_SMALL void init_(std::int64_t k, Own* o = nullptr);
 
     // L27: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Own* other);

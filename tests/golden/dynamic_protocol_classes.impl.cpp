@@ -8,6 +8,7 @@
 // A Protocol and a TypedDict in code without hints: neither makes an object of its own.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -24,15 +25,15 @@ using py::Int, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "dynamic_protocol_classes.py";
 
 // L11: def __init__(self, n):
-SNK_SMALL void Square::init_(Int n)
+SNK_SMALL void Square::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L14: def area(self):
 SNK_SMALL Int Square::area()
 {
-    return this->n * this->n;
+    return py::small(this->n * this->n);
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)

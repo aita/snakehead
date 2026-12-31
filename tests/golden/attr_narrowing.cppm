@@ -87,8 +87,8 @@ inline std::string repr_text(Gear c)
 
 inline std::uint64_t hash_key(Gear c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Gear a, Gear b) { return a == b; }
-Int walk_speed(str m);
-Int on_land(str m);
+std::int64_t walk_speed(str m);
+std::int64_t on_land(str m);
 str low_name(Gear g);
 str land_name(str m);
 
@@ -122,10 +122,10 @@ struct Circle : Shape {
 struct Leaf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L27: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -181,10 +181,10 @@ struct Top : Object {
     SNK_SMALL void init_(Leaf* leaf, str mode);
 
     // L55: def leaf_value(self) -> int:
-    SNK_SMALL Int leaf_value();
+    SNK_SMALL std::int64_t leaf_value();
 
     // L60: def leaf_or_zero(self) -> int:
-    SNK_SMALL Int leaf_or_zero();
+    SNK_SMALL std::int64_t leaf_or_zero();
 
     // L65: def radius(self) -> float:
     SNK_SMALL double radius();
@@ -193,10 +193,10 @@ struct Top : Object {
     SNK_SMALL Int tag_length();
 
     // L75: def speed(self) -> int:
-    SNK_SMALL Int speed();
+    SNK_SMALL std::int64_t speed();
 
     // L85: def deep_speed(self) -> int:
-    SNK_SMALL Int deep_speed();
+    SNK_SMALL std::int64_t deep_speed();
 
     // L90: def gear_name(self) -> str:
     SNK_SMALL str gear_name();
@@ -211,11 +211,11 @@ struct Top : Object {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     py::member<Node> next{};
 
     // L140: def __init__(self, v: int, next: "Node | None") -> None:
-    SNK_SMALL void init_(Int v, Node* next);
+    SNK_SMALL void init_(std::int64_t v, Node* next);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -230,16 +230,16 @@ struct Cursor : Object {
     SNK_SMALL void init_(Node* at);
 
     // L149: def walk_to_end(self) -> int:
-    Int walk_to_end();
+    std::int64_t walk_to_end();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L101: def walk_speed(m: Literal["walk"]) -> int:
-SNK_SMALL Int walk_speed(str m);
+SNK_SMALL std::int64_t walk_speed(str m);
 
 // L105: def on_land(m: Literal["run", "walk"]) -> int:
-SNK_SMALL Int on_land(str m);
+SNK_SMALL std::int64_t on_land(str m);
 
 // L109: def low_name(g: Literal[Gear.LOW]) -> str:
 SNK_SMALL str low_name(Gear g);
@@ -254,25 +254,25 @@ SNK_SMALL str early(Top* t);
 SNK_SMALL Int through_union(std::variant<Mid*, Int> x);
 
 // L132: def chained(t: Top) -> int:
-SNK_SMALL Int chained(Top* t);
+SNK_SMALL std::int64_t chained(Top* t);
 
 // L156: def leaf_else(t: Top) -> int:
-SNK_SMALL Int leaf_else(Top* t);
+SNK_SMALL std::int64_t leaf_else(Top* t);
 
 // L163: def assigned_path(t: Top) -> int:
-SNK_SMALL Int assigned_path(Top* t);
+SNK_SMALL std::int64_t assigned_path(Top* t);
 
 // L169: def survives_plain_code(t: Top, xs: list[int]) -> str:
 str survives_plain_code(Top* t, list<Int> xs);
 
 // L179: def one_constant(t: Top) -> int:
-SNK_SMALL Int one_constant(Top* t);
+SNK_SMALL std::int64_t one_constant(Top* t);
 
 // L185: def leaving_branch_runs_code(t: Top) -> str:
 SNK_SMALL str leaving_branch_runs_code(Top* t);
 
 // L193: def elif_after_call(t: Top) -> int:
-SNK_SMALL Int elif_after_call(Top* t);
+SNK_SMALL std::int64_t elif_after_call(Top* t);
 
 // L204: def show(t: Top) -> None:
 void show(Top* t);

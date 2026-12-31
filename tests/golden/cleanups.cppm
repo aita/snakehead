@@ -9,6 +9,7 @@
 // Cleanups that do not fault run as usual first.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module cleanups;
@@ -27,7 +28,7 @@ export namespace snk::cleanups {
 void inner(list<Int> xs);
 
 // L6: def outer(xs: list[int], zero: int) -> None:
-void outer(list<Int> xs, Int zero);
+void outer(list<Int> xs, std::int64_t zero);
 
 // L13: def inner(xs: list[int]) -> None:
 void inner(list<Int> xs);

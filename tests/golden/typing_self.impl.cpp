@@ -8,6 +8,7 @@
 // methods, __enter__, properties, operators, fields, parameters, optionals and generators.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module typing_self;
@@ -492,10 +493,10 @@ Iterator<str>* File::lines()
 }
 
 // L99: def write(self, s: str) -> int:
-Int File::write(str s)
+std::int64_t File::write(str s)
 {
     this->log.append(s);
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L138: def main() -> None:
@@ -616,7 +617,7 @@ void main()
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(151);
         f = tmp_6;  SNK_KEEP(f); SNK_DROP(tmp_6);
         // L152: print(f.write("hello"))
-        Int write_1 = f->write("hello");
+        std::int64_t write_1 = f->write("hello");
         py::print(write_1);  SNK_CHECK_GC(152);
     } SNK_END_WITH  SNK_PASS();
     py::print(f->log);  SNK_DROP(f); SNK_CHECK_GC(153);

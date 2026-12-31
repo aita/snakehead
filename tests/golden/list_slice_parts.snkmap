@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file list_slice_parts.cppm list_slice_parts.py
-30 6 class Node:
+31 6 class Node:
 file list_slice_parts.impl.cpp list_slice_parts.py
 29 7 def __init__(self, n: int) -> None:
 31 8 self.n = n
@@ -24,25 +24,25 @@ f 45 54 16 parts
 69 30 for i in range(300):
 72 31 xs[k:] = xs[:k]
 73 32 xs[-1:] = [Node(i)][:]
-79 33 return [x.n for x in xs] + [kept.n]
-f 58 85 25 nodes
-88 36 def main() -> None:
-100 37 print(turned([1, 2, 3, 4, 5], 2), turned([1, 2, 3], 9), turned([1, 2, 3], -1), turned([], 0))
-112 38 print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5], turned(list(range(40)), 39)[-3:])
-127 39 print(turned([2**70, 1, -(2**65), 4], 2))
-138 40 for a, b, c, d in [(0, 3, 1, 4), (1, 3, 0, 5), (-2, 9, -3, 9), (3, 1, 1, 3), (0, 0, 0, 0), (0, 2, 2, 0)]:
-149 41 print(parts([1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50], a, b, c, d))
-155 42 print(nodes([Node(i) for i in range(8)], 4))
-164 43 words = ["a" + str(i) for i in range(6)]
-169 44 words[:3] = words[2::-1]
-170 45 words[1:4] = words[3:6]
-171 46 print(words)
-172 47 try:
-173 48 step = len(words) - len(words)
-174 49 words[:2] = words[::step]
-l 173 175
-177 51 print(e)
-l 176 179
-f 89 180 36 main
-183 54 main()
-f 184 188 1 <module>
+78 33 return [x.n for x in xs] + [kept.n]
+f 58 84 25 nodes
+87 36 def main() -> None:
+99 37 print(turned([1, 2, 3, 4, 5], 2), turned([1, 2, 3], 9), turned([1, 2, 3], -1), turned([], 0))
+111 38 print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5], turned(list(range(40)), 39)[-3:])
+126 39 print(turned([2**70, 1, -(2**65), 4], 2))
+137 40 for a, b, c, d in [(0, 3, 1, 4), (1, 3, 0, 5), (-2, 9, -3, 9), (3, 1, 1, 3), (0, 0, 0, 0), (0, 2, 2, 0)]:
+148 41 print(parts([1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50], a, b, c, d))
+154 42 print(nodes([Node(i) for i in range(8)], 4))
+163 43 words = ["a" + str(i) for i in range(6)]
+168 44 words[:3] = words[2::-1]
+169 45 words[1:4] = words[3:6]
+170 46 print(words)
+171 47 try:
+172 48 step = len(words) - len(words)
+173 49 words[:2] = words[::step]
+l 172 174
+176 51 print(e)
+l 175 178
+f 88 179 36 main
+182 54 main()
+f 183 187 1 <module>

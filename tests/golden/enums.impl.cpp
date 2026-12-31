@@ -65,7 +65,7 @@ SNK_SMALL void Unit::hit()
 }
 
 // L60: def weight(n: int) -> int:
-SNK_SMALL Int weight(Int n)
+SNK_SMALL std::int64_t weight(std::int64_t n)
 {
     return n * 100;
 }
@@ -178,7 +178,7 @@ void main()
     py::print(Level::MID, str(repr_text(Level::MID)), enum_value_(Level::HIGH).value() + 1,
             enum_value_(Level::LOW) == py::len("a"),
             enum_value_(Level::MID) < enum_value_(Level::HIGH),
-            enums::weight(enum_value_(Level::HIGH)));  SNK_CHECK_GC(130);
+            enums::weight(enum_value_(Level::HIGH).value()));  SNK_CHECK_GC(130);
     // L131: print(Level.MID.doubled(), Level.HIGH.above(Level.LOW), Level.LOW.above(Level.MID),
     //         f"{Level.HIGH}-{Level.MID:03d}")
     Int Level_doubled_1 = enums::Level_doubled(Level::MID);

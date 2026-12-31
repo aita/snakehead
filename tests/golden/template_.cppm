@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module template_;
@@ -14,13 +15,12 @@ import snakehead;
 namespace snk::template_ {
 
 namespace py = snakehead;
-using py::Int;
 
 }  // namespace snk::template_
 
 export namespace snk::template_ {
 
 // L1: def number() -> int:
-SNK_SMALL Int number();
+SNK_SMALL std::int64_t number();
 
 }  // namespace snk::template_

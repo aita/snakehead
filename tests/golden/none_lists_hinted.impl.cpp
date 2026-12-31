@@ -8,6 +8,7 @@
 // [None] * n where the hint is a list of T | None.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -23,23 +24,23 @@ using py::Int, py::Optional, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "none_lists_hinted.py";
 
 // L3: def __init__(self, n: int) -> None:
-SNK_SMALL void D::init_(Int n)
+SNK_SMALL void D::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L4: def f(k: int) -> int:
-Int f(Int k)
+Int f(std::int64_t k)
 {
     SNK_DEF("f", 4, Int);
-    SNK_ROOTS(k, (list<D*>) value_1, (list<D*>) xs, (list<Optional<Int>>) comp,
+    SNK_ROOTS((list<D*>) value_1, (list<D*>) xs, (list<Optional<Int>>) comp,
             (list<Optional<Int>>) ys, (list<Optional<str>>) zs, (list<Optional<Int>>) ws);
 
     // L5: xs: list[D | None] = [None] * k
     list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_KEEP(value_1); SNK_CHECK_GC(5);
     list<D*> xs = value_1;  SNK_KEEP(xs); SNK_DROP(value_1);
     list<Optional<Int>> comp = list<Optional<Int>>::same(k, Optional<Int>{py::nothing});
-            SNK_KEEP(comp); SNK_DROP(k); SNK_GC();
+            SNK_KEEP(comp); SNK_GC();
     list<Optional<Int>> ys = comp;  SNK_KEEP(ys); SNK_DROP(comp);
     list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};  SNK_KEEP(zs);
     list<Optional<Int>> ws = list<Optional<Int>>::filled(3, Optional<Int>{py::nothing});
@@ -49,8 +50,8 @@ Int f(Int k)
     zs.set_unchecked(0, Optional<str>{py::some, "a"});
     ws.set_unchecked(2, Optional<Int>{py::some, 1});
     D* x = xs.unchecked(0);
-    return py::own::add<1>(py::own::add<1>((x != none ? x->n : Int(0)) + py::len(ys), py::len(zs)),
-            py::len(ws));
+    return py::small((x != none ? x->n : Int(0).value()) + py::len(ys).value() +
+            py::len(zs).value() + py::len(ws).value());
 }
 
 // none_lists_hinted.py's top, which the initialisation runs.

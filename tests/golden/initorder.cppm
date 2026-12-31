@@ -69,7 +69,7 @@ struct Box : Object {
 
     SNK_SMALL str show();
 
-    SNK_SMALL Int count();
+    SNK_SMALL std::int64_t count();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -78,9 +78,9 @@ struct Box : Object {
 struct Point : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     SNK_SMALL bool eq_(Point* other);
 
@@ -126,7 +126,7 @@ inline Int AFTER{};
 SNK_SMALL Int helper();
 
 // L67: def no_later() -> int:
-SNK_SMALL Int no_later();
+SNK_SMALL std::int64_t no_later();
 
 // L79: def load() -> int:
 SNK_SMALL Int load();
@@ -135,7 +135,7 @@ SNK_SMALL Int load();
 SNK_SMALL Int late_count();
 
 // L94: def log(what: str) -> int:
-SNK_SMALL Int log(str what);
+SNK_SMALL std::int64_t log(str what);
 
 // L99: def main() -> None:
 void main();

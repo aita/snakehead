@@ -424,9 +424,9 @@ SNK_SMALL void Seen::post_init_()
 }
 
 // L266: def __init__(self, n: int) -> None:
-SNK_SMALL void Loud::init_(Int n)
+SNK_SMALL void Loud::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = py::small(n);
 }
 
 // L269: def said(self, what: str, r: bool) -> bool:
@@ -618,9 +618,9 @@ SNK_SMALL bool Loud::exit_(BaseException*)
 }
 
 // L353: def __init__(self, n: int) -> None:
-SNK_SMALL void Vague::init_(Int n)
+SNK_SMALL void Vague::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L356: def __lt__(self, other: "Vague") -> bool:
@@ -656,7 +656,7 @@ SNK_SMALL bool Vague::eq_(Any other)
     // L370: return isinstance(other, Vague) and self.n == other.n
     bool and_1 = py::any_is_object<Vague>(other);
     if (and_1) {
-        Int tmp_1 = this->n;
+        std::int64_t tmp_1 = this->n;
         Vague* tmp_2 = py::unbox_object<Vague>(other, nullptr);  SNK_CHECK(370);
         and_1 = tmp_1 == tmp_2->n;
     }
@@ -672,7 +672,7 @@ SNK_SMALL bool Vague::ne_(Any other)
     // L374: return not isinstance(other, Vague) or self.n != other.n
     bool or_1 = !py::any_is_object<Vague>(other);
     if (!or_1) {
-        Int tmp_1 = this->n;
+        std::int64_t tmp_1 = this->n;
         Vague* tmp_2 = py::unbox_object<Vague>(other, nullptr);  SNK_CHECK(374);
         or_1 = tmp_1 != tmp_2->n;
     }
@@ -905,13 +905,13 @@ Num* largest(list<Num*> xs)
 }
 
 // L250: def made(n: int) -> Row:
-SNK_SMALL Row* made(Int n)
+SNK_SMALL Row* made(std::int64_t n)
 {
-    SNK_DEF("made", 250, Row*);  SNK_ROOTS(n, (Num*) num_1, (Row*) row_1);
+    SNK_DEF("made", 250, Row*);  SNK_ROOTS((Num*) num_1, (Row*) row_1);
 
     // L251: return Row(Num(n))
-    Num* num_1 = py::init_rooted(py::make<Num>(), n);
-            SNK_KEEP(num_1); SNK_DROP(n); SNK_CHECK_GC(251);
+    Num* num_1 = py::init_rooted(py::make<Num>(), py::small(n));
+            SNK_KEEP(num_1); SNK_CHECK_GC(251);
     Row* row_1 = py::init_rooted(py::make<Row>(), num_1, list<Num*>());
             SNK_KEEP(row_1); SNK_DROP(num_1); SNK_CHECK_GC(251);
     return row_1;
@@ -1000,13 +1000,13 @@ SNK_SMALL bool loud_eq(Loud* a, Loud* b)
 }
 
 // L405: def loud_true(a: Loud) -> int:
-SNK_SMALL Int loud_true(Loud* a)
+SNK_SMALL std::int64_t loud_true(Loud* a)
 {
-    SNK_DEF("loud_true", 405, Int);
+    SNK_DEF("loud_true", 405, std::int64_t);
 
     // L406: return 1 if a else 0
     bool _bool_1 = a->snk_u_ZuZubool_Zu();  SNK_CHECK(406);
-    return _bool_1 ? Int(1) : Int(0);
+    return (_bool_1 ? Int(1) : Int(0)).value();
 }
 
 // L409: def loud_not(a: Loud) -> bool:
@@ -1031,12 +1031,12 @@ SNK_SMALL Int loud_len(Loud* a)
 }
 
 // L417: def loud_in(a: Loud, k: int) -> bool:
-SNK_SMALL bool loud_in(Loud* a, Int k)
+SNK_SMALL bool loud_in(Loud* a, std::int64_t k)
 {
     SNK_DEF("loud_in", 417, bool);
 
     // L418: return k in a
-    bool _contains_1 = a->snk_u_ZuZucontains_Zu(k);  SNK_CHECK(418);
+    bool _contains_1 = a->snk_u_ZuZucontains_Zu(py::small(k));  SNK_CHECK(418);
     return _contains_1;
 }
 
@@ -1241,10 +1241,10 @@ void loud()
     SNK_DEF("loud", 490, void);
     SNK_ROOTS((py::stack<Vague>) vague_obj, (py::stack<Vague>) vague_obj_1,
             (py::stack<Vague>) vague_obj_2, (py::stack<Vague>) vague_obj_3,
-            (py::shadow::ErasedWide) held, (Int) loud_true_1, (Int) loud_len_1, (Int) loud_hash_1,
-            (str) loud_str_1, (dict<Loud*, Int>) d, (Int) tmp_2, (Int) snk_u_1, (Int) loud_neg_1,
-            (Int) loud_with_1, (Int) snk_u_2, (Int) snk_u_3, (Loud*) tmp_3, (Int) snk_u_5,
-            (Loud*) tmp_4, (Int) snk_u_8, (list<Int>) comp, (list<Loud*>) tmp_5, (Loud*) x);
+            (py::shadow::ErasedWide) held, (Int) loud_len_1, (Int) loud_hash_1, (str) loud_str_1,
+            (dict<Loud*, Int>) d, (Int) tmp_2, (Int) snk_u_1, (Int) loud_neg_1, (Int) loud_with_1,
+            (Int) snk_u_2, (Int) snk_u_3, (Loud*) tmp_3, (Int) snk_u_5, (Loud*) tmp_4,
+            (Int) snk_u_8, (list<Int>) comp, (list<Loud*>) tmp_5, (Loud*) x);
 
     py::stack<Vague> vague_obj;  SNK_KEEP(vague_obj);
     py::stack<Vague> vague_obj_1;  SNK_KEEP(vague_obj_1);
@@ -1274,7 +1274,7 @@ void loud()
     py::print(equal_2, unequal_2);  SNK_GC();
     // L494: print(loud_true(a), loud_not(a), loud_len(a), loud_in(a, 1), loud_hash(a), loud_str(a),
     //         loud_text(a), loud_call(a), loud_item(a))
-    Int loud_true_1 = methods_collect::loud_true(a);  SNK_KEEP(loud_true_1); SNK_CHECK(494);
+    std::int64_t loud_true_1 = methods_collect::loud_true(a);  SNK_CHECK(494);
     bool loud_not_1 = methods_collect::loud_not(a);  SNK_CHECK(494);
     Int loud_len_1 = methods_collect::loud_len(a);  SNK_KEEP(loud_len_1); SNK_CHECK(494);
     bool loud_in_1 = methods_collect::loud_in(a, 1);  SNK_CHECK(494);

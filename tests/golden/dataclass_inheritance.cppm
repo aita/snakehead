@@ -164,11 +164,11 @@ struct Plain : Square {
 struct Custom : Polygon {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int depth{};
+    std::int64_t depth{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L62: def __init__(self, name: str, depth: int) -> None:
-    SNK_SMALL void init_(str name, Int depth);
+    SNK_SMALL void init_(str name, std::int64_t depth);
 
     // L66: def describe(self) -> str:
     SNK_SMALL str describe() override;

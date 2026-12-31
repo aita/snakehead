@@ -734,8 +734,12 @@ NOT_OF_THE_SHAPE = {"Named", "Below", "Self1"}
 NEVER_A_VALUE = {"NeverIn", "NeverIndex", "NeverCount", "NeverRemoved", "NeverKey", "NeverMember", "NeverList", "NeverTuple"}
 
 
-# The fields' ends that pass narrower by one: the range found is wider than the rules need
-WIDER_FIELDS = {"claims.py": ["Body.steps held high", "Body.steps settled high"]}
+# The fields' and parameters' ends that pass narrower by one: the range found is wider than the rules need (a parameter's has
+# zero in it, given or not: Semantic.Field_ranges.parameters)
+WIDER_FIELDS = {
+    "claims.py": ["Body.steps held high", "Body.steps settled high"],
+    "field_count_test.py": ["across(n) low", "count_only(n) low", "nested(n) low"],
+}
 
 
 def fields_narrower(exe: Path) -> int:

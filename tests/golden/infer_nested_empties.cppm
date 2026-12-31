@@ -11,6 +11,7 @@
 //         column.)
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -66,7 +67,7 @@ struct G : Object {
     void init_();
 
     // L117: def add(self, a, b):
-    SNK_SMALL void add(Int a, str b);
+    SNK_SMALL void add(std::int64_t a, str b);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -74,7 +75,7 @@ struct G : Object {
 inline G* g{};
 
 // L6: def f(n):
-SNK_SMALL list<Int> f(Int n);
+SNK_SMALL list<Int> f(std::int64_t n);
 
 // L15: def group(xs):
 dict<Int, list<Int>> group(list<Int> xs);
@@ -83,22 +84,22 @@ dict<Int, list<Int>> group(list<Int> xs);
 dict<Int, list<str>> group_c(list<str> ws);
 
 // L38: def buckets(xs, n):
-list<list<Int>> buckets(list<Int> xs, Int n);
+list<list<Int>> buckets(list<Int> xs, std::int64_t n);
 
 // L49: def graph(es):
 dict<str, dict<str, double>> graph(list<std::pair<str, str>> es);
 
 // L57: def rows(n):
-list<list<Int>> rows(Int n);
+list<list<Int>> rows(std::int64_t n);
 
 // L69: def countdown(n):
-list<Int> countdown(Int n);
+list<Int> countdown(std::int64_t n);
 
 // L75: def pair(n):
-SNK_SMALL std::pair<Int, list<str>> pair(Int n);
+SNK_SMALL std::pair<Int, list<str>> pair(std::int64_t n);
 
 // L81: def table(n):
-SNK_SMALL dict<Int, str> table(Int n);
+SNK_SMALL dict<Int, str> table(std::int64_t n);
 
 // L90: def h(xs):
 Optional<list<Int>> h(list<Int> xs);
@@ -107,7 +108,7 @@ Optional<list<Int>> h(list<Int> xs);
 dict<Int, list<Int>> adj(list<std::pair<Int, Int>> es);
 
 // L129: def comp(n):
-std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(Int n);
+std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(std::int64_t n);
 
 // L139: def deep(ps):
 dict<Int, dict<str, list<double>>> deep(list<std::tuple<Int, str, double>> ps);

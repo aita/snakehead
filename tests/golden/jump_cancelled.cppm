@@ -225,16 +225,16 @@ struct gen_with_continue final : Generator<Int, py::NoneType, py::NoneType> {
 void fail();
 
 // L44: def plain() -> int:
-Int plain();
+std::int64_t plain();
 
 // L57: def loop_break() -> int:
-Int loop_break();
+std::int64_t loop_break();
 
 // L82: def with_return() -> int:
-Int with_return();
+std::int64_t with_return();
 
 // L94: def with_break() -> int:
-Int with_break();
+std::int64_t with_break();
 
 // L131: def main() -> None:
 void main();

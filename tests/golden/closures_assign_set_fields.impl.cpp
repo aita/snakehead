@@ -21,9 +21,9 @@ using py::Int, py::dict, py::fn, py::list, py::set;
 constexpr const char* snk_file_ = "closures_assign_set_fields.py";
 
 // L8: def __init__(self, x: int) -> None:
-SNK_SMALL void K::init_(Int x)
+SNK_SMALL void K::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L13: def __init__(self) -> None:
@@ -55,9 +55,9 @@ void act_closure_0::operator()()
 }
 
 // L21: def f(op: int) -> None:
-void f(Int op)
+void f(std::int64_t op)
 {
-    SNK_DEF("f", 21, void);  SNK_ROOTS(op, (H*) h, (fn<void()>) act, (Int) snk_u, (set<K*>) item_1);
+    SNK_DEF("f", 21, void);  SNK_ROOTS((H*) h, (fn<void()>) act, (Int) snk_u, (set<K*>) item_1);
 
     H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(22);
     set<K*> o = set<K*>{py::init(py::make<K>(), 3), py::init(py::make<K>(), 4)};
@@ -69,7 +69,7 @@ void f(Int op)
     Int snk_u = py::len(h->s);  SNK_KEEP(snk_u); SNK_DROP(h);
     set<K*> item_1 = py::unfilled<set<K*>>();
     SNK_REQUIRE(closures_assign_set_fields::G.item(0, item_1), 30);  SNK_KEEP(item_1);
-    py::print(op, snk_u, py::len(item_1));  SNK_DROP(item_1, op); SNK_CHECK_GC(30);
+    py::print(op, snk_u, py::len(item_1));  SNK_DROP(item_1); SNK_GC();
 }
 
 void act_closure_1::operator()()

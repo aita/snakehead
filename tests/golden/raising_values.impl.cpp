@@ -32,9 +32,9 @@ SNK_SMALL void Stop::init_(str why)
 }
 
 // L55: def __init__(self, limit: int) -> None:
-SNK_SMALL void Gate::init_(Int limit)
+SNK_SMALL void Gate::init_(std::int64_t limit)
 {
-    this->limit = py::stored<Int>(this, limit);
+    this->limit = limit;
 }
 
 // L58: def pass_(self, x: int) -> int:
@@ -42,7 +42,7 @@ Int Gate::pass_(Int x)
 {
     SNK_DEF("pass_", 58, Int);
 
-    if (x > this->limit) {
+    if (x > py::small(this->limit)) {
         // L60: raise Stop("over the limit")
         Stop* stop_1 = py::init(py::make<Stop>(), "over the limit");  SNK_CHECK(60);
         SNK_RAISE(stop_1, 60);
@@ -65,25 +65,25 @@ Int check_positive(Int x)
 }
 
 // L24: def apply(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int x)
+SNK_SMALL Int apply(fn<Int(Int)> f, std::int64_t x)
 {
     SNK_DEF("apply", 24, Int);  SNK_ROOTS(f, (Int) result_1);
 
     // L25: return f(x) + 1
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(25);
+    Int result_1 = f(Int(x));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(25);
     return result_1 + 1;
 }
 
 // L28: def apply_all(fs: list[Callable[[int], int]], x: int) -> list[int]:
-list<Int> apply_all(list<fn<Int(Int)>> fs, Int x)
+list<Int> apply_all(list<fn<Int(Int)>> fs, std::int64_t x)
 {
     SNK_DEF("apply_all", 28, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(fs, x, out_, (fn<Int(Int)>) f);
+    list<Int> out_;  SNK_ROOTS(fs, out_, (fn<Int(Int)>) f);
     for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(30);
         SNK_TRY {
             // L32: out.append(f(x))
-            Int result_1 = f(x);  SNK_CHECK(32);
+            Int result_1 = f(Int(x));  SNK_CHECK(32);
             out_.append(result_1);
         } SNK_EXCEPT(Stop, e) {
             py::print("stopped:", e->why);  SNK_CHECK(34);

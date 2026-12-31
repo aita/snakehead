@@ -30,7 +30,7 @@ using py::operator*;
 constexpr const char* snk_file_ = "union_containers_typed.py";
 
 // L22: def a(n: int) -> list[tuple[int, str]] | None:
-SNK_SMALL Optional<list<std::pair<Int, str>>> a(Int n)
+SNK_SMALL Optional<list<std::pair<Int, str>>> a(std::int64_t n)
 {
     SNK_DEF("a", 22, Optional<list<std::pair<Int, str>>>);
 
@@ -40,7 +40,7 @@ SNK_SMALL Optional<list<std::pair<Int, str>>> a(Int n)
 }
 
 // L26: def b(n: int) -> list[E] | None:
-SNK_SMALL Optional<list<E>> b(Int n)
+SNK_SMALL Optional<list<E>> b(std::int64_t n)
 {
     SNK_DEF("b", 26, Optional<list<E>>);
 
@@ -48,7 +48,7 @@ SNK_SMALL Optional<list<E>> b(Int n)
 }
 
 // L30: def c(n: int) -> dict[str, E] | None:
-SNK_SMALL Optional<dict<str, E>> c(Int n)
+SNK_SMALL Optional<dict<str, E>> c(std::int64_t n)
 {
     SNK_DEF("c", 30, Optional<dict<str, E>>);
 
@@ -57,7 +57,7 @@ SNK_SMALL Optional<dict<str, E>> c(Int n)
 }
 
 // L34: def d(n: int) -> dict[E, int] | int:
-SNK_SMALL std::variant<dict<E, Int>, Int> d(Int n)
+SNK_SMALL std::variant<dict<E, Int>, Int> d(std::int64_t n)
 {
     SNK_DEF("d", 34, std::variant<dict<E, Int>, Int>);
 
@@ -66,7 +66,7 @@ SNK_SMALL std::variant<dict<E, Int>, Int> d(Int n)
 }
 
 // L38: def e(n: int) -> dict[str, tuple[int, float]] | None:
-SNK_SMALL Optional<dict<str, std::pair<Int, double>>> e(Int n)
+SNK_SMALL Optional<dict<str, std::pair<Int, double>>> e(std::int64_t n)
 {
     SNK_DEF("e", 38, Optional<dict<str, std::pair<Int, double>>>);
 
@@ -76,7 +76,7 @@ SNK_SMALL Optional<dict<str, std::pair<Int, double>>> e(Int n)
 }
 
 // L42: def g(n: int) -> list[list[tuple[E, int]]] | str:
-SNK_SMALL std::variant<list<list<std::pair<E, Int>>>, str> g(Int n)
+SNK_SMALL std::variant<list<list<std::pair<E, Int>>>, str> g(std::int64_t n)
 {
     SNK_DEF("g", 42, std::variant<list<list<std::pair<E, Int>>>, str>);
 
@@ -86,7 +86,7 @@ SNK_SMALL std::variant<list<list<std::pair<E, Int>>>, str> g(Int n)
 }
 
 // L46: def h(n: int) -> list[I] | None:
-SNK_SMALL Optional<list<I>> h(Int n)
+SNK_SMALL Optional<list<I>> h(std::int64_t n)
 {
     SNK_DEF("h", 46, Optional<list<I>>);
 
@@ -94,7 +94,7 @@ SNK_SMALL Optional<list<I>> h(Int n)
 }
 
 // L50: def i(n: int) -> list[S] | None:
-SNK_SMALL Optional<list<S>> i(Int n)
+SNK_SMALL Optional<list<S>> i(std::int64_t n)
 {
     SNK_DEF("i", 50, Optional<list<S>>);
 
@@ -102,7 +102,7 @@ SNK_SMALL Optional<list<S>> i(Int n)
 }
 
 // L54: def j(n: int) -> set[E] | None:
-SNK_SMALL Optional<set<E>> j(Int n)
+SNK_SMALL Optional<set<E>> j(std::int64_t n)
 {
     SNK_DEF("j", 54, Optional<set<E>>);
 
@@ -110,7 +110,7 @@ SNK_SMALL Optional<set<E>> j(Int n)
 }
 
 // L58: def k(n: int) -> list[E | None] | None:
-SNK_SMALL Optional<list<Optional<E>>> k(Int n)
+SNK_SMALL Optional<list<Optional<E>>> k(std::int64_t n)
 {
     SNK_DEF("k", 58, Optional<list<Optional<E>>>);
 
@@ -120,7 +120,7 @@ SNK_SMALL Optional<list<Optional<E>>> k(Int n)
 }
 
 // L62: def m(n: int) -> list[bool] | None:
-SNK_SMALL Optional<list<bool>> m(Int n)
+SNK_SMALL Optional<list<bool>> m(std::int64_t n)
 {
     SNK_DEF("m", 62, Optional<list<bool>>);
 
@@ -129,7 +129,7 @@ SNK_SMALL Optional<list<bool>> m(Int n)
 }
 
 // L66: def o(n: int) -> tuple[list[E], bool] | None:
-SNK_SMALL Optional<std::pair<list<E>, bool>> o(Int n)
+SNK_SMALL Optional<std::pair<list<E>, bool>> o(std::int64_t n)
 {
     SNK_DEF("o", 66, Optional<std::pair<list<E>, bool>>);
 

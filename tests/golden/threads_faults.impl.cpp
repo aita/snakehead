@@ -26,12 +26,12 @@ using py::Exception, py::IndexError, py::Int, py::Optional, py::OverflowError, p
 constexpr const char* snk_file_ = "threads_faults.py";
 
 // L9: def refuse(k: int) -> None:
-void refuse(Int k)
+void refuse(std::int64_t k)
 {
     SNK_DEF("refuse", 9, void);
 
-    Int big = py::lshift(Int(1), py::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)));
-            SNK_ROOTS(k, big, (list<Int>) tmp_1);
+    Int big = py::lshift(Int(1), py::small(70 + py::mod64(k, 2)));
+            SNK_ROOTS(big, (list<Int>) tmp_1);
     if (k == 0) {
         py::load_global(threads_faults::LIST).insert(big, 1);  SNK_CHECK_GC(12);
     } else if (k == 1) {
@@ -88,7 +88,7 @@ void work(list<str> out_)
         const std::int64_t k_end_1 = py::range_block_end(k, 15, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                threads_faults::refuse(py::small(k));  SNK_CHECK(47);
+                threads_faults::refuse(k);  SNK_CHECK(47);
                 out_.append(py::format(k, " went on"));
             } SNK_EXCEPT_OF(Exception, (OverflowError, IndexError, ValueError)) {
                 out_.append(py::format(k, " refused"));

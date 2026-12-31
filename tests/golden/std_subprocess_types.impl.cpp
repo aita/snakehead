@@ -160,9 +160,9 @@ list<Int> sizes(list<::snk::subprocess::CompletedProcess<bytes>*> done)
 }
 
 // L36: def open_files() -> int:
-Int open_files()
+std::int64_t open_files()
 {
-    SNK_DEF("open_files", 36, Int);
+    SNK_DEF("open_files", 36, std::int64_t);
 
     std::int64_t n = 0;
     for (std::int64_t fd = 0; fd < 200; ) {  SNK_GC_POLL(38);
@@ -175,7 +175,7 @@ Int open_files()
             } SNK_END_TRY
         }
     }
-    return py::small(n);
+    return n;
 }
 
 // L47: def let_go() -> None:
@@ -222,7 +222,7 @@ void main()
             std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
             ::snk::subprocess::_snk_class_Popen_str*>) _snk_new_Popen_1,
             (::snk::subprocess::_snk_class_Popen_bytes*) p, (std::pair<bytes, bytes>) communicate_1,
-            (bytes) snk_u, (Int) before, (Int) open_files_1);
+            (bytes) snk_u);
 
     py::stack<Tool> tool_obj;  SNK_KEEP(tool_obj);
     Tool* tool = py::init_rooted(tool_obj.make(), "cat");  SNK_KEEP(tool); SNK_CHECK_GC(53);
@@ -298,7 +298,9 @@ void main()
     bytes snk_u = std::get<0>(communicate_1);  SNK_KEEP(snk_u); SNK_GC();
     py::print(snk_u, std_subprocess_types::union_text_(p->returncode), p->returncode.index() == 0);
             SNK_CHECK_GC(57);
-    Int before = std_subprocess_types::open_files();  SNK_KEEP(before); SNK_CHECK(58);
+    // L58: before = open_files()
+    std::int64_t open_files_1 = std_subprocess_types::open_files();  SNK_CHECK(58);
+    std::int64_t before = open_files_1;
     std::int64_t failed = 0;
     std::int64_t late = 0;
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(61);
@@ -401,8 +403,8 @@ void main()
     }
             SNK_DROP(_snk_new_Popen_1, ask_1, ask_2, communicate_1, sizes_1, comp, snk_u);
     // L74: print(failed, late, open_files() == before)
-    Int open_files_1 = std_subprocess_types::open_files();  SNK_KEEP(open_files_1); SNK_CHECK(74);
-    py::print(failed, late, open_files_1 == before);  SNK_GC();
+    std::int64_t open_files_2 = std_subprocess_types::open_files();  SNK_CHECK(74);
+    py::print(failed, late, open_files_2 == before);  SNK_GC();
     std_subprocess_types::let_go();  SNK_CHECK(75);
     // L76: print(subprocess.call(["true"]))
     Int call_1 = ::snk::subprocess::call(

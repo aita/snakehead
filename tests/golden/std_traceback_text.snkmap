@@ -111,8 +111,8 @@ l 310 311
 421 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
 427 45 _RECURSIVE_CUTOFF = 3
 file std_traceback_text.cppm std_traceback_text.py
-29 33 class Temp:
-53 46 def inner(x: int) -> int:
+30 33 class Temp:
+54 46 def inner(x: int) -> int:
 file std_traceback_text.impl.cpp std_traceback_text.py
 30 34 def __init__(self, c: float) -> None:
 32 35 self.c = c
@@ -143,71 +143,71 @@ f 62 88 15 strip
 95 28 if n == 0:
 97 29 raise ValueError("bottom")
 100 30 return down(n - 1) + 1
-f 92 102 27 down
-104 46 def inner(x: int) -> int:
-109 47 return 10 // (x - k)
-f 105 112 46 inner
-115 43 def outer() -> int:
-119 44 k = 0
-121 46 def inner(x: int) -> int:
-124 49 return inner(0)
-f 116 126 43 outer
-129 52 def chained() -> None:
-133 53 try:
-134 54 e0: dict[str, int] = {}
-136 55 print(e0["x"])
-l 134 139
-141 57 raise RuntimeError("wrapped") from e
-l 140 142
-f 130 143 52 chained
-146 60 def main() -> None:
-155 61 try:
-156 62 down(6)
-l 156 157
-159 64 print(lines(e.__traceback__))
-163 65 print(strip(traceback.format_tb(e.__traceback__)))
-l 158 168
-169 66 try:
-170 67 t = Temp(-300.0)
-172 68 print(t.kelvin())
-l 170 174
-176 70 print(lines(e.__traceback__))
-l 175 179
-180 71 try:
-181 72 xs = [10 // k for k in [1, 0]]
-192 73 print(xs)
-l 181 193
-195 75 print(lines(e.__traceback__))
-l 194 198
-199 76 try:
-200 77 outer()
-l 200 201
-203 79 print(lines(e.__traceback__))
-l 202 206
-207 80 try:
-208 81 chained()
-l 208 209
-211 83 print(lines(e.__traceback__))
-215 84 print(strip(traceback.format_exception(e)))
-l 210 219
-220 85 try:
-221 86 assert len([1]) == 2, "len"
-l 221 224
-226 88 print(lines(e.__traceback__))
-l 225 229
-230 89 try:
-231 90 d: dict[str, int] = {}
-232 91 d["a"] += 1
-l 231 233
-235 93 print(lines(e.__traceback__))
-l 234 238
-239 94 try:
-241 95 raise ValueError("x")
-l 240 242
-244 97 print(strip([traceback.format_exc()]))
-l 243 249
-f 147 250 60 main
-253 3 import traceback
-259 100 main()
-f 254 260 1 <module>
-264 3 import traceback
+f 92 103 27 down
+105 46 def inner(x: int) -> int:
+110 47 return 10 // (x - k)
+f 106 113 46 inner
+116 43 def outer() -> int:
+120 44 k = 0
+122 46 def inner(x: int) -> int:
+125 49 return inner(0)
+f 117 127 43 outer
+130 52 def chained() -> None:
+134 53 try:
+135 54 e0: dict[str, int] = {}
+137 55 print(e0["x"])
+l 135 140
+142 57 raise RuntimeError("wrapped") from e
+l 141 143
+f 131 144 52 chained
+147 60 def main() -> None:
+156 61 try:
+157 62 down(6)
+l 157 158
+160 64 print(lines(e.__traceback__))
+164 65 print(strip(traceback.format_tb(e.__traceback__)))
+l 159 169
+170 66 try:
+171 67 t = Temp(-300.0)
+173 68 print(t.kelvin())
+l 171 175
+177 70 print(lines(e.__traceback__))
+l 176 180
+181 71 try:
+182 72 xs = [10 // k for k in [1, 0]]
+193 73 print(xs)
+l 182 194
+196 75 print(lines(e.__traceback__))
+l 195 199
+200 76 try:
+201 77 outer()
+l 201 202
+204 79 print(lines(e.__traceback__))
+l 203 207
+208 80 try:
+209 81 chained()
+l 209 210
+212 83 print(lines(e.__traceback__))
+216 84 print(strip(traceback.format_exception(e)))
+l 211 220
+221 85 try:
+222 86 assert len([1]) == 2, "len"
+l 222 225
+227 88 print(lines(e.__traceback__))
+l 226 230
+231 89 try:
+232 90 d: dict[str, int] = {}
+233 91 d["a"] += 1
+l 232 234
+236 93 print(lines(e.__traceback__))
+l 235 239
+240 94 try:
+242 95 raise ValueError("x")
+l 241 243
+245 97 print(strip([traceback.format_exc()]))
+l 244 250
+f 148 251 60 main
+254 3 import traceback
+260 100 main()
+f 255 261 1 <module>
+265 3 import traceback

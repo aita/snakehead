@@ -66,16 +66,16 @@ f 115 196 43 attempt
 207 73 for k in range(10):
 210 74 W.xs = [Item(i) for i in range(5)]
 219 75 W.d = {i: Item(i) for i in range(5)}
-230 76 W.how = how
-231 77 W.calls = 0
-233 78 try:
-235 79 r = attempt(k)
-l 234 237
-239 81 r = f"error {e}"
-l 238 241
-243 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
-f 200 256 71 main
-259 11 W = World()
-268 85 main()
-f 260 269 1 <module>
-273 11 W = World()
+229 76 W.how = how
+230 77 W.calls = 0
+232 78 try:
+234 79 r = attempt(k)
+l 233 236
+238 81 r = f"error {e}"
+l 237 240
+242 82 print(how, k, r, len(W.xs), W.xs[:6], len(W.d), W.calls)
+f 200 255 71 main
+258 11 W = World()
+267 85 main()
+f 259 268 1 <module>
+272 11 W = World()

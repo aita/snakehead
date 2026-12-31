@@ -10,6 +10,7 @@
 // (tests/rejects/dataclass_init_false.py).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dataclass_init_false;
@@ -68,7 +69,7 @@ struct Range : Object {
     bool eq_(const Range* snk_h_other) const;
 
     // L23: def __init__(self, high: int) -> None:
-    void init_(Int high);
+    void init_(std::int64_t high);
 
     // L29: def size(self) -> int:
     SNK_SMALL Int size();

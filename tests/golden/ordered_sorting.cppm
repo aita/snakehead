@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -27,11 +28,11 @@ inline constexpr const char* snk_file_ = "ordered_sorting.py";
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     str tag{};
 
     // L9: def __init__(self, n: int, tag: str = "") -> None:
-    SNK_SMALL void init_(Int n, str tag = "");
+    SNK_SMALL void init_(std::int64_t n, str tag = "");
 
     // L13: def __lt__(self, other: "V") -> bool:
     virtual bool snk_u_ZuZult_Zu(V* other);

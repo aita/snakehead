@@ -9,6 +9,7 @@
 //         on, given to a builtin.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -27,15 +28,15 @@ using py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::list, py::none,
 constexpr const char* snk_file_ = "infer_method_values.py";
 
 // L8: def __init__(self, n):
-SNK_SMALL void Scale::init_(Int n)
+SNK_SMALL void Scale::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L11: def by(self, x):
 SNK_SMALL Int Scale::by(Int x)
 {
-    return x * this->n;
+    return x * py::small(this->n);
 }
 
 // L14: def even(self, x):
@@ -45,14 +46,14 @@ SNK_SMALL bool Scale::even(Int x)
 
     // L15: return x % self.n == 0
     Int mod_1{};
-    SNK_REQUIRE(py::mod(x, this->n, mod_1), 15);
+    SNK_REQUIRE(py::mod(x, py::small(this->n), mod_1), 15);
     return mod_1 == 0;
 }
 
 // L17: def both(self, a, b):
 SNK_SMALL Int Scale::both(Int a, Int b)
 {
-    return py::own::add<1>(a * b, this->n);
+    return py::own::add<1>(a * b, py::small(this->n));
 }
 
 // L22: def go(self, n):
@@ -62,15 +63,15 @@ Int Plain::go(Int n)
 }
 
 // L27: def __init__(self, k):
-SNK_SMALL void Double::init_(Int k)
+SNK_SMALL void Double::init_(std::int64_t k)
 {
-    this->k = py::stored<Int>(this, k);
+    this->k = k;
 }
 
 // L30: def go(self, n):
 SNK_SMALL Int Double::go(Int n)
 {
-    return n * this->k;
+    return n * py::small(this->k);
 }
 
 // L60: def __init__(self):
@@ -122,21 +123,21 @@ SNK_SMALL void Button::init_(fn<void(Int)> clicked)
 }
 
 // L100: def click(self, v):
-SNK_SMALL void Button::click(Int v)
+SNK_SMALL void Button::click(std::int64_t v)
 {
-    SNK_DEF("click", 100, void);  SNK_ROOTS(this, v);
+    SNK_DEF("click", 100, void);  SNK_ROOTS(this);
 
     if (this->clicked != none) {
         // L102: self.clicked(v)
         SNK_REQUIRE(py::not_none_ok(this->clicked, "field 'clicked' of 'Button'", "function"), 102);
                 SNK_GC();
-        py::not_none(this->clicked)(v);  SNK_CHECK_GC(102);
+        py::not_none(this->clicked)(Int(v));  SNK_CHECK_GC(102);
     }
     if (this->hook != none) {
         // L104: self.hook(v)
         SNK_REQUIRE(py::not_none_ok(this->hook, "field 'hook' of 'Button'", "function"), 104);
                 SNK_GC();
-        py::not_none(this->hook)(v);  SNK_CHECK_GC(104);
+        py::not_none(this->hook)(Int(v));  SNK_CHECK_GC(104);
     }
 }
 
@@ -150,26 +151,26 @@ void Emitter::on(str name, fn<void(Int)> f)
 }
 
 // L128: def emit(self, name, x):
-void Emitter::emit(str name, Int x)
+void Emitter::emit(str name, std::int64_t x)
 {
     SNK_DEF("emit", 128, void);
-    SNK_ROOTS(this, name, x, (py::shadow::ErasedWide) held, (fn<void(Int)>) f);
+    SNK_ROOTS(this, name, (py::shadow::ErasedWide) held, (fn<void(Int)>) f);
 
     {
         auto&& held = infer_method_values::snk_h_class_EmitterZd_handlers.get(name,
                 list<fn<void(Int)>>());  SNK_KEEP(held); SNK_GC();
         for (fn<void(Int)> f : held) {  SNK_KEEP(f); SNK_GC_POLL(129);
-            f(x);  SNK_CHECK(130);
+            f(Int(x));  SNK_CHECK(130);
         }
     }
 }
 
 // L34: def apply(g, v):
-SNK_SMALL Int apply(fn<Int(Int)> g, Int v)
+SNK_SMALL Int apply(fn<Int(Int)> g, std::int64_t v)
 {
     SNK_DEF("apply", 34, Int);  SNK_ROOTS(g);
 
-    return g(v);
+    return g(Int(v));
 }
 
 // L38: def use(p):

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module taken_source_first;
@@ -31,7 +32,7 @@ struct H : Object {
     SNK_SMALL void init_();
 
     // L18: def swap(self) -> int:
-    SNK_SMALL Int swap();
+    SNK_SMALL std::int64_t swap();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -40,7 +41,7 @@ inline Int N{};
 inline dict<Int, Int> d = dict<Int, Int>::of_object(nullptr);
 
 // L8: def set_n(v: int) -> int:
-SNK_SMALL Int set_n(Int v);
+SNK_SMALL std::int64_t set_n(std::int64_t v);
 
 // L32: lambda x:
 struct lambda_closure_0 {
@@ -68,7 +69,7 @@ struct put_closure_2 {
 void main();
 
 // L45: def grow(d: dict[int, int]) -> int:
-SNK_SMALL Int grow(dict<Int, Int> d);
+SNK_SMALL std::int64_t grow(dict<Int, Int> d);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

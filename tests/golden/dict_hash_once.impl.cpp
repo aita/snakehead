@@ -25,9 +25,9 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "dict_hash_once.py";
 
 // L8: def __init__(self, n: int, log: list[str]) -> None:
-SNK_SMALL void Key::init_(Int n, list<str> log)
+SNK_SMALL void Key::init_(std::int64_t n, list<str> log)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->log = py::stored<list<str>>(this, log);
 }
 
@@ -41,7 +41,7 @@ SNK_SMALL Int Key::hash_()
     list<str> snk_u = this->log;  SNK_ROOTS(this, snk_u, (str) value_1);
     str value_1 = py::format("h", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
     snk_u.append(value_1);
-    return this->n % 100;
+    return py::small(py::mod64(this->n, 100));
 }
 
 // L16: def __eq__(self, other: object) -> bool:
@@ -129,7 +129,7 @@ void main()
     for (std::int64_t i = 20; i < 60; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            d.set(py::init(py::make<Key>(), py::small(i), log), i);  SNK_CHECK(47);
+            d.set(py::init(py::make<Key>(), i, log), i);  SNK_CHECK(47);
         }
     }
     // L48: print("grown", len(d), shown(log))

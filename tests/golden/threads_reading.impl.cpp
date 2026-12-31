@@ -61,13 +61,13 @@ void Pieces::run()
 }
 
 // L33: def __init__(self, file: io.BufferedRandom, who: int) -> None:
-SNK_SMALL void Appends::init_(::snk::io::BufferedRandom* file, Int who)
+SNK_SMALL void Appends::init_(::snk::io::BufferedRandom* file, std::int64_t who)
 {
-    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, file, who);
+    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this, file);
 
     ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(34);
     py::store(this, this->file, file);
-    py::store(this, this->who, py::stored<Int>(this, who));
+    py::store(this->who, who);
 }
 
 // L38: def run(self) -> None:
@@ -286,8 +286,7 @@ void main()
         for (std::int64_t who = 1; who < 4; ) {  SNK_GC_POLL(69);
             const std::int64_t who_end_1 = py::range_block_end(who, 4, 1);
             for (; who < who_end_1; who++) {  SNK_GC();
-                Appends* appends_1 = py::init_rooted(py::make<Appends>(), g, py::small(who));
-                        SNK_CHECK(69);
+                Appends* appends_1 = py::init_rooted(py::make<Appends>(), g, who);  SNK_CHECK(69);
                 comp_4.append(appends_1);
             }
         }

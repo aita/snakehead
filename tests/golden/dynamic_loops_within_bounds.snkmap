@@ -96,38 +96,38 @@ f 262 280 67 drain
 311 85 t += a * 3 - (a & 7) + i * a
 312 86 i += 1
 314 83 while i < n:
-320 84 a = int(i * d)
-323 85 t += a * 3 - (a & 7) + i * a
-325 86 i += 1
-328 87 return t, a
-f 286 329 78 made
-332 90 def pixels(buf, tex, y, end, v, dv, w, x, sh):
-336 91 while y < end:
-353 92 if y >= 0:
-355 93 buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
-362 94 v += dv
-363 95 y += 1
-365 91 while y < end:
-370 92 if y >= 0:
-372 93 buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
-382 94 v += dv
-383 95 y += 1
-386 96 return v
-f 333 387 90 pixels
-390 7 total = 0
-406 99 print(made(5, 1.5), made(5, 2.0**60), made(4, 1e300), made(0, 2.0))
-417 100 screen = bytearray(64)
-421 101 print(pixels(screen, bytes(range(64)), -2, 8, 3 << 16, 70000, 8, 1, 300), screen.hex())
-430 103 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
-436 102 print(
-437 103 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
-438 105 for a in (0, 1, 5, 40):
-443 106 for b in (0, 3, -9, 2**24, 2**24 + 1, 2**31, -(2**47) - 1, 2**61 + 5, 2**80):
-455 107 print(a, b, after(a, b), steps(a, b), ranged(a, b))
-472 108 glob(a, b)
-475 109 print(total)
-481 110 print(through([1, 2, 3], 3), through([1, 2, 2**65], 5), through([], 1))
-493 111 for k in (3, 2**31, 2**45, 2**61):
-500 112 print(drain([0, 0, 0, 0] + [5, 4, 3, 2, 1] * 3, k))
-f 391 507 1 <module>
-511 7 total = 0
+319 84 a = int(i * d)
+320 85 t += a * 3 - (a & 7) + i * a
+322 86 i += 1
+325 87 return t, a
+f 286 326 78 made
+329 90 def pixels(buf, tex, y, end, v, dv, w, x, sh):
+334 91 while y < end:
+351 92 if y >= 0:
+353 93 buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
+360 94 v += dv
+361 95 y += 1
+363 91 while y < end:
+368 92 if y >= 0:
+370 93 buf[(y * w + x) % len(buf)] = ((tex[(v >> 16) & 63] * sh) >> 8) & 255
+379 94 v += dv
+380 95 y += 1
+383 96 return v
+f 331 384 90 pixels
+387 7 total = 0
+403 99 print(made(5, 1.5), made(5, 2.0**60), made(4, 1e300), made(0, 2.0))
+414 100 screen = bytearray(64)
+418 101 print(pixels(screen, bytes(range(64)), -2, 8, 3 << 16, 70000, 8, 1, 300), screen.hex())
+427 103 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
+433 102 print(
+434 103 pixels(screen, bytes(range(64)), -2, 8, 2**62 - 9, 2**59, 8, 1, 2**61), screen.hex()
+435 105 for a in (0, 1, 5, 40):
+440 106 for b in (0, 3, -9, 2**24, 2**24 + 1, 2**31, -(2**47) - 1, 2**61 + 5, 2**80):
+452 107 print(a, b, after(a, b), steps(a, b), ranged(a, b))
+469 108 glob(a, b)
+472 109 print(total)
+478 110 print(through([1, 2, 3], 3), through([1, 2, 2**65], 5), through([], 1))
+490 111 for k in (3, 2**31, 2**45, 2**61):
+497 112 print(drain([0, 0, 0, 0] + [5, 4, 3, 2, 1] * 3, k))
+f 388 504 1 <module>
+508 7 total = 0

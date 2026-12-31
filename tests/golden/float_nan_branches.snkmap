@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file float_nan_branches.cppm float_nan_branches.py
 0 67 main()
-29 7 class Box:
+30 7 class Box:
 file float_nan_branches.impl.cpp float_nan_branches.py
 0 67 main()
 28 8 def __init__(self, x: float) -> None:

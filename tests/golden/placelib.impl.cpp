@@ -7,6 +7,7 @@
 // A plain function on the line of a decorator of the module that imports it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module placelib;
@@ -21,13 +22,13 @@ using py::Int, py::ValueError;
 constexpr const char* snk_file_ = "placelib.py";
 
 // L11: def f(x: int) -> int:
-Int f(Int x)
+std::int64_t f(std::int64_t x)
 {
-    SNK_DEF("f", 11, Int);
+    SNK_DEF("f", 11, std::int64_t);
 
     if (x > 1) {
         // L13: raise ValueError(x)
-        SNK_RAISE(py::exception_with<ValueError>(py::box(x)), 13);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(Int(x))), 13);
     }
     return x;
 }

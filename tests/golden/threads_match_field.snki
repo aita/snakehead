@@ -18,4 +18,4 @@ def run() -> None: may raise UnicodeEncodeError, IndexError, ValueError, TypeErr
 def main() -> None: may raise UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
 def $init() -> None: may raise UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, TypeError, RecursionError, KeyboardInterrupt, RuntimeError, IndexError, ValueError, OverflowError; may allocate
-cpp-interface 32ae110537796efc49fbc3743327d732
+cpp-interface 73baf0443e00af6d1d4c41740e548527

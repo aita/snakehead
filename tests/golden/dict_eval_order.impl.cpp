@@ -21,20 +21,20 @@ using py::Int, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "dict_eval_order.py";
 
 // L3: def k(n: int) -> int:
-SNK_SMALL Int k(Int n)
+SNK_SMALL std::int64_t k(std::int64_t n)
 {
-    SNK_DEF("k", 3, Int);
+    SNK_DEF("k", 3, std::int64_t);
 
-    py::print("k", n);  SNK_CHECK(4);
+    py::print("k", n);
     return n;
 }
 
 // L6: def v(n: int) -> int:
-SNK_SMALL Int v(Int n)
+SNK_SMALL std::int64_t v(std::int64_t n)
 {
-    SNK_DEF("v", 6, Int);
+    SNK_DEF("v", 6, std::int64_t);
 
-    py::print("v", n);  SNK_CHECK(7);
+    py::print("v", n);
     return n;
 }
 
@@ -43,62 +43,60 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict<Int, Int> comp;
-            SNK_ROOTS(comp, (Int) k_8, (Int) v_8, (Int) k_9, (Int) v_9,
-                    (dict<Int, list<Int>>) comp_2, (Int) v_13, (dict<str, Int>) comp_3);
+    dict<Int, Int> comp;  SNK_ROOTS(comp, (dict<Int, list<Int>>) comp_2, (dict<str, Int>) comp_3);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(9);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L9: {k(i): v(i + 10) for i in range(2)}
-            Int k_1 = dict_eval_order::k(py::small(i));  SNK_CHECK(9);
-            Int v_1 = dict_eval_order::v(py::small(i + 10));  SNK_CHECK(9);
+            std::int64_t k_1 = dict_eval_order::k(i);  SNK_CHECK(9);
+            std::int64_t v_1 = dict_eval_order::v(i + 10);  SNK_CHECK(9);
             comp.set(k_1, v_1);
         }
     }
     dict_eval_order::d = py::stored_global<dict<Int, Int>>(comp);  SNK_DROP(comp);
     py::print(dict_eval_order::d);  SNK_CHECK_GC(10);
     // L11: e = {k(1): v(2), k(3): v(4)}
-    Int k_2 = dict_eval_order::k(1);  SNK_CHECK(11);
-    Int v_2 = dict_eval_order::v(2);  SNK_CHECK(11);
-    Int k_3 = dict_eval_order::k(3);  SNK_CHECK(11);
-    Int v_3 = dict_eval_order::v(4);  SNK_CHECK(11);
+    std::int64_t k_2 = dict_eval_order::k(1);  SNK_CHECK(11);
+    std::int64_t v_2 = dict_eval_order::v(2);  SNK_CHECK(11);
+    std::int64_t k_3 = dict_eval_order::k(3);  SNK_CHECK(11);
+    std::int64_t v_3 = dict_eval_order::v(4);  SNK_CHECK(11);
     dict_eval_order::e = py::stored_global<dict<Int, Int>>(dict<Int, Int>{{k_2, v_2}, {k_3, v_3}});
     // L12: e[k(5)] = v(6)
-    Int v_4 = dict_eval_order::v(6);  SNK_CHECK(12);
-    Int k_4 = dict_eval_order::k(5);  SNK_CHECK(12);
+    std::int64_t v_4 = dict_eval_order::v(6);  SNK_CHECK(12);
+    std::int64_t k_4 = dict_eval_order::k(5);  SNK_CHECK(12);
     dict_eval_order::e.set(k_4, v_4);
     dict_eval_order::xs = py::stored_global<list<Int>>(list<Int>{0, 0});
     // L14: xs[k(1)] = v(7)
-    Int v_5 = dict_eval_order::v(7);  SNK_CHECK(14);
-    Int k_5 = dict_eval_order::k(1);  SNK_CHECK(14);
-    SNK_REQUIRE(dict_eval_order::xs.put(k_5, v_5), 14);
+    std::int64_t v_5 = dict_eval_order::v(7);  SNK_CHECK(14);
+    std::int64_t k_5 = dict_eval_order::k(1);  SNK_CHECK(14);
+    SNK_REQUIRE(dict_eval_order::xs.put(k_5, py::small(v_5)), 14);
     // L15: xs[k(0)] += v(8)
-    Int k_6 = dict_eval_order::k(0);  SNK_CHECK(15);
-    Int target_1 = k_6;
+    std::int64_t k_6 = dict_eval_order::k(0);  SNK_CHECK(15);
+    std::int64_t target_1 = k_6;
     Int item_1{};
     SNK_REQUIRE(dict_eval_order::xs.item(target_1, item_1), 15);
     Int v_6 = dict_eval_order::v(8);  SNK_CHECK(15);
     SNK_REQUIRE(dict_eval_order::xs.put(target_1, item_1 + v_6), 15);
     // L16: e[k(1)] += v(1)
-    Int k_7 = dict_eval_order::k(1);  SNK_CHECK(16);
-    Int target_2 = k_7;
+    std::int64_t k_7 = dict_eval_order::k(1);  SNK_CHECK(16);
+    std::int64_t target_2 = k_7;
     Int item_2{};
     SNK_REQUIRE(dict_eval_order::e.item(target_2, item_2), 16);
     Int v_7 = dict_eval_order::v(1);  SNK_CHECK(16);
     dict_eval_order::e.set(target_2, item_2 + v_7);
     // L17: print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2)))
-    Int k_8 = dict_eval_order::k(1);  SNK_KEEP(k_8); SNK_CHECK(17);
-    Int v_8 = dict_eval_order::v(2);  SNK_KEEP(v_8); SNK_CHECK(17);
-    Int k_9 = dict_eval_order::k(1);  SNK_KEEP(k_9); SNK_CHECK(17);
-    Int v_9 = dict_eval_order::v(2);  SNK_KEEP(v_9); SNK_CHECK(17);
-    Int k_10 = dict_eval_order::k(1);  SNK_CHECK(17);
-    Int v_10 = dict_eval_order::v(2);  SNK_CHECK(17);
+    std::int64_t k_8 = dict_eval_order::k(1);  SNK_CHECK(17);
+    std::int64_t v_8 = dict_eval_order::v(2);  SNK_CHECK(17);
+    std::int64_t k_9 = dict_eval_order::k(1);  SNK_CHECK(17);
+    std::int64_t v_9 = dict_eval_order::v(2);  SNK_CHECK(17);
+    std::int64_t k_10 = dict_eval_order::k(1);  SNK_CHECK(17);
+    std::int64_t v_10 = dict_eval_order::v(2);  SNK_CHECK(17);
     std::pair<Int, Int> snk_u = std::pair<Int, Int>{k_10, v_10};
-    Int k_11 = dict_eval_order::k(1);  SNK_CHECK(17);
-    Int v_11 = dict_eval_order::v(2);  SNK_CHECK(17);
+    std::int64_t k_11 = dict_eval_order::k(1);  SNK_CHECK(17);
+    std::int64_t v_11 = dict_eval_order::v(2);  SNK_CHECK(17);
     list<Int> snk_u_1 = list<Int>{k_11, v_11};
-    Int k_12 = dict_eval_order::k(1);  SNK_CHECK(17);
-    Int v_12 = dict_eval_order::v(2);  SNK_CHECK(17);
+    std::int64_t k_12 = dict_eval_order::k(1);  SNK_CHECK(17);
+    std::int64_t v_12 = dict_eval_order::v(2);  SNK_CHECK(17);
     Int snk_u_2 = py::max_of<Int>(k_12, v_12);
     py::print(dict_eval_order::e, dict_eval_order::xs, k_8 + v_8, k_9 < v_9, snk_u, snk_u_1,
             snk_u_2);  SNK_CHECK_GC(17);
@@ -107,11 +105,11 @@ void snk_h_top()
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 2, 1);
         for (; i_2 < i_end_1_2; i_2++) {
             // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
-            Int v_13 = dict_eval_order::v(py::small(i_2));  SNK_KEEP(v_13); SNK_CHECK(18);
+            std::int64_t v_13 = dict_eval_order::v(i_2);  SNK_CHECK(18);
             if (v_13 >= 0) {  SNK_GC();
                 // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
-                Int k_13 = dict_eval_order::k(py::small(i_2));  SNK_CHECK(18);
-                Int v_14 = dict_eval_order::v(py::small(i_2));  SNK_CHECK(18);
+                std::int64_t k_13 = dict_eval_order::k(i_2);  SNK_CHECK(18);
+                std::int64_t v_14 = dict_eval_order::v(i_2);  SNK_CHECK(18);
                 comp_2.set(k_13, list<Int>{v_14});
             }
         }
@@ -122,9 +120,9 @@ void snk_h_top()
     for (std::int64_t i_3 = 0; i_3 < 2; ) {  SNK_GC_POLL(19);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 2, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-            Int k_14 = dict_eval_order::k(py::small(i_3));  SNK_CHECK(19);
-            str tmp_1 = py::to_str(k_14);  SNK_CHECK(19);
-            Int v_15 = dict_eval_order::v(py::small(i_3));  SNK_CHECK(19);
+            std::int64_t k_14 = dict_eval_order::k(i_3);  SNK_CHECK(19);
+            str tmp_1 = py::to_str(Int(k_14));  SNK_CHECK(19);
+            std::int64_t v_15 = dict_eval_order::v(i_3);  SNK_CHECK(19);
             comp_3.set(tmp_1, v_15);
         }
     }

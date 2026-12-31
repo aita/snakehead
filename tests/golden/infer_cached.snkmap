@@ -4,7 +4,7 @@ file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 g 51
 file infer_cached.cppm infer_cached.py
-36 17 class Grid:
+37 17 class Grid:
 file infer_cached.impl.cpp infer_cached.py
 30 18 def __init__(self, w):
 32 19 self.w = w
@@ -12,28 +12,28 @@ file infer_cached.impl.cpp infer_cached.py
 40 23 if r == 0 or c == 0:
 41 24 return 1
 45 25 return self.paths(r - 1, c) + self.paths(r, c - 1)
-f 37 50 21 paths
-53 21 @cache
-f 54 62 21 paths
-69 6 @cache
-74 8 return n if n < 2 else fib(n - 1) + fib(n - 2)
-f 70 84 6 fib
-91 6 @cache
-f 129 137 6 fib
-162 11 @lru_cache(maxsize=2)
-166 13 print("made", a, b)
-167 14 return a + b
-f 163 168 11 join
-175 11 @lru_cache(maxsize=2)
-f 221 229 11 join
-250 21 @cache
-310 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
-316 6 @cache
-323 11 @lru_cache(maxsize=2)
-331 21 @cache
-340 28 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
-355 29 print(Grid(3).paths(3, 4))
-358 30 print(fib.cache_info(), join.cache_info().hits)
-360 31 fib.cache_clear()
-f 311 361 1 <module>
-365 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
+f 37 52 21 paths
+55 21 @cache
+f 56 64 21 paths
+71 6 @cache
+76 8 return n if n < 2 else fib(n - 1) + fib(n - 2)
+f 72 86 6 fib
+93 6 @cache
+f 131 139 6 fib
+164 11 @lru_cache(maxsize=2)
+168 13 print("made", a, b)
+169 14 return a + b
+f 165 170 11 join
+177 11 @lru_cache(maxsize=2)
+f 223 231 11 join
+252 21 @cache
+312 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""
+318 6 @cache
+325 11 @lru_cache(maxsize=2)
+333 21 @cache
+342 28 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
+357 29 print(Grid(3).paths(3, 4))
+360 30 print(fib.cache_info(), join.cache_info().hits)
+362 31 fib.cache_clear()
+f 313 363 1 <module>
+367 2 """functools.cache and lru_cache on functions and methods without hints: their types are found first (Syntax.Memo)."""

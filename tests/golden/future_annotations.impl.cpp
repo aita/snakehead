@@ -112,13 +112,13 @@ Iterator<Node*>* Node::walk()
 }
 
 // L34: def __init__(self, root_value: int) -> None:
-void Tree::init_(Int root_value)
+void Tree::init_(std::int64_t root_value)
 {
     SNK_DEF("__init__", 34, void);
 
-    this->count = 1;  SNK_ROOTS(this, root_value);
-    this->root = py::init_rooted(py::make<Node>(), root_value, nullptr, list<Node*>());
-            SNK_DROP(root_value); SNK_GC();
+    this->count = 1;  SNK_ROOTS(this);
+    this->root = py::init_rooted(py::make<Node>(), py::small(root_value), nullptr, list<Node*>());
+            SNK_GC();
     this->root->tree = this;
 }
 

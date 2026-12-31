@@ -29,49 +29,20 @@ SNK_SMALL double tau()
 }
 
 // L22: def gen(n: int) -> list[int]:
-list<Int> gen(Int n)
+list<Int> gen(std::int64_t n)
 {
     SNK_DEF("gen", 22, list<Int>);
 
     list<Int> out_;
-    // L24: for i in range(n):
-    //          if hasattr(time, "ticks_ms") and n > 1 or i == 2:
-    //              out.append(i)
-    //          elif n > 0 and hasattr(math, "pi") and not hasattr(math, "nope"):
-    //              out.append(-i)
-    //          else:
-    //              out.append(100)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, out_, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(n, out_, i_range_1, i_big_1); SNK_POLL(24);
-            if (i_big_1 == 2) {
-                out_.append(i_big_1);
-            } else if (n > 0) {
-                out_.append(-i_big_1);
-            } else {
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(out_); SNK_POLL(24);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
+            if (i == 2) {  SNK_GC_WITH(out_);
+                out_.append(py::small(i));
+            } else if (n > 0) {  SNK_GC_WITH(out_);
+                out_.append(py::small(-i));
+            } else {  SNK_GC_WITH(out_);
                 out_.append(100);
-            }
-        }
-                SNK_GC_WITH(out_);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(n, out_); SNK_POLL(24);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (i == 2) {  SNK_GC_WITH(n, out_);
-                    out_.append(py::small(i));
-                } else if (n > 0) {  SNK_GC_WITH(n, out_);
-                    out_.append(-Int(i));
-                } else {  SNK_GC_WITH(n, out_);
-                    out_.append(100);
-                }
             }
         }
     }
@@ -79,19 +50,19 @@ list<Int> gen(Int n)
 }
 
 // L34: def shadow() -> int:
-SNK_SMALL Int shadow()
+SNK_SMALL std::int64_t shadow()
 {
     return 1;
 }
 
 // L42: def now() -> int:
-SNK_SMALL Int now()
+SNK_SMALL std::int64_t now()
 {
     return 5;
 }
 
 // L48: def b() -> int:
-SNK_SMALL Int b()
+SNK_SMALL std::int64_t b()
 {
     return 6;
 }

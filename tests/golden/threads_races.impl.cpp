@@ -27,9 +27,9 @@ using py::IndexError, py::Int, py::Optional, py::dict, py::fn, py::list, py::non
 constexpr const char* snk_file_ = "threads_races.py";
 
 // L13: def __init__(self, n: int) -> None:
-SNK_SMALL void Key::init_(Int n)
+SNK_SMALL void Key::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L16: def __eq__(self, other: object) -> bool:
@@ -41,7 +41,7 @@ SNK_SMALL bool Key::eq_(Key* other)
 // L19: def __hash__(self) -> int:
 SNK_SMALL Int Key::hash_()
 {
-    return py::load(this->n) % 7;
+    return py::small(py::mod64(py::load(this->n), 7));
 }
 
 // (the __init__ @dataclass generates)
@@ -79,7 +79,7 @@ void push(list<Int> xs, dict<Key*, Int> table, dict<str, list<Int>> names, Int w
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(32);
             xs.append(py::own::add<1>(who * py::load_global(threads_races::ROUNDS), i_big_1));
-            table.set(py::init(py::make<Key>(), i_big_1 % 50), i_big_1 % 50);
+            table.set(py::init(py::make<Key>(), (i_big_1 % 50).value()), i_big_1 % 50);
             names.setdefault(py::format("n", i_big_1 % 20), list<Int>()).append(1);
         }
                 SNK_GC();
@@ -88,7 +88,7 @@ void push(list<Int> xs, dict<Key*, Int> table, dict<str, list<Int>> names, Int w
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 xs.append(py::own::add<1>(who * py::load_global(threads_races::ROUNDS), Int(i)));
-                table.set(py::init(py::make<Key>(), Int(i) % 50), Int(i) % 50);
+                table.set(py::init(py::make<Key>(), (Int(i) % 50).value()), Int(i) % 50);
                 names.setdefault(py::format("n", Int(i) % 20), list<Int>()).append(1);
             }
         }
@@ -322,44 +322,18 @@ void spin(list<bool> flag, list<Int> out_)
 }
 
 // L85: def churn(n: int) -> int:
-Int churn(Int n)
+Int churn(std::int64_t n)
 {
     SNK_DEF("churn", 85, Int);
 
     list<list<Int>> keep;
-    const bool keep_own_1 = keep.unshared();
-    // L87: for i in range(n):
-    //          keep.append([i, i + 1])
-    //          if len(keep) > 50:
-    //              keep.pop(0)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(keep, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) sum_of_comp, (list<Int>) a);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
-            keep.append(list<Int>{i_big_1, i_big_1 + 1}, py::Asked{keep_own_1});
+    const bool keep_own_1 = keep.unshared();  SNK_ROOTS(keep, (Int) sum_of_comp, (list<Int>) a);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(87);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            keep.append(list<Int>{i, i + 1}, py::Asked{keep_own_1});
             if (keep.size_asked(keep_own_1) > 50) {
                 keep.pop(0, py::Asked{keep_own_1});  SNK_CHECK(90);
-            }
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(87);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                keep.append(list<Int>{i, Int(i) + 1}, py::Asked{keep_own_1});
-                if (keep.size_asked(keep_own_1) > 50) {
-                    keep.pop(0, py::Asked{keep_own_1});  SNK_CHECK(90);
-                }
             }
         }
     }

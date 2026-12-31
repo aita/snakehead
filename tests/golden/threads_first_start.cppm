@@ -84,7 +84,7 @@ struct counting final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L18: def chain(n: int) -> Node | None:
-Node* chain(Int n);
+Node* chain(std::int64_t n);
 
 // L28: def add(n: int) -> int:
 struct add_closure_0 {
@@ -112,7 +112,7 @@ void work(Int k);
 Int garbage();
 
 // L88: def run(threads: int) -> None:
-void run(Int threads);
+void run(std::int64_t threads);
 
 // L96: def main() -> None:
 void main();

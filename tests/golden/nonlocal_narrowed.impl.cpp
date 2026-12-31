@@ -32,18 +32,18 @@ using py::AttributeError, py::BaseException, py::Exception, py::Int, py::TypeErr
 constexpr const char* snk_file_ = "nonlocal_narrowed.py";
 
 // L10: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(Int v)
+SNK_SMALL void Node::init_(std::int64_t v)
 {
-    this->v = py::stored<Int>(this, v);
+    this->v = v;
 }
 
 // L15: def __init__(self, v: int) -> None:
-SNK_SMALL void Big::init_(Int v)
+SNK_SMALL void Big::init_(std::int64_t v)
 {
     SNK_DEF("__init__", 15, void);
 
     Node::init_(v);
-    this->w = py::stored<Int>(this, v * 2);
+    this->w = v * 2;
 }
 
 // L21: def __init__(self, v: int) -> None:

@@ -25,58 +25,34 @@ using py::BaseException, py::Exception, py::Int, py::KeyboardInterrupt, py::str;
 constexpr const char* snk_file_ = "keyboard_interrupt.py";
 
 // L10: def work(n: int) -> int:
-Int work(Int n)
+std::int64_t work(std::int64_t n)
 {
-    SNK_DEF("work", 10, Int);
+    SNK_DEF("work", 10, std::int64_t);
 
-    Int total = 0;
-    // L12: for i in range(n):
-    //          if i == 3:
-    //              raise Stop("at", i)
-    //          total += i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(total, i_range_1, i_big_1); SNK_POLL(12);
-            if (i_big_1 == 3) {
+    std::int64_t total = 0;
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(12);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {
+            if (i == 3) {  SNK_GC();
                 // L14: raise Stop("at", i)
-                SNK_RAISE(py::exception_with<Stop>(py::box(str("at")), py::box(i_big_1)), 14);
+                SNK_RAISE(py::exception_with<Stop>(py::box(str("at")), py::box(Int(i))), 14);
             }
-            total = py::own::add<1>(total, i_big_1);
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(total); SNK_POLL(12);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
-                if (i == 3) {
-                    // L14: raise Stop("at", i)
-                    SNK_RAISE(py::exception_with<Stop>(py::box(str("at")), py::box(Int(i))), 14);
-                }
-                total = py::own::add<1>(total, Int(i));
-            }
+            total += i;
         }
     }
     return total;
 }
 
 // L19: def guarded(n: int) -> str:
-str guarded(Int n)
+str guarded(std::int64_t n)
 {
     SNK_DEF("guarded", 19, str);
 
-    str result = {};  SNK_ROOTS(n, result, (Int) work_1, (str) tmp_1);
+    str result = {};  SNK_ROOTS(result, (str) tmp_1);
     SNK_TRY {
         // L21: return str(work(n))
-        Int work_1 = keyboard_interrupt::work(n);  SNK_KEEP(work_1); SNK_CHECK_GC(21);
-        str tmp_1 = py::to_str(work_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+        std::int64_t work_1 = keyboard_interrupt::work(n);  SNK_CHECK_GC(21);
+        str tmp_1 = py::to_str(Int(work_1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Exception) {
         result = "caught by except Exception";  SNK_KEEP(result);
@@ -119,7 +95,7 @@ void main()
         py::print(tmp_2, tmp_3 == "");  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(37);
     } SNK_END_TRY
     // L38: print(work(5))
-    Int work_1 = keyboard_interrupt::work(5);  SNK_CHECK(38);
+    std::int64_t work_1 = keyboard_interrupt::work(5);  SNK_CHECK(38);
     py::print(work_1);  SNK_CHECK_GC(38);
 }
 

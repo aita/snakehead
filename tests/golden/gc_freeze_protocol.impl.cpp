@@ -28,13 +28,11 @@ constexpr const char* snk_file_ = "gc_freeze_protocol.py";
 Named::Named(str& unit, list<Int>& parts) : unit(unit), parts(parts) {}
 
 // L15: def __init__(self, n: int) -> None:
-SNK_SMALL void Bag::init_(Int n)
+SNK_SMALL void Bag::init_(std::int64_t n)
 {
-    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this, n, (str) value_1);
+    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this);
 
-    // L16: self.unit = f"bag {n}"
-    str value_1 = py::format("bag ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(16);
-    this->unit = py::stored<str>(this, value_1);
+    this->unit = py::stored<str>(this, py::format("bag ", n));  SNK_GC();
     this->parts = py::stored<list<Int>>(this, list<Int>{n});
 }
 
@@ -45,38 +43,33 @@ SNK_SMALL Int Bag::size()
 }
 
 // L24: def __init__(self, n: int) -> None:
-SNK_SMALL void Rope::init_(Int n)
+SNK_SMALL void Rope::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 24, void);
 
-    this->pad = py::stored<Int>(this, n);
-    this->parts = py::stored<list<Int>>(this, list<Int>{n, n});  SNK_ROOTS(this, (str) value_1);
-    // L27: self.unit = f"rope {n}"
-    str value_1 = py::format("rope ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(27);
-    this->unit = py::stored<str>(this, value_1);
+    this->pad = n;
+    this->parts = py::stored<list<Int>>(this, list<Int>{n, n});  SNK_ROOTS(this);
+    this->unit = py::stored<str>(this, py::format("rope ", n));  SNK_GC();
 }
 
 // L29: def size(self) -> int:
 SNK_SMALL Int Rope::size()
 {
-    return this->pad + py::len(this->parts);
+    return py::small(this->pad + py::len(this->parts).value());
 }
 
 // L33: def rename(xs: list[Named], turn: int) -> None:
-void rename(list<Named*> xs, Int turn)
+void rename(list<Named*> xs, std::int64_t turn)
 {
     SNK_DEF("rename", 33, void);
 
     std::int64_t count34_16 = 0;
-            SNK_ROOTS(xs, turn, (Named*) counted34_16, (py::shadow::ErasedWide) held,
-                    (str) value_1);
+            SNK_ROOTS(xs, (Named*) counted34_16, (py::shadow::ErasedWide) held);
     for (Named* counted34_16 : xs) {  SNK_KEEP(counted34_16); SNK_GC_POLL(34);
         auto held = std::pair<Int, Named*>{count34_16, counted34_16};  SNK_KEEP(held);
         auto& [i, x] = held;
         count34_16 += 1;
-        // L35: x.unit += f" turn {turn}"
-        str value_1 = py::format(" turn ", turn);  SNK_KEEP(value_1); SNK_CHECK(35);
-        x->unit = py::stored<str>(&x->unit, x->unit + value_1);  SNK_DROP(value_1);
+        x->unit = py::stored<str>(&x->unit, x->unit + py::format(" turn ", turn));
         // L36: x.parts = [turn, i, x.size()]
         Int size_1 = x->size();  SNK_CHECK(36);
         x->parts = py::stored<list<Int>>(&x->parts, list<Int>{turn, i, size_1});
@@ -84,9 +77,9 @@ void rename(list<Named*> xs, Int turn)
 }
 
 // L39: def churn() -> int:
-Int churn()
+std::int64_t churn()
 {
-    SNK_DEF("churn", 39, Int);  SNK_ROOTS((list<list<str>>) comp, (list<str>) comp_2);
+    SNK_DEF("churn", 39, std::int64_t);  SNK_ROOTS((list<list<str>>) comp, (list<str>) comp_2);
 
     ::snk::gc::collect(2);  SNK_CHECK_GC(40);
     list<list<str>> comp;  SNK_KEEP(comp);
@@ -101,7 +94,7 @@ Int churn()
         }
     }
     list<list<str>> junk = comp;
-    return py::len(junk);
+    return py::len(junk).value();
 }
 
 // L45: def main() -> None:
@@ -119,7 +112,7 @@ void main()
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Bag* bag_1 = py::init_rooted(py::make<Bag>(), py::small(i));  SNK_CHECK(46);
+            Bag* bag_1 = py::init_rooted(py::make<Bag>(), i);  SNK_CHECK(46);
             comp.append(bag_1);
         }
     }
@@ -127,7 +120,7 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            Rope* rope_1 = py::init_rooted(py::make<Rope>(), py::small(i_2));  SNK_CHECK(46);
+            Rope* rope_1 = py::init_rooted(py::make<Rope>(), i_2);  SNK_CHECK(46);
             comp_2.append(rope_1);
         }
     }
@@ -151,7 +144,7 @@ void main()
     for (std::int64_t turn = 0; turn < 3; ) {  SNK_GC_POLL(49);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
-            gc_freeze_protocol::rename(named, py::small(turn));  SNK_CHECK(50);
+            gc_freeze_protocol::rename(named, turn);  SNK_CHECK(50);
             gc_freeze_protocol::churn();  SNK_CHECK(51);
         }
     }

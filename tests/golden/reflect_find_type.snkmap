@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file reflect_find_type.cppm reflect_find_type.py
 0 50 main()
-29 7 class Plugin:
-44 15 class Echo(Plugin):
-55 20 class Other:
+30 7 class Plugin:
+45 15 class Echo(Plugin):
+56 20 class Other:
 file reflect_find_type.impl.cpp reflect_find_type.py
 0 50 main()
 28 8 def __init__(self, n: int) -> None:
@@ -27,12 +27,12 @@ l 146 148
 151 37 if t is None:
 152 38 print(name, "not found")
 156 40 p = t(7)
-174 41 print(name, t.__name__, p.run())
-f 61 178 31 load
-181 44 def main() -> None:
-185 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
-202 46 load(name)
-f 182 205 44 main
-208 24 LIMIT = 3
-234 44 def main() -> None:
-239 50 main()
+172 41 print(name, t.__name__, p.run())
+f 61 176 31 load
+179 44 def main() -> None:
+183 45 for name in ["Echo", "__main__.Plugin", "Other", "helper", "LIMIT", "Missing", "nomodule.Echo", "__name__", "typing.Any", "Plugin"]:
+200 46 load(name)
+f 180 203 44 main
+206 24 LIMIT = 3
+232 44 def main() -> None:
+237 50 main()

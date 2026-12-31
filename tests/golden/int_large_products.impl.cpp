@@ -26,12 +26,11 @@ using py::Int, py::list;
 constexpr const char* snk_file_ = "int_large_products.py";
 
 // L6: def spread(bits: int, seed: int) -> int:
-Int spread(Int bits, Int seed)
+Int spread(Int bits, std::int64_t seed)
 {
     SNK_DEF("spread", 6, Int);
 
-    Int x =
-            py::own::add<1>(seed *
+    Int x = py::own::add<1>(py::small(seed) *
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {1061846037u, 954066661u, 9u}}; return py::bigint::constant_int(k); }()), Int(1));
@@ -72,10 +71,9 @@ Int products()
                 const std::int64_t b_end_1 = py::range_block_end(b, 420, 19);
                 for (; b < b_end_1; b += 19) {  SNK_GC();
                     // L23: x, y = spread(a, a + b), spread(b, a * b)
-                    Int spread_1 = int_large_products::spread(py::small(a), py::small(a + b));
+                    Int spread_1 = int_large_products::spread(py::small(a), a + b);
                             SNK_KEEP(spread_1); SNK_CHECK(23);
-                    Int spread_2 = int_large_products::spread(py::small(b), py::small(a * b));
-                            SNK_CHECK(23);
+                    Int spread_2 = int_large_products::spread(py::small(b), a * b);  SNK_CHECK(23);
                     auto held = std::pair<Int, Int>{spread_1, spread_2};  SNK_KEEP(held);
                     auto& [x, y] = held;
                     py::replace(z, x * y);  SNK_KEEP(z);
@@ -159,8 +157,7 @@ Int quotients()
             for (std::int64_t seed = 0; seed < 40; ) {  SNK_GC_POLL(42);
                 const std::int64_t seed_end_1 = py::range_block_end(seed, 40, 1);
                 for (; seed < seed_end_1; seed++) {  SNK_GC();
-                    Int b = int_large_products::spread(bits, py::small(seed));
-                            SNK_KEEP(b); SNK_CHECK(43);
+                    Int b = int_large_products::spread(bits, seed);  SNK_KEEP(b); SNK_CHECK(43);
                     {
                         auto&& held_2 = [] {
                             static constexpr std::int64_t snk_rows_[] = {
@@ -246,10 +243,9 @@ Int sums()
                 const std::int64_t b_end_1 = py::range_block_end(b, 400, 29);
                 for (; b < b_end_1; b += 29) {  SNK_GC();
                     // L60: x, y = spread(a, b), spread(b, a)
-                    Int spread_1 = int_large_products::spread(py::small(a), py::small(b));
+                    Int spread_1 = int_large_products::spread(py::small(a), b);
                             SNK_KEEP(spread_1); SNK_CHECK(60);
-                    Int spread_2 = int_large_products::spread(py::small(b), py::small(a));
-                            SNK_CHECK(60);
+                    Int spread_2 = int_large_products::spread(py::small(b), a);  SNK_CHECK(60);
                     auto held = std::pair<Int, Int>{spread_1, spread_2};  SNK_KEEP(held);
                     auto& [x, y] = held;
                     // L61: for u, v in ((x, y), (2**a - 1, 2**b - 1), (2**a, 1), (2**a, y), (2**a -

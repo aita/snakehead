@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file infer_none_defaults.cppm infer_none_defaults.py
-29 17 class Tree:
+30 17 class Tree:
 file infer_none_defaults.impl.cpp infer_none_defaults.py
-28 18 def __init__(self, kids=None, meta=None):
-32 19 self.kids = kids if kids is not None else []
-34 20 self.meta = meta or {}
-f 29 36 18 __init__
-39 22 def add(self, k):
-43 23 self.kids.append(k)
-44 24 self.meta[k] = len(self.kids)
-f 40 45 22 add
-48 5 def fib(n, memo=None):
-53 6 if memo is None:
-54 7 memo = {}
-56 8 if n in memo:
-58 9 return memo[n]
-64 10 memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
-74 11 return memo[n]
-f 49 77 5 fib
-80 14 print(fib(20))
-91 27 t = Tree()
-94 28 t.add("a")
-95 29 print(t.kids, t.meta)
-f 81 96 1 <module>
-100 14 print(fib(20))
+29 18 def __init__(self, kids=None, meta=None):
+33 19 self.kids = kids if kids is not None else []
+35 20 self.meta = meta or {}
+f 30 37 18 __init__
+40 22 def add(self, k):
+44 23 self.kids.append(k)
+45 24 self.meta[k] = len(self.kids)
+f 41 46 22 add
+49 5 def fib(n, memo=None):
+54 6 if memo is None:
+55 7 memo = {}
+57 8 if n in memo:
+59 9 return memo[n]
+65 10 memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
+75 11 return memo[n]
+f 50 78 5 fib
+81 14 print(fib(20))
+92 27 t = Tree()
+95 28 t.add("a")
+96 29 print(t.kids, t.meta)
+f 82 97 1 <module>
+101 14 print(fib(20))

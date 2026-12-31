@@ -53,9 +53,9 @@ export namespace snk::dict_pop_none_calls {
 struct K : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int x{};
+    std::int64_t x{};
 
-    SNK_SMALL void init_(Int x);
+    SNK_SMALL void init_(std::int64_t x);
 
     SNK_SMALL Int hash_();
 

@@ -9,6 +9,7 @@
 // a member that is a property in one class of the union and a field in another.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -120,10 +121,10 @@ struct P : Object {
 struct Half : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L33: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L37: def twice(self) -> int:
     SNK_SMALL Int twice();
@@ -172,7 +173,7 @@ Int line(P* p);
 bool among(P* p);
 
 // L63: def make(n: int) -> X | Y:
-SNK_SMALL std::variant<X*, Y*> make(Int n);
+SNK_SMALL std::variant<X*, Y*> make(std::int64_t n);
 
 // L68: def twice(r: Half | Twice) -> int:
 SNK_SMALL Int twice(std::variant<Half*, Twice*> r);

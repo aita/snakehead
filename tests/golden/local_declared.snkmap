@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file local_declared.cppm local_declared.py
-62 46 def add(k: int) -> None:
+63 46 def add(k: int) -> None:
 file local_declared.impl.cpp local_declared.py
 28 4 def pick(n: int) -> str:
 33 6 if n > 2:

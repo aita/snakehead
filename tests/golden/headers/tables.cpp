@@ -52,21 +52,20 @@ SNK_SMALL Int area()
 }
 
 // L41: def counted() -> int:
-SNK_SMALL Int counted()
+SNK_SMALL std::int64_t counted()
 {
-    SNK_DEF("counted", 41, Int);
+    SNK_DEF("counted", 41, std::int64_t);
 
     ::snk::lazy::snk_h_init();  SNK_CHECK_GC(42);
     ::snk::lazy::calls.append(py::len(::snk::lazy::calls));
-    return py::len(::snk::lazy::calls);
+    return py::len(::snk::lazy::calls).value();
 }
 
 // L47: def main() -> None:
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS((py::stack<Walker>) walker_obj, (str) where_1, (str) snk_u, (str) snk_u_1,
-            (Int) counted_1);
+    SNK_ROOTS((py::stack<Walker>) walker_obj, (str) where_1, (str) snk_u, (str) snk_u_1);
 
     py::stack<Walker> walker_obj;  SNK_KEEP(walker_obj);
     py::print(::snk::registry::EVENTS);  SNK_CHECK_GC(48);
@@ -87,8 +86,8 @@ void main()
     py::print(tables::NAMES, tables::LOOKUP, area_1, tables::START);  SNK_CHECK_GC(54);
     py::print(::snk::rules::RULES, ::snk::rules::rule_count());  SNK_CHECK_GC(55);
     // L56: print(counted(), counted())
-    Int counted_1 = tables::counted();  SNK_KEEP(counted_1); SNK_CHECK(56);
-    Int counted_2 = tables::counted();  SNK_CHECK(56);
+    std::int64_t counted_1 = tables::counted();  SNK_CHECK(56);
+    std::int64_t counted_2 = tables::counted();  SNK_CHECK(56);
     py::print(counted_1, counted_2);  SNK_CHECK_GC(56);
     py::print(::snk::registry::EVENTS);  SNK_CHECK_GC(57);
 }
@@ -116,7 +115,7 @@ void snk_h_top()
     tables::LOOKUP = py::stored_global<dict<str, Int>>(comp);  SNK_DROP(comp);
     tables::_hidden = py::stored_global<list<Int>>(list<Int>{10});
     // L26: START = log("tables")
-    Int log_1 = ::snk::registry::log("tables");
+    std::int64_t log_1 = ::snk::registry::log("tables");
     tables::START = py::stored_global<Int>(log_1);
 }
 

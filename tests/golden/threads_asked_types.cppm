@@ -14,6 +14,7 @@
 // at each operation, and another thread takes the elements out meanwhile.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -35,10 +36,10 @@ export namespace snk::threads_asked_types {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L11: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -47,10 +48,10 @@ struct Item : Object {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L16: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -105,7 +106,7 @@ struct World : Object {
     py::member<Link> link{};
     list<std::pair<Int, Link*>> pairs{};
     Any any{};
-    Int ready{};
+    std::int64_t ready{};
 
     // L45: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -120,16 +121,16 @@ inline World* WORLD{};
 Int picks(list<Item*> items);
 
 // L70: def by_subclass(items: list[Item], bag: Bag, turn: int) -> int:
-Int by_subclass(list<Item*> items, Bag* bag, Int turn);
+std::int64_t by_subclass(list<Item*> items, Bag* bag, std::int64_t turn);
 
 // L83: def by_base(items: list[Item], bag: SmallBag, turn: int) -> int:
-Int by_base(list<Item*> items, SmallBag* bag, Int turn);
+std::int64_t by_base(list<Item*> items, SmallBag* bag, std::int64_t turn);
 
 // L96: def deeper(items: list[Item], link: Link, turn: int) -> int:
-Int deeper(list<Item*> items, Link* link, Int turn);
+std::int64_t deeper(list<Item*> items, Link* link, std::int64_t turn);
 
 // L109: def by_object(items: list[Item], bag: Bag, turn: int) -> int:
-Int by_object(list<Item*> items, Bag* bag, Int turn);
+std::int64_t by_object(list<Item*> items, Bag* bag, std::int64_t turn);
 
 // L122: def grid(rows: list[list[Item]]) -> int:
 // An inner loop's list is assigned in the outer one: the inner one asks.

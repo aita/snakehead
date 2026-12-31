@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file bound_method_of_field.cppm bound_method_of_field.py
-26 8 class Inner:
-42 20 class Quiet(Inner):
-53 25 class Outer:
-71 37 class Around:
+27 8 class Inner:
+43 20 class Quiet(Inner):
+54 25 class Outer:
+72 37 class Around:
 file bound_method_of_field.impl.cpp bound_method_of_field.py
 25 9 def __init__(self, limit: int) -> None:
 29 10 self.seen: dict[int, bool] = {}

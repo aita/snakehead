@@ -125,11 +125,11 @@ export namespace snk::generic_optional {
 struct Obj : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     py::member<Obj> peer{};
 
     // L9: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L13: def __repr__(self) -> str:
     SNK_SMALL str repr_();
@@ -141,10 +141,10 @@ struct Obj : Object {
 struct Eq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
 
     // L18: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(std::int64_t v);
 
     // L21: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Eq* other);
@@ -186,14 +186,14 @@ struct Vector : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Optional<T>> storage{};
-    Int first{};
-    Int last{};
+    std::int64_t first{};
+    std::int64_t last{};
 
     // L43: def __init__(self, size: int = 2) -> None:
-    void init_(Int size = 2);
+    void init_(std::int64_t size = 2);
 
     // L50: def at(self, i: int) -> T | None:
-    SNK_SMALL Optional<T> at(Int i);
+    SNK_SMALL Optional<T> at(std::int64_t i);
 
     // L55: def append(self, x: T) -> None:
     void append(T x);
@@ -205,56 +205,36 @@ struct Vector : Object {
     void for_each(fn<void(T)> f);
 
     // L76: def count_none(self) -> int:
-    Int count_none();
+    std::int64_t count_none();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L43: def __init__(self, size: int = 2) -> None:
-template <class T> void Vector<T>::init_(Int size)
+template <class T> void Vector<T>::init_(std::int64_t size)
 {
-    SNK_DEF("__init__", 43, void);
-    SNK_ROOTS(this, size, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+    SNK_DEF("__init__", 43, void);  SNK_ROOTS(this);
 
     this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC();
     this->first = 0;
     this->last = 0;
-    // L47: for _ in range(size):
-    //          self.storage.append(None)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = size;  SNK_KEEP(_to_1); SNK_DROP(size);
-    std::int64_t _a_1 = 0;
-    std::int64_t _b_1 = 0;
-    bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
-    if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(47);
+    for (std::int64_t _ = 0; _ < size; ) {  SNK_GC_POLL(47);
+        const std::int64_t _end_1 = py::range_block_end(_, size, 1);
+        for (; _ < _end_1; _++) {  SNK_GC();
             this->storage.append(py::none_of<T>());  SNK_CHECK(48);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(47);
-            const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
-                this->storage.append(py::none_of<T>());  SNK_CHECK(48);
-            }
         }
     }
 }
 
 // L50: def at(self, i: int) -> T | None:
-template <class T> SNK_SMALL Optional<T> Vector<T>::at(Int i)
+template <class T> SNK_SMALL Optional<T> Vector<T>::at(std::int64_t i)
 {
     SNK_DEF_LEAF("at", 50, Optional<T>);
 
     // L51: if i >= len(self.storage):
     //          return None
     Int tmp_1 = py::len(this->storage);  SNK_CHECK(51);
-    if (i >= tmp_1) {
+    if (py::small(i) >= tmp_1) {
         return py::none_of<T>();
     }
     // L53: return self.storage[i]
@@ -271,9 +251,9 @@ template <class T> void Vector<T>::append(T x)
     // L56: if self.last >= len(self.storage):
     //          for _ in range(len(self.storage)):
     //              self.storage.append(None)
-    Int tmp_1 = this->last;
+    std::int64_t tmp_1 = this->last;
     Int tmp_2 = py::len(this->storage);  SNK_CHECK(56);
-    if (tmp_1 >= tmp_2) {
+    if (py::small(tmp_1) >= tmp_2) {
         // L57: for _ in range(len(self.storage)):
         //          self.storage.append(None)
         Int _from_1 = Int(0);
@@ -301,7 +281,7 @@ template <class T> void Vector<T>::append(T x)
         }
     }
     SNK_REQUIRE(this->storage.put(this->last, py::some_of<T>(x)), 59);
-    this->last += 1;
+    this->last = py::counted(this->last, 1, "Vector.last");
 }
 
 // L62: def remove_first(self) -> T | None:
@@ -312,12 +292,12 @@ template <class T> SNK_SMALL Optional<T> Vector<T>::remove_first()
     if (this->first == this->last) {
         return py::none_of<T>();
     }
-    this->first += 1;
+    this->first = py::counted(this->first, 1, "Vector.first");
     // L66: x = self.storage[self.first - 1]
     Optional<T> item_1 = py::unfilled<Optional<T>>();
     SNK_REQUIRE(this->storage.item(this->first - 1, item_1), 66);
     Optional<T> x = item_1;
-    this->storage.set(this->first.value() - 1, py::none_of<T>());
+    this->storage.set(this->first - 1, py::none_of<T>());
     return x;
 }
 
@@ -326,31 +306,31 @@ template <class T> void Vector<T>::for_each(fn<void(T)> f)
 {
     SNK_DEF("for_each", 70, void);
 
-    Int i_from_1 = this->first;
-    Int i_to_1 = this->last;
-            SNK_ROOTS(this, f, (py::RangeLoop<true>) i_range_1, (Int) i, (Optional<T>) e);
-    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_KEEP(i_range_1); SNK_GC();
-    {
-        Int i;  SNK_KEEP(i);
-        for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(71);
+    // L71: for i in range(self.first, self.last):
+    //          e = self.storage[i]
+    //          if e is not None:
+    //              f(e)
+    std::int64_t i_start_1 = this->first;
+    std::int64_t i_stop_1 = this->last;  SNK_ROOTS(this, f, (Optional<T>) e);
+    for (std::int64_t i = i_start_1; i < i_stop_1; ) {  SNK_GC_POLL(71);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {
             // L72: e = self.storage[i]
             Optional<T> item_1 = py::unfilled<Optional<T>>();
             SNK_REQUIRE(this->storage.item(i, item_1), 72);
             Optional<T> e = item_1;  SNK_KEEP(e);
-            if (e != none) {
+            if (e != none) {  SNK_GC();
                 f(py::value_of<T>(e));  SNK_CHECK(74);
             }
                     SNK_DROP(e);
         }
-                SNK_GC();
     }
 }
 
 // L76: def count_none(self) -> int:
-template <class T> Int Vector<T>::count_none()
+template <class T> std::int64_t Vector<T>::count_none()
 {
-    SNK_DEF("count_none", 76, Int);
+    SNK_DEF("count_none", 76, std::int64_t);
 
     // L77: return sum(1 for e in self.storage if e is None)
     std::int64_t sum_of_comp = 0;
@@ -359,7 +339,7 @@ template <class T> Int Vector<T>::count_none()
             sum_of_comp += 1;
         }
     }
-    return py::small(sum_of_comp);
+    return sum_of_comp;
 }
 
 template <class T> void Vector<T>::trace_fields(py::Tracer& t) const
@@ -501,7 +481,7 @@ struct Map : Object {
     void init_();
 
     // L110: def slot(self, key: str) -> int:
-    SNK_SMALL Int slot(str key);
+    SNK_SMALL std::int64_t slot(str key);
 
     // L113: def get(self, key: str, otherwise: V | None = None) -> V | None:
     Optional<V> get(str key, Optional<V> otherwise = snakehead::none_of<V>());
@@ -531,16 +511,16 @@ template <class V> void Map<V>::init_()
 }
 
 // L110: def slot(self, key: str) -> int:
-template <class V> SNK_SMALL Int Map<V>::slot(str key)
+template <class V> SNK_SMALL std::int64_t Map<V>::slot(str key)
 {
-    SNK_DEF_LEAF("slot", 110, Int);
+    SNK_DEF_LEAF("slot", 110, std::int64_t);
 
     // L111: return len(key) % len(self.buckets)
     Int tmp_1 = py::len(key);
     Int tmp_2 = py::len(this->buckets);  SNK_CHECK(111);
     std::int64_t mod64_1{};
     SNK_REQUIRE(py::mod64(tmp_1.value(), tmp_2.value(), mod64_1), 111);
-    return py::small(mod64_1);
+    return mod64_1;
 }
 
 // L113: def get(self, key: str, otherwise: V | None = None) -> V | None:
@@ -550,7 +530,7 @@ template <class V> Optional<V> Map<V>::get(str key, Optional<V> otherwise)
 
     // L114: e = self.buckets[self.slot(key)]
     list<Entry<V>*> tmp_1 = this->buckets;
-    Int slot_1 = slot(key);  SNK_CHECK(114);
+    std::int64_t slot_1 = slot(key);  SNK_CHECK(114);
     Entry<V>* item_1 = nullptr;
     SNK_REQUIRE(tmp_1.item(slot_1, item_1), 114);
     Entry<V>* e = item_1;
@@ -568,7 +548,9 @@ template <class V> SNK_SMALL void Map<V>::put(str key, V value)
 {
     SNK_DEF("put", 121, void);
 
-    Int i = slot(key);  SNK_CHECK(122);
+    // L122: i = self.slot(key)
+    std::int64_t slot_1 = slot(key);  SNK_CHECK(122);
+    std::int64_t i = slot_1;
     // L123: self.buckets[i] = Entry(key, value, self.buckets[i])
     Entry<V>* item_1 = nullptr;
     SNK_REQUIRE(this->buckets.item(i, item_1), 123);
@@ -954,7 +936,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
 {
     SNK_DEF("drive", 196, void);
     SNK_ROOTS(name, xs, show, (py::stack<Vector<T>>) vector_obj, (py::stack<Map<T>>) map_obj,
-            (Vector<T>*) v, (T) x, (T) x_item_1, (Int) snk_u, (Optional<T>) at_2, (list<T>) seen,
+            (Vector<T>*) v, (T) x, (T) x_item_1, (Optional<T>) at_2, (list<T>) seen,
             (fn<void(T)>) result_1, (Int) tmp_1, (str) result_2, (str) result_3, (Int) n,
             (Node<T>*) h, (Int) i, (T) counted213_16, (str) result_4, (str) result_5, (T) either_1,
             (Map<T>*) m, (T) counted219_16, (str) result_7, (str) result_8, (str) result_9,
@@ -975,8 +957,8 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
         v->append(x);  SNK_CHECK(199);
     }
     // L200: print(name, v.last, v.count_none(), v.at(0) is None, v.at(99) is None)
-    Int snk_u = v->last;  SNK_KEEP(snk_u);
-    Int count_none_1 = v->count_none();  SNK_CHECK(200);
+    std::int64_t snk_u = v->last;
+    std::int64_t count_none_1 = v->count_none();  SNK_CHECK(200);
     Optional<T> at_1 = v->at(0);  SNK_CHECK(200);
     bool snk_u_1 = at_1 == none;
     Optional<T> at_2 = v->at(99);  SNK_KEEP(at_2); SNK_CHECK(200);
@@ -1006,7 +988,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     // L211: print(" removed", n, v.remove_first() is None, v.count_none())
     Optional<T> remove_first_1 = v->remove_first();  SNK_CHECK(211);
     bool snk_u_2 = remove_first_1 == none;
-    Int count_none_2 = v->count_none();  SNK_DROP(v); SNK_CHECK(211);
+    std::int64_t count_none_2 = v->count_none();  SNK_DROP(v); SNK_CHECK(211);
     py::print(" removed", n, snk_u_2, count_none_2);  SNK_CHECK_GC(211);
     Node<T>* h = nullptr;  SNK_KEEP(h);
     std::int64_t count213_16 = 0;
@@ -1138,7 +1120,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
 SNK_SMALL Int negated(Int n);
 
 // L234: def maybe_int(n: int) -> int | None:
-SNK_SMALL Optional<Int> maybe_int(Int n);
+SNK_SMALL Optional<Int> maybe_int(std::int64_t n);
 
 // L238: def garbage() -> None:
 void garbage();

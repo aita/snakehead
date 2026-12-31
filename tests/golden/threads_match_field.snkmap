@@ -80,42 +80,42 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_match_field.cppm threads_match_field.py
-30 8 class A:
-42 13 class B:
-54 18 class X:
-66 23 class Y:
+31 8 class A:
+43 13 class B:
+55 18 class X:
+67 23 class Y:
 file threads_match_field.impl.cpp threads_match_field.py
-29 9 def __init__(self, n: int) -> None:
-31 10 self.n = n
-35 14 def __init__(self, s: str) -> None:
-37 15 self.s = s
-41 19 def __init__(self, e: A | B) -> None:
-43 20 self.e = e
-47 24 def __init__(self, x: X) -> None:
-49 25 self.x = x
-53 27 def go(self) -> str:
-57 28 match self.x.e:
-60 29 case A():
-62 30 self.x.e = B("from " + str(self.x.e.n))
-69 31 return "A"
-72 33 self.x.e = A(len(self.x.e.s))
-79 34 return "B"
-f 54 81 27 go
-84 40 def run() -> None:
-89 41 print(SHARED[0].go(), SHARED[0].go())
-f 85 98 40 run
-101 44 def main() -> None:
-105 45 y = Y(X(A(5)))
-111 46 print(y.go(), y.go())
-114 47 SHARED.append(y)
-116 48 t = Thread(target=run)
-120 49 t.start()
-121 50 t.join()
-122 51 e = y.x.e
-124 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
-f 102 135 44 main
-138 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
-144 37 SHARED: list[Y] = []
-147 55 main()
-f 139 148 1 <module>
-152 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+30 9 def __init__(self, n: int) -> None:
+32 10 self.n = n
+36 14 def __init__(self, s: str) -> None:
+38 15 self.s = s
+42 19 def __init__(self, e: A | B) -> None:
+44 20 self.e = e
+48 24 def __init__(self, x: X) -> None:
+50 25 self.x = x
+54 27 def go(self) -> str:
+58 28 match self.x.e:
+61 29 case A():
+63 30 self.x.e = B("from " + str(self.x.e.n))
+70 31 return "A"
+73 33 self.x.e = A(len(self.x.e.s))
+81 34 return "B"
+f 55 83 27 go
+86 40 def run() -> None:
+91 41 print(SHARED[0].go(), SHARED[0].go())
+f 87 100 40 run
+103 44 def main() -> None:
+107 45 y = Y(X(A(5)))
+113 46 print(y.go(), y.go())
+116 47 SHARED.append(y)
+118 48 t = Thread(target=run)
+122 49 t.start()
+123 50 t.join()
+124 51 e = y.x.e
+126 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
+f 104 137 44 main
+140 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+146 37 SHARED: list[Y] = []
+149 55 main()
+f 141 150 1 <module>
+154 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before

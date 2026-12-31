@@ -11,6 +11,7 @@
 // min/max/sorted, percent and str.format); and fixed-width ints, which wrap (u8, u64, i8).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -28,7 +29,7 @@ using py::Int, py::str;
 export namespace snk::features_operators {
 
 // L8: def noisy(x: int) -> int:
-SNK_SMALL Int noisy(Int x);
+SNK_SMALL std::int64_t noisy(std::int64_t x);
 
 // L13: def arithmetic() -> None:
 void arithmetic();

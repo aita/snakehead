@@ -11,6 +11,7 @@
 // same).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module print_reassigned_order;
@@ -30,10 +31,10 @@ export namespace snk::print_reassigned_order {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     // L11: def __str__(self) -> str:
     SNK_SMALL str str_();

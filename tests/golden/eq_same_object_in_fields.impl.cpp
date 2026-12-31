@@ -27,9 +27,9 @@ using py::Int, py::dict, py::list, py::none, py::str;
 constexpr const char* snk_file_ = "eq_same_object_in_fields.py";
 
 // L10: def __init__(self, x: int) -> None:
-SNK_SMALL void Never::init_(Int x)
+SNK_SMALL void Never::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L13: def __eq__(self, other: object) -> bool:
@@ -140,9 +140,9 @@ bool Maybe::eq_(const Maybe* other) const
 }
 
 // L64: def __init__(self, x: int) -> None:
-SNK_SMALL void Declines::init_(Int x)
+SNK_SMALL void Declines::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L67: def __eq__(self, other: object) -> bool:

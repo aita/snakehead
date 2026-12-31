@@ -80,9 +80,9 @@ SNK_SMALL Int C::run()
 }
 
 // L67: def __init__(self, t: int) -> None:
-SNK_SMALL void Clock::init_(Int t)
+SNK_SMALL void Clock::init_(std::int64_t t)
 {
-    this->t = py::stored<Int>(this, t);
+    this->t = t;
 }
 
 // L74: def __init__(self) -> None:
@@ -132,14 +132,14 @@ list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs)
 }
 
 // L57: def shadow(t: list[int], field: int) -> int:
-SNK_SMALL Int shadow(list<Int> t, Int field)
+SNK_SMALL Int shadow(list<Int> t, std::int64_t field)
 {
     SNK_DEF_LEAF("shadow", 57, Int);
 
     // L58: enum = t[0] + field
     Int item_1{};
     SNK_REQUIRE(t.item(0, item_1), 58);
-    Int enum_ = item_1 + field;
+    Int enum_ = item_1 + py::small(field);
     return enum_;
 }
 

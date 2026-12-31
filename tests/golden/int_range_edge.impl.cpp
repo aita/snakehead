@@ -124,49 +124,21 @@ list<Int> down(Int a, Int b)
 }
 
 // L26: def nested(n: int, m: int) -> int:
-Int nested(Int n, Int m)
+Int nested(std::int64_t n, Int m)
 {
     SNK_DEF("nested", 26, Int);
 
     Int s = 0;
-    // L28: for i in range(n):
-    //          for j in range(m - 3, m):
-    //              s += (j - m) * (i + 1)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(m, s, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(m, s, i_range_1, i_big_1); SNK_POLL(28);
-            Int j_from_2 = m - 3;
-            Int j_to_2 = m;
-            py::RangeLoop<true> j_range_2 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(m, s); SNK_POLL(28);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(m, s);
+            Int j_from_1 = m - 3;
+            Int j_to_1 = m;
+            py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
             {
                 Int j;
-                for (; j_range_2.next(j); ) {
-                            SNK_GC_WITH(m, s, i_range_1, i_big_1, j_range_2, j); SNK_POLL(29);
-                    s = py::own::add<3>(s, py::own::mul<3>(j - m, i_big_1 + 1));
-                }
-            }
-        }
-                SNK_GC_WITH(s);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(m, s); SNK_POLL(28);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(m, s);
-                Int j_from_1 = m - 3;
-                Int j_to_1 = m;
-                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                {
-                    Int j;
-                    for (; j_range_1.next(j); ) {  SNK_GC_WITH(m, s, j_range_1, j); SNK_POLL(29);
-                        s = py::own::add<3>(s, py::own::mul<3>(j - m, Int(i) + 1));
-                    }
+                for (; j_range_1.next(j); ) {  SNK_GC_WITH(m, s, j_range_1, j); SNK_POLL(29);
+                    s = py::own::add<1>(s, Int((j - m).value() * (i + 1)));
                 }
             }
         }

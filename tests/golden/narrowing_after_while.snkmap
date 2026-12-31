@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file narrowing_after_while.cppm narrowing_after_while.py
-52 6 class Node:
-65 12 class Box:
+53 6 class Node:
+66 12 class Box:
 file narrowing_after_while.impl.cpp narrowing_after_while.py
 28 7 def __init__(self, n: int, next: "Node | None" = None) -> None:
 30 8 self.n = n
@@ -65,6 +65,6 @@ f 189 202 70 taken
 213 80 return a + b
 f 206 214 76 two
 217 83 print(last(1), last("a"), told(3), told("b"), first_big(None), first_big(Node(1, Node(5))), length(Node(1, Node(2))))
-249 84 print(broken(1), broken(9), inner(3), taken([4, 5, None]), two(None, 3), two(3, 4), Box(9).text())
-f 218 267 1 <module>
-271 83 print(last(1), last("a"), told(3), told("b"), first_big(None), first_big(Node(1, Node(5))), length(Node(1, Node(2))))
+248 84 print(broken(1), broken(9), inner(3), taken([4, 5, None]), two(None, 3), two(3, 4), Box(9).text())
+f 218 266 1 <module>
+270 83 print(last(1), last("a"), told(3), told("b"), first_big(None), first_big(Node(1, Node(5))), length(Node(1, Node(2))))

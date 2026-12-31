@@ -335,7 +335,7 @@ void gen2::snk_h_release()
 }
 
 // L21: def fin(n: int, k: int) -> float:
-double fin(Int n, Int k)
+double fin(Int n, std::int64_t k)
 {
     SNK_DEF("fin", 21, double);
 
@@ -384,11 +384,11 @@ void withs(C* c, Int n)
 }
 
 // L64: def zero(n: int, d: int) -> str:
-str zero(Int n, Int d)
+str zero(Int n, std::int64_t d)
 {
     SNK_DEF("zero", 64, str);
 
-    str result = {};  SNK_ROOTS(n, d, result);
+    str result = {};  SNK_ROOTS(n, result);
     SNK_TRY {
         // L66: return str(n / d)
         double truediv_1{};
@@ -401,7 +401,7 @@ str zero(Int n, Int d)
 }
 
 // L71: def outer(n: int, d: int) -> str:
-SNK_SMALL str outer(Int n, Int d)
+SNK_SMALL str outer(Int n, std::int64_t d)
 {
     SNK_DEF("outer", 71, str);  SNK_ROOTS((str) s);
 
@@ -443,7 +443,7 @@ void main()
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 // L82: print(fin(big, k))
-                double fin_1 = int_float_overflow::fin(big, py::small(k));  SNK_CHECK(82);
+                double fin_1 = int_float_overflow::fin(big, k);  SNK_CHECK(82);
                 py::print(fin_1);
             } SNK_EXCEPT(OverflowError, e) {
                 py::print(k, py::text_of_exception(e));  SNK_CHECK(84);

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fault_generic_method_line;
@@ -27,17 +28,17 @@ inline constexpr const char* snk_file_ = "fault_generic_method_line.py";
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
 
     // L6: def __init__(self, a: int) -> None:
-    SNK_SMALL void init_(Int a);
+    SNK_SMALL void init_(std::int64_t a);
 
     // L9: def pick[U](self, x: U, limit: int) -> U:
     template <class U> U pick(U x, Int limit)
     {
         SNK_DEF("pick", 9, U);
 
-        if (this->a > limit) {
+        if (py::small(this->a) > limit) {
             // L11: raise ValueError("too big")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("too big"))), 11);
         }

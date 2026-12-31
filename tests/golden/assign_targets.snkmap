@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file assign_targets.cppm assign_targets.py
 0 76 main()
-29 6 class Body:
+30 6 class Body:
 file assign_targets.impl.cpp assign_targets.py
 0 76 main()
 28 7 def __init__(self, x: float, y: float) -> None:
@@ -52,11 +52,11 @@ f 69 108 26 scoped
 236 63 calls: list[str] = []
 237 64 q = r = "same"
 239 65 print(q, r)
-240 66 m = k = noted(calls, "once", len(xs))
-243 67 print(m, k, calls)
-244 68 b.hits = xs[1] = noted(calls, "again", 7)
-247 69 print(b.hits, xs, calls)
-248 70 t1 = t2 = (1, 2)
-251 71 print(t1, t2)
-252 72 scoped()
-f 112 253 35 main
+241 66 m = k = noted(calls, "once", len(xs))
+245 67 print(m, k, calls)
+247 68 b.hits = xs[1] = noted(calls, "again", 7)
+251 69 print(b.hits, xs, calls)
+252 70 t1 = t2 = (1, 2)
+255 71 print(t1, t2)
+256 72 scoped()
+f 112 257 35 main

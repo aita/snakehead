@@ -146,11 +146,11 @@ SNK_SMALL Int capped(Int n)
 }
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
-Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
+std::int64_t take_all(list<::snk::inventory::Stock*> stocks, std::int64_t n)
 {
-    SNK_DEF("take_all", 36, Int);
+    SNK_DEF("take_all", 36, std::int64_t);
 
-    std::int64_t failures = 0;  SNK_ROOTS(stocks, n, (::snk::inventory::Stock*) s);
+    std::int64_t failures = 0;  SNK_ROOTS(stocks, (::snk::inventory::Stock*) s);
     for (::snk::inventory::Stock* s : stocks) {  SNK_KEEP(s); SNK_GC_POLL(38);
         SNK_TRY {
             s->take(n);  SNK_CHECK(40);
@@ -158,7 +158,7 @@ Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
             failures += 1;
         } SNK_END_TRY
     }
-    return py::small(failures);
+    return failures;
 }
 
 // L46: def main() -> None:
@@ -211,7 +211,7 @@ void main()
             SNK_KEEP(c_2); SNK_DROP(counts_1); SNK_CHECK(55);
     list<Int> left = comp;  SNK_KEEP(left); SNK_DROP(comp);
     // L56: print(take_all(stocks, 2), left)
-    Int take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
+    std::int64_t take_all_1 = zoo::take_all(stocks, 2);  SNK_CHECK(56);
     py::print(take_all_1, left);  SNK_DROP(left); SNK_CHECK_GC(56);
     // L57: print(Kind.FOOD.label(), Kind(2), inventory.Priority.HIGH + 1, Priority.LOW <
     //         Priority.HIGH)

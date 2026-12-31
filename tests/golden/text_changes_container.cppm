@@ -47,12 +47,12 @@ struct World : Object {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // (object.__str__: its __repr__)
     str str_();
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(std::int64_t n);
 
     SNK_SMALL str repr_();
 
@@ -60,7 +60,7 @@ struct Item : Object {
 
     SNK_SMALL bool eq_(Item* other);
 
-    SNK_SMALL Int key();
+    SNK_SMALL std::int64_t key();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -105,7 +105,7 @@ struct lambda_closure_4 {
 };
 
 // L53: def attempt(k: int) -> str:
-str attempt(Int k);
+str attempt(std::int64_t k);
 
 // L99: def main() -> None:
 void main();

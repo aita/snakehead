@@ -9,6 +9,7 @@
 // far, the key function's captures and the best so far outlive it (tests/corpus_test.py --stress).
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -32,22 +33,22 @@ struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int rank{};
+    std::int64_t rank{};
 
     // L10: def __init__(self, name: str, rank: int) -> None:
-    SNK_SMALL void init_(str name, Int rank);
+    SNK_SMALL void init_(str name, std::int64_t rank);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L15: def junk(n: int) -> int:
-Int junk(Int n);
+std::int64_t junk(std::int64_t n);
 
 // L20: def text_key(x: Item) -> str:
 SNK_SMALL str text_key(Item* x);
 
 // L25: def fresh(n: int) -> list[Item]:
-list<Item*> fresh(Int n);
+list<Item*> fresh(std::int64_t n);
 
 // L29: def names(xs: list[Item]) -> str:
 str names(list<Item*> xs);
@@ -61,7 +62,7 @@ struct lambda_closure_0 {
 };
 
 // L33: def with_capture(prefix: str, n: int) -> Callable[[Item], str]:
-fn<str(Item*)> with_capture(str prefix, Int n);
+fn<str(Item*)> with_capture(str prefix, std::int64_t n);
 
 // L38: def raising(x: Item) -> str:
 str raising(Item* x);
@@ -96,7 +97,7 @@ struct lambda_closure_2 {
 
 // L62: def rounds(n: int) -> int:
 // Long enough that a mark is under way while the keys are computed, and the lists are used after.
-Int rounds(Int n);
+Int rounds(std::int64_t n);
 
 // L79: lambda x:
 struct lambda_closure_3 {

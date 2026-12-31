@@ -13,6 +13,7 @@
 // base's __init__ that reaches a subclass's __eq__ override through `self == self`.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module init_dispatch_more;
@@ -25,15 +26,15 @@ namespace py = snakehead;
 using py::Int, py::fn, py::str;
 
 // L11: def __init__(self, n: int) -> None:
-void Lam::init_(Int n)
+void Lam::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 11, void);
 
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
     this->out_ = 0;
     fn<Int(Int)> f = lambda_closure_0{this};  SNK_ROOTS(this, f, (Int) result_1);
     // L15: self.out = f(n)
-    Int result_1 = f(n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(15);
+    Int result_1 = f(Int(n));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(15);
     this->out_ = py::stored<Int>(this, result_1);
 }
 

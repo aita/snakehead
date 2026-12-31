@@ -40,7 +40,7 @@ struct Node : Object {
     SNK_SMALL void init_(T x, Node<T>* next);
 
     // L63: def count(self) -> int:
-    Int count();
+    std::int64_t count();
 
     // L68: def wrap(self) -> "Node[list[T]]":
     SNK_SMALL Node<list<T>>* wrap();
@@ -64,17 +64,17 @@ template <class T> SNK_SMALL void Node<T>::init_(T x, Node<T>* next)
 }
 
 // L63: def count(self) -> int:
-template <class T> Int Node<T>::count()
+template <class T> std::int64_t Node<T>::count()
 {
-    SNK_DEF_RECURSIVE("count", 63, Int);
+    SNK_DEF_RECURSIVE("count", 63, std::int64_t);
 
     if (this->next == none) {
         return 1;
     }
     // L66: return 1 + self.next.count()
-    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);  SNK_ROOTS(this, (Int) count_1);
-    Int count_1 = py::not_none(this->next)->count();  SNK_KEEP(count_1); SNK_CHECK_GC(66);
-    return 1 + count_1;
+    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);  SNK_ROOTS(this);
+    std::int64_t count_1 = py::not_none(this->next)->count();  SNK_CHECK_GC(66);
+    return py::counted_to(1 + count_1, "Node.count(return)");
 }
 
 // L68: def wrap(self) -> "Node[list[T]]":

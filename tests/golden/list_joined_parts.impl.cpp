@@ -28,9 +28,9 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "list_joined_parts.py";
 
 // L8: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L12: def to_front(xs: list[int], c: int) -> None:
@@ -42,7 +42,7 @@ SNK_SMALL void to_front(list<Int> xs, Int c)
 }
 
 // L16: def objects_to_front(xs: list[Node], c: int) -> None:
-SNK_SMALL void objects_to_front(list<Node*> xs, Int c)
+SNK_SMALL void objects_to_front(list<Node*> xs, std::int64_t c)
 {
     SNK_DEF("objects_to_front", 16, void);
 
@@ -58,7 +58,7 @@ SNK_SMALL list<Int> joined(list<Int> xs, list<Int> ys, Int a, Int b)
 }
 
 // L24: def grouped(xs: list[str], k: int) -> list[str]:
-SNK_SMALL list<str> grouped(list<str> xs, Int k)
+SNK_SMALL list<str> grouped(list<str> xs, std::int64_t k)
 {
     SNK_DEF("grouped", 24, list<str>);
 
@@ -66,12 +66,12 @@ SNK_SMALL list<str> grouped(list<str> xs, Int k)
 }
 
 // L28: def part(xs: list[float], ys: list[float], a: int, b: int) -> list[float]:
-list<double> part(list<double> xs, list<double> ys, Int a, Int b)
+list<double> part(list<double> xs, list<double> ys, std::int64_t a, std::int64_t b)
 {
-    SNK_DEF("part", 28, list<double>);  SNK_ROOTS(xs, ys, a, b);
+    SNK_DEF("part", 28, list<double>);  SNK_ROOTS(xs, ys);
 
     xs.set_parts(a, b, ys, b, nullptr, xs, nullptr, nullptr, ys, 0, a);  SNK_CHECK_GC(29);
-    xs.set_parts(1, 3, ys, a, a + 1, ys, b, b + 1);  SNK_DROP(a, b, ys); SNK_CHECK_GC(30);
+    xs.set_parts(1, 3, ys, a, a + 1, ys, b, b + 1);  SNK_DROP(ys); SNK_CHECK_GC(30);
     return xs;
 }
 
@@ -85,17 +85,17 @@ list<Int> shared(list<Node*> xs)
     // L36: ys[0].n += 10
     Node* item_1 = nullptr;
     SNK_REQUIRE(ys.item(0, item_1), 36);
-    item_1->n += 10;
+    item_1->n = py::counted(item_1->n, 10, "Node.n");
     ys.set_parts(0, 1, xs, 3, nullptr, xs, 0, 0);  SNK_CHECK_GC(37);
     // L38: return [x.n for x in xs] + [y.n for y in ys]
     list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(38);
-        comp.append(x->n);
+        comp.append(py::small(x->n));
     }
             SNK_DROP(xs);
     list<Int> comp_2 = list<Int>::with_room(py::room_of(ys));  SNK_KEEP(comp_2);
     for (Node* y : ys) {  SNK_KEEP(y); SNK_GC_POLL(38);
-        comp_2.append(y->n);
+        comp_2.append(py::small(y->n));
     }
             SNK_DROP(ys);
     return comp + comp_2;
@@ -183,7 +183,7 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 4; ) {  SNK_GC_POLL(57);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 4, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            comp_3.append(py::init(py::make<Node>(), py::small(i_2)));
+            comp_3.append(py::init(py::make<Node>(), i_2));
         }
     }
     list<Int> shared_1 = list_joined_parts::shared(comp_3);  SNK_DROP(comp_3); SNK_CHECK(57);
@@ -192,16 +192,15 @@ void main()
     for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_POLL(58);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-            comp_4.append(py::init(py::make<Node>(), py::small(i_3)));
+            comp_4.append(py::init(py::make<Node>(), i_3));
         }
     }
     list<Node*> nodes = comp_4;  SNK_KEEP(nodes); SNK_DROP(comp_4);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(59);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list_joined_parts::objects_to_front(nodes, py::small(py::mod64(i, 50)));  SNK_CHECK(60);
-            nodes.set_slice(-1, nullptr,
-                    list<Node*>{py::init(py::make<Node>(), py::small(i))}.slice(0,
+            list_joined_parts::objects_to_front(nodes, py::mod64(i, 50));  SNK_CHECK(60);
+            nodes.set_slice(-1, nullptr, list<Node*>{py::init(py::make<Node>(), i)}.slice(0,
                     py::int_constant<std::int64_t{9223372036854775807}>()) + nodes.slice(0, 0));
                     SNK_CHECK(61);
         }
@@ -209,7 +208,7 @@ void main()
     // L62: print([x.n for x in nodes][:10], sum(x.n for x in nodes))
     list<Int> comp_5 = list<Int>::with_room(py::room_of(nodes));  SNK_KEEP(comp_5);
     for (Node* x : nodes) {  SNK_KEEP(x); SNK_GC_POLL(62);
-        comp_5.append(x->n);
+        comp_5.append(py::small(x->n));
     }
     list<Int> snk_u = comp_5.slice(0, 10);  SNK_KEEP(snk_u); SNK_DROP(comp_5); SNK_GC();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);

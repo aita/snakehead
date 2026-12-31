@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file taken_source_first.cppm taken_source_first.py
-25 14 class H:
-46 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
-60 35 def put() -> int:
+26 14 class H:
+47 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+61 35 def put() -> int:
 file taken_source_first.impl.cpp taken_source_first.py
 24 15 def __init__(self) -> None:
 28 16 self.xs = [1, 2, 3]
@@ -22,34 +22,34 @@ f 58 63 35 put
 66 23 def main() -> None:
 84 24 h = H()
 86 25 print(sum((x for x in h.xs), h.swap()))
-96 26 print(max((x for x in range(N)), default=set_n(6)))
-139 27 h = H()
-141 28 print(sorted(iter(h.xs), reverse=h.swap() == 1))
-154 29 h = H()
-156 30 print(sorted(reversed(h.xs), reverse=h.swap() == 1))
-169 31 h = H()
-171 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
-186 33 ys = [1, 2]
-188 35 def put() -> int:
-191 40 print(sum((y for y in ys), put()))
-f 67 208 23 main
-211 45 def grow(d: dict[int, int]) -> int:
-215 46 d[9] = 9
-216 47 return 0
-f 212 217 45 grow
-220 5 N = 3
-229 43 main()
-231 50 d = {1: 1, 2: 2}
-232 51 try:
-234 52 print(sum((k for k in d.keys()), grow(d)))
-l 233 246
-248 54 print(e)
-l 247 250
-251 55 d = {1: 1, 2: 2}
-252 56 try:
-254 57 print(sum((k for k in d), grow(d)))
-l 253 266
-268 59 print(e)
-l 267 270
-f 221 271 1 <module>
-275 5 N = 3
+97 26 print(max((x for x in range(N)), default=set_n(6)))
+141 27 h = H()
+143 28 print(sorted(iter(h.xs), reverse=h.swap() == 1))
+156 29 h = H()
+158 30 print(sorted(reversed(h.xs), reverse=h.swap() == 1))
+171 31 h = H()
+173 32 print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
+188 33 ys = [1, 2]
+190 35 def put() -> int:
+193 40 print(sum((y for y in ys), put()))
+f 67 210 23 main
+213 45 def grow(d: dict[int, int]) -> int:
+217 46 d[9] = 9
+218 47 return 0
+f 214 219 45 grow
+222 5 N = 3
+231 43 main()
+233 50 d = {1: 1, 2: 2}
+234 51 try:
+236 52 print(sum((k for k in d.keys()), grow(d)))
+l 235 249
+251 54 print(e)
+l 250 253
+254 55 d = {1: 1, 2: 2}
+255 56 try:
+257 57 print(sum((k for k in d), grow(d)))
+l 256 270
+272 59 print(e)
+l 271 274
+f 223 275 1 <module>
+279 5 N = 3

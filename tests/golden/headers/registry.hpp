@@ -36,7 +36,7 @@ inline Player* HERO{};
 inline Int FIRST{};
 
 // L10: def log(what: str) -> int:
-SNK_SMALL Int log(str what);
+SNK_SMALL std::int64_t log(str what);
 
 // L23: def bump() -> None:
 SNK_SMALL void bump();

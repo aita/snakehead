@@ -29,7 +29,7 @@ export namespace snk::generic_constrained_collected {
 
 inline constexpr const char* snk_file_ = "generic_constrained_collected.py";
 
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L5: class Node:
 struct Node : Object {
@@ -129,7 +129,7 @@ template <> Int Joiner<str>::length(str x, Int k);
 template <> Int Joiner<bytes>::length(bytes x, Int k);
 
 // L11: def churn(n: int) -> int:
-Int churn(Int n);
+std::int64_t churn(std::int64_t n);
 
 // L42: def main() -> None:
 SNK_SMALL void main();

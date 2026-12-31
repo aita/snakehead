@@ -9,6 +9,7 @@
 //         base.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -25,9 +26,9 @@ using py::Int, py::Optional, py::dict, py::list, py::str;
 constexpr const char* snk_file_ = "infer_below_one_base.py";
 
 // L6: def __init__(self, n):
-SNK_SMALL void Shape::init_(Int n)
+SNK_SMALL void Shape::init_(std::int64_t n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = n;
 }
 
 // L9: def area(self):
@@ -39,13 +40,13 @@ Int Shape::area()
 // L14: def area(self):
 SNK_SMALL Int Circle::area()
 {
-    return this->n * 3;
+    return py::small(this->n * 3);
 }
 
 // L19: def area(self):
 SNK_SMALL Int Square::area()
 {
-    return this->n * this->n;
+    return py::small(this->n * this->n);
 }
 
 // L47: def go(self):
@@ -84,7 +85,7 @@ SNK_SMALL void Scene::name(str k, A* x)
 }
 
 // L27: def pick(c, n):
-SNK_SMALL Int pick(bool c, Int n)
+SNK_SMALL Int pick(bool c, std::int64_t n)
 {
     SNK_DEF("pick", 27, Int);
 
@@ -104,7 +105,7 @@ SNK_SMALL Square* ret(bool c)
 }
 
 // L60: def mixed(n):
-Int mixed(Int n)
+Int mixed(std::int64_t n)
 {
     SNK_DEF("mixed", 60, Int);
 

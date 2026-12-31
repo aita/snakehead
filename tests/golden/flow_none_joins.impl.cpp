@@ -9,6 +9,7 @@
 // stores them; a module variable set by a function.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module flow_none_joins;
@@ -78,13 +79,13 @@ SNK_SMALL Node* Owner::add(Int value)
 }
 
 // L34: def find(self, value):
-Node* Owner::find(Int value)
+Node* Owner::find(std::int64_t value)
 {
     SNK_DEF("find", 34, Node*);
 
     Node* node = this->first;
     while (node != none) {  SNK_POLL(36);
-        if (node->value == value) {
+        if (node->value == py::small(value)) {
             return node;
         }
         node = node->next;

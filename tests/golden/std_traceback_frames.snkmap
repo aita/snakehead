@@ -32,8 +32,8 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
 193 45 _RECURSIVE_CUTOFF = 3
 file std_traceback_frames.cppm std_traceback_frames.py
-30 21 class Box:
-66 85 f: Callable[[int], int] = lambda x: 10 // x
+31 21 class Box:
+67 85 f: Callable[[int], int] = lambda x: 10 // x
 file std_traceback_frames.impl.cpp std_traceback_frames.py
 31 22 def __init__(self, n: int) -> None:
 33 23 self.n = n

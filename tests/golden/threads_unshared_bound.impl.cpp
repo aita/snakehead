@@ -21,7 +21,7 @@ import threading;
 namespace snk::threads_unshared_bound {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::fn, py::list, py::str;
+using py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_unshared_bound.py";
 
@@ -48,9 +48,9 @@ SNK_SMALL void Bound::go()
 }
 
 // L20: def __init__(self, n: int) -> None:
-SNK_SMALL void Own::init_(Int n)
+SNK_SMALL void Own::init_(std::int64_t n)
 {
-    py::store(this, this->n, py::stored<Int>(this, n));
+    py::store(this->n, n);
 }
 
 // L24: def main() -> None:
@@ -58,7 +58,7 @@ void main()
 {
     SNK_DEF("main", 24, void);
     SNK_ROOTS((Bound*) b, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (list<Own*>) comp,
-            (list<Own*>) own, (Int) sum_of_comp, (Own*) o);
+            (list<Own*>) own, (Own*) o);
 
     Bound* b = py::init_rooted(py::make<Bound>());  SNK_KEEP(b); SNK_CHECK_GC(25);
     // L26: t = Thread(target=b.go)
@@ -72,16 +72,16 @@ void main()
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(29);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.append(py::init(py::make<Own>(), py::small(i)));
+            comp.append(py::init(py::make<Own>(), i));
         }
     }
     list<Own*> own = comp;  SNK_KEEP(own); SNK_DROP(comp);
     // L30: print(b.held.n, sum(o.n for o in own))
     std::int64_t snk_u = py::load(py::load(b->held)->n);  SNK_DROP(b);
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    std::int64_t sum_of_comp = 0;
     const bool own_own_1 = own.unshared();
     for (Own* o : own.each_asked(own_own_1)) {  SNK_KEEP(o); SNK_POLL(30);
-        sum_of_comp += py::load(o->n);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+        sum_of_comp += py::load(o->n);
     }
             SNK_DROP(own);
     py::print(snk_u, sum_of_comp);  SNK_CHECK_GC(30);

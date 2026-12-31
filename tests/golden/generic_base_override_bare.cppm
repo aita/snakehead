@@ -10,6 +10,7 @@
 // base's own calls find it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module generic_base_override_bare;
@@ -105,7 +106,7 @@ struct Numbers : Base<Int> {
     static const py::Descriptor descriptor;
 
     // L23: def _put(self, item):
-    SNK_SMALL void _put(Int item) override;
+    SNK_SMALL void _put(std::int64_t item) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -166,7 +167,7 @@ struct Own : Pairs<str, Int> {
     static const py::Descriptor descriptor;
 
     // L41: def shown(self, key, value):
-    SNK_SMALL str shown(str key, Int value) override;
+    SNK_SMALL str shown(str key, std::int64_t value) override;
 
     void trace_fields(py::Tracer& t) const;
 };

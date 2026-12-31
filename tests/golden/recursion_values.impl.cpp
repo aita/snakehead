@@ -10,6 +10,7 @@
 // method and its overrides (a guard is not added where there is no cycle).
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module recursion_values;
@@ -30,9 +31,9 @@ Int Shape::area()
 }
 
 // L34: def __init__(self, side: int) -> None:
-SNK_SMALL void Square::init_(Int side)
+SNK_SMALL void Square::init_(std::int64_t side)
 {
-    this->side = py::stored<Int>(this, side);
+    this->side = side;
 }
 
 // L37: def area(self) -> int:
@@ -43,7 +44,7 @@ SNK_SMALL Int Square::area()
     // L38: return apply_int(inc, self.side) * self.side
     Int apply_int_1 = recursion_values::apply_int(recursion_values::inc, this->side);
             SNK_KEEP(apply_int_1); SNK_CHECK_GC(38);
-    return apply_int_1 * this->side;
+    return apply_int_1 * py::small(this->side);
 }
 
 // L42: def area(self) -> int:
@@ -70,12 +71,12 @@ SNK_SMALL str shout(str s)
 }
 
 // L15: def apply_int(f: Callable[[int], int], x: int) -> int:
-SNK_SMALL Int apply_int(fn<Int(Int)> f, Int x)
+SNK_SMALL Int apply_int(fn<Int(Int)> f, std::int64_t x)
 {
     SNK_DEF("apply_int", 15, Int);  SNK_ROOTS(f, (Int) result_1);
 
     // L16: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(16);
+    Int result_1 = f(Int(x));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(16);
     return result_1;
 }
 

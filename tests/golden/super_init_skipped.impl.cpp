@@ -22,16 +22,16 @@ import snakehead;
 namespace snk::super_init_skipped {
 
 namespace py = snakehead;
-using py::Int, py::str;
+using py::str;
 
 constexpr const char* snk_file_ = "super_init_skipped.py";
 
 // L9: def __init__(self, n: int) -> None:
-SNK_SMALL void Base::init_(Int n)
+SNK_SMALL void Base::init_(std::int64_t n)
 {
     SNK_DEF("__init__", 9, void);
 
-    py::set_field(this, &Base::n, &Base::fields_set_, 0) = py::stored<Int>(this, n);
+    py::set_field(this, &Base::n, &Base::fields_set_, 0) = n;
     py::set_field(this, &Base::label, &Base::fields_set_, 1) = py::stored<str>(this, "");
             SNK_ROOTS(this, (str) describe_1);
     // L12: self.label = self.describe()
@@ -53,11 +53,11 @@ str Base::describe()
 }
 
 // L19: def __init__(self, n: int, ready: bool) -> None:
-SNK_SMALL void Maybe::init_(Int n, bool ready)
+SNK_SMALL void Maybe::init_(std::int64_t n, bool ready)
 {
     SNK_DEF("__init__", 19, void);
 
-    this->ready = ready;  SNK_ROOTS(this, n);
+    this->ready = ready;  SNK_ROOTS(this);
     if (ready) {
         Base::init_(n);  SNK_CHECK_GC(22);
     }
@@ -77,35 +77,15 @@ SNK_SMALL str Maybe::describe()
 }
 
 // L29: def __init__(self, tries: int) -> None:
-void Retry::init_(Int tries)
+void Retry::init_(std::int64_t tries)
 {
     SNK_DEF("__init__", 29, void);
 
-    this->tries = py::stored<Int>(this, tries);
-    // L31: for i in range(tries):
-    //          super().__init__(i * 10)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = tries;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
-            Base::init_(i_big_1 * 10);  SNK_CHECK(32);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(31);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                Base::init_(Int(i) * 10);  SNK_CHECK(32);
-            }
+    this->tries = tries;  SNK_ROOTS(this);
+    for (std::int64_t i = 0; i < tries; ) {  SNK_GC_POLL(31);
+        const std::int64_t i_end_1 = py::range_block_end(i, tries, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            Base::init_(i * 10);  SNK_CHECK(32);
         }
     }
 }

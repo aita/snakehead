@@ -115,10 +115,10 @@ void read(::snk::mmap::mmap* m, list<str> out_, Int at)
 }
 
 // L23: def written(m: mmap.mmap, n: int) -> None:
-void written(::snk::mmap::mmap* m, Int n)
+void written(::snk::mmap::mmap* m, std::int64_t n)
 {
     SNK_DEF("written", 23, void);
-    SNK_ROOTS(m, n, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
             (::snk::snakehead_memoryview::memoryview*) whole,
             (list<::snk::threading::Thread*>) comp,
             (fn<void(::snk::snakehead_memoryview::memoryview*, Int)>) function,
@@ -126,8 +126,7 @@ void written(::snk::mmap::mmap* m, Int n)
             (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
             (list<bool>) comp_2, (::snk::snakehead_memoryview::memoryview*) self_1,
-            (list<Int>) comp_3, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (bytes) tmp_1);
+            (list<Int>) comp_3, (bytes) tmp_1);
 
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* whole =
@@ -144,9 +143,8 @@ void written(::snk::mmap::mmap* m, Int n)
             fn<void(::snk::snakehead_memoryview::memoryview*, Int)> function = threads_mmap::fill;
                     SNK_KEEP(function);
             ::snk::snakehead_memoryview::memoryview* _part_1 =
-                    whole->_part(Optional<Int>{py::some, py::small(k) * n},
-                    Optional<Int>{py::some, py::small(k + 1) * n});
-                    SNK_KEEP(_part_1); SNK_CHECK(25);
+                    whole->_part(Optional<Int>{py::some, k * n},
+                    Optional<Int>{py::some, (k + 1) * n});  SNK_KEEP(_part_1); SNK_CHECK(25);
             fn<void()> _call2_1 =
                     ::snk::threading::_call2<::snk::snakehead_memoryview::memoryview*, Int>(
                     function, _part_1, py::small(k + 1));
@@ -174,37 +172,15 @@ void written(::snk::mmap::mmap* m, Int n)
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
             ::snk::snakehead_memoryview::memoryview* _part_2 =
-                    whole->_part(Optional<Int>{py::some, py::small(k_2) * n},
-                    Optional<Int>{py::some, py::small(k_2 + 1) * n});  SNK_CHECK(30);
+                    whole->_part(Optional<Int>{py::some, k_2 * n},
+                    Optional<Int>{py::some, (k_2 + 1) * n});  SNK_CHECK(30);
             ::snk::snakehead_memoryview::memoryview* self_1 = _part_2;  SNK_KEEP(self_1);
             list<Int> comp_3;  SNK_KEEP(comp_3);
             const bool comp_own_1 = comp_3.unshared();
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1);
-                Int i_big_1;  SNK_KEEP(i_big_1);
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(30);
-                    comp_3.append(
-                            py::small(static_cast<std::int64_t>(i_big_1.low_bits() *
-                            static_cast<std::uint64_t>(k_2 + 1) & 255ULL)), py::Asked{comp_own_1});
-                }
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(30);
-                    const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                    for (; i < i_end_1; i++) {  SNK_GC();
-                        comp_3.append(
-                                py::small(static_cast<std::int64_t>(static_cast<std::uint64_t>(i) *
-                                static_cast<std::uint64_t>(k_2 + 1) & 255ULL)),
-                                py::Asked{comp_own_1});
-                    }
+            for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(30);
+                const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+                for (; i < i_end_1; i++) {  SNK_GC();
+                    comp_3.append(py::small(i * (k_2 + 1) & 255), py::Asked{comp_own_1});
                 }
             }
             bytes tmp_1 = bytes::of_ints(comp_3);  SNK_KEEP(tmp_1); SNK_DROP(comp_3); SNK_CHECK(30);
@@ -214,7 +190,6 @@ void written(::snk::mmap::mmap* m, Int n)
             comp_2.append(_same_bytes_1);
         }
     }
-            SNK_DROP(n);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
 }
 

@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::float_nan_branches {
 
 namespace py = snakehead;
-using py::Exception, py::Int, py::OverflowError, py::ValueError, py::list, py::str;
+using py::Exception, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "float_nan_branches.py";
 
@@ -79,16 +79,16 @@ list<bool> answers(double x, double y)
 }
 
 // L43: def steps(x: float) -> int:
-Int steps(double x)
+std::int64_t steps(double x)
 {
-    SNK_DEF("steps", 43, Int);
+    SNK_DEF("steps", 43, std::int64_t);
 
     std::int64_t n = 0;
     while (!(x > 3.0) && n < 5) {  SNK_POLL(45);
         x += 1.0;
         n += 1;
     }
-    return py::small(n);
+    return n;
 }
 
 // L51: def main() -> None:
@@ -119,7 +119,7 @@ void main()
         for (double x : held) {  SNK_GC_POLL(53);
             // L54: print(x, kind(x), steps(x))
             str snk_u = float_nan_branches::kind(x);
-            Int steps_1 = float_nan_branches::steps(x);  SNK_CHECK(54);
+            std::int64_t steps_1 = float_nan_branches::steps(x);  SNK_CHECK(54);
             py::print(x, snk_u, steps_1);  SNK_CHECK(54);
             Box* b = py::init(box_obj.make(), x);  SNK_KEEP(b);
             if (b->x != b->x) {

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module type_statement_dynamic;
@@ -22,10 +23,10 @@ using py::Int, py::list, py::str;
 export namespace snk::type_statement_dynamic {
 
 // L6: def f(x: Num, ys: Names) -> Num:
-SNK_SMALL Int f(Int x, list<str> ys);
+SNK_SMALL std::int64_t f(std::int64_t x, list<str> ys);
 
 // L10: def g(x):
-SNK_SMALL Int g(Int x);
+SNK_SMALL Int g(std::int64_t x);
 
 // type_statement_dynamic.py's top, which the initialisation runs.
 void snk_h_top();

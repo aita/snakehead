@@ -22,13 +22,13 @@ using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 constexpr const char* snk_file_ = "format_spec_checks.py";
 
 // L4: def one(k: int, spec: str) -> str:
-str one(Int k, str spec)
+str one(std::int64_t k, str spec)
 {
     SNK_DEF("one", 4, str);
 
     str result = {};
-            SNK_ROOTS(k, spec, result, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
-                    (str) tmp_5, (str) tmp_6);
+            SNK_ROOTS(spec, result, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
+                    (str) tmp_6);
     SNK_TRY {
         if (k == 0) {
             // L7: return f"{65:{spec}}"
@@ -64,14 +64,14 @@ str one(Int k, str spec)
 }
 
 // L19: def mix(h: int, r: str) -> int:
-Int mix(Int h, str r)
+std::int64_t mix(std::int64_t h, str r)
 {
-    SNK_DEF("mix", 19, Int);
+    SNK_DEF("mix", 19, std::int64_t);
 
     // L20: return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
     Int sum_of_comp = 0;
     std::int64_t count20_55 = 0;
-            SNK_ROOTS(h, r, sum_of_comp, (py::shadow::ErasedWide) held, (str) counted20_55,
+            SNK_ROOTS(r, sum_of_comp, (py::shadow::ErasedWide) held, (str) counted20_55,
                     (py::shadow::ErasedWide) held_2);
     {
         auto&& held = r.chars();  SNK_KEEP(held); SNK_GC();
@@ -84,15 +84,15 @@ Int mix(Int h, str r)
                     SNK_KEEP(sum_of_comp);
         }
     }
-    return py::small(static_cast<std::int64_t>(h.low_bits() * 31ULL +
-            sum_of_comp.low_bits() & 4294967295ULL));
+    return static_cast<std::int64_t>(static_cast<std::uint64_t>(h * 31) +
+            sum_of_comp.low_bits() & 4294967295ULL);
 }
 
 // L23: def main() -> None:
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (str) spec, (list<str>) comp, (Int) n, (Int) h1,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) spec, (list<str>) comp, (Int) n,
             (py::shadow::ErasedWide) held_2, (str) a, (py::shadow::ErasedWide) held_3, (str) s,
             (py::shadow::ErasedWide) held_4, (str) z, (py::shadow::ErasedWide) held_5, (str) h,
             (py::shadow::ErasedWide) held_6, (str) w, (py::shadow::ErasedWide) held_7, (str) g,
@@ -124,7 +124,7 @@ void main()
             for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(25);
                 const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
                 for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
-                    str one_1 = format_spec_checks::one(py::small(k_2), spec);  SNK_CHECK(25);
+                    str one_1 = format_spec_checks::one(k_2, spec);  SNK_CHECK(25);
                     comp.append(one_1);
                 }
             }
@@ -132,7 +132,7 @@ void main()
         }
     }
     Int n = 0;  SNK_KEEP(n);
-    Int h1 = 0;  SNK_KEEP(h1);
+    std::int64_t h1 = 0;
     {
         auto&& held_2 = list<str>{"", "="};  SNK_KEEP(held_2);
         for (str a : held_2) {  SNK_KEEP(a); SNK_GC_POLL(28);
@@ -187,15 +187,17 @@ void main()
                                                                         for (; k < k_end_1; k++) {
                                                                                     SNK_GC();
                                                                             str r =
-                                                                                    format_spec_checks::one(
-                                                                                    py::small(k),
+                                                                                    format_spec_checks::one(k,
                                                                                     py::format(a, s, z, h, w, g,
                                                                                     p, t));
                                                                                     SNK_CHECK(37);
                                                                             n += 1;  SNK_KEEP(n);
-                                                                            h1 = format_spec_checks::mix(
-                                                                                    h1, r);
-                                                                                    SNK_KEEP(h1); SNK_CHECK(39);
+                                                                            // L39: h1 = mix(h1, r)
+                                                                            std::int64_t mix_1 =
+                                                                                    format_spec_checks::mix(h1,
+                                                                                    r);
+                                                                                    SNK_CHECK(39);
+                                                                            h1 = mix_1;
                                                                         }
                                                                     }
                                                                 }

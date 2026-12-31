@@ -30,9 +30,9 @@ using py::IndexError, py::Int, py::Iterator, py::OverflowError, py::RuntimeError
 constexpr const char* snk_file_ = "runtime_hunt.py";
 
 // L103: def __init__(self, i: int) -> None:
-SNK_SMALL void Boom::init_(Int i)
+SNK_SMALL void Boom::init_(std::int64_t i)
 {
-    this->i = py::stored<Int>(this, i);
+    this->i = i;
 }
 
 // L106: def __repr__(self) -> str:

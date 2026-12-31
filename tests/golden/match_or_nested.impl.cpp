@@ -409,10 +409,10 @@ str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 }
 
 // L66: def two(a: Ty, b: Ty) -> int:
-Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
+std::int64_t two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
         std::variant<TFun*, TInt, TList*, TPair*, TStr> b)
 {
-    SNK_DEF("two", 66, Int);
+    SNK_DEF("two", 66, std::int64_t);
 
     bool matched = false;
     bool matched_alt = false;
@@ -439,7 +439,7 @@ Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
         matched = true;
         // L69: return 1 if ints(x) else 2
         bool ints_1 = match_or_nested::ints(x);  SNK_CHECK(69);
-        return ints_1 ? Int(1) : Int(2);
+        return (ints_1 ? Int(1) : Int(2)).value();
     }
     if (!matched) {
         bool matched_alt_2 = false;
@@ -1322,8 +1322,8 @@ void main()
                 SNK_KEEP(tmp_4); SNK_CHECK(186);
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b_2 : tmp_4) {
                     SNK_KEEP(b_2); SNK_GC_POLL(186);
-            Int two_1 = match_or_nested::two(a_2, b_2);  SNK_CHECK(186);
-            comp_5.append(two_1);
+            std::int64_t two_1 = match_or_nested::two(a_2, b_2);  SNK_CHECK(186);
+            comp_5.append(py::small(two_1));
         }
                 SNK_DROP(tmp_4);
         comp_4.append(comp_5);  SNK_DROP(comp_5);

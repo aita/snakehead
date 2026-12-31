@@ -28,9 +28,9 @@ namespace py = snakehead;
 using py::Int, py::bytearray, py::bytes, py::dict, py::list, py::set, py::str;
 
 // L51: def __init__(self, x: int) -> None:
-SNK_SMALL void Point::init_(Int x)
+SNK_SMALL void Point::init_(std::int64_t x)
 {
-    this->x = py::stored<Int>(this, x);
+    this->x = x;
 }
 
 // L26: @noalloc
@@ -129,7 +129,7 @@ void main()
             py::make<noalloc_generic_local::both<Point*>>(py::init(py::make<Point>(), 3),
             py::init(py::make<Point>(), 4));  SNK_KEEP(both_3);
     while (both_3->snk_h_next(p)) {  SNK_KEEP(p); SNK_GC_POLL(83);
-        comp_3.append(p->x);
+        comp_3.append(py::small(p->x));
     }
             SNK_DROP(both_3, p); SNK_CHECK(83);
     py::print(comp, comp_2, comp_3);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(82);

@@ -8,6 +8,7 @@
 // not; a property and fields of different types (the union of them).
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -105,11 +106,11 @@ struct D : Object {
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int line{};
+    std::int64_t line{};
     list<std::variant<A*, Plain*>> kids{};
 
     // L35: def __init__(self, line: int) -> None:
-    SNK_SMALL void init_(Int line);
+    SNK_SMALL void init_(std::int64_t line);
 
     // L39: def twice(self) -> int:
     SNK_SMALL Int twice();
@@ -127,7 +128,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
         std::variant<A*, Plain*, std::monostate> p);
 
 // L57: def pick(n: int) -> A | B:
-SNK_SMALL std::variant<A*, B*> pick(Int n);
+SNK_SMALL std::variant<A*, B*> pick(std::int64_t n);
 
 // L62: def deep(d: D) -> str:
 str deep(D* d);

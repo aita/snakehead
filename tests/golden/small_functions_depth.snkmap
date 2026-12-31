@@ -32,35 +32,35 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
 193 45 _RECURSIVE_CUTOFF = 3
 file small_functions_depth.cppm small_functions_depth.py
-29 8 class Table:
+30 8 class Table:
 file small_functions_depth.impl.cpp small_functions_depth.py
 27 9 def __init__(self, w: int, h: int) -> None:
 31 10 self.w = w
 32 11 self.h = h
-35 12 self.data = array("d", [0.0]) * (w * h)
-f 28 40 9 __init__
-43 14 def index(self, x: int, y: int) -> int:
-47 15 if 0 <= x < self.w and 0 <= y < self.h:
-48 16 return y * self.w + x
-51 17 raise IndexError("outside")
-f 44 52 14 index
-55 19 def get(self, xy: tuple[int, int]) -> float:
-59 20 x, y = xy
-61 21 return self.data[self.index(x, y)]
-f 56 66 19 get
-69 23 def put(self, x: int, y: int, v: float) -> None:
-74 24 self.data[self.index(x, y)] = v
-f 70 77 23 put
-80 26 def add(self, x: int, y: int, v: float) -> float:
-85 27 self.put(x, y, self.get((x, y)) + v)
-88 28 return self.get((x, y))
-f 81 90 26 add
-93 31 def even(n: int) -> bool:
-98 32 return True if n == 0 else odd(n - 1)
-f 94 106 31 even
-109 35 def odd(n: int) -> bool:
-114 36 return False if n == 0 else even(n - 1)
-f 110 122 35 odd
+34 12 self.data = array("d", [0.0]) * (w * h)
+f 28 39 9 __init__
+42 14 def index(self, x: int, y: int) -> int:
+46 15 if 0 <= x < self.w and 0 <= y < self.h:
+47 16 return y * self.w + x
+50 17 raise IndexError("outside")
+f 43 51 14 index
+54 19 def get(self, xy: tuple[int, int]) -> float:
+58 20 x, y = xy
+60 21 return self.data[self.index(x, y)]
+f 55 65 19 get
+68 23 def put(self, x: int, y: int, v: float) -> None:
+73 24 self.data[self.index(x, y)] = v
+f 69 76 23 put
+79 26 def add(self, x: int, y: int, v: float) -> float:
+84 27 self.put(x, y, self.get((x, y)) + v)
+87 28 return self.get((x, y))
+f 80 89 26 add
+92 31 def even(n: int) -> bool:
+97 32 return True if n == 0 else odd(n - 1)
+f 93 105 31 even
+108 35 def odd(n: int) -> bool:
+113 36 return False if n == 0 else even(n - 1)
+f 109 122 35 odd
 125 39 def one(n: int) -> int:
 127 40 return n + 1
 131 43 def two(n: int) -> int:
@@ -71,49 +71,49 @@ f 110 122 35 odd
 147 52 if n == 0:
 149 53 return t.add(1, 1, 0.5)
 153 54 return down(n - 1, t) + four(n) - n
-f 144 159 51 down
-162 4 import traceback
-180 57 t = Table(3, 2)
-183 58 t.put(2, 1, 4.0)
-185 59 print(t.add(2, 1, 1.5), t.get((0, 0)), four(3), down(100, t), even(10), odd(7))
-192 60 try:
-193 61 t.add(3, 0, 1.0)
-l 193 194
-196 63 print(e, [f.name for f in traceback.extract_tb(e.__traceback__)])
-l 195 206
-207 64 try:
-208 65 even(1000000)
+f 144 157 51 down
+160 4 import traceback
+178 57 t = Table(3, 2)
+181 58 t.put(2, 1, 4.0)
+183 59 print(t.add(2, 1, 1.5), t.get((0, 0)), four(3), down(100, t), even(10), odd(7))
+190 60 try:
+191 61 t.add(3, 0, 1.0)
+l 191 192
+194 63 print(e, [f.name for f in traceback.extract_tb(e.__traceback__)])
+l 193 204
+205 64 try:
+206 65 even(1000000)
+l 206 207
+208 67 print("RecursionError")
 l 208 209
-210 67 print("RecursionError")
-l 210 211
-212 68 try:
-213 69 odd(1000000)
+210 68 try:
+211 69 odd(1000000)
+l 211 212
+213 71 print("RecursionError")
 l 213 214
-215 71 print("RecursionError")
-l 215 216
-217 72 try:
-218 73 down(1000000, t)
+215 72 try:
+216 73 down(1000000, t)
+l 216 217
+218 75 print("RecursionError")
 l 218 219
-220 75 print("RecursionError")
-l 220 221
-223 76 print(sys.getrecursionlimit() > 0, down(5, t))
-229 77 for a in (array("f", [1.5, 2.25, -3.0]), array("d", [1.5, 2.25, -3.0])):
-239 78 a[-1] = 0.1
-242 79 print(a[0], a[-2], a[2], [x for x in a])
-271 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-281 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
-283 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-290 82 array("Q", [(1 << 64) - 1, 5])):
-296 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-298 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
-299 82 array("Q", [(1 << 64) - 1, 5])):
-300 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-304 83 whole[1] = 77
-307 84 print(whole.typecode, whole[0], whole[-1], sum(whole))
-318 85 try:
-320 86 whole[2]
-l 319 323
-325 88 print(e)
-l 324 327
-f 163 330 1 <module>
-334 4 import traceback
+221 76 print(sys.getrecursionlimit() > 0, down(5, t))
+227 77 for a in (array("f", [1.5, 2.25, -3.0]), array("d", [1.5, 2.25, -3.0])):
+237 78 a[-1] = 0.1
+240 79 print(a[0], a[-2], a[2], [x for x in a])
+269 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+279 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
+281 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+288 82 array("Q", [(1 << 64) - 1, 5])):
+294 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+296 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
+297 82 array("Q", [(1 << 64) - 1, 5])):
+298 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+302 83 whole[1] = 77
+305 84 print(whole.typecode, whole[0], whole[-1], sum(whole))
+316 85 try:
+318 86 whole[2]
+l 317 321
+323 88 print(e)
+l 322 325
+f 161 328 1 <module>
+332 4 import traceback

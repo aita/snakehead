@@ -193,7 +193,7 @@ SNK_SMALL void Counts::init_()
 // L115: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool Counts::eq_(Counts* other)
 {
-    this->asked = py::stored<Int>(this, this->asked + 1);
+    this->asked = py::counted_to(this->asked + 1, "Counts.asked");
     return true;
 }
 
@@ -202,7 +202,7 @@ SNK_SMALL Optional<bool> Counts::snk_h_eq_object(Any other)
 {
     SNK_DEF("__eq__", 115, Optional<bool>);
 
-    this->asked = py::stored<Int>(this, this->asked + 1);
+    this->asked = py::counted_to(this->asked + 1, "Counts.asked");
     if (!py::any_is_object<Counts>(other)) {
         return Optional<bool>{py::nothing};
     }

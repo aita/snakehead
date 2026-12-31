@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module fstring_counter_and_call;
@@ -28,7 +29,7 @@ SNK_SMALL str one(Int n);
 SNK_SMALL str two(list<Int> a);
 
 // L13: def pieces(names: list[str], upto: int) -> list[str]:
-list<str> pieces(list<str> names, Int upto);
+list<str> pieces(list<str> names, std::int64_t upto);
 
 // L23: def main() -> None:
 void main();

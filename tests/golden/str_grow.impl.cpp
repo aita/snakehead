@@ -165,7 +165,7 @@ void calls()
 }
 
 // L89: def final(n: int) -> str:
-str final(Int n)
+str final(std::int64_t n)
 {
     SNK_DEF("final", 89, str);
 
@@ -173,47 +173,16 @@ str final(Int n)
     str result = {};
     bool returning = false;
     s_room = 0;
-    str s = "f";
-            SNK_ROOTS(n, result, s, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+    str s = "f";  SNK_ROOTS(result, s);
     SNK_TRY {
-        // L92: for i in range(n):
-        //          s += str(i)
-        //          if i == 3:
-        //              return s
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(92);
-                // L93: s += str(i)
-                str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(93);
-                s = py::own::append(s, s_room, tmp_1);  SNK_KEEP(s);
-                if (i_big_1 == 3) {
+        for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(92);
+            const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+            for (; i < i_end_1; i++) {  SNK_GC();
+                s = py::own::append(s, s_room, py::to_str(Int(i)));  SNK_KEEP(s);
+                if (i == 3) {
                     result = py::own::share(s, s_room);  SNK_KEEP(result);
                     returning = true;
                     return;
-                }
-            }
-                    SNK_GC();
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(92);
-                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                for (; i < i_end_1; i++) {  SNK_GC();
-                    s = py::own::append(s, s_room, py::to_str(Int(i)));  SNK_KEEP(s);
-                    if (i == 3) {
-                        result = py::own::share(s, s_room);  SNK_KEEP(result);
-                        returning = true;
-                        return;
-                    }
                 }
             }
         }
@@ -227,39 +196,17 @@ str final(Int n)
 }
 
 // L102: def grow_param(s: str, n: int) -> str:
-str grow_param(str s, Int n)
+str grow_param(str s, std::int64_t n)
 {
     SNK_DEF("grow_param", 102, str);
 
-    std::uint64_t s_room = 0;
-    // L103: for i in range(n):
-    //           s += chr(65 + i)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(103);
+    std::uint64_t s_room = 0;  SNK_ROOTS(s);
+    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(103);
+        const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L104: s += chr(65 + i)
-            str tmp_1 = py::chr(65 + i_big_1);  SNK_CHECK(104);
+            str tmp_1 = py::chr(65 + i);  SNK_CHECK(104);
             s = py::own::append(s, s_room, tmp_1);  SNK_KEEP(s);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(103);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L104: s += chr(65 + i)
-                str tmp_2 = py::chr(Int(65) + i);  SNK_CHECK(104);
-                s = py::own::append(s, s_room, tmp_2);  SNK_KEEP(s);
-            }
         }
     }
     return py::own::share(s, s_room);
@@ -320,7 +267,7 @@ void loops()
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
             // L127: [grow_param(original, n) for n in range(3)]
-            str grow_param_2 = str_grow::grow_param(original, py::small(n));  SNK_CHECK(127);
+            str grow_param_2 = str_grow::grow_param(original, n);  SNK_CHECK(127);
             comp.append(grow_param_2);
         }
     }
@@ -363,14 +310,14 @@ void closures()
 
 // L143: def multiplied(n: int) -> None:
 // s *= k gives s another object: what it had to spare is not the new one's.
-void multiplied(Int n)
+void multiplied(std::int64_t n)
 {
     SNK_DEF("multiplied", 143, void);
 
     std::uint64_t s_room = 0;
-    s_room = 0;  SNK_ROOTS(n, (str) value_1, (str) s, (str) t);
+    s_room = 0;  SNK_ROOTS((str) value_1, (str) s, (str) t);
     // L145: s = "a" * n
-    str value_1 = str("a") * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(145);
+    str value_1 = str("a") * n;  SNK_KEEP(value_1); SNK_CHECK_GC(145);
     str s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         s = py::own::append(s, s_room, str("b") * 100);  SNK_KEEP(s);

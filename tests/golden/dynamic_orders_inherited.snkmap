@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dynamic_orders_inherited.cppm dynamic_orders_inherited.py
-25 4 class B:
-45 9 class A(B):
-62 13 class Z(B): pass
+26 4 class B:
+46 9 class A(B):
+63 13 class Z(B): pass
 file dynamic_orders_inherited.impl.cpp dynamic_orders_inherited.py
 23 5 def __init__(self, v): self.v = v
 29 6 def __eq__(self, o): return self.v == o.v

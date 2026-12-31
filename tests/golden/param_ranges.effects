@@ -1,0 +1,37 @@
+least: noraise; may allocate: line 9 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+most: noraise; may allocate: line 13 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+past: noraise; may allocate: line 18 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+down: noraise; may allocate: line 24 appends to a list, which can allocate
+near_the_end: noraise; may allocate: line 30 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+masked: noraise; may allocate: line 34 makes an int that has no range (`h` is a parameter of plain int), which may be a big int, which allocates
+given_masked: noraise; noalloc
+defaults: noraise; may allocate: line 42 allocates a str
+big_default: noraise; may allocate: line 46 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+assigned: noraise; may allocate: line 51 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+as_value: noraise; may allocate: line 56 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+apply: noraise; may allocate: line 60 calls a function value, which may do anything
+cleaned: noraise; noalloc
+either: noraise; noalloc
+shared: noraise; may allocate: line 77 makes a function value, which allocates
+fib: noraise; may allocate: line 86 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+tak: noraise; may allocate: line 90 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+ordered: noraise; may allocate: line 94 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+traced: noraise; may allocate: line 98 appends to a list, which can allocate
+Base.__init__: noraise; noalloc
+Base.of: noraise; may allocate: line 108 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Base.alone: noraise; may allocate: line 111 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Base.fixed: noraise; noalloc
+Base.__getitem__: noraise; may allocate: line 118 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Below.__init__: noraise; may allocate: line 123 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Below.of: noraise; may allocate: line 126 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Asked.ask: noraise; noalloc
+Answers.ask: noraise; may allocate: line 135 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+ask: noraise; may allocate: line 139 calls Answers.ask, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 135)
+Ring.__init__: may raise MemoryError; may allocate: line 146 allocates a list
+Ring.put: may raise IndexError; may allocate: line 154 makes an int that has no range (`self.count` is a field of plain int), which may be a big int, which allocates
+Ring.back: may raise IndexError; may allocate: line 157 makes an int that has no range (`self.at` is a field of plain int), which may be a big int, which allocates
+Marks.__init__: noraise; noalloc
+Marks.visit: noraise; may allocate: line 169 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise MemoryError, NameError, IndexError; may allocate: line 175 calls least, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 9)
+$start: may raise MemoryError, NameError, IndexError; may allocate: line 175 calls $init, which calls least, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 9)
+more (line 77): noraise; may allocate: line 79 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates

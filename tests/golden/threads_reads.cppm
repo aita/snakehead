@@ -72,7 +72,7 @@ struct Random : Object {
     SNK_SMALL void init_(Int seed);
 
     // L33: def below(self, n: int) -> int:
-    SNK_SMALL Int below(Int n);
+    SNK_SMALL std::int64_t below(std::int64_t n);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -87,13 +87,15 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
 {
     SNK_DEF("one", 38, void);
 
-    Int k = r->below(16);  SNK_CHECK(40);
+    // L40: k = r.below(16)
+    std::int64_t below_1 = r->below(16);  SNK_CHECK(40);
+    std::int64_t k = below_1;
     // L41: x = make[r.below(len(make))]
-    Int below_1 = r->below(py::len(make));  SNK_CHECK(41);
+    std::int64_t below_2 = r->below(py::len(make).value());  SNK_CHECK(41);
     T item_1 = py::unfilled<T>();
-    SNK_REQUIRE(make.item(below_1, item_1), 41);
+    SNK_REQUIRE(make.item(below_2, item_1), 41);
     T x = item_1;
-    std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make, r, k, x);
+    std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make, r, x);
     if (n < 40) {
         xs.extend(make);  SNK_GC();
     } else if (n > 400) {
@@ -104,26 +106,28 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
         xs.pop();  SNK_CHECK_GC(50);
     } else if (k == 2) {
         // L52: xs.pop(r.below(n))
-        Int below_2 = r->below(py::small(n));  SNK_CHECK(52);
-        xs.pop(below_2);  SNK_CHECK_GC(52);
+        std::int64_t below_3 = r->below(n);  SNK_CHECK(52);
+        xs.pop(below_3);  SNK_CHECK_GC(52);
     } else if (k == 3) {
         // L54: xs.insert(r.below(n), x)
-        Int below_3 = r->below(py::small(n));  SNK_CHECK(54);
-        xs.insert(below_3, x);  SNK_CHECK_GC(54);
+        std::int64_t below_4 = r->below(n);  SNK_CHECK(54);
+        xs.insert(below_4, x);  SNK_CHECK_GC(54);
     } else if (k == 4) {
         // L56: del xs[r.below(n)]
-        Int below_4 = r->below(py::small(n));  SNK_CHECK(56);
-        xs.erase(below_4);  SNK_CHECK_GC(56);
+        std::int64_t below_5 = r->below(n);  SNK_CHECK(56);
+        xs.erase(below_5);  SNK_CHECK_GC(56);
     } else if (k == 5) {
         // L58: xs[r.below(n)] = x
-        Int below_5 = r->below(py::small(n));  SNK_CHECK(58);
-        SNK_REQUIRE(xs.put(below_5, x), 58);
+        std::int64_t below_6 = r->below(n);  SNK_CHECK(58);
+        SNK_REQUIRE(xs.put(below_6, x), 58);
     } else if (k == 6) {
         xs.reverse();  SNK_GC();
     } else if (k == 7) {
         xs.set_slice(nullptr, nullptr, make);  SNK_CHECK_GC(62);
     } else if (k == 8) {
-        Int a = r->below(py::small(n - 20));  SNK_CHECK(64);
+        // L64: a = r.below(n - 20)
+        std::int64_t below_7 = r->below(n - 20);  SNK_CHECK(64);
+        std::int64_t a = below_7;
         xs.set_part(a, a + 20, make, 0, 10, 1);  SNK_CHECK_GC(65);
     } else if (k == 9) {
         xs.set_slice(0, 20, 2, make.slice(0, 10));  SNK_CHECK_GC(67);
@@ -138,11 +142,11 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
         xs += make.slice(0, 5);  SNK_KEEP(xs); SNK_GC();
     } else {
         // L78: xs[r.below(n)] = xs[r.below(n)]
-        Int below_6 = r->below(py::small(n));  SNK_CHECK(78);
+        std::int64_t below_8 = r->below(n);  SNK_CHECK(78);
         T item_2 = py::unfilled<T>();
-        SNK_REQUIRE(xs.item(below_6, item_2), 78);
-        Int below_7 = r->below(py::small(n));  SNK_CHECK(78);
-        SNK_REQUIRE(xs.put(below_7, item_2), 78);
+        SNK_REQUIRE(xs.item(below_8, item_2), 78);
+        std::int64_t below_9 = r->below(n);  SNK_CHECK(78);
+        SNK_REQUIRE(xs.put(below_9, item_2), 78);
     }
 }
 

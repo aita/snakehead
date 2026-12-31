@@ -79,22 +79,21 @@ SNK_SMALL double dist2(double ax, double ay, double bx, double by)
 }
 
 // L46: def depth(n: int) -> int:
-Int depth(Int n)
+Int depth(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("depth", 46, Int);  SNK_ROOTS(n, (py::stack<Vec>) vec_obj, (Vec*) v);
+    SNK_DEF_RECURSIVE("depth", 46, Int);
+    SNK_ROOTS((py::stack<Vec>) vec_obj, (Vec*) v, (Int) depth_1);
 
     py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
-    // L47: v = Vec(float(n), 1.0)
-    double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 47);
-    Vec* v = py::init_rooted(vec_obj.make(), value_1, 1.0);  SNK_KEEP(v); SNK_GC();
+    Vec* v = py::init_rooted(vec_obj.make(), static_cast<double>(n), 1.0);  SNK_KEEP(v); SNK_GC();
     if (n == 0) {
         // L49: return int(v.x)
         Int tmp_1 = py::to_int(v->x);  SNK_CHECK(49);
         return tmp_1;
     }
     // L50: return depth(n - 1) + int(v.y)
-    Int depth_1 = frames::depth(n - 1);  SNK_CHECK(50);
+    Int depth_1 = frames::depth(py::counted_to(n - 1, "depth(n)"));
+            SNK_KEEP(depth_1); SNK_CHECK_GC(50);
     Int tmp_2 = py::to_int(v->y);  SNK_CHECK(50);
     return depth_1 + tmp_2;
 }

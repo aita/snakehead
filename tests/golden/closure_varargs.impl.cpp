@@ -8,6 +8,7 @@
 // default computed when the def runs (specification 6), called as CPython calls it.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module closure_varargs;
@@ -33,21 +34,20 @@ str f_closure_0::operator()(Int a, tuple_of<Int> rest, Int k, str m)
 }
 
 // L5: def outer(base: int) -> None:
-void outer(Int base)
+void outer(std::int64_t base)
 {
     SNK_DEF("outer", 5, void);
 
-    Int scale = base * 2;
+    std::int64_t scale = base * 2;
 
-    Int f_k_default = scale;
-    scale = Int();
+    std::int64_t f_k_default = scale;
 
     fn<str(Int, tuple_of<Int>, Int, str)> f = f_closure_0{};
-            SNK_ROOTS(scale, f_k_default, f, (str) result_1, (str) result_2, (str) result_3,
-                    (list<Int>) xs, (str) result_4);
+            SNK_ROOTS(f, (str) result_1, (str) result_2, (str) result_3, (list<Int>) xs,
+                    (str) result_4);
     // L11: print(f(1))
 
-    str result_1 = f(Int(1), tuple_of<Int>(), f_k_default, "x");
+    str result_1 = f(Int(1), tuple_of<Int>(), Int(f_k_default), "x");
             SNK_KEEP(result_1); SNK_CHECK_GC(11);
     py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(11);
     // L12: print(f(1, 2, 3, k=5))
@@ -55,12 +55,12 @@ void outer(Int base)
             SNK_KEEP(result_2); SNK_CHECK_GC(12);
     py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(12);
     // L13: print(f(1, m="y"))
-    str result_3 = f(Int(1), tuple_of<Int>(), f_k_default, "y");
+    str result_3 = f(Int(1), tuple_of<Int>(), Int(f_k_default), "y");
             SNK_KEEP(result_3); SNK_CHECK_GC(13);
     py::print(result_3);  SNK_DROP(result_3); SNK_CHECK_GC(13);
     list<Int> xs{4, 5};  SNK_KEEP(xs);
     // L15: print(f(0, *xs))
-    str result_4 = f(Int(0), tuple_of<Int>::of(py::spread(xs)), f_k_default, "x");
+    str result_4 = f(Int(0), tuple_of<Int>::of(py::spread(xs)), Int(f_k_default), "x");
             SNK_KEEP(result_4); SNK_DROP(f, xs); SNK_CHECK_GC(15);
     py::print(result_4);  SNK_DROP(result_4); SNK_CHECK_GC(15);
 }

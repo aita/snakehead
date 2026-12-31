@@ -10,6 +10,7 @@
 // branch, a try's handler, a with's target, and a main guard that assigns before calling main.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module module_var_paths;
@@ -24,15 +25,15 @@ using py::BaseException, py::Exception, py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "module_var_paths.py";
 
 // L11: def parse(s: str) -> int:
-Int parse(str s)
+std::int64_t parse(str s)
 {
-    SNK_DEF("parse", 11, Int);
+    SNK_DEF("parse", 11, std::int64_t);
 
     if (s == "x") {
         // L13: raise Skip()
         SNK_RAISE(py::make<Skip>(), 13);
     }
-    return py::len(s);
+    return py::len(s).value();
 }
 
 // L32: def report() -> str:
@@ -83,7 +84,7 @@ void snk_h_top()
     }
     SNK_TRY {
         // L24: VALUE: int = parse("x")
-        Int parse_1 = module_var_paths::parse("x");  SNK_CHECK(24);
+        std::int64_t parse_1 = module_var_paths::parse("x");  SNK_CHECK(24);
         module_var_paths::VALUE = py::stored_global<Int>(parse_1);  SNK_CHECK(24);
     } SNK_EXCEPT(Skip) {
         module_var_paths::VALUE = py::stored_global<Int>(-1);

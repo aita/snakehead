@@ -233,13 +233,13 @@ struct tokens final : Generator<str, py::NoneType, py::NoneType> {
 };
 
 // L37: def next_value(n: int) -> int:
-SNK_SMALL Int next_value(Int n);
+SNK_SMALL std::int64_t next_value(std::int64_t n);
 
 // L62: def guard_binds(n: int) -> int:
-SNK_SMALL Int guard_binds(Int n);
+SNK_SMALL std::int64_t guard_binds(std::int64_t n);
 
 // L72: def evaluated_once(n: int) -> str:
-SNK_SMALL str evaluated_once(Int n);
+SNK_SMALL str evaluated_once(std::int64_t n);
 
 // L82: def run(commands: list[Move | Say | Quit]) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> run(list<std::variant<Move*, Quit*, Say*>> commands);

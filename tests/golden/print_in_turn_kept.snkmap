@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file print_in_turn_kept.cppm print_in_turn_kept.py
-25 2 class R:
+26 2 class R:
 file print_in_turn_kept.impl.cpp print_in_turn_kept.py
 24 3 def __init__(self, n: int) -> None:
 26 4 self.n = n
@@ -14,9 +14,9 @@ f 48 59 11 mk
 62 15 def main() -> None:
 68 16 for i in range(3):
 72 17 print(mk(i), mk(i + 10), mk(i + 20))
-80 18 a = mk(i)
-81 19 b = mk(i + 5)
-82 20 print(a, b)
-f 63 85 15 main
-88 23 main()
-f 89 93 1 <module>
+77 18 a = mk(i)
+78 19 b = mk(i + 5)
+79 20 print(a, b)
+f 63 82 15 main
+85 23 main()
+f 86 90 1 <module>

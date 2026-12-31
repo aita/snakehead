@@ -27,30 +27,32 @@ using py::Int, py::Optional, py::dict, py::str;
 constexpr const char* snk_file_ = "infer_cached.py";
 
 // L18: def __init__(self, w):
-SNK_SMALL void Grid::init_(Int w)
+SNK_SMALL void Grid::init_(std::int64_t w)
 {
-    this->w = py::stored<Int>(this, w);
+    this->w = w;
 }
 
 // L21: @cache def paths(self, r, c):
-Int Grid::_cached_infer_cached_4_Grid_paths(Int r, Int c)
+Int Grid::_cached_infer_cached_4_Grid_paths(std::int64_t r, std::int64_t c)
 {
     SNK_DEF_RECURSIVE("paths", 21, Int);
 
     if (r == 0 || c == 0) {
         return 1;
     }
-            SNK_ROOTS(this, r, c, (Int) cached_GridZd_paths_1);
+            SNK_ROOTS(this, (Int) cached_GridZd_paths_1, (Int) cached_GridZd_paths_2);
     // L25: return self.paths(r - 1, c) + self.paths(r, c - 1)
-    Int cached_GridZd_paths_1 = infer_cached::snk_h_cached_GridZd_paths(4, this, r - 1, c);
+    Int cached_GridZd_paths_1 = infer_cached::snk_h_cached_GridZd_paths(4, this,
+            py::counted_to(r - 1, "$cached_Grid$_paths(r)"), c);
             SNK_KEEP(cached_GridZd_paths_1); SNK_CHECK_GC(25);
-    Int cached_GridZd_paths_2 = infer_cached::snk_h_cached_GridZd_paths(4, this, r, c - 1);
-            SNK_CHECK(25);
+    Int cached_GridZd_paths_2 = infer_cached::snk_h_cached_GridZd_paths(4, this, r,
+            py::counted_to(c - 1, "$cached_Grid$_paths(c)"));
+            SNK_KEEP(cached_GridZd_paths_2); SNK_CHECK_GC(25);
     return cached_GridZd_paths_1 + cached_GridZd_paths_2;
 }
 
 // L21: cache def paths(self, r, c):
-SNK_SMALL Int Grid::paths(Int r, Int c)
+SNK_SMALL Int Grid::paths(std::int64_t r, std::int64_t c)
 {
     SNK_DEF("paths", 21, Int);  SNK_ROOTS((Int) cached_GridZd_paths_1);
 
@@ -66,14 +68,14 @@ SNK_SMALL Int Grid::paths(Int r, Int c)
 namespace snk::infer_cached {
 
 // L6: @cache def fib(n):
-Int _decorated_fib(Int n)
+Int _decorated_fib(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("fib", 6, Int);
 
     // L8: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) cached_fib_1);
+    Int value_1;  SNK_ROOTS(value_1, (Int) cached_fib_1);
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = py::small(n);  SNK_KEEP(value_1);
     } else {
         Int cached_fib_1 = infer_cached::snk_h_cached_fib(2, n - 1);
                 SNK_KEEP(cached_fib_1); SNK_CHECK_GC(8);
@@ -88,11 +90,11 @@ Int _decorated_fib(Int n)
 namespace snk::infer_cached {
 
 // L6: e def fib(n):
-Int snk_h_cached_fib(Int how, Int n)
+Int snk_h_cached_fib(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), key);
 
     if (infer_cached::snk_h_cache_fib.contains(key)) {
         infer_cached::snk_h_hits_fib += 1;
@@ -115,7 +117,7 @@ Int snk_h_cached_fib(Int how, Int n)
 }
 
 // L6: def fib(n):
-Int snk_h_value_fib(Int n)
+Int snk_h_value_fib(std::int64_t n)
 {
     SNK_LIB_FRAME(Int);
 
@@ -125,7 +127,7 @@ Int snk_h_value_fib(Int n)
 }
 
 // L6: def fib(n):
-SNK_SMALL Int fib(Int n)
+SNK_SMALL Int fib(std::int64_t n)
 {
     SNK_DEF("fib", 6, Int);  SNK_ROOTS((Int) cached_fib_1);
 
@@ -172,7 +174,7 @@ SNK_SMALL str _decorated_join(str a, str b)
 namespace snk::infer_cached {
 
 // L11: cache(maxsize=2) def join(a, b="x"):
-str snk_h_cached_join(Int how, str a, str b)
+str snk_h_cached_join(std::int64_t how, str a, str b)
 {
     SNK_LIB_FRAME(str);
 
@@ -247,12 +249,12 @@ void snk_h_clear_join()
 }
 
 // L21: e def paths(self, r, c):
-Int snk_h_cached_GridZd_paths(Int how, Grid* self, Int r, Int c)
+Int snk_h_cached_GridZd_paths(std::int64_t how, Grid* self, std::int64_t r, std::int64_t c)
 {
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, Grid*, Int, Int> key = std::tuple<Int, Grid*, Int, Int>{how, self, r, c};
-            SNK_ROOTS_IN(py::ctx(), self, r, c, key, (Int) item_1);
+            SNK_ROOTS_IN(py::ctx(), self, key, (Int) item_1);
 
     if (infer_cached::snk_h_cache_GridZd_paths.contains(key)) {
         infer_cached::snk_h_hits_GridZd_paths += 1;
@@ -278,7 +280,7 @@ Int snk_h_cached_GridZd_paths(Int how, Grid* self, Int r, Int c)
 }
 
 // L21: def paths(self, r, c):
-Int snk_h_value_GridZd_paths(Grid* self, Int r, Int c)
+Int snk_h_value_GridZd_paths(Grid* self, std::int64_t r, std::int64_t c)
 {
     SNK_LIB_FRAME(Int);
 

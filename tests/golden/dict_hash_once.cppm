@@ -30,11 +30,11 @@ export namespace snk::dict_hash_once {
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     list<str> log{};
 
     // L8: def __init__(self, n: int, log: list[str]) -> None:
-    SNK_SMALL void init_(Int n, list<str> log);
+    SNK_SMALL void init_(std::int64_t n, list<str> log);
 
     // L12: def __hash__(self) -> int:
     SNK_SMALL Int hash_();

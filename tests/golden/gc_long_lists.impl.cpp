@@ -24,9 +24,9 @@ using py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "gc_long_lists.py";
 
 // L7: def __init__(self, value: int, held: "list[Item]") -> None:
-SNK_SMALL void Item::init_(Int value, list<Item*> held)
+SNK_SMALL void Item::init_(std::int64_t value, list<Item*> held)
 {
-    this->value = py::stored<Int>(this, value);
+    this->value = value;
     this->held = py::stored<list<Item*>>(this, held);
 }
 
@@ -36,102 +36,37 @@ Int total(list<Item*> items)
     SNK_DEF_RECURSIVE("total", 12, Int);
 
     // L13: return sum(i.value + total(i.held) for i in items)
-    Int sum_of_comp = 0;  SNK_ROOTS(items, sum_of_comp, (Item*) i, (Int) tmp_1);
+    Int sum_of_comp = 0;  SNK_ROOTS(items, sum_of_comp, (Item*) i);
     for (Item* i : items) {  SNK_KEEP(i); SNK_GC_POLL(13);
-        Int tmp_1 = i->value;  SNK_KEEP(tmp_1);
+        std::int64_t tmp_1 = i->value;
         Int total_1 = gc_long_lists::total(i->held);  SNK_CHECK(13);
-        sum_of_comp += tmp_1 + total_1;  SNK_KEEP(sum_of_comp);
+        sum_of_comp += py::small(tmp_1) + total_1;  SNK_KEEP(sum_of_comp);
     }
     return sum_of_comp;
 }
 
 // L19: def nest(depth: int, width: int) -> list[Item]:
-list<Item*> nest(Int depth, Int width)
+list<Item*> nest(std::int64_t depth, std::int64_t width)
 {
     SNK_DEF("nest", 19, list<Item*>);
 
     list<Item*> held = gc_long_lists::NONE;
-    // L21: for d in range(depth):
-    //          # (what a list holds goes on in the middle of it, with elements still to trace on
-    //         both sides)
-    //          row = [Item(d * 1000 + i, NONE) for i in range(width)]
-    //          row[width // 2].held = held
-    //          held = row
-    Int d_from_1 = Int(0);
-    Int d_to_1 = depth;
-    std::int64_t d_a_1 = 0;
-    std::int64_t d_b_1 = 0;
-    bool d_cut_1 = false;
-    py::range_bounds(d_from_1, d_to_1, 1, d_a_1, d_b_1, nullptr, &d_cut_1);
-    if (d_cut_1) {
-        py::RangeLoop<true> d_range_1 = py::RangeLoop<true>(d_from_1, d_to_1, 1);
-                SNK_GC_WITH(width, held, d_range_1);
-        Int d_big_1;
-        for (; d_range_1.next(d_big_1); ) {
-                    SNK_GC_WITH(width, held, d_range_1, d_big_1); SNK_POLL(21);
+    for (std::int64_t d = 0; d < depth; ) {  SNK_GC_WITH(held); SNK_POLL(21);
+        const std::int64_t d_end_1 = py::range_block_end(d, depth, 1);
+        for (; d < d_end_1; d++) {  SNK_GC_WITH(held);
             list<Item*> comp;
-            Int i_from_2 = Int(0);
-            Int i_to_2 = width;
-            std::int64_t i_a_2 = 0;
-            std::int64_t i_b_2 = 0;
-            bool i_cut_2 = false;
-            py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-            {
-                py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-                Int i_big_2;
-                for (; i_range_2.next(i_big_2); ) {
-                            SNK_GC_WITH(width, held, d_range_1, d_big_1, comp, i_range_2, i_big_2);
-                            SNK_POLL(23);
-                    comp.append(py::init(py::make<Item>(), py::own::add<1>(d_big_1 * 1000, i_big_2),
-                            gc_long_lists::NONE));
+            for (std::int64_t i = 0; i < width; ) {  SNK_GC_WITH(held, comp); SNK_POLL(23);
+                const std::int64_t i_end_1 = py::range_block_end(i, width, 1);
+                for (; i < i_end_1; i++) {  SNK_GC_WITH(held, comp);
+                    comp.append(py::init(py::make<Item>(), d * 1000 + i, gc_long_lists::NONE));
                 }
             }
             list<Item*> row = comp;
             // L24: row[width // 2].held = held
             Item* item_1 = nullptr;
-            SNK_REQUIRE(row.item(py::floordiv(width, Int(2)), item_1), 24);
+            SNK_REQUIRE(row.item(py::floordiv64(width, 2), item_1), 24);
             item_1->held = py::stored<list<Item*>>(item_1, held);
             held = row;
-        }
-                SNK_GC_WITH(held);
-    } else {
-        for (std::int64_t d = d_a_1; d < d_b_1; ) {  SNK_GC_WITH(width, held); SNK_POLL(21);
-            const std::int64_t d_end_1 = py::range_block_end(d, d_b_1, 1);
-            for (; d < d_end_1; d++) {  SNK_GC_WITH(width, held);
-                list<Item*> comp;
-                // L23: [Item(d * 1000 + i, NONE) for i in range(width)]
-                Int i_from_1 = Int(0);
-                Int i_to_1 = width;
-                std::int64_t i_a_1 = 0;
-                std::int64_t i_b_1 = 0;
-                bool i_cut_1 = false;
-                py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                if (i_cut_1) {
-                    py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    Int i_big_1;
-                    for (; i_range_1.next(i_big_1); ) {
-                                SNK_GC_WITH(width, held, comp, i_range_1, i_big_1); SNK_POLL(23);
-                        comp.append(py::init(py::make<Item>(),
-                                py::own::add<1>(Int(d) * 1000, i_big_1), gc_long_lists::NONE));
-                    }
-                } else {
-                    for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                                SNK_GC_WITH(width, held, comp); SNK_POLL(23);
-                        const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                        for (; i < i_end_1; i++) {  SNK_GC_WITH(width, held, comp);
-                            comp.append(py::init(py::make<Item>(),
-                                    py::own::add<1>(Int(d) * 1000, py::small(i)),
-                                    gc_long_lists::NONE));
-                        }
-                    }
-                }
-                list<Item*> row = comp;
-                // L24: row[width // 2].held = held
-                Item* item_2 = nullptr;
-                SNK_REQUIRE(row.item(py::floordiv(width, Int(2)), item_2), 24);
-                item_2->held = py::stored<list<Item*>>(item_2, held);
-                held = row;
-            }
         }
     }
     return held;
@@ -166,7 +101,7 @@ void main()
             for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_POLL(34);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                    comp_3.append(py::init(py::make<Item>(), py::small(i_2), gc_long_lists::NONE));
+                    comp_3.append(py::init(py::make<Item>(), i_2, gc_long_lists::NONE));
                 }
             }
             list<Item*> junk = comp_3;  SNK_DROP(comp_3);
@@ -180,7 +115,7 @@ void main()
                 }
             }
             py::print(turn, snk_u, total_1, sum_of_comp);  SNK_CHECK(35);
-            deep.append(py::init(py::make<Item>(), py::small(turn), gc_long_lists::NONE));
+            deep.append(py::init(py::make<Item>(), turn, gc_long_lists::NONE));
         }
     }
 }

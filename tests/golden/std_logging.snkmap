@@ -2150,76 +2150,76 @@ g 2582
 g 2587
 2588 19 import datetime
 file std_logging.cppm std_logging.py
-26 5 class Out:
-40 14 class Point:
+27 5 class Out:
+41 14 class Point:
 file std_logging.impl.cpp std_logging.py
-25 6 def write(self, s: str) -> int:
-29 7 print("out:", s, end="")
-30 8 return len(s)
-f 26 31 6 write
-34 10 def flush(self) -> None:
-37 15 def __init__(self, x: int) -> None:
-39 16 self.x = x
-43 18 def __str__(self) -> str:
-49 19 return f"Point({self.x})"
-f 44 51 18 __str__
-54 28 def use(n: int, name: str) -> None:
-58 29 log.debug("not shown %s", n)
-62 30 log.info("n=%s name=%r pi=%.3f", n, name, 3.14159)
-67 31 log.warning("point %s and %d%%", Point(n), 50)
-70 32 log.error("%(a)s-%(b)s", {"a": n, "b": name})
-73 33 log.critical("no args 100%")
-75 34 log.log(25, "custom level %s", None)
-77 35 logging.info("from the module %s", True)
-f 55 79 28 use
-82 71 def through(one: logging.Logger) -> None:
-86 72 one.critical("through a parameter %d", 7)
-f 83 88 71 through
-91 2 import logging
-103 22 log = logging.getLogger("app.db.pool")
-107 23 log.warning("before any handler %s", 1)
-109 24 logging.basicConfig(stream=Out(), format="%(levelname)s|%(name)s|%(levelno)d|%(message)s 100%%", level="INFO")
-112 25 logging.basicConfig(format="ignored")
-115 38 use(3, "x")
-117 39 db = logging.getLogger("app.db")
-122 40 app = logging.getLogger("app")
-126 41 print(log.getEffectiveLevel(), log.isEnabledFor(logging.DEBUG), log.hasHandlers())
-131 42 db.setLevel(logging.ERROR)
-132 43 log.warning("hidden by the parent's level")
-134 44 log.error("shown")
-137 45 own = logging.StreamHandler(Out())
-143 46 own.setFormatter(logging.Formatter("own %(message)s"))
-149 47 own.setLevel("CRITICAL")
-150 48 app.addHandler(own)
-151 49 log.error("root alone")
-153 50 log.critical("both")
-155 51 app.propagate = False
-156 52 log.critical("own alone")
-158 53 app.removeHandler(own)
-159 54 logging.addLevelName(35, "NOTICE")
-160 55 db.setLevel(0)
-161 56 app.propagate = True
-162 57 log.log(35, "a level of its own")
-164 58 for level in [35, 7]:
-170 59 named = logging.getLevelName(level)
-176 60 if isinstance(named, str):
-179 61 print(named)
-186 62 try:
-188 63 raise KeyError("k")
-l 187 189
-190 65 log.error("caught", exc_info=False)
-l 190 192
-193 66 logging.disable(logging.ERROR)
-194 67 log.error("disabled")
-196 68 log.critical("still")
-199 75 through(log)
-f 92 200 1 <module>
-204 2 import logging
-g 252
-253 2 import logging
-g 256
-257 2 import logging
-g 274
-275 2 import logging
-g 278
-279 2 import logging
+26 6 def write(self, s: str) -> int:
+30 7 print("out:", s, end="")
+31 8 return len(s)
+f 27 32 6 write
+35 10 def flush(self) -> None:
+38 15 def __init__(self, x: int) -> None:
+40 16 self.x = x
+44 18 def __str__(self) -> str:
+50 19 return f"Point({self.x})"
+f 45 52 18 __str__
+55 28 def use(n: int, name: str) -> None:
+59 29 log.debug("not shown %s", n)
+63 30 log.info("n=%s name=%r pi=%.3f", n, name, 3.14159)
+68 31 log.warning("point %s and %d%%", Point(n), 50)
+71 32 log.error("%(a)s-%(b)s", {"a": n, "b": name})
+74 33 log.critical("no args 100%")
+76 34 log.log(25, "custom level %s", None)
+78 35 logging.info("from the module %s", True)
+f 56 80 28 use
+83 71 def through(one: logging.Logger) -> None:
+87 72 one.critical("through a parameter %d", 7)
+f 84 89 71 through
+92 2 import logging
+104 22 log = logging.getLogger("app.db.pool")
+108 23 log.warning("before any handler %s", 1)
+110 24 logging.basicConfig(stream=Out(), format="%(levelname)s|%(name)s|%(levelno)d|%(message)s 100%%", level="INFO")
+113 25 logging.basicConfig(format="ignored")
+116 38 use(3, "x")
+118 39 db = logging.getLogger("app.db")
+123 40 app = logging.getLogger("app")
+127 41 print(log.getEffectiveLevel(), log.isEnabledFor(logging.DEBUG), log.hasHandlers())
+132 42 db.setLevel(logging.ERROR)
+133 43 log.warning("hidden by the parent's level")
+135 44 log.error("shown")
+138 45 own = logging.StreamHandler(Out())
+144 46 own.setFormatter(logging.Formatter("own %(message)s"))
+150 47 own.setLevel("CRITICAL")
+151 48 app.addHandler(own)
+152 49 log.error("root alone")
+154 50 log.critical("both")
+156 51 app.propagate = False
+157 52 log.critical("own alone")
+159 53 app.removeHandler(own)
+160 54 logging.addLevelName(35, "NOTICE")
+161 55 db.setLevel(0)
+162 56 app.propagate = True
+163 57 log.log(35, "a level of its own")
+165 58 for level in [35, 7]:
+171 59 named = logging.getLevelName(level)
+177 60 if isinstance(named, str):
+180 61 print(named)
+187 62 try:
+189 63 raise KeyError("k")
+l 188 190
+191 65 log.error("caught", exc_info=False)
+l 191 193
+194 66 logging.disable(logging.ERROR)
+195 67 log.error("disabled")
+197 68 log.critical("still")
+200 75 through(log)
+f 93 201 1 <module>
+205 2 import logging
+g 253
+254 2 import logging
+g 257
+258 2 import logging
+g 275
+276 2 import logging
+g 279
+280 2 import logging

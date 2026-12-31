@@ -184,14 +184,14 @@ SNK_SMALL Int Loud::size(Int n)
 }
 
 // L36: def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
-SNK_SMALL Int Loud::snk_h_own_4_size_Loud(Int n, Int step, tuple_of<Int> more, bool loud)
+SNK_SMALL Int Loud::snk_h_own_4_size_Loud(Int n, std::int64_t step, tuple_of<Int> more, bool loud)
 {
-    SNK_DEF("size", 36, Int);  SNK_ROOTS(n, step, more);
+    SNK_DEF("size", 36, Int);  SNK_ROOTS(n, more);
 
     if (loud) {
         py::print("size", n, step, more);  SNK_CHECK_GC(38);
     }
-    return n + step;
+    return n + py::small(step);
 }
 
 // L42: def through(node: Node) -> str:
