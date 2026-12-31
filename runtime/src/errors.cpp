@@ -503,7 +503,7 @@ void trace_exceptions(Tracer& t, void*) noexcept
 
 }  // namespace
 
-#if defined(SNAKEHEAD_THREADS)
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_VM_THREADS)
 void detail::register_kept_states()
 {
     ctx().outer_kept = &outer_states;

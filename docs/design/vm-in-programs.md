@@ -89,8 +89,8 @@ not see. In a program that loads modules (`Front.loads`):
 | what running a function value or such an operation may change (Touches), its level, what escapes into it, whether it allocates | everything already, with modules or without |
 | the types of parameters, fields and results; `None` where the type has none | holds: what comes in is converted, or is a TypeError (`dyn::to_...`), before typed code sees it |
 | the range of an int | holds: a range comes from a function's own code, never from its callers |
-| which classes derive from a class, and what they override | holds: a loaded class derives from none of the program's |
-| that nobody sets a module's variable | holds: a loaded module cannot |
+| which classes derive from a class, and what they override | holds: a loaded class derives from the one below the program's that is there for it (loading.md, section 11) |
+| that nobody sets a module's variable | holds: one that a loaded module can set has a function in its module that sets it (loading.md, section 9) |
 | which function is recursive, and so counts its depth | holds: a function that a module may call is a value in the made module, and what the VM pushes is counted |
 | what a function does with a list it is given (Given) | holds: a call of a function value counts as code that sees the list |
 | that no other thread runs | holds: a program with threads loads no modules |
@@ -113,8 +113,7 @@ take them for the VM's without a test. In a VM with a border these three test th
 **A list that typed code holds.** A module of the standard library compiled with hints may hold a list while it crosses; its instructions are the
 same three. A list that is lent (`dyn::lend`) has another type in its header and does not cross yet.
 
-A loaded class derives from none of the program's yet: `snakehead vm --module` says so. (Decided for the first version: from an exception alone. That
-is not built either: an object of such a class would need the C++ struct of its base, whose fields typed code reads.)
+**A loaded class that derives from the program's** is of [loading.md](loading.md), section 11: its objects are C++'s, of a class that the compiler wrote below the program's.
 
 ### The rest
 
@@ -133,7 +132,7 @@ frames stays its own limit (50,001 after a higher `sys.setrecursionlimit()`), an
 **Tracebacks** need nothing: the entries of both sides are the runtime's, and a return with an exception pending adds its own.
 
 **Not yet**, by an error or an AttributeError: a typed list that dynamic code of the module holds, a class's attribute read from the class itself (`Shape.limit`), `throw()` and
-`close()` of a generator, `itertools.islice`, `tee` and `compress` in a loaded module (said by `vm --module`), a call of the program's with more than 15 arguments, setting a variable of the program's module.
+`close()` of a generator, a call of the program's with more than 15 arguments.
 
 **Differences that stay.** A tuple in an exception's args is a copy, as any that crosses, so the repr of one that leads back to itself through it goes one turn further. The repr of an `enumerate` names an iterator; `type(len).__name__` is
 `function`; a typed `float` result that is whole is a float (`colorsys.rgb_to_hsv` gives 1.0 where CPython gives 1). A function that gives `None` where a `Callable`'s type says
@@ -148,7 +147,7 @@ What crosses costs more, as each name is looked up by its text (release profile,
 the program's by the module 77 (24), an append to the program's list 64 (23), a read of a field of the program's object 38 (15). The inline caches of
 compiled dynamic code (SPEC.md 10, item 6 of 0.4) are the place to bring them down.
 
-**Threads** stay out: a VM runs on one thread, and a program with `threading` that loads modules is refused at first. What
+**Threads** stay out: this VM runs on one thread (one that is not in a compiled program has threads: [vm-threads.md](vm-threads.md)), and a program with `threading` that loads modules is refused at first. What
 keeps the way open: the VM's state reached from the context and not in globals, and stores through one function, where the shared heap's rule would go.
 
 **Tests.** `tests/loading_test.py --compiled`: the programs of `tests/loading` against CPython; the programs of `tests/cases` that compile as modules, each imported by a
@@ -321,6 +320,6 @@ cells over the whole corpus before D.
 
 ## 7. Decided, and open
 
-1. A loaded class derives from a compiled one only where it is an exception, in the first version. (Not built: section 3.)
+1. A loaded class derives from a compiled one only where it is an exception, in the first version. (Built for 0.5, of all classes: loading.md, section 11.)
 2. A program with `threading` that loads modules is refused in 0.4, by an error that says so.
 3. `shvm` takes either collector, by `--gc`; the incremental one is the default on a PC (decided, 2026-12-25: the mini collector's pauses are too long), mini a board's.

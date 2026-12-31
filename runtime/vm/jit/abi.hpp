@@ -55,6 +55,7 @@ struct Fn {
     std::uint32_t captures;
     const void* wraps;
     const void* attrs;
+    const void* typed;
     bool loose;
 };
 

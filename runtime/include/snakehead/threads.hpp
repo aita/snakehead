@@ -319,12 +319,56 @@ public:
 }
 SNAKEHEAD_EXPORT namespace snakehead::threading {
 
+#if defined(SNAKEHEAD_VM_THREADS)
+// The register VM's threads, of which one runs at a time (runtime/vm/threads.inc): the others may during a wait. Null until
+// the program starts one. wait_begins: false where the calling thread is none of them, or is in a wait already.
+inline constinit bool (*wait_begins)() noexcept = nullptr;
+inline constinit void (*wait_ends)() noexcept = nullptr;
+inline constinit void (*turn_wanted)() noexcept = nullptr;   // (at a safe point: interrupt_turn)
+inline constinit bool (*in_wait)() noexcept = nullptr;
+inline constinit std::int64_t (*thread_here)() noexcept = nullptr;
+inline Int get_ident() { return Int(thread_here != nullptr ? thread_here() : std::int64_t{1}); }
+class Blocked {
+public:
+    Blocked() noexcept : waits_(wait_begins != nullptr && wait_begins()) {}
+    ~Blocked()
+    {
+        if (waits_)
+            wait_ends();
+    }
+    Blocked(const Blocked&) = delete;
+    Blocked& operator=(const Blocked&) = delete;
+
+private:
+    bool waits_;
+};
+// The program's code called from inside a wait: with the turn, from here to the end of the scope
+class Unblocked {
+public:
+    Unblocked() noexcept : waited_(in_wait != nullptr && in_wait())
+    {
+        if (waited_)
+            wait_ends();
+    }
+    ~Unblocked()
+    {
+        if (waited_)
+            wait_begins();
+    }
+    Unblocked(const Unblocked&) = delete;
+    Unblocked& operator=(const Unblocked&) = delete;
+
+private:
+    bool waited_;
+};
+#else
 struct Blocked {
     inline Blocked() noexcept {}
 };
 struct Unblocked {
     inline Unblocked() noexcept {}
 };
+#endif
 struct Aside {
     inline Aside() noexcept {}
 };

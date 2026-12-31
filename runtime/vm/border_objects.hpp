@@ -41,6 +41,16 @@ struct Hooks {
 };
 extern Hooks hooks;
 
+// For the classes of loaded modules that derive from the program's (derived.inc)
+bool has_extra(const Any& v, std::string_view name);   // whether v was given the attribute after its __init__
+Any* (*extras_from(const Descriptor* d))(Object* self);   // where the objects of the class d keep those
+Any clone_of(const Descriptor* d, const Object* o);   // o copied as an object of the class d (copy.copy)
+Any blank_of(const Descriptor* d);   // an object of the class (register_blank) that no __init__ ran on; None: none can be made
+// What the class d, or one above it, has for v.name: false, nothing
+bool member_from(const Descriptor* d, const Any& v, std::string_view name, Any& out);
+// x[0].name(x[1]..., the last nkw by the names kw), by its method there: false, it has none
+bool call_from(const Descriptor* d, std::string_view name, const Any* x, std::size_t n, const std::string_view* kw, std::size_t nkw, Any& out);
+
 // An iteration of the VM's over such an object goes on: the entry or the slot at i, and how many there are
 struct Shape {
     std::int64_t used;

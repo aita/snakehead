@@ -35,8 +35,8 @@ import sys as _sys
 import time as _clock
 from typing import ClassVar, Final, NamedTuple, overload
 
+# (what has a name of the runtime's)
 from snakehead.pragma import cpp
-from snakehead.types import u64
 
 __all__ = ["date", "datetime", "time", "timedelta", "timezone", "tzinfo", "MINYEAR", "MAXYEAR",
            "UTC", "IsoCalendarDate"]
@@ -254,32 +254,32 @@ def _scaled(n: int, x: float) -> int:
     if not _FIXED or not _math.isfinite(x):
         a, b = _ratio(x)
         return _divide_and_round(n * a, b)
-    # an int of 64 bits: the product of n and x's 53 bits in two halves
+    # an int of 64 bits: the product of n and x's 53 bits as high * 2**62 + low
     _check_span(float(n) * x)
     m, e = _math.frexp(_math.fabs(x))
-    f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
-    e -= 53
-    low = f * g
-    if e >= 0:
-        q = low << e if low != 0 else u64(0)
-    elif e <= -128:
-        q = u64(0)
+    f = int(m * 9007199254740992.0)
+    g = abs(n)
+    k = 53 - e
+    f0, f1, g0, g1 = f & 0x7FFFFFF, f >> 27, g & 0xFFFFFFFF, g >> 32
+    high, low = 0, f0 * g0
+    for part, shift in ((f1 * g0, 27), (f0 * g1, 32), (f1 * g1, 59)):
+        low += (part & ((1 << (62 - shift)) - 1)) << shift
+        high += (part >> (62 - shift)) + (low >> 62)
+        low &= 0x3FFFFFFFFFFFFFFF
+    if k <= 0:
+        q, up = low << min(-k, 62), False
+    elif k <= 62:
+        q, rest, half = (high << (62 - k)) | (low >> k), low & ((1 << k) - 1), 1 << (k - 1)
+        up = rest > half or (rest == half and q % 2 == 1)
+    elif k <= 122:
+        q, rest = high >> (k - 62), high & ((1 << (k - 62)) - 1)
+        half = 1 << (k - 63)
+        up = rest > half or (rest == half and (low > 0 or q % 2 == 1))
     else:
-        f0, f1, g0, g1 = f & 0xFFFFFFFF, f >> 32, g & 0xFFFFFFFF, g >> 32
-        middle = f1 * g0 + ((f0 * g0) >> 32)
-        high = f1 * g1 + (middle >> 32) + (((middle & 0xFFFFFFFF) + f0 * g1) >> 32)
-        k = -e
-        if k > 64:  # (of what falls off below, only whether there is any)
-            sticky = u64(1) if low != 0 else u64(0)
-            q, rest = high >> (k - 64), (high << (128 - k)) | sticky
-        elif k == 64:
-            q, rest = high, low
-        else:
-            q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
-        half = u64(1) << 63
-        if rest > half or (rest == half and (q & 1) == 1):
-            q += 1
-    return -int(q) if (n < 0) != (x < 0.0) else int(q)
+        q, up = 0, False
+    if up:
+        q += 1
+    return -q if (n < 0) != (x < 0.0) else q
 
 
 def _class_name(name: str) -> str:

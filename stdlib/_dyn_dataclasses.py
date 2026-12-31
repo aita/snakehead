@@ -12,6 +12,14 @@ constructor's TypeError; __replace__ is not asked.
 import copy
 
 
+def _found(x):
+    """The names and the options of the fields by turns, or None: also of a class of a loaded module that @dataclass
+    is on and that derives from the program's (_snakehead_data)"""
+    cls = x if isinstance(x, type) else type(x)
+    every = getattr(cls, "_snk_data_all", None)
+    return _dataclass_fields(x) if every is None else every(cls)
+
+
 class Field:
     def __init__(self, name, options):
         self.name = name
@@ -28,14 +36,14 @@ def _names(obj):
     """The names of the fields of an object of a dataclass, or None"""
     if isinstance(obj, type):
         return None
-    found = _dataclass_fields(obj)
+    found = _found(obj)
     return None if found is None else found[::2]
 
 
 def is_dataclass(obj):
     """Returns True if obj is a dataclass or an instance of a
     dataclass."""
-    return _dataclass_fields(obj) is not None
+    return _found(obj) is not None
 
 
 def fields(class_or_instance):
@@ -44,7 +52,7 @@ def fields(class_or_instance):
     Accepts a dataclass or an instance of one. Tuple elements are of
     type Field.
     """
-    found = _dataclass_fields(class_or_instance)
+    found = _found(class_or_instance)
     if found is None:
         raise TypeError("must be called with a dataclass type or instance")
     return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])

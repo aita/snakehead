@@ -43,34 +43,106 @@ import vm_jit_test
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "runtime" / "vm"))
+
+import system  # noqa: E402 (runtime/vm/system.py)
+
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", *(f"across_{n}.py" for n in ACROSS))
+STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
+DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
+
+# what tests/loading/plugins/derive_refused.py prints
+# What given_wrong.py prints: a dict that typed code holds takes no key and no value of another type
+GIVEN_WRONG = """\
+none
+module 'given_api' has no attribute 'unique' that a loaded module can use: it is generic and compares values of its T (Snakehead)
+none
+module 'given_api' has no attribute 'Box' that a loaded module can use: it is generic (Snakehead)
+value TypeError expected int, got str
+key TypeError expected str, got int
+list TypeError expected dict[str, int], got list
+none TypeError expected dict[str, int], got NoneType
+stock TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+stock key TypeError a dict[str, int] takes no int at a key that is a int (typed code holds it, whose hint gives the types in it)
+items TypeError a dict[str, Item] takes no int at a key that is a str (typed code holds it, whose hint gives the types in it)
+tags TypeError a dict[str, list[str]] takes no list at a key that is a str (typed code holds it, whose hint gives the types in it)
+update TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+setdefault TypeError a dict[str, int] takes no NoneType at a key that is a str (typed code holds it, whose hint gives the types in it)
+{'tea': 3} {} None {}
+append TypeError typed code made this list, list[str], of one of dynamic code, which a change would not reach (give the variable that hint, or give typed code list(...) of it)
+changed inside TypeError typed code changes this list, which it takes as list[str]: it would change a copy (give the variable that hint, or give typed code list(...) of it)
+kept TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+nested TypeError expected int, got str
+nested put TypeError a dict[str, int] takes no str at a key that is a str (typed code holds it, whose hint gives the types in it)
+nested read 1
+{'tea': 3} {'a': ['b']} {'a': 1} {}
+"""
+DERIVE_REFUSED = """\
+static: class C: 'unit' of the class 'Shape' cannot be overridden by a loaded module: it is a static or a class method there, and a method here
+field: class C: 'name' of the class 'Shape' cannot be overridden by a loaded module: it is an attribute there, and a method or a property here
+default: class C: 'label' of the class 'Shape' cannot be overridden by a loaded module: its parameter prefix has another default value there: write the same one
+data_repr: class C: '__repr__' of the class 'Labelled' cannot be overridden by a loaded module: @dataclass wrote the class's
+kind: class C: 'twice' of the class 'Shape' cannot be overridden by a loaded module: it is a property there, and a method here
+closed: class C: a loaded module cannot derive from the class 'derive_api.Closed': it is final
+value: class C: a loaded module cannot derive from the class 'derive_api.Point': it is a frozen dataclass, whose objects are values
+function: class C: its base is a 'function', no class
+library: class C: a loaded module cannot derive from the class 'decimal.Decimal': it is none of those
+loaded: class C: a loaded module cannot derive from the class 'derive_more.Outer' of another one, or beside another base: it has something that is not supported there yet
+none: the __init__ of the class 'Late' has not called super().__init__(): 'Shape' needs it
+read: super().area before super().__init__() has run: 'Shape' has no value of its own then
+give: expected Shape, got Late
+init: expected str, got int
+failed: the __init__ of the class 'Late' has not called super().__init__(): 'Shape' needs it
+result: expected float, got str
+attribute: expected str, got int
+""".splitlines()
+
+DATA_REFUSED = """\
+after: class After: @dataclass is not supported yet on a class that derives from 'Counted': it has a __post_init__
+var: class Var: @dataclass is not supported yet on a class that derives from 'Scaled': it has an InitVar
+frozen: class Frozen: a loaded module cannot derive from the class 'derive_data_api.Fixed': it is a frozen dataclass, whose objects are values
+order: non-default argument 'b' follows default argument 'tags'
+missing: the __init__ of the class 'missing.<locals>.Missing' has not called super().__init__(): 'Named' needs it
+""".splitlines()
+
+LINE_REFUSED = """\
+two: class C: two bases of the program's or the standard library's, 'Shape' and 'Unit', are not supported yet
+before: class C: its base 'Shape' is not supported before 'Mixin', a loaded module's class, yet: write that one first
+order: Cannot create a consistent method resolution order (MRO) for bases Outer, A
+""".splitlines()
+
+STRICT = """\
+same type ok
+names TypeError
+table TypeError
+hinted TypeError
+items TypeError
+['a', 'b'] {'a': 1} [1] [1]
+"""
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
-    "star": ("from api import *\n", "import *: what api defines is known when it is imported"),
-    "standard": ("import json\n", "import of json: a module that is loaded while the program runs has only these of the standard library: typing, "),
-    "standard_from": ("from os.path import join\n", "import of os.path: a module that is loaded"),
-    "files": ("def f(p):\n    with open(p) as g:\n        return g.read()\n", "import of io: a module that is loaded"),
+    "standard": ("import queue\n", "import of queue: a module that is loaded while the program runs cannot have it yet"),
     "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
                     "e is the exception of this except clause, and a variable of the same function too"),
-    "islice": ("import itertools\n\nprint(list(itertools.islice([1, 2], 1)))\n", "itertools.islice: a module that is loaded while the program runs cannot use it yet"),
-    "tee": ("from itertools import tee\n", "itertools.tee: a module that is loaded"),
-    "base": ("import api\n\n\nclass C(api.Base):\n    pass\n", "class C: its base is of a module that is imported while the program runs"),
+    "base_data": ("import api\nfrom dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass C(api.Base):\n    x: int = 0\n", "class C: @dataclass(frozen=True) is not supported yet"),
+    "base_new": ("import api\n\n\nclass C(api.Base):\n    def __new__(cls):\n        return None\n", "class C: __new__ is not supported yet"),
+    "base_super": ("import api\n\n\nclass C(api.Base):\n    def f(self):\n        return super()\n", "class C: super() without an attribute is not supported yet"),
 }
 # What a program compiled to C++ cannot be, that loads modules
 NOT_BUILT = {
     "threads": ("import importlib\nimport threading\n\nlock = threading.Lock()\nimportlib.import_module('x')\n", [],
                 "threads.py:1:1: error: a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread"),
-    "wraps": ("import sys\n\nsys.path.append('x')\n", ["--int", "64"], "wraps.py:3:1: error: importlib.import_module and sys.path load bytecode, whose int is Python's"),
+    "wraps": ("import sys\n\nsys.path.append('x')\n", ["--int", "32"], "wraps.py:3:1: error: importlib.import_module and sys.path load bytecode, whose ints have 64 bits at least: not with --int 32"),
     "mini": ("import importlib\n\nimportlib.import_module('x')\n", ["--gc", "mini"], "needs the incremental collector (not --gc mini)"),
     "modules": ("import importlib\n\nimportlib.import_module('x')\n", ["--modules"], "is not built as C++ modules yet (--no-modules)"),
 }
 # The programs of tests/cases whose code the check does not follow as modules, though nothing is wrong with it
-NOT_FOLLOWED = {"std_itertools_inline"}
+NOT_FOLLOWED = {"std_itertools"}
 # The program that imports one of them, and those whose output is another than CPython's
 IMPORTS = """import importlib
 import sys
@@ -100,9 +172,32 @@ NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y an
     "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
     "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",
     "union_many", "unpack_counted", "unpack_wide_loops", "value_optional_alias",
+    "generator_closed_at_collect", "io_dynamic", "io_dynamic_stored", "io_unnamed", "print_file_order",   # (closed by the collector, later)
+    "genexp_stop_consumer",
+    "list_asks_length",   # (list() does not ask an object's __len__)
+    "std_subprocess_types",   # (Popen[str](...))
+    "struct_size_unset",   # (what a class above has, before super().__init__())
+}
+# ... where an int has 64 bits (--int 64): ints past them, which print what the program compiled so prints (or a u64 past 2**63 - 1, an OverflowError)
+WRAPS = {
+    "aug_mult_wide", "bigint_exception_args", "bigint_ranges_of_values", "default_text_raises", "dict_pop_none", "dyn_dict_items", "dyn_int_of_bool",
+    "dynamic_any_at_one_place", "dynamic_class_constants", "dynamic_class_numbers", "dynamic_copy_shapes", "dynamic_error_texts",
+    "dynamic_expandtabs", "dynamic_from_number", "dynamic_frozenset_ints", "dynamic_hash_of_large", "dynamic_int_base", "dynamic_int_or_float",
+    "dynamic_islice_tee", "dynamic_json_raw_index", "dynamic_len_large", "dynamic_list_items_stored", "dynamic_loops_within_bounds",
+    "dynamic_math_floor", "dynamic_math_log", "dynamic_percent_plain", "dynamic_pickle_plain", "dynamic_pickle_plain_sizes", "dynamic_plain_keys",
+    "dynamic_pprint_formats", "dynamic_range_index", "dynamic_sort_plain", "dynamic_text_in_order", "element_errors", "enumerate_big_start",
+    "exception_text_raises", "field_counters", "field_counters_dynamic", "field_ranges_by_name", "field_ranges_computed_name", "fixed_abs_int",
+    "fixed_u64_past_int64", "format_spec_runtime", "fstring_counter_and_call", "generator_range_edge", "generic_optional", "hash_of_large",
+    "hash_secret", "hashes", "index_past_64_bits", "int_bit_count", "int_bits", "int_bytes_large", "int_constant_computed", "int_float_overflow",
+    "int_from_bytes", "int_large_products", "int_machine_ops", "int_negate_constants", "int_range_edge", "int_text_limit", "int_text_order",
+    "int_text_pieces", "int_wide", "list_joined_parts", "list_slice_parts", "loops_within_bounds", "machine_ints_large", "math_log_bigint",
+    "neg_of_big_part", "new_types", "number_space", "raising_operand_order", "raising_operations", "range_counter_division", "range_reversed_big",
+    "set_constants_shared", "set_text", "shift_past_memory", "std_datetime", "std_deepcopy_fields", "std_hashlib", "std_ipaddress", "std_math_prod",
+    "std_random", "std_struct_dynamic", "std_struct_layouts", "std_struct_objects", "storage_given_back", "value_classes"
 }
 # ... in a program compiled to C++ alone: a tuple in an exception's args is a copy there, and its repr ends a cycle a turn later
-NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles"}
+NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles",
+                         "gc_freeze"}   # (gc.freeze() of a loaded module freezes nothing there)
 # A module whose function victim(x) is given other code: whole images that lie
 LIES = """import math
 
@@ -261,6 +356,7 @@ class Suite:
         # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
         self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "SNAKEHEAD_HASH_SEED": "0", "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
         self.failures = 0
+        self.wraps = False   # (--int 64)
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
         self.stress = False
         self.slow = False   # (a collection at every safe point)
@@ -276,12 +372,28 @@ class Suite:
                 self.programs[name] = [str(self.shvm), str(image)]
             else:
                 # (a build directory for all of them: it has the VM's objects)
-                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, capture_output=True, text=True,
-                                   encoding="utf-8", timeout=1200)
+                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
+                                   capture_output=True, text=True, encoding="utf-8", timeout=1200)
                 self.programs[name] = r.stdout.splitlines()[-1:]
             if r.returncode != 0:
                 sys.exit(f"the program {name} does not compile:\n{r.stdout[-3000:]}{r.stderr[-6000:]}")
         return self.programs[name]
+
+    def made_files(self) -> None:
+        """What the compiler makes for the VM in a program: the same as runtime/vm's scripts make for shvm."""
+        program = Path(self.program(HERE, "derive_app", "derive.build")[0])
+        scripts = self.out / "scripts"
+        scripts.mkdir()
+        for script in system.write(scripts):
+            if script.read_bytes() != (program.parent / script.name).read_bytes():
+                self.fail(f"{script.name}: compiler/ocaml/src/driver/vm_system.ml does not write what runtime/vm/system.py does")
+        cache = Path(os.environ.get("SNAKEHEAD_CACHE_DIR") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "snakehead")
+        made = sorted((cache / "stencils").glob("*/jit_stencils.h"), key=lambda f: f.stat().st_mtime)
+        if made and shutil.which("clang++") is not None:
+            r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "jit" / "build_stencils.py"), "-o", str(scripts / "jit_stencils.h"), "--gc", "incremental", "--border"],
+                               capture_output=True, text=True, timeout=300)
+            if r.returncode == 0 and (scripts / "jit_stencils.h").read_bytes() != made[-1].read_bytes():
+                self.fail("jit_stencils.h: compiler/ocaml/src/driver/stencils.ml does not make what runtime/vm/jit/build_stencils.py does")
 
     def fail(self, what: str, detail: str = "") -> None:
         self.failures += 1
@@ -325,7 +437,10 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions")),
+                                    ("open_all_app", "open_all.build", ["open_bare", "open_hinted"])]:
+            if self.wraps and name == "std_app":   # (it imports decimal, which needs ints of any size)
+                continue
             w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
@@ -334,6 +449,30 @@ class Suite:
             g = subprocess.run([*self.program(HERE, "steps", "steps.build"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (g.returncode, g.stdout) != (0, STEPS):
                 self.fail("steps.py", f"wanted:\n{STEPS}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        g = subprocess.run([*self.program(HERE, "given_app", "given.build"), str(images), "wrong"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
+        if (g.returncode, g.stdout) != (0, GIVEN_WRONG):
+            self.fail("given_app.py wrong", f"wanted:\n{GIVEN_WRONG}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # the program's containers keep their types, a hint or none
+        g = subprocess.run([*self.program(HERE, "strict_app", "strict.build"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        if (g.returncode, g.stdout) != (0, STRICT):
+            self.fail("strict_app.py", f"wanted:\n{STRICT}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # a class of a module that derives from the program's: what it cannot have
+        for name, refused in (*(() if self.wraps else (("derive_refused", DERIVE_REFUSED),)), ("derive_data_refused", DATA_REFUSED), ("derive_line_refused", LINE_REFUSED)):
+            g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            for says in refused:
+                self.expect(name, g.stdout + g.stderr, says)
+        # an import of every name that would give a built-in another value
+        (self.out / "star_taken.py").write_text("from os import *\n\n\ndef main():\n    print(open)\n", encoding="utf-8")
+        self.module(self.out / "star_taken.py", images / "star_taken.shbc")
+        g = subprocess.run([*self.program(HERE, "derive_app", "derive.build"), str(images), "star_taken"], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        self.expect("star_taken", g.stdout + g.stderr, "ImportError: from os import *: it gives 'open' another value, a built-in or a name that this module has bound before")
+        # the standard modules that the program refuses (std.build), and those that it would have to import itself
+        for name, says in [("std_refused", "ImportError the program does not let the modules that it loads import 'xml' (refuse= in its snakehead.build)"),
+                           ("std_library", "ModuleNotFoundError No module named 'bz2' (it needs a C library: a program that imports it itself gives it to the modules that it loads)")]:
+            if self.wraps:
+                break
+            g = subprocess.run([*self.program(HERE, "std_app", "std.build"), str(images), name], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            self.expect(name, g.stdout, says)
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "
@@ -398,7 +537,7 @@ class Suite:
             "instructions": (good[:end] + b"\0\0\0\0" + good[end + 4:], "it is made for another set of instructions"),
             "program": ((self.out / "caller" / "caller.shbc").read_bytes(), "it is a program, not a module"),
             "text": (b"print('hello')\n", "it is no image (it has no SHBC header)"),
-            "short": (good[: len(good) // 2], "the image is truncated"),
+            "short": (good[: end + 8], "the image is truncated"),
             "types": (bytes(code), "hello.cube, instruction 0 (ADDF): register 0 holds an Any, not a float"),
         }
         for what, (data, says) in damaged.items():
@@ -446,6 +585,9 @@ class Suite:
         (d / "imports.py").write_text(IMPORTS, encoding="utf-8")
         run = self.program(d, "imports")
 
+        if self.wraps:
+            images = [i for i in images if i.stem not in WRAPS]
+
         def one(image: Path) -> str:
             f = ROOT / "tests" / "cases" / f"{image.stem}.py"
             want = subprocess.run([sys.executable, "-B", str(d / "imports.py"), str(f.parent), f.stem], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL,
@@ -457,19 +599,23 @@ class Suite:
                 return "slow" if self.slow else "  it does not end"
             if want.returncode == got.returncode and want.stdout == got.stdout:
                 return ""
+            if "(it needs a C library: " in got.stderr:
+                return "library"
             w, g = want.stdout.splitlines(), got.stdout.splitlines()
             at = next((i for i, (a, b) in enumerate(zip(w, g)) if a != b), min(len(w), len(g)))
             return f"  line {at + 1}\n  CPython ({want.returncode}): {''.join(w[at:at + 1])}\n  here ({got.returncode}):    {''.join(g[at:at + 1])}\n{got.stderr[-600:]}"
-        same = slow = 0
+        same = slow = library = 0
         with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
             for image, why in zip(images, ex.map(one, images)):
                 if not why:
                     same += 1
                 elif why == "slow":
                     slow += 1
+                elif why == "library":
+                    library += 1
                 elif image.stem not in NOT_THE_SAME and not (self.compiled is not None and image.stem in NOT_THE_SAME_COMPILED):
                     self.fail(f"tests/cases/{image.stem}.py, imported", why)
-        print(f"imported, as CPython: {same} of {len(images)}" + (f", {slow} not done in two minutes" if slow else ""))
+        print(f"imported, as CPython: {same} of {len(images)}" + (f", {library} that need a C library" if library else "") + (f", {slow} not done in two minutes" if slow else ""))
 
     # -- the JIT ----------------------------------------------------------------------------------
 
@@ -633,6 +779,7 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--corpus", type=int, default=6)
     ap.add_argument("--compiled", action="store_true", help="the programs that load are compiled to C++ (docs/design/vm-in-programs.md)")
+    ap.add_argument("--int", choices=["64"], help="with --compiled: an int of so many bits, which wraps; what prints another value is listed (WRAPS)")
     ap.add_argument("--release", action="store_true", help="with --compiled: in the release profile")
     ap.add_argument("--stress", action="store_true", help="with --compiled: a whole collection at every safe point, and freed cells poisoned")
     ap.add_argument("--gc", choices=["mini", "checked"], help="the collector (default: the one that shvm has by itself); checked: the incremental collector, at work at every safe point, each mark "
@@ -653,13 +800,16 @@ def main() -> int:
         s = Suite(a.snakehead.resolve(), shvm.resolve(), Path(tmp).resolve())
         s.slow = a.stress or a.gc == "checked"
         if a.compiled:
-            s.compiled = ["--release"] if a.release else []
+            s.compiled = (["--release"] if a.release else []) + (["--int", a.int] if a.int else [])
+            s.wraps = a.int is not None
             s.stress = a.stress
             if a.stress:
                 os.environ["SNAKEHEAD_CLANG_FLAGS"] = os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_GC_STRESS=1 -DSNAKEHEAD_GC_POISON=1"
         s.caller()
         s.compare()
-        if not s.slow and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
+        if a.compiled:
+            s.made_files()
+        if not s.slow and a.int is None and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
             s.loops()
         s.refusals()
         s.lies()

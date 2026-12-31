@@ -138,14 +138,21 @@ let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
     make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out
       (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
+(* What a program that loads modules has for them beside its own (Vmgen.beside) *)
+let give_beside project =
+  if !Semantic.Front.loads then begin
+    let names, refused = Driver.Exports.beside project in
+    Vmgen.beside := { image = Driver.Standard.image (); names; refused }
+  end
+
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
    [program]: [file]'s program, read back from its HIR's JSON. *)
 let compile_file ?program ~(project : Semantic.Project.t) file =
-  let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
-  if !Syntax.Threads.on then failwith "import of threading: the register VM runs one thread";
+  let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; Vmgen.offer := Driver.Exports.offer; p in
   ignore (Opt.run ~vm:true p);
-  let image = Vmgen.compile p in
+  give_beside project;
+  let image = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
     | calls ->
@@ -230,16 +237,54 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
       else None);
   Semantic.Dynamic.forced := List.map snd files;
   (* (build(register=...) is the program's: what it exports is known when it runs) *)
-  match Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root with
-  | p ->
-    if !Syntax.Threads.on then failwith "import of threading: the register VM runs one thread";
+  (* (a class whose second form does not compile has none; and an error anywhere else may be of what they change there) *)
+  let compile () = let p = Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root in
     ignore (Opt.run ~vm:true p);
-    (match Vmgen.compile_loaded ~name p with
-     | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
-     | image ->
+    Vmgen.compile_loaded ~name p in
+  let rec go () =
+    let again (l : Syntax.Ast.loc) e =
+      let at = !Syntax.Diag.file in
+      let same f = f = at || within dir (Filename.basename f) = at || Filename.basename f = Filename.basename at in
+      match List.filter (fun (f, _, first, last) -> same f && Syntax.Ast.in_second_form l && first <= l.line && l.line <= last) !Syntax.Loaded.twins with
+      | (f, c, _, _) :: _ -> Hashtbl.replace Syntax.Loaded.without (f, c) (); go ()
+      | [] when !Syntax.Loaded.twins <> [] ->
+        List.iter (fun (f, _, _, _) -> Hashtbl.replace Syntax.Loaded.without (f, "") ()) !Syntax.Loaded.twins;
+        Syntax.Loaded.twins := [];
+        go ()
+      | [] -> raise e in
+    match compile () with
+    | exception (Syntax.Diag.Error (l, _) as e) -> again l e
+    | exception (Vmgen.Unsupported (l, _) as e) -> again l e
+    | image -> image in
+  match go () with
+  | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
+  | image ->
        let out = match out with Some o -> o | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
-       print_endline out)
+       print_endline out
+
+(* `snakehead vm --standard`: the image of the standard modules that a program gives those that it loads (Semantic.Given_std).
+   Driver.Standard runs this, once for each version. *)
+let vm_standard ~out =
+  let root = "<standard>.py" in
+  let text steps = "# snakehead: dynamic\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.(text (alone ())) in
+  Syntax.Diag.warning_view := (fun _ -> None);
+  (* (loaded once for what its classes have: Driver.Adapters, and for the iterators that it takes) *)
+  let load steps adapters =
+    let text = text steps in
+    let own = if adapters = [] then text else text ^ Driver.Exports.derivable adapters in
+    let made = (root, own) :: List.map (fun (m : Driver.Adapters.made) -> (m.path, m.text)) adapters in
+    let trees = List.map (fun (path, text) -> Syntax.Diag.file := path; (path, (text, Syntax.Parse.module_ text))) made in
+    Semantic.Front.given := (fun path -> List.assoc_opt path trees);
+    Semantic.Front.made_modules := List.map (fun (m : Driver.Adapters.made) -> (m.name, m.path)) adapters;
+    Semantic.Front.load_program ~project:Semantic.Project.empty root in
+  ignore (load "" []);
+  let steps = Driver.Exports.steps (Semantic.Given_std.alone ()) in
+  let p = Driver.Exports.with_adapters (Driver.Exports.classes (Semantic.Given_std.alone ())) (load steps) in
+  ignore (Opt.run ~vm:true p);
+  match Vmgen.compile_standard p with
+  | exception Vmgen.Unsupported (l, msg) -> report_unsupported root l msg; exit 1
+  | image -> Out_channel.with_open_bin out (fun oc -> output_string oc image)
 
 let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
   Vmgen.for_board := uses <> None;

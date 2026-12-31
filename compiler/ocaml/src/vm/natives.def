@@ -228,11 +228,23 @@ heap.shared_collections = snakehead::heap::shared_collections
 heap.unfreeze = snakehead::heap::unfreeze
 heap.used_bytes = snakehead::heap::used_bytes
 id
+import.above = snakehead::loading::above
+import.above_call = snakehead::loading::above_call
+import.derivable = snakehead::loading::derivable
+import.derive = snakehead::loading::derive
 import.first = snakehead::loading::import_first
 import.from = snakehead::loading::import_from
+import.keep = snakehead::loading::keep
 import.module = snakehead::loading::import_module
+import.over = snakehead::loading::over
+import.over_value = snakehead::loading::over_value
 import.path = snakehead::loading::search_path
+import.plain_repr = snakehead::loading::plain_repr
+import.provide = snakehead::loading::provide
 import.refused = snakehead::loading::refused
+import.same = snakehead::loading::same
+import.star = snakehead::loading::star
+import.star_has = snakehead::loading::star_has
 int.bit_count = snakehead::int_bit_count
 int.bit_length = snakehead::int_bit_length
 int.from_bytes = snakehead::int_from_bytes
@@ -578,6 +590,22 @@ tdesc.qualname = snakehead::type_attr_qualname
 tdesc.repr = snakehead::type_repr
 tdesc.sub = snakehead::is_subtype
 third_party_notices
+threading.at_end = snakehead::threading::at_end
+threading.claim
+threading.claim_now
+threading.get_ident = snakehead::threading::get_ident
+threading.import_begin = snakehead::threading::import_begin
+threading.import_end = snakehead::threading::import_end
+threading.lock_acquire = snakehead::threading::lock_acquire
+threading.lock_locked = snakehead::threading::lock_locked
+threading.lock_release = snakehead::threading::lock_release
+threading.lock_restore = snakehead::threading::lock_restore
+threading.thread_done = snakehead::threading::thread_done
+threading.thread_join = snakehead::threading::thread_join
+threading.thread_start = snakehead::threading::thread_start
+threading.unclaim
+threading.unclaim_now
+threading.usable_cores = snakehead::threading::usable_cores
 time.local_name = snakehead::time::local_name_of
 time.local_offset = snakehead::time::local_offset
 time.perf_counter = snakehead::time::perf_counter

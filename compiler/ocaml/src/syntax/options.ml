@@ -37,6 +37,7 @@ let table =
       [ valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ]); flag Of_module ("no-" ^ k.name ^ "-warnings") ]) Diag.kinds
   @ [
     valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int=...";
+    valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open_exports=True";
     flag Meaning "no-bigint" ~key:"int=\"native\"";
     valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true;   (* (always: a test's) *)
     valued Build "gc" (One [ "mini"; "incremental"; "default" ]);
@@ -348,6 +349,7 @@ let compiled_with o = match subject o with
 
 (* The options of a module as it is read: the errors in them; its warnings' levels, for a module of the program's own; and
    of an imported one ([main] false) what it demands of the program. [file]: as errors name it. *)
+let of_loaded = ref false   (* `snakehead vm --module` *)
 let note ~file ~own ~main src =
   let words, others = comments src in
   if own then List.iter (fun (loc, why) -> Diag.remark ~file loc why) others;
@@ -358,6 +360,8 @@ let note ~file ~own ~main src =
        | _ -> ());
       if w.option.scope = Meaning && not main && not (met w.option w.value) then
         let word = shown w.option.name w.value in
+        if !of_loaded && subject w.option = "int" then
+          Diag.error w.loc "a module that programs load has the int of the program that loads it, and its image is one for all of them: leave %s out" word;
         Diag.error w.loc "this module is written for %s, and the program is compiled with %s: write `%s %s` in its main file too, or give --%s"
           word (compiled_with w.option) marker word word) words;
   (* (of a module that is not the program's own, what it says of the warnings does not count) *)

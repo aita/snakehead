@@ -102,9 +102,8 @@ let refuse ~file ~kind name why =
 let image ~kind ~(project : Semantic.Project.t) file =
   if not !Syntax.Int_mode.bigint then
     failwith (Printf.sprintf "%s runs on the register VM, which has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) is of programs compiled to C++" (noun kind));
-  let p = Semantic.Front.load_program ~project file in
-  if !Syntax.Threads.on then
-    refuse ~file ~kind "threading" (Printf.sprintf "%s runs on the register VM, which has one thread");
+  let p, settable = Driver.Exports.load_vm ~project file in
+  Vmgen.settable := settable; Vmgen.offer := Driver.Exports.offer;
   (* (the standard library's own functions of the system are natives of the VM: runtime/vm/system.py) *)
   (match List.filter (fun (m : Semantic.Ffi.cmod) -> Semantic.Stdmods.build_file m.mname = None) (Semantic.Ffi.used ()) with
    | m :: _ -> refuse ~file ~kind m.mname (Printf.sprintf "%s runs on the register VM, which has no snakehead.ffi")
@@ -114,6 +113,7 @@ let image ~kind ~(project : Semantic.Project.t) file =
   if project.main <> None then host "build(main=...)";
   if project.runner <> None then host "build(runner=...)";
   ignore (Opt.run ~vm:true p);
+  Vm_cmd.give_beside project;
   match Vmgen.compile p with
   | exception Vmgen.Unsupported (l, msg) ->
     raise (Syntax.Diag.Error (l, Printf.sprintf "not supported by the VM yet, which %s runs on: %s" (noun kind) msg))

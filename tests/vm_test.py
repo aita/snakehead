@@ -134,6 +134,119 @@ def frames(err: str) -> list[tuple[str, str, str]]:
     return [(Path(f).name, line, function) for f, line, function in re.findall(r'^\s*File "([^"]*)", line (\d+), in (.*)$', err, flags=re.M)]
 
 
+# Threads that take turns (runtime/vm/threads.inc). One that only computes lets the others go on; more of them than there are
+# cores, each deep in calls when it gives up its turn, find their registers again; what they drop is collected meanwhile.
+TURNS = """import threading
+import time
+
+stop = [False]
+ends: list[int] = []
+lock = threading.Lock()
+
+
+def spin() -> None:
+    n = 0
+    while not stop[0]:
+        n += 1
+
+
+def deep(n: int, k: int) -> int:
+    kept = [n, k]
+    if n == 0:
+        for _ in range(3000):
+            kept.append(len(str(kept[0])))
+        return k
+    r = deep(n - 1, k)
+    return r + kept[0] - n + kept[1] - k
+
+
+def many(k: int) -> None:
+    for _ in range(3):
+        if deep(200 + k, k) != k:
+            raise RuntimeError("another thread's registers")
+    with lock:
+        ends.append(k)
+
+
+one = threading.Thread(target=spin)
+one.start()
+time.sleep(0.01)
+stop[0] = True
+one.join()
+threads = [threading.Thread(target=many, args=(k,)) for k in range(40)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(sorted(ends) == list(range(40)))
+"""
+# (the main thread waits where the Ctrl+C finds it: in a join, a lock, a sleep, or at the program's end)
+INTERRUPTED = """import sys
+import threading
+import time
+
+gate = threading.Lock()
+gate.acquire()
+t = threading.Thread(target=lambda: time.sleep(5))
+t.start()
+print("ready", flush=True)
+try:
+    if WAIT == "join":
+        t.join()
+    elif WAIT == "lock":
+        gate.acquire()
+    elif WAIT == "sleep":
+        time.sleep(5)
+except KeyboardInterrupt:
+    print("interrupted")
+    sys.stdout.flush()
+"""
+
+
+def have_threads(shvm: Path) -> bool:
+    return b"threading.lock_acquire" in shvm.read_bytes()
+
+
+def threads_check(snakehead: Path, shvm: Path, env: dict[str, str], out: Path) -> int:
+    """The threads of the VM: their turns, and Ctrl+C in each wait of the main one."""
+    if not have_threads(shvm):
+        return 0
+    failures = 0
+
+    def image(name: str, text: str) -> Path:
+        (out / f"{name}.py").write_text(text, encoding="utf-8")
+        subprocess.run([str(snakehead), "vm", f"{name}.py"], cwd=out, env=env, check=True, capture_output=True, timeout=120)
+        return out / f"{name}.shbc"
+    r = subprocess.run([str(shvm), str(image("turns", TURNS))], capture_output=True, text=True, env=env, timeout=120)
+    if (r.returncode, r.stdout, r.stderr) != (0, "True\n", ""):
+        failures += 1
+        print(f"FAIL threads' turns: exit status {r.returncode}, {r.stdout!r} {r.stderr[-500:]!r}")
+    else:
+        print("ok   threads' turns")
+    for wait in () if os.name == "nt" else ("join", "lock", "sleep", "end"):
+        p = subprocess.Popen([str(shvm), str(image(f"interrupted_{wait}", INTERRUPTED.replace("WAIT", repr(wait))))], stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True, env=env)
+        assert p.stdout is not None
+        p.stdout.readline()
+        time.sleep(0.2)
+        began = time.monotonic()
+        p.send_signal(signal.SIGINT)
+        if wait != "end":   # (then the program's end waits for the other thread: a second Ctrl+C ends that)
+            said = p.stdout.readline()
+            time.sleep(0.2)
+            p.send_signal(signal.SIGINT)
+        else:
+            said = "interrupted\n"
+        stdout, stderr = p.communicate(timeout=60)
+        took = time.monotonic() - began
+        if said != "interrupted\n" or "Exception ignored while joining a thread" not in stderr or p.returncode != 0 or took > 3:
+            failures += 1
+            print(f"FAIL Ctrl+C in a thread's {wait}: exit status {p.returncode} after {took:.1f} s, {said!r} {stdout!r} {stderr[-500:]!r}")
+        else:
+            print(f"ok   Ctrl+C in a thread's {wait}")
+    return failures
+
+
 def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None) -> int:
     """The programs of corpus_test (tests/cases, tests/corpus, the module programs, packages and
     import cycles, the reports, the inferred and the VM's own cases; not the host programs,
@@ -160,6 +273,9 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
                            timeout=300, cwd=src.parent)
         if c.returncode != 0:
             return 1, 0, 0, said
+        # (the mini collector's VM has no threads)
+        if not have_threads(shvm) and b"threading.lock_acquire" in image.read_bytes():
+            return 0, 0, 0, said
         # (a program's `# env:` line: CPython runs with those variables, as corpus_test's; the VM
         # runs every job at its submit, which SNAKEHEAD_MAX_WORKERS=0 asks CPython's to)
         run_env = {**env, **program_env(build)}
@@ -720,6 +836,7 @@ def main() -> int:
         if not args.device:
             failures += one_program_check(args.snakehead.resolve(), out)
         failures += raising_check(args.snakehead.resolve(), shvm, out)
+        failures += threads_check(args.snakehead.resolve(), shvm, env, out)
         if not args.device:
             failures += interrupted_check(args.snakehead.resolve(), shvm, out)
         failures += twins()

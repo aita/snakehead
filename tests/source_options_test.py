@@ -233,10 +233,10 @@ def others(snakehead: Path, tmp: Path) -> list[str]:
     wrong = []
     (d / "small.py").write_text("# snakehead: int=64\nprint(1)\n", encoding="utf-8")
     (d / "main.py").write_text("print(1)\n", encoding="utf-8")
-    for argv in (["vm", "small.py"], ["vm", "--module", "small.py"]):
+    for argv, says in ((["vm", "small.py"], "the register VM has Python's int only"), (["vm", "--module", "small.py"], "a module that programs load has the int of the program that loads it")):
         r = run(snakehead, *argv, cwd=d)
-        if r.returncode == 0 or "the register VM has Python's int only" not in r.stderr:
-            wrong.append(f"{' '.join(argv)}: expected the VM's refusal, got (exit {r.returncode})\n{r.stderr}")
+        if r.returncode == 0 or says not in r.stderr:
+            wrong.append(f"{' '.join(argv)}: expected {says!r}, got (exit {r.returncode})\n{r.stderr}")
     # a module that is compiled alone has its warnings' levels, by the comment too; the REPL has no warnings
     text = "def r(n: int) -> int:\n    return 0 if n == 0 else r(n - 1)\n"
     (d / "alone.py").write_text(text, encoding="utf-8")

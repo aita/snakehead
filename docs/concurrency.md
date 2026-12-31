@@ -9,7 +9,9 @@
 | `InterpreterPoolExecutor` | jobs: each has its own heap, and gets copies |
 | `async def`, `await` | only with a C++ host that runs the coroutines; there is no `asyncio` |
 
-The register VM runs one thread: it has no `threading` and no pool.
+On the register VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) threads take turns, as with CPython's global lock: one computes
+at a time, and the others go on while it waits for a lock, a file, a process or a sleep. A program that is to use several cores is compiled to
+C++. WebAssembly, the boards, a VM built with `--gc mini` and the prompt have no threads.
 
 <!-- from: examples/pool.py -->
 ```python

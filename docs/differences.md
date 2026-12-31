@@ -116,8 +116,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
   runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
   loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
-  (`m.f = g` is an `AttributeError`; its variables are; in a program compiled to C++ a loaded module cannot set one of the program's), and it has standard modules of its own: `isinstance(x, defaultdict)` is
-  False there for one that the program made (`tests/loading`). The `ImportError` of an import that fails has
+  (`m.f = g` is an `AttributeError`; its variables are), and a few standard modules are its own: `isinstance(x, defaultdict)` is
+  False there for one that the program made (`tests/loading`), as is `isinstance` of a class of the library's of which the program does not import the module itself.
+  The library is found before `sys.path`: a file there of a standard module's name does not hide it. The `ImportError` of an import that fails has
   no `name` and no `path` (no exception has: `e.name` is an `AttributeError`). **Its hints are not checked**, neither when it is compiled nor
   at a call, as in CPython; the program's own are.
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
@@ -469,7 +470,7 @@ is an error when it is typed, and nothing of that chunk runs:
 - `class` inside an `if` or another block is not supported.
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
   language, or what dynamic code can hold (a Flag's value in a variable, "Not yet" below).
-- `import threading` is refused, and a module that imports it: the register VM runs one thread.
+- `import threading` is refused, and a module that imports it: the prompt has no threads yet.
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
 - A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
   `TypeError`, and an int given for a `float` becomes one. Hints of containers and functions

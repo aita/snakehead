@@ -37,9 +37,25 @@ def views() -> None:
     (p, q), (r, s) = d.items()
     print(a, b, x, y, p, q, r, s)
     seen = d.values()
-    print([v + 1 for v in seen])
+    print([v + 1 for v in seen], len(seen))
+
+
+def changed() -> None:
+    d: dict[float, int] = {1.0: 1, 2.0: 2}
+    try:
+        for k in d:
+            d[k + 10] = 1
+    except RuntimeError as e:
+        print(e)
+    try:
+        for k in reversed(d.keys()):
+            print(k)
+            d[k + 100] = 1
+    except RuntimeError as e:
+        print(e)
 
 
 tuples()
 protocols()
 views()
+changed()

@@ -402,10 +402,14 @@ let eq_root (c : cls) =
 (* [c] and the classes below it. *)
 let rec subtree (c : cls) = c :: List.concat_map subtree (generic_of c).subclasses
 
+(* Whether [c] is an adapter (Driver.Adapters) of a dataclass with an __eq__ that overrides the generated eq_ above *)
+let replaces_gen_eq (c : cls) =
+  Class_consts.is_adapter c.cmod && Option.fold ~none:false ~some:has_gen_eq c.base && List.exists (fun m -> m.mname = "__eq__") c.methods
+
 (* Whether == on a dataclass's static type compares as CPython: no class below it has an
    __eq__ written there, which the generated eq_ would not dispatch to. *)
 let dc_eq_dispatches (c : cls) =
-  List.for_all (fun (s : cls) -> s == generic_of c || not (List.exists (fun m -> m.mname = "__eq__") s.methods)) (subtree c)
+  List.for_all (fun (s : cls) -> s == generic_of c || replaces_gen_eq s || not (List.exists (fun m -> m.mname = "__eq__") s.methods)) (subtree c)
 
 (* A union == compares as CPython does: members apart, or those that py_eq compares *)
 let union_eq_ok ts = members_apart (less_met ts)

@@ -19,6 +19,9 @@ let copied k l = if l = no_loc then l else { l with col = l.col + (k * copy_colu
 (* (the copies of a loop that is written twice, Typed_loops: above any other's number. What is told of the program,
    a warning, is told of the loop itself) *)
 let loop_copies = 9000
+(* (the second form of a class of a loaded module, Loaded.moved: no warning either) *)
+let second_forms = 7000
+let in_second_form l = l.col >= second_forms * copy_columns
 let in_loop_copy l = l.col >= loop_copies * copy_columns
 (* The numbers of a function's copies for the constants its calls pass (Semantic.Const_params): apart, for copies inside
    one add theirs. Which of them [l] is in, 0 for none; a loop's copy in one is in it too *)

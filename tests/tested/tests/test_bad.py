@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-import json
+import queue
 
 
 def test_x():
-    assert json.loads("1") == 1
+    assert queue.Queue().empty()

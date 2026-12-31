@@ -1855,7 +1855,7 @@ struct Method {
 // A dataclass's field, and the generated methods it takes part in; which of them the class has.
 struct DataField {
     const char* name;
-    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash; 8: a parameter of __init__, 16: by keyword alone
+    std::uint8_t in;   // DataMethod's: repr, eq (the order methods' too), hash; 8: a parameter of __init__, 16: by keyword alone, 32: with a default
 };
 enum DataMethod : std::uint8_t { data_repr = 1, data_eq = 2, data_hash = 4, data_order = 8,
                                  data_tuple_bit = 16, data_frozen = 32, no_dict = 64, data_class = 128 };   // (order: over the fields of eq; the last four: a NamedTuple, a frozen dataclass, any class whose objects have slots alone, a dataclass)
@@ -1967,8 +1967,16 @@ Any blank_object()
     else
         return Any();
 }
+// What makes one, of a class that a loaded module's may derive from (Driver.Adapters)
+bool register_blank(const Descriptor* type, Any (*blank)());
+Any blank_registered(const Descriptor* type);   // (None: of another class)
 // Whether an argument was omitted: its parameter's default is taken.
 bool missing(const Any& a);
+Any eval_many(Op op, std::string_view name, const Any* x, std::size_t n);
+// The arguments a of a call of a function that is compiled once for each type that an Iterable[T] or a Sequence[T] of its parameters
+// may have: which of them takes the arguments, as they are in `given`. read: 'I' or 'S' for such a parameter, '.' for another;
+// forms: n letters for each def, the type that it takes there: 'l' a list, 't' a tuple, 'i' an iterator.
+int read_variant(const Any* a, Any* given, int n, std::string_view read, std::string_view forms);
 // What a table's function cannot do yet: the TypeError "... does not run on the C++ path yet".
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void not_supported(const char* what);
 // Dynamic code changing (`what`: "append()") the list read from a typed object's field: a TypeError.
@@ -2030,15 +2038,6 @@ template <class Sig>
 const Descriptor FnBox<Sig>::descriptor{"function", nullptr, &FnBox<Sig>::gc_type, "builtins", 0, Kind::Function,
                                         DescFlags::dyn_function, object_offset_of<FnBox<Sig>>};
 
-// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
-// type dynamic code does not pass yet)
-template <class Sig>
-Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
-{
-    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
-    return Any::of_object(&FnBox<Sig>::descriptor, b);
-}
-
 #if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
 bool is_callable(const Any& a);
 template <class R, class... A>
@@ -2049,6 +2048,29 @@ struct AnyCallable {
     R operator()(A... a) const { return how(f, a...); }
     void trace_fields(Tracer& t) const { trace(t, f); }
 };
+// The function of dynamic code's that a Callable calls so (to_callable), or null
+template <class R, class... A>
+const Any* called_by(const fn<R(A...)>& f)
+{
+    using Impl = FnImpl<AnyCallable<R, A...>, R, A...>;
+    return f.object() != nullptr && f.object()->type == &Impl::gc_type ? &static_cast<const Impl*>(f.object())->f.f : nullptr;
+}
+#endif
+
+// f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
+// type dynamic code does not pass yet)
+template <class Sig>
+Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
+{
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (const Any* const own = called_by(f); own != nullptr)   // (it comes back as itself)
+        return *own;
+#endif
+    FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
+    return Any::of_object(&FnBox<Sig>::descriptor, b);
+}
+
+#if defined(SNAKEHEAD_VM_BORDER)
 // An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
 // calls it as dynamic code does (how: the arguments boxed, the result converted)
 template <class R, class... A>
@@ -2239,6 +2261,45 @@ SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
     return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(static_cast<DynIterator*>(a.object()))->it);
 }
 Any iterator_of(const Any& v);   // iter(v)
+
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules)
+Any steps_over(const Any& v);                  // iter(v), of any iterable, for step_iterator
+bool step_iterator(const Any& it, Any& out);   // its next value; false: it has none, or raised
+// What a loaded module gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
+template <class T>
+struct AnySteps final : Iterator<T> {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any it;
+    T (*as)(const Any& x);
+    AnySteps(const Any& i, T (*f)(const Any& x)) : it(stored_new(this, i)), as(f) {}
+    bool closes() const override { return false; }
+    bool next(T& out) override
+    {
+        Any x;
+        if (this->state == -1 || !step_iterator(it, x)) {
+            this->state = -1;
+            return false;
+        }
+        out = stored(this, as(x));
+        return !raised();
+    }
+    void trace_fields(Tracer& t) const { trace(t, it); }
+};
+template <class T>
+const GcType AnySteps<T>::gc_type = heap_type<AnySteps<T>>();
+template <class T>
+const Descriptor AnySteps<T>::descriptor{"iterator", nullptr, &AnySteps<T>::gc_type, "builtins", 0, Kind::Class, 0, object_offset_of<AnySteps<T>>};
+template <class T>
+Iterator<T>* to_steps(const Any& a, T (*as)(const Any& x))
+{
+    // (a typed generator of such values that went to the module and comes back: itself)
+    if (a.type() == &GenAdapter<T>::descriptor)
+        return static_cast<GenAdapter<T>*>(static_cast<DynIterator*>(a.object()))->it;
+    const Any it = steps_over(a);
+    return raised() ? nullptr : make<AnySteps<T>>(it, as);
+}
+#endif
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //
@@ -3339,6 +3400,9 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// Whether an object of the class d is one of the class t too, which compiled code takes for none: of a class of a loaded module that
+// derives from t, another one's, or that has it beside another base (runtime/vm/derived.inc). Null until there is one
+inline constinit std::atomic<bool (*)(const Descriptor* d, const Descriptor* t)> stands_for{nullptr};
 // Whether divmod(a, b) of values with no __divmod__ of their own is of two numbers; else CPython's TypeError
 bool divmod_takes(const Any& a, const Any& b);
 // issubclass(d, t), d a class whose objects are no tuples (a NamedTuple is the caller's question)
@@ -3353,6 +3417,7 @@ void over_member(std::string_view name);   // C.RED = x, RED a member of the Enu
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
+bool own_member_value(const Any& a, Any& out);
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
 // type(a) is int
 inline bool is_just_int(const Any& a) { return a.type() == &int_type; }

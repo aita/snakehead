@@ -2140,7 +2140,21 @@ const char* method_class(const Any& self, const Method* m)
     return type_name(self);
 }
 
-constexpr std::size_t max_params = 16;
+constexpr std::size_t max_params = 16;   // (of what a host calls by name; and those of a call that need no memory of their own)
+#if defined(_MSC_VER)
+#define SNAKEHEAD_ON_STACK(bytes) _alloca(bytes)
+#else
+#define SNAKEHEAD_ON_STACK(bytes) __builtin_alloca(bytes)
+#endif
+// Any name[n], in the frame, where the collector finds what is in them
+#define SNAKEHEAD_BOUND(name, n)                                                                                                  \
+    Any name##_few[max_params];                                                                                                   \
+    Any* const name = (n) <= max_params ? name##_few : made_there(SNAKEHEAD_ON_STACK((n) * sizeof(Any)), n)
+Any* made_there(void* at, std::size_t n)
+{
+    std::uninitialized_value_construct_n(static_cast<Any*>(at), n);
+    return static_cast<Any*>(at);
+}
 
 // What a call's errors name the function, put together only where one is raised
 struct Shown {
@@ -2202,8 +2216,6 @@ std::string method_qualname(const Descriptor* of, std::string_view name) { retur
 void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, std::size_t self, const Any* args,
                std::size_t npos, const std::string_view* kw, std::size_t nkw, Any* bound, bool class_level = false)
 {
-    if (nparams > max_params)
-        return not_yet("a function of more than 16 parameters");
     if (nkw == 0 && npos <= nparams) {   // (by position alone, the rest left to their defaults)
         std::size_t i = 0;
         while (i < nparams && (i < npos ? params[i].kind <= 1 : params[i].kind <= 2 && params[i].has_default))
@@ -2214,7 +2226,8 @@ void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, s
             return;
         }
     }
-    bool set[max_params] = {};
+    bool few[max_params] = {};
+    bool* const set = nparams <= max_params ? few : static_cast<bool*>(std::memset(SNAKEHEAD_ON_STACK(nparams), 0, nparams));
     std::size_t npositional = 0, nrequired = 0, npos_taken = npos;
     std::size_t varkw = nparams;
     for (std::uint16_t i = 0; i < nparams; i++)
@@ -2337,7 +2350,7 @@ Any call_with(const Any& self, const Method* m, const Any* args, std::size_t npo
     const Shown shown(method_class(self, m), m->name);
     if (m->call == nullptr)
         return not_yet("the method " + shown.text() + "()"), Any();
-    Any bound[max_params];
+    SNAKEHEAD_BOUND(bound, m->nparams);
     bind_args(shown, m->params, m->nparams, 1, args, npos, kw, nkw, bound, m->class_level);
     if (raised())
         return Any();
@@ -2363,13 +2376,13 @@ Any call_function(FuncObj* f, const Any* args, std::size_t npos, const std::stri
         return invoke(f, args);
     }
     if (nkw == 0 && f->info->plain && npos < f->info->nparams && f->info->params[npos].has_default) {   // (the rest left to their defaults)
-        Any bound[max_params];
+        SNAKEHEAD_BOUND(bound, f->info->nparams);
         std::copy(args, args + npos, bound);
         std::fill(bound + npos, bound + f->info->nparams, Any::of_object(&missing_desc, nullptr));
         const Unrooted unrooted(held);
         return invoke(f, bound);
     }
-    Any bound[max_params];
+    SNAKEHEAD_BOUND(bound, f->info->nparams);
     bind_args(shown_name(f->info), f->info->params, f->info->nparams, 0, args, npos, kw, nkw, bound);
     if (raised())
         return Any();
@@ -6915,6 +6928,11 @@ constexpr BytesHost bytes_host{
         return number ? eval(Op::Float, "", {a}) : Any();
     }};
 
+// Whether the class is an exception's that has no __init__ of its own: BaseException's keeps the arguments
+bool keeps_arguments(const ClassTable& t)
+{
+    return t.ninit == 0 && t.make != nullptr && !std::string_view(t.init_name).ends_with("__") && is_subtype(t.type, &BaseException::descriptor);
+}
 // The exception [made], of a class without an __init__ of its own, given its args
 Any exception_of_args(Any made, const Any* args, std::size_t n)
 {
@@ -6932,6 +6950,8 @@ Any exception_of_args(Any made, const Any* args, std::size_t n)
         snakehead::detail::unicode_error_of_args(static_cast<UnicodeError*>(e), given);
     return made;
 }
+
+Any exception_of(const ClassTable& t, const Any* args, std::size_t n) { return exception_of_args(t.make(nullptr), args, n); }
 
 // stdlib/_dyn_functools.py's partial: the places of its attributes, once an object of it was called
 struct PartialClass {
@@ -7047,7 +7067,7 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             const Unrooted unrooted(held);   // (as call_bound's)
             return t->make(args);
         }
-        Any bound[max_params];
+        SNAKEHEAD_BOUND(bound, t->ninit);
         bind_args(shown, t->init_params, t->ninit, 1, args, s.npos, s.kw.data(), s.nkw, bound);
         if (raised())
             return Any();
@@ -8396,6 +8416,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[1].kind() != Kind::Type)
             return type_error("issubclass() arg 2 must be a class, a tuple of classes, or a union"), Any();
         const Descriptor* const d = x[0].type_value();
+        if (const auto stands = stands_for.load(std::memory_order_relaxed); stands != nullptr && stands(d, x[1].type_value())) [[unlikely]]
+            return Any::of_bool(true);
         if (is_protocol(x[1].type_value()) && !subclass_of(d, x[1].type_value()))
             return refusal("issubclass() with a Protocol is not supported in dynamic code yet"), Any();
         return Any::of_bool(subclass_of(d, x[1].type_value()) || (x[1].type_value() == &tuple_type && namedtuple_of(d) != nullptr));
@@ -9305,6 +9327,8 @@ bool instance_of(const Any& a, const Descriptor* t)
     if (noted_protocols.load(std::memory_order_relaxed) != nullptr) [[unlikely]]
         if (const NotedProtocol* const p = noted_protocol(t))
             return conforms(a, p);
+    if (const auto stands = stands_for.load(std::memory_order_relaxed); stands != nullptr) [[unlikely]]
+        return stands(d, t);
     return false;
 }
 
@@ -9897,6 +9921,45 @@ bool changes_list(std::string_view name)
 }
 
 bool missing(const Any& a) { return a.type() == &missing_desc; }
+int read_variant(const Any* a, Any* given, int n, std::string_view read, std::string_view forms)
+{
+    const std::size_t width = static_cast<std::size_t>(n), defs = forms.size() / width;
+    bool out[16] = {};
+    for (std::size_t i = 0; i < width; i++) {
+        const Any& x = given[i] = a[i];
+        if (read[i] == '.')
+            continue;
+        const auto some = [&](char form) {
+            for (std::size_t d = 0; d < defs; d++)
+                if (forms[d * width + i] == form)
+                    return true;
+            return false;
+        };
+        char takes = 'l';
+        if (missing(x) || x.is_none() || is_list(x))
+            ;
+        else if (is_any_tuple(x) && some('t'))
+            takes = 't';
+        else if (read[i] == 'I' || x.kind() == Kind::Str || is_range(x)) {   // (a Sequence is no set)
+            const Any it = iterator_of(x);
+            if (raised())
+                return 0;
+            if (read[i] == 'I' && some('i') && it.same_bits(x) && it.type() == x.type())
+                takes = 'i';
+            else {
+                given[i] = box(values_of(it));
+                if (raised())
+                    return 0;
+            }
+        }
+        for (std::size_t d = 0; d < defs; d++)
+            out[d] = out[d] || forms[d * width + i] != takes;
+    }
+    for (std::size_t d = 0; d < defs; d++)
+        if (!out[d])
+            return static_cast<int>(d);
+    return 0;
+}
 
 Iterator<Any>* iterate(const Any& it)
 {
@@ -10641,6 +10704,17 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return call_spec(x[0], s, given, false);
     }
     default: return not_yet(std::string("the dynamic operation ") + op_symbol(op)), Any();
+    }
+}
+
+// A call (Call, CallMethod or Builtin) of any number of operands
+Any eval_many(Op op, std::string_view name, const Any* x, std::size_t n)
+{
+    switch (op) {
+    case Op::Call: return call_spec(x[0], parse_spec(name, n - 1), x + 1, false);
+    case Op::CallMethod: return call_method(x[0], parse_spec(name, n - 1), x + 1, n - 1, false);
+    case Op::Builtin: return builtin(parse_spec(name, n), x, n);
+    default: return not_yet("an operation of so many operands"), Any();
     }
 }
 
@@ -12624,6 +12698,23 @@ dict<str, Any> to_dict_read(const Any& a) { return strs_dict(a, false); }
 
 namespace snakehead::dyn {
 
+static std::vector<std::pair<const Descriptor*, Any (*)()>>& blanks()
+{
+    static std::vector<std::pair<const Descriptor*, Any (*)()>> all;
+    return all;
+}
+bool register_blank(const Descriptor* type, Any (*blank)())
+{
+    blanks().emplace_back(type, blank);
+    return true;
+}
+Any blank_registered(const Descriptor* type)
+{
+    for (const auto& [t, blank] : blanks())
+        if (t == type)
+            return blank();
+    return Any();
+}
 static PickledClass* pickled_classes = nullptr;
 bool register_pickled(PickledClass* c)
 {
@@ -13715,6 +13806,11 @@ Result make(const Class& c, Args args, NamedArgs named)
             return;
         const dyn::ClassTable& t = *c.table;
         const std::string shown = t.init_name;
+        if (g.nnamed == 0 && g.npos != 0 && dyn::keeps_arguments(t)) {
+            if (const Any v = dyn::exception_of(t, g.values, g.npos); !raised())
+                r.value = v;
+            return;
+        }
         if (g.npos + g.nnamed != 0 && t.ninit == 0 && !shown.ends_with("__"))
             return dyn::type_error(shown + "() takes no arguments");
         Any bound[dyn::max_params];

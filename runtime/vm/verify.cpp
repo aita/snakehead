@@ -60,7 +60,7 @@ constexpr NativeRule native_rules[] = {
     {"exc.traceback", "e>a"}, {"exc.value", "e>a"}, {"fixed.op", "iii>i"}, {"flush", "b>n"}, {"format_bool", "bs>s"},
     {"format_float", "fs>s"}, {"format_int", "is>s"}, {"format_str", "ss>s"}, {"free_var", "bsb>n"}, {"hash_result", "i>i"},
     {"heap.collections", ">i"}, {"heap.last_pause", ">f"}, {"heap.live_bytes", ">i"}, {"heap.longest_pause", ">f"},
-    {"heap.shared_bytes", ">i"}, {"heap.shared_collections", ">i"}, {"heap.used_bytes", ">i"}, {"import.first", "s>a"},
+    {"heap.shared_bytes", ">i"}, {"heap.shared_collections", ">i"}, {"heap.used_bytes", ">i"}, {"import.above", "aas>a"}, {"import.above_call", "aasaa>a"}, {"import.derive", "aass>a"}, {"import.same", "a>a"}, {"import.star", "ss>n"}, {"import.star_has", "ss>b"}, {"import.first", "s>a"},
     {"import.from", "ss>a"}, {"import.module", "s>a"}, {"import.path", ">S"}, {"import.refused", ">s"}, {"int.bit_count", "i>i"}, {"int.bit_length", "i>i"}, {"int.from_bytes", "Bsb>i"},
     {"int.to_bytes", "iisb>M"}, {"int_base", "si>i"}, {"len_result", "i>i"}, {"list.as_floats", "J>F"}, {"list.sort_f", "F?b>n"},
     {"list.sort_i", "J?b>n"}, {"list.sort_s", "S?b>n"}, {"math.acos", "f>f"}, {"math.acosh", "f>f"}, {"math.asin", "f>f"},
@@ -424,6 +424,10 @@ struct Verifier {
         }
     }
     // (once the classes are known)
+    // Whether the class is one of which the VM makes another as the program runs, below one of the program's (Syntax.Loaded.derived,
+    // derived.inc): its methods are given that one's objects, so a value of the type may be any
+    static bool made_below(std::string_view link) { return link.substr(link.rfind('.') + 1).starts_with("_snk_own_"); }
+
     void settle_types()
     {
         const auto plain = [&](std::uint8_t tag, std::uint32_t a = 0) { return shape(Shape{tag, a, 0, {}, 0}); };
@@ -448,6 +452,10 @@ struct Verifier {
                 if (d.a >= classrefs.size())
                     refuse("a class out of range");
                 s.a = classrefs[d.a];
+                if (made_below(classes[s.a].link)) {
+                    types.push_back(s_any);
+                    continue;
+                }
                 break;
             case T_LIST: case T_TUPOF: case T_OPT: case T_DICT:
                 s.a = types[d.a];
@@ -870,8 +878,6 @@ struct Verifier {
                 refuse("a class's record of set fields is malformed");
             c.recorded = set != nothing;
             raw.flags = r.u8();
-            if ((raw.flags & 128) != 0)
-                refuse("a class with reflection's facts, which a loaded module may not have");
             const auto listed = [&](std::uint32_t k) {
                 for (std::uint32_t j = 0; j < k; j++)
                     if (r.u32() >= nf)
@@ -887,6 +893,28 @@ struct Verifier {
                 }
             if ((raw.flags & 16) != 0)
                 listed(count(4));
+            if ((raw.flags & 128) != 0) {   // (a dataclass's fields; no other of reflection's facts)
+                if (r.u32() != nf)
+                    refuse("reflection's field facts of another length");
+                for (std::uint32_t j = 0; j < nf; j++) {
+                    const std::uint8_t width = r.u8(), annotated = r.u8();
+                    (void)r.u8();
+                    if (width != 255 || annotated > 1 || r.u8() != 0 || r.u32() != nothing)
+                        refuse("a class with reflection's facts, which a loaded module may not have");
+                    ok();
+                }
+                if (r.u8() != 1)
+                    refuse("reflection's facts of a class that is no dataclass");
+                const std::uint32_t k = count(13);
+                for (std::uint32_t j = 0; j < k; j++) {
+                    if (r.u32() >= nf)
+                        refuse("a dataclass's field out of range");
+                    (void)r.u8();
+                    if (r.u32() != 0 || r.u32() != 0)
+                        refuse("a dataclass's field with extras or metadata, which a loaded module may not have");
+                }
+                ok();
+            }
             const std::uint32_t nm = count(5);
             for (std::uint32_t j = 0; j < nm; j++) {
                 const std::string_view name = text();
@@ -953,6 +981,13 @@ struct Verifier {
         ok();
     }
 
+    // Whether the function is a method of such a class (made_below)
+    bool takes_any(std::string_view name) const
+    {
+        const std::size_t dot = name.rfind('.');
+        return dot != std::string_view::npos && class_named.find(name.substr(0, dot)) != class_named.end() && made_below(name.substr(0, dot));
+    }
+
     void settle_functions()
     {
         for (std::size_t i = 0; i < fns.size(); i++) {
@@ -963,6 +998,10 @@ struct Verifier {
                 f.regtypes[reg] = type1(t);
             for (std::uint32_t j = 0; j < f.nparams; j++) {
                 f.ptypes.push_back(type1(raw.ptypes[j]));
+                if (j == 0 && takes_any(f.name)) {
+                    f.ptypes.back() = f.regtypes[0] = s_any;
+                    continue;
+                }
                 if (f.ptypes.back() == nothing)   // (dynamic code cannot pass it: only what the registers say)
                     f.ptypes.back() = f.regtypes[j];
                 if (f.ptypes.back() == nothing && j == 0)   // (a method's object, as its name says: settle_classes looks at the others)
@@ -1457,6 +1496,15 @@ struct Verifier {
             for (std::uint32_t i = 1; i < n; i++)
                 letter(a + i, args ? 'a' : 'E');
             return ref(at(a).t);
+        }
+        if (name == "narrowed") {   // (an exception; one of another class raises)
+            takes(5, 5);
+            letter(a, 'E');
+            const std::uint32_t k = class_ref(static_cast<std::uint32_t>(known(at(a + 1))));
+            letter(a + 2, 'i');
+            letter(a + 3, 's');
+            letter(a + 4, 's');
+            return ref(class_type(k));
         }
         if (name == "type.ref") {
             takes(1, 1);

@@ -15,11 +15,11 @@ Several at once: `--kind=native,bytecode`. Add `--release` to a `native` or `was
 `bytecode` and `bundle` alone refuse it, as nothing of them is compiled from C++.
 
 `native` is the fastest and supports the most. The register VM covers less of the language: no
-`threading`, no [C libraries](ffi.md), no `--int 64`.
+[C libraries](ffi.md), no `--int 64`; its threads [take turns](concurrency.md).
 
-- **What the register VM does not have** (`threading`, `snakehead.ffi`, a host, a construct it does not support yet)
+- **What the register VM does not have** (`snakehead.ffi`, a host, a construct it does not support yet)
   is an error of the build with `bytecode` or `bundle`, before any kind of the list writes a file:
-  `app.py:1:1: error: import of threading: bytecode runs on the register VM, which has one thread, build it with --kind=native`.
+  `app.py:1:1: error: import of _tiny: bytecode runs on the register VM, which has no snakehead.ffi, build it with --kind=native`.
 - **`--cc`** names `native`'s compiler. It is an error where no `native` is built, and so are the options of compiled C++
   (`--release`, `--gc`, `--threads=racy`...) where no kind compiles any; in the project file they are for the kinds they concern.
 - **A bundle needs no C++ compiler where there is a shvm**, and it is for the system its shvm is for:

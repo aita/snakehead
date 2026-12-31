@@ -235,7 +235,7 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
   below zero is an error (`-errno`). The functions of `stdlib/` have no safe point of their own, so one
   that calls the system again after a signal interrupted it takes one first
   (`snakehead::check_signals`). On the register VM the same C is built into a desktop's `shvm`
-  (`runtime/vm/system.py`), a native per function.
+  (`runtime/vm/system.py`; `compiler/ocaml/src/driver/vm_system.ml` in a program compiled to C++), a native per function.
 - **Engines.** The dev profile does not optimise, which a module that is a loop over a program of its own
   pays many times over: those listed in `Stdmods.engines` (today `re._engine`) are built with `-O1`
   there (in the header form), without the precompiled header, which clang takes

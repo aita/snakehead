@@ -1287,7 +1287,7 @@ let eq_method (c : cls) : C.member =
               params = [ "const " ^ cls_cpp root ^ "* " ^ other_ ]; qual = " const override"; inits = [];
               body = generated_guard c "__eq__" (C.Id "false") [ C.s (C.ExprS (C.Id cast)); C.s (C.Return (Some body)) ]; fields = []; fsrc = None; prefix = "" }
   else
-    let overridden = List.exists (fun (d : cls) -> d != c && Semantic.Types.gen_eq d) (Semantic.Types.subtree c) in
+    let overridden = List.exists (fun (d : cls) -> d != c && (Semantic.Types.gen_eq d || Semantic.Types.replaces_gen_eq d)) (Semantic.Types.subtree c) in
     C.MFunc { comment = [ "(the __eq__ @dataclass generates)" ]; ret = "bool"; name = "eq_";
               params = [ other_param c ]; qual = " const"; inits = []; body = generated_guard c "__eq__" (C.Id "false") [ C.s (C.Return (Some body)) ]; fields = []; fsrc = None;
               prefix = (if overridden then "virtual " else "") }
@@ -1484,6 +1484,10 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
          @ written_repr_override c
+         @ (if Semantic.Types.replaces_gen_eq c && (Semantic.Types.eq_root (Option.get c.base)).compared then
+              let root = cls_cpp (Semantic.Types.eq_root (Option.get c.base)) in
+              [ C.MText (Printf.sprintf "bool eq_(const %s* %s) const override { return const_cast<%s*>(this)->eq_(const_cast<%s*>(%s)); }" root other (cls_cpp c) root other) ]
+            else [])
          @ default_text_methods c
          @ default_ne_method c
          @ (if c.compared && Semantic.Types.gen_eq c && not (is_typeddict c) then [ C.MBlank; eq_method c ] else [])

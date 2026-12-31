@@ -1,9 +1,9 @@
 snakehead-interface 1
 module dynamic_tee_again (dynamic_tee_again.py)
-imports itertools
+imports _dyn_itertools
 def counted(log: list[int]) -> Iterator[int]: generator; may raise TypeError, RecursionError; may allocate; escapes log
-def main() -> None: may raise IndexError, ValueError, RuntimeError, TypeError, RecursionError, UnicodeEncodeError, StopIteration, KeyboardInterrupt; may allocate
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def drawn(xs: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes xs
-def $init() -> None: may raise IndexError, ValueError, UnicodeEncodeError, StopIteration, KeyboardInterrupt, RecursionError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
-def $start() -> None: may raise IndexError, ValueError, UnicodeEncodeError, StopIteration, KeyboardInterrupt, RecursionError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 cpp-interface a18023506a02b9ca07642c586d8b8b86

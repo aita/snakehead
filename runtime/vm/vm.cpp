@@ -49,6 +49,14 @@
 #include <memory>
 #include <mutex>
 #include <tuple>
+#if SNAKEHEAD_VM_THREADS
+#include <chrono>
+#include <condition_variable>
+#include <thread>
+#if !defined(_WIN32)
+#include <pthread.h>
+#endif
+#endif
 #endif
 
 #include "snakehead/core/message.hpp"
@@ -218,6 +226,13 @@ inline Word wI(Int v) { return wraw(v.word()); }
 inline Int iv(Word w) { return Int(w.i); }
 inline Word wI(Int v) { return wraw(v.value()); }
 #endif
+// a u64, which is an int up to 2**64 - 1: past 2**63 - 1 there is none where ints have 64 bits (--int 64), an OverflowError
+inline Word u64_word(std::uint64_t v)
+{
+    if (!SNAKEHEAD_BIGINT && v > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) [[unlikely]]
+        return snakehead::raise_kind(snakehead::FaultKind::OverflowError, "a u64 value above 2**63 - 1 does not fit in an int"), wI(Int(0));
+    return wI(Int::from_u64(v));
+}
 // the word of an int (a bool: 0 or 1) given as a machine integer
 inline Word wi(std::int64_t v) { return wI(Int(v)); }
 // A word that holds an int, traced where it is: a big int's word is an edge to its Big, which a
@@ -426,7 +441,21 @@ inline const NotedDictType* noted_dict(const Object* o)
     return (is_dict_type_refs(o->type) && o->type != dict_variant<str, v_refs>()) || (is_dict_a_strs(o) && o->type != dict_a_strs())
         ? reinterpret_cast<const NotedDictType*>(o->type) : nullptr;
 }
+#if SNAKEHEAD_VM_LOADING
+// ... and as its dict[K, V], where the program loads modules (vmgen.ml, shared_dicts): what a new entry has to be. One for each such type.
+struct HeldDict {
+    snakehead::gc::Type type;
+    const Image* im;
+    std::uint32_t t;
+};
+inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || o->type->trace == VDictA::gc_type.trace || is_dict_a_strs(o); }
+inline const HeldDict* held_dict(const Object* o)
+{
+    return o->type == &VDictA::gc_type || !is_a_dict(o) || is_dict_a_strs(o) ? nullptr : reinterpret_cast<const HeldDict*>(o->type);
+}
+#else
 inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || is_dict_a_strs(o); }
+#endif
 
 // -- lists ----------------------------------------------------------------------------------
 // A list keeps its elements at their type's own width, as the C++ path does (opcodes.def): the
@@ -810,6 +839,9 @@ struct TypeDesc {
     std::vector<std::uint32_t> items;  // TUPLE; ENUM (name, value) const pairs; ANY: the types of its
                                        // list, dict and tuple members, for a union that may hold a
                                        // typed dict, whose words are no Anys (none: any Any)
+    // a dict[K, V] that dynamic code has too (vmgen.ml, shared_dicts), of the types b and str_fn
+    bool shared_dict() const { return tag == T_ANY && a == 5; }
+    mutable struct HeldDict* held = nullptr;   // (dynamic.inc, held_type)
     // an Any of any value (not one that only a bytes or a bytearray fits: a is 1 or 2)
     bool any_value() const { return tag == T_ANY && a == 0; }
     std::uint32_t str_fn = 0, repr_fn = 0;   // ENUM: its own __str__'s, __repr__'s funcref + 1 (0 none)
@@ -869,6 +901,8 @@ struct Func {
     std::string_view shown;  // as a traceback shows it
     std::string_view qualname;   // as a value's repr and the errors of a call name it (outer.<locals>.f, C.m)
     std::string_view file;
+    bool varied = false;      // the first of the defs that a parameter of Iterable or Sequence makes (dynamic.inc, variant_for)
+    bool typed_of = false;    // what typed code has for a function of dynamic code: that one is what it captured (dynamic.inc, typed_function)
     bool uncounted = false;   // made by the compiler (its name starts with $): no level of the recursion limit
     std::uint16_t nparams = 0, nregs = 0;
     // its parameters' and its result's types in the image's table, plus 1 (0: none that dynamic
@@ -1083,6 +1117,7 @@ struct VClass {
     // descriptor
     bool host_based = false;
     const VClass* base_vc = nullptr;   // its base, where that is a script class
+    struct Derived* derived = nullptr;   // of a loaded module's class that derives from the program's (derived.inc)
 };
 
 // Its __name__: B of a class A.B, defined inside another
@@ -1491,11 +1526,44 @@ void trace_c_stack(Tracer& t) noexcept
 constexpr std::uint32_t no_entry = ~std::uint32_t{0};
 std::uint32_t own_entries = no_entry;
 
-bool may_collect()
+bool may_collect_here()
 {
     const std::uint32_t n = snakehead::gc::unrooted_frames();
     return n == 0 || n == (vm_loops != 0 ? own_entries : ctx().rooted_depth);
 }
+#if SNAKEHEAD_VM_THREADS
+// A thread of the program's (threads.inc), and what is its own of the VM's state while another one has the turn
+struct VmThread {
+    std::int64_t number = 0;
+    std::string name;
+    snakehead::Context* context = nullptr;   // (its own, once it runs)
+    Word run{}, object{};             // what it runs, and its Thread
+    std::vector<Word> regs;
+    std::vector<Frame> frames;
+    int loops = 0;
+    std::uint32_t own_entries = no_entry, unrooted = 0;
+    const void* stack_top = nullptr;
+    const void* stack_now = nullptr;  // where its C stack ended when it gave up the turn
+    std::uintptr_t saved[64] = {};    // what a call saves of the processor's registers, then
+    std::size_t nsaved = 0;
+    BaseException* vm_handling = nullptr;
+    const struct Image* native_image = nullptr;
+#if SNAKEHEAD_VM_BORDER
+    const Holding* holding = nullptr;
+#endif
+    bool waits = false;               // it is in a wait of the runtime's
+    bool rooted = true;               // all that it holds is found; false: no collection runs until it goes on
+};
+std::vector<VmThread*> all_threads;   // (with the turn)
+VmThread* resident = nullptr;         // whose state the globals are
+int unrooted_threads = 0;
+Word at_end_work{};                   // what the program's end runs first (snakehead::threading::at_end)
+void trace_threads(Tracer& t) noexcept;
+std::int64_t thread_number() noexcept;
+bool may_collect() { return unrooted_threads == 0 && may_collect_here(); }
+#else
+bool may_collect() { return may_collect_here(); }
+#endif
 // The VM's loop entered again from C++ of its own, and any loop of the VM's
 struct Nested {
     Nested() { vm_loops++; }
@@ -1652,35 +1720,44 @@ std::uint64_t live_bytes()
 }
 // What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
 Word omitted_box;
-void trace_register_file(Tracer& t, void*) noexcept
+// The registers and the frames of a thread, at `file` and `stack`: its own where they lie, or those put aside (threads.inc)
+void trace_frames(Tracer& t, Word* file, std::uint32_t used, const Frame* stack, int depth) noexcept
 {
-    if (omitted_box.p != nullptr)
-        t.edge(omitted_box.p);
-    const auto used = static_cast<std::uint32_t>(regs_used - regs);
     for (std::uint32_t i = 0; i < (used + 63) / 64; i++)
         typed_regs[i] = 0;
-    for (int fi = 0; fi < nframes; fi++) {
-        const Frame& fr = frames[fi];
+    for (int fi = 0; fi < depth; fi++) {
+        const Frame& fr = stack[fi];
         const auto at = static_cast<std::uint32_t>(fr.base - regs);
         for (const Func::RegType& rt : fr.fn->rtypes) {
             const std::uint32_t i = at + rt.reg;
             if (i >= used || ((typed_regs[i / 64] >> (i % 64)) & 1))
                 continue;   // (each register updated once: a second update would move it twice)
             typed_regs[i / 64] |= std::uint64_t{1} << (i % 64);
-            trace_register(t, regs[i], fr.fn->image, rt.type());
+            trace_register(t, file[i], fr.fn->image, rt.type());
         }
     }
     for (std::uint32_t i = 0; i < used; i++)
         if (!((typed_regs[i / 64] >> (i % 64)) & 1))
-            mark_raw(t, regs[i]);
+            mark_raw(t, file[i]);
+#if SNAKEHEAD_VM_OWN_ROOTS
+    for (int fi = 0; fi < depth; fi++)
+        if (stack[fi].gen != nullptr)
+            trace_frame_generator(t, stack[fi]);
+#endif
+}
+void trace_register_file(Tracer& t, void*) noexcept
+{
+    if (omitted_box.p != nullptr)
+        t.edge(omitted_box.p);
+    trace_frames(t, regs, static_cast<std::uint32_t>(regs_used - regs), frames, nframes);
 #if defined(SNAKEHEAD_GC_MINI)
     snakehead::gc::mini::mark_maybe(reinterpret_cast<std::uintptr_t>(vm_handling));
 #endif
 #if SNAKEHEAD_VM_OWN_ROOTS
-    for (int fi = 0; fi < nframes; fi++)
-        if (frames[fi].gen != nullptr)
-            trace_frame_generator(t, frames[fi]);
     trace_statics(t);
+#endif
+#if SNAKEHEAD_VM_THREADS
+    trace_threads(t);
 #endif
 #if !defined(SNAKEHEAD_GC_MINI)
     trace_c_stack(t);
@@ -2313,6 +2390,21 @@ void sleep_float(double seconds)
     snakehead::time::sleep_float(seconds);
 }
 
+#if SNAKEHEAD_VM_THREADS
+bool claim_file(Word file);
+bool claim_file_now(Word file);
+void unclaim_file(Word file);
+void unclaim_file_now(Word file);
+Word* wait_word(Word object, std::string_view field);
+bool import_begins(const std::string& name);
+void import_ends(const std::string& name, bool ran);
+bool is_zero(const Word* w);
+bool take_lock(Word* state, bool blocking, double timeout, bool interruptible);
+void let_go(Word* state);
+bool join_thread(Word object, double timeout);
+void start_thread(Word object, Word name, Word run);
+#endif
+
 struct NativeEntry {
     const char* name;
     Native fn;
@@ -2434,7 +2526,24 @@ bool foreign_to_typed(Word fn);
 // importlib.import_module and what stands for a module (loading.inc)
 Word import_module(const std::string& name, bool first);
 Word import_from(const std::string& module, const std::string& name);
+void import_star(const std::string& module, const std::string& taken);
+bool star_has(const std::string& module, const std::string& name);
+// The classes of a loaded module that derive from the program's (derived.inc)
+const VClass* derived_class(const Descriptor* d);
+void derivable_classes(const str& module, const str& facts, Word get);
+Word derive_class(Word own, Word base, const std::string& name, const std::string& abstract);
+Word above_get(Word cls, Word self, const std::string& name);
+Word above_call(Word cls, Word self, const std::string& name, Word args, Word kws);
+Word over_member(Word self, std::string_view name);
+Word over_value(Object* self, std::string_view name, Word value);
+std::string plain_object_text(Object* o);
 Object* search_path();
+const Image* image_giving(std::string_view module);
+#if SNAKEHEAD_VM_BORDER
+void provide_module(const str& name, const str& names, const snakehead::Any& get, const snakehead::Any& set);
+#else
+void provide_module(const str& name, const str& names, const Word& get, const Word& set);
+#endif
 #endif
 
 constexpr NativeEntry native_table[] = {
@@ -3009,6 +3118,22 @@ constexpr NativeEntry native_table[] = {
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
     {"import.from", NV(x) *r = import_from(as_str(a[0]).text(), as_str(a[1]).text()); NE},
     {"import.path", NV(x) *r = wp(search_path()); NE},
+#if SNAKEHEAD_VM_BORDER
+    {"import.provide", NV(x) provide_module(as_str(a[0]), as_str(a[1]), over(a[2]), over(a[3])); *r = wp(nullptr); NE},
+#else
+    {"import.provide", NV(x) provide_module(as_str(a[0]), as_str(a[1]), a[2], a[3]); *r = wp(nullptr); NE},
+#endif
+    {"import.derivable", NV(x) derivable_classes(as_str(a[0]), as_str(a[1]), a[2]); *r = wp(nullptr); NE},
+    {"import.derive", NV(x) *r = derive_class(a[0], a[1], as_str(a[2]).text(), as_str(a[3]).text()); NE},
+    {"import.above", NV(x) *r = above_get(a[0], a[1], as_str(a[2]).text()); NE},
+    {"import.above_call", NV(x) *r = above_call(a[0], a[1], as_str(a[2]).text(), a[3], a[4]); NE},
+    {"import.over", NV(x) *r = over_member(a[0], as_str(a[1]).view()); NE},
+    {"import.over_value", NV(x) *r = over_value(a[0].p, as_str(a[1]).view(), a[2]); NE},
+    {"import.plain_repr", NV(x) *r = of_str(str(std::string_view(plain_object_text(a[0].p)))); NE},
+    {"import.keep", NV(x) *r = wp(nullptr); NE},
+    {"import.same", NV(x) *r = a[0]; NE},
+    {"import.star", NV(x) import_star(as_str(a[0]).text(), as_str(a[1]).text()); *r = wp(nullptr); NE},
+    {"import.star_has", NV(x) *r = wi(star_has(as_str(a[0]).text(), as_str(a[1]).text()) ? 1 : 0); NE},
     {"import.refused", NV(x) *r = of_str(snakehead::loading::refused()); NE},
 #endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
@@ -3054,6 +3179,25 @@ constexpr NativeEntry native_table[] = {
     {"time.local_offset", NV(x) *r = wI(snakehead::time::local_offset(iv(a[0]))); NE},
     {"time.local_name", NV(x) *r = of_str(snakehead::time::local_name_of(iv(a[0]))); NE},
     {"time.sleep", NV(x) sleep_float(a[0].f); *r = wp(nullptr); NE},
+#if SNAKEHEAD_VM_THREADS
+    // threading's (stdlib/threading.py; threads.inc)
+    {"threading.at_end", NV(x) at_end_work = a[0]; *r = wp(nullptr); NE},
+    {"threading.claim", NV(x) *r = wi(claim_file(a[0])); NE},
+    {"threading.claim_now", NV(x) *r = wi(claim_file_now(a[0])); NE},
+    {"threading.get_ident", NV(x) *r = wi(thread_number()); NE},
+    {"threading.import_begin", NV(x) *r = wi(import_begins(as_str_text(a[0]))); NE},
+    {"threading.import_end", NV(x) import_ends(as_str_text(a[0]), a[1].i != 0); *r = wp(nullptr); NE},
+    {"threading.lock_acquire", NV(x) *r = wi(take_lock(wait_word(a[0], "_state"), a[1].i != 0, a[2].f, true)); NE},
+    {"threading.lock_locked", NV(x) *r = wi(!is_zero(wait_word(a[0], "_state"))); NE},
+    {"threading.lock_release", NV(x) let_go(wait_word(a[0], "_state")); *r = wp(nullptr); NE},
+    {"threading.lock_restore", NV(x) (void)take_lock(wait_word(a[0], "_state"), true, -1.0, false); *r = wp(nullptr); NE},
+    {"threading.thread_done", NV(x) *r = wi(!is_zero(wait_word(a[0], "_done"))); NE},
+    {"threading.thread_join", NV(x) *r = wi(join_thread(a[0], a[1].f)); NE},
+    {"threading.thread_start", NV(x) start_thread(a[0], a[1], a[2]); *r = wp(nullptr); NE},
+    {"threading.unclaim", NV(x) unclaim_file(a[0]); *r = wp(nullptr); NE},
+    {"threading.unclaim_now", NV(x) unclaim_file_now(a[0]); *r = wp(nullptr); NE},
+    {"threading.usable_cores", NV(x) *r = wi(std::max(1u, std::thread::hardware_concurrency())); NE},
+#endif
     // time.sleep(secs) of an int | float (an Any word)
     {"time.sleep_any", NV(x)
         const snakehead::Any v = to_any(a[0]);
@@ -3365,7 +3509,7 @@ constexpr NativeEntry native_table[] = {
         const auto x = static_cast<std::int64_t>(iv(a[0]).low_bits());
         const auto y = shift ? iv(a[1]).clamped() : static_cast<std::int64_t>(iv(a[1]).low_bits());
         // a u64 (width 7): an int up to 2**64 - 1, a big one above 2**63 - 1
-        *r = (code & 15) == 7 ? wI(Int::from_u64(static_cast<std::uint64_t>(fixed_apply<std::uint64_t>(code >> 4, x, y))))
+        *r = (code & 15) == 7 ? u64_word(static_cast<std::uint64_t>(fixed_apply<std::uint64_t>(code >> 4, x, y)))
                               : wi(fixed_op(x, y, code)); NE},
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
     // a for loop's step over a dict: its size as at the start (CPython's dictiter), the dict again
@@ -3668,6 +3812,7 @@ struct CompareDepth {
 #if SNAKEHEAD_VM_BORDER
 // An object of the program that holds this VM, and the operations on one, which are the runtime's (border.inc)
 bool foreign(Word w);
+bool foreign_class(const Descriptor* d);
 bool any_foreign(const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, std::initializer_list<Word> x);
@@ -3814,6 +3959,14 @@ std::string exc_own_text(BaseException* e, bool to_str)
             return snakehead::raised() ? std::string() : as_str(w).text();
         }
     }
+#if SNAKEHEAD_VM_LOADING
+    if (derived_class(descriptor_of(e)) != nullptr)   // (its own is dynamic code: derive_class registered it)
+        return (to_str ? snakehead::exception_own_str(e) : snakehead::exception_own_repr(e)).text();
+#endif
+#if SNAKEHEAD_VM_BORDER
+    if (foreign_class(descriptor_of(e)))   // (compiled to C++)
+        return (to_str ? snakehead::exception_own_str(e) : snakehead::exception_own_repr(e)).text();
+#endif
     return to_str ? exc_text(e) : exc_repr(e);
 }
 
@@ -4107,6 +4260,7 @@ bool is_script_object(const Object* o) { return o->type->trace == trace_vobj && 
 // A typed __eq__'s `other: object` is the class (SPEC.md 8.1 item 28): it is not asked about an
 // object of another one, or None.
 bool eq_takes(const Func* f, Word other);
+bool declines(Word w);   // whether an Any is NotImplemented
 int user_compare(Object* a, Object* b, const char* name)
 {
     if (!is_script_object(a))
@@ -4125,7 +4279,11 @@ int user_compare(Object* a, Object* b, const char* name)
         const Word r = call_function(f, args, 2);
         if (raised())
             return 0;
-        return (f->rtype != 0 && f->image->types[f->rtype - 1].tag == T_ANY ? any_truth(r) : r.i != 0) ? 1 : 0;
+        if (f->rtype == 0 || f->image->types[f->rtype - 1].tag != T_ANY)
+            return r.i != 0 ? 1 : 0;
+        if (declines(r))   // (of a class of a loaded module)
+            return snakehead::dyn::declined = true, 0;
+        return any_truth(r) ? 1 : 0;
     };
     const bool eq = name[2] == 'e';
     const bool b_first = fb != nullptr && class_of(b) != ca && is_instance(b, ca->descp);
@@ -4492,6 +4650,7 @@ inline AnyKind any_kind(Word w)
     return A_FLOAT;
 }
 
+bool declines(Word w) { return is_typebox(w) && fields_of(w.p)[0].p == static_cast<const void*>(&snakehead::dyn::not_implemented); }
 bool eq_takes(const Func* f, Word other)
 {
     if (f->ptypes.size() < 2 || f->ptypes[1] == 0)
@@ -5504,6 +5663,8 @@ bool any_truth(Word w)
 // whether w is of a type held as an Any word: any value, a bytes, a bytearray, an array of ints or of floats
 inline bool fits_any(Word w, const TypeDesc& d)
 {
+    if (d.a == 5)
+        return any_kind(w) == A_OBJ && w.p != nullptr && has_strs(w.p);
     if (d.a > 2)
         return any_kind(w) == A_OBJ && is_array(w.p) && (static_cast<const ArrayObject*>(w.p)->code == 'f' || static_cast<const ArrayObject*>(w.p)->code == 'd') == (d.a == 4);
     return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
@@ -5554,7 +5715,7 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_LIST: return "list";
     case T_DICT: return "dict";
     case T_TUPLE: case T_TUPOF: return "tuple";
-    case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : im->types[what].a == 3 ? "array[int]" : im->types[what].a == 4 ? "array[float]" : "object";
+    case T_ANY: return im->types[what].a == 5 ? "dict" : im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : im->types[what].a == 3 ? "array[int]" : im->types[what].a == 4 ? "array[float]" : "object";
     default: return "object";
     }
 }
@@ -5634,7 +5795,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
             }
             break;
         case T_TUPLE: case T_TUPOF: ok = dyn_to(w, im, what, out, true); break;   // (a tuple of Anys: a typed copy)
-        case T_FUNC: ok = k == A_OBJ && w.p->type == &fn_class_gctype(); *out = w; break;   // (a union's Callable member)
+        case T_FUNC: ok = dyn_to(w, im, what, out); break;   // (a union's Callable member)
         case T_ANY: ok = fits_any(w, im->types[what]); *out = w; break;
         default: break;
         }
@@ -5874,6 +6035,9 @@ struct FnObj : Object {
     std::uint32_t ncap;
     Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
     Object* attrs = nullptr;   // the attributes it is given, a dict[str, Any], or null
+#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
+    Object* typed = nullptr;   // (of a loaded module's: the function that typed code has for it, made at the first crossing: typed_function)
+#endif
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
 };
@@ -5886,6 +6050,9 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
     t.edge(o->self_);
     t.edge(o->wraps);
     t.edge(o->attrs);
+#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
+    t.edge(o->typed);
+#endif
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
     const auto& rt = o->fn->rtypes;
@@ -5904,9 +6071,20 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
 VClass fn_class;
 const snakehead::gc::Type& fn_class_gctype() { return fn_class.gctype; }
 bool is_bound_method(const Object* o) { return o->type == &fn_class.gctype && static_cast<const FnObj*>(o)->self_ != nullptr; }
+const Object* behind_typed(const Object* o)
+{
+    if (o == nullptr || o->type != &fn_class.gctype || !static_cast<const FnObj*>(o)->fn->typed_of || static_cast<const FnObj*>(o)->ncap == 0)
+        return o;
+    const Word of = const_cast<FnObj*>(static_cast<const FnObj*>(o))->caps()[0];
+    return any_kind(of) == A_OBJ ? of.p : o;
+}
 // the same method of the same object (CPython's method_richcompare)
 bool same_method(const Object* a, const Object* b)
 {
+    a = behind_typed(a);
+    b = behind_typed(b);
+    if (a == b)
+        return true;
     return is_bound_method(a) && is_bound_method(b) && static_cast<const FnObj*>(a)->self_ == static_cast<const FnObj*>(b)->self_
            && static_cast<const FnObj*>(a)->fn == static_cast<const FnObj*>(b)->fn;
 }
@@ -5932,6 +6110,9 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->loose = false;
     o->wraps = nullptr;
     o->attrs = nullptr;
+#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
+    o->typed = nullptr;
+#endif
     return o;
 }
 
@@ -6383,6 +6564,22 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             if (d.a >= nt)
                 r.error = "an iterator's type out of range";
             d.a++;
+        } else if (d.tag == 24) {   // a dict that dynamic code has too: its keys' type and its values'
+            d.tag = T_ANY;
+            d.a = 5;
+            d.b = r.u32();
+            d.str_fn = r.u32();
+            if (d.b >= nt || d.str_fn >= nt)
+                r.error = "a dict's types out of range";
+        } else if (d.tag == 25) {   // a function and its signature: 1 + its result's type, its parameters'
+            d.tag = T_FUNC;
+            d.a = r.u32() + 1;
+            const std::uint32_t n = r.u32();
+            for (std::uint32_t j = 0; j < n && r.error == nullptr; j++)
+                d.items.push_back(r.u32());
+            for (const std::uint32_t x : d.items)
+                if (x >= nt || d.a > nt)
+                    r.error = "a function's types out of range";
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();
@@ -6429,7 +6626,8 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         f->image = im;
         f->name = r.ztext();
         f->shown = r.ztext();
-        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_");
+        f->typed_of = f->name.find("._snk_call@") != std::string_view::npos;
+        f->uncounted = f->shown.starts_with("$cached_") || f->shown.starts_with("$value_") || f->shown.starts_with("$called_") || f->typed_of;
         f->qualname = r.ztext();
         // (a standard module's function as a value, called through one the compiler made: its own name)
         if (constexpr std::string_view made = "$called_"; f->qualname.starts_with(made))
@@ -6498,6 +6696,13 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         im->funcs.push_back(f);
         linker.funcs.emplace_back(f->name, f);
     }
+    // (one of several defs of one function has its name after "$ovN_")
+    if (r.error == nullptr)
+        for (const Func* const g : im->funcs)
+            if (const auto at = g->name.rfind(".$ov1_"); at != std::string_view::npos)
+                for (Func* const f : im->funcs)
+                    if (f->name.size() + 5 == g->name.size() && f->name.starts_with(g->name.substr(0, at + 1)) && f->name.ends_with(g->name.substr(at + 6)))
+                        f->varied = true;
     // classes
     const std::uint32_t nc = r.u32();
     for (std::uint32_t i = 0; i < nc && r.error == nullptr; i++) {
@@ -6774,7 +6979,9 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         Native fn = native_named(n);
         if (fn == nullptr) {
             const std::size_t colon = n.find(':');
-            if (n.starts_with("import."))
+            if (n.starts_with("threading."))
+                load_error = "this image has threads (threading): build shvm for a desktop, with --gc incremental";
+            else if (n.starts_with("import."))
                 load_error = "this image loads modules while it runs: build shvm with --loading";
             else if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
                 load_error = "this image needs the module " + n.substr(0, colon) + ": build shvm with --native " + n.substr(0, colon);
@@ -7483,7 +7690,7 @@ void reflect_set(Object* o, const VClass* c, const std::string& n, Word v)
         case 6: k = static_cast<std::uint32_t>(x); break;
         default: k = static_cast<std::int64_t>(x); break;
         }
-        w = width == 7 ? wI(Int::from_u64(x)) : wi(k);   // (a u64: an int up to 2**64 - 1)
+        w = width == 7 ? u64_word(x) : wi(k);   // (a u64: an int up to 2**64 - 1)
     } else if (width == 8) {
         const double x = w.f;
         const float f = static_cast<float>(x);
@@ -9184,6 +9391,10 @@ bool exit_asked = false;
 int exit_code = 0;
 }  // namespace
 
+#if SNAKEHEAD_VM_THREADS
+#include "threads.inc"
+#endif
+
 int run(Image* image, bool program)
 {
 #if !defined(SNAKEHEAD_GC_MINI)
@@ -9232,6 +9443,16 @@ int run(Image* image, bool program)
             status = 1;
         }
     }
+#if SNAKEHEAD_VM_THREADS
+    if (program && turn != nullptr && !wait_for_threads()) {
+        // Ctrl+C during that wait: CPython's note, and the program ends under the threads that run yet
+        snakehead::detail::write_report("Exception ignored while joining a thread in _thread._shutdown():\nKeyboardInterrupt: \n");
+        if (when_cut_short != nullptr)
+            when_cut_short();
+        status = finish_output(status);
+        std::_Exit(interrupted ? snakehead::detail::interrupted_exit() : status);
+    }
+#endif
     // the generators left suspended where a cleanup waits: at a program's end all of them (after
     // the report, as CPython closes them once the traceback lets go of the frames); after a
     // REPL chunk the ones nothing reaches any more
@@ -9723,6 +9944,7 @@ snakehead::Any function(const char* name)
 #if SNAKEHEAD_VM_LOADING
 namespace {
 #include "loading.inc"
+#include "derived.inc"
 }  // namespace
 std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, known); }
 #if SNAKEHEAD_VM_BORDER
@@ -9732,6 +9954,27 @@ snakehead::Any import_module(const str& name)
     const Entered entered;
     const Word m = vm::import_module(name.text(), false);
     return raised() ? snakehead::Any() : over(m);
+}
+void derivable(const str& module, const str& facts, const Any& get) { derivable_facts(module, facts, get); }
+Any over_of(const Any& self, const str& name)
+{
+    const Word x = self.kind() == Kind::Type ? box_type(self.type_value()) : wp(self.object());
+    if (derived_or_class(x) == nullptr)
+        return Any();
+    const Entered entered;
+    const Word f = over_member(x, name.view());
+    return raised() || any_kind(f) == A_NONE ? Any() : over(f);
+}
+Any over_value_of(const Any& self, const str& name, const Any& value)
+{
+    Object* const o = self.object();
+    if (derived_of(o) == nullptr)
+        return value;
+    const Entered entered;
+    Word missing;
+    missing.u = UNBOUND;
+    const Word x = over_value(o, name.view(), missing);
+    return raised() ? Any() : x.u == UNBOUND ? value : over(x);
 }
 }  // namespace border
 #endif
@@ -9775,6 +10018,19 @@ str refused()
 namespace snakehead::loading {
 Any import_module(const str& name) { return vm::border::import_module(name); }
 list<str> search_path() { return list<str>::of_object(static_cast<ListObject<str>*>(vm::search_path())); }
-void provide(const str& name, const str& names, const Any& get) { vm::provide_module(name, names, get); }
+void provide(const str& name, const str& names, const Any& get, const Any& set) { vm::provide_module(name, names, get, set); }
+void derivable(const str& module, const str& facts, const Any& get) { vm::border::derivable(module, facts, get); }
+Any over(const Any& self, const str& name) { return vm::border::over_of(self, name); }
+Any over_value(const Any& self, const str& name, const Any& value) { return vm::border::over_value_of(self, name, value); }
+str plain_repr(const Any& self) { return str(std::string_view(vm::plain_object_text(self.object()))); }
+void standard(const str& names, const str& refused)
+{
+    static std::string kept[2];
+    kept[0] = names.text();
+    kept[1] = refused.text();
+    vm::standard.names = kept[0];
+    vm::standard.refused = kept[1];
+    vm::standard.bytes = vm::border::standard_image(&vm::standard.size);
+}
 }  // namespace snakehead::loading
 #endif

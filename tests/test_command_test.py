@@ -38,21 +38,14 @@ BOTH = {
     "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
     "test_made": "it is not a function or a class that the file defines",
     "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
-    "test_generic": "module 'shop' has no attribute 'first' that a loaded module can use",
     "test_caught_in_typed_code": "expected Item, got NoneType: a hint says the type, which CPython does not look at",
     "test_setfunc": "'only_tests' of the module 'shop' cannot be replaced",
 }
 REFUSED = {
     "vm": {**BOTH,
-           "test_counts": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_setmethod": "setting the attribute 'total' of a 'type'",
-           "test_field": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_method": "a dict[str, int] read by dynamic code is not supported yet",
-           "test_swallowed_method": "a dict[str, int] read by dynamic code is not supported yet"},
+           "test_setmethod": "setting the attribute 'total' of a 'type'"},
     "native": {**BOTH,
-               "test_setmethod": "setting the attribute 'total' of the class",
-               "test_setvar": "'RATE' of the module 'shop' cannot be set by a loaded module in a program compiled to C++",
-               "test_swallowed": "'LIMIT' of the module 'inv' cannot be set by a loaded module in a program compiled to C++"},
+               "test_setmethod": "setting the attribute 'total' of the class"},
 }
 
 # (its verdicts, one a line: the name, then a failure's report, its frames without the harness's and the carets)
@@ -111,7 +104,7 @@ TRAPS_BOTH = {"test_seen", "test_not_seen", "test_changed_by_test", "test_change
 for _name in ["setattr", "setattr_computed", "dict_item", "dict_update", "vars_item", "call_setattr", "object_setattr", "mro", "class_dict", "function_defaults",
               "module_vars"]:
     TRAPS_BOTH |= {f"test_{_name}", f"test_{_name}_raises"}
-TRAPS_REFUSED = {"vm": TRAPS_BOTH | {"test_factory_of_dict"}, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
+TRAPS_REFUSED = {"vm": TRAPS_BOTH, "native": TRAPS_BOTH | {"test_value", "test_no_value", "test_value_given", "test_no_value_given"}}
 # those whose verdict is the other one: an int or a bool given where the program's hint says float or int is one from then on, the
 # language's own rule for typed code (docs/usage.md, "Tests")
 TRAPS_RULE = {"test_shown_as_float", "test_bool_for_int"}
@@ -379,7 +372,7 @@ def main() -> int:
         error("never is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints", "app.py", "--native")
         (here / "empty" / "threads.py").write_text("import threading\n\nlock = threading.Lock()\n")
         error("--native: the program imports threading, and the register VM that the tests run on has one thread", "empty/threads.py", "empty/test_one.py", "--native")
-        error("--native: the register VM that the tests run on has Python's int only", "empty/app.py", "empty/test_one.py", "--native", "--int", "64")
+        error("--native: the register VM that the tests run on has no ints of 32 bits", "empty/app.py", "empty/test_one.py", "--native", "--int", "32")
         (here / "engine.cpp").write_text("")
         (here / "snakehead.build").write_text('build(main="engine.cpp")\n')
         error("a program with a host is not tested this way yet", "app.py")

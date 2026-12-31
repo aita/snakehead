@@ -37,7 +37,7 @@ let reflecting (c : cls) = (not c.value) && c.chost = None && (generic_of c).sub
 let own_method (c : cls) name = match find_method c name with Some m -> m.mcls.chost = None | None -> false
 
 (* == of [c]'s objects: their __eq__ is a class's own (not one @dataclass generates) *)
-let reflects_eq (c : cls) = reflecting c && own_method c "__eq__"
+let reflects_eq (c : cls) = reflecting c && (own_method c "__eq__" || List.exists Semantic.Types.replaces_gen_eq (Semantic.Types.subtree c))
 
 (* == of [c]'s objects may meet a __eq__ that returns NotImplemented for one of them: the other's is
    asked then (snakehead::asked) *)
@@ -45,7 +45,7 @@ let eq_declines (c : cls) = Semantic.Dunders.eq_may_decline c
 
 (* != of [c]'s objects: a class's own __ne__, the default one a __ne__ below overrides
    (Hir.ne_defaults), or not eq_ of a class's own __eq__ *)
-let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_default c <> None || own_method c "__eq__")
+let reflects_ne (c : cls) = reflecting c && (own_method c "__ne__" || find_ne_default c <> None || reflects_eq c)
 
 (* -- standard headers the module needs -------------------------------------------- *)
 

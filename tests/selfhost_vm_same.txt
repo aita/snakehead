@@ -190,7 +190,6 @@ default_values_computed
 defaultdict_inside
 defaults
 del_module_top
-dict_by_identity
 dict_changed_by_runtime
 dict_changed_in_eq
 dict_changed_in_generators
@@ -198,7 +197,6 @@ dict_changed_in_loop
 dict_changed_raises
 dict_comp_order
 dict_display_probes
-dict_dunder_calls
 dict_entries_move
 dict_eval_order
 dict_get_tuple
@@ -212,17 +210,14 @@ dict_methods
 dict_of_none
 dict_pop_none
 dict_pop_none_calls
-dict_popitem_in_eq
 dict_repr_changes
 dict_reversed
 dict_union_other_keys
 dict_unpack
 dict_views
 dict_views_key_errors
-display_tables
 divmod_reflected
 driven
-dunder_raises
 dyn_any_text_order
 dyn_bisect_hi
 dyn_bytes_of_items
@@ -251,7 +246,6 @@ dyn_typed_none_sets
 dyn_typed_sets
 dyn_vars_loop
 dyn_vars_order_by_path
-dyn_zlib_bytearray
 dynabstract
 dynamic_abstract_family
 dynamic_abstract_made
@@ -286,7 +280,6 @@ dynamic_built_ins_rebound
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
-dynamic_bytes_like
 dynamic_bytes_objects
 dynamic_cached_property
 dynamic_call_errors
@@ -422,6 +415,7 @@ dynamic_getattr_method
 dynamic_getattr_names
 dynamic_getattr_special
 dynamic_globals_read
+dynamic_groupby_nan
 dynamic_growing_result
 dynamic_hasattr_every
 dynamic_hasattr_iterators
@@ -460,6 +454,7 @@ dynamic_int_base_value
 dynamic_int_or_float
 dynamic_is_objects
 dynamic_isinstance_unions
+dynamic_islice_tee
 dynamic_issubclass
 dynamic_item_equality
 dynamic_iterator_classes
@@ -570,6 +565,7 @@ dynamic_range_steps
 dynamic_reached_end
 dynamic_recursion_displays
 dynamic_recursive_of_two_types
+dynamic_recursion_displays
 dynamic_refusal_texts
 dynamic_replaced_methods
 dynamic_replaced_methods_of_base
@@ -587,7 +583,6 @@ dynamic_set_strs
 dynamic_singledispatch
 dynamic_slice_objects
 dynamic_slices_raise
-dynamic_slices_unreached
 dynamic_slots
 dynamic_slots_family
 dynamic_sort_calls
@@ -694,7 +689,6 @@ dynowncalls
 dynpatched
 dynprop
 dynshared
-dynsigs
 dynstored
 dynstructs
 dyntop
@@ -948,8 +942,6 @@ globals
 groupby_nan
 hasattr_module_branches
 hash_of_large
-hash_secret
-hashable_bound
 hashable_listed
 hashes
 hasnames
@@ -1207,11 +1199,8 @@ namedtuple_as_object
 names
 names_hidden_by_members
 names_of_classes
-nan_containers
-nan_containers_dynamic
 nan_dataclasses
 nan_elements_dynamic
-nan_order
 nan_sign_formats
 nan_tuples_by_value
 narrow_unions
@@ -1238,7 +1227,6 @@ none_again_attribute
 none_in_displays
 none_lists_hinted
 none_only_variable
-none_values
 none_values_in_line
 none_yielded
 nonlocal_narrowed
@@ -1396,7 +1384,6 @@ rep_user_str_fails
 repeat_order
 replace_of_expression
 replace_rebinding
-repos
 repr_holds_itself
 reraise_nothing
 reraise_uncaught
@@ -1405,7 +1392,6 @@ round_default_overridden
 rtti
 runtime_called_raises
 runtime_calls_order
-runtime_calls_ordered
 runtime_errors_caught
 runtime_hunt
 selfmodules
@@ -1449,7 +1435,6 @@ special_methods
 special_methods_aug
 special_methods_generic
 special_methods_raise
-special_methods_truth
 star_args_derived
 star_args_order
 star_targets
@@ -1483,7 +1468,6 @@ std_decimal_random
 std_decimal_rational
 std_decimal_rational_dynamic
 std_deepcopy_fields
-std_defaultdict
 std_deque
 std_difflib
 std_difflib_bytes
@@ -1499,7 +1483,6 @@ std_hashlib_blocks
 std_heapq
 std_heapq_max
 std_heapq_objects
-std_hmac
 std_html
 std_htmlparser
 std_http

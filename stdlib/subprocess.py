@@ -55,7 +55,8 @@ from snakehead_system import ffi, lib
 __all__ = ["Popen", "PIPE", "STDOUT", "call", "check_call", "getstatusoutput",
            "getoutput", "check_output", "run", "CalledProcessError", "DEVNULL",
            "SubprocessError", "TimeoutExpired", "CompletedProcess", "list2cmdline",
-           "_snk_new_Popen", "_snk_class_Popen_bytes", "_snk_class_Popen_str", "_snk_on_this_system"]
+           "_snk_new_Popen", "_snk_class_Popen_bytes", "_snk_class_Popen_str", "_snk_on_this_system",
+           "_snk_given_bytes", "_snk_given_failed", "_snk_given_text"]
 
 PIPE: Final = -1
 STDOUT: Final = -2
@@ -1379,3 +1380,62 @@ def getoutput(cmd: _Command, *, encoding: str | None = None, errors: str | None 
     '/bin/ls'
     """
     return getstatusoutput(cmd, encoding=encoding, errors=errors)[1]
+
+
+# (a call by dynamic code that has the class as a value, whose arguments are Anys: stdlib/_given_subprocess.py)
+def _snk_given_command(args: Any) -> str | list[str]:
+    if isinstance(args, str):
+        return args
+    names: list[str] = []
+    if isinstance(args, list):
+        for a in args:
+            if isinstance(a, str):
+                names.append(a)
+    return names
+
+
+def _snk_given_env(x: Any) -> dict[str, str] | None:
+    if x is None:
+        return None
+    given: dict[str, str] = {}
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if isinstance(k, str) and isinstance(v, str):
+                given[k] = v
+    return given
+
+
+def _snk_given_file(x: Any) -> int | io.IOBase | None:
+    if x is None:
+        return None
+    if isinstance(x, int):
+        return x
+    if isinstance(x, io.IOBase):
+        return x
+    raise TypeError("stdin, stdout and stderr are each PIPE, DEVNULL, STDOUT, a file descriptor, a file or None")
+
+
+def _snk_given_bytes(args: Any, bufsize: int, executable: str | None, stdin: Any, stdout: Any, stderr: Any, close_fds: bool, shell: bool, cwd: str | None,
+                  env: Any, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int,
+                  process_group: int | None) -> _snk_class_Popen_bytes:
+    return _snk_class_Popen_bytes(_snk_given_command(args), bufsize, executable, _snk_given_file(stdin), _snk_given_file(stdout), _snk_given_file(stderr), close_fds, shell,
+                                             cwd, _snk_given_env(env), restore_signals, start_new_session, pass_fds, umask, process_group)
+
+
+def _snk_given_text(args: Any, bufsize: int, executable: str | None, stdin: Any, stdout: Any, stderr: Any, close_fds: bool, shell: bool, cwd: str | None,
+                 env: Any, restore_signals: bool, start_new_session: bool, pass_fds: list[int], umask: int,
+                 process_group: int | None, encoding: str | None, errors: str | None) -> _snk_class_Popen_str:
+    return _snk_class_Popen_str(_snk_given_command(args), bufsize, executable, _snk_given_file(stdin), _snk_given_file(stdout), _snk_given_file(stderr), close_fds, shell,
+                                           cwd, _snk_given_env(env), restore_signals, start_new_session, pass_fds, umask, process_group, encoding, errors)
+
+
+def _snk_given_output(x: Any) -> str | bytes | None:
+    if isinstance(x, str):
+        return x
+    if isinstance(x, bytes):
+        return x
+    return None
+
+
+def _snk_given_failed(returncode: int, args: Any, stdout: Any, stderr: Any) -> CalledProcessError:
+    return CalledProcessError(returncode, _snk_given_command(args), _snk_given_output(stdout), _snk_given_output(stderr))

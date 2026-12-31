@@ -110,6 +110,10 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/_dyn_operator.py: Lib/operator.py (itemgetter, attrgetter, methodcaller and docstrings). Changes: dynamic code.
 - snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
 - snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager and _GeneratorContextManager). Changes: dynamic code; no functools.wraps.
+- snakehead/stdlib/_given_files.py: Lib/tempfile.py (NamedTemporaryFile and TemporaryFile) and Lib/shutil.py (copyfileobj, copytree, ignore_patterns and rmtree). Changes: rmtree without file descriptors; no audit events; no copies by the system.
+- snakehead/stdlib/_given_subprocess.py: Lib/subprocess.py (run, call, check_call, check_output and CompletedProcess), which has "Copyright (c) 2003-2005 by Peter Astrand <astrand@lysator.liu.se>. Licensed to PSF under a Contributor Agreement." Changes: Popen holds one of the module's two classes.
+- snakehead/stdlib/_given_tools.py: Lib/contextlib.py (suppress, closing and nullcontext). Changes: dynamic code; no exception groups.
+- snakehead/stdlib/_given_urls.py: Lib/urllib/parse.py (urlencode). Changes: dynamic code.
 - snakehead/stdlib/_dyn_csv.py: Lib/csv.py (DictReader and DictWriter). Changes: dynamic code; the formatting parameters are written out.
 - snakehead/stdlib/_dyn_dataclasses.py: Lib/dataclasses.py (asdict, astuple, fields, replace and is_dataclass). Changes: dynamic code; the fields are asked of the runtime.
 - snakehead/stdlib/_dyn_random.py: Lib/random.py (choice, sample and choices, with their docstrings). Changes: dynamic code; sample() has no counts.

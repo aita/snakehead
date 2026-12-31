@@ -73,7 +73,7 @@ result into an AppImage or an `.app`: [Packaging and platforms](packaging.md).
 `snakehead vm FILE` compiles FILE to an image for a small virtual machine, `FILE.shbc` (`-o PATH` names
 another); `--run` runs it. It starts quickly and needs no C++ build of your program. It is made for
 microcontrollers first and covers less of the language than the compiler: what it lacks is an error that
-says `not supported by the VM yet` or names why. It has no `threading`, no C libraries and no C++ hosts.
+says `not supported by the VM yet` or names why. It has no C libraries and no C++ hosts, and its threads [take turns](concurrency.md).
 
 The VM itself, `shvm`, is built with Python and clang the first time it is needed (`SNAKEHEAD_SHVM` names
 one you have). On x86-64 Linux it compiles hot functions to machine code as it runs
@@ -137,30 +137,70 @@ CPython runs the same files, from `greet.py`.
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
   `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
-  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`. A class of its own derives from another of
-  its own or a built-in exception, not from one of the program's yet.
+  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.
+- **Its classes derive from the program's** (`class Star(api.Shape):`), those of the modules that `build(register=[...])` names, and from classes of the standard library that
+  programs derive from: `json.JSONEncoder` and `JSONDecoder`, `html.parser.HTMLParser`, `logging`'s handlers, `Formatter` and `Filter`, `argparse.Action` and the formatters,
+  `csv.Dialect`, `datetime`'s, `random.Random`, `configparser`'s, `io`'s and every exception. The program calls the methods that such a class has, `super()` works, and an object of it is one of
+  the program's class to both sides. What the program's typed code gets of a method or a class attribute (`kind = "star"`) is converted to the type of its
+  hint, a `TypeError` where it is of another. Not yet, each a `TypeError` of the class statement that says so, or an error of `vm --module`:
+  - a class that is `@final`, generic, a `NamedTuple`, a Protocol, or a frozen dataclass whose objects are values; `__new__`;
+  - `@dataclass` with `frozen`, `slots` or `unsafe_hash`, or on a class that derives from a dataclass of the program's with a `__post_init__` or an `InitVar`. Else it is there, and gives
+    what CPython's does, the program's fields first;
+  - of several bases, two that are the program's or the library's, or one of those written before a loaded module's class (`class Star(Mixin, api.Shape)` is there);
+    a class of another loaded module, or one beside another base, that is an `Enum`, a `NamedTuple`, defined in a function or a class, named in a `case C(...):`, or that has a class or a
+    decorator other than the usual ones (`@property`, `@staticmethod`, `@classmethod`, `@abstractmethod`) in its body;
+  - a method claimed `@noalloc`, one of a type that dynamic code has no form for, or, in a class below a dataclass, the `__repr__` that
+    `@dataclass` wrote for that; and another default value for a parameter: the program gives its own where a call leaves the argument out;
+  - an `__init__` that does not call `super().__init__()` where the program's class has one, and what the class above has before that call.
+
+  A `__len__` or `__bool__` that the program's class has not is not asked by the program's `if x:`. A program that loads modules calls the methods of its exported classes as those of a
+  class with subclasses, which is slower than a direct call. On the VM its dicts with typed values (`dict[str, int]`) are those of dynamic code, about half as fast.
 - **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
-  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs. It has of the
-  standard library `typing`, `dataclasses`, `enum`, `abc`, `collections`, `functools`, `itertools`, `operator`, `bisect`, `heapq`,
-  `math`, `time`, `sys`, `string`, `textwrap`, `pprint`, `graphlib` and `colorsys`, each a copy of its own
-  in the image; an import of another is an error of `vm --module`. The program gives it files and the rest, by functions in a module it exports.
+  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs.
+- **The standard library** is there for it, `open()` too. What the program imports itself it shares, so that a `datetime.date` of the program's is one to the loaded
+  module; the rest is a part of the program that is loaded when a module first asks for it, about 2.5 MB. (`typing`, `dataclasses`, `enum`, `collections`, `functools`,
+  `itertools`, `math`, `time`, `sys` and the like are copies in the module's own image.)
+  - `bz2`, `lzma`, `zlib`, `gzip`, `compression.zstd` and `sqlite3` need a C library: only a program that imports one of them gives it.
+  - `threading`, `queue`, `concurrent.futures`, `asyncio`, `array` and `types` are not there yet, nor what Snakehead has not: an error of `vm --module`, or a
+    `ModuleNotFoundError`.
+  - A program refuses modules by name in its project file: `build(register=["api"], refuse=["subprocess", "os"])`. An import of one, or of what is below it, is an
+    `ImportError` that says so. Each is refused by its own name alone (`shutil` still opens files), so this keeps a module honest and is no sandbox. `snakehead.ffi`
+    is always refused.
+  - Not yet: `gc.collect()` gives 0;
+    `pickle` of a `datetime.date` where a program compiled to C++ imports `datetime`.
+- **`from M import *`** gives the names that the module itself reads. One that would give a built-in it reads, or a name that it has bound before, another value
+  (`from os import *` and `open`) is an `ImportError`. Another module does not find such a name in it.
 - **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
   module of the program is an `ImportError` that says so.
+- **What it gives to the program's functions** is what CPython takes there: a list, a tuple, a set, a `range`, a generator or an object of its own with `__iter__` for an
+  `Iterable[T]` or an `Iterator[T]`, whose items are converted one by one as they are asked for. A `dict[str, int]` is one object on both sides, whoever made it: each finds what the
+  other puts in. What typed code holds so takes no key and no value of another type than its hint says, a `TypeError`. A list is converted: what the program keeps
+  is a list of its own, and a later change of the module's list is a `TypeError` that says so.
+- **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than
+  the variable's is a `TypeError`. What the program declares `Final` keeps its value, and so does a variable whose type cannot be written in its module without
+  a hint: setting it is an `AttributeError` that says so. For this a name of an exported module that the program itself never sets is a variable and no
+  constant, which is a little slower to read; where the program cannot be compiled so (a `case api.RED:`), such names stay constants, which cannot be set.
 - **It is checked before it runs**: its instructions against the types of their operands, its tables, its version. A
   damaged file, one made by another version, or one that is not what `vm --module` writes, is an `ImportError` naming the file and what is wrong; it
   never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
   run without end, and may take all the memory there is.
 - **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
   same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
-  grows by the VM, about 3 MB; a program that loads nothing has none of it. Not yet, each an error that says so:
-  - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
-  - setting a variable of the program's module from the loaded one (`api.LIMIT = 5`): give it a function that does;
-  - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
-  - `itertools.islice`, `tee` and `compress` in a loaded module (an error of `vm --module`, on the VM too).
-- **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
-  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)` or `map()`.
-- **An iterator given to the program's typed code** on the VM has to yield what the hint says: `Iterator[int]` takes a generator of the program's own, and
-  one written in dynamic code, whose values can be of any type, is a `TypeError` (give a `list[int]`, whose items are converted).
+  grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. The first build with a
+  version of Snakehead compiles the library, which takes a minute. Not yet, each an error that says so:
+  - with `import threading`; with `--int 32` (or `native` where that is 32); with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
+  - what dynamic code in C++ cannot take of an exported module: a coroutine, a type it has no form for. The error names it.
+- **What it may put in the program's containers.** What the hint says, or, without a hint, what the program itself puts there: another value is a `TypeError`, where CPython takes it.
+  - `--open-exports[=NAME,...]`, or `build(open_exports=True)` or a list of modules: the lists, dicts and sets of the modules that `build(register=[...])` names take anything, as in CPython, with a
+    hint or without, a dataclass's fields too. Those modules are dynamic code then, and so is a typed one that uses what such a container holds without narrowing it, which is slower. The hints of
+    parameters, results, numbers and strs are checked as before.
+- **With `--int 64`** a loaded module's ints have 64 bits too, and wrap as the program's do; the same `.shbc` works in either program. An int literal past them is a `ValueError` when it is
+  read, a `u64` above `2**63 - 1` an `OverflowError`. `decimal`, `ipaddress` and `statistics`, which need ints of any size, are not there for it, and the VM only interprets.
+- **A function of the module where the program's typed code takes a `Callable`**, a method, a class or a built-in (`len`, `seen.append`) is called with its arguments, and its result is
+  converted, a `TypeError` where it is of another type. Read back, it is the module's own function again. In a program compiled to C++ a function of the program's that a
+  `Callable` variable holds is another object than the one its module gives (`api.hooks.on is api.default`).
+- **A generic function** (`def first[T](xs: list[T]) -> T`) takes values of any type. Not yet: one whose body compares values of its `T`, one with a bound or a constraint, and a
+  generic class.
 - A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
 
 ## Tests
@@ -231,7 +271,7 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
   - what is no test yet: a function with parameters that no `parametrize` gives (there are no fixtures), `async def`, a class
     of unittest's, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
   - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `unittest`, `json`, `os` or `re`;
-  - a generic function or class; without `--native`, a dict with a hint of its types (`dict[str, int]`) that a test reads or gives;
+  - a generic class, and a generic function that compares values of its type parameter or has a bound for it;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
   - reading a list of the test's that typed code keeps (`node.names = mine`) after typed code has changed its copy: read `node.names`. The same for a

@@ -7,7 +7,20 @@ exception Error of Ast.loc * string
    in a module variable: `C.NAMES`), by that name. Lifetime: the process. *)
 let shown_names : (string, string) Hashtbl.t = Hashtbl.create 8
 
+(* (a class of a module that is loaded while the program runs, and its functions: Loaded.derived) *)
+let own_class = "_snk_own_"
+let is_own_class cname = String.starts_with ~prefix:own_class (List.hd (List.rev (String.split_on_char '.' cname)))   (* (f.<locals>._snk_own_C) *)
+let without_own_class msg =
+  let k = String.length own_class and n = String.length msg in
+  let b = Buffer.create n in
+  let rec go i =
+    if i < n then
+      if msg.[i] = '_' && i + k <= n && String.sub msg i k = own_class then go (i + k) else (Buffer.add_char b msg.[i]; go (i + 1)) in
+  go 0;
+  Buffer.contents b
+
 let show_names msg =
+  let msg = if String.contains msg '_' then without_own_class msg else msg in
   if Hashtbl.length shown_names = 0 || not (String.contains msg '$') then msg
   else begin
     let b = Buffer.create (String.length msg) and n = String.length msg in
@@ -137,7 +150,7 @@ let reset_warnings () = warnings := []
 (* [what] differs from CPython at [loc], of the file being checked; [hint] says what to write. *)
 let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
-      if mode_in !file tag <> Off && not (Ast.in_loop_copy loc) then begin
+      if mode_in !file tag <> Off && not (Ast.in_second_form loc) then begin
         let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
         (* (each once: given) *)
         warnings := w :: !warnings
