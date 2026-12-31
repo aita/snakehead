@@ -1,0 +1,7 @@
+of_dict: noraise; may allocate: line 6 allocates a list
+of_list: noraise; may allocate: line 18 makes an int that has no range (`n` is a target of an unpacking), which may be a big int, which allocates
+of_enumerate: noraise; may allocate: line 23 allocates a list
+of_zip: may raise ValueError, OverflowError; may allocate: line 32 allocates an iterator
+after: noraise; noalloc
+not_read: noraise; may allocate: line 53 makes an int that has no range (`v` is a target of an unpacking), which may be a big int, which allocates
+main: may raise ValueError, OverflowError; may allocate: line 58 allocates a dict

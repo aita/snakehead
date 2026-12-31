@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file loop_tuple_read_again.cppm loop_tuple_read_again.py
+0 68 main()
+file loop_tuple_read_again.impl.cpp loop_tuple_read_again.py
+0 68 main()
+28 5 def of_dict(d: dict[str, int]) -> list[tuple[str, int]]:
+32 6 out: list[tuple[str, int]] = []
+35 7 for t in d.items():
+38 8 k, v = t
+40 9 if v > 1 and k != "":
+41 10 out.append(t)
+45 11 return out
+f 29 46 5 of_dict
+49 14 def of_list(xs: list[tuple[int, str]]) -> int:
+53 15 total = 0
+54 16 for t in xs:
+55 17 n, s = t
+57 18 total += n * len(s) + t[0]
+60 19 return total
+f 50 61 14 of_list
+64 22 def of_enumerate(xs: list[str]) -> list[str]:
+68 23 out: list[str] = []
+69 24 for t in enumerate(xs):
+75 25 i, x = t
+78 26 out.append(f"{i}{x}{t[1]}{t}")
+82 27 return out
+f 65 83 22 of_enumerate
+86 30 def of_zip(xs: list[int], ys: list[float]) -> float:
+90 31 total = 0.0
+99 32 for t in zip(xs, ys):
+103 33 x, y = t
+106 34 total += x * y
+109 35 t = (x + 1, y)
+111 36 total += t[0]
+116 37 return total
+f 87 117 30 of_zip
+120 40 def after(xs: list[tuple[int, int]]) -> tuple[int, int]:
+124 41 t = (0, 0)
+125 42 for t in xs:
+127 43 a, b = t
+128 44 if a > b:
+129 45 break
+132 46 return t
+f 121 133 40 after
+136 49 def not_read(d: dict[str, int]) -> int:
+140 50 total = 0
+143 51 for t in d.items():
+146 52 k, v = t
+148 53 total += v + len(k)
+151 54 return total
+f 137 152 49 not_read
+155 57 def main() -> None:
+159 58 d = {"a": 1, "bc": 2, "def": 3}
+162 59 print(of_dict(d))
+166 60 print(of_list([(1, "x"), (2, "yz")]))
+171 61 print(of_enumerate(["p", "q"]))
+175 62 print(of_zip([1, 2], [0.5, 1.5]))
+179 63 print(after([(1, 2), (4, 3), (5, 6)]))
+184 64 print(not_read(d))
+f 156 186 57 main

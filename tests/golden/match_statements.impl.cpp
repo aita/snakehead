@@ -549,10 +549,12 @@ list<str> rows(list<std::pair<str, Int>> table)
 {
     SNK_DEF("rows", 210, list<str>);
 
-    list<str> out_;  SNK_ROOTS(table, out_, (py::shadow::ErasedWide) held, (str) name, (Int) count);
-    // L212: for row in table:
-    for (auto held : table) {  SNK_KEEP(held);
-        auto& [subject0, subject1] = held;  SNK_POLL(212);
+    list<str> out_;
+            SNK_ROOTS(table, out_, (std::pair<str, Int>) row, (py::shadow::ErasedWide) held,
+                    (str) name, (Int) count);
+    for (std::pair<str, Int> row : table) {  SNK_KEEP(row); SNK_POLL(212);
+        auto held = row;  SNK_KEEP(held);
+        auto& [subject0, subject1] = held;
         bool matched = false;
         str name;  SNK_KEEP(name);
         if (subject1 == 0) {  SNK_GC();
