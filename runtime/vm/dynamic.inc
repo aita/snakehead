@@ -446,12 +446,14 @@ constexpr std::int32_t strict_mode = 3;
 struct DynIter : Object {
     Word src;              // the list, the generator, the inner iterator, or a tuple of them (zip)
     Word count;            // enumerate's next count, an int of any size (an Any); of a map or a filter whose
-                           // function raised StopIteration in the last step, that one's args
+                           // function raised StopIteration in the last step, that one's args; of a dict's items the
+                           // tuple that step_apart gives, or None
     std::int64_t index;    // the next position (DI_SEQ, DI_RANGE)
     std::int64_t stop, step;   // DI_RANGE's; of a dict or a set: its size at the start, and the entries left
     std::int32_t kind;
     std::int32_t mode;         // DI_DICT: 0 the keys, 1 the values, 2 the items; DI_ZIP, DI_MAP: strict_mode with strict=True
     bool back;                 // reversed(): DI_SEQ, DI_DICT and DI_GETITEM from index down to 0
+    bool apart;                // while a loop that takes each value apart at once steps it (step_apart)
 #if SNAKEHEAD_VM_BORDER
     Object* theirs;            // what the program that holds the VM has for it (border.inc)
 #endif
@@ -501,6 +503,7 @@ DynIter* new_dyniter_of(VClass& c, const char* name, Word src, DynIterKind kind,
     it->kind = kind;
     it->mode = 0;
     it->back = false;
+    it->apart = false;
     return it;
 }
 
@@ -743,6 +746,39 @@ int same_key_plain(Word a, Word b, int deep = 4)
     return 1;
 }
 
+// ... of a tuple of these n items, which need not be made; -2 (`ask`) where an item's hash or == may be the program's
+Place place_of_items(const AnyTable& t, const Word* items, std::int64_t n)
+{
+    std::uint64_t acc = snk_hash_tuple_start;
+    for (std::int64_t i = 0; i < n; ++i) {
+        const Word w = items[i];
+        std::int64_t lane;
+        if (anyw::is_int48(w)) {
+            lane = static_cast<std::int64_t>(w.u << 16) >> 16;
+            lane = lane == -1 ? -2 : lane;
+        } else if (!plain_hash(w, &lane, 3))
+            return {AnyTable::ask, 0};
+        acc = snk_hash_tuple_add(acc, lane);
+    }
+    const std::int64_t hash = snk_hash_tuple_end(acc, static_cast<std::uint64_t>(n));
+    return {t.find_at_once(hash, [&](const AnyKey& held) {
+        if (held.w.u == anyw::none || !anyw::is_ref(held.w))
+            return 0;
+        if (!is_tuple_object(held.w.p)) [[unlikely]]
+            return held.w.p->type == &StrObject::gc_type ? 0 : -1;
+        const Word* const x = fields_of(held.w.p);
+        if (x == items)
+            return 1;
+        if (tuple_size(held.w.p) != n)
+            return 0;
+        for (std::int64_t i = 0; i < n; ++i)
+            if (x[i].u != items[i].u)
+                if (const int same = anyw::is_int48(x[i]) && anyw::is_int48(items[i]) ? 0 : same_key_plain(x[i], items[i], 3); same != 1)
+                    return same;
+        return 1;
+    }), hash};
+}
+
 inline Place place_of(const AnyTable& t, Word key)
 {
     if (anyw::is_int48(key)) {
@@ -765,6 +801,8 @@ inline Place place_of(const AnyTable& t, Word key)
             return x->size == k->size && std::memcmp(x->data(), k->data(), k->size) == 0 ? 1 : 0;
         }), h};
     }
+    if (key.u != anyw::none && anyw::is_ref(key) && is_tuple_object(key.p))
+        return place_of_items(t, fields_of(key.p), tuple_size(key.p));
     if (std::int64_t h; plain_hash(key, &h))
         return {t.find_at_once(h, [&](const AnyKey& held) { return same_key_plain(held.w, key); }), h};
     return {AnyTable::ask, 0};
@@ -2353,8 +2391,39 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
 }
 
 Word bytes_taken(Word w);
+// A tuple of Anys that are ints of 48 bits, floats, bools and strs as the tuple[...] of such that it is; false: dyn_to's
+inline bool plain_tuple_to(Word w, const Image* im, const TypeDesc& d, std::uint32_t t, Word* out)
+{
+    constexpr std::size_t most = 8;
+    const std::size_t n = d.items.size();
+    if (w.u == anyw::none || !anyw::is_ref(w) || !is_tuple_object(w.p) || n > most || tuple_size(w.p) != static_cast<std::int64_t>(n))
+        return false;
+    Word items[most];
+    const Word* const from = fields_of(w.p);
+    for (std::size_t i = 0; i < n; ++i) {
+        const Word x = from[i];
+        const TypeTag tag = im->types[d.items[i]].tag;
+        if (tag == T_INT && anyw::is_int48(x))
+            items[i] = wi(static_cast<std::int64_t>(x.u << 16) >> 16);
+        else if (tag == T_STR && x.u != anyw::none && anyw::is_ref(x) && x.p->type == &StrObject::gc_type)
+            items[i] = x;
+        else if (tag == T_FLOAT && anyw::is_float(x))
+            items[i] = wf(any_float(x));
+        else if (tag == T_BOOL && (x.u == anyw::true_ || x.u == anyw::false_))
+            items[i] = wi(x.u == anyw::true_ ? 1 : 0);
+        else
+            return false;
+    }
+    Object* const o = new_tuple(static_cast<std::uint32_t>(n), im->trefs[t]);
+    for (std::size_t i = 0; i < n; ++i)
+        fields_of(o)[i] = items[i];   // (a new object is traced before a mark ends, and w holds the strs)
+    *out = wp(o);
+    return true;
+}
 Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Given how)
 {
+    if (Word x; im->types[t].tag == T_TUPLE && plain_tuple_to(w, im, im->types[t], t, &x))
+        return x;
     if (how == Given::Bytes) [[unlikely]] {
         if (im->types[t].tag == T_ANY && im->types[t].a == 1)
             return bytes_taken(w);
@@ -4176,7 +4245,11 @@ void dyn_delitem(Word v, Word key)
         return;
     }
     if (is_dict_a(v)) {
-        dict_a(v).erase(AnyKey{key});   // (not pop(), which hashes no key of an empty dict)
+        auto& table = static_cast<VDictA*>(v.p)->table;
+        if (const Place p = place_of(table, key); p.at >= 0)
+            table.remove_at(p.at);
+        else
+            dict_a(v).erase(AnyKey{key});   // (not pop(), which hashes no key of an empty dict)
         return;
     }
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
@@ -5321,6 +5394,83 @@ SNAKEHEAD_VM_HOT bool dyn_setitem_fast(const Word* x)
     return true;
 }
 
+// A tuple of typed code's as the key of a dict of Anys, looked for without making the tuple of Anys that the dict would
+// have (the natives dict.tuple_get and the like): its items as Anys. `known`: it is one of so few
+struct TupleKey {
+    static constexpr std::uint32_t most = 8;   // (vmgen.ml, tuple_key)
+    Word items[most];
+    std::uint32_t n = 0;
+    bool known = false;
+    TupleKey(Word k, const Image* im, std::uint32_t t)
+    {
+        const TypeDesc& d = im->types[t];
+        const Word* const from = fields_of(k.p);
+        const auto size = static_cast<std::uint32_t>(d.items.size());
+        if (d.tag != T_TUPLE || size > most)
+            return;
+        for (; n < size; ++n) {
+            const std::uint32_t it = d.items[n];
+            const TypeTag tag = im->types[it].tag;
+            items[n] = tag == T_INT ? box_int(iv(from[n])) : tag == T_STR ? from[n] : box_as(from[n], im, it);
+        }
+        known = true;
+    }
+    Place in(const AnyTable& table) const { return known ? place_of_items(table, items, n) : Place{AnyTable::ask, 0}; }
+    // the tuple of Anys
+    Word made() const
+    {
+        Object* const o = new_tuple(n, TREF_ANY);
+        for (std::uint32_t i = 0; i < n; ++i)
+            shade_word(fields_of(o)[i] = items[i]);
+        return wp(o);
+    }
+};
+// the table of a dict of Anys that takes any key, or null
+inline AnyTable* any_table(Word d) { return any_kind(d) == A_OBJ && d.p->type == &VDictA::gc_type ? &static_cast<VDictA*>(d.p)->table : nullptr; }
+// d[k] (`other` null), or d.get(k, other)
+Word tuple_get(Word d, Word k, const Word* other, const Image* im, std::uint32_t t)
+{
+    if (const AnyTable* const table = any_table(d)) {
+        const TupleKey key(k, im, t);
+        if (const Place p = key.in(*table); p.at >= 0)
+            return table->entries[static_cast<std::size_t>(p.at)].value;
+        else if (p.at != AnyTable::ask && other != nullptr)
+            return *other;
+    }
+    const Word boxed = box_as(k, im, t);
+    if (other == nullptr)
+        return dyn_getitem(d, boxed);
+    Word x[3] = {d, boxed, *other};
+    return dyn_callmethod(x, 3, "get");
+}
+void tuple_set(Word d, Word k, Word x, const Image* im, std::uint32_t t)
+{
+    if (AnyTable* const table = any_table(d)) {
+        const TupleKey key(k, im, t);
+        if (const Place p = key.in(*table); p.at != AnyTable::ask)
+            return put_at(*table, p, p.at >= 0 ? wp(nullptr) : key.made(), x);
+    }
+    dyn_setitem(d, box_as(k, im, t), x);
+}
+bool tuple_in(Word d, Word k, const Image* im, std::uint32_t t)
+{
+    if (const AnyTable* const table = any_table(d)) {
+        const TupleKey key(k, im, t);
+        if (const Place p = key.in(*table); p.at != AnyTable::ask)
+            return p.at >= 0;
+    }
+    return dyn_contains(d, box_as(k, im, t));
+}
+void tuple_del(Word d, Word k, const Image* im, std::uint32_t t)
+{
+    if (AnyTable* const table = any_table(d)) {
+        const TupleKey key(k, im, t);
+        if (const Place p = key.in(*table); p.at >= 0)
+            return table->remove_at(p.at);
+    }
+    dyn_delitem(d, box_as(k, im, t));
+}
+
 // What a dynamic call in the loop needs of its callee: whether it can be called so with n
 // arguments (D_DIRECT: each from `skip` on of a typed parameter, passed by position, the
 // parameters after them with a constant default), whether an argument is converted
@@ -6445,8 +6595,15 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             Word* x = d.find(AnyKey{args[1]});
             return x != nullptr ? *x : (n == 3 ? args[2] : wp(nullptr));
         }
-        if (name == "pop" && (n == 2 || n == 3))
+        if (name == "pop" && (n == 2 || n == 3)) {
+            auto& table = static_cast<VDictA*>(v.p)->table;
+            if (const Place p = place_of(table, args[1]); p.at >= 0) {
+                const Word was = table.entries[static_cast<std::size_t>(p.at)].value;
+                table.remove_at(p.at);
+                return was;
+            }
             return n == 3 ? d.pop(AnyKey{args[1]}, args[2]) : d.pop(AnyKey{args[1]});
+        }
         if (name == "setdefault" && (n == 2 || n == 3))
         {
             if (Word x = n == 3 ? args[2] : wp(nullptr); v.p->type == &VDictA::gc_type || held_as_is(v.p, args[1], &x))
@@ -6782,10 +6939,12 @@ bool dict_step(DynIter* it, D* d, KeyWord key_word, Word* out)
     it->step--;
     const auto e = t.entries[static_cast<std::size_t>(i)];
     if (it->mode == 2) {
-        Object* p = new_tuple(2, TREF_ANY);
+        Object* const p = it->apart && it->count.p != nullptr ? it->count.p : new_tuple(2, TREF_ANY);
         shade_word(fields_of(p)[0] = key_word(e.key));
         shade_word(fields_of(p)[1] = to_w(e.value));
         *out = wp(p);
+        if (it->apart)
+            shade_word(it->count = *out);
     } else
         *out = it->mode == 0 ? key_word(e.key) : to_w(e.value);
     return true;
@@ -6827,6 +6986,15 @@ void ends_together(Object* its, std::int64_t from, std::int64_t ended, const cha
 }
 
 // the next value of an iterator: false at its end, or with an exception pending
+// dyn_step for a loop that takes each value apart at once and does nothing else with it (RESUME's bit 0x200): the pairs of a
+// dict's items are one tuple, again and again
+bool step_apart(DynIter* it, Word* out)
+{
+    it->apart = true;
+    const bool more = dyn_step(it, out);
+    it->apart = false;
+    return more;
+}
 bool dyn_step(DynIter* it, Word* out)
 {
     switch (it->kind) {

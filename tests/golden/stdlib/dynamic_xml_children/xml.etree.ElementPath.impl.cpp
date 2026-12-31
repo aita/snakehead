@@ -3374,7 +3374,7 @@ Any iterfind(Any elem, Any path, Any namespaces)
     Any item437_8;  SNK_KEEP(item437_8);
     // L437: for select, a, b in steps:
     //           result = select(context, result, a, b)
-    py::dyn::Loop loop_1 = py::dyn::loop(steps);  SNK_KEEP(loop_1); SNK_CHECK(437);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(steps);  SNK_KEEP(loop_1); SNK_CHECK(437);
     while (loop_1.next(item437_8)) {  SNK_KEEP(item437_8);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),

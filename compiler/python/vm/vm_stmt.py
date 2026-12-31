@@ -586,10 +586,10 @@ def reversed_range(g: Gen, code: Code, line: int, v: Var, a: Expr, z: Expr, k: E
 
 
 def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: list[Stmt]) -> None:
-    """Over a dict or a view of one, by position in its entries as CPython's dictiter (dict.step): a key
+    """Over a dict or a view of one, by position in its entries as CPython's dictiter (dict.walk): a key
     deleted and another added go on; its size checked at each step."""
-    w = code.temps(4, line)
-    into(g, code, d, w + 3)
+    w = code.temps(7, line)
+    into(g, code, d, w + 4)
     # (for k, v in d.items(): the pair has a name of the compiler's own, which nothing else reads)
     pair: list[Var] = []
     if mode == 2 and v.name.startswith("$item") and len(body) > 0:
@@ -605,13 +605,9 @@ def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: li
         step_var(g, code, line, pair[1], item + 1)
     else:
         step_var(g, code, line, v, item)
-    one = code.temp(line)
-    code.abx(LOADI, one, 1 + BIAS)
     loop = open_loop(code)
     stmts(g, code, body)
     code.patch_here(loop.conts)
-    code.abc(ADDI, w, w, one)
-    code.abc(SUBI, w + 1, w + 1, one)
     code.jump_to(LOOP, 0, top)
     code.loops.pop()
     code.patch(jf, code.here())
@@ -705,6 +701,17 @@ def for_list(g: Gen, code: Code, line: int, v: Var, x: Expr, body: list[Stmt]) -
     code.patch_here(loop.breaks)
 
 
+def is_item(x: Expr, v: Var) -> bool:
+    """Whether x is v, or a call of one argument (an unpacking's test) of it."""
+    match x.e:
+        case Local(read):
+            return read.id == v.id
+        case Call(_, [y], _):
+            return is_item(y, v)
+        case _:
+            return False
+
+
 def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[Stmt]) -> None:
     """Over a generator: one made for the loop (closed when the loop is left early, as CPython closes the one the
     loop held), or one that may be held elsewhere (left open)."""
@@ -725,7 +732,15 @@ def for_iter(g: Gen, code: Code, line: int, v: Var, iterable: Expr, body: list[S
         code.regions.append(region)
     top = code.here()
     code.abc(RESUME, t, gen, sent)
-    code.word(1)
+    # (for a, b in x: the item has a name of the compiler's own, which only the unpacking after it reads)
+    apart = False
+    if v.name.startswith("$item") and len(body) > 0:
+        match body[0].s:
+            case Unpack(_, value):
+                apart = is_item(value, v)
+            case _:
+                pass
+    code.word(1 | (0x200 if apart else 0))
     jt = code.jump(JT, t + 1)
     step_var(g, code, line, v, t)
     loop = open_loop(code)

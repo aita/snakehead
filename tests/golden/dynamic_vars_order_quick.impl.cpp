@@ -90,7 +90,7 @@ list<Any> names(Some* p)
     Any tmp_1 = py::box(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(25);
     Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(25);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
     while (loop_1.next(item25_8)) {  SNK_KEEP(item25_8); SNK_GC_POLL(25);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item25_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(25);

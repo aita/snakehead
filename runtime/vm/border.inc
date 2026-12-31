@@ -652,7 +652,7 @@ Any str_dict_over(Object* o, Crossing& c)
                           auto& t = static_cast<VDictS*>(of)->table;
                           for (std::size_t i = 0; i < t.entries.size(); i++) {
                               const auto e = t.entries[i];
-                              to.entries.push_back({snakehead::stored(made, e.key), snakehead::stored(made, e.live ? over(e.value, k) : Any()), e.live});
+                              to.entries.push_back({snakehead::stored(made, e.key), snakehead::stored(made, e.live ? over(e.value, k) : Any()), e.live, e.hash});
                           }
                           to.index.swap(t.index);
                           Tracer barrier;

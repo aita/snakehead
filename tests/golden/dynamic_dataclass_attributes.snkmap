@@ -169,36 +169,36 @@ g 564
 1135 305 slotstate = None
 1137 306 if state is not None:
 1141 307 for key, value in state.items():
-1149 308 __put__(y, key, value)
-1154 309 if slotstate is not None:
-1158 310 for key, value in slotstate.items():
-1167 311 __put__(y, key, value)
-1177 313 if listiter is not None:
-1185 314 if deep:
-1191 315 for item in listiter:
-1194 316 item = _deepcopy(item, memo)
-1195 317 y.append(item)
-1202 319 for item in listiter:
-1205 320 y.append(item)
-1211 321 if dictiter is not None:
-1220 322 if deep:
-1227 323 for key, value in dictiter:
-1233 324 key = _deepcopy(key, memo)
-1234 325 value = _deepcopy(value, memo)
-1235 326 y[key] = value
-1242 328 for key, value in dictiter:
-1248 329 y[key] = value
-1254 330 return y
-1262 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1266 334 """Return a new object replacing specified fields with new values.
-1268 339 func = getattr(obj, '__replace__', None)
-1270 340 if func is None:
-1272 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1279 342 return func(**changes)
-1286 0 
-1292 74 error = Error   # backward compatibility
-1294 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1299 0 
+1150 308 __put__(y, key, value)
+1155 309 if slotstate is not None:
+1159 310 for key, value in slotstate.items():
+1169 311 __put__(y, key, value)
+1179 313 if listiter is not None:
+1187 314 if deep:
+1193 315 for item in listiter:
+1196 316 item = _deepcopy(item, memo)
+1197 317 y.append(item)
+1204 319 for item in listiter:
+1207 320 y.append(item)
+1213 321 if dictiter is not None:
+1222 322 if deep:
+1229 323 for key, value in dictiter:
+1236 324 key = _deepcopy(key, memo)
+1237 325 value = _deepcopy(value, memo)
+1238 326 y[key] = value
+1245 328 for key, value in dictiter:
+1252 329 y[key] = value
+1258 330 return y
+1266 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1270 334 """Return a new object replacing specified fields with new values.
+1272 339 func = getattr(obj, '__replace__', None)
+1274 340 if func is None:
+1276 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1283 342 return func(**changes)
+1290 0 
+1296 74 error = Error   # backward compatibility
+1298 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1303 0 
 file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
 37 23 class Field:
 file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py

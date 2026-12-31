@@ -1447,7 +1447,8 @@ void Writer_::save(Any obj)
                     //           items.append(v)
                     Any tmp_25 = py::dyn::callmethod(site_items_1, obj, {});
                             SNK_KEEP(tmp_25); SNK_CHECK(395);
-                    py::dyn::Loop loop_1 = py::dyn::loop(tmp_25);  SNK_KEEP(loop_1); SNK_CHECK(395);
+                    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_25);
+                            SNK_KEEP(loop_1); SNK_CHECK(395);
                     while (loop_1.next(item395_16)) {  SNK_KEEP(item395_16);
                         auto held = py::dyn::as_pair(py::dyn::unpacked(item395_16, 2));
                                 SNK_KEEP(held);
@@ -3043,7 +3044,7 @@ void Writer_::save_object(Any obj, Any c)
         //           name = name.removeprefix(_cached)
         //           state[names.setdefault(name, name)] = value
         Any tmp_9 = py::dyn::callmethod(site_items_1, held, {});  SNK_CHECK(549);
-        py::dyn::Loop loop_2 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_2); SNK_CHECK(549);
+        py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_2); SNK_CHECK(549);
         while (loop_2.next(item549_16)) {  SNK_KEEP(item549_16);
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item549_16, 2));  SNK_KEEP(held_2);
             auto& [_dyn_name_549_12, _dyn_value_549_12] = held_2;  SNK_CHECK(549);
@@ -5533,7 +5534,7 @@ Any Reader_::load()
                                             Any tmp_84 = py::dyn::callmethod(site_values_2,
                                                     this->copied, {});
                                                     SNK_KEEP(tmp_84); SNK_CHECK(893);
-                                            py::dyn::Loop loop_1 = py::dyn::loop(tmp_84);
+                                            py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_84);
                                                     SNK_KEEP(loop_1); SNK_CHECK(893);
                                             while (loop_1.next(item893_20)) {  SNK_KEEP(item893_20);
                                                 std::tuple<Any, Any, Any, Any> held =
@@ -6510,7 +6511,8 @@ Any Reader_::plan(Any value, Any held)
                 list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                 Any item1022_54;  SNK_KEEP(item1022_54);
                 Any tmp_5 = py::dyn::callmethod(site_items_1, value, {});  SNK_CHECK(1022);
-                py::dyn::Loop loop_1 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_1); SNK_CHECK_GC(1022);
+                py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_5);
+                        SNK_KEEP(loop_1); SNK_CHECK_GC(1022);
                 while (loop_1.next(item1022_54)) {  SNK_KEEP(item1022_54); SNK_GC_POLL(1022);
                     auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item1022_54, 2));
                             SNK_KEEP(held_2);
@@ -6807,7 +6809,7 @@ void Reader_::note(Any plan, Any held, Any x, Any name)
     Any item1047_12;  SNK_KEEP(item1047_12);
     // L1047: for key, part in parts:
     //            self.note(part, held[key], None, name)
-    py::dyn::Loop loop_1 = py::dyn::loop(parts);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(parts);
             SNK_KEEP(loop_1); SNK_DROP(parts); SNK_CHECK_GC(1047);
     while (loop_1.next(item1047_12)) {  SNK_KEEP(item1047_12); SNK_GC_POLL(1047);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item1047_12, 2));  SNK_KEEP(held_2);

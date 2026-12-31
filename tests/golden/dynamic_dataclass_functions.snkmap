@@ -513,36 +513,36 @@ g 564
 1134 305 slotstate = None
 1136 306 if state is not None:
 1140 307 for key, value in state.items():
-1148 308 __put__(y, key, value)
-1153 309 if slotstate is not None:
-1157 310 for key, value in slotstate.items():
-1166 311 __put__(y, key, value)
-1176 313 if listiter is not None:
-1184 314 if deep:
-1190 315 for item in listiter:
-1193 316 item = _deepcopy(item, memo)
-1194 317 y.append(item)
-1201 319 for item in listiter:
-1204 320 y.append(item)
-1210 321 if dictiter is not None:
-1219 322 if deep:
-1226 323 for key, value in dictiter:
-1232 324 key = _deepcopy(key, memo)
-1233 325 value = _deepcopy(value, memo)
-1234 326 y[key] = value
-1241 328 for key, value in dictiter:
-1247 329 y[key] = value
-1253 330 return y
-1261 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1265 334 """Return a new object replacing specified fields with new values.
-1267 339 func = getattr(obj, '__replace__', None)
-1269 340 if func is None:
-1271 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1278 342 return func(**changes)
-1285 0 
-1291 74 error = Error   # backward compatibility
-1293 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1298 0 
+1149 308 __put__(y, key, value)
+1154 309 if slotstate is not None:
+1158 310 for key, value in slotstate.items():
+1168 311 __put__(y, key, value)
+1178 313 if listiter is not None:
+1186 314 if deep:
+1192 315 for item in listiter:
+1195 316 item = _deepcopy(item, memo)
+1196 317 y.append(item)
+1203 319 for item in listiter:
+1206 320 y.append(item)
+1212 321 if dictiter is not None:
+1221 322 if deep:
+1228 323 for key, value in dictiter:
+1235 324 key = _deepcopy(key, memo)
+1236 325 value = _deepcopy(value, memo)
+1237 326 y[key] = value
+1244 328 for key, value in dictiter:
+1251 329 y[key] = value
+1257 330 return y
+1265 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1269 334 """Return a new object replacing specified fields with new values.
+1271 339 func = getattr(obj, '__replace__', None)
+1273 340 if func is None:
+1275 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1282 342 return func(**changes)
+1289 0 
+1295 74 error = Error   # backward compatibility
+1297 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1302 0 
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 89 class ScanError(Exception):
 60 109 class Scanner:
@@ -1687,39 +1687,39 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 686 115 if hasattr(obj, "default_factory"):
 691 116 result = type(obj)(obj.default_factory)
 698 117 for k, v in obj.items():
-706 118 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
-714 119 return result
-719 120 if type(obj) is dict:
-725 121 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
-744 123 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
-766 124 return copy.deepcopy(obj)
-782 127 def astuple(obj, *, tuple_factory=tuple):
-795 135 if _names(obj) is None:
-798 136 raise TypeError("astuple() should be called on dataclass instances")
-803 137 return _astuple_inner(obj, tuple_factory)
-808 140 def replace(obj, /, **changes):
-817 141 """Return a new object replacing specified fields with new values.
-821 145 found = None if isinstance(obj, type) else _found(obj)
-832 146 if found is None:
-834 147 raise TypeError("replace() should be called on dataclass instances")
-848 148 for i in range(0, len(found), 2):
-864 149 name = found[i]
-865 150 if found[i + 1] & 8 == 0:
-902 152 if name in changes:
-907 153 raise TypeError(f"field {name} is declared with "
-914 156 continue
-918 157 if name not in changes:
-921 158 changes[name] = getattr(obj, name)
-928 159 return type(obj)(**changes)
-936 12 import copy
-941 0 
-947 88 def asdict(obj, *, dict_factory=dict):
-952 127 def astuple(obj, *, tuple_factory=tuple):
-959 12 import copy
-g 1010
-1011 12 import copy
-g 1013
-1014 12 import copy
+707 118 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
+715 119 return result
+720 120 if type(obj) is dict:
+726 121 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
+746 123 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
+768 124 return copy.deepcopy(obj)
+784 127 def astuple(obj, *, tuple_factory=tuple):
+797 135 if _names(obj) is None:
+800 136 raise TypeError("astuple() should be called on dataclass instances")
+805 137 return _astuple_inner(obj, tuple_factory)
+810 140 def replace(obj, /, **changes):
+819 141 """Return a new object replacing specified fields with new values.
+823 145 found = None if isinstance(obj, type) else _found(obj)
+834 146 if found is None:
+836 147 raise TypeError("replace() should be called on dataclass instances")
+850 148 for i in range(0, len(found), 2):
+866 149 name = found[i]
+867 150 if found[i + 1] & 8 == 0:
+904 152 if name in changes:
+909 153 raise TypeError(f"field {name} is declared with "
+916 156 continue
+920 157 if name not in changes:
+923 158 changes[name] = getattr(obj, name)
+930 159 return type(obj)(**changes)
+938 12 import copy
+943 0 
+949 88 def asdict(obj, *, dict_factory=dict):
+954 127 def astuple(obj, *, tuple_factory=tuple):
+961 12 import copy
+g 1012
+1013 12 import copy
+g 1015
+1016 12 import copy
 file dynamic_dataclass_functions.cppm dynamic_dataclass_functions.py
 31 6 class A:
 47 11 class B:

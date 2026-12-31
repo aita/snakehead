@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 """The dict measurements of docs/design/dict-speed.md. `python bench/dict/run.py time|ins|mem|all
-[--quick]`, from the repository root after `dune build`. Needs clang++, valgrind, node, pypy3 and
+[--quick] [--impls=typed,vm] [--kinds=int,tup] [--sizes=8,1000] [--runs=N] [--jobs=N] [--out=NAME] [--built]`,
+from the repository root after `dune build` and `python runtime/vm/build.py`. --built: with the programs as they are.
+--jobs: so many at once, each on a CPU of its own (not for the times of 1,000,000 entries). Needs clang++, valgrind, node, pypy3 and
 python3.14. Works in build/bench-dict/ and prints JSON there (time.json, ins.json, mem.json)."""
 import collections
+import concurrent.futures
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
@@ -20,7 +24,18 @@ KINDS = ("int", "sstr", "lstr", "tup")
 OPS = "get_hit get_miss read write in_hit in_miss insert copy del count keys values items".split()
 QUICK = "--quick" in sys.argv
 TARGET = 100000 if QUICK else 4000000
-RUNS = 1 if QUICK else 3
+
+
+def option(name, default):
+    return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), default)
+
+
+ALL = "typed,nohints,vm,cpython,pypy,node,cpp,any,vmany"
+IMPLS = option("impls", ALL).split(",")
+SIZES = [int(n) for n in option("sizes", "8,1000,1000000").split(",")]
+JOBS = int(option("jobs", "1"))
+RUNS = int(option("runs", "1" if QUICK else "3"))
+KINDS = tuple(option("kinds", ",".join(KINDS)).split(","))
 
 
 def sh(cmd):
@@ -36,15 +51,19 @@ def exe(stem):
 
 def build():
     sh([sys.executable, str(HERE / "gen.py")])
-    for kind in KINDS:
-        for p in "dyam":
-            stem = f"{p}_{kind}"
-            sh([SNK, "build", f"{stem}.py", "--release", "--cc", "clang", "--no-debug", "-o", f"out/{stem}"])
-            found = next(Path(f"out/{stem}").glob(f"*-release/{stem}.exe"))
-            Path(exe(stem)).parent.mkdir(exist_ok=True)
-            if found != Path(exe(stem)):
-                shutil.copy(found, exe(stem))
-            sh([SNK, "vm", f"{stem}.py", "-o", f"{stem}.shbc"])
+    def program(stem):
+        sh([SNK, "build", f"{stem}.py", "--release", "--cc", "clang", "--no-debug", "-o", f"out/{stem}"])
+        found = next(Path(f"out/{stem}").glob(f"*-release/{stem}.exe"))
+        Path(exe(stem)).parent.mkdir(exist_ok=True)
+        if found != Path(exe(stem)):
+            shutil.copy(found, exe(stem))
+        sh([SNK, "vm", f"{stem}.py", "-o", f"{stem}.shbc"])
+
+    # (the first alone: it makes the runtime, which the others share)
+    stems = [f"{p}_{kind}" for kind in KINDS for p in "dyam"]
+    program(stems[0])
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        list(pool.map(program, stems[1:]))
     sh(["clang++", "-std=c++20", "-O3", str(HERE / "cpp.cpp"), "-o", "cpp.exe"])
     sh(["clang++", "-std=c++20", "-O3", str(HERE / "mem.cpp"), "-o", "mem.exe"])
 
@@ -66,22 +85,33 @@ def command(impl, kind, args, p="d"):
 def times():
     res = collections.defaultdict(list)
     sums = {}
+    cpus = queue.SimpleQueue()
+    for cpu in range(JOBS):
+        cpus.put(cpu)
+
+    def one(job):
+        kind, n, impl = job
+        cpu = cpus.get()
+        try:
+            return sh(["taskset", "-c", str(cpu), *command(impl, kind, [str(n), ",".join(OPS), str(TARGET)])]).stdout
+        finally:
+            cpus.put(cpu)
+
+    todo = [(kind, n, impl) for kind in KINDS for n in SIZES for impl in IMPLS]
     for run in range(RUNS):
-        for kind in KINDS:
-            for n in (8, 1000, 1000000):
-                for impl in ("typed", "nohints", "vm", "cpython", "pypy", "node", "cpp", "any", "vmany"):
-                    out = sh(command(impl, kind, [str(n), ",".join(OPS), str(TARGET)])).stdout
-                    for line in out.splitlines():
-                        f = line.split()
-                        if f[0] == "res":
-                            res[f"{impl}|{kind}|{n}|{f[1]}"].append(float(f[3]))
-                            continue
-                        # (Node's tuple keys are strs, whose k[0] is another number)
-                        if impl == "node" and kind == "tup" and f[1] in ("keys", "items"):
-                            continue
-                        if sums.setdefault((kind, n, f[1]), f[2]) != f[2]:
-                            sys.exit(f"{impl} {kind} {n} {f[1]}: {f[2]}, not {sums[kind, n, f[1]]}")
-                print(run, kind, n, file=sys.stderr, flush=True)
+        with concurrent.futures.ThreadPoolExecutor(JOBS) as pool:
+            for (kind, n, impl), out in zip(todo, pool.map(one, todo)):
+                for line in out.splitlines():
+                    f = line.split()
+                    if f[0] == "res":
+                        res[f"{impl}|{kind}|{n}|{f[1]}"].append(float(f[3]))
+                        continue
+                    # (Node's tuple keys are strs, whose k[0] is another number)
+                    if impl == "node" and kind == "tup" and f[1] in ("keys", "items"):
+                        continue
+                    if sums.setdefault((kind, n, f[1]), f[2]) != f[2]:
+                        sys.exit(f"{impl} {kind} {n} {f[1]}: {f[2]}, not {sums[kind, n, f[1]]}")
+        print("run", run, file=sys.stderr, flush=True)
     for key, v in res.items():
         res[key] = min(v)
     for key in res:
@@ -99,15 +129,17 @@ def instructions():
         p = sh(["valgrind", "--tool=cachegrind", "--cache-sim=no", "--cachegrind-out-file=/dev/null", *smc, *cmd])
         return int(re.search(r"I\s+refs:\s+([\d,]+)", p.stderr)[1].replace(",", ""))
 
+    todo = [(impl, kind, op) for impl in ("typed", "any", "vm", "vmany", "cpython", "cpp") if impl in IMPLS for kind in KINDS for op in ("none", *OPS)]
+    with concurrent.futures.ThreadPoolExecutor(JOBS) as pool:
+        counts = dict(zip(todo, pool.map(lambda job: count(*job), todo)))
     res = {}
-    for impl in ("typed", "any", "vm", "vmany", "cpython", "cpp"):
-        for kind in KINDS:
-            none = count(impl, kind, "none")
-            for op in OPS:
-                # 200 passes and 40 to warm up (count: 50 and 10, of 4000 items)
-                res[f"{impl}|{kind}|{op}"] = (count(impl, kind, op) - none) / (240000)
-            res[f"{impl}|{kind}|del"] -= res[f"{impl}|{kind}|copy"]
-            print(impl, kind, file=sys.stderr, flush=True)
+    for impl, kind, op in todo:
+        if op != "none":
+            # 200 passes and 40 to warm up (count: 50 and 10, of 4000 items)
+            res[f"{impl}|{kind}|{op}"] = (counts[impl, kind, op] - counts[impl, kind, "none"]) / 240000
+    for key in res:
+        if key.endswith("|del"):
+            res[key] -= res[key[:-3] + "copy"]
     return res
 
 
@@ -122,7 +154,7 @@ def memory():
     res = {}
     for kind in KINDS:
         for n, m in ((8, 100000), (1000, 1000), (1000000, 1)):
-            for impl in ("typed", "vm", "cpython", "pypy", "node", "cpp"):
+            for impl in (i for i in ("typed", "vm", "cpython", "pypy", "node", "cpp") if i in IMPLS):
                 a, b = (sorted(peak(command(impl, kind, [str(n), str(m), str(made)], "m")) for _ in range(3))[1]
                         for made in (0, 1))
                 res[f"{impl}|{kind}|{n}"] = (b - a) / (n * m)
@@ -134,10 +166,11 @@ def main():
     work = ROOT / "build/bench-dict"
     work.mkdir(parents=True, exist_ok=True)
     os.chdir(work)
-    build()
+    if "--built" not in sys.argv:
+        build()
     for name, f in (("time", times), ("ins", instructions), ("mem", memory)):
         if what in (name, "all"):
-            Path(f"{name}.json").write_text(json.dumps(f(), indent=1))
+            Path(f"{option('out', name)}.json").write_text(json.dumps(f(), indent=1))
 
 
 main()

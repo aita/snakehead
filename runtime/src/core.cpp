@@ -115,6 +115,16 @@ void* detail::new_buffer(std::size_t bytes)
     detail::construct_typed<Buffer>(p);
     return p;
 }
+void* detail::new_buffer_unfilled(std::size_t bytes)
+{
+    if (bytes > max_own_bytes) [[unlikely]]
+        gc_failed(snakehead::gc::Status::out_of_memory);
+    void* p = allocate_text(buffer_header + bytes, buffer_header, bytes);
+    Object* b = detail::typed_cell<Buffer>(p);
+    detail::adopt(p, b);
+    detail::construct_typed<Buffer>(p);
+    return p;
+}
 
 namespace {
 // The pending user exception is a root of the collector.

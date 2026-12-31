@@ -168,7 +168,7 @@ void TopologicalSorter::init_(Any graph)
         // L65: for node, predecessors in graph.items():
         //          self.add(node, *predecessors)
         Any tmp_2 = py::dyn::callmethod(site_items_1, graph, {});  SNK_CHECK(65);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(65);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(65);
         while (loop_1.next(item65_16)) {  SNK_KEEP(item65_16);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item65_16, 2));  SNK_KEEP(held);
             auto& [_dyn_node_65_12, _dyn_predecessors_65_12] = held;  SNK_CHECK(65);

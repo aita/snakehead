@@ -18,7 +18,7 @@ std::size_t set_size();
 
 // A dict's table as both sides have it (dict.hpp, HashedTable): the index and the counts are the same
 struct DictParts {
-    detail::HeapVec<std::int64_t>* index;   // taken
+    detail::HeapVec<std::uint32_t>* index;   // taken
     std::int64_t used, spent;
     std::size_t front;
     std::uint32_t changes;

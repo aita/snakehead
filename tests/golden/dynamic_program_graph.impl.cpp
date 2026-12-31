@@ -51,7 +51,7 @@ void Graph::init_(Any edges)
     this->adj = py::stored<Any>(this, tmp_2);
     Any item7_12;  SNK_KEEP(item7_12);
     // L7: for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
-    py::dyn::Loop loop_1 = py::dyn::loop(edges);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(edges);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
     while (loop_1.next(item7_12)) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -144,7 +144,7 @@ Any Graph::dijkstra(Any s)
                 : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_8)
                 ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_8)->items()
                 : py::dyn::callmethod(site_items_1, tmp_8, {});  SNK_DROP(tmp_8); SNK_CHECK(13);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(13);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(13);
         while (loop_1.next(item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item13_16, 2));  SNK_KEEP(held);
             auto& [_dyn_v_13_12, _dyn_w_13_12] = held;  SNK_CHECK(13);

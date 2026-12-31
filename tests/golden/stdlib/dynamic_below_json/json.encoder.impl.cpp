@@ -385,7 +385,7 @@ void Writer_::object(Any dct, Any level)
     //           except BaseException as exc:
     //               exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
     //               raise
-    py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(266);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(266);
     while (loop_1.next(item266_12)) {  SNK_KEEP(item266_12); SNK_GC_POLL(266);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item266_12, 2));  SNK_KEEP(held);
         auto& [_dyn_key_266_8, _dyn_value_266_8] = held;  SNK_CHECK(266);

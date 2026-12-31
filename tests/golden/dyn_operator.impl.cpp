@@ -455,7 +455,7 @@ void snk_h_top()
     //          print(k, f(7, 2), f(7.5, 2))
     Any tmp_7 = py::dyn::callmethod(site_items_1, dyn_operator::ops, {});
             SNK_KEEP(tmp_7); SNK_CHECK(32);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_7);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_7);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
     while (loop_1.next(item32_4)) {  SNK_KEEP(item32_4); SNK_GC_POLL(32);
         // L32: for k, f in ops.items():
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item32_4, 2));

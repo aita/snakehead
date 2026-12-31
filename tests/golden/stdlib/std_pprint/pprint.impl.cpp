@@ -1717,7 +1717,8 @@ Int PrettyPrinter::_snk_put(list<str> out_, Any object, Any context, list<Any> p
                 Any tmp_44 = py::dyn::callmethod(site_items_2, object, {});  SNK_CHECK(479);
                 value_7 = tmp_44;  SNK_KEEP(value_7);
             }
-            py::dyn::Loop loop_2 = py::dyn::loop(value_7);  SNK_KEEP(loop_2); SNK_CHECK_GC(479);
+            py::dyn::Loop loop_2 = py::dyn::loop_apart(value_7);
+                    SNK_KEEP(loop_2); SNK_CHECK_GC(479);
             while (loop_2.next(item479_20)) {  SNK_KEEP(item479_20); SNK_GC_POLL(479);
                 auto held = py::dyn::as_pair(py::dyn::unpacked(item479_20, 2));  SNK_KEEP(held);
                 auto& [_dyn_k_479_16, _dyn_v_479_16] = held;  SNK_CHECK(479);
@@ -2007,7 +2008,7 @@ std::tuple<Any, Any, Any> PrettyPrinter::_snk_safe_repr(Any object, Any context,
         //           readable = readable and kreadable and vreadable
         //           if krecur or vrecur:
         //               recursive = True
-        py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(528);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(528);
         while (loop_1.next(item528_16)) {  SNK_KEEP(item528_16); SNK_GC_POLL(528);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item528_16, 2));  SNK_KEEP(held);
             auto& [_dyn_k_528_12, _dyn_v_528_12] = held;  SNK_CHECK(528);

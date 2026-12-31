@@ -292,7 +292,7 @@ void snk_h_top()
     //              xs.append(a * 10)
     //          print(a, b, end=" ")
     Any tmp_9 = py::dyn::zip_of(dynamic_zip_pairs::xs, dynamic_zip_pairs::xs);  SNK_CHECK(34);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(34);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(34);
     while (loop_1.next(item34_4)) {  SNK_KEEP(item34_4); SNK_GC_POLL(34);
         // L34: for a, b in zip(xs, xs):
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item34_4, 2));

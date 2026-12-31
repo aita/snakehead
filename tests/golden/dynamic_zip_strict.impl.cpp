@@ -205,7 +205,7 @@ Any lambda_closure_2::operator()()
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(list<Any>{py::box(Int(3))}), py::box(true)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);
             SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(56);
     while (loop_1.next(item56_83)) {  SNK_KEEP(item56_83); SNK_GC_POLL(56);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item56_83, 2));  SNK_KEEP(held);
@@ -456,7 +456,7 @@ void snk_h_top()
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "zip/strict",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(str("xy")),
             py::box(true)});  SNK_KEEP(tmp_28); SNK_CHECK_GC(54);
-    py::dyn::Loop loop_5 = py::dyn::loop(tmp_28);  SNK_KEEP(loop_5); SNK_CHECK_GC(54);
+    py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_28);  SNK_KEEP(loop_5); SNK_CHECK_GC(54);
     while (loop_5.next(item54_4)) {  SNK_KEEP(item54_4); SNK_GC_POLL(54);
         // L54: for a, b in zip([1, 2], "xy", strict=True):
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item54_4, 2));
@@ -483,7 +483,7 @@ void snk_h_top()
             SNK_DROP(held48_3, held50_2, held50_3, held50, held53_2, held53_3, held53, item54_4);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_20, tmp_21, tmp_22);
             SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28); SNK_CHECK_GC(56);
-    py::dyn::Loop loop_6 = py::dyn::loop(tmp_29);
+    py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_29);
             SNK_KEEP(loop_6); SNK_DROP(tmp_29); SNK_CHECK_GC(56);
     while (loop_6.next(item56_17)) {  SNK_KEEP(item56_17); SNK_GC_POLL(56);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item56_17, 2));  SNK_KEEP(held_2);

@@ -361,7 +361,8 @@ Any matched(Any x)
                 Any tmp_9 = py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(x)
                         ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(x)->items()
                         : py::dyn::callmethod(site_items_1, x, {});  SNK_CHECK(32);
-                py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(32);
+                py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);
+                        SNK_KEEP(loop_1); SNK_CHECK_GC(32);
                 while (loop_1.next(item32_13)) {  SNK_KEEP(item32_13); SNK_GC_POLL(32);
                     auto held = py::dyn::as_pair(py::dyn::unpacked(item32_13, 2));  SNK_KEEP(held);
                     auto& [rest_key, rest_value] = held;  SNK_CHECK(32);

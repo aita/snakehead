@@ -713,7 +713,7 @@ Any _deepcopy_tuple(Any x, Any memo)
     //           if k is not j:
     //               return tuple(y)
     Any tmp_9 = py::dyn::zip_of(x, y);  SNK_KEEP(tmp_9); SNK_CHECK(215);
-    py::dyn::Loop loop_3 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_3); SNK_CHECK_GC(215);
+    py::dyn::Loop loop_3 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_3); SNK_CHECK_GC(215);
     while (loop_3.next(item215_8)) {  SNK_KEEP(item215_8); SNK_GC_POLL(215);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item215_8, 2));  SNK_KEEP(held);
         auto& [_dyn_k_215_4, _dyn_j_215_4] = held;  SNK_CHECK(215);
@@ -752,7 +752,7 @@ Any _deepcopy_dict(Any x, Any memo)
     // L224: for key, value in x.items():
     //           y[_deepcopy(key, memo)] = _deepcopy(value, memo)
     Any tmp_2 = py::dyn::callmethod(site_items_1, x, {});  SNK_DROP(x); SNK_CHECK(224);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(224);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(224);
     while (loop_1.next(item224_8)) {  SNK_KEEP(item224_8); SNK_GC_POLL(224);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item224_8, 2));  SNK_KEEP(held);
         auto& [_dyn_key_224_4, _dyn_value_224_4] = held;  SNK_CHECK(224);
@@ -1140,7 +1140,8 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
                 //           __put__(y, key, value)
                 Any tmp_14 = py::dyn::callmethod(site_items_1, state_, {});
                         SNK_KEEP(tmp_14); SNK_CHECK(307);
-                py::dyn::Loop loop_2 = py::dyn::loop(tmp_14);  SNK_KEEP(loop_2); SNK_CHECK_GC(307);
+                py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_14);
+                        SNK_KEEP(loop_2); SNK_CHECK_GC(307);
                 while (loop_2.next(item307_20)) {  SNK_KEEP(item307_20); SNK_GC_POLL(307);
                     auto held = py::dyn::as_pair(py::dyn::unpacked(item307_20, 2));  SNK_KEEP(held);
                     auto& [_dyn_key_307_16, _dyn_value_307_16] = held;  SNK_CHECK(307);
@@ -1157,7 +1158,8 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
                 //           __put__(y, key, value)
                 Any tmp_15 = py::dyn::callmethod(site_items_2, slotstate, {});
                         SNK_KEEP(tmp_15); SNK_CHECK(310);
-                py::dyn::Loop loop_3 = py::dyn::loop(tmp_15);  SNK_KEEP(loop_3); SNK_CHECK_GC(310);
+                py::dyn::Loop loop_3 = py::dyn::loop_apart(tmp_15);
+                        SNK_KEEP(loop_3); SNK_CHECK_GC(310);
                 while (loop_3.next(item310_20)) {  SNK_KEEP(item310_20); SNK_GC_POLL(310);
                     auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item310_20, 2));
                             SNK_KEEP(held_2);
@@ -1224,7 +1226,8 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
             //           key = _deepcopy(key, memo)
             //           value = _deepcopy(value, memo)
             //           y[key] = value
-            py::dyn::Loop loop_6 = py::dyn::loop(dictiter);  SNK_KEEP(loop_6); SNK_CHECK_GC(323);
+            py::dyn::Loop loop_6 = py::dyn::loop_apart(dictiter);
+                    SNK_KEEP(loop_6); SNK_CHECK_GC(323);
             while (loop_6.next(item323_16)) {  SNK_KEEP(item323_16); SNK_GC_POLL(323);
                 auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item323_16, 2));  SNK_KEEP(held_3);
                 auto& [_dyn_key_323_12, _dyn_value_323_12] = held_3;  SNK_CHECK(323);
@@ -1239,7 +1242,8 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
             Any item328_16;  SNK_KEEP(item328_16);
             // L328: for key, value in dictiter:
             //           y[key] = value
-            py::dyn::Loop loop_7 = py::dyn::loop(dictiter);  SNK_KEEP(loop_7); SNK_CHECK_GC(328);
+            py::dyn::Loop loop_7 = py::dyn::loop_apart(dictiter);
+                    SNK_KEEP(loop_7); SNK_CHECK_GC(328);
             while (loop_7.next(item328_16)) {  SNK_KEEP(item328_16); SNK_GC_POLL(328);
                 auto held_4 = py::dyn::as_pair(py::dyn::unpacked(item328_16, 2));  SNK_KEEP(held_4);
                 auto& [_dyn_key_328_12, _dyn_value_328_12] = held_4;  SNK_CHECK(328);

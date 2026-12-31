@@ -872,7 +872,7 @@ Any ev(Any n, Any env)
                                 // L36: {"op": op, **rest}
                                 Any tmp_40 = py::dyn::callmethod(site_items_1, n, {});
                                         SNK_CHECK(36);
-                                py::dyn::Loop loop_2 = py::dyn::loop(tmp_40);
+                                py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_40);
                                         SNK_KEEP(loop_2); SNK_CHECK_GC(36);
                                 while (loop_2.next(item36_13)) {
                                             SNK_KEEP(item36_13); SNK_GC_POLL(36);

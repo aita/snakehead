@@ -131,7 +131,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
-| How fast dicts are: every basic operation against CPython, PyPy, Node and C++ | measured | [docs/design/dict-speed.md](docs/design/dict-speed.md) |
+| How fast dicts are: every basic operation against CPython, PyPy, Node and C++, and what made them faster | built | [docs/design/dict-speed.md](docs/design/dict-speed.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
 | Compiler options written in the source | built | [docs/design/source-options.md](docs/design/source-options.md) |
 | A C compiler that lowers to MIR | planned | [docs/design/c-compiler.md](docs/design/c-compiler.md) |

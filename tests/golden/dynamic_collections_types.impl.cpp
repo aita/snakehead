@@ -268,7 +268,7 @@ void groups(list<str> words)
             : py::dyn::callmethod(site_items_1, by, {});  SNK_KEEP(tmp_8); SNK_CHECK(38);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(38);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(38);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(38);
     while (loop_1.next(item38_8)) {  SNK_KEEP(item38_8); SNK_GC_POLL(38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item38_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(38);
