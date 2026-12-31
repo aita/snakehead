@@ -55,19 +55,19 @@ f 359 367 36 total
 383 40 return n
 f 371 384 36 total
 387 48 tree = Tree(1, [Tree(2, []), Odd(3, [Tree(4, []), Tree(5, [])])])
-396 49 print(list(tree.walk()), sum(tree.walk()), total(tree.walk()), max(tree.walk()))
-l 412 416
-l 417 418
-l 424 428
-l 429 430
-l 440 449
-l 450 451
-457 50 for i, line in lines("a\n\nb"):
-467 51 print(i, line)
-474 52 print(dict(lines("x\ny")), [a + b for a, b in pairs([1, 2, 3, 4, 5])], list(none()), sorted(tree.walk(), reverse=True))
-l 506 510
-l 511 512
-517 53 held = tree.walk()
-520 54 print([n * 2 for n in held], ",".join(line for _, line in lines("p\nq")))
-f 388 538 1 <module>
-542 48 tree = Tree(1, [Tree(2, []), Odd(3, [Tree(4, []), Tree(5, [])])])
+398 49 print(list(tree.walk()), sum(tree.walk()), total(tree.walk()), max(tree.walk()))
+l 414 418
+l 419 420
+l 426 430
+l 431 432
+l 442 451
+l 452 453
+459 50 for i, line in lines("a\n\nb"):
+469 51 print(i, line)
+476 52 print(dict(lines("x\ny")), [a + b for a, b in pairs([1, 2, 3, 4, 5])], list(none()), sorted(tree.walk(), reverse=True))
+l 508 512
+l 513 514
+519 53 held = tree.walk()
+522 54 print([n * 2 for n in held], ",".join(line for _, line in lines("p\nq")))
+f 388 540 1 <module>
+544 48 tree = Tree(1, [Tree(2, []), Odd(3, [Tree(4, []), Tree(5, [])])])

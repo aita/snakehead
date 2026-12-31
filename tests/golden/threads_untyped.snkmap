@@ -91,14 +91,16 @@ g 412
 413 30 TIMEOUT_MAX: float = 9223372036.0
 g 415
 416 30 TIMEOUT_MAX: float = 9223372036.0
-g 447
-448 30 TIMEOUT_MAX: float = 9223372036.0
-g 450
-451 30 TIMEOUT_MAX: float = 9223372036.0
-g 453
-454 30 TIMEOUT_MAX: float = 9223372036.0
-g 459
-460 30 TIMEOUT_MAX: float = 9223372036.0
+g 446
+447 30 TIMEOUT_MAX: float = 9223372036.0
+g 458
+459 30 TIMEOUT_MAX: float = 9223372036.0
+g 461
+462 30 TIMEOUT_MAX: float = 9223372036.0
+g 464
+465 30 TIMEOUT_MAX: float = 9223372036.0
+g 470
+471 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_untyped.cppm threads_untyped.py
 29 7 class Box:
 46 20 class Named(Box):
@@ -151,16 +153,16 @@ f 123 260 38 work
 297 34 table = {"a": 1, 2: "b", None: 0.5}
 302 35 box = [box, Named("n"), {"k": [1, None]}]
 313 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
-333 60 for t in ts:
-341 61 t.start()
-345 62 for t in ts:
-354 63 t.join()
-361 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
-f 264 377 1 <module>
-381 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 437
-438 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 440
-441 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 461
-462 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+334 60 for t in ts:
+342 61 t.start()
+346 62 for t in ts:
+355 63 t.join()
+362 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
+f 264 378 1 <module>
+382 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 438
+439 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 441
+442 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 462
+463 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

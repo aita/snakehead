@@ -1017,7 +1017,8 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
     static constinit const py::dyn::Site site_eof_1{"eof"};
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
     Any decomp = py::dyn::unbound();
-    list<bytes> results;  SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
+    list<bytes> results = list<bytes>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
     while (true) {
         // L634: decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
         ZstdDecompressor* zstddecompressor_1 =

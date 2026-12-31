@@ -26,7 +26,7 @@ constexpr const char* snk_file_ = "dynamic_slices_raise.py";
 // L12: def __iter__(self):
 void Bad::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 12, void);
+    SNK_DEF_LEAF("__iter__", 12, void);
 
     // L13: raise KeyError("it")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("it"))), 13);
@@ -179,7 +179,7 @@ Bad2* Bad2::snk_u_ZuZuiter_Zu()
 // L23: def __next__(self):
 Int Bad2::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 23, Int);
+    SNK_DEF_LEAF("__next__", 23, Int);
 
     this->n = py::counted(this->n, 1, "Bad2.n");
     if (this->n == 3) {

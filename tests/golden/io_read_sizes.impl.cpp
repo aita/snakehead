@@ -61,7 +61,7 @@ void main()
         }();  SNK_KEEP(held);
         for (Int size : held) {  SNK_KEEP(size); SNK_GC_POLL(11);
             // L12: data = bytes([i * 7 % 251 for i in range(1000)]) * (size // 1000 + 1)
-            list<Int> comp;
+            list<Int> comp = list<Int>::to_fill();
             for (std::int64_t i = 0; i < 1000; i++) {  SNK_GC_WITH(comp);
                 comp.append(py::small(py::mod64(i * 7, 251)));
             }
@@ -142,7 +142,7 @@ void main()
                     SNK_WITH(tmp_4, 19, ::snk::io::BufferedReader* g_2) {
                                 SNK_KEEP(g_2);
                         g = g_2;  SNK_KEEP(g);
-                        list<bytes> parts;  SNK_KEEP(parts);
+                        list<bytes> parts = list<bytes>::to_fill();  SNK_KEEP(parts);
                         bytes c;  SNK_KEEP(c);
                         // L21: while c := g.read(step):
                         //          parts.append(c)

@@ -71,17 +71,16 @@ void Sheets::init_(Store* store, bool early)
 
     py::set_field(this, &Sheets::store, &Sheets::fields_set_, 1) = store;
     py::set_field(this, &Sheets::names, &Sheets::fields_set_, 2) =
-            py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this, store);
-            SNK_ROOTS(this, store);
+            py::stored<list<str>>(this, list<str>::to_fill());  SNK_ROOTS(this, store);
     if (early) {
-        get("A");  SNK_CHECK(26);
+        get("A");  SNK_CHECK_GC(26);
     }
     // L27: self._read(store.parts["A"])
     SNK_REQUIRE(py::field_set_ok(store, &Store::fields_set_, 1, "parts"), 27);
     str item_1{};
     SNK_REQUIRE(py::get_field(store, &Store::parts, &Store::fields_set_, 1, "parts").item("A",
             item_1), 27);  SNK_DROP(store);
-    _read(item_1);  SNK_CHECK(27);
+    _read(item_1);  SNK_CHECK_GC(27);
     py::set_field(this, &Sheets::cache, &Sheets::fields_set_, 3) =
             py::stored<dict<str, str>>(this, dict<str, str>());  SNK_GC();
     get("B");  SNK_CHECK(29);

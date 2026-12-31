@@ -82,7 +82,7 @@ str look(str path, Int size, Int first, Int change, Int step)
             (::snk::io::BufferedReader*) f, (Int) tmp_2);
 
     io_read_left::fill(path, size, "wb");  SNK_CHECK(14);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     // L16: with open(path, "rb") as f:
     //          out.append(len(f.read(first)))
     //          if change > 0:

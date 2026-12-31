@@ -1,0 +1,23 @@
+[../../stdlib/_dyn_builtins.py]
+abs_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything
+len_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 runs a dynamic operation, which may do anything
+[dyn_callable_given.py]
+twice: may raise BaseException; may allocate: line 9 calls a function value, which may do anything
+join: may raise BaseException; may allocate: line 13 allocates a list
+each: may raise BaseException; may allocate: line 17 calls a function value, which may do anything
+maybe: may raise BaseException; may allocate: line 22 allocates a list
+inc: noraise; may allocate: line 26 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 runs a dynamic operation, which may do anything
+total: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
+text: noraise; noalloc
+fails: may raise KeyError; noalloc
+A.m: noraise; may allocate: line 47 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+Adder.__init__: noraise; noalloc
+Adder.__call__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 runs a dynamic operation, which may do anything
+Adder.by: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 58 runs a dynamic operation, which may do anything
+$init: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 makes a function value, which allocates
+$start: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which makes a function value, which allocates (line 61)
+lambda (line 64): noraise; may allocate: line 64 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 65): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 runs a dynamic operation, which may do anything
+lambda (line 66): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 66 runs a dynamic operation, which may do anything
+lambda (line 70): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 70 runs a dynamic operation, which may do anything

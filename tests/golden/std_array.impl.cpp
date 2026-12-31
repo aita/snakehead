@@ -153,7 +153,7 @@ void items()
     std_array::fill(f, 1.5);  SNK_CHECK(54);
     py::print(py::array_tolist(f), py::array_typecode(f));  SNK_CHECK_GC(55);
     // L56: d = arr("d", range(0))
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     for (std::int64_t elt = 0; elt < 0; elt++) {  SNK_GC_WITH(comp);
         comp.append(static_cast<double>(elt));
     }
@@ -171,14 +171,14 @@ void items()
     py::print(py::array_tolist(m->points), py::array_tolist(m->index),
             py::list_sum(py::array_tolist(m->index)));  SNK_CHECK_GC(62);
     // L63: print([x * 2 for x in m.index], arr("q", (i * i for i in range(4))).tolist())
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto held = m->index;
         for (Int x_2 : held) {  SNK_GC_WITH(held, x_2); SNK_POLL(63);
             comp_2.append(x_2 * 2);
         }
     }
-    list<Int> comp_3;
+    list<Int> comp_3 = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 4; i++) {  SNK_GC_WITH(comp_3);
         comp_3.append(py::small(i * i));
     }

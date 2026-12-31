@@ -61,19 +61,11 @@ SNK_SMALL void Some::init_(Any go, Any x)
     }
 }
 
-}  // namespace snk::dynamic_vars_order_quick
-
-namespace snk::dynamic_vars_order_quick {
-
 // L10: ass Point:
 SNK_SMALL Int _snk_factory_Point_tags()
 {
     return 5;
 }
-
-}  // namespace snk::dynamic_vars_order_quick
-
-namespace snk::dynamic_vars_order_quick {
 
 // L23: def names(p):
 list<Any> names(Some* p)
@@ -89,7 +81,7 @@ list<Any> names(Some* p)
             SNK_ROOTS(out_, item25_8, (py::dyn::Loop) loop_1);
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);  SNK_CHECK(25);
     Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(25);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(25);
     while (loop_1.next(item25_8)) {  SNK_KEEP(item25_8); SNK_GC_POLL(25);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item25_8, 2));
         auto& [k, v] = held;  SNK_CHECK(25);

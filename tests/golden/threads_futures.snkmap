@@ -168,34 +168,34 @@ f 219 226 69 by_result
 262 80 g = pool.submit(small, k)
 265 81 e = pool.submit(fails, k)
 268 82 ts = [Thread(target=take, args=(f, g, out)) for _ in range(3)]
-286 83 ts.append(Thread(target=watch, args=(f, seen)))
-293 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
-308 85 for t in ts:
-310 86 t.start()
-312 87 for t in ts:
-314 88 t.join()
-l 255 318
-319 77 with InterpreterPoolExecutor(2) as pool:
-l 319 320
-322 89 print(len(out), sum(out), min(out), sum(seen))
-327 90 print(len(errors), sorted(set(errors)))
-331 92 totals: list[int] = []
-332 93 made: list[int] = []
-333 94 lock = Lock()
-334 95 with InterpreterPoolExecutor(2) as pool:
-337 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
-355 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
-368 98 for t in ts:
-370 99 t.start()
-374 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
-383 101 for t in ts:
-385 102 t.join()
-l 336 387
-388 95 with InterpreterPoolExecutor(2) as pool:
-l 388 389
-390 103 print(sorted(totals), len(made), sum(made))
-f 230 392 73 main
-395 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
-f 396 400 1 <module>
-415 73 def main() -> None:
-420 107 main()
+287 83 ts.append(Thread(target=watch, args=(f, seen)))
+294 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
+310 85 for t in ts:
+312 86 t.start()
+314 87 for t in ts:
+316 88 t.join()
+l 255 320
+321 77 with InterpreterPoolExecutor(2) as pool:
+l 321 322
+324 89 print(len(out), sum(out), min(out), sum(seen))
+329 90 print(len(errors), sorted(set(errors)))
+333 92 totals: list[int] = []
+334 93 made: list[int] = []
+335 94 lock = Lock()
+336 95 with InterpreterPoolExecutor(2) as pool:
+339 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
+358 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
+372 98 for t in ts:
+374 99 t.start()
+378 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
+387 101 for t in ts:
+389 102 t.join()
+l 338 391
+392 95 with InterpreterPoolExecutor(2) as pool:
+l 392 393
+394 103 print(sorted(totals), len(made), sum(made))
+f 230 396 73 main
+399 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
+f 400 404 1 <module>
+419 73 def main() -> None:
+424 107 main()

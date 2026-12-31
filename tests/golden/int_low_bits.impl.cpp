@@ -160,7 +160,7 @@ void main()
         }
     }
     // L63: print([shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     {
         auto held_3 = list<Int>{0, 1, 31, 32, 63, 64, 200};
         for (Int n : held_3) {  SNK_GC_WITH(comp, held_3, n); SNK_POLL(63);
@@ -199,7 +199,7 @@ void main()
     }
     py::print(sum_of_comp, rng->state_);  SNK_CHECK_GC(70);
     // L71: print([rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     {
         auto held_4 = list<Int>{1, -7, std::int64_t{1099511627776},
                 (

@@ -372,7 +372,7 @@ void main()
     py::print(apply_twice_2);  SNK_CHECK_GC(143);
     fn<double(Vec)> dot_v = py::bind_method(v, &Vec::dot);  SNK_KEEP(dot_v); SNK_DROP(v); SNK_GC();
     py::print(dot_v(Vec{3.0, 4.0}));  SNK_DROP(dot_v); SNK_GC();
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
 
     fn<void(Int)> remember = py::in_frame(remember_frame.make(remember_closure_7{seen}));
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(150);

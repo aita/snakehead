@@ -143,7 +143,7 @@ void main()
     add_2->add(3);  SNK_DROP(add_2);
     b->swap(0, 2);  SNK_CHECK(112);
     // L113: print(list(b.walk()), total(b), b.count(), lengths(b))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     generic_generator_methods::Box_walk<Int>* Box_walk_1 =
             py::make<generic_generator_methods::Box_walk<Int>>(b);  SNK_KEEP(Box_walk_1);

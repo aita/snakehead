@@ -241,7 +241,7 @@ void main()
     double first = py::random::random();  SNK_GC();
     double second = py::random::random();  SNK_GC();
     py::print(first < 1.0, second < 1.0, first != second);  SNK_GC();
-    list<Item*> items;  SNK_KEEP(items);
+    list<Item*> items = list<Item*>::to_fill();  SNK_KEEP(items);
     for (std::int64_t i = 0; i < LIMIT; i++) {  SNK_GC_POLL(92);
         if (py::mod64(i, 4) == 1) {
             continue;

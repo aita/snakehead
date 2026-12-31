@@ -38,7 +38,7 @@ mode it was built in, as everywhere (section 9). Options of speed and of diagnos
 | 1 | an ordinary module | binds; every conflict is a compile error; an int for a `float` is converted (warning `cpython-diff`) |
 | 2 | a module with `# snakehead: dynamic` | binds; a conflict that is seen is a compile error, another a `TypeError` as it runs; **but** a hint that the compiler can make no type of is dropped without a word ("hints that say nothing", no-hints.md); a bare `list` is a `list[Any]` or what its uses agree on, where 1 refuses it |
 | 3 | the REPL's prompt | hints of numbers, strs and classes are tested; those of containers, functions and type parameters say nothing (`repl --typed`: as 1) |
-| 4 | a module loaded while the program runs (`vm --module`) | not checked, neither when it is compiled nor at a call |
+| 4 | a module loaded while the program runs (`build --lib --vm`) | not checked, neither when it is compiled nor at a call |
 | 5 | a hint that `snakehead annotate` wrote, with `snakehead.hints` beside the program | gives way: it is inferred again when the calls change. The same text in a file without the record binds |
 | 6 | a container of a module that `build(register=...)` names, under `--open-containers` (`claude/05-loading`) | read as `Any`; the module's other hints bind |
 | 7 | a module under `--ignore-hints` (decided 2026-12-28, not built) | taken out before anything reads it; dataclass fields and fixed widths not settled |
@@ -141,7 +141,7 @@ All rows but "what it is" and the last are **[Decided]** (lines 2 to 4 and 6 to 
 
 - **[Decided]** The modes are part of the language's specification and are named `snakehead` and `cpython`. A module has its mode; what a build says is only the default for code that says none.
 - **In the module**: the comment `# snakehead: mode=cpython` (or `mode=snakehead`) among its first lines. It is the place of record: a file read alone says what language it is in.
-- **For files that say nothing**: `module("legacy.*", mode="cpython")` in the project file for the modules it names, then `build(mode=)`, then `--mode` of `check`, `build`, `run`, `vm`, `vm --module`,
+- **For files that say nothing**: `module("legacy.*", mode="cpython")` in the project file for the modules it names, then `build(mode=)`, then `--mode` of `check`, `build`, `run`, `vm`, `build --lib --vm`,
   `test` and `prebuild`, then the default, **`snakehead`**. None of these can contradict a file.
 - **The REPL**: `repl --mode=...`, and **`cpython`** where nothing is said: the prompt is where names are bound again by hand. What is typed is a module of that mode; `repl --typed` is `--mode=snakehead`.
   **[Decided]** A source that the REPL imports directly and that says no mode in its text is taken in the REPL's mode (the project file, where it names the module, comes first, as above).
@@ -332,7 +332,7 @@ The project file states three kinds of thing, one call each:
 | `--trust-hints` | stays dropped | |
 | `snakehead.hints` | **gone** (proposed, section 13) | a hint that gives way is no hint |
 | `repl --typed` | **`repl --mode=snakehead`** | |
-| the hint rules of the prompt and of `vm --module` | **gone** | the mode decides, as everywhere |
+| the hint rules of the prompt and of `build --lib --vm` | **gone** | the mode decides, as everywhere |
 | `int=` | stays | |
 | `no-bigint`, `build(bigint=)` | **gone** | `int=native` |
 | `threads=racy` | stays | not this note's |

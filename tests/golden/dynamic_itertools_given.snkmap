@@ -5,7 +5,7 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 40 89 def count(start=0, step=1):
 67 104 def takewhile(predicate, iterable, /):
 111 220 def _islice(it, start: int, stop: int, step: int):
-153 387 def _pairs(iterator):
+153 389 def _pairs(iterator):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 45 90 """Return a count object whose .__next__() method returns consecutive values."""
 46 91 n = start
@@ -35,17 +35,17 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 258 236 if stop != -1 and at > stop:
 264 237 at = stop
 267 238 yield found
-304 391 for b in iterator:
-310 392 yield a, b
-319 393 a = b
-339 388 a = next(iterator, _pairs)
+304 393 for b in iterator:
+310 394 yield a, b
+319 395 a = b
+339 390 a = next(iterator, _pairs)
 g 351
-352 388 a = next(iterator, _pairs)
-357 389 if a is _pairs:
+352 390 a = next(iterator, _pairs)
+357 391 if a is _pairs:
 g 366
-367 389 if a is _pairs:
-371 390 return
-376 391 for b in iterator:
+367 391 if a is _pairs:
+371 392 return
+376 393 for b in iterator:
 423 33 def _size(x) -> int:
 430 35 if not isinstance(x, int):
 433 36 if not hasattr(x, "__index__"):
@@ -76,8 +76,8 @@ l 444 446
 695 215 if step < 1:
 698 216 raise ValueError("Step for islice() must be a positive integer or None.")
 703 217 return _islice(iter(iterable), first, stop, step)
-714 396 def pairwise(iterable, /):
-719 398 return _pairs(iter(iterable))
+714 398 def pairwise(iterable, /):
+719 400 return _pairs(iter(iterable))
 724 0 
 731 17 _missing = object()
 737 0 

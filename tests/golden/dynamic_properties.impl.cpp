@@ -35,7 +35,7 @@ SNK_SMALL Int P::double_()
 // L11: def bad(self):
 void P::bad()
 {
-    SNK_DEF("bad", 11, void);
+    SNK_DEF_LEAF("bad", 11, void);
 
     // L12: raise AttributeError("nope")
     SNK_RAISE(py::exception_with<AttributeError>(py::box(str("nope"))), 12);

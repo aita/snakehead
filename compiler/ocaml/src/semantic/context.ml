@@ -37,8 +37,9 @@ let test_names : string list option ref = ref None
 let loaded_setter = "_snk_give_"
 let sets_for_loaded = String.starts_with ~prefix:loaded_setter
 
-(* Whether such a program keeps the name [n] of a module of its own, [private_] by itself or hidden by the module's __all__ *)
-let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> false
+(* Whether such a program keeps the name [n] of a module of its own, [private_] by itself or hidden by the module's __all__
+   (or a module that is compiled alone to C++, Syntax.Loaded.native) *)
+let kept_for_tests ~private_ n = match !test_names with Some names -> not private_ || List.mem n names | None -> Syntax.Loaded.kept n
 
 (* A class record of the compiler's own (a built-in exception, a host class from a stub
    before its details are filled in). *)

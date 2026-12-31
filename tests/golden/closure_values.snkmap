@@ -6,23 +6,23 @@ file closure_values.cppm closure_values.py
 69 25 return lambda: n * 10 + k
 78 28 return lambda: n
 89 39 def f() -> int:
-100 46 f = lambda: v
+100 46 f: Callable[[], int] = lambda: v
 111 61 fs.append(lambda: v)
-119 63 g = lambda: w + v
-131 71 f = lambda: v
+119 63 g: Callable[[], int] = lambda: w + v
+131 71 f: Callable[[], int] = lambda: v
 142 78 f: Callable[[], str] = lambda: s
-150 86 g = lambda: s
+150 86 g: Callable[[], str] = lambda: s
 161 98 def bump() -> None:
-169 101 read = lambda: n
+169 101 read: Callable[[], int] = lambda: n
 180 114 def inner() -> int:
 188 113 def outer() -> int:
 199 124 f: Callable[[], int] = lambda: y
 207 123 def outer() -> int:
-218 133 f = lambda: x
+218 133 f: Callable[[], int] = lambda: x
 226 136 def g() -> int:
 237 144 def go(n: int) -> int:
 245 147 def go(n: int) -> int:
-256 153 f = lambda: k
+256 153 f: Callable[[], int] = lambda: k
 file closure_values.impl.cpp closure_values.py
 36 23 return lambda: n
 41 25 return lambda: n * 10 + k
@@ -46,10 +46,10 @@ f 53 68 20 arms
 91 39 def f() -> int:
 93 41 return f() + f()
 f 77 96 31 chosen
-98 46 f = lambda: v
+98 46 f: Callable[[], int] = lambda: v
 104 44 def later(flag: bool) -> list[int]:
 112 45 v = 1
-113 46 f = lambda: v
+113 46 f: Callable[[], int] = lambda: v
 115 47 seen = [f()]
 117 48 v = 2
 119 49 seen.append(f())
@@ -59,7 +59,7 @@ f 77 96 31 chosen
 128 53 return seen
 f 105 129 44 later
 131 61 fs.append(lambda: v)
-136 63 g = lambda: w + v
+136 63 g: Callable[[], int] = lambda: w + v
 142 56 def loops() -> list[int]:
 150 57 fs: list[Callable[[], int]] = []
 151 58 v = 0
@@ -67,19 +67,19 @@ f 105 129 44 later
 153 60 v = i * i
 154 61 fs.append(lambda: v)
 156 62 w = 100
-157 63 g = lambda: w + v
+157 63 g: Callable[[], int] = lambda: w + v
 159 64 return [f() for f in fs] + [g()]
 f 143 167 56 loops
-169 71 f = lambda: v
+169 71 f: Callable[[], int] = lambda: v
 175 67 def after_loop() -> int:
 181 68 v = 0
 182 69 for i in range(5):
 183 70 v += i
-185 71 f = lambda: v
+185 71 f: Callable[[], int] = lambda: v
 187 72 return f()
 f 176 189 67 after_loop
 191 78 f: Callable[[], str] = lambda: s
-196 86 g = lambda: s
+196 86 g: Callable[[], str] = lambda: s
 202 75 def handled(x: int) -> list[str]:
 212 76 out: list[str] = []
 213 77 s = "0"
@@ -91,7 +91,7 @@ f 176 189 67 after_loop
 221 83 out.append(f())
 l 216 222
 223 85 s = "b"
-224 86 g = lambda: s
+224 86 g: Callable[[], str] = lambda: s
 226 87 out.append(f() + g())
 l 223 229
 230 89 out.append("end")
@@ -100,13 +100,13 @@ l 230 231
 f 203 233 75 handled
 235 98 def bump() -> None:
 237 100 n += 1
-240 101 read = lambda: n
+240 101 read: Callable[[], int] = lambda: n
 246 93 def counted() -> int:
 255 94 n = 0
 256 95 if n == 0:
 257 96 n = 5
 260 98 def bump() -> None:
-261 101 read = lambda: n
+261 101 read: Callable[[], int] = lambda: n
 262 102 bump()
 263 103 bump()
 265 104 return read()
@@ -135,13 +135,13 @@ f 312 321 123 outer
 334 126 y = x + 1
 336 127 return outer()
 f 325 338 120 nested_later
-340 133 f = lambda: x
+340 133 f: Callable[[], int] = lambda: x
 345 136 def g() -> int:
 347 137 return x
 351 130 def parameter(x: int) -> list[int]:
 359 131 if x < 0:
 360 132 x = 0
-362 133 f = lambda: x
+362 133 f: Callable[[], int] = lambda: x
 364 134 r = [f()]
 367 136 def g() -> int:
 369 138 r.append(g())
@@ -159,9 +159,9 @@ f 390 402 147 go
 413 147 def go(n: int) -> int:
 417 149 return go(3)
 f 406 419 142 itself
-421 153 f = lambda: k
+421 153 f: Callable[[], int] = lambda: k
 427 152 def subject(k: int) -> list[int]:
-436 153 f = lambda: k
+436 153 f: Callable[[], int] = lambda: k
 437 154 out: list[int] = []
 443 155 match f():
 445 156 case 1 if f() == 1:

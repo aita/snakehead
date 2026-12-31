@@ -405,11 +405,11 @@ void main()
     }
             SNK_KEEP(x); SNK_DROP(ping_1); SNK_CHECK(47);
     Group* leaf = py::init(py::make<Group>(), "leaf",
-            list<Item*>{py::init(py::make<Item>(), "a", list<Group*>()),
-            py::init(py::make<Item>(), "b", list<Group*>())});  SNK_GC_WITH(leaf);
+            list<Item*>{py::init(py::make<Item>(), "a", list<Group*>::to_fill()),
+            py::init(py::make<Item>(), "b", list<Group*>::to_fill())});
     Group* root = py::init(py::make<Group>(), "root",
             list<Item*>{py::init(py::make<Item>(), "c", list<Group*>{leaf}),
-            py::init(py::make<Item>(), "d", list<Group*>())});  SNK_KEEP(root); SNK_GC();
+            py::init(py::make<Item>(), "d", list<Group*>::to_fill())});  SNK_KEEP(root);
     str line;  SNK_KEEP(line);
     generators_mutual::walk_group* walk_group_1 = py::make<generators_mutual::walk_group>(root, 0);
             SNK_KEEP(walk_group_1);

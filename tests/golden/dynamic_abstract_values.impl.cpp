@@ -85,7 +85,7 @@ SNK_SMALL S* S::make()
 // L30: def make(cls):
 S* S::snk_h_new_2_S_0()
 {
-    SNK_LIB_DEF(S*);
+    SNK_LIB_FRAME(S*);
 
     // L30: def make(cls): return cls()
     SNK_RAISE(py::exception_with<TypeError>(

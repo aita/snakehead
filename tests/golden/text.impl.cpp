@@ -65,9 +65,9 @@ void main()
     Int tmp_3 = str("banana").index("na");  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
     Int tmp_4 = str("banana").rindex("a");  SNK_CHECK(16); SNK_GC_WITH(tmp_4);
     py::print(snk_u_6, snk_u_7, tmp_3, tmp_4);  SNK_CHECK_GC(16);
-    list<str> letters;  SNK_KEEP(letters);
+    list<str> letters = list<str>::to_fill();  SNK_KEEP(letters);
     {
-        auto held = str("añb").chars();  SNK_GC_WITH(held);
+        auto held = str("añb").each_char();  SNK_GC_WITH(held);
         for (str ch : held) {  SNK_GC_WITH(held, ch); SNK_POLL(18);
             letters.append(ch + "!");
         }

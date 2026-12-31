@@ -284,6 +284,11 @@ def main() -> int:
         c.check("no library: an error at the import, that says what to install",
                 r.returncode == 1 and r.stderr.startswith("app.py:1:8: error: import of zlib: the library zlib was not found: install it (")
                 and "zlib1g-dev" in r.stderr, r.stderr)
+        (Path(tmp) / "https.py").write_text("# snakehead: dynamic\nfrom urllib.request import urlopen\nprint(urlopen)\n", encoding="utf-8")
+        r = c.run("build", "https.py", "--cc", args.cc, "-o", "b1", env=c.nothing)
+        c.check("no OpenSSL: an error at the import that needs it, that says what to install",
+                r.returncode == 1 and r.stderr.startswith("https.py:2:1: error: https and TLS need OpenSSL 3, which was not found: install it (")
+                and "libssl-dev" in r.stderr, r.stderr)
         empty = Path(tmp) / "empty"
         empty.mkdir()
         r = c.run("build", "app.py", "--cc", args.cc, "--build-dir", "b2", env={**c.nothing, "SNAKEHEAD_NATIVE_SOURCES": str(empty), "SNAKEHEAD_CACHE_DIR": str(Path(tmp) / "cache")})

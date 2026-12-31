@@ -27,7 +27,7 @@ SNK_SMALL void World::init_()
     SNK_DEF("__init__", 7, void);
 
     this->units = py::stored<list<::snk::cyclepkg::units::Unit*>>(this,
-            list<::snk::cyclepkg::units::Unit*>());  SNK_GC_WITH(this);
+            list<::snk::cyclepkg::units::Unit*>::to_fill());
 }
 
 // L10: def add(self, u: Unit) -> None:

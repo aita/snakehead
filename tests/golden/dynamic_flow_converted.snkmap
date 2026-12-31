@@ -39,69 +39,69 @@ f 110 117 49 idle
 f 121 132 53 start
 135 57 def pick(n):
 140 58 return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
-f 136 147 57 pick
-150 61 def scale(x):
-155 62 return x * 2
-f 151 164 61 scale
-167 65 def chain(items):
-171 66 head = None
-172 67 for i, x in enumerate(items):
-178 68 node = Leaf(i, x) if i % 2 else Node(i, x)
-218 69 node.next = head
-219 70 head = node
-221 71 return head
-f 168 222 65 chain
-225 74 def first_of(n):
-230 75 return Node(n, n) if n else NO_NODE
-f 226 239 74 first_of
-242 78 def three():
-244 79 return 3
-248 82 def with_default(d, k=three()):
-260 83 return held_in(d)["count"], k
-f 249 263 82 with_default
-266 86 def held_in(d):
-268 87 return d
-272 90 def total(node):
-278 91 n = 0
-280 92 while node is not None:
-282 93 n += node.key
-286 94 node = node.next
-292 95 return n
-f 273 293 90 total
-296 98 def main():
-304 99 for i in range(4):
-319 100 print(repr(scale(pick(i))), type(pick(i)).__name__)
-332 101 head = chain([3, 4, 5])
-333 102 held = {"head": head, "count": 3, "flag": True, "rate": 0.5}
-337 103 back = held["head"]
-338 104 back.value = "changed"
-343 105 print(head.value, back is head, total(back), total(held["head"].next))
-355 106 count, flag, rate = held["count"], held["flag"], held["rate"]
-362 107 print(with_default(held), with_default(held, 4))
-368 108 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
-375 109 held["count"] = 2.0
-377 110 print(repr(held["count"] + 1), head.next.weight(), total(None))
-390 111 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
-402 112 a = idle(1, NO_NODE)
-404 113 b = start(True, Leaf(7, 8))
-423 114 first = Node(1, 2)
-425 115 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
-436 116 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
-f 297 453 98 main
-456 19 NO_NODE = None
-462 82 def with_default(d, k=three()):
-465 119 main()
-f 457 466 1 <module>
-470 19 NO_NODE = None
-g 551
-552 19 NO_NODE = None
-g 567
-568 19 NO_NODE = None
+f 136 143 57 pick
+146 61 def scale(x):
+151 62 return x * 2
+f 147 160 61 scale
+163 65 def chain(items):
+167 66 head = None
+168 67 for i, x in enumerate(items):
+174 68 node = Leaf(i, x) if i % 2 else Node(i, x)
+214 69 node.next = head
+215 70 head = node
+217 71 return head
+f 164 218 65 chain
+221 74 def first_of(n):
+226 75 return Node(n, n) if n else NO_NODE
+f 222 235 74 first_of
+238 78 def three():
+240 79 return 3
+244 82 def with_default(d, k=three()):
+256 83 return held_in(d)["count"], k
+f 245 259 82 with_default
+262 86 def held_in(d):
+264 87 return d
+268 90 def total(node):
+274 91 n = 0
+276 92 while node is not None:
+278 93 n += node.key
+282 94 node = node.next
+288 95 return n
+f 269 289 90 total
+292 98 def main():
+300 99 for i in range(4):
+315 100 print(repr(scale(pick(i))), type(pick(i)).__name__)
+328 101 head = chain([3, 4, 5])
+329 102 held = {"head": head, "count": 3, "flag": True, "rate": 0.5}
+333 103 back = held["head"]
+334 104 back.value = "changed"
+339 105 print(head.value, back is head, total(back), total(held["head"].next))
+351 106 count, flag, rate = held["count"], held["flag"], held["rate"]
+358 107 print(with_default(held), with_default(held, 4))
+364 108 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
+371 109 held["count"] = 2.0
+373 110 print(repr(held["count"] + 1), head.next.weight(), total(None))
+386 111 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
+398 112 a = idle(1, NO_NODE)
+400 113 b = start(True, Leaf(7, 8))
+419 114 first = Node(1, 2)
+421 115 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
+432 116 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
+f 293 449 98 main
+452 19 NO_NODE = None
+458 82 def with_default(d, k=three()):
+461 119 main()
+f 453 462 1 <module>
+466 19 NO_NODE = None
+g 547
+548 19 NO_NODE = None
+g 563
+564 19 NO_NODE = None
+g 586
+587 19 NO_NODE = None
 g 590
 591 19 NO_NODE = None
-g 594
-595 19 NO_NODE = None
+g 614
+615 19 NO_NODE = None
 g 618
 619 19 NO_NODE = None
-g 622
-623 19 NO_NODE = None

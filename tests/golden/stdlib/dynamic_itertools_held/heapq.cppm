@@ -171,10 +171,10 @@ template <class T> bool merge<T>::snk_h_step(T& out)
         return py::detail::already_running();
     case 0:
         direction = (reverse ? Int(-1) : Int(1)).value();
-        values = list<T>();
-        orders = list<Int>();
-        sources = list<Iterator<T>*>();
-        h = list<Int>();
+        values = list<T>::to_fill();
+        orders = list<Int>::to_fill();
+        sources = list<Iterator<T>*>::to_fill();
+        h = list<Int>::to_fill();
         order = 0;
         iterable_seq_1 = iterables;
         iterable_it_1 = iterable_seq_1.begin();
@@ -461,7 +461,7 @@ template <class T> list<T> _take(Iterator<T>* it)
         return list<T>{x};
     }
             SNK_CHECK(391);
-    return list<T>();
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::heapq

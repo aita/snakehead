@@ -40,8 +40,8 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         Int tmp_1 = py::int_text(big);  SNK_CHECK(9); SNK_GC_WITH(k, big, zero, xs, s, tmp_1);
                 SNK_ROOTS(tmp_1);
         str value_1 = py::format("a", s,
-                py::line_arg(tmp_1), s);  SNK_CHECK(9); SNK_GC_WITH(value_1);
-        py::print(value_1);  SNK_CHECK_GC(9);
+                py::line_arg(tmp_1), s);  SNK_CHECK(8); SNK_GC_WITH(value_1);
+        py::print(value_1);  SNK_CHECK_GC(8);
     } else if (k == 1) {  SNK_ROOTS(big, s, (str) tmp_2);
         // L12: print("a", s,
         //            repr([big]),
@@ -49,21 +49,21 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         str tmp_2 = str(repr_text(list<Int>{big}));
                 SNK_KEEP(tmp_2); SNK_DROP(big); SNK_CHECK_GC(13);
         py::print("a", s,
-                py::line_arg(tmp_2), s);  SNK_DROP(s, tmp_2); SNK_CHECK_GC(13);
+                py::line_arg(tmp_2), s);  SNK_DROP(s, tmp_2); SNK_CHECK_GC(12);
     } else if (k == 2) {
         // L16: print(s, 1.0 +
         //            float(big))
         double value_2{};
         SNK_REQUIRE(py::to_float(big, value_2), 17);
         py::print(s, 1.0 +
-                value_2);  SNK_CHECK_GC(17);
+                value_2);  SNK_CHECK_GC(16);
     } else if (k == 3) {
         // L19: print(s,
         //            big / 3)
         double truediv_1{};
         SNK_REQUIRE(py::truediv(big, 3, truediv_1), 20);
         py::print(s,
-                py::line_arg(truediv_1));  SNK_CHECK_GC(20);
+                py::line_arg(truediv_1));  SNK_CHECK_GC(19);
     } else if (k == 4) {
         // L22: print(s,
         //            1.0 / zero)
@@ -72,7 +72,7 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         double div_1{};
         SNK_REQUIRE(py::div(1.0, value_3, div_1), 23);
         py::print(s,
-                py::line_arg(div_1));  SNK_CHECK_GC(23);
+                py::line_arg(div_1));  SNK_CHECK_GC(22);
     } else if (k == 5) {
         // L25: print(s, len(xs) +
         //            xs[7] +
@@ -81,14 +81,14 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         Int item_1{};
         SNK_REQUIRE(xs.item(7, item_1), 26);  SNK_ROOTS(s, tmp_3, item_1);
         py::print(s, py::own::add<1>(tmp_3 +
-                item_1, py::len(s)));  SNK_DROP(s); SNK_CHECK_GC(26);
+                item_1, py::len(s)));  SNK_DROP(s); SNK_CHECK_GC(25);
     } else if (k == 6) {
         // L29: print(s,
         //            1 << (zero - 1))
         Int lshift_1{};
         SNK_REQUIRE(py::lshift(Int(1), zero - 1, lshift_1), 30);  SNK_ROOTS(lshift_1);
         py::print(s,
-                py::line_arg(lshift_1));  SNK_CHECK_GC(30);
+                py::line_arg(lshift_1));  SNK_CHECK_GC(29);
     } else if (k == 7) {
         // L32: print(s,
         //            big // zero,
@@ -96,14 +96,14 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(big, zero, floordiv_1), 33);  SNK_ROOTS(s, floordiv_1);
         py::print(s,
-                py::line_arg(floordiv_1), py::len(s));  SNK_DROP(s); SNK_CHECK_GC(33);
+                py::line_arg(floordiv_1), py::len(s));  SNK_DROP(s); SNK_CHECK_GC(32);
     } else if (k == 8) {
         // L36: print(s,
         //            big % zero)
         Int mod_1{};
         SNK_REQUIRE(py::mod(big, zero, mod_1), 37);  SNK_ROOTS(mod_1);
         py::print(s,
-                py::line_arg(mod_1));  SNK_CHECK_GC(37);
+                py::line_arg(mod_1));  SNK_CHECK_GC(36);
     } else if (k == 9) {
         // L39: print(s, [
         //          0.0 ** (zero - 1),
@@ -114,7 +114,7 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         double fpow_1{};  SNK_ROOTS(s);
         SNK_REQUIRE(py::fpow(0.0, value_4, fpow_1), 40);  SNK_GC();
         py::print(s, list<double>{
-                fpow_1, 1.0});  SNK_DROP(s); SNK_CHECK_GC(40);
+                fpow_1, 1.0});  SNK_DROP(s); SNK_CHECK_GC(39);
     }
 }
 

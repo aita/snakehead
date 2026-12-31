@@ -203,28 +203,28 @@ f 255 451 70 reads
 458 94 n = 0
 460 95 for x in s.a:
 463 96 s.a = []
-465 97 churn(30)
-467 98 n += check(x)
-471 99 with s.cm:
-475 100 s.cm = Gate(9)
-477 101 churn(30)
-l 473 478
-480 99 with s.cm:
-481 102 return n
-f 455 482 93 own
-485 105 def main() -> None:
-489 106 out: list[int] = []
-492 107 ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] + [Thread(target=replaces, args=(400,))]
-515 108 for t in ts:
-517 109 t.start()
-519 110 for t in ts:
-521 111 t.join()
-525 112 print(out, own(), s.cm.n, s.cm.inside)
-f 486 529 105 main
-532 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-539 41 gx: list[Item] = items(0)
-542 42 s = State()
-f 533 544 1 <module>
-548 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
-564 105 def main() -> None:
-569 116 main()
+466 97 churn(30)
+468 98 n += check(x)
+472 99 with s.cm:
+476 100 s.cm = Gate(9)
+478 101 churn(30)
+l 474 479
+481 99 with s.cm:
+482 102 return n
+f 455 483 93 own
+486 105 def main() -> None:
+490 106 out: list[int] = []
+493 107 ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] + [Thread(target=replaces, args=(400,))]
+516 108 for t in ts:
+518 109 t.start()
+520 110 for t in ts:
+522 111 t.join()
+526 112 print(out, own(), s.cm.n, s.cm.inside)
+f 487 530 105 main
+533 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+540 41 gx: list[Item] = items(0)
+543 42 s = State()
+f 534 545 1 <module>
+549 1 """What a `for` or a `with` takes from a field, a module variable or a conditional, kept while its body
+565 105 def main() -> None:
+570 116 main()

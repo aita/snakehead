@@ -214,7 +214,7 @@ template <class E> SNK_SMALL void Bag<E>::init_()
 {
     SNK_DEF("__init__", 68, void);
 
-    this->xs = py::stored<list<E>>(this, list<E>());  SNK_GC_WITH(this);
+    this->xs = py::stored<list<E>>(this, list<E>::to_fill());
 }
 
 // L71: def add(self, x: E) -> int:

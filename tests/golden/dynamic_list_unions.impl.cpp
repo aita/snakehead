@@ -60,8 +60,8 @@ std::variant<list<str>, str> names(std::variant<list<str>, str, std::monostate> 
     SNK_DEF("names", 19, std::variant<list<str>, str>);
 
     if (x == none) {
-        x = std::variant<list<str>, str, std::monostate>{std::in_place_index<0>, list<str>()};
-                SNK_GC_WITH(x);
+        x = std::variant<list<str>, str, std::monostate>{std::in_place_index<0>,
+                list<str>::to_fill()};
     } else if (x.index() == 1) {
         x = std::variant<list<str>, str, std::monostate>{std::in_place_index<0>,
                 list<str>{*std::get_if<1>(&x)}};

@@ -173,4 +173,4 @@ class Counter: heap
   def __ior__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
   def __iand__(other: Counter[K]) -> Counter[K]: may raise RuntimeError, ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate; escapes self
 def Counter_elements[K](self: Counter[K]) -> Iterator[K]: generator; may raise RuntimeError; noalloc; escapes self
-cpp-interface 70f8550455c1ec9184112679dba23213
+cpp-interface 41936030c3b816ec790f6926075b177d

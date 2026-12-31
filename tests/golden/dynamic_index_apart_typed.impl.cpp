@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_index_apart_typed {
 
 namespace py = snakehead;
-using py::Any, py::IndexError, py::Int, py::Iterator, py::Object, py::list, py::str;
+using py::Any, py::IndexError, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_index_apart_typed.py";
 
@@ -92,7 +92,7 @@ void Rows::init_(Int w, Int h)
 
     py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L30: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;
@@ -176,22 +176,25 @@ void Rows::copy_from(Rows* other)
 {
     SNK_DEF("copy_from", 44, void);
 
-    std::pair<py::array<double>, py::array<double>> item45_12;
-            SNK_ROOTS(this, other, item45_12,
-                    (Iterator<std::pair<py::array<double>, py::array<double>>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
-    // L45: for a, b in zip(self.data, other.data):
-    //          a[:] = b
-    Iterator<std::pair<py::array<double>, py::array<double>>>* generator_1 =
-            py::zip_iter(py::iter_list(this->snk_h_own0_data),
-            py::iter_list(other->snk_h_own0_data));
-            SNK_KEEP(generator_1); SNK_DROP(other); SNK_GC();
-    while (generator_1->next(item45_12)) {  SNK_KEEP(item45_12); SNK_GC_POLL(45);
+    list<py::array<double>> from0_1_item45_12 = this->snk_h_own0_data;
+    list<py::array<double>> from1_1_item45_12 = other->snk_h_own0_data;
+            SNK_ROOTS(from0_1_item45_12, from1_1_item45_12, (py::shadow::ErasedWide) held);
+    for (std::int64_t k1_item45_12 = 0; k1_item45_12 < std::int64_t{1152921504606846975};
+            k1_item45_12++) {  SNK_GC_POLL(45);
+        if (py::small(k1_item45_12) >= py::len(from0_1_item45_12)) {
+            break;
+        }
+        py::array<double> now0_1_item45_12 = from0_1_item45_12.unchecked(k1_item45_12);
+        if (py::small(k1_item45_12) >= py::len(from1_1_item45_12)) {
+            break;
+        }
+        py::array<double> now1_1_item45_12 = from1_1_item45_12.unchecked(k1_item45_12);
+        std::pair<py::array<double>, py::array<double>> item45_12 =
+                std::pair<py::array<double>, py::array<double>>{now0_1_item45_12, now1_1_item45_12};
         auto held = item45_12;  SNK_KEEP(held);
         auto& [a, b] = held;
         py::array_set_slice(a, nullptr, nullptr, b);  SNK_CHECK(46);
     }
-            SNK_CHECK(45);
 }
 
 // L52: def first(self):

@@ -120,7 +120,7 @@ void snk_h_top()
                         Int k_2 = list_asks_length::k;  SNK_KEEP(k_2);
                         if (k_2 == 0) {
                             // L27: print(list(x))
-                            list<Int> comp;  SNK_KEEP(comp);
+                            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                             Int elt;  SNK_KEEP(elt);
                             L* x_1 = list_asks_length::x;
                             L* part_sized = x_1;  SNK_KEEP(part_sized);
@@ -159,7 +159,7 @@ void snk_h_top()
                             Int k_3 = list_asks_length::k;  SNK_KEEP(k_3);
                             if (k_3 == 1) {
                                 // L29: print(sorted(x))
-                                list<Int> comp_2;  SNK_KEEP(comp_2);
+                                list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
                                 Int elt_2;  SNK_KEEP(elt_2);
                                 L* x_2 = list_asks_length::x;
                                 L* part_sized_2 = x_2;  SNK_KEEP(part_sized_2);
@@ -199,7 +199,7 @@ void snk_h_top()
                                 Int k_4 = list_asks_length::k;  SNK_KEEP(k_4);
                                 if (k_4 == 2) {
                                     // L31: print(tuple(x))
-                                    list<Int> comp_3;  SNK_KEEP(comp_3);
+                                    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
                                     Int elt_3;  SNK_KEEP(elt_3);
                                     L* x_3 = list_asks_length::x;  SNK_KEEP(x_3);
                                     Iterator<Int>* _iter_1 = x_3->snk_u_ZuZuiter_Zu();
@@ -274,7 +274,8 @@ void snk_h_top()
                                             list_asks_length::snk_h_set_ys = true;
                                             // L36: ys.extend(list(x))
                                             list<Int> ys_1 = list_asks_length::ys;  SNK_KEEP(ys_1);
-                                            list<Int> comp_5;  SNK_KEEP(comp_5);
+                                            list<Int> comp_5 = list<Int>::to_fill();
+                                                    SNK_KEEP(comp_5);
                                             Int elt_5;  SNK_KEEP(elt_5);
                                             L* x_5 = list_asks_length::x;
                                             L* part_sized_3 = x_5;  SNK_KEEP(part_sized_3);
@@ -312,7 +313,8 @@ void snk_h_top()
                                                 // L39: a, *b = x
                                                 L* x_6 = list_asks_length::x;  SNK_KEEP(x_6);
                                                 L* unpacked39_16 = x_6;  SNK_KEEP(unpacked39_16);
-                                                list<Int> comp_6;  SNK_KEEP(comp_6);
+                                                list<Int> comp_6 = list<Int>::to_fill();
+                                                        SNK_KEEP(comp_6);
                                                 Int elt_6;  SNK_KEEP(elt_6);
                                                 Iterator<Int>* _iter_3 =
                                                         unpacked39_16->snk_u_ZuZuiter_Zu();
@@ -365,7 +367,8 @@ void snk_h_top()
                                                 Int k_8 = list_asks_length::k;  SNK_KEEP(k_8);
                                                 if (k_8 == 6) {
                                                     // L42: print(list(x) + [5])
-                                                    list<Int> comp_7;  SNK_KEEP(comp_7);
+                                                    list<Int> comp_7 = list<Int>::to_fill();
+                                                            SNK_KEEP(comp_7);
                                                     Int elt_7;  SNK_KEEP(elt_7);
                                                     L* x_7 = list_asks_length::x;
                                                     L* part_sized_4 = x_7;  SNK_KEEP(part_sized_4);
@@ -448,7 +451,8 @@ void snk_h_top()
                                                                 SNK_DROP(generator_9);
                                                                 SNK_CHECK(44);
                                                         if (!seen_of_comp) {
-                                                            Int tmp_1 = py::list_max(list<Int>());
+                                                            Int tmp_1 = py::list_max(
+                                                                    list<Int>::to_fill());
                                                                     SNK_CHECK(44);
                                                             max_of_comp = tmp_1;
                                                                     SNK_KEEP(max_of_comp);
@@ -458,7 +462,8 @@ void snk_h_top()
                                                     } else {
                                                         // L46: print(",".join(str(i) for i in x),
                                                         //         len(x))
-                                                        list<str> comp_8;  SNK_KEEP(comp_8);
+                                                        list<str> comp_8 = list<str>::to_fill();
+                                                                SNK_KEEP(comp_8);
                                                         Int i;  SNK_KEEP(i);
                                                         L* x_10 = list_asks_length::x;
                                                                 SNK_KEEP(x_10);

@@ -21,7 +21,7 @@ f 156 162 35 <lambda>
 f 172 183 33 mapped
 195 62 def add(x: int) -> int:
 203 68 def more(x: int) -> int:
-215 76 f = lambda x: x + total(node)
+215 76 f: Callable[[int], int] = lambda x: x + total(node)
 226 83 keep_far(lambda x: x * total(node), 3)
 237 92 def f(x: int, node: Node | None = node) -> int:
 245 98 last = f
@@ -95,11 +95,11 @@ f 232 239 68 more
 256 68 def more(x: int) -> int:
 259 71 return sum(mapped([1, 2, 3], more)) + twice(more, 1)
 f 243 264 59 lent
-266 76 f = lambda x: x + total(node)
+266 76 f: Callable[[int], int] = lambda x: x + total(node)
 f 267 273 76 <lambda>
 276 74 def returned(n: int) -> Callable[[int], int]:
 280 75 node = chain(n)
-281 76 f = lambda x: x + total(node)
+281 76 f: Callable[[int], int] = lambda x: x + total(node)
 283 77 print(f(0))
 285 78 return f
 f 277 286 74 returned
@@ -189,6 +189,6 @@ f 559 575 144 nested
 656 174 print(h.sums([1, 2]), h.f(1))
 f 584 659 164 test_all
 662 39 kept: list[Callable[[int], int]] = []
-f 663 668 1 <module>
-691 164 def test_all() -> None:
-696 178 test_all()
+f 663 667 1 <module>
+690 164 def test_all() -> None:
+695 178 test_all()

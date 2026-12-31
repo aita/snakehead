@@ -28,7 +28,7 @@ Int f(list<Int> xs)
 {
     SNK_DEF("f", 8, Int);
 
-    list<Int> h;  SNK_ROOTS(xs, h, (Int) x);
+    list<Int> h = list<Int>::to_fill();  SNK_ROOTS(xs, h, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
         ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(11);
     }
@@ -43,7 +43,7 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
     SNK_DEF("dijkstra", 16, dict<str, Int>);
 
     dict<str, Int> dist = dict<str, Int>{{start, 0}};
-    list<std::pair<Int, str>> heap;
+    list<std::pair<Int, str>> heap = list<std::pair<Int, str>>::to_fill();
             SNK_ROOTS(graph, start, dist, heap, (py::shadow::ErasedWide) held,
                     (list<std::pair<str, Int>>) item_2, (py::shadow::ErasedWide) held_2, (Int) nd);
     ::snk::heapq::heappush<std::pair<Int, str>>(heap, std::pair<Int, str>{0, start});
@@ -102,7 +102,7 @@ void snk_h_top()
             {"a", list<std::pair<str, Int>>{std::pair<str, Int>{"b", 1},
             std::pair<str, Int>{"c", 5}}},
             {"b", list<std::pair<str, Int>>{std::pair<str, Int>{"c", 2}}},
-            {"c", list<std::pair<str, Int>>()}}, "a");  SNK_CHECK(33); SNK_GC_WITH(dijkstra_1);
+            {"c", list<std::pair<str, Int>>::to_fill()}}, "a");  SNK_CHECK(33);
     py::print(dijkstra_1);  SNK_CHECK_GC(33);
 }
 

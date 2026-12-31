@@ -1,0 +1,163 @@
+snakehead-sourcemap 1
+file functions_by_type.cppm functions_by_type.py
+32 5 class Items[T]:
+54 6 def __init__(self) -> None:
+58 7 self.xs: list[T] = []
+f 55 59 6 __init__
+62 9 def each(self, f: Callable[[T], None]) -> None:
+66 10 for x in self.xs:
+67 11 f(x)
+f 63 69 9 each
+72 13 def some(self, f: Callable[[T], bool]) -> bool:
+76 14 for x in self.xs:
+77 15 if f(x):
+78 16 return True
+81 17 return False
+f 73 82 13 some
+85 19 def add(self, x: T) -> None:
+87 20 self.xs.append(x)
+104 33 return self.items.some(lambda x: x == n)
+111 41 def add(x: int) -> None:
+118 23 class Holder:
+144 50 class Louder(Holder):
+173 83 return lambda x: f(x) + 1
+199 117 h.each(seen.append)
+214 121 h.keep(lambda x: print("kept", x))
+221 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
+229 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
+236 128 down(lambda n: print("at", n), 3)
+243 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
+251 134 print(joined, names.some(lambda s: s > "a"))
+258 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
+266 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
+273 138 print([twice(f, -3) for f in fs], make(lambda: big))
+281 144 print(fails(lambda x: [1][x + 5]))
+file functions_by_type.impl.cpp functions_by_type.py
+25 24 def __init__(self) -> None:
+30 25 self.items: Items[int] = Items()
+33 26 self.kept: Callable[[int], None] | None = None
+34 27 self.last: Callable[[int], int] = double
+f 26 35 24 __init__
+38 29 def each(self, f: Callable[[int], None]) -> None:
+42 30 self.items.each(f)
+f 39 43 29 each
+46 32 def has(self, n: int) -> bool:
+51 33 return self.items.some(lambda x: x == n)
+f 47 53 32 has
+56 35 def keep(self, f: Callable[[int], None]) -> None:
+58 36 self.kept = f
+62 38 def total(self) -> int:
+67 39 n = 0
+69 41 def add(x: int) -> None:
+71 45 self.each(add)
+72 46 self.each(add)
+73 47 return n
+f 63 74 38 total
+77 51 def each(self, f: Callable[[int], None]) -> None:
+81 52 print("louder")
+82 53 super().each(f)
+f 78 83 51 each
+86 33 return self.items.some(lambda x: x == n)
+92 41 def add(x: int) -> None:
+94 43 n += x
+98 56 def double(x: int) -> int:
+100 57 return x * 2
+104 60 def away(x: int) -> int:
+106 61 return x if x > 0 else -x
+110 64 def twice(f: Callable[[int], int], x: int) -> int:
+115 65 return f(f(x))
+f 111 118 64 twice
+121 68 def pick(first: bool, f: Callable[[int], int], g: Callable[[int], int]) -> int:
+126 69 return twice(f if first else g, 3)
+f 122 128 68 pick
+131 72 def changed(f: Callable[[int], int], x: int) -> int:
+135 73 if x > 3:
+136 74 f = double
+140 75 return f(x)
+f 132 142 72 changed
+145 78 def defaulted(x: int, f: Callable[[int], int] = double) -> int:
+150 79 return f(x)
+f 146 152 78 defaulted
+154 83 return lambda x: f(x) + 1
+f 155 161 83 <lambda>
+164 82 def inside(f: Callable[[int], int]) -> Callable[[int], int]:
+168 83 return lambda x: f(x) + 1
+f 165 169 82 inside
+172 86 def down(f: Callable[[int], None], n: int) -> None:
+176 87 if n > 0:
+177 88 f(n)
+178 89 down(f, n - 1)
+f 173 180 86 down
+183 92 def texts(f: Callable[[str, list[int]], str], n: int) -> list[str]:
+187 93 out: list[str] = []
+190 94 for i in range(n):
+203 95 out.append(f(str(i), [i] * 20))
+218 96 return out
+f 184 219 92 texts
+222 99 def fails(f: Callable[[int], int]) -> int:
+227 100 return f(0)
+f 223 229 99 fails
+232 103 def reciprocal(x: int) -> int:
+237 104 return 100 // x
+f 233 240 103 reciprocal
+243 107 def make(f: Callable[[], int]) -> int:
+247 108 return f() + 1
+f 244 248 107 make
+250 117 h.each(seen.append)
+f 256 260 117 <lambda>
+262 121 h.keep(lambda x: print("kept", x))
+f 263 267 121 <lambda>
+269 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
+274 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
+279 128 down(lambda n: print("at", n), 3)
+f 280 284 128 <lambda>
+286 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
+f 287 293 133 <lambda>
+295 134 print(joined, names.some(lambda s: s > "a"))
+300 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
+f 301 308 136 <lambda>
+310 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
+315 138 print([twice(f, -3) for f in fs], make(lambda: big))
+320 144 print(fails(lambda x: [1][x + 5]))
+f 321 328 144 <lambda>
+331 111 def main() -> None:
+353 112 h = Holder()
+354 113 for i in range(5):
+357 114 h.items.add(i)
+361 115 print(h.has(3), h.has(9), h.total(), Louder().total())
+367 116 seen: list[int] = []
+369 117 h.each(seen.append)
+371 118 other = Holder()
+372 119 h.each(other.items.add)
+373 120 print(seen, other.items.xs)
+374 121 h.keep(lambda x: print("kept", x))
+375 122 if h.kept is not None:
+377 123 h.kept(1)
+381 124 big = 10**30
+388 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
+397 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
+404 127 print(changed(away, -5), changed(away, 7), defaulted(4), defaulted(4, away))
+412 128 down(lambda n: print("at", n), 3)
+413 129 names = Items[str]()
+414 130 names.add("a")
+415 131 names.add("b")
+416 132 joined: list[str] = []
+417 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
+419 134 print(joined, names.some(lambda s: s > "a"))
+421 135 prefix = "p" * 3
+423 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
+428 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
+433 138 print([twice(f, -3) for f in fs], make(lambda: big))
+442 139 try:
+444 140 print(fails(reciprocal))
+l 443 446
+448 142 print(e)
+l 447 450
+451 143 try:
+453 144 print(fails(lambda x: [1][x + 5]))
+l 452 455
+457 146 print(e)
+l 456 459
+f 332 460 111 main
+463 149 main()
+f 464 468 1 <module>

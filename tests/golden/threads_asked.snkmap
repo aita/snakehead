@@ -267,338 +267,348 @@ file threads_asked.impl.cpp threads_asked.py
 37 12 self.v = v
 41 16 def __init__(self) -> None:
 45 17 self.xs: list[int] = []
-47 18 self.table: dict[int, int] = {}
-48 19 self.cells: dict[int, Cell] = {}
-49 20 self.stop = False
-50 21 self.count = 0
-51 22 self.began = Event()
-f 42 52 16 __init__
-55 29 def total(xs: list[int]) -> int:
-59 30 t = 0
-60 31 n = len(xs)
-62 32 for i in range(n):
-68 33 t += xs[i]
-73 34 for x in xs:
-76 35 t += x
-78 36 for i in range(len(xs)):
-95 37 xs[i] = xs[i] + 1
-99 38 xs[i] += 1
-106 36 for i in range(len(xs)):
-110 37 xs[i] = xs[i] + 1
-114 38 xs[i] += 1
-120 39 k = 0
-121 40 while k < len(xs):
-125 41 t += xs[k] * xs[-1]
-130 42 k += 1
-132 43 return t
-f 56 133 29 total
-136 46 def nested(cells: list[Cell]) -> int:
-140 47 t = 0
-141 48 n = len(cells)
-142 49 for i in range(n):
-148 50 a = cells[i]
-151 51 for j in range(i + 1, n):
-156 52 b = cells[j]
-159 53 a.v += 1
-160 54 t += a.v * b.v % 7
-167 55 return t
-f 137 168 46 nested
-172 58 def tolerant(xs: list[int], rounds: int) -> tuple[int, int]:
-176 60 good = 0
-177 61 bad = 0
-178 62 for _ in range(rounds):
-208 63 n = len(xs)
-210 64 try:
+46 18 self.table: dict[int, int] = {}
+47 19 self.cells: dict[int, Cell] = {}
+48 20 self.stop = False
+49 21 self.count = 0
+50 22 self.began = Event()
+f 42 51 16 __init__
+54 29 def total(xs: list[int]) -> int:
+58 30 t = 0
+59 31 n = len(xs)
+61 32 for i in range(n):
+67 33 t += xs[i]
+72 34 for x in xs:
+75 35 t += x
+77 36 for i in range(len(xs)):
+94 37 xs[i] = xs[i] + 1
+98 38 xs[i] += 1
+105 36 for i in range(len(xs)):
+109 37 xs[i] = xs[i] + 1
+113 38 xs[i] += 1
+119 39 k = 0
+120 40 while k < len(xs):
+124 41 t += xs[k] * xs[-1]
+129 42 k += 1
+131 43 return t
+f 55 132 29 total
+135 46 def nested(cells: list[Cell]) -> int:
+139 47 t = 0
+140 48 n = len(cells)
+141 49 for i in range(n):
+147 50 a = cells[i]
+150 51 for j in range(i + 1, n):
+155 52 b = cells[j]
+158 53 a.v += 1
+159 54 t += a.v * b.v % 7
+166 55 return t
+f 136 167 46 nested
+171 58 def tolerant(xs: list[int], rounds: int) -> tuple[int, int]:
+175 60 good = 0
+176 61 bad = 0
+177 62 for _ in range(rounds):
+207 63 n = len(xs)
+209 64 try:
 211 65 for i in range(n):
 216 66 if xs[i] != 7:
-219 67 bad += 1
-221 68 good += 1
-l 211 224
-225 70 good += 1
-l 225 226
-227 71 try:
-228 72 for i in range(n):
-231 73 xs[i] = 7
-l 228 234
-235 75 good += 1
-l 235 236
-237 76 for x in xs:
-238 77 if x != 7:
-239 78 bad += 1
-248 63 n = len(xs)
-250 64 try:
-251 65 for i in range(n):
-256 66 if xs[i] != 7:
-259 67 bad += 1
-261 68 good += 1
-l 251 264
-265 70 good += 1
-l 265 266
-267 71 try:
-268 72 for i in range(n):
-271 73 xs[i] = 7
-l 268 274
-275 75 good += 1
-l 275 276
-277 76 for x in xs:
-278 77 if x != 7:
-279 78 bad += 1
-285 79 return (min(good, 1), bad)
-f 173 286 58 tolerant
-289 82 def shorten(box: Box) -> None:
-293 83 xs = box.xs
-294 84 while not box.stop:
-295 85 while len(xs) > 3:
-297 86 xs.pop()
-299 87 for _ in range(60):
-301 88 xs.append(7)
-303 89 box.count += 1
-304 90 box.began.set()
-f 290 306 82 shorten
-309 93 def give(xs: list[int]) -> None:
-311 94 SHARED.xs = xs
-316 97 def give_deeper(xs: list[int], really: bool) -> None:
-318 98 if really:
-319 99 give(xs)
-325 102 def shares_by_field(own: list[int], go: Event) -> int:
-329 104 good = 0
-339 105 for i in range(len(own)):
-351 106 if i == 0:
-352 107 SHARED.xs = own
-354 108 go.set()
-356 109 try:
-359 110 if own[i] == 7:
-362 111 good += 1
-l 357 364
-365 113 good += 1
-l 365 366
-373 106 if i == 0:
-374 107 SHARED.xs = own
-376 108 go.set()
+220 67 bad += 1
+222 68 good += 1
+l 211 225
+l 226 227
+228 64 try:
+229 70 good += 1
+231 71 try:
+232 72 for i in range(n):
+235 73 xs[i] = 7
+l 232 238
+239 75 good += 1
+l 239 240
+241 76 for x in xs:
+242 77 if x != 7:
+243 78 bad += 1
+252 63 n = len(xs)
+254 64 try:
+256 65 for i in range(n):
+261 66 if xs[i] != 7:
+265 67 bad += 1
+267 68 good += 1
+l 256 270
+l 271 272
+273 64 try:
+274 70 good += 1
+276 71 try:
+277 72 for i in range(n):
+280 73 xs[i] = 7
+l 277 283
+284 75 good += 1
+l 284 285
+286 76 for x in xs:
+287 77 if x != 7:
+288 78 bad += 1
+294 79 return (min(good, 1), bad)
+f 172 295 58 tolerant
+298 82 def shorten(box: Box) -> None:
+302 83 xs = box.xs
+303 84 while not box.stop:
+304 85 while len(xs) > 3:
+306 86 xs.pop()
+308 87 for _ in range(60):
+310 88 xs.append(7)
+312 89 box.count += 1
+313 90 box.began.set()
+f 299 315 82 shorten
+318 93 def give(xs: list[int]) -> None:
+320 94 SHARED.xs = xs
+325 97 def give_deeper(xs: list[int], really: bool) -> None:
+327 98 if really:
+328 99 give(xs)
+334 102 def shares_by_field(own: list[int], go: Event) -> int:
+338 104 good = 0
+348 105 for i in range(len(own)):
+360 106 if i == 0:
+361 107 SHARED.xs = own
+363 108 go.set()
+365 109 try:
+369 110 if own[i] == 7:
+373 111 good += 1
+l 367 375
+l 376 377
 378 109 try:
-381 110 if own[i] == 7:
-384 111 good += 1
-l 379 386
-387 113 good += 1
-l 387 388
-392 114 return good
-f 326 393 102 shares_by_field
-396 117 def shares_by_call(own: list[int], go: Event) -> int:
-400 118 good = 0
-410 119 for i in range(len(own)):
-422 120 give_deeper(own, i == 0)
-423 121 if i == 0:
-424 122 go.set()
-426 123 try:
-429 124 if own[i] == 7:
-432 125 good += 1
-l 427 434
-435 127 good += 1
-l 435 436
-443 120 give_deeper(own, i == 0)
-444 121 if i == 0:
-445 122 go.set()
-447 123 try:
-450 124 if own[i] == 7:
+379 113 good += 1
+387 106 if i == 0:
+388 107 SHARED.xs = own
+390 108 go.set()
+392 109 try:
+396 110 if own[i] == 7:
+400 111 good += 1
+l 394 402
+l 403 404
+405 109 try:
+406 113 good += 1
+411 114 return good
+f 335 412 102 shares_by_field
+415 117 def shares_by_call(own: list[int], go: Event) -> int:
+419 118 good = 0
+429 119 for i in range(len(own)):
+441 120 give_deeper(own, i == 0)
+442 121 if i == 0:
+443 122 go.set()
+445 123 try:
+449 124 if own[i] == 7:
 453 125 good += 1
-l 448 455
-456 127 good += 1
+l 447 455
 l 456 457
-461 128 return good
-f 397 462 117 shares_by_call
-465 131 def shares_by_start(own: list[int]) -> int:
-469 132 good = 0
-470 133 done: list[Thread] = []
-482 134 for i in range(len(own)):
-497 135 if i == 0:
-499 136 t = Thread(target=clear_slowly, args=(own,))
-504 137 t.start()
-505 138 done.append(t)
-507 139 try:
-510 140 if own[i] == 7:
-513 141 good += 1
-l 508 515
-516 143 good += 1
-l 516 517
-524 135 if i == 0:
-526 136 t = Thread(target=clear_slowly, args=(own,))
-531 137 t.start()
-532 138 done.append(t)
-534 139 try:
-537 140 if own[i] == 7:
-540 141 good += 1
-l 535 542
-543 143 good += 1
-l 543 544
-549 144 for t in done:
-551 145 t.join()
-553 146 return good
-f 466 554 131 shares_by_start
-557 149 def clear_slowly(xs: list[int]) -> None:
-561 150 while len(xs) > 0:
-563 151 xs.pop()
-f 558 565 149 clear_slowly
-567 155 def drain() -> None:
-571 156 while len(own) > 0:
-573 157 own.pop()
-f 568 575 155 drain
-578 154 def shares_by_closure(own: list[int]) -> int:
-582 155 def drain() -> None:
-584 159 good = 0
-588 160 t = Thread(target=drain)
-600 161 for i in range(len(own)):
-613 162 if i == 0:
-614 163 t.start()
-616 164 try:
-619 165 if own[i] == 7:
-622 166 good += 1
-l 617 624
-625 168 good += 1
-l 625 626
-633 162 if i == 0:
-634 163 t.start()
-636 164 try:
-639 165 if own[i] == 7:
-642 166 good += 1
-l 637 644
-645 168 good += 1
-l 645 646
-651 169 t.join()
-652 170 return good
-f 579 653 154 shares_by_closure
-658 173 def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out: list[int], n: int) -> int:
-662 175 t = 0
-663 176 for i in range(n):
-695 177 d[i % 50] = d.get(i % 50, 0) + i
-697 178 d[i % 50] += 1
-698 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
-701 180 if i % 60 in d:
-703 181 t += d[i % 60] % 5
-707 182 if i % 60 not in d:
-708 183 t += 1
-710 184 c = cells.get(i % 9)
-711 185 if c is not None:
-712 186 t += c.v
-714 187 out.append(i)
-716 188 out.append(d[i % 50] % 3)
-720 189 t += out.pop()
-722 190 if len(out) > 20:
-724 191 t += out.pop(0)
-733 177 d[i % 50] = d.get(i % 50, 0) + i
-735 178 d[i % 50] += 1
-736 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
-739 180 if i % 60 in d:
-741 181 t += d[i % 60] % 5
-745 182 if i % 60 not in d:
-746 183 t += 1
-748 184 c = cells.get(i % 9)
-749 185 if c is not None:
-750 186 t += c.v
-752 187 out.append(i)
-754 188 out.append(d[i % 50] % 3)
-758 189 t += out.pop()
-760 190 if len(out) > 20:
-762 191 t += out.pop(0)
-768 192 return t
-f 659 769 173 tables
-772 195 def fill(box: Box, n: int) -> None:
-778 196 for i in range(n):
-790 197 box.table[i % 50] = i
-795 196 for i in range(n):
-798 197 box.table[i % 50] = i
-f 773 802 195 fill
-806 200 def shares_a_dict(own: dict[int, int], go: Event) -> int:
-810 202 good = 0
-811 203 for i in range(1500):
-814 204 if i == 0:
-815 205 SHARED.table = own
-817 206 go.set()
-819 207 own[i] = 7
-820 208 if own.get(i, 7) == 7:
-821 209 good += 1
-823 210 if i in own or good > 0:
-824 211 good += 1
-828 212 return good
-f 807 829 200 shares_a_dict
-832 215 def take_out(go: Event) -> None:
-836 216 go.wait()
-837 217 d = SHARED.table
-838 218 for _ in range(3):
-841 219 for i in range(1500):
-842 220 d.pop(i, 0)
-f 833 846 215 take_out
-849 223 def shares_and_grows(own: list[int], go: Event) -> int:
-853 224 for i in range(1500):
-856 225 if i == 0:
-857 226 SHARED.xs = own
-859 227 go.set()
-861 228 own.append(7)
-864 229 return len(own)
-f 850 865 223 shares_and_grows
-868 232 def grow(go: Event) -> None:
-872 233 go.wait()
-873 234 xs = SHARED.xs
-874 235 for _ in range(1500):
-876 236 xs.append(7)
-f 869 878 232 grow
-881 239 def drain_when(go: Event) -> None:
-885 240 go.wait()
-886 241 xs = SHARED.xs
-887 242 while len(xs) > 0:
-889 243 xs.pop()
-f 882 891 239 drain_when
-894 246 def with_drain(which: int) -> int:
-900 247 go = Event()
-903 248 t = Thread(target=drain_when, args=(go,))
-908 249 t.start()
-909 250 own = [7] * 1500
-911 251 good = shares_by_field(own, go) if which == 0 else shares_by_call(own, go)
-921 252 t.join()
-922 253 return good
-f 895 923 246 with_drain
-926 256 def main() -> None:
-936 257 print(total([1, 2, 3, 4]), total([]))
-940 258 print(nested([Cell(i) for i in range(20)]))
-950 259 SHARED.xs = [7] * 60
-953 260 shared = SHARED.xs
-955 261 t = Thread(target=shorten, args=(SHARED,))
-960 262 t.start()
-961 263 SHARED.began.wait()
-964 264 print(tolerant(shared, 60))
-966 265 SHARED.stop = True
-967 266 t.join()
-969 267 print(SHARED.count > 0, set(shared))
-973 268 print(total(shared) > 0, nested(CELLS))
-978 269 d: dict[int, int] = {}
-979 270 names: dict[str, int] = {}
-980 271 cells = {1: Cell(1), 4: Cell(4)}
-983 272 print(tables(d, names, cells, [], 700), len(d), names)
-986 273 SHARED.table = {}
-989 274 SHARED.cells = cells
-991 275 SHARED.xs = []
-994 276 t = Thread(target=fill, args=(SHARED, 3000))
-998 277 t.start()
-1000 278 print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
-1004 279 t.join()
-1005 280 print(len(SHARED.table), len(SHARED.xs))
-1007 281 for _ in range(3):
-1010 282 go = Event()
-1013 283 t = Thread(target=take_out, args=(go,))
-1018 284 t.start()
-1020 285 print(shares_a_dict({}, go))
-1023 286 t.join()
-1024 287 go = Event()
-1026 288 t = Thread(target=grow, args=(go,))
-1031 289 t.start()
-1032 290 shares_and_grows([], go)
-1033 291 t.join()
-1034 292 print(len(SHARED.xs))
-1037 293 print(with_drain(0), with_drain(1), shares_by_start([7] * 1500), shares_by_closure([7] * 1500))
-f 927 1049 256 main
-1052 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
-1059 25 SHARED = Box()
-1061 26 CELLS: list[Cell] = [Cell(0)]
-f 1053 1063 1 <module>
-1067 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
-1084 256 def main() -> None:
-1089 297 main()
+458 123 try:
+459 127 good += 1
+467 120 give_deeper(own, i == 0)
+468 121 if i == 0:
+469 122 go.set()
+471 123 try:
+475 124 if own[i] == 7:
+479 125 good += 1
+l 473 481
+l 482 483
+484 123 try:
+485 127 good += 1
+490 128 return good
+f 416 491 117 shares_by_call
+494 131 def shares_by_start(own: list[int]) -> int:
+498 132 good = 0
+499 133 done: list[Thread] = []
+511 134 for i in range(len(own)):
+526 135 if i == 0:
+528 136 t = Thread(target=clear_slowly, args=(own,))
+533 137 t.start()
+534 138 done.append(t)
+536 139 try:
+540 140 if own[i] == 7:
+544 141 good += 1
+l 538 546
+l 547 548
+549 139 try:
+550 143 good += 1
+558 135 if i == 0:
+560 136 t = Thread(target=clear_slowly, args=(own,))
+565 137 t.start()
+566 138 done.append(t)
+568 139 try:
+572 140 if own[i] == 7:
+576 141 good += 1
+l 570 578
+l 579 580
+581 139 try:
+582 143 good += 1
+588 144 for t in done:
+590 145 t.join()
+592 146 return good
+f 495 593 131 shares_by_start
+596 149 def clear_slowly(xs: list[int]) -> None:
+600 150 while len(xs) > 0:
+602 151 xs.pop()
+f 597 604 149 clear_slowly
+606 155 def drain() -> None:
+610 156 while len(own) > 0:
+612 157 own.pop()
+f 607 614 155 drain
+617 154 def shares_by_closure(own: list[int]) -> int:
+621 155 def drain() -> None:
+623 159 good = 0
+627 160 t = Thread(target=drain)
+639 161 for i in range(len(own)):
+652 162 if i == 0:
+653 163 t.start()
+655 164 try:
+659 165 if own[i] == 7:
+663 166 good += 1
+l 657 665
+l 666 667
+668 164 try:
+669 168 good += 1
+677 162 if i == 0:
+678 163 t.start()
+680 164 try:
+684 165 if own[i] == 7:
+688 166 good += 1
+l 682 690
+l 691 692
+693 164 try:
+694 168 good += 1
+700 169 t.join()
+701 170 return good
+f 618 702 154 shares_by_closure
+707 173 def tables(d: dict[int, int], names: dict[str, int], cells: dict[int, Cell], out: list[int], n: int) -> int:
+711 175 t = 0
+712 176 for i in range(n):
+744 177 d[i % 50] = d.get(i % 50, 0) + i
+746 178 d[i % 50] += 1
+747 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
+750 180 if i % 60 in d:
+752 181 t += d[i % 60] % 5
+756 182 if i % 60 not in d:
+757 183 t += 1
+759 184 c = cells.get(i % 9)
+760 185 if c is not None:
+761 186 t += c.v
+763 187 out.append(i)
+765 188 out.append(d[i % 50] % 3)
+769 189 t += out.pop()
+771 190 if len(out) > 20:
+773 191 t += out.pop(0)
+782 177 d[i % 50] = d.get(i % 50, 0) + i
+785 178 d[i % 50] += 1
+787 179 names[str(i % 7)] = names.get(str(i % 7), 0) + 1
+790 180 if i % 60 in d:
+792 181 t += d[i % 60] % 5
+797 182 if i % 60 not in d:
+798 183 t += 1
+800 184 c = cells.get(i % 9)
+801 185 if c is not None:
+802 186 t += c.v
+804 187 out.append(i)
+806 188 out.append(d[i % 50] % 3)
+811 189 t += out.pop()
+813 190 if len(out) > 20:
+815 191 t += out.pop(0)
+821 192 return t
+f 708 822 173 tables
+825 195 def fill(box: Box, n: int) -> None:
+831 196 for i in range(n):
+843 197 box.table[i % 50] = i
+848 196 for i in range(n):
+851 197 box.table[i % 50] = i
+f 826 855 195 fill
+859 200 def shares_a_dict(own: dict[int, int], go: Event) -> int:
+863 202 good = 0
+864 203 for i in range(1500):
+867 204 if i == 0:
+868 205 SHARED.table = own
+870 206 go.set()
+872 207 own[i] = 7
+873 208 if own.get(i, 7) == 7:
+874 209 good += 1
+876 210 if i in own or good > 0:
+877 211 good += 1
+881 212 return good
+f 860 882 200 shares_a_dict
+885 215 def take_out(go: Event) -> None:
+889 216 go.wait()
+890 217 d = SHARED.table
+891 218 for _ in range(3):
+894 219 for i in range(1500):
+895 220 d.pop(i, 0)
+f 886 899 215 take_out
+902 223 def shares_and_grows(own: list[int], go: Event) -> int:
+906 224 for i in range(1500):
+909 225 if i == 0:
+910 226 SHARED.xs = own
+912 227 go.set()
+914 228 own.append(7)
+917 229 return len(own)
+f 903 918 223 shares_and_grows
+921 232 def grow(go: Event) -> None:
+925 233 go.wait()
+926 234 xs = SHARED.xs
+927 235 for _ in range(1500):
+929 236 xs.append(7)
+f 922 931 232 grow
+934 239 def drain_when(go: Event) -> None:
+938 240 go.wait()
+939 241 xs = SHARED.xs
+940 242 while len(xs) > 0:
+942 243 xs.pop()
+f 935 944 239 drain_when
+947 246 def with_drain(which: int) -> int:
+953 247 go = Event()
+956 248 t = Thread(target=drain_when, args=(go,))
+961 249 t.start()
+962 250 own = [7] * 1500
+964 251 good = shares_by_field(own, go) if which == 0 else shares_by_call(own, go)
+974 252 t.join()
+975 253 return good
+f 948 976 246 with_drain
+979 256 def main() -> None:
+989 257 print(total([1, 2, 3, 4]), total([]))
+993 258 print(nested([Cell(i) for i in range(20)]))
+1003 259 SHARED.xs = [7] * 60
+1006 260 shared = SHARED.xs
+1008 261 t = Thread(target=shorten, args=(SHARED,))
+1013 262 t.start()
+1014 263 SHARED.began.wait()
+1017 264 print(tolerant(shared, 60))
+1019 265 SHARED.stop = True
+1020 266 t.join()
+1022 267 print(SHARED.count > 0, set(shared))
+1026 268 print(total(shared) > 0, nested(CELLS))
+1031 269 d: dict[int, int] = {}
+1032 270 names: dict[str, int] = {}
+1033 271 cells = {1: Cell(1), 4: Cell(4)}
+1036 272 print(tables(d, names, cells, [], 700), len(d), names)
+1039 273 SHARED.table = {}
+1042 274 SHARED.cells = cells
+1044 275 SHARED.xs = []
+1047 276 t = Thread(target=fill, args=(SHARED, 3000))
+1051 277 t.start()
+1053 278 print(tables(SHARED.table, names, cells, SHARED.xs, 700) > 0)
+1057 279 t.join()
+1058 280 print(len(SHARED.table), len(SHARED.xs))
+1060 281 for _ in range(3):
+1063 282 go = Event()
+1066 283 t = Thread(target=take_out, args=(go,))
+1071 284 t.start()
+1073 285 print(shares_a_dict({}, go))
+1076 286 t.join()
+1077 287 go = Event()
+1079 288 t = Thread(target=grow, args=(go,))
+1084 289 t.start()
+1085 290 shares_and_grows([], go)
+1087 291 t.join()
+1088 292 print(len(SHARED.xs))
+1091 293 print(with_drain(0), with_drain(1), shares_by_start([7] * 1500), shares_by_closure([7] * 1500))
+f 980 1103 256 main
+1106 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
+1113 25 SHARED = Box()
+1115 26 CELLS: list[Cell] = [Cell(0)]
+f 1107 1117 1 <module>
+1121 1 """One question a loop (SPEC.md 5.3 T7, Analysis.find_asks): a loop that shares nothing asks once, before
+1138 256 def main() -> None:
+1143 297 main()

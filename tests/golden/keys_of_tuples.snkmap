@@ -1,0 +1,76 @@
+snakehead-sourcemap 1
+file keys_of_tuples.cppm keys_of_tuples.py
+file keys_of_tuples.impl.cpp keys_of_tuples.py
+28 2 def plain() -> None:
+32 3 s = {(i, i * 7) for i in range(100)}
+47 4 print(sum(1 for i in range(200) if (i, i * 7) in s), (3, 22) in s, (3, 21) not in s, (-1, -2) in s)
+56 5 d = {(x, str(y)): x * y for x in range(-3, 4) for y in range(3)}
+67 6 print(d, d[(-1, "2")], d.get((9, "0")), d.get((-3, "1"), 5), d.get((9, "1"), 5))
+72 7 d[(-1, "2")] = 100
+73 8 d[(2**70, "big")] = 1
+79 9 d[(2**70, "big")] += 1
+84 10 d[(-(2**47), "edge")] = 3
+87 11 print(d[(-1, "2")], d[(2**70, "big")], d.get((-(2**47), "edge")), d.get((2**47, "edge")), len(d))
+103 12 deep = {((1, 2), (3, ("a", "z"))): 1, ((1, 2), (3, ("b", "z"))): 2}
+112 13 print(deep[((1, 2), (3, ("b", "z")))], ((1, 2), (3, ("c", "z"))) in deep)
+121 14 deeper = {((((((1,),),),),),): "x"}
+129 15 print(deeper[((((((1,),),),),),)], ((((((2,),),),),),) in deeper)
+144 16 order = {(3, 1.5), (1, 2.5), (2, 0.0), (0, -0.0), (5, 1e300)}
+149 17 print(sorted(order), (2, -0.0) in order)
+151 18 try:
+153 19 print(d[(77, "none")])
+l 152 156
+157 21 print("KeyError", e)
+l 157 158
+f 29 159 2 plain
+162 24 def pairs() -> None:
+166 25 d = {i: i * i for i in range(12)}
+171 26 total = 0
+172 27 k = v = 0
+174 28 for k, v in d.items():
+194 29 if k == 3:
+195 30 continue
+197 31 if k == 9:
+198 32 break
+201 33 total += k * v
+204 28 for k, v in d.items():
+205 35 print("no break")
+207 36 print(total, k, v)
+208 37 for k, v in d.items():
+215 38 d[k] = v + 1
+218 37 for k, v in d.items():
+219 39 print(d)
+220 40 texts = {"a": 1.5, "b": -0.5}
+222 41 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
+241 42 for t in texts.items():
+244 43 x, y = t
+246 44 print(t, x, y)
+249 45 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
+255 46 for (p, q), inner in nested.items():
+263 47 for name, xs in inner.items():
+267 48 print(p, q, name, xs)
+272 49 try:
+273 50 for k, v in d.items():
+280 51 if k == 5:
+281 52 del d[k]
+285 50 for k, v in d.items():
+l 273 286
+288 54 print(e, k, v)
+l 287 290
+291 55 try:
+292 56 for k, v in d.items():
+299 57 if k < 100:
+300 58 del d[k]
+301 59 d[k + 100] = v
+305 56 for k, v in d.items():
+l 292 306
+308 61 print(e, len(d))
+l 307 310
+311 62 it = iter(d.items())
+312 63 first = next(it)
+314 64 print(first, len(list(it)))
+f 163 322 24 pairs
+325 67 plain()
+330 68 pairs()
+f 326 331 1 <module>
+335 67 plain()

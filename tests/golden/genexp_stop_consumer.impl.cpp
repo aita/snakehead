@@ -536,7 +536,7 @@ void main()
         }
     }
     // L94: z: float | None = next((x for x in [0.5] if x > 1), 4)
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     {
         auto held_2 = list<double>{0.5};
         for (double x : held_2) {  SNK_GC_WITH(comp, held_2); SNK_POLL(94);

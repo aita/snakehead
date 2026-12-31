@@ -62,7 +62,7 @@ SNK_SMALL void Account::init_(str owner)
     py::store(this, this->last, nullptr);
     py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
     py::store(this, this->history, py::stored<list<std::pair<Int, str>>>(this,
-            list<std::pair<Int, str>>()));  SNK_GC_WITH(this);
+            list<std::pair<Int, str>>::to_fill()));
 }
 
 // L23: def pay(self, n: int, who: str) -> None:
@@ -125,12 +125,11 @@ SNK_SMALL void Queue::init_(Int size)
 {
     SNK_DEF("__init__", 48, void);
 
-    py::store(this, this->items, py::stored<list<str>>(this, list<str>()));
-            SNK_GC_WITH(this, size);
+    py::store(this, this->items, py::stored<list<str>>(this, list<str>::to_fill()));
     py::store(this, this->size, py::stored<Int>(this, size));  SNK_ROOTS(this);
     py::store(this, this->cond, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<2>}));
+            std::in_place_index<2>}));  SNK_GC();
     py::store(this->closed, false);
 }
 
@@ -293,7 +292,7 @@ void main()
     py::stack<::snk::threading::Event> event_obj;  SNK_KEEP(event_obj);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     Account* a = py::init_rooted(py::make<Account>(), "ada");  SNK_KEEP(a); SNK_CHECK_GC(114);
-    list<Worker*> comp;  SNK_KEEP(comp);
+    list<Worker*> comp = list<Worker*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 1; i < 5; ) {  SNK_GC_POLL(115);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -343,7 +342,8 @@ void main()
             SNK_KEEP(spinner); SNK_DROP(_call0_1); SNK_CHECK(121);
     spinner->start();  SNK_CHECK(122);
     Queue* q = py::init_rooted(py::make<Queue>(), 5);  SNK_KEEP(q); SNK_CHECK(123);
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(124);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -357,7 +357,8 @@ void main()
         }
     }
     list<::snk::threading::Thread*> ps = comp_3;  SNK_KEEP(ps); SNK_DROP(comp_3);
-    list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
+    list<::snk::threading::Thread*> comp_4 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_4);
     for (std::int64_t k_2 = 0; k_2 < 2; ) {  SNK_GC_POLL(125);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 2, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();

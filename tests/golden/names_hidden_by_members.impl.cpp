@@ -110,7 +110,11 @@ SNK_SMALL Int A::total()
 {
     return py::small(this->repr_text_ + this->to_text_ + this->snk_u_enum_name_ +
             this->snk_u_enum_value_ + this->str_text + this->free +
-            this->format + this->py_eq + this->fmod + this->floor + this->move);
+            this->format +
+            this->py_eq +
+            this->fmod +
+            this->floor +
+            this->move);
 }
 
 // L50: def lam(self) -> list[int]:

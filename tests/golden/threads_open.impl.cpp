@@ -38,7 +38,7 @@ void Data::init_()
             SNK_GC_WITH(this);
     py::store(this, this->reals, py::stored<list<double>>(this, list<double>::filled(SIZE, 0.0)));
             SNK_GC_WITH(this);
-    list<list<Int>> comp;
+    list<list<Int>> comp = list<list<Int>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t r = 0; r < 8; r++) {  SNK_GC_WITH(this, comp);
         comp.append(list<Int>{r} * SIZE, py::Asked{comp_own_1});
@@ -92,8 +92,8 @@ void whole(Data* d)
         const std::int64_t r_end_1 = py::range_block_end(r, ROUNDS, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
             list<Int> now = py::mod64(r, 3) == 0 ? py::load(d->rising).copy() : py::mod64(r, 3) == 1
-                    ? py::load(d->rising).slice(0, SIZE) : py::load(d->rising) + list<Int>();
-                    SNK_KEEP(now);
+                    ? py::load(d->rising).slice(0, SIZE)
+                    : py::load(d->rising) + list<Int>::to_fill();  SNK_KEEP(now);
             // L50: if any(now[i] < now[i + 1] for i in range(SIZE - 1)) or now[0] - now[-1] > 1:
             //          wrong("elements of two moments")
             bool comp = false;
@@ -401,7 +401,7 @@ void snk_h_top()
     // L24: DATA = Data()
     Data* data_1 = py::init_rooted(py::make<Data>());  SNK_CHECK(24);
     py::store_global(threads_open::DATA, py::stored_global<Data*>(data_1));  SNK_CHECK(24);
-    py::store_global(threads_open::WRONG, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_open::WRONG, py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_open::STOP,
             py::stored_global<::snk::threading::Event*>(
             py::init_rooted(py::make<::snk::threading::Event>())));
@@ -449,7 +449,8 @@ void snk_h_top()
     py::store_global(threads_open::threads,
             py::stored_own_global<list<::snk::threading::Thread*>>(
             list<::snk::threading::Thread*>{thread_1, thread_2,
-            thread_3, thread_4,
+            thread_3,
+            thread_4,
             thread_5}));  SNK_DROP(thread_1, thread_2, thread_3, thread_4);
     ::snk::threading::Thread* t_value;
     {

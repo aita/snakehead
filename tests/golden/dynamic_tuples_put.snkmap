@@ -17,16 +17,16 @@ f 29 42 9 put
 70 23 put(floats, (2.0, 4.0))
 75 24 print(floats, sum([a / b for a, b in floats]))
 85 25 nested: list[tuple[int, tuple[str, bool]]] = []
-86 26 nested.append((1, ("x", True)))
-88 27 put(nested, (2, ("y", False)))
-94 28 print(nested, [t[1][0] for t in nested])
-99 29 rows: list[tuple[int, ...]] = [(1, 2, 3)]
-101 30 put(rows, ())
-105 31 put(rows, (4, 5))
-110 32 print(rows, [sum(r) for r in rows])
-115 33 held: list[tuple[str, list[int]]] = [("k", [1])]
-118 34 put(held, ("l", [2, 3]))
-125 35 print(held)
-f 46 126 18 main
-129 38 main()
-f 130 134 1 <module>
+87 26 nested.append((1, ("x", True)))
+89 27 put(nested, (2, ("y", False)))
+95 28 print(nested, [t[1][0] for t in nested])
+100 29 rows: list[tuple[int, ...]] = [(1, 2, 3)]
+102 30 put(rows, ())
+106 31 put(rows, (4, 5))
+111 32 print(rows, [sum(r) for r in rows])
+116 33 held: list[tuple[str, list[int]]] = [("k", [1])]
+119 34 put(held, ("l", [2, 3]))
+126 35 print(held)
+f 46 127 18 main
+130 38 main()
+f 131 135 1 <module>

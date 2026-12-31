@@ -101,7 +101,7 @@ void snk_h_top()
     //         Big(2)]])
     Int snk_u = generic_base_match::b->x;  SNK_KEEP(snk_u);
     Int snk_u_1 = generic_base_match::b->x;  SNK_KEEP(snk_u_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Box<Int>*>{generic_base_match::b,
                 py::init_fresh(py::make<Box<Int>>(), 1), py::init_fresh(py::make<Big>(), 2)};

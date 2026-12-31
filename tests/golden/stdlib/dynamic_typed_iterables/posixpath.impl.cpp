@@ -84,7 +84,7 @@ str commonpath(Iterator<str>* paths)
     SNK_LIB_FRAME(str);
 
     // L296: names = list(paths)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names, (str) path,
@@ -111,7 +111,7 @@ str commonpath(Iterator<str>* paths)
                     py::box(str("Can't mix absolute and relative paths"))), 302);
         }
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     // L303: [c for c in names[0].split("/") if c and c != "."]
     list<str> tmp_1 = names.unchecked(0).split("/");  SNK_CHECK(303);
     for (str c : tmp_1) {
@@ -127,7 +127,7 @@ str commonpath(Iterator<str>* paths)
             path = path_item_2;  SNK_KEEP(path);
             // L305: common = common[: _common(common, [c for c in path.split("/") if c and c !=
             //         "."])]
-            list<str> comp_3;  SNK_KEEP(comp_3);
+            list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
             list<str> tmp_2 = path.split("/");  SNK_CHECK(305);
             for (str c_2 : tmp_2) {
                 if (py::len(c_2) != 0 && c_2 != ".") {
@@ -149,7 +149,7 @@ str commonprefix(Iterator<str>* m)
     SNK_LIB_FRAME(str);
 
     // L405: names = list(m)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     Iterator<str>* generator_1 = m;
             SNK_ROOTS_IN(py::ctx(), m, comp, elt, generator_1, (list<str>) names, (str) s1,
@@ -166,7 +166,7 @@ str commonprefix(Iterator<str>* m)
     str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(409);
     std::int64_t count410_16 = 0;
     {
-        auto&& held = s1.chars();
+        auto&& held = s1.each_char();
         for (str counted410_16 : held) {
             auto held_2 = std::pair<Int, str>{count410_16, counted410_16};
             auto& [i, c] = held_2;

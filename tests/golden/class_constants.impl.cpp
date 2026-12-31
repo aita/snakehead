@@ -333,7 +333,7 @@ void main()
             SNK_DROP(i, print_arg4, print_arg5); SNK_CHECK_GC(130);
     Stack<Int>* st = py::init_rooted(stack_obj.make());  SNK_CHECK_GC(131);
     // L132: print([st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(132);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -378,7 +378,7 @@ void snk_h_top()
     class_constants::snk_h_class_ShapeZd_all_names =
             py::stored_global<list<str>>(class_constants::snk_h_class_ShapeZd_names +
             list<str>{"cm2"});  SNK_GC();
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 4; i++) {  SNK_GC_WITH(comp);
         comp.append(py::small(i * i));
     }
@@ -398,7 +398,7 @@ void snk_h_top()
     // L139: print(Right().describe(), [t.sides for t in [Shape(), Triangle()]])
     Right* right_1 = py::init(right_obj.make());  SNK_CHECK_GC(139);
     str describe_1 = right_1->describe();  SNK_CHECK(139);
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     Shape* shape_1 = py::init(py::make<Shape>());  SNK_KEEP(shape_1); SNK_CHECK(139);
     Triangle* triangle_1 = py::init(py::make<Triangle>());  SNK_KEEP(triangle_1); SNK_CHECK(139);
     {

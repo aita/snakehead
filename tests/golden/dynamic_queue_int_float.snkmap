@@ -134,93 +134,95 @@ l 379 390
 400 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
 404 307 waittime = timeout
 405 308 endtime = -1.0
-406 309 result = predicate()
-407 310 while not result:
-408 311 if waittime is not None:
-409 312 if endtime < 0:
-410 313 endtime = _time() + waittime
-412 315 waittime = endtime - _time()
-414 316 if waittime <= 0:
-415 317 break
-419 318 self.wait(waittime)
-420 319 result = predicate()
-422 320 return result
-430 322 def notify(self, n: int = 1) -> None:
-436 328 if not self._is_owned():
-439 329 raise RuntimeError("cannot notify on un-acquired lock")
-442 330 waiters = self._waiters
-443 331 while len(waiters) > 0 and n > 0:
-444 332 waiter = waiters.pop(0)
-445 333 waiter.release()
-446 334 n -= 1
-455 336 def notify_all(self) -> None:
-459 342 self.notify(len(self._waiters))
-465 34 def get_ident() -> int:
-475 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-485 49 def _lock_release(lock: Lock) -> None: ...
-493 53 def _lock_locked(lock: Lock) -> bool: ...
-499 58 def _lock_restore(lock: Lock) -> None: ...
-505 74 def _isnan(x: float) -> bool: ...
-511 77 def _check_range(timeout: float) -> None:
-515 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-517 79 raise ValueError("Invalid value NaN (not a number)")
-520 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-523 81 raise OverflowError("timestamp out of range for platform time_t")
-529 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-533 85 _check_range(timeout)
-534 86 if not blocking and timeout != -1.0:
-536 87 raise ValueError("can't specify a timeout for a non-blocking call")
-539 88 if timeout < 0 and timeout != -1.0:
-541 89 raise ValueError("timeout value must be a non-negative number")
-547 346 def _time() -> float: ...
-557 30 TIMEOUT_MAX: float = 9223372036.0
-561 400 _counter_lock = Lock()
-563 401 _counter: int = 0
-568 30 TIMEOUT_MAX: float = 9223372036.0
-g 628
-629 30 TIMEOUT_MAX: float = 9223372036.0
-g 631
-632 30 TIMEOUT_MAX: float = 9223372036.0
-g 638
-639 30 TIMEOUT_MAX: float = 9223372036.0
-g 641
-642 30 TIMEOUT_MAX: float = 9223372036.0
-g 644
-645 30 TIMEOUT_MAX: float = 9223372036.0
-g 647
-648 30 TIMEOUT_MAX: float = 9223372036.0
-g 664
-665 30 TIMEOUT_MAX: float = 9223372036.0
-g 667
-668 30 TIMEOUT_MAX: float = 9223372036.0
-g 674
-675 30 TIMEOUT_MAX: float = 9223372036.0
-g 677
-678 30 TIMEOUT_MAX: float = 9223372036.0
-g 680
-681 30 TIMEOUT_MAX: float = 9223372036.0
-g 683
-684 30 TIMEOUT_MAX: float = 9223372036.0
-g 724
-725 30 TIMEOUT_MAX: float = 9223372036.0
-g 732
-733 30 TIMEOUT_MAX: float = 9223372036.0
-g 739
-740 30 TIMEOUT_MAX: float = 9223372036.0
-g 742
-743 30 TIMEOUT_MAX: float = 9223372036.0
-g 745
-746 30 TIMEOUT_MAX: float = 9223372036.0
-g 748
-749 30 TIMEOUT_MAX: float = 9223372036.0
+407 309 result = predicate()
+409 310 while not result:
+410 311 if waittime is not None:
+411 312 if endtime < 0:
+412 313 endtime = _time() + waittime
+414 315 waittime = endtime - _time()
+416 316 if waittime <= 0:
+417 317 break
+421 318 self.wait(waittime)
+423 319 result = predicate()
+426 320 return result
+434 322 def notify(self, n: int = 1) -> None:
+440 328 if not self._is_owned():
+443 329 raise RuntimeError("cannot notify on un-acquired lock")
+446 330 waiters = self._waiters
+447 331 while len(waiters) > 0 and n > 0:
+448 332 waiter = waiters.pop(0)
+449 333 waiter.release()
+450 334 n -= 1
+459 336 def notify_all(self) -> None:
+463 342 self.notify(len(self._waiters))
+469 34 def get_ident() -> int:
+479 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+489 49 def _lock_release(lock: Lock) -> None: ...
+497 53 def _lock_locked(lock: Lock) -> bool: ...
+503 58 def _lock_restore(lock: Lock) -> None: ...
+509 74 def _isnan(x: float) -> bool: ...
+515 77 def _check_range(timeout: float) -> None:
+519 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+521 79 raise ValueError("Invalid value NaN (not a number)")
+524 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+527 81 raise OverflowError("timestamp out of range for platform time_t")
+533 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+537 85 _check_range(timeout)
+538 86 if not blocking and timeout != -1.0:
+540 87 raise ValueError("can't specify a timeout for a non-blocking call")
+543 88 if timeout < 0 and timeout != -1.0:
+545 89 raise ValueError("timeout value must be a non-negative number")
+551 346 def _time() -> float: ...
+561 30 TIMEOUT_MAX: float = 9223372036.0
+565 400 _counter_lock = Lock()
+567 401 _counter: int = 0
+572 30 TIMEOUT_MAX: float = 9223372036.0
+g 632
+633 30 TIMEOUT_MAX: float = 9223372036.0
+g 635
+636 30 TIMEOUT_MAX: float = 9223372036.0
+g 642
+643 30 TIMEOUT_MAX: float = 9223372036.0
+g 645
+646 30 TIMEOUT_MAX: float = 9223372036.0
+g 648
+649 30 TIMEOUT_MAX: float = 9223372036.0
+g 651
+652 30 TIMEOUT_MAX: float = 9223372036.0
+g 668
+669 30 TIMEOUT_MAX: float = 9223372036.0
+g 671
+672 30 TIMEOUT_MAX: float = 9223372036.0
+g 678
+679 30 TIMEOUT_MAX: float = 9223372036.0
+g 681
+682 30 TIMEOUT_MAX: float = 9223372036.0
+g 684
+685 30 TIMEOUT_MAX: float = 9223372036.0
+g 687
+688 30 TIMEOUT_MAX: float = 9223372036.0
+g 728
+729 30 TIMEOUT_MAX: float = 9223372036.0
+g 736
+737 30 TIMEOUT_MAX: float = 9223372036.0
+g 743
+744 30 TIMEOUT_MAX: float = 9223372036.0
+g 746
+747 30 TIMEOUT_MAX: float = 9223372036.0
+g 749
+750 30 TIMEOUT_MAX: float = 9223372036.0
 g 752
 753 30 TIMEOUT_MAX: float = 9223372036.0
-g 755
-756 30 TIMEOUT_MAX: float = 9223372036.0
-g 762
-763 30 TIMEOUT_MAX: float = 9223372036.0
-g 766
-767 30 TIMEOUT_MAX: float = 9223372036.0
+g 756
+757 30 TIMEOUT_MAX: float = 9223372036.0
+g 759
+760 30 TIMEOUT_MAX: float = 9223372036.0
+g 765
+766 30 TIMEOUT_MAX: float = 9223372036.0
+g 775
+776 30 TIMEOUT_MAX: float = 9223372036.0
+g 779
+780 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 36 41 def monotonic() -> float:
@@ -238,10 +240,10 @@ file collections.cppm ../../stdlib/collections.py
 282 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
 326 61 i = len(d)
 327 62 while True:
-328 63 if d._state != state:
-330 64 raise RuntimeError("deque mutated during iteration")
-335 65 if i == 0:
-336 66 return
+328 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+329 64 return
+332 65 if d._state != state:
+334 66 raise RuntimeError("deque mutated during iteration")
 339 67 i -= 1
 341 68 yield d[i]
 394 86 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:

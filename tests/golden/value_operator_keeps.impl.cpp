@@ -116,7 +116,7 @@ void main()
     SNK_DEF("main", 61, void);
 
     Int total = 0;
-    list<Node*> nodes;  SNK_ROOTS(total, nodes, (Int) add_1);
+    list<Node*> nodes = list<Node*>::to_fill();  SNK_ROOTS(total, nodes, (Int) add_1);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -154,7 +154,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    value_operator_keeps::KEPT = py::stored_global<list<Node*>>(list<Node*>());  SNK_GC();
+    value_operator_keeps::KEPT = py::stored_global<list<Node*>>(list<Node*>::to_fill());
 
     value_operator_keeps::main();  SNK_CHECK(71);
 }

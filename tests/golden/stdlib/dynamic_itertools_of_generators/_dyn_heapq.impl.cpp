@@ -317,7 +317,7 @@ Any nsmallest(Any n, Any iterable, Any key)
         // L167: [(elem, i) for i, elem in zip(range(n), it)]
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "range", {n});  SNK_KEEP(tmp_7); SNK_CHECK(167);
         Any tmp_8 = py::dyn::zip_of(tmp_7, it);  SNK_KEEP(tmp_8); SNK_CHECK(167);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_8);  SNK_KEEP(loop_1); SNK_CHECK(167);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_8);  SNK_KEEP(loop_1); SNK_CHECK(167);
         while (loop_1.next(item167_32)) {  SNK_KEEP(item167_32);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item167_32, 2));
             auto& [i, elem_2] = held;  SNK_CHECK(167);
@@ -406,7 +406,7 @@ Any nsmallest(Any n, Any iterable, Any key)
         list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
         Any item180_25;  SNK_KEEP(item180_25);
         // L180: [elem for (elem, order) in result]
-        py::dyn::Loop loop_3 = py::dyn::loop(result);  SNK_KEEP(loop_3); SNK_CHECK(180);
+        py::dyn::Loop loop_3 = py::dyn::loop_apart(result);  SNK_KEEP(loop_3); SNK_CHECK(180);
         while (loop_3.next(item180_25)) {  SNK_KEEP(item180_25);
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item180_25, 2));
             auto& [elem_3, order_2] = held_2;  SNK_CHECK(180);
@@ -422,7 +422,7 @@ Any nsmallest(Any n, Any iterable, Any key)
     // L184: [(key(elem), i, elem) for i, elem in zip(range(n), it)]
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "range", {n});  SNK_KEEP(tmp_14); SNK_CHECK(184);
     Any tmp_15 = py::dyn::zip_of(tmp_14, it);  SNK_KEEP(tmp_15); SNK_CHECK(184);
-    py::dyn::Loop loop_4 = py::dyn::loop(tmp_15);  SNK_KEEP(loop_4); SNK_CHECK(184);
+    py::dyn::Loop loop_4 = py::dyn::loop_apart(tmp_15);  SNK_KEEP(loop_4); SNK_CHECK(184);
     while (loop_4.next(item184_39)) {  SNK_KEEP(item184_39);
         auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item184_39, 2));  SNK_KEEP(held_3);
         auto& [i_2, elem_4] = held_3;  SNK_CHECK(184);
@@ -513,7 +513,7 @@ Any nsmallest(Any n, Any iterable, Any key)
     list<Any> comp_4 = list<Any>::to_fill();  SNK_KEEP(comp_4);
     Any item198_21;  SNK_KEEP(item198_21);
     // L198: [elem for (k, order, elem) in result]
-    py::dyn::Loop loop_6 = py::dyn::loop(result);  SNK_KEEP(loop_6); SNK_CHECK(198);
+    py::dyn::Loop loop_6 = py::dyn::loop_apart(result);  SNK_KEEP(loop_6); SNK_CHECK(198);
     while (loop_6.next(item198_21)) {  SNK_KEEP(item198_21);
         std::tuple<Any, Any, Any> held_4 =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),

@@ -179,7 +179,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     if (!name.contains("$")) {
         return name;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(name).value();
     while (i < py::small(n)) {

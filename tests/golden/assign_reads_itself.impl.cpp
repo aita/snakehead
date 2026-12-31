@@ -37,7 +37,7 @@ SNK_SMALL bool no()
 // L9: def bad(text: str) -> bool:
 bool bad(str text)
 {
-    SNK_DEF("bad", 9, bool);
+    SNK_DEF_LEAF("bad", 9, bool);
 
     // L10: raise ValueError(text)
     SNK_RAISE(py::exception_with<ValueError>(py::box(text)), 10);

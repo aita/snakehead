@@ -476,7 +476,7 @@ void main()
                 119);
     }
     Bare* bare = tcall_value_2;  SNK_KEEP(bare);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }

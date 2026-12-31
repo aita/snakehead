@@ -240,7 +240,7 @@ let rec stmt_texts f mark (x : stmt) =
   match x.st with
   | Comment _ | Blank | Return None | Break | Continue | Case _ | Test (TCheck _ | TPass | TSafepoint _) -> ()
   | Decl (t, n, i) -> f t; f n; init_texts f mark i
-  | ExprS e | Return (Some e) | Test (TRequire (e, _) | TRaise (e, _)) -> ex e
+  | ExprS e | Return (Some e) | Test (TRequire (e, _) | TMissed (e, _) | TRaise (e, _)) -> ex e
   | If (c, a, b) -> ex c; block a; block b
   | Check (c, s) -> ex c; stmt_texts f mark s
   | While (c, a) | Switch (c, a) -> ex c; block a

@@ -73,9 +73,9 @@ SNK_SMALL void Node::init_(str name, Node* first)
 
     this->name = py::stored<str>(this, name);
     this->first = first;
-    this->peers = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC_WITH(this);
+    this->peers = py::stored<list<Node*>>(this, list<Node*>::to_fill());
     this->same = py::stored<list<Node*>>(this, this->peers);
-    this->other = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC_WITH(this);
+    this->other = py::stored<list<Node*>>(this, list<Node*>::to_fill());
 }
 
 // (the __init__ @dataclass generates)
@@ -182,8 +182,8 @@ void main()
     SNK_REQUIRE(k->peers.item(0, item_3), 102);  SNK_KEEP(item_3);
     py::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, item_3->name);  SNK_CHECK_GC(102);
     list<Int> shared{1, 2};  SNK_KEEP(shared);
-    list<D*> ds{py::init(py::make<D>(), shared, shared, list<str>()),
-            py::init(py::make<D>(), shared, list<Int>{1, 2}, list<str>())};  SNK_KEEP(ds); SNK_GC();
+    list<D*> ds{py::init(py::make<D>(), shared, shared, list<str>::to_fill()),
+            py::init(py::make<D>(), shared, list<Int>{1, 2}, list<str>::to_fill())};  SNK_KEEP(ds);
     // L105: es = copy.deepcopy(ds)
     Any tmp_1 = py::dyn::box_list(ds, "list[D]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
     Any deepcopy_3 = ::snk::copy::deepcopy(tmp_1, Any());  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(105);
@@ -383,7 +383,7 @@ static const py::dyn::DataField snk_dyn_Bag_data_[] = {
 static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 4, nullptr, 0,
         snk_dyn_Bag_attrs_, 1, nullptr, snk_dyn_Bag_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Int>>(list<Int>())
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Int>>(list<Int>::to_fill())
         : py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); }));
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(3) : py::dyn::to_int(a[2]));
@@ -546,7 +546,7 @@ static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 3
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
         const auto a1_ = py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<list<str>>(list<str>())
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<list<str>>(list<str>::to_fill())
         : py::dyn::given<py::dyn::Given::Keep>(a[2],
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); }));
         if (py::raised()) return Any();

@@ -229,13 +229,13 @@ let cpp name =
 (* The C++ names of the program's classes, enums and constants that something inside a struct or a function
    of the program's is named too (a field, a method, a parameter, a local, a type parameter): C++
    would take the name for that one where the type or the constant is meant (Cnames.note_hidden_types fills it
-   before the lowering). *)
-let hidden_types : (string, unit) Hashtbl.t = Hashtbl.create 4
+   before the lowering), each with its module. *)
+let hidden_types : (string * string, unit) Hashtbl.t = Hashtbl.create 4
 
-(* The C++ name of a class or an enum: a name of the compiler's own where its usual one is hidden *)
-let type_cpp name =
+(* The C++ name of a class or an enum of the module [md]: a name of the compiler's own where its usual one is hidden *)
+let type_cpp ~md name =
   let n = cpp name in
-  if Hashtbl.mem hidden_types n then hidden_prefix ^ "type_" ^ spell name else n
+  if Hashtbl.mem hidden_types (md, n) then hidden_prefix ^ "type_" ^ spell name else n
 
 (* The flag of a local that may be read before it is set (Unset_locals) *)
 let set_flag name = hidden ("is_set_" ^ name)

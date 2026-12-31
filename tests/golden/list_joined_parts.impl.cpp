@@ -165,17 +165,16 @@ void main()
     // L55: print(grouped(["a", "b", "c"], 1), grouped([], 2))
     list<str> grouped_1 = list_joined_parts::grouped(list<str>{"a", "b", "c"}, 1);
             SNK_KEEP(grouped_1); SNK_CHECK(55);
-    list<str> grouped_2 = list_joined_parts::grouped(list<str>(), 2);
-            SNK_CHECK(55); SNK_GC_WITH(grouped_2);
+    list<str> grouped_2 = list_joined_parts::grouped(list<str>::to_fill(), 2);  SNK_CHECK(55);
     py::print(grouped_1, grouped_2);  SNK_DROP(grouped_1); SNK_CHECK_GC(55);
     // L56: print(part([1.5, 2.5, 3.5], [0.5, -0.0], 0, 1), part([], [1.0], 0, 0))
     list<double> part_1 = list_joined_parts::part(list<double>{1.5, 2.5, 3.5},
             list<double>{0.5, -0.0}, 0, 1);  SNK_KEEP(part_1); SNK_CHECK(56);
-    list<double> part_2 = list_joined_parts::part(list<double>(), list<double>{1.0}, 0, 0);
-            SNK_CHECK(56); SNK_GC_WITH(part_2);
+    list<double> part_2 = list_joined_parts::part(list<double>::to_fill(), list<double>{1.0}, 0, 0);
+            SNK_CHECK(56);
     py::print(part_1, part_2);  SNK_DROP(part_1); SNK_GC();
     // L57: print(shared([Node(i) for i in range(4)]))
-    list<Node*> comp_3;
+    list<Node*> comp_3 = list<Node*>::to_fill();
     for (std::int64_t i_2 = 0; i_2 < 4; ) {  SNK_GC_WITH(comp_3); SNK_POLL(57);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 4, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_3);
@@ -184,7 +183,7 @@ void main()
     }
     list<Int> shared_1 = list_joined_parts::shared(comp_3);  SNK_CHECK(57);
     py::print(shared_1);  SNK_CHECK_GC(57);
-    list<Node*> comp_4;
+    list<Node*> comp_4 = list<Node*>::to_fill();
     for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_WITH(comp_4); SNK_POLL(58);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_4);

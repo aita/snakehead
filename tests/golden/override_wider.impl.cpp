@@ -463,7 +463,7 @@ void through_square(Square* s)
     py::print(snk_u, snk_u_1, snk_u_2,
             py::line_arg(dflt_own_5_label_Square_1),
             py::line_arg(dflt_own_5_label_Square_2));
-            SNK_DROP(dflt_own_5_label_Square_1, dflt_own_5_label_Square_2); SNK_CHECK_GC(90);
+            SNK_DROP(dflt_own_5_label_Square_1, dflt_own_5_label_Square_2); SNK_CHECK_GC(85);
     // L92: print(s.find(3) + 1, s.parent.side())
     Int own_4_find_Square_1 = s->snk_h_own_4_find_Square(3);  SNK_KEEP(own_4_find_Square_1);
     Square* own_6_parent_Square_1 = s->snk_h_own_6_parent_Square();
@@ -526,7 +526,7 @@ void snk_h_top()
             SNK_CHECK(105); SNK_GC_WITH(own_5_grown_Square_1);
     Int snk_u_4 =
             own_5_grown_Square_1->n;
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_CHECK_GC(105);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_CHECK_GC(100);
     // L107: m += 2
     Mosaic* own_7_ZuZuadd_ZuZuMosaic_2 = override_wider::m->snk_h_own_7_ZuZuadd_ZuZuMosaic(2);
             SNK_CHECK(107);

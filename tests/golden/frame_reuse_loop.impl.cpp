@@ -72,7 +72,7 @@ SNK_SMALL void Sub::init_(Sub* prev, Int k)
 // L83: def __init__(self, n: int) -> None:
 void Even::init_(Int n)
 {
-    SNK_DEF("__init__", 83, void);
+    SNK_DEF_LEAF("__init__", 83, void);
 
     this->n = py::stored<Int>(this, n);
     if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 1) {

@@ -67,19 +67,11 @@ struct w_closure_0 {
 // L6: def deco(f):
 Any deco(Any f);
 
-}  // namespace snk::dynamic_calls_handed_on
-
-namespace snk::dynamic_calls_handed_on {
-
 // L13: @deco def g(x, y=2, *, z=3):
 SNK_SMALL Any _decorated_g(Any x, Any y = py::box(Int(2)), Any z = py::box(Int(3)));
 
 // L18: @deco def many(*a, **k):
 SNK_SMALL Any _decorated_many(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
-
-}  // namespace snk::dynamic_calls_handed_on
-
-export namespace snk::dynamic_calls_handed_on {
 
 // L23: def two(a, b):
 SNK_SMALL Any two(Any a, Any b);

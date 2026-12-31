@@ -380,6 +380,8 @@ def repeat(object, times=None):
     if times is None:
         while True:
             yield object
+    if not -sys.maxsize - 1 <= times <= sys.maxsize:
+        raise OverflowError("Python int too large to convert to C ssize_t")
     for _ in range(times):
         yield object
 

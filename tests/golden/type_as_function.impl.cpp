@@ -242,7 +242,7 @@ void snk_h_top()
             py::line_arg(read_all_2),
             py::line_arg(read_all_3),
             py::line_arg(read_all_4));
-            SNK_DROP(read_all_1, read_all_2, read_all_3, read_all_4); SNK_CHECK_GC(51);
+            SNK_DROP(read_all_1, read_all_2, read_all_3, read_all_4); SNK_CHECK_GC(47);
     // L53: print(
     //          read_all(Name, "ann bob"),
     //          best("3 20 1", int),
@@ -260,7 +260,7 @@ void snk_h_top()
             py::line_arg(read_all_5),
             py::line_arg(best_1),
             py::line_arg(best_2),
-            py::line_arg(best_3));  SNK_DROP(best_2, read_all_5); SNK_CHECK_GC(57);
+            py::line_arg(best_3));  SNK_DROP(best_2, read_all_5); SNK_CHECK_GC(53);
     // L59: print(
     //          convert([1.5, -2.5], int),
     //          convert(["1", "2"], float),
@@ -288,7 +288,7 @@ void snk_h_top()
             py::line_arg(convert_2),
             py::line_arg(convert_3),
             py::line_arg(convert_4));
-            SNK_DROP(convert_1, convert_2, convert_3, convert_4); SNK_CHECK_GC(63);
+            SNK_DROP(convert_1, convert_2, convert_3, convert_4); SNK_CHECK_GC(59);
     // L65: print(
     //          first(int, ["7"]),
     //          first(float, [3]),
@@ -314,7 +314,7 @@ void snk_h_top()
             py::line_arg(first_3),
             py::line_arg(make_1),
             py::line_arg(make_2),
-            make_3 == "");  SNK_DROP(first_3, make_3); SNK_CHECK_GC(71);
+            make_3 == "");  SNK_DROP(first_3, make_3); SNK_CHECK_GC(65);
     // L73: print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
     Int of_1 = py::init(box_obj.make(), lambda_closure_18{})->of("12");
             SNK_KEEP(of_1); SNK_CHECK_GC(73);

@@ -23,7 +23,8 @@ import _dyn_bases;
 namespace snk::dynamic_common_paths {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::list, py::str,
+        py::tuple_of;
 
 }  // namespace snk::dynamic_common_paths
 
@@ -117,25 +118,24 @@ namespace snk::dynamic_common_paths {
 
 // L40: def growing(one):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct growing_gen final : Generator<Any, Any, Any> {
+struct growing_gen final : Generator<list<Any>, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_append_1{"append"};
-    Any one;
+    list<Any> one;
 
-    explicit growing_gen(Any one);
+    explicit growing_gen(list<Any> one);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(list<Any>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(list<Any>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(list<Any>& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -165,7 +165,7 @@ struct ends_gen final : Generator<Any, Any, Any> {
 
 // L107: def given(o):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct given_gen final : Generator<Any, Any, Any> {
+struct given_gen final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -212,7 +212,7 @@ Any shown(Any f, tuple_of<Any> _dyn_args);
 
 // L40: def growing(one):
 struct growing_closure_0 {
-    Generator<Any, Any, Any>* operator()(Any one);
+    Iterator<list<Any>>* operator()(list<Any> one);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -298,7 +298,7 @@ struct _snk_lambda_104_13_closure_8 {
 
 // L107: def given(o):
 struct given_closure_9 {
-    Generator<Any, Any, Any>* operator()(Any o);
+    Iterator<Any>* operator()(Any o);
 
     void trace_fields(py::Tracer&) const;
 };

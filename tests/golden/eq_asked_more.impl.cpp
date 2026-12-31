@@ -98,7 +98,7 @@ SNK_SMALL Optional<bool> Sub::snk_h_eq_object(Any other)
 // L21: def __eq__(self, other: object) -> bool:
 Int Sub::hash_()
 {
-    SNK_DEF("__hash__", 21, Int);
+    SNK_DEF_LEAF("__hash__", 21, Int);
 
     // L21: def __eq__(self, other: object) -> bool:
     //          print("Sub.eq", end=" ")

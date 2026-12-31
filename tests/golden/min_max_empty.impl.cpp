@@ -61,10 +61,11 @@ void main()
 {
     SNK_DEF("main", 3, void);
 
-    list<Int> i;
-    list<double> f;
-    list<str> s;
-    list<std::pair<Int, str>> t;  SNK_ROOTS(i, f, s, t, (Int) snk_u, (str) snk_u_1);
+    list<Int> i = list<Int>::to_fill();
+    list<double> f = list<double>::to_fill();
+    list<str> s = list<str>::to_fill();
+    list<std::pair<Int, str>> t = list<std::pair<Int, str>>::to_fill();
+            SNK_ROOTS(i, f, s, t, (Int) snk_u, (str) snk_u_1);
     for (std::int64_t k = 0; k < 10; ) {  SNK_GC_POLL(8);
         const std::int64_t k_end_1 = py::range_block_end(k, 10, 1);
         for (; k < k_end_1; k++) {  SNK_GC();

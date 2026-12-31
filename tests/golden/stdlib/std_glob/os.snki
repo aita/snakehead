@@ -34,9 +34,9 @@ class _Place: heap
   field path: str
   field listed: tuple[str, list[str], list[str]] | None
   def __init__(path: str, listed: tuple[str, list[str], list[str]] | None) -> None: noalloc; escapes path, listed
-def walk(top: PathLike | str, topdown: bool, onerror: Callable[[OSError], None] | None, followlinks: bool) -> Iterator[tuple[str, list[str], list[str]]]: generator; may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, OSError, ZeroDivisionError, BaseException; may allocate; escapes top, topdown, onerror, followlinks
+def walk(top: PathLike | str, topdown: bool, onerror: Callable[[OSError], None] | None, followlinks: bool) -> Iterator[tuple[str, list[str], list[str]]]: generator; may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, KeyError; may allocate; escapes top, topdown, onerror, followlinks
 def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def remove(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface d25e4ef583258319ee5a66658e3ae393
+cpp-interface 7b8402c8c428f7798cf197df83f4200d

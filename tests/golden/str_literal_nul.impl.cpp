@@ -109,7 +109,7 @@ void snk_h_top()
                     str(std::string_view("a\000b", 3)).contains(str(std::string_view("\000", 1))),
                     str(std::string_view("a\000b", 3)).replace(str(std::string_view("\000", 1)),
                     "-"), py::format("z", "\000", py::format_int(3, "d")) == "z\003",
-                    py::format(1, "\000", 2) == "1\002");  SNK_DROP(tmp_3); SNK_CHECK_GC(42);
+                    py::format(1, "\000", 2) == "1\002");  SNK_DROP(tmp_3); SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the

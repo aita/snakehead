@@ -202,7 +202,7 @@ Any lambda_closure_2::operator()()
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(list<Any>{py::box(Int(3))}), py::box(true)});
             SNK_CHECK(56); SNK_GC_WITH(tmp_1);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(56);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(56);
     while (loop_1.next(item56_83)) {  SNK_KEEP(item56_83); SNK_GC_POLL(56);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item56_83, 2));
         auto& [a, b] = held;  SNK_CHECK(56);
@@ -437,7 +437,7 @@ void snk_h_top()
             SNK_KEEP(held53); SNK_CHECK_GC(53);
     Any held53_2 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_zip_strict::z});
             SNK_KEEP(held53_2); SNK_CHECK_GC(53);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = dynamic_zip_strict::first;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(53);
@@ -452,7 +452,7 @@ void snk_h_top()
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "zip/strict",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(str("xy")),
             py::box(true)});  SNK_KEEP(tmp_28); SNK_CHECK_GC(54);
-    py::dyn::Loop loop_5 = py::dyn::loop(tmp_28);  SNK_KEEP(loop_5); SNK_CHECK_GC(54);
+    py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_28);  SNK_KEEP(loop_5); SNK_CHECK_GC(54);
     while (loop_5.next(item54_4)) {  SNK_KEEP(item54_4); SNK_GC_POLL(54);
         // L54: for a, b in zip([1, 2], "xy", strict=True):
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item54_4, 2));
@@ -475,7 +475,7 @@ void snk_h_top()
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}), py::box(true)});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(56);
-    py::dyn::Loop loop_6 = py::dyn::loop(tmp_29);  SNK_KEEP(loop_6); SNK_CHECK_GC(56);
+    py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_29);  SNK_KEEP(loop_6); SNK_CHECK_GC(56);
     while (loop_6.next(item56_17)) {  SNK_KEEP(item56_17); SNK_GC_POLL(56);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item56_17, 2));  SNK_KEEP(held_2);
         auto& [a_2, b] = held_2;  SNK_CHECK(56);

@@ -96,7 +96,7 @@ list<Item*> items(Int k)
 {
     SNK_DEF("items", 28, list<Item*>);
 
-    list<Item*> comp;  SNK_ROOTS(k, comp);
+    list<Item*> comp = list<Item*>::to_fill();  SNK_ROOTS(k, comp);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(29);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -113,7 +113,7 @@ Int churn(Int k)
 {
     SNK_DEF("churn", 45, Int);
 
-    list<str> kept;
+    list<str> kept = list<str>::to_fill();
     py::ListNote kept_own_1 = kept.look();
     // L47: for i in range(k):
     //          kept.append(f"{i}")
@@ -461,7 +461,8 @@ Int own()
         auto held = py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held);
         for (Item* x : held) {  SNK_KEEP(x); SNK_GC_POLL(95);
             py::store(py::load_global(threads_loops::s)->a,
-                    py::stored<list<Item*>>(py::load_global(threads_loops::s), list<Item*>()));
+                    py::stored<list<Item*>>(py::load_global(threads_loops::s),
+                    list<Item*>::to_fill()));
             threads_loops::churn(30);  SNK_CHECK(97);
             // L98: n += check(x)
             Int check_1 = threads_loops::check(x);  SNK_CHECK(98);
@@ -486,10 +487,10 @@ void main()
 {
     SNK_DEF("main", 105, void);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     // L107: ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] +
     //         [Thread(target=replaces, args=(400,))]
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(out_, comp, (fn<void()>) _call2_1, (fn<void()>) _call1_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);

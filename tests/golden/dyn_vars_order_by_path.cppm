@@ -155,7 +155,7 @@ template <> inline list<str> names<Either*>(Either* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp;  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
     // L38: [k for k, v in vars(o).items()]
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     {
@@ -173,7 +173,7 @@ template <> inline list<str> names<Tried*>(Tried* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp;  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
     // L38: [k for k, v in vars(o).items()]
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     {
@@ -191,7 +191,7 @@ template <> inline list<str> names<Below*>(Below* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp;  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (dict<str, Any>) tmp_1);
     // L38: [k for k, v in vars(o).items()]
     dict<str, Any> tmp_1 = py::reflect::vars(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     {

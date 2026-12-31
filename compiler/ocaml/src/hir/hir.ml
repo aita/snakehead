@@ -1447,6 +1447,11 @@ let pattern_fields : (string * loc, unit) Hashtbl.t = Hashtbl.create 16
 
 let mk e ty loc = { e; ty; loc }
 
+(* The names of code that the compiler put in the place of its call (Opt.Inline): $in1_x. A Comp whose value is one is that code,
+   and no comprehension: it has no loop, and does what its statements do. *)
+let taken_in_name k base = Printf.sprintf "$in%d_%s" k base
+let taken_in (v : var) = String.length v.vname > 3 && String.starts_with ~prefix:"$in" v.vname && v.vname.[3] >= '0' && v.vname.[3] <= '9'
+
 (* -- walking -------------------------------------------------------------------- *)
 
 (* A walker over the HIR is written as its special cases, then the default over the children:

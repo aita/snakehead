@@ -1,0 +1,10 @@
+Model.__init__: noraise; may allocate: line 4 allocates a list
+Model.set: may raise IndexError, ValueError; may allocate: line 11 appends to a list, which can allocate
+Model.drop: may raise ValueError, IndexError, KeyError; noalloc
+check: may raise AssertionError, KeyError, IndexError; may allocate: line 21 allocates a list
+random_ops: may raise ZeroDivisionError, IndexError, ValueError, AssertionError, KeyError; may allocate: line 27 allocates a dict
+literals: may raise KeyError, AssertionError, OverflowError; may allocate: line 67 allocates a dict
+while_iterating: may raise IndexError, KeyError; may allocate: line 90 allocates a list
+same_key_again: may raise IndexError, KeyError; may allocate: line 108 allocates a dict
+$init: may raise NameError, ZeroDivisionError, IndexError, ValueError, AssertionError, KeyError, OverflowError; may allocate: line 119 makes an int that has no range (`seed` is a module variable), which may be a big int, which allocates
+$start: may raise NameError, ZeroDivisionError, IndexError, ValueError, AssertionError, KeyError, OverflowError; may allocate: line 117 calls $init, which makes an int that has no range (`seed` is a module variable), which may be a big int, which allocates (line 119)

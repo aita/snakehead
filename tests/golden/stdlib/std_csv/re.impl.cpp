@@ -244,7 +244,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(538);
     }
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(539);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
     // L543: while (count == 0 or n < count) and st.search():
@@ -284,7 +284,9 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
                 // L550: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(550);
-                out_.append((*std::get_if<0>(&repl))(_found_1));  SNK_DROP(_found_1);
+                str result_1 = (*std::get_if<0>(&repl))(_found_1);
+                        SNK_DROP(_found_1); SNK_CHECK(550);
+                out_.append(result_1);
             }
         } else {
             // L552: out.append(template.literals[0])
@@ -380,7 +382,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
         template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(538);
     }
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(539);
-    list<bytes> out_;  SNK_KEEP(out_);
+    list<bytes> out_ = list<bytes>::to_fill();  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
     // L543: while (count == 0 or n < count) and st.search():
@@ -420,7 +422,9 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
                 // L550: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(550);
-                out_.append((*std::get_if<0>(&repl))(_found_1));  SNK_DROP(_found_1);
+                bytes result_1 = (*std::get_if<0>(&repl))(_found_1);
+                        SNK_DROP(_found_1); SNK_CHECK(550);
+                out_.append(result_1);
             }
         } else {
             // L552: out.append(template.literals[0])
@@ -538,7 +542,7 @@ namespace snk::re {
 // L192: def _flags_text(flags: int) -> str:
 str _flags_text(Int flags)
 {
-    list<str> names;
+    list<str> names = list<str>::to_fill();
     // L194: for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16,
     //         "re.DOTALL"),
     {

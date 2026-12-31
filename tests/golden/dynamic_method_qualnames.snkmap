@@ -11,44 +11,42 @@ file dynamic_method_qualnames.cppm dynamic_method_qualnames.py
 file dynamic_method_qualnames.impl.cpp dynamic_method_qualnames.py
 23 5 def g(self):
 27 6 def h(): pass
-28 7 return h
-f 24 33 5 g
-g 31
-32 7 return h
-36 9 def s(): pass
-39 11 def c(cls): pass
-42 12 def __call__(self, a): pass
-45 17 def m(self, x): pass
-48 25 def q(self): pass
-51 22 def k(self): pass
-54 23 def mk(self):
-58 26 return L()
-f 55 59 23 mk
-62 6 def h(): pass
-65 3 def f():
-69 13 return B
-f 66 70 3 f
-72 15 def inner():
-74 18 return D()
-78 14 def outer():
-83 15 def inner():
-86 19 return inner()
-f 79 87 14 outer
-89 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-f 90 98 31 <lambda>
-f 101 109 31 <lambda>
-f 112 118 31 <lambda>
-f 121 131 31 <lambda>
-f 134 141 31 <lambda>
-144 0 
-191 26 return L()
-194 27 B = f(); b = B()
-200 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
-218 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
-233 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
-250 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-g 253
-254 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+29 7 return h
+g 32
+33 7 return h
+f 24 35 5 g
+38 9 def s(): pass
+41 11 def c(cls): pass
+44 12 def __call__(self, a): pass
+47 17 def m(self, x): pass
+50 25 def q(self): pass
+53 22 def k(self): pass
+56 23 def mk(self):
+60 26 return L()
+f 57 61 23 mk
+64 6 def h(): pass
+67 3 def f():
+71 13 return B
+f 68 72 3 f
+74 15 def inner():
+76 18 return D()
+80 14 def outer():
+85 15 def inner():
+89 19 return inner()
+f 81 92 14 outer
+94 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+f 95 103 31 <lambda>
+f 106 114 31 <lambda>
+f 117 123 31 <lambda>
+f 126 136 31 <lambda>
+f 139 146 31 <lambda>
+149 0 
+196 26 return L()
+199 27 B = f(); b = B()
+205 28 print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__, b.g.__name__)
+223 29 print(b.s.__qualname__, B.s.__qualname__, B.c.__qualname__, b.c.__qualname__)
+238 30 print(outer().m.__qualname__, A.In().k.__qualname__, A().mk().q.__qualname__, A.In.k.__qualname__)
+255 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
 g 258
 259 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
 g 263
@@ -57,18 +55,20 @@ g 268
 269 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
 g 273
 274 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
-287 32 try: bad()
-l 288 290
-291 33 except TypeError as e: print(e)
-l 291 293
-297 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
-f 145 310 1 <module>
-314 0 
-g 396
-g 399
-g 402
-g 405
-g 424
-g 442
-g 458
-g 471
+g 278
+279 31 for bad in (lambda: b.g(1), lambda: outer().m(), lambda: b(), lambda: A().mk().q(4), lambda: b.g(z=1)):
+292 32 try: bad()
+l 293 295
+296 33 except TypeError as e: print(e)
+l 296 298
+302 34 print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
+f 150 315 1 <module>
+319 0 
+g 401
+g 404
+g 407
+g 410
+g 429
+g 447
+g 463
+g 476

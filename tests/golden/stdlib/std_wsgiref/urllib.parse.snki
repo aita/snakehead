@@ -1,0 +1,50 @@
+snakehead-interface 1
+module urllib.parse (../../stdlib/urllib/parse.py)
+imports 
+def _encode(s: str, encoding: str, errors: str) -> bytes: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes s, encoding
+def _decode(data: bytes, encoding: str, errors: str) -> str: may raise UnicodeDecodeError, UnicodeEncodeError, LookupError, ValueError; may allocate; escapes encoding
+def quote_from_bytes(bs: bytes, safe: str) -> str: may raise ValueError, IndexError; may allocate
+def quote(string: bytes | str, safe: str, encoding: str | None, errors: str | None) -> str: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate; escapes string, encoding
+def _hex_value(c: int) -> int: noalloc
+def unquote_to_bytes(string: bytes | str) -> bytes: may raise UnicodeEncodeError, ValueError, IndexError; may allocate; escapes string
+def unquote(string: str, encoding: str, errors: str) -> str: may raise TypeError, UnicodeEncodeError, ValueError, IndexError, UnicodeDecodeError, LookupError; may allocate; escapes string, encoding
+def _userinfo(netloc: str) -> tuple[str | None, str | None]: may raise ValueError; may allocate
+def _hostinfo(netloc: str) -> tuple[str, str | None]: may raise ValueError; may allocate
+def _hostname(netloc: str) -> str | None: may raise ValueError; may allocate
+def _port(netloc: str) -> int | None: may raise ValueError; may allocate
+class SplitResult: heap dataclass frozen
+  field scheme: str
+  field netloc: str
+  field path: str
+  field query: str
+  field fragment: str
+  dataclass eq repr; init(scheme: str, netloc: str, path: str, query: str, fragment: str)
+  def username() -> str | None: may raise ValueError; may allocate
+  def password() -> str | None: may raise ValueError; may allocate
+  def hostname() -> str | None: may raise ValueError; may allocate
+  def port() -> int | None: may raise ValueError; may allocate
+  def geturl() -> str: may allocate
+class ParseResult: heap dataclass frozen
+  field scheme: str
+  field netloc: str
+  field path: str
+  field params: str
+  field query: str
+  field fragment: str
+  dataclass eq repr; init(scheme: str, netloc: str, path: str, params: str, query: str, fragment: str)
+  def username() -> str | None: may raise ValueError; may allocate
+  def password() -> str | None: may raise ValueError; may allocate
+  def hostname() -> str | None: may raise ValueError; may allocate
+  def port() -> int | None: may raise ValueError; may allocate
+  def geturl() -> str: may allocate
+def _is_ipv4(s: str) -> bool: may raise ValueError; may allocate
+def _is_ipv6(s: str) -> bool: may raise ValueError, IndexError, KeyError; may allocate
+def _check_bracketed_host(hostname: str) -> None: may raise ValueError, IndexError, KeyError; may allocate; escapes hostname
+def _check_bracketed_netloc(netloc: str) -> None: may raise ValueError, IndexError, KeyError; may allocate
+def _split(url: str, scheme: str | None, allow_fragments: bool) -> tuple[str | None, str | None, str, str | None, str | None]: may raise IndexError, ValueError, KeyError; may allocate; escapes url, scheme
+def _join_parts(scheme: str | None, netloc: str | None, url: str, query: str | None, fragment: str | None) -> str: may allocate; escapes url
+def _unsplit(scheme: str, netloc: str, url: str, query: str, fragment: str, params: str) -> str: may allocate; escapes scheme, url
+def urlsplit(url: str, scheme: str, allow_fragments: bool) -> SplitResult: may raise IndexError, ValueError, KeyError; may allocate; escapes url, scheme
+def urlparse(url: str, scheme: str, allow_fragments: bool) -> ParseResult: may raise IndexError, ValueError, KeyError; may allocate; escapes url, scheme
+def $init() -> None: noalloc
+cpp-interface e54e7c1c38ccdbccf43305f590d0c230

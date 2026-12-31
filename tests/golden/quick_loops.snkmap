@@ -101,34 +101,34 @@ f 338 348 73 shown
 358 79 f()
 l 358 359
 362 81 print(type(e).__name__, e, [(t.name, t.lineno) for t in traceback.extract_tb(e.__traceback__)][2:])
-l 360 376
-f 352 377 77 raised
-379 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
-f 380 384 85 <lambda>
-387 84 def relaxed(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
-394 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
-398 86 print(shown(g.data))
-f 388 403 84 relaxed
-406 119 def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
-412 120 for i in range(n):
-451 121 ys[i] = xs[i] * k + ys[i]
-f 407 472 119 along
-475 124 def carried(xs: array[float], k: float, a: int, b: int) -> None:
-479 125 for i in range(a, b):
-519 126 xs[i] = xs[i - 1] * k + xs[i]
-f 476 528 124 carried
-531 129 def beside(xs: array[float], ys: array[float], b: int) -> None:
-537 130 for i in range(1, b):
-585 131 xs[i] = ys[i - 1] + xs[i - 1]
-f 532 605 129 beside
-608 134 def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
-614 135 for i in range(b):
-662 136 xs[j] = xs[j] + ys[i]
-f 609 681 134 onto_one
-684 139 def put_two(c: Checked, a: int, b: int) -> None:
-688 140 for i in range(a, b):
+l 360 377
+f 352 378 77 raised
+380 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
+f 381 385 85 <lambda>
+388 84 def relaxed(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
+395 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
+399 86 print(shown(g.data))
+f 389 404 84 relaxed
+407 119 def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
+413 120 for i in range(n):
+452 121 ys[i] = xs[i] * k + ys[i]
+f 408 473 119 along
+476 124 def carried(xs: array[float], k: float, a: int, b: int) -> None:
+480 125 for i in range(a, b):
+520 126 xs[i] = xs[i - 1] * k + xs[i]
+f 477 529 124 carried
+532 129 def beside(xs: array[float], ys: array[float], b: int) -> None:
+538 130 for i in range(1, b):
+586 131 xs[i] = ys[i - 1] + xs[i - 1]
+f 533 606 129 beside
+609 134 def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
+615 135 for i in range(b):
+663 136 xs[j] = xs[j] + ys[i]
+f 610 682 134 onto_one
+685 139 def put_two(c: Checked, a: int, b: int) -> None:
+689 140 for i in range(a, b):
 727 141 c.put(i, c.items[i] * 3.0)
-f 685 733 139 put_two
+f 686 733 139 put_two
 735 146 raised(lambda: put_two(kept, a, b))
 f 736 740 146 <lambda>
 743 144 def put_all(a: int, b: int) -> None:

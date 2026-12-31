@@ -100,17 +100,9 @@ inline I* ONE{};
 inline N* n{};
 inline N* loop{};
 
-}  // namespace snk::dynamic_none_operands
-
-namespace snk::dynamic_none_operands {
-
 // L86: for s in (S(), S().fill()):
 Any _dyn_global(Any name, Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
-
-}  // namespace snk::dynamic_none_operands
-
-export namespace snk::dynamic_none_operands {
 
 // L30: def by_property(q):
 SNK_SMALL Any by_property(Any q);

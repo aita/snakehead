@@ -108,31 +108,31 @@ file heapq.cppm ../../stdlib/heapq.py
 345 447 while pos > startpos:
 346 448 parentpos = (pos - 1) >> 1
 348 449 before = less(heap[pos], heap[parentpos])
-351 450 if len(heap) != size:
-353 451 raise RuntimeError("list changed size during iteration")
-356 452 if not before:
-357 453 break
-359 454 parent = heap[parentpos]
-360 455 heap[parentpos] = heap[pos]
-361 456 heap[pos] = parent
-362 457 pos = parentpos
-367 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-371 461 endpos = len(heap)
-372 462 startpos = pos
-373 463 if pos >= endpos:
-375 464 raise IndexError("index out of range")
-378 465 while pos < endpos >> 1:
-379 466 childpos = 2 * pos + 1
-380 467 if childpos + 1 < endpos:
-383 468 if not less(heap[childpos], heap[childpos + 1]):
-386 469 childpos += 1
-389 470 if len(heap) != endpos:
-391 471 raise RuntimeError("list changed size during iteration")
-396 472 child = heap[childpos]
-399 473 heap[childpos] = heap[pos]
-400 474 heap[pos] = child
-401 475 pos = childpos
-403 476 _siftdown_objects(heap, startpos, pos, less)
+352 450 if len(heap) != size:
+354 451 raise RuntimeError("list changed size during iteration")
+357 452 if not before:
+358 453 break
+360 454 parent = heap[parentpos]
+361 455 heap[parentpos] = heap[pos]
+362 456 heap[pos] = parent
+363 457 pos = parentpos
+368 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+372 461 endpos = len(heap)
+373 462 startpos = pos
+374 463 if pos >= endpos:
+376 464 raise IndexError("index out of range")
+379 465 while pos < endpos >> 1:
+380 466 childpos = 2 * pos + 1
+381 467 if childpos + 1 < endpos:
+384 468 if not less(heap[childpos], heap[childpos + 1]):
+389 469 childpos += 1
+391 470 if len(heap) != endpos:
+393 471 raise RuntimeError("list changed size during iteration")
+398 472 child = heap[childpos]
+401 473 heap[childpos] = heap[pos]
+402 474 heap[pos] = child
+403 475 pos = childpos
+405 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py

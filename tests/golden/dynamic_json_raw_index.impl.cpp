@@ -123,7 +123,7 @@ void snk_h_top()
     }
     // L17: few = "[" + ",".join('{"%s":%d}' % (chr(97 + i % 26) + (chr(97 + i // 26) if i >= 26
     //         else ""), i) for i in range(300)) + "]"
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC();
         str tmp_1 = py::chr(97 + py::mod64(i_2, 26));  SNK_KEEP(tmp_1); SNK_CHECK(17);
         str value_1;

@@ -115,9 +115,9 @@ void snk_h_top()
             Optional<list<Int>>{py::nothing}, Optional<std::pair<Int, C*>>{py::nothing},
             Optional<double>{py::nothing});  SNK_CHECK(56);
     optional_equals_none::f(py::init(py::make<C>()), Optional<Int>{py::some, 0},
-            Optional<str>{py::some, ""}, Optional<list<Int>>{py::some, list<Int>()},
+            Optional<str>{py::some, ""}, Optional<list<Int>>{py::some, list<Int>::to_fill()},
             Optional<std::pair<Int, C*>>{py::some, std::pair<Int, C*>{0, none}},
-            Optional<double>{py::some, 0.0});  SNK_CHECK_GC(57);
+            Optional<double>{py::some, 0.0});  SNK_CHECK(57);
     optional_equals_none::f(py::init(py::make<Below>()), Optional<Int>{py::some, 1},
             Optional<str>{py::some, "a"}, Optional<list<Int>>{py::some, list<Int>{1}},
             Optional<std::pair<Int, C*>>{py::some, std::pair<Int, C*>{0, py::init(py::make<C>())}},

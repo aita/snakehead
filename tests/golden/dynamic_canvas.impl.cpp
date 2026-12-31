@@ -205,7 +205,7 @@ void main()
             dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w,
             dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h);  SNK_CHECK_GC(80);
     // L81: tex = bytes((i * 7) & 255 for i in range(256))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 256; i++) {  SNK_GC_WITH(comp);
         comp.append(py::small(i * 7 & 255));
     }

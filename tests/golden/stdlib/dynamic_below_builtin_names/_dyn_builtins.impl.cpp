@@ -151,7 +151,7 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
     //           values[i] = value
     //           have[i] = True
     Any tmp_8 = py::dyn::zip_of(positional, args);  SNK_KEEP(tmp_8); SNK_CHECK(224);
-    py::dyn::Loop loop_5 = py::dyn::loop(tmp_8);  SNK_KEEP(loop_5); SNK_CHECK(224);
+    py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_8);  SNK_KEEP(loop_5); SNK_CHECK(224);
     while (loop_5.next(item224_8)) {  SNK_KEEP(item224_8);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item224_8, 2));
         auto& [_dyn_i_224_4, _dyn_value_224_4] = held_2;  SNK_CHECK(224);

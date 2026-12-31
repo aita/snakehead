@@ -100,6 +100,6 @@ f 48 88 22 main
 91 1 """id(): the same before an object is shared, after, and once the thread that made it has ended; no two
 97 11 IDS: list[int] = []
 98 12 KEYS: list[Key] = []
-101 30 main()
-f 92 102 1 <module>
-106 1 """id(): the same before an object is shared, after, and once the thread that made it has ended; no two
+100 30 main()
+f 92 101 1 <module>
+105 1 """id(): the same before an object is shared, after, and once the thread that made it has ended; no two

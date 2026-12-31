@@ -68,7 +68,7 @@ void main()
             Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(26);
     t->start();  SNK_CHECK(27);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(28);
-    list<Own*> comp;
+    list<Own*> comp = list<Own*>::to_fill();
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_WITH(comp);
         SNK_REQUIRE(SNK_POLLED_WITH(comp), 29);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);

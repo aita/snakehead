@@ -63,7 +63,7 @@ str D::format_(str)
 // L9: def boom() -> int:
 Int boom()
 {
-    SNK_DEF("boom", 9, Int);
+    SNK_DEF_LEAF("boom", 9, Int);
 
     // L10: raise KeyError("boom")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("boom"))), 10);

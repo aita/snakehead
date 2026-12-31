@@ -249,7 +249,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_dropped_uncaught::saved = py::stored_global<list<Box*>>(list<Box*>());  SNK_GC();
+    generator_dropped_uncaught::saved = py::stored_global<list<Box*>>(list<Box*>::to_fill());
     generator_dropped_uncaught::later =
             py::stored_global<Iterator<Int>*>(
             py::make<generator_dropped_uncaught::reader>(generator_dropped_uncaught::saved));

@@ -11,23 +11,23 @@ f 31 40 6 __init__
 f 44 57 9 grow
 60 14 def make(n=3, label="v", flag=None, other=()):
 70 15 return [label, n, flag, other]
-f 61 71 14 make
-74 18 def main():
-90 19 a = Vec()
-92 20 b = Vec(2)
-94 21 c = Vec(3, "x")
-96 22 d = Vec(fill=1)
-100 23 print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"), c.items)
-110 24 print(make(), make(1), make(None), make(label=None), make(2, "w", 0), make(flag=False), make(other=None))
-127 25 fs = [Vec, make]
-g 135
+f 61 72 14 make
+75 18 def main():
+92 19 a = Vec()
+95 20 b = Vec(2)
+97 21 c = Vec(3, "x")
+99 22 d = Vec(fill=1)
+103 23 print(len(a.items), len(b.items), c.items, d.items, a.grow(), b.grow(1), c.grow(1, "y"), c.items)
+113 24 print(make(), make(1), make(None), make(label=None), make(2, "w", 0), make(flag=False), make(other=None))
 136 25 fs = [Vec, make]
-145 26 print(len(fs[0]().items), len(fs[0](4).items), fs[1](), fs[1](7, flag=1))
-f 75 162 18 main
-165 0 
-172 14 def make(n=3, label="v", flag=None, other=()):
-175 29 main()
-f 166 176 1 <module>
-180 0 
-g 225
-g 233
+g 146
+147 25 fs = [Vec, make]
+160 26 print(len(fs[0]().items), len(fs[0](4).items), fs[1](), fs[1](7, flag=1))
+f 76 181 18 main
+184 0 
+191 14 def make(n=3, label="v", flag=None, other=()):
+194 29 main()
+f 185 195 1 <module>
+199 0 
+g 244
+g 252

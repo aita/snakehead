@@ -1726,7 +1726,7 @@ def main() -> int:
         if name == "narrow_lists":
             failures += other_kinds(a.shvm, image, py.stdout)
     # where the system refuses executable memory (prctl(PR_SET_MDWE), Linux 6.3), the VM interprets
-    refuse = ("import ctypes, os, sys\nif ctypes.CDLL(None).prctl(65, 1, 0, 0, 0) != 0:\n    sys.exit(77)\n"
+    refuse = ("import ctypes, os, sys\nif sys.platform != 'linux' or ctypes.CDLL(None).prctl(65, 1, 0, 0, 0) != 0:\n    sys.exit(77)\n"
               "os.execv(sys.argv[1], sys.argv[1:])")
     vm = subprocess.run([sys.executable, "-c", refuse, str(a.shvm), str(out / "control.shbc")], capture_output=True, text=True,
                         env={**os.environ, "SNAKEHEAD_VM_JIT": "1"}, timeout=300)

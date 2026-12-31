@@ -115,7 +115,7 @@ void constants(Int x)
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 16u}};
                     return py::bigint::constant_int(k); }()), py::add64(a, 1)), Int(a)));
-            SNK_CHECK(41);
+            SNK_CHECK(40);
 }
 
 // L44: def small(x: int, y: int) -> None:
@@ -137,7 +137,7 @@ Int held(Int x, Box* box)
 
     std::int64_t a = static_cast<std::int64_t>(x.low_bits() & 9223372036854775807ULL);
     Int total = 0;
-    list<Int> kept;
+    list<Int> kept = list<Int>::to_fill();
     // ints within these bounds: the loop in 64 bits; any other: the loop as written
     if (py::within<27>(a) && py::within<61>(total)) {
         std::int64_t a_2 = a;

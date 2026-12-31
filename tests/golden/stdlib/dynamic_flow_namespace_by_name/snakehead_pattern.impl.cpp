@@ -76,7 +76,7 @@ void Pattern::init_(str pattern, bool fold, str sep)
 
     this->_sep = py::stored<str>(this, sep);
     this->_fold = fold;
-    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>());
+    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (list<std::pair<str, str>>) none,
                     (list<Piece*>) snk_u);
     if (fold) {
@@ -88,7 +88,7 @@ void Pattern::init_(str pattern, bool fold, str sep)
     auto& [before, _, after] = held;  SNK_CHECK(99);
     this->_before = py::stored<str>(this, before);
     this->_after = py::stored<str>(this, after);
-    list<std::pair<str, str>> none;  SNK_KEEP(none);
+    list<std::pair<str, str>> none = list<std::pair<str, str>>::to_fill();  SNK_KEEP(none);
     std::int64_t i = 0;
     std::int64_t n = py::len(pattern).value();
     while (i < n) {
@@ -273,13 +273,13 @@ Piece* _set(str stuff)
     }
     chars_room = 0;
     str chars = "";
-    list<std::pair<str, str>> ranges;
+    list<std::pair<str, str>> ranges = list<std::pair<str, str>>::to_fill();
             SNK_ROOTS_IN(py::ctx(), stuff, chars, ranges, (list<str>) chunks, (Int) i, (Int) k);
     if (!stuff.contains("-")) {
         chars_room = 0;
         chars = stuff;
     } else {
-        list<str> chunks;  SNK_KEEP(chunks);
+        list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
         Int i = 0;  SNK_KEEP(i);
         std::int64_t n = py::len(stuff).value();
         Int k = stuff.find("-", 1, n);  SNK_KEEP(k);

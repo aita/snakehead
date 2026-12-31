@@ -462,8 +462,10 @@ void memoryview::_put(Int i, Int value)
     if (
             !(kind == 1 ? py::views::store(py::load(this->_data), py::load(this->_where),
             py::load(this->_start), py::load(this->_stop), i, value) : py::views::store_word(
-            py::line_arg(py::load(this->_data)), py::load(this->_where), py::load(this->_start),
-                    py::load(this->_stop), kind, i, value))) {
+            py::line_arg(py::load(this->_data)),
+            py::line_arg(py::load(this->_where)),
+            py::line_arg(py::load(this->_start)),
+            py::line_arg(py::load(this->_stop)), kind, i, value))) {
         _outside(i);  SNK_CHECK(285);
     }
 }
@@ -689,7 +691,7 @@ list<Int> memoryview::tolist()
         return data.to_list();
     }
     std::int64_t stop = static_cast<std::int64_t>(py::len(data).low_bits());
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
     // L389: [_word(data, _NOTHING, _FIXED, i64(0), stop, self._kind, i) for i in range(len(data) //
     //         self._width())]
@@ -815,10 +817,10 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
     }
     std::int64_t first = bytes_per_sep > 0 ? py::mod64(py::len(text).value(), size.value())
             : Int(0).value();
-    list<str> groups = first != 0 ? list<str>{text.slice(0, first)} : list<str>();
+    list<str> groups = first != 0 ? list<str>{text.slice(0, first)} : list<str>::to_fill();
             SNK_KEEP(groups);
     // L427: groups += [text[i:i + size] for i in range(first, len(text), size)]
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     std::int64_t part_range_start = first;
     std::int64_t part_range_stop = py::len(text).value();
     std::int64_t part_range_step = size.value();

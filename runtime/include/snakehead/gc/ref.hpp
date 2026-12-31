@@ -36,7 +36,7 @@ public:
 #endif
         changed(this);
         p_ = p;
-        shade(p);
+        shade_ref(p);
         return *this;
     }
     Ref &operator=(const Ref &other) noexcept { return *this = other.p_; }

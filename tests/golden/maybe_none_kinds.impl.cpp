@@ -25,8 +25,8 @@ import snakehead;
 namespace snk::maybe_none_kinds {
 
 namespace py = snakehead;
-using py::AttributeError, py::Int, py::Iterator, py::Optional, py::TypeError, py::list, py::none,
-        py::set, py::str, py::tuple_of;
+using py::AttributeError, py::Int, py::Optional, py::TypeError, py::list, py::none, py::set,
+        py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "maybe_none_kinds.py";
@@ -207,8 +207,7 @@ void run(Int k)
                     (py::fn<Int(Int)>) f, (str) result_1, (str) kind_1, (Int) many_1,
                     (str) kwargs_1, (str) kwargs_2, (P*) print_arg0, (str) part_chosen,
                     (list<str>) print_arg2, (py::fn<Optional<str>(Int)>) g,
-                    (Optional<str>) result_2, (list<Optional<str>>) comp, (Optional<str>) y,
-                    (Iterator<Optional<str>>*) generator_1, (list<Optional<str>>) xs,
+                    (Optional<str>) result_2, (list<Optional<str>>) comp, (list<Optional<str>>) xs,
                     (Optional<str>) value_1, (str) snk_u_5, (std::pair<Optional<str>, Int>) tup,
                     (set<Optional<str>>) s, (list<Optional<str>>) q, (Optional<str>) item);
     py::stack<py::fn_object<py::fn<str()>, inner_closure_1>> inner_frame;  SNK_KEEP(inner_frame);
@@ -340,16 +339,12 @@ void run(Int k)
     py::fn<Optional<str>(Int)> g = lambda_closure_2{};  SNK_KEEP(g);
     // L106: print(g(k), [y for y in map(text, [0, 1, k])])
     Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
-    list<Optional<str>> comp;  SNK_KEEP(comp);
-    Optional<str> y;  SNK_KEEP(y);
-    Iterator<Optional<str>>* tmp_7 =
-            py::map_iter(maybe_none_kinds::text, py::iter_list(list<Int>{0, 1, k}));
-            SNK_CHECK(106); SNK_GC_WITH(tmp_7);
-    Iterator<Optional<str>>* generator_1 = tmp_7;  SNK_KEEP(generator_1);
-    while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(106);
+    list<Optional<str>> comp = list<Optional<str>>::to_fill();  SNK_KEEP(comp);
+    list<Int> from2_y{0, 1, k};
+    for (Int now1_y : from2_y) {  SNK_GC_WITH(from2_y, now1_y); SNK_POLL(106);
+        Optional<str> y = maybe_none_kinds::text(now1_y);  SNK_CHECK(106);
         comp.append(y);
     }
-            SNK_DROP(generator_1, y); SNK_CHECK(106);
     py::print(maybe_none_kinds::union_text_(result_2), comp);
             SNK_DROP(result_2, comp); SNK_CHECK_GC(106);
     // L107: while t:
@@ -365,7 +360,7 @@ void run(Int k)
         t->value = py::stored<Optional<str>>(t, Optional<str>{py::nothing});
     }
     py::print(maybe_none_kinds::union_text_(t->value));  SNK_CHECK_GC(109);
-    list<Optional<str>> xs;  SNK_KEEP(xs);
+    list<Optional<str>> xs = list<Optional<str>>::to_fill();  SNK_KEEP(xs);
     xs.append(t->value);
     xs.append(Optional<str>{py::some, "z"});
     xs.set_unchecked(0, Optional<str>{py::some, "y"});
@@ -375,8 +370,8 @@ void run(Int k)
     str snk_u_5 = py::not_none(value_1).upper();  SNK_KEEP(snk_u_5); SNK_DROP(value_1); SNK_GC();
     bool snk_u_6 = xs.contains(Optional<str>{py::some, "z"});  SNK_GC();
     bool snk_u_7 = xs.contains(Optional<str>{py::nothing});  SNK_GC();
-    Int tmp_8 = xs.index(Optional<str>{py::some, "z"});  SNK_CHECK(114); SNK_GC_WITH(tmp_8);
-    py::print(xs, snk_u_5, snk_u_6, snk_u_7, tmp_8);  SNK_DROP(snk_u_5, xs); SNK_CHECK_GC(114);
+    Int tmp_7 = xs.index(Optional<str>{py::some, "z"});  SNK_CHECK(114); SNK_GC_WITH(tmp_7);
+    py::print(xs, snk_u_5, snk_u_6, snk_u_7, tmp_7);  SNK_DROP(snk_u_5, xs); SNK_CHECK_GC(114);
     std::pair<Optional<str>, Int> tup = std::pair<Optional<str>, Int>{t->value, 1};
             SNK_KEEP(tup); SNK_DROP(t);
     py::print(tup, std::get<0>(tup) == none);  SNK_DROP(tup); SNK_CHECK_GC(116);
@@ -384,7 +379,7 @@ void run(Int k)
     Optional<str> text_2 = maybe_none_kinds::text(k);  SNK_DROP(k); SNK_CHECK(117);
     set<Optional<str>> s = set<Optional<str>>{text_2, Optional<str>{py::some, "u"}};  SNK_KEEP(s);
     py::print(py::len(s));  SNK_DROP(s); SNK_GC();
-    list<Optional<str>> comp_2;
+    list<Optional<str>> comp_2 = list<Optional<str>>::to_fill();
     {
         auto held_2 = list<Int>{0, 1};
         for (Int i : held_2) {  SNK_GC_WITH(comp_2, held_2, i); SNK_POLL(119);

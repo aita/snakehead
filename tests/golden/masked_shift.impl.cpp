@@ -149,7 +149,7 @@ void main()
         }
     }
     py::print(std::int64_t{4294959104}, 0, 0, 0, 0);  SNK_GC();
-    list<Int> log;  SNK_KEEP(log);
+    list<Int> log = list<Int>::to_fill();  SNK_KEEP(log);
     // L54: print((calls(log, 3) << calls(log, 4)) & M32, M32 & (calls(log, 5) << calls(log, 6)),
     //         log)
     Int calls_1 = masked_shift::calls(log, 3);  SNK_KEEP(calls_1);
@@ -168,7 +168,7 @@ void main()
     py::print(101130240 & mask);  SNK_GC();
     Rng* rng = py::init(rng_obj.make(), std::int64_t{2463534242});  SNK_KEEP(rng); SNK_GC();
     // L61: print([rng.next() for _ in range(8)], rng.state)
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 8; ) {  SNK_GC_WITH(comp); SNK_POLL(61);
         const std::int64_t ZuZu61_10_end_1 = py::range_block_end(ZuZu61_10, 8, 1);
         for (; ZuZu61_10 < ZuZu61_10_end_1; ZuZu61_10++) {  SNK_GC_WITH(comp);
@@ -179,7 +179,7 @@ void main()
     py::print(comp, rng->state_);  SNK_CHECK_GC(61);
     rng = py::init(rng_obj_1.make(), py::int_constant<BIG>());  SNK_KEEP(rng); SNK_GC();
     // L63: print([rng.next() for _ in range(4)])
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     for (std::int64_t ZuZu63_10 = 0; ZuZu63_10 < 4; ) {  SNK_GC_WITH(comp_2); SNK_POLL(63);
         const std::int64_t ZuZu63_10_end_1 = py::range_block_end(ZuZu63_10, 4, 1);
         for (; ZuZu63_10 < ZuZu63_10_end_1; ZuZu63_10++) {  SNK_GC_WITH(comp_2);

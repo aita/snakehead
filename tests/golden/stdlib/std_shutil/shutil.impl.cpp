@@ -2084,7 +2084,7 @@ str copytree(std::variant<::snk::snakehead_files::PathLike*, str> src,
 {
     SNK_LIB_FRAME(str);
 
-    list<std::tuple<str, str, str>> errors;
+    list<std::tuple<str, str, str>> errors = list<std::tuple<str, str, str>>::to_fill();
             SNK_ROOTS_IN(py::ctx(), src, dst, ignore, copy_function, errors);
     str result = shutil::_copytree(errors, ::snk::snakehead_files::fspath(src),
             ::snk::snakehead_files::fspath(dst), symlinks, ignore,
@@ -2111,7 +2111,7 @@ str _copytree(list<std::tuple<str, str, str>> errors, str src, str dst, bool sym
     SNK_LIB_DEF_RECURSIVE(str);
 
     // L254: entries = list(os.scandir(src))
-    list<::snk::os::DirEntry*> comp;
+    list<::snk::os::DirEntry*> comp = list<::snk::os::DirEntry*>::to_fill();
     ::snk::os::DirEntry* elt = nullptr;
             SNK_ROOTS(errors, src, dst, ignore, copy_function, comp, elt,
                     (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1,
@@ -2762,7 +2762,7 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             ::snk::snakehead_files::fspath(cmd)});  SNK_KEEP(held);
     auto& [dirname, name] = held;  SNK_CHECK(516);
-    list<str> places;  SNK_KEEP(places);
+    list<str> places = list<str>::to_fill();  SNK_KEEP(places);
     if (py::len(dirname) != 0) {
         places.append(dirname);
     } else {
@@ -2808,7 +2808,7 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
         if (py::len(source) == 0) {
             source = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC";  SNK_KEEP(source);
         }
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         // L537: [ext.rstrip(".") for ext in source.split(os.pathsep) if ext]
         list<str> tmp_1 = source.split(::snk::os::path::pathsep);
                 SNK_KEEP(tmp_1); SNK_DROP(source); SNK_CHECK(537);

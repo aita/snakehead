@@ -139,7 +139,7 @@ template <class T> SNK_SMALL void Stack<T>::init_()
 {
     SNK_DEF("__init__", 32, void);
 
-    this->items = py::stored<list<T>>(this, list<T>());  SNK_GC_WITH(this);
+    this->items = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L35: def push(self, x: T) -> None:

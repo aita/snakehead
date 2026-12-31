@@ -43,7 +43,7 @@ using py::fn, py::list, py::none, py::str;
 // consist solely of whitespace characters.
 str indent(str text, str prefix, fn<bool(str)> predicate)
 {
-    list<str> prefixed_lines;
+    list<str> prefixed_lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
                     (py::shadow::ErasedWide) held, (str) line);
     {

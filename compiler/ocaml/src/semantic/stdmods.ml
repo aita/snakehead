@@ -9,19 +9,12 @@ module A = Syntax.Ast
 module W = Syntax.Ast_walk
 
 (* The directory of the standard modules: $SNAKEHEAD_STDLIB, or stdlib/ found upward from the
-   executable (then from the current directory), as the runtime is found. *)
+   executable (then from the current directory), as the runtime is found (Place_of_compiler). *)
 let dir : string option Lazy.t =
   lazy
     (match Sys.getenv_opt "SNAKEHEAD_STDLIB" with
      | Some d when d <> "" -> Some d
-     | _ ->
-       let rec up d =
-         let cand = Filename.concat d "stdlib" in
-         if Sys.file_exists (Filename.concat cand "heapq.py") then Some cand
-         else
-           let parent = Filename.dirname d in
-           if parent = d then None else up parent in
-       List.find_map up [ Filename.dirname Sys.executable_name; Sys.getcwd () ])
+     | _ -> Place_of_compiler.find "stdlib" ~has:"heapq.py")
 
 (* The directories the standard modules add to the search path: theirs. *)
 let search_dirs () = Option.to_list (Lazy.force dir)
@@ -49,7 +42,7 @@ let has m =
   List.mem m [ "types"; "concurrent"; "typing"; "sys"; "dataclasses"; "collections"; "enum"; "array" ]
   || List.exists (fun d ->
       let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
-      Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
+      Syntax.Seen.file_exists (f ^ ".py") || Syntax.Seen.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
 
 (* Whether CPython's module [m] has the name [x], supported here or not (hasattr() of a module), or
    why that is not known: the table is Linux's, with Windows' own for the modules whose names are the
@@ -61,11 +54,15 @@ let defines m x =
   match List.assoc_opt m names with
   | None -> Error "its names are not known when compiling"
   | Some _ when List.mem (m, x) windows_only -> Error (x ^ " is there on Windows alone")
-  | Some _ when List.mem m of_the_system && not (Sys.win32 || Sys.file_exists "/proc/version") ->
+  | Some _ when List.mem m of_the_system && not (Sys.win32 || Syntax.Seen.file_exists "/proc/version") ->
     Error "its names differ between systems, and those of this one are not known when compiling"
   | Some names -> Ok (List.mem x (String.split_on_char ' ' names))
 
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
+(* Library_apart.building and used, which say what they are *)
+let library_alone = ref false
+let library_shared = ref false
+
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 
 (* The standard modules that are engines, a loop over a program of their own that everything else
@@ -103,7 +100,7 @@ let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "c
 
 (* The standard modules over a C library (docs/design/native-libs.md): the C++ namespace of the functions of
    each, snakehead::NAME, which are in a program that imports it alone (runtime/native/NAME.cpp). *)
-let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma"; "zstd" ]
+let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma"; "zstd"; "socket"; "ssl" ]
 
 (* "snakehead::zlib::crc32": ("zlib", "crc32") *)
 let native_function f =
@@ -226,7 +223,6 @@ let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Futur
 
 let unsupported = [
    
-  ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
   ("asyncio", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
   ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
@@ -237,7 +233,7 @@ let top n = List.hd (String.split_on_char '.' n)
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
    with a generated main, or as build(files=True | False) of snakehead.build says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
-let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap" ]
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap"; "socket"; "ssl"; "socketserver"; "http.client"; "http.server"; "urllib.request"; "wsgiref" ]
 let files_allowed = ref true
 
 (* What a build without files finds first: posixpath with the functions that read the string alone. *)
@@ -251,7 +247,7 @@ let unsupported_message n =
   if n = "concurrent.futures" then None else
   (* concurrent's other modules by their own names (concurrent.interpreters) *)
   let m = if top n = "concurrent" && n <> "concurrent" then n else top n in
-  if List.mem m files_modules then
+  if List.mem m files_modules || List.mem n files_modules then
     if !files_allowed then None else Some (Printf.sprintf "import of %s: this build has no files (%s)" n files_refused)
   else
   Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n m why)

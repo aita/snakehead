@@ -224,7 +224,8 @@ void main()
             Optional<std::pair<Int, bool>>{py::some, std::pair<Int, bool>{2, true}});  SNK_GC();
     bool snk_u_3 = py::py_eq(dict_get_tuple::S.get_or_none(9),
             Optional<std::pair<Int, bool>>{py::nothing});  SNK_GC();
-    list<Optional<std::pair<Int, bool>>> comp;  SNK_KEEP(comp);
+    list<Optional<std::pair<Int, bool>>> comp = list<Optional<std::pair<Int, bool>>>::to_fill();
+            SNK_KEEP(comp);
     {
         auto&& held_2 = list<Int>{1, 7};  SNK_KEEP(held_2);
         for (Int i_2 : held_2) {  SNK_KEEP(i_2); SNK_GC_POLL(76);

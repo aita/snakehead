@@ -205,7 +205,7 @@ void main()
     bool less_1 = nan_order::less<double>(n, n);  SNK_CHECK(31);
     bool less_2 = nan_order::less<double>(1.0, 2.0);  SNK_CHECK(31);
     py::print(snk_u_5, snk_u_6, less_1, less_2);  SNK_GC();
-    list<std::pair<double, Int>> h;  SNK_KEEP(h);
+    list<std::pair<double, Int>> h = list<std::pair<double, Int>>::to_fill();  SNK_KEEP(h);
     {
         auto&& held = list<Int>{5, 2, 9, 1};  SNK_KEEP(held);
         for (Int i : held) {  SNK_KEEP(i); SNK_GC_POLL(33);
@@ -214,7 +214,7 @@ void main()
         }
     }
     // L35: print([heappop(h) for _ in range(4)])
-    list<std::pair<double, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<double, Int>> comp = list<std::pair<double, Int>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu35_10 = 0; ZuZu35_10 < 4; ) {  SNK_GC_POLL(35);
         const std::int64_t ZuZu35_10_end_1 = py::range_block_end(ZuZu35_10, 4, 1);
         for (; ZuZu35_10 < ZuZu35_10_end_1; ZuZu35_10++) {  SNK_GC();

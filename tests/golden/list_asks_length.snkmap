@@ -34,25 +34,25 @@ l 252 253
 270 34 elif k == 4:
 272 35 ys = [0]
 276 36 ys.extend(list(x))
-298 37 print(ys)
-310 38 elif k == 5:
-313 39 a, *b = x
-l 323 328
-l 329 330
-354 40 print(a, b)
-365 41 elif k == 6:
-368 42 print(list(x) + [5])
-396 43 elif k == 7:
-399 44 print(sum(x), max(x))
-l 409 416
-l 417 418
-l 432 445
-l 446 447
-461 46 print(",".join(str(i) for i in x), len(x))
-l 471 478
-l 479 480
-l 99 500
-502 48 print(e)
-l 501 504
-f 55 509 1 <module>
-513 21 for n in [2, -1]:
+299 37 print(ys)
+311 38 elif k == 5:
+314 39 a, *b = x
+l 325 330
+l 331 332
+356 40 print(a, b)
+367 41 elif k == 6:
+370 42 print(list(x) + [5])
+399 43 elif k == 7:
+402 44 print(sum(x), max(x))
+l 412 419
+l 420 421
+l 435 448
+l 449 450
+465 46 print(",".join(str(i) for i in x), len(x))
+l 476 483
+l 484 485
+l 99 505
+507 48 print(e)
+l 506 509
+f 55 514 1 <module>
+518 21 for n in [2, -1]:

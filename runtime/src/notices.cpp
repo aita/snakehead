@@ -33,7 +33,7 @@ The pieces below are adapted from CPython (3.14 unless the piece names another v
 used under the PSF License Agreement, with the rest of CPython's LICENSE, which follows.
 
 What is used, from where, and what was changed:
-- snakehead/stdlib/graphlib.py: Lib/graphlib.py. Changes: dynamic code with typeshed's types on the public signatures; no __class_getitem__ and no __slots__.
+- snakehead/stdlib/graphlib.py: Lib/graphlib.py. Changes: dynamic code with typeshed's types on the public signatures; no __class_getitem__ and no __slots__; a node is a number, and what _NodeInfo has is in lists.
 - snakehead/stdlib/_gzip.py: Lib/gzip.py (compress(), decompress() and the header's reader). Changes: type annotations; the files in gzip.py; the header read from the bytes by position; integer arithmetic for struct's functions.
 - snakehead/stdlib/gzip.py: Lib/gzip.py (GzipFile, open() and the reader). Changes: type annotations; what the file classes share in compression/_streams.py; what is written waits in a list; integer arithmetic for struct's functions.
 - snakehead/stdlib/hashlib.py: Lib/hashlib.py, Modules/blake2module.c and Modules/_hashopenssl.c (the interface, the messages and docstrings). Changes: one class for all hashes, in Python over functions of the runtime's.
@@ -105,6 +105,26 @@ R"notice(- snakehead/stdlib/itertools.py: Modules/itertoolsmodule.c (islice, gro
 - snakehead/stdlib/statistics.py: Lib/statistics.py. Changes: written for floats, the exact sums with ints; NormalDist typed; a Snakehead note where the module is narrower.
 - snakehead/stdlib/time.py: Modules/timemodule.c (the functions' docstrings). Changes: none.
 - snakehead/stdlib/sqlite3.py: the logic, messages and docstrings of Modules/_sqlite (module.c, connection.c, cursor.c, statement.c, util.c). Changes: in Python, over functions of the runtime's that make one SQLite call each; the statement cache a dict.
+- snakehead/stdlib/socket.py: Lib/socket.py (its classes and functions, their docstrings and messages; the socket pair over TCP by Geert Jansen, in the public domain) and the logic and messages of Modules/socketmodule.c. Changes: type annotations; one class socket over functions of the runtime's; SocketIO below FileIO; the checks in Python.
+- snakehead/stdlib/snakehead_sockets.py: Lib/socket.py and Modules/socketmodule.c (the enums' members, SocketIO, recv() and send()). Changes: type annotations; SocketIO below FileIO, whose reads and writes are the socket's.
+- snakehead/stdlib/snakehead_tls.py: Lib/ssl.py and Modules/_ssl.c (the enums' members and the constants). Changes: written out.
+- snakehead/stdlib/ssl.py: Lib/ssl.py and the logic and messages of Modules/_ssl.c. Changes: dynamic code with type annotations on the public signatures; the context's and the connection's logic in Python over functions of the runtime's; no SSLObject, MemoryBIO, callbacks or PSK.
+- snakehead/stdlib/socketserver.py: Lib/socketserver.py (with the BaseServer patch by Luke Kenneth Casson Leighton, Copyright (C) 2000). Changes: dynamic code with type annotations on the public signatures; no selectors; no forking servers.
+- snakehead/stdlib/http/client.py: Lib/http/client.py. Changes: dynamic code with type annotations on the public signatures; no audit events; HTTPSConnection in _http_tls.py; what a body is found by its type.
+- snakehead/stdlib/http/server.py: Lib/http/server.py. Changes: dynamic code with type annotations on the public signatures; dates by datetime; HTTPSServer in _http_tls.py; no CGI and no command line.
+- snakehead/stdlib/http/cookies.py: Lib/http/cookies.py (Copyright 2000 by Timothy O'Malley; its notice is below). Changes: dynamic code with type annotations on the public signatures; mappings with a dict's methods; the regular expressions as functions; no pickle.
+- snakehead/stdlib/_http_message.py: Lib/email/message.py, Lib/email/feedparser.py, Lib/email/_policybase.py and Lib/email/utils.py (what http.client.HTTPMessage is of). Changes: dynamic code with type annotations on the public signatures; one class, without a body.
+- snakehead/stdlib/_http_tls.py: Lib/http/client.py (HTTPSConnection) and Lib/http/server.py (HTTPSServer). Changes: dynamic code with type annotations on the public signatures.
+- snakehead/stdlib/urllib/request.py: Lib/urllib/request.py. Changes: dynamic code with type annotations on the public signatures; no audit events; methods made by assignment written out; the regular expressions as loops; http, https, data and file alone.
+- snakehead/stdlib/urllib/error.py: Lib/urllib/error.py. Changes: dynamic code with type annotations on the public signatures; HTTPError has the response's methods and is no response.
+- snakehead/stdlib/urllib/response.py: Lib/urllib/response.py. Changes: dynamic code with type annotations on the public signatures; no temporary-file wrapper.
+- snakehead/stdlib/wsgiref/__init__.py: Lib/wsgiref/__init__.py. Changes: none.
+- snakehead/stdlib/wsgiref/handlers.py: Lib/wsgiref/handlers.py. Changes: dynamic code with type annotations on the public signatures.
+- snakehead/stdlib/wsgiref/headers.py: Lib/wsgiref/headers.py. Changes: dynamic code with type annotations on the public signatures.
+- snakehead/stdlib/wsgiref/simple_server.py: Lib/wsgiref/simple_server.py. Changes: dynamic code with type annotations on the public signatures.
+- snakehead/stdlib/wsgiref/types.py: Lib/wsgiref/types.py. Changes: StartResponse and FileWrapper are Callables.
+- snakehead/stdlib/wsgiref/util.py: Lib/wsgiref/util.py. Changes: dynamic code with type annotations on the public signatures.
+- snakehead/stdlib/wsgiref/validate.py: Lib/wsgiref/validate.py ((c) 2005 Ian Bicking and contributors, written for Paste; Licensed to PSF under a Contributor Agreement). Changes: dynamic code with type annotations on the public signatures.
 - snakehead/stdlib/zlib.py: the behaviour, messages and docstrings of Modules/zlibmodule.c. Changes: the classes and the checks of arguments in Python, over functions of the runtime's.
 - snakehead/stdlib/io.py: Lib/_pyio.py and Modules/_io/ (fileio.c, bufferedio.c, bytesio.c, textio.c, stringio.c, iobase.c, _iomodule.c: the behaviour, the messages and the public docstrings). Changes: written in the Snakehead subset, with type annotations; the buffers; the system's calls through snakehead.ffi.
 - snakehead/stdlib/errno.py: Modules/errnomodule.c (the docstring). Changes: the numbers read through snakehead.ffi; those that Linux, macOS and Windows all have.
@@ -122,7 +142,8 @@ R"notice(- snakehead/stdlib/itertools.py: Modules/itertoolsmodule.c (islice, gro
 - snakehead/stdlib/tempfile.py: Lib/tempfile.py. Changes: type annotations; names are strs; NamedTemporaryFile() gives a file that removes itself, not a wrapper; no SpooledTemporaryFile.
 - snakehead/stdlib/subprocess.py: Lib/subprocess.py, which has "Copyright (c) 2003-2005 by Peter Astrand <astrand@lysator.liu.se>. Licensed to PSF under a Contributor Agreement." Changes: type annotations; Popen is a class for text and one for bytes; the child is started and waited for by C of its own; no preexec_fn, user or groups.
 - snakehead/stdlib/pathlib.py: Lib/pathlib/__init__.py. Changes: type annotations; a Path is a Path on every system; its parts are read when it is made; no owner(), group(), from_uri(), is_reserved() or info.
-- snakehead/stdlib/stat.py: Lib/stat.py. Changes: type annotations; filemode()'s table written out; the flags of chflags() and of Windows' file attributes left out.
+)notice",
+R"notice(- snakehead/stdlib/stat.py: Lib/stat.py. Changes: type annotations; filemode()'s table written out; the flags of chflags() and of Windows' file attributes left out.
 - snakehead/stdlib/_dyn_collections.py: Lib/collections/__init__.py (Counter, OrderedDict and ChainMap: methods and docstrings). Changes: dynamic code; each class holds a dict.
 - snakehead/stdlib/_dyn_heapq.py: Lib/heapq.py (original code by Kevin O'Connor, augmented by Tim Peters and Raymond Hettinger). Changes: merge() rewritten on a list of entries.
 - snakehead/stdlib/_dyn_bisect.py: Lib/bisect.py. Changes: bisect and insort are functions of their own.
@@ -142,8 +163,7 @@ R"notice(- snakehead/stdlib/itertools.py: Modules/itertoolsmodule.c (islice, gro
 - snakehead/stdlib/_dyn_re.py: Lib/re/__init__.py and Modules/_sre/sre.c (the functions and the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: dynamic code; each class holds one of stdlib/re.
 - snakehead/stdlib/re/__init__.py: Lib/re/__init__.py and Modules/_sre/sre.c (the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: type annotations; Pattern and Match written in Python in the Snakehead subset, generic over str and bytes; a cache for each of the two; no Scanner, no pickling.
 - snakehead/stdlib/re/_constants.py: Lib/re/_constants.py and Modules/_sre/sre_constants.h (Copyright (c) 1998-2001 by Secret Labs AB). Changes: plain ints written out, with lists of their names, instead of named int objects made from a list; functions instead of the replacement dicts.
-)notice",
-R"notice(- snakehead/stdlib/re/_parser.py: Lib/re/_parser.py (Copyright (c) 1998-2001 by Secret Labs AB). Changes: type annotations; the tree's (op, av) pairs as objects of one class; a bytes pattern given as its latin-1 text; no FutureWarning; no named characters; a template's literals and groups as two lists.
+- snakehead/stdlib/re/_parser.py: Lib/re/_parser.py (Copyright (c) 1998-2001 by Secret Labs AB). Changes: type annotations; the tree's (op, av) pairs as objects of one class; a bytes pattern given as its latin-1 text; no FutureWarning; no named characters; a template's literals and groups as two lists.
 - snakehead/stdlib/re/_compiler.py: Lib/re/_compiler.py (Copyright (c) 1997-2001 by Secret Labs AB). Changes: type annotations; a mode instead of the case functions; a range put into the character map in one loop; the bit maps computed with shifts; dis() as a class.
 - snakehead/stdlib/re/_engine.py: Modules/_sre/sre_lib.h (at, charset, count, match, search; Copyright (c) 1997-2001 by Secret Labs AB). Changes: written in Python in the Snakehead subset; the code linked into nodes, literals in a row as one, sets as tables; contexts as a chain of objects; places as byte offsets of UTF-8; the first bytes of a match found for more patterns.
 - snakehead/stdlib/re/_casefix.py: Lib/re/_casefix.py. Changes: a type annotation.
@@ -168,12 +188,15 @@ R"notice(- snakehead/stdlib/re/_parser.py: Lib/re/_parser.py (Copyright (c) 1998
 - snakehead/runtime/native/zstd.cpp: Modules/_zstd (the loops over ZSTD_compressStream2() and ZSTD_decompressStream(), how a dictionary is given to a stream, the messages). Changes: C++; an error is a reply that the Python module raises.
 - snakehead/runtime/native/output.hpp: Include/internal/pycore_blocks_output_buffer.h (the blocks' sizes). Changes: C++; one block of C's heap that grows.
 - snakehead/runtime/native/sqlite3.cpp: Modules/_sqlite (which SQLite call each step makes, the test for a second statement, the types a parameter may have, the messages). Changes: C++; one SQLite call a function, with errors as replies that the Python module raises.
+- snakehead/runtime/native/socket.cpp: Modules/socketmodule.c (which system call each step makes, how a timeout is kept, the forms of an address). Changes: C++; one function for each operation, an error its number, which the Python module raises.
+- snakehead/runtime/native/ssl.cpp: Modules/_ssl.c (how each error is named, which calls are asked again, what of a certificate is shown). Changes: C++; one function for each operation, its errors numbers and texts, which the Python module raises.
 - snakehead/runtime/native/zlib.cpp: Modules/zlibmodule.c (the loops over deflate() and inflate(), the errors and their messages). Changes: C++; an error is a reply that the Python module raises.
 - snakehead/stdlib/_dyn_xml.py: Lib/xml/etree/ElementTree.py (iterparse() and the queue of XMLPullParser; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a class with __next__ in place of a generator.
 - snakehead/stdlib/xml/etree/ElementTree.py: Lib/xml/etree/ElementTree.py and Modules/_elementtree.c (the messages; Copyright (c) 1999-2008 by Fredrik Lundh). Changes: a scanner of XML of its own in place of Expat; the iterators keep a stack of their own; what is written is encoded at once; no warnings.
 - snakehead/stdlib/xml/etree/ElementPath.py: Lib/xml/etree/ElementPath.py (Copyright (c) 2003-2009 by Fredrik Lundh). Changes: the closures of a path are functions of their own; a path's tokens are a list.
 - snakehead/runtime/src/re.cpp: Modules/_sre/sre.c (sre_category; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables; one switch for a category and its negation.
-- snakehead/runtime/include/snakehead/re.hpp: Modules/_sre/sre.c (unicode_iscased; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables.
+)notice",
+R"notice(- snakehead/runtime/include/snakehead/re.hpp: Modules/_sre/sre.c (unicode_iscased; Copyright (c) 1997-2001 by Secret Labs AB). Changes: C++ over the runtime's own Unicode tables.
 - snakehead/tests/re/ (patterns.jsonl, texts.jsonl, calls.jsonl; test data, in no program): Lib/test/test_re.py and Lib/test/re_tests.py (the patterns, texts and calls they use). Changes: recorded as JSON lines.
   Of ElementTree (stdlib/xml/etree, stdlib/_dyn_xml.py) CPython says:
   The ElementTree toolkit is
@@ -247,8 +270,7 @@ the various releases.
 Footnotes:
 
 (1) GPL-compatible doesn't mean that we're distributing Python under
-)notice",
-R"notice(    the GPL.  All Python licenses, unlike the GPL, let you distribute
+    the GPL.  All Python licenses, unlike the GPL, let you distribute
     a modified version without making your changes open source.  The
     GPL-compatible licenses make it possible to combine Python with
     other software that is released under the GPL; the others don't.
@@ -406,7 +428,8 @@ the derivative work available to others as provided herein, then
 Licensee hereby agrees to include in any such work a brief summary of
 the changes made to Python 1.6.1.
 
-4. CNRI is making Python 1.6.1 available to Licensee on an "AS IS"
+)notice",
+R"notice(4. CNRI is making Python 1.6.1 available to Licensee on an "AS IS"
 basis.  CNRI MAKES NO REPRESENTATIONS OR WARRANTIES, EXPRESS OR
 IMPLIED.  BY WAY OF EXAMPLE, BUT NOT LIMITATION, CNRI MAKES NO AND
 DISCLAIMS ANY REPRESENTATION OR WARRANTY OF MERCHANTABILITY OR FITNESS
@@ -487,8 +510,7 @@ MT19937 (Makoto Matsumoto and Takuji Nishimura)
 http://www.math.sci.hiroshima-u.ac.jp/~m-mat/MT/emt.html
 ==============================================================================
 
-)notice",
-R"notice(random's generator, as CPython's Modules/_randommodule.c carries it. The original notice:
+random's generator, as CPython's Modules/_randommodule.c carries it. The original notice:
 
 What is used, from where, and what was changed:
 - snakehead/runtime/src/modules.cpp: init_genrand, init_by_array, genrand_uint32 and genrand_res53, as CPython carries them. Changes: the state and functions as a C++ struct.
@@ -576,6 +598,35 @@ Solution inspired by code from:
    Jean-Philippe Aumasson (https://131002.net/siphash/siphash24.c)
 
 ==============================================================================
+http.cookies (Timothy O'Malley)
+https://github.com/python/cpython/blob/v3.14.0/Lib/http/cookies.py
+==============================================================================
+
+snakehead/stdlib/http/cookies.py is adapted from CPython's Lib/http/cookies.py, which carries this notice:
+
+Copyright 2000 by Timothy O'Malley <timo@alum.mit.edu>
+
+               All Rights Reserved
+
+Permission to use, copy, modify, and distribute this software
+and its documentation for any purpose and without fee is hereby
+granted, provided that the above copyright notice appear in all
+copies and that both that copyright notice and this permission
+notice appear in supporting documentation, and that the name of
+Timothy O'Malley  not be used in advertising or publicity
+pertaining to distribution of the software without specific, written
+prior permission.
+
+Timothy O'Malley DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS
+SOFTWARE, INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS, IN NO EVENT SHALL Timothy O'Malley BE LIABLE FOR
+ANY SPECIAL, INDIRECT OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS
+ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+
+==============================================================================
 tomli (Taneli Hukkinen), as CPython carries it in Lib/tomllib
 https://github.com/hukkin/tomli
 ==============================================================================
@@ -620,7 +671,8 @@ Copyright 2020 Alexander Bolz
 
 Boost Software License - Version 1.0 - August 17th, 2003
 
-Permission is hereby granted, free of charge, to any person or organization
+)notice",
+R"notice(Permission is hereby granted, free of charge, to any person or organization
 obtaining a copy of the software and accompanying documentation covered by
 this license (the "Software") to use, reproduce, display, distribute,
 execute, and transmit the Software, and to prepare derivative works of the
@@ -728,8 +780,7 @@ The str methods' tables (case mappings and character properties, Unicode 16.0.0)
 from the Unicode Character Database, through CPython's str methods.
 
 What is used, from where, and what was changed:
-)notice",
-R"notice(- snakehead/runtime/src/core_unicode.cpp: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
+- snakehead/runtime/src/core_unicode.cpp: the Unicode Character Database 16.0.0, as CPython 3.14's str methods give it. Changes: tables generated by snakehead/tools/unicode_tables.py.
 
 UNICODE LICENSE V3
 

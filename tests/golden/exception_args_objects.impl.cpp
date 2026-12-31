@@ -259,7 +259,8 @@ void main()
             SNK_CHECK(96);
     list<BaseException*> es{tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5, tmp_6, tmp_7,
             tmp_8, tmp_9, myerr_3, own_1, own_2, myerr_4,
-            maybe_1, maybe_2};
+            maybe_1,
+            maybe_2};
             SNK_KEEP(es);
             SNK_DROP(maybe_1, myerr_1, myerr_2, myerr_3, myerr_4, own_1, own_2, tmp_1);
             SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
@@ -326,7 +327,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exception_args_objects::KEPT = py::stored_global<list<Bad*>>(list<Bad*>());  SNK_GC();
+    exception_args_objects::KEPT = py::stored_global<list<Bad*>>(list<Bad*>::to_fill());
 
     exception_args_objects::main();  SNK_CHECK(112);
 }

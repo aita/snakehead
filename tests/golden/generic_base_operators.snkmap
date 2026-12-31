@@ -45,15 +45,15 @@ l 117 118
 119 51 a.total(),
 120 52 len(a + a),
 124 53 bool(Ints([])),
-126 46 print(
-127 47 len(a),
-128 48 a[0],
-129 51 a.total(),
-130 52 len(a + a),
-131 53 bool(Ints([])),
-133 56 b = a
-135 57 b += a
-139 58 b.default = None
-142 59 print(b.total(), a.total(), b is a)
-f 73 146 1 <module>
-150 9 made = 0
+127 46 print(
+128 47 len(a),
+129 48 a[0],
+130 51 a.total(),
+131 52 len(a + a),
+132 53 bool(Ints([])),
+134 56 b = a
+136 57 b += a
+140 58 b.default = None
+143 59 print(b.total(), a.total(), b is a)
+f 73 147 1 <module>
+151 9 made = 0

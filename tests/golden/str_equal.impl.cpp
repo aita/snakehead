@@ -28,9 +28,9 @@ str same(str s)
     SNK_DEF("same", 6, str);
 
     // L7: return "".join([c for c in s])   # an object of its own
-    list<str> comp;  SNK_ROOTS(s, comp);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(s, comp);
     {
-        auto held = s.chars();  SNK_GC_WITH(held);
+        auto held = s.each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(7);
             comp.append(c);
         }

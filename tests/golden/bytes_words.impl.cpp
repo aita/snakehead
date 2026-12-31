@@ -581,7 +581,7 @@ void main()
     SNK_DEF("main", 89, void);
 
     // L90: data = bytes(i * 37 % 256 for i in range(64))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t i_2 = 0; i_2 < 64; i_2++) {  SNK_GC_WITH(comp);
         comp.append(py::small(py::mod64(i_2 * 37, 256)));
     }

@@ -279,14 +279,14 @@ void main()
     zs = py::dyn::iadd(zs, py::box(str("r")));  SNK_KEEP(zs); SNK_CHECK_GC(62);
     py::dyn::run(py::dyn::Op(47), "", {zs, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(63);
     py::print(zs, xs);  SNK_CHECK_GC(64);
-    list<Int> ys;  SNK_KEEP(ys);
+    list<Int> ys = list<Int>::to_fill();  SNK_KEEP(ys);
     for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();
         ys.append(py::small(i * i));
     }
     py::print(ys, py::py_eq(ys, list<Int>{0, 1, 4, 9}), !py::py_eq(ys, list<Int>{0}),
             py::len(ys) != 0, py::len(list<Any>::to_fill()) != 0);  SNK_CHECK_GC(68);
     {
-        auto&& held = str("hi").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("hi").each_char();  SNK_KEEP(held); SNK_GC();
         for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(69);
             py::print_with(" ", " ", ch);  SNK_CHECK(70);
         }

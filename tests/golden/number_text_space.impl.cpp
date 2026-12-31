@@ -30,7 +30,7 @@ void f(str s)
     r_room = 0;
     str r = "";  SNK_ROOTS(s, r, (py::shadow::ErasedWide) held, (str) ch, (Int) tmp_1);
     {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
         for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(5);
             // L6: r += str(ord(ch)) + " "
             Int tmp_1 = py::ord(ch);  SNK_KEEP(tmp_1); SNK_CHECK(6);

@@ -188,7 +188,7 @@ void of_values(Any xs, Any ys, A* o, Int n)
     py::print(
             py::line_arg(tmp_15),
             py::line_arg(tmp_18),
-            py::line_arg(tmp_24));  SNK_CHECK_GC(43);
+            py::line_arg(tmp_24));  SNK_CHECK_GC(40);
 }
 
 // dynamic_method_keys.py's top, which the initialisation runs.

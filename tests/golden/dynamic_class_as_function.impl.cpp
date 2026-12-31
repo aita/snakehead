@@ -41,8 +41,8 @@ V* V::operator+(Any o)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
-            SNK_ROOTS(this, o, (Any) tmp_2, (list<V*>) value_2, (list<V*>) comp, (list<V*>) more,
-                    (Any) snk_u, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
+            SNK_ROOTS(this, o, (Any) tmp_2, (list<V*>) comp, (list<V*>) more, (Any) snk_u,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
     // L11: more = [V(0) for i in range(3)] if self.x >= 0 and o.x > 0 else []
     bool tmp_1 = py::dyn::ge(this->x, py::box(Int(0)));  SNK_CHECK_GC(11);
     bool and_1 = tmp_1;
@@ -54,7 +54,7 @@ V* V::operator+(Any o)
     }
     list<V*> value_2 = py::unset<list<V*>>();
     if (and_1) {
-        list<V*> comp;  SNK_KEEP(comp);
+        list<V*> comp = list<V*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(11);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -64,9 +64,9 @@ V* V::operator+(Any o)
         }
         value_2 = comp;  SNK_DROP(comp);
     } else {
-        value_2 = list<V*>();  SNK_KEEP(value_2); SNK_GC();
+        value_2 = list<V*>::to_fill();
     }
-    list<V*> more = value_2;  SNK_KEEP(more); SNK_DROP(value_2);
+    list<V*> more = value_2;  SNK_KEEP(more);
     // L12: return V(self.x + o.x + len(more) - len(more))
     Any snk_u = this->x;  SNK_KEEP(snk_u);
     Any tmp_4 = py::dyn::is_exactly<V>(o) ? py::dyn::as_a<V>(o)->x : py::dyn::getattr(site_x_2, o);
@@ -207,7 +207,7 @@ void snk_h_top()
     // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
     Iterator<V*>* taken23_10 = py::make<dynamic_class_as_function::gen>(5);  SNK_KEEP(taken23_10);
 
-    list<V*> comp;  SNK_KEEP(comp);
+    list<V*> comp = list<V*>::to_fill();  SNK_KEEP(comp);
 
     V* elt = nullptr;
 

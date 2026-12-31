@@ -37,9 +37,9 @@ void G::init_()
     SNK_DEF("__init__", 112, void);  SNK_ROOTS(this);
 
     this->edges = py::stored<dict<Int, list<str>>>(this, dict<Int, list<str>>());  SNK_GC();
-    list<list<str>> comp;
+    list<list<str>> comp = list<list<str>>::to_fill();
     for (std::int64_t ZuZu115_12 = 0; ZuZu115_12 < 3; ZuZu115_12++) {  SNK_GC_WITH(comp);
-        comp.append(list<str>());
+        comp.append(list<str>::to_fill());
     }
     this->grid = py::stored<list<list<str>>>(this, comp);
 }
@@ -50,7 +50,7 @@ SNK_SMALL void G::add(Int a, str b)
     SNK_DEF("add", 117, void);  SNK_ROOTS(this, a, b);
 
     if (!this->edges.contains(a)) {
-        this->edges.set(a, list<str>());  SNK_GC();
+        this->edges.set(a, list<str>::to_fill());
     }
             SNK_GC();
     // L120: self.edges[a].append(b)
@@ -69,7 +69,7 @@ SNK_SMALL list<Int> f(Int n)
     SNK_DEF("f", 6, list<Int>);
 
     if (!(n != 0)) {
-        return list<Int>();
+        return list<Int>::to_fill();
     }
     return list<Int>{n};
 }
@@ -83,7 +83,7 @@ dict<Int, list<Int>> group(list<Int> xs)
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(17);
         std::int64_t k = static_cast<std::int64_t>(x.low_bits() & 1ULL);
         if (!d.contains(k)) {
-            d.set(k, list<Int>());
+            d.set(k, list<Int>::to_fill());
         }
         // L21: d[k].append(x)
         list<Int> item_1 = py::unfilled<list<Int>>();
@@ -100,7 +100,7 @@ dict<Int, list<str>> group_c(list<str> ws)
 
     dict<Int, list<str>> d;  SNK_ROOTS(ws, d, (str) w);
     for (str w : ws) {  SNK_KEEP(w); SNK_GC_POLL(30);
-        d.setdefault(py::len(w), list<str>()).append(w);
+        d.setdefault(py::len(w), list<str>::to_fill()).append(w);
     }
     return d;
 }
@@ -110,7 +110,7 @@ list<list<Int>> buckets(list<Int> xs, Int n)
 {
     SNK_DEF("buckets", 38, list<list<Int>>);
 
-    list<list<Int>> comp;
+    list<list<Int>> comp = list<list<Int>>::to_fill();
     // L40: [[] for _ in range(n)]
     Int ZuZu40_8_from_1 = Int(0);
     Int ZuZu40_8_to_1 = n;
@@ -126,7 +126,7 @@ list<list<Int>> buckets(list<Int> xs, Int n)
         Int ZuZu40_8_big_1;
         for (; ZuZu40_8_range_1.next(ZuZu40_8_big_1); ) {
                     SNK_GC_WITH(xs, n, comp, ZuZu40_8_range_1, ZuZu40_8_big_1); SNK_POLL(40);
-            comp.append(list<Int>());
+            comp.append(list<Int>::to_fill());
         }
                 SNK_GC_WITH(xs, n, comp);
     } else {
@@ -134,7 +134,7 @@ list<list<Int>> buckets(list<Int> xs, Int n)
                     SNK_GC_WITH(xs, n, comp); SNK_POLL(40);
             const std::int64_t ZuZu40_8_end_1 = py::range_block_end(ZuZu40_8, ZuZu40_8_b_1, 1);
             for (; ZuZu40_8 < ZuZu40_8_end_1; ZuZu40_8++) {  SNK_GC_WITH(xs, n, comp);
-                comp.append(list<Int>());
+                comp.append(list<Int>::to_fill());
             }
         }
     }
@@ -173,7 +173,7 @@ list<list<Int>> rows(Int n)
 {
     SNK_DEF("rows", 57, list<list<Int>>);
 
-    list<list<Int>> m;
+    list<list<Int>> m = list<list<Int>>::to_fill();
     // L59: for i in range(n):
     //          m.append([])
     //          for j in range(i):
@@ -189,7 +189,7 @@ list<list<Int>> rows(Int n)
                 SNK_GC_WITH(m, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(m, i_range_1, i_big_1); SNK_POLL(59);
-            m.append(list<Int>());
+            m.append(list<Int>::to_fill());
             // L61: for j in range(i):
             //          m[i].append(j)
             Int j_from_2 = Int(0);
@@ -212,7 +212,7 @@ list<list<Int>> rows(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(m); SNK_POLL(59);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(m);
-                m.append(list<Int>());
+                m.append(list<Int>::to_fill());
                 for (std::int64_t j = 0; j < i; ) {  SNK_GC_WITH(m); SNK_POLL(61);
                     const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
                     for (; j < j_end_1; j++) {  SNK_GC_WITH(m);
@@ -231,7 +231,7 @@ list<Int> countdown(Int n)
     SNK_DEF_RECURSIVE("countdown", 69, list<Int>);
 
     if (n == 0) {
-        return list<Int>();
+        return list<Int>::to_fill();
     }
     // L72: return [n] + countdown(n - 1)
     list<Int> tmp_1 = list<Int>{n};  SNK_ROOTS(n, tmp_1);
@@ -246,7 +246,7 @@ SNK_SMALL std::pair<Int, list<str>> pair(Int n)
     SNK_DEF("pair", 75, std::pair<Int, list<str>>);
 
     if (n == 0) {
-        return {0, list<str>()};
+        return {0, list<str>::to_fill()};
     }
             SNK_ROOTS(n);
     // L78: return (n, [str(n)])
@@ -273,7 +273,7 @@ Optional<list<Int>> h(list<Int> xs)
     Optional<list<Int>> out_ = Optional<list<Int>>{py::nothing};
     for (Int x : xs) {  SNK_GC_WITH(xs, out_, x); SNK_POLL(92);
         if (out_ == none) {
-            out_ = Optional<list<Int>>{py::some, list<Int>()};
+            out_ = Optional<list<Int>>{py::some, list<Int>::to_fill()};
         }
         (*out_).append(x);
     }
@@ -333,7 +333,7 @@ std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(Int n)
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
                     SNK_GC_WITH(n, comp_2, i_from_1, i_to_1, i_range_1, i_big_1); SNK_POLL(131);
-            comp_2.set(i_big_1, list<str>());
+            comp_2.set(i_big_1, list<str>::to_fill());
         }
                 SNK_GC_WITH(n, comp_2, i_from_1, i_to_1);
     } else {
@@ -341,7 +341,7 @@ std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(Int n)
                     SNK_GC_WITH(n, comp_2, i_from_1, i_to_1); SNK_POLL(131);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(n, comp_2, i_from_1, i_to_1);
-                comp_2.set(i, list<str>());
+                comp_2.set(i, list<str>::to_fill());
             }
         }
     }
@@ -398,7 +398,7 @@ dict<Int, dict<str, list<double>>> deep(list<std::tuple<Int, str, double>> ps)
         // L142: t.setdefault(a, {}).setdefault(b, []).append(v)
         dict<str, list<double>> snk_u = t.setdefault(a, dict<str, list<double>>());
                 SNK_KEEP(snk_u);
-        snk_u.setdefault(b, list<double>()).append(v);  SNK_DROP(snk_u);
+        snk_u.setdefault(b, list<double>::to_fill()).append(v);  SNK_DROP(snk_u);
     }
     return t;
 }
@@ -455,8 +455,8 @@ void snk_h_top()
     // L108: print(h([1, 2]), h([]), adj([(1, 2), (1, 3)]))
     Optional<list<Int>> h_1 = infer_nested_empties::h(list<Int>{1, 2});
             SNK_KEEP(h_1); SNK_CHECK(108);
-    Optional<list<Int>> h_2 = infer_nested_empties::h(list<Int>());
-            SNK_KEEP(h_2); SNK_CHECK_GC(108);
+    Optional<list<Int>> h_2 = infer_nested_empties::h(list<Int>::to_fill());
+            SNK_KEEP(h_2); SNK_CHECK(108);
     dict<Int, list<Int>> adj_1 = infer_nested_empties::adj(
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{1, 3}});
             SNK_KEEP(adj_1); SNK_CHECK(108);

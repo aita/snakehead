@@ -46,9 +46,9 @@ void same_text()
         }();  SNK_KEEP(held);
         for (str text : held) {  SNK_KEEP(text); SNK_GC_POLL(9);
             // L10: made = "".join([c for c in text])
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             {
-                auto held_2 = text.chars();
+                auto held_2 = text.each_char();
                 for (str c : held_2) {  SNK_GC_WITH(held_2, c); SNK_POLL(10);
                     comp.append(c);
                 }

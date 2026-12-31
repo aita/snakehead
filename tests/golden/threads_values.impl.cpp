@@ -227,7 +227,7 @@ void write(Int sign, Int rounds)
                         std::pair<str, Int>{tmp_3, n}));
                 py::store(b, b->four, py::stored<Four>(b, Four{n, n + 1, n + 2, n + 3}));
                 py::store(b, b->either, py::stored<Optional<std::pair<Int, Int>>>(b,
-                        Int(i) % 5 == 0 ? Optional<std::pair<Int, Int>>{py::nothing}
+                        py::small(py::mod64(i, 5)) == 0 ? Optional<std::pair<Int, Int>>{py::nothing}
                         : Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{n, n}}));
                 // L74: b.mixed = str(n) if i % 2 == 0 else n
                 std::variant<Int, str> value_14;
@@ -321,7 +321,7 @@ void main()
 {
     SNK_DEF("main", 108, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) readers,
                     (list<::snk::threading::Thread*>) comp_2, (py::shadow::ErasedWide) held,
                     (Int) sign, (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) writers,
@@ -341,7 +341,8 @@ void main()
         }
     }
     list<::snk::threading::Thread*> readers = comp;  SNK_KEEP(readers); SNK_DROP(comp);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     {
         auto held = list<Int>{1, -1};  SNK_KEEP(held);
         for (Int sign : held) {  SNK_KEEP(sign); SNK_GC_POLL(110);
@@ -397,7 +398,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();
 
-    list<Body*> comp;  SNK_KEEP(comp);
+    list<Body*> comp = list<Body*>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t ZuZu58_9 = 0; ZuZu58_9 < 8; ) {  SNK_GC_POLL(58);
 
@@ -411,7 +412,7 @@ void snk_h_top()
     }
 
     py::store_global(threads_values::BODIES, py::stored_global<list<Body*>>(comp));  SNK_DROP(comp);
-    py::store_global(threads_values::WRONG, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_values::WRONG, py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_values::STOP,
             py::stored_global<::snk::threading::Event*>(
             py::init_rooted(py::make<::snk::threading::Event>())));

@@ -509,7 +509,7 @@ void main()
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any item79_51;  SNK_KEEP(item79_51);
     Any tmp_53 = py::dyn::callmethod(site_items_1, seen, {});  SNK_KEEP(tmp_53); SNK_CHECK(79);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_53);  SNK_KEEP(loop_1); SNK_CHECK_GC(79);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_53);  SNK_KEEP(loop_1); SNK_CHECK_GC(79);
     while (loop_1.next(item79_51)) {  SNK_KEEP(item79_51); SNK_GC_POLL(79);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item79_51, 2));  SNK_KEEP(held);
         auto& [k_2, n] = held;  SNK_CHECK(79);

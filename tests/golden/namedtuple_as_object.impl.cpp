@@ -78,7 +78,7 @@ str n(Any o)
         Any item_1{};
         SNK_REQUIRE(tmp_2.item(0, item_1), 33);
         Any first = item_1;  SNK_KEEP(first);
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         // L34: ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if
         //         isinstance(x, tuple) else "other" for x in o]
         list<Any> tmp_3 = py::unbox_tuple(o, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);

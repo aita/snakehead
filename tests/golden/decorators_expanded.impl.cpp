@@ -21,7 +21,7 @@ import functools;
 namespace snk::decorators_expanded {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::fn, py::list, py::str, py::tuple_of;
+using py::Int, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "decorators_expanded.py";
 
@@ -320,8 +320,7 @@ void main()
     // L87: print(inc(1), dec(5), down(3))
     Int inc_1 = decorators_expanded::inc(1);  SNK_CHECK(87);
             SNK_ROOTS(inc_1, (Int) dec_1, (str) area_1, (str) area_2, (str) greet_1,
-                    (fn<Int(Int)>) g, (list<Int>) comp, (list<Int>) comp_2, (Int) elt,
-                    (Iterator<Int>*) generator_1);
+                    (fn<Int(Int)>) g, (list<Int>) comp);
     Int dec_1 = decorators_expanded::dec(5);  SNK_KEEP(dec_1); SNK_CHECK(87);
     Int down_1 = decorators_expanded::down(3);  SNK_CHECK(87);
     py::print(inc_1, dec_1, down_1);  SNK_CHECK_GC(87);
@@ -340,7 +339,7 @@ void main()
     decorators_expanded::nothing();  SNK_CHECK(90);
     fn<Int(Int)> g = decorators_expanded::inc;  SNK_KEEP(g);
     // L92: print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(92);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -349,16 +348,13 @@ void main()
         }
     }
             SNK_DROP(g);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_1 = py::map_iter(decorators_expanded::inc, py::iter_list(list<Int>{5, 6}));
-            SNK_CHECK(92); SNK_GC_WITH(tmp_1);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(92);
+    list<Int> comp_2 = list<Int>::to_fill();
+    list<Int> from2_elt{5, 6};
+    for (Int now1_elt : from2_elt) {  SNK_GC_WITH(comp_2, from2_elt, now1_elt); SNK_POLL(92);
+        Int elt = decorators_expanded::inc(now1_elt);  SNK_CHECK(92);
         comp_2.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(92);
-    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(92);
+    py::print(comp, comp_2);  SNK_DROP(comp); SNK_CHECK_GC(92);
 }
 
 // decorators_expanded.py's top, which the initialisation runs.

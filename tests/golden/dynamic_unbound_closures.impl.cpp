@@ -43,7 +43,7 @@ list<Int> f()
     py::stack<py::fn_object<py::fn<Any()>, g_closure_0>> g_frame;  SNK_KEEP(g_frame);
     n->value = py::stored<Any>(n, py::dyn::unbound());
     py::fn<Any()> g = py::in_frame(g_frame.make(g_closure_0{n}));
-    list<Int> r;  SNK_KEEP(r);
+    list<Int> r = list<Int>::to_fill();  SNK_KEEP(r);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -105,7 +105,7 @@ Any h()
     py::Cell<Any>* z = py::make<py::Cell<Any>>();
     len->value = py::stored<Any>(len, py::dyn::unbound());
     z->value = py::stored<Any>(z, py::dyn::unbound());
-    list<py::fn<Any()>> comp;
+    list<py::fn<Any()>> comp = list<py::fn<Any()>>::to_fill();
     for (std::int64_t ZuZu26_9 = 0; ZuZu26_9 < 2; ZuZu26_9++) {  SNK_GC_WITH(len, z, comp);
         comp.append(lambda_closure_2{len, z});  SNK_CHECK(26);
     }
@@ -166,7 +166,7 @@ std::pair<list<Int>, list<Int>> comp()
     SNK_DEF("comp", 41, std::pair<list<Int>, list<Int>>);
 
     // L42: return [n for i in range(2)], [n for n in range(2)]
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(comp_2);
         comp_2.append(dynamic_unbound_closures::n);
     }

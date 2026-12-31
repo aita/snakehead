@@ -373,7 +373,7 @@ g 1475
 file dynamic_struct_unset.cppm dynamic_struct_unset.py
 31 13 class U:
 42 31 class T:
-125 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+126 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
 file dynamic_struct_unset.impl.cpp dynamic_struct_unset.py
 30 14 def go(self): return rd(D, LATER)
 f 31 40 14 go
@@ -388,86 +388,90 @@ f 85 94 8 use
 97 19 def field(): return struct.Struct(LAST).unpack_from(D)
 f 98 113 19 field
 116 20 def tr(f):
-121 21 try: return f()
-l 122 125
-127 22 except NameError as e: return str(e)
-l 126 129
-130 21 try: return f()
-f 117 131 20 tr
-134 26 def g1(): return rd(D, F1)
-f 135 142 26 g1
-145 37 def change(v):
-147 39 F = v
-151 40 def g(): return rd(D, F)
-f 152 159 40 g
-162 43 def g2(): return rd(D, G)
-f 163 170 43 g2
-173 47 def g3(): return rd(D, K)
-f 174 181 47 g3
-184 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
-f 185 214 50 f
-217 52 def h(d, fmt="<h"): return struct.unpack_from(fmt, d)
-f 218 236 52 h
-f 240 254 52 h
-f 258 272 52 h
-f 276 290 52 h
-293 54 def r(d, fmt, k):
-299 55 if k == 0: return struct.unpack_from(fmt, d)
-315 56 return r(d, fmt, k - 1)
-f 294 318 54 r
-321 54 def r(d, fmt, k):
-325 55 if k == 0: return struct.unpack_from(fmt, d)
-341 56 return r(d, fmt, k - 1)
-f 322 344 54 r
-347 58 def s(d, fmt): fmt += "h"; return struct.unpack_from(fmt, d)
-f 348 359 58 s
-362 60 def u(d, fmt):
-366 61 for _ in range(2): r = struct.unpack_from(fmt, d); fmt = "<b"
-380 62 return r
-f 363 382 60 u
-384 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-f 385 389 34 <lambda>
-392 4 import struct
-405 0 
-407 5 D = b"\x01\x00\xfe\xff"
-408 9 try: print(use())
-l 409 412
-414 10 except NameError as e: print(e)
-l 413 416
-417 11 LATE = "<h"
-420 12 print(use())
-422 15 try: print(U().go())
-l 423 426
-428 16 except NameError as e: print(e)
-l 427 430
-431 17 LATER = "<b"
-434 18 print(U().go())
-437 23 print(tr(field)); LAST = "<h"; print(tr(field))
-446 25 F1 = "<h"
-448 27 print(g1())
-450 28 F1 = "<b"
-452 29 print(g1())
-454 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-g 462
-463 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-474 36 F = "<h"
-476 41 print(g()); change("<b"); print(g())
-481 42 G = "<h"
-482 44 for G in ("<b", "<i"): print(g2())
-491 45 if len(D) > 2: K = "<b"
-494 46 else: K = "<h"
-497 48 print(g3())
-500 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
-506 51 print(f(D, "<h"), f(D, "<b", 5), f(D, fmt="<i", z=3))
-517 53 print(h(D), h(D, "<b"), h(D, fmt="<i"))
-525 57 print(r(D, "<h", 3))
-529 59 print(s(D, "<h"))
-532 63 print(u(D, "<h"))
-f 393 534 1 <module>
-538 4 import struct
-g 585
-586 4 import struct
-g 597
-598 4 import struct
-g 601
-602 4 import struct
+122 21 try: return f()
+l 123 127
+130 22 except NameError as e: return str(e)
+l 128 133
+134 21 try: return f()
+f 117 137 20 tr
+140 26 def g1(): return rd(D, F1)
+f 141 148 26 g1
+151 37 def change(v):
+153 39 F = v
+157 40 def g(): return rd(D, F)
+f 158 165 40 g
+168 43 def g2(): return rd(D, G)
+f 169 176 43 g2
+179 47 def g3(): return rd(D, K)
+f 180 187 47 g3
+190 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
+f 191 220 50 f
+223 52 def h(d, fmt="<h"): return struct.unpack_from(fmt, d)
+f 224 242 52 h
+f 246 260 52 h
+f 264 278 52 h
+f 282 296 52 h
+299 54 def r(d, fmt, k):
+305 55 if k == 0: return struct.unpack_from(fmt, d)
+321 56 return r(d, fmt, k - 1)
+f 300 324 54 r
+327 54 def r(d, fmt, k):
+331 55 if k == 0: return struct.unpack_from(fmt, d)
+347 56 return r(d, fmt, k - 1)
+f 328 350 54 r
+353 58 def s(d, fmt): fmt += "h"; return struct.unpack_from(fmt, d)
+f 354 365 58 s
+368 60 def u(d, fmt):
+372 61 for _ in range(2): r = struct.unpack_from(fmt, d); fmt = "<b"
+386 62 return r
+f 369 388 60 u
+390 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+f 391 395 34 <lambda>
+398 4 import struct
+412 0 
+414 5 D = b"\x01\x00\xfe\xff"
+415 9 try: print(use())
+l 416 419
+421 10 except NameError as e: print(e)
+l 420 423
+424 11 LATE = "<h"
+427 12 print(use())
+429 15 try: print(U().go())
+l 430 433
+435 16 except NameError as e: print(e)
+l 434 437
+438 17 LATER = "<b"
+441 18 print(U().go())
+444 23 print(tr(field)); LAST = "<h"; print(tr(field))
+g 449
+450 23 print(tr(field)); LAST = "<h"; print(tr(field))
+g 460
+461 23 print(tr(field)); LAST = "<h"; print(tr(field))
+465 25 F1 = "<h"
+467 27 print(g1())
+469 28 F1 = "<b"
+471 29 print(g1())
+473 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+g 483
+484 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+497 36 F = "<h"
+499 41 print(g()); change("<b"); print(g())
+504 42 G = "<h"
+505 44 for G in ("<b", "<i"): print(g2())
+514 45 if len(D) > 2: K = "<b"
+517 46 else: K = "<h"
+520 48 print(g3())
+523 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
+529 51 print(f(D, "<h"), f(D, "<b", 5), f(D, fmt="<i", z=3))
+540 53 print(h(D), h(D, "<b"), h(D, fmt="<i"))
+548 57 print(r(D, "<h", 3))
+552 59 print(s(D, "<h"))
+555 63 print(u(D, "<h"))
+f 399 557 1 <module>
+561 4 import struct
+g 608
+609 4 import struct
+g 620
+621 4 import struct
+g 624
+625 4 import struct

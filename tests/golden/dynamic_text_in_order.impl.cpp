@@ -27,7 +27,7 @@ constexpr const char* snk_file_ = "dynamic_text_in_order.py";
 // L6: def boom():
 void boom()
 {
-    SNK_DEF("boom", 6, void);
+    SNK_DEF_LEAF("boom", 6, void);
 
     // L6: raise KeyError('boom')
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("boom"))), 6);

@@ -31,7 +31,7 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
     SNK_DEF("noise", 34, bytes);
 
     // L35: return bytes([rng.randrange(kinds) for _ in range(size)])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int ZuZu35_17_from_1 = Int(0);
     Int ZuZu35_17_to_1 = size;
     std::int64_t ZuZu35_17_a_1 = 0;

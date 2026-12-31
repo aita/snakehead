@@ -91,7 +91,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_1{"append"};
     dyn_any_text_order::g = py::stored_global<A*>(nullptr);
     dyn_any_text_order::seen = py::stored_global<list<std::variant<A*, str, std::monostate>>>(
-            list<std::variant<A*, str, std::monostate>>());  SNK_GC();
+            list<std::variant<A*, str, std::monostate>>::to_fill());
 
     dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), 1));
     // L25: for v in (A(5), 3, "s", [A(7)], None, 2.5):

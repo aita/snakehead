@@ -403,15 +403,15 @@ f 252 310 142 add
 385 174 t.join()
 386 175 s.count = 0
 387 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
-401 177 for t in ts:
-403 178 t.start()
-405 179 for t in ts:
-407 180 t.join()
-410 181 print(s.count, s.total, s.last.n == s.count)
-f 320 412 155 main
-415 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
-422 29 ALL = Shared()
-425 30 BIG = 1 << 62
-428 184 main()
-f 416 429 1 <module>
-433 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+402 177 for t in ts:
+404 178 t.start()
+406 179 for t in ts:
+408 180 t.join()
+411 181 print(s.count, s.total, s.last.n == s.count)
+f 320 413 155 main
+416 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+423 29 ALL = Shared()
+426 30 BIG = 1 << 62
+429 184 main()
+f 417 430 1 <module>
+434 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:

@@ -119,7 +119,7 @@ list<Int> up(Int a, Int b, Int k)
 {
     SNK_DEF("up", 10, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int part_range_start = a;
     Int part_range_stop = b;
     Int part_range_step = k;
@@ -199,7 +199,7 @@ list<Int> down(Int a, Int b, Int k)
 {
     SNK_DEF("down", 21, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int part_range_start = a;
     Int part_range_stop = b;
     Int part_range_step = k;
@@ -499,7 +499,7 @@ void snk_h_top()
             Int k_2 = range_computed_step::k;  SNK_KEEP(k_2);
             list<Int> down_1 = range_computed_step::down(a_2, b_2, k_2);
                     SNK_KEEP(down_1); SNK_CHECK(55);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             Int a_3 = range_computed_step::a;  SNK_KEEP(a_3);
             Int part_range_start_2 = a_3;  SNK_KEEP(part_range_start_2);
             Int b_3 = range_computed_step::b;  SNK_KEEP(b_3);
@@ -618,18 +618,18 @@ void snk_h_top()
             py::print(
                     py::line_arg(up_1),
                     py::line_arg(down_1), comp, sum_of_comp);
-                    SNK_DROP(down_1, comp, up_1); SNK_CHECK(55);
+                    SNK_DROP(down_1, comp, up_1); SNK_CHECK(53);
         }
     }
     // L59: print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
     range_computed_step::gen* gen_1 = py::make<range_computed_step::gen>(20, 5);  SNK_KEEP(gen_1);
     while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(59);
         comp_2.append(elt);
     }
             SNK_KEEP(elt); SNK_CHECK(59);
-    list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_3);
     std::int64_t part_range_start_4 = 0;
     std::int64_t part_range_stop_4 = 4;
     Int part_range_step_4 = range_computed_step::size;  SNK_KEEP(part_range_step_4);

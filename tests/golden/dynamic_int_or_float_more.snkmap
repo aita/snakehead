@@ -91,14 +91,16 @@ g 412
 413 30 TIMEOUT_MAX: float = 9223372036.0
 g 415
 416 30 TIMEOUT_MAX: float = 9223372036.0
-g 447
-448 30 TIMEOUT_MAX: float = 9223372036.0
-g 450
-451 30 TIMEOUT_MAX: float = 9223372036.0
-g 453
-454 30 TIMEOUT_MAX: float = 9223372036.0
-g 459
-460 30 TIMEOUT_MAX: float = 9223372036.0
+g 446
+447 30 TIMEOUT_MAX: float = 9223372036.0
+g 458
+459 30 TIMEOUT_MAX: float = 9223372036.0
+g 461
+462 30 TIMEOUT_MAX: float = 9223372036.0
+g 464
+465 30 TIMEOUT_MAX: float = 9223372036.0
+g 470
+471 30 TIMEOUT_MAX: float = 9223372036.0
 file dynamic_int_or_float_more.cppm dynamic_int_or_float_more.py
 53 8 class Node:
 71 68 def steps(start, k):
@@ -231,22 +233,22 @@ f 388 413 75 work
 537 93 c()
 539 94 print(c(), c())
 548 95 print(list(steps(1, 3)), list(steps(0.5, 4)))
-567 96 t = (0, 0.5)
-568 97 d = {"a": 1, "b": 1.5}
-574 98 print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1, 2.0] == [1.0, 2])
-598 99 out = [None] * 6
-599 100 threads = [threading.Thread(target=work, args=(out, i)) for i in range(6)]
-614 101 for th in threads:
-616 102 th.start()
-618 103 for th in threads:
-620 104 th.join()
-623 105 print(out)
-f 417 624 84 main
-627 5 import threading
-633 108 main()
-f 628 634 1 <module>
-638 5 import threading
-g 697
-698 5 import threading
-g 702
-703 5 import threading
+569 96 t = (0, 0.5)
+570 97 d = {"a": 1, "b": 1.5}
+576 98 print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1, 2.0] == [1.0, 2])
+600 99 out = [None] * 6
+601 100 threads = [threading.Thread(target=work, args=(out, i)) for i in range(6)]
+617 101 for th in threads:
+619 102 th.start()
+621 103 for th in threads:
+623 104 th.join()
+626 105 print(out)
+f 417 627 84 main
+630 5 import threading
+636 108 main()
+f 631 637 1 <module>
+641 5 import threading
+g 700
+701 5 import threading
+g 705
+706 5 import threading

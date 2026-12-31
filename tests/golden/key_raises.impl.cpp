@@ -40,7 +40,7 @@ SNK_SMALL bool Quiet::exit_(BaseException*)
 // L7: def key(n: int) -> int:
 Int key(Int n)
 {
-    SNK_DEF("key", 7, Int);
+    SNK_DEF_LEAF("key", 7, Int);
 
     if (n == 2) {
         // L9: raise ValueError("no key for 2")

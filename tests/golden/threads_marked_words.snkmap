@@ -174,14 +174,14 @@ f 132 385 49 move
 401 38 WORLD = World()
 404 39 WRONG: list[str] = []
 407 83 threads = [threading.Thread(target=move, args=(WORLD, me, 4000)) for me in range(4)]
-428 84 for t in threads:
-436 85 t.start()
-441 86 for t in threads:
-450 87 t.join()
-456 88 for slot in WORLD.slots:
-463 89 check(slot.leaf)
-467 90 for leaf in slot.many:
-475 91 check(leaf)
-481 92 print(WRONG[:3], len(WORLD.slots))
-f 389 484 1 <module>
-488 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose
+429 84 for t in threads:
+437 85 t.start()
+442 86 for t in threads:
+451 87 t.join()
+457 88 for slot in WORLD.slots:
+464 89 check(slot.leaf)
+468 90 for leaf in slot.many:
+476 91 check(leaf)
+482 92 print(WRONG[:3], len(WORLD.slots))
+f 389 485 1 <module>
+489 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose

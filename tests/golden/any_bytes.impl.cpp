@@ -42,7 +42,7 @@ list<tuple_of<Any>> execute(str sql, list<Any> params)
 {
     SNK_DEF("execute", 12, list<tuple_of<Any>>);
 
-    list<tuple_of<Any>> out_;  SNK_ROOTS(params, out_, (Any) p);
+    list<tuple_of<Any>> out_ = list<tuple_of<Any>>::to_fill();  SNK_ROOTS(params, out_, (Any) p);
     for (Any p : params) {  SNK_KEEP(p); SNK_GC_POLL(14);
         if (py::any_is_bytes(p)) {
             // L16: out.append((len(p), p))

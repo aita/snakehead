@@ -372,11 +372,15 @@ let rec under callee up p = match p.site with
   | None -> { p with site = Some { callee; up } }
   | Some s -> { p with site = Some { s with up = under callee up s.up } }
 
+(* The register of a clause that cannot tell whether there is an exception (Semantic.Quiet): none. What fails under it
+   goes there without one (vm.cpp, unseen; image version 36) *)
+let dropped = 0xffff
+
 let nregs_of fn =
   let top = ref fn.raw.params in
   let see r = if r + 1 > !top then top := r + 1 in
   Array.iter (fun i -> uses i see; see (defines i)) fn.code;
-  List.iter (fun h -> see h.hr) fn.handlers;
+  List.iter (fun h -> if h.hr <> dropped then see h.hr) fn.handlers;
   List.iter see fn.typed;
   !top
 
@@ -575,7 +579,7 @@ let grow fn =
             if List.mem d grown then none d pos
           end) fn.code;
       fn.code <- Array.of_list (List.rev !out);
-      fn.handlers <- List.map (fun h -> { h with hr = moved h.hr }) fn.handlers;
+      fn.handlers <- List.map (fun h -> if h.hr = dropped then h else { h with hr = moved h.hr }) fn.handlers;
       fn.nregs <- fn.nregs + m;
       true
     end

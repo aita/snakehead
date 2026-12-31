@@ -21,6 +21,10 @@
 
 open Hir
 
+(* Set for a build whose functions take function values by their type (Lowering.By_type): what a closure captures, and the object of a
+   bound method, escape where the function value does, or inside the closure's body, and not by being captured. Otherwise they escape. *)
+let through_closures = ref false
+
 type value = V of int | S | A of int  (** a local, self, an allocation site (by its id) *)
 
 
@@ -163,6 +167,8 @@ let rec flows (e : expr) : value list =
   | Self -> [ S ]
   | Call (Ctor (c, site), _, _) when not c.value -> [ A site ]
   | Comp (_, v) -> [ V v.vid ]   (* the hidden local its statements build *)
+  | Closure f when !through_closures -> (if f.captures_self <> None then [ S ] else []) @ List.map (fun (v : var) -> V v.vid) f.captures
+  | BoundMethod (x, _) when !through_closures -> flows x
   | _ -> List.concat_map flows (gives_back e)
 
 let at what (l : loc) = Printf.sprintf "%s at line %d" what l.line
@@ -173,6 +179,9 @@ let at what (l : loc) = Printf.sprintf "%s at line %d" what l.line
 let kept_operands (e : expr) : (expr * string) list =
   let all why xs = List.map (fun x -> (x, at why e.loc)) xs in
   let those keeps why xs = all why (List.filter keeps xs) in
+  (* a function value given to a built-in, whose facts speak of the other arguments *)
+  let functions xs = if not !through_closures then [] else
+      List.filter (fun (x : expr) -> match x.ty with TFunc _ | TOptional (TFunc _) -> true | _ -> false) xs |> all "passed to a built-in" in
   let compared a b =
     let why = "compared by an __eq__ or __ne__ that keeps it" in
     (if comparing_escapes a b then all why [ a ] else []) @ if comparing_escapes b a then all why [ b ] else [] in
@@ -184,12 +193,12 @@ let kept_operands (e : expr) : (expr * string) list =
     match callee with
     | Builtin { bk = AnyBox | AnyIs _ | AnyGet _ | Narrow _; _ } -> []   (* the object flows on with the box (gives_back) *)
     | Builtin { bk = Contains _; _ } -> those (fun x -> searching_escapes x args) "looked up by a __hash__ or an __eq__ that keeps it" args
-    | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } -> those printing_escapes "printed by a __str__ that keeps it" args
+    | Builtin { info = { args_escape = ArgsPrinted; _ }; _ } -> those printing_escapes "printed by a __str__ that keeps it" args @ functions args
     | Builtin { info = { args_escape = ArgsStored what; _ }; _ } ->
       (* the first argument is what they are stored in; a call that makes a built-in exception
          has no such one: ValueError(x) keeps x too *)
       let makes = match e.ty with TClass c -> subclass c Exceptions.base_exc | _ -> false in
-      all what (List.filteri (fun i _ -> i > 0 || makes) args)
+      all what (List.filteri (fun i _ -> i > 0 || makes) args) @ functions args
     | Builtin { bk = Reflect _; _ } -> all "passed to a reflective call" args
     | Builtin { info = { args_escape = ArgsPassed; _ }; _ } -> all "passed to a built-in" args
     | Func { extern = Some _; name; _ } -> all (Printf.sprintf "passed to the host function %s" name) args
@@ -201,7 +210,7 @@ let kept_operands (e : expr) : (expr * string) list =
   | ListLit xs | TupleLit xs -> all "stored in a literal" xs
   | Pack items -> all "passed as *args" (List.map fst items)
   | CallValue (_, xs, _) -> all "passed to a function value" xs
-  | BoundMethod (x, _) -> all "kept by a bound method" [ x ]
+  | BoundMethod (x, m) when not !through_closures || self_escapes m || List.exists self_escapes m.moverrides -> all "kept by a bound method" [ x ]
   | Format ps -> those printing_escapes "printed by a __str__ that keeps it" (List.filter_map (function FValue x | FFixed (x, _) -> Some x | FLit _ -> None) ps)
   | Index (d, k) when is_dict d -> all "kept by the KeyError of a missing key" [ k ]
   | Compare ((Syntax.Ast.Eq | NotEq), a, b) -> compared a b
@@ -211,7 +220,7 @@ let kept_operands (e : expr) : (expr * string) list =
   | Operator (_, _, m, a, b) -> passed (Method m) (m.mcls.cname ^ "." ^ m.mname) [ a; b ]
   (* every other named: a new one is decided about here *)
   | Int _ | Float _ | Bool _ | Str _ | Bytes _ | BigInt _ | None_ | Const _ | EnumMember _ | Local _ | Self
-  | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | Comp _ | Chain ([], _)
+  | TypeOf _ | TypeRef _ | FuncRef _ | GenericRef _ | Closure _ | BoundMethod _ | Comp _ | Chain ([], _)
   | Field _ | HasField _ | Index _ | Compare _ | Arith _ | Neg _ | Not _ | Truth _ | IsNone _ | IsInstance _ | InstanceOf _ | ToFloat _ | Widen _
   | And _ | Or _ | IfExp _ | ToUnion _ | WidenUnion _ | UnionCast _ | UnionGet _ | NotNone _ | NarrowedAs _ -> []
 
@@ -254,10 +263,17 @@ let analyse (body : stmt list) : body_result =
   let keep = List.iter (fun ((x : expr), why) -> List.iter (fun v -> mark v why) (flows x)) in
   let st_ref = ref (fun (_ : bool) (_ : stmt) -> ()) in
   let guarded = ref false in
+  let inside = ref 0 in   (* closures' bodies *)
   let rec ex loop (e : expr) =
     (match e.e with
-     | Call (Ctor (c, sid), _, _) when not c.value ->
+     | Call (Ctor (c, sid), _, _) when not c.value && !inside = 0 ->
        sites := { sid; sloc = e.loc; scls = c; in_loop = loop; binder = None; made = e; guarded = !guarded } :: !sites
+     | Closure f when !through_closures ->
+       (* (a variable that is shared with it is in a cell) *)
+       List.iter (fun (v : var) -> if v.boxed then mark (V v.vid) (at "captured by a closure" e.loc)) f.captures;
+       incr inside;
+       List.iter (!st_ref true) f.body;
+       decr inside
      | Closure f ->
        List.iter (fun (v : var) -> mark (V v.vid) (at "captured by a closure" e.loc)) f.captures;
        if f.captures_self <> None then mark S (at "captured by a closure" e.loc)
@@ -326,8 +342,11 @@ let reads_of (body : stmt list) =
     match n with Callgraph.V m when is_default_text m -> List.iter add (Runtime_calls.default_runs m @ List.map (fun o -> Callgraph.V o) m.moverrides) | _ -> () in
   let runs methods (x : expr) = List.iter (fun m -> add (Callgraph.V m)) (methods x) in
   let printed = runs text_methods in
+  let in_closure = ref (fun (_ : stmt) -> ()) in
   let rec ex (e : expr) =
     (match e.e with
+     | Closure f when !through_closures -> List.iter (!in_closure) f.body
+     | BoundMethod (_, m) when !through_closures -> add (Callgraph.V m)
      | Call ((Func f | Generic (f, _)), _, _) -> add (Callgraph.F f)
      | Call ((Method m | GenericMethod (m, _)), _, _) | Operator (_, _, m, _, _) -> add (Callgraph.V m)
      | Call (Super m, _, _) -> add (Callgraph.M m)
@@ -356,6 +375,7 @@ let reads_of (body : stmt list) =
     List.iter ex (stmt_exprs s);
     List.iter (List.iter st) (sub_blocks s)
   in
+  in_closure := st;
   List.iter st body;
   !acc
 
@@ -387,6 +407,7 @@ let rec frame_field (t : ty) =
   match t with
   | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TEnum _ | TFixed _ | TList _ | TTupleOf _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ | TFunc _ | TOptional _ | TAny -> true
   | TMaybe t -> frame_field (or_none t)
+  | TUnion ts -> !through_closures && List.for_all frame_field ts   (* (a std::variant, which has a destructor only where a member has) *)
   | TClass c -> (not c.value) || List.for_all (fun (f : field) -> frame_field f.fty) c.fields
   | _ -> false
 

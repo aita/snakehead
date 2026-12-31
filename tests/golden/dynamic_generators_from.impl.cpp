@@ -875,7 +875,7 @@ void snk_h_top()
 
     Int total_1 = dynamic_generators_from::total();  SNK_KEEP(total_1); SNK_CHECK(59);
 
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
 
     dynamic_generators_from::h* h_1 = py::make<dynamic_generators_from::h>();  SNK_KEEP(h_1);
@@ -907,7 +907,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     py::print(tmp_1);  SNK_CHECK_GC(62);
     // L63: print(list(words("abc")))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     dynamic_generators_from::words* words_1 = py::make<dynamic_generators_from::words>("abc");
             SNK_KEEP(words_1);
@@ -928,7 +928,7 @@ void snk_h_top()
     py::print(tmp_2);  SNK_CHECK_GC(64);
 
     // L94: print(list(Tree(2, Tree(1), Tree(3)).walk()))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
 
     Int elt_3;  SNK_KEEP(elt_3);
 
@@ -944,7 +944,7 @@ void snk_h_top()
             SNK_KEEP(elt_3); SNK_DROP(Tree_walk_1); SNK_CHECK(94);
     py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(94);
     // L95: print(list(down(3)), list(digits(1203)))
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
     dynamic_generators_from::down* down_1 = py::make<dynamic_generators_from::down>(3);
             SNK_KEEP(down_1);
@@ -952,7 +952,7 @@ void snk_h_top()
         comp_4.append(elt_4);
     }
             SNK_KEEP(elt_4); SNK_DROP(down_1); SNK_CHECK(95);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
     dynamic_generators_from::digits* digits_1 = py::make<dynamic_generators_from::digits>(1203);
             SNK_KEEP(digits_1);

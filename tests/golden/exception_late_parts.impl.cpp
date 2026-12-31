@@ -121,7 +121,7 @@ list<std::pair<str, Int>> lines(BaseException* e)
 {
     SNK_DEF("lines", 43, list<std::pair<str, Int>>);
 
-    list<std::pair<str, Int>> comp;  SNK_ROOTS(e, comp);
+    list<std::pair<str, Int>> comp = list<std::pair<str, Int>>::to_fill();  SNK_ROOTS(e, comp);
     // L44: [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
     list<::snk::traceback::FrameSummary*> extract_tb_1 =
             ::snk::traceback::extract_tb(py::exception_traceback_read(e),
@@ -202,8 +202,8 @@ void snk_h_top()
 
     ::snk::traceback::snk_h_init();
 
-    exception_late_parts::kept = py::stored_global<list<BaseException*>>(list<BaseException*>());
-            SNK_GC();
+    exception_late_parts::kept = py::stored_global<list<BaseException*>>(
+            list<BaseException*>::to_fill());
             SNK_ROOTS((Int) k_1, (Int) k_2, (Int) k_3, (Int) k_4, (Int) k_5, (Int) k_6, (Int) k_7,
                     (Int) k_9, (py::shadow::ErasedWide) held, (BaseException*) one_item_1,
                     (BaseException*) one_1, (str) snk_u, (BaseException*) one_2, (str) shown_1,
@@ -443,9 +443,9 @@ void snk_h_top()
         //       )
         str shown_3 = exception_late_parts::shown(py::exception_args(e));
                 SNK_KEEP(shown_3); SNK_CHECK_GC(120);
-        str tmp_1 = py::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
+        str tmp_1 = py::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(119);
         BaseException* c_1 = exception_late_parts::c;
-        str tmp_2 = py::exception_own_repr_or_none(c_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(120);
+        str tmp_2 = py::exception_own_repr_or_none(c_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(119);
         BaseException* c_2 = exception_late_parts::c;
         Optional<str> value_1;
         if (c_2 != none) {
@@ -471,7 +471,7 @@ void snk_h_top()
         py::print(
                 py::line_arg(shown_3), tmp_1, tmp_2, exception_late_parts::union_text_(value_1),
                         exception_late_parts::union_text_(value_2));
-                SNK_DROP(shown_3, tmp_1, tmp_2, value_1, value_2); SNK_CHECK_GC(124);
+                SNK_DROP(shown_3, tmp_1, tmp_2, value_1, value_2); SNK_CHECK_GC(119);
         py::exception_set_value(e, -1,
                 py::box(tuple_of<Any>{py::box(str("other")), py::box(Int(2))}));  SNK_GC();
         // L127: print(e, shown(e.args))

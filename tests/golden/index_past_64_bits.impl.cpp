@@ -163,7 +163,7 @@ void go(Int k)
                 py::line_arg(tmp_2), snk_u_2, snk_u_3, snk_u_4, snk_u_5,
                 py::line_arg(tmp_3), snk_u_6, snk_u_7,
                 py::line_arg(tmp_4),
-                py::line_arg(tmp_5));  SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(70);
+                py::line_arg(tmp_5));  SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(58);
     } SNK_EXCEPT_OF(Exception, (IndexError, OverflowError, ValueError), e) {
         // L73: print("slice", type(e).__name__, e)
         str print_arg1_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1_3); SNK_GC();
@@ -198,7 +198,7 @@ void go(Int k)
         Int snk_u_9 = s.find("a", -k, k);  SNK_KEEP(snk_u_9); SNK_GC();
         Int tmp_6 = s.index("c", 0, k);  SNK_KEEP(tmp_6); SNK_CHECK_GC(84);
         py::print(snk_u_8, snk_u_9,
-                py::line_arg(tmp_6));  SNK_CHECK_GC(84);
+                py::line_arg(tmp_6));  SNK_CHECK_GC(83);
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L87: print("find", type(e).__name__, e)
         str print_arg1_6 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1_6); SNK_GC();

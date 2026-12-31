@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: weighed and not taken: ahead of time, MIR is made from the HIR** (decided by the owner, 2026-12-30; section 11 and [ir-layers.md](ir-layers.md)). What holds of this page is 5.1, the JIT's record, 6.3, the ledger, and the measurements. **Built** (2026-12-31): the record in the VM and what writes and reads it, P0 and P1 of 5.1 (5.2 says how, and what P2 would gain); nothing else. What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
+**Status: weighed and not taken: ahead of time, MIR is made from the HIR** (decided by the owner, 2026-12-30; section 11 and [ir-layers.md](ir-layers.md)). What holds of this page is 5.1, the JIT's record, 6.3, the ledger, and the measurements. **Built** (2026-12-31): the record in the VM and what writes and reads it, P0 and P1 of 5.1 (5.2 says how); nothing else. **P2 is not taken in 0.5** (decided by the owner, 2026-12-31, after 5.3's measurements). What is not named there is **[Proposed]**, `FIX` (B5) and where the facts are kept (B7) too. What the owner asked for: 「AOTもバイトコードをけいゆできるようにバイトコードを設計して」, a bytecode designed so that ahead of time can go through it as well.
 He added: 「型情報は外部からプロファイルとしてわたすでもよい」, the types may also come from outside, as a profile (section 5). And, as a requirement: 「バイトコードからのAOTで必要な情報が失われないようにして」, no information that ahead of time needs is to be lost on the way through bytecode (section 6). And: 「jitのプロファイルをaotでも使えるようにしたい」, what the JIT records is to serve ahead of time as well (5.1).
 The route to C++ from the HIR stays; this is about the route through MIR, for 0.6 or later. Sections 9 and 11 name proposed texts on other pages that this changes; they are not edited here.
 
@@ -319,13 +319,13 @@ For **MIR** two things stay: the counts go along as hints of blocks, and an imag
 - **The build says how much was used**: "412 of 430 functions, 96% of the calls", and warns below half. An old profile is slow in silence otherwise.
 - **A build stays repeatable**: the profile is an input like a source file, its digest is in the build cache's key, and its text is sorted, so that it can be kept beside the source and compared. A build never takes one that it was not given.
 
-**When.** Decided by the owner (2026-12-30): 「記録と書き出しは 0.5、C++ は測ってから決める」, P0 and P1 in 0.5, P2 after a measurement. It waits for no full image, and is the same whichever way leads to MIR:
+**When.** Decided by the owner (2026-12-30): 「記録と書き出しは 0.5、C++ は測ってから決める」, P0 and P1 in 0.5, P2 after a measurement. After it (2026-12-31): 「推奨どおりで」, P2 is left out of 0.5. It waits for no full image, and is the same whichever way leads to MIR:
 
 | | step | when | goes on if |
 |---|---|---|---|
 | P0 | **the record in the VM** (jit.md 9.9, step 1), with ints' sizes and "more than four". **Built** (5.2) | 0.5 | the JIT and the interpreter are not slower by section 7's rule, with recording off and on |
 | P1 | **writing it out**, the table of places, the reader that makes the profile. **Built** (5.2) | 0.5, after P0 | two runs of a program give the same text but for counts; over the corpora every recorded `pc` has one place, or is named as the compiler's own; the freed code's cells are there |
-| P2 | **the route to C++ reads it**, in the HIR (5.3 has what was measured): first the order and choice of classes and the loops' kinds, then versions of functions | **decided once its gain is measured with P1's records**; the build that SPEC.md 10 has decided | the programs without hints of are-we-fast-yet, with and without a profile, beside their typed copies; **the same output with a right, an old, a shuffled and an empty profile**; growth of the program's size |
+| P2 | **the route to C++ reads it**, in the HIR (5.3 has what was measured): first the order and choice of classes and the loops' kinds, then versions of functions | **not in 0.5** (the owner, 2026-12-31, after 5.3); if it is taken up again: the build that SPEC.md 10 has decided | the programs without hints of are-we-fast-yet, with and without a profile, beside their typed copies; **the same output with a right, an old, a shuffled and an empty profile**; growth of the program's size |
 | P3 | **MIR has it too**: from the HIR at once, by the full image if there is one | with ahead of time by MIR, no work of its own but the counts | the ledger (6.3) has what the profile gave, by both routes |
 | P4 | raw records on MIR, for images without source; the JIT starts warm | with step 6; after the optimising JIT | |
 
@@ -422,8 +422,36 @@ The guess was never wrong. Where there is none, the class is of a module that th
 | DeltaBlue, 6000: 8 calls of `stronger`, `weaker`, `weakest`, the looks before them, and 4 places in the methods | 49.7 | 46.6 | 1.07 |
 | Havlak, 1: `custom_hash` | 629 | 648 | 0.97, within the noise (629 to 719) |
 
-**So the first part of P2, the order and choice of classes, gains little on these programs**: what a profile knows of classes the compiler mostly knows already. What it does not know is **which function a value is** (`run_task` of Richards calls one of four; `for_each` of DeltaBlue and Havlak more than four, so a test at the place does not help there but in a version for each caller), and that is the part of P2 not measured here, as are versions of functions. Not looked at: programs that load modules, and larger ones, where a name has more classes than `known_classes.ml` asks for (3, or 6 for a method).
-**Not weighed**: whether P2 is built. That is the owner's.
+**So the first part of P2, the order and choice of classes, gains little on these programs**: what a profile knows of classes the compiler mostly knows already.
+
+**The other two gains**, measured the same way (4a2f323a9, the fastest iteration of 4 to 14 processes in turns, the outputs compared). The same source built twice differs by up to 5% here, so only what is above that says something.
+
+*The function that a function value is*, by hand in the C++: `run_task` of Richards tests for the four functions that came and calls them directly. `for_each` (and `has_some` of Havlak) is made once for each caller, which calls its closure directly.
+
+| ms | as it is | direct calls | |
+|---|---:|---:|---|
+| DeltaBlue, 6000: 6 callers of `for_each` | 47.9 | 42.0 | **1.14**; 1.05 to 1.12 by the medians |
+| Havlak, 1: 9 callers of `for_each`, 2 of `has_some` | 632 | 594 | 1.06, 1.03 by the medians: within the noise |
+| Richards, 10: one of four | 14.2 | 14.5 | 0.98, within the noise |
+
+*Functions in two versions*, by the source: each function that ran 1,000 times or more and met one class for a parameter, where inference has `Any` or a wider class, has its body twice, the first behind `isinstance` of these parameters. What inference finds for the rest of the program stayed the same.
+
+| ms | as it is | two versions | | the typed copy of the program |
+|---|---:|---:|---|---:|
+| Richards, 10: 4 closures | 14.3 | 12.9 | **1.10** | 1.09 |
+| DeltaBlue, 6000: 5 functions | 47.7 | 47.2 | 1.01 | none |
+| Havlak, 1: 7 functions | 615 | 622 | 0.99 | 1.40 |
+| CD, 100: 11 functions | 53.9 | 55.3 | 0.97 | 2.29 |
+
+Json has no such function. The modules' object files grow by 2 to 5%. The compiler already writes such a version for some functions ("the quick way" in the C++, with its own guess of the class: `compare_to` of CD), which is one reason why a second one adds little. Not in it: three functions of CD, `_Vector2D.plus` among them, whose second body made inference lose types elsewhere, and parameters whose class the module cannot name (`_Sym`, `_BasicBlock` in `som`).
+
+- **What makes the typed copies faster is not the parameters.** What is left are the types of results, fields and items, which neither gain gives; how much each of them is worth was not measured. With the general body replaced by a `raise`, so that results may have a type too, CD stays at 0.97, Havlak at 1.03, and Richards comes to 1.15.
+- **A profile is not the whole truth**: with that `raise`, DeltaBlue ended with the TypeError, since `add_constraint` meets a class that the record, a sample, did not see. The general way behind a test must stay.
+- **A few hints from a profile, written into a source, can make it slower**: inference then found less of the rest of the module. Richards with the profile's parameters as hints took 155 ms in place of 15.6.
+
+Not looked at: programs that load modules, and larger ones, where a name has more classes than `known_classes.ml` asks for (3, or 6 for a method).
+**In short**: each of the two gains is there in one program of those tried (1.14 and 1.10), and within the noise in the others.
+**Decided** by the owner (2026-12-31), on the recommendation made with these figures: P2 is not built in 0.5. What to look at next, if anything, is the types of results, fields and items.
 
 ### Compared
 
@@ -712,7 +740,7 @@ would not have been needed.
 | | why |
 |---|---|
 | **the table of instructions and natives with types and effects** (4.4; step 0) | the JIT's front end has 4 natives by hand and `verify.cpp` 224 of 585; the HIR's built-ins need the same signatures for MIR |
-| **the JIT's record**: P0, P1, and P2 after its measurement (5.1) | the owner's requirement; the HIR's way makes it simpler |
+| **the JIT's record**: P0 and P1; P2 was measured and is not in 0.5 (5.1, 5.3) | the owner's requirement; the HIR's way makes it simpler |
 | **`self`'s type** in a generated `__init__`; `for` over bytes without a list | the JIT and the VM gain |
 | **the ledger** (6.3) | C++ and MIR from the HIR ask the same analyses, so it is a cheap test that MIR's front end asks for all of them |
 | calls taken in (6.5) | apart from all this |
@@ -736,7 +764,7 @@ would not have been needed.
 
 ## 10. Steps, and what each has to show
 
-These are the steps of the way through bytecode. If 9.1 is followed, step 0 is left of them, and P0 to P2 of 5.1.
+These are the steps of the way through bytecode. If 9.1 is followed, step 0 is left of them, and P0 and P1 of 5.1.
 
 The profile has steps of its own, P0 to P4 in 5.1, which wait for none of these but P3. Each is useful if the next is never taken. Step 0 serves the JIT and the VM's check by itself.
 
@@ -765,7 +793,7 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work.
 
 - **B9. Ahead of time, MIR is made from the HIR**, by the measure of 9.1 and with the layers of [ir-layers.md](ir-layers.md) (I1, L2): from H2, by way of a flat form in the compiler's memory. The VM and the JIT start from the VM's image, as now.
 - **No rich bytecode as a file** (I4 there), so none of A, B and C of 6.4 is built (B8). What was good in C, one form and one generator, is the flat form.
-- **The JIT's record serves ahead of time too**, C++ included (5.1): P0 and P1 in 0.5, P2 once its gain is measured.
+- **The JIT's record serves ahead of time too**, C++ included (5.1): P0 and P1 in 0.5; P2 was measured and is not in 0.5 (5.3).
 - **No information is lost** (section 6). It is met by facts that are handed over in memory; the ledger of 6.3 is its test.
 
 **What was decided first and has no object any more**: B1, bytecode as the one way into MIR, is replaced by B9. B2 (claims with a check), B3 (every image is checked), B4 (no promise for old images, where it was about ahead of time) and B7 (where the facts stand) were about compiling images. They count again if images without source are ever to be compiled.

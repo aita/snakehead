@@ -34,7 +34,7 @@ str text(Int n, str letters)
     SNK_DEF("text", 12, str);
 
     // L13: return "".join(letters[r.randrange(len(letters))] for _ in range(n))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Int ZuZu13_18_from_1 = Int(0);
     Int ZuZu13_18_to_1 = n;
     std::int64_t ZuZu13_18_a_1 = 0;
@@ -169,7 +169,7 @@ void note(Any value)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(value));
             SNK_KEEP(tmp_1); SNK_DROP(value); SNK_CHECK(32);
     {
-        auto held = tmp_1.chars();  SNK_GC_WITH(held);
+        auto held = tmp_1.each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(32);
             // L33: total = (total * 131 + ord(c)) % 1000000007
             Int tmp_2 = std_difflib_random::total * 131;
@@ -237,7 +237,7 @@ void snk_h_top()
                     (Any) a_10, (list<Any>) comp_5,
                     (::snk::difflib::unified_diff*) unified_diff_1));
 
-    ::snk::difflib::snk_h_init();
+    ::snk::difflib::snk_h_init();  SNK_CHECK(5);
     ::snk::random::snk_h_init();  SNK_CHECK(6);
     std_difflib_random::s = py::stored_global<Any>(py::dyn::unbound());
     std_difflib_random::snk_h_set_s = false;
@@ -334,7 +334,7 @@ void snk_h_top()
             list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             str a_7 = std_difflib_random::a;  SNK_KEEP(a_7); SNK_DROP(a);
             {
-                auto held = a_7.chars();
+                auto held = a_7.each_char();
                 for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(42);
                     Int tmp_4 = py::ord(c);  SNK_CHECK(42);
                     comp.append(py::box(tmp_4));  SNK_CHECK(42);
@@ -344,7 +344,7 @@ void snk_h_top()
             list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             str b_5 = std_difflib_random::b;  SNK_KEEP(b_5);
             {
-                auto held_2 = b_5.chars();
+                auto held_2 = b_5.each_char();
                 for (str c_2 : held_2) {  SNK_GC_WITH(held_2, c_2); SNK_POLL(42);
                     Int tmp_5 = py::ord(c_2);  SNK_CHECK(42);
                     comp_2.append(py::box(tmp_5));  SNK_CHECK(42);
@@ -390,7 +390,7 @@ void snk_h_top()
             bool auto_1 = std_difflib_random::auto_;
             ::snk::difflib::SequenceMatcher* sequencematcher_6 =
                     py::init_rooted(py::make<::snk::difflib::SequenceMatcher>(), isjunk_4, a_9, b_6,
-                    auto_1);  SNK_KEEP(sequencematcher_6); SNK_CHECK(49);
+                    auto_1);  SNK_KEEP(sequencematcher_6); SNK_CHECK(46);
             std_difflib_random::s = py::stored_global<Any>(py::box(sequencematcher_6));
             std_difflib_random::snk_h_set_s = true;
             // L52: print(sorted(s.bpopular), len(s.b2j), look(s)[3:])

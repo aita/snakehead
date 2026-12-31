@@ -124,7 +124,7 @@ void main()
     Any held20_6 = py::dyn::run(py::dyn::Op(49), "list", {d});
             SNK_KEEP(held20_6); SNK_CHECK_GC(20);
     py::print_in_turn(held20, held20_2, held20_3, held20_4, held20_5, held20_6);  SNK_CHECK_GC(20);
-    list<Int> log;  SNK_KEEP(log);
+    list<Int> log = list<Int>::to_fill();  SNK_KEEP(log);
     // L22: u = tee(counted(log), 3)
     Any iterable = py::dyn::from_iterator(py::make<dynamic_tee_again::counted>(log));
             SNK_KEEP(iterable); SNK_GC();

@@ -227,7 +227,7 @@ void snk_h_top()
     //          print(k, v + 1)
     Any tmp_39 = py::dyn::callmethod(site_items_2, dynamic_tables_held::d, {});
             SNK_KEEP(tmp_39); SNK_CHECK(37);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_39);  SNK_KEEP(loop_1); SNK_CHECK_GC(37);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_39);  SNK_KEEP(loop_1); SNK_CHECK_GC(37);
     while (loop_1.next(item37_4)) {  SNK_KEEP(item37_4); SNK_GC_POLL(37);
         // L37: for k, v in d.items():
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item37_4, 2));

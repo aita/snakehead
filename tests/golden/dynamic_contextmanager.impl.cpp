@@ -357,13 +357,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_13{"__exit__"};
     static constinit const py::dyn::Site site_exit_14{"__exit__"};
     static constinit const py::dyn::Site site_exit_15{"__exit__"};
-            SNK_ROOTS((py::stack<::snk::contextlib::suppress>) suppress_obj, (Any) tmp_1,
-                    (Any) contextmanager_1, (Any) _dyn_with_mgr_10_5, (Any) _dyn_with_got_10_5,
-                    (Any) tmp_2, (Any) _dyn_with_mgr_11_5, (Any) _dyn_with_got_11_5, (Any) tmp_5,
-                    (Any) _dyn_with_mgr_13_9, (Any) tmp_8, (R*) r_1, (Any) _dyn_with_mgr_21_5,
-                    (Any) _dyn_with_got_21_5, (Any) q_1, (Any) tmp_11, (Any) tmp_13, (Any) tmp_16,
-                    (Any) _dyn_with_mgr_27_5, (Any) tmp_18, (Any) tmp_21);
-    py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
+            SNK_ROOTS((Any) tmp_1, (Any) contextmanager_1, (Any) _dyn_with_mgr_10_5,
+                    (Any) _dyn_with_got_10_5, (Any) tmp_2, (Any) _dyn_with_mgr_11_5,
+                    (Any) _dyn_with_got_11_5, (Any) tmp_5, (Any) _dyn_with_mgr_13_9, (Any) tmp_8,
+                    (R*) r_1, (Any) _dyn_with_mgr_21_5, (Any) _dyn_with_got_21_5, (Any) q_1,
+                    (Any) tmp_11, (Any) tmp_13, (Any) tmp_16, (Any) _dyn_with_mgr_27_5,
+                    (Any) tmp_18, (Any) tmp_21);
     ::snk::_dyn_contextlib::snk_h_init();
     dynamic_contextmanager::l = py::stored_global<Any>(py::dyn::unbound());
     dynamic_contextmanager::y = py::stored_global<Any>(py::dyn::unbound());
@@ -577,16 +576,12 @@ void snk_h_top()
                     SNK_CHECK_GC(27);
         }
     } SNK_END_GUARD  SNK_DROP(_dyn_with_mgr_27_5); SNK_PASS();
-    {
-        auto&& held = py::init(suppress_obj.make(),
-                tuple_of<const py::Descriptor*>{&KeyError::descriptor});  SNK_GC();
-        SNK_WITH(held, 28, void) {
-            // L28: {}["a"]
-            Any tmp_21 = py::dyn::empty_dict();  SNK_KEEP(tmp_21); SNK_CHECK(28);
-            py::dyn::getitem(tmp_21, py::box(str("a")));  SNK_DROP(tmp_21); SNK_CHECK_GC(28);
-        } SNK_END_WITH
-    }
-            SNK_PASS();
+    SNK_TRY {
+        // L28: {}["a"]
+        Any tmp_21 = py::dyn::empty_dict();  SNK_KEEP(tmp_21); SNK_CHECK(28);
+        py::dyn::getitem(tmp_21, py::box(str("a")));  SNK_DROP(tmp_21); SNK_CHECK_GC(28);
+    } SNK_EXCEPT(KeyError) {
+    } SNK_END_TRY
 }
 
 // The module's initialisation (dynamic_contextmanager.py's top): it runs once, at the first import

@@ -411,7 +411,7 @@ SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, Int scale)
 // L50: class Listed(Tag):
 Tag* Listed::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0)
 {
-    SNK_LIB_DEF(Tag*);
+    SNK_LIB_FRAME(Tag*);
 
     if (maker_arg0.index() == 0) {
         // L50: class Listed(Tag):
@@ -443,7 +443,7 @@ Tag* Listed::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0
 Tag* Listed::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> maker_arg0,
         Animal* maker_arg1)
 {
-    SNK_LIB_DEF(Tag*);
+    SNK_LIB_FRAME(Tag*);
 
     if (maker_arg0.index() == 0) {
         // L50: class Listed(Tag):
@@ -475,7 +475,7 @@ Tag* Listed::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> mak
 Tag* Listed::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0,
         Animal* maker_arg1, Int maker_arg2)
 {
-    SNK_LIB_DEF(Tag*);
+    SNK_LIB_FRAME(Tag*);
 
     if (maker_arg0.index() == 0) {
         // L50: class Listed(Tag):

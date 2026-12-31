@@ -599,7 +599,7 @@ Clang 18, a Linux container of 4 processors; **one run a number, and the machine
 - **The headers, 180 times.** The sources read 271 MB of generated headers between them, and instantiated what these use. They are precompiled once
   (`Build.program_pch`), with `-fpch-instantiate-templates`: compiling took 1,176 s for 1,675. It gained nothing at first: an empty `bytes`, `str` or
   `list` was no constant, so each `inline` variable of a header had an initialiser that every source which read the header made again. They are `constexpr` now.
-- **The debug information was three quarters of the bitcode.** With the lines alone (`--debug=lines`, the default of a large release build):
+- **The debug information was three quarters of the bitcode.** With the lines alone (`--debug=lines`, the default of a release build):
   997 s for 1,176, and the link 566 s for 923. What an error's report reads is the same.
 - **LLVM checked its own work in the link** (`--disable-verify` now): 1,103 s to 923, with the constants above.
 - **The front end searched lists** whose length is the program's: private names, the instances of a generic class, function values by type, closures by the function

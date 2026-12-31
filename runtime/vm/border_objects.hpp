@@ -18,7 +18,7 @@ std::size_t set_size();
 
 // A dict's table as both sides have it (dict.hpp, HashedTable): the index and the counts are the same
 struct DictParts {
-    detail::HeapVec<std::int64_t>* index;   // taken
+    detail::HeapVec<std::uint32_t>* index;   // taken
     std::int64_t used, spent;
     std::size_t front;
     std::uint32_t changes;
@@ -38,6 +38,9 @@ bool is_frozenset(const Any& a);
 struct Hooks {
     bool (*get)(const Any& v, std::string_view name, Any& out) = nullptr;
     bool (*set)(const Any& v, std::string_view name, const Any& x) = nullptr;
+    const Object* (*behind)(const Object* of) = nullptr;   // the list that a FieldList's `of` stands for, where that is the VM's (typed_over)
+    bool (*of_class)(const Descriptor* d, std::string_view name, Any& out) = nullptr;   // C.name, C a class of the VM's
+    bool (*set_of_class)(const Descriptor* d, std::string_view name, const Any& x) = nullptr;
 };
 extern Hooks hooks;
 

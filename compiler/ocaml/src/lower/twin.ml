@@ -588,6 +588,14 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
   | Call (Method m, o :: args, _) -> eval st env o (fun env o -> each st env args (fun env args -> typed_call st env m o args k))
   | Call (Super m, o :: args, _) -> eval st env o (fun env o -> each st env args (fun env args -> call st env m o args k))
   | Call (Builtin b, args, _) -> builtin st env x b args k
+  (* a call whose function is in its place already (Opt.Inline): its statements, whose end gives the value *)
+  | Comp (b, v) when taken_in v ->
+    if env.nested >= most_nested then raise No;
+    st.worth <- true;
+    let done_ e = match List.assoc_opt v.vid e.vars with
+      | Some value -> k { e with nested = env.nested; next = env.next } value
+      | None -> raise No in
+    run st { env with nested = env.nested + 1; next = Some done_ } b
   | _ -> raise No
 
 (* A parameter or another local as it is *)
@@ -1216,6 +1224,7 @@ let rec weight (x : expr) =
       let op = List.hd (String.split_on_char ':' spec) in
       if List.mem op binops || List.mem op [ "callmethod"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "neg"; "abs"; "getitem" ] then 1 else 0
     | Call ((Method _ | Super _ | Func _ | Ctor _), _, _) -> 1
+    | Comp (b, v) when taken_in v -> List.fold_left (fun n y -> n + weight y) 1 (own_exprs b)
     | _ -> 0 in
   List.fold_left (fun n y -> n + weight y) own (children x)
 

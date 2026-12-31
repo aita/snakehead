@@ -31,7 +31,7 @@ SNK_SMALL void Selfish::init_()
     SNK_DEF("__init__", 7, void);  SNK_ROOTS(this);
 
     ::snk::threading::Thread::init_(nullptr, Optional<str>{py::nothing}, "");  SNK_CHECK_GC(8);
-    py::store(this, this->said, py::stored<list<str>>(this, list<str>()));  SNK_GC();
+    py::store(this, this->said, py::stored<list<str>>(this, list<str>::to_fill()));
 }
 
 // L11: def run(self) -> None:

@@ -95,7 +95,7 @@ void main()
                 SNK_KEEP(made_40_98_); SNK_CHECK_GC(40);
         if (made_40_98_ != none) {
             ::snk::_snakehead_log::_deliver(*made_40_98_, "dynamic_log_enums", 20, "enums",
-                    "dynamic_log_enums.py", 40, "main");
+                    "dynamic_log_enums.py", 40, "main");  SNK_CHECK(40);
         }
                 SNK_DROP(made_40_98_);
     }
@@ -130,7 +130,7 @@ void main()
                 "main", xs_41_89_, d_41_89_, t_41_89_);  SNK_KEEP(made_41_89_); SNK_CHECK_GC(41);
         if (made_41_89_ != none) {
             ::snk::_snakehead_log::_deliver(*made_41_89_, "dynamic_log_enums", 20, "held",
-                    "dynamic_log_enums.py", 41, "main");
+                    "dynamic_log_enums.py", 41, "main");  SNK_CHECK(41);
         }
                 SNK_DROP(made_41_89_);
     }

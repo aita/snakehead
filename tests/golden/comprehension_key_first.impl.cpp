@@ -48,7 +48,7 @@ void snk_h_top()
 
             Int say_1 = comprehension_key_first::say(1, k);  SNK_CHECK(10);
 
-            list<Int> comp_2;
+            list<Int> comp_2 = list<Int>::to_fill();
 
             Int i_from_1 = Int(0);
             Int i_to_1 = k;
@@ -125,7 +125,7 @@ void snk_h_top()
     {
         auto held_3 = list<Int>{2};
         for (Int k_3 : held_3) {  SNK_GC_WITH(comp_5, held_3, k_3); SNK_POLL(12);
-            list<Int> comp_6;
+            list<Int> comp_6 = list<Int>::to_fill();
             Int i_from_1_3 = Int(0);
             Int i_to_1_3 = k_3;
             std::int64_t i_a_1_3 = 0;
@@ -160,7 +160,7 @@ void snk_h_top()
     {
         auto held_4 = list<Int>{1};
         for (Int k_4 : held_4) {  SNK_GC_WITH(comp_7, held_4, k_4); SNK_POLL(13);
-            list<Int> comp_8;
+            list<Int> comp_8 = list<Int>::to_fill();
             Int i_from_1_4 = Int(0);
             Int i_to_1_4 = k_4;
             std::int64_t i_a_1_4 = 0;
@@ -198,7 +198,7 @@ void snk_h_top()
             for (Int k_5 : held_5) {  SNK_GC_WITH(comp_9, held_5, k_5); SNK_POLL(15);
                 Int floordiv_1{};
                 SNK_REQUIRE(py::floordiv(Int(1), k_5, floordiv_1), 15);
-                list<Int> comp_10;
+                list<Int> comp_10 = list<Int>::to_fill();
                 for (std::int64_t i_5 = 0; i_5 < 2; ) {
                             SNK_GC_WITH(comp_9, held_5, floordiv_1, comp_10); SNK_POLL(15);
                     const std::int64_t i_end_1_5 = py::range_block_end(i_5, 2, 1);

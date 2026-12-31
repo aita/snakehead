@@ -97,7 +97,7 @@ list<Int> lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 22, list<Int>);
 
     // L22: [v for e in d for v in e]
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (list<Int> e : d) {  SNK_GC_WITH(comp, e); SNK_POLL(22);
         for (Int v : e) {  SNK_GC_WITH(comp, e, v); SNK_POLL(22);
             comp.append(v);
@@ -165,7 +165,7 @@ list<Int> g_closure_4::operator()()
 {
     SNK_DEF("g", 36, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t e = 0; e < 2; ) {  SNK_GC_WITH(comp); SNK_POLL(37);
         const std::int64_t e_end_1 = py::range_block_end(e, 2, 1);
         for (; e < e_end_1; e++) {  SNK_GC_WITH(comp);
@@ -229,7 +229,7 @@ Int k(list<list<Int>> d)
         }
     }
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(42);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(42);
     }
     return py::own::add<1>(tmp_1, max_of_comp);
 }
@@ -383,7 +383,7 @@ list<Int> lambda_closure_9::operator()()
     SNK_DEF("<lambda>", 71, list<Int>);
 
     // L71: [v for e in d for w in e for v in [w, w]]
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     for (list<Int> e : d) {  SNK_GC_WITH(comp, e); SNK_POLL(71);
 

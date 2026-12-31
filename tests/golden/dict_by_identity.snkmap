@@ -7,31 +7,31 @@ file dict_by_identity.impl.cpp dict_by_identity.py
 30 5 self.n = n
 34 12 def fill(d: dict[Node, int], n: int) -> list[Node]:
 38 13 ns: list[Node] = [Leaf(i) if i % 3 == 0 else Node(i) for i in range(n)]
-65 14 for x in ns:
-66 15 d[x] = x.n
-68 16 return ns
-f 35 69 12 fill
-72 19 d: dict[Node, int] = {}
-83 20 kept = fill(d, 900)
-85 21 for i in range(0, 900, 2):
-89 22 del d[kept[i]]
-95 23 print(len(d), sum(d.values()), [k.n for k in d][:5], kept[0] in d, kept[1] in d)
-114 24 kept = kept[1::2]
-117 25 for _ in range(20):   # (cells of the ones let go are used again)
-122 26 more: dict[Node, int] = {}
-125 27 fill(more, 150)
-128 28 assert all(k not in d for k in more)
-144 29 print(all(d[k] == k.n for k in kept), d.get(Node(1)), d.pop(kept[0]), d.pop(Node(3), -1))
-165 30 e = dict(d)
-168 31 e.update({kept[5]: -5, kept[0]: 0})
-173 32 print(e == d, len(e), e[kept[5]], list(e)[-1] is kept[0], (d | e)[kept[0]])
-192 33 seen = {kept[1], kept[2], kept[1]}
-199 34 print(len(seen), kept[2] in seen, kept[4] in seen)
-209 35 print({k: k.n for k in kept[:4]}.popitem()[1], id(kept[1]) == id(kept[1]), id(kept[1]) != id(kept[2]), id(kept[1]) > 0)
-235 36 try:
-237 37 d[Node(9)]
-l 236 240
-241 39 print(type(err).__name__, len(err.args))
-l 241 243
-f 73 244 1 <module>
-248 19 d: dict[Node, int] = {}
+66 14 for x in ns:
+67 15 d[x] = x.n
+69 16 return ns
+f 35 70 12 fill
+73 19 d: dict[Node, int] = {}
+84 20 kept = fill(d, 900)
+86 21 for i in range(0, 900, 2):
+90 22 del d[kept[i]]
+96 23 print(len(d), sum(d.values()), [k.n for k in d][:5], kept[0] in d, kept[1] in d)
+115 24 kept = kept[1::2]
+118 25 for _ in range(20):   # (cells of the ones let go are used again)
+123 26 more: dict[Node, int] = {}
+126 27 fill(more, 150)
+129 28 assert all(k not in d for k in more)
+145 29 print(all(d[k] == k.n for k in kept), d.get(Node(1)), d.pop(kept[0]), d.pop(Node(3), -1))
+166 30 e = dict(d)
+169 31 e.update({kept[5]: -5, kept[0]: 0})
+174 32 print(e == d, len(e), e[kept[5]], list(e)[-1] is kept[0], (d | e)[kept[0]])
+193 33 seen = {kept[1], kept[2], kept[1]}
+200 34 print(len(seen), kept[2] in seen, kept[4] in seen)
+210 35 print({k: k.n for k in kept[:4]}.popitem()[1], id(kept[1]) == id(kept[1]), id(kept[1]) != id(kept[2]), id(kept[1]) > 0)
+236 36 try:
+238 37 d[Node(9)]
+l 237 241
+242 39 print(type(err).__name__, len(err.args))
+l 242 244
+f 74 245 1 <module>
+249 19 d: dict[Node, int] = {}

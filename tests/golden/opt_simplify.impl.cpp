@@ -305,14 +305,14 @@ void main()
     Int jumps_3 = opt_simplify::jumps(list<Int>{4, 5});  SNK_CHECK(106);
     py::print(jumps_1, jumps_2, jumps_3);  SNK_CHECK_GC(106);
     // L107: print(list(nothing()), list(one()), nested()(4))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     opt_simplify::nothing* nothing_1 = py::make<opt_simplify::nothing>();  SNK_KEEP(nothing_1);
     while (nothing_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(107);
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(nothing_1); SNK_CHECK(107);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     opt_simplify::one* one_1 = py::make<opt_simplify::one>();  SNK_KEEP(one_1);
     while (one_1->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(107);
@@ -326,7 +326,7 @@ void main()
     }
     // L110: print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
     list<Int> comp_3 = py::range_list(0, 5, 1);  SNK_GC_WITH(comp_3);
-    list<Int> comp_4;
+    list<Int> comp_4 = list<Int>::to_fill();
     for (std::int64_t x = 0; x < 5; x++) {
         if (x > 2) {  SNK_GC_WITH(comp_3, comp_4);
             comp_4.append(py::small(x));

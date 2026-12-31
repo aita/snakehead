@@ -30,7 +30,7 @@ list<Int> squares(Int n)
 {
     SNK_DEF("squares", 8, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L9: [i * i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -62,7 +62,7 @@ list<Int> evens_of(list<Int> xs)
 {
     SNK_DEF("evens_of", 12, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (Int x : xs) {  SNK_POLL(13);
         if (static_cast<std::int64_t>(x.low_bits() & 1ULL) == 0) {  SNK_GC_WITH(xs, comp, x);
             comp.append(x);
@@ -77,7 +77,7 @@ list<Int> flags(Int bits)
 {
     SNK_DEF("flags", 17, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 8; i++) {  SNK_GC_WITH(bits, comp);
         comp.append((bits & py::small(py::lshift64(1, i))) != 0 ? Int(1) : Int(0));
     }
@@ -130,14 +130,14 @@ void main()
     list<Int> flags_1 = operators::flags(177);  SNK_CHECK(37);
     py::print(squares_1, evens_of_1, flags_1);  SNK_DROP(evens_of_1, squares_1); SNK_CHECK_GC(37);
     list<str> words{"apple", "fig", "banana"};  SNK_KEEP(words);
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (str w : words) {  SNK_POLL(39);
         if (py::len(w) > 3) {  SNK_GC_WITH(comp, w);
             comp.append(py::len(w));
         }
     }
     list<Int> lengths = comp;  SNK_KEEP(lengths);
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(comp_2); SNK_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp_2);
@@ -151,7 +151,7 @@ void main()
     }
     list<Int> pairs = comp_2;  SNK_KEEP(pairs);
     dict<str, Int> ages = dict<str, Int>{{"ann", 31}, {"bob", 42}};  SNK_KEEP(ages);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     // L42: [k + "=" + str(v) for k, v in ages.items()]
     {
         auto&& held = ages.items();  SNK_KEEP(held); SNK_GC();
@@ -163,11 +163,11 @@ void main()
         }
     }
     list<str> names = comp_3;  SNK_DROP(comp_3);
-    list<list<Int>> comp_4;
+    list<list<Int>> comp_4 = list<list<Int>>::to_fill();
     for (std::int64_t r = 0; r < 2; ) {  SNK_GC_WITH(names, comp_4); SNK_POLL(43);
         const std::int64_t r_end_1 = py::range_block_end(r, 2, 1);
         for (; r < r_end_1; r++) {  SNK_GC_WITH(names, comp_4);
-            list<Int> comp_5;
+            list<Int> comp_5 = list<Int>::to_fill();
             for (std::int64_t c = 0; c < 3; c++) {  SNK_GC_WITH(names, comp_4, comp_5);
                 comp_5.append(py::small(r * 3 + c));
             }
@@ -175,7 +175,7 @@ void main()
         }
     }
     list<list<Int>> grid = comp_4;
-    list<double> comp_6;
+    list<double> comp_6 = list<double>::to_fill();
     {
         auto held_3 = list<Int>{1, 2, 3};
         for (Int n : held_3) {  SNK_GC_WITH(names, grid, comp_6, held_3, n); SNK_POLL(44);
@@ -208,7 +208,7 @@ void main()
         auto held_4 = ages.items();  SNK_GC_WITH(held_4);
         for (auto held_5 : held_4) {  SNK_GC_WITH(held_4, held_5);
             auto& [k_2, v_2] = held_5;  SNK_POLL(48);
-            list<Int> comp_10;
+            list<Int> comp_10 = list<Int>::to_fill();
             for (std::int64_t i_2 = 0; i_2 < 3; i_2++) {  SNK_GC_WITH(held_4, held_5, comp_10);
                 comp_10.append(v_2 * py::small(i_2));
             }

@@ -264,7 +264,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
 {
     SNK_LIB_FRAME(std::pair<list<std::tuple<str, Int, Int, Int>>, Int>);
 
-    list<std::tuple<str, Int, Int, Int>> groups;
+    list<std::tuple<str, Int, Int, Int>> groups = list<std::tuple<str, Int, Int, Int>>::to_fill();
     bool native = true;
     std::int64_t i = 0;
     std::int64_t n = py::len(format).value();
@@ -287,7 +287,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
             count = py::small(tmp_1.value() - tmp_2.value());
             while (i < n && py::text_has("0123456789", format.code_unchecked(i))) {
                 // L273: digit = ord(format[i]) - ord("0")
-                Int tmp_3 = py::ord(format.unchecked(i));  SNK_CHECK(273);
+                Int tmp_3 = py::ord_code(format.code_unchecked(i));  SNK_CHECK(273);
                 Int tmp_4 = py::ord("0");  SNK_CHECK(273);
                 std::int64_t digit = tmp_3.value() - tmp_4.value();
                 if (count >

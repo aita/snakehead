@@ -187,12 +187,12 @@ void snk_h_top()
     Any held20_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_3});
             SNK_KEEP(held20_3); SNK_CHECK_GC(20);
 
-    list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, str>> comp = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp);
 
     std::int64_t count20_124 = 9;
 
     {
-        auto held = str("x").chars();  SNK_GC_WITH(held);
+        auto held = str("x").each_char();  SNK_GC_WITH(held);
 
         for (str counted20_124 : held) {  SNK_GC_WITH(held, counted20_124); SNK_POLL(20);
 

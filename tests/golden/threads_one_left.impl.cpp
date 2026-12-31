@@ -38,12 +38,12 @@ SNK_SMALL void Board::init_()
 {
     SNK_DEF("__init__", 14, void);
 
-    py::store(this, this->items, py::stored<list<Int>>(this, list<Int>()));  SNK_GC_WITH(this);
+    py::store(this, this->items, py::stored<list<Int>>(this, list<Int>::to_fill()));
             SNK_ROOTS(this);
     py::store(this, this->seen, py::stored<dict<Int, Int>>(this, dict<Int, Int>()));  SNK_GC();
     py::store(this, this->names, py::stored<set<Int>>(this, set<Int>()));  SNK_GC();
     py::store(this, this->last, nullptr);
-    py::store(this, this->notes, py::stored<list<Note*>>(this, list<Note*>()));  SNK_GC();
+    py::store(this, this->notes, py::stored<list<Note*>>(this, list<Note*>::to_fill()));
 }
 
 // L25: def change(b: Board, start: int, count: int) -> None:
@@ -188,8 +188,8 @@ void snk_h_top()
             SNK_CHECK(22);
 
     py::store_global(threads_one_left::KEPT,
-            py::stored_global<list<::snk::threading::Thread*>>(list<::snk::threading::Thread*>()));
-            SNK_GC();
+            py::stored_global<list<::snk::threading::Thread*>>(
+            list<::snk::threading::Thread*>::to_fill()));
 
     threads_one_left::main();  SNK_CHECK(78);
 }

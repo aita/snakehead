@@ -16,8 +16,8 @@ class A(bases.Base): heap
   def $own_4_size_A() -> Any: may raise RecursionError; noalloc
 class B(A): heap
   def $own_5_count_A(n: Any, step: Any, more: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate; escapes n, step, more
-  def $own_4_name_A(x: Any) -> Any: may raise ValueError, RecursionError; noalloc
-  def $own_4_name_B(x: Any) -> Any: may raise ValueError, RecursionError; noalloc
+  def $own_4_name_A(x: Any) -> Any: may raise ValueError; noalloc
+  def $own_4_name_B(x: Any) -> Any: may raise ValueError; noalloc
 class C(bases.Base): heap
   def ident(x: Item) -> Item: may raise TypeError, RecursionError; noalloc; escapes self
   def $own_5_ident_C(x: Any) -> Any: may raise RecursionError; noalloc; escapes self
@@ -43,6 +43,6 @@ class X(bases.T): heap
   def $own_5_names_X() -> Any: may raise RecursionError; may allocate
   def off() -> int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, bases.Bad; may allocate
   def $own_3_off_X() -> Any: may raise RecursionError; noalloc
-def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
+def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, bases.Bad, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 cpp-interface de809efebc95fe0435220f20ddb45c89

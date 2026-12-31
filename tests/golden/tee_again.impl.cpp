@@ -220,7 +220,7 @@ void main()
     SNK_REQUIRE(tee_2.item(0, item_4), 27);
     Iterator<str>* d = item_4;  SNK_KEEP(d);
     // L28: print(list(d), next(b), list(a), list(b), list(c), list(d))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* generator_1 = d;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(28);
@@ -228,28 +228,28 @@ void main()
     }
             SNK_DROP(generator_1, elt); SNK_CHECK(28);
     str tmp_4 = py::next_or_stop(b);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     Iterator<str>* generator_2 = a;  SNK_KEEP(generator_2);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(28);
         comp_2.append(elt_2);
     }
             SNK_DROP(generator_2, elt_2); SNK_CHECK(28);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
     Iterator<str>* generator_3 = b;  SNK_KEEP(generator_3);
     while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(28);
         comp_3.append(elt_3);
     }
             SNK_DROP(generator_3, elt_3); SNK_CHECK(28);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt_4;  SNK_KEEP(elt_4);
     Iterator<str>* generator_4 = c;  SNK_KEEP(generator_4);
     while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(28);
         comp_4.append(elt_4);
     }
             SNK_DROP(generator_4, elt_4); SNK_CHECK(28);
-    list<str> comp_5;  SNK_KEEP(comp_5);
+    list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
     str elt_5;  SNK_KEEP(elt_5);
     Iterator<str>* generator_5 = d;  SNK_KEEP(generator_5); SNK_DROP(d);
     while (generator_5->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(28);
@@ -258,7 +258,7 @@ void main()
             SNK_DROP(generator_5, elt_5); SNK_CHECK(28);
     py::print(comp, tmp_4, comp_2, comp_3, comp_4, comp_5);
             SNK_DROP(comp, comp_2, comp_3, comp_4, comp_5, tmp_4); SNK_CHECK_GC(28);
-    list<Int> log;  SNK_KEEP(log);
+    list<Int> log = list<Int>::to_fill();  SNK_KEEP(log);
     tuple_of<Iterator<Int>*> u = ::snk::itertools::tee<Int>(py::make<tee_again::counted>(log), 3);
             SNK_KEEP(u); SNK_CHECK(30);
     // L31: print(next(u[0]), next(u[0]), next(u[1]), log)
@@ -272,7 +272,7 @@ void main()
     py::print(tmp_5, tmp_6, tmp_7, log);  SNK_CHECK_GC(31);
     tuple_of<Iterator<Int>*> v = ::snk::itertools::tee<Int>(u[1], 2);  SNK_KEEP(v); SNK_CHECK(32);
     // L33: print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int elt_6;  SNK_KEEP(elt_6);
     Iterator<Int>* item_7 = nullptr;
     SNK_REQUIRE(v.item(1, item_7), 33);
@@ -281,7 +281,7 @@ void main()
         comp_6.append(elt_6);
     }
             SNK_KEEP(elt_6); SNK_DROP(generator_6); SNK_CHECK(33);
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     Int elt_7;  SNK_KEEP(elt_7);
     Iterator<Int>* item_8 = nullptr;
     SNK_REQUIRE(u.item(2, item_8), 33);
@@ -290,21 +290,21 @@ void main()
         comp_7.append(elt_7);
     }
             SNK_KEEP(elt_7); SNK_DROP(generator_7); SNK_CHECK(33);
-    list<Int> comp_8;  SNK_KEEP(comp_8);
+    list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
     Int elt_8;  SNK_KEEP(elt_8);
     Iterator<Int>* generator_8 = u[1];  SNK_KEEP(generator_8);
     while (generator_8->next(elt_8)) {  SNK_KEEP(elt_8); SNK_GC_POLL(33);
         comp_8.append(elt_8);
     }
             SNK_KEEP(elt_8); SNK_DROP(generator_8); SNK_CHECK(33);
-    list<Int> comp_9;  SNK_KEEP(comp_9);
+    list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
     Int elt_9;  SNK_KEEP(elt_9);
     Iterator<Int>* generator_9 = u[0];  SNK_KEEP(generator_9); SNK_DROP(u);
     while (generator_9->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(33);
         comp_9.append(elt_9);
     }
             SNK_KEEP(elt_9); SNK_DROP(generator_9); SNK_CHECK(33);
-    list<Int> comp_10;  SNK_KEEP(comp_10);
+    list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
     Int elt_10;  SNK_KEEP(elt_10);
     Iterator<Int>* generator_10 = v[0];  SNK_KEEP(generator_10); SNK_DROP(v);
     while (generator_10->next(elt_10)) {  SNK_KEEP(elt_10); SNK_GC_POLL(33);
@@ -322,7 +322,7 @@ void main()
     SNK_REQUIRE(tee_4.item(0, item_9), 34);
     str tmp_8 = py::next_or(item_9, "end");  SNK_CHECK(34); SNK_GC_WITH(tmp_8);
     py::print(snk_u, tmp_8);  SNK_CHECK_GC(34);
-    list<Iterator<Int>*> held;  SNK_KEEP(held);
+    list<Iterator<Int>*> held = list<Iterator<Int>*>::to_fill();  SNK_KEEP(held);
     tuple_of<Iterator<Int>*> w = ::snk::itertools::tee<Int>(py::make<tee_again::again>(held), 2);
             SNK_KEEP(w); SNK_CHECK(36);
     // L37: held.append(w[1])
@@ -330,14 +330,14 @@ void main()
     SNK_REQUIRE(w.item(1, item_10), 37);
     held.append(item_10);  SNK_DROP(held);
     // L38: print(list(w[0]), list(w[1]))
-    list<Int> comp_11;  SNK_KEEP(comp_11);
+    list<Int> comp_11 = list<Int>::to_fill();  SNK_KEEP(comp_11);
     Int elt_11;  SNK_KEEP(elt_11);
     Iterator<Int>* generator_11 = w[0];  SNK_KEEP(generator_11);
     while (generator_11->next(elt_11)) {  SNK_KEEP(elt_11); SNK_GC_POLL(38);
         comp_11.append(elt_11);
     }
             SNK_KEEP(elt_11); SNK_DROP(generator_11); SNK_CHECK(38);
-    list<Int> comp_12;  SNK_KEEP(comp_12);
+    list<Int> comp_12 = list<Int>::to_fill();  SNK_KEEP(comp_12);
     Int elt_12;  SNK_KEEP(elt_12);
     Iterator<Int>* generator_12 = w[1];  SNK_KEEP(generator_12); SNK_DROP(w);
     while (generator_12->next(elt_12)) {  SNK_KEEP(elt_12); SNK_GC_POLL(38);

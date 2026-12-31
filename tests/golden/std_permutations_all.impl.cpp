@@ -49,7 +49,7 @@ void snk_h_top()
             std_permutations_all::n = n_i_1;
 
             std_permutations_all::snk_h_set_n = true;
-            list<Int> comp;
+            list<Int> comp = list<Int>::to_fill();
             // L7: [i * i for i in range(n)]
             Int i_from_1 = Int(0);
             Int n_1 = std_permutations_all::n;
@@ -82,7 +82,7 @@ void snk_h_top()
                     std_permutations_all::r = r_i_1;
                     std_permutations_all::snk_h_set_r = true;
                     // L9: ps = list(itertools.permutations(pool, r))
-                    list<tuple_of<Int>> comp_2;  SNK_KEEP(comp_2);
+                    list<tuple_of<Int>> comp_2 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_2);
                     tuple_of<Int> elt = py::unset<tuple_of<Int>>();  SNK_KEEP(elt);
                     list<Int> pool_1 = std_permutations_all::pool;
                     Iterator<Int>* iterable = py::iter_list(pool_1);
@@ -102,7 +102,7 @@ void snk_h_top()
                             SNK_DROP(comp_2);
                     std_permutations_all::snk_h_set_ps = true;
                     // L10: cs = list(itertools.combinations(pool, r))
-                    list<tuple_of<Int>> comp_3;  SNK_KEEP(comp_3);
+                    list<tuple_of<Int>> comp_3 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_3);
                     tuple_of<Int> elt_2 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_2);
                     list<Int> pool_2 = std_permutations_all::pool;
                     Iterator<Int>* iterable_1 = py::iter_list(pool_2);
@@ -121,7 +121,7 @@ void snk_h_top()
                             SNK_DROP(comp_3);
                     std_permutations_all::snk_h_set_cs = true;
                     // L11: ws = list(itertools.combinations_with_replacement(pool, min(r, 3)))
-                    list<tuple_of<Int>> comp_4;  SNK_KEEP(comp_4);
+                    list<tuple_of<Int>> comp_4 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_4);
                     tuple_of<Int> elt_3 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_3);
                     list<Int> pool_3 = std_permutations_all::pool;
                     Iterator<Int>* iterable_2 = py::iter_list(pool_3);  SNK_KEEP(iterable_2);
@@ -200,7 +200,7 @@ void snk_h_top()
         }
     }
     // L18: print(list(itertools.permutations("abc")), len(list(itertools.permutations(range(7)))))
-    list<tuple_of<str>> comp_5;  SNK_KEEP(comp_5);
+    list<tuple_of<str>> comp_5 = list<tuple_of<str>>::to_fill();  SNK_KEEP(comp_5);
     tuple_of<str> elt_4 = py::unset<tuple_of<str>>();  SNK_KEEP(elt_4);
     Iterator<tuple_of<str>>* permutations_2 =
             ::snk::itertools::permutations<str>(py::iter_list(str("abc").chars()),

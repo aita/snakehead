@@ -139,9 +139,9 @@ void main()
 {
     SNK_DEF("main", 81, void);
 
-    list<Derived*> made;
-    list<Below*> below;
-    list<Point*> points;
+    list<Derived*> made = list<Derived*>::to_fill();
+    list<Below*> below = list<Below*>::to_fill();
+    list<Point*> points = list<Point*>::to_fill();
     std::int64_t i;  SNK_ROOTS(made, below, points, (list<Strict*>) kept, (str) tmp_1);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(85);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -184,7 +184,7 @@ void main()
     }
             SNK_DROP(points);
     py::print(comp_3);  SNK_CHECK_GC(92);
-    list<Strict*> kept;  SNK_KEEP(kept);
+    list<Strict*> kept = list<Strict*>::to_fill();  SNK_KEEP(kept);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(94);
         const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
         for (; i < i_end_2; i++) {  SNK_GC();

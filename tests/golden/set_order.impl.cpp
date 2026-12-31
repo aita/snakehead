@@ -52,7 +52,7 @@ Int digest(set<Int> s)
     //          h = (h * 31 + ord(c)) % 1000000007
     str tmp_1 = str(repr_text(s));  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(15);
     {
-        auto held = tmp_1.chars();  SNK_GC_WITH(held);
+        auto held = tmp_1.each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(15);
             // L16: h = (h * 31 + ord(c)) % 1000000007
             Int tmp_2 = py::ord(c);  SNK_CHECK(16);
@@ -373,7 +373,7 @@ void run(Int seed, Int span, Int steps)
                 Int digest_2 = set_order::digest(sets[i]);  SNK_CHECK(56);
                 trace = py::own::mod<1>(py::small(trace * 1000003) + digest_2,
                         Int(2147483647)).value();
-                if (Int(step) % 97 == 0) {
+                if (py::small(py::mod64(step, 97)) == 0) {
                     py::print(step, sets[i]);  SNK_CHECK(58);
                 }
             }

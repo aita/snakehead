@@ -368,12 +368,12 @@ void snk_h_top()
             py::box(py::bytes_literal<"zz">()));  SNK_KEEP(held32_4); SNK_CHECK_GC(32);
     py::print_in_turn(held32, held32_2, held32_3, held32_4);  SNK_CHECK_GC(32);
     // L33: print([[1 if a == b else 0 for b in keys] for a in keys][:12])
-    list<list<Int>> comp_3;  SNK_KEEP(comp_3);
+    list<list<Int>> comp_3 = list<list<Int>>::to_fill();  SNK_KEEP(comp_3);
     Any a_2;  SNK_KEEP(a_2);
     py::dyn::Loop loop_5 = py::dyn::loop(dynamic_plain_keys::keys);
             SNK_KEEP(loop_5); SNK_CHECK_GC(33);
     while (loop_5.next(a_2)) {  SNK_KEEP(a_2); SNK_GC_POLL(33);
-        list<Int> comp_4;  SNK_KEEP(comp_4);
+        list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
         Any b;  SNK_KEEP(b);
         py::dyn::Loop loop_6 = py::dyn::loop(dynamic_plain_keys::keys);
                 SNK_KEEP(loop_6); SNK_CHECK(33);

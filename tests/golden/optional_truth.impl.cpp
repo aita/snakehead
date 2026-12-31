@@ -46,7 +46,7 @@ list<str> names(Node* n)
 {
     SNK_DEF("names", 16, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     while (n != none) {  SNK_GC_WITH(n, out_); SNK_POLL(18);
         out_.append(n->name);
         n = n->next;
@@ -103,7 +103,7 @@ list<str> picked(list<Optional<str>> xs)
 {
     SNK_DEF("picked", 45, list<str>);
 
-    list<str> comp;  SNK_ROOTS(xs, comp, (Optional<str>) x);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(xs, comp, (Optional<str>) x);
     for (Optional<str> x : xs) {  SNK_KEEP(x); SNK_POLL(46);
         if (py::truthy(x)) {  SNK_GC();
             comp.append((*x).upper());

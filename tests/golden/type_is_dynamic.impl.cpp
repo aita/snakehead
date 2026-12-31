@@ -280,19 +280,20 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "b"}};  SNK_KEEP(xs);
     // L125: print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for
     //         x in xs if Reader.is_int(x)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::variant<Int, str> x : xs) {  SNK_POLL(125);
         if (x.index() == 1) {  SNK_GC_WITH(x);
             comp.append(*std::get_if<1>(&x) + ".");
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (std::variant<Int, str> x_2 : xs) {  SNK_POLL(125);
         if (!(x_2.index() == 1)) {  SNK_GC_WITH(x_2);
             comp_2.append(*std::get_if<0>(&x_2) + 1);
         }
     }
-    list<std::variant<Int, str>> comp_3;  SNK_KEEP(comp_3);
+    list<std::variant<Int, str>> comp_3 = list<std::variant<Int, str>>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::variant<Int, str> x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(125);
         bool is_int_1 = Reader::is_int(std::visit([](const auto& v) { return py::box(v); }, x_3));
                 SNK_CHECK(125);

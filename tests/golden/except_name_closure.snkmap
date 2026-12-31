@@ -26,49 +26,49 @@ f 69 77 23 <lambda>
 80 16 def lam() -> list[str]:
 86 17 out: list[str] = []
 87 18 fs: list[Callable[[], str]] = []
-88 19 for i in range(2):
-91 20 try:
-93 21 raise ValueError(str(i))
-l 92 94
-95 22 except ValueError as e:
-98 23 fs.append(lambda: str(e))
-100 24 out.append(fs[-1]())
-l 98 102
-103 22 except ValueError as e:
-l 103 104
-l 95 105
-109 25 for f in fs:
-110 26 try:
-112 27 out.append(f())
-l 111 114
-116 29 out.append(str(ex))
-l 115 118
-120 30 return out
-f 81 121 16 lam
-123 38 def g() -> str:
-128 39 return str(e) + s
-f 124 132 38 g
-135 33 def direct() -> str:
-145 34 try:
-147 35 raise ValueError("d")
-l 146 148
-149 36 except ValueError as e:
-152 37 s = str(e)
-153 38 def g() -> str:
-155 40 t = g() + str(e)
-l 152 158
-159 36 except ValueError as e:
-l 159 160
-l 149 161
-162 41 return t
-f 136 163 33 direct
-166 44 g = ret_closure()
-173 45 try:
-175 46 print(g())
-l 174 177
-178 48 print("NE", ex)
-l 178 179
-181 49 print(lam())
-184 50 print(direct())
-f 167 186 1 <module>
-190 44 g = ret_closure()
+89 19 for i in range(2):
+92 20 try:
+94 21 raise ValueError(str(i))
+l 93 95
+96 22 except ValueError as e:
+99 23 fs.append(lambda: str(e))
+101 24 out.append(fs[-1]())
+l 99 103
+104 22 except ValueError as e:
+l 104 105
+l 96 106
+110 25 for f in fs:
+111 26 try:
+113 27 out.append(f())
+l 112 115
+117 29 out.append(str(ex))
+l 116 119
+121 30 return out
+f 81 122 16 lam
+124 38 def g() -> str:
+129 39 return str(e) + s
+f 125 133 38 g
+136 33 def direct() -> str:
+146 34 try:
+148 35 raise ValueError("d")
+l 147 149
+150 36 except ValueError as e:
+153 37 s = str(e)
+154 38 def g() -> str:
+156 40 t = g() + str(e)
+l 153 159
+160 36 except ValueError as e:
+l 160 161
+l 150 162
+163 41 return t
+f 137 164 33 direct
+167 44 g = ret_closure()
+174 45 try:
+176 46 print(g())
+l 175 178
+179 48 print("NE", ex)
+l 179 180
+182 49 print(lam())
+185 50 print(direct())
+f 168 187 1 <module>
+191 44 g = ret_closure()

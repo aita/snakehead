@@ -74,7 +74,7 @@ def test_exits():
     raise SystemExit(0)
 
 
-def test_fixture(tmp_path):
+def test_fixture(monkeypatch):
     pass
 
 

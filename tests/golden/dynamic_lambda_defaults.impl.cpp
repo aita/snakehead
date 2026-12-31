@@ -41,10 +41,6 @@ SNK_SMALL Any call(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     return tmp_2;
 }
 
-}  // namespace snk::dynamic_lambda_defaults
-
-namespace snk::dynamic_lambda_defaults {
-
 // L6: nt(call(lambda *a, k=t(1): (a, k), 5), t(2), log) if call(lambda **k: k, a=1):
 SNK_SMALL Any _snk_lambda_6_11(tuple_of<Any> _dyn_a, Any k)
 {
@@ -135,10 +131,6 @@ SNK_SMALL Any _snk_lambda_12_7(tuple_of<Any> _dyn_a, Any top)
     return py::box(tmp_1);
 }
 
-}  // namespace snk::dynamic_lambda_defaults
-
-namespace snk::dynamic_lambda_defaults {
-
 // dynamic_lambda_defaults.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -146,7 +138,7 @@ void snk_h_top()
 
     dynamic_lambda_defaults::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_lambda_defaults::snk_h_set_x = false;
-    dynamic_lambda_defaults::log = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    dynamic_lambda_defaults::log = py::stored_global<list<Int>>(list<Int>::to_fill());
             SNK_ROOTS((Int) t_1, (Any) tmp_1, (Any) held6, (Int) held6_2, (list<Int>) held6_3,
                     (Any) tmp_2, (Any) call_1, (Int) t_2, (Any) tmp_4, (Any) call_2,
                     (py::dyn::Loop) loop_1, (Int) t_3, (Any) tmp_5, (Any) x_1, (Any) held10,

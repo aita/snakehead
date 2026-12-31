@@ -574,7 +574,7 @@ void OrderedDict::update(Any other, dict<str, Any> _dyn_kwds)
         Any item316_16;  SNK_KEEP(item316_16);
         // L316: for key, value in other:
         //           self[key] = value
-        py::dyn::Loop loop_3 = py::dyn::loop(other);  SNK_KEEP(loop_3); SNK_CHECK(316);
+        py::dyn::Loop loop_3 = py::dyn::loop_apart(other);  SNK_KEEP(loop_3); SNK_CHECK(316);
         while (loop_3.next(item316_16)) {  SNK_KEEP(item316_16);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item316_16, 2));
             auto& [_dyn_key_316_12, _dyn_value_316_12] = held;  SNK_CHECK(316);
@@ -1101,26 +1101,27 @@ bool _deque_items_reversed::snk_h_step(Any& out)
         tmp_1 = py::dyn::len(d);  SNK_LEAVE_PASS();
         i = py::box(tmp_1);
         while (true) {
-            // L890: if d._snk_state != state:
+            // L890: if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's
+            //         does)
+            //           return
+            tmp_2 = py::dyn::eq(i, py::box(Int(0)));  SNK_LEAVE_PASS();
+            if (tmp_2) {
+                // L891: return
+                returned = Any();
+                state = -1;
+                return false;
+            }
+            // L892: if d._snk_state != state:
             //           raise RuntimeError("deque mutated during iteration")
-            tmp_2 = py::dyn::is_exactly<deque>(d) ? py::box(py::dyn::as_a<deque>(d)->_snk_state)
+            tmp_3 = py::dyn::is_exactly<deque>(d) ? py::box(py::dyn::as_a<deque>(d)->_snk_state)
                     : py::dyn::getattr(site_snk_state_1, d);  SNK_LEAVE_PASS();
-            tmp_3 = py::dyn::ne(tmp_2, state_);  SNK_LEAVE_PASS();
-            if (tmp_3) {
-                // L891: raise RuntimeError("deque mutated during iteration")
+            tmp_4 = py::dyn::ne(tmp_3, state_);  SNK_LEAVE_PASS();
+            if (tmp_4) {
+                // L893: raise RuntimeError("deque mutated during iteration")
                 py::raise(py::exception_with<RuntimeError>(
                         py::box(str("deque mutated during iteration"))));
                 state = -1;
                 return py::raised_out(this);
-            }
-            // L892: if i == 0:
-            //           return
-            tmp_4 = py::dyn::eq(i, py::box(Int(0)));  SNK_LEAVE_PASS();
-            if (tmp_4) {
-                // L893: return
-                returned = Any();
-                state = -1;
-                return false;
             }
             // L894: i -= 1
             tmp_5 = py::dyn::isub(i, py::box(Int(1)));  SNK_LEAVE_PASS();

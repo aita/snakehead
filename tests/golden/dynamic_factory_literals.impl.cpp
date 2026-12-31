@@ -44,10 +44,6 @@ void snk_u_nestedZpZflocalsZgZpV::init_(list<Any> z)
     this->z = py::stored<list<Any>>(this, z);
 }
 
-}  // namespace snk::dynamic_factory_literals
-
-namespace snk::dynamic_factory_literals {
-
 // L5: ass T:
 SNK_SMALL list<Any> _snk_factory_T_z()
 {
@@ -115,10 +111,6 @@ SNK_SMALL list<Any> snk_u_Zusnk_factory_nested_Zulocals_ZuV_z()
 
     return list<Any>{py::box(str("in"))};
 }
-
-}  // namespace snk::dynamic_factory_literals
-
-namespace snk::dynamic_factory_literals {
 
 // L19: def nested():
 std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested()

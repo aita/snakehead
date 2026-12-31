@@ -73,7 +73,7 @@ list<Int> _values(bytes alphabet)
 // L176: def _crc_table() -> list[int]:
 list<Int> _crc_table()
 {
-    list<Int> table;
+    list<Int> table = list<Int>::to_fill();
     for (std::int64_t n = 0; n < 256; n++) {
         Int c = py::small(n);
         for (std::int64_t k = 0; k < 8; k++) {

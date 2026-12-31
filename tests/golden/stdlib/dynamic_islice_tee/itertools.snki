@@ -7,4 +7,4 @@ def compress[T](data: Iterator[T], selectors: Iterator[bool]) -> Iterator[T]: ge
 def islice[T](iterable: Iterator[T], args: tuple[int | None, ...]) -> Iterator[T]: may raise TypeError, ValueError; may allocate; escapes iterable
 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]: generator; may raise ValueError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes it, start, stop, step
 def _advance[T](it: Iterator[T]) -> bool: may raise ValueError, KeyboardInterrupt, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface f5fde78b56f97006eff32034b8ef7620
+cpp-interface 5d51d6d08762bc18a2be4646d29343d7

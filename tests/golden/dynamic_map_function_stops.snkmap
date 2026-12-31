@@ -39,10 +39,12 @@ f 165 181 23 drain
 246 40 print(v)
 250 41 print(next(m, -1), next(m, -1), next(m, -1))
 255 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-g 271
-272 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-281 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-284 44 print(list(k), list(k), list(k))
-f 185 306 32 main
-309 47 main()
-f 310 314 1 <module>
+l 261 263
+l 264 265
+g 278
+279 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+288 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+291 44 print(list(k), list(k), list(k))
+f 185 313 32 main
+316 47 main()
+f 317 321 1 <module>

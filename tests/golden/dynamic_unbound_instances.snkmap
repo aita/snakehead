@@ -26,68 +26,72 @@ file dynamic_unbound_instances.impl.cpp dynamic_unbound_instances.py
 32 25 if bind:
 37 26 y = [x]
 40 27 try:
-42 28 return y
-l 41 52
-54 30 return x
-l 53 56
-57 27 try:
-f 26 60 24 pick
-63 24 def pick(self, x, bind):
-70 25 if bind:
-72 26 y = [x]
+43 28 return y
+l 42 50
+l 51 53
+54 27 try:
+55 30 return x
+58 27 try:
+f 26 61 24 pick
+64 24 def pick(self, x, bind):
+71 25 if bind:
+73 26 y = [x]
 76 27 try:
-78 28 return y
-l 77 90
-92 30 return x
-l 91 94
-95 27 try:
-f 64 98 24 pick
-101 24 def pick(self, x, bind):
-108 25 if bind:
-110 26 y = [x]
+79 28 return y
+l 78 88
+l 89 91
+92 27 try:
+93 30 return x
+96 27 try:
+f 65 99 24 pick
+102 24 def pick(self, x, bind):
+109 25 if bind:
+111 26 y = [x]
 114 27 try:
-116 28 return y
-l 115 128
-130 30 return x
-l 129 132
-133 27 try:
-f 102 136 24 pick
-139 5 def maybe(x, bind):
-146 6 if bind:
-148 7 y = x
-152 8 try:
-154 9 return y
-l 153 164
-167 11 return str(e)
-l 165 170
-171 8 try:
-f 140 174 5 maybe
-177 5 def maybe(x, bind):
-184 6 if bind:
-186 7 y = x
-190 8 try:
-192 9 return y
-l 191 202
-205 11 return str(e)
-l 203 208
-209 8 try:
-f 178 212 5 maybe
-215 33 def alone(bind):
-222 34 if bind:
-224 35 y = 1
-227 36 try:
-228 37 y
-l 228 237
-238 39 return "a name alone is read"
-l 238 240
-241 36 try:
-243 40 return "bound"
-f 216 244 33 alone
-247 43 print(alone(False), alone(True))
-267 44 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
-278 45 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
-290 46 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
-f 248 299 1 <module>
-303 43 print(alone(False), alone(True))
-g 339
-340 43 print(alone(False), alone(True))
+117 28 return y
+l 116 126
+l 127 129
+130 27 try:
+131 30 return x
+134 27 try:
+f 103 137 24 pick
+140 5 def maybe(x, bind):
+147 6 if bind:
+149 7 y = x
+153 8 try:
+155 9 return y
+l 154 165
+168 11 return str(e)
+l 166 171
+172 8 try:
+f 141 175 5 maybe
+178 5 def maybe(x, bind):
+185 6 if bind:
+187 7 y = x
+191 8 try:
+193 9 return y
+l 192 203
+206 11 return str(e)
+l 204 209
+210 8 try:
+f 179 213 5 maybe
+216 33 def alone(bind):
+223 34 if bind:
+225 35 y = 1
+228 36 try:
+230 37 y
+l 230 236
+l 237 238
+239 36 try:
+240 39 return "a name alone is read"
+242 36 try:
+244 40 return "bound"
+f 217 245 33 alone
+248 43 print(alone(False), alone(True))
+268 44 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
+279 45 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+291 46 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
+f 249 300 1 <module>
+304 43 print(alone(False), alone(True))
+g 340
+341 43 print(alone(False), alone(True))

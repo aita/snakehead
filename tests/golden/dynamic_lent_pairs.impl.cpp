@@ -82,7 +82,7 @@ Any Odd::snk_u_ZuZumissing_Zu(Any key)
 // L27: class Odd(dict):
 ::snk::_dyn_bases::DictObject* Odd::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
+    SNK_LIB_FRAME(::snk::_dyn_bases::DictObject*);
 
     // L27: class Odd(dict):
     //          def __init__(self, items):

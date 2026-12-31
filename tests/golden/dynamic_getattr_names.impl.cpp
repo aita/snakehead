@@ -30,9 +30,12 @@ SNK_SMALL void O::init_()
 // L7: def f(o, name, getattr):
 SNK_SMALL Any f(O* o, str name, fn<std::pair<str, Int>(O*, str)> getattr)
 {
-    SNK_DEF("f", 7, Any);  SNK_ROOTS(o, name, getattr);
+    SNK_DEF("f", 7, Any);  SNK_ROOTS(getattr);
 
-    return py::box(getattr(o, name));
+    // L7: return getattr(o, name)
+    std::pair<str, Int> result_1 = getattr(o, name);
+            SNK_DROP(getattr); SNK_CHECK(7); SNK_GC_WITH(result_1);
+    return py::box(result_1);
 }
 
 str getattr_closure_4::operator()(O* o, str n)
@@ -47,7 +50,10 @@ Any g(O* o, str name)
 
     fn<str(O*, str)> getattr = fn<str(O*, str)>::anew(getattr_closure_4{});
             SNK_KEEP(getattr); SNK_GC();
-    return py::box(getattr(o, name));
+    // L11: return getattr(o, name)
+    str result_1 = getattr(o, name);
+            SNK_DROP(getattr, name, o); SNK_CHECK(11); SNK_GC_WITH(result_1);
+    return py::box(result_1);
 }
 
 // L13: def h(o, name):
@@ -90,20 +96,21 @@ list<Any> k(O* o, str name)
     SNK_DEF("k", 15, list<Any>);
 
     list<Any> comp = list<Any>::to_fill();
-    {  SNK_ROOTS(o, name, comp, (py::shadow::ErasedWide) held, (Any) getattr);
-        auto&& held =
-                list<Any>{py::dyn::function(
-                fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_5{})),
-                []() -> const py::dyn::FuncInfo* {
-                 static constexpr py::dyn::Param ps[] = {{"o", 0, false}, {"n", 0, false}};
-                static constexpr py::dyn::FuncInfo info{"k.<locals>.<lambda>", ps, 2}; return &info;
-                }(),
-                [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                 return f(a[0], a[1]); })};  SNK_KEEP(held); SNK_GC();
+            SNK_ROOTS(o, name, comp, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) getattr);
+    // L15: [getattr(o, name) for getattr in (lambda o, n: n,)]
+    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(fn<Any(Any, Any)>::anew(lambda_closure_5{})),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"o", 0, false}, {"n", 0, false}};
+            static constexpr py::dyn::FuncInfo info{"k.<locals>.<lambda>", ps, 2}; return &info;
+            }(),
+            [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    {
+        auto&& held = list<Any>{tmp_1};  SNK_KEEP(held);
         for (Any getattr : held) {  SNK_KEEP(getattr); SNK_GC_POLL(15);
             // L15: [getattr(o, name) for getattr in (lambda o, n: n,)]
-            Any tmp_1 = py::dyn::call(getattr, {py::box(o), py::box(name)});  SNK_CHECK(15);
-            comp.append(tmp_1);  SNK_CHECK(15);
+            Any tmp_2 = py::dyn::call(getattr, {py::box(o), py::box(name)});  SNK_CHECK(15);
+            comp.append(tmp_2);  SNK_CHECK(15);
         }
     }
     return comp;

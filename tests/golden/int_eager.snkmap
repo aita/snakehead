@@ -232,72 +232,73 @@ f 1175 1241 244 rotations
 1250 261 out: list[int] = []
 1251 262 for d in range(n, -2, -1):
 1258 263 try:
-1260 264 a, b = b // d, a + b
-l 1259 1266
-1267 266 out.append(-1)
-l 1267 1268
-1269 267 out.append(a % 1000003)
-1273 268 return out + [b % 1000003]
-f 1245 1274 257 raising
-1277 271 def held_elsewhere(n: int) -> list[int]:
-1281 273 keep: list[int] = []
-1282 274 a = BIG + 2
-1283 275 b = BIG + 3
-1287 276 for _ in range(n):
-1298 277 keep.append(a)
-1300 278 a, b = b, a + b
-1309 277 keep.append(a)
-1311 278 a, b = b, a + b
-1318 279 return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
-f 1278 1323 271 held_elsewhere
-1326 282 def packed(bits: int) -> int:
-1330 285 x = 1
-1331 286 state = 88172645463325252
-1332 287 while x.bit_length() < bits:
-1333 288 state = (state * 6364136223846793005 + 1442695040888963407) % (2**64)
-1335 289 x = (x << 61) | (state >> 3)
-1337 290 return x % 1000003 + x.bit_length()
-f 1327 1338 282 packed
-1341 293 def masked_or(n: int) -> int:
-1345 295 x = BIG
-1348 296 for _ in range(n):
-1359 297 x = (x << 7) | 5
-1370 298 y = (x << 3) & 255
-1371 299 return x % 1000003 + y
-f 1342 1372 293 masked_or
-1375 302 def main() -> None:
-1384 303 print(accumulate(1000))
-1387 304 print(accumulate_aug(1000))
-1390 305 print(doubled(100))
-1393 306 print(finally_after_return(3))
-1396 307 print(with_after_return(5))
-1398 308 print(chained(BIG, 7), chained(-BIG, 7))
-1401 309 print(keyed(BIG, 3))
-1404 310 print(tupled(BIG * 7, BIG))
-1408 311 print(aliased(2))
-1411 312 print(stored(2))
-1414 313 print(captured(4))
-1417 314 print(counts(1))
-1419 315 print(squares(BIG, 5))
-1421 316 print(list(gen(2)))
-1430 317 print(shrinking(5))
-1433 318 print(inplace(40))
-1436 319 print(fib(300), fib(1))
-1439 320 print(moved_then_read(2, True), moved_then_read(2, False))
-1442 321 print(moved_in_loop(5))
-1445 322 print(moved_then_break(5), moved_then_break(1))
-1450 323 print(declared_in_loop(50))
-1453 324 print(divided(5))
-1456 325 print(divided_by_zero(3))
-1459 326 print(large(50))
-1461 327 big = BIG * 9
-1462 328 small = big - big
-1463 329 big = big * big
-1464 330 print(big, small, -big + big * 2)
-1467 331 print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
-1475 332 print(packed(20000), packed(10), masked_or(40), masked_or(0))
-f 1376 1480 302 main
-1483 10 BIG = 2**80
-1492 335 main()
-f 1484 1493 1 <module>
-1497 10 BIG = 2**80
+1261 264 a, b = b // d, a + b
+l 1260 1268
+l 1269 1270
+1271 263 try:
+1272 266 out.append(-1)
+1274 267 out.append(a % 1000003)
+1278 268 return out + [b % 1000003]
+f 1245 1279 257 raising
+1282 271 def held_elsewhere(n: int) -> list[int]:
+1286 273 keep: list[int] = []
+1287 274 a = BIG + 2
+1288 275 b = BIG + 3
+1292 276 for _ in range(n):
+1303 277 keep.append(a)
+1305 278 a, b = b, a + b
+1314 277 keep.append(a)
+1316 278 a, b = b, a + b
+1323 279 return [x % 1000003 for x in keep] + [a % 1000003, b % 1000003]
+f 1283 1328 271 held_elsewhere
+1331 282 def packed(bits: int) -> int:
+1335 285 x = 1
+1336 286 state = 88172645463325252
+1337 287 while x.bit_length() < bits:
+1338 288 state = (state * 6364136223846793005 + 1442695040888963407) % (2**64)
+1340 289 x = (x << 61) | (state >> 3)
+1342 290 return x % 1000003 + x.bit_length()
+f 1332 1343 282 packed
+1346 293 def masked_or(n: int) -> int:
+1350 295 x = BIG
+1353 296 for _ in range(n):
+1364 297 x = (x << 7) | 5
+1375 298 y = (x << 3) & 255
+1376 299 return x % 1000003 + y
+f 1347 1377 293 masked_or
+1380 302 def main() -> None:
+1389 303 print(accumulate(1000))
+1392 304 print(accumulate_aug(1000))
+1395 305 print(doubled(100))
+1398 306 print(finally_after_return(3))
+1401 307 print(with_after_return(5))
+1403 308 print(chained(BIG, 7), chained(-BIG, 7))
+1406 309 print(keyed(BIG, 3))
+1409 310 print(tupled(BIG * 7, BIG))
+1413 311 print(aliased(2))
+1416 312 print(stored(2))
+1419 313 print(captured(4))
+1422 314 print(counts(1))
+1424 315 print(squares(BIG, 5))
+1426 316 print(list(gen(2)))
+1435 317 print(shrinking(5))
+1438 318 print(inplace(40))
+1441 319 print(fib(300), fib(1))
+1444 320 print(moved_then_read(2, True), moved_then_read(2, False))
+1447 321 print(moved_in_loop(5))
+1450 322 print(moved_then_break(5), moved_then_break(1))
+1455 323 print(declared_in_loop(50))
+1458 324 print(divided(5))
+1461 325 print(divided_by_zero(3))
+1464 326 print(large(50))
+1466 327 big = BIG * 9
+1467 328 small = big - big
+1468 329 big = big * big
+1469 330 print(big, small, -big + big * 2)
+1472 331 print(fib_pairs(400) % 1000003, fib_pairs(2), rotations(7), raising(3), held_elsewhere(6))
+1480 332 print(packed(20000), packed(10), masked_or(40), masked_or(0))
+f 1381 1485 302 main
+1488 10 BIG = 2**80
+1497 335 main()
+f 1489 1498 1 <module>
+1502 10 BIG = 2**80

@@ -36,6 +36,20 @@ let is_break c = c >= break_in && c <= break_same
    lines are the same kind of constant. *)
 let src_lines = ref true
 
+(* A line of the program as a traceback's entry has it: a number, or for code in the place of its call the lines of the
+   calls and of the code (SNK_IN, check.hpp) *)
+let place_text l =
+  if not !src_lines then "0"
+  else
+    let rec entries acc l =
+      match Syntax.Ast.taken_from l with
+      | None -> (List.rev acc, l)
+      | Some (t, _) when t.library -> entries acc t.from
+      | Some (t, own) -> entries (Printf.sprintf "{{\"%s\", snk_file_, %d}, %d}" t.callee t.def_line own :: acc) t.from in
+    match entries [] l with
+    | [], l -> string_of_int l
+    | es, l -> Printf.sprintf "SNK_IN(%d, %s)" l (String.concat ", " es)
+
 (* -- the shadow stack's roots, by name -------------------------------------------------- *)
 
 (* What the lowering calls (Lower.Shadow), which the printer spells with the words of snakehead/roots.hpp. *)
@@ -144,7 +158,7 @@ let rec arg e =
 and expr e =
   match shown e with
   | Id s -> if Hashtbl.mem fields s then "this->" ^ s else s
-  | Line l -> string_of_int (if !src_lines then l else 0)
+  | Line l -> place_text l
   | Call (f, args) -> (
     match root_store (Call (f, args)) with
     | Some (k, x) -> "SNK_KEEP_AS(" ^ slot_name k ^ ", " ^ expr x ^ ")"
@@ -457,7 +471,7 @@ let words (x : stmt) : word list option =
   | ExprS (Call (Id (("snakehead::expect_none_left" | "snakehead::expect_only_exit_left") as f), [])) -> call f []
   | If (c, b, []) when c = raised -> (
     match leaves_machine b with
-    | Some (Some l) -> Some [ Other (Printf.sprintf "SNK_LEAVE_CHECK(%d)" (shown_line l)) ]
+    | Some (Some l) -> Some [ Other (Printf.sprintf "SNK_LEAVE_CHECK(%s)" (place_text l)) ]
     | Some None -> Some [ Other "SNK_LEAVE_PASS()" ]
     | None -> None)
   | If (Un ("!", Call (Id "SNK_POLLED", [])), b, []) when leaves_machine b = Some None -> Some [ Other "SNK_LEAVE_POLL()" ]
@@ -481,10 +495,10 @@ let word_texts ~room words =
     | Drop a :: rest ->
       let t, rest = list "SNK_DROP" a (function Drop b -> Some b | _ -> None) rest in
       t :: go rest
-    | Checked l :: Gc :: rest -> Printf.sprintf "SNK_CHECK_GC(%d);" (shown_line l) :: go rest
-    | Gc :: Poll l :: rest -> Printf.sprintf "SNK_GC_POLL(%d);" (shown_line l) :: go rest
-    | Checked l :: rest -> Printf.sprintf "SNK_CHECK(%d);" (shown_line l) :: go rest
-    | Poll l :: rest -> Printf.sprintf "SNK_POLL(%d);" (shown_line l) :: go rest
+    | Checked l :: Gc :: rest -> Printf.sprintf "SNK_CHECK_GC(%s);" (place_text l) :: go rest
+    | Gc :: Poll l :: rest -> Printf.sprintf "SNK_GC_POLL(%s);" (place_text l) :: go rest
+    | Checked l :: rest -> Printf.sprintf "SNK_CHECK(%s);" (place_text l) :: go rest
+    | Poll l :: rest -> Printf.sprintf "SNK_POLL(%s);" (place_text l) :: go rest
     | Gc :: rest -> "SNK_GC();" :: go rest
     | Other t :: rest -> (t ^ ";") :: go rest in
   go words
@@ -577,7 +591,7 @@ let name_slots (body : stmt list) =
   let init = function NoInit -> () | Eq e -> ex e | Brace es -> List.iter ex es in
   let rec st (x : stmt) = match x.st with
     | Decl (_, _, i) -> init i
-    | ExprS e | Return (Some e) | Test (TRequire (e, _) | TRaise (e, _)) -> ex e
+    | ExprS e | Return (Some e) | Test (TRequire (e, _) | TMissed (e, _) | TRaise (e, _)) -> ex e
     | If (c, a, b) -> ex c; List.iter st a; List.iter st b
     | Check (c, s) -> ex c; st s
     | While (c, a) | Switch (c, a) -> ex c; List.iter st a
@@ -630,12 +644,13 @@ let rec stmt o ind (x : stmt) =
     (match words body with
      | Some ws -> List.iter (line o (ind + 1)) (word_texts ~room:width ws)
      | None -> stmt o (ind + 1) body)
-  | Test (TRequire (ok, l)) -> line o ind (Printf.sprintf "SNK_REQUIRE(%s, %d);" (macro_arg (expr ok)) (shown_line l))
-  | Test (TRaise (x, l)) -> line o ind (Printf.sprintf "SNK_RAISE(%s, %d);" (macro_arg (expr x)) (shown_line l))
+  | Test (TRequire (ok, l)) -> line o ind (Printf.sprintf "SNK_REQUIRE(%s, %s);" (macro_arg (expr ok)) (place_text l))
+  | Test (TMissed (ok, f)) -> line o ind (Printf.sprintf "SNK_MISSED(%s, %s);" (macro_arg (expr ok)) f)
+  | Test (TRaise (x, l)) -> line o ind (Printf.sprintf "SNK_RAISE(%s, %s);" (macro_arg (expr x)) (place_text l))
   | Test (TCheck _ | TPass | TSafepoint _) -> behind o ind x.src (Option.value (words x) ~default:[])
   | If (Un ("!", ok), b, []) when (match leaves_machine b with Some (Some _) -> true | _ -> false) ->
     (match leaves_machine b with
-     | Some (Some l) -> line o ind (Printf.sprintf "SNK_LEAVE_REQUIRE(%s, %d);" (macro_arg (expr ok)) (shown_line l))
+     | Some (Some l) -> line o ind (Printf.sprintf "SNK_LEAVE_REQUIRE(%s, %s);" (macro_arg (expr ok)) (place_text l))
      | _ -> ())
   | If (c, b, e) ->
     line o ind ("if (" ^ expr c ^ ") {");

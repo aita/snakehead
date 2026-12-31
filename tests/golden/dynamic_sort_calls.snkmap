@@ -780,36 +780,36 @@ l 713 716
 761 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
 770 131 zs = [rng.randrange(1000) for _ in range(500)]
 781 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-798 133 count = [0]
-801 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-825 148 try:
-827 149 sorted([C(77), C(995), C(3)])
-l 826 832
-834 151 print(e, count)
-l 833 836
-837 152 try:
-838 153 sorted([1, "a", 2])
-l 838 841
-843 155 print(e)
-l 842 845
-846 156 ws = [C(z) for z in zs[:80]]
-854 157 ws.sort(reverse=True)
-857 158 print([w.n for w in ws][:10], count)
-866 159 ws.sort(key=lambda w: w.n % 10)
-877 160 print([w.n for w in ws][:10], count)
-f 422 887 1 <module>
-891 0 
-g 1002
-g 1006
-g 1010
-g 1037
-g 1041
-g 1044
-g 1062
-g 1065
-g 1087
-g 1092
-g 1115
-g 1119
-g 1141
-g 1145
+796 133 count = [0]
+799 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+823 148 try:
+825 149 sorted([C(77), C(995), C(3)])
+l 824 830
+832 151 print(e, count)
+l 831 834
+835 152 try:
+836 153 sorted([1, "a", 2])
+l 836 839
+841 155 print(e)
+l 840 843
+844 156 ws = [C(z) for z in zs[:80]]
+852 157 ws.sort(reverse=True)
+855 158 print([w.n for w in ws][:10], count)
+864 159 ws.sort(key=lambda w: w.n % 10)
+875 160 print([w.n for w in ws][:10], count)
+f 422 885 1 <module>
+889 0 
+g 1000
+g 1004
+g 1008
+g 1035
+g 1039
+g 1042
+g 1060
+g 1063
+g 1085
+g 1090
+g 1113
+g 1117
+g 1139
+g 1143

@@ -127,7 +127,7 @@ SNK_SMALL Queue* idle(Any state_, Any work);
 SNK_SMALL Queue* start(Any state_, Leaf* work);
 
 // L57: def pick(n):
-Any pick(Int n);
+SNK_SMALL Any pick(Int n);
 
 // L61: def scale(x):
 SNK_SMALL std::variant<double, Int, str> scale(Any x);

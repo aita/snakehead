@@ -821,7 +821,7 @@ void main()
         // L60: print(repr(e), e.__context__, list(g))
         str print_arg0 = py::exception_repr(e);  SNK_KEEP(print_arg0); SNK_CHECK_GC(60);
         BaseException* print_arg1 = py::exception_context(e);  SNK_KEEP(print_arg1); SNK_GC();
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(60);
@@ -839,7 +839,7 @@ void main()
     py::dyn::callmethod(site_close_1, py::dyn::from_iterator(c), {});  SNK_CHECK_GC(63);
     py::dyn::callmethod(site_close_2, py::dyn::from_iterator(c), {});  SNK_CHECK_GC(64);
     // L65: print(list(c))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = c;  SNK_KEEP(generator_2);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(65);

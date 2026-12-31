@@ -111,7 +111,8 @@ void main()
     Int snk_u = py::len(
             py::line_arg(tmp_5));  SNK_KEEP(snk_u);
     bytes tmp_6 = py::int_to_bytes(-7, 20, "big", true);  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-    py::print(snk_u, tmp_6.hex());  SNK_DROP(tmp_6); SNK_CHECK_GC(46);
+    py::print(snk_u,
+            tmp_6.hex());  SNK_DROP(tmp_6); SNK_CHECK_GC(45);
 }
 
 }  // namespace snk::int_to_bytes

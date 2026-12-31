@@ -27,16 +27,8 @@ inline Any g{};
 // L4: def f(*a, **k):
 SNK_SMALL void f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
-}  // namespace snk::dynamic_print_stderr
-
-namespace snk::dynamic_print_stderr {
-
 // L8: lambda *a:
 SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a);
-
-}  // namespace snk::dynamic_print_stderr
-
-export namespace snk::dynamic_print_stderr {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

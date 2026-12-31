@@ -56,7 +56,7 @@ fn<Int(Int)> clear(list<Int> xs)
 // L18: def bad(x):
 Int bad(Int x)
 {
-    SNK_DEF("bad", 18, Int);
+    SNK_DEF_LEAF("bad", 18, Int);
 
     if (x == 2) {
         // L20: raise KeyError("two")

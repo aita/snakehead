@@ -1,0 +1,79 @@
+snakehead-sourcemap 1
+file set_operators_sizes.cppm set_operators_sizes.py
+file set_operators_sizes.impl.cpp set_operators_sizes.py
+26 6 def mixed(text: str, total: int) -> int:
+31 7 return hash(f"{total} {text}")   # (of a seed that the tests set)
+f 27 33 6 mixed
+36 13 def numbers(n: int, start: int, step: int, form: int) -> set[int]:
+40 14 out: set[int] = set()
+50 15 if form == 0:
+52 16 out = set(range(start, start + n * step, step))
+105 18 for i in range(n):
+118 19 out.add(start + i * step)
+130 20 if form == 2:
+133 21 for i in range(0, n, 3):
+146 22 out.discard(start + i * step)
+159 23 for i in range(0, n, 9):
+172 24 out.add(-1 - i)
+184 25 return out
+f 37 185 13 numbers
+188 28 def words(n: int, start: int, step: int) -> set[str]:
+192 29 out: set[str] = set()
+195 30 for i in range(n):
+208 31 out.add(f"w{start + i * step}")
+223 32 return out
+f 189 224 28 words
+227 35 def pairs(n: int, start: int, step: int) -> set[tuple[int, str]]:
+231 36 out: set[tuple[int, str]] = set()
+234 37 for i in range(n):
+246 38 out.add((start + i * step, "x"))
+257 39 return out
+f 228 258 35 pairs
+261 42 def both(n: int, start: int, step: int) -> set[int | str]:
+265 43 out: set[int | str] = set()
+271 44 for i in range(n):
+283 45 if i % 3 == 0:
+285 46 out.add(f"{start + i * step}")
+290 48 out.add(start + i * step)
+299 45 if i % 3 == 0:
+301 46 out.add(f"{start + i * step}")
+306 48 out.add(start + i * step)
+312 49 return out
+f 262 313 42 both
+316 52 def main() -> None:
+336 53 for form in range(3):
+339 54 for n in SIZES:
+343 55 total = 0
+344 56 for k, m in enumerate(SIZES):
+356 57 start, step = [(0, 1), (n // 2, 1), (4096, 1), (3, 64), (-2, 1 << 33)][(k + n) % 5]
+364 58 a = numbers(n, 0, 1, form)
+366 59 b = numbers(m, start, step, (form + m) % 3)
+371 60 total = mixed(f"{a | b}{a & b}{a - b}{a ^ b}{b | a}{b & a}{b - a}", total)
+380 61 x = frozenset(a)
+381 62 y = frozenset(b)
+383 63 total = mixed(f"{x | y}{x & y}{x - y}", total)
+388 64 kept = a
+389 65 a |= b
+391 66 total = mixed(f"{kept}", total)
+394 67 a &= b
+396 68 total = mixed(f"{kept}", total)
+401 69 print(form, n, total)
+406 70 for n in SIZES[:13]:
+410 71 total = 0
+411 72 for k, m in enumerate(SIZES[:13]):
+430 73 for start, step in [((n // 2, 1), (n, 2))[(k + n) % 2]]:
+444 74 s = words(n, 0, 1)
+446 75 t = words(m, start, step)
+448 76 total = mixed(f"{s | t}{s & t}{s - t}{t & s}", total)
+451 77 p = pairs(n, 0, 1)
+453 78 q = pairs(m, start, step)
+456 79 total = mixed(f"{p | q}{p & q}{p - q}{q & p}", total)
+463 80 u = both(n, 0, 1)
+465 81 v = both(m, start, step)
+469 82 total = mixed(f"{u | v}{u & v}{u - v}{v & u}", total)
+480 83 print("others", n, total)
+f 317 483 52 main
+486 10 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307, 308]
+511 86 main()
+f 487 512 1 <module>
+516 10 SIZES = [0, 1, 2, 4, 5, 6, 18, 19, 20, 51, 76, 77, 78, 307, 308]

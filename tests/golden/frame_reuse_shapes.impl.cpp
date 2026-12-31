@@ -511,7 +511,7 @@ void main()
     py::print(conditional_1, conditional_2, two_locals_1, values_1, nested_objects_1, containers_1,
             targets_1);  SNK_CHECK_GC(184);
     // L185: print(list(gen(4)), closure(), peek(fresh(3)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     frame_reuse_shapes::gen* gen_1 = py::make<frame_reuse_shapes::gen>(4);  SNK_KEEP(gen_1);
     while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(185);

@@ -91,14 +91,16 @@ g 412
 413 30 TIMEOUT_MAX: float = 9223372036.0
 g 415
 416 30 TIMEOUT_MAX: float = 9223372036.0
-g 447
-448 30 TIMEOUT_MAX: float = 9223372036.0
-g 450
-451 30 TIMEOUT_MAX: float = 9223372036.0
-g 453
-454 30 TIMEOUT_MAX: float = 9223372036.0
-g 459
-460 30 TIMEOUT_MAX: float = 9223372036.0
+g 446
+447 30 TIMEOUT_MAX: float = 9223372036.0
+g 458
+459 30 TIMEOUT_MAX: float = 9223372036.0
+g 461
+462 30 TIMEOUT_MAX: float = 9223372036.0
+g 464
+465 30 TIMEOUT_MAX: float = 9223372036.0
+g 470
+471 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_fields.cppm threads_dynamic_fields.py
 28 8 class Node:
 file threads_dynamic_fields.impl.cpp threads_dynamic_fields.py
@@ -145,17 +147,17 @@ f 44 266 21 work
 273 53 o = Node(0)
 280 54 bad = []
 281 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-299 56 for t in ts:
-301 57 t.start()
-303 58 for t in ts:
-305 59 t.join()
-308 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 270 315 52 main
-318 5 import threading
-323 0 
-325 9 count = 0
-328 63 main()
-f 319 329 1 <module>
-333 5 import threading
-g 398
-399 5 import threading
+300 56 for t in ts:
+302 57 t.start()
+304 58 for t in ts:
+306 59 t.join()
+309 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 270 316 52 main
+319 5 import threading
+324 0 
+326 9 count = 0
+329 63 main()
+f 320 330 1 <module>
+334 5 import threading
+g 399
+400 5 import threading

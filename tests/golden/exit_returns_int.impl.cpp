@@ -63,7 +63,7 @@ SNK_SMALL void Items::init_()
 {
     SNK_DEF("__init__", 28, void);
 
-    this->seen = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
+    this->seen = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L31: def __enter__(self) -> None:

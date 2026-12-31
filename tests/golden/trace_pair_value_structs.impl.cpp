@@ -73,7 +73,7 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
-    list<Move*> moves;
+    list<Move*> moves = list<Move*>::to_fill();
     Move* m = nullptr;
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_WITH(moves, m); SNK_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);

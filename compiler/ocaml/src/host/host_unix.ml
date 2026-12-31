@@ -14,7 +14,7 @@ exception Unix_error of error * string * string
 type file_descr = Unix.file_descr
 type process_status = WEXITED of int | WSIGNALED of int | WSTOPPED of int
 type file_kind = S_REG | S_DIR | S_CHR | S_BLK | S_LNK | S_FIFO | S_SOCK
-type stats = { st_dev : int; st_ino : int; st_kind : file_kind; st_size : int; st_mtime : float }
+type stats = { st_dev : int; st_ino : int; st_kind : file_kind; st_size : int; st_mtime : float; st_ctime : float }
 type open_flag = O_RDWR | O_WRONLY | O_CREAT | O_TRUNC | O_APPEND | O_CLOEXEC
 type lock_command = F_LOCK | F_TLOCK
 type access_permission = W_OK | X_OK
@@ -45,7 +45,7 @@ let stderr : file_descr = own Unix.stderr
 let stats_of (s : Unix.stats) =
   let st_kind = match s.st_kind with
     | Unix.S_REG -> S_REG | Unix.S_DIR -> S_DIR | Unix.S_CHR -> S_CHR | Unix.S_BLK -> S_BLK | Unix.S_LNK -> S_LNK | Unix.S_FIFO -> S_FIFO | Unix.S_SOCK -> S_SOCK in
-  { st_dev = s.st_dev; st_ino = s.st_ino; st_kind; st_size = s.st_size; st_mtime = s.st_mtime }
+  { st_dev = s.st_dev; st_ino = s.st_ino; st_kind; st_size = s.st_size; st_mtime = s.st_mtime; st_ctime = s.st_ctime }
 
 let stat path = asked (fun () -> stats_of (Unix.stat path))
 let lstat path = asked (fun () -> stats_of (Unix.lstat path))
@@ -65,6 +65,9 @@ let openfile path (flags : open_flag list) mode : file_descr = asked (fun () ->
 let close (fd : file_descr) = asked (fun () -> Unix.close fd)
 let read (fd : file_descr) b at n = asked (fun () -> Unix.read fd b at n)
 let write_substring (fd : file_descr) s at n = asked (fun () -> Unix.write_substring fd s at n)
+(* another descriptor of the same file, which no process started later has *)
+let dup (fd : file_descr) : file_descr = asked (fun () -> Unix.dup ~cloexec:true fd)
+let dup2 (fd : file_descr) (as_ : file_descr) = asked (fun () -> Unix.dup2 fd as_)
 let fsync (fd : file_descr) = asked (fun () -> Unix.fsync fd)
 let lockf (fd : file_descr) (how : lock_command) size = asked (fun () -> Unix.lockf fd (match how with F_LOCK -> Unix.F_LOCK | F_TLOCK -> Unix.F_TLOCK) size)
 (* a pipe whose ends no process started later has *)
@@ -89,6 +92,8 @@ let create_process prog args (input : file_descr) (output : file_descr) (errors 
 type wait_flag = WNOHANG
 let waitpid (flags : wait_flag list) pid = asked (fun () ->
     let ended, status = Unix.waitpid (List.map (fun WNOHANG -> Unix.WNOHANG) flags) pid in (ended, status_of status))
+(* the first child to end *)
+let wait () = asked (fun () -> let ended, status = Unix.wait () in (ended, status_of status))
 (* the end of [pid] written to [fd] when it comes, 32 bytes at once: the process, the exit status (255 where a signal ended it) and the
    time in microseconds, spaces after them. A thread waits, which touches nothing else of the program's *)
 let tell_end pid (fd : file_descr) =

@@ -173,13 +173,17 @@ Int count_safe(dict<str, Int> d, list<str> keys)
 
     Int found = 0;  SNK_ROOTS(d, keys, found, (str) k);
     for (str k : keys) {  SNK_KEEP(k); SNK_GC_POLL(92);
+        bool missed = false;
         SNK_TRY {
             // L94: found += d[k]
             Int item_1{};
-            SNK_REQUIRE(d.item(k, item_1), 94);
+            SNK_MISSED(d.found(k, item_1), missed);
             found = py::own::add<1>(found, item_1);  SNK_KEEP(found);
         } SNK_EXCEPT(KeyError) {
+            missed = true;
         } SNK_END_GUARD  py::expect_none_left();
+        if (missed) {
+        }
     }
     return found;
 }

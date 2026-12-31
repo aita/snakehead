@@ -517,10 +517,11 @@ list<str> rows(list<std::pair<str, Int>> table)
 {
     SNK_DEF("rows", 210, list<str>);
 
-    list<str> out_;  SNK_ROOTS(table, out_, (py::shadow::ErasedWide) held, (Int) count);
-    // L212: for row in table:
-    for (auto held : table) {  SNK_KEEP(held);
-        auto& [subject0, subject1] = held;  SNK_POLL(212);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS(table, out_, (py::shadow::ErasedWide) held, (Int) count);
+    for (std::pair<str, Int> row : table) {  SNK_POLL(212);
+        auto held = row;  SNK_KEEP(held);
+        auto& [subject0, subject1] = held;
         bool matched = false;
         str name;
         if (subject1 == 0) {  SNK_GC();
@@ -630,10 +631,10 @@ void main()
         py::print(value_1);  SNK_CHECK(239);
     }
             SNK_DROP(values);
-    list<list<str>> commands{list<str>(), list<str>{"go", "north"},
+    list<list<str>> commands{list<str>::to_fill(), list<str>{"go", "north"},
             list<str>{"take", "the", "lamp"}, list<str>{"take", "key"}, list<str>{"drop", "a", "b"},
             list<str>{"a", "b", "c", "d"}, list<str>{"look"}, list<str>{"a", "b"},
-            list<str>{"drop"}};  SNK_KEEP(commands); SNK_GC();
+            list<str>{"drop"}};  SNK_KEEP(commands);
     for (list<str> ws : commands) {  SNK_KEEP(ws); SNK_GC_POLL(242);
         // L243: print(command(ws))
         str command_1 = match_statements::command(ws);  SNK_CHECK(243);
@@ -666,7 +667,7 @@ void main()
             SNK_CHECK(248);
     py::print(nested_3);  SNK_CHECK_GC(248);
     // L249: print(nested([]))
-    str nested_4 = match_statements::nested(list<Point*>());  SNK_CHECK(249); SNK_GC_WITH(nested_4);
+    str nested_4 = match_statements::nested(list<Point*>::to_fill());  SNK_CHECK(249);
     py::print(nested_4);  SNK_CHECK_GC(249);
     // L250: for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
     {

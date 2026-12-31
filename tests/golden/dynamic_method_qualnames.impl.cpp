@@ -25,11 +25,13 @@ Any snk_u_fZpZflocalsZgZpB::g()
     SNK_DEF("g", 5, Any);  SNK_ROOTS(this, (fn<void()>) h);
 
     fn<void()> h = fn<void()>::anew(h_closure_6{});  SNK_KEEP(h); SNK_GC();
-    return py::dyn::function(fn<void()>(h),
+    // L7: return h
+    Any tmp_1 = py::dyn::function(fn<void()>(h),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"f.<locals>.B.g.<locals>.h", nullptr, 0};
             return &info; }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f();
-            return Any(); });
+            return Any(); });  SNK_DROP(h); SNK_CHECK(7); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 // L9: def s():
@@ -83,7 +85,10 @@ Any outer()
     fn<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD*()> inner =
             fn<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD*()>::anew(inner_closure_5{});
             SNK_KEEP(inner); SNK_GC();
-    return py::box(inner());
+    // L19: return inner()
+    snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD* result_1 = inner();
+            SNK_DROP(inner); SNK_CHECK(19); SNK_GC_WITH(result_1);
+    return py::box(result_1);
 }
 
 Any lambda_closure_0::operator()()

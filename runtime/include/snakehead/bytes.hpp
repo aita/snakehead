@@ -142,8 +142,8 @@ std::string bytes_fromhex(std::string_view text);   // a str's UTF-8: ValueError
 // The pieces of a split, one after the other: next() gives each, false after the last. (A walk, so that no list of them is kept.)
 class ByteSplit {
 public:
-    ByteSplit(std::string_view s, std::int64_t maxsplit) : s_(s), left_(maxsplit), blanks_(true) {}   // on runs of ASCII whitespace
-    ByteSplit(std::string_view s, std::string_view separator, std::int64_t maxsplit) : s_(s), by_(separator), left_(maxsplit), blanks_(false) {}
+    inline ByteSplit(std::string_view s, std::int64_t maxsplit) : s_(s), left_(maxsplit), blanks_(true) {}   // on runs of ASCII whitespace
+    inline ByteSplit(std::string_view s, std::string_view separator, std::int64_t maxsplit) : s_(s), by_(separator), left_(maxsplit), blanks_(false) {}
     bool next(std::string_view& piece);
 
 private:

@@ -223,32 +223,32 @@ l 79 82
 83 22 try:
 f 68 84 21 base16
 87 28 def main() -> None:
-100 29 every = bytes([i for i in range(256)])
-103 30 for n in range(20):
-106 31 data = every[250 - n:250]
-107 32 text = binascii.b2a_base64(data)
-110 33 print(n, text, binascii.b2a_base64(data, newline=False), binascii.hexlify(data), base64.b16encode(data))
-118 34 print(decoded(text, False), decoded(text[:-1], True), unhexed(binascii.hexlify(data)), base64.urlsafe_b64encode(data))
-132 35 text = base64.b64encode(every)
-137 36 print(base64.b64decode(text) == every, binascii.unhexlify(binascii.hexlify(every)) == every, len(text))
-148 37 print(base64.b64decode(base64.encodebytes(every)) == every, base64.urlsafe_b64decode(base64.urlsafe_b64encode(every)) == every)
-166 38 print(base64.b64encode(every[200:], b"-_"), base64.b64decode(base64.b64encode(every, b"!?"), b"!?") == every)
-182 40 good = b"AbCd+/09wxyz"
-183 41 for other in [b"=", b"\n", b"-", b"\x80", b"\xff", b"\0", b" "]:
-193 42 for at in range(len(good) + 1):
-197 43 for wrong in [good[:at] + other + good[at:], good[:at] + other + good[at + 1:]]:
-208 44 print(other, at, len(wrong), decoded(wrong, False), "|", decoded(wrong, True))
-220 45 for end in [b"=", b"==", b"===", b"A", b"A=", b"A==", b"A===", b"AB", b"AB=", b"AB==", b"AB===", b"ABC", b"ABC=", b"ABC==", b"AB==AB==", b"AB=C="]:
-231 46 print(end, decoded(end, False), "|", decoded(end, True), "|", decoded(good + end, False), "|", decoded(good + end, True))
-242 47 for c in [0, 47, 48, 57, 58, 64, 65, 70, 71, 96, 97, 102, 103, 128, 255]:
-264 48 one = bytes([c])
-268 49 print(c, unhexed(b"0" + one), unhexed(one + b"0"), unhexed(b"00ff" + one + b"1"), unhexed(one), base16(b"00" + one + b"A", False),
-277 50 base16(b"00" + one + b"A", True), base16(one, True))
-279 49 print(c, unhexed(b"0" + one), unhexed(one + b"0"), unhexed(b"00ff" + one + b"1"), unhexed(one), base16(b"00" + one + b"A", False),
-281 50 base16(b"00" + one + b"A", True), base16(one, True))
-f 88 286 28 main
-289 3 import base64
-294 4 import binascii
-296 53 main()
-f 290 297 1 <module>
-301 3 import base64
+101 29 every = bytes([i for i in range(256)])
+104 30 for n in range(20):
+107 31 data = every[250 - n:250]
+108 32 text = binascii.b2a_base64(data)
+111 33 print(n, text, binascii.b2a_base64(data, newline=False), binascii.hexlify(data), base64.b16encode(data))
+119 34 print(decoded(text, False), decoded(text[:-1], True), unhexed(binascii.hexlify(data)), base64.urlsafe_b64encode(data))
+133 35 text = base64.b64encode(every)
+138 36 print(base64.b64decode(text) == every, binascii.unhexlify(binascii.hexlify(every)) == every, len(text))
+149 37 print(base64.b64decode(base64.encodebytes(every)) == every, base64.urlsafe_b64decode(base64.urlsafe_b64encode(every)) == every)
+167 38 print(base64.b64encode(every[200:], b"-_"), base64.b64decode(base64.b64encode(every, b"!?"), b"!?") == every)
+183 40 good = b"AbCd+/09wxyz"
+184 41 for other in [b"=", b"\n", b"-", b"\x80", b"\xff", b"\0", b" "]:
+194 42 for at in range(len(good) + 1):
+198 43 for wrong in [good[:at] + other + good[at:], good[:at] + other + good[at + 1:]]:
+209 44 print(other, at, len(wrong), decoded(wrong, False), "|", decoded(wrong, True))
+221 45 for end in [b"=", b"==", b"===", b"A", b"A=", b"A==", b"A===", b"AB", b"AB=", b"AB==", b"AB===", b"ABC", b"ABC=", b"ABC==", b"AB==AB==", b"AB=C="]:
+232 46 print(end, decoded(end, False), "|", decoded(end, True), "|", decoded(good + end, False), "|", decoded(good + end, True))
+243 47 for c in [0, 47, 48, 57, 58, 64, 65, 70, 71, 96, 97, 102, 103, 128, 255]:
+265 48 one = bytes([c])
+269 49 print(c, unhexed(b"0" + one), unhexed(one + b"0"), unhexed(b"00ff" + one + b"1"), unhexed(one), base16(b"00" + one + b"A", False),
+278 50 base16(b"00" + one + b"A", True), base16(one, True))
+282 49 print(c, unhexed(b"0" + one), unhexed(one + b"0"), unhexed(b"00ff" + one + b"1"), unhexed(one), base16(b"00" + one + b"A", False),
+283 50 base16(b"00" + one + b"A", True), base16(one, True))
+f 88 289 28 main
+292 3 import base64
+297 4 import binascii
+299 53 main()
+f 293 300 1 <module>
+304 3 import base64

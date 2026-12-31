@@ -25,8 +25,8 @@ import _dyn_collections;
 namespace snk::dynamic_lent_typed_pairs {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::KeyError, py::Object, py::Optional, py::bytes, py::dict,
-        py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::KeyError, py::Object, py::Optional, py::bytes, py::dict, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_lent_typed_pairs.py";
 
@@ -94,9 +94,10 @@ Any spread(list<Int> xs, list<str> ys)
 {
     SNK_DEF("spread", 15, Any);
     SNK_ROOTS(xs, ys, (Any) tmp_1, (::snk::_dyn_collections::defaultdict*) d,
-            (std::pair<Int, str>) pair, (Iterator<std::pair<Int, str>>*) generator_1,
-            (Any) aug_item18_8, (Iterator<std::pair<Int, str>>*) generator_2, (Any) aug_item20_8,
-            (Iterator<std::pair<Int, str>>*) generator_3, (Any) aug_item22_8, (Any) tmp_2);
+            (list<Int>) from0_1_pair, (list<str>) from1_1_pair, (std::pair<Int, str>) pair,
+            (Any) aug_item18_8, (list<Int>) from0_2_pair, (list<str>) from1_2_pair,
+            (Any) aug_item20_8, (list<Int>) from0_3_pair, (list<str>) from1_3_pair,
+            (Any) aug_item22_8, (Any) tmp_2);
 
     // L16: d = defaultdict(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
@@ -104,12 +105,20 @@ Any spread(list<Int> xs, list<str> ys)
     ::snk::_dyn_collections::defaultdict* d =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_1, Any(),
             dict<str, Any>());  SNK_KEEP(d); SNK_CHECK_GC(16);
+    list<Int> from0_1_pair = xs;  SNK_KEEP(from0_1_pair);
+    list<str> from1_1_pair = ys;  SNK_KEEP(from1_1_pair);
     std::pair<Int, str> pair;  SNK_KEEP(pair);
-    // L17: for pair in zip(xs, ys):
-    //          d[pair] += 2
-    Iterator<std::pair<Int, str>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(17);
+    for (std::int64_t k1_pair = 0; k1_pair < std::int64_t{1152921504606846975}; k1_pair++) {
+                SNK_GC_POLL(17);
+        if (py::small(k1_pair) >= py::len(from0_1_pair)) {
+            break;
+        }
+        Int now0_1_pair = from0_1_pair.unchecked(k1_pair);
+        if (py::small(k1_pair) >= py::len(from1_1_pair)) {
+            break;
+        }
+        str now1_1_pair = from1_1_pair.unchecked(k1_pair);
+        pair = std::pair<Int, str>{now0_1_pair, now1_1_pair};  SNK_KEEP(pair);
         Any aug_item18_8 = d->snk_u_ZuZugetitem_Zu(py::box(pair));
                 SNK_KEEP(aug_item18_8); SNK_CHECK(18);
         aug_item18_8 = py::dyn::iadd(aug_item18_8, py::box(Int(2)));
@@ -117,14 +126,20 @@ Any spread(list<Int> xs, list<str> ys)
         d->snk_u_ZuZusetitem_Zu(py::box(pair), aug_item18_8);
                 SNK_DROP(aug_item18_8); SNK_CHECK(18);
     }
-            SNK_KEEP(pair); SNK_CHECK(17);
-    // L19: for pair in zip(xs[1:3], ys[-2:]):
-    //          d[pair] += 10
-    Iterator<std::pair<Int, str>>* generator_2 =
-            py::zip_iter(py::iter_list(xs.slice(1, 3)),
-            py::iter_list(ys.slice(-2, py::int_constant<std::int64_t{9223372036854775807}>())));
-            SNK_KEEP(generator_2); SNK_GC();
-    while (generator_2->next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(19);
+    list<Int> from0_2_pair = xs.slice(1, 3);  SNK_KEEP(from0_2_pair); SNK_GC();
+    list<str> from1_2_pair = ys.slice(-2, py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(from1_2_pair); SNK_GC();
+    for (std::int64_t k2_pair = 0; k2_pair < std::int64_t{1152921504606846975}; k2_pair++) {
+                SNK_GC_POLL(19);
+        if (py::small(k2_pair) >= py::len(from0_2_pair)) {
+            break;
+        }
+        Int now0_2_pair = from0_2_pair.unchecked(k2_pair);
+        if (py::small(k2_pair) >= py::len(from1_2_pair)) {
+            break;
+        }
+        str now1_2_pair = from1_2_pair.unchecked(k2_pair);
+        pair = std::pair<Int, str>{now0_2_pair, now1_2_pair};  SNK_KEEP(pair);
         Any aug_item20_8 = d->snk_u_ZuZugetitem_Zu(py::box(pair));
                 SNK_KEEP(aug_item20_8); SNK_CHECK(20);
         aug_item20_8 = py::dyn::iadd(aug_item20_8, py::box(Int(10)));
@@ -132,14 +147,20 @@ Any spread(list<Int> xs, list<str> ys)
         d->snk_u_ZuZusetitem_Zu(py::box(pair), aug_item20_8);
                 SNK_DROP(aug_item20_8); SNK_CHECK(20);
     }
-            SNK_KEEP(pair); SNK_CHECK(19);
-    // L21: for pair in zip(xs[5:], ys):
-    //          d[pair] += 100
-    Iterator<std::pair<Int, str>>* generator_3 =
-            py::zip_iter(
-            py::iter_list(xs.slice(5, py::int_constant<std::int64_t{9223372036854775807}>())),
-            py::iter_list(ys));  SNK_KEEP(generator_3); SNK_GC();
-    while (generator_3->next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(21);
+    list<Int> from0_3_pair = xs.slice(5, py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(from0_3_pair); SNK_GC();
+    list<str> from1_3_pair = ys;  SNK_KEEP(from1_3_pair);
+    for (std::int64_t k3_pair = 0; k3_pair < std::int64_t{1152921504606846975}; k3_pair++) {
+                SNK_GC_POLL(21);
+        if (py::small(k3_pair) >= py::len(from0_3_pair)) {
+            break;
+        }
+        Int now0_3_pair = from0_3_pair.unchecked(k3_pair);
+        if (py::small(k3_pair) >= py::len(from1_3_pair)) {
+            break;
+        }
+        str now1_3_pair = from1_3_pair.unchecked(k3_pair);
+        pair = std::pair<Int, str>{now0_3_pair, now1_3_pair};  SNK_KEEP(pair);
         Any aug_item22_8 = d->snk_u_ZuZugetitem_Zu(py::box(pair));
                 SNK_KEEP(aug_item22_8); SNK_CHECK(22);
         aug_item22_8 = py::dyn::iadd(aug_item22_8, py::box(Int(100)));
@@ -147,12 +168,11 @@ Any spread(list<Int> xs, list<str> ys)
         d->snk_u_ZuZusetitem_Zu(py::box(pair), aug_item22_8);
                 SNK_DROP(aug_item22_8); SNK_CHECK(22);
     }
-            SNK_KEEP(pair); SNK_CHECK(21);
     // L23: return dict(d)
     Any tmp_2 = py::box(d);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_2});
-            SNK_DROP(d, generator_1, generator_2, generator_3, pair, tmp_1, tmp_2, xs);
-            SNK_DROP(ys); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
+            SNK_DROP(d, pair, from0_1_pair, from0_2_pair, from0_3_pair, from1_1_pair, from1_2_pair);
+            SNK_DROP(from1_3_pair, tmp_1, tmp_2, xs, ys); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -160,27 +180,31 @@ Any spread(list<Int> xs, list<str> ys)
 Any changed(list<Int> xs)
 {
     SNK_DEF("changed", 35, Any);
-    SNK_ROOTS(xs, (Loud*) d, (std::pair<Int, Int>) pair,
-            (Iterator<std::pair<Int, Int>>*) generator_1, (Any) aug_item38_8, (Any) items_1);
+    SNK_ROOTS(xs, (Loud*) d, (list<Int>) from0_1_pair, (list<Int>) from1_1_pair,
+            (std::pair<Int, Int>) pair, (Any) aug_item38_8, (Any) items_1);
 
     Loud* d = py::init_rooted(py::make<Loud>(), tuple_of<Any>(), dict<str, Any>());
             SNK_KEEP(d); SNK_CHECK_GC(36);
-    std::pair<Int, Int> pair;  SNK_KEEP(pair);
-    // L37: for pair in zip(xs, xs[1:]):
-    //          d[pair] += 1
-    //          if len(d) > 6:
-    //              break
-    Iterator<std::pair<Int, Int>>* generator_1 =
-            py::zip_iter(py::iter_list(xs),
-            py::iter_list(xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>())));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(37);
+    list<Int> from0_1_pair = xs;  SNK_KEEP(from0_1_pair);
+    list<Int> from1_1_pair = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_KEEP(from1_1_pair); SNK_GC();
+    for (std::int64_t k1_pair = 0; k1_pair < std::int64_t{1152921504606846975}; k1_pair++) {
+                SNK_GC_POLL(37);
+        if (py::small(k1_pair) >= py::len(from0_1_pair)) {
+            break;
+        }
+        Int now0_1_pair = from0_1_pair.unchecked(k1_pair);
+        if (py::small(k1_pair) >= py::len(from1_1_pair)) {
+            break;
+        }
+        Int now1_1_pair = from1_1_pair.unchecked(k1_pair);
+        std::pair<Int, Int> pair = std::pair<Int, Int>{now0_1_pair, now1_1_pair};  SNK_KEEP(pair);
         Any aug_item38_8 = d->snk_u_ZuZugetitem_Zu(py::box(pair));
                 SNK_KEEP(aug_item38_8); SNK_CHECK(38);
         aug_item38_8 = py::dyn::iadd(aug_item38_8, py::box(Int(1)));
                 SNK_KEEP(aug_item38_8); SNK_CHECK(38);
         d->snk_u_ZuZusetitem_Zu(py::box(pair), aug_item38_8);
-                SNK_DROP(aug_item38_8); SNK_CHECK(38);
+                SNK_DROP(pair, aug_item38_8); SNK_CHECK(38);
         // L39: if len(d) > 6:
         //          break
         Any tmp_1 = py::box(d);  SNK_CHECK(39);
@@ -189,11 +213,10 @@ Any changed(list<Int> xs)
             break;
         }
     }
-            SNK_KEEP(pair); SNK_CHECK(37);
     // L41: return list(d.items())
     Any items_1 = d->items();  SNK_KEEP(items_1); SNK_CHECK(41);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {items_1});
-            SNK_DROP(d, generator_1, items_1, pair, xs); SNK_CHECK(41); SNK_GC_WITH(tmp_3);
+            SNK_DROP(d, items_1, from0_1_pair, from1_1_pair, xs); SNK_CHECK(41); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -205,16 +228,23 @@ Optional<str> plain(list<Int> xs)
     Optional<str> result = {};
     bool returning = false;
     dict<std::pair<Int, Int>, Any> d;
-            SNK_ROOTS(xs, result, d, (std::pair<Int, Int>) pair,
-                    (Iterator<std::pair<Int, Int>>*) generator_1, (Any) aug_item48_12);
+            SNK_ROOTS(result, d, (list<Int>) from0_1_pair, (list<Int>) from1_1_pair,
+                    (std::pair<Int, Int>) pair, (Any) aug_item48_12);
     SNK_TRY {
-        std::pair<Int, Int> pair;  SNK_KEEP(pair);
-        // L47: for pair in zip(xs, xs):
-        //          d[pair] += 1
-        Iterator<std::pair<Int, Int>>* generator_1 =
-                py::zip_iter(py::iter_list(xs), py::iter_list(xs));
-                SNK_KEEP(generator_1); SNK_GC();
-        while (generator_1->next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(47);
+        list<Int> from0_1_pair = xs;  SNK_KEEP(from0_1_pair);
+        list<Int> from1_1_pair = xs;  SNK_KEEP(from1_1_pair);
+        for (std::int64_t k1_pair = 0; k1_pair < std::int64_t{1152921504606846975}; k1_pair++) {
+                    SNK_GC_POLL(47);
+            if (py::small(k1_pair) >= py::len(from0_1_pair)) {
+                break;
+            }
+            Int now0_1_pair = from0_1_pair.unchecked(k1_pair);
+            if (py::small(k1_pair) >= py::len(from1_1_pair)) {
+                break;
+            }
+            Int now1_1_pair = from1_1_pair.unchecked(k1_pair);
+            std::pair<Int, Int> pair = std::pair<Int, Int>{now0_1_pair, now1_1_pair};
+                    SNK_KEEP(pair);
             // L48: d[pair] += 1
             Any item_1{};
             SNK_REQUIRE(d.item(pair, item_1), 48);
@@ -222,9 +252,8 @@ Optional<str> plain(list<Int> xs)
             // L48: d[pair] += 1
             Any tmp_1 = py::dyn::iadd(aug_item48_12, py::box(Int(1)));  SNK_CHECK(48);
             aug_item48_12 = tmp_1;
-            d.set(pair, aug_item48_12);  SNK_DROP(aug_item48_12);
+            d.set(pair, aug_item48_12);  SNK_DROP(pair, aug_item48_12);
         }
-                SNK_CHECK(47);
     } SNK_EXCEPT(KeyError, e) {
         // L50: return repr(e)
         str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(50); SNK_GC_WITH(tmp_2);
@@ -273,7 +302,7 @@ void snk_h_top()
     dynamic_lent_typed_pairs::lists =
             py::stored_global<list<list<Int>>>(list<list<Int>>{list<Int>{1, 2, 3}});
 
-    list<list<bytes>> comp;  SNK_KEEP(comp);
+    list<list<bytes>> comp = list<list<bytes>>::to_fill();  SNK_KEEP(comp);
 
     {
         auto held = list<str>{"hello", "yellow", "", "a", "lol"};
@@ -281,7 +310,7 @@ void snk_h_top()
         for (str w : held) {  SNK_GC_WITH(held, w); SNK_POLL(53);
 
 
-            list<bytes> comp_2;
+            list<bytes> comp_2 = list<bytes>::to_fill();
 
             // L53: [bytes([b]) for b in w.encode()]
             bytes tmp_1 = py::encode_utf8(w);  SNK_CHECK(53);

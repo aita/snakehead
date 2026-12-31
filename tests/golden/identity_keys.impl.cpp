@@ -200,10 +200,11 @@ void main()
     SNK_DEF("main", 42, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Repo>) repo_obj, (py::shadow::ErasedWide) held,
             (str) cached_RepoZd_load_1, (str) cached_RepoZd_load_2, (str) cached_RepoZd_load_3,
-            (str) cached_RepoZd_load_4, (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3,
-            (dict<Node*, Int>) seen, (list<Node*>) nodes, (Node*) counted52_39,
-            (py::shadow::ErasedWide) held_3, (Int) item_1, (set<Node*>) s, (Int) snk_u_4,
-            (Node*) item_6, (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
+            (str) cached_RepoZd_load_4, (str) cached_RepoZd_load_5,
+            (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3, (dict<Node*, Int>) seen,
+            (list<Node*>) nodes, (Node*) counted52_39, (py::shadow::ErasedWide) held_3,
+            (Int) item_1, (set<Node*>) s, (Int) snk_u_4, (Node*) item_6,
+            (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
             (dict<Box<Int>*, str>) boxes, (py::shadow::ErasedWide) held_4);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
@@ -220,16 +221,23 @@ void main()
             SNK_KEEP(cached_RepoZd_load_2); SNK_CHECK(45);
     str cached_RepoZd_load_3 = identity_keys::snk_h_cached_RepoZd_load(3, b, 1);
             SNK_KEEP(cached_RepoZd_load_3); SNK_CHECK(45);
-    std::int64_t snk_u = a->loads;
-    std::int64_t snk_u_1 = b->loads;
+    std::int64_t snk_u =
+            a->loads;
+    std::int64_t snk_u_1 =
+            b->loads;
     str cached_RepoZd_load_4 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);
             SNK_KEEP(cached_RepoZd_load_4); SNK_CHECK(45);
-    str cached_RepoZd_load_5 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);  SNK_CHECK(45);
+    str cached_RepoZd_load_5 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);
+            SNK_KEEP(cached_RepoZd_load_5); SNK_CHECK(45);
     py::print(
-            py::line_arg(cached_RepoZd_load_1), cached_RepoZd_load_2, cached_RepoZd_load_3, snk_u,
-                    snk_u_1, cached_RepoZd_load_4, cached_RepoZd_load_5, c->loads);
+            py::line_arg(cached_RepoZd_load_1),
+            py::line_arg(cached_RepoZd_load_2),
+            py::line_arg(cached_RepoZd_load_3), snk_u, snk_u_1,
+            py::line_arg(cached_RepoZd_load_4),
+            py::line_arg(cached_RepoZd_load_5),
+            py::line_arg(c->loads));
             SNK_DROP(cached_RepoZd_load_1, cached_RepoZd_load_2, cached_RepoZd_load_3);
-            SNK_DROP(cached_RepoZd_load_4); SNK_CHECK_GC(45);
+            SNK_DROP(cached_RepoZd_load_4, cached_RepoZd_load_5); SNK_CHECK_GC(44);
     // L47: print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
     ::snk::functools::CacheInfo* snk_u_2 = identity_keys::snk_h_info_RepoZd_load();
             SNK_KEEP(snk_u_2);
@@ -237,7 +245,7 @@ void main()
     Int forget_1 = a->forget();  SNK_CHECK(47);
     py::print(snk_u_2, snk_u_3, forget_1);  SNK_DROP(snk_u_2); SNK_CHECK_GC(47);
     dict<Node*, Int> seen;  SNK_KEEP(seen);
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     for (std::int64_t ZuZu49_12 = 0; ZuZu49_12 < 1000; ) {  SNK_GC_WITH(comp); SNK_POLL(49);
         const std::int64_t ZuZu49_12_end_1 = py::range_block_end(ZuZu49_12, 1000, 1);
         for (; ZuZu49_12 < ZuZu49_12_end_1; ZuZu49_12++) {  SNK_GC_WITH(comp);

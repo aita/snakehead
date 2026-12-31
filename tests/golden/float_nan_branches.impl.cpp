@@ -45,7 +45,7 @@ SNK_SMALL str kind(double x)
 // L20: def raises(x: float) -> None:
 void raises(double x)
 {
-    SNK_DEF("raises", 20, void);
+    SNK_DEF_LEAF("raises", 20, void);
 
     if (x != x) {
         // L22: raise ValueError("nan")
@@ -62,7 +62,7 @@ list<bool> answers(double x, double y)
 {
     SNK_DEF("answers", 27, list<bool>);
 
-    list<bool> out_;
+    list<bool> out_ = list<bool>::to_fill();
     if (x == x) {
         out_.append(true);
     } else {

@@ -119,7 +119,7 @@ Int deeper(Int n)
 {
     SNK_DEF_RECURSIVE("deeper", 52, Int);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC_WITH(n, comp);
         comp.append(n + py::small(i));
     }

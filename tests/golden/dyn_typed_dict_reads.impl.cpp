@@ -45,7 +45,7 @@ void Shop::init_()
     this->names = py::stored<dict<Int, str>>(this, dict<Int, str>{{3, "x"}, {1, "y"}, {-1, "z"}});
     this->costs = py::stored<dict<str, double>>(this, dict<str, double>{{"a", 1.5}, {"b", 2.0}});
     this->lists = py::stored<dict<str, list<Int>>>(this,
-            dict<str, list<Int>>{{"a", list<Int>{1, 2}}, {"b", list<Int>()}});  SNK_GC_WITH(this);
+            dict<str, list<Int>>{{"a", list<Int>{1, 2}}, {"b", list<Int>::to_fill()}});
     this->places = py::stored<dict<std::pair<Int, Int>, str>>(this,
             dict<std::pair<Int, Int>, str>{{std::pair<Int, Int>{0, 1}, "p"},
             {std::pair<Int, Int>{1, 0}, "q"}});  SNK_ROOTS(this);
@@ -120,7 +120,7 @@ void both(str name, Any typed, Any plain, Any ops)
     //          one = result(f, typed)
     //          two = result(f, plain)
     //          print(name, op, one if one == two else "differs: " + one + " and " + two)
-    py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(47);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(47);
     while (loop_1.next(item47_8)) {  SNK_KEEP(item47_8); SNK_GC_POLL(47);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item47_8, 2));  SNK_KEEP(held);
         auto& [op, f] = held;  SNK_CHECK(47);
@@ -235,7 +235,7 @@ Any matched(Any d)
         Any item83_13;  SNK_KEEP(item83_13);
         // L83: {"a": x, **rest}
         Any tmp_3 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(83);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(83);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(83);
         while (loop_1.next(item83_13)) {  SNK_KEEP(item83_13); SNK_GC_POLL(83);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item83_13, 2));  SNK_KEEP(held);
             auto& [rest_key, rest_value] = held;  SNK_CHECK(83);
@@ -295,15 +295,14 @@ Any lambda_closure_92::operator()(Any _value)
 
 Any lambda_closure_93::operator()()
 {
-    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) snk_u);
+    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
 
     // L143: [shop.nums, next(each)][1] in s
     Any tmp_1 = py::dyn::boxed(shop->nums);  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {each});  SNK_KEEP(tmp_2); SNK_CHECK_GC(143);
-    Any snk_u = list<Any>{tmp_1, tmp_2}.unchecked(1);  SNK_KEEP(snk_u);
-    Any tmp_3 = py::dyn::boxed(s);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(143); SNK_GC_WITH(tmp_3);
-    bool tmp_4 = py::dyn::is_in(snk_u, tmp_3);  SNK_CHECK(143);
-    return py::box(tmp_4);
+    Int tmp_3 = py::unbox_int(list<Any>{tmp_1, tmp_2}.unchecked(1), nullptr);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(143);
+    return py::box(s.contains(tmp_3));
 }
 
 // L123: def main():
@@ -1073,7 +1072,7 @@ Any lambda_closure_51::operator()(Any d)
             SNK_ROOTS(comp, item110_42, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
     // L110: {k: v for k, v in d.items()}
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(110); SNK_GC_WITH(tmp_1);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(110);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(110);
     while (loop_1.next(item110_42)) {  SNK_KEEP(item110_42); SNK_GC_POLL(110);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item110_42, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(110);

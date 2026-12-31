@@ -97,232 +97,232 @@ g 614
 692 466 _fill(self._snk_d, iterable)   # (values that are no numbers too)
 704 467 elif isinstance(iterable, dict):
 715 468 for elem, count in iterable.items():
-725 469 counts[elem] = count + counts.get(elem, 0)
-733 471 if type(self) is Counter:
-737 472 for elem in iterable:
-742 473 _bump(counts, elem, 1)
-749 475 for elem in iterable:
-755 476 counts[elem] = counts.get(elem, 0) + 1
-770 477 if kwds:
-772 478 self.update(kwds)
-777 480 def subtract(self, iterable=None, /, **kwds):
-787 481 """Like dict.update() but subtracts counts instead of replacing them.
-792 485 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
-804 486 if iterable is not None:
-811 487 if isinstance(iterable, dict):
-822 488 for elem, count in iterable.items():
-832 489 counts[elem] = counts.get(elem, 0) - count
-844 491 for elem in iterable:
-848 492 counts[elem] = counts.get(elem, 0) - 1
-862 493 for elem in kwds:
-866 494 counts[elem] = counts.get(elem, 0) - kwds[elem]
-874 493 for elem in kwds:
-879 496 def copy(self):
-884 498 return _new(type(self), self)
-892 500 def __copy__(self):
-897 501 return self.copy()
-902 503 def __repr__(self):
-907 504 if not self._snk_d:
-913 505 return f"{type(self).__name__}()"
-915 506 try:
-918 507 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
-l 916 922
-923 509 d = self._snk_d                    # handle case where values are not orderable
-l 923 924
-926 510 return f"{type(self).__name__}({d!r})"
-932 512 def __eq__(self, other):
-938 513 "True if all counts agree. Missing counts are treated as zero."
-943 514 if not isinstance(other, Counter):
-946 515 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
-954 516 for c in (self, other):
-963 517 for e in c._snk_d:
-970 518 if self[e] != other[e]:
-977 519 return False
-983 520 return True
-987 522 def __le__(self, other):
-992 523 "True if all counts in self are a subset of those in other."
-997 524 if not isinstance(other, Counter):
-999 525 return NotImplemented
-1007 526 for c in (self, other):
-1016 527 for e in c._snk_d:
-1023 528 if self[e] > other[e]:
-1030 529 return False
-1036 530 return True
-1041 532 def __lt__(self, other):
-1048 534 if not isinstance(other, Counter):
-1050 535 return NotImplemented
-1055 536 return self <= other and self != other
-1074 538 def __ge__(self, other):
-1078 540 if not isinstance(other, Counter):
-1080 541 return NotImplemented
-1085 542 return other <= self
-1095 544 def __gt__(self, other):
-1101 546 if not isinstance(other, Counter):
-1103 547 return NotImplemented
-1108 548 return other <= self and self != other
-1126 550 def __add__(self, other):
-1133 551 """Add counts from two counters."""
-1140 552 if not isinstance(other, Counter):
-1142 553 return NotImplemented
-1146 554 result = Counter()
-1154 555 for elem, count in self._snk_d.items():
-1164 556 newcount = count + other[elem]
-1170 557 if newcount > 0:
-1172 558 result[elem] = newcount
-1180 559 for elem, count in other._snk_held().items():
-1192 560 if elem not in self._snk_d and count > 0:
-1196 561 result[elem] = count
-1200 559 for elem, count in other._snk_held().items():
-1201 562 return result
-1205 564 def __sub__(self, other):
-1212 565 """Subtract count, but keep only results with positive counts."""
-1219 566 if not isinstance(other, Counter):
-1221 567 return NotImplemented
-1225 568 result = Counter()
-1233 569 for elem, count in self._snk_d.items():
-1243 570 newcount = count - other[elem]
-1249 571 if newcount > 0:
-1251 572 result[elem] = newcount
-1259 573 for elem, count in other._snk_held().items():
-1271 574 if elem not in self._snk_d and count < 0:
-1276 575 result[elem] = 0 - count
-1281 573 for elem, count in other._snk_held().items():
-1282 576 return result
-1286 578 def __or__(self, other):
-1292 579 """Union is the maximum of value in either of the input counters."""
-1300 580 if not isinstance(other, Counter):
-1302 581 return NotImplemented
-1306 582 result = Counter()
-1315 583 for elem, count in self._snk_d.items():
-1325 584 other_count = other[elem]
-1330 585 newcount = other_count if count < other_count else count
-1334 586 if newcount > 0:
-1336 587 result[elem] = newcount
-1344 588 for elem, count in other._snk_held().items():
-1356 589 if elem not in self._snk_d and count > 0:
-1360 590 result[elem] = count
-1364 588 for elem, count in other._snk_held().items():
-1365 591 return result
-1369 593 def __and__(self, other):
-1374 594 """Intersection is the minimum of corresponding counts."""
-1381 595 if not isinstance(other, Counter):
-1383 596 return NotImplemented
-1387 597 result = Counter()
-1396 598 for elem, count in self._snk_d.items():
-1406 599 other_count = other[elem]
-1411 600 newcount = count if count < other_count else other_count
-1415 601 if newcount > 0:
-1417 602 result[elem] = newcount
-1420 598 for elem, count in self._snk_d.items():
-1421 603 return result
-1425 605 def __pos__(self):
-1430 606 "Adds an empty counter, effectively stripping negative and zero counts"
-1436 607 result = Counter()
-1443 608 for elem, count in self._snk_d.items():
-1454 609 if count > 0:
-1456 610 result[elem] = count
-1459 608 for elem, count in self._snk_d.items():
-1460 611 return result
-1464 613 def __neg__(self):
-1469 614 """Subtracts from an empty counter.  Strips positive and zero counts,
-1475 617 result = Counter()
-1482 618 for elem, count in self._snk_d.items():
-1493 619 if count < 0:
-1496 620 result[elem] = 0 - count
-1500 618 for elem, count in self._snk_d.items():
-1501 621 return result
-1505 623 def _keep_positive(self):
-1510 624 """Internal method to strip elements with a negative or zero count"""
-1513 625 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
-1532 626 del self._snk_d[elem]
-1535 627 return self
-1540 629 def __iadd__(self, other):
-1545 630 "Inplace add from another counter, keeping only positive counts."
-1551 631 for elem, count in other.items():
-1559 632 self[elem] += count
-1565 633 return self._keep_positive()
-1570 635 def __isub__(self, other):
-1575 636 "Inplace subtract counter, but keep only results with positive counts."
-1581 637 for elem, count in other.items():
-1589 638 self[elem] -= count
-1595 639 return self._keep_positive()
-1600 641 def __ior__(self, other):
-1605 642 "Inplace union is the maximum of value from either counter."
-1615 643 for elem, other_count in other.items():
-1623 644 count = self[elem]
-1626 645 if other_count > count:
-1628 646 self[elem] = other_count
-1633 647 return self._keep_positive()
-1638 649 def __iand__(self, other):
-1643 650 "Inplace intersection is the minimum of corresponding counts."
-1653 651 for elem, count in list(self._snk_d.items()):
-1663 652 other_count = other[elem]
-1666 653 if other_count < count:
-1668 654 self[elem] = other_count
-1673 655 return self._keep_positive()
-1682 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
-1691 111 def _fill(d, other):
-1699 113 if isinstance(other, DictBase):
-1701 114 d.update(other._snk_held())
-1706 116 d.update(other)
-1711 119 def _new(cls, *args):
-1717 121 return cls(*args)
-1725 413 def _count_of(item):
-1740 414 return item[1]
-1749 0 
-1755 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-1757 826 def update(self, other=(), /, **kwds):
-1763 0 
-g 1881
-g 1884
-g 1887
-g 1890
-g 1893
-g 1896
-g 1899
-g 1902
-g 1905
-g 1908
-g 1911
-g 1914
-g 1917
-g 1920
-g 1923
-g 1927
-g 1931
-g 1935
-g 1938
-g 1941
-g 1946
-g 1983
-g 1988
-g 1991
-g 1994
-g 1997
-g 2000
-g 2003
-g 2007
-g 2010
-g 2015
-g 2020
-g 2023
-g 2026
-g 2029
-g 2032
-g 2035
-g 2038
-g 2041
-g 2044
-g 2047
-g 2050
-g 2053
-g 2056
-g 2059
-g 2062
-g 2065
-g 2068
-g 2071
-g 2074
+726 469 counts[elem] = count + counts.get(elem, 0)
+734 471 if type(self) is Counter:
+738 472 for elem in iterable:
+743 473 _bump(counts, elem, 1)
+750 475 for elem in iterable:
+756 476 counts[elem] = counts.get(elem, 0) + 1
+771 477 if kwds:
+773 478 self.update(kwds)
+778 480 def subtract(self, iterable=None, /, **kwds):
+788 481 """Like dict.update() but subtracts counts instead of replacing them.
+793 485 counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+805 486 if iterable is not None:
+812 487 if isinstance(iterable, dict):
+823 488 for elem, count in iterable.items():
+833 489 counts[elem] = counts.get(elem, 0) - count
+845 491 for elem in iterable:
+849 492 counts[elem] = counts.get(elem, 0) - 1
+863 493 for elem in kwds:
+867 494 counts[elem] = counts.get(elem, 0) - kwds[elem]
+875 493 for elem in kwds:
+880 496 def copy(self):
+885 498 return _new(type(self), self)
+893 500 def __copy__(self):
+898 501 return self.copy()
+903 503 def __repr__(self):
+908 504 if not self._snk_d:
+914 505 return f"{type(self).__name__}()"
+916 506 try:
+919 507 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
+l 917 923
+924 509 d = self._snk_d                    # handle case where values are not orderable
+l 924 925
+927 510 return f"{type(self).__name__}({d!r})"
+933 512 def __eq__(self, other):
+939 513 "True if all counts agree. Missing counts are treated as zero."
+944 514 if not isinstance(other, Counter):
+947 515 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
+955 516 for c in (self, other):
+964 517 for e in c._snk_d:
+971 518 if self[e] != other[e]:
+978 519 return False
+984 520 return True
+988 522 def __le__(self, other):
+993 523 "True if all counts in self are a subset of those in other."
+998 524 if not isinstance(other, Counter):
+1000 525 return NotImplemented
+1008 526 for c in (self, other):
+1017 527 for e in c._snk_d:
+1024 528 if self[e] > other[e]:
+1031 529 return False
+1037 530 return True
+1042 532 def __lt__(self, other):
+1049 534 if not isinstance(other, Counter):
+1051 535 return NotImplemented
+1056 536 return self <= other and self != other
+1075 538 def __ge__(self, other):
+1079 540 if not isinstance(other, Counter):
+1081 541 return NotImplemented
+1086 542 return other <= self
+1096 544 def __gt__(self, other):
+1102 546 if not isinstance(other, Counter):
+1104 547 return NotImplemented
+1109 548 return other <= self and self != other
+1127 550 def __add__(self, other):
+1134 551 """Add counts from two counters."""
+1141 552 if not isinstance(other, Counter):
+1143 553 return NotImplemented
+1147 554 result = Counter()
+1155 555 for elem, count in self._snk_d.items():
+1165 556 newcount = count + other[elem]
+1171 557 if newcount > 0:
+1173 558 result[elem] = newcount
+1181 559 for elem, count in other._snk_held().items():
+1193 560 if elem not in self._snk_d and count > 0:
+1197 561 result[elem] = count
+1201 559 for elem, count in other._snk_held().items():
+1202 562 return result
+1206 564 def __sub__(self, other):
+1213 565 """Subtract count, but keep only results with positive counts."""
+1220 566 if not isinstance(other, Counter):
+1222 567 return NotImplemented
+1226 568 result = Counter()
+1234 569 for elem, count in self._snk_d.items():
+1244 570 newcount = count - other[elem]
+1250 571 if newcount > 0:
+1252 572 result[elem] = newcount
+1260 573 for elem, count in other._snk_held().items():
+1272 574 if elem not in self._snk_d and count < 0:
+1277 575 result[elem] = 0 - count
+1282 573 for elem, count in other._snk_held().items():
+1283 576 return result
+1287 578 def __or__(self, other):
+1293 579 """Union is the maximum of value in either of the input counters."""
+1301 580 if not isinstance(other, Counter):
+1303 581 return NotImplemented
+1307 582 result = Counter()
+1316 583 for elem, count in self._snk_d.items():
+1326 584 other_count = other[elem]
+1331 585 newcount = other_count if count < other_count else count
+1335 586 if newcount > 0:
+1337 587 result[elem] = newcount
+1345 588 for elem, count in other._snk_held().items():
+1357 589 if elem not in self._snk_d and count > 0:
+1361 590 result[elem] = count
+1365 588 for elem, count in other._snk_held().items():
+1366 591 return result
+1370 593 def __and__(self, other):
+1375 594 """Intersection is the minimum of corresponding counts."""
+1382 595 if not isinstance(other, Counter):
+1384 596 return NotImplemented
+1388 597 result = Counter()
+1397 598 for elem, count in self._snk_d.items():
+1407 599 other_count = other[elem]
+1412 600 newcount = count if count < other_count else other_count
+1416 601 if newcount > 0:
+1418 602 result[elem] = newcount
+1421 598 for elem, count in self._snk_d.items():
+1422 603 return result
+1426 605 def __pos__(self):
+1431 606 "Adds an empty counter, effectively stripping negative and zero counts"
+1437 607 result = Counter()
+1444 608 for elem, count in self._snk_d.items():
+1455 609 if count > 0:
+1457 610 result[elem] = count
+1460 608 for elem, count in self._snk_d.items():
+1461 611 return result
+1465 613 def __neg__(self):
+1470 614 """Subtracts from an empty counter.  Strips positive and zero counts,
+1476 617 result = Counter()
+1483 618 for elem, count in self._snk_d.items():
+1494 619 if count < 0:
+1497 620 result[elem] = 0 - count
+1501 618 for elem, count in self._snk_d.items():
+1502 621 return result
+1506 623 def _keep_positive(self):
+1511 624 """Internal method to strip elements with a negative or zero count"""
+1514 625 for elem in [e for e, count in self._snk_d.items() if not count > 0]:
+1533 626 del self._snk_d[elem]
+1536 627 return self
+1541 629 def __iadd__(self, other):
+1546 630 "Inplace add from another counter, keeping only positive counts."
+1552 631 for elem, count in other.items():
+1560 632 self[elem] += count
+1566 633 return self._keep_positive()
+1571 635 def __isub__(self, other):
+1576 636 "Inplace subtract counter, but keep only results with positive counts."
+1582 637 for elem, count in other.items():
+1590 638 self[elem] -= count
+1596 639 return self._keep_positive()
+1601 641 def __ior__(self, other):
+1606 642 "Inplace union is the maximum of value from either counter."
+1616 643 for elem, other_count in other.items():
+1624 644 count = self[elem]
+1627 645 if other_count > count:
+1629 646 self[elem] = other_count
+1634 647 return self._keep_positive()
+1639 649 def __iand__(self, other):
+1644 650 "Inplace intersection is the minimum of corresponding counts."
+1654 651 for elem, count in list(self._snk_d.items()):
+1664 652 other_count = other[elem]
+1667 653 if other_count < count:
+1669 654 self[elem] = other_count
+1674 655 return self._keep_positive()
+1683 21 def _bump(d: Any, key: Any, n: Any, /) -> None: ...
+1692 111 def _fill(d, other):
+1700 113 if isinstance(other, DictBase):
+1702 114 d.update(other._snk_held())
+1707 116 d.update(other)
+1712 119 def _new(cls, *args):
+1718 121 return cls(*args)
+1726 413 def _count_of(item):
+1741 414 return item[1]
+1750 0 
+1756 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+1758 826 def update(self, other=(), /, **kwds):
+1764 0 
+g 1882
+g 1885
+g 1888
+g 1891
+g 1894
+g 1897
+g 1900
+g 1903
+g 1906
+g 1909
+g 1912
+g 1915
+g 1918
+g 1921
+g 1924
+g 1928
+g 1932
+g 1936
+g 1939
+g 1942
+g 1947
+g 1984
+g 1989
+g 1992
+g 1995
+g 1998
+g 2001
+g 2004
+g 2008
+g 2011
+g 2016
+g 2021
+g 2024
+g 2027
+g 2030
+g 2033
+g 2036
+g 2039
+g 2042
+g 2045
+g 2048
+g 2051
+g 2054
+g 2057
+g 2060
+g 2063
+g 2066
+g 2069
+g 2072
+g 2075
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 39 94 class ListObject:
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
@@ -557,13 +557,13 @@ file dynamic_ways_at_once.cppm dynamic_ways_at_once.py
 91 193 class Item(object):
 117 160 def inner(n):
 148 174 def outer():
-216 32 attempt(lambda: c.plot(0, 1, *colour))
-223 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-230 35 attempt(lambda: c.with_default(1, *(2,)))
-237 36 attempt(lambda: c.with_default(1, *(2, 3)))
-244 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-251 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-258 119 attempt(lambda: ["b", 1, "a"].sort())
+208 32 attempt(lambda: c.plot(0, 1, *colour))
+215 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+222 35 attempt(lambda: c.with_default(1, *(2,)))
+229 36 attempt(lambda: c.with_default(1, *(2, 3)))
+236 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+243 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+250 119 attempt(lambda: ["b", 1, "a"].sort())
 file dynamic_ways_at_once.impl.cpp dynamic_ways_at_once.py
 38 16 def __init__(self):
 42 17 self.seen = []
@@ -584,199 +584,198 @@ f 81 91 44 top
 94 49 def __len__(self):
 96 50 return 7
 100 194 def __init__(self, n):
-104 195 self.n = n
-f 101 105 194 __init__
-120 161 got = None
-121 162 for i in range(n):
-126 163 got = yield i
-133 164 if got:
-136 165 print("got", got)
-142 166 return "done"
-c 111 148 160 inner
-187 175 r = yield from inner(2)
-205 176 yield r
-216 177 yield from Holder()
-250 178 yield from [7, 8]
-290 179 yield from "ab"
-c 178 326 174 outer
-353 170 def __iter__(self):
-357 171 return inner(2)
-f 354 358 170 __iter__
-361 8 def attempt(f, *args):
-367 9 try:
-369 10 print(f(*args))
-l 368 374
-376 12 print(type(e).__name__, e)
-l 375 379
-f 362 380 8 attempt
-387 37 c.plot = lambda *args: "own " + str(args)
-f 388 395 37 <lambda>
-402 53 def walk(xs):
-406 54 total = 0
-413 55 for x in xs:
-416 56 total += x
-419 57 if x == 2 and len(xs) < 6:
-424 58 xs.append(10)
-430 59 return total, len(xs), bool(xs)
-f 403 437 53 walk
-440 65 def lists(xs, d):
-446 66 a = [x + 1 for x in xs]
-467 67 b = []
-471 68 for x in xs:
-474 69 b.append(x)
-478 70 e = []
-483 71 for x in xs:
-487 72 if x > 1:
-489 73 break
-492 74 e.append(x)
-496 75 f = [(k, v) for k, v in d.items()]
-507 76 g = []
-508 77 for x in g:
-511 78 g.append(x)
-514 79 h = [y for x in a for y in (x, x)]
-525 80 b.extend(range(20))
-533 81 a.append("end")
-535 82 return a, b, e, f, g, h
-f 441 545 65 lists
-548 89 def grows(xs):
-553 90 out = [x for x in xs if not xs.append(x) or True] if len(xs) < 0 else []
-575 91 for x in xs:
-578 92 out.append(x)
-579 93 if len(xs) < 8:
-580 94 xs.append(x + 1)
-586 95 return out
-f 549 589 89 grows
-592 101 def sorts():
-599 102 for n in range(0, 20):
-602 103 for r in (False, True):
-605 104 a = [("b", "a", "ab", "", "é", "zz", "a\0")[(i * 5 + n) % 7] + "x" * (i % 2) for i in range(n)]
-620 105 b = list(a)
-621 106 b.sort(reverse=r)
-622 107 if b != sorted(a, reverse=r):
-623 108 print("wrong", a)
-630 109 a = ["b", "a", "c"]
-631 110 a.sort()
-632 111 print(a)
-633 112 same = ["x" * 2, "a", "".join(["x", "x"])]
-635 113 first = same[0]
-636 114 same.sort()
-638 115 print(same, same[1] is first)
-f 593 641 101 sorts
-644 122 def deletes():
-648 123 d = {}
-657 124 for i in range(60):
-659 125 d[i] = i
-661 126 d[str(i)] = i
-663 127 if i % 3 == 0:
-682 128 del d[i]
-684 129 if i % 5 == 0:
-704 130 del d[str(i)]
-709 131 print(len(d), list(d)[:5], list(d)[-3:])
-722 132 for key in (0, "0", (1, 2), None, [1]):
-731 133 try:
-732 134 del d[key]
-l 732 733
-735 136 print(type(e).__name__, e)
-l 734 738
-744 137 for key in list(d):
-749 138 del d[key]
-752 139 print(d)
-753 140 d["again"] = 1
-754 141 print(d)
-f 645 755 122 deletes
-758 147 def unread(pairs):
-763 148 n = 0
-766 149 for i, (a, b) in enumerate(pairs):
-781 150 n += a
-785 151 x, y = n, i
-794 152 return x
-f 759 795 147 unread
-797 32 attempt(lambda: c.plot(0, 1, *colour))
-f 798 812 32 <lambda>
-814 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-f 815 823 34 <lambda>
-825 35 attempt(lambda: c.with_default(1, *(2,)))
-f 826 833 35 <lambda>
-835 36 attempt(lambda: c.with_default(1, *(2, 3)))
-f 836 843 36 <lambda>
-845 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-f 846 858 38 <lambda>
-860 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-f 861 868 40 <lambda>
-870 119 attempt(lambda: ["b", 1, "a"].sort())
-f 871 880 119 <lambda>
-883 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-907 5 import collections
-908 0 
-913 30 c = Canvas()
-918 31 for colour in ((1, 2, 3), [4, 5, 6], range(3), "abc", {7: 1, 8: 2, 9: 3}, (1, 2), (1, 2, 3, 4), 5):
-938 32 attempt(lambda: c.plot(0, 1, *colour))
-g 941
-942 32 attempt(lambda: c.plot(0, 1, *colour))
-946 33 print(c.seen)
-948 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-g 951
-952 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-955 35 attempt(lambda: c.with_default(1, *(2,)))
-g 958
-959 35 attempt(lambda: c.with_default(1, *(2,)))
-962 36 attempt(lambda: c.with_default(1, *(2, 3)))
-g 965
-966 36 attempt(lambda: c.with_default(1, *(2, 3)))
-969 37 c.plot = lambda *args: "own " + str(args)
-g 975
-976 37 c.plot = lambda *args: "own " + str(args)
-980 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-g 983
-984 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-986 39 c.other = 5
-989 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-g 992
-993 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-997 62 print(walk(Stack([1, 2, 3])), walk(Counting([5])), walk(Stack()), Stack([4]).top())
-1017 85 print(lists([1, 2, 3], {"a": 1}))
-1022 86 print(lists((), {}))
-1027 98 print(grows([1, 2]))
-1030 118 sorts()
-1032 119 attempt(lambda: ["b", 1, "a"].sort())
-g 1035
-1036 119 attempt(lambda: ["b", 1, "a"].sort())
-1039 144 deletes()
-1042 155 attempt(unread, [(1, 2), (3, 4)])
-g 1048
-1049 155 attempt(unread, [(1, 2), (3, 4)])
-1055 156 attempt(unread, [(1, 2), (3, 4, 5)])
-g 1061
-1062 156 attempt(unread, [(1, 2), (3, 4, 5)])
-1069 157 attempt(unread, [(1, 2), 3])
-g 1075
-1076 157 attempt(unread, [(1, 2), 3])
-1082 182 g = outer()
-1087 183 print(next(g), g.send("x"), list(g))
-1103 185 counter = collections.Counter()
-1108 186 for word in "a b a c b a".split():
-1114 187 counter[word] += 1
-1125 188 counter["z"] += 0
-1132 189 print(counter, counter["none"], len(counter))
-1141 190 print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
-1167 199 one, two = Item(1), Item(1)
-1172 200 t = (1, 2)
-1176 201 print(one is one, one is two, one == one, one == two, t is t, None is None, one is None, t is not None)
-f 884 1187 1 <module>
-1191 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+102 195 self.n = n
+118 161 got = None
+119 162 for i in range(n):
+124 163 got = yield i
+131 164 if got:
+134 165 print("got", got)
+140 166 return "done"
+c 109 146 160 inner
+185 175 r = yield from inner(2)
+203 176 yield r
+214 177 yield from Holder()
+248 178 yield from [7, 8]
+288 179 yield from "ab"
+c 176 324 174 outer
+351 170 def __iter__(self):
+355 171 return inner(2)
+f 352 356 170 __iter__
+359 8 def attempt(f, *args):
+365 9 try:
+367 10 print(f(*args))
+l 366 372
+374 12 print(type(e).__name__, e)
+l 373 377
+f 360 378 8 attempt
+381 37 c.plot = lambda *args: "own " + str(args)
+f 382 389 37 <lambda>
+392 53 def walk(xs):
+396 54 total = 0
+403 55 for x in xs:
+406 56 total += x
+409 57 if x == 2 and len(xs) < 6:
+414 58 xs.append(10)
+420 59 return total, len(xs), bool(xs)
+f 393 427 53 walk
+430 65 def lists(xs, d):
+436 66 a = [x + 1 for x in xs]
+456 67 b = []
+460 68 for x in xs:
+463 69 b.append(x)
+467 70 e = []
+472 71 for x in xs:
+476 72 if x > 1:
+478 73 break
+481 74 e.append(x)
+485 75 f = [(k, v) for k, v in d.items()]
+496 76 g = []
+497 77 for x in g:
+499 78 g.append(x)
+501 79 h = [y for x in a for y in (x, x)]
+513 80 b.extend(range(20))
+521 81 a.append("end")
+523 82 return a, b, e, f, g, h
+f 431 533 65 lists
+536 89 def grows(xs):
+541 90 out = [x for x in xs if not xs.append(x) or True] if len(xs) < 0 else []
+563 91 for x in xs:
+566 92 out.append(x)
+567 93 if len(xs) < 8:
+568 94 xs.append(x + 1)
+573 95 return out
+f 537 574 89 grows
+577 101 def sorts():
+584 102 for n in range(0, 20):
+587 103 for r in (False, True):
+590 104 a = [("b", "a", "ab", "", "é", "zz", "a\0")[(i * 5 + n) % 7] + "x" * (i % 2) for i in range(n)]
+605 105 b = list(a)
+606 106 b.sort(reverse=r)
+607 107 if b != sorted(a, reverse=r):
+608 108 print("wrong", a)
+615 109 a = ["b", "a", "c"]
+616 110 a.sort()
+617 111 print(a)
+618 112 same = ["x" * 2, "a", "".join(["x", "x"])]
+620 113 first = same[0]
+621 114 same.sort()
+623 115 print(same, same[1] is first)
+f 578 626 101 sorts
+629 122 def deletes():
+633 123 d = {}
+642 124 for i in range(60):
+644 125 d[i] = i
+646 126 d[str(i)] = i
+648 127 if i % 3 == 0:
+667 128 del d[i]
+669 129 if i % 5 == 0:
+689 130 del d[str(i)]
+694 131 print(len(d), list(d)[:5], list(d)[-3:])
+707 132 for key in (0, "0", (1, 2), None, [1]):
+716 133 try:
+717 134 del d[key]
+l 717 718
+720 136 print(type(e).__name__, e)
+l 719 723
+729 137 for key in list(d):
+734 138 del d[key]
+737 139 print(d)
+738 140 d["again"] = 1
+739 141 print(d)
+f 630 740 122 deletes
+743 147 def unread(pairs):
+748 148 n = 0
+751 149 for i, (a, b) in enumerate(pairs):
+766 150 n += a
+770 151 x, y = n, i
+779 152 return x
+f 744 780 147 unread
+782 32 attempt(lambda: c.plot(0, 1, *colour))
+f 783 797 32 <lambda>
+799 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+f 800 808 34 <lambda>
+810 35 attempt(lambda: c.with_default(1, *(2,)))
+f 811 818 35 <lambda>
+820 36 attempt(lambda: c.with_default(1, *(2, 3)))
+f 821 828 36 <lambda>
+830 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+f 831 843 38 <lambda>
+845 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+f 846 853 40 <lambda>
+855 119 attempt(lambda: ["b", 1, "a"].sort())
+f 856 865 119 <lambda>
+868 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+890 5 import collections
+891 0 
+894 30 c = Canvas()
+899 31 for colour in ((1, 2, 3), [4, 5, 6], range(3), "abc", {7: 1, 8: 2, 9: 3}, (1, 2), (1, 2, 3, 4), 5):
+919 32 attempt(lambda: c.plot(0, 1, *colour))
+g 922
+923 32 attempt(lambda: c.plot(0, 1, *colour))
+927 33 print(c.seen)
+929 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+g 932
+933 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+936 35 attempt(lambda: c.with_default(1, *(2,)))
+g 939
+940 35 attempt(lambda: c.with_default(1, *(2,)))
+943 36 attempt(lambda: c.with_default(1, *(2, 3)))
+g 946
+947 36 attempt(lambda: c.with_default(1, *(2, 3)))
+950 37 c.plot = lambda *args: "own " + str(args)
+g 956
+957 37 c.plot = lambda *args: "own " + str(args)
+961 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+g 964
+965 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+967 39 c.other = 5
+970 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+g 973
+974 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+978 62 print(walk(Stack([1, 2, 3])), walk(Counting([5])), walk(Stack()), Stack([4]).top())
+998 85 print(lists([1, 2, 3], {"a": 1}))
+1003 86 print(lists((), {}))
+1008 98 print(grows([1, 2]))
+1012 118 sorts()
+1014 119 attempt(lambda: ["b", 1, "a"].sort())
+g 1017
+1018 119 attempt(lambda: ["b", 1, "a"].sort())
+1021 144 deletes()
+1024 155 attempt(unread, [(1, 2), (3, 4)])
+g 1030
+1031 155 attempt(unread, [(1, 2), (3, 4)])
+1037 156 attempt(unread, [(1, 2), (3, 4, 5)])
+g 1043
+1044 156 attempt(unread, [(1, 2), (3, 4, 5)])
+1051 157 attempt(unread, [(1, 2), 3])
+g 1057
+1058 157 attempt(unread, [(1, 2), 3])
+1064 182 g = outer()
+1069 183 print(next(g), g.send("x"), list(g))
+1084 185 counter = collections.Counter()
+1089 186 for word in "a b a c b a".split():
+1095 187 counter[word] += 1
+1106 188 counter["z"] += 0
+1113 189 print(counter, counter["none"], len(counter))
+1122 190 print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
+1162 199 one, two = Item(1), Item(1)
+1166 200 t = (1, 2)
+1170 201 print(one is one, one is two, one == one, one == two, t is t, None is None, one is None, t is not None)
+f 869 1181 1 <module>
+1185 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1324
+1325 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1327
+1328 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
 g 1330
 1331 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1333
-1334 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1336
-1337 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1340
-1341 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1356
-1357 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1371
-1372 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1386
-1387 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1403
-1404 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1334
+1335 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1350
+1351 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1365
+1366 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1380
+1381 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1399
+1400 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over

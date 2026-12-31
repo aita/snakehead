@@ -27,7 +27,7 @@ template <class T> SNK_SMALL T scaled(T x, Int limit);
 
 template <> inline Int scaled<Int>(Int x, Int limit)
 {
-    SNK_DEF("scaled", 5, Int);
+    SNK_DEF_LEAF("scaled", 5, Int);
 
     if (limit < 0) {
         // L7: raise ValueError("negative")
@@ -38,7 +38,7 @@ template <> inline Int scaled<Int>(Int x, Int limit)
 
 template <> inline double scaled<double>(double x, Int limit)
 {
-    SNK_DEF("scaled", 5, double);
+    SNK_DEF_LEAF("scaled", 5, double);
 
     if (limit < 0) {
         // L7: raise ValueError("negative")

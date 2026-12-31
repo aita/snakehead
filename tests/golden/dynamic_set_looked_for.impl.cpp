@@ -117,15 +117,13 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 15, Any);
 
     // L15: {1: 2}[{1}]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_CHECK(15); SNK_GC_WITH(tmp_2);
-    Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(15);
-    return tmp_3;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::literal_item(tmp_1, 1, 2);  SNK_CHECK(15); SNK_GC_WITH(tmp_2);
+    return tmp_2;
 }
 
 // dynamic_set_looked_for.py's top, which the initialisation runs.

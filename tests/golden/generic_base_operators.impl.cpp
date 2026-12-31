@@ -104,7 +104,7 @@ void snk_h_top()
     Int _getitem_1 = generic_base_operators::a->snk_u_ZuZugetitem_Zu(0);
             SNK_KEEP(_getitem_1); SNK_CHECK(48);
     bool snk_u = generic_base_operators::a->snk_u_ZuZucontains_Zu(py::box(Int(3)));  SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int x;  SNK_KEEP(x);
     Iterator<Int>* _iter_1 = generic_base_operators::a->snk_u_ZuZuiter_Zu();  SNK_CHECK(50);
     Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -121,7 +121,8 @@ void snk_h_top()
             SNK_KEEP(_add_1); SNK_CHECK(52);
     Int tmp_3 = py::len_result(_add_1->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_3); SNK_DROP(_add_1); SNK_CHECK_GC(52);
-    Int tmp_4 = py::len_result(py::init(py::make<Ints>(), list<Int>())->snk_u_ZuZulen_Zu());
+    Int tmp_4 =
+            py::len_result(py::init(py::make<Ints>(), list<Int>::to_fill())->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_4); SNK_CHECK_GC(53);
     py::print(
             py::line_arg(tmp_2),
@@ -129,7 +130,7 @@ void snk_h_top()
             py::line_arg(total_1),
             py::line_arg(tmp_3),
             tmp_4 != 0, generic_base_operators::snk_h_class_BagZd_made);
-            SNK_DROP(comp); SNK_CHECK_GC(53);
+            SNK_DROP(comp); SNK_CHECK_GC(46);
     generic_base_operators::b = py::stored_global<Ints*>(generic_base_operators::a);
     // L57: b += a
     Bag<Int>* _iadd_2 = generic_base_operators::b->snk_u_ZuZuiadd_Zu(generic_base_operators::a);

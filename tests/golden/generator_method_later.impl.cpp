@@ -186,7 +186,7 @@ list<Int> User::squares()
 {
     SNK_DEF("squares", 30, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int i;
     generator_method_later::Bag_each* Bag_each_1 =
             py::make<generator_method_later::Bag_each>(this->bag);  SNK_ROOTS(comp, i, Bag_each_1);
@@ -205,7 +205,7 @@ str User::names()
     SNK_DEF("names", 33, str);
 
     // L34: return "".join(s for s in Bag.pair())
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str s;
     generator_method_later::Bag_pair* Bag_pair_1 = py::make<generator_method_later::Bag_pair>();
             SNK_ROOTS(comp, s, Bag_pair_1);

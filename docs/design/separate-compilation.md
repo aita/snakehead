@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed for 0.5, nothing built** (2026-12-27). The goal and the points of section 1 are the owner's; the rest is **[Proposed]**.
+**Status: proposed for 0.5** (2026-12-27). Of it, built since: the dev build's C++ of the standard library as one text for all programs, and checks of packages beside each other by `snakehead prebuild`; [check-cache.md](check-cache.md), section 0, has both, and why the units of one program are not checked in parallel. The goal and the points of section 1 are the owner's; the rest is **[Proposed]**.
 Marks: **measured** (elsewhere in these pages, linked), **read** (in the code at `d23feb18`), *est.* (a guess, to be measured).
 
 The goal: large programs, types inferred, compile faster than Rust and in about the time Go takes.

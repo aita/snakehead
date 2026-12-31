@@ -134,10 +134,10 @@ void snk_h_top()
     py::print(list_of_containers::o);  SNK_CHECK_GC(33);
     list_of_containers::n = py::stored_global<list<list<list<Int>>>>(
             list<list<list<Int>>>{list<list<Int>>{list<Int>{1}},
-            list<list<Int>>{list<Int>{2}, list<Int>()}});  SNK_GC();
+            list<list<Int>>{list<Int>{2}, list<Int>::to_fill()}});
     // L35: print([[2], []] in n, n.index([[1]]))
     bool snk_u_8 = py::py_contains(list_of_containers::n,
-            list<list<Int>>{list<Int>{2}, list<Int>()});  SNK_GC();
+            list<list<Int>>{list<Int>{2}, list<Int>::to_fill()});  SNK_GC();
     Int tmp_6 = py::py_index(list_of_containers::n, list<list<Int>>{list<Int>{1}});
             SNK_CHECK(35); SNK_GC_WITH(tmp_6);
     py::print(snk_u_8, tmp_6);  SNK_CHECK_GC(35);
@@ -206,7 +206,7 @@ void snk_h_top()
     list_of_containers::x = py::stored_global<list<list<Int>>>(list<list<Int>>{list<Int>{1, 2}});
     // L71: print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
     bool snk_u_13 = !py::py_contains(list_of_containers::x, list<Int>{1, 2});  SNK_GC();
-    list<list<Int>> comp;  SNK_KEEP(comp);
+    list<list<Int>> comp = list<list<Int>>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<list<Int>>{list<Int>{1}, list<Int>{2}};  SNK_KEEP(held);
         for (list<Int> i : held) {  SNK_KEEP(i); SNK_GC_POLL(71);

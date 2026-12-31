@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dict_changed_by_runtime {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::RuntimeError, py::ValueError, py::dict, py::fn,
+using py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::ValueError, py::dict, py::fn,
         py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dict_changed_by_runtime.py";
@@ -290,7 +290,7 @@ void by_join(dict<Int, str> d, Generator<Int, py::NoneType, py::NoneType>* g)
                     (Generator<Int, py::NoneType, py::NoneType>*) generator_1);
     for (Int k : d) {  SNK_GC_POLL(81);
         // L82: t += len(",".join(str(i) for i in g))
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         Int i;  SNK_KEEP(i);
         Generator<Int, py::NoneType, py::NoneType>* generator_1 = g;  SNK_KEEP(generator_1);
         while (generator_1->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(82);
@@ -310,12 +310,12 @@ void by_extend(dict<Int, str> d, Generator<Int, py::NoneType, py::NoneType>* g)
     SNK_DEF("by_extend", 86, void);
 
     std::int64_t t = 0;
-    list<Int> xs;
+    list<Int> xs = list<Int>::to_fill();
             SNK_ROOTS(d, g, xs, (list<Int>) comp, (Int) elt,
                     (Generator<Int, py::NoneType, py::NoneType>*) generator_1);
     for (Int k : d) {  SNK_GC_POLL(89);
         // L90: xs.extend(list(g))
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         Generator<Int, py::NoneType, py::NoneType>* generator_1 = g;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(90);
@@ -352,7 +352,7 @@ void by_max(dict<Int, str> d, Generator<Int, py::NoneType, py::NoneType>* g)
         }
                 SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(97);
         if (!seen_of_comp) {
-            max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK(97);
+            max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK(97);
         }
         t += max_of_comp;  SNK_KEEP(t);
     }
@@ -371,7 +371,7 @@ void by_unpack(dict<Int, str> d, Generator<Int, py::NoneType, py::NoneType>* g)
                     (Generator<Int, py::NoneType, py::NoneType>*) generator_1);
     for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(103);
         Generator<Int, py::NoneType, py::NoneType>* unpacked104_8 = g;  SNK_KEEP(unpacked104_8);
-        list<Int> items104_8;  SNK_KEEP(items104_8);
+        list<Int> items104_8 = list<Int>::to_fill();  SNK_KEEP(items104_8);
         Int part_item;  SNK_KEEP(part_item);
         // L104: a, b = g
         Generator<Int, py::NoneType, py::NoneType>* generator_1 = unpacked104_8;
@@ -413,7 +413,7 @@ void by_sorted(dict<Int, str> d, Generator<Int, py::NoneType, py::NoneType>* g)
                     (Generator<Int, py::NoneType, py::NoneType>*) generator_1);
     for (Int k : d) {  SNK_GC_POLL(111);
         // L112: t += len(sorted(g))
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         Generator<Int, py::NoneType, py::NoneType>* generator_1 = g;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(112);
@@ -573,17 +573,29 @@ void by_mapped(dict<Int, str> d, fn<Int(Int)> f)
 {
     SNK_DEF("by_mapped", 180, void);
 
-    Int t = 0;  SNK_ROOTS(d, f, t, (Int) len_of_comp, (Int) elt, (Iterator<Int>*) generator_1);
+    Int t = 0;
+            SNK_ROOTS(d, f, t, (Int) len_of_comp, (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt,
+                    (Int) now1_elt, (Int) asked1_elt);
     for (Int k : d) {  SNK_GC_POLL(182);
         // L183: t += len(list(map(f, [1])))
         Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
-        Int elt;  SNK_KEEP(elt);
-        Iterator<Int>* tmp_1 = py::map_iter(f, py::iter_list(list<Int>{1}));  SNK_CHECK(183);
-        Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(183);
+        fn<Int(Int)> made1_elt = f;  SNK_KEEP(made1_elt);
+        list<Int> from2_elt{1};  SNK_KEEP(from2_elt);
+        for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+            bool breaking = false;  SNK_POLL(183);
+            Int asked1_elt;  SNK_KEEP(asked1_elt);
+            SNK_TRY {
+                Int result_1 = made1_elt(now1_elt);  SNK_CHECK(183);
+                asked1_elt = result_1;  SNK_KEEP(asked1_elt);
+            } SNK_EXCEPT(StopIteration) {
+                breaking = true;
+            } SNK_END_TRY
+            if (breaking)
+                break;
+            Int elt = asked1_elt;
             len_of_comp = py::own::add<1>(len_of_comp, Int(1));  SNK_KEEP(len_of_comp);
         }
-                SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(183);
+                SNK_DROP(from2_elt, made1_elt);
         t += len_of_comp;  SNK_KEEP(t);
     }
             SNK_DROP(d, f); SNK_CHECK(182);

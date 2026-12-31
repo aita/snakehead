@@ -34,7 +34,7 @@ void Table::init_()
 
     py::store(this, this->items, py::stored<list<Int>>(this, list<Int>::filled(64, 0)));
             SNK_GC_WITH(this);
-    py::store(this, this->log, py::stored<list<Int>>(this, list<Int>()));  SNK_GC_WITH(this);
+    py::store(this, this->log, py::stored<list<Int>>(this, list<Int>::to_fill()));
     py::store(this, this->pairs, py::stored<list<std::pair<Int, Int>>>(this,
             list<std::pair<Int, Int>>{std::pair<Int, Int>{0, 0}} * 16));  SNK_GC_WITH(this);
     dict<Int, Int> comp;
@@ -497,7 +497,7 @@ void alone(Int me, Int rounds)
                                 const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
                                 for (; i < i_end_1; i++) {  SNK_GC();
                                     xs.append(i, py::Asked{xs_own_1});
-                                    if (Int(i) % 3 != 0) {
+                                    if (py::small(py::mod64(i, 3)) != 0) {
                                         xs.pop(py::Asked{xs_own_1});  SNK_CHECK(69);
                                     }
                                 }
@@ -536,7 +536,7 @@ void main()
 {
     SNK_DEF("main", 84, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) threads,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
@@ -649,7 +649,7 @@ void snk_h_top()
     // L21: TABLE = Table()
     Table* table_1 = py::init_rooted(py::make<Table>());  SNK_CHECK(21);
     py::store_global(threads_lent::TABLE, py::stored_global<Table*>(table_1));  SNK_CHECK(21);
-    py::store_global(threads_lent::WRONG, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_lent::WRONG, py::stored_global<list<str>>(list<str>::to_fill()));
     // L23: GO = threading.Barrier(4)
     ::snk::threading::Barrier* barrier_1 =
             py::init_rooted(py::make<::snk::threading::Barrier>(), 4, nullptr,
@@ -659,7 +659,7 @@ void snk_h_top()
 
     py::store_global(threads_lent::LISTS,
             py::stored_global<list<list<Int>>>(
-            list<list<Int>>{list<Int>(), list<Int>(), list<Int>()}));  SNK_GC();
+            list<list<Int>>{list<Int>::to_fill(), list<Int>::to_fill(), list<Int>::to_fill()}));
 
     threads_lent::main();  SNK_CHECK(105);
 }

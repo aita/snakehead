@@ -141,7 +141,7 @@ list<std::variant<double, Int, str>> mix()
     // L52: for k, v in d.items():
     //          print(k, v)
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK(52);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(52);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(52);
     while (loop_1.next(item52_8)) {  SNK_KEEP(item52_8); SNK_GC_POLL(52);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item52_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(52);

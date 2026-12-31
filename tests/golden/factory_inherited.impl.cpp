@@ -76,17 +76,16 @@ void snk_h_top()
     py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
     py::stack<S> s_obj_1;  SNK_KEEP(s_obj_1);
 
-    factory_inherited::s = py::stored_global<S*>(py::init(py::make<S>(), 2, list<Int>()));
-            SNK_GC();
+    factory_inherited::s = py::stored_global<S*>(py::init(py::make<S>(), 2, list<Int>::to_fill()));
     factory_inherited::s->s.append(4);
     // L29: print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
     S* print_arg0 = factory_inherited::s;  SNK_KEEP(print_arg0);
-    S* print_arg1 = py::init(s_obj.make(), 3, list<Int>());  SNK_GC();
+    S* print_arg1 = py::init(s_obj.make(), 3, list<Int>::to_fill());  SNK_GC();
     Int print_arg2 = py::init(t_obj.make(), 5, list<Int>{1, 2})->total();
             SNK_KEEP(print_arg2); SNK_CHECK_GC(29);
-    U* print_arg3 = py::init(u_obj.make(), 1, list<Int>(), dict<str, Int>());  SNK_GC();
-    bool print_arg4 = py::py_eq(py::init(t_obj_1.make(), 0, list<Int>())->s,
-            py::init(s_obj_1.make(), 0, list<Int>())->s);  SNK_GC();
+    U* print_arg3 = py::init(u_obj.make(), 1, list<Int>::to_fill(), dict<str, Int>());  SNK_GC();
+    bool print_arg4 = py::py_eq(py::init(t_obj_1.make(), 0, list<Int>::to_fill())->s,
+            py::init(s_obj_1.make(), 0, list<Int>::to_fill())->s);  SNK_GC();
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2, py::text_of(print_arg3),
             print_arg4);  SNK_DROP(print_arg0); SNK_CHECK_GC(29);
 }

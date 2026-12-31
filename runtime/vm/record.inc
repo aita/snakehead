@@ -548,16 +548,17 @@ SNAKEHEAD_COLD void write()
 #else
     const std::string to = path + "." + std::to_string(getpid()), part = to + ".part";
 #endif
-    std::FILE* const f = std::fopen(part.c_str(), "wb");
-    bool ok = f != nullptr && std::fwrite(s.data(), 1, s.size(), f) == s.size();
-    if (f != nullptr)
-        ok = std::fclose(f) == 0 && ok;
-#if defined(_WIN32)
-    if (ok)
-        std::remove(to.c_str());
-#endif
-    if (!ok || std::rename(part.c_str(), to.c_str()) != 0) {
-        std::remove(part.c_str());
+    const int f = snakehead::detail::open_file(part.c_str(), true);
+    std::error_code failed;
+    if (f < 0 || !snakehead::detail::write_whole(f, s))
+        failed = std::make_error_code(std::errc::io_error);
+    if (f >= 0)
+        snakehead::detail::close_file(f);
+    if (!failed)
+        std::filesystem::rename(part, to, failed);
+    if (failed) {
+        std::error_code left;
+        std::filesystem::remove(part, left);
         snakehead::write_line(snakehead::Stream::err, "SNAKEHEAD_PGO_GENERATE: " + to + " cannot be written");
     }
 }

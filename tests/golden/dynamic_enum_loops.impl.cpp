@@ -85,7 +85,7 @@ list<str> S_names()
 {
     SNK_DEF("S_names", 13, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     {  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (S) m);
         auto&& held = enum_members_(S{});  SNK_KEEP(held); SNK_GC();
         for (S m : held) {  SNK_KEEP(m); SNK_GC_POLL(14);
@@ -127,7 +127,7 @@ void snk_h_top()
     }
     py::print("end");  SNK_GC();
     // L28: print([s.value for s in S], {s: s.name for s in S}, list(gen()), S.names())
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = enum_members_(S{});  SNK_KEEP(held_2); SNK_GC();
         for (S s : held_2) {  SNK_KEEP(s); SNK_GC_POLL(28);
@@ -141,7 +141,7 @@ void snk_h_top()
             comp_2.set(s_4, str(enum_name_(s_4)));
         }
     }
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt;  SNK_KEEP(elt);
     dynamic_enum_loops::gen* gen_1 = py::make<dynamic_enum_loops::gen>();  SNK_KEEP(gen_1);
     while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(28);
@@ -151,7 +151,7 @@ void snk_h_top()
     list<str> S_names_1 = dynamic_enum_loops::S_names();  SNK_CHECK(28);
     py::print(comp, comp_2, comp_3, S_names_1);  SNK_DROP(comp_2, comp_3, comp); SNK_CHECK_GC(28);
     // L29: print([(a.name, b.name) for a in S for b in S if a is not b], any(s is S.A for s in S))
-    list<std::pair<str, str>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<str, str>> comp_4 = list<std::pair<str, str>>::to_fill();  SNK_KEEP(comp_4);
     {
         auto&& held_4 = enum_members_(S{});  SNK_KEEP(held_4); SNK_GC();
         for (S a : held_4) {  SNK_KEEP(a); SNK_GC_POLL(29);

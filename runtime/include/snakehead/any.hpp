@@ -172,7 +172,9 @@ template <class T>
 inline Any box_object(const Descriptor* type, T* o) { return Any::of_object(type, o); }
 inline Any box(Int v) { return Any::of_int(v); }
 inline Any box(double v) { return Any::of_float(v); }
-inline Any box(bool v) { return Any::of_bool(v); }
+// (no pointer: one to a class that is only declared there would be true)
+template <std::same_as<bool> B>
+inline Any box(B v) { return Any::of_bool(v); }
 inline Any box(std::monostate) { return Any(); }   // a union's None
 inline Any box(NoneType) { return Any(); }
 inline Any box(const Any& a) { return a; }

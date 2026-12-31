@@ -62,8 +62,8 @@ void Node_::init_(std::int64_t op)
     py::store(this->fold, static_cast<std::int64_t>(0));
     py::store(this->negated, false);
     py::store(this->whole, false);
-    py::store(this, this->words, py::stored<list<Int>>(this, list<Int>()));
-    py::store(this, this->alts, py::stored<list<Node_*>>(this, list<Node_*>()));
+    py::store(this, this->words, py::stored<list<Int>>(this, list<Int>::to_fill()));
+    py::store(this, this->alts, py::stored<list<Node_*>>(this, list<Node_*>::to_fill()));
 }
 
 // L340: def __init__(self, code: list[int], istext: bool) -> None:
@@ -350,7 +350,7 @@ list<Node_*> Linker_::block(Int i, Int stop, list<Node_*> ends)
                 node = py::init_rooted(py::make<Node_>(), static_cast<std::int64_t>(10));
                         SNK_KEEP(node);
                 ends = _engine::_after_ends(ends, node);
-                ends = list<Node_*>();  SNK_KEEP(ends);
+                ends = list<Node_*>::to_fill();  SNK_KEEP(ends);
                 i += 1;  SNK_KEEP(i);
                 // L473: while code[i] != 0:
                 //           head = _Node(i64(_ALT))
@@ -1193,7 +1193,8 @@ void State::init_(Program* program, Any text, std::int64_t begin, std::int64_t s
     py::store(this->must_advance, false);
     py::store(this->match_all, false);
     py::store(this, this->repeat, nullptr);
-    py::store(this, this->saved, py::stored<list<std::int64_t>>(this, list<std::int64_t>()));
+    py::store(this, this->saved, py::stored<list<std::int64_t>>(this,
+            list<std::int64_t>::to_fill()));
     py::store(this->steps, static_cast<std::int64_t>(0));
     py::store(this, this->top, py::init(py::make<Frame_>(), py::load(program->node)));
 }
@@ -2603,7 +2604,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                         if (floor >= 0) {
                             if (py::load(py::load(node->nxt)->op) == SUCCESS_ && ptr == end &&
                                     !(toplevel &&
-                                    py::load(st->must_advance) && ptr == py::load(st->start))) {
+                                    py::load(st->must_advance) && ptr ==
+                                    py::load(st->start))) {
                                 ret = true;
                             } else {
                                 py::kept_t<decltype(node->arg)> snk_kept_1 = py::load(node->arg);
@@ -2632,7 +2634,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                     }
                 } else if (op == SUCCESS_) {
                     ret = !(toplevel && (py::load(st->match_all) && ptr != end ||
-                            py::load(st->must_advance) && ptr == py::load(st->start)));
+                            py::load(st->must_advance) && ptr ==
+                            py::load(st->start)));
                 } else if (op == BRANCH_) {
                     i = _engine::_next_alternative(st, node, static_cast<std::int64_t>(0), ptr);
                             SNK_CHECK(1384);
@@ -2734,8 +2737,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                             if (ptr >= 0) {
                                 if (py::load(py::load(node->nxt)->op) == SUCCESS_ && !(toplevel && (
                                         py::load(st->match_all) && ptr != end ||
-                                        py::load(st->must_advance) &&
-                                                ptr == py::load(st->start)))) {
+                                        py::load(st->must_advance) && ptr ==
+                                        py::load(st->start)))) {
                                     ret = true;
                                 } else {
                                     f = _engine::_wait(st, static_cast<std::int64_t>(3), node, ptr,
@@ -3090,9 +3093,10 @@ bool _match(State* st, Node_* node, bool toplevel)
                         ptr = py::load(f->ptr);
                     }
                     if ((ret || jump == J_POSS_REPEAT_1_) && (
-                            py::load(f->count) < py::load(node->hi) ||
-                                    py::load(node->hi) == ::snk::re::_constants::MAXREPEAT) &&
-                                    ptr != py::load(f->ptr)) {
+                            py::load(f->count) <
+                            py::load(node->hi) ||
+                            py::load(node->hi) == ::snk::re::_constants::MAXREPEAT) && ptr !=
+                            py::load(f->ptr)) {
                         py::store(f->lastmark, py::load(st->lastmark));
                         py::store(f->lastindex, py::load(st->lastindex));
                         _engine::_save_marks(st, py::load(st->lastmark));  SNK_CHECK(1766);

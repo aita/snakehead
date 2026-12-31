@@ -310,7 +310,7 @@ void main()
     list<py::Future<Int>*> futures = py::unset<list<py::Future<Int>*>>();  SNK_KEEP(futures);
     SNK_TRY {
         py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Int>*> comp;  SNK_KEEP(comp);
+        list<py::Future<Int>*> comp = list<py::Future<Int>*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i_2 = 0; i_2 < 2; i_2++) {  SNK_GC();
             // L51: [ex.submit(job, i) for i in range(2)]
             py::Future<Int>* tmp_1 = py::submit_job(ex,

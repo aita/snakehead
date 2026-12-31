@@ -24,7 +24,7 @@ following:
 - A file is named as it was built, and a statement of several lines shows its first.
 - Frames of library code are left out.
 - A program that is shipped without its `.snkmap` file beside it prints the frames without their source
-  lines.
+  lines. So does one with the `.snkmap` of another build, or a damaged one, beside it.
 - On the register VM a program that ends in `if __name__ == "__main__": main()` has no `<module>` frame
   above `main`.
 
@@ -52,8 +52,8 @@ the kind, then the frames, and exits with status 1. No `finally` runs.
 
 Its line numbers come from the debug information, which builds have by default. `--debug=none` leaves it out
 and makes a smaller program; a fatal error may then lack the Python line. `--debug=lines` keeps the lines and
-leaves out what only a C++ debugger reads, the types and variables. The release build of a large program (more than 8 MB of
-generated C++) is made so unless `--debug=full` is given.
+leaves out what only a C++ debugger reads, the types and variables. A release build is made so (not on Windows)
+unless `--debug=full` is given.
 
 ## C++ debuggers
 

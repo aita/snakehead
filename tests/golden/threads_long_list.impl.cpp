@@ -77,7 +77,7 @@ void moves(Int k)
 {
     SNK_DEF("moves", 40, void);
 
-    list<Node*> held;  SNK_ROOTS(k, held, (Node*) tmp_3);
+    list<Node*> held = list<Node*>::to_fill();  SNK_ROOTS(k, held, (Node*) tmp_3);
     for (std::int64_t i = 0; i < 250; ) {  SNK_GC_POLL(43);
         const std::int64_t i_end_1 = py::range_block_end(i, 250, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -185,7 +185,7 @@ void slices(Int k)
             // L82: total += whole(last)
             Int whole_3 = threads_long_list::whole(last);  SNK_DROP(last); SNK_CHECK(82);
             total += whole_3;  SNK_KEEP(total);
-            list<Node*> comp;  SNK_KEEP(comp);
+            list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
             // L83: [fresh(j) for j in range(len(mine[1::50]))]
             Int j_from_1 = Int(0);
             list<Node*> tmp_1 = mine.slice(1, nullptr, 50);  SNK_CHECK(83);
@@ -323,7 +323,7 @@ void main()
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
             // L110: OWN.append([fresh(i) for i in range(SIZE)])
-            list<Node*> comp;  SNK_KEEP(comp);
+            list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
             Int i_from_1_2 = Int(0);
             Int i_to_1_2 = py::load_own_global(threads_long_list::SIZE);
             std::int64_t i_a_1_2 = 0;
@@ -351,7 +351,8 @@ void main()
             }
             py::load_global(threads_long_list::OWN).append(comp);  SNK_DROP(comp);
             // L111: PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
-            list<std::pair<Int, Node*>> comp_2;  SNK_KEEP(comp_2);
+            list<std::pair<Int, Node*>> comp_2 = list<std::pair<Int, Node*>>::to_fill();
+                    SNK_KEEP(comp_2);
             for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_POLL(111);
                 const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
                 for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
@@ -362,7 +363,8 @@ void main()
             py::load_global(threads_long_list::PAIRS).append(comp_2);  SNK_DROP(comp_2);
         }
     }
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t k_2 = 0; k_2 < 3; ) {  SNK_GC_POLL(112);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 3, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -377,7 +379,8 @@ void main()
     }
     list<::snk::threading::Thread*> threads = comp_3;  SNK_KEEP(threads); SNK_DROP(comp_3);
     // L113: threads += [Thread(target=slices, args=(k,)) for k in range(3)]
-    list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
+    list<::snk::threading::Thread*> comp_4 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_4);
     for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_POLL(113);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 3, 1);
         for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();
@@ -445,15 +448,14 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
 
     py::store_global(threads_long_list::SIZE, 600);
-    py::store_global(threads_long_list::MIDDLE, py::stored_global<list<Node*>>(list<Node*>()));
-            SNK_GC();
+    py::store_global(threads_long_list::MIDDLE,
+            py::stored_global<list<Node*>>(list<Node*>::to_fill()));
     py::store_global(threads_long_list::OWN,
-            py::stored_global<list<list<Node*>>>(list<list<Node*>>()));  SNK_GC();
+            py::stored_global<list<list<Node*>>>(list<list<Node*>>::to_fill()));
     py::store_global(threads_long_list::PAIRS,
             py::stored_global<list<list<std::pair<Int, Node*>>>>(
-            list<list<std::pair<Int, Node*>>>()));  SNK_GC();
-    py::store_global(threads_long_list::TOTAL, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
+            list<list<std::pair<Int, Node*>>>::to_fill()));
+    py::store_global(threads_long_list::TOTAL, py::stored_global<list<Int>>(list<Int>::to_fill()));
     py::store_global(threads_long_list::LOCK,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));

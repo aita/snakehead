@@ -129,7 +129,9 @@ let begins_nothing ~known (b : stmt list) =
   (* (a built-in exception of no arguments, or of numbers and strings) *)
   let raised (x : expr) = match x.e with
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc f; _ } }, xs, _) ->
-      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> plain a.ty && e a) xs
+      (* (each is boxed as an Any, one of the exception's args) *)
+      let unboxed (a : expr) = match a.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> a in
+      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> let a = unboxed a in plain a.ty && e a) xs
     | _ -> false in
   let rec st (s : stmt) = match s.s with
     | Assign (_, a) | Unpack (_, a) | ExprStmt a -> e a
@@ -153,6 +155,10 @@ let leaves : (string, unit) Hashtbl.t = Hashtbl.create 64
 let passed_on : (string, unit) Hashtbl.t = Hashtbl.create 64
 (* Whether every call of f is one that the program writes, by its name *)
 let called_by_name (f : func) = f.extern = None && f.generator = None && not (Hashtbl.mem passed_on (func_key f))
+
+(* The functions that others were put into (Opt.Inline), and whether each began no activation as it was written: it counts
+   its depth, or not, as before, so that a RecursionError comes where it did. Lifetime: one program (Passes.analyse). *)
+let leaf_as_written : (string, bool) Hashtbl.t = Hashtbl.create 16
 
 let find_leaves (p : program) =
   Hashtbl.reset leaves;
@@ -207,7 +213,8 @@ let find_leaves (p : program) =
               | _ -> None) (Some 0) all in
       Hashtbl.replace rooms key r;
       r in
-  Hashtbl.iter (fun key _ -> if room key <> None then Hashtbl.replace leaves key ()) bodies
+  Hashtbl.iter (fun key _ -> if room key <> None then Hashtbl.replace leaves key ()) bodies;
+  Hashtbl.iter (fun key leaf -> if leaf then Hashtbl.replace leaves key () else Hashtbl.remove leaves key) leaf_as_written
 
 (* Whether a function or method counts its depth (SPEC.md 4.3, C1 part 4): every
    activation of the program's code does, the module's top and each generator's resumption
@@ -536,7 +543,9 @@ let value_raises (t : ty) =
     | None ->
       let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises in
       Hashtbl.add kept key (t, r); r in
-  let r = if !loads then union [ Exceptions.base_exc ] found else found in
+  (* (one that dynamic code gave may be any callable, and what it gives back has to be of the type) *)
+  let given = Hashtbl.length Types.dynamic_mods > 0 in
+  let r = if !loads || !Stdmods.library_alone || given then union [ Exceptions.base_exc ] found else found in
   if !Facts.enabled then Facts.note "value-raises" (ty_name t) (fun () -> fact_names r);
   r
 
@@ -585,7 +594,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
-  | "snakehead::key_check" | "snakehead::del_key" -> [ key_error ]
+  | "snakehead::key_check" | "snakehead::del_key" | "snakehead::literal_item" -> [ key_error ]
   | "snakehead::int_text" -> []   (* (past 4300 digits it leaves at once: int_text_site) *)
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error ]
@@ -717,7 +726,7 @@ let rec builtin_raises (b : builtin) =
     | Dyn _ ->
       let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
       union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
-              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads then base_exc :: own else own)
+              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads || !Stdmods.library_alone then base_exc :: own else own)
     | DynTo _ -> [ type_error ]
     | Narrow _ -> [ type_error ]
     (* SPEC.md 4.3 rows 14 to 23 *)
@@ -821,6 +830,10 @@ let call_cannot_raise (c : callee) (xs : expr list) =
     | None -> false)
   (* xs.pop() of a list proven not to be empty *)
   | Builtin { info = { bcall = CMethod "pop"; _ }; _ }, [ l ] -> Relations.nonempty l
+  (* the library compiled apart (Library_apart) uses cffi's buffers whatever its user does, which keep a bytearray's size and no list's: a
+     list's append would have a test in every program (runtime_raises) *)
+  | Builtin { info = { bcall = CMethod ("append" | "insert" | "clear" as n); _ }; _ }, { ty = TList _; _ } :: _ when !Stdmods.library_alone ->
+    Hashtbl.length Types.dynamic_mods = 0 && runtime_raises_ (CMethod n) = []
   | _ -> false
 
 (* A divisor known not to be zero (a constant). *)
@@ -1345,6 +1358,14 @@ let runs_no_key = function
   | CMethod ("keys" | "values" | "items" | "keys_view" | "values_view" | "items_view" | "clear") -> true
   | _ -> false
 
+(* What asks a list for its length or its end, or changes it there, and so meets none of its items' methods. Said of the library where it is
+   compiled apart alone (Library_apart): any class may be an item there, and what a program compiles by itself stays as it was. *)
+let meets_no_item (b : builtin) (xs : expr list) =
+  !Stdmods.library_alone && match b.info.bcall, xs with
+  | CFunc "snakehead::len", [ { ty = TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _; _ } ] -> true
+  | CMethod ("append" | "insert" | "pop" | "erase" | "erase_slice"), { ty = TList _; _ } :: _ -> true
+  | _ -> false
+
 (* What the runtime runs of the program's code inside the operation [e] itself raises: those
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
@@ -1353,7 +1374,7 @@ let runtime_calls_raises (e : expr) =
     List.fold_left (fun acc x -> union acc (dunders_raises ~repr:(bk = ReprOf) text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
-  | Call (Builtin b, _, _) when runs_no_key b.info.bcall -> []
+  | Call (Builtin b, xs, _) when runs_no_key b.info.bcall || meets_no_item b xs -> []
   (* what a log call's texts raise stays in the record, but for what is no Exception (sys.exit()'s): snakehead::report_text *)
   | Call (Builtin b, xs, _) when Builtin_facts.logs b ->
     let of_texts = List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs in
@@ -2740,6 +2761,7 @@ let rec calls_step (e : expr) =
    | Call (c, _, _) -> callee_steps c
    | Operator (_, _, m, _, _) -> virtual_steps m
    | CallValue _ -> true
+   | Comp (b, v) when taken_in v -> List.exists stmt_calls_step b
    | Comp _ -> true   (* a loop, and what it builds *)
    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | EnumMember _ | TypeRef _ | TypeOf _
    | Local _ | Const _ | Self | Field _ | HasField _ | Index _
@@ -2982,6 +3004,7 @@ let find_stops funcs meths =
         | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
         | Builtin { bk = GenOp _; _ } -> true
         | Builtin b -> b.info.bwaits)
+      | Comp (_, v) when taken_in v -> false   (* (its statements are asked themselves) *)
       | CallValue _ | Comp _ -> true
       | Operator (_, _, m, _, _) -> meth m
       | _ -> false in

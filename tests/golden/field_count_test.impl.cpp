@@ -29,7 +29,7 @@ SNK_SMALL void Timer::init_(Int left)
     SNK_DEF("__init__", 10, void);
 
     this->left = py::stored<Int>(this, left);
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L16: def __init__(self, t: Timer) -> None:
@@ -211,7 +211,7 @@ list<Int> across(Timer* t, Int n, bool step_up)
 {
     SNK_DEF("across", 60, list<Int>);
 
-    list<Int> seen;
+    list<Int> seen = list<Int>::to_fill();
     // L62: for _ in range(n):
     //          if step_up:
     //              t.left += 1
@@ -408,7 +408,7 @@ void main()
     py::print(count_only_1, count_only_2);  SNK_CHECK_GC(116);
     Clock* c = py::init(clock_obj.make());  SNK_GC();
     // L118: print([c.tick() for _ in range(8)], c.rung)
-    list<bool> comp;
+    list<bool> comp = list<bool>::to_fill();
     for (std::int64_t ZuZu118_10 = 0; ZuZu118_10 < 8; ) {  SNK_GC_WITH(comp); SNK_POLL(118);
         const std::int64_t ZuZu118_10_end_1 = py::range_block_end(ZuZu118_10, 8, 1);
         for (; ZuZu118_10 < ZuZu118_10_end_1; ZuZu118_10++) {  SNK_GC_WITH(comp);
@@ -418,7 +418,7 @@ void main()
     }
     py::print(comp, c->rung);  SNK_CHECK_GC(118);
     // L119: print(list(drip(Timer(4))))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
     Timer* timer_9 = py::init_rooted(py::make<Timer>(), 4);  SNK_CHECK(119);
     field_count_test::drip* drip_1 = py::make<field_count_test::drip>(timer_9);  SNK_KEEP(drip_1);

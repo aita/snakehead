@@ -573,7 +573,7 @@ void OrderedDict::update(Any other, dict<str, Any> _dyn_kwds)
         Any item316_16;  SNK_KEEP(item316_16);
         // L316: for key, value in other:
         //           self[key] = value
-        py::dyn::Loop loop_3 = py::dyn::loop(other);  SNK_KEEP(loop_3); SNK_CHECK(316);
+        py::dyn::Loop loop_3 = py::dyn::loop_apart(other);  SNK_KEEP(loop_3); SNK_CHECK(316);
         while (loop_3.next(item316_16)) {  SNK_KEEP(item316_16);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item316_16, 2));
             auto& [_dyn_key_316_12, _dyn_value_316_12] = held;  SNK_CHECK(316);

@@ -194,7 +194,7 @@ Int longest(dict<str, list<Int>> d)
         }
     }
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(55);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(55);
     }
     return max_of_comp;
 }
@@ -330,8 +330,8 @@ void main()
     double mean_2 = dyn_typed_dict_taken::mean(dict<str, double>{{"a", 1.0}, {"b", 2.0}});
             SNK_CHECK(88);
     Int longest_1 = dyn_typed_dict_taken::longest(
-            dict<str, list<Int>>{{"a", list<Int>{1, 2}}, {"b", list<Int>()}});
-            SNK_KEEP(longest_1); SNK_CHECK_GC(88);
+            dict<str, list<Int>>{{"a", list<Int>{1, 2}}, {"b", list<Int>::to_fill()}});
+            SNK_KEEP(longest_1); SNK_CHECK(88);
     str corner_1 = dyn_typed_dict_taken::corner(
             dict<std::pair<Int, Int>, str>{{std::pair<Int, Int>{0, 0}, "o"}});
             SNK_KEEP(corner_1); SNK_CHECK(88);
@@ -430,7 +430,7 @@ void main()
             dyn_typed_dict_taken::given_back(g));  SNK_CHECK_GC(119);
     dict<str, Int> h = dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}, {"d", 4}};  SNK_KEEP(h);
     h.erase("a");  SNK_CHECK_GC(122);
-    list<std::pair<str, Int>> out_;  SNK_KEEP(out_);
+    list<std::pair<str, Int>> out_ = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(out_);
     {
         auto held = h;
         for (str k : held) {  SNK_GC_WITH(held, k); SNK_POLL(124);
@@ -442,7 +442,7 @@ void main()
     }
             SNK_CHECK(124);
     // L126: print(out, [k for k in reversed(h)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str k_2;  SNK_KEEP(k_2);
     Iterator<str>* generator_1 = py::reversed_view(h.keys_view());  SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(126);

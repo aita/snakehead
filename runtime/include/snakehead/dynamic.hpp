@@ -272,6 +272,7 @@ struct BytesHost {
     Any (*index)(const Any& a);
     bool (*truth)(const Any& a);
     Any (*real)(const Any& a);   // float(a) of a number or an object with __float__ or __index__, None for another value
+    bool (*as_bytes)(const Any& a, Any& out);   // a.__bytes__(), of an object of the program's that has it
 };
 // a op b with a bytes or a bytearray on either side (false: no operation of theirs), and a op= b of
 // a bytearray changed in place
@@ -2038,7 +2039,7 @@ template <class Sig>
 const Descriptor FnBox<Sig>::descriptor{"function", nullptr, &FnBox<Sig>::gc_type, "builtins", 0, Kind::Function,
                                         DescFlags::dyn_function, object_offset_of<FnBox<Sig>>};
 
-#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
+// A function of dynamic code's that typed code takes (Thread(target=server.serve_forever))
 bool is_callable(const Any& a);
 template <class R, class... A>
 struct AnyCallable {
@@ -2055,7 +2056,6 @@ const Any* called_by(const fn<R(A...)>& f)
     using Impl = FnImpl<AnyCallable<R, A...>, R, A...>;
     return f.object() != nullptr && f.object()->type == &Impl::gc_type ? &static_cast<const Impl*>(f.object())->f.f : nullptr;
 }
-#endif
 
 // f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
 // type dynamic code does not pass yet)
@@ -2070,7 +2070,6 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
     return Any::of_object(&FnBox<Sig>::descriptor, b);
 }
 
-#if defined(SNAKEHEAD_VM_BORDER)
 // An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
 // calls it as dynamic code does (how: the arguments boxed, the result converted)
 template <class R, class... A>
@@ -2082,7 +2081,6 @@ fn<R(A...)> to_callable(const Any& a, const char* want, typename AnyCallable<R, 
         return expected(a, want), fn<R(A...)>();
     return fn<R(A...)>(AnyCallable<R, A...>{a, how});
 }
-#endif
 
 // The object of a module's function as a value, one for all who read it, as CPython's (h is h):
 // Tag is a type of the function's own, the slot is filled where it is first read.
@@ -2262,10 +2260,9 @@ SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
 }
 Any iterator_of(const Any& v);   // iter(v)
 
-#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules)
 Any steps_over(const Any& v);                  // iter(v), of any iterable, for step_iterator
 bool step_iterator(const Any& it, Any& out);   // its next value; false: it has none, or raised
-// What a loaded module gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
+// What dynamic code gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
 template <class T>
 struct AnySteps final : Iterator<T> {
     static const GcType gc_type;
@@ -2299,7 +2296,6 @@ Iterator<T>* to_steps(const Any& a, T (*as)(const Any& x))
     const Any it = steps_over(a);
     return raised() ? nullptr : make<AnySteps<T>>(it, as);
 }
-#endif
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //
@@ -3170,6 +3166,112 @@ Any zip_of(Any a, Any b);
 // x in c, x not in c, str(a), repr(a) and format(a)
 bool is_in(Any x, Any c);
 bool is_not_in(Any x, Any c);
+
+// x in {"a", 3}, {"a": 1}[x] and get(x) of dynamic code, whose constants the compiler gives in turn (opt/literals.ml). A str, a small
+// int or None is compared with each and no container is made; for any other x (its __hash__ and __eq__, an unhashable one's
+// TypeError) the container is, and is looked into, as CPython does.
+namespace displays {
+SNAKEHEAD_INLINE Any literal(std::nullptr_t) { return Any(); }
+SNAKEHEAD_INLINE Any literal(none_t) { return Any(); }
+template <std::size_t N>
+SNAKEHEAD_INLINE Any literal(const char (&text)[N]) { return box(str(text)); }
+template <class C>
+    requires(!std::is_array_v<C>)
+SNAKEHEAD_INLINE Any literal(const C& c)
+{
+    if constexpr (std::is_same_v<C, bool> || std::is_same_v<C, double>)
+        return box(c);
+    else
+        return box(Int(c));
+}
+// What x is: a str (text), a small int (number), None, or something else
+enum class Sought : unsigned char { text, number, none, other };
+SNAKEHEAD_INLINE Sought sought(const Any& x, std::string_view& text, std::int64_t& number)
+{
+    if (x.is_none())
+        return Sought::none;
+    if (x.type() == &StrObject::descriptor) {
+        text = str::of_object(static_cast<StrObject*>(x.object_unchecked())).view();
+        return Sought::text;
+    }
+    return quick_small(x, number) ? Sought::number : Sought::other;
+}
+template <std::size_t N>
+SNAKEHEAD_INLINE bool same(Sought s, std::string_view text, std::int64_t, const char (&key)[N])
+{
+    return s == Sought::text && text.size() == N - 1 && std::memcmp(text.data(), key, N - 1) == 0;
+}
+template <class C>
+    requires(!std::is_array_v<C>)
+SNAKEHEAD_INLINE bool same(Sought s, std::string_view, std::int64_t number, const C& key)
+{
+    if constexpr (std::is_same_v<C, Int>)
+        return s == Sought::number && Int(number) == key;
+    else
+        return s == Sought::number && number == static_cast<std::int64_t>(key);
+}
+template <class C, class V, class... More>
+SNAKEHEAD_INLINE bool found(Sought s, std::string_view text, std::int64_t number, Any& out, const C& key, const V& value, const More&... more)
+{
+    if (same(s, text, number, key)) {
+        out = literal(value);
+        return true;
+    }
+    if constexpr (sizeof...(More) != 0)
+        return found(s, text, number, out, more...);
+    else
+        return false;
+}
+enum class Display : unsigned char { list, set, dict };
+// (dynamic.cpp: the container made)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD bool in_display(Display what, Any x, const Any* keys, std::size_t n);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD Any display_item(Any x, const Any* entries, std::size_t n);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD Any display_get(Any x, Any otherwise, const Any* entries, std::size_t n);
+template <Display What, class... C>
+bool in_literals(const Any& x, const C&... keys)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const Sought s = sought(x, text, number);
+    if (s == Sought::other) [[unlikely]] {
+        const Any made[] = {literal(keys)...};
+        return in_display(What, x, made, sizeof...(C));
+    }
+    return (... || same(s, text, number, keys));
+}
+}  // namespace displays
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_list(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::list>(x, keys...); }
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_set(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::set>(x, keys...); }
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_dict(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::dict>(x, keys...); }
+template <class... C>
+Any literal_item(const Any& x, const C&... entries)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const displays::Sought s = displays::sought(x, text, number);
+    if (Any out; s != displays::Sought::other && displays::found(s, text, number, out, entries...)) [[likely]]
+        return out;
+    const Any made[] = {displays::literal(entries)...};   // (the KeyError too)
+    return displays::display_item(x, made, sizeof...(C));
+}
+template <class T, class... C>
+Any literal_get(const Any& x, const T& otherwise, const C&... entries)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const displays::Sought s = displays::sought(x, text, number);
+    if (s != displays::Sought::other) [[likely]] {
+        Any out;
+        return displays::found(s, text, number, out, entries...) ? out : Any(otherwise);
+    }
+    const Any made[] = {displays::literal(entries)...};
+    return displays::display_get(x, Any(otherwise), made, sizeof...(C));
+}
+template <class... C>
+Any literal_get_or_none(const Any& x, const C&... entries) { return literal_get(x, Any(), entries...); }
 Any str_text(Any a);
 Any repr_text(Any a);
 Any plain_text(Any a);
@@ -3286,21 +3388,29 @@ public:
         out = one;
         return true;
     }
-    SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
+    SNAKEHEAD_INLINE void trace_words(Tracer& t) const
+    {
+        trace(t, over_);
+        trace(t, pair_);
+    }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
+    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs, items };
+    friend Loop loop_apart(Any v);
     friend Loop loop(Any v);
     friend Loop loop_other(Any v);
     template <class A, class B>
     friend Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to);
     bool step(Any& out);
+    Any pair_;                // (loop_apart) the pair of a dict's items, one for all steps
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
     std::int64_t size_ = 0;   // a range's length; a set's when the loop began, -1 once it was found changed
     Of of_ = Of::nothing;
 };
 Loop loop_other(Any v);
+// loop(v) for a loop that takes each value apart at once and does nothing else with it: `for k, v in d.items()` makes no tuple at each step
+Loop loop_apart(Any v);
 // (made at the place where it is of a list: one that a function gives is written in halves and read whole)
 inline Loop loop(Any v)
 {

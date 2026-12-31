@@ -6,7 +6,7 @@ def use() -> Any: may raise NameError, UnicodeEncodeError, struct.error, TypeErr
 class U: heap
   def go() -> Any: may raise NameError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
 def field() -> Any: may raise NameError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
-def tr(f: Callable[[], Any]) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
+def tr(f: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, struct.error; may allocate; escapes f
 def g1() -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate
 class T: heap
   def take(d: bytes, fmt: str) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate; escapes d, fmt
@@ -24,6 +24,6 @@ def r(d: Any, fmt: Any, k: Any) -> Any: may raise TypeError, AttributeError, Val
 def $ov200_r(d: bytes, fmt: str, k: int) -> tuple[int]: may raise ValueError, struct.error, RecursionError, KeyboardInterrupt; may allocate
 def s(d: bytes, fmt: str) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, RecursionError; may allocate; escapes d, fmt
 def u(d: bytes, fmt: str) -> Any: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError, KeyboardInterrupt, UnboundLocalError, RecursionError; may allocate; escapes d, fmt
-def $init() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, RecursionError, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
-def $start() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, RecursionError, NameError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
-cpp-interface f9a74495043572cf4c5745c37eae6b60
+def $init() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, RecursionError, NameError, BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
+def $start() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, RecursionError, NameError, BaseException, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
+cpp-interface 0a43d025d8d9cc9a571e3f32080653bc

@@ -134,7 +134,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
             list<Int> tolist_1 = c->value->tolist();  SNK_KEEP(tolist_1); SNK_CHECK(27);
             Int _item_1 = c->value->_item(0);  SNK_KEEP(_item_1); SNK_CHECK(27);
             Int _item_2 = c->value->_item(-1);  SNK_KEEP(_item_2); SNK_CHECK(27);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             Int elt;  SNK_KEEP(elt);
             ::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu* memoryview_iter_1 =
                     py::make<::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu>(c->value);
@@ -149,7 +149,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
                     SNK_DROP(format_1, shape_1, comp, strides_1, tolist_1, tolist_2); SNK_CHECK(27);
             // L28: print(list(reversed(c)) == c.tolist()[::-1], c.tobytes() == v.tobytes(), c.hex()
             //         == v.hex(), sum(c), c.cast("B") == v)
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int elt_2;  SNK_KEEP(elt_2);
             ::snk::snakehead_memoryview::memoryview_ZuZureversed_Zu* memoryview_reversed_1 =
                     py::make<::snk::snakehead_memoryview::memoryview_ZuZureversed_Zu>(c->value);

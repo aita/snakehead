@@ -25,145 +25,145 @@ f 52 65 16 _scan
 68 22 def __init__(self, store, early=False):
 72 23 self.store = store
 73 24 self.names = []
-76 25 if early:
-77 26 self.get("A")
-80 27 self._read(store.parts["A"])
-85 28 self.cache = {}
-87 29 self.get("B")
-f 69 88 22 __init__
-91 31 def _read(self, data):
-96 32 self.names.append(data)
-103 33 self.width = len(data)
-f 92 105 31 _read
-108 35 def get(self, k):
-114 36 if k not in self.cache:
-117 37 self.cache[k] = self.store.parts[k]
-130 38 return self.cache[k]
-f 109 135 35 get
-138 78 def __init__(self, n):
-142 79 super().__init__(n)
-144 80 self.extra = self.total()
-147 81 self.more = 5
-f 139 148 78 __init__
-151 83 def reset(self):
-155 84 super().reset()
-156 85 self.count = 7
-f 152 157 83 reset
-160 87 def total(self):
-165 88 try:
-167 89 return self.more
-l 166 170
-172 91 return repr(e)
-l 171 174
-175 88 try:
-f 161 176 87 total
-179 101 def __init__(self, k):
-183 102 self.cb = lambda: self.v + k
-185 103 self.setup(k)
-186 104 self.v = k
-f 180 187 101 __init__
-190 106 def setup(self, k):
-194 107 try:
-196 108 print(self.cb())
-l 195 200
-202 110 print(e)
-l 201 204
-f 191 205 106 setup
-208 117 def __init__(self, f):
-213 118 self.start(f)
-214 119 if f:
-215 120 self.late = 1
-217 121 self.end = 2
-f 209 218 117 __init__
-221 123 def start(self, f):
-223 124 self.x = f
-227 135 def __init__(self, n):
-231 136 self.n = n
-232 137 self.setup()
-233 138 self.done = True
-f 228 234 135 __init__
-237 140 def setup(self):
-242 141 self.x = self.n + 1
-f 238 245 140 setup
-248 145 def __init__(self):
-252 146 self.look()
-253 147 self.y = 1
-f 249 254 145 __init__
-257 149 def look(self):
-262 150 print(self.y)
-f 258 264 149 look
-267 61 def show(self):
-273 62 return hasattr(self, "last"), getattr(self, "last", "none")
-f 268 279 61 show
-282 64 def __init__(self, n):
-287 65 self.n = n
-292 66 Reg.all.append(self)
-295 67 print(peek(self), self.show())
-300 68 self.reset()
-301 69 self.last = n * 2
-304 70 print(peek(self), self.show())
-f 283 309 64 __init__
-312 72 def reset(self):
-318 73 self.items = [self.n]
-322 74 self.count = 0
-f 313 323 72 reset
-326 102 self.cb = lambda: self.v + k
-f 327 336 102 <lambda>
-339 51 def peek(o):
-344 52 try:
-346 53 return o.last
-l 345 349
-351 55 return str(e)
-l 350 353
-354 52 try:
-f 340 355 51 peek
-358 0 
-379 41 w = Store("main")
-382 42 t = Sheets(w)
-386 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
-403 44 try:
-404 45 Sheets(w, True)
-l 404 405
-407 47 print(e)
-l 406 409
-411 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-416 59 all = []
-420 94 s = Sub(3)
-423 95 print(s.extra, s.count, s.items)
-434 96 Reg(1)
-436 97 print(len(Reg.all), Reg.all[0] is s)
-444 113 print(Num(4).cb())
-451 127 print(C(True).late, C(False).end)
-460 128 try:
-462 129 print(C(False).late)
-l 461 466
-468 131 print(e)
-l 467 470
-473 153 print(A(1).x, A(2).done)
-480 154 try:
-481 155 B()
-l 481 482
-484 157 print(e)
-l 483 486
-f 359 487 1 <module>
-491 0 
-g 632
-g 636
-g 640
-g 694
-g 700
-g 704
-g 744
-g 747
-g 751
-g 788
-g 792
-g 795
-g 824
-g 828
-g 857
-g 861
-g 894
-g 898
-g 920
-g 923
+75 25 if early:
+76 26 self.get("A")
+79 27 self._read(store.parts["A"])
+84 28 self.cache = {}
+86 29 self.get("B")
+f 69 87 22 __init__
+90 31 def _read(self, data):
+95 32 self.names.append(data)
+102 33 self.width = len(data)
+f 91 104 31 _read
+107 35 def get(self, k):
+113 36 if k not in self.cache:
+116 37 self.cache[k] = self.store.parts[k]
+129 38 return self.cache[k]
+f 108 134 35 get
+137 78 def __init__(self, n):
+141 79 super().__init__(n)
+143 80 self.extra = self.total()
+146 81 self.more = 5
+f 138 147 78 __init__
+150 83 def reset(self):
+154 84 super().reset()
+155 85 self.count = 7
+f 151 156 83 reset
+159 87 def total(self):
+164 88 try:
+166 89 return self.more
+l 165 169
+171 91 return repr(e)
+l 170 173
+174 88 try:
+f 160 175 87 total
+178 101 def __init__(self, k):
+182 102 self.cb = lambda: self.v + k
+184 103 self.setup(k)
+185 104 self.v = k
+f 179 186 101 __init__
+189 106 def setup(self, k):
+193 107 try:
+195 108 print(self.cb())
+l 194 199
+201 110 print(e)
+l 200 203
+f 190 204 106 setup
+207 117 def __init__(self, f):
+212 118 self.start(f)
+213 119 if f:
+214 120 self.late = 1
+216 121 self.end = 2
+f 208 217 117 __init__
+220 123 def start(self, f):
+222 124 self.x = f
+226 135 def __init__(self, n):
+230 136 self.n = n
+231 137 self.setup()
+232 138 self.done = True
+f 227 233 135 __init__
+236 140 def setup(self):
+241 141 self.x = self.n + 1
+f 237 244 140 setup
+247 145 def __init__(self):
+251 146 self.look()
+252 147 self.y = 1
+f 248 253 145 __init__
+256 149 def look(self):
+261 150 print(self.y)
+f 257 263 149 look
+266 61 def show(self):
+272 62 return hasattr(self, "last"), getattr(self, "last", "none")
+f 267 278 61 show
+281 64 def __init__(self, n):
+286 65 self.n = n
+291 66 Reg.all.append(self)
+294 67 print(peek(self), self.show())
+299 68 self.reset()
+300 69 self.last = n * 2
+303 70 print(peek(self), self.show())
+f 282 308 64 __init__
+311 72 def reset(self):
+317 73 self.items = [self.n]
+321 74 self.count = 0
+f 312 322 72 reset
+325 102 self.cb = lambda: self.v + k
+f 326 335 102 <lambda>
+338 51 def peek(o):
+343 52 try:
+345 53 return o.last
+l 344 348
+350 55 return str(e)
+l 349 352
+353 52 try:
+f 339 354 51 peek
+357 0 
+378 41 w = Store("main")
+381 42 t = Sheets(w)
+385 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
+402 44 try:
+403 45 Sheets(w, True)
+l 403 404
+406 47 print(e)
+l 405 408
+410 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+415 59 all = []
+419 94 s = Sub(3)
+422 95 print(s.extra, s.count, s.items)
+433 96 Reg(1)
+435 97 print(len(Reg.all), Reg.all[0] is s)
+443 113 print(Num(4).cb())
+450 127 print(C(True).late, C(False).end)
+459 128 try:
+461 129 print(C(False).late)
+l 460 465
+467 131 print(e)
+l 466 469
+472 153 print(A(1).x, A(2).done)
+479 154 try:
+480 155 B()
+l 480 481
+483 157 print(e)
+l 482 485
+f 358 486 1 <module>
+490 0 
+g 631
+g 635
+g 639
+g 693
+g 699
+g 703
+g 743
+g 746
+g 750
+g 787
+g 791
+g 794
+g 823
+g 827
+g 856
+g 860
+g 893
+g 897
+g 919
+g 922

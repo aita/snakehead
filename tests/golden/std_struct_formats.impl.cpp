@@ -196,7 +196,7 @@ void main()
             SNK_CHECK(33); SNK_GC_WITH(part_struct_buffer_6);
     Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_6), 3);
             SNK_CHECK(33);
-    list<std::pair<Int, Int>> part_struct_all;
+    list<std::pair<Int, Int>> part_struct_all = list<std::pair<Int, Int>>::to_fill();
     Int part_struct_record_from_1 = Int(0);
     Int part_struct_record_to_1 = part_struct_records;
     std::int64_t part_struct_record_a_1 = 0;
@@ -404,7 +404,7 @@ void snk_h_top()
     bytes part_struct_buffer_2 = py::bytes_literal<"abcdef">();
     Int part_struct_records = ::snk::struct_::_multiple(py::len(part_struct_buffer_2), 3);
             SNK_CHECK(60);
-    list<std::pair<Int, Int>> part_struct_all;
+    list<std::pair<Int, Int>> part_struct_all = list<std::pair<Int, Int>>::to_fill();
     Int part_struct_record_from_1 = Int(0);
     Int part_struct_record_to_1 = part_struct_records;
     std::int64_t part_struct_record_a_1 = 0;

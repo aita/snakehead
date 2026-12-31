@@ -386,7 +386,7 @@ void Writer_::object(Any dct, Any level)
     //           except BaseException as exc:
     //               exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
     //               raise
-    py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(266);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(266);
     while (loop_1.next(item266_12)) {  SNK_KEEP(item266_12); SNK_GC_POLL(266);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item266_12, 2));  SNK_KEEP(held);
         auto& [_dyn_key_266_8, _dyn_value_266_8] = held;  SNK_CHECK(266);
@@ -949,7 +949,8 @@ Any JSONEncoder::_snk_plain(Any o)
     str tmp_8 = py::dyn::to_str(this->key_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
     Optional<str> encode_1 = py::init_rooted(py::make<::snk::json::_encode::PlainEncoder>(), tmp_3,
             tmp_4, tmp_5, tmp_6,
-            py::line_arg(tmp_7), tmp_8)->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(152);
+            py::line_arg(tmp_7),
+            py::line_arg(tmp_8))->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(151);
     return std::visit([](const auto& v) { return py::box(v); }, encode_1);
 }
 

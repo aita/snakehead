@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::generator_local_rename_collision {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::KeyError, py::ValueError, py::dict, py::list, py::str;
+using py::Generator, py::KeyError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_local_rename_collision.py";
 
@@ -68,19 +68,19 @@ bool steps::body_2(str& out)
     switch (tstate_2) {
     case 0:
         // L15: yield str({"a": 1}[w])
-        item_1 = Int{};
-        if (!dict<str, Int>{{"a", 1}}.item(w, item_1)) {
-            py::tb_here(&fn_, 15);
-            tstate_2 = 0;
-            return false;
-        }
-        tmp_4 = py::to_str(item_1);
+        tmp_4 = py::literal_item(w, "a", 1);
         if (py::raised()) {
             py::tb_here(&fn_, 15);
             tstate_2 = 0;
             return false;
         }
-        out = tmp_4;
+        tmp_5 = py::to_str(tmp_4);
+        if (py::raised()) {
+            py::tb_here(&fn_, 15);
+            tstate_2 = 0;
+            return false;
+        }
+        out = tmp_5;
         tstate_2 = 1;
         return true;
     case 1:;
@@ -141,9 +141,9 @@ bool steps::snk_h_step(str& out)
                 py::generator_handle(this, e_2, hprev_2);
                 e_1 = py::exception_with<KeyError>(py::box(str("mine")));
                 // L18: yield "key " + str(e) + " " + str(e_1)
-                tmp_5 = py::exception_str(e_2);  SNK_LEAVE_CHECK(18);
-                tmp_6 = py::exception_str(e_1);  SNK_LEAVE_CHECK(18);
-                out = py::format("key ", tmp_5, " ", tmp_6);  SNK_KEEP(out);
+                tmp_6 = py::exception_str(e_2);  SNK_LEAVE_CHECK(18);
+                tmp_7 = py::exception_str(e_1);  SNK_LEAVE_CHECK(18);
+                out = py::format("key ", tmp_6, " ", tmp_7);  SNK_KEEP(out);
                 state = 4;
                 return true;
             case 4:;  SNK_LEAVE_CHECK(18);
@@ -250,12 +250,12 @@ void steps::trace_fields(py::Tracer& t) const
     py::trace(t, this->w_seq_1);
     py::trace(t, this->w_it_1);
     py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
+    py::trace(t, this->tmp_7);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->item_1);
     py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_5);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
     py::trace(t, this->hprev_1);

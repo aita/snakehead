@@ -439,7 +439,14 @@ def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
     return fd, r
 
 
+# What a class below FileIO gives as its file where it reads and writes by calls of its own (_socket_io's SocketIO):
+# there is no descriptor.
+_NO_DESCRIPTOR: Final = -0x534E4B
+
+
 def _checked_descriptor(fd: int) -> tuple[int, int]:
+    if fd == _NO_DESCRIPTOR:
+        return -1, 1
     if fd < 0:
         raise ValueError("negative file descriptor")
     r = lib.sys_look(fd)

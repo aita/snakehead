@@ -75,7 +75,7 @@ Int hashing(str s)
 
     std::int64_t h = 0;
     {  SNK_ROOTS(s);
-        auto held = s.chars();  SNK_GC_WITH(held);
+        auto held = s.each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(31);
             // L32: h = (h * 31 + ord(c)) % 4294967291
             Int tmp_1 = py::ord(c);  SNK_CHECK(32);

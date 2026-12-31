@@ -49,7 +49,7 @@ void main()
     std::int64_t b = 2;  SNK_ROOTS(xs);
     py::print("start",
             py::line_arg(xs.unchecked(2)),
-            py::line_arg(py::floordiv64(a, b)));  SNK_CHECK_GC(18);
+            py::line_arg(py::floordiv64(a, b)));  SNK_CHECK_GC(16);
     // L19: print(pick(xs,
     //                 2))
     Int pick_1 = fault_continuation_line::pick(xs, 2);  SNK_CHECK(19);

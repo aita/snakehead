@@ -275,3 +275,110 @@ bytes padded(const bytes& key, Int size, Int with);
 bool same(const bytes& a, const bytes& b);
 
 }  // namespace snakehead::hashlib
+
+// The system's sockets (runtime/native/socket.cpp): a result below zero is an error's number, an address a sockaddr in a bytes.
+SNAKEHEAD_EXPORT namespace snakehead::socket {
+
+using native::data;
+using native::failure;
+using native::left;
+using native::made;
+using native::message;
+
+Int constant(const str& name);
+Any open(Int family, Int type, Int proto);
+Any adopt(Int fd);
+Any pair(Int family, Int type, Int proto);
+Int close(const Any& s, bool keep);
+Int close_fd(Int fd);
+Int duplicate(Int fd);
+Int set_blocking(Int fd, bool on);
+bool is_blocking(Int fd);
+Int inheritable(Int fd, Int on);
+Int wait(Int fd, bool writing, double timeout);
+Int connect(Int fd, const bytes& address, double timeout, bool again);
+Int bind(Int fd, const bytes& address);
+Int listen(Int fd, Int backlog);
+Any accept(Int fd, double timeout);
+Any recv(Int fd, Int size, Int flags, double timeout);
+Any recvfrom(Int fd, Int size, Int flags, double timeout);
+Int send(Int fd, const bytes& data, Int at, Int flags, const bytes& address, double timeout);
+Int send_message(Int fd, const bytes& data, const bytes& ancillary, Int flags, const bytes& address, double timeout);
+Any receive_message(Int fd, Int size, Int ancillary, Int flags, double timeout);
+Int message_space(Int size, bool padded);
+Int shutdown(Int fd, Int how);
+Any name(Int fd, bool peer);
+Any get_option(Int fd, Int level, Int option, Int size);
+Int set_option(Int fd, Int level, Int option, Int value);
+Int set_option_bytes(Int fd, Int level, Int option, const bytes& value);
+Int set_option_none(Int fd, Int level, Int option, Int size);
+Int family_of(const bytes& address);
+str host_of(const bytes& address);
+Int number_of(const bytes& address, Int which);
+bytes internet(const bytes& address, Int port, Int flow, Int scope);
+bytes local(const bytes& path);
+bytes path_of(const bytes& address);
+Any resolve(const bytes& host, Int family);
+Any getaddrinfo(const bytes& host, bool any_host, const bytes& port, bool any_port, Int family, Int type, Int proto, Int flags);
+Any getnameinfo(const bytes& address, Int flags);
+Any host_entry(const bytes& address, const bytes& given, bool by_address);
+Any hostname();
+Int service_port(const bytes& name, const bytes& protocol);
+bytes service_name(Int port, const bytes& protocol);
+Int protocol_number(const bytes& name);
+Any pton(Int family, const bytes& text);
+str ntop(Int family, const bytes& packed);
+bytes aton(const bytes& text);
+Any interfaces();
+Int interface_number(const bytes& name);
+Any interface_name(Int number);
+
+}  // namespace snakehead::socket
+
+// TLS (runtime/native/ssl.cpp), over OpenSSL: a reply that failed has OpenSSL's code in `left`.
+SNAKEHEAD_EXPORT namespace snakehead::ssl {
+
+using native::data;
+using native::failure;
+using native::left;
+using native::made;
+using native::message;
+
+Any new_context(Int protocol);
+Int setting(const Any& context, Int which);
+bool set(const Any& context, Int which, Int value);
+Any set_ciphers(const Any& context, const bytes& list);
+Any get_ciphers(const Any& context);
+Any load_cert_chain(const Any& context, const bytes& certificate, const bytes& key, const bytes& password, bool has_password);
+Any load_verify_locations(const Any& context, const bytes& file, const bytes& directory);
+Any add_certificates(const Any& context, const bytes& data, bool pem);
+Any set_default_verify_paths(const Any& context);
+Any default_verify_paths();
+Any store(const Any& context, bool words, bool numbers);
+bool set_alpn(const Any& context, const bytes& protocols);
+Any set_curve(const Any& context, const bytes& name);
+Any set_keylog(const Any& context, const bytes& name);
+Any wrap(const Any& context, Int fd, bool server, const bytes& hostname, bool check, bool later);
+Any handshake(const Any& connection, double timeout);
+Any read(const Any& connection, Int size, double timeout);
+Any write(const Any& connection, const bytes& data, Int at, double timeout);
+Any shut(const Any& connection, double timeout);
+Int pending(const Any& connection);
+Any about(const Any& connection, Int which);
+Any peer(const Any& connection, bool words);
+Any chain(const Any& connection, bool verified);
+Any binding(const Any& connection);
+Any ask_certificate(const Any& connection);
+Any session(const Any& connection);
+Any use_session(const Any& connection, const Any& of);
+bool session_reused(const Any& connection);
+Any session_about(const Any& of);
+str version();
+Int version_number();
+Any random(Int size);
+bool random_ready();
+void add_random(const bytes& data, double entropy);
+Any decode_file(const bytes& name);
+Any system_certificates(const bytes& name);
+
+}  // namespace snakehead::ssl

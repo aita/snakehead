@@ -403,21 +403,21 @@ f 394 462 69 integers
 528 92 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
 f 466 534 78 arguments
 537 95 def values() -> None:
-542 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
-544 97 f = math.sqrt
-546 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
-f 538 559 95 values
-562 101 def main() -> None:
-566 102 powers()
-567 103 trigonometry()
-568 104 special()
-569 105 parts()
-570 106 sums()
-571 107 integers()
-572 108 arguments()
-573 109 values()
-f 563 574 101 main
-577 5 import math
-f 578 582 1 <module>
-600 101 def main() -> None:
-605 113 main()
+541 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
+543 97 f = math.sqrt
+545 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
+f 538 555 95 values
+558 101 def main() -> None:
+562 102 powers()
+563 103 trigonometry()
+564 104 special()
+565 105 parts()
+566 106 sums()
+567 107 integers()
+568 108 arguments()
+569 109 values()
+f 559 570 101 main
+573 5 import math
+f 574 578 1 <module>
+596 101 def main() -> None:
+601 113 main()

@@ -196,19 +196,19 @@ void main()
     list<Item*> items{a, c};  SNK_KEEP(items); SNK_DROP(c);
     // L77: print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
     bool snk_u = py::py_contains(items, b);  SNK_GC();
-    Item* item_2 = py::init_rooted(py::make<Item>(), "pear", list<str>(), 1);
-            SNK_CHECK(77); SNK_GC_WITH(item_2);
+    Item* item_2 = py::init_rooted(py::make<Item>(), "pear", list<str>::to_fill(), 1);
+            SNK_CHECK(77);
     bool snk_u_1 = py::py_contains(items, item_2);  SNK_GC();
-    Item* item_3 = py::init_rooted(py::make<Item>(), "pear", list<str>(), 1);
-            SNK_KEEP(item_3); SNK_CHECK_GC(77);
+    Item* item_3 = py::init_rooted(py::make<Item>(), "pear", list<str>::to_fill(), 1);
+            SNK_KEEP(item_3); SNK_CHECK(77);
     py::print(snk_u, snk_u_1, !py::py_contains(items, item_3));  SNK_DROP(item_3); SNK_GC();
     // L78: print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
     Item* item_4 = py::init_rooted(py::make<Item>(), "apple", list<str>{"green"}, 1);
             SNK_CHECK(78);
     Int tmp_1 = py::py_index(items, item_4);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
     Int snk_u_2 = py::py_count(items, b);  SNK_KEEP(snk_u_2); SNK_GC();
-    Item* item_5 = py::init_rooted(py::make<Item>(), "x", list<str>(), 1);
-            SNK_KEEP(item_5); SNK_CHECK_GC(78);
+    Item* item_5 = py::init_rooted(py::make<Item>(), "x", list<str>::to_fill(), 1);
+            SNK_KEEP(item_5); SNK_CHECK(78);
     py::print(tmp_1, snk_u_2, py::py_count(items, item_5));  SNK_DROP(item_5); SNK_CHECK_GC(78);
     // L79: items.remove(Item("apple", ["red"]))
     Item* item_6 = py::init_rooted(py::make<Item>(), "apple", list<str>{"red"}, 1);  SNK_CHECK(79);
@@ -247,8 +247,8 @@ void main()
             SNK_DROP(print_arg1_2, print_arg2_2, print_arg3, print_arg4, print_text0);
             SNK_CHECK_GC(90);
     // L91: items.remove(Item("pear", []))
-    Item* item_8 = py::init_rooted(py::make<Item>(), "pear", list<str>(), 1);
-            SNK_CHECK(91); SNK_GC_WITH(item_8);
+    Item* item_8 = py::init_rooted(py::make<Item>(), "pear", list<str>::to_fill(), 1);
+            SNK_CHECK(91);
     py::py_remove(items, item_8);  SNK_DROP(items); SNK_CHECK_GC(91);
 }
 

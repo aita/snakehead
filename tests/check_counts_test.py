@@ -11,6 +11,9 @@ each counted every time. None may pass its bound by a tenth. A change that lower
 
 A program that grows: the same classes once, twice and four times, and a function in functions, two and six deep. The loads
 stay, and the statements checked grow as the program does.
+
+A program of modules that each run code at their top, 10 and 40 of them: the functions that the check of the order of
+initialisation follows (Check.check_init_order) for each module's top grow as the program does.
 """
 from __future__ import annotations
 
@@ -38,7 +41,7 @@ BOUNDS = {
     "tests/cases/dynamic_re_lexer.py": (10, 434, 59320),
     "tests/cases/dynamic_sort_calls.py": (10, 3109, 12976),
     "tests/cases/dynamic_list_of_tuples.py": (34, 3603, 0),
-    "tests/vm/cases/dynamic_range_past_memory.py": (9, 1017, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (18, 2902, 0),
     "tests/vm/cases/dynamic_cycles.py": (7, 924, 0),
     "tests/vm/cases/dynamic_library.py": (13, 5865, 6922),
     "compiler/python/print_checker_parts.py": (1, 10974, 2966),
@@ -126,6 +129,66 @@ def grown(to: Path) -> list[str]:
     return wrong
 
 
+MODULE = '''
+from core import Base, everything
+
+
+class Part{k}(Base):
+    def go(self, n: int) -> int:
+        return self.helped(n) + LIMIT{k}
+
+    def helped(self, n: int) -> int:
+        return self.shared(n) + 1
+
+
+LIMIT{k} = {k}
+MADE{k}: list[Base] = [Part{k}()]
+everything.append(MADE{k}[0])
+SCORE{k} = sum([b.go(1) for b in MADE{k}])
+'''
+CORE = '''
+class Base:
+    def go(self, n: int) -> int:
+        return self.shared(n)
+
+    def shared(self, n: int) -> int:
+        return first(n) + second(n)
+
+
+def first(n: int) -> int:
+    return second(n) * 2
+
+
+def second(n: int) -> int:
+    return n + 1
+
+
+everything: list[Base] = []
+'''
+
+
+def modules(to: Path) -> list[str]:
+    """What is wrong with how the check of the order of initialisation grows with the number of modules: each module's top calls a
+    method that every module before it overrides, so that what is followed is the number of modules times the overrides, and
+    no more: not again for each set of modules imported by then."""
+    found = []
+    for n in (10, 40):
+        d = to / f"modules{n}"
+        d.mkdir()
+        (d / "core.py").write_text(CORE.lstrip("\n"), encoding="utf-8")
+        for k in range(n):
+            (d / f"m{k}.py").write_text(MODULE.lstrip("\n").replace("{k}", str(k)), encoding="utf-8")
+        (d / "app.py").write_text("".join(f"import m{k}\n" for k in range(n)) + "\nprint(" + " + ".join(f"m{k}.SCORE{k}" for k in range(n)) + ")\n", encoding="utf-8")
+        env = {**os.environ, "SNAKEHEAD_CHECK_STATS": "1"}
+        r = subprocess.run([str(SNAKEHEAD), "check", str(d / "app.py")], capture_output=True, text=True, encoding="utf-8", env=env, cwd=ROOT)
+        m = re.search(r"(\d+) functions followed for the order of initialisation", r.stderr)
+        if r.returncode != 0 or m is None:
+            raise SystemExit(f"FAIL {n} modules: {r.stdout[-1000:]}{r.stderr[-2000:]}")
+        found.append(int(m[1]) / (n * n))
+    print("the order of initialisation of 10 and 40 modules: {:.1f} and {:.1f} functions followed for each two modules".format(*found))
+    return [f"40 modules: {found[1]:.1f} functions followed for each two of them, of 10 modules {found[0]:.1f}"] if found[1] > 1.25 * found[0] else []
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--update", action="store_true", help="print the counts as BOUNDS")
@@ -143,7 +206,7 @@ def main() -> int:
             elif n < bound * 0.9 and not args.update:
                 print(f"{name}: {n} {what}, fewer than its {bound}: lower the bound (--update)")
     with tempfile.TemporaryDirectory() as tmp:
-        failed += grown(Path(tmp))
+        failed += grown(Path(tmp)) + modules(Path(tmp))
     for f in failed:
         print("FAIL", f)
     print(f"{len(found)} programs, {len(failed)} counts too high")

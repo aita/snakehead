@@ -35,7 +35,7 @@ SNK_SMALL Int Bad::hash_()
 // L26: def __eq__(self, other):
 bool Bad::eq_(Any other)
 {
-    SNK_DEF("__eq__", 26, bool);
+    SNK_DEF_LEAF("__eq__", 26, bool);
 
     // L27: raise ValueError("no ==")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no =="))), 27);

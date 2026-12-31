@@ -365,11 +365,11 @@ void snk_h_top()
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
         py::dyn::include_item(comp, py::box(py::format("n", i)), py::box(Int(i)));  SNK_CHECK(26);
     }
-    Any tmp_15 = py::dyn::keywords_of(comp);  SNK_KEEP(tmp_15); SNK_CHECK(26);
+    Any tmp_15 = py::dyn::keywords_of(comp);  SNK_KEEP(tmp_15); SNK_CHECK(25);
     Any tmp_16 = py::dyn::call_spread(tmp_13,
-            py::line_arg(tmp_14), tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(26);
+            py::line_arg(tmp_14), tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(25);
     py::print(
-            py::line_arg(tmp_16));  SNK_CHECK_GC(26);
+            py::line_arg(tmp_16));  SNK_CHECK_GC(24);
     // L29: print(
     //          functools.partial(int, base=2)("101"),
     //          functools.partial(pow, 2)(10),
@@ -456,8 +456,8 @@ void snk_h_top()
             py::line_arg(partial_9));  SNK_KEEP(tmp_22); SNK_GC();
     Any tmp_23 = py::box(std::tuple<>{});  SNK_KEEP(tmp_23); SNK_GC();
     Any tmp_24 = py::dyn::empty_dict();  SNK_KEEP(tmp_24); SNK_CHECK(35);
-    Any tmp_25 = py::box(std::tuple<Any, Any, Any>{tmp_22, tmp_23, tmp_24});
-            SNK_KEEP(tmp_25); SNK_GC();
+    Any tmp_25 = py::box(std::tuple<Any, Any, Any>{tmp_22, tmp_23,
+            tmp_24});  SNK_KEEP(tmp_25); SNK_GC();
     Any tmp_26 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_partial_calls::three>,
             fn<Any(Any, Any, Any)>>(dynamic_partial_calls::three,
@@ -478,8 +478,8 @@ void snk_h_top()
             py::line_arg(partial_10));  SNK_KEEP(tmp_27); SNK_GC();
     Any tmp_28 = py::box(std::tuple<Any>{py::box(Int(3))});  SNK_KEEP(tmp_28); SNK_GC();
     Any tmp_29 = py::dyn::empty_dict();  SNK_KEEP(tmp_29); SNK_CHECK(36);
-    Any tmp_30 = py::box(std::tuple<Any, Any, Any>{tmp_27, tmp_28, tmp_29});
-            SNK_KEEP(tmp_30); SNK_GC();
+    Any tmp_30 = py::box(std::tuple<Any, Any, Any>{tmp_27, tmp_28,
+            tmp_29});  SNK_KEEP(tmp_30); SNK_GC();
     Any tmp_31 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_partial_calls::three>,
             fn<Any(Any, Any, Any)>>(dynamic_partial_calls::three,
@@ -501,8 +501,8 @@ void snk_h_top()
     Any tmp_33 = py::box(std::tuple<>{});  SNK_KEEP(tmp_33); SNK_GC();
     Any tmp_34 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(2))});
             SNK_KEEP(tmp_34); SNK_CHECK_GC(37);
-    Any tmp_35 = py::box(std::tuple<Any, Any, Any>{tmp_32, tmp_33, tmp_34});
-            SNK_KEEP(tmp_35); SNK_GC();
+    Any tmp_35 = py::box(std::tuple<Any, Any, Any>{tmp_32, tmp_33,
+            tmp_34});  SNK_KEEP(tmp_35); SNK_GC();
     Any tmp_36 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_partial_calls::three>,
             fn<Any(Any, Any, Any)>>(dynamic_partial_calls::three,
@@ -524,8 +524,8 @@ void snk_h_top()
     Any tmp_38 = py::box(std::tuple<>{});  SNK_KEEP(tmp_38); SNK_GC();
     Any tmp_39 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("d")), py::box(Int(2))});
             SNK_KEEP(tmp_39); SNK_CHECK_GC(38);
-    Any tmp_40 = py::box(std::tuple<Any, Any, Any>{tmp_37, tmp_38, tmp_39});
-            SNK_KEEP(tmp_40); SNK_GC();
+    Any tmp_40 = py::box(std::tuple<Any, Any, Any>{tmp_37, tmp_38,
+            tmp_39});  SNK_KEEP(tmp_40); SNK_GC();
     {
         auto&& held = list<Any>{tmp_25, tmp_30, tmp_35, tmp_40};  SNK_KEEP(held);
         for (Any item34_4 : held) {  SNK_KEEP(item34_4); SNK_GC_POLL(34);

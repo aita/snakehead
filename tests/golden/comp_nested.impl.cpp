@@ -33,7 +33,7 @@ void main()
     // L8: print(
     //         [len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([len([1]) for a0 in range(1)]) for a1 in range(1)]) for a2 in range(1)]) for a3 in range(1)]) for a4 in range(1)]) for a5 in range(1)]) for a6 in range(1)]) for a7 in range(1)]) for a8 in range(1)]) for a9 in range(1)]) for a10 in range(1)]) for a11 in range(1)]) for a12 in range(1)]) for a13 in range(1)]) for a14 in range(1)]) for a15 in range(1)]) for a16 in range(1)]) for a17 in range(1)]
     //     )
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::int64_t a17 = 0; a17 < 1; ) {  SNK_GC_WITH(comp); SNK_POLL(9);
         const std::int64_t a17_end_1 = py::range_block_end(a17, 1, 1);
         for (; a17 < a17_end_1; a17++) {  SNK_GC_WITH(comp);

@@ -37,7 +37,7 @@ void snk_h_top()
     generic_optional_generators::b->items.append(py::init(py::make<Ref>(), 1));
     generic_optional_generators::b->items.append(nullptr);
     // L30: print([0 if x is None else x.n for x in b.walk()])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Ref* x = nullptr;
     generic_optional_generators::Box_walk<Ref*>* Box_walk_1 =
             py::make<generic_optional_generators::Box_walk<Ref*>>(generic_optional_generators::b);
@@ -48,7 +48,7 @@ void snk_h_top()
             SNK_DROP(Box_walk_1, x); SNK_CHECK(30);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(30);
     // L31: print([0 if x is None else x.n for x in latest([Ref(4), Ref(5)])])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Ref* x_2 = nullptr;
     generic_optional_generators::latest<Ref*>* latest_1 =
             py::make<generic_optional_generators::latest<Ref*>>(

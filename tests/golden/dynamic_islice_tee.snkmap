@@ -10,73 +10,73 @@ file itertools.cppm ../../stdlib/itertools.py
 174 179 yield d
 202 173 flags = iter(selectors)
 204 174 for d in data:
-278 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-352 424 yield x
-376 427 taken += 1
-378 428 yield x
-386 429 if taken >= stop:
-387 430 return
-407 436 taken += 1
-408 437 old = at
-409 438 at += step
-410 439 if at < old or (stop != -1 and at > stop):
-411 440 at = stop
-414 441 yield x
-422 442 more = True
-423 443 break
-443 416 taken = 0
-444 417 while taken < start:
-447 418 if not _advance(it):
-449 419 return
-452 420 taken += 1
-454 421 if step == 1:
-455 422 if stop == -1:
-457 423 for x in it:
-464 425 elif taken < stop:
-466 426 for x in it:
-478 431 return
-481 432 at = start
-482 433 while stop == -1 or taken < stop:
-483 434 more = False
-485 435 for x in it:
-492 444 if not more:
-493 445 return
-496 446 while taken < at:
-499 447 if not _advance(it):
-501 448 return
-504 449 taken += 1
-589 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-593 392 count = len(args)
-594 393 if count < 1:
-596 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-599 395 if count > 3:
-601 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-604 397 start: int | None = None if count == 1 else args[0]
-605 398 stop: int | None = args[0] if count == 1 else args[1]
-606 399 step: int | None = None if count < 3 else args[2]
-607 400 if stop is not None and (stop < 0 or not _fits(stop)):
-608 402 if stop == -1 or not _fits(stop):
-612 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-621 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-626 405 first = 0 if start is None else start
-627 406 by = 1 if step is None else step
-628 407 if first < 0 or not _fits(first):
-632 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-637 409 if by < 1 or not _fits(by):
-640 410 raise ValueError("Step for islice() must be a positive integer or None.")
-643 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-651 452 def _advance[T](it: Iterator[T]) -> bool:
-658 453 for _ in it:
-660 454 return True
-662 453 for _ in it:
-663 455 return False
+282 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+356 424 yield x
+380 427 taken += 1
+382 428 yield x
+390 429 if taken >= stop:
+391 430 return
+411 436 taken += 1
+412 437 old = at
+413 438 at += step
+414 439 if at < old or (stop != -1 and at > stop):
+415 440 at = stop
+418 441 yield x
+426 442 more = True
+427 443 break
+447 416 taken = 0
+448 417 while taken < start:
+451 418 if not _advance(it):
+457 419 return
+460 420 taken += 1
+462 421 if step == 1:
+463 422 if stop == -1:
+465 423 for x in it:
+475 425 elif taken < stop:
+477 426 for x in it:
+492 431 return
+495 432 at = start
+496 433 while stop == -1 or taken < stop:
+497 434 more = False
+499 435 for x in it:
+509 444 if not more:
+510 445 return
+513 446 while taken < at:
+516 447 if not _advance(it):
+522 448 return
+525 449 taken += 1
+610 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+614 392 count = len(args)
+615 393 if count < 1:
+617 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+620 395 if count > 3:
+622 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+625 397 start: int | None = None if count == 1 else args[0]
+626 398 stop: int | None = args[0] if count == 1 else args[1]
+627 399 step: int | None = None if count < 3 else args[2]
+628 400 if stop is not None and (stop < 0 or not _fits(stop)):
+629 402 if stop == -1 or not _fits(stop):
+633 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+642 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+647 405 first = 0 if start is None else start
+648 406 by = 1 if step is None else step
+649 407 if first < 0 or not _fits(first):
+653 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+658 409 if by < 1 or not _fits(by):
+661 410 raise ValueError("Step for islice() must be a positive integer or None.")
+664 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+672 452 def _advance[T](it: Iterator[T]) -> bool:
+679 453 for _ in it:
+681 454 return True
+683 453 for _ in it:
+684 455 return False
 file itertools.impl.cpp ../../stdlib/itertools.py
 65 71 n = start
 66 72 while True:
 68 73 yield n
-72 74 n += step
-103 47 def _fits(n: int) -> bool:
-105 49 return -sys.maxsize - 1 <= n <= sys.maxsize
+76 74 n += step
+107 47 def _fits(n: int) -> bool:
+109 49 return -sys.maxsize - 1 <= n <= sys.maxsize
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 35 255 class _Read:
 53 283 class _tee:

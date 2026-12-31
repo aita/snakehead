@@ -935,7 +935,7 @@ template <class AnyStr> tuple_of<Optional<AnyStr>> Match<AnyStr>::groups(Optiona
 {
     SNK_LIB_FRAME(tuple_of<Optional<AnyStr>>);
 
-    list<Optional<AnyStr>> out_;
+    list<Optional<AnyStr>> out_ = list<Optional<AnyStr>>::to_fill();
     // L298: for i in range(1, self.re.groups + 1):
     //           part = self._part(i)
     //           out.append(default if part is None else part)
@@ -1113,7 +1113,7 @@ template <class AnyStr> tuple_of<std::pair<Int, Int>> Match<AnyStr>::regs()
     SNK_LIB_FRAME(tuple_of<std::pair<Int, Int>>);
 
     // L346: return tuple([self.span(i) for i in range(self.re.groups + 1)])
-    list<std::pair<Int, Int>> comp;
+    list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = this->re->groups + 1;
     std::int64_t i_a_1 = 0;
@@ -1189,8 +1189,9 @@ template <class AnyStr> void Pattern<AnyStr>::init_(AnyStr pattern, Int flags, l
     this->_linked = nullptr;  SNK_ROOTS_IN(py::ctx(), this);
     this->_templates = py::stored<dict<AnyStr, Template_<AnyStr>*>>(this,
             dict<AnyStr, Template_<AnyStr>*>());
-    this->_nothing = py::stored<list<std::int64_t>>(this, list<std::int64_t>());
-    this->_states = py::stored<list<re::_engine::State*>>(this, list<re::_engine::State*>());
+    this->_nothing = py::stored<list<std::int64_t>>(this, list<std::int64_t>::to_fill());
+    this->_states = py::stored<list<re::_engine::State*>>(this,
+            list<re::_engine::State*>::to_fill());
 }
 
 // L379: def groupindex(self) -> dict[str, int]:
@@ -1402,7 +1403,7 @@ template <class AnyStr> list<AnyStr> Pattern<AnyStr>::_findall_texts(AnyStr stri
     _counted(this->groups <= 1);  SNK_CHECK(467);
             SNK_ROOTS_IN(py::ctx(), this, string, (re::_engine::State*) st, (list<AnyStr>) out_);
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(468);
-    list<AnyStr> out_;  SNK_KEEP(out_);
+    list<AnyStr> out_ = list<AnyStr>::to_fill();  SNK_KEEP(out_);
     // L470: while st.search():
     //           if self.groups == 0:
     //               out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
@@ -1440,7 +1441,7 @@ template <class AnyStr> list<tuple_of<AnyStr>> Pattern<AnyStr>::_findall_groups(
                     (list<tuple_of<AnyStr>>) out_, (list<AnyStr>) parts, (Int) i_from_1,
                     (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(482);
-    list<tuple_of<AnyStr>> out_;  SNK_KEEP(out_);
+    list<tuple_of<AnyStr>> out_ = list<tuple_of<AnyStr>>::to_fill();  SNK_KEEP(out_);
     // L484: while st.search():
     //           parts: list[AnyStr] = []
     //           for i in range(self.groups):
@@ -1451,7 +1452,7 @@ template <class AnyStr> list<tuple_of<AnyStr>> Pattern<AnyStr>::_findall_groups(
         bool search_1 = st->search();  SNK_CHECK(484);
         if (!search_1)
             break;
-        list<AnyStr> parts;  SNK_KEEP(parts);
+        list<AnyStr> parts = list<AnyStr>::to_fill();  SNK_KEEP(parts);
         // L486: for i in range(self.groups):
         //           parts.append(_marked(string, st, i))
         Int i_from_1 = Int(0);
@@ -1495,7 +1496,7 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(495);
-    list<Optional<AnyStr>> out_;  SNK_KEEP(out_);
+    list<Optional<AnyStr>> out_ = list<Optional<AnyStr>>::to_fill();  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
     // L499: while (maxsplit == 0 or n < maxsplit) and st.search():
@@ -1609,7 +1610,7 @@ template <class AnyStr> list<AnyStr> Pattern<AnyStr>::_split_texts(AnyStr string
             SNK_ROOTS_IN(py::ctx(), this, string, maxsplit, (re::_engine::State*) st,
                     (list<AnyStr>) out_, (Int) n);
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(517);
-    list<AnyStr> out_;  SNK_KEEP(out_);
+    list<AnyStr> out_ = list<AnyStr>::to_fill();  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
     // L521: while (maxsplit == 0 or n < maxsplit) and st.search():
@@ -1965,9 +1966,10 @@ template <class AnyStr> AnyStr escape(AnyStr pattern)
 {
     SNK_LIB_FRAME(AnyStr);
 
-    list<str> out_;  SNK_ROOTS_IN(py::ctx(), pattern, out_, (py::shadow::ErasedWide) held, (str) c);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), pattern, out_, (py::shadow::ErasedWide) held, (str) c);
     {
-        auto&& held = re::_decoded<AnyStr>(pattern).chars();  SNK_KEEP(held);
+        auto&& held = re::_decoded<AnyStr>(pattern).each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             if (py::text_has("()[]{}?*+-|^$\\.&~# \t\n\r\013\014", c)) {
                 out_.append("\\");

@@ -90,7 +90,7 @@ SNK_SMALL Any Counts::snk_u_ZuZumissing_Zu(Any key)
 // L82: class Counts(dict):
 ::snk::_dyn_bases::DictObject* Counts::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
+    SNK_LIB_FRAME(::snk::_dyn_bases::DictObject*);
 
     // L82: class Counts(dict):
     //          def __init__(self, start):

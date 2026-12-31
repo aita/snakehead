@@ -121,7 +121,7 @@ void main()
     list<Task*> tasks{py::init(py::make<Task>(), lambda_closure_0{xs})};
     // L36: tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")),
     //         Task(lambda: parse("x"))]
-    list<Task*> comp;
+    list<Task*> comp = list<Task*>::to_fill();
     for (std::int64_t ZuZu36_13 = 0; ZuZu36_13 < 2; ) {  SNK_GC_WITH(xs, tasks, comp); SNK_POLL(36);
         const std::int64_t ZuZu36_13_end_1 = py::range_block_end(ZuZu36_13, 2, 1);
         for (; ZuZu36_13 < ZuZu36_13_end_1; ZuZu36_13++) {  SNK_GC_WITH(xs, tasks, comp);

@@ -176,7 +176,7 @@ str in_list()
 {
     SNK_DEF("in_list", 44, str);
 
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     {
         auto held = list<Int>{1, int_big_conversions::huge()};
         for (Int k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(45);
@@ -353,7 +353,7 @@ SNK_SMALL str pop_none()
 {
     SNK_DEF("pop_none", 110, str);
 
-    list<Int> xs;  SNK_ROOTS(xs);
+    list<Int> xs = list<Int>::to_fill();  SNK_ROOTS(xs);
     // L112: return str(xs.pop(3))
     Int tmp_1 = xs.pop(3);  SNK_DROP(xs); SNK_CHECK(112); SNK_GC_WITH(tmp_1);
     str tmp_2 = py::to_str(tmp_1);  SNK_CHECK(112); SNK_GC_WITH(tmp_2);

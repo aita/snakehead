@@ -36,7 +36,7 @@ void Rows::init_(Int w, Int h)
 
     this->width = py::stored<Int>(this, w);
     this->height = py::stored<Int>(this, h);
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L34: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;
@@ -192,21 +192,25 @@ void Rows::copy_from(Rows* other)
 {
     SNK_DEF("copy_from", 48, void);
 
-    std::pair<py::array<double>, py::array<double>> item49_12;
-            SNK_ROOTS(this, other, item49_12,
-                    (Iterator<std::pair<py::array<double>, py::array<double>>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
-    // L49: for a, b in zip(self.data, other.data):
-    //          a[:] = b
-    Iterator<std::pair<py::array<double>, py::array<double>>>* generator_1 =
-            py::zip_iter(py::iter_list(this->data), py::iter_list(other->data));
-            SNK_KEEP(generator_1); SNK_DROP(other); SNK_GC();
-    while (generator_1->next(item49_12)) {  SNK_KEEP(item49_12); SNK_GC_POLL(49);
+    list<py::array<double>> from0_1_item49_12 = this->data;
+    list<py::array<double>> from1_1_item49_12 = other->data;
+            SNK_ROOTS(from0_1_item49_12, from1_1_item49_12, (py::shadow::ErasedWide) held);
+    for (std::int64_t k1_item49_12 = 0; k1_item49_12 < std::int64_t{1152921504606846975};
+            k1_item49_12++) {  SNK_GC_POLL(49);
+        if (py::small(k1_item49_12) >= py::len(from0_1_item49_12)) {
+            break;
+        }
+        py::array<double> now0_1_item49_12 = from0_1_item49_12.unchecked(k1_item49_12);
+        if (py::small(k1_item49_12) >= py::len(from1_1_item49_12)) {
+            break;
+        }
+        py::array<double> now1_1_item49_12 = from1_1_item49_12.unchecked(k1_item49_12);
+        std::pair<py::array<double>, py::array<double>> item49_12 =
+                std::pair<py::array<double>, py::array<double>>{now0_1_item49_12, now1_1_item49_12};
         auto held = item49_12;  SNK_KEEP(held);
         auto& [a, b] = held;
         py::array_set_slice(a, nullptr, nullptr, b);  SNK_CHECK(50);
     }
-            SNK_CHECK(49);
 }
 
 // L54: def __init__(self, n):

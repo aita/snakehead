@@ -96,7 +96,7 @@ void main()
     py::print(first_1, first_2);  SNK_CHECK_GC(53);
     // L54: print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
     Int larger_1 = protocol_two_ways::larger<Bag*, Rope*>(
-            list<Bag*>{b, py::init(py::make<Bag>(), list<Int>())},
+            list<Bag*>{b, py::init(py::make<Bag>(), list<Int>::to_fill())},
             py::init(rope_obj_3.make(), "x"));  SNK_CHECK(54); SNK_GC_WITH(larger_1);
     Int larger_2 = protocol_two_ways::larger<Rope*, Bag*>(
             list<Rope*>{py::init(py::make<Rope>(), "abc")}, b);  SNK_DROP(b); SNK_CHECK(54);

@@ -563,32 +563,31 @@ f 33 40 33 crc
 81 38 for istext in (False, True):
 86 39 for header in (False, True):
 91 40 out: list[bytes] = []
-93 41 for _ in range(3000):
-102 42 data = b"".join(
-103 43 [PIECES[r.randrange(len(PIECES))] for _ in range(r.randrange(12))]
-157 42 data = b"".join(
-162 45 text = binascii.b2a_qp(data, quotetabs, istext, header)
-172 46 out.append(text)
-176 47 out.append(binascii.a2b_qp(text, header))
-182 48 out.append(binascii.a2b_qp(data, header))
-190 49 print(quotetabs, istext, header, crc(out))
-202 50 for n in range(70, 80):
-208 51 print(n, binascii.b2a_qp(b"a" * n + b" \n"), binascii.b2a_qp(b"b" * n + b"="))
-223 52 good = bytes(range(256)).hex().encode()
-231 54 binascii.unhexlify(good) == bytes(range(256)),
-234 53 print(
-235 55 binascii.unhexlify(good.upper()) == bytes(range(256)),
-238 53 print(
-240 54 binascii.unhexlify(good) == bytes(range(256)),
-241 55 binascii.unhexlify(good.upper()) == bytes(range(256)),
-242 57 bad = 0
-243 58 for at in range(0, len(good), 7):
-249 59 for c in b"/:@G`g\x00\xff ":
-254 60 try:
-256 61 binascii.unhexlify(good[:at] + bytes([c]) + good[at + 1 :])
-l 255 265
-266 63 bad += 1
-l 266 268
-273 64 print(bad)
-f 44 274 1 <module>
-278 5 import binascii
+94 41 for _ in range(3000):
+103 42 data = b"".join(
+104 43 [PIECES[r.randrange(len(PIECES))] for _ in range(r.randrange(12))]
+158 42 data = b"".join(
+163 45 text = binascii.b2a_qp(data, quotetabs, istext, header)
+173 46 out.append(text)
+177 47 out.append(binascii.a2b_qp(text, header))
+183 48 out.append(binascii.a2b_qp(data, header))
+191 49 print(quotetabs, istext, header, crc(out))
+203 50 for n in range(70, 80):
+209 51 print(n, binascii.b2a_qp(b"a" * n + b" \n"), binascii.b2a_qp(b"b" * n + b"="))
+224 52 good = bytes(range(256)).hex().encode()
+232 54 binascii.unhexlify(good) == bytes(range(256)),
+236 55 binascii.unhexlify(good.upper()) == bytes(range(256)),
+240 53 print(
+241 54 binascii.unhexlify(good) == bytes(range(256)),
+243 55 binascii.unhexlify(good.upper()) == bytes(range(256)),
+245 57 bad = 0
+246 58 for at in range(0, len(good), 7):
+252 59 for c in b"/:@G`g\x00\xff ":
+257 60 try:
+259 61 binascii.unhexlify(good[:at] + bytes([c]) + good[at + 1 :])
+l 258 268
+269 63 bad += 1
+l 269 271
+276 64 print(bad)
+f 44 277 1 <module>
+281 5 import binascii

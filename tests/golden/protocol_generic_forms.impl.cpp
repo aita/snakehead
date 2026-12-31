@@ -29,7 +29,7 @@ SNK_SMALL void Queue::init_()
 {
     SNK_DEF("__init__", 40, void);
 
-    this->xs = py::stored<list<Int>>(this, list<Int>());  SNK_GC_WITH(this);
+    this->xs = py::stored<list<Int>>(this, list<Int>::to_fill());
     this->size = 0;
 }
 
@@ -169,7 +169,7 @@ void main()
     SNK_ROOTS((py::stack<Node_of_str_<Link*>>) node_of_str_obj, (py::stack<Colors>) colors_obj,
             (py::stack<Deep>) deep_obj, (py::stack<Holder>) holder_obj, (Queue*) q, (str) joined_1,
             (str) color_1, (Int) deep_1, (str) maybe_1, (dict<str, Source_int_*>) d, (Int) get_1,
-            (list<Int>) value_1, (list<Int>) comp);
+            (list<Int>) comp);
 
     py::stack<Node_of_str_<Link*>> node_of_str_obj;  SNK_KEEP(node_of_str_obj);
     py::stack<Colors> colors_obj;  SNK_KEEP(colors_obj);
@@ -222,7 +222,7 @@ void main()
     Int get_1 = item_1->get();  SNK_KEEP(get_1); SNK_CHECK(158);
     list<Int> value_1 = py::unset<list<Int>>();
     if (q->size != 0) {
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
             auto held = d.values();  SNK_GC_WITH(held);
             for (Source_int_* s : held) {  SNK_GC_WITH(held, s); SNK_POLL(158);
@@ -233,10 +233,10 @@ void main()
                 SNK_CHECK(158);
         value_1 = comp;  SNK_DROP(comp);
     } else {
-        value_1 = list<Int>();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = list<Int>::to_fill();
     }
             SNK_DROP(q);
-    py::print(get_1, value_1);  SNK_DROP(value_1); SNK_CHECK_GC(158);
+    py::print(get_1, value_1);  SNK_CHECK_GC(158);
 }
 
 // protocol_generic_forms.py's top, which the initialisation runs.

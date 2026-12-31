@@ -43,7 +43,7 @@ SNK_SMALL void Leaf::init_(str name)
 {
     SNK_DEF("__init__", 24, void);  SNK_ROOTS(this, name);
 
-    Node::init_(name, list<str>());  SNK_DROP(name); SNK_GC();
+    Node::init_(name, list<str>::to_fill());  SNK_DROP(name); SNK_GC();
     this->weight = 1.5;
 }
 

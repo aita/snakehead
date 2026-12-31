@@ -144,7 +144,7 @@ void keys()
     py::print(py::len(tags), tags.contains(Tag{2, Cell{1, 2}, 5}),
             tags.contains(Tag{2, Cell{1, 3}, 5}));  SNK_DROP(tags); SNK_GC();
     // L85: print(sorted([c.x for c in where]))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (const Cell& c : where) {  SNK_GC_WITH(c); SNK_POLL(85);
         comp.append(c.x);
     }
@@ -231,7 +231,7 @@ void chains()
     std::int64_t len_of_comp = 0;
             SNK_ROOTS((py::shadow::ErasedWide) held_3, (Int) k, (list<str>) words, (str) tmp_12);
     {
-        auto held = str("abc").chars();  SNK_GC_WITH(held);
+        auto held = str("abc").each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held); SNK_POLL(112);
             len_of_comp += 1;
         }
@@ -246,7 +246,7 @@ void chains()
     if (chain_2) {
         std::int64_t len_of_comp_2 = 0;
         {
-            auto held_2 = str("ab").chars();  SNK_GC_WITH(held_2);
+            auto held_2 = str("ab").each_char();  SNK_GC_WITH(held_2);
             for (str c_2 : held_2) {  SNK_GC_WITH(held_2); SNK_POLL(112);
                 len_of_comp_2 += 1;
             }
@@ -381,7 +381,7 @@ void flags()
         }
     }
     // L129: print([c for c in Color.PURPLE | Color.GREEN])
-    list<Color> comp;  SNK_KEEP(comp);
+    list<Color> comp = list<Color>::to_fill();  SNK_KEEP(comp);
     {
         auto held_2 = enum_value_members_(Color::PURPLE | Color::GREEN);  SNK_GC_WITH(held_2);
         for (Color c_2 : held_2) {  SNK_GC_WITH(held_2, c_2); SNK_POLL(129);
@@ -399,7 +399,7 @@ void flags()
     Perm p = tmp_1 | static_cast<Perm>(member_2);  SNK_KEEP(p); SNK_DROP(tmp_1);
     // L131: print(len(p), [m for m in p])
     Int snk_u_1 = enum_bit_count_(p);  SNK_KEEP(snk_u_1); SNK_GC();
-    list<Perm> comp_2;  SNK_KEEP(comp_2);
+    list<Perm> comp_2 = list<Perm>::to_fill();  SNK_KEEP(comp_2);
     {
         auto held_3 = enum_value_members_(p);  SNK_GC_WITH(held_3);
         for (Perm m : held_3) {  SNK_GC_WITH(held_3, m); SNK_POLL(131);

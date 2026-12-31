@@ -9,7 +9,7 @@ the header form) g++ 13 or later for `build`.
 
 ```
 dune build                                                        # _build/default/compiler/ocaml/src/cli/main.exe is `snakehead`
-snakehead check app.py                                            # parse, check (every restriction; no lowering), compare the tree with CPython's ast
+snakehead check app.py                                            # parse, check (every restriction; no lowering)
 snakehead emit cpp app.py -o out                                  # app.hpp, app.cpp, app_main.cpp, app.snkmap
 snakehead emit cpp app.py -o out --cxx-modules                    # the module form: app.cppm, app.impl.cpp, ...
 snakehead emit hir app.py -o app.hir.json                         # the checked program as JSON, for other tools (docs/design/hir-json.md)
@@ -42,7 +42,7 @@ snakehead check --report=values app.py                            # the ordinary
 Before it writes C++ or bytecode, the compiler rewrites the checked program where that is cheaper and
 does the same ([design/hir-opt.md](design/hir-opt.md)), in every profile: `sum([x * x for x in xs])`
 builds no list, a branch no constant condition reaches is dropped. `-X no-opt` turns the rewrites off,
-`-X no-opt=NAME,...` the named ones (`simplify`, `fuse`, `concat`, `probe`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
+`-X no-opt=NAME,...` the named ones (`inline`, `simplify`, `literals`, `spread`, `fuse`, `concat`, `probe`, `branch`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
 same in the environment, and `build(opt=False)`, or `build(opt=["simplify"])` for some alone, in
 `snakehead.build`. The command line is over the environment, which is over the project file.
 `quick` names the quick copies of loops ([design/quick-loops.md](design/quick-loops.md)) and the quick ways through small functions ([design/quick-functions.md](design/quick-functions.md)), which the lowering to C++ makes.
@@ -269,15 +269,18 @@ a host with a build of its own that includes a generated header needs the option
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
 - **Debug information is a separate choice**, `--debug=full`, `lines` or `none`, in both profiles (or `build(debug="lines")` in
   snakehead.build, which the command line overrides): `-g` (and on Windows
-  `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
+  `-gcodeview`; `/Zi` with MSVC) by default, and in a release build with clang or GCC on other systems that of the lines, `-g1`: the lines and
+  the calls expanded in place, without the types and the variables. A release build after an edit takes 20 to
+  33% less time with it than with `-g`, and its executable is a third as large; the instructions are the same but for
+  three functions of the runtime. `--debug=full` asks for all of it, for a debugger. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
   lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
   instead of 546, at the same speed. A profiler or a debugger then has no names: profile a build with
   debug information, whose code is the same but for tail merging.
-- **`--debug=lines`** leaves out the types and the variables (`-gline-tables-only`; GCC's `-g1`): the report of an error reads
-  nothing else, but a debugger shows no variables. **It is what a release build of a large program has unless `--debug=full` is
-  given** (more than 8 MB of C++, `Build.is_large`): they were three quarters of the bitcode that its link reads
+- **`--debug=lines`** leaves out the types and the variables (`-g1`): the report of an error reads
+  nothing else, but a debugger shows no variables. **It is what a release build has unless `--debug=full` is
+  given** (not on Windows): in a large program they were three quarters of the bitcode that its link reads
   ([design/build-speed.md](design/build-speed.md#a-large-program)). MSVC has no such kind: there `lines` is `full`.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
@@ -507,10 +510,25 @@ The header form is the default ("The header form", above). Three changes came wi
   cache entry is used only when every file is there and its `<object>.key` holds this key. The
   build directory's lock still serialises builds into it; two builds that miss the cache at once
   simply compile twice and publish equal files.
+- **What the compiler made of the standard modules** (`library/<key>/<module>.unit`; every command but the REPL takes them): their trees
+  and which of their bodies pass, so that a program that imports them neither parses nor rewrites them. Made at the first use of a module, by a process
+  of its own, once for each compiler, `stdlib/` and set of the options that they go by. `snakehead library-units` makes all of them beside the compiler, in
+  `library-checked/`, for a package of Snakehead, which may have them in `lib/` beside `bin/` too (half a minute on 4 cores; 19 MB, 9 MB compressed), or in DIR with `-o DIR`; that directory is only read, and is
+  looked into first. `SNAKEHEAD_LIBRARY_STORE=0`: without them.
 - **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
   is compiled from there, so that its debug information does not name one program's build directory. The
   C++ of most standard modules is the same in every program, so a second program compiles its own
   files alone; the key holds all of the C++ and every option an object is keyed by.
+- **The library of a development build** (`Library_files`, `Shared_library`; [check-cache.md](design/check-cache.md), section 7): the C++ of the standard modules is one text for
+  all programs, made once from the library alone, all of it, its users unseen (`Semantic.Library_apart`). There are four texts: for a program with dynamic code or
+  without, with `threading` or without. A build makes the program's C++ as ever, and then takes the shared text of each standard module whose header declares all that
+  the module's header for this program does (`Cppgen.Declared`). One that does not, as where a class of the program's overrides a method, keeps the C++ of this program, and
+  so do the modules that import it; `--explain` says which and why. A release build, one with a host, and one with ints of a fixed size (`--int`) have all of
+  their own. The texts are in the cache, `library/`, or in `library-cpp` beside the compiler (`snakehead prebuild -o`), or where `SNAKEHEAD_LIBRARY_CPP` says.
+  `SNAKEHEAD_LIBRARY_SHARED=0` is without them.
+- **What `check` said** (`Check_cache`, `check/` in the cache): `snakehead check` of a program that has not changed says again what it said, errors and warnings
+  too, in some 20 ms. An entry holds every file that the check read or looked for, with what it found, and counts only while all of that is so. It is for the same
+  command line, directory, `SNAKEHEAD...` environment and compiler. With the comparison with CPython's `ast`, and with options that write a file, nothing is kept.
 - **ThinLTO's cache in the shared cache** (`thinlto/`, the release profile; beside the executable without a
   shared cache): lld names each entry by all it is made from, and prunes it itself, at most every 20 minutes:
   14 days unused, 1 GB.
@@ -873,7 +891,7 @@ python runtime/vm/build.py --profile mcu --caches on
 python runtime/mcu/build.py --vm prog.py --board qemu-mps2 --profile mcu-fast --run
 ```
 
-On x86-64 Linux `runtime/vm/build.py` builds a JIT into shvm, whose code a clang compiles; without one shvm
+On x86-64 Linux, and on arm64 Linux and macOS, `runtime/vm/build.py` builds a JIT into shvm, whose code a clang compiles; without one shvm
 only interprets, and the build says so once. `--no-jit` leaves it out, `SNAKEHEAD_VM_JIT=off` turns it off in a
 run: [design/jit.md](design/jit.md), section 1.
 
