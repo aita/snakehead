@@ -57,7 +57,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import shard  # noqa: E402
 
-RELEASE_BRANCHES = ("0.2", "0.3", "0.4")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
+RELEASE_BRANCHES = ("0.2", "0.3", "0.4", "0.5")   # (main only ever moves to a tagged commit, tested on its branch: docs/releases.md)
 PUSH = "push"                    # at once, on every push to a release branch: under about 12 minutes of waiting
 SAMPLE = "sample"                # with it: of the other toolchains and variants the programs that changed, and a part in turn
 NIGHT = "night"                  # every night on which the branch moved: what often fails, or takes little

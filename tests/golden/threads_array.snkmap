@@ -256,72 +256,72 @@ file threads_array.cppm threads_array.py
 file threads_array.impl.cpp threads_array.py
 0 64 main()
 25 9 def add(n: int, k: int) -> None:
-30 10 ready.wait()
-37 11 for i in range(n):
-50 12 shared.append(k)
-52 13 floats[k] += 1.0
-55 14 if i % 10 == 9:
-56 15 shared.extend([k] * 3)
-59 16 shared.extend(array("I", [k]))
-69 12 shared.append(k)
-71 13 floats[k] += 1.0
-74 14 if i % 10 == 9:
-75 15 shared.extend([k] * 3)
-78 16 shared.extend(array("I", [k]))
-f 26 86 9 add
-89 19 def shuffle(n: int) -> None:
-95 20 ready.wait()
-104 21 for i in range(n):
-117 22 shared.reverse()
-118 23 shared.byteswap()
-119 24 shared.byteswap()
-120 25 shared.append(0)
-121 26 part = shared[-4:]
-123 27 if len(part) > 4 or len(shared.tolist()) == 0 or len(repr(shared)) < 5:
-126 28 print("torn")
-135 22 shared.reverse()
-136 23 shared.byteswap()
-137 24 shared.byteswap()
-138 25 shared.append(0)
-139 26 part = shared[-4:]
-141 27 if len(part) > 4 or len(shared.tolist()) == 0 or len(repr(shared)) < 5:
-144 28 print("torn")
-f 90 150 19 shuffle
-153 31 def take(n: int, out: list[int]) -> None:
-157 32 ready.wait()
-158 33 done = 0
-159 34 while done < n:
-160 35 try:
-162 36 out.append(shared.pop())
-164 37 done += 1
-l 161 165
-l 166 166
-f 154 168 31 take
-171 42 def main() -> None:
-175 43 out: list[int] = []
-176 44 ts = [Thread(target=add, args=(500, k)) for k in range(4)]
-197 45 ts.append(Thread(target=take, args=(1000, out)))
-205 46 for t in ts:
-207 47 t.start()
-209 48 ready.set()
-210 49 for t in ts:
-212 50 t.join()
-215 51 rest = shared.tolist() + out
-218 52 print(len(rest), [rest.count(k) for k in range(4)], floats)
-227 53 del shared[:]
-230 54 t = Thread(target=shuffle, args=(300,))
-235 55 u = Thread(target=shuffle, args=(300,))
-240 56 t.start()
-241 57 u.start()
-242 58 t.join()
-243 59 u.join()
-245 60 print(len(shared), min(shared))
-f 172 249 42 main
-252 1 from array import array
-258 4 shared = array("I")
-261 5 floats = array("d", [0.0] * 8)
-265 6 ready = Event()
-f 253 268 1 <module>
-272 1 from array import array
-288 42 def main() -> None:
-293 64 main()
+29 10 ready.wait()
+36 11 for i in range(n):
+48 12 shared.append(k)
+50 13 floats[k] += 1.0
+53 14 if i % 10 == 9:
+54 15 shared.extend([k] * 3)
+57 16 shared.extend(array("I", [k]))
+67 12 shared.append(k)
+69 13 floats[k] += 1.0
+72 14 if i % 10 == 9:
+73 15 shared.extend([k] * 3)
+76 16 shared.extend(array("I", [k]))
+f 26 84 9 add
+87 19 def shuffle(n: int) -> None:
+92 20 ready.wait()
+101 21 for i in range(n):
+113 22 shared.reverse()
+114 23 shared.byteswap()
+115 24 shared.byteswap()
+116 25 shared.append(0)
+117 26 part = shared[-4:]
+119 27 if len(part) > 4 or len(shared.tolist()) == 0 or len(repr(shared)) < 5:
+122 28 print("torn")
+131 22 shared.reverse()
+132 23 shared.byteswap()
+133 24 shared.byteswap()
+134 25 shared.append(0)
+135 26 part = shared[-4:]
+137 27 if len(part) > 4 or len(shared.tolist()) == 0 or len(repr(shared)) < 5:
+140 28 print("torn")
+f 88 146 19 shuffle
+149 31 def take(n: int, out: list[int]) -> None:
+153 32 ready.wait()
+154 33 done = 0
+155 34 while done < n:
+156 35 try:
+158 36 out.append(shared.pop())
+160 37 done += 1
+l 157 161
+l 162 162
+f 150 164 31 take
+167 42 def main() -> None:
+171 43 out: list[int] = []
+172 44 ts = [Thread(target=add, args=(500, k)) for k in range(4)]
+193 45 ts.append(Thread(target=take, args=(1000, out)))
+201 46 for t in ts:
+203 47 t.start()
+205 48 ready.set()
+206 49 for t in ts:
+208 50 t.join()
+211 51 rest = shared.tolist() + out
+214 52 print(len(rest), [rest.count(k) for k in range(4)], floats)
+223 53 del shared[:]
+226 54 t = Thread(target=shuffle, args=(300,))
+231 55 u = Thread(target=shuffle, args=(300,))
+236 56 t.start()
+237 57 u.start()
+238 58 t.join()
+239 59 u.join()
+241 60 print(len(shared), min(shared))
+f 168 245 42 main
+248 1 from array import array
+254 4 shared = array("I")
+257 5 floats = array("d", [0.0] * 8)
+261 6 ready = Event()
+f 249 264 1 <module>
+268 1 from array import array
+284 42 def main() -> None:
+289 64 main()

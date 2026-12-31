@@ -180,8 +180,8 @@ SNK_SMALL void nested()
     k = values_1.first;
     Int m = values_1.second;
     k = unpacked51_3;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k, (py::shadow::ErasedWide) held_2);
-            SNK_KEEP(held, k);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+            SNK_KEEP(held);
     py::print(k, m);  SNK_CHECK_GC(52);
     auto held_2 = std::pair<Noisy*, Noisy*>{py::init(py::make<Noisy>(), "one"),
             py::init(py::make<Noisy>(), "two")};  SNK_KEEP(held_2);

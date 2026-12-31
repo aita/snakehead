@@ -182,7 +182,7 @@ namespace snk::with_reraising_manager {
 // L5: def boom(n: int) -> int:
 Int boom(Int n)
 {
-    SNK_DEF("boom", 5, Int);
+    SNK_DEF_LEAF("boom", 5, Int);
 
     if (n > 1) {
         // L7: raise ValueError("boom")
@@ -196,7 +196,7 @@ str a(std::variant<Int, str> x, Int n)
 {
     SNK_DEF("a", 11, str);
     SNK_ROOTS(x, n, (py::stack<::snk::contextlib::suppress>) suppress_obj,
-            (py::shadow::ErasedWide) held, (str) value_1, (str) tmp_1);
+            (py::shadow::ErasedWide) held, (str) tmp_1);
 
     py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
     if (x.index() == 0) {
@@ -212,12 +212,12 @@ str a(std::variant<Int, str> x, Int n)
         }
                 SNK_PASS();
         // L17: return "?" if isinstance(x, str) else str(x + 1)
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (x.index() == 1) {
-            value_1 = "?";  SNK_KEEP(value_1);
+            value_1 = "?";
         } else {
             str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-            value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+            value_1 = tmp_1;  SNK_DROP(tmp_1);
         }
         return value_1;
     }

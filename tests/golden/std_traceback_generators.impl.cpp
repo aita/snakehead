@@ -46,7 +46,7 @@ SNK_SMALL bool Guard::exit_(const py::Descriptor*, BaseException*, py::Traceback
 // L35: def __enter__(self) -> "BadEnter":
 BadEnter* BadEnter::enter_()
 {
-    SNK_DEF("__enter__", 35, BadEnter*);
+    SNK_DEF_LEAF("__enter__", 35, BadEnter*);
 
     // L36: raise RuntimeError("enter")
     SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("enter"))), 36);

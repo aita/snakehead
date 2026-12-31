@@ -54,7 +54,7 @@ double root()
 // L19: def is_template(o: int | Template) -> bool:
 bool is_template(std::variant<::snk::string::Template*, Int> o)
 {
-    SNK_DEF("is_template", 19, bool);
+    SNK_DEF_LEAF("is_template", 19, bool);
 
     // L20: Template
     SNK_RAISE(py::exception_with<NameError>(py::box(str("name 'Template' is not defined"))), 20);

@@ -59,9 +59,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L14: print([(k := v) for v in range(3)])
-    list<Int> comp;
-            SNK_ROOTS(comp, (Int) bound_value19, (str) tmp_1, (list<list<Int>>) comp_2,
-                    (list<Int>) comp_3);
+    list<Int> comp;  SNK_ROOTS(comp, (str) tmp_1, (list<list<Int>>) comp_2, (list<Int>) comp_3);
 
     for (std::int64_t v = 0; v < 3; ) {  SNK_GC_POLL(14);
 
@@ -105,7 +103,7 @@ void snk_h_top()
         walrus_global_read::late = 4;
         walrus_global_read::snk_h_set_late = true;
         Int late_1 = walrus_global_read::late;
-        Int bound_value19 = late_1;  SNK_KEEP(bound_value19);
+        Int bound_value19 = late_1;
         if (bound_value19 > 3) {
             py::print(1);  SNK_GC();
         }

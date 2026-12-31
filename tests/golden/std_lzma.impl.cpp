@@ -111,18 +111,17 @@ void main()
             (::snk::_lzma::LZMACompressor*) c, (bytes) packed, (::snk::_lzma::LZMADecompressor*) d,
             (bytes) got, (Int) at, (py::shadow::ErasedWide) held, (bytes) data,
             (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (bytes) snk_u,
-            (list<bytes>) comp_2, (Int) at_from_1_2, (Int) at_to_1_2,
-            (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1, (bytes) flush_1,
-            (Int) first, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
-            (Int) preset, (bytes) decompress_2, (list<str>) steps, (bytes) decompress_4,
-            (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7, (bytes) value_1,
-            (bytes) decompress_8, (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4,
-            (str) tried_5, (str) tried_6, (str) tried_7, (str) tried_8, (str) tried_9,
-            (str) tried_10, (py::shadow::ErasedWide) held_5, (Int) at_item_1, (bytes) tmp_2,
-            (Int) item_1, (bytes) tmp_3, (bytes) tmp_4, (bytes) decompress_9, (bytes) tmp_5,
-            (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1, (list<Any>) spec,
-            (str) chain_3, (str) chain_4),
-            ((list<Int>) comp_3, (Int) print_arg3, (str) snk_u_3, (str) value_2));
+            (list<bytes>) comp_2, (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1,
+            (bytes) flush_1, (Int) first, (py::RangeLoop<true>) at_range_1,
+            (py::shadow::ErasedWide) held_4, (Int) preset, (bytes) decompress_2, (list<str>) steps,
+            (bytes) decompress_4, (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7,
+            (bytes) value_1, (bytes) decompress_8, (str) tried_1, (str) tried_2, (str) tried_3,
+            (str) tried_4, (str) tried_5, (str) tried_6, (str) tried_7, (str) tried_8,
+            (str) tried_9, (str) tried_10, (py::shadow::ErasedWide) held_5, (Int) at_item_1,
+            (bytes) tmp_2, (Int) item_1, (bytes) tmp_3, (bytes) tmp_4, (bytes) decompress_9,
+            (bytes) tmp_5, (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1,
+            (list<Any>) spec, (str) chain_3, (str) chain_4, (list<Int>) comp_3, (Int) print_arg3),
+            ((str) snk_u_3));
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
@@ -175,13 +174,13 @@ void main()
                     //         len(data), 7001)]) + c.flush()
                     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
                     list<bytes> comp_2;  SNK_KEEP(comp_2);
-                    Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
-                    Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
+                    Int at_from_1_2 = Int(0);
+                    Int at_to_1_2 = py::len(data);
                     std::int64_t at_a_1 = 0;
                     std::int64_t at_b_1 = 0;
                     bool at_cut_1 = false;
                     py::range_bounds(at_from_1_2, at_to_1_2, 7001, at_a_1, at_b_1, nullptr,
-                            &at_cut_1);  SNK_KEEP(at_from_1_2, at_to_1_2);
+                            &at_cut_1);
                     if (at_cut_1) {
                         py::RangeLoop<true> at_range_1_2 =
                                 py::RangeLoop<true>(at_from_1_2, at_to_1_2, 7001);
@@ -523,14 +522,14 @@ void main()
                 // L120: print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else
                 //         str(e))
                 str snk_u_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_3);
-                str value_2;  SNK_KEEP(value_2);
+                str value_2;
                 if (py::is<OverflowError>(e)) {
-                    value_2 = "";  SNK_KEEP(value_2);
+                    value_2 = "";
                 } else {
                     str tmp_6 = py::exception_str(e);  SNK_CHECK(120);
-                    value_2 = tmp_6;  SNK_KEEP(value_2);
+                    value_2 = tmp_6;
                 }
-                py::print(turn, snk_u_3, value_2);  SNK_DROP(snk_u_3, value_2); SNK_CHECK(120);
+                py::print(turn, snk_u_3, value_2);  SNK_DROP(snk_u_3); SNK_CHECK(120);
             } SNK_END_TRY
         }
     }

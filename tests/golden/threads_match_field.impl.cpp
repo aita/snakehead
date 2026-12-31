@@ -55,7 +55,7 @@ SNK_SMALL str Y::go()
     SNK_DEF("go", 27, str);
 
     std::variant<A*, B*> subject = py::load(py::load(this->x)->e);
-            SNK_ROOTS(this, subject, (std::variant<A*, B*>) value_1, (str) value_2,
+            SNK_ROOTS(this, (std::variant<A*, B*>) value_1, (str) value_2,
                     (std::variant<A*, B*>) value_3);
     if (subject.index() == 0) {
         // L30: self.x.e = B("from " + str(self.x.e.n))

@@ -98,45 +98,45 @@ f 54 64 24 check
 71 30 slots = [slot for slot in shared]
 82 31 held: dict[int, Leaf] = {}
 95 32 for r in range(rounds):
-109 34 slot = slots[r % 32]
-113 35 taken = slot.leaf
-114 36 slot.leaf = None
-115 37 if taken is not None:
-116 38 held[r % 32] = taken
-118 39 back = (r + 16) % 32
-119 40 if back in held:
-120 41 leaf = held.pop(back)
-121 42 check(leaf)
-123 43 slots[back].leaf = leaf
-134 34 slot = slots[r % 32]
-139 35 taken = slot.leaf
-140 36 slot.leaf = None
-141 37 if taken is not None:
-142 38 held[r % 32] = taken
-145 39 back = (r + 16) % 32
-147 40 if back in held:
-148 41 leaf = held.pop(back)
-149 42 check(leaf)
-151 43 slots[back].leaf = leaf
-158 44 for i in held:
-162 45 slots[i].leaf = held[i]
-168 44 for i in held:
-f 68 169 29 move
-172 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
-186 19 MANY = [Slot(i) for i in range(600)]
-201 20 SLOTS = [[Slot(i) for i in range(32)] for _ in range(3)]
-220 21 WRONG: list[str] = []
-223 48 threads = [threading.Thread(target=move, args=(slots, 1500)) for slots in SLOTS]
-246 49 for t in threads:
-255 50 t.start()
-260 51 for t in threads:
-269 52 t.join()
-275 53 left = 0
-276 54 for slots in SLOTS:
-286 55 for slot in slots:
-295 56 if slot.leaf is not None:
-298 57 check(slot.leaf)
-303 58 left += 1
-312 59 print(WRONG[:3], left, len(MANY))
-f 173 315 1 <module>
-319 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
+108 34 slot = slots[r % 32]
+112 35 taken = slot.leaf
+113 36 slot.leaf = None
+114 37 if taken is not None:
+115 38 held[r % 32] = taken
+117 39 back = (r + 16) % 32
+118 40 if back in held:
+119 41 leaf = held.pop(back)
+120 42 check(leaf)
+122 43 slots[back].leaf = leaf
+133 34 slot = slots[r % 32]
+138 35 taken = slot.leaf
+139 36 slot.leaf = None
+140 37 if taken is not None:
+141 38 held[r % 32] = taken
+144 39 back = (r + 16) % 32
+146 40 if back in held:
+147 41 leaf = held.pop(back)
+148 42 check(leaf)
+150 43 slots[back].leaf = leaf
+157 44 for i in held:
+161 45 slots[i].leaf = held[i]
+167 44 for i in held:
+f 68 168 29 move
+171 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
+185 19 MANY = [Slot(i) for i in range(600)]
+200 20 SLOTS = [[Slot(i) for i in range(32)] for _ in range(3)]
+219 21 WRONG: list[str] = []
+222 48 threads = [threading.Thread(target=move, args=(slots, 1500)) for slots in SLOTS]
+245 49 for t in threads:
+254 50 t.start()
+259 51 for t in threads:
+268 52 t.join()
+274 53 left = 0
+275 54 for slots in SLOTS:
+285 55 for slot in slots:
+294 56 if slot.leaf is not None:
+297 57 check(slot.leaf)
+302 58 left += 1
+310 59 print(WRONG[:3], left, len(MANY))
+f 172 313 1 <module>
+317 2 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section

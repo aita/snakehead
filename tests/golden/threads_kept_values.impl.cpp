@@ -136,7 +136,7 @@ SNK_SMALL Int chain(Node* a)
 // L80: def branches(a: Node, k: int) -> int:
 Int branches(Node* a, Int k)
 {
-    SNK_DEF("branches", 80, Int);  SNK_ROOTS(a, k, (py::stack<Node>) node_obj, (Int) out_);
+    SNK_DEF("branches", 80, Int);  SNK_ROOTS(a, (py::stack<Node>) node_obj, (Int) out_);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::kept_t<decltype(a->n)> snk_kept_1 = k;
@@ -146,7 +146,6 @@ Int branches(Node* a, Int k)
     } else if (k == 1) {
         a = py::init(node_obj.make(), 50, 0.0);  SNK_KEEP(a); SNK_GC();
     }
-            SNK_DROP(k);
     Int out_ = py::load(a->n);  SNK_KEEP(out_);
     for (std::int64_t _ = 0; _ < 3; _++) {  SNK_GC();
         out_ = py::own::add<1>(out_ * 2, py::load(a->n));  SNK_KEEP(out_);
@@ -260,7 +259,7 @@ void add(Shared* s, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);

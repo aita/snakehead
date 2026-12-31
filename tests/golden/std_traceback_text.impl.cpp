@@ -35,7 +35,7 @@ SNK_SMALL void Temp::init_(double c)
 // L37: def kelvin(self) -> float:
 double Temp::kelvin()
 {
-    SNK_DEF("kelvin", 37, double);
+    SNK_DEF_LEAF("kelvin", 37, double);
 
     if (this->c < -273.15) {
         // L39: raise ValueError("too cold")

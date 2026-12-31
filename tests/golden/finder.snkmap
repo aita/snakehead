@@ -21,30 +21,30 @@ file finder.cppm finder.py
 file finder.impl.cpp finder.py
 0 34 main()
 27 9 def load(name: str) -> None:
-39 10 try:
-42 11 t = reflect.find_type(name, Plugin)
-l 40 116
-117 13 print("TypeError:", e)
-118 14 return
-l 117 119
-120 10 try:
-122 15 if t is None:
-123 16 print(name, "not found")
-124 17 return
-128 18 p = t(3)
-145 19 print(name, t.__name__, t.__module__, p.run())
-149 20 try:
-152 21 shout = reflect.method(p, "shout", str, str)
-183 22 print(shout("hi"))
-l 150 185
-186 24 print("AttributeError:", e)
-l 186 187
-f 28 188 9 load
-191 27 def main() -> None:
-195 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
-199 29 load(name)
-202 30 print(get_type_hints(Settings))
-f 192 203 27 main
-206 5 from addons import Plugin, Settings
-227 27 def main() -> None:
-232 34 main()
+38 10 try:
+41 11 t = reflect.find_type(name, Plugin)
+l 39 115
+116 13 print("TypeError:", e)
+117 14 return
+l 116 118
+119 10 try:
+121 15 if t is None:
+122 16 print(name, "not found")
+123 17 return
+127 18 p = t(3)
+144 19 print(name, t.__name__, t.__module__, p.run())
+148 20 try:
+151 21 shout = reflect.method(p, "shout", str, str)
+182 22 print(shout("hi"))
+l 149 184
+185 24 print("AttributeError:", e)
+l 185 186
+f 28 187 9 load
+190 27 def main() -> None:
+194 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
+198 29 load(name)
+201 30 print(get_type_hints(Settings))
+f 191 202 27 main
+205 5 from addons import Plugin, Settings
+226 27 def main() -> None:
+231 34 main()

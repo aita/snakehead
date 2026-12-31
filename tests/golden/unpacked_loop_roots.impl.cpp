@@ -123,9 +123,9 @@ Int waste(Int n)
     std::int64_t j_b_1 = 0;
     bool j_cut_1 = false;
     py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-            SNK_ROOTS(n, comp, j_from_1, j_to_1, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
-                    (list<list<Int>>) junk, (list<Node*>) comp_2, (Int) j_from_1_2, (Int) j_to_1_2,
-                    (py::RangeLoop<true>) j_range_1_2, (Int) j_big_1_2);
+            SNK_ROOTS(n, comp, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
+                    (list<list<Int>>) junk, (list<Node*>) comp_2, (py::RangeLoop<true>) j_range_1_2,
+                    (Int) j_big_1_2);
     if (j_cut_1) {
         py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                 SNK_KEEP(j_range_1); SNK_GC();
@@ -146,13 +146,12 @@ Int waste(Int n)
     list<list<Int>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
     list<Node*> comp_2;  SNK_KEEP(comp_2);
     // L18: [Node(-j) for j in range(n)]
-    Int j_from_1_2 = Int(0);  SNK_KEEP(j_from_1_2);
-    Int j_to_1_2 = n;  SNK_KEEP(j_to_1_2); SNK_DROP(n);
+    Int j_from_1_2 = Int(0);
+    Int j_to_1_2 = n;  SNK_DROP(n);
     std::int64_t j_a_1_2 = 0;
     std::int64_t j_b_1_2 = 0;
     bool j_cut_1_2 = false;
     py::range_bounds(j_from_1_2, j_to_1_2, 1, j_a_1_2, j_b_1_2, nullptr, &j_cut_1_2);
-            SNK_KEEP(j_from_1_2, j_to_1_2);
     if (j_cut_1_2) {
         py::RangeLoop<true> j_range_1_2 = py::RangeLoop<true>(j_from_1_2, j_to_1_2, 1);
                 SNK_KEEP(j_range_1_2); SNK_GC();
@@ -188,7 +187,7 @@ SNK_SMALL bool whole(Node* n, Int v)
     if (and_1) {
         and_1 = n->twice == 2 * v;
     }
-            SNK_ROOTS(n, v, (str) tmp_1, (str) value_1);
+            SNK_ROOTS(n, (str) tmp_1, (str) value_1);
     if (and_1) {
         str tmp_1 = n->name;  SNK_KEEP(tmp_1);
         str value_1 = py::format("n", v);  SNK_KEEP(value_1); SNK_CHECK_GC(23);
@@ -203,11 +202,11 @@ std::pair<Int, Int> items(Int rounds)
     SNK_DEF("items", 26, std::pair<Int, Int>);
 
     dict<str, Node*> comp;
-            SNK_ROOTS(rounds, comp, (str) snk_u, (dict<str, Node*>) d, (Int) bad, (Int) _from_1,
-                    (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) was,
-                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
-                    (Int) sum_of_comp, (py::shadow::ErasedWide) held_5, (Node*) n);
+            SNK_ROOTS(rounds, comp, (str) snk_u, (dict<str, Node*>) d, (Int) bad,
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (Int) was, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (Int) sum_of_comp,
+                    (py::shadow::ErasedWide) held_5);
     for (std::int64_t i = 0; i < 30; ) {  SNK_GC_POLL(27);
         const std::int64_t i_end_1 = py::range_block_end(i, 30, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -226,12 +225,12 @@ std::pair<Int, Int> items(Int rounds)
     //              waste(20)
     //              if not whole(v, was):
     //                  bad += 1
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = rounds;  SNK_KEEP(_to_1); SNK_DROP(rounds);
+    Int _from_1 = Int(0);
+    Int _to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -289,7 +288,7 @@ std::pair<Int, Int> items(Int rounds)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     {
         auto&& held_5 = d.values();  SNK_KEEP(held_5); SNK_GC();
-        for (Node* n : held_5) {  SNK_KEEP(n); SNK_POLL(36);
+        for (Node* n : held_5) {  SNK_POLL(36);
             sum_of_comp += n->v;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
@@ -301,9 +300,9 @@ Int pairs(Int rounds)
 {
     SNK_DEF("pairs", 39, Int);
     SNK_ROOTS(rounds, (py::stack<Node>) node_obj, (list<std::pair<Node*, list<Int>>>) comp,
-            (list<std::pair<Node*, list<Int>>>) xs, (Int) bad, (Int) r_from_1, (Int) r_to_1,
-            (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (py::shadow::ErasedWide) held,
-            (Int) was, (py::shadow::ErasedWide) held_2);
+            (list<std::pair<Node*, list<Int>>>) xs, (Int) bad, (py::RangeLoop<true>) r_range_1,
+            (Int) r_big_1, (py::shadow::ErasedWide) held, (Int) was,
+            (py::shadow::ErasedWide) held_2);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     list<std::pair<Node*, list<Int>>> comp;  SNK_KEEP(comp);
@@ -330,13 +329,12 @@ Int pairs(Int rounds)
     //              waste(20)
     //              if not whole(a, r):
     //                  bad += 1
-    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-    Int r_to_1 = rounds;  SNK_KEEP(r_to_1); SNK_DROP(rounds);
+    Int r_from_1 = Int(0);
+    Int r_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
@@ -412,9 +410,9 @@ Int enumerated(Int rounds)
 
     list<Node*> comp;
             SNK_ROOTS(rounds, comp, (list<Node*>) xs, (list<list<Int>>) comp_2,
-                    (list<list<Int>>) ys, (Int) bad, (Int) _from_1, (Int) _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1, (Node*) x, (Int) was,
-                    (Node*) counted63_20, (Int) i, (std::pair<Node*, list<Int>>) item69_12,
+                    (list<list<Int>>) ys, (Int) bad, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+                    (Node*) x, (Int) was, (Node*) counted63_20, (Int) i,
+                    (std::pair<Node*, list<Int>>) item69_12,
                     (Iterator<std::pair<Node*, list<Int>>>*) generator_2, (list<Int>) y,
                     (Iterator<std::pair<Node*, list<Int>>>*) generator_1);
     for (std::int64_t i_2 = 0; i_2 < 30; ) {  SNK_GC_POLL(59);
@@ -446,12 +444,12 @@ Int enumerated(Int rounds)
     //              waste(20)
     //              if not whole(x, was) or len(y) != 1:
     //                  bad += 1
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = rounds;  SNK_KEEP(_to_1); SNK_DROP(rounds);
+    Int _from_1 = Int(0);
+    Int _to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -601,7 +599,7 @@ Int comprehended(Int rounds)
     SNK_DEF("comprehended", 84, Int);
 
     dict<Int, Node*> comp;
-            SNK_ROOTS(rounds, comp, (dict<Int, Node*>) d, (Int) bad, (Int) r_from_1, (Int) r_to_1,
+            SNK_ROOTS(rounds, comp, (dict<Int, Node*>) d, (Int) bad,
                     (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
                     (list<std::tuple<Int, Int, str>>) comp_2, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (list<std::tuple<Int, Int, str>>) got,
@@ -621,13 +619,12 @@ Int comprehended(Int rounds)
     // L87: for r in range(rounds):
     //          got = [(replaced(d, k, n), n.v, n.name) for k, n in d.items()]
     //          bad += len([1 for _, v, s in got if s != f"n{v}"])
-    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-    Int r_to_1 = rounds;  SNK_KEEP(r_to_1); SNK_DROP(rounds);
+    Int r_from_1 = Int(0);
+    Int r_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
@@ -727,7 +724,7 @@ Int wide(Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(n, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+            SNK_ROOTS(n, (py::RangeLoop<true>) _range_1, (Int) _big_1,
                     (std::tuple<str, str, str, str, str, str, str, str, str, str>) held,
                     (list<std::tuple<str, str, str, str, str, str, str, str, str, str>>) comp,
                     (list<std::tuple<str, str, str, str, str, str, str, str, str, str>>) xs,
@@ -829,9 +826,8 @@ Int generated(Int rounds)
     SNK_DEF("generated", 119, Int);
 
     list<Node*> comp;
-            SNK_ROOTS(rounds, comp, (list<Node*>) xs, (Int) bad, (Int) r_from_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Node*) x,
-                    (unpacked_loop_roots::nodes*) nodes_2, (str) tmp_1,
+            SNK_ROOTS(rounds, comp, (list<Node*>) xs, (Int) bad, (py::RangeLoop<true>) r_range_1,
+                    (Int) r_big_1, (Node*) x, (unpacked_loop_roots::nodes*) nodes_2, (str) tmp_1,
                     (unpacked_loop_roots::nodes*) nodes_1, (str) tmp_2);
     for (std::int64_t i_2 = 0; i_2 < 8; ) {  SNK_GC_POLL(120);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 8, 1);
@@ -850,13 +846,12 @@ Int generated(Int rounds)
     //           for i in range(8):
     //               xs[i] = Node(r * 8 + i)
     //           waste(20)
-    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-    Int r_to_1 = rounds;  SNK_KEEP(r_to_1); SNK_DROP(rounds);
+    Int r_from_1 = Int(0);
+    Int r_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();

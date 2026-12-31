@@ -136,7 +136,7 @@ void f(Int a, Int b, std::pair<Int, str> t, P* p, list<Int> xs, std::variant<Int
 //         str]]) -> None:
 void failing(Int k, Int z, str s, list<Int> xs, dict<str, Int> d, list<std::pair<Int, str>> ys)
 {
-    SNK_DEF("failing", 69, void);  SNK_ROOTS(k, z, s, xs, d, ys, (std::pair<Int, str>) item_4);
+    SNK_DEF("failing", 69, void);  SNK_ROOTS((std::pair<Int, str>) item_4);
 
     if (k == 0) {
         // L71: d["b"]

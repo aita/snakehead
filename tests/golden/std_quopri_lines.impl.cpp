@@ -45,11 +45,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::random::Random*) random_1, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (bytes) snk_u,
-            (list<bytes>) comp, (Int) ZuZu43_20_from_1, (Int) ZuZu43_20_to_1,
-            (py::RangeLoop<true>) ZuZu43_20_range_1, (Int) ZuZu43_20_big_1, (bytes) data_1,
-            (list<bytes>) out_2, (bytes) text_2, (list<bytes>) out_3, (bytes) data_2, (Int) n_1,
-            (bytes) tmp_1, (Int) n_2, (bytes) value_1, (bytes) snk_u_1, (bytes) tmp_2, (Int) n_3,
-            (bytes) value_2, (list<Int>) comp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) unhexlify_1,
+            (list<bytes>) comp, (Int) ZuZu43_20_from_1, (py::RangeLoop<true>) ZuZu43_20_range_1,
+            (Int) ZuZu43_20_big_1, (bytes) data_1, (list<bytes>) out_2, (bytes) text_2,
+            (list<bytes>) out_3, (bytes) data_2, (Int) n_1, (bytes) tmp_1, (Int) n_2,
+            (bytes) value_1, (bytes) snk_u_1, (bytes) tmp_2, (Int) n_3, (bytes) value_2,
+            (list<Int>) comp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) unhexlify_1,
             (list<Int>) comp_3, (bytes) tmp_5, (bytes) unhexlify_2, (list<Int>) comp_4,
             (bytes) tmp_6, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
             (Int) c_item_1, (bytes) tmp_7, (Int) c_1, (bytes) tmp_8, (Int) at_2);
@@ -109,14 +109,13 @@ void snk_h_top()
                                     Int ZuZu43_20_from_1 = Int(0);  SNK_KEEP(ZuZu43_20_from_1);
                                     Int randrange_1 = std_quopri_lines::r->randrange(12,
                                             Optional<Int>{py::nothing}, 1);  SNK_CHECK(43);
-                                    Int ZuZu43_20_to_1 = randrange_1;  SNK_KEEP(ZuZu43_20_to_1);
+                                    Int ZuZu43_20_to_1 = randrange_1;
                                     std::int64_t ZuZu43_20_a_1 = 0;
                                     std::int64_t ZuZu43_20_b_1 = 0;
                                     bool ZuZu43_20_cut_1 = false;
                                     py::range_bounds(ZuZu43_20_from_1, ZuZu43_20_to_1, 1,
                                             ZuZu43_20_a_1, ZuZu43_20_b_1, nullptr,
-                                            &ZuZu43_20_cut_1);
-                                            SNK_KEEP(ZuZu43_20_from_1, ZuZu43_20_to_1);
+                                            &ZuZu43_20_cut_1);  SNK_KEEP(ZuZu43_20_from_1);
                                     if (ZuZu43_20_cut_1) {
                                         py::RangeLoop<true> ZuZu43_20_range_1 =
                                                 py::RangeLoop<true>(ZuZu43_20_from_1,

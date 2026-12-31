@@ -50,9 +50,9 @@ void work(list<Cell*> xs, Int k, Int rounds)
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_ROOTS(xs, k, r_from_1, r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
-                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(xs, k, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
@@ -62,13 +62,12 @@ void work(list<Cell*> xs, Int k, Int rounds)
             // L16: for i in range(len(xs)):
             //          if i % 4 == k:
             //              xs[i] = Cell(r)
-            Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-            Int i_to_2 = py::len(xs);  SNK_KEEP(i_to_2);
+            Int i_from_2 = Int(0);
+            Int i_to_2 = py::len(xs);
             std::int64_t i_a_2 = 0;
             std::int64_t i_b_2 = 0;
             bool i_cut_2 = false;
             py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-                    SNK_KEEP(i_from_2, i_to_2);
             {
                 py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                         SNK_KEEP(i_range_2);
@@ -91,13 +90,12 @@ void work(list<Cell*> xs, Int k, Int rounds)
                 // L16: for i in range(len(xs)):
                 //          if i % 4 == k:
                 //              xs[i] = Cell(r)
-                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                Int i_to_1 = py::len(xs);  SNK_KEEP(i_to_1);
+                Int i_from_1 = Int(0);
+                Int i_to_1 = py::len(xs);
                 std::int64_t i_a_1 = 0;
                 std::int64_t i_b_1 = 0;
                 bool i_cut_1 = false;
                 py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                        SNK_KEEP(i_from_1, i_to_1);
                 if (i_cut_1) {
                     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                             SNK_KEEP(i_range_1);

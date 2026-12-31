@@ -237,7 +237,7 @@ SNK_SMALL Optional<str> _hostname(str netloc)
 // L273: def _port(netloc: str) -> int | None:
 Optional<Int> _port(str netloc)
 {
-    SNK_LIB_FRAME(Optional<Int>);  SNK_ROOTS_IN(py::ctx(), (Optional<str>) port, (Int) number);
+    SNK_LIB_FRAME(Optional<Int>);  SNK_ROOTS_IN(py::ctx(), (Optional<str>) port);
 
     // L274: port = _hostinfo(netloc)[1]
     std::pair<str, Optional<str>> _hostinfo_1 = parse::_hostinfo(netloc);  SNK_CHECK(274);
@@ -251,7 +251,7 @@ Optional<Int> _port(str netloc)
                 py::box(py::format("Port could not be cast to integer value as ",
                 py::repr(*port)))), 278);
     }
-    Int number = py::parse_int(*port);  SNK_KEEP(number); SNK_DROP(port); SNK_CHECK(279);
+    Int number = py::parse_int(*port);  SNK_DROP(port); SNK_CHECK(279);
     if (!(0 <= number && number <= 65535)) {
         // L281: raise ValueError("Port out of range 0-65535")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("Port out of range 0-65535"))), 281);
@@ -425,7 +425,7 @@ void _check_bracketed_netloc(str netloc)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), netloc, (str) hostname_and_port, (py::shadow::ErasedWide) held,
-            (str) hostname, (str) _, (str) port, (std::tuple<str, str, str>) values_1,
+            (str) hostname, (str) port, (std::tuple<str, str, str>) values_1,
             (std::tuple<str, str, str>) values_2);
 
     // L429: hostname_and_port = netloc.rpartition("@")[2]
@@ -434,7 +434,7 @@ void _check_bracketed_netloc(str netloc)
     auto held = hostname_and_port.partition("[");  SNK_KEEP(held);
     auto& [before_bracket, have_open_br, bracketed] = held;  SNK_CHECK(430);
     str hostname;  SNK_KEEP(hostname);
-    str _;  SNK_KEEP(_);
+    str _;
     str port;  SNK_KEEP(port);
     if (py::len(have_open_br) != 0) {
         if (py::len(before_bracket) != 0) {
@@ -445,7 +445,7 @@ void _check_bracketed_netloc(str netloc)
         std::tuple<str, str, str> values_1 = bracketed.partition("]");
                 SNK_KEEP(values_1); SNK_CHECK(434);
         hostname = std::get<0>(values_1);  SNK_KEEP(hostname);
-        _ = std::get<1>(values_1);  SNK_KEEP(_);
+        _ = std::get<1>(values_1);
         port = std::get<2>(values_1);  SNK_KEEP(port); SNK_DROP(values_1);
         if (py::len(port) != 0 && !port.startswith(":")) {
             // L436: raise ValueError("Invalid IPv6 URL")
@@ -456,10 +456,10 @@ void _check_bracketed_netloc(str netloc)
         std::tuple<str, str, str> values_2 = hostname_and_port.partition(":");
                 SNK_KEEP(values_2); SNK_CHECK(438);
         hostname = std::get<0>(values_2);  SNK_KEEP(hostname);
-        _ = std::get<1>(values_2);  SNK_KEEP(_);
+        _ = std::get<1>(values_2);
         port = std::get<2>(values_2);  SNK_KEEP(port); SNK_DROP(values_2);
     }
-            SNK_DROP(_, hostname_and_port, port);
+            SNK_DROP(hostname_and_port, port);
     parse::_check_bracketed_host(hostname);  SNK_CHECK(439);
 }
 
@@ -472,9 +472,9 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
     SNK_LIB_FRAME(std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>>);
     SNK_ROOTS_IN(py::ctx(), url, scheme, (Optional<str>) netloc, (Optional<str>) query,
             (Optional<str>) fragment, (Int) i, (str) c, (str) item_1, (py::shadow::ErasedWide) held,
-            (Int) delim, (py::shadow::ErasedWide) held_2, (str) c_item_2, (str) host, (str) _,
-            (str) rest, (std::tuple<str, str, str>) values_3, (std::tuple<str, str, str>) values_4,
-            (py::shadow::ErasedWide) held_3, (str) c_item_3);
+            (Int) delim, (py::shadow::ErasedWide) held_2, (str) host,
+            (std::tuple<str, str, str>) values_3, (std::tuple<str, str, str>) values_4,
+            (py::shadow::ErasedWide) held_3);
 
     url =
             url.lstrip(
@@ -538,7 +538,7 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         Int delim = py::len(url);  SNK_KEEP(delim);
         {
             auto&& held_2 = str("/?#").chars();  SNK_KEEP(held_2);
-            for (str c_item_2 : held_2) {  SNK_KEEP(c_item_2);
+            for (str c_item_2 : held_2) {
                 c = c_item_2;  SNK_KEEP(c);
                 Int found = url.find(c, 2);
                 if (found >= 0) {
@@ -561,15 +561,15 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         }
         netloc = Optional<str>{py::some, host};  SNK_KEEP(netloc); SNK_DROP(host);
     }
-    str _;  SNK_KEEP(_);
-    str rest;  SNK_KEEP(rest);
+    str _;
+    str rest;
     if (allow_fragments && url.contains("#")) {
         // L474: url, _, rest = url.partition("#")
         std::tuple<str, str, str> values_3 = url.partition("#");
                 SNK_KEEP(values_3); SNK_CHECK(474);
         url = std::get<0>(values_3);  SNK_KEEP(url);
-        _ = std::get<1>(values_3);  SNK_KEEP(_);
-        rest = std::get<2>(values_3);  SNK_KEEP(rest); SNK_DROP(values_3);
+        _ = std::get<1>(values_3);
+        rest = std::get<2>(values_3);  SNK_DROP(values_3);
         fragment = Optional<str>{py::some, rest};  SNK_KEEP(fragment);
     }
     if (url.contains("?")) {
@@ -577,15 +577,14 @@ std::tuple<Optional<str>, Optional<str>, str, Optional<str>, Optional<str>> _spl
         std::tuple<str, str, str> values_4 = url.partition("?");
                 SNK_KEEP(values_4); SNK_CHECK(477);
         url = std::get<0>(values_4);  SNK_KEEP(url);
-        _ = std::get<1>(values_4);  SNK_KEEP(_);
-        rest = std::get<2>(values_4);  SNK_KEEP(rest); SNK_DROP(values_4);
+        _ = std::get<1>(values_4);
+        rest = std::get<2>(values_4);  SNK_DROP(values_4);
         query = Optional<str>{py::some, rest};  SNK_KEEP(query);
     }
-            SNK_DROP(_, rest);
     if (netloc != none && !(*netloc).isascii_()) {
         {
             auto&& held_3 = (*netloc).chars();  SNK_KEEP(held_3);
-            for (str c_item_3 : held_3) {  SNK_KEEP(c_item_3);
+            for (str c_item_3 : held_3) {
                 c = c_item_3;  SNK_KEEP(c);
                 if (py::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠", c)) {
                     // L482: raise ValueError("netloc '" + netloc + "' contains invalid characters
@@ -640,7 +639,7 @@ str _unsplit(str scheme, str netloc, str url, str query, str fragment, str param
 {
     std::uint64_t url_room = 0;
     Optional<str> host = Optional<str>{py::some, netloc};
-            SNK_ROOTS_IN(py::ctx(), scheme, netloc, url, query, fragment, params, host);
+            SNK_ROOTS_IN(py::ctx(), scheme, url, query, fragment, params, host);
     if (py::len(netloc) == 0) {
         if (py::len(scheme) != 0 && py::py_contains(parse::_uses_netloc, scheme) &&
                 (py::len(url) == 0 || url.slice(0, 1) == "/")) {
@@ -649,7 +648,6 @@ str _unsplit(str scheme, str netloc, str url, str query, str fragment, str param
             host = Optional<str>{py::nothing};  SNK_KEEP(host);
         }
     }
-            SNK_DROP(netloc);
     if (py::len(params) != 0) {
         url = py::own::append(url, url_room, ";", params);  SNK_KEEP(url);
     }

@@ -44,15 +44,13 @@ str seen(list<Int> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Int>) comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (list<Int>) comp_2, (Int) i_from_1_2, (Int) i_to_1_2,
+    SNK_ROOTS((list<Int>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) comp_2,
             (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) comp_3,
-            (Int) i_from_1_3, (Int) i_to_1_3, (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3,
-            (str) seen_4, (Int) n_4, (Int) snk_u, (set<str>) s_2, (list<str>) snk_u_1, (Int) n_5,
-            (list<str>) snk_u_2, (set<str>) s_3, (set<str>) s_4, (Int) n_6, (set<str>) tmp_2,
-            (set<double>) tmp_3, (list<double>) snk_u_4, (set<bool>) tmp_4, (list<Int>) comp_4,
-            (set<Int>) tmp_5, (Int) snk_u_5, (Int) snk_u_6, (str) tmp_6, (Int) snk_u_7,
-            (str) tmp_7);
+            (py::RangeLoop<true>) i_range_1_3, (Int) i_big_1_3, (str) seen_4, (Int) n_4,
+            (Int) snk_u, (set<str>) s_2, (list<str>) snk_u_1, (Int) n_5, (list<str>) snk_u_2,
+            (set<str>) s_3, (set<str>) s_4, (Int) n_6, (set<str>) tmp_2, (set<double>) tmp_3,
+            (list<double>) snk_u_4, (set<bool>) tmp_4, (list<Int>) comp_4, (set<Int>) tmp_5,
+            (Int) snk_u_5, (Int) snk_u_6, (str) tmp_6, (Int) snk_u_7, (str) tmp_7);
 
     for (std::int64_t n_i_1 = 0; n_i_1 < 14; ) {  SNK_GC_POLL(14);
 
@@ -63,14 +61,13 @@ void snk_h_top()
             std_sets_of_lists::snk_h_set_n = true;
             // L15: print(seen([i * 8 for i in range(n)]))
             list<Int> comp;  SNK_KEEP(comp);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            Int i_from_1 = Int(0);
             Int n_1 = std_sets_of_lists::n;
-            Int i_to_1 = n_1;  SNK_KEEP(i_to_1);
+            Int i_to_1 = n_1;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -91,14 +88,13 @@ void snk_h_top()
             py::print(seen_1);  SNK_CHECK(15);
             // L16: print(seen([(i * i * 31 - 40) % 23 for i in range(n)]))
             list<Int> comp_2;  SNK_KEEP(comp_2);
-            Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
+            Int i_from_1_2 = Int(0);
             Int n_2 = std_sets_of_lists::n;
-            Int i_to_1_2 = n_2;  SNK_KEEP(i_to_1_2);
+            Int i_to_1_2 = n_2;
             std::int64_t i_a_1_2 = 0;
             std::int64_t i_b_1_2 = 0;
             bool i_cut_1_2 = false;
             py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-                    SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                         SNK_KEEP(i_range_1_2);
@@ -121,14 +117,13 @@ void snk_h_top()
             py::print(seen_2);  SNK_CHECK(16);
             // L17: print(seen([5 - i for i in range(n)] * 2))
             list<Int> comp_3;  SNK_KEEP(comp_3);
-            Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
+            Int i_from_1_3 = Int(0);
             Int n_3 = std_sets_of_lists::n;
-            Int i_to_1_3 = n_3;  SNK_KEEP(i_to_1_3);
+            Int i_to_1_3 = n_3;
             std::int64_t i_a_1_3 = 0;
             std::int64_t i_b_1_3 = 0;
             bool i_cut_1_3 = false;
             py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_3, i_b_1_3, nullptr, &i_cut_1_3);
-                    SNK_KEEP(i_from_1_3, i_to_1_3);
             if (i_cut_1_3) {
                 py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
                         SNK_KEEP(i_range_1_3);

@@ -445,7 +445,7 @@ bool Raises::eq_(Raises* other)
 // L112: def __lt__(self, other: "Raises") -> bool:
 bool Raises::snk_u_ZuZult_Zu(Raises* other)
 {
-    SNK_DEF("__lt__", 112, bool);
+    SNK_DEF_LEAF("__lt__", 112, bool);
 
     // L113: raise ValueError("no order")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no order"))), 113);

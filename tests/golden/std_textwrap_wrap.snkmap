@@ -146,30 +146,30 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 464 81 end = _dashes_then_word(text, i)
 465 82 if end:
 466 83 return end
-473 85 while j < n and text[j] not in _whitespace:
-474 86 if hyphens:
-477 87 if text[j] == "-" and _hyphen_break(text, j):
-480 88 return j + 1
-485 89 if _is_word_punct(text[j - 1]) and _dashes_then_word(text, j):
-488 90 return j
-492 91 j += 1
-494 92 return j
-507 292 def wrap(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
-514 297 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-519 300 return w.wrap(text)
-529 303 def fill(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
-536 308 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-541 311 return w.fill(text)
-559 314 def shorten(text: str, width: int, *, initial_indent: str = "", subsequent_indent: str = "",
-565 329 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
-570 332 return w.fill(" ".join(text.strip().split()))
-581 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
-583 374 prefixed_lines: list[str] = []
-586 375 for line in text.splitlines(True):
-589 376 if (not line.isspace()) if predicate is None else predicate(line):
-590 377 prefixed_lines.append(prefix)
-592 378 prefixed_lines.append(line)
-596 379 return "".join(prefixed_lines)
+471 85 while j < n and text[j] not in _whitespace:
+472 86 if hyphens:
+475 87 if text[j] == "-" and _hyphen_break(text, j):
+478 88 return j + 1
+483 89 if _is_word_punct(text[j - 1]) and _dashes_then_word(text, j):
+486 90 return j
+490 91 j += 1
+492 92 return j
+505 292 def wrap(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
+512 297 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+517 300 return w.wrap(text)
+527 303 def fill(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str = "",
+534 308 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+539 311 return w.fill(text)
+557 314 def shorten(text: str, width: int, *, initial_indent: str = "", subsequent_indent: str = "",
+563 329 w = TextWrapper(width, initial_indent, subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
+568 332 return w.fill(" ".join(text.strip().split()))
+579 364 def indent(text: str, prefix: str, predicate: Callable[[str], bool] | None = None) -> str:
+581 374 prefixed_lines: list[str] = []
+584 375 for line in text.splitlines(True):
+587 376 if (not line.isspace()) if predicate is None else predicate(line):
+588 377 prefixed_lines.append(prefix)
+590 378 prefixed_lines.append(line)
+594 379 return "".join(prefixed_lines)
 file std_textwrap_wrap.cppm std_textwrap_wrap.py
 file std_textwrap_wrap.impl.cpp std_textwrap_wrap.py
 25 2 import textwrap

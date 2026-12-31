@@ -193,8 +193,8 @@ Int own_work(Int n)
 {
     SNK_DEF("own_work", 134, Int);
     SNK_ROOTS(n, (py::stack<OwnBelow>) ownbelow_obj, (py::stack<OwnData>) owndata_obj,
-            (py::stack<OwnData>) owndata_obj_1, (OwnBelow*) first, (Own*) last, (Own*) new_,
-            (Int) total, (Own*) at, (OwnData*) data);
+            (py::stack<OwnData>) owndata_obj_1, (OwnBelow*) first, (Own*) last, (Int) total,
+            (Own*) at, (OwnData*) data);
 
     py::stack<OwnBelow> ownbelow_obj;  SNK_KEEP(ownbelow_obj);
     py::stack<OwnData> owndata_obj;  SNK_KEEP(owndata_obj);
@@ -207,13 +207,12 @@ Int own_work(Int n)
         const std::int64_t i_end_1 = py::range_block_end(i, 50, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             Own* new_ = py::init(py::make<Own>(), static_cast<double>(i) * 0.5, py::small(i));
-                    SNK_KEEP(new_);
             if (py::mod64(i, 2) == 1) {
                 new_ = py::init(py::make<OwnBelow>(), static_cast<double>(i) * 0.5, py::small(i),
-                        list<Int>{i});  SNK_KEEP(new_); SNK_CHECK(140);
+                        list<Int>{i});  SNK_CHECK(140);
             }
             py::store(last, last->next, new_);
-            last = new_;  SNK_KEEP(last); SNK_DROP(new_);
+            last = new_;  SNK_KEEP(last);
             py::store(last->y, py::load(last->y) + py::load(last->x));
             py::store(last, last->name, py::stored<str>(last, py::format("own", i)));
             py::kept_t<decltype(last->n)> snk_kept_1 = py::load(last->n) +

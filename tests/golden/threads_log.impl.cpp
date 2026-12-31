@@ -47,21 +47,20 @@ SNK_SMALL Int Lines::write(str s)
 void work(Int k, Int n)
 {
     SNK_DEF("work", 17, void);
-    SNK_ROOTS(k, n, (::snk::_snakehead_log::Logger*) mine, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Optional<dict<str, Any>>) made_20_41_);
+    SNK_ROOTS(k, n, (::snk::_snakehead_log::Logger*) mine, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (Optional<dict<str, Any>>) made_20_41_);
 
     ::snk::_snakehead_log::Logger* mine =
             ::snk::_snakehead_log::_logger("threads_log", py::log::converted("worker", k));
             SNK_KEEP(mine); SNK_GC();
     // L19: for i in range(n):
     //          mine.info("step", i=i, xs=[k, i])
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

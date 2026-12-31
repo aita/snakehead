@@ -122,9 +122,7 @@ void write(Int sign, Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(sign, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) n, (Body*) b, (std::variant<Int, str>) value_7,
-                    (std::variant<Int, str>) value_14);
+            SNK_ROOTS(sign, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) n, (Body*) b);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -168,15 +166,14 @@ void write(Int sign, Int rounds)
                     i_big_1 % 5 == 0 ? Optional<std::pair<Int, Int>>{py::nothing}
                     : Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{n, n}}));
             // L74: b.mixed = str(n) if i % 2 == 0 else n
-            std::variant<Int, str> value_7;  SNK_KEEP(value_7);
+            std::variant<Int, str> value_7;
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) == 0) {
                 str tmp_2 = py::to_str(n);  SNK_CHECK(74);
-                value_7 = std::variant<Int, str>{std::in_place_index<1>, tmp_2};  SNK_KEEP(value_7);
+                value_7 = std::variant<Int, str>{std::in_place_index<1>, tmp_2};
             } else {
-                value_7 = std::variant<Int, str>{std::in_place_index<0>, n};  SNK_KEEP(value_7);
+                value_7 = std::variant<Int, str>{std::in_place_index<0>, n};
             }
             py::store(b, b->mixed, py::stored<std::variant<Int, str>>(b, value_7));
-                    SNK_DROP(value_7);
             py::store(b, b->big, py::stored<std::pair<Int, Int>>(b,
                     std::pair<Int, Int>{
                     (
@@ -234,17 +231,14 @@ void write(Int sign, Int rounds)
                         Int(i) % 5 == 0 ? Optional<std::pair<Int, Int>>{py::nothing}
                         : Optional<std::pair<Int, Int>>{py::some, std::pair<Int, Int>{n, n}}));
                 // L74: b.mixed = str(n) if i % 2 == 0 else n
-                std::variant<Int, str> value_14;  SNK_KEEP(value_14);
+                std::variant<Int, str> value_14;
                 if (static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) == 0) {
                     str tmp_4 = py::to_str(n);  SNK_CHECK(74);
                     value_14 = std::variant<Int, str>{std::in_place_index<1>, tmp_4};
-                            SNK_KEEP(value_14);
                 } else {
                     value_14 = std::variant<Int, str>{std::in_place_index<0>, n};
-                            SNK_KEEP(value_14);
                 }
                 py::store(b, b->mixed, py::stored<std::variant<Int, str>>(b, value_14));
-                        SNK_DROP(value_14);
                 py::store(b, b->big, py::stored<std::pair<Int, Int>>(b,
                         std::pair<Int, Int>{
                         (

@@ -234,7 +234,7 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
@@ -310,7 +310,7 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
     if (lock != none) {
         // L253: if lock.acquire(False):
         //           lock.release()
@@ -563,12 +563,12 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
 
     py::store(this, this->_target, py::stored<fn<void()>>(this, target));
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, target, name, _target_name, value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), this, target, name, _target_name);
     if (name == none || *name == "") {
         str _newname_1 = threading::_newname(_target_name);  SNK_CHECK(595);
-        value_1 = _newname_1;  SNK_KEEP(value_1);
+        value_1 = _newname_1;
     } else {
-        value_1 = *name;  SNK_KEEP(value_1);
+        value_1 = *name;
     }
     py::store(this, this->name, py::stored<str>(this, value_1));
     py::store(this, this->_ident, 0);

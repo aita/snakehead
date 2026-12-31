@@ -42,7 +42,7 @@ SNK_SMALL Int slow(::snk::threading::Event* ev)
 // L16: def boom() -> int:
 Int boom()
 {
-    SNK_DEF("boom", 16, Int);
+    SNK_DEF_LEAF("boom", 16, Int);
 
     // L17: raise KeyError("k")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 17);

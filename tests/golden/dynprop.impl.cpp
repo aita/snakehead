@@ -30,8 +30,8 @@ str shown(Any v)
 {
     SNK_DEF("shown", 8, str);
     SNK_ROOTS(v, (list<Any>) tmp_1, (list<str>) out_, (Int) i_from_1, (list<Any>) tmp_2,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) x, (str) tmp_5,
-            (str) tmp_8, (str) tmp_9, (list<Any>) tmp_10, (str) value_3, (tuple_of<Any>) tmp_11);
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) x, (str) tmp_5, (str) tmp_8,
+            (str) tmp_9, (list<Any>) tmp_10, (str) value_3, (tuple_of<Any>) tmp_11);
 
     if (py::any_is_tuple(v)) {
         // L10: out = [f"{len(v)}"]
@@ -45,12 +45,11 @@ str shown(Any v)
         //              out.append(f"str {x}")
         Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
         list<Any> tmp_2 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        Int i_to_1 = py::len(tmp_2);  SNK_KEEP(i_to_1); SNK_DROP(tmp_2);
+        Int i_to_1 = py::len(tmp_2);  SNK_DROP(tmp_2);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
+        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();

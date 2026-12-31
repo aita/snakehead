@@ -474,14 +474,14 @@ void memoryview::_put_part(Optional<Int> a, Optional<Int> b,
     SNK_LIB_FRAME(void);
 
     _check();  SNK_CHECK(288);
-            SNK_ROOTS_IN(py::ctx(), this, a, b, value, (memoryview*) part, (Int) n, (str) code,
+            SNK_ROOTS_IN(py::ctx(), this, value, (memoryview*) part, (Int) n, (str) code,
                     (bytes) new_);
     if (py::load(this->_readonly)) {
         // L290: raise TypeError(_READ_ONLY)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::load_global(snakehead_memoryview::READ_ONLY_))), 290);
     }
-    memoryview* part = _part(a, b);  SNK_KEEP(part); SNK_DROP(a, b); SNK_CHECK(291);
+    memoryview* part = _part(a, b);  SNK_KEEP(part); SNK_CHECK(291);
     // L292: n = part._length() * self._width()
     Int _length_1 = part->_length();  SNK_CHECK(292);
     Int n = _length_1 * _width();  SNK_KEEP(n);
@@ -553,7 +553,7 @@ memoryview* memoryview::snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* key)
 void memoryview::snk_u_ZuZusetitem_Zu(::snk::snakehead_slice::slice* key,
         std::variant<bytearray, bytes, memoryview*> value)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key, value, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, value, (py::shadow::ErasedWide) held);
 
     if (py::load(this->_readonly)) {
         _check();  SNK_CHECK(324);
@@ -561,7 +561,7 @@ void memoryview::snk_u_ZuZusetitem_Zu(::snk::snakehead_slice::slice* key,
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::load_global(snakehead_memoryview::READ_ONLY_))), 325);
     }
-    auto held = _bounds(key);  SNK_KEEP(held); SNK_DROP(key);
+    auto held = _bounds(key);  SNK_KEEP(held);
     auto& [start, stop] = held;  SNK_CHECK(326);
     _put_part(Optional<Int>{py::some, start}, Optional<Int>{py::some, stop}, value);
             SNK_CHECK(327);
@@ -681,8 +681,8 @@ bytes memoryview::_bytes()
 list<Int> memoryview::tolist()
 {
     SNK_LIB_FRAME(list<Int>);
-    SNK_ROOTS_IN(py::ctx(), this, (bytes) data, (list<Int>) comp, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS_IN(py::ctx(), this, (bytes) data, (list<Int>) comp, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1);
 
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(385);
     if (py::load(this->_kind) == 1) {
@@ -693,15 +693,14 @@ list<Int> memoryview::tolist()
     py::ListNote comp_own_1 = comp.look();
     // L389: [_word(data, _NOTHING, _FIXED, i64(0), stop, self._kind, i) for i in range(len(data) //
     //         self._width())]
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_from_1 = Int(0);
     Int floordiv_1{};
     SNK_REQUIRE(py::floordiv(py::len(data), _width(), floordiv_1), 389);
-    Int i_to_1 = floordiv_1;  SNK_KEEP(i_to_1);
+    Int i_to_1 = floordiv_1;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -741,8 +740,7 @@ memoryview* memoryview::cast(str format)
     SNK_LIB_FRAME(memoryview*);
 
     _check();  SNK_CHECK(397);
-            SNK_ROOTS_IN(py::ctx(), this, format, (str) code, (Int) size, (Int) mod_1,
-                    (memoryview*) out_);
+            SNK_ROOTS_IN(py::ctx(), this, format, (str) code, (Int) size, (memoryview*) out_);
     str code = format.slice(-1, py::len(format));  SNK_KEEP(code);
     if (code == "" || py::len(format) > 2 || py::len(format) == 2 &&
             format.code_unchecked(0) != U'@' ||
@@ -772,7 +770,7 @@ memoryview* memoryview::cast(str format)
     //           raise TypeError("memoryview: length is not a multiple of itemsize")
     Int _length_1 = _length();  SNK_CHECK(406);
     Int mod_1{};
-    SNK_REQUIRE(py::own::mod<1>(_length_1 * _width(), size, mod_1), 406);  SNK_KEEP(mod_1);
+    SNK_REQUIRE(py::own::mod<1>(_length_1 * _width(), size, mod_1), 406);
     if (mod_1 != 0) {
         // L407: raise TypeError("memoryview: length is not a multiple of itemsize")
         SNK_RAISE(py::exception_with<TypeError>(
@@ -847,7 +845,7 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
 {
     SNK_LIB_FRAME(Int);
     SNK_ROOTS_IN(py::ctx(), this, value, start, stop, (list<Int>) items, (Int) first,
-            (py::RangeLoop<true>) i_range_1, (Int) i, (bytes) data, (Int) value_1, (Int) at);
+            (py::RangeLoop<true>) i_range_1, (Int) i, (bytes) data);
 
     if (py::load(this->_kind) != 1) {
         list<Int> items = tolist();  SNK_KEEP(items); SNK_CHECK(432);
@@ -880,15 +878,15 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(440);
     // L441: at = data.find(value, start, len(data) if stop is None else stop) if 0 <= value <= 255
     //         else -1
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (0 <= value && value <= 255) {
         Int tmp_1 = data.find(value, start, stop == none ? py::len(data) : *stop);  SNK_CHECK(441);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
             SNK_DROP(data, start, stop, value);
-    Int at = value_1;  SNK_KEEP(at);
+    Int at = value_1;
     if (at < 0) {
         // L443: raise ValueError(_NOT_FOUND)
         SNK_RAISE(py::exception_with<ValueError>(
@@ -900,8 +898,7 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
 // L446: def count(self, value: int) -> int:
 Int memoryview::count(Int value)
 {
-    SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), this, value, (list<Int>) tolist_1, (bytes) data, (Int) value_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, value, (list<Int>) tolist_1, (bytes) data);
 
     if (py::load(this->_kind) != 1) {
         // L448: return self.tolist().count(value)
@@ -910,12 +907,12 @@ Int memoryview::count(Int value)
     }
     bytes data = tobytes(Optional<str>{py::some, "C"});  SNK_KEEP(data); SNK_CHECK(449);
     // L450: return data.count(value) if 0 <= value <= 255 else 0
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (0 <= value && value <= 255) {
         Int tmp_1 = data.count(value);  SNK_CHECK(450);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     }
     return value_1;
 }
@@ -942,12 +939,11 @@ bool memoryview::eq_(memoryview* other)
         bool tmp_1 = py::same_object(this, other);  SNK_CHECK(460);
         return tmp_1;
     }
-            SNK_ROOTS(this, other, (str) _code_1, (str) _code_2, (bytes) tobytes_1,
-                    (list<Int>) tolist_1);
+            SNK_ROOTS(this, other, (str) _code_1, (bytes) tobytes_1, (list<Int>) tolist_1);
     // L461: return self.tobytes() == other.tobytes() if self._code() == other._code() else
     //         self.tolist() == other.tolist()
     str _code_1 = _code();  SNK_KEEP(_code_1); SNK_CHECK_GC(461);
-    str _code_2 = other->_code();  SNK_KEEP(_code_2); SNK_CHECK(461);
+    str _code_2 = other->_code();  SNK_CHECK(461);
     bool value_1;
     if (_code_1 == _code_2) {
         bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});
@@ -1021,7 +1017,7 @@ Int memoryview::hash_()
     SNK_LIB_FRAME(Int);
 
     py::Unrooted unrooted_;
-    Int h = py::load(this->_hash);  SNK_ROOTS_IN(py::ctx(), this, h);
+    Int h = py::load(this->_hash);  SNK_ROOTS_IN(py::ctx(), this);
     if (!py::load(this->_hashed)) {
         _check();  SNK_CHECK(484);
         if (!py::load(this->_readonly)) {
@@ -1043,7 +1039,7 @@ Int memoryview::hash_()
         }
         // L491: h = hash(self.tobytes())
         bytes tobytes_1 = tobytes(Optional<str>{py::some, "C"});  SNK_CHECK(491);
-        h = py::hash_bytes(tobytes_1);  SNK_KEEP(h);
+        h = py::hash_bytes(tobytes_1);
         py::store(this, this->_hash, py::stored<Int>(this, h));
         py::store(this->_hashed, true);
     }
@@ -1070,14 +1066,14 @@ bytes memoryview::_window(Int at, Int size)
     if (py::load(this->_where) == py::load_global(snakehead_memoryview::FIXED_)) {
         return py::load(this->_fixed);
     }
-            SNK_ROOTS_IN(py::ctx(), this, at, size, (Int) first, (bytes) data);
+            SNK_ROOTS_IN(py::ctx(), this, size, (Int) first);
     if (py::load(this->_where) == py::load_global(snakehead_memoryview::MAPPED_)) {
         // L507: return self._mapped(at, size)
         bytes _mapped_1 = _mapped(at, size);  SNK_CHECK(507);
         return _mapped_1;
     }
-    Int first = py::load(this->_start) + at;  SNK_KEEP(first); SNK_DROP(at);
-    bytes data = bytes::of_view(py::load(this->_data).slice(first, first + size));  SNK_KEEP(data);
+    Int first = py::load(this->_start) + at;  SNK_KEEP(first);
+    bytes data = bytes::of_view(py::load(this->_data).slice(first, first + size));
     if (py::len(data) != size) {
         // L511: raise IndexError("the buffer became shorter while it was unpacked")
         SNK_RAISE(py::exception_with<IndexError>(
@@ -1127,7 +1123,7 @@ void memoryview::_packed(Int at, bytearray data)
 // L526: def _writable(self, size: int) -> bytearray:
 bytearray memoryview::_writable(Int size)
 {
-    SNK_LIB_FRAME(bytearray);  SNK_ROOTS_IN(py::ctx(), this, size, (bytearray) value_1);
+    SNK_LIB_FRAME(bytearray);
 
     if (py::load(this->_readonly)) {
         // L528: raise TypeError("argument must be read-write bytes-like object, not memoryview")
@@ -1136,12 +1132,12 @@ bytearray memoryview::_writable(Int size)
                 528);
     }
     // L529: return self._data if self._where == _FOLLOWS else bytearray(size)
-    bytearray value_1 = py::unset<bytearray>();  SNK_KEEP(value_1);
+    bytearray value_1 = py::unset<bytearray>();
     if (py::load(this->_where) == py::load_global(snakehead_memoryview::FOLLOWS_)) {
-        value_1 = py::load(this->_data);  SNK_KEEP(value_1);
+        value_1 = py::load(this->_data);
     } else {
         bytearray tmp_1 = bytearray::of_count(size);  SNK_CHECK(529);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

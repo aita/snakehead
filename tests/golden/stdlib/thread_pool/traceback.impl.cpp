@@ -76,15 +76,15 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     py::store(this, this->lineno, py::stored<Optional<Int>>(this, lineno));
     py::store(this, this->name, py::stored<str>(this, name));
     Optional<str> text = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), this, line, (str) item_1);
     if (line != none) {
         // L111: text = line.split("\n", 1)[0].strip()
         list<str> tmp_1 = (*line).split("\n", 1);  SNK_CHECK(111);
         str item_1{};
         SNK_REQUIRE(tmp_1.item(0, item_1), 111);  SNK_KEEP(item_1);
-        text = Optional<str>{py::some, item_1.strip()};  SNK_KEEP(text);
+        text = Optional<str>{py::some, item_1.strip()};
     } else if (lineno != none) {
-        text = Optional<str>{py::some, ""};  SNK_KEEP(text);
+        text = Optional<str>{py::some, ""};
     }
     py::store(this, this->line, py::stored<Optional<str>>(this, text));
 }

@@ -82,7 +82,7 @@ void grow(list<Int> xs, Int by)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(xs, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -209,9 +209,8 @@ Int steps(Data* d)
 
     Int total = 0;
             SNK_ROOTS(d, total, (py::shadow::ErasedWide) held, (Int) x, (Int) i,
-                    (py::shadow::ErasedWide) held_2, (str) counted79_19, (str) name,
-                    (list<str>) snk_u, (list<bool>) flags, (py::shadow::ErasedWide) held_3,
-                    (Cell*) c);
+                    (py::shadow::ErasedWide) held_2, (str) counted79_19, (list<str>) snk_u,
+                    (list<bool>) flags, (py::shadow::ErasedWide) held_3, (Cell*) c);
     {
         auto held = py::load(d->xs);  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(75);
@@ -229,7 +228,7 @@ Int steps(Data* d)
             // L79: for i, name in enumerate(d.names):
             std::pair<Int, str> values_1 = std::pair<Int, str>{count79_19, counted79_19};
             i = values_1.first;  SNK_KEEP(i);
-            str name = values_1.second;  SNK_KEEP(name);
+            str name = values_1.second;
             count79_19 += 1;
             total = py::own::add<1>(total, py::len(name));  SNK_KEEP(total);
             if (py::len(py::load(d->names)) < 400) {
@@ -240,7 +239,6 @@ Int steps(Data* d)
             } else if (py::mod64(i.value(), 3) == 0) {
                 py::load(d->names).pop();  SNK_CHECK(84);
             }
-                    SNK_DROP(name);
         }
     }
     list<bool> flags = py::load(d->flags);  SNK_KEEP(flags);
@@ -317,7 +315,7 @@ void beside(Data* d)
     SNK_DEF("beside", 116, void);
 
     list<Int> turn = py::load(d->turn);
-    py::ListNote turn_own_1 = turn.look();  SNK_ROOTS(turn, (Int) x, (Int) x_item_1);
+    py::ListNote turn_own_1 = turn.look();  SNK_ROOTS(turn, (Int) x);
     for (std::int64_t _ = 0; _ < 4000; _++) {  SNK_GC_POLL(118);
         Int x;  SNK_KEEP(x);
         for (std::int64_t i = 0; i < 64; i++) {
@@ -329,7 +327,7 @@ void beside(Data* d)
                 py::load_global(threads_noted::WRONG).append("an element that was never there");
             }
         }
-        for (Int x_item_1 : turn.each_asked(turn_own_1)) {  SNK_KEEP(x_item_1);
+        for (Int x_item_1 : turn.each_asked(turn_own_1)) {
             x = x_item_1;  SNK_KEEP(x); SNK_POLL(123);
             if (x < -1 || x > 63) {  SNK_GC();
                 py::load_global(threads_noted::WRONG).append("a step on what was never there");

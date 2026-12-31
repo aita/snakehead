@@ -151,6 +151,48 @@ def quiet_build(snakehead: Path) -> int:
     return 0
 
 
+def other_source_map(snakehead: Path) -> int:
+    """A traceback's source lines come from the .snkmap of the same build alone: with another build's beside the program, or a damaged
+    one, there are none, as without the file."""
+    if not shutil.which("clang++"):
+        return 0
+    text = "def f(n: int) -> int:\n    return 10 // n\n\n\nprint(f(0))\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        program = Path(tmp) / "mapped.py"
+        said: dict[str, str] = {}
+
+        def run(what: str) -> None:
+            said[what] = subprocess.run([str(exe)], capture_output=True, text=True).stderr
+
+        def build(source: str) -> Path:
+            program.write_text(source, encoding="utf-8")
+            r = subprocess.run([str(snakehead), "build", str(program), "--cc", "clang", "-o", str(Path(tmp) / "out")],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            return Path(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else Path(tmp) / "none"
+
+        exe = build(text)
+        table = exe.with_suffix(".snkmap")
+        if not table.is_file():
+            print("FAIL a build has no .snkmap beside it")
+            return 1
+        run("own")
+        first = table.read_bytes()
+        table.write_bytes(first.replace(b"10 // n", b"11 // n"))
+        run("changed")
+        table.unlink()
+        run("none")
+        build("# a line more\n" + text)
+        run("built again")
+        table.write_bytes(first)
+        run("the one before")
+    lines = {what: "return 10 // n" in t for what, t in said.items()}
+    want = {"own": True, "changed": False, "none": False, "built again": True, "the one before": False}
+    if lines != want or said["changed"] != said["none"] or 'line 3, in f' not in said["the one before"]:
+        print(f"FAIL the source lines of another build's .snkmap: {said}")
+        return 1
+    return 0
+
+
 def ast_compare_paths(snakehead: Path) -> int:
     """`snakehead check --ast-compare` compares each file's tree with CPython's in one process, which reads the
     files' paths one to a line: a path with U+2028, U+0085 or a form feed (which str.splitlines()
@@ -585,6 +627,7 @@ def main() -> int:
     print(f"{len(CASES) - failed} of {len(CASES)} command-line errors as expected")
     failed += version(args.snakehead)
     failed += quiet_build(args.snakehead)
+    failed += other_source_map(args.snakehead)
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)

@@ -109,8 +109,9 @@ void main()
 {
     SNK_DEF("main", 41, void);
     SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) t, (list<list<str>>) comp,
-            (list<str>) comp_2, (Int) snk_u, (list<str>) comp_3, (py::shadow::ErasedWide) held,
-            (Bag*) b, (list<list<Int>>) comp_4, (py::shadow::ErasedWide) held_2, (Rope*) r);
+            (list<str>) comp_2, (list<list<str>>) junk, (Int) snk_u, (list<str>) comp_3,
+            (py::shadow::ErasedWide) held, (Bag*) b, (list<list<Int>>) comp_4,
+            (py::shadow::ErasedWide) held_2, (Rope*) r);
 
     for (std::int64_t turn = 0; turn < 3; ) {  SNK_GC_POLL(42);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
@@ -137,9 +138,9 @@ void main()
                     comp.append(comp_2, py::Asked{comp_own_1});  SNK_DROP(comp_2);
                 }
             }
-            list<list<str>> junk = comp;  SNK_DROP(comp);
+            list<list<str>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
             // L48: print(len(junk), [b.unit for b in bags], [r.parts for r in ropes])
-            Int snk_u = py::len(junk);  SNK_KEEP(snk_u);
+            Int snk_u = py::len(junk);  SNK_KEEP(snk_u); SNK_DROP(junk);
             list<str> comp_3 = list<str>::with_room(
                     py::room_of(py::load_global(threads_protocol_store::bags)));  SNK_KEEP(comp_3);
             py::ListNote comp_own_1_3 = comp_3.look();

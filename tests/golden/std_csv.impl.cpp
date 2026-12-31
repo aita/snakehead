@@ -378,7 +378,7 @@ void snk_h_top()
             (::snk::csv::Reader*) reader_1,
             (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1, (py::shadow::ErasedWide) held,
             (str) name_item_1, (str) name_1, (py::shadow::ErasedWide) held_2, (Int) n_item_1,
-            (Int) n_1, (::snk::csv::Reader*) value_1, (str) print_arg0);
+            (str) print_arg0);
 
     ::snk::csv::snk_h_init();  SNK_GC();
 
@@ -458,7 +458,7 @@ void snk_h_top()
             std_csv::snk_h_set_n = true;
             SNK_TRY {
                 // L95: csv.reader([], delimiter=",,") if n == 0 else csv.reader([], delimiter='"')
-                Int n_1 = std_csv::n;  SNK_KEEP(n_1);
+                Int n_1 = std_csv::n;
                 ::snk::csv::Reader* value_1;
                 if (n_1 == 0) {
                     ::snk::csv::Reader* reader_2 =
@@ -469,7 +469,7 @@ void snk_h_top()
                             Optional<bool>{py::nothing}, Optional<str>{py::nothing},
                             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
                             SNK_CHECK(95);
-                    value_1 = reader_2;  SNK_KEEP(value_1);
+                    value_1 = reader_2;
                 } else {
                     ::snk::csv::Reader* reader_3 =
                             ::snk::csv::reader(py::iter_list(list<str>()),
@@ -479,9 +479,8 @@ void snk_h_top()
                             Optional<bool>{py::nothing}, Optional<str>{py::nothing},
                             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
                             SNK_CHECK(95);
-                    value_1 = reader_3;  SNK_KEEP(value_1);
+                    value_1 = reader_3;
                 }
-                        SNK_DROP(value_1);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
                 // L97: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);

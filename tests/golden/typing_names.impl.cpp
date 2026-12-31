@@ -35,7 +35,7 @@ SNK_SMALL void Parser::init_(str text)
 // L21: def fail(self, why: str) -> NoReturn:
 void Parser::fail(str why)
 {
-    SNK_DEF("fail", 21, void);
+    SNK_DEF_LEAF("fail", 21, void);
 
     // L22: raise SyntaxError(why)
     SNK_RAISE(py::exception_with<py::SyntaxError>(py::box(why)), 22);
@@ -125,7 +125,7 @@ bool numbers::next(Int& out)
 // L8: def stop(why: str) -> Never:
 void stop(str why)
 {
-    SNK_DEF("stop", 8, void);
+    SNK_DEF_LEAF("stop", 8, void);
 
     // L9: raise ValueError(why)
     SNK_RAISE(py::exception_with<ValueError>(py::box(why)), 9);

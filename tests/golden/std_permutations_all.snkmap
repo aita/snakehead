@@ -87,12 +87,12 @@ file itertools.cppm ../../stdlib/itertools.py
 845 676 return _permutations(pool, k)
 852 713 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
 858 718 if _size(r) < 0:
-863 719 raise ValueError("r must be non-negative")
-866 720 return _combinations([x for x in iterable], r)
-883 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-890 751 if _size(r) < 0:
-895 752 raise ValueError("r must be non-negative")
-898 753 return _combinations_with_replacement([x for x in iterable], r)
+862 719 raise ValueError("r must be non-negative")
+865 720 return _combinations([x for x in iterable], r)
+882 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+889 751 if _size(r) < 0:
+893 752 raise ValueError("r must be non-negative")
+896 753 return _combinations_with_replacement([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 56 47 def _fits(n: int) -> bool:
 58 49 return -sys.maxsize - 1 <= n <= sys.maxsize
@@ -105,27 +105,27 @@ file std_permutations_all.impl.cpp std_permutations_all.py
 29 4 import itertools
 50 6 for n in range(6):
 57 7 pool = [i * i for i in range(n)]
-85 8 for r in range(n + 2):
-92 9 ps = list(itertools.permutations(pool, r))
-l 102 106
-l 107 108
-113 10 cs = list(itertools.combinations(pool, r))
-l 122 126
-l 127 128
-133 11 ws = list(itertools.combinations_with_replacement(pool, min(r, 3)))
-l 144 148
-l 149 150
-155 12 print(ps == sorted(ps), sum([p[0] * k for k, p in enumerate(ps) if p]))
-175 13 print(n, r, len(ps), len(cs), len(ws), ps[:3], ps[-2:], cs[-1:], ws[-1:])
-202 14 print(
-205 16 len(set(ps)) == len(ps),
-207 14 print(
-208 16 len(set(ps)) == len(ps),
-209 14 print(
-216 18 print(list(itertools.permutations("abc")), len(list(itertools.permutations(range(7)))))
-l 224 228
-l 229 230
-l 240 244
-l 245 246
-f 30 248 1 <module>
-252 4 import itertools
+84 8 for r in range(n + 2):
+91 9 ps = list(itertools.permutations(pool, r))
+l 101 105
+l 106 107
+112 10 cs = list(itertools.combinations(pool, r))
+l 121 125
+l 126 127
+132 11 ws = list(itertools.combinations_with_replacement(pool, min(r, 3)))
+l 143 147
+l 148 149
+154 12 print(ps == sorted(ps), sum([p[0] * k for k, p in enumerate(ps) if p]))
+174 13 print(n, r, len(ps), len(cs), len(ws), ps[:3], ps[-2:], cs[-1:], ws[-1:])
+201 14 print(
+204 16 len(set(ps)) == len(ps),
+206 14 print(
+207 16 len(set(ps)) == len(ps),
+208 14 print(
+215 18 print(list(itertools.permutations("abc")), len(list(itertools.permutations(range(7)))))
+l 223 227
+l 228 229
+l 239 243
+l 244 245
+f 30 247 1 <module>
+251 4 import itertools

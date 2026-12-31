@@ -294,40 +294,40 @@ f 89 132 41 look
 f 136 172 51 read
 175 63 def renew(d: Data, rounds: int) -> None:
 193 64 for r in range(rounds):
-213 65 kept: list[Node] = []
-214 66 for i, node in enumerate(d.nodes):
-223 67 if (i + r) % 5 != 0:
-224 68 kept.append(node)
-228 69 at = r % 7
-229 70 for k in range(12):
-233 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
-239 72 d.nodes = kept
-240 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
-264 74 d.groups = [kept[i::4] for i in range(4)]
-273 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
-282 76 d.round = r
-289 65 kept: list[Node] = []
-290 66 for i, node in enumerate(d.nodes):
-299 67 if (i + r) % 5 != 0:
-300 68 kept.append(node)
-304 69 at = r % 7
-305 70 for k in range(12):
-309 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
-315 72 d.nodes = kept
-316 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
-341 74 d.groups = [kept[i::4] for i in range(4)]
-351 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
-361 76 d.round = r
-f 176 365 63 renew
-368 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
-378 29 DATA = Data()
-381 30 WRONG: list[str] = []
-383 31 STOP = threading.Event()
-388 79 t = threading.Thread(target=read, args=(DATA,))
-397 80 t.start()
-398 81 renew(DATA, 300)
-399 82 STOP.set()
-400 83 t.join()
-402 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
-f 369 415 1 <module>
-419 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
+212 65 kept: list[Node] = []
+213 66 for i, node in enumerate(d.nodes):
+222 67 if (i + r) % 5 != 0:
+223 68 kept.append(node)
+227 69 at = r % 7
+228 70 for k in range(12):
+232 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
+238 72 d.nodes = kept
+239 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
+263 74 d.groups = [kept[i::4] for i in range(4)]
+272 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
+281 76 d.round = r
+288 65 kept: list[Node] = []
+289 66 for i, node in enumerate(d.nodes):
+298 67 if (i + r) % 5 != 0:
+299 68 kept.append(node)
+303 69 at = r % 7
+304 70 for k in range(12):
+308 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
+314 72 d.nodes = kept
+315 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
+340 74 d.groups = [kept[i::4] for i in range(4)]
+350 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
+360 76 d.round = r
+f 176 364 63 renew
+367 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
+377 29 DATA = Data()
+380 30 WRONG: list[str] = []
+382 31 STOP = threading.Event()
+387 79 t = threading.Thread(target=read, args=(DATA,))
+396 80 t.start()
+397 81 renew(DATA, 300)
+398 82 STOP.set()
+399 83 t.join()
+401 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
+f 368 414 1 <module>
+418 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them

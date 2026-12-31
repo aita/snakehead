@@ -2,7 +2,7 @@ snakehead-interface 1
 module type_checking_reads (type_checking_reads.py)
 imports math string
 def root() -> float: may raise NameError, ValueError, OverflowError, RecursionError; noalloc
-def is_template(o: Template | int) -> bool: may raise NameError, RecursionError; noalloc
+def is_template(o: Template | int) -> bool: may raise NameError; noalloc
 def half() -> float: may raise NameError, RecursionError; noalloc
 def make(s: str) -> Template: may raise NameError, RecursionError; may allocate; escapes s
 def cond(b: bool) -> float: may raise NameError, RecursionError; noalloc

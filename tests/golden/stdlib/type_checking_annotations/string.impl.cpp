@@ -49,17 +49,16 @@ SNK_SMALL void Template::init_(str template_)
 // CPython's ValueError for the invalid placeholder whose (empty) match starts at i.
 void Template::_invalid(Int i)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines, (Int) colno, (str) value_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines, (str) value_1);
 
     list<str> lines = this->template_.slice(0, i).splitlines(true);  SNK_KEEP(lines);
-    Int colno;  SNK_KEEP(colno);
+    Int colno;
     std::int64_t lineno;
     if (py::len(lines) == 0) {
-        colno = 1;  SNK_KEEP(colno);
+        colno = 1;
         lineno = 1;
     } else {
-        colno = i - py::len(str("").join(lines.slice(0, -1)));  SNK_KEEP(colno);
+        colno = i - py::len(str("").join(lines.slice(0, -1)));
         lineno = py::len(lines).value();
     }
             SNK_DROP(i, lines);
@@ -88,7 +87,7 @@ std::tuple<str, str, Int> Template::_match(Int i)
     if (c == "$") {
         return {"escaped", "", i.value() + 1};
     }
-    std::int64_t k;  SNK_ROOTS_IN(py::ctx(), i, t, c);
+    std::int64_t k;  SNK_ROOTS_IN(py::ctx(), i, t);
     if (string::_is_id_start(c)) {
         k = i.value() + 1;
         while (k < n && string::_is_id_cont(t[k])) {
@@ -200,7 +199,7 @@ bool Template::is_valid()
 
     Int i = 0;
     std::int64_t n = py::len(this->template_).value();
-            SNK_ROOTS_IN(py::ctx(), this, i, (Int) j, (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), this, (Int) j, (py::shadow::ErasedWide) held);
     while (i < py::small(n)) {
         Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
@@ -211,7 +210,7 @@ bool Template::is_valid()
         if (kind == "invalid") {
             return false;
         }
-        i = k;  SNK_KEEP(i);
+        i = k;
     }
     return true;
 }
@@ -225,7 +224,7 @@ list<str> Template::get_identifiers()
     list<str> ids;
     Int i = 0;
     std::int64_t n = py::len(this->template_).value();
-            SNK_ROOTS_IN(py::ctx(), this, ids, i, (Int) j, (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), this, ids, (Int) j, (py::shadow::ErasedWide) held);
     while (i < py::small(n)) {
         Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
@@ -236,7 +235,7 @@ list<str> Template::get_identifiers()
         if ((kind == "named" || kind == "braced") && !ids.contains(name)) {
             ids.append(name);
         }
-        i = k;  SNK_KEEP(i);
+        i = k;
     }
     return ids;
 }

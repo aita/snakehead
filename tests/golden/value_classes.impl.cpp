@@ -237,13 +237,13 @@ Vec far_(const Ray& r, Int n)
     SNK_DEF_RECURSIVE("far", 134, Vec);
 
     // L135: return r.at(1.0) if n == 0 else far(Ray(r.at(1.0), r.dir), n - 1)
-    Vec value_1 = py::unset<Vec>();  SNK_ROOTS(n, value_1, (Vec) far_1);
+    Vec value_1;  SNK_ROOTS(n, (Vec) far_1);
     if (n == 0) {
-        value_1 = r.at(1.0);  SNK_KEEP(value_1);
+        value_1 = r.at(1.0);
     } else {
         Vec far_1 = value_classes::far_(Ray{r.at(1.0), r.dir}, n - 1);
                 SNK_KEEP(far_1); SNK_CHECK_GC(135);
-        value_1 = far_1;  SNK_KEEP(value_1);
+        value_1 = far_1;
     }
     return value_1;
 }
@@ -310,7 +310,7 @@ void lists()
                     (Iterator<std::pair<P, P>>*) generator_1, (P) q, (Iterator<P>*) generator_2,
                     (P) big, (list<P>) ws, (dict<str, P>) d, (Optional<P>) g, (P) tmp_1,
                     (Int) snk_u, (list<Int>) comp_2, (const P&) w, (Int) sum_of_comp,
-                    (const P&) p_3, (list<Int>) comp_4, (Int) elt, (fn<Int(P)>) snk_u_1,
+                    (list<Int>) comp_4, (Int) elt, (fn<Int(P)>) snk_u_1,
                     (Iterator<Int>*) generator_3, (list<Int>) m, (list<P>) comp_5, (P) p_4,
                     (fn<bool(P)>) snk_u_2, (Iterator<P>*) generator_4, (list<P>) n);
     for (std::int64_t i_2 = 0; i_2 < 9; ) {  SNK_GC_POLL(155);
@@ -410,7 +410,7 @@ void lists()
             }
         }
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (const P& p_3 : ys) {  SNK_KEEP(p_3); SNK_POLL(187);
+        for (const P& p_3 : ys) {  SNK_POLL(187);
             sum_of_comp += p_3.x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
         py::print(comp_3, sum_of_comp);  SNK_CHECK_GC(187);
@@ -563,12 +563,11 @@ void main()
     SNK_DEF("main", 242, void);
     SNK_ROOTS((Body*) body, (Optional<Vec>) print_arg1, (list<Vec>) print_arg2, (str) value_1,
             (str) value_2, (str) print_text1, (Vec) unit_1, (Big) b, (list<Big>) kept,
-            (Int) sum_of_comp, (const Big&) k, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (list<Money>) print_arg2_2, (str) _str_1, (str) tmp_1,
-            (str) print_arg6, (str) _str_2, (str) tmp_2, (str) print_arg7, (str) print_text1_2,
-            (Bare) s, (str) tmp_3, (list<list<Vec>>) comp, (list<Vec>) comp_2,
-            (list<list<Vec>>) grid, (Vec) item_3, (list<Vec>) row, (const Vec&) p,
-            (dict<str, Vec>) names, (Vec) item_5);
+            (Int) sum_of_comp, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (list<Money>) print_arg2_2, (str) _str_1, (str) tmp_1, (str) print_arg6, (str) _str_2,
+            (str) tmp_2, (str) print_arg7, (str) print_text1_2, (Bare) s, (str) tmp_3,
+            (list<list<Vec>>) comp, (list<Vec>) comp_2, (list<list<Vec>>) grid, (Vec) item_3,
+            (list<Vec>) row, (const Vec&) p, (dict<str, Vec>) names, (Vec) item_5);
 
     Body* body = py::init_rooted(py::make<Body>(), value_classes::ORIGIN);
             SNK_KEEP(body); SNK_CHECK_GC(243);
@@ -624,7 +623,7 @@ void main()
     }
     // L256: print(b.n, b.on, sum(k.n for k in kept), kept[10].n)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (const Big& k : kept) {  SNK_KEEP(k); SNK_POLL(256);
+    for (const Big& k : kept) {  SNK_POLL(256);
         sum_of_comp += k.n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     py::print(b.n, b.on, sum_of_comp, kept.unchecked(10).n);  SNK_DROP(kept); SNK_CHECK_GC(256);

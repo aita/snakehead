@@ -192,12 +192,12 @@ template <class T> SNK_SMALL Optional<T> maybe(str text, fn<T(str)> f)
     SNK_DEF("maybe", 43, Optional<T>);
 
     // L44: return None if f is None else f(text)
-    Optional<T> value_1 = py::unset<Optional<T>>();  SNK_ROOTS(text, f, value_1, (T) result_1);
+    Optional<T> value_1 = py::unset<Optional<T>>();  SNK_ROOTS(f, (T) result_1);
     if (f == none) {
-        value_1 = py::none_of<T>();  SNK_KEEP(value_1);
+        value_1 = py::none_of<T>();
     } else {
         T result_1 = f(text);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
-        value_1 = py::some_of<T>(result_1);  SNK_KEEP(value_1);
+        value_1 = py::some_of<T>(result_1);
     }
     return value_1;
 }

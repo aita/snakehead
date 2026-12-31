@@ -43,7 +43,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(v, k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(v, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -126,8 +126,7 @@ void written(::snk::mmap::mmap* m, Int n)
             (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
             (list<bool>) comp_2, (::snk::snakehead_memoryview::memoryview*) self_1,
-            (list<Int>) comp_3, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (bytes) tmp_1);
+            (list<Int>) comp_3, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (bytes) tmp_1);
 
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* whole =
@@ -179,13 +178,12 @@ void written(::snk::mmap::mmap* m, Int n)
             ::snk::snakehead_memoryview::memoryview* self_1 = _part_2;  SNK_KEEP(self_1);
             list<Int> comp_3;  SNK_KEEP(comp_3);
             py::ListNote comp_own_1 = comp_3.look();
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);

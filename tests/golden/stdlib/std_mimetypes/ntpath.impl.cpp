@@ -1664,8 +1664,7 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
 {
     SNK_LIB_FRAME(std::pair<str, str>);
 
-    str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot, (char32_t) code_1);
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot);
     std::int64_t start = py::max_of<Int>(name.rfind("/"), name.rfind("\\")).value() + 1;
     Int dot = name.rfind(".");  SNK_KEEP(dot);
     if (dot >= py::small(start)) {
@@ -1673,12 +1672,11 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
         while (py::small(i) < dot) {
             // L144: if name[i] != ".":
             //           return name[:dot], name[dot:]
-            char32_t code_1{};  SNK_KEEP(code_1);
+            char32_t code_1{};
             SNK_REQUIRE(name.code(i, code_1), 144);
             if (code_1 != U'.') {
                 return {name.slice(0, dot), name.slice(dot, py::len(name))};
             }
-                    SNK_DROP(code_1);
             i += 1;
         }
     }

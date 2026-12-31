@@ -254,14 +254,14 @@ l 769 773
 file textwrap.cppm ../../stdlib/textwrap.py
 file textwrap.impl.cpp ../../stdlib/textwrap.py
 50 335 def dedent(text: str) -> str:
-57 350 lines = text.split("\n")
-58 353 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
-68 354 l1 = min(non_blank_lines) if non_blank_lines else ""
-77 355 l2 = max(non_blank_lines) if non_blank_lines else ""
-86 356 margin = 0
-89 359 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
-102 360 margin += 1
-106 361 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
+56 350 lines = text.split("\n")
+57 353 non_blank_lines = [ln for ln in lines if ln and not ln.isspace()]
+67 354 l1 = min(non_blank_lines) if non_blank_lines else ""
+76 355 l2 = max(non_blank_lines) if non_blank_lines else ""
+85 356 margin = 0
+88 359 while margin < len(l1) and l1[margin] == l2[margin] and l1[margin] in " \t":
+101 360 margin += 1
+105 361 return "\n".join([ln[margin:] if not ln.isspace() else "" for ln in lines])
 file threads_thread.cppm threads_thread.py
 0 78 main()
 28 6 class Selfish(Thread):

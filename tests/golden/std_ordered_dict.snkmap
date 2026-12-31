@@ -136,75 +136,75 @@ l 1138 1139
 1159 661 def items(self) -> odict_items[K, V]:
 1161 663 return odict_items(self)
 1167 665 def update(self, iterable: Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None) -> None:
-1177 667 if iterable is not None:
-1181 668 for key, value in iterable:
-1187 669 self[key] = value
-1192 670 if _mapping is not None:
-1193 671 for key, value in _mapping.items():
-1200 672 self[key] = value
-1203 671 for key, value in _mapping.items():
-1209 674 def clear(self) -> None:
-1211 676 self._d.clear()
-1212 677 self._map.clear()
-1213 678 self._first = None
-1214 679 self._last = None
-1215 680 self._state += 1
-1223 682 def pop(self, key: K, /, *default: V) -> V:
-1227 688 if key not in self._d and default:
-1228 689 return default[0]
-1230 690 value = self._d.pop(key)
-1232 691 self._unlink(self._map.pop(key))
-1234 692 return value
-1238 694 def _taken(self, key: K, /) -> dict[int, V]:
-1242 697 if key not in self._d:
-1243 698 return {}
-1245 699 value = self._d.pop(key)
-1247 700 self._unlink(self._map.pop(key))
-1249 701 return {0: value}
-1256 703 def popitem(self, last: bool = True) -> tuple[K, V]:
-1260 708 link = self._last if last else self._first
-1262 709 if link is None:
-1264 710 raise KeyError("dictionary is empty")
-1266 711 self._unlink(link)
-1267 712 del self._map[link.key]
-1269 713 return (link.key, self._d.pop(link.key))
-1278 715 def move_to_end(self, key: K, last: bool = True) -> None:
-1283 720 link = self._map[key]
-1286 721 if link is (self._last if last else self._first):
-1288 722 return
-1290 723 self._unlink(link)
-1291 724 if last:
-1292 725 self._append(link)
-1293 726 return
-1295 727 first = self._first
-1296 728 link.prev = None
-1297 729 link.next = first
-1298 730 if first is None:
-1299 731 self._last = link
-1301 733 first.prev = link
-1303 734 self._first = link
-1304 735 self._state += 1
-1311 737 def setdefault(self, key: K, default: V) -> V:
-1315 742 if key not in self._d:
-1316 743 self[key] = default
-1319 744 return self._d[key]
-1326 746 def copy(self) -> "OrderedDict[K, V]":
-1331 748 return OrderedDict(_mapping=self._as_dict())
-1340 750 def __copy__(self) -> "OrderedDict[K, V]":
-1345 752 return self.copy()
-1350 754 def __eq__(self, other: object) -> bool:
-1359 757 return self._d == other._d and list(self) == list(other)
-l 1366 1370
-l 1371 1372
-l 1378 1382
-l 1383 1384
-1391 759 def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
-1396 760 d = self.copy()
-1397 761 d.update(_mapping=value)
-1398 762 return d
-1402 764 def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
-1406 765 self.update(_mapping=value)
-1407 766 return self
+1176 667 if iterable is not None:
+1180 668 for key, value in iterable:
+1186 669 self[key] = value
+1190 670 if _mapping is not None:
+1191 671 for key, value in _mapping.items():
+1198 672 self[key] = value
+1201 671 for key, value in _mapping.items():
+1207 674 def clear(self) -> None:
+1209 676 self._d.clear()
+1210 677 self._map.clear()
+1211 678 self._first = None
+1212 679 self._last = None
+1213 680 self._state += 1
+1221 682 def pop(self, key: K, /, *default: V) -> V:
+1225 688 if key not in self._d and default:
+1226 689 return default[0]
+1228 690 value = self._d.pop(key)
+1230 691 self._unlink(self._map.pop(key))
+1232 692 return value
+1236 694 def _taken(self, key: K, /) -> dict[int, V]:
+1240 697 if key not in self._d:
+1241 698 return {}
+1243 699 value = self._d.pop(key)
+1245 700 self._unlink(self._map.pop(key))
+1247 701 return {0: value}
+1254 703 def popitem(self, last: bool = True) -> tuple[K, V]:
+1258 708 link = self._last if last else self._first
+1260 709 if link is None:
+1262 710 raise KeyError("dictionary is empty")
+1264 711 self._unlink(link)
+1265 712 del self._map[link.key]
+1267 713 return (link.key, self._d.pop(link.key))
+1276 715 def move_to_end(self, key: K, last: bool = True) -> None:
+1281 720 link = self._map[key]
+1284 721 if link is (self._last if last else self._first):
+1286 722 return
+1288 723 self._unlink(link)
+1289 724 if last:
+1290 725 self._append(link)
+1291 726 return
+1293 727 first = self._first
+1294 728 link.prev = None
+1295 729 link.next = first
+1296 730 if first is None:
+1297 731 self._last = link
+1299 733 first.prev = link
+1301 734 self._first = link
+1302 735 self._state += 1
+1309 737 def setdefault(self, key: K, default: V) -> V:
+1313 742 if key not in self._d:
+1314 743 self[key] = default
+1317 744 return self._d[key]
+1324 746 def copy(self) -> "OrderedDict[K, V]":
+1329 748 return OrderedDict(_mapping=self._as_dict())
+1338 750 def __copy__(self) -> "OrderedDict[K, V]":
+1343 752 return self.copy()
+1348 754 def __eq__(self, other: object) -> bool:
+1357 757 return self._d == other._d and list(self) == list(other)
+l 1364 1368
+l 1369 1370
+l 1376 1380
+l 1381 1382
+1389 759 def __or__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+1394 760 d = self.copy()
+1395 761 d.update(_mapping=value)
+1396 762 return d
+1400 764 def __ior__(self, value: dict[K, V], /) -> "OrderedDict[K, V]":
+1404 765 self.update(_mapping=value)
+1405 766 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file std_ordered_dict.cppm std_ordered_dict.py
 56 33 class LRU:

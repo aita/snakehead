@@ -310,7 +310,7 @@ void walk(list<str> bad)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(bad, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Node*) n,
+            SNK_ROOTS(bad, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Node*) n,
                     (threads_walks::of_list*) of_list_2, (threads_walks::of_values*) of_values_2,
                     (threads_walks::of_items*) of_items_2, (threads_walks::of_list*) of_list_1,
                     (threads_walks::of_values*) of_values_1, (threads_walks::of_items*) of_items_1);
@@ -420,8 +420,8 @@ Int compare()
     SNK_DEF("compare", 100, Int);
 
     Int found = 0;
-            SNK_ROOTS(found, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (Int) _from_1,
-                    (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1, (list<Key*>) xs);
+            SNK_ROOTS(found, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1, (list<Key*>) xs);
     // L102: t = Thread(target=shorten)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_walks::shorten, false);
             SNK_KEEP(_call0_1); SNK_GC();
@@ -439,12 +439,12 @@ Int compare()
     //           found += xs.count(Key(198, xs))
     //           if xs.index(Key(197, xs)) == 197:
     //               found += 1
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = py::load_own_global(threads_walks::ROUNDS);  SNK_KEEP(_to_1);
+    Int _from_1 = Int(0);
+    Int _to_1 = py::load_own_global(threads_walks::ROUNDS);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

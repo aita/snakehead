@@ -95,10 +95,9 @@ void write(Int rounds)
             (dict<Int, std::pair<Int, Int>>) pairs, (dict<str, double>) comp_10, (str) counted80_37,
             (py::shadow::ErasedWide) held_2, (dict<str, double>) floats,
             (dict<std::pair<Int, Int>, Int>) comp_11, (std::pair<Int, Int>) p,
-            (dict<std::pair<Int, Int>, Int>) by_pair, (Random*) r, (Int) k_from_1, (Int) k_to_1,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (dict<str, Node*>) comp_12,
-            (Int) count93_48, (str) counted93_48, (py::shadow::ErasedWide) held_3,
-            (list<str>) comp_13, (py::shadow::ErasedWide) held_4);
+            (dict<std::pair<Int, Int>, Int>) by_pair, (Random*) r, (py::RangeLoop<true>) k_range_1,
+            (Int) k_big_1, (dict<str, Node*>) comp_12, (Int) count93_48, (str) counted93_48,
+            (py::shadow::ErasedWide) held_3, (list<str>) comp_13, (py::shadow::ErasedWide) held_4);
 
     py::stack<Random> random_obj;  SNK_KEEP(random_obj);
     list<Int> comp = py::range_list(0, 60, 1);  SNK_KEEP(comp); SNK_GC();
@@ -200,13 +199,12 @@ void write(Int rounds)
     //          if k % 50 == 0:
     //              nodes = {n: Node(i + k) for i, n in enumerate(names)}
     //              names = [text(i) for i in range(60)]
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = rounds;  SNK_KEEP(k_to_1); SNK_DROP(rounds);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1); SNK_GC();

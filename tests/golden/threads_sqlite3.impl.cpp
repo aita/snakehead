@@ -116,8 +116,7 @@ void churn(Int rounds)
     std::int64_t n_b_1 = 0;
     bool n_cut_1 = false;
     py::range_bounds(n_from_1, n_to_1, 1, n_a_1, n_b_1, nullptr, &n_cut_1);
-            SNK_ROOTS(n_from_1, n_to_1, (py::RangeLoop<true>) n_range_1, (Int) n_big_1,
-                    (str) tmp_1);
+            SNK_ROOTS((py::RangeLoop<true>) n_range_1, (Int) n_big_1, (str) tmp_1);
     if (n_cut_1) {
         py::RangeLoop<true> n_range_1 = py::RangeLoop<true>(n_from_1, n_to_1, 1);
                 SNK_KEEP(n_range_1); SNK_GC();

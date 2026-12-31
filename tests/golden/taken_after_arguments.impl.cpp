@@ -156,7 +156,7 @@ SNK_SMALL Int tr(Int n, Int x)
 // L27: def bad() -> int:
 Int bad()
 {
-    SNK_DEF("bad", 27, Int);
+    SNK_DEF_LEAF("bad", 27, Int);
 
     // L28: raise ValueError("no default")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no default"))), 28);

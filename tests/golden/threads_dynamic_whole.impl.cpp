@@ -187,8 +187,8 @@ void look(::snk::threading::Event* done, list<list<Int>> torn)
     SNK_ROOTS(done, torn, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (list<Int>) value_1, (Int) tmp_4,
             (Int) tmp_5, (Int) tmp_6, (list<Int>) part_display, (Int) tmp_7, (list<Int>) sizes,
             (list<Int>) comp_2, (Int) n, (Int) elt, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-            (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-            (py::shadow::ErasedWide) held, (Any) read);
+            (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (py::shadow::ErasedWide) held,
+            (Any) read);
 
     while (!done->is_set()) {  SNK_GC_POLL(50);
         // L51: sizes = [len(list(ONES)), len(ONES[:]), len(ONES + []), len(ONES * 1), sum(ONES),
@@ -277,8 +277,7 @@ void look(::snk::threading::Event* done, list<list<Int>> torn)
                 static constexpr py::dyn::FuncInfo info{"look.<locals>.<lambda>", ps, 1};
                 return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });
-                SNK_KEEP(tmp_15); SNK_DROP(sizes, comp_2, part_display, value_1); SNK_CHECK(54);
+                });  SNK_DROP(sizes, comp_2, part_display, value_1); SNK_CHECK(54);
         {
             auto held = list<Any>{tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15};
                     SNK_KEEP(held);
@@ -287,7 +286,7 @@ void look(::snk::threading::Event* done, list<list<Int>> torn)
                         SNK_CHECK(55);
             }
         }
-                SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_8, tmp_9);
+                SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_8, tmp_9);
     }
 }
 

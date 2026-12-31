@@ -98,8 +98,8 @@ void main()
             type_aliases::add(std::pair<double, double>{1.0, 2.0},
             std::pair<double, double>{0.5, 0.25});  SNK_CHECK(63);
             SNK_ROOTS((dict<std::pair<Int, Int>, Int>) g, (Int) item_1, (str) show_1,
-                    (list<Box<Int>*>) bs, (Int) sum_of_comp, (Box<Int>*) b, (Ship*) item_2,
-                    (Optional<Int>) o, (Optional<Int>) u, (Ship*) w);
+                    (list<Box<Int>*>) bs, (Int) sum_of_comp, (Ship*) item_2, (Optional<Int>) o,
+                    (Optional<Int>) u, (Ship*) w);
     py::print(add_1);  SNK_GC();
     // L64: print(length([(1.0, -1.0), (2.0, 0.5)]))
     double length_1 = type_aliases::length(
@@ -127,7 +127,7 @@ void main()
             SNK_KEEP(bs);
     // L71: print(sum(b.item for b in bs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Box<Int>* b : bs) {  SNK_KEEP(b); SNK_POLL(71);
+    for (Box<Int>* b : bs) {  SNK_POLL(71);
         sum_of_comp += b->item;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(bs);

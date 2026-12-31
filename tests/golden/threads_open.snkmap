@@ -414,85 +414,85 @@ f 85 151 45 whole
 228 88 wrong("the two lists")
 f 156 232 63 own_places
 237 91 def lengths(d: Data) -> None:
-242 93 GO.wait()
-244 94 for r in range(ROUNDS * 2):
-247 95 if r % 8 == 0:
-248 96 for k in range(200):
-249 97 d.own.append(-k)
-250 98 d.reals.append(-1.0)
-252 99 del d.own[SIZE:]
-253 100 while len(d.reals) > SIZE:
-254 101 d.reals.pop()
-257 102 total = 0
-258 103 for _ in range(10):
-261 104 for y in range(8):
-264 105 for x in range(SIZE):
-266 106 total += d.rows[y][x]
-276 107 if total != 10 * SIZE * 28:
-277 108 wrong("the rows")
-279 109 if r % 16 == 5:
-280 110 row = d.rows.pop()
-281 111 d.rows.append([7] * SIZE)
-284 112 if row[0] != 7:
-287 113 wrong("a row")
-292 114 for i in range(SIZE):
-294 115 d.names[i] = d.names[(i + 1) % SIZE] if r % 2 else str(r)
-304 116 text = ""
-305 117 for i in range(SIZE):
-307 118 text = d.names[i]
-311 119 if not text:
-312 120 wrong("a name")
-f 238 317 91 lengths
-320 136 def alone(d: Data) -> int:
-324 137 xs = d.left
-325 138 total = 0
-326 139 for r in range(400):
-334 140 for i in range(len(xs)):
-348 141 total += xs[i]
-363 142 if r % 50 == 0:
-364 143 xs.append(r)
-366 144 if r % 50 == 25:
-367 145 xs.pop()
-369 146 if r % 100 == 99:
-370 147 xs.reverse()
-374 148 for x in xs:
-376 149 total += x
-377 150 if len(xs) < 300:
-378 151 xs.append(x)
-381 152 return total + len(xs)
-f 321 382 136 alone
-385 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
-407 24 DATA = Data()
-410 25 WRONG: list[str] = []
-411 26 STOP = threading.Event()
-415 27 GO = threading.Barrier(5)
-426 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
-438 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-444 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
-450 125 threading.Thread(target=lengths, args=(DATA,))]
-456 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
-459 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-460 125 threading.Thread(target=lengths, args=(DATA,))]
-462 126 for t in threads:
-470 127 t.start()
-474 128 for t in threads[1:]:
-484 129 t.join()
-488 130 STOP.set()
-490 131 threads[0].join()
-495 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
-505 155 print(alone(DATA))
-508 158 for i in range(SIZE):
-513 159 DATA.rising[i] = 0
-517 160 if DATA.rising.count(0) != SIZE:
-518 161 wrong("a count")
-521 162 STOP.clear()
-523 163 GO = threading.Barrier(2)
-530 164 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,))]
-545 165 for t in threads:
-554 166 t.start()
-560 167 threads[1].join()
-563 168 STOP.set()
-565 169 threads[0].join()
-568 170 print(WRONG)
-f 386 569 1 <module>
-573 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
+241 93 GO.wait()
+243 94 for r in range(ROUNDS * 2):
+246 95 if r % 8 == 0:
+247 96 for k in range(200):
+248 97 d.own.append(-k)
+249 98 d.reals.append(-1.0)
+251 99 del d.own[SIZE:]
+252 100 while len(d.reals) > SIZE:
+253 101 d.reals.pop()
+256 102 total = 0
+257 103 for _ in range(10):
+260 104 for y in range(8):
+263 105 for x in range(SIZE):
+265 106 total += d.rows[y][x]
+275 107 if total != 10 * SIZE * 28:
+276 108 wrong("the rows")
+278 109 if r % 16 == 5:
+279 110 row = d.rows.pop()
+280 111 d.rows.append([7] * SIZE)
+283 112 if row[0] != 7:
+286 113 wrong("a row")
+291 114 for i in range(SIZE):
+293 115 d.names[i] = d.names[(i + 1) % SIZE] if r % 2 else str(r)
+303 116 text = ""
+304 117 for i in range(SIZE):
+306 118 text = d.names[i]
+310 119 if not text:
+311 120 wrong("a name")
+f 238 315 91 lengths
+318 136 def alone(d: Data) -> int:
+322 137 xs = d.left
+323 138 total = 0
+324 139 for r in range(400):
+331 140 for i in range(len(xs)):
+344 141 total += xs[i]
+359 142 if r % 50 == 0:
+360 143 xs.append(r)
+362 144 if r % 50 == 25:
+363 145 xs.pop()
+365 146 if r % 100 == 99:
+366 147 xs.reverse()
+370 148 for x in xs:
+372 149 total += x
+373 150 if len(xs) < 300:
+374 151 xs.append(x)
+377 152 return total + len(xs)
+f 319 378 136 alone
+381 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
+403 24 DATA = Data()
+406 25 WRONG: list[str] = []
+407 26 STOP = threading.Event()
+411 27 GO = threading.Barrier(5)
+422 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
+434 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
+440 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
+446 125 threading.Thread(target=lengths, args=(DATA,))]
+452 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
+455 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
+456 125 threading.Thread(target=lengths, args=(DATA,))]
+458 126 for t in threads:
+466 127 t.start()
+470 128 for t in threads[1:]:
+480 129 t.join()
+484 130 STOP.set()
+486 131 threads[0].join()
+491 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
+501 155 print(alone(DATA))
+504 158 for i in range(SIZE):
+509 159 DATA.rising[i] = 0
+513 160 if DATA.rising.count(0) != SIZE:
+514 161 wrong("a count")
+517 162 STOP.clear()
+519 163 GO = threading.Barrier(2)
+526 164 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,))]
+541 165 for t in threads:
+550 166 t.start()
+556 167 threads[1].join()
+559 168 STOP.set()
+561 169 threads[0].join()
+564 170 print(WRONG)
+f 382 565 1 <module>
+569 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and

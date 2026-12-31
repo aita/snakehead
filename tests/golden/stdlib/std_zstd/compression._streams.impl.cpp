@@ -111,15 +111,14 @@ SNK_SMALL void DecompressReader::init_(::snk::io::BinaryBase_* fp, Decoder* deco
 // At most size bytes (-1: any number, never 0) from the streams; none at the end of the last.
 bytes DecompressReader::more(Int size)
 {
-    SNK_LIB_DEF_RECURSIVE(bytes);
-    SNK_ROOTS(this, size, (bytes) raw, (bytes) data, (Optional<bytes>) following);
+    SNK_LIB_DEF_RECURSIVE(bytes);  SNK_ROOTS(this, size, (bytes) raw, (Optional<bytes>) following);
 
     if (this->_finished) {
         return py::bytes_literal<"">();
     }
     while (true) {  SNK_GC_POLL(98);
         bytes raw;  SNK_KEEP(raw);
-        bytes data;  SNK_KEEP(data);
+        bytes data;
         // L99: if self._decoder.ended():
         //          raw = self._decoder.unused_data()
         //          if not raw:
@@ -156,7 +155,7 @@ bytes DecompressReader::more(Int size)
             if (following == none) {
                 break;
             }
-            data = *following;  SNK_KEEP(data); SNK_DROP(following);
+            data = *following;  SNK_DROP(following);
         } else {
             raw = py::bytes_literal<"">();  SNK_KEEP(raw);
             // L112: if self._decoder.needs_input():
@@ -173,14 +172,13 @@ bytes DecompressReader::more(Int size)
                     SNK_RAISE(end_of_file_1, 115);
                 }
             }
-            data = this->_decoder->decompress(raw, size);  SNK_KEEP(data); SNK_CHECK(116);
+            data = this->_decoder->decompress(raw, size);  SNK_CHECK(116);
         }
                 SNK_DROP(raw);
         if (py::len(data) != 0) {
             this->_end += py::len(data);
             return data;
         }
-                SNK_DROP(data);
     }
             SNK_DROP(size);
     this->_finished = true;
@@ -233,8 +231,7 @@ SNK_SMALL bytes DecompressReader::_next(Int n)
 bytes DecompressReader::read(Int size)
 {
     SNK_LIB_DEF_RECURSIVE(bytes);
-    SNK_ROOTS(this, size, (Int) have, (list<bytes>) value_1, (bytes) _next_1, (list<bytes>) parts,
-            (bytes) more);
+    SNK_ROOTS(this, size, (Int) have, (list<bytes>) value_1, (bytes) _next_1, (list<bytes>) parts);
 
     if (size < -1) {
         // L148: raise ValueError("read length must be non-negative or -1")
@@ -258,17 +255,16 @@ bytes DecompressReader::read(Int size)
     this->_at = 0;
     while (size < 0 || have < size) {  SNK_GC_POLL(155);
         bytes more = this->more(size < 0 ? Int(-1)
-                : py::max_of<Int>(size - have, ::snk::io::DEFAULT_BUFFER_SIZE));
-                SNK_KEEP(more); SNK_CHECK(156);
+                : py::max_of<Int>(size - have, ::snk::io::DEFAULT_BUFFER_SIZE));  SNK_CHECK(156);
         if (py::len(more) == 0) {
             break;
         }
         if (0 <= size && size < have + py::len(more)) {
             this->_data = py::stored<bytes>(this, more);
-            more = _next(size - have);  SNK_KEEP(more);
+            more = _next(size - have);
         }
         parts.append(more);
-        have += py::len(more);  SNK_KEEP(have); SNK_DROP(more);
+        have += py::len(more);  SNK_KEEP(have);
     }
             SNK_DROP(size);
     return py::bytes_literal<"">().join(parts);
@@ -277,7 +273,7 @@ bytes DecompressReader::read(Int size)
 // L166: def read1(self, size: int) -> bytes:
 bytes DecompressReader::read1(Int size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, size);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (size == 0) {
         return py::bytes_literal<"">();
@@ -862,8 +858,7 @@ SNK_SMALL ::snk::io::BinaryBase_* underlying(
         str mode)
 {
     SNK_LIB_FRAME(::snk::io::BinaryBase_*);
-    SNK_ROOTS_IN(py::ctx(), file, mode, (::snk::io::FileIO*) raw,
-            (::snk::io::BinaryBase_*) value_1);
+    SNK_ROOTS_IN(py::ctx(), file, mode, (::snk::io::FileIO*) raw);
 
     if (file.index() == 1) {
         return *std::get_if<1>(&file);
@@ -879,11 +874,11 @@ SNK_SMALL ::snk::io::BinaryBase_* underlying(
     if (mode.contains("r")) {
         ::snk::io::BufferedReader* bufferedreader_1 =
                 py::init(py::make<::snk::io::BufferedReader>(), raw, 131072);  SNK_CHECK(29);
-        value_1 = static_cast<::snk::io::BinaryBase_*>(bufferedreader_1);  SNK_KEEP(value_1);
+        value_1 = static_cast<::snk::io::BinaryBase_*>(bufferedreader_1);
     } else {
         ::snk::io::BufferedWriter* bufferedwriter_1 =
                 py::init(py::make<::snk::io::BufferedWriter>(), raw, 131072);  SNK_CHECK(29);
-        value_1 = static_cast<::snk::io::BinaryBase_*>(bufferedwriter_1);  SNK_KEEP(value_1);
+        value_1 = static_cast<::snk::io::BinaryBase_*>(bufferedwriter_1);
     }
     return value_1;
 }

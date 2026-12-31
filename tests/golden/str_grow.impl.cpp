@@ -40,7 +40,7 @@ SNK_SMALL str keep(str s)
 // L21: def fail(s: str) -> str:
 str fail(str s)
 {
-    SNK_DEF("fail", 21, str);
+    SNK_DEF_LEAF("fail", 21, str);
 
     str_grow::kept.append(s);
     if (py::len(s) > 0) {
@@ -150,7 +150,7 @@ void calls()
         s = py::own::append(s, s_room, fail_1);  SNK_KEEP(s); SNK_GC();
     } SNK_EXCEPT(ValueError) {
         s = py::own::append(s, s_room, "3");  SNK_KEEP(s); SNK_GC();
-    } SNK_END_TRY
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(py::own::share(s, s_room), str_grow::kept);  SNK_CHECK_GC(80);
     s = py::own::append(s, s_room, "4");  SNK_KEEP(s); SNK_GC();
     SNK_TRY {
@@ -160,7 +160,7 @@ void calls()
         s = fail_2;  SNK_KEEP(s);
     } SNK_EXCEPT(ValueError) {
         s = py::own::append(s, s_room, "5");  SNK_KEEP(s); SNK_GC();
-    } SNK_END_TRY
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(py::own::share(s, s_room), str_grow::kept);  SNK_DROP(s); SNK_CHECK_GC(86);
 }
 
@@ -173,21 +173,18 @@ str final(Int n)
     str result = {};
     bool returning = false;
     s_room = 0;
-    str s = "f";
-            SNK_ROOTS(n, result, s, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+    str s = "f";  SNK_ROOTS(n, result, s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     SNK_TRY {
         // L92: for i in range(n):
         //          s += str(i)
         //          if i == 3:
         //              return s
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = n;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();
@@ -240,7 +237,7 @@ str grow_param(str s, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

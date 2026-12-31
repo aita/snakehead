@@ -29,8 +29,8 @@ constexpr const char* snk_file_ = "std_permutations_all.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Int>) comp, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (Int) n_2, (list<tuple_of<Int>>) comp_2, (tuple_of<Int>) elt, (Int) r_1,
+    SNK_ROOTS((list<Int>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) n_2,
+            (list<tuple_of<Int>>) comp_2, (tuple_of<Int>) elt, (Int) r_1,
             (Iterator<tuple_of<Int>>*) generator_1, (list<tuple_of<Int>>) comp_3,
             (tuple_of<Int>) elt_2, (Iterator<tuple_of<Int>>*) generator_2,
             (list<tuple_of<Int>>) comp_4, (tuple_of<Int>) elt_3, (Iterator<Int>*) iterable_2,
@@ -56,14 +56,13 @@ void snk_h_top()
             std_permutations_all::snk_h_set_n = true;
             list<Int> comp;  SNK_KEEP(comp);
             // L7: [i * i for i in range(n)]
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            Int i_from_1 = Int(0);
             Int n_1 = std_permutations_all::n;
-            Int i_to_1 = n_1;  SNK_KEEP(i_to_1);
+            Int i_to_1 = n_1;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);

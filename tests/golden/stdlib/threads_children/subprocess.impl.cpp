@@ -1874,13 +1874,13 @@ void Pipes_::close_childs()
 {
     SNK_LIB_FRAME(void);
 
-    list<Int> ends = py::load(this->pipes);  SNK_ROOTS_IN(py::ctx(), this, ends, (Int) fd);
+    list<Int> ends = py::load(this->pipes);  SNK_ROOTS_IN(py::ctx(), this, ends);
     py::store(this, this->pipes, py::stored<list<Int>>(this, list<Int>()));
     if (py::load(this->devnull) != -1) {
         ends.append(py::load(this->devnull));
         py::store(this, this->devnull, py::stored<Int>(this, -1));
     }
-    for (Int fd : ends) {  SNK_KEEP(fd);
+    for (Int fd : ends) {
         subprocess::_close(fd);  SNK_CHECK(366);
     }
 }
@@ -1889,13 +1889,13 @@ void Pipes_::close_childs()
 // There is no child: every end that no file has.
 void Pipes_::close()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) fd);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     close_childs();  SNK_CHECK(370);
     {
         auto held = list<Int>{py::load(this->p2cwrite), py::load(this->c2pread),
                 py::load(this->errread)};  SNK_KEEP(held);
-        for (Int fd : held) {  SNK_KEEP(fd);
+        for (Int fd : held) {
             if (fd != -1) {
                 subprocess::_close(fd);  SNK_CHECK(373);
             }
@@ -2309,7 +2309,7 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
             SNK_ROOTS_IN(py::ctx(), this, input, timeout, out_, err,
                     (::snk::io::TextIOBase*) value_1, (::snk::io::TextIOBase*) value_2,
                     (::snk::io::TextIOBase*) value_3, (::snk::io::TextIOBase*) value_4,
-                    (::snk::io::TextIOBase*) value_5, (bytes) value_6);
+                    (::snk::io::TextIOBase*) value_5);
     // L896: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
@@ -2373,15 +2373,15 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
     } else {
         // L912: data = b"" if input is None else input.encode(self.encoding, self.errors)  #
         //         snakehead: ignore[cpython-may-diff]
-        bytes value_6;  SNK_KEEP(value_6);
+        bytes value_6;
         if (input == none) {
-            value_6 = py::bytes_literal<"">();  SNK_KEEP(value_6);
+            value_6 = py::bytes_literal<"">();
         } else {
             bytes tmp_1 = py::encode_named(*input, py::load(this->encoding),
                     py::load(this->errors));  SNK_CHECK(912);
-            value_6 = tmp_1;  SNK_KEEP(value_6);
+            value_6 = tmp_1;
         }
-        bytes data = value_6;  SNK_DROP(value_6);
+        bytes data = value_6;
         _exchange(data, timeout);  SNK_CHECK(913);
         // L914: out = self._text(self._outs)
         str _text_1 = _text(py::load(this->_outs));  SNK_CHECK(914);
@@ -2475,11 +2475,11 @@ SNK_SMALL void _close(Int fd)
 // What a pipe has now, once it is known to have something, or its end.
 bytes _part(Int fd)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, (Int) r);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd);
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, fd, Int(65536),
-            Int(0)));  SNK_KEEP(r); SNK_DROP(fd); SNK_CHECK(382);
+            Int(0)));  SNK_DROP(fd); SNK_CHECK(382);
     if (r < 0) {
         // L384: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(384);

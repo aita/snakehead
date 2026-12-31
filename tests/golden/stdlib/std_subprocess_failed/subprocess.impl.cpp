@@ -2295,7 +2295,7 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
 
     Optional<str> out_ = Optional<str>{py::nothing};
     Optional<str> err = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, input, timeout, out_, err, (bytes) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, input, timeout, out_, err);
     // L896: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
@@ -2354,14 +2354,14 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
     } else {
         // L912: data = b"" if input is None else input.encode(self.encoding, self.errors)  #
         //         snakehead: ignore[cpython-may-diff]
-        bytes value_1;  SNK_KEEP(value_1);
+        bytes value_1;
         if (input == none) {
-            value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+            value_1 = py::bytes_literal<"">();
         } else {
             bytes tmp_1 = py::encode_named(*input, this->encoding, this->errors);  SNK_CHECK(912);
-            value_1 = tmp_1;  SNK_KEEP(value_1);
+            value_1 = tmp_1;
         }
-        bytes data = value_1;  SNK_DROP(value_1);
+        bytes data = value_1;
         _exchange(data, timeout);  SNK_CHECK(913);
         // L914: out = self._text(self._outs)
         str _text_1 = _text(this->_outs);  SNK_CHECK(914);
@@ -2453,11 +2453,11 @@ SNK_SMALL void _close(Int fd)
 // What a pipe has now, once it is known to have something, or its end.
 bytes _part(Int fd)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, (Int) r);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd);
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, fd, Int(65536),
-            Int(0)));  SNK_KEEP(r); SNK_DROP(fd); SNK_CHECK(382);
+            Int(0)));  SNK_DROP(fd); SNK_CHECK(382);
     if (r < 0) {
         // L384: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(384);
@@ -2703,9 +2703,9 @@ std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*> run(
         Optional<Int> process_group)
 {
     SNK_LIB_FRAME(std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*>);
-    SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
-            startupinfo, creationflags, pass_fds, input, timeout, encoding, errors, umask,
-            process_group, (_snk_class_Popen_str*) _snk_class_popen_str_1,
+    SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env, pass_fds,
+            input, timeout, encoding, errors, umask, process_group,
+            (_snk_class_Popen_str*) _snk_class_popen_str_1,
             (_snk_class_Popen_bytes*) _snk_class_popen_bytes_1);
 
     if (input != none) {
@@ -2731,8 +2731,7 @@ std::variant<CompletedProcess<bytes>*, CompletedProcess<str>*> run(
         stderr_ = std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<1>,
                 PIPE};  SNK_KEEP(stderr_);
     }
-    subprocess::_checked(stdout_, startupinfo, creationflags);
-            SNK_DROP(creationflags, startupinfo); SNK_CHECK(1108);
+    subprocess::_checked(stdout_, startupinfo, creationflags);  SNK_CHECK(1108);
     // L1109: if _text_mode(encoding, errors, text, universal_newlines):
     //            if isinstance(input, bytes):
     //                raise TypeError("input is bytes, and the files are of text")

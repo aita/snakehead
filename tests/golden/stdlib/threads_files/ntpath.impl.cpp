@@ -1937,7 +1937,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     SNK_LIB_FRAME(str);
     SNK_ROOTS_IN(py::ctx(), path, (py::shadow::ErasedWide) held, (str) prefix, (list<str>) kept,
-            (list<str>) tmp_1, (str) part, (str) item_1);
+            (list<str>) tmp_1);
 
     auto held =
             ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -1958,7 +1958,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
     //                   continue
     //           kept.append(part)
     list<str> tmp_1 = tail.split("\\");  SNK_KEEP(tmp_1); SNK_CHECK(294);
-    for (str part : tmp_1) {  SNK_KEEP(part);
+    for (str part : tmp_1) {
         if (py::len(part) == 0 || part == ".") {
             continue;
         }
@@ -1968,12 +1968,11 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
             //           continue
             if (py::len(kept) != 0) {
                 str item_1{};
-                SNK_REQUIRE(kept.item_asked(kept_own_1, -1, item_1), 298);  SNK_KEEP(item_1);
+                SNK_REQUIRE(kept.item_asked(kept_own_1, -1, item_1), 298);
                 if (item_1 != "..") {
                     kept.pop(py::Asked{kept_own_1});  SNK_CHECK(299);
                     continue;
                 }
-                        SNK_DROP(item_1);
             }
             if (py::len(root) != 0) {
                 continue;

@@ -250,9 +250,8 @@ void main()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }();
-            SNK_ROOTS(words, digits, starts, stops, (str) w, (Int) flags_1, (str) d, (Int) k_from_1,
-                    (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) snk_u_5,
-                    (Int) snk_u_6);
+            SNK_ROOTS(words, digits, starts, stops, (str) w, (Int) flags_1, (str) d,
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) snk_u_5, (Int) snk_u_6);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
         py::print(py::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(),
                 w.casefold());  SNK_CHECK(68);
@@ -285,13 +284,12 @@ void main()
     py::print(py::repr(" ­ ​󰀀͸﷐ é ✓ 字"));  SNK_GC();
     // L77: for k in range(len(starts)):
     //          print(starts[k], block(starts[k], stops[k]))
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = py::len(starts);  SNK_KEEP(k_to_1);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = py::len(starts);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1); SNK_GC();

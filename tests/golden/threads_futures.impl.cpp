@@ -46,7 +46,7 @@ list<str> job(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -82,7 +82,7 @@ SNK_SMALL str small(Int n)
 // L21: def fails(n: int) -> int:
 Int fails(Int n)
 {
-    SNK_DEF("fails", 21, Int);  SNK_ROOTS(n, (str) value_1);
+    SNK_DEF("fails", 21, Int);  SNK_ROOTS((str) value_1);
 
     if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
         // L23: raise ValueError(f"no {n}")

@@ -288,78 +288,78 @@ f 69 93 41 __init__
 98 55 self.odd += 2
 102 63 def write(sign: int, rounds: int) -> None:
 119 64 for i in range(rounds):
-134 65 n = sign * i
-136 66 b = BODIES[i % 8]
-141 67 b.pos = Vec(float(n), -float(n))
-148 68 b.vel = Vec(b.pos.x, float(sign))
-153 69 b.far = Three(float(n), float(n) + 1.0, float(n) + 2.0)
-161 70 b.first = (n, -n)
-163 71 b.named = (str(n), n)
-166 72 b.four = Four(n, n + 1, n + 2, n + 3)
-167 73 b.either = None if i % 5 == 0 else (n, n)
-171 74 b.mixed = str(n) if i % 2 == 0 else n
-180 75 b.big = (10**30 + n, -(10**30) - n)
-190 76 b.turn()
-197 65 n = sign * i
-199 66 b = BODIES[i % 8]
-205 67 b.pos = Vec(float(n), -float(n))
-213 68 b.vel = Vec(b.pos.x, float(sign))
-218 69 b.far = Three(float(n), float(n) + 1.0, float(n) + 2.0)
-226 70 b.first = (n, -n)
-229 71 b.named = (str(n), n)
-232 72 b.four = Four(n, n + 1, n + 2, n + 3)
-233 73 b.either = None if i % 5 == 0 else (n, n)
-237 74 b.mixed = str(n) if i % 2 == 0 else n
-248 75 b.big = (10**30 + n, -(10**30) - n)
-258 76 b.turn()
-f 103 262 63 write
-265 79 def read() -> None:
-272 80 while not STOP.is_set():
-273 81 for b in BODIES:
-276 82 p = b.pos
-277 83 if p.x != -p.y:
-278 84 WRONG.append("pos")
-280 85 t = b.far
-281 86 if t.y != t.x + 1.0 or t.z != t.x + 2.0:
-283 87 WRONG.append("far")
-285 88 k, m = b.first
-287 89 if k != -m:
-288 90 WRONG.append("first")
-290 91 s, v = b.named
-294 92 if s != str(v):
-296 93 WRONG.append("named")
-298 94 f = b.four
-299 95 if f.b != f.a + 1 or f.c != f.a + 2 or f.d != f.a + 3:
-300 96 WRONG.append("four")
-302 97 e = b.either
-303 98 if e is not None and e[0] != e[1]:
-304 99 WRONG.append("either")
-307 100 x = b.mixed
-310 101 if isinstance(x, str) and x != str(int(x)):
-314 102 WRONG.append("mixed")
-319 103 g, h = b.big
-321 104 if g != -h:
-322 105 WRONG.append("big")
-f 266 327 79 read
-330 108 def main() -> None:
-334 109 readers = [threading.Thread(target=read) for _ in range(2)]
-354 110 writers = [threading.Thread(target=write, args=(sign, 6000)) for sign in (1, -1)]
-369 111 for t in readers + writers:
-373 112 t.start()
-376 113 for t in writers:
-378 114 t.join()
-381 115 STOP.set()
-382 116 for t in readers:
-384 117 t.join()
-387 118 write(1, 16)   # (one thread again)
-389 119 last = BODIES[7]
-392 120 print(last.pos.x, last.far.z, last.first, last.named, last.four, last.either, last.mixed, last.big, last.vel.y)
-398 121 print(sorted(set(WRONG)))
-f 331 401 108 main
-404 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever
-410 58 BODIES = [Body() for _ in range(8)]
-424 59 WRONG: list[str] = []
-425 60 STOP = threading.Event()
-429 124 main()
-f 405 430 1 <module>
-434 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever
+132 65 n = sign * i
+134 66 b = BODIES[i % 8]
+139 67 b.pos = Vec(float(n), -float(n))
+146 68 b.vel = Vec(b.pos.x, float(sign))
+151 69 b.far = Three(float(n), float(n) + 1.0, float(n) + 2.0)
+159 70 b.first = (n, -n)
+161 71 b.named = (str(n), n)
+164 72 b.four = Four(n, n + 1, n + 2, n + 3)
+165 73 b.either = None if i % 5 == 0 else (n, n)
+169 74 b.mixed = str(n) if i % 2 == 0 else n
+177 75 b.big = (10**30 + n, -(10**30) - n)
+187 76 b.turn()
+194 65 n = sign * i
+196 66 b = BODIES[i % 8]
+202 67 b.pos = Vec(float(n), -float(n))
+210 68 b.vel = Vec(b.pos.x, float(sign))
+215 69 b.far = Three(float(n), float(n) + 1.0, float(n) + 2.0)
+223 70 b.first = (n, -n)
+226 71 b.named = (str(n), n)
+229 72 b.four = Four(n, n + 1, n + 2, n + 3)
+230 73 b.either = None if i % 5 == 0 else (n, n)
+234 74 b.mixed = str(n) if i % 2 == 0 else n
+242 75 b.big = (10**30 + n, -(10**30) - n)
+252 76 b.turn()
+f 103 256 63 write
+259 79 def read() -> None:
+266 80 while not STOP.is_set():
+267 81 for b in BODIES:
+270 82 p = b.pos
+271 83 if p.x != -p.y:
+272 84 WRONG.append("pos")
+274 85 t = b.far
+275 86 if t.y != t.x + 1.0 or t.z != t.x + 2.0:
+277 87 WRONG.append("far")
+279 88 k, m = b.first
+281 89 if k != -m:
+282 90 WRONG.append("first")
+284 91 s, v = b.named
+288 92 if s != str(v):
+290 93 WRONG.append("named")
+292 94 f = b.four
+293 95 if f.b != f.a + 1 or f.c != f.a + 2 or f.d != f.a + 3:
+294 96 WRONG.append("four")
+296 97 e = b.either
+297 98 if e is not None and e[0] != e[1]:
+298 99 WRONG.append("either")
+301 100 x = b.mixed
+304 101 if isinstance(x, str) and x != str(int(x)):
+308 102 WRONG.append("mixed")
+313 103 g, h = b.big
+315 104 if g != -h:
+316 105 WRONG.append("big")
+f 260 321 79 read
+324 108 def main() -> None:
+328 109 readers = [threading.Thread(target=read) for _ in range(2)]
+348 110 writers = [threading.Thread(target=write, args=(sign, 6000)) for sign in (1, -1)]
+363 111 for t in readers + writers:
+367 112 t.start()
+370 113 for t in writers:
+372 114 t.join()
+375 115 STOP.set()
+376 116 for t in readers:
+378 117 t.join()
+381 118 write(1, 16)   # (one thread again)
+383 119 last = BODIES[7]
+386 120 print(last.pos.x, last.far.z, last.first, last.named, last.four, last.either, last.mixed, last.big, last.vel.y)
+392 121 print(sorted(set(WRONG)))
+f 325 395 108 main
+398 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever
+404 58 BODIES = [Body() for _ in range(8)]
+418 59 WRONG: list[str] = []
+419 60 STOP = threading.Event()
+423 124 main()
+f 399 424 1 <module>
+428 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever

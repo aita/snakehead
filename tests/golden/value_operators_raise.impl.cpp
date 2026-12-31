@@ -30,7 +30,7 @@ SNK_SMALL void V::init_(Int x)
 // L9: def __add__(self, o: int) -> int:
 Int V::operator+(Int o)
 {
-    SNK_DEF("__add__", 9, Int);
+    SNK_DEF_LEAF("__add__", 9, Int);
 
     if (o > 1) {
         // L11: raise ValueError("too much")
@@ -55,7 +55,7 @@ V* V::operator-(Int o)
 // L24: def __add__(self, o: int) -> int:
 Int F::operator+(Int o) const
 {
-    SNK_DEF("__add__", 24, Int);
+    SNK_DEF_LEAF("__add__", 24, Int);
 
     const F self = *this;
     if (o > 1) {
@@ -68,7 +68,7 @@ Int F::operator+(Int o) const
 // L29: def __sub__(self, o: int) -> "F":
 F F::operator-(Int o) const
 {
-    SNK_DEF("__sub__", 29, F);
+    SNK_DEF_LEAF("__sub__", 29, F);
 
     const F self = *this;
     if (o > 1) {
@@ -115,8 +115,8 @@ void own(V* v)
     list<str> seen;
             SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (V*) w, (V*) _sub_1,
                     (str) tmp_4, (V*) _sub_2, (str) tmp_5, (V*) _sub_3, (V*) _sub_4, (str) tmp_6,
-                    (str) tmp_7, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (str) tmp_8, (Int) _add_3, (Int) add_1, (str) tmp_9);
+                    (str) tmp_7, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_8,
+                    (Int) _add_3, (Int) add_1, (str) tmp_9);
     SNK_TRY {
         v->operator+(2);  SNK_CHECK(43);
         seen.append("after a statement");
@@ -185,14 +185,13 @@ void own(V* v)
     SNK_TRY {
         // L77: for i in range(v + 2):
         //          seen.append("a round")
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int i_from_1 = Int(0);
         Int _add_2 = v->operator+(2);  SNK_CHECK(77);
-        Int i_to_1 = _add_2;  SNK_KEEP(i_to_1);
+        Int i_to_1 = _add_2;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();
@@ -236,7 +235,7 @@ void frozen(const F& v)
 
     list<str> seen;
             SNK_ROOTS(v, seen, (str) tmp_1, (str) tmp_2, (str) tmp_3, (F) w, (str) tmp_4,
-                    (str) tmp_5, (F) _sub_4, (str) tmp_6, (str) tmp_7, (Int) i_from_1, (Int) i_to_1,
+                    (str) tmp_5, (F) _sub_4, (str) tmp_6, (str) tmp_7,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_8, (Int) _add_3,
                     (Int) add_1, (str) tmp_9);
     SNK_TRY {
@@ -307,14 +306,13 @@ void frozen(const F& v)
     SNK_TRY {
         // L126: for i in range(v + 2):
         //           seen.append("a round")
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int i_from_1 = Int(0);
         Int _add_2 = v.operator+(2);  SNK_CHECK(126);
-        Int i_to_1 = _add_2;  SNK_KEEP(i_to_1);
+        Int i_to_1 = _add_2;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();

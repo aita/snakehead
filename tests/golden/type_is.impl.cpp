@@ -285,7 +285,7 @@ str of_big(std::variant<V, W*> x)
 
     // L128: return str(x.n) if big(x) else "w"
     bool part_said = type_is::big(x);
-    bool part_is = x.index() == 0;  SNK_ROOTS(x, (str) value_1, (str) tmp_1);
+    bool part_is = x.index() == 0;  SNK_ROOTS(x, (str) tmp_1);
     if (part_said && !part_is) {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("big() gave True for a value that is not of its TypeIs[V]"))), 128);
@@ -294,12 +294,12 @@ str of_big(std::variant<V, W*> x)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("big() gave False for a value of its TypeIs[V]"))), 128);
     }
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (part_is) {
         str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = "w";  SNK_KEEP(value_1);
+        value_1 = "w";
     }
     return value_1;
 }

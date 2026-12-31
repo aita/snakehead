@@ -24,7 +24,7 @@ following:
 - A file is named as it was built, and a statement of several lines shows its first.
 - Frames of library code are left out.
 - A program that is shipped without its `.snkmap` file beside it prints the frames without their source
-  lines.
+  lines. So does one with the `.snkmap` of another build, or a damaged one, beside it.
 - On the register VM a program that ends in `if __name__ == "__main__": main()` has no `<module>` frame
   above `main`.
 

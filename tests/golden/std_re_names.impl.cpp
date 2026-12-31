@@ -31,16 +31,16 @@ str shown(list<Any> xs)
 
     // L10: return " ".join(x if isinstance(x, str) else "None" if x is None else "tuple" for x in
     //         xs)
-    list<str> comp;  SNK_ROOTS(xs, comp, (Any) x, (str) value_1);
+    list<str> comp;  SNK_ROOTS(xs, comp, (Any) x);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (py::any_is_str(x)) {
             str tmp_1 = py::unbox_str(x, nullptr);  SNK_CHECK(10);
-            value_1 = tmp_1;  SNK_KEEP(value_1);
+            value_1 = tmp_1;
         } else {
-            value_1 = x.is_none() ? str("None") : str("tuple");  SNK_KEEP(value_1);
+            value_1 = x.is_none() ? str("None") : str("tuple");
         }
-        comp.append(value_1);  SNK_DROP(value_1);
+        comp.append(value_1);
     }
             SNK_DROP(xs);
     return str(" ").join(comp);

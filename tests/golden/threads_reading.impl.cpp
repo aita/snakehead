@@ -139,7 +139,7 @@ void main()
                     (::snk::io::BufferedReader*) tmp_2, (::snk::io::BufferedReader*) f_1,
                     (list<Pieces*>) comp, (list<Pieces*>) some, (Pieces*) p, (Pieces*) p_item_1,
                     (Pieces*) p_item_2, (list<bytes>) pieces, (Pieces*) p_item_3, (Int) snk_u,
-                    (list<str>) comp_2, (bytes) b, (list<str>) comp_3, (Int) i_from_1, (Int) i_to_1,
+                    (list<str>) comp_2, (bytes) b, (list<str>) comp_3,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (::snk::io::BufferedRandom*) tmp_6, (::snk::io::BufferedRandom*) g,
                     (list<Appends*>) comp_4, (list<Appends*>) writers, (Appends*) a,
@@ -230,13 +230,12 @@ void main()
         comp_2.sort(false);  SNK_GC();
         list<str> comp_3;  SNK_KEEP(comp_3);
         py::ListNote comp_own_1_2 = comp_3.look();
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = py::len(data);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 10, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 10);
                     SNK_KEEP(i_range_1); SNK_GC();
@@ -389,8 +388,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) w_value,
-            (Int) i_value_from_1, (Int) i_value_to_1, (py::RangeLoop<true>) i_value_range_1,
-            (Int) i_value_big_1, (Int) tmp_2, (Int) i_2, (Int) tmp_4, (Int) i_4);
+            (py::RangeLoop<true>) i_value_range_1, (Int) i_value_big_1, (Int) tmp_2, (Int) i_2,
+            (Int) tmp_4, (Int) i_4);
 
     ::snk::io::snk_h_init();  SNK_GC();
     ::snk::os::snk_h_init();  SNK_CHECK(6);
@@ -431,13 +430,13 @@ void snk_h_top()
                 py::stored_global<::snk::io::BufferedWriter*>(w_value));
         // L15: for i in range(LINES):
         //          w.write(f"{i} {'x' * (i % 70)}\n".encode())
-        Int i_value_from_1 = Int(0);  SNK_KEEP(i_value_from_1);
-        Int i_value_to_1 = py::load_global(threads_reading::LINES);  SNK_KEEP(i_value_to_1);
+        Int i_value_from_1 = Int(0);
+        Int i_value_to_1 = py::load_global(threads_reading::LINES);
         std::int64_t i_value_a_1 = 0;
         std::int64_t i_value_b_1 = 0;
         bool i_value_cut_1 = false;
         py::range_bounds(i_value_from_1, i_value_to_1, 1, i_value_a_1, i_value_b_1, nullptr,
-                &i_value_cut_1);  SNK_KEEP(i_value_from_1, i_value_to_1);
+                &i_value_cut_1);
         if (i_value_cut_1) {
             py::RangeLoop<true> i_value_range_1 =
                     py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);

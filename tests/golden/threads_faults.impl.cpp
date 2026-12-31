@@ -31,7 +31,7 @@ void refuse(Int k)
     SNK_DEF("refuse", 9, void);
 
     Int big = py::lshift(Int(1), py::small(70 + static_cast<std::int64_t>(k.low_bits() & 1ULL)));
-            SNK_ROOTS(k, big, (list<Int>) tmp_1);
+            SNK_ROOTS(big, (list<Int>) tmp_1);
     if (k == 0) {
         py::load_global(threads_faults::LIST).insert(big, 1);  SNK_CHECK_GC(12);
     } else if (k == 1) {

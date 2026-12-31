@@ -13,4 +13,4 @@ def _snk_product_mixed_3[A, B, C](a: Iterator[A], b: Iterator[B], c: Iterator[C]
 def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]: generator; noalloc; escapes a, b, c
 def _snk_product_mixed_4[A, B, C, D](a: Iterator[A], b: Iterator[B], c: Iterator[C], d: Iterator[D]) -> Iterator[tuple[A, B, C, D]]: may raise OverflowError, IndexError, ValueError; may allocate
 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]: generator; noalloc; escapes a, b, c, d
-cpp-interface 7767e909baa8dd30af1adb0c7a367785
+cpp-interface 9f18fe75a85c39648296cdc41f28399b

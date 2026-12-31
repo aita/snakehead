@@ -282,7 +282,7 @@ template <class K, class T> void Chain<K, T>::each(fn<void(K, T)> f)
 // L92: def first(self) -> K:
 template <class K, class T> K Chain<K, T>::first()
 {
-    SNK_DEF("first", 92, K);
+    SNK_DEF_LEAF("first", 92, K);
 
     if (this->head == none) {
         // L94: raise LookupError("an empty Chain")
@@ -399,7 +399,7 @@ template <class T> void snk_u_ChainZd9001<T>::each(fn<void(Number, T)> f)
 // L92: def first(self) -> K:
 template <class T> Number snk_u_ChainZd9001<T>::first()
 {
-    SNK_DEF("first", 92, Number);
+    SNK_DEF_LEAF("first", 92, Number);
 
     if (this->head == none) {
         // L94: raise LookupError("an empty Chain")
@@ -486,7 +486,7 @@ template <class T> Optional<T> snk_u_ChainZd9006<T>::put(const Point& key, T val
         n = n->next;
     }
     snk_u_NodeZd9008<T>* new_ = py::init(py::make<snk_u_NodeZd9008<T>>(), key, value);
-            SNK_ROOTS(this, n, new_);
+            SNK_ROOTS(this, new_);
     if (this->head == none) {
         this->head = new_;
     } else {
@@ -516,7 +516,7 @@ template <class T> void snk_u_ChainZd9006<T>::each(fn<void(Point, T)> f)
 // L92: def first(self) -> K:
 template <class T> Point snk_u_ChainZd9006<T>::first()
 {
-    SNK_DEF("first", 92, Point);
+    SNK_DEF_LEAF("first", 92, Point);
 
     if (this->head == none) {
         // L94: raise LookupError("an empty Chain")

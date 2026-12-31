@@ -280,14 +280,19 @@ void int_errors(Int a, Int zero)
     } SNK_EXCEPT(ValueError) {
         py::print("shift", x);  SNK_CHECK_GC(160);
     } SNK_END_TRY
+    bool missed = false;
     SNK_TRY {
         // L162: x = x % zero
+        SNK_MISSED(py::divides(zero), missed);  SNK_GC();
         Int mod_1{};
         SNK_REQUIRE(py::mod(x, zero, mod_1), 162);
         x = mod_1;  SNK_KEEP(x);
     } SNK_EXCEPT(ZeroDivisionError) {
-        x = x - 1;  SNK_KEEP(x);
+        missed = true;
     } SNK_END_GUARD  SNK_DROP(zero); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        x = x - 1;  SNK_KEEP(x);
+    }
     py::print(x);  SNK_CHECK_GC(165);
 }
 
@@ -369,7 +374,7 @@ Int moves(Int n)
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + n;
     Int b = 0;
     Int t = 0;
-    while (n > 0) {  SNK_GC_WITH(n, a, b, t); SNK_POLL(186);
+    while (n > 0) {  SNK_GC_WITH(n, a, t); SNK_POLL(186);
         b = a;
         a = Int();
         py::replace(a, py::own::add<1>(b * 3, n));

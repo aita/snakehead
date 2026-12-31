@@ -61,8 +61,8 @@ void main()
                     (py::shadow::ErasedWide) held_2, (str) last, (str) value_1,
                     (py::shadow::ErasedWide) held_3, (str) text_item_2, (::snk::re::Match<str>*) m,
                     (std::pair<Int, Int>) span_3, (tuple_of<Optional<str>>) groups_1,
-                    (Optional<Int>) snk_u_3, (list<std::pair<Int, Int>>) comp_3, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (Optional<Int>) snk_u_3, (list<std::pair<Int, Int>>) comp_3,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     list<str> shapes{"(?<={})", "(?<!{})", "(?={})", "(?!{})"};  SNK_KEEP(shapes); SNK_GC();
     list<str> texts{"", "a", "é", "abab", "xéaüb é\nab", "ba é.a"};  SNK_KEEP(texts);
     ::snk::re::Pattern<str>* p;
@@ -162,13 +162,13 @@ void main()
                                         SNK_KEEP(groups_1); SNK_CHECK(28);
                                 Optional<Int> snk_u_3 = m->lastindex;  SNK_KEEP(snk_u_3);
                                 list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
-                                Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-                                Int i_to_1 = p->groups + 1;  SNK_KEEP(i_to_1);
+                                Int i_from_1 = Int(0);
+                                Int i_to_1 = p->groups + 1;
                                 std::int64_t i_a_1 = 0;
                                 std::int64_t i_b_1 = 0;
                                 bool i_cut_1 = false;
                                 py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr,
-                                        &i_cut_1);  SNK_KEEP(i_from_1, i_to_1);
+                                        &i_cut_1);
                                 if (i_cut_1) {
                                     py::RangeLoop<true> i_range_1 =
                                             py::RangeLoop<true>(i_from_1, i_to_1, 1);

@@ -196,14 +196,13 @@ void renew(Data* d, Int rounds)
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_ROOTS(d, r_from_1, r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
-                    (list<Node*>) kept, (py::shadow::ErasedWide) held, (Node*) counted66_23,
+            SNK_ROOTS(d, (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (list<Node*>) kept,
+                    (py::shadow::ErasedWide) held, (Node*) counted66_23,
                     (py::shadow::ErasedWide) held_2, (Int) snk_u_1, (list<Node*>) comp,
-                    (Node*) counted73_94, (py::shadow::ErasedWide) held_3, (Node*) value_1,
-                    (Node*) value_2, (list<list<Node*>>) comp_2, (Node*) new_node_3, (Node*) item_1,
+                    (Node*) counted73_94, (py::shadow::ErasedWide) held_3,
+                    (list<list<Node*>>) comp_2, (Node*) new_node_3, (Node*) item_1,
                     (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (Int) snk_u,
-                    (py::shadow::ErasedWide) held_6, (Node*) value_3, (Node*) value_4,
-                    (Node*) new_node_7, (Node*) item_2);
+                    (py::shadow::ErasedWide) held_6, (Node*) new_node_7, (Node*) item_2);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
@@ -247,18 +246,18 @@ void renew(Data* d, Int rounds)
                 //         enumerate(kept)]
                 Node* value_1;
                 if (py::mod64(i_2.value(), 3) == 0) {
-                    value_1 = nullptr;  SNK_KEEP(value_1);
+                    value_1 = nullptr;
                 } else {
                     Node* value_2;
                     if (py::mod64(i_2.value(), 3) == 1) {
-                        value_2 = node_2;  SNK_KEEP(value_2);
+                        value_2 = node_2;
                     } else {
                         Node* new_node_2 = threads_republish::new_node(i_2);  SNK_CHECK(73);
-                        value_2 = new_node_2;  SNK_KEEP(value_2);
+                        value_2 = new_node_2;
                     }
-                    value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                    value_1 = value_2;
                 }
-                comp.append(value_1);  SNK_DROP(value_1);
+                comp.append(value_1);
             }
             py::store(d, d->maybe, py::stored<list<Node*>>(d, comp));  SNK_DROP(comp);
             list<list<Node*>> comp_2;  SNK_KEEP(comp_2);
@@ -324,18 +323,18 @@ void renew(Data* d, Int rounds)
                     //         in enumerate(kept)]
                     Node* value_3;
                     if (py::mod64(i_2.value(), 3) == 0) {
-                        value_3 = nullptr;  SNK_KEEP(value_3);
+                        value_3 = nullptr;
                     } else {
                         Node* value_4;
                         if (py::mod64(i_2.value(), 3) == 1) {
-                            value_4 = node_2;  SNK_KEEP(value_4);
+                            value_4 = node_2;
                         } else {
                             Node* new_node_6 = threads_republish::new_node(i_2);  SNK_CHECK(73);
-                            value_4 = new_node_6;  SNK_KEEP(value_4);
+                            value_4 = new_node_6;
                         }
-                        value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+                        value_3 = value_4;
                     }
-                    comp.append(value_3);  SNK_DROP(value_3);
+                    comp.append(value_3);
                 }
                 py::store(d, d->maybe, py::stored<list<Node*>>(d, comp));  SNK_DROP(comp);
                 list<list<Node*>> comp_2;  SNK_KEEP(comp_2);

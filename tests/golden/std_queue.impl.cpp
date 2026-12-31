@@ -30,7 +30,7 @@ void alone()
     SNK_ROOTS((py::stack<::snk::queue::Queue<Int>>) queue_obj, (::snk::queue::Queue<Int>*) q,
             (Int) qsize_1, (Int) attempt, (py::shadow::ErasedWide) held, (Int) attempt_item_1,
             (Int) get_1, (Int) get_nowait_1, (py::shadow::ErasedWide) held_2, (Int) attempt_item_2,
-            (Int) value_1, (str) tmp_1, (str) tmp_2);
+            (str) tmp_1, (str) tmp_2);
 
     py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_KEEP(queue_obj);
     ::snk::queue::Queue<Int>* q = py::init_rooted(queue_obj.make(), 2);
@@ -69,13 +69,13 @@ void alone()
             attempt = attempt_item_2;  SNK_KEEP(attempt); SNK_POLL(21);
             SNK_TRY {
                 // L23: print(q.get_nowait() if attempt == 0 else q.get(timeout=0.01))
-                Int value_1;  SNK_KEEP(value_1);
+                Int value_1;
                 if (attempt == 0) {
                     Int get_nowait_2 = q->get_nowait();  SNK_CHECK(23);
-                    value_1 = get_nowait_2;  SNK_KEEP(value_1);
+                    value_1 = get_nowait_2;
                 } else {
                     Int get_2 = q->get(true, Optional<double>{py::some, 0.01});  SNK_CHECK(23);
-                    value_1 = get_2;  SNK_KEEP(value_1);
+                    value_1 = get_2;
                 }
                 py::print(value_1);  SNK_CHECK(23);
             } SNK_EXCEPT(::snk::queue::Empty) {

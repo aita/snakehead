@@ -1404,7 +1404,7 @@ Any parse_key(Any src, Any pos)
 
     Any key_part = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, key_part, (Any) parse_key_part_1, (Any) key,
-                    (Optional<str>) char_, (Any) parse_key_part_2, (Int) tmp_3, (str) value_1);
+                    (Optional<str>) char_, (Any) parse_key_part_2, (str) value_1);
     // L423: pos, key_part = parse_key_part(src, pos)
     Any parse_key_part_1 = _parser::parse_key_part(src, pos);
             SNK_KEEP(parse_key_part_1); SNK_CHECK(423);
@@ -1444,7 +1444,7 @@ Any parse_key(Any src, Any pos)
         //           raise RecursionError(
         //               f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
         //           )
-        Int tmp_3 = py::dyn::len(key);  SNK_KEEP(tmp_3); SNK_CHECK(437);
+        Int tmp_3 = py::dyn::len(key);  SNK_CHECK(437);
         if (tmp_3 > _parser::MAX_KEY_PARTS) {
             // L438: raise RecursionError(
             //           f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
@@ -2015,7 +2015,7 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
     Any end_pos = py::dyn::unbound();
     Any result = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, literal, delim, end_pos, result,
-                    (Any) parse_basic_str_1, (Any) tmp_8, (Any) value_1, (Any) tmp_10);
+                    (Any) parse_basic_str_1, (Any) tmp_8, (Any) tmp_10);
     pos = py::dyn::iadd(pos, py::box(Int(3)));  SNK_KEEP(pos); SNK_CHECK(577);
     // L578: if src.startswith("\n", pos):
     //           pos += 1
@@ -2079,7 +2079,7 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
         return py::box(std::pair<Any, Any>{pos, tmp_8});
     }
     pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(603);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     if (!py::shadow::step_due()) {
         while (!quick_1) {
@@ -2107,11 +2107,10 @@ Any parse_multiline_str(Any src, Any pos, Any literal)
             break;
         }
     }
-            SNK_KEEP(value_1);
     if (!quick_1) {
         Any tmp_9 = py::dyn::mul(delim, py::box(Int(2)));  SNK_CHECK(604);
         Any tmp_10 = py::dyn::add(result, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(604);
-        value_1 = py::box(std::pair<Any, Any>{pos, tmp_10});  SNK_KEEP(value_1);
+        value_1 = py::box(std::pair<Any, Any>{pos, tmp_10});
     }
     return value_1;
 }

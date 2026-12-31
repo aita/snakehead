@@ -119,8 +119,7 @@ Int Scanner::place(Int pos)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, pos, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, pos, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -273,7 +272,7 @@ Any Scanner::number(std::int64_t start, str missing)
 {
     SNK_LIB_FRAME(Any);
 
-    str text = this->text;  SNK_ROOTS_IN(py::ctx(), this, missing, text, (str) digits);
+    str text = this->text;  SNK_ROOTS_IN(py::ctx(), this, missing, text);
     std::int64_t pos = py::re::byte_or_none(text, start) == 45
             ? py::fixed_add<std::int64_t>(start, static_cast<std::int64_t>(1)) : start;
     std::int64_t c = py::re::byte_or_none(text, pos);
@@ -342,14 +341,14 @@ Any Scanner::number(std::int64_t start, str missing)
     }
             SNK_DROP(text);
     this->end = pos;
-    str digits = slice(start, pos);  SNK_KEEP(digits);
+    str digits = slice(start, pos);
     if (real) {
         // L253: return float(digits)
         double tmp_5 = py::parse_float(digits);  SNK_CHECK(253);
         return py::box(tmp_5);
     }
     // L254: return int(digits)
-    Int tmp_6 = py::parse_int(digits);  SNK_DROP(digits); SNK_CHECK(254);
+    Int tmp_6 = py::parse_int(digits);  SNK_CHECK(254);
     return py::box(tmp_6);
 }
 
@@ -528,7 +527,7 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
 // The four hexadecimal digits after the u at pos, which are not the document's end.
 Int Scanner::hex4(std::int64_t pos)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, (Int) code, (Int) d);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, (Int) code);
 
     if (py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(5)) >= this->size) {
         // L349: raise ScanError("Invalid \\uXXXX escape", pos)
@@ -543,7 +542,7 @@ Int Scanner::hex4(std::int64_t pos)
     std::int64_t i_start_1 = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1));
     std::int64_t i_stop_1 = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(5));
     for (std::int64_t i = i_start_1; i < i_stop_1; i++) {
-        Int d = _scan::_hex_digit(py::re::byte_or_none(this->text, i));  SNK_KEEP(d);
+        Int d = _scan::_hex_digit(py::re::byte_or_none(this->text, i));
         if (d < 0) {
             // L354: raise ScanError("Invalid \\uXXXX escape", pos)
             SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos), 354);
@@ -839,8 +838,7 @@ bool _says(str text, std::int64_t pos, str word)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), text, word, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), text, word, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);

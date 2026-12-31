@@ -80,10 +80,12 @@ str snk_h_cached_small(Int how, Int n)
     str result_2;  SNK_ROOTS_IN(py::ctx(), n, result, key, result_2);
 
     if (py::load_global(threads_cache::snk_h_cache_small).contains(key)) {
+        bool missed = false;
         SNK_TRY {
             // L8: lru_cache(maxsize=8)
             str item_1{};
-            SNK_REQUIRE(py::load_global(threads_cache::snk_h_cache_small).item(key, item_1), 8);
+            SNK_MISSED(py::load_global(threads_cache::snk_h_cache_small).found(key, item_1),
+                    missed);
             result_2 = item_1;  SNK_KEEP(result_2);
 
             py::load_global(threads_cache::snk_h_cache_small).to_end(key);
@@ -94,7 +96,10 @@ str snk_h_cached_small(Int how, Int n)
             returning = true;
         } SNK_EXCEPT(KeyError) {
             returning = false;
+            missed = true;
         } SNK_END_GUARD  py::expect_none_left();
+        if (missed) {
+        }
         if (returning)
             return result;
     }
@@ -164,13 +169,13 @@ Int _decorated_every(Int n)
     SNK_DEF_RECURSIVE("every", 13, Int);
 
     // L15: return n if n < 2 else every(n - 1) + n
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) cached_every_1);
+    Int value_1;  SNK_ROOTS(n, (Int) cached_every_1);
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Int cached_every_1 = threads_cache::snk_h_cached_every(2, n - 1);
                 SNK_KEEP(cached_every_1); SNK_CHECK_GC(15);
-        value_1 = cached_every_1 + n;  SNK_KEEP(value_1);
+        value_1 = cached_every_1 + n;
     }
     return value_1;
 }
@@ -190,17 +195,22 @@ Int snk_h_cached_every(Int how, Int n)
     std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, result, key);
 
     if (py::load_global(threads_cache::snk_h_cache_every).contains(key)) {
+        bool missed = false;
         SNK_TRY {
             py::count_lookup(threads_cache::snk_h_hits_every);
 
             // L13: cache
             Int item_1{};
-            SNK_REQUIRE(py::load_global(threads_cache::snk_h_cache_every).item(key, item_1), 13);
+            SNK_MISSED(py::load_global(threads_cache::snk_h_cache_every).found(key, item_1),
+                    missed);
             result = item_1;  SNK_KEEP(result);
             returning = true;
         } SNK_EXCEPT(KeyError) {
             returning = false;
+            missed = true;
         } SNK_END_GUARD  py::expect_none_left();
+        if (missed) {
+        }
         if (returning)
             return result;
     }

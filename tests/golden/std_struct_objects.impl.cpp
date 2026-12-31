@@ -67,7 +67,7 @@ SNK_SMALL bool B::snk_u_ZuZubool_Zu()
 // L27: def __index__(self):
 Int Raises::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 27, Int);
+    SNK_DEF_LEAF("__index__", 27, Int);
 
     // L28: raise ValueError("no")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no"))), 28);

@@ -43,8 +43,8 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(buf, bad, lock, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Int) a, (Int) b, (Int) c, (Int) d, (std::tuple<Int, Int, Int, Int>) values_2,
+            SNK_ROOTS(buf, bad, lock, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Int) a,
+                    (Int) b, (Int) c, (Int) d, (std::tuple<Int, Int, Int, Int>) values_2,
                     (std::tuple<Int, Int, Int, Int>) values_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
@@ -157,7 +157,7 @@ void resizer(bytearray buf)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(buf, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(buf, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
