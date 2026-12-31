@@ -31,8 +31,23 @@ let share ~count weights =
       load.(!least) <- load.(!least) + weights.(i)) order;
   owner
 
+(* How many the memory has room for. A worker collects nothing (below), and comes to three quarters of what this process had when
+   it was forked: 2 GB each for a program of 140 MB of C++, on whose machine of 16 GB four of them left 3. So all of
+   them together may take six tenths of what is free. Where the system does not say (it is Linux that does), any number. *)
+let room () =
+  let said file name =
+    match In_channel.with_open_bin file In_channel.input_all with
+    | exception Sys_error _ -> None
+    | text -> List.find_map (fun l ->
+        if not (String.starts_with ~prefix:name l) then None
+        else List.find_map int_of_string_opt (String.split_on_char ' ' (String.map (fun c -> if c = '\t' then ' ' else c) l)))
+        (String.split_on_char '\n' text) in
+  match said "/proc/meminfo" "MemAvailable:", said "/proc/self/status" "VmRSS:" with
+  | Some free, Some mine when mine > 0 -> free * 6 / 10 / (mine * 3 / 4 + 1)
+  | _ -> max_int
+
 let start ~count (weights : int array) =
-  let count = min count (Array.length weights) in
+  let count = min (min count (Array.length weights)) (room ()) in
   if Sys.win32 || count < 2 || Array.fold_left ( + ) 0 weights < from then Alone
   else begin
     let owner = share ~count weights in

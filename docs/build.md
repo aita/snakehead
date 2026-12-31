@@ -525,7 +525,8 @@ The header form is the default ("The header form", above). Three changes came wi
 - **The longest compiles begin first** (`Jobs`: by the size of the source), as one begun last runs alone.
 - **The C++ of a large program is made by several processes** (`Driver.Workers`; more than 1 MB of Python,
   `SNAKEHEAD_WORKERS_FROM`; not on Windows, in the module form, with an import cycle or with `--timings`): after the analyses
-  Snakehead forks as many as there are jobs, and each lowers and prints some of the modules. The files are the same.
+  Snakehead forks as many as there are jobs, or fewer where the memory free would not hold them (Linux), and each lowers and
+  prints some of the modules. The files are the same.
   `--timings` records facts of the program that take long to write down for a large one: its total is not that of an
   ordinary build.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
