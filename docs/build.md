@@ -235,6 +235,9 @@ a host with a build of its own that includes a generated header needs the option
   code are one where nothing takes their address. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
+- **A large program's release build** (more than 8 MB of C++, `Build.is_large`) with clang has line tables alone for its debug
+  information (`-gline-tables-only`): an error's report reads nothing else, but a debugger shows no variables. The types and
+  variables were three quarters of the bitcode that the link reads ([design/build-speed.md](design/build-speed.md#a-large-program)).
 - **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
   build that may use every instruction of the processor NAME, in a directory of its own
   (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
@@ -511,6 +514,17 @@ The header form is the default ("The header form", above). Three changes came wi
   write the header's PDB, and an object of the cache would name another directory's.
 - **To clear the shared cache, delete its directory.** The next build makes what it needs; one already
   built stays up to date.
+- **A precompiled header of the program's own headers** (`Build.program_pch`; clang, the header form): where the units to
+  compile would read more than 10 MB of generated headers between them (`SNAKEHEAD_PROGRAM_PCH_FROM`), these are precompiled
+  first, going on from the runtime's, as `<program>-pch.pch`. Each source includes the headers of all the modules it reaches, so
+  a program of many modules had them parsed, and what they use of the templates instantiated, once for each. The objects are
+  the same with it, and no key holds it. Not for a program under a host, whose headers' macros other modules would see.
+- **The longest compiles begin first** (`Jobs`: by the size of the source), as one begun last runs alone.
+- **The C++ of a large program is made by several processes** (`Driver.Workers`; more than 1 MB of Python,
+  `SNAKEHEAD_WORKERS_FROM`; not on Windows, in the module form, with an import cycle or with `--timings`): after the analyses
+  Snakehead forks as many as there are jobs, and each lowers and prints some of the modules. The files are the same.
+  `--timings` records facts of the program that take long to write down for a large one: its total is not that of an
+  ordinary build.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
   units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
   `snakehead/class/class.hpp`, about 9,000 lines; one precompiled header of them (clang's `-include-pch`, MSVC's `/Yu`), cached by the
