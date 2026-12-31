@@ -1687,11 +1687,14 @@ let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   if operation && first > 0 && l > !cur_line && l > first && l <= last then begin
     (* an operation on a later line of its statement (a continuation line): its C++ gets that
        line in the source map, as CPython reports an error at the line of the failing operation
-       (SPEC.md 4.8); the operations after it on that line go with it *)
+       (SPEC.md 4.8). What it is part of has its own line again, when its tests are written after
+       this one's *)
+    let around = !cur_line in
     cur_line := l;
     let id = fresh_id () in
     Hashtbl.replace fx.m.stmt_locs id e.loc;
     let pre, c, k = lexpr_checked fx sx ?text e in
+    cur_line := around;
     (with_src id pre, C.Lined (id, c), k)
   end else lexpr_checked fx sx ?text e
 
