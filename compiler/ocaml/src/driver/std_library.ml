@@ -213,26 +213,30 @@ let path (t : Toolchain.t) ~key =
   Cache.mark_used dir;
   file
 
-(* The library that lies beside [shvm], as a release has it, if that VM takes it: the text of the key is in both *)
+(* SNAKEHEAD_LOAD_LOG=1 says why there is no library; which one is opened, shvm says itself (runtime/vm/std_so.cpp) *)
+let log why = match Sys.getenv_opt "SNAKEHEAD_LOAD_LOG" with
+  | None | Some ("" | "0") -> ()
+  | Some _ -> prerr_endline ("snakehead: the standard modules' bytecode is used, not their library: " ^ why)
+
+(* The library that lies beside [shvm], the file itself and not a link to it, as a release has it, if that VM takes it: the text of the key is in both *)
 let beside shvm =
+  let shvm = try Unix.realpath shvm with Unix.Unix_error _ -> shvm in
   let file = Filename.concat (Filename.dirname shvm) "libsnakehead_std.so" in
-  if not (Sys.file_exists file) then None
+  if not (Sys.file_exists file) then (log ("there is no " ^ file); None)
   else
     let text f = In_channel.with_open_bin f In_channel.input_all in
     let library = text file in
     match Str.search_forward (Str.regexp_string (key_mark ^ "\n")) library 0 with
-    | exception Not_found -> None
+    | exception Not_found -> log (file ^ " is not that library"); None
     | at ->
       let key = String.sub library at (String.index_from library at '\000' - at) in
       (match Str.search_forward (Str.regexp_string key) (text shvm) 0 with
        | _ when fits file -> Vmgen.Std_so.sources := sources (); Some file
-       | _ | exception Not_found -> None)
+       | _ -> log (file ^ " was made of other sources"); None
+       | exception Not_found -> log (file ^ " was not made for " ^ shvm); None)
 
-(* The library for the program just loaded, whose image then calls it, or None: the modules' bytecode is used. SNAKEHEAD_LOAD_LOG=1 says why *)
+(* The library for the program just loaded, whose image then calls it, or None: the modules' bytecode is used *)
 let find t ~key =
-  let log why = match Sys.getenv_opt "SNAKEHEAD_LOAD_LOG" with
-    | None | Some ("" | "0") -> ()
-    | Some _ -> prerr_endline ("snakehead: the standard modules' bytecode is used, not their library: " ^ why) in
   match path t ~key with
   | file when fits file -> Vmgen.Std_so.sources := sources (); Some file
   | file -> log (file ^ " was made of other sources"); None

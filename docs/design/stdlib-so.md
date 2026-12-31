@@ -51,7 +51,8 @@ python runtime/vm/build.py --ship --loading --std-key DIR/std_key.cpp -o VM
 strip --strip-debug DIR/libsnakehead_std.so                          # 0.7 MB; put it beside shvm
 ```
 
-All with one clang on one machine. The library needs nothing of the system but the C library.
+All with one clang on one machine. `SNAKEHEAD_LOAD_LOG=1` tells whether it is used: shvm names the library that it opened, and `snakehead run` says why it took the bytecode. A link to shvm is followed: the library lies beside the file itself.
+An image that calls the library has no bytecode for these modules and is an error on a VM without it. Only `run` makes such images (`build/bytecode/`), so those are not for another machine; `build --vm` and `--standalone` have all of the bytecode. The library needs nothing of the system but the C library.
 
 ## 4. What may differ, and what checks it
 

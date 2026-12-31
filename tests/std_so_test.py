@@ -9,6 +9,7 @@ same to the byte, and the output CPython's. (A program that vm_test knows to dif
 
 - tests/std_so/*.py, so too: errors in documents and patterns, depth, great values.
 - The sources: an image is not run with a library that was made of others (shvm says which module), and `snakehead run` takes the bytecode then.
+- What is carried to another machine: an image of `build --vm` and a bundle have all of their bytecode; and a VM behind a link.
 - An interrupt while the library runs ends the program as it does without it.
 
 The other tests of standard modules run on the library with SNAKEHEAD_VM_STD=image in the environment: re_test.py --vm, cpython_lib_test.py.
@@ -18,6 +19,7 @@ from __future__ import annotations
 import argparse
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -41,8 +43,8 @@ Program = tuple[str, str, str, list[str]]
 
 def programs() -> list[Program]:
     """corpus_test's (name, the file CPython runs, the file compiled, arguments) and those of a file each."""
-    own = [("std_so/" + p.stem, str(p.relative_to(ROOT)), str(p.relative_to(ROOT)), []) for p in sorted((ROOT / "tests" / "std_so").glob("*.py"))]
-    vm = [("vm/" + p.stem, str(p.relative_to(ROOT)), str(p.relative_to(ROOT)), []) for p in sorted((ROOT / "tests" / "vm" / "cases").glob("*.py"))]
+    own: list[Program] = [("std_so/" + p.stem, str(p.relative_to(ROOT)), str(p.relative_to(ROOT)), []) for p in sorted((ROOT / "tests" / "std_so").glob("*.py"))]
+    vm: list[Program] = [("vm/" + p.stem, str(p.relative_to(ROOT)), str(p.relative_to(ROOT)), []) for p in sorted((ROOT / "tests" / "vm" / "cases").glob("*.py"))]
     return own + vm + [p for p in PROGRAMS if "/hosts/" not in p[2]]
 
 
@@ -69,6 +71,8 @@ def compare(exe: Path, program: Program, out: Path) -> tuple[bool, str | None]:
         image = out / f"{name.replace('/', '_')}_{how}" / (src.stem + ".shbc")
         image.parent.mkdir(exist_ok=True)
         c = subprocess.run([str(exe), "build", "--vm", src.name, "-o", str(image)], capture_output=True, text=True, timeout=300, cwd=src.parent, env={**os.environ, "SNAKEHEAD_VM_STD": how})
+        if how == "image" and name.startswith("std_so/") and (c.returncode != 0 or MARK not in image.read_bytes()):
+            return True, f"it is there for the library, and does not call it: {c.stderr[-600:]}"
         if how == "image" and (c.returncode != 0 or MARK not in image.read_bytes()):
             return False, None
         if c.returncode != 0:
@@ -123,6 +127,40 @@ def other_sources(exe: Path, out: Path) -> list[str]:
     return failed
 
 
+def carried(exe: Path, out: Path) -> list[str]:
+    """What goes to another machine: an image of `build --vm` has all of its bytecode, and runs on a VM with no library beside it. One that calls
+    the library (`run`'s own) is an error there. A VM that is given is found through a link, and its library beside the file itself."""
+    failed = []
+    program = out / "carried.py"
+    program.write_text('import re\nprint(re.sub("b+", "x", "abbc"))\n')
+    shvm = ROOT / "build" / "vm" / "shvm"
+    alone, links = out / "alone", out / "links"
+    alone.mkdir()
+    links.mkdir()
+    shutil.copy(shvm, alone / "shvm")
+    env = {k: v for k, v in os.environ.items() if k != "SNAKEHEAD_VM_STD"}
+    for how, given in (("plain", env), ("calls", env | {"SNAKEHEAD_VM_STD": "image"})):
+        image = out / f"{how}.shbc"
+        subprocess.run([str(exe), "build", "--vm", str(program), "-o", str(image)], env=given, check=True, capture_output=True)
+        r = subprocess.run([str(alone / "shvm"), str(image)], capture_output=True, text=True)
+        if (MARK in image.read_bytes()) != (how == "calls") or ((r.returncode, r.stdout) != (0, "axc\n") if how == "plain" else r.returncode == 0 or r.stdout != "" or "libsnakehead_std.so" not in r.stderr):
+            failed.append(f"the image {how} on a VM alone: {r}")
+    bundle = subprocess.run([str(exe), "build", "--vm", "--standalone", "--shvm", str(shvm), str(program), "-o", str(alone / "app")], env=env, capture_output=True, text=True)
+    r = subprocess.run([str(alone / "app")], capture_output=True, text=True) if bundle.returncode == 0 else bundle
+    if (r.returncode, r.stdout) != (0, "axc\n"):
+        failed.append(f"a bundle: {r}")
+    (links / "shvm").symlink_to(alone / "shvm")
+    log = env | {"SNAKEHEAD_SHVM": str(links / "shvm"), "SNAKEHEAD_LOAD_LOG": "1"}
+    run = [str(exe), "run", str(program), "--build-dir", str(out / "linked")]
+    for there, said in ((False, "bytecode is used"), (True, f"library is used: {alone.resolve() / 'libsnakehead_std.so'}")):
+        if there:
+            shutil.copy((shvm.parent / "libsnakehead_std.so").resolve(), alone / "libsnakehead_std.so")
+        r = subprocess.run(run, env=log, capture_output=True, text=True)
+        if r.stdout != "axc\n" or said not in r.stderr:
+            failed.append(f"a VM behind a link, its library {'there' if there else 'not there'}: {r}")
+    return failed
+
+
 def interrupted(exe: Path, out: Path) -> list[str]:
     program = out / "forever.py"
     program.write_text(FOREVER)
@@ -155,7 +193,7 @@ def main() -> int:
     chosen = a.shard.of([p for p in programs() if not a.names or any(n in p[0] for n in a.names)])
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
-        failed = [] if a.names or a.shard.k != 1 else other_sources(exe, out) + interrupted(exe, out)
+        failed = [] if a.names or a.shard.k != 1 else other_sources(exe, out) + carried(exe, out) + interrupted(exe, out)
         for f in failed:
             print("FAIL", f)
         used = 0

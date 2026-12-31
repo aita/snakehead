@@ -14,21 +14,31 @@ for pattern, text in [(r"(a)(b)?(c)?(d)?(e)?", "abce"), (r"(?P<x>\d+)-(?P<y>\w+)
     show(re.search(pattern, text))
     show(re.match(pattern, text))
     show(re.fullmatch(pattern, text))
-    print(re.findall(pattern, text), [m.span() for m in re.finditer(pattern, text)], re.split(pattern, text), re.subn(pattern, "<\\g<0>>", text))
+    print(len(re.findall(pattern, text)), [m.span() for m in re.finditer(pattern, text)], re.split(pattern, text), re.subn(pattern, "<\\g<0>>", text))
+    for found in re.findall(pattern, text):
+        print(repr(found) if isinstance(found, str) else "groups")
+    for m in re.finditer(pattern, text):
+        show(m)
 p = re.compile(rb"(\d+)(?:,(\d+))?")
 b = p.search(b"\xff 12,34 5")
 assert b is not None
 print(b.groups(), b.span(2), p.findall(b"1 2,3"), p.sub(rb"[\1]", b"1 2,3"))
 q = re.compile("a*")
-print([q.search("baac", i, j).span() for i in range(5) for j in range(i, 5)])  # type: ignore[union-attr]
-kept = []
-for i in range(3000):
-    m = re.compile(f"({i % 40})(x)?").search(f"--{i % 40}--")
-    assert m is not None
-    kept.append(m)
-    if i % 1000 == 0:
-        re.purge()
-print(sum(k.start() for k in kept), len({k.group(1) for k in kept}))
+for i in range(5):
+    for j in range(i, 5):
+        show(q.search("baac", i, j))
+def many() -> None:
+    kept: list[re.Match[str]] = []
+    for i in range(3000):
+        m = re.compile(f"({i % 40})(x)?").search(f"--{i % 40}--")
+        assert m is not None
+        kept.append(m)
+        if i % 1000 == 0:
+            re.purge()
+    print(sum(k.start() for k in kept), len({k.group(1) for k in kept}))
+
+
+many()
 
 
 def upper(m: re.Match[str]) -> str:

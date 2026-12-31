@@ -7,6 +7,7 @@
 #include "std_so.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <unordered_map>
@@ -75,6 +76,8 @@ struct Library {
             sources = made;
         for (const Entry* e = entries; e->name != nullptr; e++)
             natives.emplace(e->name, e->fn);
+        if (const char* const log = std::getenv("SNAKEHEAD_LOAD_LOG"); log != nullptr && *log != '\0' && std::string_view(log) != "0")
+            snakehead::write_line(snakehead::Stream::err, "snakehead: the standard modules' library is used: " + file);
     }
 };
 
