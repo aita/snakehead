@@ -8,6 +8,10 @@ Marks: **[m]** measured, **[e]** estimated, **[l]** from literature. One machine
 the best of 3 runs of 12 iterations and move by 10-30%; instruction counts (callgrind, an inner iteration) are exact.
 0.4 as of 2026-12-25. The programs are those of are-we-fast-yet; the typed ones are copies in one module, the same algorithm.
 
+**The programs with hints here were rewritten, not only hinted**: the typed copies were made by hand for this page and are not kept. Since 2026-12-31 a benchmark's
+program with hints is the original and its hints, no more ([bench/ORIGINALS.md](../../bench/ORIGINALS.md)), and its figures are in
+[bench/README.md](../../bench/README.md); those below are of the older programs.
+
 ## 1. The gap, split
 
 Times, ms an iteration **[m]**. "typed" = the typed copy; "64-bit" = the typed copy

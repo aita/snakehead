@@ -11,6 +11,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import originals  # noqa: E402
 OUT = os.environ.get("BENCH_OUT", os.path.join(HERE, "build"))
 SNAKEHEAD = os.environ.get("SNAKEHEAD", os.path.join(HERE, "../../_build/default/compiler/ocaml/src/cli/main.exe"))
 CPYTHON = os.environ.get("CPYTHON", "python3.14")
@@ -59,6 +61,7 @@ def measure(core, commands):
 
 
 def main():
+    originals.check("bench/stdlib/")
     names = sys.argv[1:] or sorted(f[:-3] for f in os.listdir(HERE) if f[:2] in ("b_", "d_"))
     names = [n if n[1] == "_" else "b_" + n for n in names]
     jobs = [(n, m) for n in names for m in ("typed", "dynamic") if n[0] == "b" or m == "dynamic"]
