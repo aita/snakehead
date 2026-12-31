@@ -1,5 +1,4 @@
 # expect: ExceptionGroup: second (2 sub-exceptions)
-# expect-cpython: ExceptionGroup
 """The report of an uncaught exception group, with what it was raised while handling."""
 
 

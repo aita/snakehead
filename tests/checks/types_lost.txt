@@ -1,4 +1,4 @@
-42 programs lose every type
+46 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -28,6 +28,10 @@ vm_dynamic_bases_forms: a T made into an Any would be copied
 vm_dynamic_bases_new: the types of the arguments in a of _snk_make are not inferred: add a hint to it
 vm_dynamic_bases_new_calls: is never called
 vm_dynamic_bases_unions: isinstance() of a D with int: a class is expected
+vm_dynamic_below_int: the types of the arguments in a of _snk_make are not inferred: add a hint to it
+vm_dynamic_below_mixins: an Any value where only T was seen
+vm_dynamic_below_str: the types of the arguments in a of _snk_make are not inferred: add a hint to it
+vm_dynamic_below_values: the types of the arguments in a of _snk_make are not inferred: add a hint to it
 vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
 vm_dynamic_function_class_bases: super().a() of a method without hints is not supported yet: annotate g.<locals>.A$101.a
 vm_dynamic_function_class_defaults: an Any value where only T was seen
