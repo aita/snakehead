@@ -67,7 +67,9 @@ BY_HAND = "by hand"              # in no set: runs only where its name is asked 
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
 AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
 
-LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
+LINUX, WINDOWS, ARM, MAC = "ubuntu-24.04", "windows-2022", "ubuntu-24.04-arm", "macos-15"
+# (ci.yml's job that builds the compiler on each system, and the one that runs the tests there at once)
+SYSTEMS = {LINUX: ("compiler", "test"), WINDOWS: ("compiler-windows", "windows"), ARM: ("compiler-arm", "arm"), MAC: ("compiler-mac", "mac")}
 
 
 @dataclass(frozen=True)
@@ -90,6 +92,8 @@ GCC = Tools(LINUX, ("llvm",))                       # the image's g++, with lld 
 WASM = Tools(LINUX, ("emsdk", "pip"))
 MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
+ARM64 = Tools(ARM, ("llvm", "pip"))
+APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
@@ -377,6 +381,25 @@ JOBS = [
     # (the release profile alone: corpus-msvc runs these programs in the dev profile, as all others. Link-time code
     # generation of the runtime in each: an hour on one machine)
     Job("threads-msvc", TURN[0], MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
+    # arm64 Linux: the VM's JIT, whose code is another there, and what depends on the processor's order of memory (threads)
+    Job("arm64", NIGHT, ARM64, [
+        py("tests/runtime_test.py"),
+        py("runtime/tests/gc/build.py"),
+        py("tests/vm_jit_test.py"),
+        py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
+        py("tests/loading_test.py", "--compiled", "--fuzz", "300", "--corpus", "12", SNAKEHEAD_VM_JIT="1"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", sharded=True),
+    ], 2),
+    corpus("arm64", TURN[0], ARM64, "--cc", "clang", machines=4),
+    # macOS: in no set, as GitHub does not always give a Mac, for which a release would wait. night.sh starts it on Sundays, a run of its own
+    Job("macos", BY_HAND, APPLE, [
+        py("runtime/tests/gc/build.py"),
+        py("tests/vm_jit_test.py"),
+        py("tests/vm_test.py"),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--only", "std_", sharded=True),
+    ], 2),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", NIGHT, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
@@ -439,7 +462,7 @@ def requested() -> str:
 # a push has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last
 LONG = ("corpus-clang", "vm-corpus", "build-clang", "formal-corpus", "programs-clang", "front-end")
 SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free")
-STAGES = ("test", "windows", "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
+STAGES = (*(stage for _, stage in SYSTEMS.values()), "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
 
 
 def matrix_text(entries: list[dict[str, Any]]) -> str:
@@ -463,7 +486,7 @@ def matrix() -> int:
     # whether a commit that passes this run may be tagged: every job of every set is in it
     whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
-               **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for stage, system in (("test", LINUX), ("windows", WINDOWS))},
+               **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for system, (_, stage) in SYSTEMS.items()},
                "later": matrix_text(later),
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
@@ -597,10 +620,11 @@ def verdict(name: str) -> tuple[str, str]:
 def carry(images: Path) -> int:
     """The matrices of the plan without the parts that have passed already, and a line for each of those."""
     known = {f.stem: f.read_text(encoding="utf-8").strip() for f in images.rglob("*.txt")}
-    # (Windows' compiler takes minutes, for which the Linux jobs do not wait: its image is the last one that a run saw)
-    if WINDOWS not in known and (seen := artifacts(f"image-{WINDOWS}")):
-        with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{seen[0]['id']}/zip"))) as z:
-            known[WINDOWS] = z.read(z.namelist()[0]).decode().strip()
+    # (the other systems' compilers take minutes, for which the Linux jobs do not wait: their images are the last ones that a run saw)
+    for system in {e["os"] for stage in STAGES if (text := os.environ.get(f"CI_{stage.upper()}", "")) for e in json.loads(text)["include"]} - known.keys():
+        if seen := artifacts(f"image-{system}"):
+            with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{seen[0]['id']}/zip"))) as z:
+                known[system] = z.read(z.namelist()[0]).decode().strip()
     jobs = {j.name: j for j in JOBS}
     outputs, rows = {}, []
 
@@ -610,7 +634,7 @@ def carry(images: Path) -> int:
             return entry, "", ""
         return (entry, *verdict(part_name(job.name, entry["shard"]) + "-" + key(job, entry["shard"], known[entry["os"]])))
 
-    for which, text in ((stage, os.environ[f"CI_{stage.upper()}"]) for stage in STAGES):
+    for which, text in ((stage, os.environ.get(f"CI_{stage.upper()}", "")) for stage in STAGES):
         with ThreadPoolExecutor(8) as pool:
             looked = list(pool.map(look, json.loads(text)["include"] if text else []))
         rows += [f"| {e['title']} | {'carried from ' + why if how == 'passed' else 'runs here' + (f': flaky, {why}' if how else '')} |" for e, how, why in looked]
@@ -631,7 +655,7 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
     plan, looked = needs["plan"], needs["compiler"].get("outputs", {})
     if plan["result"] != "success":
         return False
-    for compiler, system in (("compiler", LINUX), ("compiler-windows", WINDOWS)):
+    for system, (compiler, _) in SYSTEMS.items():
         if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
             print(f"{compiler}: {needs[compiler]['result']}")
             return False

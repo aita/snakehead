@@ -847,7 +847,7 @@ python runtime/vm/build.py --profile mcu --caches on
 python runtime/mcu/build.py --vm prog.py --board qemu-mps2 --profile mcu-fast --run
 ```
 
-On x86-64 Linux `runtime/vm/build.py` builds a JIT into shvm, whose code a clang compiles; without one shvm
+On x86-64 Linux, and on arm64 Linux and macOS, `runtime/vm/build.py` builds a JIT into shvm, whose code a clang compiles; without one shvm
 only interprets, and the build says so once. `--no-jit` leaves it out, `SNAKEHEAD_VM_JIT=off` turns it off in a
 run: [design/jit.md](design/jit.md), section 1.
 

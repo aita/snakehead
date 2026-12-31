@@ -12,7 +12,7 @@ full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the 
 |---|---|---|---|---|
 | **push** | a push to `0.3`, `0.4` without `[skip ci]` | below | up to 142 (measured) | 12 to 15 (measured) |
 | **night** | `0.4` has moved | on its tip: about 300 minutes that fail often or are cheap, and a third of the other 500; what has passed for the same inputs is carried | 480 at most, 631 measured before (below) | 45, of nobody |
-| **week** | Sunday's night; before a `0.N.0` | everything, nothing carried over | 866 | 60 |
+| **week** | Sunday's night (with a run of its own for macOS, the job `macos`, for whose machine nothing else waits); before a `0.N.0` | everything, nothing carried over | 866 | 60 |
 | **release** | asked for, on the commit to be tagged | what has not passed for the same inputs | 20 if only the version changed, 310 if the runtime did not, else 866 | 11, 40, 60 |
 
 **push** is both compilers (5; 12 today), `front-end`, `runtime-clang`, `build-clang`, `docs`, `re`, `ffi-linux`, `expect-clang`,

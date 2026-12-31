@@ -36,6 +36,8 @@
 #include <execinfo.h>
 #include <unistd.h>
 #include <unwind.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -282,6 +284,11 @@ std::string source_map_text()
     const ssize_t n = readlink("/proc/self/exe", exe, sizeof exe);
     if (n > 0)
         path.assign(exe, static_cast<std::size_t>(n));
+#elif defined(__APPLE__)
+    char exe[4096];
+    std::uint32_t n = sizeof exe;
+    if (_NSGetExecutablePath(exe, &n) == 0)
+        path = exe;
 #endif
     if (path.empty())
         return {};

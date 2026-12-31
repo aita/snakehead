@@ -412,7 +412,7 @@ What the bytecode has for a JIT:
 - **Frames are plain register windows,** so a side exit can rebuild an interpreter frame.
 - **Type feedback** for dynamic opcodes is collected in their cache slots.
 
-A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux: [jit.md](jit.md)
+A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux and arm64 Linux and macOS: [jit.md](jit.md)
 has how it works and what it measured. It is decided to be on by default in 0.4.
 
 ### One bytecode for the interpreter and a JIT

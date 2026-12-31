@@ -45,7 +45,7 @@ def names(matrix: str) -> set[str]:
 
 def first(outputs: dict[str, str]) -> set[str]:
     """The jobs a plan runs at once."""
-    return names(outputs["test"]) | names(outputs["windows"])
+    return set().union(*(names(outputs[stage]) for stage in ("test", "windows", "arm", "mac")))
 
 
 def sets(tmp: Path) -> None:
@@ -67,6 +67,9 @@ def sets(tmp: Path) -> None:
     expect(first(push) - part | nights[0] | nights[1] | nights[2] == every - week and week <= every, "the pushes and three nights have every job but the week's, and the full set those too")
     expect(week == {"boards", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
     expect(plan(tmp, "0.4", "", "night-1")["carry"] == push["carry"] == "true" and full["carry"] == "false", "nights and pushes carry results, the full set does not")
+    expect(names(plan(tmp, "0.4", "", "night-1")["arm"]) == {"arm64", "corpus-arm64"} and names(release["later"]) >= {"arm64", "corpus-arm64"}, "arm64 Linux is of the nights and of a release")
+    mac = plan(tmp, "0.4", "", "macos")
+    expect("macos" not in every and names(mac["mac"]) == {"macos"} and mac["systems"] == '["macos-15"]', "macOS is in no set, and runs where it is asked for")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
@@ -160,6 +163,7 @@ def night(tmp: Path) -> None:
         posted = (tmp / "posted").read_text(encoding="utf-8")
         expect(r.returncode == 0 and (f"inputs[jobs]={started}" in posted and "ref=0.10" in posted if started else posted == ""),
                f"the night of day {day} after {before}: {posted!r}, not {started!r}\n{r.stderr}")
+        expect(("inputs[jobs]=macos" in posted) == (started == "full"), f"macOS runs beside the full set alone: {posted!r}")
 
 
 def reports(tmp: Path) -> None:
@@ -286,12 +290,14 @@ def carried(tmp: Path) -> None:
     finally:
         setattr(ci, "artifacts", here)
 
-    both, linux = '["ubuntu-24.04", "windows-2022"]', '["ubuntu-24.04"]'
+    both, linux, mac = '["ubuntu-24.04", "windows-2022"]', '["ubuntu-24.04"]', '["macos-15"]'
+    every = '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2022"]'
 
     def needs(planned: str, results: str, looked: str = "skipped", left: str = "") -> dict[str, dict[str, object]]:
-        """[planned], [left]: the stages with something to run; [results]: of the two compilers, test, windows and later."""
-        systems = both if "windows" in planned or "later" in planned else linux
-        run = dict(zip(("compiler", "compiler-windows", "test", "windows", "later"), ({"s": "success", "-": "skipped", "f": "failure", "c": "cancelled"}[c] for c in results)))
+        """[planned], [left]: the stages with something to run; [results]: of the compilers of Linux and Windows, test, windows and later,
+        and, where they are not left out, of the compilers of arm64 and macOS, arm and mac."""
+        systems = mac if planned == "mac" else every if "arm" in planned else both if "windows" in planned or "later" in planned else linux
+        run = dict(zip(("compiler", "compiler-windows", "test", "windows", "later", "compiler-arm", "compiler-mac", "arm", "mac"), ({"s": "success", "-": "skipped", "f": "failure", "c": "cancelled"}[c] for c in results.ljust(9, "-"))))
         return {"plan": {"result": "success", "outputs": {"systems": systems, **{s: "some" if s in planned.split() else "" for s in ci.STAGES}}},
                 **{job: {"result": result, "outputs": {"carried": looked, **{s: "some" if s in left.split() else "" for s in ci.STAGES}} if job == "compiler" else {}}
                    for job, result in run.items()}}
@@ -300,6 +306,8 @@ def carried(tmp: Path) -> None:
             ("a push", needs("test windows", "ssss-"), True), ("one that fails", needs("test windows", "ssfs-"), False), ("one that fails on Windows", needs("test windows", "sssf-"), False),
             ("one stopped", needs("test windows", "sscs-"), False), ("tests that did not run", needs("test windows", "ss-s-"), False), ("Linux alone", needs("test", "s-s--"), True),
             ("no compiler", needs("test windows", "fs-s-"), False), ("no compiler on Windows", needs("test windows", "sfs--"), False),
+            ("a night with arm64", needs("test windows arm", "ssss-s-s-"), True), ("one that fails there", needs("test windows arm", "ssss-s-f-"), False),
+            ("one without its compiler", needs("test windows arm", "ssss-f---"), False), ("macOS alone", needs("mac", "------s-s"), True), ("no Mac", needs("mac", "------c--"), False),
             ("a release", needs("test later", "sss-s"), True), ("a release whose later jobs did not run", needs("test later", "sss--"), False),
             ("a release all carried", needs("test later", "ss---", "success"), True),
             ("a release with the push set carried", needs("test later", "ss--s", "success", "later"), True),

@@ -111,7 +111,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
 | Language features CPython has and Snakehead lacks, by what they stop in CPython's own tests | a list | [docs/design/language-gaps.md](docs/design/language-gaps.md) |
 | Several base classes (0.5) | built in part | [docs/design/multiple-inheritance.md](docs/design/multiple-inheritance.md) |
-| A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
+| A baseline JIT for the register VM (on by default on x86-64 Linux, arm64 Linux and arm64 macOS) | built | [docs/design/jit.md](docs/design/jit.md) |
 | An optimising tier for hot loops, built to measure what it gives | experiment, its code not taken in | [docs/design/opt-jit.md](docs/design/opt-jit.md) |
 | Units of recorded ways above the JIT (tracing), and objects that a loop need not make | experiment, its code not taken in | [docs/design/trace-jit.md](docs/design/trace-jit.md) |
 | Item kinds and int ranges noted in the bytecode for the JIT, built to measure what they give | experiment, its code not taken in | [docs/design/typed-bytecode.md](docs/design/typed-bytecode.md) |

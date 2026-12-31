@@ -446,7 +446,8 @@ new base builds its compiler and generates every program, some minutes, and the 
 `.github/workflows/ci.yml` (GitHub Actions) builds the compiler once per system with OCaml 5.3, runs
 `dune test`, and gives the executable to the jobs that run the tests above: on Linux with clang 18
 (the header form and the module form) and GCC (the header form), on Windows with MSVC (both forms),
-and as WebAssembly under node. What each job runs is `JOBS` in `.github/ci/ci.py`, the one list: a
+and as WebAssembly under node; by night on arm64 Linux (`arm64`, `corpus-arm64`). `macos` is in no set, as GitHub does not always give a Mac: on Sundays
+`night.sh` starts it in a run of its own. What each job runs is `JOBS` in `.github/ci/ci.py`, the one list: a
 new suite, toolchain or option is one more entry there. The same script runs a job on this machine:
 
 ```
