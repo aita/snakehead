@@ -69,7 +69,12 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
   List.iter emit_class (ordered_classes (List.filter_map (fun ((k : module_), (c : cls)) -> if k == m && again c.cloc then None else Some c) classes));
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
-  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in
+  (* the import of a module the compiler takes for itself (slice's: Implicit_import) stands before all that was typed;
+     a module's top runs once, however often it is asked to *)
+  let taken (s : stmt) = s.sloc.line = 0 && (match s.s with
+      | ExprStmt { e = Call (Func f, [], _); _ } -> f.name = "$init" && f.extern = None
+      | _ -> false) in
+  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc || taken s) f.body | None -> [] in
   here_mod := m.mod_name;
   cur_file := "<stdin>";
   let fc, n = compile_body ~echo:true ~self:false ~params:[] body in
