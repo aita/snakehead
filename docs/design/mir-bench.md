@@ -333,3 +333,29 @@ The same measurement (1 s a run) with [mir-functions.md](mir-functions.md), sect
 - The other gains, of 10 to 25%, are as large as the noise. Two VMs by turns say: `Bounce` 1.28, `NBody` 1.13, `Json` 1.10, the other seven of that run within 4%.
 - **Still behind PyPy by more than 10%, without hints**: `Bounce` (0.70), `Havlak` (0.76), `Richards` (0.78), `Storage` (0.79). **Behind LuaJIT**: `Permute` (0.46).
 - `Storage` is the one that is no faster than by today's JIT: 88% of its time is the VM's, which makes lists and frees them.
+
+## 10. With new objects in the code, and better code (2026-12-31, night)
+
+The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), section 13. Another machine of the same kind than before: PyPy and LuaJIT are up to 25% faster on it than in section 9, so only the ratios can be compared.
+
+| | JIT | MIR | MIR, hints | PyPy | LuaJIT | PyPy / MIR | LuaJIT / MIR | PyPy / hints | LuaJIT / hints |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 253.1 (255.6) | 53.6 (54.8) | 43.6 (44.3) | 59.9 (62.6) | 359.4 (361.9) | 1.12 | 6.70 | 1.37 | 8.24 |
+| DeltaBlue | 53.4 (56.4) | 30.1 (35.5) | – | 38.8 (43.3) | 111.6 (132.1) | 1.29 | 3.70 | – | – |
+| Json | 102.6 (104.6) | 52.1 (53.4) | – | 76.8 (120.6) | 62.0 (63.7) | 1.47 | 1.19 | – | – |
+| CD | 155.7 (170.4) | 57.5 (59.4) | 63.0 (69.1) | 132.7 (136.8) | 238.8 (248.2) | 2.31 | 4.15 | 2.11 | 3.79 |
+| Havlak | 885.5 (1218.2) | 627.8 (743.2) | 710.2 (1091.5) | 480.5 (507.9) | 2496.2 (3263.3) | 0.77 | 3.98 | 0.68 | 3.51 |
+| Bounce | 158.7 (160.6) | 45.8 (46.5) | 48.8 (49.2) | 50.1 (52.0) | 127.8 (138.1) | 1.09 | 2.79 | 1.03 | 2.62 |
+| List | 20.1 (21.1) | 6.3 (8.7) | 6.2 (6.7) | 117.5 (145.9) | 54.2 (58.1) | 18.67 | 8.61 | 18.93 | 8.73 |
+| Permute | 41.6 (43.0) | 23.3 (24.3) | 12.1 (12.5) | 118.2 (130.6) | 9.2 (13.3) | 5.07 | 0.39 | 9.73 | 0.76 |
+| Queens | 55.1 (59.7) | 24.2 (25.5) | 12.0 (17.9) | 80.2 (87.0) | 40.1 (42.2) | 3.32 | 1.66 | 6.66 | 3.33 |
+| Sieve | 62.4 (64.3) | 29.1 (30.2) | 29.4 (30.6) | 57.2 (59.5) | 51.0 (53.2) | 1.97 | 1.75 | 1.95 | 1.73 |
+| Storage | 54.2 (60.1) | 35.3 (37.3) | 60.1 (67.0) | 60.4 (66.1) | 107.2 (112.1) | 1.71 | 3.03 | 1.00 | 1.78 |
+| Towers | 26.2 (26.9) | 18.6 (19.6) | 13.6 (13.9) | 124.9 (150.5) | 17.7 (18.9) | 6.70 | 0.95 | 9.16 | 1.30 |
+| Mandelbrot | 66.1 (66.6) | 35.7 (36.3) | 35.6 (36.0) | 38.0 (38.3) | 32.2 (32.7) | 1.06 | 0.90 | 1.07 | 0.91 |
+| NBody | 48.7 (60.3) | 24.4 (25.5) | 24.4 (26.0) | 102.4 (108.6) | 34.1 (37.1) | 4.19 | 1.40 | 4.20 | 1.40 |
+
+- **Geometric means: 2.32 (PyPy) and 2.16 (LuaJIT) without hints** (1.96 and 1.81); 2.76 and 2.38 with them (2.71 and 2.29).
+- **Behind PyPy without hints: `Havlak` alone** (0.77). `Mandelbrot` (1.06), `Bounce` (1.09) and `Richards` (1.12) are level with it, by the rule of section 5. **Behind LuaJIT**: `Permute` (0.39).
+- Two VMs by turns, on this machine, the one of section 9 and this: `Storage` 69 and 35 ms, `Richards` 74 and 54, `Bounce` 65 and 46, `Havlak` 736 and 612, `Permute` 27 and 24, `NBody` 27 and 24.
+- **With hints `Storage`, `CD` and `Havlak` are slower than without**: `Storage` 60 ms and 35. Why was not looked at.

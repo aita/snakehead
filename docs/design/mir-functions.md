@@ -193,3 +193,29 @@ The last call that was left there was an error: a function value's form was reco
 
 **Tested**: as section 11, on this code: the six programs in 146 ways each (`two` before the last changes), 80 random programs, 1 too slow, the repository's 1,713; `tests/vm_test.py` for the images; `tests/vm_jit_test.py`. There the bound for the code that a REPL leaves behind is 4 KB with MIR, where it was 2: the pieces are smaller and fill the holes in another order. It does not grow: the same after 60 definitions and after 200.
 
+## 13. New objects in the code, and the code itself (2026-12-31, night)
+
+**What `Storage` and `Havlak` wanted**: new objects. Before, each was a call of the VM's (`mir_do`), and `[None] * n` made two lists.
+
+- **The code takes the cell itself** (`unit.py`, `cell`, `makes`), as the collector's `allocate()` does: a free one or the page's next, its bit in the page, the bytes counted. So do objects of up to 14 fields, lists and tuples of up to 14 items, `[x] * n` of a known n, and function values with what they hold. **While the collector marks or sweeps, or wants a step, the VM makes them**, so its rules are in one place. The collector itself is as it was. `static_assert`s in `mir.inc` hold the layout that the code relies on.
+- **`[x] * n` is one list** (`list.fill`). That is the VM's part of `claude/05-gc-speed`, taken over as it is there.
+- **`Dictionary.at` called the VM five times for one key**: the types of a union as objects, and the test itself. A type is one object now for all the code that names it, and an int, a `None` or an object of the type that passed before passes in the code.
+- `==` of objects of classes without an `__eq__`, bound methods as values, `list.own` and `free_var` are in the code, or are a short call.
+- `SNAKEHEAD_VM_MIR=1000,why,stats` lists what the VM did for the code, by instruction, and how often. That showed all of the above.
+
+**What `Bounce` and `Richards` wanted**: better code. All of it is in the back end, or in passes that know nothing of Python:
+
+| | |
+|---|---|
+| the value that is **used least** goes to memory, where it was the one needed last (`alloc.py`): a use counts by the loops around it | what a loop reads was in memory all through it |
+| a value may live across a call in a register that the call changes, and is **saved at the call**, if it is used more often than that | floats across any call were always in memory |
+| the VM's variables and functions are reached **from the code's own place**, with no address in a register (`NEAR`) | each poll took two instructions more |
+| a load, its test and the branch are one instruction; so are a comparison and the choice by it, and an address with an index | |
+| **a block that only asks** which way to go, of what each way in brings, is gone past (`tidy.py`, `go_past`) | a bool was made, stored and asked again |
+| where ways meet that each know a place's value, the block **gets it as a parameter** if it is read (`loads.py`) | it was read again |
+
+Compiling takes about 10% longer than before these (0.31 s for `Havlak`'s 102 pieces, 0.28 before), and the code is 17% smaller.
+
+**Tested**: `test.py makes` is new: objects of many sizes, lists of all kinds, function values, kept and dropped while the collector works. It and the six before it in 146 ways each; 360 random programs, 1 too slow and 2 that do not compile; the repository's 1,713 programs (61,184 pieces of code in 1,245 of them) and `tests/vm_jit_test.py` with it and without. In a run before, one program differed: it prints a set of strs, and does so without any JIT as well. Not tested: what section 9 says is not.
+
+**What is left**: the figures are in [mir-bench.md](mir-bench.md), section 10. `Havlak` spends about 40% of its time in the collector, whose pace is looked at on `claude/05-gc-speed`: with `SNAKEHEAD_GC_PACE=8` it takes 445 ms where it takes 612. Each step of the collector still leaves all units that are under way, some 160,000 times in one round of `Havlak`; what that costs was not measured.

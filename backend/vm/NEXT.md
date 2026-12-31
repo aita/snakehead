@@ -7,8 +7,10 @@ to come with the optimiser, not built).
 **Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
 dicts, natives). **Next**, by what stops loops now:
 
-- **Functions as units**: all steps are built (`docs/design/mir-functions.md`, 9 to 12), attributes and methods of `Any`s too. Next: new objects and their `__init__` in the
-  code, and lists (`Storage`, `Havlak`): that is where most of the VM's time is. Then what each `do` of the VM costs (`mir_do`), and `Permute`, which LuaJIT has at half the time.
+- **Functions as units** and new objects in the code: built (`docs/design/mir-functions.md`, 9 to 13). Next: loops that are left for one dynamic operation the code does not have
+  (`by_any`: `in`, `len`, `str` of an `Any`, slices), which gives up the whole loop; a bound method called as a value (`Vector.for_each` with `x.append`); `[x] * n` of an unknown n;
+  the steps of the collector, for which all units are left. Then `Permute`, which LuaJIT has at half the time, and `Mandelbrot`, level with PyPy.
+- `why,stats` says what the VM did for the code and how often: look there first.
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
   time. So functions as units come first.
@@ -30,7 +32,8 @@ dicts, natives). **Next**, by what stops loops now:
 - The compiler is built with ints of 64 bits: a set of registers is one int, so functions with more than 62 are refused, with what is put in counted.
 - Two VMs built apart differ by up to 20% on the same code: compare two ways within one VM, by turns, and by medians.
 - The random programs hardly ever have one object by two names: `test.py same` does.
-- The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`).
+- `snakehead` finds its library by where it is: a copy of it elsewhere compiles no program that wants a module, and `random --objects` says `no image`.
+- The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`, `dynamic_set_looked_for.py`).
 - `backend/tests/any_test.py` fails since before this branch: the compiler makes one function with a union's parameter where it made one for each type.
 
 **To build and test** (`EXE` = `_build/default/compiler/ocaml/src/cli/main.exe`, by `dune build ./compiler/ocaml/src/cli/main.exe`; python 3.14):
@@ -39,7 +42,7 @@ dicts, natives). **Next**, by what stops loops now:
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkpy -p snkx64                              # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler
