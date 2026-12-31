@@ -10,7 +10,7 @@
    that is none; which parameter: of a function type, without a default, that the body reads only to call it, outside any closure. A local
    that holds a closure for such calls alone (`def each(x): ...`, then `xs.for_each(each)`) is the closure too.
 
-   In optimised builds: elsewhere every such call would be compiled once more for little. *)
+   In optimised builds of programs with dynamic code: elsewhere every such call would be compiled once more for little. *)
 open Hir
 
 let on = ref false   (* Lifetime: the process (the command line) *)
@@ -47,7 +47,7 @@ let assigned (b : stmt list) =
 
 let program (p : program) =
   reset ();
-  if !on then begin
+  if !on && Hashtbl.length Types.dynamic_mods > 0 then begin
     let bodies = List.concat_map (fun (f : func) -> f.body :: List.map (fun (_, (g : func)) -> g.body) f.mono) (program_funcs p)
                  @ List.concat_map (fun (m : meth) -> m.mbody :: List.map (fun (_, (g : meth)) -> g.mbody) m.mmono) (program_meths p) in
     let values = Hashtbl.create 16 in   (* the methods that are values somewhere, or stand for one above *)
