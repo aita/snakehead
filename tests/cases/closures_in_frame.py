@@ -73,7 +73,7 @@ def lent(n: int) -> int:
 
 def returned(n: int) -> Callable[[int], int]:
     node = chain(n)
-    f = lambda x: x + total(node)
+    f: Callable[[int], int] = lambda x: x + total(node)
     print(f(0))
     return f
 
