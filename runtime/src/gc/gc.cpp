@@ -979,6 +979,23 @@ Records &make_records(Heap &h) noexcept
 
 }  // namespace
 
+namespace {
+/* A vacant page of the class that has the most of them, taken from it (null: none has any): a program goes from one
+ * size of object to another, and the pages of the first would else stay empty. */
+PageHeader *vacant_of_another(Records &r) noexcept
+{
+    std::vector<PageHeader *> *most = &r.vacant[0];
+    for (std::vector<PageHeader *> &v : r.vacant)
+        if (v.size() > most->size())
+            most = &v;
+    if (most->empty())
+        return nullptr;
+    PageHeader *pg = most->back();
+    most->pop_back();
+    return pg;
+}
+}  // namespace
+
 namespace detail {
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
@@ -1008,6 +1025,11 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         pg = r.vacant[k].back();  /* (its bitmaps are clear) */
         r.vacant[k].pop_back();
         /* (vacant since an earlier sweep: the one under way has still to come to it) */
+        if (h.state.sweeping)
+            taken_while_sweeping(h, pg, 0);
+    } else if ((pg = vacant_of_another(r)) != nullptr) {
+        /* (it keeps its place among the heap's pages, so the sweep under way may have still to come to it, as above) */
+        init_page(pg, PageKind::small, cell, 1, pg->swept);
         if (h.state.sweeping)
             taken_while_sweeping(h, pg, 0);
     } else {

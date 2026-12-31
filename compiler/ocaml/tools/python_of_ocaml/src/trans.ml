@@ -2286,6 +2286,9 @@ and value_construct env e (c : T.constructor_description) args : block * pe =
      | "::", _ when (match items e with Some (_ :: _ :: _) -> true | _ -> false) ->
        let l = Option.get (items e) in
        let pre, vs = arguments env (List.map (fun a -> (a, false)) l) in
+       if List.length l <= 8 && not (List.exists narrow l) then
+         (pre, List.fold_right (fun v rest -> call ~k:Const (rt "Cons") [ v; rest ]) vs none)
+       else
        let whole = { t = "[" ^ String.concat ", " (List.map (paren 0) vs) ^ "]"; p = 14; k = kinds vs } in
        if List.exists narrow l then
          let n = fresh_temp env "items" "list" in

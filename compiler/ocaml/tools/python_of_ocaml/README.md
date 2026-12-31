@@ -102,7 +102,7 @@ of programs of `tests/cases` and `tests/rejects`, where the answer and the warni
 times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
 time; those are counted, not compared. The whole
 checker also compiles by Snakehead: optimised (`-O2`), it gives the OCaml's answer for every program of `tests/cases` and
-`tests/rejects` (2,733), in 3.2 times the OCaml's time. Half of that is making objects and collecting them. The test does not
+`tests/rejects` (2,733), in 2.8 times the OCaml's time. Fewer collections (`SNAKEHEAD_GC_PACE`) take less, for more memory. The test does not
 build it, for that takes most of an hour on four processors: eight minutes to about 100 MB of C++, the rest to compile it.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim

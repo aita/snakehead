@@ -812,25 +812,49 @@ def list_mem_assoc[A, B](l: Cons[tuple[A, B]] | None, is_key: Callable[[A], bool
 
 
 def _sorted[A](a: list[A], compare: Callable[[A, A], int]) -> list[A]:
-    """A merge sort, as OCaml's: equal ones keep their order"""
+    """A merge sort, as OCaml's: equal ones keep their order. (Runs of 8 by insertion, then merged from one list to
+    another and back.)"""
     n = len(a)
     if n <= 1:
         return a
-    x = _sorted(a[: n // 2], compare)
-    y = _sorted(a[n // 2 :], compare)
-    r: list[A] = []
-    i = 0
-    j = 0
-    while i < len(x) and j < len(y):
-        if compare(x[i], y[j]) <= 0:
-            r.append(x[i])
-            i += 1
-        else:
-            r.append(y[j])
-            j += 1
-    r.extend(x[i:])
-    r.extend(y[j:])
-    return r
+    x = a[:]
+    lo = 0
+    while lo < n:
+        hi = min(lo + 8, n)
+        for i in range(lo + 1, hi):
+            v = x[i]
+            j = i
+            while j > lo and compare(x[j - 1], v) > 0:
+                x[j] = x[j - 1]
+                j -= 1
+            x[j] = v
+        lo = hi
+    width = 8
+    while width < n:
+        y: list[A] = []
+        lo = 0
+        while lo < n:
+            i = lo
+            mid = min(lo + width, n)
+            j = mid
+            hi = min(mid + width, n)
+            while i < mid and j < hi:
+                if compare(x[i], x[j]) <= 0:
+                    y.append(x[i])
+                    i += 1
+                else:
+                    y.append(x[j])
+                    j += 1
+            while i < mid:
+                y.append(x[i])
+                i += 1
+            while j < hi:
+                y.append(x[j])
+                j += 1
+            lo = hi
+        x = y
+        width *= 2
+    return x
 
 
 def list_sort[A](l: Cons[A] | None, compare: Callable[[A, A], int]) -> Cons[A] | None:
@@ -2421,27 +2445,26 @@ def float_of_string_opt(s: bytes) -> Some[float] | None:
 # -- Hashtbl.hash: OCaml's MurmurHash3 -----------------------------------------
 
 
-def _mul_32(a: int, b: int) -> int:
-    """The low 32 bits of a product of two such: by halves, no part of which is longer than an int of 63 bits"""
-    return ((a >> 16) * b & 0xFFFF) * 0x10000 + (a & 0xFFFF) * b & 0xFFFFFFFF
-
-
 def _hash_mix(h: int, d: int) -> int:
-    d = _mul_32(d, 0xCC9E2D51)
-    d = (d << 15 | d >> 17) & 0xFFFFFFFF
-    d = _mul_32(d, 0x1B873593)
-    h ^= d
-    h = (h << 13 | h >> 19) & 0xFFFFFFFF
-    return h * 5 + 0xE6546B64 & 0xFFFFFFFF
+    """(The low 32 bits of each product by halves, no part of which is longer than an int of 63 bits, and the
+    parameters cut to 32 bits first: every step is a machine integer's)"""
+    a = d & 0xFFFFFFFF
+    a = ((a >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
+    a = (a << 15 | a >> 17) & 0xFFFFFFFF
+    a = ((a >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
+    a ^= h & 0xFFFFFFFF
+    a = (a << 13 | a >> 19) & 0xFFFFFFFF
+    return a * 5 + 0xE6546B64 & 0xFFFFFFFF
 
 
 def _hash_final(h: int) -> int:
-    h ^= h >> 16
-    h = _mul_32(h, 0x85EBCA6B)
-    h ^= h >> 13
-    h = _mul_32(h, 0xC2B2AE35)
-    h ^= h >> 16
-    return h & 0x3FFFFFFF
+    a = h & 0xFFFFFFFF
+    a ^= a >> 16
+    a = ((a >> 16) * 0x85EBCA6B & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0x85EBCA6B & 0xFFFFFFFF
+    a ^= a >> 13
+    a = ((a >> 16) * 0xC2B2AE35 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0xC2B2AE35 & 0xFFFFFFFF
+    a ^= a >> 16
+    return a & 0x3FFFFFFF
 
 
 def hash_int(n: int) -> int:

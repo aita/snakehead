@@ -2726,6 +2726,25 @@ public:
             o_ = object;
             return;
         }
+#if !defined(SNAKEHEAD_THREADS)
+        // nor does a function of the program refer to anything: one object for each, too, of the first few
+        // of its type (a table by address; one whose place is taken is made each time)
+        if constexpr (std::is_pointer_v<std::decay_t<F>> && std::is_function_v<std::remove_pointer_t<std::decay_t<F>>>) {
+            constexpr std::size_t places = 16;
+            alignas(Impl) static unsigned char storage[places][sizeof(Impl)];
+            static Impl* objects[places] = {};
+            const auto address = reinterpret_cast<std::uintptr_t>(f);
+            const std::size_t at = (address >> 4 ^ address >> 10) % places;
+            if (objects[at] == nullptr) [[unlikely]] {
+                detail::typed_cell<Impl>(storage[at]);
+                objects[at] = detail::construct_typed<Impl>(static_cast<void*>(storage[at]), f);
+            }
+            if (objects[at]->f == f) [[likely]] {
+                o_ = objects[at];
+                return;
+            }
+        }
+#endif
 #endif
         o_ = make<Impl>(f);
     }

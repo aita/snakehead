@@ -1091,6 +1091,22 @@ public:
 
     // del xs[start:stop] and del xs[start:stop:step]
     void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    // del xs[start:]: the end cut off
+    void erase_slice(Bound start, std::nullptr_t) const
+    {
+        if (!changing()) [[unlikely]]
+            return;
+        const Locked hold(o_);
+        const std::size_t size = o_->items.size();
+        const std::int64_t n = static_cast<std::int64_t>(size);
+        const std::int64_t from = !start.given ? 0 : start.value < 0 ? std::max<std::int64_t>(start.value + n, 0) : start.value;
+        if (from >= n)
+            return;
+        const auto lo = static_cast<std::size_t>(from);
+        moving_down(lo, size - lo);
+        dropping_all(lo, size - lo);
+        o_->items.erase(lo, size - lo);
+    }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
         if (step_ok(step)) [[likely]]
