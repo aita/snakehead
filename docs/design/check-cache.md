@@ -43,7 +43,19 @@ module owns; steps 1 and 2 need those taken apart first. For `check` of a progra
 order of initialisation, which step 0 mends) the check of all modules is 0.36 s, loading 0.47 and the analyses of the whole program 2.43; a process for each unit would have to
 send its checked trees back, which takes longer than the 0.36 s.
 
-FIGURES
+**Measured** (4 cores, Linux, clang 18, 2026-12-31):
+
+| | |
+|---|---|
+| `check` of a program that has not changed, `--no-ast-compare`: `re`; `pathlib`; `argparse` | 0.30 to 0.02 s; 0.32 to 0.02; 1.37 to 0.03 |
+| ... of one that has changed | as before: the criterion of step 3 (0.1 s with `re`) is **not met** |
+| standard modules' objects that dev builds of 1,023 programs of the tests compiled, by four checkouts | 1,892, now 783 |
+| of 111 programs that import something, those whose standard modules are all shared | 101 |
+| are-we-fast-yet in dev, 12 programs | the same on average, 6% slower at worst (Havlak) |
+| `bench/stdlib` in dev, 102 operations | 1% slower on average. Generic containers are 13 to 37% slower in loops of nothing else: `heapq`, `bisect`, `deque.append`, `ChainMap.get`. Their items may be of any class, whose methods may raise |
+| the four texts | 35 s to make, together; 51 MB, not compressed |
+| a second program with `re`: in the compiler | over 1 s as before: the criterion of step 4 (0.3 s) is **not met**, as its analyses still take the library with it |
+| the first dev build that uses a module | slower, as said in section 7: 15.9 s in place of 9.0 for `re` and `json` |
 
 ## 1. In short
 

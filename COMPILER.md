@@ -89,7 +89,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
 | Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
-| Separate compilation by package: what is kept, what later code can undo, dev and release | proposed, for 0.5 | [docs/design/separate-compilation.md](docs/design/separate-compilation.md) |
+| Separate compilation by package: what is kept, what later code can undo, dev and release | proposed, for 0.5; the library's C++ in dev built | [docs/design/separate-compilation.md](docs/design/separate-compilation.md) |
 | Keeping the checker's results, libraries built beforehand, and when the C++ is made | decided, for 0.5; built in part | [docs/design/check-cache.md](docs/design/check-cache.md) |
 | Hints: what they bind, an option that ignores them, and unhinted code compiled faster | proposed, for 0.5 | [docs/design/trust-hints.md](docs/design/trust-hints.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
