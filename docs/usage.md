@@ -185,7 +185,7 @@ CPython runs the same files, from `greet.py`.
   never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
   run without end, and may take all the memory there is.
 - **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
-  same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
+  same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux and on arm64 Linux and macOS (`SNAKEHEAD_VM_JIT=off`: not). The executable
   grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. The first build with a
   version of Snakehead compiles the library, which takes a minute. Not yet, each an error that says so:
   - with `import threading`; with `--int 32` (or `native` where that is 32); with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;

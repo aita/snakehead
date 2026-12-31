@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: the order is decided, nothing of it is built** (2026-12-26). Marks: **run** was run, on this machine or GitHub's (section 9); **read** is from the
+**Status: the order is decided; steps 1 and 2 are written** (2026-12-31), not run on a Mac, a phone or in the CI yet (section 10). Marks: **run** was run, on this machine or GitHub's (section 9); **read** is from the
 linked document; *est.* is a guess. What is recommended is **[Proposed]**, but for section 8's **[Decided]**.
 
 **In short.** The runtime is nearly there: with a wrapper around clang and no change to the runtime, programs of the corpus print what CPython prints
@@ -137,4 +137,18 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 This machine: 146 programs of the corpus for arm64 Linux under `qemu-user`, all equal, and the VM. GitHub: three runs
 ([1](https://github.com/aita/snakehead/actions/runs/51933494086): arm64, macOS, the simulator; [2](https://github.com/aita/snakehead/actions/runs/51936862011): sizes only;
 [3](https://github.com/aita/snakehead/actions/runs/51939001107): Android); the job and its scripts are in commit `16a21d57d`, taken out after it.
-**Not done**: the runtime compiled for iOS below 16; an app in the simulator; a Snakehead program in an Android app (a small C++ probe loaded and returned there, the program's library did not link for want of `-fPIC` in ffi's C).
+**Not done** then: the runtime compiled for iOS below 16; an app in the simulator; a Snakehead program in an Android app (a small C++ probe loaded and returned there, the program's library did not link for want of `-fPIC` in ffi's C).
+
+## 10. Steps 1 and 2, as built
+
+| place | now | checked |
+|---|---|---|
+| arm64 Linux in the CI | the jobs `arm64` (each night) and `corpus-arm64` (every third); `macos`, on Sundays in a run of its own | the plan alone (`tests/ci_test.py`): **no run of them yet** |
+| memory given back (`os_discard`, `space.inc`) | on Apple's systems the pages are mapped anew, else cleared | that code on Linux in place of `madvise`: the collector's 142 tests; compiled for macOS. Not timed on a Mac |
+| address space on iOS | 16 GiB asked for at first | not compiled |
+| random bytes | `arc4random_buf` on Apple's systems (the hashes' secret, `os.urandom`), no `sys/random.h` | compiled for macOS |
+| `copy_file_range` | on Android from API 34 on alone | not compiled: no NDK here |
+| a job's workers | 8 MiB of stack on Apple's systems and Android, as a thread of `threading` | compiled for macOS |
+| source text in tracebacks | `.snkmap` found beside the program on Apple's systems | compiled for macOS |
+
+Left for the later steps: memory warnings, `subprocess` as an `ImportError`, the outputs' sinks, the texts inside a library.

@@ -617,17 +617,24 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
   let out prog args = match Toolchain.capture prog args with
     | text -> String.trim text
     | exception (Failure _ | Sys_error _ | Unix.Unix_error _) -> "" in
-  match t.kind with
-  | Clang clang when (match String.split_on_char '-' (out clang [ "-dumpmachine" ]) with
-      | "x86_64" :: rest -> List.mem "linux" rest && not (List.exists (String.starts_with ~prefix:"android") rest)
-      | _ -> false) ->
+  let processor clang = match String.split_on_char '-' (out clang [ "-dumpmachine" ]) with
+    | machine :: rest ->
+      let linux = List.mem "linux" rest && not (List.exists (String.starts_with ~prefix:"android") rest) in
+      let mac = List.exists (fun s -> String.starts_with ~prefix:"darwin" s || String.starts_with ~prefix:"macos" s) rest in
+      (match machine with
+       | "x86_64" when linux -> Some Stencils.x86_64
+       | "aarch64" | "arm64" when linux || mac -> Some Stencils.aarch64
+       | _ -> None)
+    | [] -> None in
+  match (match t.kind with Clang clang -> Option.map (fun p -> (clang, p)) (processor clang) | _ -> None) with
+  | Some (clang, processor) ->
     let jit = Filename.concat runtime "vm/jit" in
-    let key = Summary.digest (String.concat "\n" (out clang [ "--version" ] :: List.map digest_file [ Sys.executable_name; Filename.concat jit "stencils.cpp"; Filename.concat jit "abi.hpp" ])) in
+    let key = Summary.digest (String.concat "\n" (processor.triple :: out clang [ "--version" ] :: List.map digest_file [ Sys.executable_name; Filename.concat jit "stencils.cpp"; Filename.concat jit "abi.hpp" ])) in
     let place = Filename.concat (match cache_root () with Some root -> Filename.concat root "stencils" | None -> Filename.concat dir "stencils") (String.sub key 0 24) in
     let header = Filename.concat place "jit_stencils.h" in
     if not (Sys.file_exists header) then begin
       Toolchain.mkdir_p place;
-      match Stencils.make ~clang ~jit ~dir:place with
+      match Stencils.make processor ~clang ~jit ~dir:place with
       | text ->
         let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
         Out_channel.with_open_bin made (fun oc -> output_string oc text);
@@ -636,7 +643,7 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
         prerr_endline ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
     end;
     if Sys.file_exists header then [ "-DSNAKEHEAD_VM_JIT=1"; "-I" ^ place ] else []
-  | _ -> []
+  | None -> []
 
 (* The functions of the system that the standard modules' image calls, as natives of the VM: the C unit and the C++ one, written into [dir] *)
 let system_natives ~runtime ~dir =

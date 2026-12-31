@@ -43,6 +43,9 @@ __declspec(dllimport) int __stdcall VirtualFree(void *address, std::size_t size,
 }
 #else
 #include <sys/mman.h>
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
 #endif
 #endif
 
@@ -144,7 +147,10 @@ Space &space() noexcept
  *   mapping as it is, and recommit() is nothing. So the committed part of the
  *   range stays one mapping however many runs come and go (a mapping per
  *   run's committed and uncommitted part ran a process out of mappings at
- *   about 32,000 large objects: the kernel's default limit is 65,530). */
+ *   about 32,000 large objects: the kernel's default limit is 65,530).
+ * - macOS and iOS: MADV_DONTNEED leaves the bytes as they were, so the
+ *   pages are mapped anew in their place, which gives zeros. (Their system
+ *   has no such limit of mappings.) */
 #if defined(_WIN32)
 void *os_reserve(std::size_t bytes) noexcept
 {
@@ -187,7 +193,12 @@ bool os_recommit(void *, std::size_t) noexcept
 }
 void os_discard(void *p, std::size_t bytes) noexcept
 {
+#if defined(__APPLE__)
+    if (mmap(p, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED | MAP_NORESERVE, -1, 0) == MAP_FAILED)
+        std::memset(p, 0, bytes);   /* (kept, then, but zero) */
+#else
     madvise(p, bytes, MADV_DONTNEED);
+#endif
 }
 std::size_t run_commit_bytes(std::size_t n, std::size_t) noexcept
 {
@@ -202,7 +213,12 @@ void reserve_space(Space &s) noexcept
 {
     if (s.base != nullptr)
         return;
-    for (std::size_t pages = space_pages; pages >= (std::size_t{1} << 14); pages /= 2) {
+    std::size_t most = space_pages;
+#if defined(__APPLE__) && TARGET_OS_IPHONE
+    /* (an app has a few GiB to some 50 of address space in all, which its other parts need as well: 16 GiB) */
+    most = std::min(most, std::size_t{1} << 18);
+#endif
+    for (std::size_t pages = most; pages >= (std::size_t{1} << 14); pages /= 2) {
         void *p = os_reserve(pages * page_size);
         if (p == nullptr)
             continue;

@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <variant>
 #endif
 
@@ -483,7 +484,7 @@ SNAKEHEAD_INLINE double read_float(ByteView b, At at, Int size, bool little)
     if (exponent == 0)
         x = std::ldexp(mantissa, -24);
     else if (exponent == 31)
-        x = mantissa == 0 ? HUGE_VAL : NAN;
+        x = mantissa == 0 ? HUGE_VAL : std::numeric_limits<double>::quiet_NaN();
     else
         x = std::ldexp(1024 + mantissa, exponent - 25);
     return (v & 0x8000) != 0 ? -x : x;
