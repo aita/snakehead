@@ -600,7 +600,7 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
   let without = "without --vm it is compiled to C++" in
   let built = match form with
     | Image ->
-      let image, glue = Kinds.image ?program ~host:o.host_glue ~board:(o.uses <> None) ~without ~project file in
+      let image, glue = Kinds.image ?program ~std:(Vm_cmd.images_have_std ()) ?runtime:o.runtime ~libs ~host:o.host_glue ~board:(o.uses <> None) ~without ~project file in
       Option.iter (fun path -> Out_channel.with_open_bin path (fun oc -> output_string oc (Vmgen.uses ()))) o.uses;
       let out = Kinds.image_path ?out:o.out ~build_dir file in
       Kinds.write_image ?runtime:o.runtime ~project ~out image;

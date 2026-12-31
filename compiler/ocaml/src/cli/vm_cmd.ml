@@ -204,13 +204,23 @@ let building_vm () = prerr_endline "note: building the register VM with runtime/
 let std_file : string option ref = ref None
 
 (* That library for the program just loaded, where it has one of those modules, and there is one made of the same sources for the VM that will run it.
-   SNAKEHEAD_VM_STD=0: their bytecode, as everywhere else *)
+   SNAKEHEAD_VM_STD=0: their bytecode, as everywhere else. =image (the tests): an image that `build --vm` writes calls the library too, which is
+   then put beside that VM, where it looks for one that it is not given *)
+let images_have_std () = Sys.getenv_opt "SNAKEHEAD_VM_STD" = Some "image"
 let std_library ?runtime ~(project : Semantic.Project.t) ~libs () =
   if Sys.getenv_opt "SNAKEHEAD_VM_STD" = Some "0" || Vmgen.loads_modules () || Semantic.Project.has_host project || Driver.Std_library.sources () = [] then None
   else Option.bind (std_toolchain ~project) (fun t ->
       let exe = shvm ?runtime ~project ~libs ~building:building_vm () in
       let key = std_key_file (Filename.dirname exe) in
-      if Sys.file_exists key then Driver.Std_library.find t ~key:(Syntax.Parse.read_file key) else None)
+      let found = if Sys.file_exists key then Driver.Std_library.find t ~key:(Syntax.Parse.read_file key) else None in
+      if images_have_std () then Option.iter (fun file ->
+          let beside = Filename.concat (Filename.dirname exe) (Filename.basename file) in
+          if (try Unix.readlink beside <> file with Unix.Unix_error _ -> true) then begin
+            let made = Driver.Toolchain.unique_tmp beside in
+            Unix.symlink file made;
+            Unix.rename made beside
+          end) found;
+      found)
 
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
