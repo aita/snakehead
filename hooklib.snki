@@ -1,6 +1,0 @@
-snakehead-interface 1
-module hooklib (hooklib.py)
-imports _dyn_attributes
-class Rec: heap
-def $init() -> None: may allocate
-cpp-interface 3908ffca66e3d474a565ef1d94dea373
