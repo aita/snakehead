@@ -223,6 +223,9 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   let package = Sys.file_exists file && Sys.is_directory file in
   if package && not (Sys.file_exists (Filename.concat file "__init__.py")) then failwith (file ^ " is a directory without __init__.py");
   let name = if package then Filename.basename file else Filename.remove_extension (Filename.basename file) in
+  (* (a test file's module has the name of its image: the conftest.py files have one each, snakehead test) *)
+  let own = name in
+  let name = match out with Some o when for_tests && not package -> Filename.remove_extension (Filename.basename o) | _ -> name in
   let ident = name <> "" && not (name.[0] >= '0' && name.[0] <= '9') && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || Char.code c >= 128) name in
   if not ident then failwith (Printf.sprintf "%s: %S is not a module's name" file name);
   let dir = Filename.dirname file in
@@ -230,6 +233,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   let files = if package then package_files name file else [ (name, file) ] in
   let root = Filename.concat dir "<load>.py" in
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
+  if name <> own then Semantic.Front.made_modules := [ (name, file) ];
   Semantic.Front.loaded := Some (name, List.map snd files);
   Semantic.Front.given := (fun path ->
       if path = root then Some (text, Syntax.Parse.module_ text)
