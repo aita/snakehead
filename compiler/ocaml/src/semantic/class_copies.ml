@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* A container class of dynamic code, once for each kind of what its objects hold (docs/design/flow-types.md, 13).
+(* A container class of dynamic code, once for each kind of what its objects hold (docs/design/flow-types.md, 19).
 
        class Vector: ...                    class Vector: ...
        def vector_with(x): ...              class Vector$901: ...

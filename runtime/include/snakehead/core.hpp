@@ -2180,6 +2180,8 @@ public:
             return;
         }
         Object* const before = buffer_;
+        if (before == nullptr)   // (nothing yet, or the elements inside the object: start_inside)
+            return;
         t.edge(buffer_);
         if (buffer_ != before)
             const_cast<HeapVec*>(this)->data_ = reinterpret_cast<T*>(reinterpret_cast<char*>(buffer_) + buffer_header);

@@ -872,7 +872,11 @@ public:
 #if defined(SNAKEHEAD_GC_MINI)
     void edge_at(void *field, const Object *o) noexcept;
 #else
-    void edge_at(void *, const Object *o) noexcept { mark(o); }
+    void edge_at(void *, const Object *o) noexcept
+    {
+        if (o != nullptr)
+            mark(o);
+    }
 #endif
     /* edge() of a 64-bit field that holds a reference with a tag in its low bits:
      * when (field & mask) == tag, the field is an object's address plus tag

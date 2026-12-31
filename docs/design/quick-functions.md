@@ -48,6 +48,10 @@ continuation-passing style: at each `if` both ways are followed to the end of th
   tracer never do;
 - what was read or tested once is known to the end: a field's value, an `Any`'s class, the answer of a comparison.
 
+A store into a list waits as one into a field does (`Put`): its place is tested, and that the list is no copy of another (`quick_owned`). After it no item of any list is read, since it may be the
+same one. In a module without an `Any` a quick way is made for one reason alone: a function that stores into a list and has a way that is seldom taken, as an `append` that seldom grows, whose frame
+that way alone needs. An object of a class of which the module's C++ knows only the name is passed on as it is.
+
 It stops with no quick way (`No`) at whatever it has no rule for, and at a size (`most_total`: 400 steps for a function, 200 for an
 expression), so that the code does not grow without end. Arithmetic is written up to three times, and the first that ends in more places is kept beside
 the last: numbers of which only the value matters (`Real`: an int is taken as the double of its value, while it is exact), floats, and any numbers.
@@ -94,7 +98,7 @@ Off with `--no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`), in a build for size, in a 
 wrap).
 
 **Tests**: `tests/quick_random_test.py` makes small functions and classes at random, with operands that leave at every place (big ints, bools, strs, None,
-objects of other classes), and compares with CPython; the programs of `tests/cases` run with their quick ways, as they are on by default.
+objects of other classes), and compares with CPython; `tests/cases/dynamic_quick_puts.py` (stores into lists), and the programs of `tests/cases` run with their quick ways, as they are on by default.
 
 ## Measured
 

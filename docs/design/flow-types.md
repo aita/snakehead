@@ -850,3 +850,22 @@ In dynamic code, a function that gives a value on some paths and reaches its end
 
 Tests: `tests/infer/gathered.py`, `generators_from.py`, `heap_lists.py`, `iterator_classes.py`, `empty_holders.py`, `class_attributes.py`, `late_attributes.py`, `method_values.py`,
 `lambda_tables.py`, `empty_defaults.py`, `mixed_iterables.py`, `spread_arguments.py`, `tests/cases/dynamic_method_family_results.py`, and the `tests/cases/dynamic_*.py` of the same names.
+
+## 19. A container's class for each kind of contents
+
+The solver keeps the objects of a class apart by the place that makes them (7), but a class has one type for each of its fields. A `Vector` written in Python, which a program fills with
+constraints in one place and with variables in another, gave an `Any` for all that came out of it. So such a class has a copy for each kind of contents (`Class_copies`): the places whose objects hold
+the same kinds of things are put together, and each group but the first gets the class again under another name (`Vector$901`), with the classes above it and the functions that make its objects or
+give them back. The program so written is solved and checked from the start; where it does not pass, the copies are given up.
+
+A copy does what the class does, so a group too large or too small costs speed or code and never a result. What could tell copies apart is the class as a value: a class whose name is used for more than to
+call it, to derive from it and to import it has none, and none has one in a program that asks an object for its class (`type`, `__class__`). At most 10 kinds (`Ast.most_class_copies`). Off with
+`SNAKEHEAD_CLASS_COPIES=0`; `SNAKEHEAD_DYNAMIC_WHY=1` says what was copied and what was given up.
+
+With it came: `[None] * n` where the place holds `list[T] | None`; `is` between two objects, or an object and an `Any`, which makes no `Any`; a default that is the name of a constant is its value; a lambda or a nested
+`def` given to a method that only calls it (`for_each(fn)`), whose parameter has the types of its calls.
+
+Two things that need the whole program are found with it. A class whose objects never get an attribute of their own has no place for one, 16 bytes less an object (`Extras`). In optimised builds a method's parameter that it only
+calls is a template's argument, so that the C++ compiler sees the function in the loop that calls it (`Direct_fns`; off with `SNAKEHEAD_DIRECT_FNS=0`).
+
+Tests: `tests/checks/inferred/dynamic_none.txt`, `dynamic_types_kept.txt`, and are-we-fast-yet's DeltaBlue, CD, Havlak and Json.
