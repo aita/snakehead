@@ -1,0 +1,25 @@
+snakehead-interface 1
+module threads_noted (threads_noted.py)
+imports threading
+class Cell: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+class Data: heap
+  field xs: list[int]
+  field names: list[str]
+  field cells: list[Cell]
+  field flags: list[bool]
+  field turn: list[int]
+  def __init__() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def grow(xs: list[int], by: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def shrink(xs: list[int], to: int) -> None: may raise IndexError, KeyError, KeyboardInterrupt, RecursionError; noalloc
+def walk_and_change(d: Data) -> list[int]: may raise KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
+def end_of_list(d: Data) -> str: may raise KeyError, KeyboardInterrupt, RecursionError, ValueError; may allocate
+def steps(d: Data) -> int: may raise KeyboardInterrupt, IndexError, KeyError, RecursionError; may allocate
+def other(d: Data, stop: Event) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def beside(d: Data) -> None: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def nothing() -> None: noalloc
+def all_of_it(d: Data) -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError, KeyError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, IndexError, KeyError, AssertionError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, IndexError, KeyError, AssertionError; may allocate
+cpp-interface 680938459e990106d13db9d0b434de18

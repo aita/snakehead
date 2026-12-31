@@ -91,7 +91,7 @@ Int picks(list<Item*> items)
     SNK_DEF("picks", 58, Int);
 
     Int t = 0;
-    const bool items_own_1 = items.unshared();
+    py::ListNote items_own_1 = items.look();
     // L61: for i in range(len(items)):
     //          WORLD.last = items[i]
     //          t += WORLD.last.n
@@ -132,7 +132,7 @@ Int picks(list<Item*> items)
             }
         }
     }
-    const bool items_own_2 = items.unshared();
+    py::ListNote items_own_2 = items.look();
     for (Item* item : items.each_asked(items_own_2)) {  SNK_KEEP(item); SNK_GC_POLL(64);
         py::store(py::load_global(threads_asked_types::WORLD)->last, item);
         t = py::own::add<1>(t, items.size_asked(items_own_2));  SNK_KEEP(t);
@@ -416,7 +416,7 @@ Int grid(list<list<Item*>> rows)
     SNK_DEF("grid", 122, Int);
 
     Int t = 0;
-    const bool rows_own_1 = rows.unshared();
+    py::ListNote rows_own_1 = rows.look();
     // L125: for y in range(len(rows)):
     //           row = rows[y]
     //           for x in range(len(row)):
@@ -442,7 +442,7 @@ Int grid(list<list<Item*>> rows)
             list<Item*> item_1 = py::unfilled<list<Item*>>();
             SNK_REQUIRE(rows.item_proven(rows_own_1, y_big_1.value(), item_1), 126);
             list<Item*> row = item_1;  SNK_KEEP(row);
-            const bool row_own_2 = row.unshared();
+            py::ListNote row_own_2 = row.look();
             // L127: for x in range(len(row)):
             //           WORLD.last = row[x]
             //           t += WORLD.last.n * y
@@ -479,7 +479,7 @@ Int grid(list<list<Item*>> rows)
                 list<Item*> item_3 = py::unfilled<list<Item*>>();
                 SNK_REQUIRE(rows.item_proven(rows_own_1, y, item_3), 126);
                 list<Item*> row = item_3;  SNK_KEEP(row);
-                const bool row_own_1 = row.unshared();
+                py::ListNote row_own_1 = row.look();
                 // L127: for x in range(len(row)):
                 //           WORLD.last = row[x]
                 //           t += WORLD.last.n * y
@@ -582,7 +582,7 @@ void drain(Int which, Int turn)
             SNK_DROP(turn);
     list<Item*> items = threads_asked_types::found(which);
             SNK_KEEP(items); SNK_DROP(which); SNK_CHECK_GC(151);
-    const bool items_own_1 = items.unshared();
+    py::ListNote items_own_1 = items.look();
     while (items.size_asked(items_own_1) > 0) {  SNK_GC_POLL(152);
         items.pop(py::Asked{items_own_1});  SNK_CHECK(153);
     }
@@ -712,14 +712,14 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Item, "Item", "__main__");
 
 void Shape::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shape, "Shape", "__main__");
 
 void Bag::trace_fields(py::Tracer& t) const
 {
@@ -727,8 +727,9 @@ void Bag::trace_fields(py::Tracer& t) const
     py::trace(t, this->items);
 }
 
-const py::GcType Bag::gc_type{sizeof(Bag), &py::trace_object<Bag>, Shape::gc_type.finalize, false,
-        0, &Bag::descriptor};
+const py::GcType Bag::gc_type = py::by_words(
+        py::GcType{sizeof(Bag), &py::trace_object<Bag>, Shape::gc_type.finalize, false, 0,
+        &Bag::descriptor});
 const py::Descriptor Bag::descriptor{"Bag", &Shape::descriptor, &Bag::gc_type, "__main__",
         py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Bag>, 1, py::ancestors<Shape>};
@@ -739,8 +740,9 @@ void SmallBag::trace_fields(py::Tracer& t) const
     py::trace(t, this->small);
 }
 
-const py::GcType SmallBag::gc_type{sizeof(SmallBag), &py::trace_object<SmallBag>,
-        Bag::gc_type.finalize, false, 0, &SmallBag::descriptor};
+const py::GcType SmallBag::gc_type =
+        py::by_words(py::GcType{sizeof(SmallBag), &py::trace_object<SmallBag>,
+        Bag::gc_type.finalize, false, 0, &SmallBag::descriptor});
 const py::Descriptor SmallBag::descriptor{"SmallBag", &Bag::descriptor, &SmallBag::gc_type,
         "__main__", py::type_id("__main__", "SmallBag"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<SmallBag>, 2, py::ancestors<Shape, Bag>};
@@ -751,7 +753,7 @@ void Link::trace_fields(py::Tracer& t) const
     py::trace(t, this->below);
 }
 
-SNK_CLASS_TABLES(Link, "Link", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Link, "Link", "__main__");
 
 void World::trace_fields(py::Tracer& t) const
 {

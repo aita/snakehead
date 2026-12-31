@@ -135,6 +135,6 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Key, "Key", "__main__");
 
 }  // namespace snk::threads_identity

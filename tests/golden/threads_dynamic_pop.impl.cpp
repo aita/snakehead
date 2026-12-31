@@ -404,7 +404,7 @@ void snk_h_top()
 
     list<std::variant<Int, str>> comp;  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 600; i++) {  SNK_GC();
 
         comp.append(py::mod64(i, 2) != 0 ? std::variant<Int, str>{std::in_place_index<0>, i}
@@ -474,8 +474,8 @@ void Same::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
-        &Same::descriptor};
+const py::GcType Same::gc_type = py::by_words(
+        py::GcType{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0, &Same::descriptor});
 const py::Descriptor Same::descriptor{"Same", nullptr, &Same::gc_type, "__main__",
         py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>};
 

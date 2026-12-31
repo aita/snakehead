@@ -189,6 +189,9 @@ options:
   --host-shares      check, build, run: the host makes objects of a program with threads any thread's, by
                      snakehead::Handle::share() or begin_sharing(), so the compiler proves none one
                      thread's own; the project file's build(host_shares=True) is the same
+  --host-enters      check, build, run: the host uses the objects of a program with threads only inside its
+                     entries (guarded_call, enter) and by Handles, on its main thread too, so that shared
+                     lists cost less; the project file's build(host_enters=True) is the same
   --show-options     check: print each option that is not the default and where it is from: the command line, the
                      comment at the file's top (# snakehead: dynamic, no-bigint, gc=mini; docs/design/source-options.md),
                      or the project file
@@ -343,6 +346,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "checks" -> o.checks <- true
   | "no-relations" -> Semantic.Relations.off := true
   | "host-shares" -> Semantic.Project.host_shares := true
+  | "host-enters" -> Semantic.Project.host_enters := true
   | "host-threads" -> Semantic.Relations.host_threads := true
   | "relations" -> o.relations <- true; Semantic.Relations.keep_proofs := true
   | "certificates" -> Semantic.Certificates.file := value

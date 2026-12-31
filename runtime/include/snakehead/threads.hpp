@@ -62,6 +62,11 @@ void stopping_point(bool rooted) noexcept;
 // A thread that comes to no safe point (a long C function; with --shipping a loop that neither allocates nor waits) is
 // waited for as long. False: a request to interrupt came first, which this thread is to take, and nothing is known.
 [[nodiscard]] bool wait_for_readers() noexcept;
+// The same for who closes an open list (lock.hpp), in the middle of an operation: every other thread was at a safe point since, or in a wait,
+// so that it uses no element that it found before. What this thread holds is in no root, so a stop waits for it meanwhile.
+void wait_for_uses() noexcept;
+// Whether all threads that use the heap are known, and use it between safe points alone.
+bool may_open() noexcept;
 inline bool pass_wanted() noexcept
 {
     return (detail::interrupt_state.load(std::memory_order_relaxed) & detail::interrupt_pass) != 0;

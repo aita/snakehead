@@ -1,0 +1,26 @@
+snakehead-interface 1
+module threads_republish (threads_republish.py)
+imports threading
+class Point: heap
+  field x: float
+  field y: float
+  def __init__(x: float, y: float) -> None: noalloc; escapes x, y
+class Node: heap
+  field n: int
+  field at: Point
+  field next: Node | None
+  field names: list[str]
+  def __init__(n: int, at: Point) -> None: may raise RecursionError; may allocate; escapes n, at
+class Data: heap
+  field nodes: list[Node]
+  field maybe: list[Node | None]
+  field groups: list[list[Node]]
+  field round: int
+  def __init__() -> None: may raise RecursionError; may allocate
+def new_node(n: int) -> Node: may raise OverflowError, ValueError, RecursionError; may allocate; escapes n
+def look(node: Node) -> None: may raise OverflowError, IndexError, ValueError, RecursionError; may allocate
+def read(d: Data) -> None: may raise OverflowError, IndexError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+def renew(d: Data, rounds: int) -> None: may raise KeyboardInterrupt, OverflowError, RecursionError, ValueError, IndexError; may allocate
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, OverflowError, ValueError, IndexError, AssertionError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, OverflowError, ValueError, IndexError, AssertionError, KeyError; may allocate
+cpp-interface ae0e53e0bc9cd812c8a171b096a2b8e4

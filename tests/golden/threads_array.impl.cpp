@@ -217,7 +217,7 @@ void main()
     // L52: print(len(rest), [rest.count(k) for k in range(4)], floats)
     Int snk_u = py::len(rest);  SNK_KEEP(snk_u);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t k_2 = 0; k_2 < 4; k_2++) {  SNK_GC();
         comp_2.append(rest.count(k_2), py::Asked{comp_own_1});
     }

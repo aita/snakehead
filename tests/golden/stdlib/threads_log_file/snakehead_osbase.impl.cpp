@@ -1924,7 +1924,7 @@ str Environ::repr_()
     py::Unrooted unrooted_;
     // L183: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
     list<str> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (str) shown);
     {
@@ -2261,8 +2261,9 @@ void stat_result::trace_fields(py::Tracer& t) const
     py::trace(t, this->st_ctime_);
 }
 
-const py::GcType stat_result::gc_type{sizeof(stat_result), &py::trace_object<stat_result>, nullptr,
-        false, 0, &stat_result::descriptor};
+const py::GcType stat_result::gc_type =
+        py::by_words(py::GcType{sizeof(stat_result), &py::trace_object<stat_result>, nullptr, false,
+        0, &stat_result::descriptor});
 const py::Descriptor stat_result::descriptor{"snakehead_osbase.stat_result", nullptr,
         &stat_result::gc_type, "snakehead_osbase", py::type_id("snakehead_osbase", "stat_result"),
         py::Kind::Class, 0, py::object_offset_of<stat_result>};
@@ -2272,8 +2273,9 @@ void Environ::trace_fields(py::Tracer& t) const
     py::trace(t, this->_data);
 }
 
-const py::GcType Environ::gc_type{sizeof(Environ), &py::trace_object<Environ>, nullptr, false, 0,
-        &Environ::descriptor};
+const py::GcType Environ::gc_type =
+        py::by_words(py::GcType{sizeof(Environ), &py::trace_object<Environ>, nullptr, false, 0,
+        &Environ::descriptor});
 const py::Descriptor Environ::descriptor{"snakehead_osbase.Environ", nullptr, &Environ::gc_type,
         "snakehead_osbase", py::type_id("snakehead_osbase", "Environ"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Environ>};

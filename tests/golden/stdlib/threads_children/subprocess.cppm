@@ -552,11 +552,11 @@ struct SubprocessError : Exception {
 struct TimeoutExpired : SubprocessError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<list<str>, str> cmd{};
+    SNK_FIELD(std::variant<list<str>, str>) cmd{};
     double timeout{};
-    std::variant<double, Int> _seconds{};
-    std::variant<bytes, str, std::monostate> output{};
-    std::variant<bytes, str, std::monostate> stderr_{};
+    SNK_FIELD(std::variant<double, Int>) _seconds{};
+    SNK_FIELD(std::variant<bytes, str, std::monostate>) output{};
+    SNK_FIELD(std::variant<bytes, str, std::monostate>) stderr_{};
 
     // L129: def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr:
     //         _Output = None) -> None:
@@ -683,9 +683,9 @@ template <class T>
 struct Popen : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<list<str>, str> args{};
+    SNK_FIELD(std::variant<list<str>, str>) args{};
     Int pid{};
-    Optional<Int> returncode{};
+    SNK_FIELD(Optional<Int>) returncode{};
     str encoding{};
     str errors{};
     double _sigint_wait_secs{};
@@ -927,7 +927,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     }
     // L503: kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
     list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     set<Int> tmp_2 = py::set_of(pass_fds);  SNK_KEEP(tmp_2); SNK_CHECK(503);
     {
         auto held_3 = tmp_2.sorted();  SNK_KEEP(held_3);

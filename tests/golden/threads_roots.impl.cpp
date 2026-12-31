@@ -165,7 +165,7 @@ Int total(list<Node*> xs)
     SNK_DEF("total", 31, Int);
 
     Int t = 0;
-    const bool xs_own_1 = xs.unshared();  SNK_ROOTS(xs, t, (Node*) x);
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs, t, (Node*) x);
     for (Node* x : xs.each_asked(xs_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(33);
         t = py::own::add<1>(t, py::load(x->v));  SNK_KEEP(t);
     }
@@ -504,14 +504,14 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->held);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void Base::trace_fields(py::Tracer&) const {}
 

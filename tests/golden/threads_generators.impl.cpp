@@ -98,7 +98,7 @@ Int churn(Int k)
     SNK_DEF("churn", 18, Int);
 
     list<list<Int>> xs;
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
     // L20: for i in range(k):
     //          xs.append([i])
     //          if len(xs) > 100:
@@ -208,8 +208,8 @@ void main()
     t->start();  SNK_CHECK(48);
     made->wait(Optional<double>{py::nothing});  SNK_CHECK(49);
     list<Iterator<Int>*> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
-    const bool box_own_1 = box.unshared();
+    py::ListNote comp_own_1 = comp.look();
+    py::ListNote box_own_1 = box.look();
     for (std::int64_t ZuZu50_11 = 0; ZuZu50_11 < 4; ZuZu50_11++) {  SNK_GC();
         // L50: [box.pop() for _ in range(4)]
         Iterator<Int>* tmp_1 = box.pop(py::Asked{box_own_1});  SNK_CHECK(50);

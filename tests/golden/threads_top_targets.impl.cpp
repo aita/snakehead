@@ -247,7 +247,7 @@ void snk_h_top()
     //          churn(400)
     //          print(seen())
     list<str> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t k_2 = 0; k_2 < 3; k_2++) {  SNK_GC();
         comp.append(py::format("x", k_2), py::Asked{comp_own_1});
     }
@@ -294,6 +294,6 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->text);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 }  // namespace snk::threads_top_targets

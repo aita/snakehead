@@ -315,7 +315,7 @@ void V::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(V, "V", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(V, "V", "__main__");
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 

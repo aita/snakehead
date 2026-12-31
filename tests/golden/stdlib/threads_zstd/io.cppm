@@ -721,7 +721,7 @@ struct BufferedIOBase : BinaryBase_ {
 struct FileIO : RawIOBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<Int, str> _name{};
+    SNK_FIELD(std::variant<Int, str>) _name{};
     bool closefd{};
     Int _flags{};
     Int _seekable{};

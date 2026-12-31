@@ -54,7 +54,7 @@ struct B : Object {
 struct X : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    std::variant<A*, B*> e{};
+    SNK_FIELD(std::variant<A*, B*>) e{};
 
     // L19: def __init__(self, e: A | B) -> None:
     SNK_SMALL void init_(std::variant<A*, B*> e);

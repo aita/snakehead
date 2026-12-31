@@ -91,8 +91,8 @@ struct Store : Object {
     bytearray bytes{};
     list<std::pair<Int, Node*>> pairs{};
     py::member<Node> last{};
-    std::variant<Node*, str, std::monostate> either{};
-    std::pair<Node*, str> both{};
+    SNK_FIELD(std::variant<Node*, str, std::monostate>) either{};
+    SNK_FIELD(std::pair<Node*, str>) both{};
     Int count{};
     fn<Int()> call{};
 

@@ -1776,7 +1776,7 @@ void snk_h_top()
     //         for c in "123456789\xb9\xb2\xb3"])
     list<str> tmp_1 = list<str>{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};  SNK_KEEP(tmp_1);
     list<str> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     {
         auto held = str("123456789¹²³").chars();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
@@ -1785,7 +1785,7 @@ void snk_h_top()
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
     list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1_2 = comp_2.unshared();
+    py::ListNote comp_own_1_2 = comp_2.look();
     {
         auto held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);

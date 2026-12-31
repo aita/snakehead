@@ -178,7 +178,7 @@ void written(::snk::mmap::mmap* m, Int n)
                     Optional<Int>{py::some, py::small(k_2 + 1) * n});  SNK_CHECK(30);
             ::snk::snakehead_memoryview::memoryview* self_1 = _part_2;  SNK_KEEP(self_1);
             list<Int> comp_3;  SNK_KEEP(comp_3);
-            const bool comp_own_1 = comp_3.unshared();
+            py::ListNote comp_own_1 = comp_3.look();
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int i_to_1 = n;  SNK_KEEP(i_to_1);
             std::int64_t i_a_1 = 0;

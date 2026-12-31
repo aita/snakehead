@@ -133,14 +133,14 @@ void check_rounds()
     //          rounds == [4 * (i + 1) for i in range(50)], [indexes.count(i) for i in range(4)]
     //      )
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
         comp_2.append(py::small(4 * (i + 1)), py::Asked{comp_own_1});
     }
     bool snk_u = py::py_eq(py::load_global(threads_barrier::rounds), comp_2);
             SNK_DROP(comp_2); SNK_GC();
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1_2 = comp_3.unshared();
+    py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t i_2 = 0; i_2 < 4; i_2++) {  SNK_GC();
         comp_3.append(indexes.count(i_2), py::Asked{comp_own_1_2});
     }

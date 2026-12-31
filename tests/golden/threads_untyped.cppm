@@ -29,7 +29,7 @@ export namespace snk::threads_untyped {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    SNK_FIELD(Any) v{};
     list<Any> items{};
     Any dyn_attrs_{};
 

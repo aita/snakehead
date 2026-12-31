@@ -54,7 +54,7 @@ let scalar t =
   (* an int: a big one refers to its Big on the heap (a local proven 64-bit is a std::int64_t) *)
   (t = "snakehead::Int" && not !Syntax.Int_mode.bigint) ||
   (* (a quick copy's place in an array, read again after each safe point) *)
-  List.mem t [ "double"; "double*"; "snakehead::QuickInts"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
+  List.mem t [ "double"; "double*"; "snakehead::QuickInts"; "snakehead::ListNote"; "float"; "bool"; "int"; "char"; "std::size_t"; "std::int8_t"; "std::int16_t";
                "std::int32_t"; "std::int64_t"; "std::uint8_t"; "std::uint16_t"; "std::uint32_t"; "std::uint64_t";
                "const snakehead::Descriptor*"; "snakehead::Traceback*"; "const bool";
                "const double"; "static bool" ]
@@ -295,7 +295,7 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int || k = C.mark_enter -> not (skip e) || go a
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
   (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked, item: Lexpr) *)
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   | C.Call (g, xs) -> not (skip g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
@@ -320,7 +320,7 @@ let rec allocates_any (e : C.expr) =
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
   | C.Call (C.Dot (C.Lined (k, _), _), _) | C.Index (C.Lined (k, _), _) when k = C.mark_text -> true
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   (* (eight bytes may be a big int) *)
   | C.Call (C.Id ("snakehead::structs::read_uint" | "snakehead::structs::read_int"), ([ _; _; C.Id ("1" | "2" | "4"); _ ] as xs)) -> List.exists go xs
@@ -1004,7 +1004,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         (* an element read into the last argument *)
         | C.Call (C.Dot (_, ("item" | "item_asked" | "item_proven")), xs) -> last xs
         | C.Call (C.Id f, xs) when reads_item f -> last xs
-        | C.Call (C.Dot (_, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "each_asked")), _)
+        | C.Call (C.Dot (_, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), _)
         | C.Call (C.Id "snakehead::text_has", _) -> []
         (* (a member of a union read, by the union's address: a value class's fields are not assigned) *)
         | C.Call (C.Id f, _) when starts "std::get_if<" f -> []

@@ -893,6 +893,15 @@ implemented and tested.
   another `host_shares` does not link, and the name that the linker misses says which (`snakehead_option_threads_racy`,
   `snakehead_build_with_host_shares`).
 
+  `build(host_enters=True)` (`--host-enters`) says that the host uses the objects of a program with threads only inside its entries
+  (`guarded_call`, `enter`) and by Handles, on its main thread too: no call of the program's functions, and no look into a list or an object, between
+  two entries. Lists that threads share then cost about as much as others, as long as their length stays (docs/design/threads-gc.md, section 17): a frame of
+  `bench/host_frames`' `tiles` takes less than half the time. Without it nothing changes, and the main thread may use the objects outside its entries as before. Two things to know:
+
+  - Another thread that changes the length of such a list waits until this one comes to a safe point or leaves its entry. So an entry is no place to wait for
+    that thread, nor for the screen.
+  - A host that breaks its word is stopped with a fatal error that names the option where the runtime notices, which is not at every use. tests/hosts/enters is an example.
+
   With threads, three rules more:
 
   - **While the host draws, waits for the screen or sleeps**, outside every entry, it may say so: `{ const snakehead::HostWaits waits; present(); }`. In

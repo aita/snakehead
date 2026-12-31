@@ -34,7 +34,7 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    std::pair<Int, list<Int>> pair{};
+    SNK_FIELD(std::pair<Int, list<Int>>) pair{};
 
     // L12: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);

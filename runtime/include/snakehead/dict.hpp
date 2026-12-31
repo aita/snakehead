@@ -125,8 +125,11 @@ std::int64_t used_unlocked(const T& table)
         if (tries > 0) [[unlikely]]
             read_again_after(tries);
         const LockWord before = lock->load(std::memory_order_acquire);
-        if ((before & lock_state) != lock_free)
+        if ((before & lock_state) != lock_free && !lent_to_me(before)) {
+            if ((before & lock_state) == lock_lent)
+                return -1;   // (to another thread: taking the lock takes it back)
             continue;
+        }
         const std::int64_t n = load_word_after(table.used);
         if (lock->load(std::memory_order_relaxed) == before)
             return n;
@@ -347,8 +350,11 @@ struct Table {
                 read_again_after(tries);
             }
             const LockWord before = lock->load(std::memory_order_acquire);
-            if ((before & lock_state) != lock_free)
+            if ((before & lock_state) != lock_free && !lent_to_me(before)) {
+                if ((before & lock_state) == lock_lent)
+                    return Read::not_now;   // (to another thread: taking the lock takes it back)
                 continue;
+            }
             const std::int64_t* const slots = index.data_now();
             const std::size_t size = index.size_now();
             const Entry* const all = entries.data_now();

@@ -34,7 +34,7 @@ void change(::snk::threading::Event* done)
     SNK_DEF("change", 13, void);
 
     list<str> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(done, comp, (list<str>) new_, (set<Int>) keys, (set<Int>) comp_2,
                     (dict<Int, Int>) comp_3);
     for (std::int64_t i = 0; i < 64; i++) {  SNK_GC();
@@ -98,7 +98,7 @@ void look(::snk::threading::Event* done, list<str> torn)
     list<Int> none;
     set<Int> no_keys;
     dict<Int, Int> no_table;
-    const bool torn_own_1 = torn.unshared();
+    py::ListNote torn_own_1 = torn.look();
             SNK_ROOTS(done, torn, none, no_keys, no_table, (list<Int>) more,
                     (std::pair<str, Int>) tmp_1, (std::pair<str, Int>) tmp_2,
                     (std::pair<str, Int>) tmp_3, (std::pair<str, Int>) tmp_4,
@@ -216,7 +216,7 @@ void look(::snk::threading::Event* done, list<str> torn)
                 SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_14, tmp_16, tmp_17, tmp_18);
                 SNK_DROP(tmp_2, tmp_20, tmp_22, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
                 SNK_DROP(tmp_8, tmp_9);
-        const bool sizes_own_1 = sizes.unshared();
+        py::ListNote sizes_own_1 = sizes.look();
         // L69: for name, n in sizes:
         for (auto held : sizes.each_asked(sizes_own_1)) {  SNK_KEEP(held); SNK_GC();
             auto& [name, n] = held;  SNK_POLL(69);

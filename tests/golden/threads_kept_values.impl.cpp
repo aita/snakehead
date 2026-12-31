@@ -465,7 +465,7 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->on);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Shared::trace_fields(py::Tracer& t) const
 {
@@ -479,6 +479,6 @@ void Shared::trace_fields(py::Tracer& t) const
     py::trace(t, this->seen);
 }
 
-SNK_CLASS_TABLES(Shared, "Shared", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Shared, "Shared", "__main__");
 
 }  // namespace snk::threads_kept_values

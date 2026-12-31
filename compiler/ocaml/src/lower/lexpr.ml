@@ -142,6 +142,14 @@ let field_cpp ?(write = false) ?(update = false) fx (obj : C.expr) (objh : expr)
    (snakehead::store): of a word, or under the object's lock. A read gives a value, so that what
    was tested is what is used. Otherwise the member itself, and an assignment. *)
 let loaded (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load", [ c ]) else c
+(* One word of a field of several, which is read by itself (self.pos.x): that is of one moment as it is, where all of it, [whole], takes
+   a question or the object's lock. [part]: that word of what it is given. *)
+let is_word = function
+  | TInt | TFloat | TBool | TFixed _ | TStr | TList _ | TDict _ | TClass { value = false; chost = None; _ } -> true
+  | _ -> false
+let loaded_part (ty : ty) (whole : C.expr) (part : C.expr -> C.expr) = match whole with
+  | C.Call (C.Id "snakehead::load", [ place ]) when is_word ty -> loaded (part place)
+  | _ -> part whole
 let loaded_global (c : C.expr) = if Syntax.Threads.atomic_fields () then C.Call (C.Id "snakehead::load_global", [ c ]) else c
 (* (of a variable that no started thread's code touches: a checked build tests that) *)
 let loaded_var (v : var) (c : C.expr) =
@@ -169,7 +177,9 @@ let stores_global (target : C.expr) (cv : C.expr) =
    thread's copy, the member. *)
 let field_read fx (obj : C.expr) (objh : expr) (f : field) =
   let c = field_cpp fx obj objh f in
-  match objh.ty with TClass c' when c'.value -> c | _ when Semantic.Thread_types.own_field objh.ty f -> c | _ -> loaded c
+  match objh.ty with
+  | TClass c' when c'.value -> (match c with C.Dot (o, n) when o == obj -> loaded_part f.fty o (fun o -> C.Dot (o, n)) | _ -> c)
+  | _ when Semantic.Thread_types.own_field objh.ty f -> c | _ -> loaded c
 
 (* The test before a read of a field that may be unset (Effects.checked, as field_cpp's): set,
    or given its class default; through a Protocol, its set bit. False leaves CPython's
@@ -1306,7 +1316,14 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     (match args with
      | [ { e = Str name; _ }; { e = Int level; _ } ] -> C.Call (C.Id (Printf.sprintf "%s<%s, %Ld>" f (c_string name) level), [])
      | _ -> assert false)
-  | CFunc n, _ when String.starts_with ~prefix:"std::get<" n -> need_parts first_ty; C.Call (C.Id n, cargs)
+  | CFunc n, _ when String.starts_with ~prefix:"std::get<" n -> 
+    need_parts first_ty;
+    let part = match first_ty, int_of_string_opt (String.sub n 9 (String.length n - 10)) with
+      | TTuple ts, Some k when k < List.length ts -> List.nth ts k
+      | _ -> TNone in
+    (match cargs with
+     | [ whole ] -> loaded_part part whole (fun x -> C.Call (C.Id n, [ x ]))
+     | _ -> C.Call (C.Id n, cargs))
   | CFunc n, _ -> C.Call (C.Id (Semantic.Ffi.destructor_runs n), cargs)
   | CMethod "pop", _ when asserted () && (match args with [ l ] -> Semantic.Relations.nonempty l | _ -> false) ->
     C.Call (C.Dot (proven_call "proven_filled" cargs e.loc, "pop"), [])

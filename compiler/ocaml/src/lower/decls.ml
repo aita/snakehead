@@ -432,6 +432,17 @@ let lower_mono (m : module_) src (f : func) : C.decl list =
     decl :: [ C.DBlank ] @ List.concat_map (fun d -> [ d; C.DBlank ]) overloads @ [ fwd ]
   end
 
+(* Whether each reference that an object of the class holds is one word of it, which a store writes whole: a thread that marks the
+   shared heap may then trace the object while others store into it, with no lock (docs/design/threads-gc.md section 20). Not a value of
+   several words with a reference in it, and of the classes above it only the program's own. *)
+let rec by_words (c : cls) =
+  let word (t : ty) = match t with
+    | TInt | TStr | TList _ | TDict _ -> true
+    | (TClass k | TOptional (TClass k)) when not k.value -> not k.cbuiltin && k.chost = None && not (is_protocol k)
+    | t -> not (holds_references t) in
+  not c.value && c.ckind = CKPlain && c.chost = None && not c.cbuiltin && List.for_all (fun (f : field) -> word f.fty) c.fields
+  && (match c.base with None -> true | Some b -> by_words b)
+
 (* The collector's view of a struct: each field through snakehead::trace (this->, as a field may be
    named t), the base class's fields first. *)
 let trace_method ?base ?host_base (members : C.member list) =
@@ -1359,6 +1370,14 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | _ when c.value -> C.NoInit
         | _ -> C.Brace [] in
       let ty = if Semantic.Field_ranges.is_machine c f then (need "cstdint"; raw_int ()) else field_ty f.fty in
+      (* (two words side by side, which some processors read and write whole: snakehead::field_align) *)
+      let ty = match base_ty f.fty with
+        | (TTuple _ | TUnion _ | TOptional _ | TMaybe _ | TAny | TClass { value = true; _ })
+          when Syntax.Threads.atomic () && Syntax.Threads.atomic_fields () && not c.value
+               && not (Semantic.Thread_types.own_field (TClass c) f) && not (String.ends_with ~suffix:"*" ty) && not (String.starts_with ~prefix:"snakehead::member<" ty) ->
+          uses_tests := true;
+          Printf.sprintf "SNK_FIELD(%s)" ty
+        | _ -> ty in
       C.MField (ty, Semantic.Names.cpp f.fname, init)) c.fields in
   (* dynamic code's attributes set after __init__ (Dyn_tables), on the root of the chain *)
   let fields = fields @ (if Dyn_tables.carries_extras c then [ C.MField ("snakehead::Any", Dyn_tables.extras_member, C.Brace []) ] else []) in
@@ -1618,11 +1637,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
            | fs -> String.concat " | " fs in
          let md = Hir.py_module_of c in
          let unshared = Semantic.Thread_types.is_unshared c in
+         let made_by = if unshared then Some "never_shared" else if !Syntax.Threads.on && not (refers_to_nothing c) && by_words c then Some "by_words" else None in
          (* the collector's type, whose extension pointer is the descriptor (what makes the
             class visible to script code), and the descriptor, which points back to it *)
          [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type%s{sizeof(%s), %s, %s, false, 0, &%s::descriptor}%s;"
-                      head cn (if unshared then " = snakehead::never_shared(snakehead::GcType" else "") cn
-                      (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn (if unshared then ")" else ""));
+                      head cn (match made_by with Some f -> " = snakehead::" ^ f ^ "(snakehead::GcType" | None -> "") cn
+                      (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn (if made_by <> None then ")" else ""));
            C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
                       head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
    @ exc_str in

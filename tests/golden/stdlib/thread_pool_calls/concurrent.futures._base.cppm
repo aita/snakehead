@@ -137,8 +137,9 @@ template <class T> void Waiter_<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->stop_on_exception);
 }
 
-template <class T> const py::GcType Waiter_<T>::gc_type{sizeof(Waiter_<T>),
-        &py::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor};
+template <class T> const py::GcType Waiter_<T>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(Waiter_<T>),
+        &snakehead::trace_object<Waiter_<T>>, nullptr, false, 0, &Waiter_<T>::descriptor});
 template <class T> const py::Descriptor Waiter_<T>::descriptor{"concurrent.futures._base._Waiter",
         nullptr, &Waiter_<T>::gc_type, "concurrent.futures._base",
         py::type_id("concurrent.futures._base", "_Waiter"), py::Kind::Class,

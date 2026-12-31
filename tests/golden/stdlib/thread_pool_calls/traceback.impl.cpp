@@ -244,8 +244,8 @@ list<str> _format_frames(list<FrameSummary*> frames)
     list<str> result;
     FrameSummary* last = nullptr;
     std::int64_t count = 0;
-    const bool frames_own_1 = frames.unshared();
-    const bool result_own_1 = result.unshared();
+    py::ListNote frames_own_1 = frames.look();
+    py::ListNote result_own_1 = result.look();
             SNK_ROOTS_IN(py::ctx(), frames, result, last, (FrameSummary*) frame);
     for (FrameSummary* frame : frames.each_asked(frames_own_1)) {  SNK_KEEP(frame);
         if (last == none || py::load(last->filename) != py::load(frame->filename) ||
@@ -298,8 +298,8 @@ list<str> _exception_only(BaseException* exc)
     } SNK_EXCEPT(AttributeError) {
         notes = list<str>();  SNK_KEEP(notes);
     } SNK_END_GUARD  SNK_DROP(exc); py::expect_none_left();
-    const bool notes_own_1 = notes.unshared();
-    const bool lines_own_1 = lines.unshared();
+    py::ListNote notes_own_1 = notes.look();
+    py::ListNote lines_own_1 = lines.look();
     for (str note : notes.each_asked(notes_own_1)) {  SNK_KEEP(note);
         // L242: for part in note.split("\n"):
         //           lines.append(part + "\n")

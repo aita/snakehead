@@ -17089,6 +17089,7 @@ let names = [
   "SNK_CHECK";
   "SNK_ENTER";
   "SNK_ENTER_POLL";
+  "SNK_FIELD";
   "SNK_FRAME";
   "SNK_HERE_";
   "SNK_LIB_FRAME";

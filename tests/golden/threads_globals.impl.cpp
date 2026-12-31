@@ -150,7 +150,7 @@ void loops()
                 }
             }
             list<std::pair<Box*, str>> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
-            const bool items_own_1 = items.unshared();
+            py::ListNote items_own_1 = items.look();
             for (std::pair<Box*, str> pair_value : items.each_asked(items_own_1)) {
                         SNK_KEEP(pair_value); SNK_POLL(35);
                 py::store_global(threads_globals::pair,
@@ -167,7 +167,7 @@ void loops()
                 }
             }
             list<Box*> mine = comp_2;  SNK_KEEP(mine); SNK_DROP(comp_2);
-            const bool mine_own_1 = mine.unshared();
+            py::ListNote mine_own_1 = mine.look();
             for (Box* cur_value : mine.each_asked(mine_own_1)) {  SNK_KEEP(cur_value); SNK_POLL(38);
                 py::store_global(threads_globals::cur, py::stored_global<Box*>(cur_value));
             }
@@ -384,7 +384,7 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->twice);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void _contextmanager_box::trace_fields(py::Tracer& t) const
 {

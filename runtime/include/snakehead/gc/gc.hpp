@@ -296,6 +296,10 @@ struct Type {
     /* Not null: called of an object of it once, by the thread that promotes it, before any other can reach it
      * (T7's store entry). A list's hides its length there. */
     void (*on_share)(Object *) noexcept = nullptr;
+    /* Each of its references is one word, which a store into a shared object writes with one atomic operation that also
+     * gives what was there, to be shaded while a cycle marks: so the shared cycle traces it with no lock, and
+     * two tracers at once do no harm. (Read for a type with `trace` and neither `trace_range` nor an own lock.) */
+    bool by_words = false;
 };
 
 /* The heap's layout. */
@@ -835,6 +839,9 @@ public:
     Tracer(VisitFn visit, void *data) noexcept : heap_(nullptr), mode_(Mode::visit), context_(data), visit_(visit) {}
     /* What this trace is for (a trace that checks what it follows checks while it marks). */
     Mode mode() const noexcept { return mode_; }
+    /* Whether it asks for what an object refers to that is not shared yet: a trace of many may pass the shared ones over
+     * by their headers. */
+    bool promotes() const noexcept { return mode_ == Mode::collect; }
     void mark(const Object *o) noexcept;
     /* mark(*slot), for a reference field other threads may store into (it is
      * read as an atomic), and one the shared cycle may overwrite with a

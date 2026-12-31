@@ -1394,8 +1394,9 @@ void Struct::trace_fields(py::Tracer& t) const
     py::trace(t, this->format);
 }
 
-const py::GcType Struct::gc_type{sizeof(Struct), &py::trace_object<Struct>, nullptr, false, 0,
-        &Struct::descriptor};
+const py::GcType Struct::gc_type =
+        py::by_words(py::GcType{sizeof(Struct), &py::trace_object<Struct>, nullptr, false, 0,
+        &Struct::descriptor});
 const py::Descriptor Struct::descriptor{"struct.Struct", nullptr, &Struct::gc_type, "struct",
         py::type_id("struct", "Struct"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Struct>};

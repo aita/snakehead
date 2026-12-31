@@ -1784,7 +1784,7 @@ list<str> _candidate_tempdir_list()
     SNK_LIB_FRAME(list<str>);
 
     list<str> dirlist;
-    const bool dirlist_own_1 = dirlist.unshared();
+    py::ListNote dirlist_own_1 = dirlist.look();
             SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (str) envname,
                     (Optional<str>) dirname, (str) expanduser_1, (str) expandvars_1);
     {
@@ -2161,8 +2161,9 @@ void TemporaryDirectory::trace_fields(py::Tracer& t) const
     py::trace(t, this->_doomed);
 }
 
-const py::GcType TemporaryDirectory::gc_type{sizeof(TemporaryDirectory),
-        &py::trace_object<TemporaryDirectory>, nullptr, false, 0, &TemporaryDirectory::descriptor};
+const py::GcType TemporaryDirectory::gc_type =
+        py::by_words(py::GcType{sizeof(TemporaryDirectory), &py::trace_object<TemporaryDirectory>,
+        nullptr, false, 0, &TemporaryDirectory::descriptor});
 const py::Descriptor TemporaryDirectory::descriptor{"tempfile.TemporaryDirectory", nullptr,
         &TemporaryDirectory::gc_type, "tempfile", py::type_id("tempfile", "TemporaryDirectory"),
         py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<TemporaryDirectory>};

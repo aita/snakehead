@@ -683,7 +683,7 @@ list<Int> memoryview::tolist()
     }
     std::int64_t stop = static_cast<std::int64_t>(py::len(data).low_bits());
     list<Int> comp;  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     // L389: [_word(data, _NOTHING, _FIXED, i64(0), stop, self._kind, i) for i in range(len(data) //
     //         self._width())]
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
@@ -822,7 +822,7 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
             SNK_DROP(bytes_per_sep, tobytes_1);
     std::int64_t part_range_count = py::floordiv64(part_range_stop - part_range_start +
             part_range_step - (part_range_step > 0 ? Int(1) : Int(0 - 1)).value(), part_range_step);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t part_range_at_427_45 = 0; part_range_at_427_45 < part_range_count;
             part_range_at_427_45++) {
         Int i = Int(part_range_start + py::Wide(part_range_at_427_45) * part_range_step);
@@ -847,7 +847,7 @@ Int memoryview::index(Int value, Int start, Optional<Int> stop)
         Int first = start < 0 ? py::max_of<Int>(start + py::small(n), 0) : start;  SNK_KEEP(first);
         Int last = stop == none ? py::small(n)
                 : py::min_of<Int>(*stop < 0 ? *stop + py::small(n) : *stop, n);
-        const bool items_own_1 = items.unshared();
+        py::ListNote items_own_1 = items.look();
         Int i_from_1 = first;
         Int i_to_1 = last;
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -1503,8 +1503,9 @@ void Export::trace_fields(py::Tracer& t) const
     py::trace(t, this->readonly);
 }
 
-const py::GcType Export::gc_type{sizeof(Export), &py::trace_object<Export>, nullptr, false, 0,
-        &Export::descriptor};
+const py::GcType Export::gc_type =
+        py::by_words(py::GcType{sizeof(Export), &py::trace_object<Export>, nullptr, false, 0,
+        &Export::descriptor});
 const py::Descriptor Export::descriptor{"snakehead_memoryview.Export", nullptr, &Export::gc_type,
         "snakehead_memoryview", py::type_id("snakehead_memoryview", "Export"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Export>};

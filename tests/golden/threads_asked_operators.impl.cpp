@@ -532,7 +532,7 @@ Int dict_in_a_list()
     list<Int> xs = list<Int>::filled(8, 0);  SNK_KEEP(xs); SNK_GC();
     list<dict<str, list<Int>>> ds = py::load_global(threads_asked_operators::NESTED);  SNK_KEEP(ds);
     Int bad = 0;  SNK_KEEP(bad);
-    const bool ds_own_1 = ds.unshared();
+    py::ListNote ds_own_1 = ds.look();
     // L121: for i in range(N):
     //           if i == 1000:
     //               ds[0] |= {"k": xs}
@@ -790,7 +790,8 @@ void W::trace_fields(py::Tracer& t) const
     py::trace(t, this->how);
 }
 
-const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
+const py::GcType W::gc_type = py::by_words(
+        py::GcType{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor});
 const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
         py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 

@@ -186,7 +186,8 @@ void W::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-const py::GcType W::gc_type{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor};
+const py::GcType W::gc_type = py::by_words(
+        py::GcType{sizeof(W), &py::trace_object<W>, nullptr, false, 0, &W::descriptor});
 const py::Descriptor W::descriptor{"W", nullptr, &W::gc_type, "__main__",
         py::type_id("__main__", "W"), py::Kind::Class, 0, py::object_offset_of<W>};
 

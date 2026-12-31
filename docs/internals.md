@@ -379,6 +379,8 @@ python tests/cpython_lib_test.py [MODULE...] [--listed]  # CPython's own tests o
 python tests/gc_mini_test.py                        # the mini collector's own tests (runtime/tests/gc_mini)
 python tests/system_profile_test.py                 # the runtime's core stays in mini-C++'s system profile (docs/design/mini-cpp.md)
 python tests/stop_model_test.py                     # the stop of all threads, as a model
+python tests/lend_model_test.py                     # an object's lock lent to a thread and taken back, as a model
+python tests/open_model_test.py                     # an open list, and how it is closed, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
 python tests/vm_inline_test.py --seeds 200          # small functions in the place of their calls (docs/design/bytecode-opt.md, 7): random programs with and without
 python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled

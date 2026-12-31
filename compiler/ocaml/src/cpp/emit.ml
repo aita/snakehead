@@ -869,6 +869,15 @@ let file_names : names list ref = ref []
 (* A class's tables (Lower.Decls) with the words of check.hpp, where they are the usual ones: the texts of its GcType
    and its Descriptor. The usual class has no base and no finalizer, and == of its objects is `is` (DescFlags::identity_eq). *)
 let tables gc_type descriptor =
+  (* (one that is traced with no lock: Lower.Decls.by_words) *)
+  let made = "::gc_type = snakehead::by_words(snakehead::GcType{" in
+  let gc_type, words = match String.split_on_char '=' gc_type with
+    | [ owner; rest ] when String.ends_with ~suffix:"});" gc_type && String.ends_with ~suffix:"::gc_type " owner ->
+      let from = String.length owner - 10 and n = String.length made in
+      if String.length gc_type > from + n && String.sub gc_type from n = made && rest <> "" then
+        (String.sub gc_type 0 from ^ "::gc_type{" ^ String.sub gc_type (from + n) (String.length gc_type - from - n - 3) ^ "};", true)
+      else (gc_type, false)
+    | _ -> (gc_type, false) in
   let quoted s = String.length s >= 2 && s.[0] = '"' in
   match String.split_on_char ' ' gc_type with
   | "const" :: "snakehead::GcType" :: owner :: _ when String.contains owner '{' ->
@@ -883,7 +892,7 @@ let tables gc_type descriptor =
       | name :: " nullptr" :: _ :: md :: _ when quoted name && gc_type = gc "false" && String.length md > 1 && quoted (after " " md) ->
         let md = after " " md in
         if descriptor = Printf.sprintf "%s%s, nullptr, &%s::gc_type, %s, snakehead::type_id(%s, %s), %s" head name c md md name (tail_of "snakehead::DescFlags::identity_eq")
-        then Some (Printf.sprintf "SNK_CLASS_TABLES(%s, %s, %s);" c name md) else None
+        then Some (Printf.sprintf "SNK_CLASS_TABLES%s(%s, %s, %s);" (if words then "_BY_WORDS" else "") c name md) else None
       | name :: _ when quoted name && gc_type = gc "true"
                        && descriptor = Printf.sprintf "%s%s, nullptr, &%s::gc_type, nullptr, 0, %s" head name c (tail_of "0") ->
         Some (Printf.sprintf "SNK_GENERATOR_TABLES(%s, %s);" c name)
