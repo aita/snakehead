@@ -2,7 +2,7 @@
 """The corpus, compiled by Snakehead, against CPython (specification 8).
 
     python tests/corpus_test.py [--cc clang] [--cc clang=PATH] [--cc msvc] [--cc wasm] [--cc gcc[=PATH]] [--snakehead PATH] [--no-modules]
-                                [--poison-frames] [--poison-freed] [--store-entry] [--stress] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
+                                [--poison-frames] [--poison-freed] [--store-entry] [--stress [--stress-steps]] [--sanitize thread|address] [--threads] [--all-threads] [--racy] [--gc-mini [BYTES]] [--assert-ranges] [--no-opt] [--release [--require-lld]] [--shard K/N]
 
 Builds every corpus program, tests/cases/* and tests/infer/* (written without hints) with `snakehead build` for each toolchain (default:
 clang++ on PATH, the clang 23 install if present, MSVC if found, Emscripten if em++ is on PATH,
@@ -75,7 +75,8 @@ every safe point (SPEC.md 10, Snakehead 0.2: SNAKEHEAD_SHADOW_STACK=check, unles
 names another mode, and SNAKEHEAD_GC_STRESS, a whole collection at each), with freed cells poisoned
 (SNAKEHEAD_GC_POISON=1, in the release profile too), so that a reference no slot keeps reads poison. Locals
 declared without a value are filled with a pattern (-ftrivial-auto-var-init), which a slot refuses. Built without the cache,
-in their own directories.
+in their own directories. With --stress-steps as well, each safe point takes one step of a mark in place of a whole collection
+(SNAKEHEAD_GC_STRESS_STEPS), and each mark is checked by a whole one: the test of the write barrier, which a whole collection never needs.
 
 With --assert-ranges every operation the compiler computes as a machine integer because the range
 rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
@@ -1367,6 +1368,8 @@ def main() -> int:
                     help="with --release: keep the runtime's debug checks (snakehead build --debug-checks)")
     ap.add_argument("--stress", action="store_true",
                     help="collect at every safe point of the shadow stack (SNAKEHEAD_GC_STRESS, SNAKEHEAD_SHADOW_STACK=check; clang and GCC)")
+    ap.add_argument("--stress-steps", action="store_true",
+                    help="with --stress: a step of a mark at each safe point, and each mark checked by a whole one (SNAKEHEAD_GC_STRESS_STEPS): what the write barrier leaves out is found")
     ap.add_argument("--sanitize", choices=["thread", "address"],
                     help="build with ThreadSanitizer or AddressSanitizer (clang and GCC); a report fails the program")
     ap.add_argument("--threads", action="store_true", help="only the programs that import threading")
@@ -1413,6 +1416,8 @@ def main() -> int:
     ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
     ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
+    if args.stress_steps and not args.stress:
+        ap.error("--stress-steps goes with --stress")
     if args.stress:
         global LIMIT
         LIMIT = 1200
@@ -1439,6 +1444,7 @@ def main() -> int:
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"] if args.stress else [])
+               + (["-DSNAKEHEAD_GC_STRESS_STEPS"] if args.stress_steps else [])
                + (["-DSNAKEHEAD_SHARE_AT_CALL"] if args.share_at_call else ["-DSNAKEHEAD_THREADS_MET"] if args.all_threads and not args.one_thread else [])
                + (["-DSNAKEHEAD_GC_POISON=1"] if args.poison_freed or args.stress else [])
                + ([f"-fsanitize={args.sanitize}"] if args.sanitize else []))
@@ -1530,7 +1536,7 @@ def main() -> int:
             headers = not args.modules or cc.split("=")[0] == "gcc"
             grows = args.gc_mini is not None and (args.gc_mini_grow or program in MINI_GROW)
             out = BUILD / (label.replace(" ", "-") + ("-headers" if headers else "") + ("-poison" if args.poison_frames else "") + ("-freed" if args.poison_freed else "")
-                         + ("-store" if args.store_entry else "") + ("-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
+                         + ("-store" if args.store_entry else "") + ("-steps" if args.stress_steps else "-stress" if args.stress else "") + (f"-{args.sanitize}" if args.sanitize else "")
                          + (f"-mini{args.gc_mini}" if args.gc_mini is not None else "")
                          + (f"-large{args.gc_mini_large}" if args.gc_mini is not None and args.gc_mini_large else "")
                          + ("-steps" if args.gc_steps else "")

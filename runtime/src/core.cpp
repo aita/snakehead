@@ -747,7 +747,17 @@ static void collector_step()
         snakehead::gc::postpone_step();
         return;
     }
-#if defined(SNAKEHEAD_GC_STRESS)
+#if defined(SNAKEHEAD_GC_STRESS_STEPS) && !defined(SNAKEHEAD_GC_MINI)
+    // With SNAKEHEAD_GC_STRESS, the marks by steps in place of whole ones: a few steps at every safe point, each of which marks one object or
+    // sweeps one page, so that nearly every store of the program is one beside a mark; and each mark is checked by a whole one as it
+    // ends (Status::mark_missed). What the write barrier leaves out is found so: a whole collection never sees a store.
+    snakehead::gc::set_unrooted_frames(0);
+    snakehead::gc::set_test_mode(true);
+    const detail::PauseTimer pause;
+    snakehead::gc::Status status = snakehead::gc::collect_step();
+    for (int i = 1; i < 6 && status == snakehead::gc::Status::ok; ++i)   // (more than a statement allocates, or no mark would end)
+        status = snakehead::gc::collect_step();
+#elif defined(SNAKEHEAD_GC_STRESS)
     // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
     // live); past that, once a quarter of what is live was allocated since the last one, so that a
     // program that builds a large heap (a chain of a million objects) stays linear.
