@@ -537,7 +537,8 @@ let pch_steps t ~include_dir ~extra_includes ~defines src pch =
     (* no -flto=thin: a precompiled header is no object to link, and clang 23 refuses it *)
     let opt = List.filter (fun f -> f <> "-flto=thin") (opt_flags t) in
     [ { prog = exe; args = clang_flags @ opt @ extra_clang_flags () @ debug @ includes
-                   @ [ "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
+                   (* what the headers themselves instantiate is made here, once, and not again by each unit *)
+                   @ [ "-fpch-instantiate-templates"; "-MD"; "-MF"; pch ^ ".d"; "-x"; "c++-header"; src; "-o"; pch ]; env = None; quiet = false } ]
   | Msvc { cl; env } ->
     (* the header alone, by /FI: the source beside it is a comment *)
     let source = Filename.remove_extension src ^ ".cpp" in

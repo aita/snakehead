@@ -639,7 +639,7 @@ bool any_repr_into(std::string& out, const Any& a)
     } else if (any_is_float(a)) {
         out += to_text(unbox_float(a));
     } else if (any_is_str(a)) {
-        out += repr(unbox_str(a)).view();
+        detail::put_repr(out, unbox_str(a));
     } else if (a.type() == &BytesObject::descriptor) {
         out += to_text(bytes::of_object(static_cast<BytesObject*>(a.object())));
     } else if (a.type() == &ArrayObject::descriptor) {

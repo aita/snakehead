@@ -5566,6 +5566,10 @@ void container_into(std::string& out, const Any& a)
 
 void repr_into(std::string& out, const Any& a)
 {
+    if (a.kind() == Kind::Str)
+        return detail::put_repr(out, str_of(a));
+    if (two_small(a, a))
+        return detail::put_repr(out, static_cast<std::int64_t>(a.int_value().value()));
     if (nested_too_deep())
         return;
     if (a.kind() == Kind::Type) {
