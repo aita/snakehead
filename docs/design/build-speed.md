@@ -570,6 +570,55 @@ Estimate for the clean build after S1 to S4, wide program, 4 cores: 400 modules 
 Rust's. **The edit targets are within reach of S1 to S6. The clean-build target is not without
 S5 or S7**, and that is why they come last, decided on the measured numbers.
 
+## A large program
+
+**Status: built** (2026-12-31), but for what "Not done" names. Everything before this section is about modules of a hundred lines. This is about a program with modules of ten thousand:
+the checker that `python_of_ocaml` makes from the compiler's OCaml, 149 modules, 180 C++ sources and 65 MB of C++. Its aim is a clean build in a few
+minutes on four processors, and one after an edit in some tens of seconds.
+
+Clang 18, a Linux container of 4 processors; **one run a number, and the machine's own speed varied by a tenth or two**, so read them so.
+
+| seconds | before | now | OCaml's own (dune, the whole compiler) |
+|---|---:|---:|---:|
+| release, clean | about 1,200 (the sum of its stages) | 664 | 42 |
+| dev, clean | not measured | 386 | |
+| release, the body of one function edited | not measured | 141 | 17 (one module) |
+| dev, the same | not measured | 110 | |
+| nothing changed | the front end again, as the program has warnings | not measured since | |
+
+| stage of the release build | before | now |
+|---|---:|---:|
+| the front end, up to the C++ (one processor before) | 445 | 106 |
+| compiling, seconds of processor | 1,675 | 997 |
+| the link (ThinLTO), seconds of processor | 1,103 | 566 |
+| the bitcode it reads | 1.69 GB | 0.39 GB |
+| the executable | 792 MB | 274 MB |
+
+**What the time was**, and what was done:
+
+- **The headers, 180 times.** The sources read 271 MB of generated headers between them, and instantiated what these use. They are precompiled once
+  (`Build.program_pch`), with `-fpch-instantiate-templates`: compiling took 1,176 s for 1,675. It gained nothing at first: an empty `bytes`, `str` or
+  `list` was no constant, so each `inline` variable of a header had an initialiser that every source which read the header made again. They are `constexpr` now.
+- **The debug information was three quarters of the bitcode.** With the lines alone (`--debug=lines`, the default of a large release build):
+  997 s for 1,176, and the link 566 s for 923. What an error's report reads is the same.
+- **LLVM checked its own work in the link** (`--disable-verify` now): 1,103 s to 923, with the constants above.
+- **The front end searched lists** whose length is the program's: private names, the instances of a generic class, function values by type, closures by the function
+  that holds them; and a line of two megabytes was copied for each of the lines it was broken into. Some fifteen places, each a table now. The C++ is the same to the byte.
+- **Lowering and printing by several processes** (`Workers`).
+- **A program with warnings was built again each time**, to give the warnings again. They are kept.
+
+**Tried, and left:**
+
+- **No link-time optimisation:** the link takes 5 s, but each source is optimised in full: 1,441 s of processor for 1,563, and the checker runs 5% slower.
+- **`-O2` for `-O3`:** the same time to compile.
+- **Fewer template instantiations in the shadow stack's headers:** no difference.
+- **`-fpch-codegen`** (what the precompiled header instantiates is compiled once, for dev): 22.6 s for 20.6 of one source. Its functions are 1,100 of the 15,600 such that the source has.
+- **Names for the unions:** most were there already ([readable-cpp.md](readable-cpp.md)); 27,000 are written out, 4.5 MB.
+
+**Not done.** An edit still costs the whole front end, which takes nearly all of the build after an edit: it checks, analyses (twice, as the
+rewrites of the HIR change bodies) and prints every module each time. Tables do not take it below a minute by much; what would is to keep what was found of the modules that did not change
+([separate-compilation.md](separate-compilation.md)). In dev half of the machine code made is of functions that other sources make too (S4).
+
 ## The tasks
 
 | task | what | needs |
