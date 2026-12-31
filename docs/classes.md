@@ -657,6 +657,30 @@ What follows is the full rules.
   over the whole program).
 - Tuples print as CPython prints them (`(1, 'a')`, `(7,)`), and so do frozen value dataclasses.
 
+## Classes below a built-in type
+
+In dynamic code a class may derive from `dict`, `list`, `set`, `frozenset`, `int`, `float`, `str`, `bytes` or `tuple`
+(`Dynamic.builtin_bases`, `Syntax.New_method`; `tests/vm/cases/dynamic_below_*.py`):
+
+```python
+class Metres(int):
+    def __new__(cls, value, note=""):
+        self = super().__new__(cls, value)
+        self.note = note
+        return self
+```
+
+- Such a class derives from one of the library's that holds the value: `stdlib/_dyn_bases.py` has those of the containers,
+  `stdlib/_dyn_values.py` those of the values that never change. What the built-in type does is done with the value held, and gives a
+  plain one, as CPython's own methods do: `Metres(3) + 1` is an `int` unless the class has an `__add__`.
+- The runtimes know one by these bases (`snakehead::dyn::built_in_above`): `isinstance(x, int)` is True of it, and where typed code or
+  a built-in function takes an `int`, a `float`, a `str` or a `bytes`, it gets the value held.
+- The object is made as CPython makes it: `int.__new__` takes the class's arguments, whatever its `__init__` does, and a `__new__` of the
+  class's own passes on what it wants. An `__init__` that takes more than the value needs a `__new__` beside it, as in CPython.
+- Not yet: a built-in type that is not the last of several bases (`class C(int, Mixin)`; `class C(Mixin, int)` is supported),
+  `bytearray` and `bool`'s kin, `copy.copy()` and `pickle` of such an object, an `__iter__` of the class's own below a container, a
+  `__new__` below `dict`, `list` or `set`; in typed code none of them.
+
 ## Classes defined inside classes
 
 `class A: class B: ...` (`compiler/ocaml/src/syntax/nested.ml`; `tests/cases/nested_classes.py`,

@@ -48,6 +48,7 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | docstrings as values (`__doc__` of the module in typed code too) | `syntax/docs.ml` |
 | `x: int = 1` in a class, where something stores `x` | `semantic/decl.ml`, `semantic/hint_conflicts.ml` |
 | iterators that go on after an exception, `generator.close()`'s value, `_order_` of an Enum | `stdlib/_dyn_itertools.py`, the runtimes, `stdlib/_enum.py` |
+| a class below `set`, `frozenset`, `int`, `float`, `str`, `bytes` or `tuple`, as below `dict` and `list` before | `semantic/dynamic.ml`, `syntax/new_method.ml`, `stdlib/_dyn_bases.py`, `stdlib/_dyn_values.py` |
 | `ExceptionGroup`, `BaseExceptionGroup`, `except*`; `except A, B:` without parentheses (PEP 758) | `syntax/except_star.ml`, `stdlib/snakehead_groups.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 

@@ -85,196 +85,245 @@ g 565
 g 568
 g 571
 g 576
+file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
+37 9 class slice:
+file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
+30 12 def __init__(self, *args):
+39 13 if not args:
+42 14 raise TypeError("slice expected at least 1 argument, got 0")
+47 15 if len(args) > 3:
+50 16 raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
+56 17 self.start = args[0] if len(args) > 1 else None
+66 18 self.stop = args[1] if len(args) > 1 else args[0]
+77 19 self.step = args[2] if len(args) == 3 else None
+89 21 def __repr__(self):
+95 22 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
+102 24 def __eq__(self, other):
+109 25 if not isinstance(other, slice):
+111 26 return NotImplemented
+116 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+131 29 def __hash__(self):
+137 30 return hash((self.start, self.stop, self.step))
+145 32 def indices(self, length, /):
+149 34 if length < 0:
+161 35 raise ValueError("length should not be negative")
+165 36 step = 1 if self.step is None else _index(self.step)
+175 37 if step == 0:
+178 38 raise ValueError("slice step cannot be zero")
+181 39 lower = -1 if step < 0 else 0
+184 40 upper = length - 1 if step < 0 else length
+194 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+200 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+205 43 return start, stop, step
+209 45 def _snk_get(self, of, /):
+214 46 return of[self.start:self.stop:self.step]
+219 48 def _snk_set(self, of, values, /):
+223 49 of[self.start:self.stop:self.step] = values
+227 51 def _snk_del(self, of, /):
+231 52 del of[self.start:self.stop:self.step]
+239 55 def _index(x):
+244 56 if isinstance(x, int):
+245 57 return x
+249 58 if hasattr(x, "__index__"):
+254 59 return x.__index__()
+259 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
+265 63 def _bound(x, length, lower, upper, default):
+269 64 if x is None:
+271 65 return default
+274 66 at = _index(x)
+277 67 if at < 0:
+280 68 return max(at + length, lower)
+286 69 return min(at, upper)
+295 0 
+298 10 __slots__ = ("start", "stop", "step")
+306 0 
+g 354
+g 358
+g 361
+g 364
+g 367
+g 370
+g 373
+g 376
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
-40 13 class DictObject(DictBase):
-93 94 class ListObject:
+40 14 class DictObject(DictBase):
+93 95 class ListObject:
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
-g 32
-38 14 def __init__(self, /, *args, **kwds):
-45 16 self._snk_d: dict = self._snk_own()
-49 17 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
-58 19 def _snk_own(self) -> dict:
-63 21 return self._snk_d if hasattr(self, "_snk_d") else {}
-77 23 def _snk_start(self):
-82 24 self._snk_d = self._snk_own()
-89 26 def _snk_raw(self):
-94 28 return self._snk_d
-101 30 def __repr__(self):
-107 31 return repr(self._snk_d)
-117 33 def __copy__(self):
-123 34 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
-130 36 def copy(self):
-135 38 return dict(self._snk_d)
-144 41 def fromkeys(cls, iterable, value=None, /):
-148 42 """Create a new dictionary with keys from iterable and values set to value."""
-153 43 made = cls()
-158 44 for key in iterable:
-162 45 made[key] = value
-165 46 return made
-169 48 def __or__(self, other):
-174 49 if not isinstance(other, dict):
-186 50 return NotImplemented
-190 51 made = dict(self._snk_d)
-196 52 made.update(other)
-197 53 return made
-201 55 def __ror__(self, other):
-207 56 if not isinstance(other, dict):
-219 57 return NotImplemented
-222 58 made = dict(other)
-225 59 made.update(self._snk_d)
-231 60 return made
-235 62 def __ior__(self, other):
-240 63 self._snk_merge(self._snk_d, "update", (other,), {})
-250 64 return self
-255 66 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-259 67 if isinstance(other, DictBase):
-261 68 return self._snk_d != other._snk_held()
-273 69 if isinstance(other, dict):
-282 70 return self._snk_d != other
-291 71 return NotImplemented
-296 41 def fromkeys(cls, iterable, value=None, /):
-g 312
-318 95 def __init__(self, iterable=_EMPTY, /):
-329 96 self._snk_l: list = self._snk_own()   # (as DictObject's)
-334 97 if self._snk_l:
-338 98 self._snk_l.clear()
-344 99 if iterable is not _EMPTY:
-347 100 _extend(self._snk_l, iterable)
-355 102 def _snk_own(self) -> list:
-360 103 return self._snk_l if hasattr(self, "_snk_l") else []
-372 105 def _snk_start(self):
-377 106 self._snk_l = self._snk_own()
-383 108 def __repr__(self):
-389 109 return repr(self._snk_l)
-399 111 def __copy__(self):
-405 112 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
-411 114 def __len__(self):
-416 115 return len(self._snk_l)
-421 117 def __iter__(self):
-426 118 return iter(self._snk_l)
-435 120 def __reversed__(self):
-440 121 return reversed(self._snk_l)
-450 123 def __contains__(self, value):
-455 124 return value in self._snk_l
-464 126 def __getitem__(self, i):
-469 127 return self._snk_l[i]
-488 129 def __setitem__(self, i, value):
-493 130 self._snk_l[i] = value
-510 132 def __delitem__(self, i):
-515 133 del self._snk_l[i]
-533 135 def __eq__(self, other):
-538 136 items = _items(other)
-541 137 return NotImplemented if items is None else self._snk_l == items
-558 139 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
-562 140 items = _items(other)
-565 141 return NotImplemented if items is None else self._snk_l != items
-582 143 def __lt__(self, other):
-587 144 items = _items(other)
-590 145 return NotImplemented if items is None else self._snk_l < items
-607 147 def __le__(self, other):
-611 148 items = _items(other)
-614 149 return NotImplemented if items is None else self._snk_l <= items
-631 151 def __gt__(self, other):
-635 152 items = _items(other)
-638 153 return NotImplemented if items is None else self._snk_l > items
-655 155 def __ge__(self, other):
-659 156 items = _items(other)
-662 157 return NotImplemented if items is None else self._snk_l >= items
-679 159 def __add__(self, other):
-684 160 items = _items(other)
-686 161 if items is None:
-689 162 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
-697 163 return self._snk_l + items
-706 165 def __radd__(self, other):
-710 166 items = _items(other)
-713 167 return NotImplemented if items is None else items + self._snk_l
-728 169 def __iadd__(self, other):
-733 170 _extend(self._snk_l, other)
-739 171 return self
-744 173 def __mul__(self, n):
-750 174 return self._snk_l * n
-760 176 def __rmul__(self, n):
-765 177 return self._snk_l * n
-775 179 def __imul__(self, n):
-780 180 self._snk_l[:] = self._snk_l * n
-791 181 return self
-797 183 def append(self, value, /):
-802 185 self._snk_l.append(value)
-809 187 def extend(self, iterable, /):
-814 189 _extend(self._snk_l, iterable)
-823 191 def insert(self, index, value, /):
-829 193 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
-834 194 items.insert(index, value)
-844 196 def pop(self, index=-1, /):
-850 201 items: Any = self._snk_l
-856 202 return items.pop(index)
-866 204 def remove(self, value, /):
-872 209 self._snk_l.remove(value)
-881 211 def clear(self):
-886 213 self._snk_l.clear()
-892 215 def index(self, value, /, *where):
-902 220 items: Any = self._snk_l
-907 221 return items.index(value, *where)
-917 223 def count(self, value, /):
-923 225 return self._snk_l.count(value)
-933 227 def sort(self, *, key=None, reverse=False):
-938 229 items: Any = self._snk_l
-943 230 items.sort(key=key, reverse=reverse)
-948 232 def reverse(self):
-953 234 self._snk_l.reverse()
-960 236 def copy(self):
-965 238 return self._snk_l[:]
-977 74 def _items(x):
-981 76 if isinstance(x, ListObject):
-983 77 return x._snk_l
-990 78 return x if type(x) is list else None
-997 84 def _extend(items: Any, iterable):
-1005 85 items.extend(_given(iterable))
-1014 88 def _given(x):
-1018 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
-1019 90 items = _items(x)
-1020 91 return x if items is None else items
-1028 10 from _dyn_collections import DictBase
-1031 0 
-1035 81 _EMPTY = ()   # (what list() is given where nothing is)
-1036 95 def __init__(self, iterable=_EMPTY, /):
-1042 10 from _dyn_collections import DictBase
-g 1102
-1103 10 from _dyn_collections import DictBase
-g 1107
-1108 10 from _dyn_collections import DictBase
-g 1110
-1111 10 from _dyn_collections import DictBase
-g 1113
-1114 10 from _dyn_collections import DictBase
-g 1116
-1117 10 from _dyn_collections import DictBase
-g 1119
-1120 10 from _dyn_collections import DictBase
-g 1122
+g 33
+39 15 def __init__(self, /, *args, **kwds):
+46 17 self._snk_d: dict = self._snk_own()
+50 18 self._snk_merge(self._snk_d, "dict", args, kwds)   # (not self.update(), as in CPython)
+59 20 def _snk_own(self) -> dict:
+64 22 return self._snk_d if hasattr(self, "_snk_d") else {}
+78 24 def _snk_start(self):
+83 25 self._snk_d = self._snk_own()
+90 27 def _snk_raw(self):
+95 29 return self._snk_d
+102 31 def __repr__(self):
+108 32 return repr(self._snk_d)
+118 34 def __copy__(self):
+124 35 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below dict, is not supported in dynamic code yet")
+131 37 def copy(self):
+136 39 return dict(self._snk_d)
+145 42 def fromkeys(cls, iterable, value=None, /):
+149 43 """Create a new dictionary with keys from iterable and values set to value."""
+154 44 made = cls()
+159 45 for key in iterable:
+163 46 made[key] = value
+166 47 return made
+170 49 def __or__(self, other):
+175 50 if not isinstance(other, dict):
+187 51 return NotImplemented
+191 52 made = dict(self._snk_d)
+197 53 made.update(other)
+198 54 return made
+202 56 def __ror__(self, other):
+208 57 if not isinstance(other, dict):
+220 58 return NotImplemented
+223 59 made = dict(other)
+226 60 made.update(self._snk_d)
+232 61 return made
+236 63 def __ior__(self, other):
+241 64 self._snk_merge(self._snk_d, "update", (other,), {})
+251 65 return self
+256 67 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+260 68 if isinstance(other, DictBase):
+262 69 return self._snk_d != other._snk_held()
+274 70 if isinstance(other, dict):
+283 71 return self._snk_d != other
+292 72 return NotImplemented
+297 42 def fromkeys(cls, iterable, value=None, /):
+g 313
+319 96 def __init__(self, iterable=_EMPTY, /):
+330 97 self._snk_l: list = self._snk_own()   # (as DictObject's)
+335 98 if self._snk_l:
+339 99 self._snk_l.clear()
+345 100 if iterable is not _EMPTY:
+348 101 _extend(self._snk_l, iterable)
+356 103 def _snk_own(self) -> list:
+361 104 return self._snk_l if hasattr(self, "_snk_l") else []
+373 106 def _snk_start(self):
+378 107 self._snk_l = self._snk_own()
+384 109 def __repr__(self):
+390 110 return repr(self._snk_l)
+400 112 def __copy__(self):
+406 113 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
+412 115 def __len__(self):
+417 116 return len(self._snk_l)
+422 118 def __iter__(self):
+427 119 return iter(self._snk_l)
+436 121 def __reversed__(self):
+441 122 return reversed(self._snk_l)
+451 124 def __contains__(self, value):
+456 125 return value in self._snk_l
+465 127 def __getitem__(self, i):
+470 128 return self._snk_l[i.start:i.stop:i.step] if isinstance(i, slice) else self._snk_l[i]
+512 130 def __setitem__(self, i, value):
+518 131 if isinstance(i, slice):
+520 132 self._snk_l[i.start:i.stop:i.step] = _given(value)
+537 134 self._snk_l[i] = value
+555 136 def __delitem__(self, i):
+562 137 if isinstance(i, slice):
+564 138 del self._snk_l[i.start:i.stop:i.step]
+580 140 del self._snk_l[i]
+598 142 def __eq__(self, other):
+603 143 items = _items(other)
+606 144 return NotImplemented if items is None else self._snk_l == items
+623 146 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+627 147 items = _items(other)
+630 148 return NotImplemented if items is None else self._snk_l != items
+647 150 def __lt__(self, other):
+652 151 items = _items(other)
+655 152 return NotImplemented if items is None else self._snk_l < items
+672 154 def __le__(self, other):
+676 155 items = _items(other)
+679 156 return NotImplemented if items is None else self._snk_l <= items
+696 158 def __gt__(self, other):
+700 159 items = _items(other)
+703 160 return NotImplemented if items is None else self._snk_l > items
+720 162 def __ge__(self, other):
+724 163 items = _items(other)
+727 164 return NotImplemented if items is None else self._snk_l >= items
+744 166 def __add__(self, other):
+749 167 items = _items(other)
+751 168 if items is None:
+754 169 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+762 170 return self._snk_l + items
+771 172 def __radd__(self, other):
+775 173 items = _items(other)
+778 174 return NotImplemented if items is None else items + self._snk_l
+793 176 def __iadd__(self, other):
+798 177 _extend(self._snk_l, other)
+804 178 return self
+809 180 def __mul__(self, n):
+815 181 return self._snk_l * n
+825 183 def __rmul__(self, n):
+830 184 return self._snk_l * n
+840 186 def __imul__(self, n):
+845 187 self._snk_l[:] = self._snk_l * n
+856 188 return self
+862 190 def append(self, value, /):
+867 192 self._snk_l.append(value)
+874 194 def extend(self, iterable, /):
+879 196 _extend(self._snk_l, iterable)
+888 198 def insert(self, index, value, /):
+894 200 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+899 201 items.insert(index, value)
+909 203 def pop(self, index=-1, /):
+915 208 items: Any = self._snk_l
+921 209 return items.pop(index)
+931 211 def remove(self, value, /):
+937 216 self._snk_l.remove(value)
+946 218 def clear(self):
+951 220 self._snk_l.clear()
+957 222 def index(self, value, /, *where):
+967 227 items: Any = self._snk_l
+972 228 return items.index(value, *where)
+982 230 def count(self, value, /):
+988 232 return self._snk_l.count(value)
+998 234 def sort(self, *, key=None, reverse=False):
+1003 236 items: Any = self._snk_l
+1008 237 items.sort(key=key, reverse=reverse)
+1013 239 def reverse(self):
+1018 241 self._snk_l.reverse()
+1025 243 def copy(self):
+1030 245 return self._snk_l[:]
+1042 75 def _items(x):
+1046 77 if isinstance(x, ListObject):
+1048 78 return x._snk_l
+1055 79 return x if type(x) is list else None
+1062 85 def _extend(items: Any, iterable):
+1070 86 items.extend(_given(iterable))
+1079 89 def _given(x):
+1083 90 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+1084 91 items = _items(x)
+1085 92 return x if items is None else items
+1093 10 from _dyn_collections import DictBase
+1096 11 from _dyn_slice import slice
+1097 0 
+1107 82 _EMPTY = ()   # (what list() is given where nothing is)
+1108 96 def __init__(self, iterable=_EMPTY, /):
+1111 260 _shown: Any = []   # (the sets whose repr() is being made)
+1112 385 def __init__(self, iterable=_EMPTY, /):
+1114 477 def __init__(self, iterable=_EMPTY, /):
+1117 480 def _snk_start(self, iterable=_EMPTY, /):
 1123 10 from _dyn_collections import DictBase
-g 1125
-1126 10 from _dyn_collections import DictBase
-g 1130
-1131 10 from _dyn_collections import DictBase
-g 1133
-1134 10 from _dyn_collections import DictBase
-g 1136
-1137 10 from _dyn_collections import DictBase
-g 1139
-1140 10 from _dyn_collections import DictBase
+g 1183
+1184 10 from _dyn_collections import DictBase
+g 1188
+1189 10 from _dyn_collections import DictBase
 g 1191
 1192 10 from _dyn_collections import DictBase
-g 1196
-1197 10 from _dyn_collections import DictBase
-g 1199
-1200 10 from _dyn_collections import DictBase
-g 1202
-1203 10 from _dyn_collections import DictBase
-g 1205
-1206 10 from _dyn_collections import DictBase
-g 1208
-1209 10 from _dyn_collections import DictBase
+g 1194
+1195 10 from _dyn_collections import DictBase
+g 1197
+1198 10 from _dyn_collections import DictBase
+g 1200
+1201 10 from _dyn_collections import DictBase
+g 1203
+1204 10 from _dyn_collections import DictBase
+g 1206
+1207 10 from _dyn_collections import DictBase
 g 1211
 1212 10 from _dyn_collections import DictBase
 g 1214
@@ -283,56 +332,76 @@ g 1217
 1218 10 from _dyn_collections import DictBase
 g 1220
 1221 10 from _dyn_collections import DictBase
-g 1223
-1224 10 from _dyn_collections import DictBase
-g 1226
-1227 10 from _dyn_collections import DictBase
-g 1229
-1230 10 from _dyn_collections import DictBase
-g 1232
-1233 10 from _dyn_collections import DictBase
-g 1235
-1236 10 from _dyn_collections import DictBase
-g 1238
-1239 10 from _dyn_collections import DictBase
-g 1241
-1242 10 from _dyn_collections import DictBase
-g 1244
-1245 10 from _dyn_collections import DictBase
-g 1247
-1248 10 from _dyn_collections import DictBase
-g 1250
-1251 10 from _dyn_collections import DictBase
-g 1253
-1254 10 from _dyn_collections import DictBase
-g 1256
-1257 10 from _dyn_collections import DictBase
-g 1259
-1260 10 from _dyn_collections import DictBase
-g 1262
-1263 10 from _dyn_collections import DictBase
-g 1265
-1266 10 from _dyn_collections import DictBase
-g 1268
-1269 10 from _dyn_collections import DictBase
-g 1271
-1272 10 from _dyn_collections import DictBase
-g 1274
-1275 10 from _dyn_collections import DictBase
-g 1278
-1279 10 from _dyn_collections import DictBase
-g 1281
-1282 10 from _dyn_collections import DictBase
-g 1284
-1285 10 from _dyn_collections import DictBase
-g 1288
-1289 10 from _dyn_collections import DictBase
-g 1291
-1292 10 from _dyn_collections import DictBase
-g 1297
-1298 10 from _dyn_collections import DictBase
-g 1300
-1301 10 from _dyn_collections import DictBase
+g 1272
+1273 10 from _dyn_collections import DictBase
+g 1277
+1278 10 from _dyn_collections import DictBase
+g 1280
+1281 10 from _dyn_collections import DictBase
+g 1283
+1284 10 from _dyn_collections import DictBase
+g 1286
+1287 10 from _dyn_collections import DictBase
+g 1289
+1290 10 from _dyn_collections import DictBase
+g 1292
+1293 10 from _dyn_collections import DictBase
+g 1295
+1296 10 from _dyn_collections import DictBase
+g 1298
+1299 10 from _dyn_collections import DictBase
+g 1301
+1302 10 from _dyn_collections import DictBase
+g 1304
+1305 10 from _dyn_collections import DictBase
+g 1307
+1308 10 from _dyn_collections import DictBase
+g 1310
+1311 10 from _dyn_collections import DictBase
+g 1313
+1314 10 from _dyn_collections import DictBase
+g 1316
+1317 10 from _dyn_collections import DictBase
+g 1319
+1320 10 from _dyn_collections import DictBase
+g 1322
+1323 10 from _dyn_collections import DictBase
+g 1325
+1326 10 from _dyn_collections import DictBase
+g 1328
+1329 10 from _dyn_collections import DictBase
+g 1331
+1332 10 from _dyn_collections import DictBase
+g 1334
+1335 10 from _dyn_collections import DictBase
+g 1337
+1338 10 from _dyn_collections import DictBase
+g 1340
+1341 10 from _dyn_collections import DictBase
+g 1343
+1344 10 from _dyn_collections import DictBase
+g 1346
+1347 10 from _dyn_collections import DictBase
+g 1349
+1350 10 from _dyn_collections import DictBase
+g 1352
+1353 10 from _dyn_collections import DictBase
+g 1355
+1356 10 from _dyn_collections import DictBase
+g 1359
+1360 10 from _dyn_collections import DictBase
+g 1362
+1363 10 from _dyn_collections import DictBase
+g 1365
+1366 10 from _dyn_collections import DictBase
+g 1369
+1370 10 from _dyn_collections import DictBase
+g 1372
+1373 10 from _dyn_collections import DictBase
+g 1378
+1379 10 from _dyn_collections import DictBase
+g 1381
+1382 10 from _dyn_collections import DictBase
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 28 197 def bind_(name, names, kinds, given, defaults, args, keywords, module):
@@ -392,162 +461,162 @@ file dynamic_below_list_field.cppm dynamic_below_list_field.py
 309 59 m.sort(key=lambda x: -x, reverse=True)
 316 61 print(tried(lambda: Row([1, "a"]).sort()))
 file dynamic_below_list_field.impl.cpp dynamic_below_list_field.py
-33 18 def __init__(self, n):
-35 19 self.n = n
-39 21 def __index__(self):
-44 22 return self.n
-f 40 46 21 __index__
-49 78 class Bag(dict):
-62 83 def __init__(self, start):
-67 84 self.start = start
-f 63 68 83 __init__
-71 86 def __missing__(self, key):
-76 87 return self.start
-f 72 78 86 __missing__
-81 82 class Counts(dict):
-96 99 def __init__(self, *a):
-102 100 self.tag = "t"
-105 101 if a:
-108 102 super().__init__(a[0])
-f 97 111 99 __init__
-114 106 def __init__(self, *a, **k):
-126 107 super().__init__(*a, **k)
-153 108 self.z = "z"
-f 115 154 106 __init__
-157 105 class KeptDict(dict):
-172 11 def __init__(self, name, items=()):
-183 12 self.name = name
-187 13 if items:
-189 14 super().__init__(items)
-f 173 191 11 __init__
-207 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-c 201 236 33 <genexpr>
-c 240 271 33 <genexpr>
-314 36 r.extend(x for x in (7, 8))
-c 308 337 36 <genexpr>
-c 341 372 36 <genexpr>
-410 25 def tried(f, *args):
-420 26 try:
-422 27 return f(*args)
-l 421 430
-433 29 return type(e).__name__, str(e)
-l 431 439
-440 26 try:
-f 411 443 25 tried
-445 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-f 446 450 33 <genexpr>
-452 36 r.extend(x for x in (7, 8))
-f 453 457 36 <genexpr>
-459 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-f 460 470 47 <lambda>
-f 473 483 47 <lambda>
-f 486 497 47 <lambda>
-f 500 510 47 <lambda>
-f 513 521 47 <lambda>
-f 524 531 47 <lambda>
-533 48 lambda: r.index(1000), lambda: r.remove(1000), lambda: Row().pop()):
-f 534 542 48 <lambda>
-f 545 555 48 <lambda>
-f 558 567 48 <lambda>
-569 59 m.sort(key=lambda x: -x, reverse=True)
-f 570 576 59 <lambda>
-578 61 print(tried(lambda: Row([1, "a"]).sort()))
-f 579 592 61 <lambda>
-595 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-664 0 
-671 11 def __init__(self, name, items=()):
-675 32 r = Row()
-681 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-713 34 r.extend((1, 2))
-719 35 r.extend("xy")
-725 36 r.extend(x for x in (7, 8))
-738 37 r += {9: 0}
-744 38 r += range(2)
-749 39 r.append(r)
-756 40 print(len(r), r[7], r[-1] is r)
-763 41 r.pop()
-765 42 print(r.pop(Two(1)), r.pop(True), r.pop(-1), r)
-784 43 r.insert(Two(1), "in")
-792 44 r.insert(True, "one")
-798 45 r.insert(-100, "first")
-805 46 print(r, r[Two(2)], r[True], r.index(7), r.index(7, 2, 99), r.count("x"))
-825 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 828
-829 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 833
-834 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 838
-839 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 843
-844 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 848
-849 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 853
-854 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 858
-859 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 863
-864 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-g 868
-869 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-877 49 print(tried(bad))
-884 50 m = Row([3, 1, 2])
-889 51 kept = m
-891 52 m *= 2
-895 53 print(m is kept, m, m * 0, 2 * Row([1]))
-907 54 m *= -1
-911 55 print(m, m is kept)
-914 56 m.extend([3, 1, 2])
-921 57 m.sort()
-922 58 print(m)
-924 59 m.sort(key=lambda x: -x, reverse=True)
-g 928
-929 59 m.sort(key=lambda x: -x, reverse=True)
-932 60 print(m)
-934 61 print(tried(lambda: Row([1, "a"]).sort()))
-g 937
-938 61 print(tried(lambda: Row([1, "a"]).sort()))
-942 62 m.__init__([9])
-944 63 print(m)
-945 64 m.__init__()
-947 65 print(m, m == [], bool(m))
-950 66 m.__init__(m)
-952 67 print(m)
-954 68 print(Named("n"), Named("n").name, Named("n", [1, 2]), len(Named("e", "")))
-971 69 again = Named("n", [1])
-975 70 again.append(2)
-982 71 print(again, again + [3], [0] + again, again == [1, 2], again < [2])
-992 72 again.extend(again)
-998 73 print(again)
-1000 74 again += again
-1004 75 print(len(again), list(reversed(again))[:2], sum(again), 2 in again)
-1018 90 b = Bag(a=1)
-1023 91 b.__init__({"b": 2}, c=3)
-1030 92 print(b, len(b), b.get("a"), sorted(b))
-1038 93 c = Counts(4)
-1042 94 c["x"] = c["x"] + 1
-1047 95 print(c, c["y"], c.start, "y" in c)
-1060 112 again = Kept([1, 2, 3])
-1065 113 again.__init__([9])
-1068 114 print(again, len(again))
-1070 115 again.__init__()
-1071 116 print(again)
-1073 117 kept = KeptDict([("k", 1)], y=2)
-1079 118 kept.__init__(w=3)
-1082 119 print(kept, sorted(kept))
-f 596 1098 1 <module>
-1102 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1296
-1297 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1317
-1318 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1320
-1321 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1354
-1355 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1357
-1358 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1380
-1381 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
-g 1405
-1406 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+34 18 def __init__(self, n):
+36 19 self.n = n
+40 21 def __index__(self):
+45 22 return self.n
+f 41 47 21 __index__
+50 78 class Bag(dict):
+63 83 def __init__(self, start):
+68 84 self.start = start
+f 64 69 83 __init__
+72 86 def __missing__(self, key):
+77 87 return self.start
+f 73 79 86 __missing__
+82 82 class Counts(dict):
+97 99 def __init__(self, *a):
+103 100 self.tag = "t"
+106 101 if a:
+109 102 super().__init__(a[0])
+f 98 112 99 __init__
+115 106 def __init__(self, *a, **k):
+127 107 super().__init__(*a, **k)
+154 108 self.z = "z"
+f 116 155 106 __init__
+158 105 class KeptDict(dict):
+173 11 def __init__(self, name, items=()):
+184 12 self.name = name
+188 13 if items:
+190 14 super().__init__(items)
+f 174 192 11 __init__
+208 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
+c 202 237 33 <genexpr>
+c 241 272 33 <genexpr>
+315 36 r.extend(x for x in (7, 8))
+c 309 338 36 <genexpr>
+c 342 373 36 <genexpr>
+411 25 def tried(f, *args):
+421 26 try:
+423 27 return f(*args)
+l 422 431
+434 29 return type(e).__name__, str(e)
+l 432 440
+441 26 try:
+f 412 444 25 tried
+446 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
+f 447 451 33 <genexpr>
+453 36 r.extend(x for x in (7, 8))
+f 454 458 36 <genexpr>
+460 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+f 461 471 47 <lambda>
+f 474 484 47 <lambda>
+f 487 498 47 <lambda>
+f 501 511 47 <lambda>
+f 514 522 47 <lambda>
+f 525 532 47 <lambda>
+534 48 lambda: r.index(1000), lambda: r.remove(1000), lambda: Row().pop()):
+f 535 543 48 <lambda>
+f 546 556 48 <lambda>
+f 559 568 48 <lambda>
+570 59 m.sort(key=lambda x: -x, reverse=True)
+f 571 577 59 <lambda>
+579 61 print(tried(lambda: Row([1, "a"]).sort()))
+f 580 593 61 <lambda>
+596 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+666 0 
+673 11 def __init__(self, name, items=()):
+677 32 r = Row()
+683 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
+715 34 r.extend((1, 2))
+721 35 r.extend("xy")
+727 36 r.extend(x for x in (7, 8))
+740 37 r += {9: 0}
+746 38 r += range(2)
+751 39 r.append(r)
+758 40 print(len(r), r[7], r[-1] is r)
+765 41 r.pop()
+767 42 print(r.pop(Two(1)), r.pop(True), r.pop(-1), r)
+786 43 r.insert(Two(1), "in")
+794 44 r.insert(True, "one")
+800 45 r.insert(-100, "first")
+807 46 print(r, r[Two(2)], r[True], r.index(7), r.index(7, 2, 99), r.count("x"))
+827 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 830
+831 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 835
+836 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 840
+841 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 845
+846 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 850
+851 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 855
+856 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 860
+861 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 865
+866 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+g 870
+871 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+879 49 print(tried(bad))
+886 50 m = Row([3, 1, 2])
+891 51 kept = m
+893 52 m *= 2
+897 53 print(m is kept, m, m * 0, 2 * Row([1]))
+909 54 m *= -1
+913 55 print(m, m is kept)
+916 56 m.extend([3, 1, 2])
+923 57 m.sort()
+924 58 print(m)
+926 59 m.sort(key=lambda x: -x, reverse=True)
+g 930
+931 59 m.sort(key=lambda x: -x, reverse=True)
+934 60 print(m)
+936 61 print(tried(lambda: Row([1, "a"]).sort()))
+g 939
+940 61 print(tried(lambda: Row([1, "a"]).sort()))
+944 62 m.__init__([9])
+946 63 print(m)
+947 64 m.__init__()
+949 65 print(m, m == [], bool(m))
+952 66 m.__init__(m)
+954 67 print(m)
+956 68 print(Named("n"), Named("n").name, Named("n", [1, 2]), len(Named("e", "")))
+973 69 again = Named("n", [1])
+977 70 again.append(2)
+984 71 print(again, again + [3], [0] + again, again == [1, 2], again < [2])
+994 72 again.extend(again)
+1000 73 print(again)
+1002 74 again += again
+1006 75 print(len(again), list(reversed(again))[:2], sum(again), 2 in again)
+1021 90 b = Bag(a=1)
+1026 91 b.__init__({"b": 2}, c=3)
+1033 92 print(b, len(b), b.get("a"), sorted(b))
+1041 93 c = Counts(4)
+1045 94 c["x"] = c["x"] + 1
+1050 95 print(c, c["y"], c.start, "y" in c)
+1063 112 again = Kept([1, 2, 3])
+1068 113 again.__init__([9])
+1071 114 print(again, len(again))
+1073 115 again.__init__()
+1074 116 print(again)
+1076 117 kept = KeptDict([("k", 1)], y=2)
+1082 118 kept.__init__(w=3)
+1085 119 print(kept, sorted(kept))
+f 597 1103 1 <module>
+1107 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1301
+1302 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1322
+1323 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1325
+1326 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1359
+1360 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1362
+1363 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1385
+1386 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""
+g 1410
+1411 3 """A class below list or dict: what its own list takes, and what an __init__ that is called again, late or never leaves."""

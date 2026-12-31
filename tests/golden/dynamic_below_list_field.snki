@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_below_list_field (dynamic_below_list_field.py)
-imports _dyn_bases _dyn_builtins
+imports _dyn_bases _dyn_slice _dyn_builtins
 class Row(_dyn_bases.ListObject): heap
 class Named(_dyn_bases.ListObject): heap
   field name: Any

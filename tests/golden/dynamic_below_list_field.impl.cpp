@@ -20,6 +20,7 @@ import snakehead;
 import _dyn_bases;
 import _dyn_builtins;
 import _dyn_collections;
+import _dyn_slice;
 
 namespace snk::dynamic_below_list_field {
 
@@ -661,6 +662,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_init_5{"__init__"};
     static constinit const py::dyn::Site site_init_6{"__init__"};
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();
     dynamic_below_list_field::snk_u_Zudyndef_NamedZd_ZuZuinit_ZuZd_items =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_list_field::r = py::stored_global<Any>(py::dyn::unbound());
@@ -1006,8 +1008,9 @@ void snk_h_top()
             SNK_KEEP(tmp_37); SNK_CHECK_GC(75);
     Any tmp_38 = py::dyn::run(py::dyn::Op(49), "list", {tmp_37});
             SNK_KEEP(tmp_38); SNK_CHECK_GC(75);
-    Any held75_2 = py::dyn::getslice(tmp_38, Any(), py::box(Int(2)), Any());
-            SNK_KEEP(held75_2); SNK_CHECK_GC(75);
+    Any held75_2 = py::dyn::run(py::dyn::Op(49), "getslice",
+            {tmp_38, Any(), py::box(Int(2)), Any(),
+            py::box(&::snk::_dyn_slice::slice::descriptor)});  SNK_KEEP(held75_2); SNK_CHECK_GC(75);
     Any held75_3 = py::dyn::run(py::dyn::Op(49), "sum", {dynamic_below_list_field::again});
             SNK_KEEP(held75_3); SNK_CHECK_GC(75);
     bool held75_4 = py::dyn::is_in(py::box(Int(2)), dynamic_below_list_field::again);
@@ -1095,6 +1098,8 @@ void snk_h_top()
             SNK_DROP(tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42);
             SNK_DROP(tmp_43, tmp_45, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tried_2); SNK_CHECK_GC(119);
     py::print_in_turn(held119, held119_2);  SNK_DROP(held119_2, held119); SNK_CHECK_GC(119);
+    // L3: """A class below list or dict: what its own list takes, and what an __init__ that is
+    //         called again, late or never leaves."""
 }
 
 // The module's initialisation (dynamic_below_list_field.py's top): it runs once, at the first

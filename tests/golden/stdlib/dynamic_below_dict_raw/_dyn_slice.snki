@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_slice (../../stdlib/_dyn_slice.py)
+imports 
+def $init() -> None: may allocate
+cpp-interface ebf79bfe9feffc1eddf7556c71dfb523
