@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (checked 2026-12-25). `presize` was tried and dropped.
+**Status: built** (checked 2026-12-31). `presize` was tried and dropped.
 
 The plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
 proven later on a formal model of the HIR.
@@ -466,3 +466,120 @@ gives one of the runs the program had:
 - `str` literals of more than 64 bytes are made at each evaluation.
 - The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
   is not ported.
+
+### inline (built)
+
+- **A small function that calls nothing, in the place of a call of it.** `if self.get(r, c):` becomes the statements of `get`, with
+  `return e` as an assignment to a name that the condition reads. Clang inlined such functions already (`SNK_SMALL`), but could not
+  take out what the lowering had written for the call: the exception test after it, the caller's frame, and what the analyses did
+  not know past it (a range, a list's index tested before, a value that needs no root).
+
+  *Which*: a function or method that begins no activation (`Effects.leaves`: the rule by which it counts no depth), with at most
+  as many expressions and statements as `SNK_SMALL` allows (48), those of what goes into it counted in it; of the same module;
+  called by its name (no virtual method, function value or operator); not generic, no class or static method, no method of a value
+  class. In an `__init__`, no method of the object being made. Under a loop over a range, none that reads or writes an array's
+  items: such a loop has a quick copy with the method in it (quick-loops.md).
+
+  *Where*: optimised native builds with clang, GCC or MSVC (`--release`, `--pgo`, `test --native`). Not the dev profile, where a
+  debugger steps into functions as they are written; not `--size=small`; not WebAssembly, where a fatal error reads the functions
+  from the engine's stack. The VM's code has a pass of its own (bytecode-opt.md, 7). `--no-opt=inline` leaves it out,
+  `SNAKEHEAD_INLINE=1` has it in every build and `=0` in none, for a test.
+
+  *Order of evaluation*: each argument is evaluated once, in the call's order, into a new name. A constant, `self` and a local that
+  the function does not assign, and no other argument either, are read where they are used.
+
+  *RecursionError* comes where it did: what goes away counted no depth, and the caller counts, or does not, as it did before
+  (`Effects.leaf_as_written`).
+
+  *Tracebacks* have both entries. A line of the code put in is a number no file reaches, which stands for the function, the line in it
+  and the call's line, which may be such a number itself (`Ast.take_in`). The C++ writes it as `SNK_IN(17, {{"get", snk_file_, 9}, 10})`,
+  a constant of which only the failing path reads the address. So no analysis or lowering had to learn of it but where it prints a line.
+
+- **The short way of a function that calls itself, in its own calls.** Where the body begins with a test of the parameters and one
+  side of it calls nothing, that side goes into each call the function makes of itself, and the call stays for the other:
+
+  ```python
+  if n - 1 == 1 and room(1):       # snakehead::quick_room: one more activation would not be past the limit
+      ...                          # what _permute(1) does
+  else:
+      self._permute(n - 1)
+  ```
+
+  Permute calls itself 8,660 times a run, 5,040 of them with `n == 1`, and each such call saved every register the loop needs
+  (perf-experiments.md). Where there is no room the call is made, and raises `RecursionError` with the traceback it had, so the depth is
+  exactly what it was; `tests/inline_test.py` compares it at each depth around the limit. *Preconditions*: the test reads parameters and constants
+  (fields too, where nothing stands before it) and cannot raise; what stands before it calls nothing and assigns nothing it reads; the
+  side is as small as any function put in. Only the function's own calls, not those of functions that call each other.
+
+**An exception with a text** (`raise ValueError("...")`) is now one of no arguments, numbers or strings for `Effects.leaves`, as its
+comment said: the text was boxed for the exception's `args`, and so every function with such a `raise` counted its depth. This is
+in every profile.
+
+| instructions, `bench/instructions.py` | without hints | with |
+|---|---:|---:|
+| Queens | -16.0% | -17.0% |
+| Towers | -19.3% | -20.0% |
+| Permute | -7.3% | -7.4% |
+| Richards | -0.4% | -4.4% |
+| `bench/dynamic/attrs.py` | -7.4% | |
+| the others of are-we-fast-yet | within 0.5% | within 0.5% |
+
+| time, the fastest of five runs in turns | without hints | with |
+|---|---:|---:|
+| Queens | -18% | -21% |
+| Towers | -23% | -24% |
+| Permute | -21% | -23% |
+
+Without the short ways Towers was at -16% and -18%, Permute at 0% and -6%. By hand Permute's went to -38% and -46% (optimization-survey.md): one test there stands before two calls.
+
+What was found on the way:
+
+- **Permute written out by hand took 11 to 13% more time**, and the pass's does not. By hand the two copies share the caller's name `tmp`, which
+  lives across the recursive call and so has a place in the frame, stored to at each swap; the pass gives each copy a
+  name of its own, which has none. With names of their own the hand's version is nearer (+7%); the rest was not looked into.
+- **CD first took 3% more.** Two analyses took every `Comp` for a loop that allocates (so callers got safe points and frames), and the quick ways through
+  functions (quick-functions.md) and loops knew calls, not their bodies. All four now know the code put in by its names (`Hir.taken_in`).
+- **Another module's functions** were tried: Bounce -0.2%, Storage 0 and -1.4%, the others 0. Not built: it would need the names private to a module, its file
+  in the traceback, and rebuilding importers when a body changes.
+
+**The VM's pass and this one** (`vm/inline.ml`) cannot share the code of the decision: that one judges instructions, this one
+the HIR. The rules agree. Of the names that stand for one function each, on the 11 programs of are-we-fast-yet with calls to compare, 137 functions called are
+taken by both rules, 529 by neither, 68 by the VM's alone and none by this one alone. Most of the 68 make an object whose `__init__` is the program's, format a
+text, or call `math`. The first is the next thing to widen `Effects.leaves` by, if anything (`Vector3D.minus` of CD).
+
+Left for later: a function with a `return` on one of several ways through a branch.
+
+**The checker that python_of_ocaml makes** (measured 2026-12-31 on `worktree-purrfect-sleeping-breeze` with this pass put on it) gains nothing from it:
+
+| in the whole checker, by the source | as written | with the pass |
+|---|---:|---:|
+| calls of its functions | 67,820 | 66,603 |
+| closures in a frame, on the heap | 8,981, 6,114 | the same |
+| `Some` in a frame, on the heap | 1,043, 3,392 | 1,068, 3,442 |
+| `Cons` in a frame, on the heap | 651, 7,203 | 661, 7,223 |
+
+Its lexer takes 1% more instructions. What such code needs is how long its objects live, counted under CPython while the checker checks two programs of `tests/cases`:
+
+| gone before this returns | the function that makes it | its caller too | and that one's |
+|---|---:|---:|---:|
+| `Some` (8,225 and 35,317 made) | 16%, 14% | 49%, 39% | 84%, 85% |
+| `Cons` (41,132 and 126,904 made) | 13%, 5% | 39%, 37% | 57%, 66% |
+
+So the frame alone, without inlining, has little left to take. Results that are an option and are tested at once (`hashtbl_find_opt`, `map_find_opt`, `option_map`) are the
+clear case. Most `Cons` are made by `children`, `list_map`, `stmt_exprs` and `of_array`: lists of any length, or made by functions too large to go into their callers; these need
+the loop over them written into one, not a frame.
+
+**An option that is tested at once**: three ways to write a function that looks a key up in a generic table and gives an option, and a loop that calls it, by hand
+(clang 18, `--release`; ns are the fastest of nine runs):
+
+| | instructions a call | ns a call |
+|---|---:|---:|
+| `Some[V] \| None`, as python_of_ocaml writes it | 120 | 7.6 |
+| the function written into its caller, whose `Some` is then in the frame | 95 | 5.5 |
+| `tuple[V] \| None`, a value | 71 | 3.8 |
+| `V \| None`, for comparison: not the same where V may be None | 62 | 3.3 |
+
+So putting such calls in place gains about half of what the value does, and only where they are put in place. To put them there the pass would have to take generic functions, those of
+other modules with their private names, and those that call others, whose depth is then to be counted in the caller. A tuple needs none of it, and holds an option in a field or a list as a value too.
+python_of_ocaml's `run_format` with every `Some` written as a tuple gives the same answers under CPython and compiled, for 1.4% fewer instructions and no less time: it makes few options.
+In the checker `Some` is one in five or six of the `Some` and `Cons` made; the whole checker was not built this way.

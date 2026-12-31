@@ -22,6 +22,13 @@ struct Function {
     std::int32_t line;     // of the def
 };
 
+// The place of code that the compiler put in the place of its call: the functions that are no frame of their own, the
+// innermost first, each with the line in it; the last has no name, and its line is the frame's.
+struct TakenIn {
+    Function function;
+    std::int32_t line;
+};
+
 // One entry of a traceback (CPython's tb_next and tb_lineno; no tb_frame, 4.2): added in front
 // of the exception's chain as it passes a frame's test (tb_here).
 struct Traceback : Object {

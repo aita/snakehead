@@ -1406,6 +1406,13 @@ void tb_here(const Function* f, std::int32_t line)
 #endif
 }
 
+void tb_here(const Function* f, const TakenIn* at)
+{
+    for (; at->function.name != nullptr; at++)
+        tb_here(&at->function, at->line);
+    tb_here(f, at->line);
+}
+
 void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
 void raise_kind(FaultKind kind, const char* text, std::size_t size)
 {

@@ -129,7 +129,9 @@ let begins_nothing ~known (b : stmt list) =
   (* (a built-in exception of no arguments, or of numbers and strings) *)
   let raised (x : expr) = match x.e with
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc f; _ } }, xs, _) ->
-      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> plain a.ty && e a) xs
+      (* (each is boxed as an Any, one of the exception's args) *)
+      let unboxed (a : expr) = match a.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> a in
+      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> let a = unboxed a in plain a.ty && e a) xs
     | _ -> false in
   let rec st (s : stmt) = match s.s with
     | Assign (_, a) | Unpack (_, a) | ExprStmt a -> e a
@@ -149,6 +151,10 @@ let begins_nothing ~known (b : stmt list) =
    before the raise sets (find_leaves), so that what the callers test and what the entry does agree
    whatever a later pass makes of the body. *)
 let leaves : (string, unit) Hashtbl.t = Hashtbl.create 64
+
+(* The functions that others were put into (Opt.Inline), and whether each began no activation as it was written: it counts
+   its depth, or not, as before, so that a RecursionError comes where it did. Lifetime: one program (Passes.analyse). *)
+let leaf_as_written : (string, bool) Hashtbl.t = Hashtbl.create 16
 
 let find_leaves (p : program) =
   Hashtbl.reset leaves;
@@ -202,7 +208,8 @@ let find_leaves (p : program) =
               | _ -> None) (Some 0) all in
       Hashtbl.replace rooms key r;
       r in
-  Hashtbl.iter (fun key _ -> if room key <> None then Hashtbl.replace leaves key ()) bodies
+  Hashtbl.iter (fun key _ -> if room key <> None then Hashtbl.replace leaves key ()) bodies;
+  Hashtbl.iter (fun key leaf -> if leaf then Hashtbl.replace leaves key () else Hashtbl.remove leaves key) leaf_as_written
 
 (* Whether a function or method counts its depth (SPEC.md 4.3, C1 part 4): every
    activation of the program's code does, the module's top and each generator's resumption
@@ -2652,6 +2659,7 @@ let rec calls_step (e : expr) =
    | Call (c, _, _) -> callee_steps c
    | Operator (_, _, m, _, _) -> virtual_steps m
    | CallValue _ -> true
+   | Comp (b, v) when taken_in v -> List.exists stmt_calls_step b
    | Comp _ -> true   (* a loop, and what it builds *)
    | Int _ | BigInt _ | Float _ | Bool _ | Str _ | Bytes _ | None_ | EnumMember _ | TypeRef _ | TypeOf _
    | Local _ | Const _ | Self | Field _ | HasField _ | Index _
@@ -2894,6 +2902,7 @@ let find_stops funcs meths =
         | Ctor (c, _) -> (match ctor_meth c with Some m -> meth m | None -> false)
         | Builtin { bk = GenOp _; _ } -> true
         | Builtin b -> b.info.bwaits)
+      | Comp (_, v) when taken_in v -> false   (* (its statements are asked themselves) *)
       | CallValue _ | Comp _ -> true
       | Operator (_, _, m, _, _) -> meth m
       | _ -> false in

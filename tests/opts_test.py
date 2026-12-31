@@ -36,7 +36,7 @@ def main() -> int:
 
     def check(file: Path, *options: str, no_opt: str = "") -> tuple[int, str]:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--no-cpython-may-diff-warnings", *options, str(file)],
-                           capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_NO_OPT": no_opt})
+                           capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_NO_OPT": no_opt, "SNAKEHEAD_INLINE": "1" if file.name == "inline.py" else "0"})
         lines = (r.stdout + r.stderr).splitlines()
         return r.returncode, "".join(line + "\n" for line in lines if not line.endswith(": ok"))
 
@@ -82,7 +82,7 @@ def main() -> int:
         ]:
             expect("switches", got == want, f"want {want!r}, got {got!r}")
         for got in (ran(plain, "--no-opt=fuze"), ran(plain, no_opt="fuze"), ran('build(opt=["fuze"])\n')):
-            expect("an unknown name", 'there is no rewrite "fuze" (simplify, literals, fuse' in got, got)
+            expect("an unknown name", 'there is no rewrite "fuze" (inline, simplify, literals, fuse' in got, got)
 
         claim = d / "claim.py"
         claim.write_text(CLAIM, encoding="utf-8")

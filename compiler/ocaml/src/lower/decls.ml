@@ -2240,7 +2240,7 @@ let source_map (m : module_) ~cpp_name ~thunks (records : (int * int) list) =
 " cpp_line);
         last := -1
       end else
-      match Hashtbl.find_opt m.stmt_locs id with
+      match Option.map Syntax.Ast.written (Hashtbl.find_opt m.stmt_locs id) with
       | Some (loc : Syntax.Ast.loc) when loc.line <> !last ->
         last := loc.line;
         Buffer.add_string b (Printf.sprintf "%d %d %s\n" cpp_line loc.line (String.trim (src_line src loc.line)))

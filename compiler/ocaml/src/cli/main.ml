@@ -729,7 +729,9 @@ let () =
       | Some s, _ | None, Some s -> Syntax.Int_mode.set s
       | None, None -> Syntax.Int_mode.set Syntax.Int_mode.Big
     end;
-    Opt.configure ~small:(Option.value o.small ~default:project.small) ~command:o.no_opt ~project:project.opt;
+    let small = Option.value o.small ~default:project.small in
+    let inline = (Option.value o.release ~default:false || o.pgo || project.release || cmd = "test") && not small && not (List.mem o.cc [ "wasm"; "emscripten" ] || o.kind = Some "wasm") in
+    Opt.configure ~inline ~small ~command:o.no_opt ~project:project.opt;
     Lowering.Quick.enabled := Opt.quick_loops ();
     Semantic.Quiet.on := Opt.branches ();
     let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in

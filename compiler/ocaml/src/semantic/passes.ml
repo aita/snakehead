@@ -615,6 +615,7 @@ let forget (p : program) =
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
 let analyse ?(trial = false) ?(again = false) (p : program) =
+  if not again then Hashtbl.reset Effects.leaf_as_written;
   let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
   try analyse_once ~trial ~again p with Unproven ->
     Relations.standard := true;
