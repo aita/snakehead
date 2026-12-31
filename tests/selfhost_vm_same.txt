@@ -404,7 +404,9 @@ dynamic_function_own_attributes
 dynamic_functools_wraps
 dynamic_gathered
 dynamic_generator_attributes
+dynamic_generator_delegated_sent
 dynamic_generator_falls_off
+dynamic_generator_held_sent
 dynamic_generator_kept
 dynamic_generator_kwargs
 dynamic_generator_methods
@@ -480,6 +482,7 @@ dynamic_local_classes
 dynamic_log_enums
 dynamic_loop_else_jumps
 dynamic_loops_within_bounds
+dynamic_made_without_fields
 dynamic_mapping_views
 dynamic_match_args
 dynamic_match_args_dataclass
@@ -636,6 +639,8 @@ dynamic_unpack_texts
 dynamic_unreached_attribute
 dynamic_unread_table
 dynamic_vars_order
+dynamic_vars_order_quick
+dynamic_vars_updated
 dynamic_ways_at_once
 dynamic_when_run
 dynamic_when_run_mixed
