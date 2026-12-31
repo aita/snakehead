@@ -429,19 +429,31 @@ The cost to a program that loads modules: a call of a method of an exported clas
 **Decided** by the owner (2026-12-31): in dynamic code (the coming mode `python`) a list that the program and a loaded module both hold is changed by either, with no `TypeError`, as in CPython. Typed modules
 (the mode `snakehead`) stay as they are: a list is converted at their border, and a change that would not reach the other side is a `TypeError`.
 
-A `list[int]` and a list of dynamic code have different layouts ([dynamic-speed.md](dynamic-speed.md), 4), so what a `dict[int, list[str]]` of the program's was given by a module was a copy. Nothing was changed in the
-runtime. The compiler makes no typed list there:
+A `list[int]` and a list of dynamic code have different layouts ([dynamic-speed.md](dynamic-speed.md), 4), so what a `dict[int, list[str]]` of the program's was given by a module was a copy. The compiler makes no typed list there
+now; the lists of the runtime are as they were:
 
 1. **A hint of dynamic code that says the items of a list counts as none** in a program that loads modules (`Dropped_hints.without_lists`), wherever in the hint the list is, by a type alias too. The inference then finds the
    types, as for a name without a hint. `check --report=types` names each. In a `Callable` the list's part alone becomes an `Any`, as a function without a type is harder to make into a value.
 2. **What a loaded module can get at takes any list** (`Front.lists_handed_out`): the fields, without a hint, of the objects that are made into an `Any` anywhere, or are held by such, the parameters of their methods, and the
    variables and functions of the modules that `register=` names. The inference saw only the program's own stores there, so `b.xs = xs` of a module's was a conversion.
-3. A program that does not compile so, and does with its hints, is compiled with them.
+3. **The hint is back** (`Dropped_hints.given_to_typed`) for a name whose list typed code is given and keeps or changes (`Stack(xs)`): with its hint it is one `list[int]` for that code, for dynamic code and, by reference, for the module.
+   So it is where every name of the program would else be an `Any`; and a program that compiles with its hints alone is compiled with all of them.
+4. **On the VM** a typed function of `list[Any]` (`random.shuffle(xs)`) takes a list that a compiled module has too as it is. It was given a copy.
 
 `tests/loading/shares_app.py` has the forms, on the VM and compiled, with modules of both kinds.
 
-**What it costs**: microseconds for 1,000 items on the VM with its JIT (@MEASURED@
-Calls are as they were (section 4).
+**What it costs**: microseconds for 1,000 items in a program with hints on all its lists, before and after (`bench/loading/lists.py`):
 
-**What remains**: a list that a typed module, or a typed module of the standard library, keeps or changes (3 above, too); a hint `list[T]` of a generic function or class; what is refused when the program is compiled, an object of a
-generic class with a `T` in it made into an `Any`.
+| | VM with its JIT | | compiled, release | |
+|---|---:|---:|---:|---:|
+| a loop over a parameter; by index | 7.4 | 7.5 | 2.4 | 2.6 |
+| `append` | 2.5 | 2.5 | 1.4 | 1.6 |
+| the items of a field changed; a `list[list[float]]` read | 3.9; 2.2 | 4.0; 2.2 | 1.0; 0.5 | 1.0; 0.6 |
+| the items of a field of an object that the module was given | 3.8 | 5.7 | 0.8 | 3.7 |
+| `d.setdefault(k, []).append(x)` of a local `dict[int, list[str]]` | 148 | 104 | 11.6 | 22.1 |
+
+(The compiled ones move by a quarter between two runs of one program.) The last is of a dict that no module gets at: without its hint the inference finds a `dict[int, Any]`. A hint could stay where nothing makes the list, or what it is in, an `Any`; not done.
+Calls are as they were (section 4): `m.f(i)` 32 and 32 ns for a library on the VM, 18 and 18 for bytecode, compiled 10 and 10, and 37 and 34.
+
+**What remains**: a `TypeError` where a list that dynamic code holds without a hint is given to a typed module that keeps it, and is changed after (`t = [1]`, `s = Stack(t)`, `t.append(2)`), as in a program that loads nothing; the same
+of a list that a loaded module puts into a container that typed code holds too (the hint of 3 is there then); and errors of the compiler, not of the run: a generic function, or an object of a generic class with a field of type `T`, made into an `Any`.

@@ -70,7 +70,7 @@ The other directories: `bench/collections/` and `bench/files/` time `deque` and 
 `bench/threads/operations.py` times single operations on shared containers;
 `bench/threads/measure.py` measures a machine's threads in one command: how they scale and how long the collector stops them.
 `bench/relations/` measures what proofs about indexes save (docs/design/relations.md); `bench/threads/` how long the
-collector stops threads (docs/memory.md, "The pauses of threads"); `bench/loading/` calls of a loaded module's functions; `bench/vm_jit/` the VM's JIT
+collector stops threads (docs/memory.md, "The pauses of threads"); `bench/loading/` calls of a loaded module's functions, and lists of a program that loads modules; `bench/vm_jit/` the VM's JIT
 (docs/design/jit.md); `bench/selfhost.py` the port of the C++ printer (docs/design/self-hosting.md).
 
 ## Code without hints, against PyPy

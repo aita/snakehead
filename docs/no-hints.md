@@ -151,7 +151,7 @@ for, as that of a name without a hint. So it is where a name with a hint is give
 
 In a program that loads modules while it runs, so does every hint of its dynamic code that says the items of a list (`rows: list[list[int]]`, `by: dict[str, list[int]]`): a `list[int]` would
 be a copy of the list that such a module has. Inside a `Callable[[list[int]], int]` that list alone becomes an `Any`. A list that no loaded module can get at is found to be a `list[int]` all the same,
-and is as fast. Hints that name a type parameter (`list[T]`) stay, and so do all of them where the program compiles with them alone.
+and is as fast. Hints that name a type parameter (`list[T]`) stay, as does that of a name whose list a typed module is given and keeps; and all of them do where the program compiles with them alone.
 
 Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
 TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.
