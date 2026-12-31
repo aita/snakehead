@@ -57,8 +57,10 @@ The owner decided (2026-12-31) that the inference of types moves to H1 too. In s
 1. **`infer.ml` reads H1** (done), with `unchanged`, `value_classes` and `early_reads`, which look at the tree that the checker is given. The hints are written into H1 (`Infer.apply`), no longer into the
    syntax tree: `unit_.ast` stays as the module was loaded, `unit_.h1` is what was checked. The hints of the record (`Record.strip`) are taken out of the syntax tree before. What needs a syntax tree with the hints
    is one thing, `Const_params` after the last load, and has it back from H1 (`Lower.back_module`).
-2. **The hints in a table** of the inference, by the places of H1's nodes, which the checker asks, in place of `apply`.
-3. **What the inference asks of others**: `anys`, `bare_hints`, `late_attributes`.
+2. **The hints in a table** (decided 2026-12-31: as it is). What the inference finds is a table from the places of H1's nodes to hints (`Infer.result`); `Infer.apply` makes of it and of the module's H1, before
+   the check, the tree that the checker reads. The checker does not ask the table at each hint: some 150 places of `check`, `decl` and `walk` would change for the same output, and the records of `Hir` (`fast`, `mast`),
+   which the lowering, the VM and the formal tools read, need the hints in the tree all the same.
+3. **What the inference asks of others**: `anys`, `bare_hints`, `late_attributes`. `anys` shares its trees and names with `flow`, so it goes with stage 4.
 4. **`flow.ml`**, once the branches that change it are in. Until then it is given the syntax trees.
 
 ## What was tried
