@@ -1340,7 +1340,7 @@ let rec peel e : fpar list * fbody = match e.exp_desc with
 let rec is_never e = match (plain_call e).exp_desc with
   (* (what is done with the text raises) *)
   | Texp_apply (f, (_, Some k) :: (_, Some fmt) :: _) when std_ident f = Some "Printf.ksprintf" && (format_text fmt = None || not (is_arrow e.exp_type)) ->
-    (match peel k with [ { pat = Some _; _ } ], Expr body -> is_never body | _ -> false)
+    (match peel k with [ { pat = Some _; _ } ], Expr body -> is_never body | _ -> List.mem (std_ident k) [ Some "failwith"; Some "invalid_arg" ])
   | Texp_apply (f, args) -> List.mem (std_ident f) [ Some "raise"; Some "raise_notrace"; Some "failwith"; Some "invalid_arg"; Some "exit" ]
                             || (full args && std_ident f = None && never (scheme f))
   | Texp_assert ({ exp_desc = Texp_construct (_, { cstr_name = "false"; _ }, _); _ }, _) -> true
@@ -2400,6 +2400,8 @@ and std_printf env loc n args : block * pe =
      | [ { pat = Some p; _ } ], Expr body ->
        let env, b = destructure env p msg in
        if is_never body then (pre @ b @ stmt env Drop body, none) else let pre', v = value env body in (pre @ b @ pre', v)
+     | _ when List.mem (std_ident k) [ Some "failwith"; Some "invalid_arg" ] ->
+       (pre @ [ L (strf "raise %s(%s)" (rt (if std_ident k = Some "failwith" then "Failure" else "InvalidArgument")) msg.t) ], none)
      | _ -> let pk, k = value env k in (pk @ pre, call (paren 14 k) [ msg ]))
   | "Printf.printf", fmt :: rest ->
     let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in
