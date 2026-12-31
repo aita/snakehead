@@ -1285,6 +1285,42 @@ struct MirFloat {
     double value;
     std::uint64_t done;
 };
+// x ** y where 2 * y is a whole number of up to 8: sqrt(x) and products, each with the error that it has, so that the sum is known to some 100 bits.
+// What the library's pow gives is this, rounded, but for what lies close to the middle of two floats: glibc's is within 0.5132 of a unit of the last
+// place here (e_pow.c: 0.509 of exp, and 1.3 * 2^-68 of the logarithm, times that), musl's, which is the same without FMA, 0.5134. 0: closer than
+// 0.514 (some 4 of 100), and the library is asked. So the bits are always the library's.
+[[gnu::target("fma"), gnu::always_inline]] inline double mir_half_power(double x, double y)
+{
+    const double twice = 2 * std::fabs(y);
+    const auto n = static_cast<int>(twice);
+    double high = x, low = 0;
+    if ((n & 1) != 0) {
+        high = __builtin_sqrt(x);
+        low = 0.5 * __builtin_fma(-high, high, x) / high;
+    }
+    for (int k = (n & 1) != 0 ? 1 : 3; k < n; k += 2) {
+        const double p = high * x;
+        low = __builtin_fma(high, x, -p) + low * x;
+        high = p;
+    }
+    if (y < 0) {
+        const double r = 1 / high;
+        low = r * (__builtin_fma(-r, high, 1.0) - r * low);
+        high = r;
+    }
+    const double near = high * (0.014 * 0x1p-52);
+    const double a = high + (low + near);
+    return a == high + (low - near) ? a : 0;
+}
+extern "C" MirFloat mir_pow(double x, double y);
+extern "C" [[gnu::target("fma")]] MirFloat mir_pow_fma(double x, double y)
+{
+    const double twice = 2 * std::fabs(y);
+    if (x > 0x1p-38 && x < 0x1p38 && twice > 0 && twice <= 8 && y != 2.0 && static_cast<double>(static_cast<int>(twice)) == twice)
+        if (const double r = mir_half_power(x, y); r != 0)
+            return {r, 1u};
+    return mir_pow(x, y);
+}
 // x ** y where nothing can be raised
 extern "C" MirFloat mir_pow(double x, double y)
 {
@@ -1391,7 +1427,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
             static const void* const quick[] = {reinterpret_cast<const void*>(&mir_slice), reinterpret_cast<const void*>(&mir_copy), reinterpret_cast<const void*>(&mir_extend),
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
                                                 &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
-                                                reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
+                                                reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(__builtin_cpu_supports("fma") ? &mir_pow_fma : &mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
                                                 reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken), reinterpret_cast<const void*>(&mir_splice)};
             return quick[which - 60];
         }

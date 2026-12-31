@@ -459,7 +459,10 @@ def zero_extend(m: Machine, source: Type, to: Type, v: Scalar) -> Scalar:
 
 
 def mean_load(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
-    return [m.load(t_of(inst), ptr_of(a[0]), inst.align)]
+    got = m.load(t_of(inst), ptr_of(a[0]), inst.align)
+    if inst.settings.get("of", "") == "count" and not 0 <= int_of(got) <= 1 << 47:
+        raise Undefined("a count that is none")
+    return [got]
 
 
 def mean_store(m: Machine, inst: Inst, a: list[Scalar]) -> list[Scalar]:
@@ -732,7 +735,7 @@ def memory() -> list[InstDef]:
         mean_load,
     )
     load.rule = alignment
-    load.settings = ["mem"]
+    load.settings = ["mem", "of"]  # (`of: count`: what is there is from 0 to 2^47; else undefined)
     store = InstDef(
         "store",
         "the first operand at the second; out of bounds, unaligned: undefined",

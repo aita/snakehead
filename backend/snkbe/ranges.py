@@ -28,6 +28,7 @@ class Range:
     zeros: int = 0
 
 
+COUNT = 1 << 47
 LEAST, MOST = bits.least(64), bits.low_mask(64)  # no number here goes beyond them, so that ints of 64 bits would do
 WIDEN = 2  # a loop's parameter that grew so often grows to the next number the function speaks of
 STEP = 8  # ... each time one that is so many bits further on
@@ -143,6 +144,10 @@ class Ranges:
         if sh.pred <= NE:
             for v, _ in self.low_zeros(x):
                 self.note(v, b, self.users)
+        for v in [x, y]:
+            w, _ = self.doubled(v)
+            if w >= 0:
+                self.note(w, b, self.users)
 
     def low_zeros(self, x: int) -> list[tuple[int, int]]:
         """Where x is 0: the values that end in zeros then, and in how many. If x is `and(v, 7)`, v ends in three; and so both a and b if v
@@ -166,6 +171,14 @@ class Ranges:
             if i >= 0 and f.shapes.all[f.shape[i]].kind == OR:
                 todo += f.args[i]
         return out
+
+    def doubled(self, x: int) -> tuple[int, int]:
+        """If x is `shl(w, k)`: w and k, k being a number. Else -1."""
+        f = self.f
+        n = f.num[x] if f.what[x] == MADE else -1
+        if n < 0 or f.shapes.all[f.shape[n]].kind != SHL or f.what[f.args[n][1]] != INT or f.what[f.args[n][0]] != MADE:
+            return -1, 0
+        return f.args[n][0], f.num[f.args[n][1]] & (f.shapes.bits[f.type[x]] - 1)
 
     # ---- facts
 
@@ -372,6 +385,14 @@ class Ranges:
             out.append((x, self.a, self.b, self.z))
         if f.what[y] == MADE and self.narrow(TURNED[pred], ylo, yhi, yz, xlo, xhi, xz):
             out.append((y, self.a, self.b, self.z))
+        # (what is said of a word that is a number twice, is said of the number)
+        for v, lo, hi, _ in list(out):
+            w, k = self.doubled(v)
+            if w >= 0:
+                self.fact(w, b)
+                low = (lo >> k) + (1 if lo & (1 << k) - 1 else 0)
+                if self.a >= LEAST >> k and self.b <= MOST >> k and max(self.a, low) <= min(self.b, hi >> k):
+                    out.append((w, max(self.a, low), min(self.b, hi >> k), self.z))
         return out
 
     def narrow(self, pred: int, lo: int, hi: int, z: int, lo2: int, hi2: int, z2: int) -> bool:
@@ -439,6 +460,8 @@ class Ranges:
             if lo <= 0 <= hi:
                 self.fact(args[2], b)
                 self.grow(r, self.a, self.b, self.z)
+        elif kind == LOAD and sh.count:
+            self.grow(r, 0, COUNT, 0)
         else:
             for i in range(len(sh.results)):
                 if self.is_int[r + i] and not self.has[r + i]:

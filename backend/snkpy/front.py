@@ -716,6 +716,8 @@ class Front(Code):
         c = t if self.named else kit.core[t]
         mem: dict[str, str] = {"mem": where} if where else {}
         if op == "load":
+            if name == "load word" and where == "size":  # (nothing else is there but addresses)
+                mem["of"] = "count"
             return kit.of(Inst("load", kit.types[c], settings=mem), [T_PTR], [c], kit.nothing)
         assert op == "store"
         return kit.of(Inst("store", kit.types[c], settings=mem), [c, T_PTR], [], kit.nothing)

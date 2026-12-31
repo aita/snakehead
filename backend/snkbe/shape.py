@@ -50,6 +50,7 @@ class Shape:
         self.plan = plan  # `addr`: the bytes that its path adds, and by index operand, how many one is
         self.kind = KINDS.index(inst.op) if inst.op in KINDS else OTHER
         self.bits = inst.type.bits if inst.type is not None else 0
+        self.count = inst.settings.get("of", "") == "count"  # a load whose result is from 0 to 2^47
         self.pred = PREDS.index(inst.pred) if inst.pred in PREDS else FLOAT_PREDS.get(inst.pred, 0)
         self.def_ = d
         # ... all of them ints of 8 or 64 bits, floats of 64 and addresses

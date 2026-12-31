@@ -271,14 +271,14 @@ extern "C" { #[raises] fn snk_raise_index(); }
 #[reads(size)]
 pub op len(xs: py::ref) -> py::int {
     p: ptr = reinterpret(xs);
-    reinterpret::<py::int>(shl(load::<i64>(addr::<List>(p.size), mem: size), 1))
+    reinterpret::<py::int>(shl(load::<i64>(addr::<List>(p.size), mem: size, of: count), 1))
 }
 
 // the place that `xs[i]` means, if there is one
 #[reads(size)]
 pub op try_index(xs: py::ref, i: py::int) -> (i64, i8) {
     p: ptr = reinterpret(xs);
-    n: i64 = load(addr::<List>(p.size), mem: size);
+    n: i64 = load(addr::<List>(p.size), mem: size, of: count);
     w: i64 = reinterpret(i);
     if ne(and(w, 1), 0) { return 0, 1; }
     k = ashr(w, 1);
@@ -319,14 +319,14 @@ LIST += """
 #[reads(size)]
 pub op full(xs: py::ref) -> i8 {
     p: ptr = reinterpret(xs);
-    ge_u(load::<i64>(addr::<List>(p.size), mem: size), load::<i64>(addr::<List>(p.capacity), mem: size))
+    ge_u(load::<i64>(addr::<List>(p.size), mem: size, of: count), load::<i64>(addr::<List>(p.capacity), mem: size, of: count))
 }
 
 // `xs.append(v)` of one that is not full
 #[reads(size), writes(size, items)]
 pub op append<T: Scalar>(xs: py::ref, v: T) {
     p: ptr = reinterpret(xs);
-    n: i64 = load(addr::<List>(p.size), mem: size);
+    n: i64 = load(addr::<List>(p.size), mem: size, of: count);
     data: ptr = load(addr::<List>(p.data), mem: size);
     store(v, addr::<[T; _]>(data[n]), mem: items);
     store(add(n, 1), addr::<List>(p.size), mem: size);

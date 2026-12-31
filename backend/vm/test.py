@@ -688,7 +688,31 @@ def attempt(p: P, what: int) -> str:
     return "-"
 
 
+def powers(xs: list[float], n: int) -> list[float]:
+    out = [0.0] * 15
+    for i in range(n):
+        x = xs[i % len(xs)] + i * 0.37
+        out[0] += x ** -1.5
+        out[1] += x ** 1.5
+        out[2] += x ** 0.5
+        out[3] += x ** -0.5
+        out[4] += x ** -1.0
+        out[5] += x ** 3.0
+        out[6] += x ** -4.0
+        out[7] += x ** 2.5
+        out[8] += x ** 4.5
+        out[9] += x ** 0.3
+        out[10] += x ** (i % 11 * 0.5 - 2.5)
+        out[11] += (x * 1e-30) ** 1.5
+        out[12] += (x * 1e30) ** -1.5
+        out[13] += x ** 0.0
+        out[14] += x ** 2.0
+    return out
+
+
 def main() -> None:
+    print(powers([1.0, 2.0, 0.001, 123.456, 4.0, 0.0625], 400))
+    print(powers([0.1, 3.0], 40))
     for turn in range(3):
         p, q = P(3, 0.5), Q(4, 1.5)
         print(applied(double, 40), applied(halves, 13), applied(adder(3), 40), applied(counter(), 40), applied(p.add, 20), applied(q.add, 20))

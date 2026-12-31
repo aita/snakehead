@@ -87,9 +87,14 @@ class Allocation:
                 elif kind == ADDR:
                     plan = f.shapes.all[f.shape[n]].plan
                     p = f.find(a[0])
-                    if len(plan) == 1 and f.what[p] == MADE and p not in index:
-                        base[f.first[n]], far[f.first[n]] = base.get(p, p), plan[0] + far.get(p, 0)
-                    if len(plan) == 2 and plan[1] in [1, 2, 4, 8] and f.what[p] == MADE:
+                    at = plan[0] + far.get(p, 0)  # (indexes that are numbers are a part of the offset)
+                    fixed = all([f.what[f.find(a[k])] == INT for k in range(1, len(plan))])
+                    if fixed:
+                        for k in range(1, len(plan)):
+                            at += f.num[f.find(a[k])] * plan[k]
+                    if fixed and f.what[p] == MADE and p not in index and -(1 << 30) <= at < 1 << 30:
+                        base[f.first[n]], far[f.first[n]] = base.get(p, p), at
+                    if not fixed and len(plan) == 2 and plan[1] in [1, 2, 4, 8] and f.what[p] == MADE:
                         i = f.find(a[1])
                         if f.what[i] == MADE and f.type[i] == T_I64 and p not in index:
                             base[f.first[n]], far[f.first[n]] = base.get(p, p), plan[0] + far.get(p, 0)
