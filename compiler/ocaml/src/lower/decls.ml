@@ -1794,6 +1794,15 @@ let split_cpp_name s =
    gives run_main a <module> frame at it (E3), CPython's outermost frame of an exception
    that main leaves, since the call itself is the generated main's and passes no test. *)
 let guard_call_line (m : module_) =
+  (* (most modules have none: a large one is not parsed again to find that) *)
+  let named =
+    let w = "__main__" and t = m.source in
+    let rec at i = match String.index_from_opt t i '_' with
+      | Some i when i + String.length w > String.length t -> false
+      | Some i -> String.sub t i (String.length w) = w || at (i + 1)
+      | None -> false in
+    at 0 in
+  if not named then None else
   match Syntax.Parse.module_ m.source with
   | exception _ -> None
   | ast ->
