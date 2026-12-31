@@ -164,7 +164,7 @@ let compile_file ?program ?(loaded = ignore) ~(project : Semantic.Project.t) fil
 
 (* shvm with a program's host glue and its hosts' sources (runtime/vm/build.py --host-glue), built
    into DIR. *)
-let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
+let shvm_with_host ?runtime ?entry ?(loading = false) ?(ship = false) ~libs ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
   let root = runtime_root ?runtime () in
   let script = Filename.concat root "runtime/vm/build.py" in
   let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
@@ -183,6 +183,7 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic
              @ (match project.main with Some m -> [ "--host-main"; absolute m ] | None -> [])
              @ (if modules then [ "--modules" ] else [])
              @ (if loading then [ "--loading" ] else [])
+             @ (if ship then [ "--ship" ] else [])
              @ vm_option_args project @ native_args ~runtime:(Filename.concat (runtime_root ?runtime ()) "runtime") ~libs ~dir in
   match Driver.Toolchain.first_line python args with
   | Some path when path <> "" -> path

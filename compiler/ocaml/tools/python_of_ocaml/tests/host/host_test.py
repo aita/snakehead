@@ -69,7 +69,7 @@ def deep(n: int) -> int:
 
 def main() -> None:
     sys.setrecursionlimit(3_000_000)
-    print("deep", deep(1_000_000 if u.executable_name().endswith(b"host_test") else 1000) >= 1000)
+    print("deep", deep(int(sys.argv[1]) if len(sys.argv) > 1 else 1000) >= 1000)
     print("own file", ocaml_rt.sys_file_exists(u.executable_name()))
     files(ocaml_rt.filename_get_temp_dir_name() + b"/host_test_" + str(os.getpid()).encode())
     processes()

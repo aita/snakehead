@@ -613,9 +613,18 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
       laid out :: Vm_cmd.write_glue ~project ~out glue
     | Standalone ->
       (* the image first, which is checked before any file is written *)
-      let image, _ = Kinds.image ~host:false ~board:false ~without ~project file in
+      let image, glue = Kinds.image ~host:(o.shvm = None && project.main = None) ~board:false ~without ~project file in
       let needs = List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ()) in
-      let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading:(Vmgen.loads_modules ()) ~libs:libs_to_ship ~project () in
+      let loading = Vmgen.loads_modules () in
+      let shvm = match glue with
+        | None -> Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading ~libs:libs_to_ship ~project ()
+        | Some ((text, modules), program) ->
+          (* (a VM of the program's own, with its host in it) *)
+          let dir = Filename.concat build_dir "bundle-vm" in
+          Driver.Toolchain.mkdir_p dir;
+          let glue = Filename.concat dir "host.cpp" in
+          if not (Sys.file_exists glue && Syntax.Parse.read_file glue = text) then Out_channel.with_open_bin glue (fun oc -> output_string oc text);
+          Vm_cmd.shvm_with_host ?runtime:o.runtime ~loading ~ship:true ~libs:libs_to_ship ~project ~program ~glue:(Vm_cmd.absolute glue) ~modules dir in
       let exe = laid (Kinds.write_bundle ?runtime:o.runtime ~needs ~project ~build_dir ~shvm file image) in
       Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~form file exe
     | Native | Wasm ->

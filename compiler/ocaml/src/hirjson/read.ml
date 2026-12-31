@@ -36,6 +36,7 @@ let int : json -> int = function Json.Int n -> n | j -> expected "an integer" j
 let bool : json -> bool = function Json.Bool b -> b | j -> expected "a boolean" j
 let text : json -> string = function Json.String s -> s | j -> expected "a string" j
 let list f : json -> _ = function Json.List xs -> List.map f xs | j -> expected "a list" j
+let each f = function Json.List xs -> List.iter f xs | j -> expected "a list" j
 let opt f : json -> _ = function Json.Null -> None | j -> Some (f j)
 let named what to_string all j = Format.named what to_string all (text j)
 
@@ -693,11 +694,11 @@ let fill_field r (f : field) o =
 let fill_method r (m : meth) o =
   made_from o [ "name"; "class"; "loc"; "params"; "result"; "doc"; "async"; "type_params"; "decorators"; "noalloc"; "noraise" ];
   Option.iter (fun shown -> r.shown <- ((fun () -> m.mcls.cmod), m.mname, m.mloc.line, shown) :: r.shown) (get o "traceback_name" (opt str));
-  get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
+  get o "host" (function Json.Null -> () | j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
       Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r)));
-      Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r))))) j));
+      Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r)))));
   m.mvirtual <- get o "virtual" bool;
   (* (a host's record of the program tells an abstract class: Dyn_tables; the check of calls was before the JSON) *)
   if m.mhost = None && List.exists (H1.Tree.is_name "abstractmethod") m.mast.decorators then
@@ -801,13 +802,13 @@ let of_string s : string * program =
       if get o "host_threads" bool then Semantic.Relations.host_threads := true;
       program_reflects := get o "reflects" bool;
       all_classes := List.rev (get o "declared_classes" (list cls));
-      get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->
-          Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))) j));
+      get o "protocol_params" (each (fun j -> obj j (fun o ->
+          Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))));
       Semantic.Ffi.read_called_by_c := Option.map (List.map (fun (f : Hir.func) -> (f.fmod, f.name))) (get o "called_by_c" (opt (list (func r))));
       Semantic.Ffi.read_in_use := get o "ffi" bool;
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
-      get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
-          Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
+      get o "tuple_orders" (each (fun j -> obj j (fun o ->
+          Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())));
       Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
       Semantic.Enum_twins.read modules;
