@@ -1427,10 +1427,19 @@ let forget_given () =
   Hashtbl.reset maybe_unbound; List.iter Hashtbl.reset [ given_below; given_own; parents; bound_in; slots; stars ];
   Hashtbl.reset meanings; Hashtbl.reset modules; some_kind := false
 
+(* (its class, the name that a module has for it) *)
 let builtin_kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base"));
-                      ("set", ("SetObject", "_snk_set_base")); ("frozenset", ("FrozenSetObject", "_snk_frozenset_base")) ]
+                      ("set", ("SetObject", "_snk_set_base")); ("frozenset", ("FrozenSetObject", "_snk_frozenset_base"));
+                      ("int", ("IntObject", "_snk_int_base")); ("float", ("FloatObject", "_snk_float_base")); ("str", ("StrObject", "_snk_str_base"));
+                      ("bytes", ("BytesObject", "_snk_bytes_base")); ("tuple", ("TupleObject", "_snk_tuple_base")) ]
+(* ... of stdlib/_dyn_values.py, the others of _dyn_bases.py *)
+let value_kinds = [ "int"; "float"; "str"; "bytes"; "tuple" ]
 (* ... those whose value __new__ makes of the class's argument, for good: an __init__ of the class's own does not *)
-let made_whole = [ "frozenset" ]
+let made_whole = "frozenset" :: value_kinds
+
+(* The bases of a class but, of several, those that are a value's type *)
+let is_value_base (b : A.expr) = match b.desc with A.Name n -> List.mem n value_kinds | A.Subscript ({ desc = A.Name "tuple"; _ }, _) -> true | _ -> false
+let one_value_base (bases : A.expr list) = if List.length bases = 1 then bases else List.filter (fun b -> not (is_value_base b)) bases
 
 let note_meanings ~md ~package (body : A.stmt list) =
   let kinds = List.filter (fun n -> not (Syntax.Implicit_import.binds n body)) (List.map fst builtin_kinds) in
@@ -1444,7 +1453,8 @@ let note_meanings ~md ~package (body : A.stmt list) =
     | A.Name k when List.mem k kinds -> some_kind := true; add meanings (md, n) (Kind k)
     | _ -> Option.iter (fun p -> add meanings (md, n) (Member (md, String.concat "." p))) (path e) in
   let rec stmt (s : A.stmt) = match s.s with
-    | A.ClassDef c -> List.iter (mean c.cname) c.bases; List.iter stmt c.cbody
+    (* (class C(str, Enum) is an Enum) *)
+    | A.ClassDef c -> List.iter (mean c.cname) (one_value_base c.bases); List.iter stmt c.cbody
     | A.Assign ([ { desc = A.Name n; _ } ], ({ desc = A.Name _ | A.Attribute _; _ } as v)) -> mean n v
     | A.Import names ->
       List.iter (fun (a : A.alias) -> match a.asname with
@@ -1576,10 +1586,11 @@ let builtin_bases ~md (body : A.stmt list) =
         (* (CPython's own C code reads past an __iter__ in some places and asks it in others) *)
         List.iter (fun (b : A.stmt) -> if Ast_walk.def_name b = Some "__iter__" then
                       Syntax.Diag.error b.sloc "a class below %s with an __iter__ of its own is not supported yet" (List.hd mine)) c.cbody;
-        { s with s = A.ClassDef { c with bases = List.map base c.bases; cbody = List.map (fun b -> stmt (method_ b)) c.cbody } }
+        let bases = List.map (fun b -> if List.length c.bases > 1 && is_value_base b then b else base b) c.bases in
+        { s with s = A.ClassDef { c with bases; cbody = List.map (fun b -> stmt (method_ b)) c.cbody } }
     | _ -> Ast_walk.map_blocks (List.map stmt) s in
   let body = List.map stmt body in
-  List.fold_left (fun body n -> let cls, as_ = List.assoc n kinds in Syntax.Implicit_import.add ~m:"_dyn_bases" ~as_ cls body) body !used
+  List.fold_left (fun body n -> let cls, as_ = List.assoc n kinds in Syntax.Implicit_import.add ~m:(if List.mem n value_kinds then "_dyn_values" else "_dyn_bases") ~as_ cls body) body !used
 
 (* case Node(a, b) of a class of the module with a __match_args__ = ("op", "args") of its own, or its base's: Node(op=a, args=b) *)
 let own_match_args (body : A.stmt list) =

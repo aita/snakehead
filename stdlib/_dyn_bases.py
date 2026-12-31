@@ -8,6 +8,7 @@ dict.__new__ makes an empty one.
 from typing import Any
 
 from _dyn_collections import DictBase
+from _dyn_slice import slice
 
 
 class DictObject(DictBase):
@@ -124,13 +125,19 @@ class ListObject:
         return value in self._snk_l
 
     def __getitem__(self, i):
-        return self._snk_l[i]
+        return self._snk_l[i.start:i.stop:i.step] if isinstance(i, slice) else self._snk_l[i]
 
     def __setitem__(self, i, value):
-        self._snk_l[i] = value
+        if isinstance(i, slice):
+            self._snk_l[i.start:i.stop:i.step] = _given(value)
+        else:
+            self._snk_l[i] = value
 
     def __delitem__(self, i):
-        del self._snk_l[i]
+        if isinstance(i, slice):
+            del self._snk_l[i.start:i.stop:i.step]
+        else:
+            del self._snk_l[i]
 
     def __eq__(self, other):
         items = _items(other)

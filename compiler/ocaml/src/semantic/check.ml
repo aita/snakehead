@@ -7076,8 +7076,9 @@ and builtin_isinstance fs loc args kws =
     (* the types known when it runs *)
     dyn "builtin:isinstance" TBool loc [ as_bound (check_any fs a); as_bound (check_any fs t) ]
   (* (a defaultdict is a dict too, by its class, and a NamedTuple a tuple: the runtime's question) *)
-  | [ a; ({ desc = A.Name ("dict" | "tuple" | "list" | "set" | "frozenset" as n); _ } as t) ], []
-    when dynamic_now () && builtin_name fs n && (n = "dict" || n = "tuple" || Hashtbl.mem pctx.module_globals "_dyn_bases") && dyn_any [ check_expr fs a ] ->
+  | [ a; ({ desc = A.Name ("dict" | "tuple" | "list" | "set" | "frozenset" | "int" | "float" | "str" | "bytes" as n); _ } as t) ], []
+    when dynamic_now () && builtin_name fs n
+         && (n = "dict" || n = "tuple" || Hashtbl.mem pctx.module_globals (if List.mem n Dynamic.value_kinds then "_dyn_values" else "_dyn_bases")) && dyn_any [ check_expr fs a ] ->
     let x = as_bound (check_expr fs a) in
     let asked = dyn "builtin:isinstance_builtin" TBool loc [ x; mk (Str n) TStr t.loc ] in
     if n <> "tuple" && plain_read x then mk (Or [ isinstance_one fs loc a t; asked ]) TBool loc else asked
@@ -8278,7 +8279,8 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) when subclass c (base_exception fs.menv) && init_source c = `None -> construct fs loc c args kws
   | Some (GClass c) ->
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
-    construct fs loc c args kws
+    let x = construct fs loc c args kws in
+    if is_value_object c then to_any loc x else x
   | Some (GAlias (TLiteral (base, [ l ]) as t)) when is_new_type l ->
     (* typing.NewType's: its argument, of the new type; a constant as it is, else a local's value *)
     let x = match args, kws with
@@ -11417,6 +11419,11 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
   let last = [ mk_stmt (If (is_class k, make k, other)) loc ] in
   let dispatch = List.fold_left (fun rest d -> [ mk_stmt (If (is_class d, make d, rest)) loc ]) last classes in
   mk (Comp ((set_t :: List.map snd pos) @ List.map snd kw @ dispatch, res)) (TClass self) loc
+
+(* Whether an object of [c] is an int, a str...: of a class below one in dynamic code, which has what is done with it done as the
+   program runs *)
+and is_value_object (c : cls) =
+  dynamic_now () && Hashtbl.mem pctx.module_globals "_dyn_values" && List.exists (fun (k : cls) -> k.cmod = "_dyn_values" && k.cname <> "ValueObject") (strict_ancestors c)
 
 and construct fs loc (c : cls) args kws =
   if is_protocol c then error loc "%s is a Protocol: it cannot be made" c.cname;

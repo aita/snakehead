@@ -24,7 +24,11 @@
    methods with the class's name are of that class alone (the parameters of one below it may be others), and the
    classes have no __init__ any more. blank() is the one of pickle's: an object without a field set.
 
-   Not where a class of the family is one the compiler reads itself (a dataclass, an Enum, a class below a built-in or another module's). *)
+   Below a built-in type whose values never change (class C(int)) _snk_blank takes what int.__new__ does, and gives the object its
+   value of it (stdlib/_dyn_values.py's _snk_start).
+
+   Not where a class of the family is one the compiler reads itself (a dataclass, an Enum, a class below another built-in or another
+   module's). *)
 
 module A = Ast
 module W = Ast_walk
@@ -35,6 +39,8 @@ let blank_object = "_snk_blank_object"
 
 let args_of (a : A.arguments) = a.posonlyargs @ a.args
 
+let held_kinds = [ "int"; "float"; "str"; "bytes"; "tuple"; "frozenset" ]
+
 let module_ (m : A.module_) : A.module_ =
   let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some (c.cname, c) | _ -> None) m.body in
   let method_ (c : A.classdef) n = List.find_map (fun (s : A.stmt) -> match s.s with A.FunctionDef f when f.fname = n -> Some f | _ -> None) c.cbody in
@@ -44,8 +50,10 @@ let module_ (m : A.module_) : A.module_ =
     let above (c : A.classdef) = match base c with
       | None -> `Top
       | Some { desc = A.Name b; _ } when List.mem_assoc b classes -> `Class (List.assoc b classes)
+      | Some { desc = A.Name b | A.Subscript ({ desc = A.Name b; _ }, _); _ } when List.mem b held_kinds && not (Implicit_import.binds b m.body) -> `Held b
       | Some _ -> `Other in
-    let rec root (c : A.classdef) = match above c with `Class b when b.cname <> c.cname -> root b | `Top -> Some c.cname | _ -> None in
+    let rec root (c : A.classdef) = match above c with `Class b when b.cname <> c.cname -> root b | `Top | `Held _ -> Some c.cname | _ -> None in
+    let rec held (c : A.classdef) = match above c with `Class b when b.cname <> c.cname -> held b | `Held b -> Some b | _ -> None in
     let roots = Hashtbl.create 4 in
     List.iter (fun (_, c) -> if method_ c "__new__" <> None then Option.iter (fun r -> Hashtbl.replace roots r ()) (root c)) classes;
     (* (a family of plain classes alone) *)
@@ -74,6 +82,7 @@ let module_ (m : A.module_) : A.module_ =
         | A.Call ({ desc = A.Attribute (o, "__new__"); _ } as f, { desc = A.Name k; _ } :: args, kws) when Some k = first ->
           let up = match o.desc with
             | A.Name "object" -> Some None
+            | A.Name b when held c = Some b -> Some None
             | A.Call ({ desc = A.Name "super"; _ }, _, _) -> Some (match above c with `Class b -> owner "__new__" b | _ -> None)
             | A.Name b when List.mem_assoc b classes -> Some (owner "__new__" (List.assoc b classes))
             | _ -> None in
@@ -129,13 +138,15 @@ let module_ (m : A.module_) : A.module_ =
                  | _ -> b)
               | _ -> b) c.cbody in
           let packed first = { plain with args = [ arg first ]; vararg = Some (arg "a"); kwarg = Some (arg "k") } in
-          let top = above c = `Top in
+          let holds = held c <> None in
+          let top = match above c with `Top | `Held _ -> true | _ -> false in
           let made =
             (if method_ c "__new__" <> None then [ class_method 1 new_ (packed "cls") [ st 1 (A.Return (Some (call 1 "cls" (named new_ c)))) ] ]
+             else if top && holds then [ class_method 1 new_ (packed "cls") [ st 1 (A.Return (Some (call 1 "cls" blank))) ] ]
              else if top then [ class_method 1 new_ (packed "cls") [ st 11 (A.Expr (call 11 "cls" no_args)); st 1 (A.Return (Some (e 1 (A.Call (e 1 (A.Attribute (e 1 (A.Name "cls"), blank)), [], []))))) ] ]
              else [])
             @ (if top || (method_ c "__init__" <> None && (match above c with `Class b -> owner "__init__" b = None | _ -> false)) then
-                 [ class_method 12 no_args (packed "cls") (if method_ c "__init__" <> None then [ st 12 A.Pass ] else refused 12 [ e 13 (A.Attribute (e 13 (A.Name "cls"), "__name__")) ] "() takes no arguments") ]
+                 [ class_method 12 no_args (packed "cls") (if holds || method_ c "__init__" <> None then [ st 12 A.Pass ] else refused 12 [ e 13 (A.Attribute (e 13 (A.Name "cls"), "__name__")) ] "() takes no arguments") ]
                else [])
             @ (if family_init c && (top || method_ c "__init__" <> None) then
                  [ { A.sloc = { at with col = at.col + 2 };
@@ -143,7 +154,10 @@ let module_ (m : A.module_) : A.module_ =
                                          body = [ st 2 (if method_ c "__init__" <> None then A.Expr (call 2 "self" (named init c)) else A.Pass) ] } } ]
                else [])
             @ (if not top then [] else
-                 [ class_method 3 blank (packed "cls") (refused 15 [] "object.__new__() takes exactly one argument (the type to instantiate)" @ [ st 3 (A.Return (Some (e 3 (A.Call (e 3 (A.Name blank_object), [ e 3 (A.Name "cls") ], []))))) ]);
+                 [ class_method 3 blank (packed "cls") (if holds then
+                       [ st 3 (A.Assign ([ e 3 (A.Name "o") ], e 15 (A.Call (e 15 (A.Name blank_object), [ e 15 (A.Name "cls") ], []))));
+                         st 16 (A.Expr (call 16 "o" "_snk_start")); st 17 (A.Return (Some (e 17 (A.Name "o")))) ]
+                     else refused 15 [] "object.__new__() takes exactly one argument (the type to instantiate)" @ [ st 3 (A.Return (Some (e 3 (A.Call (e 3 (A.Name blank_object), [ e 3 (A.Name "cls") ], []))))) ]);
                    class_method 4 make (packed "cls")
                      ([ st 4 (A.Assign ([ e 4 (A.Name "o") ], call 5 "cls" new_)) ]
                       @ (if family_init c then

@@ -2586,7 +2586,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | _ -> into fc x d)
   (* type(x) is int, as [isinstance] and no bool where the program has no Enum whose members are ints *)
-  | AnyIs (TLiteral (TInt, [])) when Hashtbl.mem Semantic.Types.dynamic_mods "_enum" ->
+  | AnyIs (TLiteral (TInt, [])) when Semantic.Types.objects_as_prims () ->
     dyn "builtin:typeis" TBool [ arg 0; mk (Str "int") TStr loc ]
   | AnyIs (TLiteral (TInt, [])) ->
     let is t = Semantic.Builtin_facts.call (AnyIs t) TBool loc [ arg 0 ] in

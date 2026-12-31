@@ -1270,6 +1270,8 @@ let into ?who hinted f = into_ (if hinted then Hinted else Inferred who) f
    conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
    to a type no hint gives, and a copy of a list made into an Any. *)
 let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* Whether an object of dynamic code may be an int or a str: an IntEnum's member, one of a class below int (stdlib/_dyn_values.py) *)
+let objects_as_prims () = Hashtbl.mem dynamic_mods "_enum" || Hashtbl.mem dynamic_mods "_dyn_values"
 let suspect () = match !into_hinted with
   | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
   | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
@@ -2013,7 +2015,7 @@ let read_as_proved ~target (e : expr) =
     incr converted;
     (* (in a program with Enums of dynamic code the read takes an IntEnum's member as its int, a StrEnum's as its str) *)
     let e = match target with
-      | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
+      | (TInt | TStr) when objects_as_prims () -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
       | _ -> e in
     Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None

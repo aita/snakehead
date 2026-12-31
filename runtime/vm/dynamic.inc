@@ -1665,6 +1665,8 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
                 return true;
         }
     }
+    if (snakehead::Any x; script_class(w) != nullptr && snakehead::dyn::plain_value(to_any(w), x))
+        return union_takes(from_any(x), im, d, out, member);
     if (!has_float || has_int || any_kind(w) != A_INT)
         return false;
     *out = box_float(to_float(any_Int(w)));
@@ -1701,6 +1703,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         }
         if (k == A_BOOL) { *out = wf(w.u == anyw::true_ ? 1.0 : 0.0); return true; }
         if (Word x; k == A_OBJ && enum_prim(w, false, &x)) { *out = wf(to_float(any_Int(x))); return true; }
+        if (snakehead::Any x; k == A_OBJ && script_class(w) != nullptr && snakehead::dyn::held_value(to_any(w), "float", x)) { *out = wf(any_float(from_any(x))); return true; }
         return false;
     case T_BOOL:
         if (k == A_BOOL) { *out = wi(w.u == anyw::true_ ? 1 : 0); return true; }
@@ -2593,6 +2596,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
         return wp((list_at<Word>(a.p) * any_Int(b)).object());
     }
     if (op == DOp::Mod && any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type) {
+        if (snakehead::Any held; script_class(b) != nullptr && snakehead::dyn::held_value(to_any(b), "tuple", held))
+            b = from_any(held);
         b = as_tuple_w(b);
         if (raised())
             return Word();
@@ -7474,6 +7479,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                           || (t == "dict" && (is_dict_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && (is_range(x[0]) || snakehead::dyn::is_sequence(to_any(x[0]))))
                           || ((t == "set" || t == "frozenset")
                               && (is_set(x[0]) ? is_frozenset_object(x[0].p) == (t == "frozenset") : snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
+                          || ((t == "int" || t == "float" || t == "str" || (t == "bytes" && !is_bytes_w(x[0]))) && snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t)))
                           || (is_bytes_w(x[0]) && t == any_type_name(x[0])) || (t == "type" && is_typebox(x[0])) ? 1 : 0);
     }
     return throw_refused<TypeError>("the built-in " + std::string(name) + "() of dynamic code is not supported by Snakehead yet"), Word();
@@ -7529,6 +7535,8 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
             const Word whole = indexed(x[0]);
             return raised() ? Word() : wI(any_Int(raw_int(whole)));
         }
+        if (snakehead::Any p; snakehead::dyn::plain_value(to_any(x[0]), p) && snakehead::dyn::unary(DOp::Int, p, r))
+            return raised() ? Word() : wI(r.int_value());
         return throw_text<TypeError>(std::string("int() argument must be a string, a bytes-like object or a real number, not '")
                               + any_tp_name(x[0]) + "'"), Word();
     }
@@ -7550,6 +7558,8 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
                 return Word();
             return wf(r.float_value());
         }
+        if (snakehead::Any p; snakehead::dyn::plain_value(to_any(x[0]), p) && snakehead::dyn::unary(DOp::Float, p, r))
+            return raised() ? Word() : wf(r.float_value());
         return throw_text<TypeError>(std::string("float() argument must be a string or a real number, not '") + any_tp_name(x[0]) + "'"), Word();
     }
     case DOp::Format: {

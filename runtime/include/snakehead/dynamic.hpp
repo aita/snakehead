@@ -453,6 +453,8 @@ concept OneOf = (std::is_same_v<T, Us> || ...);
 template <class T>
 concept ReadOfAny = (std::is_pointer_v<T> && requires { std::remove_pointer_t<T>::descriptor; }) || std::is_enum_v<T> || BoxedValue<T>
     || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
+// the int, str... that a is as an object of a class below one, or an IntEnum's or a StrEnum's member
+bool plain_value(const Any& a, Any& out);
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
@@ -464,6 +466,8 @@ V to_union(const Any& a, const char* type)
         if constexpr (requires { V(std::in_place_type<double>, 0.0); })
             if (a.kind() == Kind::Int)
                 return V(std::in_place_type<double>, to_float(a));
+        if (Any x; plain_value(a, x))
+            return to_union<V>(x, type);
         return expected(a, type), unfilled<V>();
     } else {
         using T = std::variant_alternative_t<I, V>;
@@ -2754,6 +2758,8 @@ const Descriptor* held_base(const Any& v, const Descriptor* t);
 void over_cached(const Descriptor* c, std::string_view name);
 // Whether a is a member of an IntEnum of stdlib/_enum.py (text: of a StrEnum), and the int or the str it is
 bool enum_prim(const Any& a, bool text, Any& out);
+// the value of an object of a class below that built-in type (stdlib/_dyn_values.py)
+bool held_value(const Any& a, std::string_view type, Any& out);
 void enum_members_given(int twin, Object* members);   // what <enum_twin> gives (any.hpp, enum_member)
 extern bool (*enum_member_value)(const Any& a, Any& out);   // the engine's read of a member's _value_
 // type(a) is int

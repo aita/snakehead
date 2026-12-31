@@ -632,7 +632,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
         Any v = take();
         if (raised())
             return str();
-        if (Any x; conv != 's' && conv != 'r' && conv != 'a' && enum_prim(v, conv == 'c', x))   // (an IntEnum's member)
+        if (Any x; conv != 's' && conv != 'r' && conv != 'a' && (enum_prim(v, conv == 'c', x) || held_value(v, "float", x)))   // (an IntEnum's member)
             v = x;
         const auto pad = [&](std::string s) {
             const std::int64_t len = str(std::string_view(s)).size().value();
@@ -6774,6 +6774,8 @@ Any& complex_zero()
 Any arithmetic(Op o, const Any& a, const Any& b, bool in)
 {
     Any r;
+    if (o == Op::Mod && a.kind() == Kind::Str && held_value(b, "tuple", r))
+        return arithmetic(o, a, r, in);
     if (o == Op::Mod && a.kind() == Kind::Str) {   // fmt % args: a tuple's values, or the one value
         const bool tup = is_tuple(b);
         const list<Any> items = tup ? list_of(b) : list<Any>{b};
@@ -6993,6 +6995,8 @@ bool is_builtin_instance(const Any& x, std::string_view t)
         return is_list(x) || instance_of(x, builtin_type(t));
     if (t == "set" || t == "frozenset")
         return is_set(x) ? is_frozenset(x) == (t == "frozenset") : instance_of(x, builtin_type(t));
+    if (t == "int" || t == "float" || t == "str" || (t == "bytes" && !is_bytes(x)))
+        return instance_of(x, builtin_type(t));
     return t == "object" || (t == "range" && is_range(x)) || (t == "<sequence>" && is_sequence(x))
            || (t == "bytes" && is_bytes(x)) || (t == "bytearray" && is_bytearray(x))
            || (t == "type" && x.kind() == Kind::Type);
@@ -8520,9 +8524,10 @@ bool collections_class(const Any& v, std::string_view base)
 const Descriptor* built_in_above(const Descriptor* d)
 {
     static constexpr std::pair<std::string_view, std::string_view> of[] = {
-        {"DictObject", "dict"}, {"ListObject", "list"}, {"SetObject", "set"}, {"FrozenSetObject", "frozenset"}};
+        {"DictObject", "dict"}, {"ListObject", "list"}, {"SetObject", "set"}, {"FrozenSetObject", "frozenset"},
+        {"IntObject", "int"}, {"FloatObject", "float"}, {"StrObject", "str"}, {"BytesObject", "bytes"}, {"TupleObject", "tuple"}};
     for (; d != nullptr; d = d->base)
-        if (d->module != nullptr && std::strcmp(d->module, "_dyn_bases") == 0)
+        if (d->module != nullptr && (std::strcmp(d->module, "_dyn_bases") == 0 || std::strcmp(d->module, "_dyn_values") == 0))
             for (const auto& [name, type] : of)
                 if (type_short_name(d) == name)
                     return builtin_type(type);
@@ -8540,15 +8545,14 @@ const Descriptor* held_base(const Any& v, const Descriptor* t)
     if (v.object() == nullptr || known(v))
         return nullptr;
     const bool dict = t == &dict_type;
-    const std::string_view held = dict ? "DictObject" : t == builtin_type("list") ? "ListObject" : t == builtin_type("set") ? "SetObject"
-        : t == builtin_type("frozenset") ? "FrozenSetObject" : "";
-    if (held.empty())
+    if (!dict && built_in_above(v.type()) != t)
         return nullptr;
     for (const Descriptor* d = v.type(); d != nullptr; d = d->base) {
         const std::string_view module = d->module != nullptr ? d->module : "", name = type_short_name(d);
         if (dict && module == "_dyn_vars")   // (vars(x), whose methods read x)
             return nullptr;
-        if ((module == "_dyn_bases" && name == held) || (dict && module == "collections" && name == "DictBase"))
+        if (dict ? (module == "_dyn_bases" && name == "DictObject") || (module == "collections" && name == "DictBase")
+                 : (module == "_dyn_bases" || module == "_dyn_values") && name.ends_with("Object") && name != "ValueObject")
             return d;
     }
     return nullptr;
@@ -8569,10 +8573,28 @@ bool enum_prim(const Any& a, bool text, Any& out)
     if (a.object() == nullptr || known(a))
         return false;
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
-        if (d->module != nullptr && d->module[0] == '_' && std::strcmp(d->module, "_enum") == 0)
-            if (type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
+        if (d->module != nullptr && d->module[0] == '_') {
+            if (std::strcmp(d->module, "_enum") == 0 && type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
                 return enum_member_value(a, out);
+            if (std::strcmp(d->module, "_dyn_values") == 0 && type_short_name(d) == std::string_view(text ? "StrObject" : "IntObject"))
+                return enum_member_value(a, out);
+        }
     return false;
+}
+
+bool plain_value(const Any& a, Any& out)
+{
+    if (enum_prim(a, false, out) || enum_prim(a, true, out))
+        return true;
+    return held_value(a, "float", out) || held_value(a, "bytes", out) || held_value(a, "tuple", out);
+}
+
+bool held_value(const Any& a, std::string_view type, Any& out)
+{
+    if (a.object() == nullptr || known(a))
+        return false;
+    const Descriptor* const t = built_in_above(a.type());
+    return t != nullptr && type_short_name(t) == type && enum_member_value(a, out);
 }
 
 bool is_sequence(const Any& a)
@@ -9562,6 +9584,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (has_method(x[0], "__index__"_site))
             return indexed(x[0]);
+        if (plain_value(x[0], r))
+            return eval(op, name, {r});
         return type_error(std::string("int() argument must be a string, a bytes-like object or a real number, not '") + tp_name(x[0]) + "'"), Any();
     case Op::Float:
         if (unary(op, x[0], r))
@@ -9575,6 +9599,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             const Any whole = indexed(x[0]);
             return raised() ? Any() : Any::of_float(float_of(whole));
         }
+        if (plain_value(x[0], r))
+            return eval(op, name, {r});
         return type_error(std::string("float() argument must be a string or a real number, not '") + tp_name(x[0]) + "'"), Any();
     case Op::Format:
         if (format(x[0], name, r))
@@ -10878,7 +10904,7 @@ void note_rounded([[maybe_unused]] Int n, [[maybe_unused]] double x)
 }
 double to_float(const Any& a)
 {
-    if (Any x; !is_num(a) && enum_prim(a, false, x))
+    if (Any x; !is_num(a) && (enum_prim(a, false, x) || held_value(a, "float", x)))
         return float_of(x);
     if (!is_num(a))
         return expected(a, "float"), 0.0;
@@ -10903,6 +10929,8 @@ str to_str(const Any& a)
 }
 bytes to_bytes(const Any& a)
 {
+    if (Any x; !is_bytes(a) && held_value(a, "bytes", x))
+        return to_bytes(x);
     if (!is_bytes(a))
         return expected(a, "bytes"), bytes();
     return bytes::of_object(static_cast<BytesObject*>(a.object()));

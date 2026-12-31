@@ -43,3 +43,5 @@ class Holds:
     def __repr__(self): return repr(self.s)
 h = Holds(); h.s = S([h]); print(h.s, h)
 s = S([frozenset("ab"), 1]); print(S("ab") in s, S("a") in s); s.remove(S("ab")); s.discard(S("q")); print(s)
+class L(list): pass
+l = L([1, 2, 3, 4]); print(l[1:3], type(l[1:3]), l[::-1], l[:]); l[1:3] = [9]; print(l); del l[:1]; print(l)
