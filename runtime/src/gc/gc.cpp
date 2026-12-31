@@ -1026,7 +1026,7 @@ void list_page(Records &r, PageHeader *pg) noexcept
     if (pg->listed)
         return;
     pg->listed = 1;
-    r.partial_pages[pg->cell / alignment - 1].push_back(pg);
+    r.partial_pages[pg->cell / cell_step - 1].push_back(pg);
 }
 
 /* Room for class k: a run, or cells in its free list. False: no page has a free cell. */
@@ -1082,7 +1082,7 @@ bool unused(const Heap &h, const PageHeader *pg, std::uintptr_t a) noexcept
 {
     if (pg->kind != detail::PageKind::small)
         return false;
-    const detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
+    const detail::SizeClass &c = h.state.classes[pg->cell / cell_step - 1];
     return a >= reinterpret_cast<std::uintptr_t>(c.cursor) && a < reinterpret_cast<std::uintptr_t>(c.limit);
 }
 
@@ -1135,7 +1135,7 @@ void sweep_bits(Heap &h, Records &r, PageHeader *pg) noexcept
         taken += static_cast<std::uint64_t>(std::popcount(live));
     }
     pg->swept = r.sweep_number;
-    const std::size_t k = pg->cell / alignment - 1;
+    const std::size_t k = pg->cell / cell_step - 1;
     const detail::SizeClass &c = h.state.classes[k];
     /* (vacant, for any class: only where no free list, no list of pages and no run names it) */
     if (taken == 0 && !pg->listed && c.free == nullptr && r.runs_at[k].page != pg) {
@@ -1191,8 +1191,8 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         return Status::ok;
     }
     /* The class's page is full and nothing is free: a vacant page, else a new one. */
-    const std::size_t k = (bytes - 1) / alignment;
-    const std::size_t cell = (k + 1) * alignment;
+    const std::size_t k = small_class(bytes);
+    const std::size_t cell = (k + 1) * cell_step;
 #if defined(SNAKEHEAD_GC_RUNS)
     if (next_run(h, r, k)) {
         SizeClass &c = h.state.classes[k];
@@ -1534,7 +1534,7 @@ void release(const void *p) noexcept
     pg->alloc[c.word()] &= ~c.bit();
     pg->mark[c.word()] &= ~c.bit();
     pg->shifted[c.word()] &= ~c.bit();
-    detail::SizeClass &k = s.classes[pg->cell / alignment - 1];
+    detail::SizeClass &k = s.classes[pg->cell / cell_step - 1];
     *reinterpret_cast<void **>(cell) = k.free;
     k.free = cell;
     fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));
@@ -1600,7 +1600,7 @@ namespace {
     unpoison(reinterpret_cast<char *>(pg) + page_header, pg->cells * std::size_t{pg->cell});
     fill_freed(reinterpret_cast<char *>(pg) + page_header, pg->cells * std::size_t{pg->cell});
     pg->swept = r.sweep_number;
-    r.vacant[pg->cell / alignment - 1].push_back(pg);
+    r.vacant[pg->cell / cell_step - 1].push_back(pg);
     return true;
 }
 
@@ -1608,7 +1608,7 @@ namespace {
 void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
 {
     char *cells = reinterpret_cast<char *>(pg) + page_header;
-    detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
+    detail::SizeClass &c = h.state.classes[pg->cell / cell_step - 1];
     /* a promoted object is the shared cycle's to free, not this sweep's */
     Bits *bits = bits_of(pg);
 #if defined(SNAKEHEAD_GC_RUNS)
@@ -2902,7 +2902,7 @@ Status seal_heap() noexcept
     sweep_some(h, r, -1);
     trim_sealed(h, r);
     for (std::size_t k = 0; k < size_classes; ++k) {
-        free_rest(h.state.classes[k], (k + 1) * alignment);
+        free_rest(h.state.classes[k], (k + 1) * cell_step);
         r.free_tail[k] = tail_of(h.state.classes[k].free);
     }
     for (std::size_t k = 0; k < medium_classes; ++k) {
@@ -2935,7 +2935,7 @@ Status adopt_heap(Heap &from) noexcept
 #endif
     if (!sealed) {
         for (std::size_t k = 0; k < size_classes; ++k)
-            free_rest(fs.classes[k], (k + 1) * alignment);
+            free_rest(fs.classes[k], (k + 1) * cell_step);
         for (std::size_t k = 0; k < medium_classes; ++k)
             free_rest(f.blocks[k], medium_cell(k));
     }

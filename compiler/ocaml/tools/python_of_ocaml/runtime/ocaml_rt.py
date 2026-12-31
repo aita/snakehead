@@ -968,12 +968,19 @@ class Binding[K, V]:
 
 @dataclass(slots=True)
 class Hashtbl[K, V]:
-    """OCaml 5.3's table: count bindings, the bucket array, and the size it started at."""
+    """OCaml 5.3's table: count bindings, the bucket array, and the size it started at.
+
+    A table whose keys are strings is asked through a dict (texts: the newest binding of each), with no hash of OCaml's:
+    only the order of a walk needs that, so a new binding waits, in the order they came, until something reads the
+    buckets (_settle)."""
 
     count: int
     buckets: list[Binding[K, V] | None]
     initial_size: int
     walks: int = 0   # the walks (iter, fold) under way: they go on over the chains they started on
+    texts: dict[bytes, Binding[K, V]] | None = None
+    waiting: list[Binding[K, V]] | None = None
+    shadows: bool = False   # whether a binding was added of a string that had one
 
 
 def _power_2_above(x: int, n: int) -> int:
@@ -1003,6 +1010,8 @@ def int_key_text(n: int) -> bytes:
 
 
 def _hashtbl_entry[K, V](t: Hashtbl[K, V], h: int, kt: bytes) -> Binding[K, V] | None:
+    if t.waiting is not None:
+        _settle(t)
     e = t.buckets[h & (len(t.buckets) - 1)]
     while e is not None:
         if e.hash == h and e.text == kt:
@@ -1017,6 +1026,8 @@ def _hashtbl_resize[K, V](t: Hashtbl[K, V]) -> None:
     nsize = len(t.buckets) * 2
     if nsize >= 0x3FFFFFFFFFFFFFFF:
         return
+    if t.walks != 0:
+        t.texts = None   # (of the bindings that are copied below: made again when it is asked for)
     ndata: list[Binding[K, V] | None] = [None] * nsize
     ends: list[Binding[K, V] | None] = [None] * nsize
     for b in t.buckets:
@@ -1036,7 +1047,138 @@ def _hashtbl_resize[K, V](t: Hashtbl[K, V]) -> None:
     t.buckets = ndata
 
 
+def _settle[K, V](t: Hashtbl[K, V]) -> None:
+    """The bindings that wait, put into their buckets one after another, as OCaml's add did"""
+    w = t.waiting
+    if w is None:
+        return
+    t.waiting = None
+    n = t.count - len(w)
+    for b in w:
+        h = hash_bytes(b.text)
+        i = h & (len(t.buckets) - 1)
+        b.hash = h
+        b.next = t.buckets[i]
+        t.buckets[i] = b
+        n += 1
+        if n > len(t.buckets) * 2:
+            _hashtbl_resize(t)
+
+
+def _hashtbl_texts[K, V](t: Hashtbl[K, V]) -> dict[bytes, Binding[K, V]]:
+    d = t.texts
+    if d is None:
+        d = {}
+        _settle(t)
+        for b in t.buckets:
+            e = b
+            while e is not None:
+                if e.text in d:
+                    t.shadows = True
+                else:
+                    d[e.text] = e
+                e = e.next
+        t.texts = d
+    return d
+
+
+def _hashtbl_plain[K, V](t: Hashtbl[K, V]) -> None:
+    """Before the buckets are changed by a function that knows of no dict"""
+    if t.texts is not None:
+        _settle(t)
+        t.texts = None
+
+
+def hashtbl_add_text[V](t: Hashtbl[bytes, V], k: bytes, v: V) -> None:
+    d = _hashtbl_texts(t)
+    b = Binding(k, 0, k, v, None)
+    if k in d:
+        t.shadows = True
+    d[k] = b
+    w = t.waiting
+    if w is None:
+        t.waiting = [b]
+    else:
+        w.append(b)
+    t.count += 1
+    if t.walks != 0:
+        _settle(t)   # (the walk may come to it)
+
+
+def hashtbl_replace_text[V](t: Hashtbl[bytes, V], k: bytes, v: V) -> None:
+    e = _hashtbl_texts(t).get(k)
+    if e is None:
+        hashtbl_add_text(t, k, v)
+    else:
+        e.key = k
+        e.value = v
+
+
+def hashtbl_mem_text[V](t: Hashtbl[bytes, V], k: bytes) -> bool:
+    return t.count != 0 and k in _hashtbl_texts(t)
+
+
+def hashtbl_find_opt_text[V](t: Hashtbl[bytes, V], k: bytes) -> Some[V] | None:
+    if t.count == 0:
+        return None
+    e = _hashtbl_texts(t).get(k)
+    return Some(e.value) if e is not None else None
+
+
+def hashtbl_find_text[V](t: Hashtbl[bytes, V], k: bytes) -> V:
+    e = _hashtbl_texts(t).get(k)
+    if e is None:
+        raise NotFound()
+    return e.value
+
+
+def hashtbl_find_all_text[V](t: Hashtbl[bytes, V], k: bytes) -> Cons[V] | None:
+    e = _hashtbl_texts(t).get(k)
+    if e is None:
+        return None
+    if not t.shadows:
+        return Cons(e.value, None)
+    _settle(t)
+    return hashtbl_find_all(t, k, e.hash, k)
+
+
+def hashtbl_remove_text[V](t: Hashtbl[bytes, V], k: bytes) -> None:
+    d = _hashtbl_texts(t)
+    e = d.get(k)
+    if e is None:
+        return
+    w = t.waiting
+    if w is not None and w[-1] is e and not t.shadows and t.count <= len(t.buckets) * 2:
+        # (the last to come, which made the bucket array no larger)
+        w.pop()
+        if len(w) == 0:
+            t.waiting = None
+        t.count -= 1
+        del d[k]
+        return
+    _settle(t)
+    i = e.hash & (len(t.buckets) - 1)
+    before: Binding[bytes, V] | None = None
+    b = t.buckets[i]
+    while b is not None and b is not e:
+        before = b
+        b = b.next
+    if before is None:
+        t.buckets[i] = e.next
+    else:
+        before.next = e.next
+    t.count -= 1
+    del d[k]
+    b = e.next
+    while b is not None:
+        if b.hash == e.hash and b.text == k:
+            d[k] = b
+            return
+        b = b.next
+
+
 def _hashtbl_put[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> None:
+    _hashtbl_plain(t)
     i = h & (len(t.buckets) - 1)
     t.buckets[i] = Binding(k, h, kt, v, t.buckets[i])
     t.count += 1
@@ -1058,6 +1200,7 @@ def hashtbl_replace[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes, v: V) -> No
 
 
 def hashtbl_remove[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> None:
+    _hashtbl_plain(t)
     i = h & (len(t.buckets) - 1)
     before: Binding[K, V] | None = None
     e = t.buckets[i]
@@ -1090,6 +1233,8 @@ def hashtbl_find_opt[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Some[V]
 
 
 def hashtbl_find_all[K, V](t: Hashtbl[K, V], k: K, h: int, kt: bytes) -> Cons[V] | None:
+    if t.waiting is not None:
+        _settle(t)
     out: list[V] = []
     e = t.buckets[h & (len(t.buckets) - 1)]
     while e is not None:
@@ -1169,17 +1314,25 @@ def hashtbl_length[K, V](t: Hashtbl[K, V]) -> int:
 def hashtbl_clear[K, V](t: Hashtbl[K, V]) -> None:
     """OCaml's clear: the same bucket array, emptied"""
     if t.count > 0:
+        if t.waiting is not None and t.count > len(t.buckets) * 2:
+            _settle(t)   # (which makes the array larger)
         t.count = 0
+        t.texts = None
+        t.shadows = False
+        t.waiting = None
         for i in range(len(t.buckets)):
             t.buckets[i] = None
 
 
 def hashtbl_reset[K, V](t: Hashtbl[K, V]) -> None:
     """OCaml's reset: back to a bucket array of initial_size entries"""
-    if len(t.buckets) == t.initial_size:
+    if len(t.buckets) == t.initial_size and (t.waiting is None or t.count <= len(t.buckets) * 2):
         hashtbl_clear(t)
     else:
         t.count = 0
+        t.texts = None
+        t.waiting = None
+        t.shadows = False
         empty: list[Binding[K, V] | None] = [None] * t.initial_size
         t.buckets = empty
 
@@ -1200,10 +1353,12 @@ def _hashtbl_chain[K, V](e: Binding[K, V] | None) -> Binding[K, V] | None:
 
 
 def hashtbl_copy[K, V](t: Hashtbl[K, V]) -> Hashtbl[K, V]:
+    _settle(t)
     return Hashtbl[K, V](t.count, [_hashtbl_chain(b) for b in t.buckets], t.initial_size)
 
 
 def _hashtbl_entries[K, V](t: Hashtbl[K, V]) -> list[Binding[K, V]]:
+    _settle(t)
     out: list[Binding[K, V]] = []
     for b in t.buckets:
         e = b
@@ -1215,6 +1370,7 @@ def _hashtbl_entries[K, V](t: Hashtbl[K, V]) -> list[Binding[K, V]]:
 
 def hashtbl_iter[K, V](t: Hashtbl[K, V], f: Callable[[K, V], None]) -> None:
     """OCaml's iter: the bucket array and the chains as they were when the walk comes to them"""
+    _settle(t)
     t.walks += 1
     for b in t.buckets:
         e = b
@@ -1226,6 +1382,7 @@ def hashtbl_iter[K, V](t: Hashtbl[K, V], f: Callable[[K, V], None]) -> None:
 
 
 def hashtbl_fold[K, V, A](t: Hashtbl[K, V], a: A, f: Callable[[K, V, A], A]) -> A:
+    _settle(t)
     t.walks += 1
     for b in t.buckets:
         e = b
@@ -1238,6 +1395,7 @@ def hashtbl_fold[K, V, A](t: Hashtbl[K, V], a: A, f: Callable[[K, V, A], A]) -> 
 
 
 def hashtbl_filter_map_inplace[K, V](t: Hashtbl[K, V], f: Callable[[K, V], Some[V] | None]) -> None:
+    _hashtbl_plain(t)
     d = t.buckets
     i = 0
     while i < len(d):

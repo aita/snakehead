@@ -1500,7 +1500,7 @@ PageHeader *take_shared_page(Shared &s, std::size_t k) noexcept
     PageHeader *pg = take_page(shared_id);
     if (pg == nullptr)
         return nullptr;
-    init_page(pg, detail::PageKind::small, (k + 1) * alignment, 1, s.sweep_number);
+    init_page(pg, detail::PageKind::small, (k + 1) * cell_step, 1, s.sweep_number);
     init_shared_page(s, pg);
     s.pages.push_back(pg);
     return pg;
@@ -1549,8 +1549,8 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
             }
             r.shared_stamp = stamp;
         }
-        const std::size_t k = (bytes - 1) / alignment;
-        const std::size_t cell = (k + 1) * alignment;
+        const std::size_t k = small_class(bytes);
+        const std::size_t cell = (k + 1) * cell_step;
         detail::SizeClass &c = r.shared_classes[k];
         if (c.free != nullptr) {
             p = c.free;
@@ -1802,7 +1802,7 @@ void release_owner(Shared &s, std::uint16_t id, Owner &w) noexcept
                 }
         } else {
             s.pages.push_back(pg);
-            s.avail[pg->cell / alignment - 1].push_back(pg);
+            s.avail[pg->cell / cell_step - 1].push_back(pg);
             pg->listed = 1;
         }
     }
@@ -2004,7 +2004,7 @@ bool sweep_shared_page(Shared &s, PageHeader *pg, bool taking) noexcept
     }
     if (pg->kind == detail::PageKind::small && !pg->held && !pg->listed && live < pg->cells &&
         pg->handed != handed_whole) {
-        s.avail[pg->cell / alignment - 1].push_back(pg);
+        s.avail[pg->cell / cell_step - 1].push_back(pg);
         pg->listed = 1;
     }
     return true;

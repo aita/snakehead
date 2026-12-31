@@ -181,7 +181,7 @@ TEST(gc_allocates_zeroed_aligned_cells)
     for (std::size_t i = 0; i < sizeof sizes / sizeof sizes[0]; ++i) {
         CHECK(snakehead::gc::allocate(sizes[i], &cells[i]) == Status::ok);
         CHECK(cells[i] != nullptr);
-        CHECK_EQ(reinterpret_cast<std::uintptr_t>(cells[i]) % snakehead::gc::alignment, 0);
+        CHECK_EQ(reinterpret_cast<std::uintptr_t>(cells[i]) % snakehead::gc::cell_step, 0);
         bool zero = true;
         for (std::size_t k = 0; k < sizes[i]; ++k)
             zero = zero && static_cast<unsigned char *>(cells[i])[k] == 0;

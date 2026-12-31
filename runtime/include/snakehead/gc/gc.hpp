@@ -5,7 +5,7 @@
  * runtime uses it.
  *
  * - **The heap.** Small objects (up to small_max bytes) come from 64 KiB pages
- *   of one cell size each, in steps of `alignment` bytes; larger ones (large
+ *   of one cell size each, in steps of `cell_step` bytes; larger ones (large
  *   objects, recorded apart) from pages of a medium size class or from runs of
  *   pages. A page is aligned to its size and starts with bitmaps: which cells
  *   hold an object, which the last mark reached, and which hold an object whose
@@ -307,7 +307,8 @@ struct Type {
 };
 
 /* The heap's layout. */
-inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
+inline constexpr std::size_t alignment = 16;   /* the least cell, and what a page's header and its large cells are multiples of */
+inline constexpr std::size_t cell_step = 8;    /* between the sizes of small cells: the alignment of every object */
 inline constexpr std::size_t small_max = 1024;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
@@ -315,7 +316,9 @@ inline constexpr std::size_t small_max = 1024;  /* larger objects are recorded a
  * its own. */
 inline constexpr std::size_t medium_max = 15984;
 inline constexpr std::size_t medium_classes = 44;
-inline constexpr std::size_t size_classes = small_max / alignment;
+inline constexpr std::size_t size_classes = small_max / cell_step;
+/* The class of a small object of so many bytes: cells of (small_class(bytes) + 1) * cell_step. */
+constexpr std::size_t small_class(std::size_t bytes) noexcept { return ((bytes < alignment ? alignment : bytes) - 1) / cell_step; }
 inline constexpr std::size_t page_size = 64 * 1024;
 inline constexpr std::size_t bitmap_words = page_size / alignment / 64;
 
@@ -962,8 +965,8 @@ namespace detail {
 SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
 {
     State &s = heap.state;
-    const std::size_t k = (bytes - 1) / alignment;
-    const std::size_t cell = (k + 1) * alignment;
+    const std::size_t k = small_class(bytes);
+    const std::size_t cell = (k + 1) * cell_step;
     SizeClass &h = s.classes[k];
     void *p;
     if (h.free != nullptr) {
