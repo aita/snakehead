@@ -1,6 +1,6 @@
 """tiny.c's functions as a cffi module, _tiny (tests/ffi/tiny.py). CPython builds it with the
 real cffi from this directory (tests/ffi_test.py: include_dirs and library_dirs are relative to
-it); Snakehead reads it, finds the library by its key in snakehead.build and puts it next to
+it); Snakehead reads it, finds the library by its key in snakehead.toml and puts it next to
 the executable."""
 from cffi import FFI
 

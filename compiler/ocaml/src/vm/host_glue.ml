@@ -272,9 +272,9 @@ namespace {
           (native_name x) d d d d d d
       | _ -> ()) calls;
   Buffer.add_string b "    {nullptr, nullptr, 0, nullptr},\n};\n";
-  (* build(runner=...): shvm's main hands its body (the image's run) to the host's function, as
+  (* runner in [host]: shvm's main hands its body (the image's run) to the host's function, as
      the C++ path's generated main hands it the program's entry; with the program's source file
-     where build(source_path=True) asks for it *)
+     where source-path = true in [host] asks for it *)
   (match runner with
    | Some (r, program_file) ->
      Buffer.add_string b "\nextern \"C++\" int snakehead_vm_runner(void (*body)(), int argc, char** argv)\n{\n";
@@ -283,7 +283,7 @@ namespace {
    | None -> ());
   (Buffer.contents b, modules)
 
-(* -- a host's own driver (build(main=...)) ------------------------------------------------ *)
+(* -- a host's own driver (main in [host]) ------------------------------------------------ *)
 
 (* The program's image linked into the executable (vm.cpp's snakehead_vm_program), as the glue's
    last part. *)

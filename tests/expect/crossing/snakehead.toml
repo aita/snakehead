@@ -1,0 +1,5 @@
+# The crossing check's program: the entries test's host module and stub.
+
+[host]
+sources = ["../../hosts/entries/tasks.cppm"]
+stubs = ["tasks.snkstub"]

@@ -279,7 +279,7 @@ source is the system's (`getrandom` without waiting, `getentropy`, `BCryptGenRan
 |---|---|
 | `SNAKEHEAD_HASH_SEED=random`, empty, or not set | a secret drawn |
 | `SNAKEHEAD_HASH_SEED=N`, 0 to 4294967295 | the secret CPython makes of `PYTHONHASHSEED=N` (its generator's first 16 bytes; the dicts take the next 32; for 0 CPython's are zeros, and the dicts' are constants), so `hash(s)` and the order of sets are CPython's with that seed. A trial gave CPython's values for the seeds 0, 1, 42 and 4294967295, in ASCII, Latin-1 and wider text. Another value stops the program at the first hash with a message (below) |
-| `--hash-seed N`, `build(hash_seed=N)` in the project file, `# snakehead: hash-seed=N` at the main file's top | the macro of the same name, `SNAKEHEAD_HASH_SEED=N`: the seed is a constant of the program and the variable is not read, for a build whose runs must be the same (a replay, a lockstep simulation). Of a program compiled to C++: the register VM reads the variable |
+| `--hash-seed N`, `hash-seed` in `[build]` of the project file, `# snakehead: hash-seed=N` at the main file's top | the macro of the same name, `SNAKEHEAD_HASH_SEED=N`: the seed is a constant of the program and the variable is not read, for a build whose runs must be the same (a replay, a lockstep simulation). Of a program compiled to C++: the register VM reads the variable |
 | microcontrollers, WebAssembly | built with the seed 0, or the option's. A dict keeps 0.3's hash of a str there (FNV-1a), which needs no wide multiplication, and has it for a bytes too, so nothing gets slower |
 
 What the building settled (2026-12-26):

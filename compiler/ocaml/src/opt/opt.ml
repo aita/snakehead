@@ -41,7 +41,7 @@ let names ~where text =
 let inlines ~inline = match Sys.getenv_opt "SNAKEHEAD_INLINE" with Some "1" -> true | Some "0" -> false | _ -> inline
 
 (* What to leave out: the command line's -X no-opt[=NAMES] ([Some ""]: all), then the environment's
-   SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's build(opt=...). [small]: a build for size
+   SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's opt in [build]. [small]: a build for size
    (--size=small), which has no loop twice. *)
 let configure ~inline ~small ~(command : string option) ~(project : Semantic.Project.opt) =
   off := (if inlines ~inline then [] else [ Inline.rewrite.name ]) @ (if small then [ Bounds.rewrite.name; quick ] else []) @ (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
@@ -52,7 +52,7 @@ let configure ~inline ~small ~(command : string option) ~(project : Semantic.Pro
       | None, _, Semantic.Project.Opt_all -> []
       | None, _, Opt_none -> all
       | None, _, Opt_only ns ->
-        List.iter (check_name ~where:"build(opt=...)") ns;
+        List.iter (check_name ~where:"opt in [build]") ns;
         List.filter (fun n -> not (List.mem n ns)) all)
 
 (* The setting as a key of a build's inputs *)

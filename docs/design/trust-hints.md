@@ -85,7 +85,7 @@ So, for typed and dynamic code alike:
 
 ## 3. What is checked at run time
 
-Where both types are known: **nothing**, both sides were checked when compiled. A test is made where an `Any`, or a variant with members that do not fit, comes to a hint: from an unhinted name of dynamic code, a module whose hints are ignored, a loaded module, `register=`, or by narrowing. These are today's tests, and none is to be added.
+Where both types are known: **nothing**, both sides were checked when compiled. A test is made where an `Any`, or a variant with members that do not fit, comes to a hint: from an unhinted name of dynamic code, a module whose hints are ignored, a loaded module, `modules` in `[exports]`, or by narrowing. These are today's tests, and none is to be added.
 
 | the hint | the test at the border (today's, **read** in SPEC.md 3.2 and [differences.md](../differences.md)) | cost |
 |---|---|---|
@@ -117,7 +117,7 @@ programmer writes where the result matters and is not good enough:
 **It is inferred, never asked for first.** `check --report=types` prints which it was. A programmer who wants less than an `Any` writes a union or a Protocol, or tests with `isinstance()`, `match` or `narrow()`, which narrows a variant or an `Any` from there on.
 
 **What the solver has, and lacks.** Its set is an upper bound, so a variant made of it never meets another type. Of are-we-fast-yet's 3,061 sets 112 have two to four types and 59 are open, and yet 454 of 1,933 names end as `Any`s (**measured**, flow-types.md, 9): most of those are not for want of a set. It does not follow generators,
-`with`, most special methods, library functions that call back; and it solves nothing for a program with a host, `register=` or loaded modules. There row 4 is what comes, unless it is taught. (With the solver first and its proofs used, 405 of 1,934: **measured**, flow-types.md, 10.)
+`with`, most special methods, library functions that call back; and it solves nothing for a program with a host, `modules` in `[exports]` or loaded modules. There row 4 is what comes, unless it is taught. (With the solver first and its proofs used, 405 of 1,934: **measured**, flow-types.md, 10.)
 
 **What the checker needs.**
 
@@ -212,7 +212,7 @@ So in small programs (most of these are under a hundred lines) ignoring hints co
 
 | | today | missing |
 |---|---|---|
-| the solver's sets | for a program that has dynamic code, is seen whole and names no attribute by a computed name (**read**, `Front`, `Flow`) | programs with a host, `register=` or loaded modules; programs of typed code alone, whose written `Any`s have no sets; a library that computes names has it off for the whole program |
+| the solver's sets | for a program that has dynamic code, is seen whole and names no attribute by a computed name (**read**, `Front`, `Flow`) | programs with a host, `modules` in `[exports]` or loaded modules; programs of typed code alone, whose written `Any`s have no sets; a library that computes names has it off for the whole program |
 | a proved type | the **result** of an expression is read as its type where a type is wanted (flow-types.md, 10) | the **operands**. `def f(x: Any)`, called with an int alone, `n = x + 1`: `n` is an `int`, and the addition is still `dyn::add` on boxes (**run**) |
 | a likely class | a test for each class that has the name, three lines of classes at most, then the method called directly (`Known_classes`): `o.go()` of an `o: Any` has it (**run**) | the VM; programs with threads; classes that the module does not import; choosing by the solver's set, tried and not worth it for classes (0 to 2%, flow-types.md, 7) |
 | the value itself | a box of 16 bytes wherever the name is an `Any` | an `Any` whose set is one number type held as that number, a box made only where it leaves for an `Any` elsewhere |

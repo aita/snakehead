@@ -1,0 +1,5 @@
+# How the program is built: the script and its driver, which has main().
+
+[host]
+shares = true
+main = "own_threads_run.cpp"

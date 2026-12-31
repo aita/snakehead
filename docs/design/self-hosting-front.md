@@ -40,7 +40,7 @@ What the translator takes (its README lists it), and:
 
 The compiler's functions call themselves as deep as what they read is nested, and once for each statement of a long body.
 OCaml gives its programs a stack of a gigabyte. The translated compiler's `main` runs on a thread whose stack is as large
-(`snk_os::run`, named by `build(runner=...)`); only what is used of it is memory.
+(`snk_os::run`, named by `runner` in `[host]`); only what is used of it is memory.
 
 ## What is not done
 

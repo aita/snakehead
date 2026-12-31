@@ -1,0 +1,7 @@
+# How the tasks test is built: the script, its host module (mockcore, a mock of the core's
+# scheduler) and the driver.
+
+[host]
+main = "tasks_run.cpp"
+sources = ["mockcore.cppm"]
+stubs = ["mockcore.snkstub"]

@@ -1,0 +1,5 @@
+# How the program is built: the script and its driver, which has main() and uses the program's objects inside its entries alone.
+
+[host]
+enters = true
+main = "enters_run.cpp"

@@ -1,0 +1,5 @@
+# Games for the Game Boy Advance: programs against the host APIs console and gba.
+
+[host]
+include-dirs = ["../../boards/gba", "../../host"]
+stubs = ["../../host/console.snkstub", "../../host/gba.snkstub"]

@@ -12,7 +12,7 @@ call the forms native, bytecode, bundle and wasm, as the option `--kind` did unt
 ## 1. The option
 
 **Decided by the owner, 2026-12-31, built in 0.5**: there is no `--kind`, whose one word chose three things. Each has an option of its own, for `build`; the
-project file's `build(...)` and the source's comment have the same words.
+project file's `[build]` and the source's comment have the same words.
 
 | Form | Option | |
 |---|---|---|
@@ -22,7 +22,7 @@ project file's `build(...)` and the source's comment have the same words.
 | wasm | `--target=wasm` | another machine is a target, as Cargo's and Zig's; `--cc` names a C++ compiler for this one |
 | a module that programs load | `--lib`, `--lib --vm` | as `ocamlopt -shared` and Go's `-buildmode=plugin` ([loading.md](loading.md)); compiled to C++ by default, as any build, which is not built yet; with `--vm` an image |
 
-- **`run` and `test` use the VM**, and `--native` compiles to C++: they ask neither `build(...)` nor the comment. `run(native=True)` in the project file is for a program that the VM cannot run; `run --vm` takes it back. What the VM cannot run is an
+- **`run` and `test` use the VM**, and `--native` compiles to C++: they ask neither `[build]` nor the comment. `native = true` in `[run]` of the project file is for a program that the VM cannot run; `run --vm` takes it back. What the VM cannot run is an
   error that names `--native`; nothing is compiled to C++ unasked. A host's program does run on the VM, on a shvm built with the host's glue (`Vm_cmd.run`).
 - **One form at a time**: two are two commands. `--pack` still takes several.
 - The options of compiled C++ (`--release`, `--cc`, ...) are errors where the command line asks for the VM; in the comment and the project file they are passed over there.
@@ -107,14 +107,19 @@ A C library linked in adds its licence. Whoever ships the "one file" ships the t
 
 ## 7. Packing
 
-`--pack=file|appimage|app`, `build(pack=...)`, `file` the default, several with commas. Only `native` and `bundle` are packed, and
+`--pack=file|appimage|app`, `pack` in `[build]`, `file` the default, several with commas. Only `native` and `bundle` are packed, and
 only for the system their executable is for (read from its header); anything else is an error. `build/pack/<kind>/` has the results.
 
 **The project file** says once what every packing needs:
 
-```python
-application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
-            icon="icon.png", terminal=False, data=["images", "levels/first.txt"])
+```toml
+[application]
+name = "Star Chart"
+identifier = "org.example.starchart"
+version = "1.2.0"
+icon = "icon.png"
+terminal = false
+data = ["images", "levels/first.txt"]
 ```
 
 Name, version and identifier are asked for by `app`; `appimage` asks for none. The icon is one PNG of 512 or 1024 pixels, which an

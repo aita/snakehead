@@ -58,7 +58,7 @@ def translate(out: Path) -> None:
     parser = f"syntax/polypact_pygram.py={ROOT / 'compiler' / 'python' / 'syntax' / 'pygram.py'}+{runtime / 'pygram_loop.py'}"
     places = [a for lib in LIBRARIES for objects in sorted((BUILT / "src" / lib).glob(".*objs/byte")) for a in ("-I", f"{lib}={objects}")]
     run([BUILT / "tools" / "python_of_ocaml" / "src" / "main.exe", *given, "--copy", parser, *places, "--runtime", runtime / "ocaml_rt.py", "-o", out, "all"])
-    for file in (runtime / "snakehead.py", runtime / "snakehead.build", *(runtime / "host").glob("snk_os.*")):
+    for file in (runtime / "snakehead.py", runtime / "snakehead.toml", *(runtime / "host").glob("snk_os.*")):
         shutil.copy(file, out)
     run([OCAML, "stubgen", "snk_os.snkstub"], cwd=out, quiet=True)
 

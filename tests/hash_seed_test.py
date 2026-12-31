@@ -9,7 +9,7 @@ C++ and the register VM under SNAKEHEAD_HASH_SEED, against CPython under PYTHONH
 - A bad value ends the program at its first hash of a str, with CPython's words and status, and not before it.
 - Hashes of numbers, None and tuples of them are the same under every seed.
 - Threads that hash first at the same moment agree.
-- `--hash-seed N` and build(hash_seed=N) make the seed a constant, and the variable is not read.
+- `--hash-seed N` and hash-seed in [build] make the seed a constant, and the variable is not read.
 
 On Windows without the child processes, which Snakehead does not start there yet.
 """
@@ -119,7 +119,7 @@ def main() -> int:
         for name, text in {"shown": SHOWN, "no_hash": NO_HASH, "threads": THREADS, "children": CHILDREN, "project": SHOWN}.items():
             (tmp / name).mkdir()
             (tmp / name / f"{name}.py").write_text(text, encoding="utf-8")
-        (tmp / "project" / "snakehead.build").write_text("build(hash_seed=42)\n", encoding="utf-8")
+        (tmp / "project" / "snakehead.toml").write_text('[build]\nhash-seed = 42\n', encoding="utf-8")
 
         def built(name: str, *options: str) -> list[str]:
             out = tmp / name / ("out" + "".join(options))

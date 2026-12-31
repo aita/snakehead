@@ -1,0 +1,4 @@
+# binary-trees with the collector running: the script and its hand-written driver.
+
+[host]
+main = "bintrees_run.cpp"

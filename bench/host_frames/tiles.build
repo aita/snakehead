@@ -1,2 +1,0 @@
-"""The load tiles and its host."""
-build(host_enters=True, main="tiles_run.cpp")

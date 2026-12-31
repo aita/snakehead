@@ -1,0 +1,5 @@
+; the OCaml side of tests/toml_test.py: prints what TOML files hold
+
+(executable
+ (name toml_dump)
+ (libraries syntax))

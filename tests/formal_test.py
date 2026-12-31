@@ -336,7 +336,7 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             ("dynamic_log_enums.py", "same[Any]"), ("dynamic_object_identity.py", "f"),
             ("dynamic_array_ops.py", "lambda (value)"), ("dynamic_decorated_attributes.py", "lambda (value)"), ("dynamic_unbound_called.py", "lambda (value)"),
             ("dynamic_ids.py", "objects"), ("dynamic_genexp_reads.py", "lambda (value)"), ("log_values.py", "cycles"), ("dyn_compressed_files.py", "lambda (value)"), ("dynamic_array_ops.py", "lambda (value)"), ("os_pread.py", "lambda (value)"), ("dynamic_list_of_tuples.py", "tup"),
-            ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
+            ("memoryview_bytes.py", "lambda (value)"), ("std_ssl.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
             ("dynamic_deque_items.py", "Q.__init__"),

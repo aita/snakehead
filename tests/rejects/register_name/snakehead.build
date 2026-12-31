@@ -1,2 +1,0 @@
-"""A list that names no module of the program."""
-build(main="host.cpp", register=["register_name", "nothing"])

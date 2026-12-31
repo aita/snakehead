@@ -39,7 +39,7 @@ let off = ref false
    which sets it again where an error could rest on such a proof). Lifetime: the process. *)
 let standard = ref true
 
-(* The host said that threads of its own run the program's code: build(host_threads=True), the
+(* The host said that threads of its own run the program's code: threads = true in [host], the
    option -X host-threads, or the program's HIR read back. Lifetime: the process. *)
 let host_threads = ref false
 

@@ -557,7 +557,7 @@ extern "C" const char SNAKEHEAD_SHARES_NAME;
 #if defined(_MSC_VER)
 #pragma detect_mismatch("snakehead --threads", SNAKEHEAD_THREADS_TEXT)
 #if defined(SNAKEHEAD_THREADS)
-#pragma detect_mismatch("snakehead build(host_shares=)", SNAKEHEAD_SHARES_TEXT)
+#pragma detect_mismatch("snakehead shares in [host]", SNAKEHEAD_SHARES_TEXT)
 #endif
 #else
 #if defined(__ELF__) && defined(__has_attribute)

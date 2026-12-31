@@ -122,7 +122,7 @@ let is_shared f =
          | _ -> false in
       numbered f)
 
-(* What the linker found by name in build(libraries=...) and the system where [out] runs must have *)
+(* What the linker found by name in libraries in [host] and the system where [out] runs must have *)
 let note_needed ~out ~libraries data =
   let beside = List.map Filename.basename libraries in
   match List.filter (fun l -> not (List.mem (Filename.basename l) beside)) (needed data) with
@@ -144,11 +144,11 @@ let png_size s = (Int32.to_int (String.get_int32_be s 16), Int32.to_int (String.
 
 let icon_of (app : Semantic.Project.application) =
   Option.map (fun f ->
-      let data = try read f with Sys_error e -> failwith ("application(icon=...): " ^ e) in
-      if not (is_png data) then failwith (Printf.sprintf "application(icon=...): %s is not a PNG file" f);
+      let data = try read f with Sys_error e -> failwith ("icon in [application]: " ^ e) in
+      if not (is_png data) then failwith (Printf.sprintf "icon in [application]: %s is not a PNG file" f);
       let w, h = png_size data in
       if w <> h || not (List.mem w [ 512; 1024 ]) then
-        failwith (Printf.sprintf "application(icon=...): %s is %d x %d pixels: 512 x 512 or 1024 x 1024 are taken" f w h);
+        failwith (Printf.sprintf "icon in [application]: %s is %d x %d pixels: 512 x 512 or 1024 x 1024 are taken" f w h);
       (data, w)) app.icon
 
 (* The program's name as a file's: no separator, no space *)
@@ -158,7 +158,7 @@ let file_name s = String.map (fun c -> if c = '/' || c = '\\' || c = ' ' || Char
 let check ~pack ~native (project : Semantic.Project.t) =
   (match List.filter is_shared project.libraries with
    | l :: _ as ls when native && pack <> "file" ->
-     failwith (Printf.sprintf "--pack=%s: build(libraries=...) links %s, and a shared library linked so is not packed: link the \
+     failwith (Printf.sprintf "--pack=%s: libraries in [host] links %s, and a shared library linked so is not packed: link the \
                                static one (%s.a), or call it through snakehead.ffi, whose libraries are packed"
                  pack (String.concat ", " (List.map Filename.basename ls)) (List.hd (String.split_on_char '.' (Filename.basename l))))
    | _ -> ());
@@ -171,7 +171,7 @@ let check ~pack ~native (project : Semantic.Project.t) =
   | "app" ->
     let app = app_of project in
     ignore (icon_of app);
-    let need what v = if v = None then failwith (Printf.sprintf "--pack=app needs application(%s=...) in snakehead.build" what) in
+    let need what v = if v = None then failwith (Printf.sprintf "--pack=app needs %s in [application] of snakehead.toml" what) in
     need "name" app.name;
     need "identifier" app.identifier;
     need "version" app.version;

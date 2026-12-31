@@ -156,7 +156,7 @@ def main() -> int:
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
     ap.add_argument("--define", action="append", default=[], help="a macro the hosts are compiled with")
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
-    ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
+    ap.add_argument("--host-main", help="the host's own driver, with main() (main in [host]), in place of shvm's; "
                     "the glue then links the program's image in")
     ap.add_argument("--uses", help="a VM with the instructions and natives of one image only (the header `snakehead build --vm -X uses` "
                     "writes), as a board's firmware for a program is built: a check of it on this machine, shvm-one")

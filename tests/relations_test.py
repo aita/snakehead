@@ -868,7 +868,7 @@ def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
 
 def with_threads(snakehead: Path) -> int:
     """What makes a program one with threads, whose lists in fields keep their checks: threading among its
-    modules, --threads=always, build(host_threads=True), -X host-threads, and the HIR of such a program read back
+    modules, --threads=always, threads = true in [host], -X host-threads, and the HIR of such a program read back
     (also one where only the HIR names threading)."""
     failed = 0
     source = "import {}\n\n\nclass Box:\n    def __init__(self, xs: list[int]) -> None:\n        self.xs = xs\n\n\ndef total(b: Box) -> int:\n    t = 0\n    for i in range(len(b.xs)):\n        t += b.xs[i]\n    return t\n\n\nprint(total(Box([1, 2])), {}.one())\n"
@@ -902,8 +902,8 @@ def with_threads(snakehead: Path) -> int:
             "--threads=always": kept in snk("check", "--report=bounds", "--threads=always", "p.py"),
             "a module threading": not unchecked(plain.replace("stand_ins", "threading")),
         }
-        (t / "snakehead.build").write_text("build(host_threads=True)\n", encoding="utf-8")
-        found["build(host_threads=True)"] = kept in snk("check", "--report=bounds", "p.py")
+        (t / "snakehead.toml").write_text('[host]\nthreads = true\n', encoding="utf-8")
+        found['[host]\nthreads = true'] = kept in snk("check", "--report=bounds", "p.py")
     for what, ok in found.items():
         if not ok:
             print(f"FAIL what makes a program one with threads: {what}")

@@ -133,7 +133,7 @@ os.environ.setdefault("SNAKEHEAD_VALUE_CLASSES", "check")
 BUILD = ROOT / "build" / "corpus"
 
 # (name, the file CPython runs, the file Snakehead builds, arguments). A file under a
-# directory with a snakehead.build is built as that project says (host APIs, main).
+# directory with a snakehead.toml is built as that project says (host APIs, main).
 PROGRAMS = [
     ("aobench", "tests/corpus/aobench.py", "tests/corpus/aobench.py", ["16", "1"]),
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
@@ -205,7 +205,7 @@ PROGRAMS = [
     ("journal", "tests/hosts/log/run.py", "tests/hosts/log/journal.py", []),
     # the worked example of docs/hosts.md, whose host has main() (tests/hosts/arena)
     ("bounce", "tests/hosts/arena/run.py", "tests/hosts/arena/bounce.py", []),
-    # hosts that find the script's functions and classes by name (build(register=...)): of the whole
+    # hosts that find the script's functions and classes by name (modules in [exports]): of the whole
     # program, and of the modules a list names
     ("troupe", "tests/hosts/troupe/run.py", "tests/hosts/troupe/troupe.py", []),
     ("roster", "tests/hosts/roster/run.py", "tests/hosts/roster/roster.py", []),
@@ -252,7 +252,7 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
              for p in sorted((ROOT / "tests" / "infer").glob("*.py"))]
 
 # programs of several modules (SPEC.md 9.5 S1): a first module beside the others, a whole
-# package (python -m arcade), and two modules against a host API (snakehead.build)
+# package (python -m arcade), and two modules against a host API (snakehead.toml)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("samenames", "tests/modules/samenames/samenames.py", "tests/modules/samenames/samenames.py", []),
@@ -328,9 +328,9 @@ PROGRAMS += [
     # another module's methods in a loop (the release check of COMPILER.md "Build speed", B4b)
     ("vecbench", "tests/modules/vecbench/vecbench.py", "tests/modules/vecbench/vecbench.py", ["1000"]),
     # star imports, imports inside functions, locals named like modules, and a module on
-    # snakehead.build's paths= (tests/modules/shared), which CPython finds on PYTHONPATH
+    # paths in [build] of snakehead.toml (tests/modules/shared), which CPython finds on PYTHONPATH
     ("shelf", "tests/modules/shelf/shelf.py", "tests/modules/shelf/shelf.py", []),
-    # a program without files (snakehead.build's files=False)
+    # a program without files (snakehead.toml's files=False)
     ("nofiles", "tests/modules/nofiles/nofiles.py", "tests/modules/nofiles/nofiles.py", []),
     ("nofiles_compressed", "tests/modules/nofiles_compressed/nofiles_compressed.py", "tests/modules/nofiles_compressed/nofiles_compressed.py", []),
     # a first module named main.py (its C++ module is snk_u_main)
@@ -580,7 +580,7 @@ def clang_major(cc: str) -> int:
     m = re.search(r"version (\d+)", first)
     return int(m.group(1)) if m else 0
 
-# more directories CPython needs on PYTHONPATH for a program (snakehead.build's paths= for Snakehead)
+# more directories CPython needs on PYTHONPATH for a program (paths in [build] of snakehead.toml for Snakehead)
 SEARCH_PATHS = {"shelf": ["tests/modules/shared"]}
 
 CLANG23 = Path(os.environ.get("LOCALAPPDATA", ""), "Programs", "llvm-23.1.6", "LLVM", "bin", "clang++.exe")
@@ -1498,7 +1498,7 @@ def main() -> int:
     programs = args.shard.of(programs, (lambda p: seconds.get(p[0], seconds["*"])) if seconds else None)
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
-    for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested and args.shard.k == 1 else []:
+    for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.toml")) if clang_tested and args.shard.k == 1 else []:
         if args.programs and not any((ROOT / p[2]).is_relative_to(project.parent) for p in programs):
             continue   # (--programs: the projects of the programs it names)
         r = run([str(args.snakehead), "stubgen", "--check", "--project", str(project)])

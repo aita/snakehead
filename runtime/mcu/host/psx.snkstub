@@ -1,5 +1,5 @@
 """The PlayStation's host API (psx.hpp) as the stub psx.pyi. It includes the board's header:
-`snakehead stubgen` runs from runtime/mcu/games/ps1's snakehead.build."""
+`snakehead stubgen` runs from runtime/mcu/games/ps1's snakehead.toml."""
 stubgen(
     header="psx.hpp",
     namespace="psx",

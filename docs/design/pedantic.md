@@ -347,7 +347,7 @@ same tag, as "functions nothing calls".
 
 - **CLI**: `--pedantic`, `--pedantic=off`; per tag `--<tag>-warnings=error|warn|off` and
   `--no-<tag>-warnings`, as now.
-- **snakehead.build**: `build(pedantic=True)`, read like `build(release=True)`.
+- **snakehead.toml**: `pedantic = true` in `[lints]`, read like `profile = "release"` in `[build]`.
 - **Per-tag project setting**: a new known call, `warnings(unreachable="warn",
   cpython_diff="off")` (tag names with `_` for `-`; values `"error"`, `"warn"`, `"off"`). The
   command line wins over it.
@@ -357,7 +357,7 @@ same tag, as "functions nothing calls".
 
 - The compiler knows a tag from the step on that builds its first check; until then its name is an unknown tag, as an
   option or an ignore of it would do nothing without a word.
-- A tag's own mode in `warnings(...)` wins over `--pedantic` on the command line too: the option asks for the preset, and
+- A tag's own mode in `[lints]` wins over `--pedantic` on the command line too: the option asks for the preset, and
   the project file says what the preset is less there.
 - What follows from an `Any` that the program wrote is not reported by `untyped`: else the escape of 2.7 would only move
   the report to the next name.
@@ -374,7 +374,7 @@ same tag, as "functions nothing calls".
 
 | Q | Question | Decision |
 |---|---|---|
-| Q1 | Where the project setting lives | (a) `build(pedantic=True)` + `warnings(...)` |
+| Q1 | Where the project setting lives | (a) `pedantic = true` in `[lints]` + `[lints]` |
 | Q2 | How many tags | tags by kind, 4.2 |
 | Q3 | Never-called unannotated function | own tag `never-called`, not pedantic |
 | Q4 | Unused locals and imports | pedantic errors, `_` names exempt; dead stores join them |
@@ -406,7 +406,7 @@ Sizes: **S** under a day, **M** one to three days, **L** more. Each step updates
 |---|---|---|---|
 | 1 | (built) **SyntaxWarnings as errors**: SW1–SW3 in `compiler/ocaml/src/syntax/lexer.ml` (invalid escape, invalid octal escape, number followed by a keyword) with CPython's text; SW5, SW8–SW10 given CPython's message and "perhaps" hint in the checker; rejects for SW1–SW10 and the CPython cross-check | M | — |
 | 2 | (built) **B16**: a method defined twice in a class is a compile error | S | — |
-| 3 | (built) **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
+| 3 | (built) **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `pedantic = true` in `[lints]` and `[lints]` of snakehead.toml; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
 | 3a | (built) **`untyped`** (2.7) | M | 3 |
 | 3b | (built) **`unchecked-any`** (2.8) | S to M | 3, 3a |
 | 4 | (built, but for C6) **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |

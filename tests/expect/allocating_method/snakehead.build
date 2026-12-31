@@ -1,3 +1,0 @@
-"""The method allocation check's program: the tables test's host module and stub."""
-sources("../../hosts/tables/tables.cppm")
-stubgen_files("tables.snkstub")

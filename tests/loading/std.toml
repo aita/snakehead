@@ -1,0 +1,5 @@
+[exports]
+modules = ["std_api"]
+
+[load]
+refuse = ["xml", "shlex"]
