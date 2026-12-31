@@ -111,13 +111,13 @@ for name in names:
 toolchain, checked by a key. What the building settled is **[Proposed]**:
 
 ```bash
-snakehead build app.py                  # snakehead.build: build(register=["api"])
+snakehead build app.py                  # snakehead.toml: modules = ["api"] in [exports]
 snakehead build --lib plugins/greet.py  # plugins/libgreet.so, with the program's options
 ```
 
 The names are the owner's (2026-12-31; `docs/design/libraries.md`): `--lib` and the system's own name for the file. A program that loads modules
-takes compiled ones without a word in its project file (the owner, 2026-12-31). **Nothing can check what such a module does**, as an image is checked: `load_native=False` refuses them, for a program that loads what others
-wrote. `load_native=True` makes a build where they are not supported an error, which else loads bytecode alone.
+takes compiled ones without a word in its project file (the owner, 2026-12-31). **Nothing can check what such a module does**, as an image is checked: `native = false` in `[load]` refuses them, for a program that loads what others
+wrote. `native = true` in `[load]` makes a build where they are not supported an error, which else loads bytecode alone.
 
 1. **It is the same module as B's.** What `build --lib --vm` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
    program by name, takes and gives the same values, and may be loaded as `greet.shbc` or as `libgreet.so`; a directory that has both gives the library. (`greet.so` would be CPython's
@@ -245,9 +245,9 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
      (`runtime/vm/standard.cpp`). It is loaded, unchecked, when a module first imports one of them. The compiler makes it once for each version of itself and of `stdlib/`,
      and keeps it in the user's cache (`Driver.Standard`; `SNAKEHEAD_STANDARD_IMAGE` names one that is there already).
    - What no value of dynamic code stands for has a form of its own there: overloaded functions (`open`, `subprocess.run`) and generic ones, in `stdlib/_given_*.py`.
-   - `build(refuse=[...])` names modules that no loaded one may import.
+   - `refuse` in `[load]` names modules that no loaded one may import.
    Two copies of a class can meet: the program's `io` and the image's. A path of the other copy goes as its text; anything else is a `TypeError`.
-4. **What the program exports** is what `build(register=[...])` names. The image says which modules the program has, so an import of
+4. **What the program exports** is what `modules` in `[exports]` names. The image says which modules the program has, so an import of
    another is an `ImportError` with that reason, and not a search on `sys.path`.
 5. **The hash of the layouts** is one of the instructions' names, beside the image's version: an image holds no offset
    and no layout of the runtime's, which the VM works out from the fields' types when it links.
@@ -305,7 +305,7 @@ serve both. What is missing is on the VM's side of the border:
    - *Program to module*: reading a variable of the module, calling its function, making its object, all on an `Any`. The
      module's functions and classes need descriptors that `dyn::` calls, with a trampoline that runs the VM's loop on
      the caller's stack.
-   - *Module to program*: what `build(register=...)` names. `register_cpp.ml` makes the tables of functions and classes by name already, for a host; the VM
+   - *Module to program*: what `modules` in `[exports]` names. `register_cpp.ml` makes the tables of functions and classes by name already, for a host; the VM
      takes them as its natives.
    - *A subclass in a module of a class of the program*: a C++ object whose virtual functions call the VM. The glue for
      host classes does this at build time (`hostsub:`), for subclasses known then. Here a class that may be derived from has to
@@ -396,7 +396,7 @@ The cost to a program that loads modules: a call of a method of an exported clas
 **[Proposed]**; arguments, variables, attributes and results belong to it too and are not built.
 
 - **By default** nothing becomes an `Any` silently. A container keeps the types of its hint, or without one those that the program puts in, and another value is a `TypeError`.
-- **`--open-exports[=NAME,...]`**, `build(open_exports=...)`: the containers of the registered modules (`Syntax.Open_containers`: at a module's top, in a class's body, and what methods give `self`)
+- **`--open-exports[=NAME,...]`**, `open` in `[exports]`: the containers of the registered modules (`Syntax.Open_containers`: at a module's top, in a class's body, and what methods give `self`)
   hold anything. Such a module is dynamic code, in which the inference already takes a name that a loaded module reaches as an `Any`, and local variables keep their types; the hints of its containers
   are read as `Any`, and its others are checked. A typed module that does not compile so, because it uses an element without narrowing it, is dynamic code too (`Driver.Exports.with_users`).
 - **`--ignore-hints`** ([trust-hints.md](trust-hints.md), 7) is another question: it takes away every hint of a module, for programs whose hints are wrong.

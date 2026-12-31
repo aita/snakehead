@@ -88,7 +88,7 @@ Where the solver stops following, it must take everything as possible:
 | a generator | what `yield` gives inside it (what `send` was given) is anything, what it returns leaves. An iterator that has left gives its items away; nothing can be put into it |
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
-| the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
+| the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
 | `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
 
 An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
@@ -479,7 +479,7 @@ hinted one, "an Any value where only T was seen", and the hints go in waves, one
 **What could go, and when.** Nothing before item 1: `Anys` is what makes a program pass that the checker refuses, and
 the turned order used it on every program but the simplest. After items 1 and 2 the tries of section 4 (`typed_more`, the
 blame and the second chance) have no work left. `Infer` itself can only go when every program is solved, those with
-a host, `register=` and loaded modules too, for which the solver has no whole program to look at; it also serves
+a host, `modules` in `[exports]` and loaded modules too, for which the solver has no whole program to look at; it also serves
 code without the marker. That is not near.
 
 ## 10. An `Any` that the solver knows

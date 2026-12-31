@@ -40,7 +40,7 @@ mode it was built in, as everywhere (section 9). Options of speed and of diagnos
 | 3 | the REPL's prompt | hints of numbers, strs and classes are tested; those of containers, functions and type parameters say nothing (`repl --typed`: as 1) |
 | 4 | a module loaded while the program runs (`build --lib --vm`) | not checked, neither when it is compiled nor at a call |
 | 5 | a hint that `snakehead annotate` wrote, with `snakehead.hints` beside the program | gives way: it is inferred again when the calls change. The same text in a file without the record binds |
-| 6 | a container of a module that `build(register=...)` names, under `--open-containers` (`claude/05-loading`) | read as `Any`; the module's other hints bind |
+| 6 | a container of a module that `modules` in `[exports]` names, under `--open-containers` (`claude/05-loading`) | read as `Any`; the module's other hints bind |
 | 7 | a module under `--ignore-hints` (decided 2026-12-28, not built) | taken out before anything reads it; dataclass fields and fixed widths not settled |
 | 8 | a stub of a host's API, a `cdef` of `snakehead.ffi`, `i32` and its like, `Final`, `ClassVar`, a dataclass's fields | not a claim at all: it chooses the layout, the C type, or what is computed (`i32` wraps) |
 
@@ -57,19 +57,19 @@ mode it was built in, as everywhere (section 9). Options of speed and of diagnos
 
 | Word | Where it is said | What it answers |
 |---|---|---|
-| `dynamic` | comment, `--dynamic[=NAME,...]`, `build(dynamic=True or [...])` | 2.1 row 2 and 2.2 row 2 together, and that a written `Any` may be used without narrowing, and that bare generics pass |
+| `dynamic` | comment, `--dynamic[=NAME,...]`, `dynamic = true or [...]` in `[build]` | 2.1 row 2 and 2.2 row 2 together, and that a written `Any` may be used without narrowing, and that bare generics pass |
 | `ignore-hints` | comment, `--ignore-hints[=NAME,...]`, `build(ignore_hints=)` (not built) | 2.1 row 7; with `dynamic` a fourth cell of a table of its own (trust-hints.md, 7) |
 | `open-containers` | `--open-containers[=NAME,...]`, `build(open_containers=)` (`claude/05-loading`) | 2.1 row 6 |
 | `--trust-hints` | dropped, 2026-12-28 | nothing was left for it |
 | `snakehead.hints` | a file that `annotate` writes | 2.1 row 5 |
 | `repl --typed` | the command | row 1 in place of row 3 |
 | `int=big\|native\|64\|32`, `no-bigint` | comment (a demand in an imported module), command, `build(int=, bigint=)` | what `int` is; `no-bigint` is `int=native` said twice |
-| `pedantic`, `no-pedantic` | comment, command, `build(pedantic=)` | errors for `always-raises`, `unused-ignore`, `untyped`, `unchecked-any` |
+| `pedantic`, `no-pedantic` | comment, command, `pedantic` in `[lints]` | errors for `always-raises`, `unused-ignore`, `untyped`, `unchecked-any` |
 | `TAG-warnings=error\|warn\|off`, `no-TAG-warnings` | comment, command, `warnings(tag="...")` | one tag: `cpython-diff`, `cpython-may-diff`, `always-raises`, `unused-ignore`, `untyped`, `unchecked-any`, `any-container`, `never-called` |
 | `# snakehead: ignore[TAG]` | a line | that line |
-| `build(register=True or [...])`, `refuse=[...]` | the project file | what a host or a loaded module reaches by name; which modules a loaded one may not import |
-| `host_threads`, `host_shares` | `build(...)`, command | threads of a host; not about types, listed since the request names the host's options |
-| `host_enters` | `build(host_enters=True)`, `--host-enters` (`claude/thread-overhead`, docs/hosts.md) | that the host uses the objects of a program with threads only inside its entries and by handles; not about types |
+| `modules = true or [...]` in `[exports]`, `refuse=[...]` | the project file | what a host or a loaded module reaches by name; which modules a loaded one may not import |
+| `host_threads`, `host_shares` | `[build]`, command | threads of a host; not about types, listed since the request names the host's options |
+| `host_enters` | `enters = true` in `[host]`, `--host-enters` (`claude/thread-overhead`, docs/hosts.md) | that the host uses the objects of a program with threads only inside its entries and by handles; not about types |
 | `--open-exports` | the command (`claude/05-loading`, `dd95daac5`) | 2.2 row 3 only when asked for, in place of by itself |
 | `check --show-inferred`, `annotate [--diff\|--check]` | commands | show or write what inference found |
 | `threads=racy` | comment, command | no locks; changes results, not about types |
@@ -89,7 +89,7 @@ mode it was built in, as everywhere (section 9). Options of speed and of diagnos
 7. **What the program does depends on whether an attempt compiled** (2.2 row 3's last clause), and on the order of loads where a name is *made* an `Any` (trust-hints.md, 1, had to rule that out for conflicts).
 8. **Silent conversions are neither CPython's result nor an error.** An int given to a `float` prints as `2.0`, a bool given to an `int` as `1`. They head the list "What you will notice" of differences.md.
 9. **Some hints are not hints** (2.1 row 8), and no rule says which, so every option that weakens hints has an open question about them (trust-hints.md, 10.2).
-10. **Two spellings of one thing**: `no-bigint` and `int=native`; `no-TAG-warnings` and `TAG-warnings=off`; `build(bigint=False)` and `build(int="native")`.
+10. **Two spellings of one thing**: `no-bigint` and `int=native`; `no-TAG-warnings` and `TAG-warnings=off`; `build(bigint=False)` and `int = "native"` in `[build]`.
 11. **SPEC.md 3.1's baseline no longer describes the compiler.** "Every program the compiler accepts passes `mypy --strict`" holds for ordinary modules alone, and only of "the program with the inferred hints
     written in"; dynamic code, the REPL and loaded modules are outside it by construction.
 
@@ -215,7 +215,7 @@ check.**
 - **Into a `cpython` module** nothing is ever tested, from wherever.
 - **A call from `snakehead` code into a `cpython` module**: the result has the type of the callee's hint and is tested as it comes back, since nothing inside that module held it to the hint; without a hint it
   is an `Any`, which `snakehead` code narrows.
-- **[Decided]** (line 13) **What a `snakehead` unit shows outside its build has written hints**: to plug-ins and hosts (`register=`), and to other units. A public parameter, result, variable or container
+- **[Decided]** (line 13) **What a `snakehead` unit shows outside its build has written hints**: to plug-ins and hosts (`modules` in `[exports]`), and to other units. A public parameter, result, variable or container
   without one fails the build there. So no inferred type is ever a `TypeError` as the program runs, inference is a matter inside a unit, and P8 holds. "A container without a hint behaves as CPython's"
   (loading.md, 13, decided) is true by there being none on the `snakehead` side of such a border: a container that is to take anything is written `list[Any]`, and `snakehead` code narrows what it reads from
   it. Open containers, `--open-exports` and the module that changes its kind are not needed.
@@ -227,7 +227,7 @@ check.**
   makes them `cpython` modules. So a `snakehead` program that uses one of those gets `Any`s from it until its public functions have hints (today the program's own calls type them, which a unit built beforehand
   cannot have). And a `cpython` program meets a `TypeError` of a hint where it gives a `snakehead` module of the library a value that its hint refuses; each place where CPython's own function takes more is
   a fault of that hint, to be mended there.
-- `register=` stays, with one meaning: these names can be reached from outside what is compiled. `refuse=` is not about types and stays.
+- `modules` in `[exports]` stays, with one meaning: these names can be reached from outside what is compiled. `refuse` in `[load]` is not about types and stays.
 
 ## 9. The REPL: a module keeps the mode it was built in
 
@@ -297,7 +297,7 @@ use or by `snakehead prebuild --objects`, and shared by all programs; for **rele
 
 - **[Decided]** A third party's package comes as source alone. A checked tree is read from the user's own cache and from beside the compiler only, and never across versions of the compiler, until there is a
   verifier for it (check-cache.md, 4 and 5).
-- A program with `register=` writes what it gives out (`app.exports`: the shapes of the registered modules, nothing private, no body), which is what an author of plug-ins gets.
+- A program with `modules` in `[exports]` writes what it gives out (`app.exports`: the shapes of the registered modules, nothing private, no body), which is what an author of plug-ins gets.
 - A C library and a host's API stay what they are: declarations (section 7), not units.
 
 ### 10.5 How a build is said
@@ -306,9 +306,9 @@ The project file states three kinds of thing, one call each:
 
 | Call | Says | Takes |
 |---|---|---|
-| `build(...)` | the program: its first file, what it is built as, the default mode, the meaning options, the profile's defaults, the host | `main=`, `kind=`, `pack=`, `mode=`, `int=`, `threads=`, `release=`, `gc=`, `register=`, `refuse=`, `host_threads=`, `host_shares=`, `host_enters=`, ... |
-| `module("kit.io", "plugins.*", ...)` | for the modules named: the default mode, and the diagnostics (`pedantic=`, `warnings=`) | in place of the lists in `dynamic=`, `open_containers=`, `ignore_hints=`, and of `warnings(...)` |
-| `paths=`, as now | where libraries in source are found | |
+| `[build]` | the program: its first file, what it is built as, the default mode, the meaning options, the profile's defaults, the host | `main=`, `kind=`, `pack=`, `mode=`, `int=`, `threads=`, `release=`, `gc=`, `modules` in `[exports]`, `refuse` in `[load]`, `host_threads=`, `host_shares=`, `host_enters=`, ... |
+| `module("kit.io", "plugins.*", ...)` | for the modules named: the default mode, and the diagnostics (`pedantic=`, `warnings=`) | in place of the lists in `dynamic=`, `open_containers=`, `ignore_hints=`, and of `[lints]` |
+| `paths` in `[build]`, as now | where libraries in source are found | |
 
 - For options (not the mode) the order is as now: command line, the module's comment, the project file, the default.
 - Proposed: **`libs=` becomes `c-libs=`** and **`modules` / `no-modules` become `cxx-modules=on|off`**, so that "library" and "module" mean Python's everywhere.
@@ -325,7 +325,7 @@ The project file states three kinds of thing, one call each:
 
 | Today | | Why |
 |---|---|---|
-| `dynamic` (comment, `--dynamic[=...]`, `build(dynamic=)`) | **becomes `mode=cpython`** | with the difference that hints do not bind there |
+| `dynamic` (comment, `--dynamic[=...]`, `dynamic` in `[build]`) | **becomes `mode=cpython`** | with the difference that hints do not bind there |
 | "ordinary module" | **becomes `mode=snakehead`**, the default | |
 | `ignore-hints` (decided 2026-12-28, not built) | **merged into `mode=cpython`** | a module whose hints are wrong is a module whose hints are comments; "inferred again, and an error where no type is found" was a way to compare, which `check --show-inferred` does |
 | `open-containers`, `build(open_containers=)`, `--open-exports` | **gone** | section 8: what a `snakehead` unit gives out is written; a `cpython` module's containers take anything |
@@ -343,7 +343,7 @@ The project file states three kinds of thing, one call each:
 | tag `cpython-diff` | stays; of types it has section 6's literal left | |
 | tag `any-container` | **gone** | no module changes its kind |
 | tag `never-called` | stays, in `snakehead` | |
-| `register=`, `refuse=` | stay | |
+| `modules` in `[exports]`, `refuse` in `[load]` | stay | |
 | `host_threads`, `host_shares`, `host_enters` | stay | facts about the host, not about types |
 | `libs=`, `modules` / `no-modules` | **renamed** (proposed, 10.5) | |
 | `--show-inferred`, `annotate` | stay | `annotate` writes no record |

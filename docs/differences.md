@@ -112,7 +112,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   looked for in the safe directories alone, never the current one or `PATH`
   ([ffi.md](ffi.md)).
 - **`sys.path` starts empty**, where CPython's holds the program's directory, `PYTHONPATH` and the standard library:
-  `importlib.import_module` finds the modules imported already, the program's own that `build(register=...)` names, and
+  `importlib.import_module` finds the modules imported already, the program's own that `modules` in `[exports]` names, and
   then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
   runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
   loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
@@ -308,7 +308,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   differs, and with `"datum"` it does not. Sets of ints are not concerned.
 - A nan is found by its bits, as in PyPy, where CPython asks for the same float object: as a key of a dict, in a set, and in a list,
   a tuple or a deque (`in`, `index()`, `count()`, `remove()`, `==` and the order of two containers), as a key of `itertools.groupby()`, and `hash()` of one is made of its bits. One nan gives
-  CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
+  CPython's results (`x` in `[x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
   `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
   another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
 - A dataclass held by value (a frozen one, and one that `snakehead check --report=values` names) is the same as another whose fields
@@ -577,12 +577,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   "Inference"), at the `def` of each. Where the program has an error, it is given
   before that, as it may explain it. Dynamic code gives none.
 - `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
-  `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
-  always_raises="error")`, the tags with `_` for `-`; and for one module in the comment at its top,
+  `error` prints them as errors and stops. In `[lints]` of `snakehead.toml`, `cpython-diff = "off"`; for some modules, `lints` in `[[overrides]]`; and for one module in the comment at its top,
   `# snakehead: pedantic, cpython-diff-warnings=off` (usage.md). The option wins over the comment, and that over the project file.
-- **`--pedantic`**, or `build(pedantic=True)` in `snakehead.build`: code that is likely broken is an error
+- **`--pedantic`**, or `pedantic = true` in `[lints]` of `snakehead.toml`: code that is likely broken is an error
   ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--pedantic=off`
-  undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`
+  undoes the project file's. A tag's own mode, by its option or in `[lints]`, wins over `--pedantic`
   wherever either is given; an option wins over the project file's word on the same thing. What is said is all
   that these options change: neither the types found nor the generated C++ depends on them. They raise a tag in the
   program's own modules only: in `stdlib/` and in installed packages (`site-packages`, `dist-packages`) a tag keeps its default,
