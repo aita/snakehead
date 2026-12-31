@@ -307,10 +307,10 @@ JOBS = [
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
-    ]),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress", sharded=True),
+    ], 2),
     Job("threads-clang-builds", TURN[1], FFI, [
         # (few programs are for --racy: not sharded)
         py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
