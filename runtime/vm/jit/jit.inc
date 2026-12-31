@@ -1396,6 +1396,12 @@ inline bool fixed_known(std::uint32_t what)
     const std::uint32_t op = what >> 4, width = what & 15;
     return width < 7 && width != 3 && (op <= 2 || (op >= 5 && op <= 7) || op == 11);
 }
+// (an experiment of the compiler's, off by default: docs/design/typed-ops.md)
+JH(h_fix)
+{
+    R[opA(ins)] = wi(fixed_op(static_cast<std::int64_t>(iv(R[opB(ins)]).low_bits()), static_cast<std::int64_t>(iv(R[opC(ins)]).low_bits()), ip[1]));
+    return 0;
+}
 
 struct Compiler {
     const Func* fn;
@@ -1582,22 +1588,20 @@ struct Compiler {
         p.v[H_KI] = value[c];
         return p;
     }
-    // fixed.op of R[a] and R[a + 1], its operation and width known (fixed_known); of a big int, the native's
-    void fixed(std::uint32_t pc, std::uint32_t a, std::uint32_t what)
+    // R[A] = R[B] op R[C] cut to a width, the operation and the width known (fixed_known); the instruction is `h`'s where one is a big int
+    void fixed(std::uint32_t pc, std::uint32_t a, std::uint32_t b, std::uint32_t c, std::uint32_t what, Helper h)
     {
         static constexpr StencilId ops[][2] = {{ST_FIX_ADD_M, ST_FIX_ADD_T}, {ST_FIX_SUB_M, ST_FIX_SUB_T}, {ST_FIX_MUL_M, ST_FIX_MUL_T}, {}, {}, {ST_FIX_AND_M, ST_FIX_AND_T},
                                                {ST_FIX_OR_M, ST_FIX_OR_T}, {ST_FIX_XOR_M, ST_FIX_XOR_T}, {}, {}, {}, {ST_FIX_IS_M, ST_FIX_IS_T}};
         static constexpr StencilId cuts[] = {ST_CUT_I8, ST_CUT_I16, ST_CUT_I32, ST_CUT_I32, ST_CUT_U8, ST_CUT_U16, ST_CUT_U32};   // (by the width; 3, 64 bits, is not asked)
         const std::uint32_t op = what >> 4;
-        std::uint32_t b = a, c = a + 1;
         if (op != 1 && op != 11 && now.in_t(c) && !now.in_t(b))
             std::swap(b, c);
-        Piece& p = kept(emit(ops[op][now.in_t(b) ? 1 : 0], pc), &h_calln);
+        Piece& p = kept(emit(ops[op][now.in_t(b) ? 1 : 0], pc), h);
         p.v[H_B] = reg(b);
         p.v[H_C] = reg(c);
         emit(cuts[what & 15], pc);
         wrote_t(a);
-        forget_from(a + 1);
     }
     // R[B] by the constant k, 2 to 2**31 - 1 (over_const, stencils.cpp)
     Piece& by_const(StencilId id, std::uint32_t pc, std::uint64_t k)
@@ -2042,7 +2046,8 @@ void Compiler::instruction(std::uint32_t pc)
         static const Image::Native sqrt_native = native_named("math.sqrt"), get_native = native_named("b.get"), set_native = native_named("b.set");
         static const Image::Native fixed_native = native_named("fixed.op"), f32_native = native_named("fixed.f32");
         if (im->natives[w] == fixed_native && b == 3 && known[a + 2] && fixed_known(static_cast<std::uint32_t>(value[a + 2] >> 1))) {
-            fixed(pc, a, static_cast<std::uint32_t>(value[a + 2] >> 1));
+            fixed(pc, a, a, a + 1, static_cast<std::uint32_t>(value[a + 2] >> 1), &h_calln);
+            forget_from(a + 1);
         } else if (im->natives[w] == f32_native) {
             kept(emit(now.in_f(a) ? ST_F32_F : ST_F32_M, pc), &h_calln, ST_KEEPF).v[H_B] = reg(a);
             wrote_f(a);
@@ -2247,6 +2252,12 @@ void Compiler::instruction(std::uint32_t pc)
     case DIN: helper(pc, &h_din, a); break;
     case EQS: kept(emit(ST_EQS_MM, pc), &h_eqs); wrote_t(a); break;
     case NES: kept(emit(ST_NES_MM, pc), &h_nes); wrote_t(a); break;
+    case FIX:
+        if (fixed_known(w))
+            fixed(pc, a, b, c, w, &h_fix);
+        else
+            helper(pc, &h_fix, a);
+        break;
     case STRLEN: helper(pc, &h_strlen, a); break;
     case SGET: helper(pc, &h_sget, a); break;
     case CONCAT: helper(pc, &h_concat, a); break;

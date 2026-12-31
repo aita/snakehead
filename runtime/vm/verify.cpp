@@ -2141,6 +2141,12 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         write(a, value_of(e));
         return true;
     }
+    case FIX:
+        want(b, T_INT);
+        want(c, T_INT);
+        need((w & 15) < 7 && (w >> 4 <= 2 || (w >> 4 >= 5 && w >> 4 <= 7) || w >> 4 == 11), "an operation of an unknown width");
+        write(a, integer_);
+        return true;
     case LGETV:
         want(c, T_INT);
         write(a, value_of(narrow_elements(b, w)));
