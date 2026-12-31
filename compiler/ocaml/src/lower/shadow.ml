@@ -456,6 +456,7 @@ let passed_only v (x : C.stmt) =
    and [out]: after a `continue` and a `break` of the loop around. A statement of another kind that uses it is asked as a whole. *)
 exception Held
 let live_across v (rest : C.stmt list) =
+  let depth = ref 0 in
   let rec back ~next ~out live (xs : C.stmt list) = List.fold_right (fun x live -> step ~next ~out live x) xs live
   and step ~next ~out live (x : C.stmt) : bool =
     (* its own expressions, evaluated before what follows, which uses the value where [after] *)
@@ -482,12 +483,15 @@ let live_across v (rest : C.stmt list) =
     | C.Block a -> back ~next ~out live a
     | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) ->
       let u = List.exists (uses v) (own_exprs x) and calls = List.exists collects (own_exprs x) in
+      incr depth;
       let rec go around =
         if calls && (around || live || u) then raise Held;
         let at_head = around || u || live in
         let first = back ~next:at_head ~out:live at_head a in
-        if first && not around then go true else at_head in
-      go false
+        if first && not at_head then go true else at_head in
+      (* (twice for a loop, so not so exactly deep down in others) *)
+      let r = go (!depth > 4 && List.exists (stmt_uses v) a) in
+      decr depth; r
     | C.Switch _ | C.Case _ | C.TryGuard _ | C.WithGuard _ ->
       let u = stmt_uses v x in
       if stmt_collects x && (u || live) then raise Held;
