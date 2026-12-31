@@ -66,7 +66,7 @@ let table = [
              of the standard library that development builds share. For the image of a CI or an installer.\n\
              With NAMEs, packages or modules on the project's paths, it checks these instead, each of their functions,\n\
              called or not. With -o DIR it writes the library's C++ alone, to ship as library-cpp beside the compiler.\n";
-    takes = [ "project"; "gc"; "objects"; "o"; "library-cpp"; "unit"; "size"; "static-cxx"; "separate-methods" ] @ compiling @ reading };
+    takes = [ "project"; "gc"; "objects"; "o"; "library-cpp"; "unit"; "cc"; "no-debug"; "debug-checks"; "jobs"; "build-dir" ] @ reading };
   { name = "emit"; args = "cpp|hir|ast FILE"; summary = "write what the compiler makes on the way: C++, HIR, syntax tree"; sources = true;
     about = "cpp: the C++, the entry point and the source map, into the directory -o DIR (default .).\n\
              hir: the checked program as JSON (docs/design/hir-json.md), to -o PATH or the standard output.\n\
@@ -139,7 +139,7 @@ let options = [
   ("pedantic", "--pedantic[=off]", "code that is likely broken is an error");
   ("cpython-diff-warnings", "--TAG-warnings=error|warn|off", "one kind of warning: " ^ String.concat ", " (List.filteri (fun i _ -> i < 3) Syntax.Diag.tag_names)
       ^ ",\n" ^ String.concat ", " (List.filteri (fun i _ -> i >= 3) Syntax.Diag.tag_names));
-  ("against", "--against APP.exports", "with --lib --vm: what the program gives, which its build writes beside it; an error\nwhere FILE asks for something else");
+  ("against", "--against APP.exports", "with --lib --vm: what the program gives, which its build writes beside it;\nan error where FILE asks for something else");
   ("objects", "--objects", "the shared library's objects too, for the C++ compiler");
   ("explain", "--explain", "print each file compiled again");
   ("timings", "--timings", "print the seconds of each stage; <program>.timings.json has the parts");

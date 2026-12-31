@@ -415,7 +415,6 @@ let prebuild o =
      | Some k -> Driver.Shared_library.make k (Option.get o.out)
      | None -> failwith ("-X library-cpp: " ^ k ^ " is none of " ^ String.concat ", " (List.map Driver.Library_files.kind_name Driver.Library_files.kinds)))
   | None ->
-    if o.release = Some true then failwith "prebuild: a release build has all of its C++ from the program: --objects makes a development build's";
     if o.unit_ <> None then begin
       Option.iter exit (Driver.Check_cache.again ());
       Driver.Check_cache.start ~prune:Driver.Build.prune_cache

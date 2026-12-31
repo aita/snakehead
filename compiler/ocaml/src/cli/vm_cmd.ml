@@ -58,7 +58,7 @@ let native_args ~runtime ~libs ~dir =
 (* Whether [out] has a shvm that runtime/vm/build.py made with these arguments (it notes them) from the
    sources as they are: the script need not run to find that out, which takes longer than all else at
    the start of a REPL. *)
-let built root out args =
+let built ?after root out args =
   let exe = Filename.concat out (if Sys.win32 then "shvm.exe" else "shvm") in
   let env n = Option.value (Sys.getenv_opt n) ~default:"" in
   let made = String.concat "\n" (args @ [ env "CXX"; env "SNAKEHEAD_SHVM_JIT" ]) ^ "\n" in
@@ -68,7 +68,8 @@ let built root out args =
         let f = Filename.concat d f in
         if Sys.is_directory f then Filename.basename f = "__pycache__" || older than f else mtime f <= than) (Sys.readdir d) in
   try
-    if In_channel.with_open_bin (Filename.concat out "shvm.made") In_channel.input_all = made
+    if (match after with Some f -> mtime f <= mtime exe | None -> true)
+    && In_channel.with_open_bin (Filename.concat out "shvm.made") In_channel.input_all = made
     && List.for_all (fun d -> older (mtime exe) (Filename.concat root d)) [ "runtime/include"; "runtime/src"; "runtime/vm"; "runtime/native"; "runtime/modules" ] then Some exe
     else None
   with Sys_error _ | Unix.Unix_error _ -> None
@@ -76,9 +77,9 @@ let built root out args =
 let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
 
 (* The shvm runtime/vm/build.py makes in [out] with the options [opts] *)
-let make_shvm ~building root out opts =
+let make_shvm ?after ~building root out opts =   (* [after]: a file that the build reads beside its sources *)
     let script = Filename.concat root "runtime/vm/build.py" in
-    match built root out ([ "-o"; out ] @ opts) with
+    match built ?after root out ([ "-o"; out ] @ opts) with
     | Some exe -> exe
     | None ->
     building ();
@@ -159,18 +160,17 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
         match native_key_args ?runtime ~project (out ^ "-loading") with
         | [] -> (out ^ "-loading-bytecode", "--loading" :: opts)
         | key -> (out ^ "-loading", "--loading" :: key @ opts) in
-    let opts = if loading then opts else match std_toolchain ~project with
-        | None -> opts
-        | Some t ->
-          let file = std_key_file out in
-          let opts = opts @ [ "--std-key"; file ] in
-          if built root out ([ "-o"; out ] @ opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out) = None then begin
-            Driver.Toolchain.mkdir_p out;
-            let text = Driver.Std_library.vm_unit (std_key ?runtime t) in
-            if not (Sys.file_exists file && Syntax.Parse.read_file file = text) then Driver.Toolchain.write_file_atomic file text
-          end;
-          opts in
-    make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
+    let opts = opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out in
+    let after = if loading then None else Option.map (fun t ->
+        let file = std_key_file out in
+        (* (the key takes a while to make: only where shvm is built) *)
+        if not (Sys.file_exists file) || built ~after:file root out ([ "-o"; out ] @ opts) = None then begin
+          Driver.Toolchain.mkdir_p out;
+          let text = Driver.Std_library.vm_unit (std_key ?runtime t) in
+          if not (Sys.file_exists file && Syntax.Parse.read_file file = text) then Driver.Toolchain.write_file_atomic file text
+        end;
+        file) (std_toolchain ~project) in
+    make_shvm ?after ~building root out opts
 
 (* The shvm a bundle is made of: --shvm, SNAKEHEAD_SHVM, or one built to be shipped (build.py --ship) and
    kept in the user's cache, for each runtime, the project's VM options and the C libraries that the
@@ -234,12 +234,12 @@ let compile_file ?program ?(loaded = ignore) ?(std = false) ?runtime ?(libs = Dr
   std_file := if std then std_library ?runtime ~project ~libs () else None;
   Vmgen.Std_so.active := !std_file <> None;
   let compile () = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
-  let image = try compile () with
-    | Vmgen.Unsupported _ when !Vmgen.Std_so.active ->
-      (* (a program that uses of these modules, which are the library's own, what the VM cannot reach in them) *)
-      Vmgen.Std_so.unmark ();
-      std_file := None;
-      compile () in
+  (* (a program that uses of these modules, which are the library's own, what the VM cannot reach in them) *)
+  let as_bytecode () = Vmgen.Std_so.unmark (); std_file := None; compile () in
+  let image = match compile () with
+    | _ when !Vmgen.Std_so.active && Driver.Std_library.lacks (Vmgen.natives_used ()) -> as_bytecode ()
+    | image -> image
+    | exception Vmgen.Unsupported _ when !Vmgen.Std_so.active -> as_bytecode () in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
     | calls ->

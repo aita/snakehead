@@ -148,7 +148,7 @@ def main() -> int:
     ap.add_argument("--native-key", metavar="FILE", help="with --loading, Linux: modules compiled to C++ too (libNAME.so, `snakehead build --lib`): the C++ unit with the key that "
                     "they must have, which the compiler writes (compiler/ocaml/src/driver/loadable.ml)")
     ap.add_argument("--std-key", metavar="FILE", help="Linux: standard modules compiled to C++ (docs/design/stdlib-so.md): the C++ unit with the key that their library "
-                    "must have, which the compiler writes (compiler/ocaml/src/driver/std_library.ml)")
+                    "must have, which the compiler writes (compiler/ocaml/src/driver/std_library.ml); default: DIR/std_key.cpp, where the compiler has put one")
     ap.add_argument("--host-glue", help="a program's host glue (snakehead build --vm -X host-glue writes IMAGE.host.cpp)")
     ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
@@ -220,6 +220,8 @@ def main() -> int:
         flags.append("-DSNAKEHEAD_VM_THREADS=1")
     if a.native_key:   # (the VM with the border that a program compiled to C++ has: docs/design/vm-in-programs.md, 3)
         flags.append("-DSNAKEHEAD_VM_BORDER=1")
+    if a.std_key is None and not a.loading and not a.ship and (out / "std_key.cpp").exists() and a.gc == "incremental" and not (a.host_glue or a.target or a.sanitize or a.gc_stress or a.modules):
+        a.std_key = str(out / "std_key.cpp")
     if a.std_key:
         flags.append("-DSNAKEHEAD_VM_STD=1")
     headers = newest_header()

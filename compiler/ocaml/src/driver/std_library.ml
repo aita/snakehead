@@ -86,7 +86,11 @@ let text () =
                 | A.FunctionDef f when f.fname = "__init__" ->
                   made := true;
                   Option.iter (fun ps -> entry (c.cname ^ ".__init__") ps (Some (own c.cname)) ("return " ^ own c.cname ^ "(" ^ names ps ^ ")")) (params ~self:true f);
+                  let given = f.fargs.posonlyargs @ f.fargs.args in
                   List.iter (fun (s : A.stmt) -> match s.s with
+                      (* (self.x = x: of the parameter's type) *)
+                      | A.Assign ([ { desc = A.Attribute ({ desc = A.Name "self"; _ }, n); _ } ], { desc = A.Name p; _ }) ->
+                        Option.iter (fun (p : A.arg) -> Option.iter (field n) p.annotation) (List.find_opt (fun (a : A.arg) -> a.name = p) given)
                       | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, n); _ }, t, _, _) -> field n t
                       | _ -> ()) f.body
                 | A.FunctionDef f when public f.fname && f.decorators = [] ->
@@ -117,8 +121,14 @@ let sources () =
         Some (md, Digest.to_hex (Digest.string (String.concat "\000" (List.concat_map (fun (n, text) -> [ n; text ]) all))))
       end) Vmgen.Std_so.modules
 
-(* What stands before the digests in the library, a line "MODULE DIGEST" for each *)
+(* What stands before the digests in the library, a line "MODULE DIGEST" for each, and then a line for each entry *)
 let sources_mark = "\nsnakehead-std-sources\n"
+
+(* The entries of the library found *)
+let entries : (string, unit) Hashtbl.t = Hashtbl.create 256
+
+(* Whether the image just made asks the library for what it has not (what the program itself uses of these modules, which are the standard library's own) *)
+let lacks names = List.exists (fun n -> Vmgen.Std_so.is_name n && not (String.contains n '#' || Hashtbl.mem entries n)) names
 
 (* Whether the library in [file] was made of the sources of the program just loaded, as far as it uses it *)
 let fits file =
@@ -128,6 +138,8 @@ let fits file =
   | at ->
     let from = at + String.length sources_mark in
     let lines = String.split_on_char '\n' (String.sub text from (String.index_from text from '\000' - from)) in
+    Hashtbl.reset entries;
+    List.iter (fun l -> if Vmgen.Std_so.is_name l then Hashtbl.replace entries l ()) lines;
     List.for_all (fun (md, d) -> List.mem (md ^ " " ^ d) lines) (sources ())
 
 (* The unit beside the modules': the key, the entries and the start *)
@@ -151,7 +163,7 @@ const snakehead::vm::host::Entry snakehead_std_entries[] = {
 void snakehead_std_start() { %s::snk_h_start(); }
 }
 |} root (Loadable.literal key)
-    (Loadable.literal ~blank:true (String.sub sources_mark 0 (String.length sources_mark - 1) ^ String.concat "" (List.map (fun (md, d) -> "\n" ^ md ^ " " ^ d) (sources ()))))
+    (Loadable.literal ~blank:true (String.sub sources_mark 0 (String.length sources_mark - 1) ^ String.concat "" (List.map (fun (md, d) -> "\n" ^ md ^ " " ^ d) (sources ()) @ List.map (fun (_, n) -> "\n" ^ n) entries)))
     (String.concat "" (List.map (fun (f, n) -> Printf.sprintf "    {\"%s\", snakehead::vm::host::std_entry<&%s::%s>},\n" n space f) entries)) space
 
 (* The VM's unit with the key (runtime/vm/build.py --std-key) *)

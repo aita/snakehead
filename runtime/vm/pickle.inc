@@ -135,7 +135,7 @@ private:
         if (n > 3)
             buf_ += '(';
         for (std::int64_t i = 0; i < n; i++)
-            if (!value(any_of_element(o, i), depth - 1))
+            if (!value(fields_of(o)[i], depth - 1))   // (one that an Any holds is of Anys)
                 return false;
         if (find(o) >= 0)   // (it holds itself)
             return false;

@@ -5403,6 +5403,7 @@ let compile_standard (p : program) : string =
 
 (* Whether the image just made calls the VM's own library of standard modules (Std_so) *)
 let uses_std () = List.exists Std_so.is_name (items !img.natives)
+let natives_used () = items !img.natives
 
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue
