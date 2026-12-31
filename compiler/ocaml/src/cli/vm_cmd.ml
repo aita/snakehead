@@ -135,6 +135,8 @@ let vm_library ?runtime ?jobs ~build_dir ~out (t : Driver.Toolchain.t) =
   Driver.Build.vm_library := Some (fun name -> Driver.Std_library.unit ~key:(std_key ?runtime t) ~root:name entries);
   let made = Driver.Build.build t ~loadable:Driver.Std_library.module_name ~project:{ Semantic.Project.empty with register = Reg_all } ?runtime ?jobs ~build_dir root in
   Driver.Build.copy_file_atomic made out;
+  (* (and the unit with the key for a VM that is to take it: tools that package both) *)
+  Driver.Toolchain.write_file_atomic (std_key_file (Filename.dirname out)) (Driver.Std_library.vm_unit (std_key ?runtime t));
   out
 
 (* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
@@ -209,7 +211,9 @@ let std_file : string option ref = ref None
 let images_have_std () = Sys.getenv_opt "SNAKEHEAD_VM_STD" = Some "image"
 let std_library ?runtime ~(project : Semantic.Project.t) ~libs () =
   if Sys.getenv_opt "SNAKEHEAD_VM_STD" = Some "0" || Vmgen.loads_modules () || Semantic.Project.has_host project || Driver.Std_library.sources () = [] then None
-  else Option.bind (std_toolchain ~project) (fun t ->
+  else match std_toolchain ~project with
+    | None -> Driver.Std_library.beside (shvm ?runtime ~project ~libs ~building:building_vm ())
+    | Some t ->
       let exe = shvm ?runtime ~project ~libs ~building:building_vm () in
       let key = std_key_file (Filename.dirname exe) in
       let found = if Sys.file_exists key then Driver.Std_library.find t ~key:(Syntax.Parse.read_file key) else None in
@@ -220,7 +224,7 @@ let std_library ?runtime ~(project : Semantic.Project.t) ~libs () =
             Unix.symlink file made;
             Unix.rename made beside
           end) found;
-      found)
+      found
 
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).

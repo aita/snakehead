@@ -43,6 +43,16 @@ Both forms come from the same files of `stdlib/`. The digest of a module's sourc
 
 `SNAKEHEAD_VM_STD=0` takes the bytecode. `=image` lets `build --vm` make images that call the library, for the tests; without it, an image has all of its bytecode and runs on any shvm.
 
+**Packaged with a VM.** shvm looks for `libsnakehead_std.so` beside itself, and `snakehead run` takes the one beside a VM that it did not build (`SNAKEHEAD_SHVM`, a release's) if the text of the key is in both and the sources are the compiler's. So a package needs no C++ compiler where it is used:
+
+```bash
+snakehead build --lib '<vm-library>' -o DIR/libsnakehead_std.so      # and DIR/std_key.cpp, the unit that the VM has to have
+python runtime/vm/build.py --ship --loading --std-key DIR/std_key.cpp -o VM
+strip --strip-debug DIR/libsnakehead_std.so                          # 0.7 MB; put it beside shvm
+```
+
+All with one clang on one machine. The library needs nothing of the system but the C library.
+
 ## 4. What may differ, and what checks it
 
 The two forms are made of one checked program by two back ends, over one runtime. So what can differ is a fault of a back end's or of the crossing. `tests/std_so_test.py` runs each program of the tests whose image calls the
