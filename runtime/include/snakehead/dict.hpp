@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <initializer_list>
 #include <new>
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -22,6 +23,7 @@
 #endif
 
 #include "core.hpp"
+#include "set_order.hpp"
 #include "list.hpp"
 #include "str.hpp"
 
@@ -457,7 +459,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     using in_container = void;   // (container_of)
 #endif
-    static constexpr std::uint64_t linear_probes = 9;
+    static constexpr std::uint64_t linear_probes = set_linear_probes;
     static constexpr std::int64_t unused = 0, dummy = -1;
     struct Entry {
         K key;
@@ -477,7 +479,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     std::uint32_t finger = 0;   // the slot at which the next pop() begins to look
 
     // whether hashing or comparing elements may run the program's code, which may raise
-    static constexpr bool runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>);
+    static constexpr bool runs_code = !plain_key<K>;
     static bool failed()
     {
         if constexpr (runs_code)
@@ -651,8 +653,10 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     // room for n elements more, as set_update_dict makes it
     void expect(std::int64_t n)
     {
-        if (static_cast<std::uint64_t>(fill + n) * 5 >= mask() * 3)
-            resize((used + n) * 2);
+        if (!set_too_full(static_cast<std::uint64_t>(fill + n), mask() + 1))
+            return;
+        entries.reserve(entries.size() + static_cast<std::size_t>(n));   // (the slots grow by doubling, and so does this)
+        resize((used + n) * 2);
     }
 
     // set_merge: other's elements added
@@ -677,18 +681,133 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
         fill = used;
     }
 
+    // An element that is not in this new table yet put into its slots `to`: there is room for it, in the entries too
+    SNAKEHEAD_INLINE void put_new(Slot& to, const K& key, std::int64_t h)
+    {
+        (void)stored(this, key);
+        entries.push_back_room(Entry{key, true});
+        to = Slot{++used, h};   // (as many entries as live)
+    }
+    SNAKEHEAD_INLINE void put_clean(Slot* to, std::uint64_t m, const K& key, std::int64_t h)
+    {
+        put_new(to[set_clean_slot(m, h, [&](std::size_t j) { return to[j].at == unused; })], key, h);
+    }
+    // merge() of b into this new table, which has the room and no dummies
+    void join(const SetTable& b)
+    {
+        if constexpr (runs_code) {
+            fill = used;
+            merge(b);
+        } else {
+            Slot* const to = slots.begin();
+            const std::uint64_t m = mask();
+            for (const Slot& s : b.slots) {
+                if (!s.live())
+                    continue;
+                const K& key = b.entries[s.position()].key;
+                bool there = false;
+                const std::size_t at = set_clean_slot(m, s.hash, [&](std::size_t j) {
+                    if (to[j].at == unused)
+                        return true;
+                    return there = to[j].hash == s.hash && key_equal(entries[to[j].position()].key, key);
+                });
+                if (!there)
+                    put_new(to[at], key, s.hash);
+            }
+            fill = used;
+        }
+    }
+    // find() of a key whose comparison runs no code
+    SNAKEHEAD_INLINE bool holds(const K& key, std::int64_t h) const
+    {
+        if (slots.empty())
+            return false;
+        const Slot* const in = slots.begin();
+        bool there = false;
+        (void)set_clean_slot(slots.size() - 1, h, [&](std::size_t j) {
+            if (in[j].at == unused)
+                return true;
+            return there = in[j].live() && in[j].hash == h && key_equal(entries[in[j].position()].key, key);
+        });
+        return there;
+    }
+
+    // set_or: this table, empty, made a | b. CPython copies a, makes room for b and adds it; where that room is another table,
+    // this one has it from the start, with a's elements in the order in which they would come out of the copy.
+    void union_of(const SetTable& a, const SetTable& b)
+    {
+        if (&a == &b || b.used == 0)
+            return merge(a);
+        const auto mine = static_cast<std::uint64_t>(a.used), both = mine + static_cast<std::uint64_t>(b.used);
+        const std::size_t copy = set_too_full(mine, 8) ? set_table_size(mine * 2) : 8;
+        if (mine == 0 || !set_too_full(both, copy) || a.slots.size() > set_scratch_most) {
+            entries.reserve(static_cast<std::size_t>(both));
+            merge(a);
+            return merge(b);
+        }
+        const std::size_t size = set_table_size(both * 2);
+        entries.reserve(static_cast<std::size_t>(both));
+        slots.assign_zero(size);
+        Slot* const to = slots.begin();
+        const auto take = [&](const Slot& s) { put_clean(to, size - 1, a.entries[s.position()].key, s.hash); };
+        if (a.slots.size() == copy && a.fill == a.used) {   // (the copy is slot for slot)
+            for (const Slot& s : a.slots)
+                if (s.live())
+                    take(s);
+        } else {
+            SetScratch<128> order(static_cast<std::size_t>(mine));   // (the places in a)
+            SetScratch<256> table(copy);
+            std::size_t n = 0;
+            for (std::size_t i = 0; i < a.slots.size(); ++i)
+                if (a.slots[i].live())
+                    order[n++] = static_cast<std::uint32_t>(i);
+            set_lie(copy, n, order, table, [&](std::uint32_t i) { return a.slots[i].hash; });
+            for (std::size_t k = 0; k < n; ++k)
+                take(a.slots[order[k]]);
+        }
+        join(b);
+        changed();
+    }
+
+    // This table, empty, made of walked's elements that are in `other`, or that are not
+    void sifted(const SetTable& walked, const SetTable& other, bool in)
+    {
+        if constexpr (!runs_code)
+            if (walked.slots.size() <= set_scratch_most) {
+                SetScratch<128> found(static_cast<std::size_t>(walked.used));   // (the places in walked)
+                std::size_t n = 0;
+                for (std::size_t i = 0; i < walked.slots.size(); ++i)
+                    if (const Slot s = walked.slots[i]; s.live() && other.holds(walked.entries[s.position()].key, s.hash) == in)
+                        found[n++] = static_cast<std::uint32_t>(i);
+                if (n == 0)
+                    return;
+                entries.reserve(n);
+                const std::size_t size = set_grown_size(n);
+                slots.assign_zero(size);
+                Slot* const to = slots.begin();
+                set_grown(n, [&](std::size_t k) { return walked.slots[found[k]].hash; }, [&](std::size_t k) {
+                    const Slot& s = walked.slots[found[k]];
+                    put_clean(to, size - 1, walked.entries[s.position()].key, s.hash);
+                });
+                fill = used;
+                return changed();
+            }
+        walked.each([&](const K& key, std::int64_t h) {
+            if ((other.find(key, h) >= 0) == in && !failed())
+                add(key, h);
+            return !failed();
+        });
+    }
+
     // set_intersection: this table, empty, made a & b
     void intersection(const SetTable& a, const SetTable& b)
     {
         if (&a == &b)
             return merge(a);
-        const SetTable& walked = b.used > a.used ? a : b;
-        const SetTable& other = b.used > a.used ? b : a;
-        walked.each([&](const K& key, std::int64_t h) {
-            if (other.find(key, h) >= 0)
-                add(key, h);
-            return !failed();
-        });
+        if (b.used > a.used)
+            sifted(a, b, true);
+        else
+            sifted(b, a, true);
     }
 
     // set_difference_update_internal
@@ -719,11 +838,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
             merge(a);
             return difference_update(b);
         }
-        a.each([&](const K& key, std::int64_t h) {
-            if (b.find(key, h) < 0 && !failed())
-                add(key, h);
-            return !failed();
-        });
+        sifted(a, b, false);
     }
 
     // set_symmetric_difference_update_set
@@ -916,16 +1031,8 @@ private:
 
     static void insert_clean(HeapVec<Slot>& to, Slot s)
     {
-        const std::uint64_t m = to.size() - 1;
-        std::uint64_t perturb = static_cast<std::uint64_t>(s.hash);
-        for (std::uint64_t i = perturb & m;; perturb >>= 5, i = (i * 5 + 1 + perturb) & m) {
-            const std::uint64_t end = i + linear_probes <= m ? i + linear_probes : i;
-            for (std::uint64_t j = i; j <= end; ++j)
-                if (to[j].at == unused) {
-                    to.in_place(static_cast<std::size_t>(j)) = s;
-                    return;
-                }
-        }
+        const std::size_t at = set_clean_slot(to.size() - 1, s.hash, [&](std::size_t j) { return to[j].at == unused; });
+        to.in_place(at) = s;
     }
 
     // A table of the mask `now` comes in place of this one: a search under way starts again, but for a
@@ -2662,9 +2769,10 @@ public:
         const Unrooted held(detail::SetTable<T>::runs_code);   // (the copies, while a key's __eq__ runs)
         const auto [x, y] = stable(a, b);
         set out;
-        out.o_->table.merge(x.o_->table);
-        if (a.o_ != b.o_)
-            out.o_->table.merge(y.o_->table);
+        if (a.o_ == b.o_)
+            out.o_->table.merge(x.o_->table);
+        else
+            out.o_->table.union_of(x.o_->table, y.o_->table);
         return out;
     }
     friend set operator&(const set& a, const set& b)

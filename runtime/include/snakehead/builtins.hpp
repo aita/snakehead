@@ -349,9 +349,7 @@ public:
     friend frozenset operator|(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        out.o_->table.merge(a.o_->table);
-        if (a.o_ != b.o_)
-            out.o_->table.merge(b.o_->table);
+        out.o_->table.union_of(a.o_->table, b.o_->table);
         return out;
     }
     friend frozenset operator&(const frozenset& a, const frozenset& b)
