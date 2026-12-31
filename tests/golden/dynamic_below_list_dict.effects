@@ -21,7 +21,7 @@ DictBase.clear: may raise AttributeError, TypeError, ValueError, IndexError, Key
 DictBase.update: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 91 calls DictBase._snk_merge, which runs a dynamic operation, which may do anything (line 95)
 DictBase._snk_merge: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 95 runs a dynamic operation, which may do anything
 _fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 106 runs a dynamic operation, which may do anything
-$init: noraise; may allocate: line 812 makes an object of what it stores as Any, which allocates
+$init: noraise; may allocate: line 816 makes an object of what it stores as Any, which allocates
 [../../stdlib/_dyn_bases.py]
 DictObject.__init__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 16 calls DictObject._snk_own, which runs a dynamic operation, which may do anything (line 21)
 DictObject._snk_own: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 21 runs a dynamic operation, which may do anything
@@ -75,7 +75,7 @@ ListObject.count: may raise AttributeError, TypeError, ValueError, IndexError, K
 ListObject.sort: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 245 runs a dynamic operation, which may do anything
 ListObject.reverse: may raise AttributeError, TypeError; noalloc
 ListObject.copy: may raise AttributeError; may allocate: line 253 allocates a list
-$init: noraise; may allocate: line 10 calls $init, which makes an object of what it stores as Any, which allocates (line 812)
+$init: noraise; may allocate: line 10 calls $init, which makes an object of what it stores as Any, which allocates (line 816)
 [../../stdlib/copy.py]
 copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 78 runs a dynamic operation, which may do anything
 _reduced: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 104 runs a dynamic operation, which may do anything
@@ -102,8 +102,8 @@ show: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, Zer
 match: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 47 runs a dynamic operation, which may do anything
 swap: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 56 calls ListObject.__getitem__, which runs a dynamic operation, which may do anything (line 132)
 _genexpr_53_14_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 53 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 3 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 812)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 3 calls $init, which calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 812)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 3 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 816)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error; may allocate: line 3 calls $init, which calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 816)
 lambda (line 19): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Error; may allocate: line 19 runs a dynamic operation, which may do anything
 lambda (line 20): noraise; noalloc
 lambda (line 20): noraise; noalloc

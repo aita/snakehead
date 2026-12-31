@@ -3236,6 +3236,26 @@ void dyn_setitem(Word v, Word key, Word x)
     return snakehead::dyn::no_item_assignment(to_any(v));
 }
 
+// d[key] += v, 0 where the dict d has no key (snakehead::dyn::bump)
+void dyn_bump(Word d, Word key, Word v)
+{
+    SNAKEHEAD_VM_DEFER(foreign(d), snakehead::dyn::bump(to_any(d), to_any(key), to_any(v)))
+    SNAKEHEAD_VM_HOLD(d.p);
+    Word was = box_int(0);
+    if (is_dict_a(d)) {
+        if (const Word* const there = dict_a(d).find(AnyKey{key}); there != nullptr)
+            was = *there;
+    } else {
+        Word args[3] = {d, key, was};
+        was = dyn_callmethod(args, 3, "get");
+    }
+    if (raised())
+        return;
+    const Word sum = dyn_inplace(DOp::Add, was, v);
+    if (!raised())
+        dyn_setitem(d, key, sum);
+}
+
 // v[lo:hi:st] and its assignment and deletion: lists and strs, the bounds None or ints
 snakehead::Bound slice_bound(Word w)
 {

@@ -2135,6 +2135,7 @@ Word set_inplace(Word s, Word t, std::int64_t code)
 }
 
 snakehead::Any to_any(Word w);
+void dyn_bump(Word d, Word key, Word v);
 Word from_any(const snakehead::Any& a);
 #if SNAKEHEAD_VM_BORDER
 snakehead::Any argument_over(Word w);   // (border.inc)
@@ -2659,7 +2660,7 @@ constexpr NativeEntry native_table[] = {
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
-    {"dyn.bump", NV(x) snakehead::dyn::bump(to_any(a[0]), to_any(a[1]), to_any(a[2])); *r = wp(nullptr); NE},
+    {"dyn.bump", NV(x) dyn_bump(a[0], a[1], a[2]); *r = wp(nullptr); NE},
     {"dyn.heap_down", NV(x) *r = wi(0); NE},   // (False, None: stdlib/_dyn_heapq.py and _dyn_itertools.py do it)
     {"dyn.heap_up", NV(x) *r = wi(0); NE},
     {"dyn.starmap", NV(x) *r = wp(nullptr); NE},

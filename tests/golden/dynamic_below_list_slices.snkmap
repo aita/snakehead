@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 34 0 
-39 812 def update(self, other=(), /, **kwds):
+39 816 def update(self, other=(), /, **kwds):
 45 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 39 94 class ListObject:

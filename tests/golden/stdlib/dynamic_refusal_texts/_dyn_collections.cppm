@@ -315,18 +315,18 @@ struct OrderedDict : DictBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L654: class KeysView(_SetView):
+// L658: class KeysView(_SetView):
 struct KeysView : SetView_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L655: def __contains__(self, key):
+    // L659: def __contains__(self, key):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L659: class ItemsView(_SetView):
+// L663: class ItemsView(_SetView):
 struct ItemsView : SetView_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -338,7 +338,7 @@ struct ItemsView : SetView_ {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L672: class ValuesView(_View):
+// L676: class ValuesView(_View):
 struct ValuesView : View_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -350,7 +350,7 @@ struct ValuesView : View_ {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L684: class ChainMap:
+// L688: class ChainMap:
 // A ChainMap groups multiple dicts (or other mappings) together
 // to create a single, updateable view.
 //
@@ -428,7 +428,7 @@ struct ChainMap : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L890: class deque:
+// L894: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
@@ -530,7 +530,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L644: def _items_of(mapping):
+// L648: def _items_of(mapping):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _items_of final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -540,7 +540,7 @@ struct _items_of final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any mapping;
     Any key;
-    Any _dyn_key_645_4;
+    Any _dyn_key_649_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Iterator<Any>* generator_1 = nullptr;
@@ -549,7 +549,7 @@ struct _items_of final : Generator<Any, Any, Any> {
 
     explicit _items_of(Any mapping);
 
-    // L645: for: the body, to its next yield (false when it ends)
+    // L649: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -568,7 +568,7 @@ struct _items_of final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L649: def _values_of(mapping):
+// L653: def _values_of(mapping):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _values_of final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -578,7 +578,7 @@ struct _values_of final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any mapping;
     Any key;
-    Any _dyn_key_650_4;
+    Any _dyn_key_654_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Iterator<Any>* generator_1 = nullptr;
@@ -587,7 +587,7 @@ struct _values_of final : Generator<Any, Any, Any> {
 
     explicit _values_of(Any mapping);
 
-    // L650: for: the body, to its next yield (false when it ends)
+    // L654: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -606,7 +606,7 @@ struct _values_of final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L862: def _deque_items(d, state):
+// L866: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -639,7 +639,7 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L873: def _deque_items_reversed(d, state):
+// L877: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -682,18 +682,18 @@ SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 // L203: def _is_set(x):
 Any _is_set(Any x);
 
-// L843: def _size(n):
+// L847: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L850: def _place(i):
+// L854: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L857: def _bad_index(i):
+// L861: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L884: def _move(a, b, n):
+// L888: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections

@@ -62,7 +62,7 @@ SNK_SMALL Any Real::hi(Any n)
 }
 
 // L17: def __init__(self, **k):
-SNK_SMALL void Rec::init_(dict<str, Any> _dyn_k)
+void Rec::init_(dict<str, Any> _dyn_k)
 {
     SNK_DEF("__init__", 17, void);
 

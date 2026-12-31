@@ -438,11 +438,10 @@ struct _starred final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any args;
+    Any value;
     Any _dyn_args_183_4;
     Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
+    bool returning = false;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -468,7 +467,7 @@ struct _starred final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L194: def _longest(its, fillvalue):
+// L198: def _longest(its, fillvalue):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _longest final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -488,9 +487,9 @@ struct _longest final : Generator<Any, Any, Any> {
     Any values;
     Any i;
     Any value;
-    Any _dyn_y_200_16;
-    Any _dyn_x_206_16;
-    Int _dyn_i_214_8;
+    Any _dyn_y_204_16;
+    Any _dyn_x_210_16;
+    Int _dyn_i_218_8;
     Int tmp_1;
     std::pair<Any, Any> values_1;
     Any tmp_2;
@@ -502,10 +501,10 @@ struct _longest final : Generator<Any, Any, Any> {
     Int tmp_8;
     Any tmp_9;
     bool tmp_10;
-    Int _dyn_i_214_8_from_1;
+    Int _dyn_i_218_8_from_1;
     Int tmp_11;
-    Int _dyn_i_214_8_to_1;
-    py::RangeLoop<true> _dyn_i_214_8_range_1;
+    Int _dyn_i_218_8_to_1;
+    py::RangeLoop<true> _dyn_i_218_8_range_1;
     Any tmp_12;
     bool tmp_13;
     Any tmp_14;
@@ -523,10 +522,10 @@ struct _longest final : Generator<Any, Any, Any> {
 
     _longest(Any its, Any fillvalue);
 
-    // L200: for: the body, to its next yield (false when it ends)
+    // L204: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L206: for: the body, to its next yield (false when it ends)
+    // L210: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -563,7 +562,7 @@ export namespace snk::_dyn_itertools {
 //         taken from the given sequence.
 Any starmap(Any function, Any iterable);
 
-// L187: def zip_longest(*iterables, fillvalue=None):
+// L191: def zip_longest(*iterables, fillvalue=None):
 Any zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
 
 // The module variables that hold references: roots of the collector.

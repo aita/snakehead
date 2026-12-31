@@ -665,4 +665,8 @@ def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, 
     Snakehead: a function of two arguments (see the module docstring).
     """
     for a, b in iterable:
-        yield function(a, b)
+        try:
+            made = function(a, b)
+        except StopIteration:   # (it ends the iterator, as CPython's, which is no generator)
+            return
+        yield made

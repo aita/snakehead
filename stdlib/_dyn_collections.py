@@ -458,8 +458,12 @@ class Counter(DictBase):
                 for elem, count in iterable.items():
                     counts[elem] = count + counts.get(elem, 0)
             else:
-                for elem in iterable:
-                    counts[elem] = counts.get(elem, 0) + 1
+                if type(self) is Counter:
+                    for elem in iterable:
+                        _bump(counts, elem, 1)
+                else:
+                    for elem in iterable:
+                        counts[elem] = counts.get(elem, 0) + 1
         if kwds:
             self.update(kwds)
 

@@ -34,4 +34,4 @@ def _starred(function: Any, iterable: Any) -> Generator[Any, Any, Any]: generato
 def zip_longest(_dyn_iterables: tuple[Any, ...], fillvalue: Any) -> Any: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException; may allocate; escapes _dyn_iterables, fillvalue
 def _longest(its: Any, fillvalue: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, Exception; may allocate; escapes its, fillvalue
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface f6584d3e6610785cf241f70cfbcaef28
+cpp-interface 24c8c30c7c8cbed78e38a290fce77f87

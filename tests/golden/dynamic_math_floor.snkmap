@@ -18,7 +18,7 @@ file math.impl.cpp ../../stdlib/math.py
 127 434 return _trunc(x)
 132 46 inf: Final = float("inf")
 140 47 nan: Final = float("nan")
-143 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+143 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 148 46 inf: Final = float("inf")
 file dynamic_math_floor.cppm dynamic_math_floor.py
 31 7 class Half:

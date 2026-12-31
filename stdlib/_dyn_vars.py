@@ -7,10 +7,13 @@ writes them where they are, in the object's fields.
 from _dyn_collections import DictBase
 
 
+_nothing = {}   # DictBase's own dict, which no method here writes: one for all
+
+
 class ObjectDict(DictBase):
     def __init__(self, of):
         self._snk_of = of
-        self._snk_d = {}
+        self._snk_d = _nothing
 
     def _snk_held(self):
         d = vars(self._snk_of)   # (a TypeError where the order of the attributes is not known)
@@ -124,9 +127,15 @@ _last = None   # the class seen last that has none
 
 
 def object_dict(of):
+    if type(of) is _last:
+        return ObjectDict(of)
+    return _object_dict(of)
+
+
+def _object_dict(of):
     global _last
     kind = type(of)
-    if kind is _last or _slotted.get(kind) is False:   # (a class whose objects had one before)
+    if _slotted.get(kind) is False:   # (a class whose objects had one before)
         _last = kind
         return ObjectDict(of)
     if isinstance(of, type):

@@ -46,8 +46,8 @@ namespace snk::itertools {
 
 namespace py = snakehead;
 using py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
-        py::RuntimeError, py::TypeError, py::ValueError, py::fn, py::list, py::none, py::str,
-        py::tuple_of;
+        py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list,
+        py::none, py::str, py::tuple_of;
 using py::operator*;
 
 template <class T> struct TeeData_;
@@ -1941,8 +1941,9 @@ struct starmap final : Generator<R, py::NoneType, py::NoneType> {
     std::pair<A, B> snk_h_item667_8;
     A a = snakehead::unset<A>();
     B b = snakehead::unset<B>();
+    R made = snakehead::unset<R>();
     std::pair<A, B> values_1;
-    R result_1 = snakehead::unset<R>();
+    bool returning = false;
     Iterator<std::pair<A, B>>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1985,13 +1986,27 @@ template <class A, class B, class R> bool starmap<A, B, R>::body_1(R& out)
             values_1 = snk_h_item667_8;
             a = values_1.first;
             b = values_1.second;
-            // L668: yield function(a, b)
-            result_1 = function(a, b);
+            SNK_TRY {
+                {
+                    // L669: made = function(a, b)
+                    R result_1 = function(a, b);
+                    if (py::raised())
+                        return;
+                    made = result_1;
+                }
+            } SNK_EXCEPT(StopIteration) {
+                returning = true;
+            } SNK_END_GUARD
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = result_1;
+            if (returning) {
+                tstate_1 = 0;
+                return false;
+            }
+            // L672: yield made
+            out = made;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -2026,6 +2041,10 @@ template <class A, class B, class R> bool starmap<A, B, R>::snk_h_step(R& out)
             return true;
         }
                 SNK_LEAVE_PASS();
+        if (returning) {
+            state = -1;
+            return false;
+        }
     }
     state = -1;
     return false;
@@ -2064,8 +2083,9 @@ template <class A, class B, class R> void starmap<A, B, R>::trace_fields(py::Tra
     py::trace(t, this->snk_h_item667_8);
     py::trace(t, this->a);
     py::trace(t, this->b);
+    py::trace(t, this->made);
     py::trace(t, this->values_1);
-    py::trace(t, this->result_1);
+    py::trace(t, this->returning);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

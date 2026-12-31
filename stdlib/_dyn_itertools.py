@@ -181,7 +181,11 @@ def starmap(function, iterable, /):
 
 def _starred(function, iterable):
     for args in iterable:
-        yield function(*args)
+        try:
+            value = function(*args)
+        except StopIteration:
+            return
+        yield value
 
 
 def zip_longest(*iterables, fillvalue=None):

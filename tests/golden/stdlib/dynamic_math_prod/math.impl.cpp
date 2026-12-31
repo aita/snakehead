@@ -221,7 +221,8 @@ double fsum(Iterator<double>* seq)
     //                   else:
     //                       partials.append(x)
     //                   n += 1
-    //           del partials[n:]
+    //           if n < len(partials):
+    //               del partials[n:]
     Iterator<double>* generator_1 = seq;
             SNK_ROOTS_IN(py::ctx(), partials, generator_1, (Int) j_from_1, (Int) j_to_1,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
@@ -309,13 +310,15 @@ double fsum(Iterator<double>* seq)
                 n += 1;
             }
         }
-        partials.erase_slice(n, nullptr);  SNK_CHECK(651);
+        if (py::small(n) < py::len(partials)) {
+            partials.erase_slice(n, nullptr);  SNK_CHECK(652);
+        }
     }
             SNK_DROP(generator_1); SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
-            // L654: raise ValueError("-inf + inf in fsum")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 654);
+            // L655: raise ValueError("-inf + inf in fsum")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 655);
         }
         return special_sum;
     }
@@ -349,7 +352,7 @@ double fsum(Iterator<double>* seq)
     return hi;
 }
 
-// L685: def factorial(n: int, /) -> int:
+// L686: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n)
 {
@@ -358,17 +361,17 @@ Int factorial(Int n)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (n < 0) {
-        // L688: raise ValueError("factorial() not defined for negative values")
+        // L689: raise ValueError("factorial() not defined for negative values")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("factorial() not defined for negative values"))), 688);
+                py::box(str("factorial() not defined for negative values"))), 689);
     }
     if (n > std::int64_t{9223372036854775807}) {
-        // L690: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+        // L691: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 690);
+                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 691);
     }
     Int r = 1;  SNK_KEEP(r);
-    // L692: for i in range(2, n + 1):
+    // L693: for i in range(2, n + 1):
     //           r *= i
     Int i_from_1 = Int(2);  SNK_KEEP(i_from_1);
     Int i_to_1 = n + 1;  SNK_KEEP(i_to_1); SNK_DROP(n);
@@ -392,7 +395,7 @@ Int factorial(Int n)
     return r;
 }
 
-// L808: def perm(n: int, k: int | None = None, /) -> int:
+// L809: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -410,25 +413,25 @@ Int perm(Int n, Optional<Int> k)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (k == none) {
-        // L821: return factorial(n)
-        Int factorial_1 = math::factorial(n);  SNK_CHECK(821);
+        // L822: return factorial(n)
+        Int factorial_1 = math::factorial(n);  SNK_CHECK(822);
         return factorial_1;
     }
     if (n < 0) {
-        // L823: raise ValueError("n must be a non-negative integer")
+        // L824: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                823);
+                824);
     }
     if (*k < 0) {
-        // L825: raise ValueError("k must be a non-negative integer")
+        // L826: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                825);
+                826);
     }
     if (*k > n) {
         return 0;
     }
     Int r = 1;  SNK_KEEP(r);
-    // L830: for i in range(k):
+    // L831: for i in range(k):
     //           r *= n - i
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = *k;  SNK_KEEP(i_to_1); SNK_DROP(k);

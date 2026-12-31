@@ -1996,6 +1996,20 @@ public:
         write_size(n);
     }
 
+    // n elements whose bytes are all 0 (they refer to nothing): a new block is so already
+    void assign_zero(std::size_t n)
+    {
+        write_size(0);
+        if (n > capacity()) {
+            grow(n);
+        } else {
+            const T none{};
+            for (std::size_t k = 0; k < n; k++)
+                write_item(data_ + k, none);
+        }
+        write_size(n);
+    }
+
     // the block, and the elements' pointer into it, which a moving collector's update of
     // buffer_ leaves behind (docs/design/moving_gc.md, 4.2). Called after the elements are
     // traced: a compaction updates the fields before it moves the blocks, so the elements are

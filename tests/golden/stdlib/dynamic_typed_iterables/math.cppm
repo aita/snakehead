@@ -100,14 +100,14 @@ double fsum(Iterator<double>* seq);
 
 namespace snk::math {
 
-// L698: def _gcd2(a: int, b: int, /) -> int:
+// L699: def _gcd2(a: int, b: int, /) -> int:
 SNK_SMALL Int _gcd2(Int a, Int b);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L701: def gcd(*integers: int) -> int:
+// L702: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 Int gcd(tuple_of<Int> integers);
 

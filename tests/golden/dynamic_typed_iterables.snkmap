@@ -66,81 +66,82 @@ file math.impl.cpp ../../stdlib/math.py
 181 617 partials: list[float] = []
 182 618 special_sum = 0.0
 183 619 inf_sum = 0.0
-223 620 for item in seq:
-227 621 x = item
-228 622 xsave = x
-229 623 i = 0
-241 624 for j in range(len(partials)):
-253 625 y = partials[j]
-254 626 if fabs(x) < fabs(y):
-256 627 x, y = y, x
-260 628 hi = x + y
-261 629 yr = hi - x
-262 630 lo = y - yr
-263 631 if lo != 0.0:
-264 632 partials[i] = lo
-265 633 i += 1
-267 634 x = hi
-271 625 y = partials[j]
-272 626 if fabs(x) < fabs(y):
-274 627 x, y = y, x
-278 628 hi = x + y
-279 629 yr = hi - x
-280 630 lo = y - yr
-281 631 if lo != 0.0:
-282 632 partials[i] = lo
-283 633 i += 1
-285 634 x = hi
-288 635 n = i
-289 636 if x != 0.0:
-290 637 if not isfinite(x):
-291 639 if isfinite(xsave):
-293 640 raise OverflowError("intermediate overflow in fsum")
-296 641 if isinf(xsave):
-297 642 inf_sum += xsave
-299 643 special_sum += xsave
-300 644 n = 0
-302 646 if n < len(partials):
-303 647 partials[n] = x
-305 649 partials.append(x)
-307 650 n += 1
-310 651 del partials[n:]
-313 652 if special_sum != 0.0:
-314 653 if isnan(inf_sum):
-316 654 raise ValueError("-inf + inf in fsum")
-318 655 return special_sum
-320 656 n = len(partials)
-321 657 hi = 0.0
-322 658 if n > 0:
-323 659 n -= 1
-324 660 hi = partials[n]
-325 661 lo = 0.0
-326 663 while n > 0:
-327 664 x = hi
-328 665 n -= 1
-329 666 y = partials[n]
-330 667 hi = x + y
-331 668 yr = hi - x
-332 669 lo = y - yr
-333 670 if lo != 0.0:
-334 671 break
-337 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-339 674 y = lo * 2.0
-340 675 x = hi + y
-341 676 yr = x - hi
-342 677 if y == yr:
-343 678 hi = x
-347 679 return hi
-355 698 def _gcd2(a: int, b: int, /) -> int: ...
-366 701 def gcd(*integers: int) -> int:
-368 704 g = 0
-369 705 for a in integers:
-370 706 g = _gcd2(g, a)
-372 707 return g
-376 46 inf: Final = float("inf")
-384 47 nan: Final = float("nan")
-387 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-392 46 inf: Final = float("inf")
+224 620 for item in seq:
+228 621 x = item
+229 622 xsave = x
+230 623 i = 0
+242 624 for j in range(len(partials)):
+254 625 y = partials[j]
+255 626 if fabs(x) < fabs(y):
+257 627 x, y = y, x
+261 628 hi = x + y
+262 629 yr = hi - x
+263 630 lo = y - yr
+264 631 if lo != 0.0:
+265 632 partials[i] = lo
+266 633 i += 1
+268 634 x = hi
+272 625 y = partials[j]
+273 626 if fabs(x) < fabs(y):
+275 627 x, y = y, x
+279 628 hi = x + y
+280 629 yr = hi - x
+281 630 lo = y - yr
+282 631 if lo != 0.0:
+283 632 partials[i] = lo
+284 633 i += 1
+286 634 x = hi
+289 635 n = i
+290 636 if x != 0.0:
+291 637 if not isfinite(x):
+292 639 if isfinite(xsave):
+294 640 raise OverflowError("intermediate overflow in fsum")
+297 641 if isinf(xsave):
+298 642 inf_sum += xsave
+300 643 special_sum += xsave
+301 644 n = 0
+303 646 if n < len(partials):
+304 647 partials[n] = x
+306 649 partials.append(x)
+308 650 n += 1
+311 651 if n < len(partials):
+312 652 del partials[n:]
+316 653 if special_sum != 0.0:
+317 654 if isnan(inf_sum):
+319 655 raise ValueError("-inf + inf in fsum")
+321 656 return special_sum
+323 657 n = len(partials)
+324 658 hi = 0.0
+325 659 if n > 0:
+326 660 n -= 1
+327 661 hi = partials[n]
+328 662 lo = 0.0
+329 664 while n > 0:
+330 665 x = hi
+331 666 n -= 1
+332 667 y = partials[n]
+333 668 hi = x + y
+334 669 yr = hi - x
+335 670 lo = y - yr
+336 671 if lo != 0.0:
+337 672 break
+340 674 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+342 675 y = lo * 2.0
+343 676 x = hi + y
+344 677 yr = x - hi
+345 678 if y == yr:
+346 679 hi = x
+350 680 return hi
+358 699 def _gcd2(a: int, b: int, /) -> int: ...
+369 702 def gcd(*integers: int) -> int:
+371 705 g = 0
+372 706 for a in integers:
+373 707 g = _gcd2(g, a)
+375 708 return g
+379 46 inf: Final = float("inf")
+387 47 nan: Final = float("nan")
+390 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+395 46 inf: Final = float("inf")
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:

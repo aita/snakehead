@@ -46,11 +46,11 @@ file math.cpp ../../stdlib/math.py
 334 420 return _ceil(x)
 340 438 def fabs(x: float, /) -> float:
 347 564 def isfinite(x: float, /) -> bool:
-358 726 def _bit_length(n: int) -> int:
-360 728 return n.bit_length()
+358 727 def _bit_length(n: int) -> int:
+360 729 return n.bit_length()
 368 46 inf: Final = float("inf")
 376 47 nan: Final = float("nan")
-379 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+379 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 384 46 inf: Final = float("inf")
 file random.hpp ../../stdlib/random.py
 82 103 class Random:

@@ -358,18 +358,18 @@ struct OrderedDict : DictBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L654: class KeysView(_SetView):
+// L658: class KeysView(_SetView):
 struct KeysView : SetView_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L655: def __contains__(self, key):
+    // L659: def __contains__(self, key):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L659: class ItemsView(_SetView):
+// L663: class ItemsView(_SetView):
 struct ItemsView : SetView_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -381,7 +381,7 @@ struct ItemsView : SetView_ {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L672: class ValuesView(_View):
+// L676: class ValuesView(_View):
 struct ValuesView : View_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -393,7 +393,7 @@ struct ValuesView : View_ {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L684: class ChainMap:
+// L688: class ChainMap:
 // A ChainMap groups multiple dicts (or other mappings) together
 // to create a single, updateable view.
 //
@@ -482,7 +482,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L644: def _items_of(mapping):
+// L648: def _items_of(mapping):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _items_of final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -492,7 +492,7 @@ struct _items_of final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any mapping;
     Any key;
-    Any _dyn_key_645_4;
+    Any _dyn_key_649_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Iterator<Any>* generator_1 = nullptr;
@@ -501,7 +501,7 @@ struct _items_of final : Generator<Any, Any, Any> {
 
     explicit _items_of(Any mapping);
 
-    // L645: for: the body, to its next yield (false when it ends)
+    // L649: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -520,7 +520,7 @@ struct _items_of final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L649: def _values_of(mapping):
+// L653: def _values_of(mapping):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _values_of final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -530,7 +530,7 @@ struct _values_of final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any mapping;
     Any key;
-    Any _dyn_key_650_4;
+    Any _dyn_key_654_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Iterator<Any>* generator_1 = nullptr;
@@ -539,7 +539,7 @@ struct _values_of final : Generator<Any, Any, Any> {
 
     explicit _values_of(Any mapping);
 
-    // L650: for: the body, to its next yield (false when it ends)
+    // L654: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

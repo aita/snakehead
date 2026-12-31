@@ -20,7 +20,7 @@ file math.impl.cpp ../../stdlib/math.py
 162 564 def isfinite(x: float, /) -> bool:
 168 46 inf: Final = float("inf")
 176 47 nan: Final = float("nan")
-179 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+179 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 184 46 inf: Final = float("inf")
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py

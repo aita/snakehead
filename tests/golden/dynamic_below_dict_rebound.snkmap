@@ -112,7 +112,7 @@ l 639 640
 774 111 def _new(cls, *args):
 780 113 return cls(*args)
 792 0 
-797 812 def update(self, other=(), /, **kwds):
+797 816 def update(self, other=(), /, **kwds):
 803 0 
 g 876
 g 879

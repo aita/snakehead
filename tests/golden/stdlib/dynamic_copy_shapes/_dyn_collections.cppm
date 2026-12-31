@@ -361,7 +361,7 @@ struct OrderedDict : DictBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L890: class deque:
+// L894: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
@@ -460,7 +460,7 @@ inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 namespace snk::_dyn_collections {
 
-// L862: def _deque_items(d, state):
+// L866: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -493,7 +493,7 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L873: def _deque_items_reversed(d, state):
+// L877: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -536,18 +536,18 @@ SNK_SMALL Any _new(Any cls, tuple_of<Any> _dyn_args);
 // L203: def _is_set(x):
 Any _is_set(Any x);
 
-// L843: def _size(n):
+// L847: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L850: def _place(i):
+// L854: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L857: def _bad_index(i):
+// L861: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L884: def _move(a, b, n):
+// L888: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections

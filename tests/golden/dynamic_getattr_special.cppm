@@ -153,7 +153,7 @@ inline Point* q{};
 inline bool snk_h_set_q{};
 
 // L15: def got(o):
-Any got(Any o);
+SNK_SMALL Any got(Any o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -1,5 +1,5 @@
 [../../stdlib/_dyn_collections.py]
-$init: noraise; may allocate: line 812 makes an object of what it stores as Any, which allocates
+$init: noraise; may allocate: line 816 makes an object of what it stores as Any, which allocates
 [../../stdlib/_dyn_bases.py]
 _items: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 78 runs a dynamic operation, which may do anything
 _extend: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 85 runs a dynamic operation, which may do anything
@@ -40,7 +40,7 @@ ListObject.count: may raise AttributeError, TypeError, ValueError, IndexError, K
 ListObject.sort: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 245 runs a dynamic operation, which may do anything
 ListObject.reverse: may raise AttributeError, TypeError; noalloc
 ListObject.copy: may raise AttributeError; may allocate: line 253 allocates a list
-$init: noraise; may allocate: line 10 calls $init, which makes an object of what it stores as Any, which allocates (line 812)
+$init: noraise; may allocate: line 10 calls $init, which makes an object of what it stores as Any, which allocates (line 816)
 [dynamic_below_list_direct.py]
 Quiet.total: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
 Node.__init__: noraise; noalloc
@@ -60,8 +60,8 @@ reuse: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 named: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 139 makes a function value, which allocates
 Own.__init__: may raise AttributeError; may allocate: line 145 calls ListObject._snk_start, which calls ListObject._snk_own, which allocates a list (line 103)
 others: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 allocates a Items object (it escapes: passed to named, which keeps it at line 158)
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnboundLocalError; may allocate: line 6 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 812)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnboundLocalError; may allocate: line 6 calls $init, which calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 812)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnboundLocalError; may allocate: line 6 calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 816)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnboundLocalError; may allocate: line 6 calls $init, which calls $init, which calls $init, which makes an object of what it stores as Any, which allocates (line 816)
 lambda (line 154): noraise; may allocate: line 154 makes the text it prints, which allocates
 lambda (line 61): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 runs a dynamic operation, which may do anything
 lambda (line 61): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 runs a dynamic operation, which may do anything

@@ -5,7 +5,7 @@ file math.impl.cpp ../../stdlib/math.py
 63 371 def lgamma(x: float, /) -> float:
 75 46 inf: Final = float("inf")
 83 47 nan: Final = float("nan")
-86 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+86 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 91 46 inf: Final = float("inf")
 file std_math_gamma.cppm std_math_gamma.py
 file std_math_gamma.impl.cpp std_math_gamma.py
