@@ -2253,7 +2253,7 @@ let numbers_first st =
 let is_private_in (u : unit_) n =
   (match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n)
   && not (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.in_dir u.path))
-  && not (Context.sets_for_loaded n)
+  && not (Context.sets_for_loaded n) && not (Context.wanted_elsewhere u.cname n)
 
 (* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
    class (stdlib/heapq.py) *)
@@ -3516,7 +3516,7 @@ let extra_loads = ref 0
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
-  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
+  Anys.reset (); Hashtbl.reset Context.wanted_names; Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
@@ -4218,7 +4218,7 @@ and load_program_once ~first ~again ~project source : program =
      that nothing reaches (a host, register=, loaded modules: whole_program) *)
   let flow_units (units : Infer.unit_in list) =
     List.map (fun (u : Infer.unit_in) -> { Flow.cname = u.cname; py = u.py; path = u.path; display = u.display; ast = u.ast; imports = u.imports;
-                                           reachable = u.reachable; std = Stdmods.in_dir u.path }) units in
+                                           reachable = u.reachable; root = u.root; std = Stdmods.in_dir u.path }) units in
   if not !Flow.solved && Hashtbl.length Anys.some = 0 && Hashtbl.length Types.marked_mods > 0
      && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
      && whole_program ~project st root reached then begin

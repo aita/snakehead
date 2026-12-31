@@ -184,6 +184,12 @@ let imports_asked = imports_asked_now   (* (or something else that wants the pro
 let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
 let ask_import path from =
   if not (List.mem from (Hashtbl.find_all type_imports path)) then (Hashtbl.add type_imports path from; imports_asked := true)
+(* Whether the hint [text] has the name [n] *)
+let names_word n text =
+  let len = String.length n in
+  let word i = i >= 0 && i < String.length text && (match text.[i] with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false) in
+  let rec go i = i + len <= String.length text && ((String.sub text i len = n && not (word (i - 1)) && not (word (i + len))) || go (i + 1)) in
+  go 0
 (* A hint's text with the classes' own names in place of ours *)
 let own_names path text =
   List.fold_left (fun text (m, c) ->

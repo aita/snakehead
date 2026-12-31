@@ -17,6 +17,7 @@ module W = Syntax.Ast_walk
 
 type unit_in = { cname : string; py : string; path : string; display : string; ast : A.module_; imports : (string * (string * string)) list;
                  reachable : string list;
+                 root : bool;  (** the program's main module, which no other imports *)
                  std : bool  (** a standard module: typed code that is not followed. Its functions give what their hints say *) }
 
 (* What a place can hold: a value of a built-in type, an object of a class (its own, not one below it), a
@@ -3154,8 +3155,12 @@ let receiver_classes cname (loc : A.loc) : (string * string) list option =
         else Some (List.map (fun (k : cls) -> (k.cu.cname, k.cdef.cname)) ks)
       | _ -> None)
 
+(* The classes that the hints of a module name and that it does not import, by its path: imported for the types alone (Anys.ask_import)
+   when such a hint is written ([hints]) *)
+let foreign : (string, string * string) Hashtbl.t = Hashtbl.create 8
+
 let reset_hook : (unit -> unit) ref = ref ignore
-let reset () = solved := false; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
+let reset () = solved := false; Hashtbl.reset foreign; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
 
 (* The rounds of tries at the end of the loads (Front.typed_more: the names that are Anys and have a type here are checked without their Any)
    after the first, SNAKEHEAD_FLOW_ROUNDS; -1: not the first either. They are what types a function called by name out of a table (tests/table_calls_test.py), and
@@ -3190,7 +3195,12 @@ let class_name (u : unit_in) c =
   let k = cls_of c in
   if not k.top || k.opaque || String.contains k.cdef.cname '.' then None
   else if k.cu.cname = u.cname then Some k.cdef.cname
-  else List.find_map (fun (n, (m, x)) -> if m = k.cu.py && x = k.cdef.cname && not (String.contains n '.') then Some n else None) u.imports
+  else match List.find_map (fun (n, (m, x)) -> if m = k.cu.py && x = k.cdef.cname && not (String.contains n '.') then Some n else None) u.imports with
+    | None when not k.cu.std && not u.std && not k.cu.root && (Hashtbl.mem Types.marked_mods u.cname || Hashtbl.mem Types.mixed_mods u.cname) ->
+      let from = (k.cu.py, k.cdef.cname) in
+      if not (List.mem from (Hashtbl.find_all foreign u.path)) then Hashtbl.add foreign u.path from;
+      Some (Anys.type_name from)
+    | n -> n
 
 (* The functions that meet in one place are a group, with one signature *)
 let groups : (int, int) Hashtbl.t = Hashtbl.create 64
@@ -3932,6 +3942,13 @@ let hints (units : unit_in list) : fn_hint list * var_hint list =
             Option.iter (fun t -> vars := { vu = k.cu.cname; vloc = st.sloc; target = "self." ^ x; hint = t } :: !vars) (field_hint c x))
         (if k.opaque || k.cu.std then [] else field_sites k)
     done;
+    List.iter (fun (u : unit_in) ->
+        List.iter (fun from ->
+            let name = Anys.type_name from in
+            let names t = Anys.names_word name t in
+            if List.exists (fun (h : fn_hint) -> h.fu = u.cname && (List.exists (fun (_, t) -> names t) h.params || Option.fold ~none:false ~some:names h.ret)) !fns
+            || List.exists (fun (h : var_hint) -> h.vu = u.cname && names h.hint) !vars then Anys.ask_import u.path from)
+          (List.sort_uniq compare (Hashtbl.find_all foreign u.path))) units;
     (!fns, !vars)
   end
 

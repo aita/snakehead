@@ -651,6 +651,25 @@ let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 (* The keys of TypedDicts that are ReadOnly[...]: the class's module and name, the key. Lifetime: one program *)
 let read_only : (string * string * string, unit) Hashtbl.t = Hashtbl.create 8
 
+(* The modules with the marker that are checked as ordinary ones (docs/design/dynamic-speed.md, 1): their
+   types are inferred, and an int never becomes a float in a place without a written hint, where an
+   ordinary module converts it and CPython does not. *)
+let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+(* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
+   conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
+   to a type no hint gives, and a copy of a list made into an Any. *)
+let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* The class or Enum [n] of a module of dynamic code, where the program has one of the name alone *)
+let class_elsewhere n : ty option =
+  let found = Hashtbl.fold (fun md g acc ->
+      if not (Hashtbl.mem mixed_mods md || Hashtbl.mem marked_mods md) then acc
+      else match Hashtbl.find_opt g n with
+        | Some (GClass c) when c.cmod = md && c.tparams = [] && c.chost = None && not c.cbuiltin -> TClass c :: acc
+        | Some (GEnum en) when en.emod = md -> TEnum en :: acc
+        | _ -> acc) pctx.module_globals [] in
+  match found with [ t ] -> Some t | _ -> None
+
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
   (* a Protocol says nothing in dynamic code, as in CPython (Syntax.Dyn_protocols) *)
@@ -766,6 +785,10 @@ let rec ann_ty menv (e : A.expr) : ty =
     (* a cdata's class (Cdata_check), which a program cannot name: only in a type's own text
        (ty_name's), which the inference reads back, placed on line 1 *)
     | None when e.loc.line = 1 && !cdata_class n <> None -> TClass (Option.get (!cdata_class n))
+    (* (so is a class of another module of dynamic code, whose objects this one holds without an import of it: the only one of
+       the name in the program) *)
+    | None when e.loc.line = 1 && (Hashtbl.mem mixed_mods !cur_mod || Hashtbl.mem marked_mods !cur_mod) && class_elsewhere n <> None ->
+      Option.get (class_elsewhere n)
     | _ -> (
       (* a class of a module the program reads but this one does not import (a host stub's) *)
       match List.find_opt (fun (c : cls) -> c.cname = n && c.chost <> None) !all_classes with
@@ -1260,10 +1283,6 @@ let any_reads_as (t : ty) =
 
 (* -- dynamic code (docs/design/microcontroller.md, 9.8) ----------------------------------- *)
 
-(* The modules with the marker that are checked as ordinary ones (docs/design/dynamic-speed.md, 1): their
-   types are inferred, and an int never becomes a float in a place without a written hint, where an
-   ordinary module converts it and CPython does not. *)
-let marked_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* Whether a hint of the source gives its type to the place the value being checked goes to. What is not
    known to be hinted counts as not: a marked module then falls back to Anys, which is always right. *)
@@ -1282,10 +1301,6 @@ let into_ h f =
   end
 let into ?who hinted f = into_ (if hinted then Hinted else Inferred who) f
 
-(* The dynamic modules with types inferred but for some names (Anys), a part of dynamic_mods. In them a
-   conversion that CPython would not make is an error, which makes one of its names an Any: of an Any
-   to a type no hint gives, and a copy of a list made into an Any. *)
-let mixed_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 let suspect () = match !into_hinted with
   | Inferred (Some (Param (m, l))) -> Anys.suspect := Option.map (fun f -> Anys.Param_at (f, l)) (Hashtbl.find_opt mod_files m)
   | Inferred (Some (Attr f)) -> Anys.suspect := Some (Anys.Attr f)
