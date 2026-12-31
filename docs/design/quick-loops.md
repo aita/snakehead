@@ -87,7 +87,7 @@ The others, a Xeon at 2.3 GHz: lu (`LU(100)`) 2.12 before, 0.23 with the copy, P
 0.044 and 0.065.
 
 In dynamic code whose lists and arrays the solver types (2026-12-30, scimark as pyperformance has it, each benchmark called by its name, the fastest
-call beside PyPy 7.3.23's): sor 0.28 ms and 0.47, lu 0.24 and 0.70. Called through a table with `*args` their parameters stay `Any`s, and there is no copy.
+call beside PyPy 7.3.23's): sor 0.28 ms and 0.47, lu 0.24 and 0.70. Called out of a table (`*TABLE[name]`, `f, *args = TABLE[name]`) they have the same types and the same copies ([flow-types.md](flow-types.md), 12).
 
 A round of sor was about 440 instructions and is about 50. The time is the chain of four float operations from one item to the next.
 
