@@ -2180,6 +2180,15 @@ file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
 file contextlib.cppm ../../stdlib/contextlib.py
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 48 34 from snakehead_group_parts import group_size, rest_of
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+file _dyn_coroutines.cppm ../../stdlib/_dyn_coroutines.py
+file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
+28 0 
+37 104 __slots__ = ("value",)
+41 275 _none = object()
+44 285 def anext(it, default=_none):
+50 0 
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
@@ -2199,30 +2208,31 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 62 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
 69 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
-36 85 class RedirectStream:
-65 101 class redirect_stdout(RedirectStream):
-74 115 class redirect_stderr(RedirectStream):
+36 170 class RedirectStream:
+65 186 class redirect_stdout(RedirectStream):
+74 200 class redirect_stderr(RedirectStream):
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-33 88 def __init__(self, new_target):
-40 89 if not hasattr(new_target, "_snk_redirect"):
-46 90 raise TypeError(f"the output goes to an io.StringIO or an open file here, not to {type(new_target).__name__!r}")
-53 91 self._new_target = new_target
-57 93 def __enter__(self):
-67 94 self._new_target._snk_redirect(self._snk_which, True)
-71 95 return self._new_target
-75 97 def __exit__(self, exctype, excinst, exctb):
-85 98 self._new_target._snk_redirect(self._snk_which, False)
-92 11 from _dyn_functools import update_wrapper
-97 0 
-101 86 _snk_which = 1
-104 118 _snk_which = 2
-110 11 from _dyn_functools import update_wrapper
-g 177
-178 11 from _dyn_functools import update_wrapper
+35 173 def __init__(self, new_target):
+42 174 if not hasattr(new_target, "_snk_redirect"):
+48 175 raise TypeError(f"the output goes to an io.StringIO or an open file here, not to {type(new_target).__name__!r}")
+55 176 self._new_target = new_target
+59 178 def __enter__(self):
+69 179 self._new_target._snk_redirect(self._snk_which, True)
+73 180 return self._new_target
+77 182 def __exit__(self, exctype, excinst, exctb):
+87 183 self._new_target._snk_redirect(self._snk_which, False)
+94 14 from _dyn_coroutines import awaited, coroutine
+99 15 from _dyn_functools import update_wrapper
+100 0 
+104 171 _snk_which = 1
+107 203 _snk_which = 2
+113 14 from _dyn_coroutines import awaited, coroutine
 g 180
-181 11 from _dyn_functools import update_wrapper
+181 14 from _dyn_coroutines import awaited, coroutine
 g 183
-184 11 from _dyn_functools import update_wrapper
+184 14 from _dyn_coroutines import awaited, coroutine
+g 186
+187 14 from _dyn_coroutines import awaited, coroutine
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py

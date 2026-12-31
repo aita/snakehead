@@ -575,13 +575,14 @@ let gen_closes (f : func) =
 
 (* A generator's struct holds its locals as members beside its own (next, state, sent,
    returned, type) and is named as the generator: the first of its locals (in order of their
-   ids, then its parameters) whose C++ name is one of those. *)
+   ids, then its parameters) whose C++ name is one of those (None once unique_generator_locals has run). *)
+let generator_members = [ "next"; "state"; "sent"; "returned"; "type" ]
 let generator_member_clash (f : func) =
   let pvars = List.map (fun p -> p.pvar) f.fsig.params in
   let locals = List.filter (fun v -> not (List.exists (fun (p : var) -> p.vid = v.vid) pvars)) (collect_vars [] f.body) in
   let locals = List.sort (fun (a : var) b -> compare a.vid b.vid) locals in
   let gname = Context.func_cname f in
-  List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ [ "next"; "state"; "sent"; "returned"; "type" ]) (locals @ pvars)
+  List.find_opt (fun (v : var) -> v.cname_ = gname || List.mem v.cname_ generator_members) (locals @ pvars)
 
 (* A generator's locals become its struct's fields, where two variables of one C++ name and
    different types (two `except E as e` of different exception classes) would be two
@@ -639,6 +640,8 @@ let unique_generator_locals (f : func) =
         v.cname_ <- n;
         Hashtbl.replace used n ();
         Hashtbl.replace seen n (v.vname, key v) in
+    (* (the struct's own members: generator_member_clash) *)
+    List.iter (fun n -> Hashtbl.replace seen n ("", "")) (gname :: generator_members);
     List.iter add vars
   end
 

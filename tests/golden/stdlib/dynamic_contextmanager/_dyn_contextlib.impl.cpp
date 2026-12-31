@@ -22,6 +22,8 @@ module;
 module _dyn_contextlib;
 
 import snakehead;
+import _dyn_builtins;
+import _dyn_coroutines;
 import _dyn_functools;
 
 namespace snk::_dyn_contextlib {
@@ -30,28 +32,28 @@ namespace py = snakehead;
 using py::Any, py::BaseException, py::Int, py::Object, py::RuntimeError, py::StopIteration,
         py::dict, py::fn, py::str, py::tuple_of;
 
-// L17: def __init__(self, func, args, kwds):
+// L21: def __init__(self, func, args, kwds):
 SNK_SMALL void GeneratorContextManager::init_(Any func, Any args, Any kwds)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, func, args, kwds, (Any) tmp_1);
 
-    // L18: self.gen = func(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(18);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {func, args, tmp_1});  SNK_CHECK(18);
+    // L22: self.gen = func(*args, **kwds)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(22);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {func, args, tmp_1});  SNK_CHECK(22);
     this->gen = py::stored<Any>(this, tmp_2);
     this->func = py::stored<Any>(this, func);
     this->args = py::stored<Any>(this, args);
     this->kwds = py::stored<Any>(this, kwds);
 }
 
-// L23: def __call__(self, func):
+// L27: def __call__(self, func):
 Any GeneratorContextManager::snk_u_ZuZucall_Zu(Any func)
 {
     SNK_LIB_FRAME(Any);
 
     fn<Any(tuple_of<Any>, dict<str, Any>)> inner = inner_closure_1{this, func};
             SNK_ROOTS_IN(py::ctx(), this, func, inner);
-    // L28: return inner
+    // L32: return inner
 
     Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(inner),
             []() -> const py::dyn::FuncInfo* {
@@ -62,11 +64,11 @@ Any GeneratorContextManager::snk_u_ZuZucall_Zu(Any func)
             [](
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
-            if (py::raised()) return Any(); return f(a0_, a1_); });  SNK_CHECK(28);
+            if (py::raised()) return Any(); return f(a0_, a1_); });  SNK_CHECK(32);
     return tmp_1;
 }
 
-// L30: def __enter__(self):
+// L34: def __enter__(self):
 Any GeneratorContextManager::enter_()
 {
     SNK_LIB_FRAME(Any);
@@ -75,23 +77,23 @@ Any GeneratorContextManager::enter_()
     Any result = {};
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, result);
     SNK_TRY {
-        // L32: return next(self.gen)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->gen});  SNK_CHECK(32);
+        // L36: return next(self.gen)
+        Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->gen});  SNK_CHECK(36);
         result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(StopIteration) {
         returning = false;
-        // L34: raise RuntimeError("generator didn't yield") from None
+        // L38: raise RuntimeError("generator didn't yield") from None
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
-                py::box(str("generator didn't yield"))), nullptr), 34);
+                py::box(str("generator didn't yield"))), nullptr), 38);
     } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
 }
 
-// L36: def __exit__(self, typ, value, traceback):
+// L40: def __exit__(self, typ, value, traceback):
 Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
 {
     SNK_LIB_FRAME(Any);
@@ -104,7 +106,7 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, typ, value, traceback, result);
     if (typ.is_none()) {
         SNK_TRY {
-            py::dyn::run(py::dyn::Op(42), "", {this->gen});  SNK_CHECK(39);
+            py::dyn::run(py::dyn::Op(42), "", {this->gen});  SNK_CHECK(43);
         } SNK_EXCEPT(StopIteration) {
             result = py::box(false);  SNK_KEEP(result);
             returning = true;
@@ -112,14 +114,14 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
         if (returning)
             return result;
         SNK_TRY {
-            // L43: raise RuntimeError("generator didn't stop")
-            SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("generator didn't stop"))), 43);
+            // L47: raise RuntimeError("generator didn't stop")
+            SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("generator didn't stop"))), 47);
         } SNK_FINALLY {
-            py::dyn::callmethod(site_close_1, this->gen, {});  SNK_CHECK(45);
+            py::dyn::callmethod(site_close_1, this->gen, {});  SNK_CHECK(49);
         } SNK_END_TRY
     }
     SNK_TRY {
-        py::dyn::callmethod(site_throw_1, this->gen, {value});  SNK_CHECK(47);
+        py::dyn::callmethod(site_throw_1, this->gen, {value});  SNK_CHECK(51);
     } SNK_EXCEPT(StopIteration, exc) {
         result = py::box(!py::any_is(py::box(exc), value));  SNK_KEEP(result);
         returning = true;
@@ -129,21 +131,21 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
             returning = true;
             return;
         }
-        // L60: if isinstance(value, StopIteration) and exc.__cause__ is value:
+        // L64: if isinstance(value, StopIteration) and exc.__cause__ is value:
         //          return False
         if (py::any_is_object<StopIteration>(value)) {
-            bool tmp_1 = py::dyn::is_same(py::box(py::exception_cause(exc)), value);  SNK_CHECK(60);
+            bool tmp_1 = py::dyn::is_same(py::box(py::exception_cause(exc)), value);  SNK_CHECK(64);
             if (tmp_1) {
                 result = py::box(false);  SNK_KEEP(result);
                 returning = true;
                 return;
             }
         }
-        // L62: raise
+        // L66: raise
         py::raise(exc);  SNK_PASS();
     } SNK_EXCEPT(BaseException, exc) {
         if (!py::any_is(py::box(exc), value)) {
-            // L68: raise
+            // L72: raise
             py::raise(exc);  SNK_PASS();
         }
         result = py::box(false);  SNK_KEEP(result);
@@ -152,16 +154,16 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
     if (returning)
         return result;
     SNK_TRY {
-        // L71: raise RuntimeError("generator didn't stop after throw()")
+        // L75: raise RuntimeError("generator didn't stop after throw()")
         SNK_RAISE(py::exception_with<RuntimeError>(
-                py::box(str("generator didn't stop after throw()"))), 71);
+                py::box(str("generator didn't stop after throw()"))), 75);
     } SNK_FINALLY {
-        py::dyn::callmethod(site_close_2, this->gen, {});  SNK_CHECK(73);
+        py::dyn::callmethod(site_close_2, this->gen, {});  SNK_CHECK(77);
     } SNK_END_GUARD  SNK_DROP(result, traceback, typ, value); SNK_PASS();
     return Any();
 }
 
-// L24: def inner(*args, **kwds):
+// L28: def inner(*args, **kwds):
 Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
@@ -176,17 +178,17 @@ Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     bool returning = false;
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    // L25: with GeneratorContextManager(self.func, self.args, self.kwds):
+    // L29: with GeneratorContextManager(self.func, self.args, self.kwds):
     //          return func(*args, **kwds)
     GeneratorContextManager* generatorcontextmanager_1 =
             py::init_rooted(generatorcontextmanager_obj.make(), self_->func, self_->args,
-            self_->kwds);  SNK_KEEP(generatorcontextmanager_1); SNK_CHECK(25);
-    SNK_WITH_ASKED(generatorcontextmanager_1, 25, Any) {
-        // L26: return func(*args, **kwds)
+            self_->kwds);  SNK_KEEP(generatorcontextmanager_1); SNK_CHECK(29);
+    SNK_WITH_ASKED(generatorcontextmanager_1, 29, Any) {
+        // L30: return func(*args, **kwds)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
-                SNK_KEEP(tmp_1); SNK_CHECK(26);
+                SNK_KEEP(tmp_1); SNK_CHECK(30);
         Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {func, args, tmp_1});
-                SNK_DROP(tmp_1); SNK_CHECK(26);
+                SNK_DROP(tmp_1); SNK_CHECK(30);
         result = tmp_2;  SNK_KEEP(result);
         returning = true;
     } SNK_SUPPRESSED {
@@ -205,14 +207,14 @@ Any helper_closure_0::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
-    // L80: return GeneratorContextManager(func, args, kwds)
+    // L84: return GeneratorContextManager(func, args, kwds)
     GeneratorContextManager* generatorcontextmanager_1 =
             py::init_rooted(py::make<GeneratorContextManager>(), func, args, kwds);
-            SNK_DROP(args, kwds); SNK_CHECK(80);
+            SNK_DROP(args, kwds); SNK_CHECK(84);
     return py::box(generatorcontextmanager_1);
 }
 
-// L76: def contextmanager(func):
+// L80: def contextmanager(func):
 // @contextmanager decorator.
 Any contextmanager(Any func)
 {
@@ -220,7 +222,7 @@ Any contextmanager(Any func)
 
     fn<Any(tuple_of<Any>, dict<str, Any>)> helper = helper_closure_0{func};
             SNK_ROOTS_IN(py::ctx(), func, helper, (Any) tmp_1);
-    // L82: return update_wrapper(helper, func)
+    // L86: return update_wrapper(helper, func)
 
     Any tmp_1 = py::dyn::function(fn<Any(tuple_of<Any>, dict<str, Any>)>(helper),
             []() -> const py::dyn::FuncInfo* {
@@ -232,9 +234,9 @@ Any contextmanager(Any func)
             const fn<Any(tuple_of<Any>, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
             if (py::raised()) return Any(); return f(a0_, a1_); });
-            SNK_KEEP(tmp_1); SNK_DROP(helper); SNK_CHECK(82);
+            SNK_KEEP(tmp_1); SNK_DROP(helper); SNK_CHECK(86);
     Any update_wrapper_1 = ::snk::_dyn_functools::update_wrapper(tmp_1, func, Any(), Any());
-            SNK_CHECK(82);
+            SNK_CHECK(86);
     return update_wrapper_1;
 }
 
@@ -243,7 +245,8 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(11);
+    ::snk::_dyn_coroutines::snk_h_init();  SNK_CHECK(14);
+    ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(15);
     _dyn_contextlib::snk_u_Zudyncls_RedirectStreamZd_Zusnk_which =
             py::stored_global<Any>(py::dyn::unbound());
     _dyn_contextlib::snk_u_Zudyncls_redirect_stderrZd_Zusnk_which =

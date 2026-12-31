@@ -222,13 +222,15 @@ $init: noraise; noalloc
 [../../stdlib/_dyn_builtins.py]
 _print_texts: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 102 allocates a list
 print_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate: line 110 calls _print_texts, which allocates a list (line 102)
+[../../stdlib/_dyn_coroutines.py]
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 104 makes an object of what it stores as Any, which allocates
 [../../stdlib/_dyn_class_parts.py]
 [../../stdlib/_dyn_docs.py]
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 8 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_functools.py]
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
 [../../stdlib/_dyn_contextlib.py]
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 11 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 8)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation; may allocate: line 14 calls $init, which makes an object of what it stores as Any, which allocates (line 104)
 [dynamic_stdout_assigned.py]
 capture: may raise ValueError, UnicodeEncodeError, LookupError, Exception, UnsupportedOperation, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 14 calls _now_sys_stdout, which calls _sys_stdout, which allocates a _Standard object (it escapes: passed to TextIOWrapper(), which keeps it at line 2680) (line 2680)
 Tee.__init__: noraise; noalloc

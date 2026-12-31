@@ -691,7 +691,8 @@ def unique_generator_locals(p: Program, f: Func) -> None:
     variables = [q.var for q in f.params] + sorted(collect_vars(f.body), key=lambda v: v.id)
     used = {v.cpp_name: True for v in variables}
     used[func_cpp(f)] = True
-    seen: dict[str, tuple[str, str, bool, bool]] = {}
+    # (the struct's own members)
+    seen = {n: ("", "", False, False) for n in [func_cpp(f), "next", "state", "sent", "returned", "type"]}
     for v in variables:
         key = (v.name, ty_key(p, v.ty), v.raw, v.boxed)
         first = seen.get(v.cpp_name)

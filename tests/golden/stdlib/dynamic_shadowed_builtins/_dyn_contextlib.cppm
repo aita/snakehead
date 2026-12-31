@@ -32,26 +32,26 @@ using py::Any, py::Object;
 
 export namespace snk::_dyn_contextlib {
 
-// L85: class RedirectStream:
+// L170: class RedirectStream:
 struct RedirectStream : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any _new_target{};
     Any dyn_attrs_{};
 
-    // L88: def __init__(self, new_target):
+    // L173: def __init__(self, new_target):
     void init_(Any new_target);
 
-    // L93: def __enter__(self):
+    // L178: def __enter__(self):
     SNK_SMALL Any enter_();
 
-    // L97: def __exit__(self, exctype, excinst, exctb):
+    // L182: def __exit__(self, exctype, excinst, exctb):
     SNK_SMALL void exit_(Any exctype, Any excinst, Any exctb);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L101: class redirect_stdout(RedirectStream):
+// L186: class redirect_stdout(RedirectStream):
 // Context manager for temporarily redirecting stdout to another file.
 //
 // # How to send help() to stderr

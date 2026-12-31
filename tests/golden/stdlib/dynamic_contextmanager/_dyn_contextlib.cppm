@@ -34,7 +34,7 @@ export namespace snk::_dyn_contextlib {
 
 struct GeneratorContextManager;
 
-// L24: def inner(*args, **kwds):
+// L28: def inner(*args, **kwds):
 struct inner_closure_1 {
     GeneratorContextManager* self_;
     Any func;
@@ -42,7 +42,7 @@ struct inner_closure_1 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L14: class GeneratorContextManager:
+// L18: class GeneratorContextManager:
 // Helper for @contextmanager decorator.
 struct GeneratorContextManager : Object {
     static const py::GcType gc_type;
@@ -53,16 +53,16 @@ struct GeneratorContextManager : Object {
     Any kwds{};
     Any dyn_attrs_{};
 
-    // L17: def __init__(self, func, args, kwds):
+    // L21: def __init__(self, func, args, kwds):
     SNK_SMALL void init_(Any func, Any args, Any kwds);
 
-    // L23: def __call__(self, func):
+    // L27: def __call__(self, func):
     Any snk_u_ZuZucall_Zu(Any func);
 
-    // L30: def __enter__(self):
+    // L34: def __enter__(self):
     Any enter_();
 
-    // L36: def __exit__(self, typ, value, traceback):
+    // L40: def __exit__(self, typ, value, traceback):
     Any exit_(Any typ, Any value, Any traceback);
 
     void trace_fields(py::Tracer& t) const;
@@ -71,7 +71,7 @@ struct GeneratorContextManager : Object {
 inline Any snk_u_Zudyncls_RedirectStreamZd_Zusnk_which{};
 inline Any snk_u_Zudyncls_redirect_stderrZd_Zusnk_which{};
 
-// L79: def helper(*args, **kwds):
+// L83: def helper(*args, **kwds):
 struct helper_closure_0 {
     Any func;
     Any operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
@@ -79,7 +79,7 @@ struct helper_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L76: def contextmanager(func):
+// L80: def contextmanager(func):
 // @contextmanager decorator.
 Any contextmanager(Any func);
 

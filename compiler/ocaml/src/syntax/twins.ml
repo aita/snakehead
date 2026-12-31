@@ -26,7 +26,7 @@ let names = [
                  "delitem"; "pow"; "inv"; "index"; "is_none"; "is_not_none"; "iadd"; "isub"; "imul"; "itruediv"; "ifloordiv"; "imod"; "ipow";
                  "ilshift"; "irshift"; "iand"; "ior"; "ixor"; "iconcat"; "itemgetter"; "attrgetter"; "methodcaller" ]);
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
-  ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager" ]);
+  ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager"; "asynccontextmanager"; "AsyncGeneratorContextManager"; "aclosing" ]);
   ("math", [ "prod" ]);
   ("string", [ "Template" ]);
   ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
@@ -39,12 +39,12 @@ let names = [
   ("cmath", [ "acos"; "acosh"; "asin"; "asinh"; "atan"; "atanh"; "cos"; "cosh"; "exp"; "log10"; "sin"; "sinh"; "sqrt"; "tan"; "tanh"; "phase"; "polar"; "isfinite"; "isnan"; "isinf"; "log"; "rect"; "isclose" ]);
   ("typing", [ "TypeVar" ]);
   ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType";
-             "MethodType"; "NoneType"; "EllipsisType"; "NotImplementedType"; "CoroutineType"; "ModuleType"; "UnionType"; "coroutine" ]);
+             "MethodType"; "NoneType"; "EllipsisType"; "NotImplementedType"; "CoroutineType"; "AsyncGeneratorType"; "ModuleType"; "UnionType"; "coroutine" ]);
   ("itertools", [ "accumulate"; "chain"; "count"; "cycle"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
 ]
 
 (* Those that `from m import *` does not give *)
-let hidden = [ ("contextlib", "RedirectStream"); ("contextlib", "GeneratorContextManager") ]
+let hidden = [ ("contextlib", "RedirectStream"); ("contextlib", "GeneratorContextManager"); ("contextlib", "AsyncGeneratorContextManager") ]
 
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =

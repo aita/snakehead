@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_contextlib (../../stdlib/_dyn_contextlib.py)
-imports _dyn_functools
+imports _dyn_coroutines _dyn_functools _dyn_builtins
 class GeneratorContextManager: heap
   field gen: Any
   field func: Any

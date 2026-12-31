@@ -1,4 +1,3 @@
-# error: 5:1: a local of generator count named next is not supported yet
 from collections.abc import Iterator
 
 

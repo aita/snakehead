@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_contextlib (../../stdlib/_dyn_contextlib.py)
-imports _dyn_functools
+imports _dyn_coroutines _dyn_functools _dyn_builtins
 class RedirectStream: heap
   field _new_target: Any
   def __init__(new_target: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes new_target

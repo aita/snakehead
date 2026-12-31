@@ -1594,6 +1594,13 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 144 126 elif flush:
 147 127 print(last, end="", flush=True)
 151 129 print(last, end="")
+file _dyn_coroutines.cppm ../../stdlib/_dyn_coroutines.py
+file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
+28 0 
+37 104 __slots__ = ("value",)
+41 275 _none = object()
+44 285 def anext(it, default=_none):
+50 0 
 file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
 file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
 file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
@@ -1614,11 +1621,12 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 69 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-33 11 from _dyn_functools import update_wrapper
-38 0 
-42 86 _snk_which = 1
-45 118 _snk_which = 2
-51 11 from _dyn_functools import update_wrapper
+35 14 from _dyn_coroutines import awaited, coroutine
+40 15 from _dyn_functools import update_wrapper
+41 0 
+45 171 _snk_which = 1
+48 203 _snk_which = 2
+54 14 from _dyn_coroutines import awaited, coroutine
 file dynamic_stdout_assigned.cppm dynamic_stdout_assigned.py
 28 33 class Tee:
 57 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])
