@@ -219,3 +219,31 @@ Compiling takes about 10% longer than before these (0.31 s for `Havlak`'s 102 pi
 **Tested**: `test.py makes` is new: objects of many sizes, lists of all kinds, function values, kept and dropped while the collector works. It and the six before it in 146 ways each; 360 random programs, 1 too slow and 2 that do not compile; the repository's 1,713 programs (61,184 pieces of code in 1,245 of them) and `tests/vm_jit_test.py` with it and without. In a run before, one program differed: it prints a set of strs, and does so without any JIT as well. Not tested: what section 9 says is not.
 
 **What is left**: the figures are in [mir-bench.md](mir-bench.md), section 10. `Havlak` spends about 40% of its time in the collector, whose pace is looked at on `claude/05-gc-speed`: with `SNAKEHEAD_GC_PACE=8` it takes 445 ms where it takes 612. Each step of the collector still leaves all units that are under way, some 160,000 times in one round of `Havlak`; what that costs was not measured.
+
+## 14. What stopped other programs (2026-12-31, last)
+
+`are-we-fast-yet` alone had shown what to do until then. The reasons that the compiler gives, counted over a quarter of the repository's programs and `pyperformance`'s, showed other things:
+
+- **A native that may run code of the program is called by the VM** (`mir_outside`), and the code goes on behind it: dicts, sets, sorting, `min` and `max`, what is true. One such call had given up the loop. Natives that run none, but had no effects written in `natives.sig`, are called as the others are (`no_code`, `may_call`). What looks at the frames, or collects, is still refused (`exc.`, `sys:`, `vm.` and others).
+- **The other operations of `Any`s** (`in`, slices, `str`, `**`, ..) go the same way (`OF_VM`).
+- Large constants, the first item appended to an empty list, a variable declared for a class below that of what it is given, the default of an argument left out.
+- `allocate()` divides no more where the size is not known when it is compiled (`gc.hpp`, `cell_index()`). Nothing was gained by it that can be told from the noise.
+
+`pyperformance`, the fastest iteration of two runs, ms:
+
+| | section 13 | now | PyPy | PyPy / now |
+|---|---:|---:|---:|---:|
+| richards | 2.82 | 1.32 | 1.27 | 0.96 |
+| nqueens | 35.9 | 35.7 | 31.4 | 0.88 |
+| fannkuch | 131 | 113 | 64 | 0.57 |
+| nbody | 5.85 | 5.91 | 6.77 | 1.15 |
+| chaos | 6.72 | 6.86 | 6.66 | 0.97 |
+| deltablue | 0.48 | 0.40 | 0.36 | 0.90 |
+
+**So here MIR's JIT is level with PyPy at best, and not twice as fast**: these six are what to look at next, more than `are-we-fast-yet`. `Storage` with hints takes 48 ms (58).
+
+**An error found by the tests**: `x == n`, an `Any` beside a number, read the number as an object's address. It was there before, behind an instruction that stopped such code.
+
+**Tested**: as section 13, on this code: eight programs in 146 ways each, 240 random ones (3 too slow, 1 that does not compile), the repository's 1,713 (68,485 pieces of code in 1,257 of them; `dyn_typed_sets.py` differs, which prints a set of strs), `tests/vm_jit_test.py` with it and without, `tests/vm_test.py`, the collector's 141.
+
+**What stops loops now**, in those programs: generators (`RESUME`, the most by far), more than 62 registers, `YIELD`, `LGETV`, `print`. In `fannkuch` the time is in slices, `pop` and `insert` of the runtime's.

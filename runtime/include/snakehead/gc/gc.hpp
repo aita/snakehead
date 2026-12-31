@@ -983,7 +983,12 @@ inline constinit thread_local std::uint64_t allocations = 0;
         return detail::allocate_slow(heap, bytes, out);
     }
     detail::PageHeader *pg = detail::page_of(p);
-    const std::size_t i = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header) / cell;
+    const auto offset = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header);
+#if defined(__GNUC__) || defined(__clang__)   /* (a size that is not known here: no division) */
+    const std::size_t i = __builtin_constant_p(cell) ? offset / cell : detail::cell_index(pg, offset);
+#else
+    const std::size_t i = offset / cell;
+#endif
     pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
     if (s.sweeping) [[unlikely]]
         detail::taken_while_sweeping(heap, pg, i);

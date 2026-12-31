@@ -372,6 +372,34 @@ void mir_free()
 }
 constexpr int mir_deep = 16;   // how often the VM may run for a unit within itself: each takes native stack
 
+// The function without the types of its registers, for a frame whose registers are not written: the collector takes what it finds there for
+// what it may be. Kept, as making one takes longer than most of what it is wanted for
+const Func* mir_bare(const Func* f)
+{
+    static std::unordered_map<const Func*, std::unique_ptr<Func>> made;
+    static const Func *last = nullptr, *bare = nullptr;
+    if (f == last && bare->code == f->code)
+        return bare;
+    std::unique_ptr<Func>& p = made[f];
+    if (p == nullptr || p->code != f->code) {
+        p = std::make_unique<Func>();
+        Func& top = *p;
+        top.name = f->name;
+        top.shown = f->shown;
+        top.qualname = f->qualname;
+        top.file = f->file;
+        top.nregs = f->nregs;
+        top.code = f->code;
+        top.ncode = f->ncode;
+        top.lines = f->lines;
+        top.image = f->image;
+        top.tb = f->tb;
+    }
+    last = f;
+    bare = p.get();
+    return bare;
+}
+
 // A call that a unit asks the VM to make, for a function without one: 0, with the result in its register; 1 if it raised; 2, with nothing
 // done, if the unit had better be left. `frame`: where the function's frame would be, had each unit under way written its own
 extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func* f, Frame* frame, MirLoop* loop, const Func* to)
@@ -397,20 +425,10 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
     const bool native = (ins & 0xff) == CALLN || (ins & 0xff) == TRUTH;
     if (native || (ins & 0xff) == DYN || (ins & 0xff) == QDYN || (ins & 0xff) == DYN2) {
         // (the arguments are copied behind the top frame's registers: behind this function's)
-        Func top;
-        top.name = f->name;
-        top.shown = f->shown;
-        top.qualname = f->qualname;
-        top.file = f->file;
-        top.nregs = f->nregs;
-        top.code = f->code;
-        top.ncode = f->ncode;
-        top.lines = f->lines;
-        top.image = f->image;
-        top.tb = f->tb;
+        const Func* const top = mir_bare(f);
         if (R + f->nregs > regs_used)
             regs_used = R + f->nregs;
-        frames[nframes++] = Frame{&top, ip + 2, R, 0, M_NEXT, nullptr};
+        frames[nframes++] = Frame{top, ip + 2, R, 0, M_NEXT, nullptr};
         if (native) {   // (which puts its result there itself)
             if (((ins & 0xff) == CALLN ? h_calln(R, ins, im, ip, nullptr) : h_more(R, ins, im, ip, nullptr)) == 0)
                 v = R[a];
@@ -522,6 +540,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     }
     case 7: return function_value(im->funcrefs[n]);
     case 8: return reinterpret_cast<const void*>(std::uint64_t{tref_of(im, n)} << 32);
+    case 10: return box_type(&snakehead::dyn::omitted).p;   // (one object, kept)
     case 9: init_tuple_class(); return &tuple_class.gctype;
     default: break;
     }

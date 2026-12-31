@@ -359,3 +359,4 @@ The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), se
 - **Behind PyPy without hints: `Havlak` alone** (0.77). `Mandelbrot` (1.06), `Bounce` (1.09) and `Richards` (1.12) are level with it, by the rule of section 5. **Behind LuaJIT**: `Permute` (0.39).
 - Two VMs by turns, on this machine, the one of section 9 and this: `Storage` 69 and 35 ms, `Richards` 74 and 54, `Bounce` 65 and 46, `Havlak` 736 and 612, `Permute` 27 and 24, `NBody` 27 and 24.
 - **With hints `Storage`, `CD` and `Havlak` are slower than without**: `Storage` 60 ms and 35. Why was not looked at.
+- **After mir-functions.md, section 14**: one run by turns with PyPy gives the mean 2.26, the same within the noise. `pyperformance`'s six are there: 0.57 to 1.15 of PyPy.

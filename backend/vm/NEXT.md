@@ -7,9 +7,9 @@ to come with the optimiser, not built).
 **Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
 dicts, natives). **Next**, by what stops loops now:
 
-- **Functions as units** and new objects in the code: built (`docs/design/mir-functions.md`, 9 to 13). Next: loops that are left for one dynamic operation the code does not have
-  (`by_any`: `in`, `len`, `str` of an `Any`, slices), which gives up the whole loop; a bound method called as a value (`Vector.for_each` with `x.append`); `[x] * n` of an unknown n;
-  the steps of the collector, for which all units are left. Then `Permute`, which LuaJIT has at half the time, and `Mandelbrot`, level with PyPy.
+- **Functions as units**, new objects in the code, natives and operations that the VM runs for it: built (`docs/design/mir-functions.md`, 9 to 14). Next: **generators** (`for x in gen()`, the
+  first reason for which loops are refused), `fannkuch` (slices, `insert`, `pop` in the code or shorter), a bound method called as a value, `[x] * n` of an unknown n, the steps of the
+  collector, for which all units are left. `pyperformance` is where it is behind PyPy; of `are-we-fast-yet` only `Havlak` (the collector, `claude/05-gc-speed`), and `Permute` behind LuaJIT.
 - `why,stats` says what the VM did for the code and how often: look there first.
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'

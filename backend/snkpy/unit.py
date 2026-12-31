@@ -74,8 +74,9 @@ CONSTANT = 1 << 20  # and up: those of its constants
 FUNCTION = 1 << 40  # and up: its functions' records, and
 MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
 # a class's type, the free cells for its objects, a list's type by its kind, that of a list's items' block, the free cells of a size; type.ref(n)
-# and that as an Any; a function as a value; what a tuple of a type has behind its number of fields, and a tuple's type
-MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE = range(10)
+# and that as an Any; a function as a value; what a tuple of a type has behind its number of fields, and a tuple's type;
+# the default that says that an argument was left out
+MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE, OMITTED = range(11)
 CELL = 1 << 43  # and up: by pc, the types that an UNBOX met
 UNIT = 1 << 42  # ... the place that says where a function's own unit is
 WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
@@ -386,7 +387,7 @@ class Unit(Front):
         what = self.f.code[pc + 1] & 255
         if op == DYN and what == D_BUILTIN and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "unbound":
             return K_ANY
-        first, second = self.get(b), self.get(c if op == DYN2 else b + 1) if op == DYN2 or c > 1 else K_NONE
+        first, second = self.get(b) if op == DYN2 or c else K_NONE, self.get(c if op == DYN2 else b + 1) if op == DYN2 or c > 1 else K_NONE
         if first not in [K_ANY, K_STR, K_NONE] and self.k.mir[first] != self.k.ref and first <= K_FLOAT and second <= K_FLOAT:
             return UNSET
         if op == DYN and what == D_BUILTIN:
@@ -461,6 +462,9 @@ class Unit(Front):
             if name == "unbound":
                 self.env[a] = m.number(T_I64, UNBOUND)
                 return
+            if name == "omitted" and c == 0:
+                self.env[a] = self.core("word of", [self.need(OMITTED, 0)])
+                return
             if name == "exact" and gives <= K_INT:
                 self.env[a] = self.have(b)
                 return
@@ -490,7 +494,7 @@ class Unit(Front):
         exact = -1  # the way with a number as the field has it
         types = [] if gives == K_NONE else [self.passed(gives)]
         self.fails()  # (with what the registers hold before)
-        x = self.as_word(b) if self.get(b) > K_BOOL else -1
+        x = self.as_word(b) if (op != DYN or c) and self.get(b) > K_BOOL else -1
         if op == DYNTO and gives == K_BOOL:
             left, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, -2)]), m.number(T_I64, 6)]), -1, no, -1, no)
             slow.append(left)
@@ -1424,6 +1428,17 @@ class Unit(Front):
         slow: list[int] = []
         if name == "free_var" and t in [K_SMALL, K_BOOL]:  # (a variable that is set)
             far, on = m.branch(self.core("not", [self.have(a), m.number(T_I8, 0)]) if t == K_BOOL else self.core("none of", [self.have(a), m.number(T_I64, 0)]), -1, no, -1, no)
+        elif name == "len_result" and t <= K_INT:  # (a small one that is not negative)
+            x = self.have(a)
+            far, on = m.branch(self.core("is set", [self.core("and", [x, m.number(T_I64, 1 - (1 << 63))]), m.number(T_I64, 0)]), -1, no, -1, no)
+            m.enter([on], no, 0)
+            done = [m.go(-1, [x])]
+            m.enter([far], no, 0)
+            self.do(pc)
+            self.dirty |= 1 << a
+            done.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])]))
+            self.env[a] = m.enter([e for e in done if e >= 0], [T_I64], 1)[0]
+            return True
         elif name == "list.own" and self.type_of(a)[0] == im.LIST and self.type_of(a)[2] in [0, 1, 2, 4]:  # (no copy, by its type)
             kind = self.core("word of", [self.need(MADE_LIST, self.type_of(a)[2])])
             far, on = m.branch(self.core("is set", [self.core("load word", [self.read(a, self.k.ref)]), kind]), -1, no, -1, no)
@@ -1431,9 +1446,9 @@ class Unit(Front):
             return False
         slow.append(far)
         m.enter([on] if on >= 0 else no, no, 0)
-        done = [m.go(-1, no)]
-        self.by_vm_else(pc, slow, done)
-        m.enter([e for e in done if e >= 0], no, 0)
+        ways = [m.go(-1, no)]
+        self.by_vm_else(pc, slow, ways)
+        m.enter([e for e in ways if e >= 0], no, 0)
         return True
 
     def type_as_any(self, r: int) -> int:
