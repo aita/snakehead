@@ -19,20 +19,22 @@ down: noraise; may allocate: line 88 calls a function value, which may do anythi
 texts: noraise; may allocate: line 93 allocates a list
 fails: may raise IndexError, ZeroDivisionError; may allocate: line 100 calls a function value, which may do anything
 reciprocal: may raise ZeroDivisionError; noalloc
-main: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 108 calls Holder.__init__, which allocates a Items object (it escapes: stored in a field at line 25) (line 25)
-$init: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 145 calls main, which allocates a list (line 112)
-$start: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 145 calls $init, which calls main, which allocates a list (line 112)
+make: noraise; may allocate: line 108 calls a function value, which may do anything
+main: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 112 calls Holder.__init__, which allocates a Items object (it escapes: stored in a field at line 25) (line 25)
+$init: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 149 calls main, which allocates a list (line 116)
+$start: may raise MemoryError, OverflowError, TypeError, IndexError, ZeroDivisionError; may allocate: line 149 calls $init, which calls main, which allocates a list (line 116)
 lambda (line 83): may raise IndexError, ZeroDivisionError; may allocate: line 83 calls a function value, which may do anything
-lambda (line 113): noraise; may allocate: line 113 appends to a list, which can allocate
-lambda (line 113): noraise; may allocate: line 113 makes a function value, which allocates
-lambda (line 117): noraise; noalloc
-lambda (line 121): noraise; may allocate: line 121 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
-lambda (line 122): noraise; may allocate: line 122 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
-lambda (line 124): noraise; noalloc
-lambda (line 129): may raise MemoryError, OverflowError; may allocate: line 129 allocates a str
-lambda (line 130): noraise; noalloc
-lambda (line 132): noraise; may allocate: line 132 allocates a str
-lambda (line 133): noraise; may allocate: line 133 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
-lambda (line 140): may raise IndexError; may allocate: line 140 allocates a list
+lambda (line 117): noraise; may allocate: line 117 appends to a list, which can allocate
+lambda (line 117): noraise; may allocate: line 117 makes a function value, which allocates
+lambda (line 121): noraise; noalloc
+lambda (line 125): noraise; may allocate: line 125 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 126): noraise; may allocate: line 126 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 128): noraise; noalloc
+lambda (line 133): may raise MemoryError, OverflowError; may allocate: line 133 allocates a str
+lambda (line 134): noraise; noalloc
+lambda (line 136): noraise; may allocate: line 136 allocates a str
+lambda (line 137): noraise; may allocate: line 137 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 138): noraise; noalloc
+lambda (line 144): may raise IndexError; may allocate: line 144 allocates a list
 lambda (line 33): noraise; noalloc
 add (line 41): noraise; may allocate: line 43 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates

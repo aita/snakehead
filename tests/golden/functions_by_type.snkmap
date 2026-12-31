@@ -21,16 +21,17 @@ f 73 82 13 some
 118 23 class Holder:
 144 50 class Louder(Holder):
 173 83 return lambda x: f(x) + 1
-196 113 h.each(seen.append)
-211 117 h.keep(lambda x: print("kept", x))
-218 121 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
-226 122 print(pick(True, double, away), pick(False, double, lambda x: -x))
-233 124 down(lambda n: print("at", n), 3)
-240 129 names.each(lambda s: joined.append(s + "!" * len(joined)))
-248 130 print(joined, names.some(lambda s: s > "a"))
-255 132 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
-263 133 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
-270 140 print(fails(lambda x: [1][x + 5]))
+199 117 h.each(seen.append)
+214 121 h.keep(lambda x: print("kept", x))
+221 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
+229 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
+236 128 down(lambda n: print("at", n), 3)
+243 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
+251 134 print(joined, names.some(lambda s: s > "a"))
+258 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
+266 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
+273 138 print([twice(f, -3) for f in fs], make(lambda: big))
+281 144 print(fails(lambda x: [1][x + 5]))
 file functions_by_type.impl.cpp functions_by_type.py
 25 24 def __init__(self) -> None:
 30 25 self.items: Items[int] = Items()
@@ -99,60 +100,64 @@ f 225 231 99 fails
 234 103 def reciprocal(x: int) -> int:
 239 104 return 100 // x
 f 235 242 103 reciprocal
-244 113 h.each(seen.append)
-f 250 254 113 <lambda>
-256 117 h.keep(lambda x: print("kept", x))
-f 257 261 117 <lambda>
-263 121 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
-268 122 print(pick(True, double, away), pick(False, double, lambda x: -x))
-273 124 down(lambda n: print("at", n), 3)
-f 274 278 124 <lambda>
-280 129 names.each(lambda s: joined.append(s + "!" * len(joined)))
-f 281 287 129 <lambda>
-289 130 print(joined, names.some(lambda s: s > "a"))
-294 132 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
-f 295 302 132 <lambda>
-304 133 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
-309 140 print(fails(lambda x: [1][x + 5]))
-f 310 317 140 <lambda>
-320 107 def main() -> None:
-335 108 h = Holder()
-336 109 for i in range(5):
-339 110 h.items.add(i)
-343 111 print(h.has(3), h.has(9), h.total(), Louder().total())
-349 112 seen: list[int] = []
-351 113 h.each(seen.append)
-353 114 other = Holder()
-354 115 h.each(other.items.add)
-355 116 print(seen, other.items.xs)
-356 117 h.keep(lambda x: print("kept", x))
-357 118 if h.kept is not None:
-359 119 h.kept(1)
-363 120 big = 10**30
-370 121 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
-380 122 print(pick(True, double, away), pick(False, double, lambda x: -x))
-387 123 print(changed(away, -5), changed(away, 7), defaulted(4), defaulted(4, away))
-395 124 down(lambda n: print("at", n), 3)
-396 125 names = Items[str]()
-397 126 names.add("a")
-398 127 names.add("b")
-399 128 joined: list[str] = []
-400 129 names.each(lambda s: joined.append(s + "!" * len(joined)))
-402 130 print(joined, names.some(lambda s: s > "a"))
-404 131 prefix = "p" * 3
-406 132 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
-410 133 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
-415 134 print([twice(f, -3) for f in fs])
-422 135 try:
-424 136 print(fails(reciprocal))
-l 423 426
-428 138 print(e)
-l 427 430
-431 139 try:
-433 140 print(fails(lambda x: [1][x + 5]))
-l 432 435
-437 142 print(e)
-l 436 439
-f 321 440 107 main
-443 145 main()
-f 444 448 1 <module>
+245 107 def make(f: Callable[[], int]) -> int:
+249 108 return f() + 1
+f 246 250 107 make
+252 117 h.each(seen.append)
+f 258 262 117 <lambda>
+264 121 h.keep(lambda x: print("kept", x))
+f 265 269 121 <lambda>
+271 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
+276 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
+281 128 down(lambda n: print("at", n), 3)
+f 282 286 128 <lambda>
+288 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
+f 289 295 133 <lambda>
+297 134 print(joined, names.some(lambda s: s > "a"))
+302 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
+f 303 310 136 <lambda>
+312 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
+317 138 print([twice(f, -3) for f in fs], make(lambda: big))
+322 144 print(fails(lambda x: [1][x + 5]))
+f 323 330 144 <lambda>
+333 111 def main() -> None:
+348 112 h = Holder()
+349 113 for i in range(5):
+352 114 h.items.add(i)
+356 115 print(h.has(3), h.has(9), h.total(), Louder().total())
+362 116 seen: list[int] = []
+364 117 h.each(seen.append)
+366 118 other = Holder()
+367 119 h.each(other.items.add)
+368 120 print(seen, other.items.xs)
+369 121 h.keep(lambda x: print("kept", x))
+370 122 if h.kept is not None:
+372 123 h.kept(1)
+376 124 big = 10**30
+383 125 print(twice(double, big), twice(lambda x: x + big, 1), twice(h.last, 5), twice(inside(double), 4))
+393 126 print(pick(True, double, away), pick(False, double, lambda x: -x))
+400 127 print(changed(away, -5), changed(away, 7), defaulted(4), defaulted(4, away))
+408 128 down(lambda n: print("at", n), 3)
+409 129 names = Items[str]()
+410 130 names.add("a")
+411 131 names.add("b")
+412 132 joined: list[str] = []
+413 133 names.each(lambda s: joined.append(s + "!" * len(joined)))
+415 134 print(joined, names.some(lambda s: s > "a"))
+417 135 prefix = "p" * 3
+419 136 print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
+423 137 fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
+428 138 print([twice(f, -3) for f in fs], make(lambda: big))
+436 139 try:
+438 140 print(fails(reciprocal))
+l 437 440
+442 142 print(e)
+l 441 444
+445 143 try:
+447 144 print(fails(lambda x: [1][x + 5]))
+l 446 449
+451 146 print(e)
+l 450 453
+f 334 454 111 main
+457 149 main()
+f 458 462 1 <module>

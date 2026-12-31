@@ -104,6 +104,10 @@ def reciprocal(x: int) -> int:
     return 100 // x
 
 
+def make(f: Callable[[], int]) -> int:
+    return f() + 1
+
+
 def main() -> None:
     h = Holder()
     for i in range(5):
@@ -131,7 +135,7 @@ def main() -> None:
     prefix = "p" * 3
     print(texts(lambda s, xs: prefix + s + str(sum(xs)), 4))
     fs: list[Callable[[int], int]] = [double, away, lambda x: x - 1]
-    print([twice(f, -3) for f in fs])
+    print([twice(f, -3) for f in fs], make(lambda: big))
     try:
         print(fails(reciprocal))
     except ZeroDivisionError as e:

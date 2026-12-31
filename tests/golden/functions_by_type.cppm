@@ -101,14 +101,14 @@ template <class T> const py::Descriptor Items<T>::descriptor{"Items", nullptr, &
 struct Holder;
 
 // L33: lambda x:
-struct lambda_closure_12 {
+struct lambda_closure_13 {
     Int n;
     bool operator()(Int x);
     void trace_fields(py::Tracer& t) const;
 };
 
 // L41: def add(x: int) -> None:
-struct add_closure_13 {
+struct add_closure_14 {
     py::Cell<Int>* n;
     void operator()(Int x);
     void trace_fields(py::Tracer& t) const;
@@ -192,7 +192,10 @@ SNK_SMALL Int fails(fn<Int(Int)> f);
 // L103: def reciprocal(x: int) -> int:
 SNK_SMALL Int reciprocal(Int x);
 
-// L113: een.append
+// L107: def make(f: Callable[[], int]) -> int:
+SNK_SMALL Int make(fn<Int()> f);
+
+// L117: een.append
 struct lambda_closure_1 {
     list<Int> snk_u_ZuZusnakehead_self;
     void operator()(Int snk_u_ZuZusnakehead_a0);
@@ -200,21 +203,21 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L113: seen.append
+// L117: seen.append
 struct lambda_closure_2 {
     fn<void(Int)> operator()(list<Int> snk_u_ZuZusnakehead_self);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L117: lambda x:
+// L121: lambda x:
 struct lambda_closure_3 {
     void operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L121: lambda x:
+// L125: lambda x:
 struct lambda_closure_4 {
     Int big;
     Int operator()(Int x);
@@ -222,21 +225,21 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L122: lambda x:
+// L126: lambda x:
 struct lambda_closure_5 {
     Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L124: lambda n:
+// L128: lambda n:
 struct lambda_closure_6 {
     void operator()(Int n);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L129: lambda s:
+// L133: lambda s:
 struct lambda_closure_7 {
     list<str> joined;
     void operator()(str s);
@@ -244,14 +247,14 @@ struct lambda_closure_7 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L130: lambda s:
+// L134: lambda s:
 struct lambda_closure_8 {
     bool operator()(str s);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L132: lambda s, xs:
+// L136: lambda s, xs:
 struct lambda_closure_9 {
     str prefix;
     str operator()(str s, list<Int> xs);
@@ -259,21 +262,29 @@ struct lambda_closure_9 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L133: lambda x:
+// L137: lambda x:
 struct lambda_closure_10 {
     Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L140: lambda x:
+// L138: lambda:
 struct lambda_closure_11 {
+    Int big;
+    Int operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L144: lambda x:
+struct lambda_closure_12 {
     Int operator()(Int x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L107: def main() -> None:
+// L111: def main() -> None:
 void main();
 
 // functions_by_type.py's top, which the initialisation runs.
@@ -283,7 +294,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L145: main()
+// L149: main()
 void snk_h_start();
 
 }  // namespace snk::functions_by_type
