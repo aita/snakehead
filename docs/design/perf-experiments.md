@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: measured** (2026-12-31, commit 79397b74e). A measure that commits can be compared by is built
-(`bench/instructions.py`). Of four ideas tried by hand with it, one is worth building: inlining in the compiler.
+(`bench/instructions.py`). Of four ideas tried by hand with it, one is worth building: inlining in the compiler. The last two sections are the distance to C++ with hints, and a region for Havlak.
 
 The programs edited for this page are not kept. The compiler was not changed.
 
@@ -14,7 +14,7 @@ The programs edited for this page are not kept. The compiler was not changed.
 | Inline small methods in the compiler, before its analyses | typed: Towers -25%, Queens -20%, Permute -7%; without hints -15%, -16%, -7% | **build it**, callees that call nothing first |
 | A list held inside its owner (Havlak's `Vector`) | about -5% | not for this |
 | A container class copied for each type of its elements (DeltaBlue's `Vector`) | -2% | not in this form: the callbacks are first |
-| The native stack scanned conservatively, no shadow stack | -8.3%, the mean of the 14 programs without hints | not now: under the 10% set beforehand |
+| The native stack scanned conservatively, no shadow stack | -8.3%, the mean of the 14 programs without hints | dropped: under the 10% set beforehand, and the collector stays exact (decided 2026-12-31) |
 
 ## The measure
 
@@ -132,5 +132,72 @@ collections, so what tracing the frames costs is not counted, nor what a scan of
 | **geometric mean of the 14** | **-8.9%** | **-8.3%** |
 
 The rule set beforehand was to drop it under 10%. It would also cost a second way for WebAssembly, whose stack cannot be scanned.
-Five programs are over 10%, and part of that can go without it: inlining removes frames, and so do
-types in place of `Any`. If those two leave the five where they are, this is worth asking again.
+Five programs are over 10%, and part of that can go with exact roots: inlining removes frames, and so do types in place of `Any`.
+
+## Against C++, with hints
+
+The goal for programs with hints is 1.2 to 1.5 times C++ (decided 2026-12-31), without a change to the programs. `--cpp` counts the
+suite's own C++ (clang -O3 -flto, no `-march`), whose ints have 32 bits and whose arrays, reached by `at()`, are tested too.
+Time is the fastest of nine runs in turns.
+
+| | time | instructions | collector | ints | bounds | exception | depth | frames | polls | left |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Permute | **4.6x** | 6.0x | 0 | 3.60 | 0.48 | 0.16 | 0.25 | 0 | -0.09 | 1.61 |
+| Havlak | **2.7x** | 2.2x | 0.91 | 0.18 | 0.03 | 0.02 | 0.09 | 0.12 | 0.02 | 0.84 |
+| Queens | **2.5x** | 2.5x | 0 | 0.73 | 0.55 | 0.26 | 0.07 | 0 | -0.14 | 1.07 |
+| CD | **2.3x** | 3.6x | 0.81 | 0.09 | 0 | 0.10 | 0.25 | 0.11 | 0.02 | 2.22 |
+| Towers | **2.1x** | 3.9x | 0 | 1.00 | 0.20 | 0.15 | 0.82 | 0 | 0.07 | 1.63 |
+| Sieve | **1.7x** | 2.4x | 0 | 0.71 | 0.81 | 0 | 0 | 0 | 0.26 | 0.66 |
+| List | **1.55x** | 1.7x | 0 | 0.34 | 0 | 0.07 | 0.18 | 0 | 0.16 | 0.91 |
+| Richards | 1.3x | 1.6x | 0 | 0.14 | 0.02 | 0.06 | 0.25 | 0.15 | 0.09 | 0.86 |
+| NBody | 1.25x | 1.6x | 0 | 0.15 | 0 | 0.07 | 0.02 | 0.03 | 0.06 | 1.28 |
+| Storage | 1.2x | 2.1x | 0.83 | 0.15 | 0.01 | 0.01 | 0.04 | 0.11 | 0.02 | 0.97 |
+| Bounce | 1.0x | 1.3x | 0 | -0.09 | 0 | 0 | 0 | 0 | 0.12 | 1.24 |
+| Mandelbrot | 1.0x | 1.25x | 0 | 0.09 | 0 | 0 | 0 | 0 | 0.17 | 1.00 |
+
+The columns after the instructions say how much of that ratio goes as each mechanism is taken out after those on its left, so
+they add up, and another order would give other shares: a frame that only keeps an int is counted under ints. "Left" is what
+no switch takes away: allocation, indirections and the shape of the code.
+
+With every switch at once the time is 0.8 to 1.25 times C++ for Sieve, Richards, List, Mandelbrot, Towers, NBody, Queens and Bounce, so
+nothing else stands between them and the goal. Permute stays at 2.7x (2.25x with 64-bit ints alone), and CD and Havlak are below.
+
+**Fixed-width hints** (`i32` for counters, parameters and elements), as a user could write them, with no change of the compiler:
+
+| | instructions | time |
+|---|---:|---:|
+| Permute | 6.0x to 2.4x | 4.6x to 2.3x |
+| Queens | 2.5x to 1.9x | 2.5x to 1.7x |
+| Towers | 3.9x to 2.9x | 2.1x, no change |
+| Sieve | 2.4x to 2.2x | 1.7x, no change |
+| List | 1.7x to 1.3x | 1.55x, no change |
+
+So hints alone bring none of the five under 1.5x in time.
+
+What stands for Python's meaning: an int that grows past a word, an index error, `RecursionError` at its depth, Ctrl-C in a
+loop. Each can go where it is proved not to matter, and none of these programs needs it. No program was shown to be out of reach for
+the sake of CPython's results.
+
+## Havlak: storage given back as a whole
+
+`_find_loops` makes a `_HavlakLoopFinder`, whose objects are useless when it returns. Counted under CPython in the run above:
+
+- 85% of the objects the program makes are made in `find_loops`: nodes, sets, vectors, their lists and dictionary entries.
+- About 9 of 10 of those die with the finder. The others, the loops found, go into the graph that outlives it.
+
+**The bound.** Without collections, instructions go down 42%, from 2.2 to 1.3 times C++. Processor time outside the kernel goes from 17.3 to
+13.8 ms, 20% (C++: 7.0). The build without collections pays 7.7 ms more in the kernel for fresh pages, which a region
+that is used again would not. So a region alone brings Havlak from about 2.5 to about 2.0 times C++ at the
+best, and to 1.1 with every other mechanism out too.
+
+**Whether a compiler can see it.** Not with the escape analysis there is: `check --escapes` finds the frame for one `Vector`
+(`node_list`) and calls the finder and everything it holds escaping, as each is stored in a field or passed to a method that keeps it. It would need:
+
+1. An analysis that follows who holds an object, over calls and closures, and shows that nothing that outlives `_find_loops` refers to the finder.
+2. The same class told apart by its owner. `Vector` and its lists are made at the same lines for a set of the finder, which
+   dies, and for a loop's `IdentitySet`, which stays. By the line alone about 3 of 10 objects could go to a region
+   (nodes, sets, dictionary entries, `back_preds`). The rest need the region handed to constructors, or copies of the classes.
+3. A region the exact collector reads as roots while it lives, as its objects refer to the heap.
+
+This is a large change for one program of the twelve, and its safety rests on the analysis. Not before inlining and the
+ints. CD and Storage have the same share of collection and were not looked at for this.

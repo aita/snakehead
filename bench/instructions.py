@@ -30,6 +30,11 @@ the script.
     no-raised   no test for a pending exception after a call
     no-bounds   a list's index is not tested, and a negative one not counted from the end
     int-native  --int native: ints of 64 bits that wrap
+    all         all of them at once: what is left to C++ is no single test's
+
+--cpp counts the suite's own C++ programs too (clang++ -O3 -flto, its files as they are but Havlak's one number) and says how many
+times their instructions each program takes. Their ints have 32 bits, and std::array and std::vector test an index
+where the suite writes at().
 
 Needs dune, clang 18, lld, valgrind and, once, the network (bench/fetch.py). Linux.
 """
@@ -64,6 +69,7 @@ AWFY = {
 }
 # Havlak looks for the loops of its graph 50 times more: once more gives the same result.
 HAVLAK = ("main(inner_iterations, 50, ", "main(inner_iterations, 1, ")
+HAVLAK_CPP = ("inner_iterations, 50, 10", "inner_iterations, 1, 10")
 LANGS = "tools/bench_drafts/langs/snakehead"
 BENCH = {
     "fib": ("bench/dynamic/fib.py", ["12"], ["19"]), "loop": ("bench/dynamic/loop.py", ["2000"], ["52000"]),
@@ -98,6 +104,8 @@ EDITS: dict[str, list[tuple[str, str, str]]] = {
                    "bool placed(std::int64_t at, [[maybe_unused]] std::int64_t n, std::int64_t& i)\n{\n    i = at;\n    if (true)\n        return true;\n")],
     "int-native": [],
 }
+EDITS["all"] = [e for s in ("no-frames", "no-depth", "no-raised", "no-bounds") for e in EDITS[s]]
+NATIVE = ("int-native", "all")
 
 
 class Failed(Exception):
@@ -150,6 +158,20 @@ def source(way: str, name: str) -> Path:
     return main
 
 
+def cpp() -> Path:
+    """The suite's C++ harness."""
+    copy, exe = OUT / "source" / "cpp", OUT / "programs" / "cpp" / "harness"
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(awfy.python_files().parent / "C++" / "src", copy)
+    text = (copy / "havlak.h").read_text(encoding="utf-8")
+    if text.count(HAVLAK_CPP[0]) != 1:
+        sys.exit("havlak.h is not as this script expects it")
+    (copy / "havlak.h").write_text(text.replace(*HAVLAK_CPP), encoding="utf-8")
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    output(["clang++", "-O3", "-flto", "-ffp-contract=off", "-std=c++17", *map(str, sorted(copy.rglob("*.cpp"))), "-o", str(exe)])
+    return exe
+
+
 def count(command: list[str], out: Path) -> list[int]:
     """What callgrind counted of one run: EVENTS."""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -165,6 +187,7 @@ def main() -> int:
     ap.add_argument("--only", nargs="+", default=[], metavar="NAME", choices=[*AWFY, *BENCH])
     ap.add_argument("--ways", nargs="+", default=["dynamic", "typed", "bench"], choices=["dynamic", "typed", "bench"])
     ap.add_argument("--switch", nargs="+", default=[], metavar="NAME", choices=list(EDITS))
+    ap.add_argument("--cpp", action="store_true", help="also the suite's C++ programs, and how many times their instructions each takes")
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout whose compiler and runtime are measured (default: this one)")
     ap.add_argument("--json", type=Path, help="also write the figures here")
     ap.add_argument("--against", type=Path, help="figures of --json to compare with")
@@ -182,20 +205,27 @@ def main() -> int:
     tree = a.tree.resolve()
     compiler = fetch.Snakehead(tree, "Snakehead").exe
     runtimes = {s: runtime(tree, s) for s in a.switch}
-    forms = ["", *a.switch, *(["edited"] if a.edited else []), *(["again"] if a.twice else [])]
+    forms = ["", *a.switch, *(["edited"] if a.edited else []), *(["again"] if a.twice else []), *(["C++"] if a.cpp else [])]
+    harness = cpp() if a.cpp else None
     got: dict[tuple[str, str, str], list[int]] = {}
     failed: dict[tuple[str, str, str], str] = {}
 
+    def build(main: Path, form: str, out: Path) -> str:
+        output([str(compiler), "build", str(main), *(["--int", "native"] if form in NATIVE else []), "--runtime",
+                str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--no-debug"]), "-o", str(out)], dict(os.environ))
+        return str(next(out.glob(f"*-release/{main.stem}.exe")))
+
     def one(job: tuple[str, str, str]) -> None:
         way, name, form = job
+        if form == "C++" and way == "bench":
+            return
         try:
             main = a.edited / way / name / "harness.py" if form == "edited" else mains[way, name]
             if not main.exists():
                 return
-            out = OUT / "programs" / (form or "plain") / way / name
-            output([str(compiler), "build", str(main), *(["--int", "native"] if form == "int-native" else []), "--runtime",
-                    str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--no-debug"]), "-o", str(out)], dict(os.environ))
-            exe = str(next(out.glob(f"*-release/{main.stem}.exe")))
+            exe = str(harness)
+            if form != "C++":
+                exe = build(main, form, OUT / "programs" / (form or "plain") / way / name)
             if way == "bench":
                 runs, share = [[exe, *x] for x in BENCH[name][1:]], 1
             else:
@@ -235,12 +265,12 @@ def main() -> int:
                     if now and then and now[k] > 0 and then[k] > 0:
                         logs.setdefault((f, k), []).append(math.log(now[k] / then[k]))
                         # (a few hundred misses are the noise of where things lie)
-                        row.append(f"{100 * (now[k] / then[k] - 1):+.1f}%" if k == 0 or max(now[k], then[k]) >= 1000 else "·")
+                        row.append(f"{then[k] / now[k]:.2f}x" if f == "C++" and max(now[k], then[k]) >= 1000 else f"{100 * (now[k] / then[k] - 1):+.1f}%" if k == 0 or max(now[k], then[k]) >= 1000 else "·")
                     else:
                         row.append("fails" if (w, n, f) in failed and k == 0 else "")
             print(f"| {n} | " + " | ".join(row) + " |")
         if others:
-            means = [f"{100 * (math.exp(sum(x) / len(x)) - 1):+.1f}%" if k == 0 and (x := logs.get((f, k))) else "" for f in others for k in range(len(EVENTS))]
+            means = [f"{math.exp(-sum(logs[f, 0]) / len(logs[f, 0])):.2f}x" if f == "C++" and k == 0 and logs.get((f, 0)) else f"{100 * (math.exp(sum(x) / len(x)) - 1):+.1f}%" if k == 0 and (x := logs.get((f, k))) else "" for f in others for k in range(len(EVENTS))]
             print("| geometric mean" + " | " * len(EVENTS) + " | " + " | ".join(means) + " |")
     for (w, n, f), why in failed.items():
         print(f"\n{n}, {w}{', ' + f if f else ''}: {why}")
