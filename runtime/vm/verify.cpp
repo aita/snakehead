@@ -1930,6 +1930,7 @@ struct Verifier {
         const std::string name = own.substr(0, own.size() - 1);
         if (const std::string_view n = text(); n != name)
             refuse("it is the image of the module '" + std::string(n) + "'");
+        (void)text();   // (its sources' digest: loading.inc)
         std::vector<std::string_view> seen;
         const std::uint32_t modules = count(13);
         for (std::uint32_t i = 0; i < modules; i++) {

@@ -650,6 +650,26 @@ class Suite:
         self.expect("renamed", self.call(d, "renamed", "f"), "librenamed.so: it is the module loud")
         (d / "loud.shbc").write_bytes(b"no image")
         self.expect("both", self.call(d, "loud", "f"), "it ran\ncalled")
+        # one that does not go with the program: the bytecode beside it, which the log says; not where the library is broken, or one of the two is old
+        r = self.module(d / "loud.py", d / "bytecode.shbc")
+        if r.returncode != 0:
+            self.fail("bytecode.shbc", r.stderr)
+        shutil.copy(d / "bytecode.shbc", d / "loud.shbc")
+        self.expect("both, whole", self.call(d, "loud", "f"), "it ran\ncalled")
+        for what in ("runtime", "text", "two"):
+            shutil.copy(d / "bytecode.shbc", d / what / "loud.shbc")
+            self.expect(f"{what}, with bytecode", self.call(d / what, "loud", "f"), "it ran\ncalled")
+        logged = subprocess.run([*self.program(self.out / "caller", "caller"), str(d / "runtime"), "loud", "f"], capture_output=True, text=True, env={**self.env, "SNAKEHEAD_LOAD_LOG": "1"}, timeout=60)
+        self.expect("log", logged.stderr, f"snakehead: {d}/runtime/libloud.so is not used: it does not go with this program: runtime ")
+        self.expect("log", logged.stderr, f"snakehead: the module loud is {d}/runtime/loud.shbc\n")
+        shutil.copy(d / "bytecode.shbc", d / "cut" / "loud.shbc")
+        self.expect("cut, with bytecode", self.call(d / "cut", "loud", "f"), "the file is cut")
+        (d / "later").mkdir()
+        (d / "later" / "loud.py").write_text("print('it ran again')\n\n\ndef f():\n    return 2\n", encoding="utf-8")
+        for place in ("runtime", "."):
+            self.module(d / "later" / "loud.py", d / place / "loud.shbc")
+            self.expect("another source", self.call(d / place, "loud", "f"), "were made of different sources, so that it matters which of them is used: build both again, or remove one")
+        shutil.copy(d / "bytecode.shbc", d / "loud.shbc")
         # other options than the program's; and a program that refuses such modules
         for own in (["--no-debug"], ["--release", "--no-debug"]):   # (these change nothing that the two must agree on)
             r = subprocess.run([str(self.snakehead), "build", "--lib", *[o for o in options if o != "--release"], *own, str(d / "loud.py"), "--build-dir", str(d / "build")], capture_output=True, text=True, timeout=600)

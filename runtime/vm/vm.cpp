@@ -9995,7 +9995,8 @@ namespace {
 std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, known); }
 #if SNAKEHEAD_VM_BORDER
 namespace border {
-constinit std::string (*open_native)(const std::string& file, const std::string& name) = nullptr;
+constinit Native (*look_at_native)(const std::string& file, const std::string& name) = nullptr;
+constinit std::string (*open_native)(const std::string& file) = nullptr;
 snakehead::Any import_module(const str& name)
 {
     const Entered entered;

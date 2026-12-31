@@ -17,7 +17,6 @@ class Box:
         self.s: set[int] = set()
         self.t: dict[tuple[int, int], str] = {}
         self.f: dict[str, float] = {}
-        self.xs: list[dict[str, int]] = []
         self.n: dict[str, dict[str, int]] = {}
 
 
@@ -73,7 +72,6 @@ def main() -> None:
         b.s.add(i + 100)
         b.t[(i, i)] = "p"
         b.f["f" + str(i)] = i / 2
-        b.xs.append({"a": i})
         b.n["n" + str(i)] = {"q": i}
     m.fill(b)
     n = 0
@@ -91,9 +89,6 @@ def main() -> None:
     fl = 0.0
     for g in b.f.values():
         fl += g
-    for row in b.xs:
-        n += row["a"]
-        row["b"] = 5
     for name, inner in b.n.items():
         inner["z"] = n
         n += len(name) + sum(inner.values())

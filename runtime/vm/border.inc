@@ -1002,7 +1002,9 @@ Any over(Word w, Crossing& c)
 }
 Any over(Word w)
 {
-    if (any_kind(w) == A_OBJ && w.p != nullptr && !foreign(w) && is_own_object(w.p) && script_class(w) == nullptr && !can_go(w))
+    if (any_kind(w) != A_OBJ || w.p == nullptr || w.p->type == &StrObject::gc_type)   // (most of what goes over)
+        return to_any(w);
+    if (!foreign(w) && is_own_object(w.p) && script_class(w) == nullptr && !can_go(w))
         return Any();
     Crossing c;
     const Any made = over(w, c);

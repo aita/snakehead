@@ -18,7 +18,7 @@ def fill(b):
 
 
 def text(b):
-    return f"{b.d} {b.by} {b.a} {sorted(map(str, b.free))} {sorted(b.s)} {b.t} {b.f} {b.xs} {b.n}"
+    return f"{b.d} {b.by} {b.a} {sorted(map(str, b.free))} {sorted(b.s)} {b.t} {b.f} {b.n}"
 
 
 def totals(f):

@@ -106,6 +106,7 @@ void note_modules(const Image* im, const std::string& file)
     Reader r{im->table, im->table_end};
     (void)r.u32();
     (void)r.text();
+    (void)r.text();   // (source_of)
     const std::uint32_t n = r.u32();
     for (std::uint32_t i = 0; i < n && r.error == nullptr; i++) {
         auto* m = new ModuleEntry;
@@ -377,11 +378,12 @@ void trace_modules(Tracer& t) noexcept
 }
 #endif
 
-// The first directory on sys.path that has one of the files, the first of them there: its descriptor, or -1 where there is none
-int found_on_path(std::initializer_list<std::string> names, std::string* file)
+// The first directory on sys.path, from number `at` on, that has one of the files, the first of them there: its descriptor, or -1 where there is none
+int found_on_path(std::initializer_list<std::string> names, std::string* file, std::int64_t* at = nullptr)
 {
     const list<str> dirs = list<str>::of_object(static_cast<ListObject<str>*>(search_path()));
-    for (std::int64_t i = 0; i < dirs.size().value(); i++) {
+    std::int64_t from = 0;
+    for (std::int64_t& i = at != nullptr ? *at : from; i < dirs.size().value(); i++) {
         const std::string dir = dirs[Int(i)].text();
         if (dir.find('\0') != std::string::npos)
             continue;
@@ -422,7 +424,7 @@ bool open_compiled(const std::string& name, const std::string& file)
     std::string why;
     {
         const Left left;
-        why = border::open_native(file, name);
+        why = border::open_native(file);
     }
     if (why.empty() && !raised() && module_named(name) == nullptr)
         why = "it has no module " + name;
@@ -432,19 +434,78 @@ bool open_compiled(const std::string& name, const std::string& file)
         module_entries()[i]->file = file;
     return !raised();
 }
+
+// SNAKEHEAD_LOAD_LOG=1: which file a module comes from where a compiled one was there, and why that was not used, on stderr
+void log_load(const std::string& text)
+{
+    static const bool asked = [] {
+        const char* const v = std::getenv("SNAKEHEAD_LOAD_LOG");
+        return v != nullptr && *v != 0 && std::string_view(v) != "0";
+    }();
+    if (asked)
+        snakehead::write_line(snakehead::Stream::err, "snakehead: " + text);
+}
+
+// The digest of the sources that the image in the file was made of ("": no such file, or it does not say)
+std::string source_of(const std::string& file)
+{
+    const int f = snakehead::detail::open_file(file.c_str(), false);
+    if (f < 0)
+        return "";
+    const std::string bytes = snakehead::detail::read_rest(f);
+    snakehead::detail::close_file(f);
+    const std::string_view before = "snakehead-source ";   // (vmgen.ml, exports_table: at the image's end)
+    const std::size_t at = bytes.rfind(before), from = at + before.size();
+    return at == std::string::npos ? "" : bytes.substr(from, bytes.find('\n', from) - from);
+}
+
+// The file of the module's code on sys.path, where compiled ones are loaded too (docs/design/libraries.md, 5.3 and 5.4). In a directory that has both
+// the compiled one goes first, unless it does not go with this program: then the image beside it, or further on. An image is given back open (>= 0);
+// a compiled one was loaded then (*done), or an exception is pending. passed: each that was not used, and why
+int find_either(const std::string& name, std::string* file, std::string* passed, bool* done)
+{
+    const std::string library = library_name(name), image = name + ".shbc";
+    for (std::int64_t at = 0;; at++) {
+        const int f = found_on_path({library, image}, file, &at);
+        if (f < 0 || file->ends_with(image)) {
+            if (f >= 0 && !passed->empty())
+                log_load("the module " + name + " is " + *file);
+            return f;
+        }
+        snakehead::detail::close_file(f);
+        const std::string beside = file->substr(0, file->size() - library.size()) + image;
+        const border::Native it = border::look_at_native(*file, name);
+        const std::string other = it.source.empty() ? "" : source_of(beside);
+        if (!other.empty() && other != it.source)
+            return not_loaded(*file, "it and " + beside + " were made of different sources, so that it matters which of them is used: build both again, or remove one"), *done = true, -1;
+        if (it.why.empty())
+            return log_load("the module " + name + " is " + *file), *done = true, (void)open_compiled(name, *file), -1;
+        if (it.broken)
+            return not_loaded(*file, it.why), *done = true, -1;
+        log_load(*file + " is not used: " + it.why);
+        *passed += (passed->empty() ? "" : "; ") + *file + ": " + it.why;
+        if (const int g = snakehead::detail::open_file(beside.c_str(), false); g >= 0) {
+            *file = beside;
+            log_load("the module " + name + " is " + *file);
+            return g;
+        }
+    }
+}
 #endif
 
-// The modules of the image NAME.shbc on sys.path among the entries, or of the compiled libNAME.so where the program loads those, which goes
-// first in a directory that has both; false: an exception is pending
+// The modules of the image NAME.shbc on sys.path among the entries, or of the compiled libNAME.so where the program loads those; false: an
+// exception is pending
 bool find_image(const std::string& name)
 {
     std::string file;
 #if SNAKEHEAD_VM_BORDER
-    const int f = border::open_native != nullptr ? found_on_path({library_name(name), name + ".shbc"}, &file) : found_on_path({name + ".shbc"}, &file);
-    if (f >= 0 && !file.ends_with(".shbc")) {
-        snakehead::detail::close_file(f);
-        return open_compiled(name, file);
-    }
+    std::string passed;
+    bool done = false;
+    const int f = border::look_at_native != nullptr ? find_either(name, &file, &passed, &done) : found_on_path({name + ".shbc"}, &file);
+    if (done)
+        return !raised();
+    if (f < 0 && !passed.empty())
+        return throw_refused<ImportError>("cannot load " + passed + " (there is no " + name + ".shbc either, which would be used instead)"), false;
 #else
     const int f = found_on_path({name + ".shbc"}, &file);
 #endif
