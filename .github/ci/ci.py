@@ -146,6 +146,7 @@ JOBS = [
         py("tests/check_again_test.py", "--shard", "1/20"),
         py("tests/library_store_test.py", "--parts", "files"),
         py("tests/library_store_test.py", "--parts", "programs", "--shard", "1/40"),
+        py("tests/relations_again_test.py", "--shard", "1/40"),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -159,6 +160,7 @@ JOBS = [
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/check_again_test.py", sharded=True),
         py("tests/library_store_test.py", "--parts", "state,programs", sharded=True),
+        py("tests/relations_again_test.py", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
         py("tests/flow_random_test.py", "--count", "60"),

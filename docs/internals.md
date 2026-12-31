@@ -192,6 +192,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
 | `Touches.table` | what each function and method may change: lengths, elements, fields by name, rebound module variables | one program: set by `Touches.compute` (from `Relations.program`) |
 | `Relations.indexes`, `nonzeros`, `counts`, `filled`, `expr_bounds`, `aug_bounds` | what relations prove of each index, divisor, shift count, `pop()` and int operation, by the expression (the node) or the statement's id | one program: set by `Relations.program`, before the raise sets |
+| `Relations.walked` | the bodies that were walked, with what `Touches` answered and what they cost: one that is as it was keeps its answers where the analyses run again (`SNAKEHEAD_RELATIONS_AGAIN=1`: none does; `=verify` compares) | one program: `Relations.program` resets it, but for `~again` |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
 | `Cnames.includes`, `used_modules`, `fixed_helper`, `union_helper` | what the module being lowered needs | one module: reset by `Decls.lower_module` |
 | `Lctx.var_table` | the function being lowered | one function |
@@ -336,6 +337,8 @@ python tests/check_again_test.py [--verify] [--shard K/N] [NAME ...]  # the bodi
                                                     # hints and as dynamic code, gives the same HIR and messages with every body checked in every run (8 minutes on 4 cores)
 python tests/library_store_test.py [--parts state,files,programs] [--shard K/N] [NAME ...]  # the files of the standard modules (Library_store): all that the compiler holds after a load is
                                                     # the same with them for each module of stdlib/, whichever table it is in; cut, damaged, moved and old files; the tests' programs (an hour on 4 cores)
+python tests/relations_again_test.py [--shard K/N] [NAME ...]  # the proofs that a function keeps where the analyses run again after the rewrites: the same C++ as with every function
+                                                    # walked again (20 minutes on 4 cores)
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/infer_random_test.py [-n N --seed S]  # random programs without hints: inference ends, and gives what starting over at each record gives
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
