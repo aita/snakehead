@@ -177,27 +177,46 @@ it stood. Test: `tests/cases/dynamic_held_ranges.py`.
 
 ### spread (built)
 
-A loop over a call of a generator of `itertools`, written out as the generator's own loops, with the caller's
-body where the `yield` is: no element comes through a call of `next()`. Built for `chain()` and `pairwise()`.
+A loop over a call of a generator of `itertools`, or over a deque, written out as the generator's own loops, with the
+caller's body where the `yield` is: no element comes through a call of `next()`. Built for `chain()`, `pairwise()`, `count()`,
+`repeat()`, `cycle()`, `takewhile()`, `accumulate()`, `islice()`, a deque's `__iter__` and `__reversed__`; and
+`functools.reduce()`, a loop of its own, is written out where it is called.
 
 - **Lemma.** The caller's body runs exactly while the generator is suspended at its one `yield`, so in the place
   of the `yield` it keeps the order of all that is taken and seen. A `break`, a `return` or an exception of the body
   leaves the generator suspended for good, and it holds nothing to close.
-- *Preconditions*, in this order: the body holds no `yield` or `await`; no source is unpacked (`chain(*xs)`); every
+- *Preconditions*: the body holds no `yield` or `await`; nothing is unpacked (`chain(*xs)`); every
   source is a list, whose iterator closes nothing and reads by index up to the length it has then, as a loop over the
-  list does; the elements of `pairwise()` are ints, floats, strs or tuples of those (what its hidden local holds
-  before the first).
-- A `break` of the body leaves both loops of `chain()`: it sets a hidden flag, which the outer loop tests.
+  list does. The source of `takewhile()`, `accumulate()` and `islice()`, and of `reduce()` with an initial value, may be another of
+  these generators: the lemma holds of the inner one, whose caller is the outer one.
+- `pairwise()` and `accumulate()`: the elements are ints, floats, strs or tuples of those (what a hidden local holds
+  before the first); without a function, `accumulate()` adds ints or floats alone.
+- `islice()`: the step is a constant, and each other limit is an int or None by its text. Limits that are not constants are tested where
+  the call is, and wrong ones go to the call itself, which raises. Of another generator it takes one element more
+  than CPython does, so it is written out only where to take one is seen by nothing (no function is called, no deque is read).
+- A deque's state is compared before each element and once after the last, as `_deque_items` does; `_deque_items_reversed` sees
+  the end first. Its two lists are read anew for each element: `reverse()` exchanges them and is no change of the state. A class of
+  the program's that has another `__iter__` leaves all loops over deques as they are.
+- A `break` of the body leaves both loops of `chain()` and `cycle()`: it sets a hidden flag, which the outer loop tests.
+- A function given as a lambda whose result is an expression that raises nothing is written out too: that it is not called
+  is seen by nothing. Any other is called, so that a traceback has it.
 - `Spread.given` says that the call is certain to run the library's function. Where a program may put another
   function in its place, it is to say no.
 
-Nanoseconds for a loop over lists of 1000 elements (clang 18, release; the VM as
-`snakehead vm --run` has it), typed or not:
+Nanoseconds for each element of a loop over 1000 (clang 18, release), typed or not:
 
-| | C++ before | after | VM before | after | PyPy 3.11 |
-|---|---|---|---|---|---|
-| `for x in chain(d, d): t += x` | 8536 | 2783 | 85456 | 5348 | 2771 |
-| `for a, b in pairwise(d): t += b - a` | 13892 | 1615 | 43902 | 6971 | 5470 |
+| | before | after | PyPy 3.11 |
+|---|---|---|---|
+| `chain(d, d)` | 4.3 | 0.8 | 0.8 |
+| `pairwise(d)` | 13.9 | 1.3 | 4.8 |
+| `accumulate(d)` | 6.0 | 1.3 | 4.7 |
+| `islice(d, 10, 1000, 2)` | 14.5 | 0.8 | 54 |
+| `takewhile(lambda v: v < 1000, count())` | 8.1 | 1.3 | 3.5 |
+| `islice(cycle([1, 2, 3]), 1000)` | 13.0 | 1.3 | 2.3 |
+| `reduce(lambda a, b: a + b, d)` | 2.9 | 1.1 | 0.8 |
+| a deque | 8.8 | 1.3 | 1.2 |
+
+Tests: `tests/modules/opt_spread`, `tests/modules/opt_spread_own`, and random programs against CPython, `tests/spread_fuzz_test.py`.
 
 ### fuse (built)
 

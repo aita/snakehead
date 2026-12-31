@@ -11,6 +11,7 @@
 // TypeError is CPython's. reduce takes `initial=` by keyword, as CPython 3.14 does.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -39,37 +40,53 @@ void main()
     SNK_DEF("main", 15, void);
 
     list<Int> xs{1, 2, 3};
-            SNK_ROOTS(xs, (Int) reduce_1, (Int) reduce_2, (list<Int>) empty, (Int) reduce_3,
-                    (list<Int>) one, (Int) reduce_4, (list<Int>) two, (Int) reduce_5,
+    // L17: print(reduce(add, xs, initial=5))
+    list<Int> from2_reduced = xs;
+    Int total1_reduced = 5;
+            SNK_ROOTS(xs, from2_reduced, total1_reduced, (Int) now1_reduced,
+                    (list<Int>) from4_reduced, (Int) total3_reduced, (Int) now3_reduced,
+                    (list<Int>) from6_reduced, (Int) total5_reduced, (Int) now5_reduced,
+                    (list<Int>) one, (Int) reduce_1, (list<Int>) two, (Int) reduce_2,
                     (list<Optional<Int>>) stop, (Int) x, (Iterator<Int>*) islice_1,
                     (Iterator<Int>*) generator_1, (list<Optional<Int>>) four,
-                    (Iterator<Int>*) islice_2, (Iterator<Int>*) generator_2,
-                    (Iterator<Int>*) islice_3, (Iterator<Int>*) generator_3);
-    // L17: print(reduce(add, xs, initial=5))
-    Int reduce_1 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
-            tuple_of<Int>{5});  SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
-    py::print(reduce_1);  SNK_CHECK_GC(17);
+                    (Iterator<Int>*) islice_2, (Iterator<Int>*) generator_2, (list<Int>) from11_x);
+    for (Int now1_reduced : from2_reduced) {  SNK_KEEP(now1_reduced); SNK_GC_POLL(17);
+        total1_reduced = std_counted_args::add(total1_reduced, now1_reduced);
+                SNK_KEEP(total1_reduced);
+    }
+            SNK_DROP(from2_reduced);
+    py::print(total1_reduced);  SNK_CHECK_GC(17);
     // L18: print(functools.reduce(add, xs, initial=7))
-    Int reduce_2 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
-            tuple_of<Int>{7});  SNK_KEEP(reduce_2); SNK_CHECK_GC(18);
-    py::print(reduce_2);  SNK_CHECK_GC(18);
-    list<Int> empty;  SNK_KEEP(empty);
+    list<Int> from4_reduced = xs;  SNK_KEEP(from4_reduced);
+    Int total3_reduced = 7;  SNK_KEEP(total3_reduced);
+    for (Int now3_reduced : from4_reduced) {  SNK_KEEP(now3_reduced); SNK_GC_POLL(18);
+        total3_reduced = std_counted_args::add(total3_reduced, now3_reduced);
+                SNK_KEEP(total3_reduced);
+    }
+            SNK_DROP(from4_reduced);
+    py::print(total3_reduced);  SNK_CHECK_GC(18);
+    list<Int> empty;
     // L20: print(reduce(add, empty, initial=0))
-    Int reduce_3 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(empty),
-            tuple_of<Int>{0});  SNK_KEEP(reduce_3); SNK_DROP(empty); SNK_CHECK_GC(20);
-    py::print(reduce_3);  SNK_CHECK_GC(20);
+    list<Int> from6_reduced = empty;  SNK_KEEP(from6_reduced);
+    Int total5_reduced = 0;  SNK_KEEP(total5_reduced);
+    for (Int now5_reduced : from6_reduced) {  SNK_KEEP(now5_reduced); SNK_GC_POLL(20);
+        total5_reduced = std_counted_args::add(total5_reduced, now5_reduced);
+                SNK_KEEP(total5_reduced);
+    }
+            SNK_DROP(from6_reduced);
+    py::print(total5_reduced);  SNK_CHECK_GC(20);
     list<Int> one{0};  SNK_KEEP(one);
     // L22: print(reduce(add, xs, *one))
-    Int reduce_4 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
+    Int reduce_1 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
             tuple_of<Int>::of(py::spread(one)));
-            SNK_KEEP(reduce_4); SNK_DROP(one); SNK_CHECK_GC(22);
-    py::print(reduce_4);  SNK_CHECK_GC(22);
+            SNK_KEEP(reduce_1); SNK_DROP(one); SNK_CHECK_GC(22);
+    py::print(reduce_1);  SNK_CHECK_GC(22);
     list<Int> two{1, 2};  SNK_KEEP(two);
     SNK_TRY {
         // L25: print(reduce(add, xs, *two))
-        Int reduce_5 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
-                tuple_of<Int>::of(py::spread(two)));  SNK_KEEP(reduce_5); SNK_CHECK_GC(25);
-        py::print(reduce_5);  SNK_CHECK_GC(25);
+        Int reduce_2 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
+                tuple_of<Int>::of(py::spread(two)));  SNK_KEEP(reduce_2); SNK_CHECK_GC(25);
+        py::print(reduce_2);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(27);
     } SNK_END_GUARD  SNK_DROP(two); SNK_PASS();
@@ -109,20 +126,15 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(36);
     } SNK_END_GUARD  SNK_DROP(four); SNK_PASS();
-    // L37: for x in itertools.islice(xs, 1, None):
-    //          print(x)
-    Iterator<Int>* islice_3 = ::snk::itertools::islice<Int>(py::iter_list(xs),
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, 1}, Optional<Int>{py::nothing}});
-            SNK_KEEP(islice_3); SNK_DROP(xs); SNK_CHECK_GC(37);
-    Iterator<Int>* generator_3 = islice_3;  SNK_KEEP(generator_3); SNK_DROP(islice_3);
-    SNK_TRY {
-        while (generator_3->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(37);
-            py::print(x);  SNK_CHECK(38);
+    list<Int> from11_x = xs;  SNK_KEEP(from11_x); SNK_DROP(xs);
+    for (std::int64_t k11_x = 1; k11_x < std::int64_t{1152921504606846975}; k11_x++) {
+                SNK_GC_POLL(37);
+        if (py::small(k11_x) >= py::len(from11_x)) {
+            break;
         }
-                SNK_KEEP(x);
-    } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(37);
+        x = from11_x.unchecked(k11_x);  SNK_KEEP(x);
+        py::print(x);  SNK_CHECK(38);
+    }
 }
 
 }  // namespace snk::std_counted_args

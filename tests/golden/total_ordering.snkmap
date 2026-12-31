@@ -146,33 +146,33 @@ f 511 524 145 <lambda>
 526 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
 f 527 540 149 <lambda>
 543 4 import functools
-648 124 for i, j in [(1, 2), (2, 2), (3, 2)]:
-665 125 print(ByLt(i) < ByLt(j), ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
-692 126 print(ByLe(i) < ByLe(j), ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
-719 127 print(ByGt(i) < ByGt(j), ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
-746 128 print(ByGe(i) < ByGe(j), ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
-777 130 Whole(i) < Whole(j),
-783 131 Whole(i) <= Whole(j),
-789 132 Whole(i) > Whole(j),
-795 133 Whole(i) >= Whole(j),
-801 129 print(
-808 136 Inherits(i) < Inherits(j),
-815 137 Inherits(i) <= Inherits(j),
-822 138 Inherits(i) > Inherits(j),
-829 139 Inherits(i) >= Inherits(j),
-836 135 print(
-839 141 vs = [Version(1, 2), Version(1, 10), Pre(1, 10), Version(0, 9)]
-850 143 largest(vs),
-852 144 max(vs),
-854 145 sorted(vs),
-856 146 Pre(1, 1) >= Version(1, 1),
-863 147 Version(1, 1) >= Pre(1, 1),
-878 142 print(
-881 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-890 150 try:
-892 151 print(Raises() >= Raises())
-l 891 898
-900 153 print(e)
-l 899 902
-f 544 903 1 <module>
-907 4 import functools
+650 124 for i, j in [(1, 2), (2, 2), (3, 2)]:
+667 125 print(ByLt(i) < ByLt(j), ByLt(i) <= ByLt(j), ByLt(i) > ByLt(j), ByLt(i) >= ByLt(j))
+694 126 print(ByLe(i) < ByLe(j), ByLe(i) <= ByLe(j), ByLe(i) > ByLe(j), ByLe(i) >= ByLe(j))
+721 127 print(ByGt(i) < ByGt(j), ByGt(i) <= ByGt(j), ByGt(i) > ByGt(j), ByGt(i) >= ByGt(j))
+748 128 print(ByGe(i) < ByGe(j), ByGe(i) <= ByGe(j), ByGe(i) > ByGe(j), ByGe(i) >= ByGe(j))
+779 130 Whole(i) < Whole(j),
+785 131 Whole(i) <= Whole(j),
+791 132 Whole(i) > Whole(j),
+797 133 Whole(i) >= Whole(j),
+803 129 print(
+810 136 Inherits(i) < Inherits(j),
+817 137 Inherits(i) <= Inherits(j),
+824 138 Inherits(i) > Inherits(j),
+831 139 Inherits(i) >= Inherits(j),
+838 135 print(
+841 141 vs = [Version(1, 2), Version(1, 10), Pre(1, 10), Version(0, 9)]
+852 143 largest(vs),
+854 144 max(vs),
+856 145 sorted(vs),
+858 146 Pre(1, 1) >= Version(1, 1),
+865 147 Version(1, 1) >= Pre(1, 1),
+880 142 print(
+883 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+911 150 try:
+913 151 print(Raises() >= Raises())
+l 912 919
+921 153 print(e)
+l 920 923
+f 544 924 1 <module>
+928 4 import functools

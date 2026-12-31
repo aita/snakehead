@@ -3645,10 +3645,10 @@ g 160
 287 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
 331 61 i = len(d)
 332 62 while True:
-333 63 if d._state != state:
-335 64 raise RuntimeError("deque mutated during iteration")
-340 65 if i == 0:
-341 66 return
+333 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+334 64 return
+337 65 if d._state != state:
+339 66 raise RuntimeError("deque mutated during iteration")
 344 67 i -= 1
 346 68 yield d[i]
 396 86 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
@@ -3906,69 +3906,65 @@ file collections.impl.cpp ../../stdlib/collections.py
 file std_ints_past_size.cppm std_ints_past_size.py
 file std_ints_past_size.impl.cpp std_ints_past_size.py
 30 8 def t(k: int) -> None:
-63 9 b = 2**70
-67 10 p = re.compile("a")
-70 11 try:
-71 12 if k == 0:
-73 13 print(p.search("aa", b))
-76 14 elif k == 1:
-78 15 print(p.search("aa", 0, b))
-80 16 elif k == 2:
-82 17 print(p.match("aa", -b, b))
-84 18 elif k == 3:
-86 19 print(list(itertools.islice([1], b)))
-l 93 97
-l 98 99
-101 20 elif k == 4:
-103 21 print(list(itertools.combinations([1], b)))
-l 111 115
-l 116 117
-119 22 elif k == 5:
-121 23 print(list(itertools.batched([1], b)))
-l 129 133
-l 134 135
-137 24 elif k == 6:
-139 25 deque([1]).rotate(b)
-143 26 elif k == 7:
-145 27 print(deque([1])[b])
-150 28 elif k == 8:
-152 29 print(list(itertools.islice([1], 0, b)))
-l 159 163
-l 164 165
-167 30 elif k == 9:
-169 31 print(list(itertools.islice([1], 0, None, b)))
-l 176 180
-l 181 182
-184 32 elif k == 10:
-186 33 deque([1])[b] = 2
-190 34 elif k == 11:
-192 35 deque([1]).insert(b, 1)
-196 36 elif k == 12:
-198 37 print(list(itertools.permutations([1], b)))
-l 206 210
-l 211 212
-214 38 elif k == 13:
-216 39 print(list(itertools.combinations_with_replacement([1], b)))
-l 225 229
-l 230 231
-233 40 elif k == 14:
-235 41 print(deque([1], b))
-240 42 elif k == 15:
-242 43 print(list(itertools.repeat(1, b)))
-252 44 elif k == 16:
-254 45 print([1][b])
-257 46 elif k == 17:
-259 47 print(p.findall("aa", b), p.fullmatch("a", b))
-267 49 print(list(p.finditer("aa", b)))
-l 71 278
-280 51 print(type(e).__name__, e)
-l 279 282
-f 31 283 8 t
-286 3 import itertools
-290 4 import re
-292 54 for i in range(19):
-302 55 if i != 15:
-305 56 print(i, end=" ")
-308 57 t(i)
-f 287 313 1 <module>
-317 3 import itertools
+66 9 b = 2**70
+70 10 p = re.compile("a")
+73 11 try:
+74 12 if k == 0:
+76 13 print(p.search("aa", b))
+79 14 elif k == 1:
+81 15 print(p.search("aa", 0, b))
+83 16 elif k == 2:
+85 17 print(p.match("aa", -b, b))
+87 18 elif k == 3:
+89 19 print(list(itertools.islice([1], b)))
+130 20 elif k == 4:
+132 21 print(list(itertools.combinations([1], b)))
+l 140 144
+l 145 146
+148 22 elif k == 5:
+150 23 print(list(itertools.batched([1], b)))
+l 158 162
+l 163 164
+166 24 elif k == 6:
+168 25 deque([1]).rotate(b)
+172 26 elif k == 7:
+174 27 print(deque([1])[b])
+179 28 elif k == 8:
+181 29 print(list(itertools.islice([1], 0, b)))
+222 30 elif k == 9:
+224 31 print(list(itertools.islice([1], 0, None, b)))
+l 231 235
+l 236 237
+239 32 elif k == 10:
+241 33 deque([1])[b] = 2
+245 34 elif k == 11:
+247 35 deque([1]).insert(b, 1)
+251 36 elif k == 12:
+253 37 print(list(itertools.permutations([1], b)))
+l 261 265
+l 266 267
+269 38 elif k == 13:
+271 39 print(list(itertools.combinations_with_replacement([1], b)))
+l 280 284
+l 285 286
+288 40 elif k == 14:
+290 41 print(deque([1], b))
+295 42 elif k == 15:
+297 43 print(list(itertools.repeat(1, b)))
+339 44 elif k == 16:
+341 45 print([1][b])
+344 46 elif k == 17:
+346 47 print(p.findall("aa", b), p.fullmatch("a", b))
+354 49 print(list(p.finditer("aa", b)))
+l 74 365
+367 51 print(type(e).__name__, e)
+l 366 369
+f 31 370 8 t
+373 3 import itertools
+377 4 import re
+379 54 for i in range(19):
+389 55 if i != 15:
+392 56 print(i, end=" ")
+395 57 t(i)
+f 374 400 1 <module>
+404 3 import itertools

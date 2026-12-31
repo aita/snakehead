@@ -90,38 +90,36 @@ file std_counted_args.cppm std_counted_args.py
 0 42 main()
 file std_counted_args.impl.cpp std_counted_args.py
 0 42 main()
-31 11 def add(a: int, b: int) -> int:
-33 12 return a + b
-37 15 def main() -> None:
-41 16 xs = [1, 2, 3]
-49 17 print(reduce(add, xs, initial=5))
-53 18 print(functools.reduce(add, xs, initial=7))
-56 19 empty: list[int] = []
-58 20 print(reduce(add, empty, initial=0))
-61 21 one: list[int] = [0]
-63 22 print(reduce(add, xs, *one))
-67 23 two: list[int] = [1, 2]
-68 24 try:
-70 25 print(reduce(add, xs, *two))
-l 69 73
-74 27 print("TypeError", e)
-l 74 75
-76 28 stop: list[int | None] = [2]
-80 29 for x in islice(xs, *stop):
-86 30 print(x)
-l 85 89
-l 90 91
-92 31 four: list[int | None] = [1, 2, 3, 4]
-94 32 try:
-97 33 for x in islice(xs, *four):
-103 34 print(x)
+32 11 def add(a: int, b: int) -> int:
+34 12 return a + b
+38 15 def main() -> None:
+42 16 xs = [1, 2, 3]
+44 17 print(reduce(add, xs, initial=5))
+60 18 print(functools.reduce(add, xs, initial=7))
+68 19 empty: list[int] = []
+70 20 print(reduce(add, empty, initial=0))
+78 21 one: list[int] = [0]
+80 22 print(reduce(add, xs, *one))
+84 23 two: list[int] = [1, 2]
+85 24 try:
+87 25 print(reduce(add, xs, *two))
+l 86 90
+91 27 print("TypeError", e)
+l 91 92
+93 28 stop: list[int | None] = [2]
+97 29 for x in islice(xs, *stop):
+103 30 print(x)
 l 102 106
 l 107 108
-l 95 109
-110 36 print("TypeError", e)
-l 110 111
-114 37 for x in itertools.islice(xs, 1, None):
-120 38 print(x)
+109 31 four: list[int | None] = [1, 2, 3, 4]
+111 32 try:
+114 33 for x in islice(xs, *four):
+120 34 print(x)
 l 119 123
 l 124 125
-f 38 126 15 main
+l 112 126
+127 36 print("TypeError", e)
+l 127 128
+129 37 for x in itertools.islice(xs, 1, None):
+136 38 print(x)
+f 39 138 15 main

@@ -1828,10 +1828,10 @@ file collections.cppm ../../stdlib/collections.py
 282 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
 326 61 i = len(d)
 327 62 while True:
-328 63 if d._state != state:
-330 64 raise RuntimeError("deque mutated during iteration")
-335 65 if i == 0:
-336 66 return
+328 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+329 64 return
+332 65 if d._state != state:
+334 66 raise RuntimeError("deque mutated during iteration")
 339 67 i -= 1
 341 68 yield d[i]
 394 86 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
@@ -2177,131 +2177,129 @@ l 295 298
 778 342 end_time = _end_time(timeout)
 781 343 return _results([_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
 file concurrent.futures.thread.impl.cpp ../../stdlib/concurrent/futures/thread.py
-49 46 def run(self) -> None:
-54 47 raise NotImplementedError
-58 49 def cancel(self) -> None:
-63 50 raise NotImplementedError
-71 169 def __init__(self) -> None:
-73 170 self.lock = threading.Lock()
-75 171 self.open: list[ThreadPoolExecutor] = []
-77 172 self.made = 0
-78 173 self.told = False
-79 174 self.ended = False
-83 176 def number(self) -> int:
-88 177 with self.lock:
-91 178 self.made += 1
-92 179 return self.made - 1
-l 90 93
-95 177 with self.lock:
-100 181 def opened(self, executor: ThreadPoolExecutor) -> None:
-104 182 with self.lock:
-107 183 self.open.append(executor)
-108 184 if not self.told:
-109 185 self.told = True
-110 186 _at_end(self.end)
-l 106 112
-114 182 with self.lock:
-118 188 def closed(self, executor: ThreadPoolExecutor) -> None:
-122 189 with self.lock:
-125 190 if executor in self.open:
-126 191 self.open.remove(executor)
-l 124 128
-130 189 with self.lock:
-134 193 def end(self) -> None:
-141 194 with self.lock:
-144 195 self.ended = True
-145 196 still = list(self.open)
-l 143 146
-148 194 with self.lock:
-149 197 for executor in still:
-150 198 executor._wake()
-165 73 def __init__(self, max_workers: int | None = None, thread_name_prefix: str = "") -> None:
-170 81 if max_workers is None:
-171 82 max_workers = min(32, _usable_cores() + 4)
-174 83 if max_workers <= 0:
-176 84 raise ValueError("max_workers must be greater than 0")
-179 85 self._max_workers = max_workers
-182 86 self._work: deque[_Work] = deque()
-186 87 self._changed = threading.Condition(threading.Lock())
-189 88 self._idle = 0  # the threads that wait and that no call was given to
-190 89 self._threads: list[threading.Thread] = []
-192 90 self._shutdown = False
-194 91 self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
-206 93 def _put(self, work: _Work) -> None:
-212 94 with self._changed:
-215 95 if self._shutdown:
-217 96 raise RuntimeError("cannot schedule new futures after shutdown")
-220 97 if _pools.ended:
-222 98 raise RuntimeError("cannot schedule new futures after interpreter shutdown")
-226 99 self._work.append(work)
-227 100 if self._idle > 0:
-228 101 self._idle -= 1
-229 102 self._changed.notify()
-230 103 elif len(self._threads) < self._max_workers:
-231 104 if len(self._threads) == 0:
-232 105 _pools.opened(self)
-237 106 thread = threading.Thread(name=f"{self._thread_name_prefix}_{len(self._threads)}", target=self._worker)
-246 107 thread.start()
-247 108 self._threads.append(thread)
-l 214 249
-251 94 with self._changed:
-256 110 def _next(self) -> _Work | None:
-261 112 with self._changed:
-264 113 while len(self._work) == 0:
-265 114 if self._shutdown or _pools.ended:
-266 115 return None
-269 116 self._idle += 1
-270 117 self._changed.wait()
-273 118 return self._work.popleft()
-l 263 275
-277 112 with self._changed:
-282 120 def _worker(self) -> None:
-286 121 while True:
-287 122 work = self._next()
-288 123 if work is None:
-289 124 return
-291 125 work.run()
-296 127 def _wake(self) -> None:
-300 128 with self._changed:
-303 129 self._changed.notify_all()
-l 302 304
-306 128 with self._changed:
-322 131 def shutdown(self, wait: bool = True, *, cancel_futures: bool = False) -> None:
-326 145 dropped: list[_Work] = []
-331 146 with self._changed:
-334 147 self._shutdown = True
-335 148 if cancel_futures:
-337 149 dropped = list(self._work)
-l 342 346
-l 347 348
-350 150 self._work.clear()
-352 151 self._changed.notify_all()
-l 333 353
-355 146 with self._changed:
-356 152 for work in dropped:
-357 153 work.cancel()
-359 154 _pools.closed(self)
-360 155 if wait:
-361 156 for thread in self._threads:
-364 157 thread.join()
-371 159 def __enter__(self) -> Self:
-373 160 return self
-377 162 def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
-382 163 self.shutdown(wait=True)
-391 35 def _usable_cores() -> int: ...
-397 40 def _at_end(run: Callable[[], None]) -> None: ...
-408 215 def call() -> Any:
-412 216 fn()
-413 217 return None
-417 214 def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
-419 215 def call() -> Any:
-420 218 return call
-428 330 def _end_time(timeout: float | None) -> float:
-430 331 return 0.0 if timeout is None else timeout + time.monotonic()
-438 3 """Implements ThreadPoolExecutor.
-442 26 from ._base import Future
-444 201 _pools = _Pools()
-450 3 """Implements ThreadPoolExecutor.
+50 46 def run(self) -> None:
+55 47 raise NotImplementedError
+59 49 def cancel(self) -> None:
+64 50 raise NotImplementedError
+72 169 def __init__(self) -> None:
+74 170 self.lock = threading.Lock()
+76 171 self.open: list[ThreadPoolExecutor] = []
+78 172 self.made = 0
+79 173 self.told = False
+80 174 self.ended = False
+84 176 def number(self) -> int:
+89 177 with self.lock:
+92 178 self.made += 1
+93 179 return self.made - 1
+l 91 94
+96 177 with self.lock:
+101 181 def opened(self, executor: ThreadPoolExecutor) -> None:
+105 182 with self.lock:
+108 183 self.open.append(executor)
+109 184 if not self.told:
+110 185 self.told = True
+111 186 _at_end(self.end)
+l 107 113
+115 182 with self.lock:
+119 188 def closed(self, executor: ThreadPoolExecutor) -> None:
+123 189 with self.lock:
+126 190 if executor in self.open:
+127 191 self.open.remove(executor)
+l 125 129
+131 189 with self.lock:
+135 193 def end(self) -> None:
+142 194 with self.lock:
+145 195 self.ended = True
+146 196 still = list(self.open)
+l 144 147
+149 194 with self.lock:
+150 197 for executor in still:
+151 198 executor._wake()
+166 73 def __init__(self, max_workers: int | None = None, thread_name_prefix: str = "") -> None:
+171 81 if max_workers is None:
+172 82 max_workers = min(32, _usable_cores() + 4)
+175 83 if max_workers <= 0:
+177 84 raise ValueError("max_workers must be greater than 0")
+180 85 self._max_workers = max_workers
+183 86 self._work: deque[_Work] = deque()
+187 87 self._changed = threading.Condition(threading.Lock())
+190 88 self._idle = 0  # the threads that wait and that no call was given to
+191 89 self._threads: list[threading.Thread] = []
+193 90 self._shutdown = False
+195 91 self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
+207 93 def _put(self, work: _Work) -> None:
+213 94 with self._changed:
+216 95 if self._shutdown:
+218 96 raise RuntimeError("cannot schedule new futures after shutdown")
+221 97 if _pools.ended:
+223 98 raise RuntimeError("cannot schedule new futures after interpreter shutdown")
+227 99 self._work.append(work)
+228 100 if self._idle > 0:
+229 101 self._idle -= 1
+230 102 self._changed.notify()
+231 103 elif len(self._threads) < self._max_workers:
+232 104 if len(self._threads) == 0:
+233 105 _pools.opened(self)
+238 106 thread = threading.Thread(name=f"{self._thread_name_prefix}_{len(self._threads)}", target=self._worker)
+247 107 thread.start()
+248 108 self._threads.append(thread)
+l 215 250
+252 94 with self._changed:
+257 110 def _next(self) -> _Work | None:
+262 112 with self._changed:
+265 113 while len(self._work) == 0:
+266 114 if self._shutdown or _pools.ended:
+267 115 return None
+270 116 self._idle += 1
+271 117 self._changed.wait()
+274 118 return self._work.popleft()
+l 264 276
+278 112 with self._changed:
+283 120 def _worker(self) -> None:
+287 121 while True:
+288 122 work = self._next()
+289 123 if work is None:
+290 124 return
+292 125 work.run()
+297 127 def _wake(self) -> None:
+301 128 with self._changed:
+304 129 self._changed.notify_all()
+l 303 305
+307 128 with self._changed:
+323 131 def shutdown(self, wait: bool = True, *, cancel_futures: bool = False) -> None:
+327 145 dropped: list[_Work] = []
+332 146 with self._changed:
+335 147 self._shutdown = True
+336 148 if cancel_futures:
+338 149 dropped = list(self._work)
+370 150 self._work.clear()
+372 151 self._changed.notify_all()
+l 334 373
+375 146 with self._changed:
+376 152 for work in dropped:
+377 153 work.cancel()
+379 154 _pools.closed(self)
+380 155 if wait:
+381 156 for thread in self._threads:
+384 157 thread.join()
+391 159 def __enter__(self) -> Self:
+393 160 return self
+397 162 def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
+402 163 self.shutdown(wait=True)
+411 35 def _usable_cores() -> int: ...
+417 40 def _at_end(run: Callable[[], None]) -> None: ...
+428 215 def call() -> Any:
+432 216 fn()
+433 217 return None
+437 214 def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
+439 215 def call() -> Any:
+440 218 return call
+448 330 def _end_time(timeout: float | None) -> float:
+450 331 return 0.0 if timeout is None else timeout + time.monotonic()
+458 3 """Implements ThreadPoolExecutor.
+462 26 from ._base import Future
+464 201 _pools = _Pools()
+470 3 """Implements ThreadPoolExecutor.
 file concurrent.futures.cppm ../../stdlib/concurrent/futures/__init__.py
 file concurrent.futures.impl.cpp ../../stdlib/concurrent/futures/__init__.py
 30 8 from ._base import (ALL_COMPLETED, FIRST_COMPLETED, FIRST_EXCEPTION, BrokenExecutor, CancelledError, Future,

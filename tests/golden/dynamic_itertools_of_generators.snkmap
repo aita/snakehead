@@ -601,7 +601,7 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 544 246 def _starred(function, iterable):
 584 332 def _longest(its, fillvalue):
 665 365 def cycle(iterable, /):
-717 387 def _pairs(iterator):
+717 389 def _pairs(iterator):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 36 286 def __init__(self, iterable):
 40 287 it = iter(iterable)
@@ -748,17 +748,17 @@ l 1084 1087
 1513 368 for element in iterable:
 1524 371 while saved:
 1529 372 for element in saved:
-1581 391 for b in iterator:
-1587 392 yield a, b
-1596 393 a = b
-1616 388 a = next(iterator, _pairs)
+1581 393 for b in iterator:
+1587 394 yield a, b
+1596 395 a = b
+1616 390 a = next(iterator, _pairs)
 g 1628
-1629 388 a = next(iterator, _pairs)
-1634 389 if a is _pairs:
+1629 390 a = next(iterator, _pairs)
+1634 391 if a is _pairs:
 g 1643
-1644 389 if a is _pairs:
-1648 390 return
-1653 391 for b in iterator:
+1644 391 if a is _pairs:
+1648 392 return
+1653 393 for b in iterator:
 1703 66 def __init__(self, *iterables):
 1709 67 self._snk_items = _chain(iterables) or _chained(iterables)
 1719 70 def from_iterable(iterable):
@@ -862,8 +862,8 @@ l 1933 1935
 2265 322 return tuple([first] + [_tee(first) for _ in range(n - 1)])
 2300 325 def zip_longest(*iterables, fillvalue=None):
 2309 329 return _zip_longest(iterables, fillvalue) or _longest([iter(it) for it in iterables], fillvalue)
-2328 396 def pairwise(iterable, /):
-2333 398 return _pairs(iter(iterable))
+2328 398 def pairwise(iterable, /):
+2333 400 return _pairs(iter(iterable))
 2338 0 
 2345 17 _missing = object()
 2351 0 

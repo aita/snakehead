@@ -230,9 +230,8 @@ void snk_h_top()
                     (Iterator<tuple_of<Color>>*) generator_12, (list<Color>) comp_48,
                     (list<Color>) comp_49, (py::shadow::ErasedWide) held_43, (Color) elt_48,
                     (list<Color>) from0_1_elt, (list<Color>) from1_1_elt, (list<Color>) part1_elt,
-                    (Color) elt_49, (list<Level>) comp_50, (Level) elt_50, (list<Level>) comp_51,
-                    (py::shadow::ErasedWide) held_44, (Level) elt_51, (Iterator<Level>*) iterable,
-                    (Iterator<Level>*) generator_13));
+                    (Color) elt_49, (list<Level>) comp_50, (list<Level>) comp_51,
+                    (py::shadow::ErasedWide) held_44, (Level) elt_50, (list<Level>) from2_elt));
 
     {
         auto&& held = enum_members_(Color{});  SNK_KEEP(held); SNK_GC();
@@ -817,28 +816,22 @@ void snk_h_top()
     }
             SNK_DROP(from0_1_elt, from1_1_elt);
     list<Level> comp_50;  SNK_KEEP(comp_50);
-    Level elt_50 = py::unset<Level>();  SNK_KEEP(elt_50);
     list<Level> comp_51;  SNK_KEEP(comp_51);
     {
         auto&& held_44 = enum_members_(Level{});  SNK_KEEP(held_44); SNK_GC();
-        for (Level elt_51 : held_44) {  SNK_KEEP(elt_51); SNK_GC_POLL(63);
-            comp_51.append(elt_51);
+        for (Level elt_50 : held_44) {  SNK_KEEP(elt_50); SNK_GC_POLL(63);
+            comp_51.append(elt_50);
         }
     }
-    Iterator<Level>* iterable = py::iter_list(comp_51);
-            SNK_KEEP(iterable); SNK_DROP(comp_51); SNK_GC();
-    Iterator<Level>* islice_1 = ::snk::itertools::islice<Level>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
-            SNK_DROP(iterable); SNK_CHECK(63);
-    Iterator<Level>* generator_13 = islice_1;  SNK_KEEP(generator_13);
-    SNK_TRY {
-        while (generator_13->next(elt_50)) {  SNK_KEEP(elt_50); SNK_GC_POLL(63);
-            comp_50.append(elt_50);
+    list<Level> from2_elt = comp_51;  SNK_KEEP(from2_elt); SNK_DROP(comp_51);
+    for (std::int64_t k2_elt = 0; k2_elt < 2; k2_elt++) {  SNK_GC();
+        if (py::small(k2_elt) >= py::len(from2_elt)) {
+            break;
         }
-                SNK_KEEP(elt_50);
-    } SNK_FINALLY {
-        py::close_generator(generator_13);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_13, elt_50); SNK_CHECK(63);
+        Level elt_51 = from2_elt.unchecked(k2_elt);
+        comp_50.append(elt_51);
+    }
+            SNK_DROP(from2_elt);
     py::print(comp_48, comp_50);  SNK_DROP(comp_48, comp_50); SNK_CHECK_GC(63);
 }
 

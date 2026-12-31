@@ -14,10 +14,10 @@ g 160
 287 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
 331 61 i = len(d)
 332 62 while True:
-333 63 if d._state != state:
-335 64 raise RuntimeError("deque mutated during iteration")
-340 65 if i == 0:
-341 66 return
+333 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+334 64 return
+337 65 if d._state != state:
+339 66 raise RuntimeError("deque mutated during iteration")
 344 67 i -= 1
 346 68 yield d[i]
 396 86 def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:

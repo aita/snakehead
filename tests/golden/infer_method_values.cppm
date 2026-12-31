@@ -9,7 +9,6 @@
 //         on, given to a builtin.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module infer_method_values;

@@ -106,78 +106,82 @@ f 74 84 27 __init__
 101 35 self.mixed = [Mixed(i) for i in range(16)]
 f 88 111 33 __init__
 114 42 def check(leaf: Leaf | None) -> None:
-120 43 if leaf is not None and (leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80):
-128 44 WRONG.append("a leaf")
+118 43 if leaf is None:
+119 44 return
+123 45 if leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80:
+129 46 WRONG.append("a leaf")
 f 115 131 42 check
-134 47 def move(w: World, me: int, rounds: int) -> None:
-138 48 held: Leaf | None = None
-139 49 garbage: list[Leaf] = []
-169 50 for r in range(rounds):
-188 51 a = w.slots[(r * 7 + me * 13) % 64]
-194 52 b = w.slots[(r * 11 + me * 5) % 64]
-199 54 held, a.leaf = a.leaf, held
-203 55 check(held)
-204 56 b.leaf, held = held, b.leaf
-208 57 check(held)
-209 58 after = a.next
-210 59 a.next = b if r % 3 else None
-211 60 if after is not None and not after.text.startswith("slot"):
-212 61 WRONG.append("a slot")
-216 62 a.text = f"slot {r}"
-218 63 a.big = r + 2**70 if r % 2 else r
-225 64 big = b.big
-226 65 if not (0 <= big < 4000 or 2**70 <= big < 2**70 + 4000) or not b.text.startswith("slot "):
-237 66 WRONG.append("a slot's own")
-240 67 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
-253 68 check(a.many[-1])
-257 69 m = w.mixed[r % 16]
-262 70 m.either = f"text {r}" if r % 2 else r + 2**65
-278 71 m.leaf = Leaf(r)
-280 72 seen = m.either
-281 73 if isinstance(seen, str) and not seen.startswith("text "):
-282 74 WRONG.append("a str of either")
-286 75 garbage.append(Leaf(r))
-288 76 if len(garbage) > 50:
-289 77 garbage.clear()
-298 51 a = w.slots[(r * 7 + me * 13) % 64]
-304 52 b = w.slots[(r * 11 + me * 5) % 64]
-309 54 held, a.leaf = a.leaf, held
-313 55 check(held)
-314 56 b.leaf, held = held, b.leaf
-318 57 check(held)
-319 58 after = a.next
-320 59 a.next = b if r % 3 else None
-321 60 if after is not None and not after.text.startswith("slot"):
-322 61 WRONG.append("a slot")
-325 62 a.text = f"slot {r}"
-326 63 a.big = r + 2**70 if r % 2 else r
-333 64 big = b.big
-334 65 if not (0 <= big < 4000 or 2**70 <= big < 2**70 + 4000) or not b.text.startswith("slot "):
-345 66 WRONG.append("a slot's own")
-348 67 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
-361 68 check(a.many[-1])
-365 69 m = w.mixed[r % 16]
-370 70 m.either = f"text {r}" if r % 2 else r + 2**65
-380 71 m.leaf = Leaf(r)
-382 72 seen = m.either
-383 73 if isinstance(seen, str) and not seen.startswith("text "):
-384 74 WRONG.append("a str of either")
-388 75 garbage.append(Leaf(r))
-390 76 if len(garbage) > 50:
-391 77 garbage.clear()
-f 135 396 47 move
+134 49 def move(w: World, me: int, rounds: int) -> None:
+138 50 held: Leaf | None = None
+139 51 garbage: list[Leaf] = []
+169 52 for r in range(rounds):
+188 53 a = w.slots[(r * 7 + me * 13) % 64]
+194 54 b = w.slots[(r * 11 + me * 5) % 64]
+199 56 held, a.leaf = a.leaf, held
+203 57 check(held)
+204 58 b.leaf, held = held, b.leaf
+208 59 check(held)
+209 60 after = a.next
+210 61 a.next = b if r % 3 else None
+211 62 if after is not None and not after.text.startswith("slot"):
+212 63 WRONG.append("a slot")
+216 64 a.text = f"slot {r}"
+218 65 a.big = r + 2**70 if r % 2 else r
+225 66 big = b.big
+226 67 fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
+236 68 if not fine or not b.text.startswith("slot "):
+237 69 WRONG.append("a slot's own")
+240 70 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
+253 71 check(a.many[-1])
+257 72 m = w.mixed[r % 16]
+262 73 m.either = f"text {r}" if r % 2 else r + 2**65
+278 74 m.leaf = Leaf(r)
+280 75 seen = m.either
+281 76 if isinstance(seen, str) and not seen.startswith("text "):
+282 77 WRONG.append("a str of either")
+286 78 garbage.append(Leaf(r))
+288 79 if len(garbage) > 50:
+289 80 garbage.clear()
+298 53 a = w.slots[(r * 7 + me * 13) % 64]
+304 54 b = w.slots[(r * 11 + me * 5) % 64]
+309 56 held, a.leaf = a.leaf, held
+313 57 check(held)
+314 58 b.leaf, held = held, b.leaf
+318 59 check(held)
+319 60 after = a.next
+320 61 a.next = b if r % 3 else None
+321 62 if after is not None and not after.text.startswith("slot"):
+322 63 WRONG.append("a slot")
+325 64 a.text = f"slot {r}"
+326 65 a.big = r + 2**70 if r % 2 else r
+333 66 big = b.big
+334 67 fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
+344 68 if not fine or not b.text.startswith("slot "):
+345 69 WRONG.append("a slot's own")
+348 70 a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
+361 71 check(a.many[-1])
+365 72 m = w.mixed[r % 16]
+370 73 m.either = f"text {r}" if r % 2 else r + 2**65
+380 74 m.leaf = Leaf(r)
+382 75 seen = m.either
+383 76 if isinstance(seen, str) and not seen.startswith("text "):
+384 77 WRONG.append("a str of either")
+388 78 garbage.append(Leaf(r))
+390 79 if len(garbage) > 50:
+391 80 garbage.clear()
+f 135 396 49 move
 399 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose
 412 38 WORLD = World()
 415 39 WRONG: list[str] = []
-418 80 threads = [threading.Thread(target=move, args=(WORLD, me, 4000)) for me in range(4)]
-439 81 for t in threads:
-447 82 t.start()
-452 83 for t in threads:
-461 84 t.join()
-467 85 for slot in WORLD.slots:
-474 86 check(slot.leaf)
-478 87 for leaf in slot.many:
-486 88 check(leaf)
-493 89 print(WRONG[:3], len(WORLD.slots))
+418 83 threads = [threading.Thread(target=move, args=(WORLD, me, 4000)) for me in range(4)]
+439 84 for t in threads:
+447 85 t.start()
+452 86 for t in threads:
+461 87 t.join()
+467 88 for slot in WORLD.slots:
+474 89 check(slot.leaf)
+478 90 for leaf in slot.many:
+486 91 check(leaf)
+493 92 print(WRONG[:3], len(WORLD.slots))
 f 400 496 1 <module>
 500 2 """Threads that move references from one shared object to another while the shared heap is marked, which takes no lock of an object whose

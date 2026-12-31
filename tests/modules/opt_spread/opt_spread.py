@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MIT
-"""Loops over itertools.chain() and pairwise() of lists, which the rewrite `spread` writes out: how they are
-left, what is evaluated and when, and lists changed meanwhile."""
+"""Loops over the generators of itertools and over a deque, and functools.reduce(), which the rewrite `spread`
+writes out: how they are left, what is evaluated and when, and lists changed meanwhile."""
 
+import functools
 import itertools
+from collections import deque
 from dataclasses import dataclass
 
 
@@ -105,7 +107,185 @@ def pairs() -> None:
         print(i - j)
 
 
+def below(x: int) -> bool:
+    print("below", x)
+    return x < 3
+
+
+def adds(a: int, b: int) -> int:
+    print("adds", a, b)
+    return a + b
+
+
+def taken(a: list[int]) -> None:
+    x = -1
+    for x in itertools.takewhile(below, said("a", a)):
+        print("took", x)
+    print("left with", x)  # (not the element that failed)
+    for x in itertools.takewhile(lambda v: 12 // v > 2, a):
+        a.append(x + 4)
+        print(x, end=" ")
+    print(a)
+    try:
+        for x in itertools.takewhile(lambda v: 6 // (v - 3) != 0, itertools.count(1)):
+            print(x, end=" ")
+    except ZeroDivisionError as e:
+        print(e)
+    much = 3
+    for x in itertools.takewhile(lambda v: v < much, itertools.count()):
+        much = 5
+        print(x, end=" ")
+    print(much)
+
+
+def totals(a: list[int], f: list[float]) -> None:
+    for x in itertools.accumulate(a):
+        if len(a) < 5:
+            a.append(0)
+        print(x, end=" ")
+    for x in itertools.accumulate(said("a", a), adds, initial=100):
+        if x > 102:
+            break
+        print("total", x)
+    none: list[int] = []
+    for x in itertools.accumulate(none, adds, initial=7):
+        print("initial alone", x)
+    for y in itertools.accumulate(f, lambda p, q: p * q):
+        print(y, end=" ")
+    for s in itertools.accumulate(["a", "b", "c"]):
+        print(s, end=" ")
+    for x in itertools.accumulate(itertools.islice(itertools.count(10**18, 10**18), 12)):
+        print(x)
+
+
+def sliced(a: list[int], n: int | None, m: int) -> None:
+    for x in itertools.islice(a, 1, None, 2):
+        if len(a) < 9:
+            a.append(x * 2)
+        print(x, end=" ")
+    for x in itertools.islice(a, m):
+        a.pop()
+        print(x, end=" ")
+    for x in itertools.islice(a, n):
+        print(x, end=" ")
+    for x in itertools.islice(itertools.cycle([1, 2, 3]), 2, 11, 4):
+        print(x, end=" ")
+    for x in itertools.islice(itertools.chain(a, [50], a), m, m + 3):
+        if x == 50:
+            continue
+        print(x, end=" ")
+    print()
+    for i, j in ((-1, 2), (0, -1), (0, -2), (0, 10**30), (3, 1)):
+        try:
+            for x in itertools.islice(said("a", a), i, j):
+                print("sliced", x)
+        except ValueError as e:
+            print(e)
+    shared = iter([1, 2, 3, 4, 5])
+    for x in itertools.islice(shared, 2):
+        print(x, end=" ")
+    print(list(shared))
+
+
+def endless(a: list[int]) -> None:
+    n = 0
+    for x in itertools.cycle(a):
+        n += 1
+        if n == 2:
+            a.append(9)
+        if n == 5:
+            a.clear()  # (what it goes round is its own)
+        if n > 10:
+            break
+        print(x, end=" ")
+    for x in itertools.cycle(a):
+        print("never", x)
+    for x in itertools.repeat(n, 3):
+        n += 1
+        print(x, end=" ")
+    for x in itertools.repeat(n, -n):
+        print("never", x)
+    for x in itertools.repeat(n):
+        n -= 1
+        if n < 5:
+            break
+        print(x, end=" ")
+    try:
+        for x in itertools.repeat(1, n + 10**30):
+            print("never", x)
+    except OverflowError as e:
+        print(e)
+
+
+def ends(n: int) -> None:
+    d = deque([3, 4, 5])
+    d.appendleft(2)
+    d.appendleft(1)
+    for x in d:
+        print(x, end=" ")
+    for x in reversed(d):
+        if x == 2:
+            break
+        print(x, end=" ")
+    print()
+    for x in d:
+        d[-1] = x * 10  # (which is no change of its state)
+        if x == 2:
+            d.reverse()
+        print(x, end=" ")
+    print(d)
+    for at in (0, 4):
+        try:
+            for i, x in enumerate(d):
+                print(x, end=" ")
+            for x in d:
+                if x == d[at]:
+                    d.append(n)
+                    d.pop()
+        except RuntimeError as e:
+            print(e)
+    try:
+        for x in reversed(d):
+            d.popleft()
+    except RuntimeError as e:
+        print(e, d)
+    empty: deque[int] = deque()
+    for x in empty:
+        print("never", x)
+    last = deque([1])
+    for x in reversed(last):
+        last.append(x)  # (it ends before it looks at the state)
+    print(last)
+    for b in deque([Box(1), Box(2)], maxlen=1):
+        print(b)
+    for x in itertools.takewhile(below, deque([1, 2, 3, 4])):
+        print("took", x)
+
+
+def reduced(a: list[int], words: list[str]) -> None:
+    print(functools.reduce(adds, a), functools.reduce(lambda x, y: x * y, a, 10**20))
+    print(functools.reduce(lambda x, y: y + x, words), functools.reduce(lambda x, y: x + y, [1.5, 2.5]))
+    print(functools.reduce(lambda x, y: x if x.v > y.v else y, [Box(1), Box(5), Box(2)]))
+    print(functools.reduce(adds, itertools.takewhile(lambda x: x < 3, a), 0))
+    empty: list[int] = []
+    print(functools.reduce(adds, empty, 5))
+    try:
+        print(functools.reduce(lambda x, y: x + y, empty))
+    except TypeError as e:
+        print(e)
+    try:
+        print(functools.reduce(lambda x, y: x // y, [1, 0]))
+    except ZeroDivisionError as e:
+        print(e)
+
+
 def main() -> None:
+    taken([1, 2, 3, 1])
+    totals([1, 2, 3], [1.5, -2.0, 0.1])
+    sliced([1, 2, 3, 4], None, 2)
+    endless([1, 2, 3])
+    ends(3)
+    reduced([1, 2, 3, 4], ["x", "y", "z"])
     for at in (1, 3, 98, 50):
         print(leave([1, 2, 3], [4, 5], at))
     print(nested(["a", "b", "c"]))

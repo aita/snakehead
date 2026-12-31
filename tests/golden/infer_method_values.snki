@@ -42,4 +42,4 @@ def once(f: Callable[[int], int] | None) -> int: may raise RecursionError; may a
 def inc(x: int) -> int: may allocate
 def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
 def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
-cpp-interface 38053b2b964a21adebd5bef1def6b78b
+cpp-interface 8580d7155dc1112dc8faa992c5380f8c
