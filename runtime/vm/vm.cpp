@@ -1950,6 +1950,7 @@ bool less_i(const Word& a, const Word& b) { return iv(a) < iv(b); }
 
 // The image whose native runs (CALLN sets it): for a native that orders values of a type
 const struct Image* native_image = nullptr;
+BaseException* const* raised_here = nullptr;   // ctx().raised of the thread that runs, for compiled code (set as it is entered, and where a thread takes the turn)
 
 // A type named as a value (type.ref): a classref of the running image (n >= 0), or a built-in
 // type (-1 int, -2 float, -3 bool, -4 str, -5 None, -6 list, -7 dict, -8 set, -9 tuple)

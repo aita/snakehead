@@ -2064,7 +2064,6 @@ void Compiler::instruction(std::uint32_t pc)
             Piece& p = emit(ST_NATIVE, pc);
             p.v[H_native] = reinterpret_cast<std::uint64_t>(im->natives[w]);
             p.v[H_N] = b;
-            p.v[H_P] = reinterpret_cast<std::uint64_t>(&ctx().raised);
             now = Cached{};
             forget_from(a);
             now.set_t(a);
@@ -2438,6 +2437,7 @@ bool Compiler::run(FnCode* out)
             case H_interrupt: v = reinterpret_cast<std::uint64_t>(&snakehead::detail::interrupt_state); break;
             case H_return_count: v = reinterpret_cast<std::uint64_t>(&return_count); break;
             case H_native_image: v = reinterpret_cast<std::uint64_t>(&native_image); break;
+            case H_raised_here: v = reinterpret_cast<std::uint64_t>(&raised_here); break;
             case H_regs_used: v = reinterpret_cast<std::uint64_t>(&regs_used); break;
             case H_regs_end: v = reinterpret_cast<std::uint64_t>(regs + SNAKEHEAD_VM_REGISTERS); break;
             case H_frames_last: v = reinterpret_cast<std::uint64_t>(&frame_last); break;
@@ -2806,6 +2806,7 @@ void left_for_stats(const Func* fn, std::uint32_t pc)
 {
     if (cache.stats) [[unlikely]]
         cache.entered++;
+    raised_here = &ctx().raised;
     const std::uint64_t r = reinterpret_cast<Code>(cache.base + e.at)(
         reinterpret_cast<W*>(R), reinterpret_cast<F*>(fr), e.t >= 0 ? R[e.t].i : 0, e.f >= 0 ? R[e.f].f : 0.0);
     if (cache.stats) [[unlikely]]

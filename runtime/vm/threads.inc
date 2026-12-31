@@ -93,6 +93,7 @@ void take_turn(VmThread& t)
         put_in_place(t);
         resident = &t;
     }
+    raised_here = &ctx().raised;
     if (!t.rooted) {
         t.rooted = true;
         unrooted_threads--;

@@ -40,6 +40,7 @@ extern u32 J_interrupt;
 extern u32 J_return_count;
 extern W* J_regs_used;
 extern const void* J_native_image;
+extern void* const* J_raised_here;   // (the pending exception of the thread that runs: compiled code is of no one thread)
 void J_native(W* a, u32 n, W* r);
 extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[], J_dyniter_type[];
 extern F* J_frames_last;
@@ -478,7 +479,7 @@ STENCIL(NATIVE)
     out.u = 0;
     J_native(&REG(A), static_cast<u32>(H(N)), &out);
     J_native_image = outer;
-    if (unlikely(*reinterpret_cast<void* const*>(H64(J_P)) != nullptr))   // (raised(): the VM's thread's)
+    if (unlikely(*J_raised_here != nullptr))
         return H64(J_RAISED);
     __asm__("" : "=x"(f));
     t = out.i;
