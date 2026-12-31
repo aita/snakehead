@@ -363,6 +363,8 @@ PROGRAMS += [
      "tests/modules/std_decimal_threads/std_decimal_threads.py", []),
     ("std_statistics_normal", "tests/modules/std_statistics_normal/std_statistics_normal.py",
      "tests/modules/std_statistics_normal/std_statistics_normal.py", []),
+    ("std_statistics_counted", "tests/modules/std_statistics_counted/std_statistics_counted.py",
+     "tests/modules/std_statistics_counted/std_statistics_counted.py", []),
     ("std_statistics_spread", "tests/modules/std_statistics_spread/std_statistics_spread.py",
      "tests/modules/std_statistics_spread/std_statistics_spread.py", []),
     ("dynamic_std_functions", "tests/modules/dynamic_std_functions/dynamic_std_functions.py",

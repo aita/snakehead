@@ -1,7 +1,0 @@
-snakehead-interface 1
-module std_statistics_counted (std_statistics_counted.py)
-imports statistics
-def main() -> None: may raise ValueError, IndexError, statistics.StatisticsError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise ValueError, OverflowError, IndexError, statistics.StatisticsError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise ValueError, OverflowError, IndexError, statistics.StatisticsError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface d10bdd3f614821882659d0c3480d4b69

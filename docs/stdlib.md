@@ -360,7 +360,7 @@ module was the root.
   `multimode`), the spread (`quantiles`, `variance`, `pvariance`, `stdev`, `pstdev`) and
   `covariance`, `correlation`, `linear_regression`, of floats, and `NormalDist`. In dynamic code the averages, the
   spread and `quantiles` are of ints, floats, Fractions and Decimals, whose types the results keep, and `mode` of any
-  values (`stdlib/_dyn_statistics.py`, `tests/modules/dynamic_statistics/`); `tests/modules/std_statistics_spread/`, `std_statistics_normal/`.
+  values (`stdlib/_dyn_statistics.py`, `tests/modules/dynamic_statistics/`); `tests/modules/std_statistics_spread/`, `std_statistics_counted/`, `std_statistics_normal/`.
 - `textwrap`: CPython 3.14's `wrap`, `fill`, `shorten`, `TextWrapper`, `dedent` and `indent`, the
   words split by hand as its regular expressions split them.
 - `re` ([design/re.md](design/re.md)): CPython 3.14's module. The parser and the compiler of patterns
