@@ -527,6 +527,8 @@ class PrivateNames:
         self.m = m
         self.private = {(k.name, n): True for k in p.modules for n in k.private_names}
         self.python_names = {k.name: k.python_name for k in p.modules if k.python_name != ""}
+        # (dynamic code's own: exported where another module's C++ names it, from the program's next load on)
+        self.asked = {k.name: True for k in p.modules if k.dynamic}
         # the statement or the definition looked at
         self.line = 0
         self.col = 0
@@ -545,7 +547,7 @@ class PrivateNames:
         return stem if dot != "" else self.m.file.split("/")[-1]
 
     def name(self, module: str, n: str) -> None:
-        if module != "" and module != self.m.name and (module, n) in self.private:
+        if module != "" and module != self.m.name and (module, n) in self.private and module not in self.asked:
             why = "which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
             text = f"module {self.shown(self.m.name)} uses {n} of module {self.shown(module)}, {why}"
             raise SourceError(Loc(self.line, self.col, self.line, self.col), text)
