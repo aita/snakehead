@@ -2647,14 +2647,13 @@ def float_of_string_opt(s: bytes) -> Some[float] | None:
 # -- Hashtbl.hash: OCaml's MurmurHash3 -----------------------------------------
 
 
-# (Each step of a hash is a variable of its own, cut to 32 bits, and the products are by halves, no part of which is
-# longer than an int of 63 bits: so the compiler keeps every one in a machine integer.)
+# (Each step of a hash is a variable of its own, cut to 32 bits: so the compiler keeps every one in a machine integer, and
+# works out no more of a product.)
 def _hash_mix(h: int, d: int) -> int:
-    a = d & 0xFFFFFFFF
-    b = ((a >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
+    b = (d & 0xFFFFFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
     c = (b << 15 | b >> 17) & 0xFFFFFFFF
-    e = ((c >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (c & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
-    f = (h & 0xFFFFFFFF ^ e) & 0xFFFFFFFF
+    e = c * 0x1B873593 & 0xFFFFFFFF
+    f = (h ^ e) & 0xFFFFFFFF
     g = (f << 13 | f >> 19) & 0xFFFFFFFF
     return g * 5 + 0xE6546B64 & 0xFFFFFFFF
 
@@ -2662,9 +2661,9 @@ def _hash_mix(h: int, d: int) -> int:
 def _hash_final(h: int) -> int:
     a = h & 0xFFFFFFFF
     b = (a ^ a >> 16) & 0xFFFFFFFF
-    c = ((b >> 16) * 0x85EBCA6B & 0xFFFF) * 0x10000 + (b & 0xFFFF) * 0x85EBCA6B & 0xFFFFFFFF
+    c = b * 0x85EBCA6B & 0xFFFFFFFF
     d = (c ^ c >> 13) & 0xFFFFFFFF
-    e = ((d >> 16) * 0xC2B2AE35 & 0xFFFF) * 0x10000 + (d & 0xFFFF) * 0xC2B2AE35 & 0xFFFFFFFF
+    e = d * 0xC2B2AE35 & 0xFFFFFFFF
     return (e ^ e >> 16) & 0x3FFFFFFF
 
 
@@ -2679,9 +2678,9 @@ def _hash_words(h: int, s: bytes) -> int:
     a = h & 0xFFFFFFFF
     for k in range(n // 4):
         w = struct.unpack_from("<I", s, 4 * k)[0] & 0xFFFFFFFF
-        b = ((w >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (w & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
+        b = w * 0xCC9E2D51 & 0xFFFFFFFF
         c = (b << 15 | b >> 17) & 0xFFFFFFFF
-        e = ((c >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (c & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
+        e = c * 0x1B873593 & 0xFFFFFFFF
         f = (a ^ e) & 0xFFFFFFFF
         g = (f << 13 | f >> 19) & 0xFFFFFFFF
         a = g * 5 + 0xE6546B64 & 0xFFFFFFFF
@@ -4667,21 +4666,12 @@ def int_sub(a: int, b: int) -> int:
 
 
 def int_mul(a: int, b: int) -> int:
-    return a * b if -0x40000000 <= a <= 0x40000000 and -0x40000000 <= b <= 0x40000000 else _int_mul_wide(a, b)
-
-
-def _int_mul_wide(a: int, b: int) -> int:
-    # (the low 63 bits of the product, from halves of 31 and 32 bits, the higher two of which leave one bit: no integer
-    # here has more than 64)
-    a0, a1 = a & 0x7FFFFFFF, a >> 31 & 0xFFFFFFFF
-    b0, b1 = b & 0x7FFFFFFF, b >> 31 & 0xFFFFFFFF
-    low = a0 * b0
-    high = (a1 * b0 & 0xFFFFFFFF) + (a0 * b1 & 0xFFFFFFFF) + (low >> 31) + ((a1 & b1 & 1) << 31) & 0xFFFFFFFF
-    return ((high - 0x100000000 if high >= 0x80000000 else high) << 31) + (low & 0x7FFFFFFF)
+    """The low 63 bits of the product (the compiler works out no more of it), the highest of them the sign"""
+    return (a * b & 0x7FFFFFFFFFFFFFFF ^ 0x4000000000000000) - 0x4000000000000000
 
 
 def int_lsl(a: int, n: int) -> int:
-    return int_wrap(a << (n & 63))
+    return (a << (n & 63) & 0x7FFFFFFFFFFFFFFF ^ 0x4000000000000000) - 0x4000000000000000
 
 
 def int_asr(a: int, n: int) -> int:
