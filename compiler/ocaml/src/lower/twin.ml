@@ -888,6 +888,8 @@ and builtin st env (x : expr) (b : builtin) args k =
 and set st env (o : value) name (v : value) k =
   let c = match o with Made (_, c) | Ref { cls = c; _ } -> c | _ -> raise No in
   let f = match Option.bind (field_owner c name) (fun g -> Known_classes.own_field g name) with Some f -> f | None -> raise No in
+  (* (an object that records the order of the first assignments: quick_store writes no record) *)
+  if Semantic.Unset.order_index c name <> None then raise No;
   convert st env f.fty v (fun env v -> write st env o name v k)
 
 (* A condition's value; [cond] its two ways *)
