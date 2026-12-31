@@ -729,6 +729,7 @@ let () =
     end;
     Opt.configure ~small:(Option.value o.small ~default:project.small) ~command:o.no_opt ~project:project.opt;
     Lowering.Quick.enabled := Opt.quick_loops ();
+    Semantic.Quiet.on := Opt.branches ();
     let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
     if cmd = "vm" || (cmd = "check" && not (o.effects || o.checks || o.relations || o.ranges || o.escapes || o.opts || !Semantic.Certificates.file <> None)) then
       Semantic.Relations.standard := false;

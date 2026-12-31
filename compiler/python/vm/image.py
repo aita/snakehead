@@ -9,7 +9,7 @@ from vm.inline import Inliner, Raw
 from vm.vm_natives import OP_CODES
 
 IMAGE_MAGIC = 0x43424853
-IMAGE_VERSION = 35
+IMAGE_VERSION = 36
 
 
 class Unsupported(Exception):

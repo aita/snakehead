@@ -887,6 +887,8 @@ type fc = {
   mutable loops : loop list;
   mutable finallies : region list;  (* the regions of the statements around, innermost first *)
   echo : bool;  (* the REPL's chunk: echo an expression statement's value *)
+  mutable quiet : (region list * (expr -> Hir.handler option) * (Hir.handler * int) list ref) option;
+      (** a try's body: the regions around it, the clause that takes a `raise` unseen (Semantic.Quiet), the jumps there *)
   mutable self_reg : int;  (* where self is: 0 in a method, after the captures in a closure *)
   mutable yields : ty;  (** a generator function's: what it yields (TNone otherwise) *)
   mutable rtypes : (int * ty) list;
@@ -895,7 +897,7 @@ type fc = {
 }
 
 let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; rebound = []; fresh = -1; lines = []; line = 0;
-                     handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
+                     handlers = []; loops = []; finallies = []; quiet = None; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
 let word fc w =
   if fc.pc >= Array.length fc.code then begin
@@ -921,6 +923,12 @@ let add_handler fc ~start ~stop holes ~cls ~target ~reg =
   List.iter (fun (a, b) ->
       if b > a then fc.handlers <- fc.handlers @ [ { hstart = a; hend = b; htarget = target; hcls = cls; hreg = reg } ])
     (ranges start (List.filter (fun (a, b) -> a >= start && b <= stop) (List.sort Stdlib.compare holes)))
+
+(* `raise e` that goes to a clause of the try right around, which cannot tell: that clause, and where its jumps are kept *)
+let unseen fc e =
+  match fc.quiet with
+  | Some (around, clause, jumps) when around == fc.finallies -> Option.map (fun h -> (h, jumps)) (clause e)
+  | _ -> None
 
 let reg_check loc r = if r > 255 then unsupported loc "a function that needs more than 256 registers"
 
@@ -3823,6 +3831,9 @@ and stmt fc (s : stmt) =
      | lp :: _ -> run_finallies fc (List.length fc.finallies - lp.finally_depth); lp.conts <- jump fc "JMP" 0 :: lp.conts
      | [] -> unsupported loc "continue outside a loop")
    | Pass | SuperInit -> ()
+   | Raise (Some e, None) when unseen fc e <> None ->
+     let h, jumps = Option.get (unseen fc e) in
+     jumps := (h, jump fc "JMP" 0) :: !jumps
    | Raise (Some e, _) -> let r = expr fc e in abc fc "RAISE" r 0 0
    | Raise (None, Some v) -> abc fc "RERAISE" (reg_of loc fc v) 0 0
    | Raise (None, None) ->
@@ -4094,19 +4105,25 @@ and try_ fc loc body hs orelse fin =
   let holes = if fin <> [] then enter_region fc (Fin fin) else ref [] in
   let inner_start = here fc in
   let inner_holes = enter_region fc Nothing in
+  let clause = Semantic.Quiet.clause { s = Try (body, hs, orelse, fin); id = 0; sloc = loc } in
+  let jumps = ref [] and around = fc.quiet in
+  fc.quiet <- Some (fc.finallies, Semantic.Quiet.raise_unseen clause, jumps);
   stmts fc body;
+  fc.quiet <- around;
   leave_region fc;
   let inner_end = here fc in
   let to_else = jump fc "JMP" 0 in
   let ends = ref [] in
   List.iter (fun h ->
       let target = here fc in
-      let reg = match h.hvar with Some v -> reg_of loc fc v | None -> temp loc fc in
+      let quiet = List.exists (fun c -> match clause c with Some k -> k == h | None -> false) h.hclasses in
+      let reg = match h.hvar with Some v -> reg_of loc fc v | None when quiet -> Inline.dropped | None -> temp loc fc in
+      List.iter (fun (k, j) -> if k == h then patch fc j target) !jumps;
       List.iter (fun c ->
           let cls = if c.cbuiltin && c.cname = "BaseException" then -1 else classref c in
           add_handler fc ~start:inner_start ~stop:inner_end !inner_holes ~cls ~target ~reg)
         h.hclasses;
-      handling fc loc reg (fun () -> stmts fc h.hbody);
+      if quiet then stmts fc h.hbody else handling fc loc reg (fun () -> stmts fc h.hbody);
       ends := jump fc "JMP" 0 :: !ends) hs;
   patch fc to_else (here fc);
   stmts fc orelse;
@@ -5126,7 +5143,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 35;
+  u16 b 36;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

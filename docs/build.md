@@ -40,7 +40,7 @@ snakehead check --values app.py               # the ordinary classes held by val
 Before it writes C++ or bytecode, the compiler rewrites the checked program where that is cheaper and
 does the same ([design/hir-opt.md](design/hir-opt.md)), in every profile: `sum([x * x for x in xs])`
 builds no list, a branch no constant condition reaches is dropped. `--no-opt` turns the rewrites off,
-`--no-opt=NAME,...` the named ones (`simplify`, `fuse`, `concat`, `probe`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
+`--no-opt=NAME,...` the named ones (`simplify`, `fuse`, `concat`, `probe`, `branch`); `SNAKEHEAD_NO_OPT=1` (or `=NAME,...`) does the
 same in the environment, and `build(opt=False)`, or `build(opt=["simplify"])` for some alone, in
 `snakehead.build`. The command line is over the environment, which is over the project file.
 `quick` names the quick copies of loops ([design/quick-loops.md](design/quick-loops.md)) and the quick ways through small functions ([design/quick-functions.md](design/quick-functions.md)), which the lowering to C++ makes.

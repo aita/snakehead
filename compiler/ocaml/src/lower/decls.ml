@@ -131,7 +131,7 @@ let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = 
                      host_imports = []; private_names = [];
                      stmt_locs = Hashtbl.create 1; closures = []; method_closures = []; imports = [] }
 
-let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false }
+let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false; miss = no_miss; clause = no_miss }
 
 (* The body with the flow variables it needs. *)
 let finish_body fx (body : C.stmt list) =

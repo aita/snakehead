@@ -887,8 +887,9 @@ void loaded_after(const Image* before, const Image* now);
 struct Handler {
     std::uint32_t start, end, target;
     std::int32_t cls;   // a classref, -1 for any exception, or goes_on
-    std::uint16_t reg;
+    std::uint16_t reg;   // or `dropped`: a clause that cannot tell whether there is an exception (image version 36)
     std::uint16_t pad_;
+    static constexpr std::uint16_t dropped = 0xffff;
 };
 // Not a handler: an exception from the call it covers leaves the generator of an iterator built-in (map(),
 // zip()) without ending it: it goes on at the target (image version 29)
@@ -6709,7 +6710,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         if (!table(f->lines, sizeof(Func::Line)) || !table(f->handlers, sizeof(Handler)) || !table(f->rtypes, sizeof(Func::RegType)))
             break;
         for (const Handler& h : f->handlers)
-            if (h.start > h.end || h.end > f->ncode || h.target >= f->ncode || h.reg >= f->nregs)
+            if (h.start > h.end || h.end > f->ncode || h.target >= f->ncode || (h.reg >= f->nregs && h.reg != Handler::dropped))
                 r.error = "a handler out of range";
         for (std::uint32_t j = 0; j < f->rtypes.n && r.error == nullptr; j++) {
             const Func::RegType& rt = f->rtypes[j];
@@ -8026,6 +8027,21 @@ SNAKEHEAD_VM_HOT bool push_frame(const Func* f, Word* base, std::uint16_t ret, R
 // an exception is pending (then null in *exc's place: the caller unwinds).
 std::uint32_t return_count = 0;
 
+// Where the frame goes on when its instruction fails with an exception of class d that a clause which cannot tell takes
+// (Handler::dropped): no exception is made. Null: it is made, and finds its handler as any does.
+[[gnu::cold, gnu::noinline]] const std::uint32_t* unseen(const Frame& f, const snakehead::Descriptor* d) noexcept
+{
+    const auto pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
+    for (const Handler& h : f.fn->handlers)
+        if (pc >= h.start && pc < h.end) {
+            if (h.cls == goes_on)
+                return nullptr;
+            if (h.cls < 0 || snakehead::is_subtype(d, f.fn->image->classrefs[static_cast<std::size_t>(h.cls)].desc))
+                return h.reg == Handler::dropped ? f.fn->code + h.target : nullptr;
+        }
+    return nullptr;
+}
+
 struct LoopEnd {
     bool returned;
     Word value;
@@ -8111,6 +8127,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             fr = &frames[nframes - 1];
             R = fr->base;
             im = fr->fn->image;
+            if ((r & jit::raised_bit) != 0 && !raised()) {   // (jit.inc, goes_unseen)
+                ip = fr->ip;
+                continue;
+            }
             ip = fr->fn->code + static_cast<std::uint32_t>(r);
             fr->ip = ip;
             if ((r & jit::raised_bit) != 0)
@@ -8129,6 +8149,13 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         // an int operation that raises leaves the error pending (exceptions R1): unwound from here,
         // the instruction's ip saved above
 #define VM_RAISED() do { if (raised()) [[unlikely]] return {false, {}}; } while (0)
+        // An instruction that would raise an E: on at the clause that cannot tell, if one takes it
+#define VM_UNSEEN(E)                                                                                   \
+    if (const std::uint32_t* const to_ = unseen(*fr, &snakehead::E::descriptor); to_ != nullptr) {     \
+        ip = to_;                                                                                      \
+        VM_NEXT;                                                                                       \
+    }
+#define VM_DIVISOR(zero) if (zero) [[unlikely]] { VM_UNSEEN(ZeroDivisionError) }
         // The code of one instruction, or of two or three with the same: none where the firmware is
         // built without them (op_linked)
 #define VM_LABEL(name) case name: L_##name:
@@ -8148,8 +8175,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(ADDI) { const Word v_ = wI(iv(R[opB(ins)]) + iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(SUBI) { const Word v_ = wI(iv(R[opB(ins)]) - iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(MULI) { const Word v_ = wI(iv(R[opB(ins)]) * iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
-        VM_CASE(FDIVI) { const Word v_ = wI(floordiv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } VM_NEXT;
-        VM_CASE(MODI) { const Word v_ = wI(iv(R[opB(ins)]) % iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
+        VM_CASE(FDIVI) { VM_DIVISOR(iv(R[opC(ins)]) == Int(0)) const Word v_ = wI(floordiv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } VM_NEXT;
+        VM_CASE(MODI) { VM_DIVISOR(iv(R[opC(ins)]) == Int(0)) const Word v_ = wI(iv(R[opB(ins)]) % iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(POWI) { const Word v_ = wI(ipow(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(BAND) R[a] = wI(iv(R[opB(ins)]) & iv(R[opC(ins)])); VM_NEXT;
         VM_CASE(BOR) R[a] = wI(iv(R[opB(ins)]) | iv(R[opC(ins)])); VM_NEXT;
@@ -8161,13 +8188,13 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(ADDF) R[a] = wf(R[opB(ins)].f + R[opC(ins)].f); VM_NEXT;
         VM_CASE(SUBF) R[a] = wf(R[opB(ins)].f - R[opC(ins)].f); VM_NEXT;
         VM_CASE(MULF) R[a] = wf(R[opB(ins)].f * R[opC(ins)].f); VM_NEXT;
-        VM_CASE(DIVF) { const Word v_ = wf(div(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } VM_NEXT;
-        VM_CASE(FDIVF) { const Word v_ = wf(floordiv(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } VM_NEXT;
-        VM_CASE(MODF) { const Word v_ = wf(mod(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } VM_NEXT;
+        VM_CASE(DIVF) { VM_DIVISOR(R[opC(ins)].f == 0) const Word v_ = wf(div(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } VM_NEXT;
+        VM_CASE(FDIVF) { VM_DIVISOR(R[opC(ins)].f == 0) const Word v_ = wf(floordiv(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } VM_NEXT;
+        VM_CASE(MODF) { VM_DIVISOR(R[opC(ins)].f == 0) const Word v_ = wf(mod(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(POWF) { const Word v_ = wf(fpow(R[opB(ins)].f, R[opC(ins)].f)); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(NEGF) R[a] = wf(-R[opB(ins)].f); VM_NEXT;
         VM_CASE(I2F) { const Word v_ = wf(to_float(iv(R[opB(ins)]))); VM_RAISED(); R[a] = v_; } VM_NEXT;
-        VM_CASE(DIVI) { const Word v_ = wf(truediv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } VM_NEXT;
+        VM_CASE(DIVI) { VM_DIVISOR(iv(R[opC(ins)]) == Int(0)) const Word v_ = wf(truediv(iv(R[opB(ins)]), iv(R[opC(ins)]))); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(EQI) R[a] = wi(iv(R[opB(ins)]) == iv(R[opC(ins)])); VM_NEXT;
         VM_CASE(NEI) R[a] = wi(iv(R[opB(ins)]) != iv(R[opC(ins)])); VM_NEXT;
         VM_CASE(LTI) R[a] = wi(iv(R[opB(ins)]) < iv(R[opC(ins)])); VM_NEXT;
@@ -8674,6 +8701,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
     VM_CASE(LGET##SUFFIX) {                                                                            \
         SH_SHARED_LIST(T, R[opB(ins)].p, const Word s_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); if (!raised()) R[a] = s_) \
         T v_ = snakehead::unfilled<T>();                                                               \
+        if (!snakehead::detail::in_reach(iv(R[opC(ins)]), list_at<T>(R[opB(ins)].p).size().value())) [[unlikely]] { \
+            VM_UNSEEN(IndexError)                                                                      \
+        }                                                                                              \
         if (!list_at<T>(R[opB(ins)].p).item(iv(R[opC(ins)]), v_)) [[unlikely]]                         \
             return {false, {}};                                                                        \
         R[a] = to_w(v_);                                                                               \
@@ -8699,7 +8729,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #undef SH_SHARED_LIST
         VM_CASE(FIX) R[a] = wi(fixed_op(static_cast<std::int64_t>(iv(R[opB(ins)]).low_bits()), static_cast<std::int64_t>(iv(R[opC(ins)]).low_bits()), *ip)); ip++; VM_NEXT;
         // a list of any kind, found from its object (a fixed-width type's at its width)
-        VM_CASE(LGETV) { const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; ip++; } VM_NEXT;
+        VM_CASE(LGETV) { if (!snakehead::detail::in_reach(iv(R[opC(ins)]), own_list_size(R[opB(ins)].p))) [[unlikely]] { VM_UNSEEN(IndexError) } const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; ip++; } VM_NEXT;
         VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); ip++; VM_NEXT;
         VM_CASE(LAPPENDV) list_append(R[a].p, R[opB(ins)]); VM_RAISED(); ip++; VM_NEXT;
         VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); VM_NEXT;
@@ -8721,10 +8751,17 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(DGET) {
             Object* d = R[opB(ins)].p;
             Word v_;
-            if (!(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).item(as_str(R[opC(ins)]), v_)
+            if (!(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).found(as_str(R[opC(ins)]), v_)
                 : is_a_dict(d) ? dict<AnyKey, Word>::of_object(static_cast<VDictA*>(d)).item(AnyKey{R[opC(ins)]}, v_)
-                               : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).item(iv(R[opC(ins)]), v_))) [[unlikely]]
+                               : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).found(iv(R[opC(ins)]), v_))) [[unlikely]] {
+                VM_RAISED();
+                VM_UNSEEN(KeyError)
+                if (is_dict_s(d))
+                    snakehead::detail::raise_key_of(as_str(R[opC(ins)]));
+                else
+                    snakehead::detail::raise_key_of(iv(R[opC(ins)]));
                 return {false, {}};
+            }
             R[a] = v_;
             VM_NEXT;
         }
@@ -8773,6 +8810,9 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(STRLEN) R[a] = wi(as_str(R[opB(ins)]).size().value()); VM_NEXT;
         VM_CASE(SGET) {
             str v_ = snakehead::unfilled<str>();
+            if (!snakehead::detail::in_reach(iv(R[opC(ins)]), as_str(R[opB(ins)]).size().value())) [[unlikely]] {
+                VM_UNSEEN(IndexError)
+            }
             if (!as_str(R[opB(ins)]).item(iv(R[opC(ins)]), v_)) [[unlikely]]
                 return {false, {}};
             R[a] = of_str(v_);
@@ -9127,10 +9167,11 @@ bool unwind(int stop)
             const Image* im = f.fn->image;
             if (h.cls >= 0 && !is_instance(e, im->classrefs[static_cast<std::size_t>(h.cls)].desc))
                 continue;
-            if (!again)
+            if (!again && h.reg != Handler::dropped)
                 entries_at(*f.fn, pc);
             take_raised();
-            f.base[h.reg] = wp(e);
+            if (h.reg != Handler::dropped)
+                f.base[h.reg] = wp(e);
             f.ip = f.fn->code + h.target;
             return true;
         }

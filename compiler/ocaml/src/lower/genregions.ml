@@ -63,7 +63,7 @@ let region_resume fx sx (s : stmt) k ~what (lower_body : fctx -> sctx -> C.stmt 
   let g = Option.get fx.gen in
   let fn = Printf.sprintf "body_%d" k and tstate = Printf.sprintf "tstate_%d" k in
   let sub = { next_state = 0; state_var = tstate; exit_value = "0"; top = false; shared = g.shared } in
-  let sx_body = { in_lambda = false; loop = sx.loop; crossed = sx.loop <> None; guard_depth = 0; in_tail = false } in
+  let sx_body = { in_lambda = false; loop = sx.loop; crossed = sx.loop <> None; guard_depth = 0; in_tail = false; miss = no_miss; clause = no_miss } in
   let body = in_ctx fx { fx with gen = Some sub } (fun fx' -> lower_body fx' sx_body) in
   let hexc = Printf.sprintf "hexc_%d" k in
   add_member fx k (C.MField ("int", tstate, C.Eq (C.Id "0")));
@@ -295,7 +295,7 @@ let rec lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
       let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (polled fx sx' s (lblock fx sx' b)))) in
       comment :: mark (pre @ [ decl; w; check_stmt fx sx ])
     end else begin
-      let inner = { in_lambda = true; crossed = false; loop = Some lp; guard_depth = sx.guard_depth + 1; in_tail = false } in
+      let inner = { in_lambda = true; crossed = false; loop = Some lp; guard_depth = sx.guard_depth + 1; in_tail = false; miss = no_miss; clause = no_miss } in
       let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (polled fx inner s (lblock fx inner b)))) in
       let has_return, _, _ = escapes b ~in_loop:true in
       let after =

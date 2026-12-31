@@ -817,6 +817,33 @@ let item_at fx (l : expr) (cl : C.expr) (ci : C.expr) k ~u64 (out : C.expr) =
   | Some own -> C.Call (C.Dot (cl, "item_asked"), [ C.Id own; ci; out ])
   | None -> runs (C.Call (C.Dot (text_of l cl, "item"), [ ci; out ]))
 
+(* The container and the index in temporaries where item_tests names them twice *)
+let twice_for_miss fx sx (l : expr) (i : expr) cl ci ki ~u64 =
+  match (l.ty, Semantic.Quiet.missing_item l) with
+  | TDict _, _ | _, None -> ([], cl, ci)
+  | _, Some c when u64 || sx.miss c = None -> ([], cl, ci)
+  | _ ->
+    let once ty hint c = if rereadable c then ([], c) else let t = fresh_temp fx hint in ([ C.s (C.Decl (ty, t, C.Eq c)) ], C.Id t) in
+    let p1, cl = once (cty l.ty) "items" cl in
+    let p2, ci = once (temp_ty i ki) "at" ci in
+    (p1 @ p2, cl, ci)
+
+(* The tests of an item read into [out] by [read]: before it, where the try's clause cannot tell an IndexError from a jump
+   (Semantic.Quiet), whether there is such an item; a dict's says so in one lookup. The container and the index are named
+   twice (twice_for_miss). What goes before the declaration of [out], and what follows it. *)
+let item_tests fx sx (l : expr) (cl : C.expr) (ci : C.expr) ~u64 (out : C.expr) (read : C.expr) =
+  let quiet = match Semantic.Quiet.missing_item l with
+    | Some c when not u64 && sx.miss c <> None -> (
+      match l.ty with
+      | TDict _ ->
+        let args = [ ci; out ] @ (match asked fx l with Some own -> [ asked_arg own ] | None -> []) in
+        Option.map (fun t -> ([], [ t ])) (missed sx c (lazy (C.Call (C.Dot (cl, "found"), args))))
+      | _ when rereadable cl && rereadable ci ->
+        Option.map (fun t -> ([ t ], [ require_stmt fx sx read ])) (missed sx c (lazy (C.Call (C.Id "snakehead::reaches", [ cl; ci ]))))
+      | _ -> None)
+    | _ -> None in
+  Option.value quiet ~default:([], [ require_stmt fx sx read ])
+
 (* Whether [get] (std::get<k>) of x, l[i], reads one value of a tuple in a list that no other thread
    changes, at an index that is tested (Lexpr.lexpr_k: snakehead::item_part). *)
 let part_of_item get (x : expr) (l : expr) =
@@ -2642,13 +2669,16 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let key = u64_key l i in
     let pre, xs = seq_k fx sx [ (l, "", false); (Option.value key ~default:i, "", false) ] in
     let (cl, _), (ci, ki) = (List.nth xs 0, List.nth xs 1) in
+    let pre_q, cl, ci = twice_for_miss fx sx l (Option.value key ~default:i) cl ci ki ~u64:(key <> None) in
+    let pre = pre @ pre_q in
     let coded = An.Phys.mem compared_codes e in
     (* (the container's element: the expression's own type may be a wider one) *)
     let elem = match l.ty with TList t | TTupleOf t | TArray t | TDict (_, t) -> t | _ -> e.ty in
     let t = fresh_temp fx (if coded then "code" else "item") in
     if coded then Hashtbl.replace code_temps t ();
     let read = if coded then C.Call (C.Dot (as_str_object l cl, "code"), [ ci; C.Id t ]) else item_at fx l (as_str_object l cl) ci ki ~u64:(key <> None) (C.Id t) in
-    (pre @ [ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t); require_stmt fx sx read ], C.Id t, if coded then KNone else int_k { e with ty = elem })
+    let before, tests = item_tests fx sx l (as_str_object l cl) ci ~u64:(key <> None) (C.Id t) read in
+    (pre @ before @ (if coded then C.s (C.Decl ("char32_t", t, C.Brace [])) else unfilled elem t) :: tests, C.Id t, if coded then KNone else int_k { e with ty = elem })
   | _ -> internal "line %d: a tested read of no such operation" e.loc.line
 
 (* An operation that leaves its exception pending (Effects.result_tested): its value in a temporary, tested at once
@@ -2690,7 +2720,12 @@ and tested_arith fx sx (e : expr) ((pre, c, k) : C.stmt list * C.expr * ik) =
       | _ -> (cty e.ty, KNone))
     | _ -> internal "line %d: %s, which says nothing of its failure" e.loc.line f in
   let t = fresh_temp fx base in
-  (pre @ [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ])) ], C.Id t, k)
+  (* by zero, where the try's clause cannot tell (Semantic.Quiet) *)
+  let by_zero = match (e.e, args) with
+    | Arith ((Syntax.Ast.Div | FloorDiv | Mod), { ty = TInt | TFloat; _ }, b), [ _; cb ] when rereadable cb && not (Semantic.Effects.nonzero b) ->
+      Option.to_list (missed sx Semantic.Exceptions.zero_division (lazy (C.Call (C.Id "snakehead::divides", [ cb ]))))
+    | _ -> [] in
+  (pre @ by_zero @ [ C.s (C.Decl (ty, t, C.Brace [])); require_stmt fx sx (C.Call (C.Id f, args @ [ C.Id t ])) ], C.Id t, k)
 
 and lexpr fx sx ?text (e : expr) : C.stmt list * C.expr =
   let pre, c, _ = lexpr_k fx sx ?text e in

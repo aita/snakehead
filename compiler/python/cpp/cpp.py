@@ -155,6 +155,14 @@ class TRequire:
 
 
 @dataclass
+class TMissed:
+    """SNK_MISSED(ok, flag): the same, in a try's body whose clause cannot tell: its flag, and no exception."""
+
+    ok: Expr
+    flag: str
+
+
+@dataclass
 class TPass:
     """SNK_PASS: after a guard, or a bare raise; no entry."""
 
@@ -174,7 +182,7 @@ class TRaise:
     line: int
 
 
-Test: TypeAlias = TCheck | TRequire | TPass | TSafepoint | TRaise
+Test: TypeAlias = TCheck | TRequire | TMissed | TPass | TSafepoint | TRaise
 
 # -- statements -------------------------------------------------------------------------------
 

@@ -206,7 +206,8 @@ builtins and the C++ code compiled ahead of time.
   then cached in a per-image table. The image itself stays read-only.
 - **Exceptions.** Each function has a table of handlers, each covering a pc range. A raise sets the
   runtime's pending exception, as compiled code does. The VM then unwinds to the innermost handler
-  whose range contains the pc.
+  whose range contains the pc. A handler with the register 0xffff (image version 36) is of a clause that cannot tell
+  whether there is an exception: an instruction that fails under it goes there and makes none ([exceptions.md](exceptions.md)).
 
 ## 4. Registers
 

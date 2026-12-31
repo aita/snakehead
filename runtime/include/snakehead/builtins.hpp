@@ -406,6 +406,13 @@ private:
     SetObject<T>* o_;
 };
 
+// Whether xs[i] is there, and whether a number divides another: asked before the operation where the clause of its try
+// cannot tell its exception from a jump (branch: docs/design/exceptions.md)
+template <class C, class I>
+SNAKEHEAD_INLINE bool reaches(const C& xs, I i) { return detail::in_reach(i, xs.size().value()); }
+template <class T>
+SNAKEHEAD_INLINE bool divides(const T& by) { return !(by == T(0)); }
+
 template <class T>
 Int len(const frozenset<T>& s)
 {

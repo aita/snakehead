@@ -295,7 +295,7 @@ let rec calls_but (skip : C.expr -> bool) (e : C.expr) =
   | C.Lined (k, a) when k = C.mark_bulk || k = C.mark_int || k = C.mark_enter -> not (skip e) || go a
   | C.Call (C.Dot (a, "index"), []) -> go a   (* a union's member, not a list's index(x) *)
   (* a character of a str compared: nothing allocated, as for s[i] of a list (at_asked, item: Lexpr) *)
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "found" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   | C.Call (g, xs) -> not (skip g) || (match g with C.Id _ | C.Lined (_, C.Id _) -> false | _ -> go g) || List.exists go xs
   | C.Bin (_, a, b) | C.Index (a, b) -> go a || go b
@@ -320,7 +320,7 @@ let rec allocates_any (e : C.expr) =
   | C.Lined (k, _) when k = C.mark_bulk || k = C.mark_int -> true
   | C.Call (C.Dot (a, "index"), []) -> go a
   | C.Call (C.Dot (C.Lined (k, _), _), _) | C.Index (C.Lined (k, _), _) when k = C.mark_text -> true
-  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), xs) -> go s || List.exists go xs
+  | C.Call (C.Dot (s, ("code_at" | "code_unchecked" | "item" | "found" | "item_asked" | "item_proven" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), xs) -> go s || List.exists go xs
   | C.Call (C.Id f, xs) when f = "snakehead::text_has" || reads_item f -> List.exists go xs
   (* (eight bytes may be a big int) *)
   | C.Call (C.Id ("snakehead::structs::read_uint" | "snakehead::structs::read_int"), ([ _; _; C.Id ("1" | "2" | "4"); _ ] as xs)) -> List.exists go xs
@@ -379,7 +379,7 @@ let own_exprs (x : C.stmt) =
   | C.ExprS e -> [ e ]
   | C.Return e -> Option.to_list e
   | C.If (c, _, _) | C.Check (c, _) | C.While (c, _) | C.Switch (c, _) -> [ c ]
-  | C.Test (C.TRequire (e, _)) | C.Test (C.TRaise (e, _)) -> [ e ]
+  | C.Test (C.TRequire (e, _) | C.TMissed (e, _)) | C.Test (C.TRaise (e, _)) -> [ e ]
   | C.For (h, _) -> [ h.fstart; h.fcond; h.fstep ]
   | C.ForEach (_, _, r, _) -> [ r ]
   | C.WithGuard (m, _, _, _, _, _) -> [ m ]
@@ -702,7 +702,7 @@ and safe_points ~in_loop ~linear ~passed (xs : C.stmt list) : C.stmt list * bool
 (* a safe point after the tests that follow its call (SNK_CHECK, SNK_REQUIRE): an exception the
    call left pending goes first *)
 and after_tests = function
-  | ({ C.st = C.ExprS (C.Call (C.Id f, [])); _ } as p) :: (({ C.st = C.Test (C.TCheck _ | C.TRequire _ | C.TPass) | C.Check _; _ } as t) :: rest)
+  | ({ C.st = C.ExprS (C.Call (C.Id f, [])); _ } as p) :: (({ C.st = C.Test (C.TCheck _ | C.TRequire _ | C.TMissed _ | C.TPass) | C.Check _; _ } as t) :: rest)
     when f = safe_point_fn -> t :: after_tests (p :: rest)
   | x :: rest -> x :: after_tests rest
   | [] -> []
@@ -815,7 +815,7 @@ let quiet_checks (body : C.stmt list) : C.stmt list =
     let rec go xs = List.concat_map one xs
     and one (x : C.stmt) = match x.st with
       | C.Decl (t, _, (C.Eq _ | C.Brace _)) when not (starts "static" (String.trim t)) && quiet x -> around x (fun test -> [ x; test ])
-      | (C.ExprS _ | C.Test (C.TRequire _)) when quiet x -> around x (fun test -> [ x; test ])
+      | (C.ExprS _ | C.Test (C.TRequire _ | C.TMissed _)) when quiet x -> around x (fun test -> [ x; test ])
       | C.If (c, a, d) when quiet x -> around x (fun test -> [ { x with C.st = C.If (c, test :: go a, test :: go d) } ])
       | C.If (c, a, d) -> [ { x with C.st = C.If (c, go a, go d) } ]
       | C.While (c, a) -> [ { x with C.st = C.While (c, go a) } ]
@@ -1003,6 +1003,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         match e with
         (* an element read into the last argument *)
         | C.Call (C.Dot (_, ("item" | "item_asked" | "item_proven")), xs) -> last xs
+        | C.Call (C.Dot (_, "found"), _ :: out :: _) -> named out
         | C.Call (C.Id f, xs) when reads_item f -> last xs
         | C.Call (C.Dot (_, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), _)
         | C.Call (C.Id "snakehead::text_has", _) -> []
@@ -1183,7 +1184,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
             let after = later || List.exists (fun (x, _) -> stmt_collects x) rest in
             (* (a temporary that the next statement gives its value, tested: stored after that one) *)
             let given = match (x.st, rest) with
-              | C.Decl (_, name, (C.Brace [] | C.Eq (C.Call (C.Id _, []) | C.Id "nullptr") as i)), ({ C.st = C.Test (C.TRequire (ok, _)); _ }, _) :: _ when (match i with C.Eq (C.Call (C.Id f, [])) -> is_unfilled f | _ -> true) -> slotted name && List.mem name (outs ok)
+              | C.Decl (_, name, (C.Brace [] | C.Eq (C.Call (C.Id _, []) | C.Id "nullptr") as i)), ({ C.st = C.Test (C.TRequire (ok, _) | C.TMissed (ok, _)); _ }, _) :: _ when (match i with C.Eq (C.Call (C.Id f, [])) -> is_unfilled f | _ -> true) -> slotted name && List.mem name (outs ok)
               | _ -> false in
             (* (x first: the names it binds are those the rest means) *)
             let x = match st ~later:after x with d :: _ when given -> [ d ] | x -> x in
@@ -1224,6 +1225,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
           else [ { x with st = C.If (ex c, r @ a', r @ d') } ]
         | C.Check (c, s) -> { x with st = C.Check (ex c, one s) } :: restore [ c ]
         | C.Test (C.TRequire (ok, l)) -> { x with st = C.Test (C.TRequire (ex ok, l)) } :: restore [ ok ]
+        | C.Test (C.TMissed (ok, f)) -> { x with st = C.Test (C.TMissed (ex ok, f)) } :: restore [ ok ]
         | C.While (c, a) -> let r = restore [ c ] in { x with st = C.While (ex c, r @ loop a) } :: r
         (* what its condition and step write (the variable a RangeLoop's next() gives, the
            loop itself): stored first in the body, before its safe points *)

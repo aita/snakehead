@@ -806,7 +806,7 @@ struct Verifier {
                 h.cls = static_cast<std::int32_t>(r.u32());
                 h.reg = r.u16();
                 (void)r.u16();
-                if (h.start > h.end || h.end > f.ncode || h.target >= f.ncode || h.reg >= f.nregs || h.cls < -2)
+                if (h.start > h.end || h.end > f.ncode || h.target >= f.ncode || (h.reg >= f.nregs && h.reg != 0xffff) || h.cls < -2)
                     refuse(std::string(f.name) + ": a handler out of range");
                 f.handlers.push_back(h);
             }
@@ -1831,9 +1831,10 @@ struct Verifier {
                     const Val e = ref(h.cls < 0 ? s_exc : class_type(classrefs[static_cast<std::size_t>(h.cls)]));
                     if (h.cls >= 0 && !is_exception(e.t))
                         refuse(std::string(f.name) + ": a handler of a class that is no exception");
-                    if (const std::uint32_t t = f.regtypes[h.reg]; t != nothing && !fits(e, t))
+                    if (const std::uint32_t t = h.reg == 0xffff ? nothing : f.regtypes[h.reg]; t != nothing && !fits(e, t))
                         refuse(std::string(f.name) + ": a handler's register of another type");
-                    caught[h.reg] = e;
+                    if (h.reg != 0xffff)
+                        caught[h.reg] = e;
                     for (Val& v : caught)
                         if (v.k == V_BOOL)
                             v.x = 0;
