@@ -4290,6 +4290,58 @@ let rec has_yield (ss : stmt list) =
       | Try (b, hs, o, f) -> has_yield b || List.exists (fun h -> has_yield h.hbody) hs || has_yield o || has_yield f
       | _ -> false) ss
 
+(* The variables of [own] that can share registers, each with its place among those shared: the registers of a body with many
+   variables (a [match] of a hundred cases, each with some of its own), of which a function has 256.
+
+   A variable's home is the innermost block that has all of it. One that a statement of its home itself binds before
+   anything reads it is of use from there to the end of that block, in each turn of a loop anew: two whose homes are apart,
+   neither in the other, are never both. So a block's come after those of the blocks around it, and blocks apart begin alike.
+   A cell that a closure shares keeps its register, and so does a variable that may be unbound. *)
+let many_variables = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_VM_MANY_VARIABLES") int_of_string_opt) ~default:150   (* (0: for tests) *)
+let shared_places (own : var list) (body : stmt list) : (int, int) Hashtbl.t =
+  let places = Hashtbl.create 64 in
+  (* (a block: its number and those around it, itself first) *)
+  let count = ref 0 and homes = Hashtbl.create 64 and first = Hashtbl.create 64 and blocks = ref [] in
+  let rec common a b = match a, b with
+    | x :: _, y :: _ when x = y -> a
+    | x :: rest, y :: _ when x > y -> common rest b
+    | _, _ :: rest -> common a rest
+    | _, [] -> [] in
+  let met ~bound at (v : var) =
+    if not (Hashtbl.mem first v.vid) then Hashtbl.replace first v.vid (bound, List.hd at);
+    Hashtbl.replace homes v.vid (match Hashtbl.find_opt homes v.vid with Some h -> common h at | None -> at) in
+  let rec expr at (x : expr) =
+    match x.e with
+    | Local v -> met ~bound:false at v
+    | Comp (b, v) -> block at b; met ~bound:false at v
+    | Closure f -> List.iter (met ~bound:false at) f.captures; List.iter (expr at) (children x)
+    | _ -> List.iter (expr at) (children x)
+  and block around (b : stmt list) =
+    incr count;
+    let at = !count :: around in
+    blocks := at :: !blocks;
+    List.iter (fun (s : stmt) ->
+        List.iter (expr at) (stmt_exprs s);
+        (match s.s with
+         | Assign (v, _) | ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> met ~bound:true at v
+         | Unpack (vs, _) -> List.iter (met ~bound:true at) vs
+         | Raise (_, Some v) -> met ~bound:false at v
+         | _ -> List.iter (met ~bound:false at) (binds s));
+        Option.iter (met ~bound:false at) (sent_var s);
+        List.iter (block at) (stmt_blocks s)) b in
+  block [] body;
+  let of_block = Hashtbl.create 64 in
+  List.iter (fun (v : var) ->
+      match Hashtbl.find_opt homes v.vid, Hashtbl.find_opt first v.vid with
+      | Some (home :: _), Some (true, at) when home = at && not v.boxed && not v.vmaybe && v.vforward = None -> Hashtbl.add of_block home v.vid
+      | _ -> ()) (List.rev own);
+  let ends = Hashtbl.create 64 in
+  List.iter (fun at ->
+      let start = match at with _ :: around :: _ -> Hashtbl.find ends around | _ -> 0 in
+      let last = List.fold_left (fun k vid -> Hashtbl.replace places vid k; k + 1) start (Hashtbl.find_all of_block (List.hd at)) in
+      Hashtbl.replace ends (List.hd at) last) (List.rev !blocks);
+  places
+
 let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_self = false) ?captured_self ?self_ty ?(ret = TNone) ~self ~(params : param list) (body : stmt list) =
   cur_self := (match self_ty with Some (TClass c) -> Some c | _ -> None);
   let fc = new_fc ~echo in
@@ -4315,7 +4367,17 @@ let compile_body ?(echo = false) ?(coro = false) ?(captures = []) ?(captures_sel
         | _ -> ())) body
   end;
   let own = List.filter (fun (v : var) -> not (List.memq v captures)) (List.rev (vars_of_stmts [] body)) in
-  List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own;
+  if fc.top + List.length own <= many_variables then List.iter (fun v -> ignore (reg_of A.no_loc fc v)) own
+  else begin
+    let places = shared_places own body in
+    let shared, alone = List.partition (fun (v : var) -> Hashtbl.mem places v.vid) own in
+    List.iter (fun v -> ignore (reg_of A.no_loc fc v)) alone;
+    let most = List.fold_left (fun n (v : var) -> max n (Hashtbl.find places v.vid + 1)) 0 shared in
+    if most > 0 then begin
+      let base = temps A.no_loc fc most in
+      List.iter (fun (v : var) -> Hashtbl.replace fc.vars v.vid (base + Hashtbl.find places v.vid)) shared
+    end
+  end;
   (* the registers given so far are the variables' for the whole call (a temporary is above
      them): each holds its variable's values (a cell, a 1-tuple, for one a closure shares and
      changes), or the 0 the call clears it to *)

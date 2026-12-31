@@ -173,7 +173,8 @@ Instructions are fixed 32-bit words, in two forms:
 +---------------------+----------+----------+
 ```
 
-- Up to 256 registers per frame.
+- Up to 256 registers per frame. A body of more than 150 variables shares them: those of blocks apart, each bound before it is
+  read, take the same ones (`Vmgen.shared_places`).
 - Dispatch is a computed goto (`&&label`).
 - The opcode decides how its operands are read; there is no per-operand tag.
 
