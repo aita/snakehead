@@ -1,0 +1,3 @@
+Some.__init__: noraise; noalloc
+names: may raise RuntimeError, AttributeError, TypeError, OverflowError; may allocate: line 21 allocates a list
+main: may raise RuntimeError, AttributeError, TypeError, OverflowError; may allocate: line 28 allocates a Some object (it escapes: passed to names, which keeps it at line 30)
