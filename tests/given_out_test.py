@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""APP.exports (compiler/ocaml/src/driver/given_out.ml): what a program gives the modules that it loads, and `vm --module --against` it.
+"""APP.exports (compiler/ocaml/src/driver/given_out.ml): what a program gives the modules that it loads, and `build --lib --vm --against` it.
 
     python tests/given_out_test.py [--snakehead EXE]
 
-- `snakehead vm` of a program with build(register=...) writes the file: the public names of the registered modules, with what they take.
+- `snakehead build --vm` of a program with build(register=...) writes the file: the public names of the registered modules, with what they take.
 - Each wrong module of WRONG is an error at the place where it asks for what the program does not give; without --against it compiles.
 - The plug-ins of tests/loading that go with a program are without an error against it, and RIGHT is; their images are the same with
   the file and without.
@@ -126,14 +126,14 @@ def main() -> int:
     def image(d: Path, plugin: str, *against: str) -> bytes | str:
         out = d / "made.shbc"
         out.unlink(missing_ok=True)
-        code, said = run("vm", "--module", plugin, "-o", str(out), *against, cwd=d)
+        code, said = run("build", "--lib", "--vm", plugin, "-o", str(out), *against, cwd=d)
         return out.read_bytes() if code == 0 else said
 
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
         for name, text in (("api.py", API), ("app.py", APP), ("deep.py", DEEP), ("snakehead.build", 'build(register=["api", "deep"])\n')):
             (d / name).write_text(text)
-        code, said = run("vm", "app.py", cwd=d)
+        code, said = run("build", "--vm", "app.py", "-o", "app.shbc", cwd=d)
         if code != 0:
             print("FAIL the program:", said)
             return 1
@@ -164,7 +164,7 @@ def main() -> int:
         count = 0
         for app in ("derive", "given"):
             out = d / f"{app}.shbc"
-            code, said = run("vm", str(LOADING / f"{app}_app.py"), "--project", str(LOADING / f"{app}.build"), "-o", str(out), cwd=ROOT)
+            code, said = run("build", "--vm", str(LOADING / f"{app}_app.py"), "--project", str(LOADING / f"{app}.build"), "-o", str(out), cwd=ROOT)
             if code != 0:
                 failed.append(f"{app}_app.py: {said}")
                 continue

@@ -3,11 +3,11 @@
 
 For each program P:
 
-- `snakehead check --show-inferred P` prints the hints inference filled, compared with
+- `snakehead check --report=types P` prints the hints inference filled, compared with
   tests/infer/expected/P.txt (`--update` rewrites them);
-- the source with those hints written in (`snakehead check --emit-annotated P`, a stand-in for
+- the source with those hints written in (`snakehead check -X emit-annotated P`, a stand-in for
   `snakehead fmt`) passes `mypy --strict`;
-- `snakehead cpp P` and `snakehead cpp annotated(P)` write the same C++, comments aside (the checker
+- `snakehead emit cpp P` and `snakehead emit cpp annotated(P)` write the same C++, comments aside (the checker
   sees the same program either way: the slots written are exactly the slots filled).
 
 Then the record of written hints (D6): a recorded hint unchanged in the source is inferred
@@ -56,7 +56,7 @@ def main() -> int:
     programs = sorted(CASES.glob("*.py"))
     for p in programs:
         rel = p.relative_to(ROOT).as_posix()
-        r = run([snakehead, "check", "--no-ast-compare", "--show-inferred", rel], cwd=ROOT)
+        r = run([snakehead, "check", "-X", "no-ast-compare", "--report=types", rel], cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL {p.name}: check failed\n{r.stderr}")
             failed += 1
@@ -67,13 +67,13 @@ def main() -> int:
             EXPECTED.mkdir(exist_ok=True)
             exp.write_bytes(shown.encode("utf-8"))
         elif not exp.exists() or exp.read_bytes().replace(b"\r", b"").decode("utf-8") != shown:
-            print(f"FAIL {p.name}: --show-inferred differs from {exp.relative_to(ROOT).as_posix()}\n{shown}")
+            print(f"FAIL {p.name}: --report=types differs from {exp.relative_to(ROOT).as_posix()}\n{shown}")
             failed += 1
         with tempfile.TemporaryDirectory() as tmp:
             t = Path(tmp)
-            ann = run([snakehead, "check", "--no-ast-compare", "--emit-annotated", rel], cwd=ROOT)
+            ann = run([snakehead, "check", "-X", "no-ast-compare", "-X", "emit-annotated", rel], cwd=ROOT)
             if ann.returncode != 0:
-                print(f"FAIL {p.name}: --emit-annotated failed\n{ann.stderr}")
+                print(f"FAIL {p.name}: -X emit-annotated failed\n{ann.stderr}")
                 failed += 1
                 continue
             (t / "annotated").mkdir()
@@ -86,10 +86,10 @@ def main() -> int:
             # build(P) == build(annotated(P)): the same C++, comments aside
             (t / "a").mkdir()
             (t / "b").mkdir()
-            ra = run([snakehead, "cpp", str(p), "-o", str(t / "a")])
-            rb = run([snakehead, "cpp", str(annotated), "-o", str(t / "b")])
+            ra = run([snakehead, "emit", "cpp", str(p), "-o", str(t / "a")])
+            rb = run([snakehead, "emit", "cpp", str(annotated), "-o", str(t / "b")])
             if ra.returncode != 0 or rb.returncode != 0:
-                print(f"FAIL {p.name}: snakehead cpp failed\n{ra.stderr}{rb.stderr}")
+                print(f"FAIL {p.name}: snakehead emit cpp failed\n{ra.stderr}{rb.stderr}")
                 failed += 1
             elif code_lines(t / "a") != code_lines(t / "b"):
                 a, b = code_lines(t / "a"), code_lines(t / "b")
@@ -125,15 +125,15 @@ def record_test(snakehead: str) -> int:
         src.parent.mkdir()
         src.write_text(DOUBLE, encoding="utf-8")
         rec = t / "hints.txt"
-        r = run([snakehead, "check", "--no-ast-compare", "--emit-annotated", "--write-record", str(rec), "double.py"], cwd=src.parent)
+        r = run([snakehead, "check", "-X", "no-ast-compare", "-X", "emit-annotated", "-X", f"write-record={rec}", "double.py"], cwd=src.parent)
         if r.returncode != 0:
-            print(f"FAIL record: --emit-annotated failed\n{r.stderr}")
+            print(f"FAIL record: -X emit-annotated failed\n{r.stderr}")
             return 1
         ann = t / "double.py"
         # a caller now passes a float: recorded hints follow it, as if never written
         ann.write_text(r.stdout.replace("double(2))", "double(2.5))"), encoding="utf-8")
-        with_rec = run([snakehead, "check", "--no-ast-compare", "--record", str(rec), "--show-inferred", "double.py"], cwd=t)
-        without = run([snakehead, "check", "--no-ast-compare", "double.py"], cwd=t)
+        with_rec = run([snakehead, "check", "-X", "no-ast-compare", "-X", f"record={rec}", "--report=types", "double.py"], cwd=t)
+        without = run([snakehead, "check", "-X", "no-ast-compare", "double.py"], cwd=t)
         if with_rec.returncode != 0 or "def double(x: float) -> float" not in with_rec.stdout:
             print(f"FAIL record: a recorded hint was not inferred again\n{with_rec.stdout}{with_rec.stderr}")
             return 1
@@ -142,7 +142,7 @@ def record_test(snakehead: str) -> int:
             return 1
         # the user edits one hint: it is fixed, the recorded others still follow
         ann.write_text(ann.read_text(encoding="utf-8").replace("x: int", "x: float"), encoding="utf-8")
-        edited = run([snakehead, "check", "--no-ast-compare", "--record", str(rec), "--show-inferred", "double.py"], cwd=t)
+        edited = run([snakehead, "check", "-X", "no-ast-compare", "-X", f"record={rec}", "--report=types", "double.py"], cwd=t)
         if edited.returncode != 0 or "def double(x: float) -> float" not in edited.stdout:
             print(f"FAIL record: an edited hint with a recorded result\n{edited.stdout}{edited.stderr}")
             return 1
@@ -198,15 +198,15 @@ def host_test(snakehead: str) -> int:
         (t / "snakehead.build").write_text(f'build(runner="shapes::run_program")\nsources("{attrs}/shapes.cppm")\n'
                                        f'stubgen_files("{attrs}/shapes.snkstub")\n', encoding="utf-8")
         (t / "lens.py").write_text(LENS, encoding="utf-8")
-        r = run([snakehead, "check", "--no-ast-compare", "--show-inferred", "lens.py"], cwd=t)
+        r = run([snakehead, "check", "-X", "no-ast-compare", "--report=types", "lens.py"], cwd=t)
         shown = "".join(ln + "\n" for ln in r.stdout.splitlines() if not ln.endswith(": ok"))
         if r.returncode != 0 or shown != LENS_INFERRED:
-            print(f"FAIL host properties: --show-inferred\n{r.stdout}{r.stderr}")
+            print(f"FAIL host properties: --report=types\n{r.stdout}{r.stderr}")
             return 1
-        ann = run([snakehead, "check", "--no-ast-compare", "--emit-annotated", "lens.py"], cwd=t)
+        ann = run([snakehead, "check", "-X", "no-ast-compare", "-X", "emit-annotated", "lens.py"], cwd=t)
         (t / "annotated").mkdir()
         (t / "annotated" / "lens.py").write_bytes(ann.stdout.encode("utf-8"))
-        again = run([snakehead, "check", "--no-ast-compare", "--project", str(t / "snakehead.build"), str(t / "annotated" / "lens.py")])
+        again = run([snakehead, "check", "-X", "no-ast-compare", "--project", str(t / "snakehead.build"), str(t / "annotated" / "lens.py")])
         if ann.returncode != 0 or again.returncode != 0:
             print(f"FAIL host properties: the annotated source is not accepted\n{ann.stderr}{again.stderr}")
             return 1
@@ -235,15 +235,15 @@ def uncalled_test(snakehead: str) -> int:
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         (t / "uncalled.py").write_text(UNCALLED, encoding="utf-8")
-        r = run([snakehead, "check", "--no-ast-compare", "uncalled.py"], cwd=t)
+        r = run([snakehead, "check", "-X", "no-ast-compare", "uncalled.py"], cwd=t)
         if r.returncode != 0 or "warning: never called: nothing in the program calls unused" not in r.stderr:
             print(f"FAIL uncalled: expected a warning\n{r.stderr}")
             return 1
         # in both forms: a header and a source (the default), or an interface and an implementation unit
-        for flags, files in (([], ("uncalled.hpp", "uncalled.cpp")), (["--modules"], ("uncalled.cppm", "uncalled.impl.cpp"))):
+        for flags, files in (([], ("uncalled.hpp", "uncalled.cpp")), (["--cxx-modules"], ("uncalled.cppm", "uncalled.impl.cpp"))):
             out = t / ("modules" if flags else "header")
             out.mkdir()
-            c = run([snakehead, "cpp", "uncalled.py", *flags, "-o", str(out)], cwd=t)
+            c = run([snakehead, "emit", "cpp", "uncalled.py", *flags, "-o", str(out)], cwd=t)
             cpp = "".join((out / f).read_text(encoding="utf-8") for f in files) if c.returncode == 0 else ""
             compiled = any("unused" in ln and not ln.strip().startswith("//") for ln in cpp.splitlines())
             if c.returncode != 0 or not cpp or compiled:

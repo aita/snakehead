@@ -274,7 +274,7 @@ def frames(text: str) -> str:
 
 def build(src: Path, inline: str, release: bool) -> Path:
     out = src.parent / f"build{inline}"
-    r = subprocess.run([SNAKEHEAD, "build", src, "--runtime", ROOT / "runtime", "-o", out, *(["--release"] if release else [])],
+    r = subprocess.run([SNAKEHEAD, "build", src, "--runtime", ROOT / "runtime", "--build-dir", out, *(["--release"] if release else [])],
                        capture_output=True, text=True, env=os.environ | {"SNAKEHEAD_INLINE": inline})
     if r.returncode != 0:
         raise RuntimeError(f"{src}: {(r.stdout + r.stderr)[-3000:]}")
@@ -291,7 +291,7 @@ def random_one(seed: int, tmp: Path, release: bool) -> str:
     d.mkdir(exist_ok=True)
     src = d / "p.py"
     src.write_text(program(seed))
-    cpp = subprocess.run([SNAKEHEAD, "cpp", src, "--runtime", ROOT / "runtime", "-o", d / "cpp"], capture_output=True, text=True, env=os.environ | {"SNAKEHEAD_INLINE": "1"})
+    cpp = subprocess.run([SNAKEHEAD, "emit", "cpp", src, "--runtime", ROOT / "runtime", "-o", d / "cpp"], capture_output=True, text=True, env=os.environ | {"SNAKEHEAD_INLINE": "1"})
     if cpp.returncode != 0:
         return f"seed {seed}: {cpp.stderr}"
     taken = (d / "cpp" / "p.cpp").read_text().count("SNK_IN(")

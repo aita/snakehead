@@ -35,13 +35,13 @@ environment variables (`# env: SNAKEHEAD_MAX_WORKERS=0`: jobs run at their submi
 print comes in the same order each run).
 
 By default every program is built in the header form (a header and a source per module); with
---modules it is built with C++20 modules (`snakehead build --modules`). The programs against a host given as
+--cxx-modules it is built with C++20 modules (`snakehead build --cxx-modules`). The programs against a host given as
 a C++ module (MODULE_HOSTS) must then fail to build with the error that says so, and in the module
 form those against a header that includes the runtime's C++ headers (RUNTIME_HEADER_HOSTS) are
 built in the header form, with a note, before clang 19, and in the module form from clang 19
 (the runtime module attached to the global module), and run as the others. GCC
 (`--cc gcc`, not among the defaults) builds only the header form, so it is tested as with
---no-modules.
+--cxx-modules=off.
 
 With --poison-frames (clang or GCC) every object in its function's frame (snakehead::stack) is built
 in storage of ones, default-initialised, instead of zeroed and value-initialised
@@ -78,9 +78,9 @@ declared without a value are filled with a pattern (-ftrivial-auto-var-init), wh
 in their own directories. With --stress-steps as well, each safe point takes one step of a mark in place of a whole collection
 (SNAKEHEAD_GC_STRESS_STEPS), and each mark is checked by a whole one: the test of the write barrier, which a whole collection never needs.
 
-With --assert-ranges every operation the compiler computes as a machine integer because the range
+With -X assert-ranges every operation the compiler computes as a machine integer because the range
 rules (docs/design/integers.md section 2) proved its range is computed as an int and checked
-against that range where it runs (snakehead build --assert-ranges, snakehead::proven): a wrong
+against that range where it runs (snakehead build -X assert-ranges, snakehead::proven): a wrong
 proof is a fatal error naming its line. The soundness test of the range rules (C9b).
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
@@ -92,7 +92,7 @@ tests ThinLTO and not the fallback: the build's record of its options (`<program
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
 (Snakehead's note "... not found: linking with the platform's linker" is printed only at a link).
 
-With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--no-bigint), and only the proven
+With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--int=native), and only the proven
 ranges are looked at: their output is CPython's only where no number passes 64 bits.
 
 With --shard K/N only the K-th of N parts of the programs is run (shard.py), in build directories of
@@ -123,7 +123,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import shard
-from oracle import require_oracle
+from oracle import compiled_by, require_oracle
 from reports import first_difference, has_report, normalize
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -1272,7 +1272,7 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
         extra_env = program_env(py_file)
         for cc in toolchains:
             out = BUILD / (cc.replace("=", "-").replace("/", "-") + f"-wrapping{bits}" + part.suffix)
-            b = run([str(snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), "--assert-ranges", "--int", bits])
+            b = run([str(snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), "-X", "assert-ranges", "--int", bits])
             if b.returncode != 0:
                 # an int literal past 64 bits, a claim only ints of any size can keep, a host that is a module
                 known = program in MODULE_HOSTS or "error: " in b.stderr and "generated C++" not in b.stderr
@@ -1379,7 +1379,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
-    ap.add_argument("--modules", action="store_true", help="build in the C++20 module form (snakehead build --modules; the header form is the default)")
+    ap.add_argument("--modules", action="store_true", help="build in the C++20 module form (snakehead build --cxx-modules; the header form is the default)")
     ap.add_argument("--no-modules", action="store_true", help="the header form explicitly (the default)")
     ap.add_argument("--poison-frames", action="store_true",
                     help="build frame objects in storage of ones (SNAKEHEAD_POISON_FRAMES; clang and GCC)")
@@ -1419,15 +1419,15 @@ def main() -> int:
     ap.add_argument("--gc-mini-grow", action="store_true",
                     help="with --gc-mini: the arenas grow from malloc when full (not SNAKEHEAD_GC_MINI_NO_GROW)")
     ap.add_argument("--no-bigint", action="store_true",
-                    help="build with int as 64 bits that wrap (snakehead build --no-bigint): for programs whose ints stay small, as with --threads")
+                    help="build with int as 64 bits that wrap (snakehead build --int=native): for programs whose ints stay small, as with --threads")
     ap.add_argument("--int", choices=["64", "32"], help="build with int as so many bits that wrap (snakehead build --int N); the "
                     "programs of tests/intN_not_run.txt are not run")
     ap.add_argument("--assert-ranges", action="store_true",
-                    help="check every range the compiler proved where it runs (snakehead build --assert-ranges): the range rules' soundness test")
+                    help="check every range the compiler proved where it runs (snakehead build -X assert-ranges): the range rules' soundness test")
     ap.add_argument("--no-opt", action="store_true",
                     help="build the programs as written, without the rewrites of the HIR (SNAKEHEAD_NO_OPT=1)")
     ap.add_argument("--assert-wrapping", action="store_true",
-                    help="every program with ints of 64 bits that wrap (--int 32: of 32) and its ranges checked (--int 64 --assert-ranges); no output is compared, "
+                    help="every program with ints of 64 bits that wrap (--int 32: of 32) and its ranges checked (--int 64 -X assert-ranges); no output is compared, "
                          "only that every proven range holds and no program crashes")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
@@ -1463,8 +1463,8 @@ def main() -> int:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
     if args.assert_wrapping:
         return wrapping(args.snakehead, toolchains, args.shard, args.int or "64")
-    form = ((["--modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["--assert-ranges"] if args.assert_ranges else [])
-            + (["--no-bigint"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
+    form = ((["--cxx-modules"] if args.modules else []) + (["--release"] if args.release else []) + (["--debug-checks"] if args.debug_checks else []) + (["-X", "assert-ranges"] if args.assert_ranges else [])
+            + (["--int=native"] if args.no_bigint else []) + (["--int", args.int] if args.int else []) + (["--threads=racy"] if args.racy else []) + (["--threads=always"] if args.all_threads else []))
     build_env = None
     defines = ((["-DSNAKEHEAD_POISON_FRAMES"] if args.poison_frames else []) + (["-DSNAKEHEAD_GC_STORE_ENTRY"] if args.store_entry else [])
                + (["-DSNAKEHEAD_GC_STRESS", "-ftrivial-auto-var-init=pattern"] if args.stress else [])
@@ -1573,7 +1573,7 @@ def main() -> int:
                          + ("-grow" if grows else "")
                          + ("-checks" if checks or args.debug_checks else "")
                          + ("-asserted" if args.assert_ranges else "") + ("-wrap" if args.no_bigint else "") + (f"-int{args.int}" if args.int else "") + ("-racy" if args.racy else "") + ("-allthreads" if args.all_threads else "") + ("-no-opt" if args.no_opt else "") + ("-one" if args.one_thread else "") + ("-atcall" if args.share_at_call else "") + args.shard.suffix)
-            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), "--cc", cc, "-o", str(out), *form,
+            cmd = [str(args.snakehead), "build", str(ROOT / snakehead_file), *compiled_by(cc), "--build-dir", str(out), *form,
                    *(["--release"] if release and not args.release else []), *(["--debug-checks"] if checks else [])]
             cc_env = reserved_env(cc, build_env)
             if grows and cc_env is not None:
@@ -1680,7 +1680,7 @@ def main() -> int:
                         f"{'known difference' if depth_known else 'same' if same[2] else 'DIFFERENT'} ({exc}) | {report_text} |")
     ledger.finish(rows)
     if args.modules:
-        rows.insert(0, "Built with C++20 modules (--modules).\n")
+        rows.insert(0, "Built with C++20 modules (--cxx-modules).\n")
     if args.release:
         rows.insert(0, "Built in the release profile (--release" + (" --debug-checks" if args.debug_checks else "") + ").\n")
     if args.poison_frames:
@@ -1696,9 +1696,9 @@ def main() -> int:
     if args.poison_freed:
         rows.insert(0, "Freed cells filled with a pattern (--poison-freed).\n")
     if args.no_opt:
-        rows.insert(0, "Built without the rewrites of the HIR (--no-opt).\n")
+        rows.insert(0, "Built without the rewrites of the HIR (-X no-opt).\n")
     if args.assert_ranges:
-        rows.insert(0, "Every proven range checked where it runs (--assert-ranges).\n")
+        rows.insert(0, "Every proven range checked where it runs (-X assert-ranges).\n")
     if args.shard.n > 1:
         rows.insert(0, f"Part {args.shard.k} of {args.shard.n}: {len(programs)} of {len(PROGRAMS)} programs (--shard).\n")
     print("\n".join(rows))

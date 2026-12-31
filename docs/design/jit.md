@@ -30,8 +30,8 @@ compiled code was left.
 
 The stencils are compiled by build.py's `--cxx` where that is a clang, else by the `clang++` on the PATH (or
 `--jit-cxx CLANG`); the VM itself may be GCC's. Where there is no clang, shvm is built without the JIT, and
-build.py says so, once a directory. The same goes for the shvms that `snakehead vm --run`, `repl` and
-`build --kind=bundle` build; `SNAKEHEAD_SHVM_JIT=0` or `1` in the environment is `--no-jit` or `--jit` for
+build.py says so, once a directory. The same goes for the shvms that `snakehead run`, `repl` and
+`build --vm --standalone` build; `SNAKEHEAD_SHVM_JIT=0` or `1` in the environment is `--no-jit` or `--jit` for
 these. A VM of another profile than `desktop`, for another system, or for one program (`--uses`) has none.
 
 The JIT is for hosts that may make code at run time. It is not for microcontrollers, iOS or
@@ -637,9 +637,9 @@ One format and one JIT; the difference is who made the image:
 
 | made by | types in it today (**read**) | proposed |
 |---|---|---|
-| `snakehead vm`, `--kind=bytecode`, `bundle`: ahead of time | all that inference over the program found | the same, and hints from a recorded run |
-| a run from source (`vm --run`) | the same, and the program waits for it: `check` of a program that imports `argparse` takes 2.3 s (**measured**, [flow-types.md](flow-types.md), 9; how much of it is inference is not known) | an option of the run: for **dynamic** modules no inference over the program and no trying again; the record finds the types while it runs. Typed code is checked as always |
-| `vm --module`, for a program that loads it | almost none: its hints are taken off, since the program may pass anything | the hints kept as hints: what the author wrote is a good guess |
+| `snakehead build --vm`: ahead of time | all that inference over the program found | the same, and hints from a recorded run |
+| a run from source (`run`) | the same, and the program waits for it: `check` of a program that imports `argparse` takes 2.3 s (**measured**, [flow-types.md](flow-types.md), 9; how much of it is inference is not known) | an option of the run: for **dynamic** modules no inference over the program and no trying again; the record finds the types while it runs. Typed code is checked as always |
+| `build --lib --vm`, for a program that loads it | almost none: its hints are taken off, since the program may pass anything | the hints kept as hints: what the author wrote is a good guess |
 | the REPL | none at the prompt | as it is |
 
 An image has the types of registers that hold one variable, of parameters, results, yields, fields and globals, and of what is boxed and unboxed. Beside
@@ -705,7 +705,7 @@ Each is measured before the next begins.
 | | step | gain | risk |
 |---|---|---|---|
 | 0 | **What is there to gain?** The typed copies of are-we-fast-yet (`bench/awfy/typed.py`) on the VM with today's JIT, against the programs without hints there: what types alone give. Then one of them with its bytecode's work written by hand as the optimiser would | none; it says whether to go on. In compiled code the types give 3.01 times over 12 programs, 10.8 for Richards and 1.0 for Storage (**measured**) | none |
-| 1 | **The record**, and the second count; `stats` prints both | none alone; the recorded build needs it too | low; must cost the baseline nothing that can be measured |
+| 1 | **The record**, and the second count; `stats` prints both. **Built as a sample, for a run that asks for it** ([bytecode-aot.md](bytecode-aot.md), 5.2) | none alone; the recorded build needs it too | low; must cost the baseline nothing that can be measured |
 | 2 | **Loops and functions in two versions, made at run time**: behind a test of what the record says, typed instructions with today's stencils; the general code beside them. An exit writes a few registers back as `Any`s, the smallest recipe | the static form of it, with stencils for its instructions, took duum from 60 to 155 frames a second (**measured**, section 3); this one also reaches items, attributes and results. Not estimated | middle |
 | 3 | **Small functions inlined** in these versions, with frames in the recipe. `semantic/small.ml` picks them already | not estimated; methods of a few instructions | middle to high: tracebacks, depth |
 | 4 | **The optimiser on MIR**: values in machine registers through a loop, tests moved to its head | float code and tight loops, at 4 to 6 times C++'s time today; nothing where the time is the runtime's (section 3's third group) | high; waits for MIR's native back end and for threads in the VM (9.10) |
@@ -751,7 +751,7 @@ order of gain for the work. The order is an estimate; none is measured. No furth
 4. **VM and JIT: `len()`, globals and fields read once before a loop** that calls nothing (with the JIT). `semantic/touches.ml` knows what may
    change them. In a build with threads they are still read again at each round, as now.
 5. **C++ and VM: an object made on the heap only on the paths where it escapes** (partial escape analysis, on the HIR; 0.5 or later). First count
-   why `--escapes` leaves objects on the heap.
+   why `--report=escapes` leaves objects on the heap.
 6. **VM: constants folded** (small, of little weight).
 
 Not taken, since they change results: `x**2` as `x*x` for floats, fused multiply-add and other orders of float operations, and tail calls (a

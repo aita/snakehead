@@ -100,10 +100,10 @@ def build_all(build: Path, clangxx: str) -> None:
                 p.exes[impl] = exe
         out = build / "snakehead" / p.name.replace(", ", "_")
         cmd = [str(snk), "build", str(p.snakehead_src or p.py), "--cc", "clang", "--release", "--no-debug",
-               "-o", str(out)]
+               "--build-dir", str(out)]
         if p.project is not None:
             # (its driver imports the runtime as a module: `import snakehead;`)
-            cmd += ["--project", str(p.project), "--modules"]
+            cmd += ["--project", str(p.project), "--cxx-modules"]
         must(cmd, cwd=ROOT)
         stem = (p.snakehead_src or p.py).stem
         found = sorted(out.glob(f"*-release/{stem}.exe"))   # (.exe on every system)

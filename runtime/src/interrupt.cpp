@@ -118,6 +118,10 @@ bool detail::safepoint_slow()
     if ((state & interrupt_turn) != 0 && threading::turn_wanted != nullptr)
         threading::turn_wanted();
 #endif
+#if !defined(SNAKEHEAD_MCU)
+    if ((state & interrupt_record) != 0 && (interrupt_state.fetch_and(~interrupt_record, std::memory_order_acq_rel) & interrupt_record) != 0 && record_wanted != nullptr)
+        record_wanted();
+#endif
     // the request is taken by one safe point of a thread that takes them: the first to clear the
     // bit raises
     if ((state & interrupt_requested) != 0 && interrupt_taker

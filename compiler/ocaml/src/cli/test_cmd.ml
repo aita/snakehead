@@ -8,7 +8,7 @@ let compile_module ?(quiet = false) ~(project : Semantic.Project.t) ~out (h : Te
   Driver.Toolchain.mkdir_p out;
   let options = match project.pfile with Some p -> [ "--project"; p ] | None -> [] in
   let null = Unix.openfile (if Sys.win32 then "NUL" else "/dev/null") [ Unix.O_WRONLY ] 0 in
-  let argv = Array.of_list ([ Sys.executable_name; "vm"; "--module"; "--for-tests"; h.path; "-o"; Filename.concat out (h.name ^ ".shbc") ] @ options) in
+  let argv = Array.of_list ([ Sys.executable_name; "build"; "--lib"; "--vm"; "-X"; "for-tests"; h.path; "-o"; Filename.concat out (h.name ^ ".shbc") ] @ options) in
   let pid = Unix.create_process argv.(0) argv Unix.stdin null (if quiet then null else Unix.stderr) in
   Unix.close null;
   snd (Unix.waitpid [] pid) = Unix.WEXITED 0

@@ -5,7 +5,7 @@
 
 tests/escape_forms.py has a form for each of them: a call of each kind, each operator and special method, a store,
 a return, a narrowed read. Each makes one program where what is handed the object keeps it and one where it only reads
-it. An object that `snakehead check --escapes` puts in its function's frame must be held by nothing once
+it. An object that `snakehead check --report=escapes` puts in its function's frame must be held by nothing once
 that function has returned: tests/escape_oracle.py asks CPython, so that no luck with what stands
 there later is needed. Where each form's objects live is tests/escape_forms.txt, with the forms the compiler does not take yet
 (--update writes it): an object that is only read and moves to the heap shows there too.
@@ -149,7 +149,7 @@ def of_programs(snakehead: Path, python: str, part: shard.Shard, jobs: int) -> i
     failed = 0
 
     def claims(f: Path) -> tuple[list[str], str]:
-        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--escapes", str(f)], capture_output=True, text=True)
+        c = subprocess.run([str(snakehead), "check", "-X", "no-ast-compare", "--report=escapes", str(f)], capture_output=True, text=True)
         try:
             bad, n = held(python, f, c.stdout)
         except subprocess.TimeoutExpired:
@@ -197,14 +197,14 @@ def main() -> int:
             title = f"{name} {act} (dynamic)" if untyped else f"{name} {act}"
             f = Path(tmp) / f"{name}_{act}{'_dynamic' if untyped else ''}.py"
             f.write_text(text, encoding="utf-8", newline="\n")
-            c = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--escapes", f.name], capture_output=True, text=True, cwd=tmp)
+            c = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "--report=escapes", f.name], capture_output=True, text=True, cwd=tmp)
             if c.returncode != 0:
                 e = re.search(r": error: (.*)", c.stderr)
                 return f"{title}: not taken: {e[1] if e else c.stderr}\n", [], set()
             own = len((dynamic(HEAD) if untyped else HEAD).splitlines())
             pinned = "".join(f"{title}: {m[2]}\n" for m in re.finditer(rf"^{f.stem}\.py:(\d+):\d+ (.*)$", c.stdout, re.M) if int(m[1]) > own)
             bad, _ = held(args.python, f, c.stdout)
-            hir = json.loads(subprocess.run([str(args.snakehead), "hir", f.name], capture_output=True, text=True, cwd=tmp, check=True).stdout)
+            hir = json.loads(subprocess.run([str(args.snakehead), "emit", "hir", f.name], capture_output=True, text=True, cwd=tmp, check=True).stdout)
             of_class = {i for i, t in enumerate(hir["types"]) if t["k"] in ("class", "optional", "union", "any")}
             found: set[str] = set()
             operands([hir[part] for part in ("functions", "methods")], found, of_class)
@@ -214,7 +214,7 @@ def main() -> int:
         for text in (HEAD, dynamic(HEAD)):
             f = Path(tmp) / "head.py"
             f.write_text(text, encoding="utf-8", newline="\n")
-            c = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", f.name], capture_output=True, text=True, cwd=tmp)
+            c = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", f.name], capture_output=True, text=True, cwd=tmp)
             if c.returncode != 0:
                 print(f"FAIL the forms' own head\n{c.stderr}")
                 return 1
@@ -246,7 +246,7 @@ def main() -> int:
         wholes[0].write_text(whole(kept[0]), encoding="utf-8", newline="\n")
         wholes[1].write_text(dynamic(whole(kept[1])), encoding="utf-8", newline="\n")
         for all_ in wholes if args.build else []:
-            b = subprocess.run([str(args.snakehead), "build", str(all_), "--cc", args.cc, "-o", str(Path(tmp) / all_.stem), *(["--release"] if args.release else [])],
+            b = subprocess.run([str(args.snakehead), "build", str(all_), "--cc", args.cc, "--build-dir", str(Path(tmp) / all_.stem), *(["--release"] if args.release else [])],
                                capture_output=True, text=True, env={**env(False), "SNAKEHEAD_CLANG_FLAGS": "-DSNAKEHEAD_POISON_FRAMES"}, timeout=1800)
             if b.returncode != 0:
                 print(f"FAIL {all_.stem} does not build\n{b.stderr[-3000:]}")

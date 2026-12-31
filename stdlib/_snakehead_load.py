@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # mypy: disable-error-code="empty-body"
-"""The imports of a module that was compiled alone (`snakehead vm --module`; compiler/ocaml/src/syntax/loaded.ml):
+"""The imports of a module that was compiled alone (`snakehead build --lib --vm`; compiler/ocaml/src/syntax/loaded.ml):
 made when it runs, in CPython's order, by the register VM that loaded it (docs/design/loading.md, 3)."""
 from __future__ import annotations
 

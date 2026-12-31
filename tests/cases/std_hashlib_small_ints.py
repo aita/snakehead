@@ -1,4 +1,4 @@
-# hashlib and compression.zstd in a program whose ints stay within 64 bits: built with --no-bigint too
+# hashlib and compression.zstd in a program whose ints stay within 64 bits: built with --int=native too
 # (their sources once held literals past 64 bits, so that importing them was an error there).
 import hashlib
 from compression import zstd

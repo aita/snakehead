@@ -120,12 +120,12 @@ let run ~project ~root ~jobs ~objects ~out ~words names =
     | None -> Option.map (fun d -> Filename.concat d (Library_files.kind_name k)) (Library_files.cached ()) in
   let library = List.filter_map (fun k ->
       if out = None && Library_files.find k <> None then None
-      else Option.map (fun d -> [ "prebuild"; "--library-cpp"; Library_files.kind_name k; "-o"; d ]) (ship k)) Library_files.kinds in
+      else Option.map (fun d -> [ "prebuild"; "-X"; "library-cpp=" ^ Library_files.kind_name k; "-o"; d ]) (ship k)) Library_files.kinds in
   if library = [] && Library_files.cached () = None && out = None then prerr_endline "note: there is no cache to keep the library's C++ in (SNAKEHEAD_CACHE_DIR, SNAKEHEAD_NO_CACHE)";
   let failed = run_all ~jobs library in
   if failed > 0 then failwith "prebuild: the library's C++ was not made";
   let units = if out <> None && names = [] then [] else if names = [] then all_names project ~root else names in
-  let failed = run_all ~jobs (List.map (fun n -> [ "prebuild"; "--unit"; n ] @ words) units) in
+  let failed = run_all ~jobs (List.map (fun n -> [ "prebuild"; "-X"; "unit"; n ] @ words) units) in
   if objects then begin
     (* (a build each, which runs its compiles beside each other itself) *)
     let dir = Filename.concat (Filename.get_temp_dir_name ()) (Printf.sprintf "snakehead-prebuild-%d" (Unix.getpid ())) in
@@ -133,7 +133,7 @@ let run ~project ~root ~jobs ~objects ~out ~words names =
     let bad = List.fold_left (fun bad k ->
         let file = Filename.concat dir (Library_files.kind_name k |> String.map (fun c -> if c = '-' then '_' else c)) ^ "_library.py" in
         Toolchain.write_file file (text_of (programs k));
-        bad + run_all ~jobs:1 [ [ "build"; file; "-o"; Filename.concat dir "build"; "-j"; string_of_int jobs ] @ words ]) 0 Library_files.kinds in
+        bad + run_all ~jobs:1 [ [ "build"; file; "--build-dir"; Filename.concat dir "build"; "-j"; string_of_int jobs ] @ words ]) 0 Library_files.kinds in
     (try Pack.remove dir with Sys_error _ | Unix.Unix_error _ -> ());
     if bad > 0 then failwith "prebuild: the library's objects were not made"
   end;

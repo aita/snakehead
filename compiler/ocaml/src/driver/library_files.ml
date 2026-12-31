@@ -60,7 +60,7 @@ let get ?(quiet = false) k =
         | Some t -> Some t
         | None ->
           if not quiet then prerr_endline "note: compiling the standard library to the C++ that all development builds share, once";
-          let argv = [| Sys.executable_name; "prebuild"; "--library-cpp"; kind_name k; "-o"; dir |] in
+          let argv = [| Sys.executable_name; "prebuild"; "-X"; "library-cpp=" ^ kind_name k; "-o"; dir |] in
           let pid = Unix.create_process Sys.executable_name argv Unix.stdin Unix.stderr Unix.stderr in
           (match Unix.waitpid [] pid with
            | _, Unix.WEXITED 0 -> Cache.mark_used root; read_dir dir

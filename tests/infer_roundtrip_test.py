@@ -13,9 +13,9 @@ a local whose value gives its type (`x: float = 0` would be a widening, not an i
 
 For each program P whose original passes `snakehead check`:
 
-1. `snakehead check --show-inferred strip(P, all units)` must pass and print every hint taken out,
+1. `snakehead check --report=types strip(P, all units)` must pass and print every hint taken out,
    each equal to the written one (up to `Optional`/`Union` spelling and union order).
-2. Where the hints came back textually equal, `snakehead cpp` writes the same C++ for P and the
+2. Where the hints came back textually equal, `snakehead emit cpp` writes the same C++ for P and the
    stripped P, comments and place-named temporaries aside (as tests/infer_test.py checks).
    Where they came back equivalent but spelled otherwise (type parameters where the original
    was concrete, `Iterator[Y]` for `Generator[Y, None, None]`), the stripped P, built with --cc
@@ -2410,7 +2410,7 @@ class Program:
     def attempt(self, units: list[Unit]) -> tuple[Attempt, Path]:
         stripped = self.place(units)
         a = Attempt()
-        r = run([self.snakehead, "check", "--no-ast-compare", "--show-inferred", stripped.name], cwd=stripped.parent)
+        r = run([self.snakehead, "check", "-X", "no-ast-compare", "--report=types", stripped.name], cwd=stripped.parent)
         if r.returncode != 0:
             a.error = r.stderr.strip()
             return a, stripped
@@ -2459,7 +2459,7 @@ class Program:
         """Step 2: the same C++, or (equivalent hints) the same output as CPython's."""
         if a.equivalent:
             args = next((x for _, py, _, x in CORPUS_PROGRAMS if py == self.name), [])
-            b = run([self.snakehead, "build", str(stripped), "--cc", self.cc, "-o", str(stripped.parent / "build")])
+            b = run([self.snakehead, "build", str(stripped), "--cc", self.cc, "--build-dir", str(stripped.parent / "build")])
             if b.returncode != 0:
                 return f"equivalent hints ({'; '.join(a.equivalent)}), and the build failed:\n{b.stdout}{b.stderr}"
             out = run([b.stdout.strip().splitlines()[-1], *args])
@@ -2470,9 +2470,9 @@ class Program:
             return None
         cpp = stripped.parent / "cpp"
         cpp.mkdir()
-        r = run([self.snakehead, "cpp", str(stripped), "-o", str(cpp)])
+        r = run([self.snakehead, "emit", "cpp", str(stripped), "-o", str(cpp)])
         if r.returncode != 0:
-            return f"snakehead cpp failed:\n{r.stderr}"
+            return f"snakehead emit cpp failed:\n{r.stderr}"
         mine, theirs = code_lines(cpp), self.original_cpp()
         if mine != theirs:
             i = next((k for k in range(min(len(mine), len(theirs))) if mine[k] != theirs[k]), min(len(mine), len(theirs)))
@@ -2483,7 +2483,7 @@ class Program:
         if self._cpp is None:
             d = self.work / "original"
             d.mkdir(parents=True)
-            run([self.snakehead, "cpp", str(self.path), "-o", str(d)])
+            run([self.snakehead, "emit", "cpp", str(self.path), "-o", str(d)])
             self._cpp = code_lines(d)
         return self._cpp
 
@@ -2495,7 +2495,7 @@ class Program:
 
     def check(self) -> Result:
         res = Result(self.name)
-        orig = run([self.snakehead, "check", "--no-ast-compare", str(self.path)])
+        orig = run([self.snakehead, "check", "-X", "no-ast-compare", str(self.path)])
         if orig.returncode != 0:
             res.skipped = "the original does not pass snakehead check"
             return res

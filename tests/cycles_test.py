@@ -6,9 +6,9 @@ across a cycle.
 
 For each program P (tests/cycles/D/D.py, or the package tests/cycles/D/D run as `python -m D`):
 
-- `snakehead check P` accepts it (with `--show-inferred`, compared with D/inferred.txt when
+- `snakehead check P` accepts it (with `--report=types`, compared with D/inferred.txt when
   there is one);
-- `snakehead cpp P` writes its C++ (one unit per cycle, PR 4b; a read of a module still
+- `snakehead emit cpp P` writes its C++ (one unit per cycle, PR 4b; a read of a module still
   initialising checked where it runs, PR 4c), or, when D/rejected.txt is there, rejects it with
   that text: what stays a compile-time rejection (a star import of a
   module still initialising);
@@ -48,7 +48,7 @@ def main() -> int:
         for d in dirs:
             path, argv, cwd = program(d)
             rel = path.relative_to(ROOT).as_posix()
-            r = subprocess.run([str(args.snakehead.resolve()), "check", "--no-ast-compare", "--show-inferred", rel],
+            r = subprocess.run([str(args.snakehead.resolve()), "check", "-X", "no-ast-compare", "--report=types", rel],
                                capture_output=True, text=True, cwd=ROOT)
             inferred = d / "inferred.txt"
             got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
@@ -57,20 +57,20 @@ def main() -> int:
                 failed += 1
                 continue
             if inferred.exists() and got != inferred.read_text(encoding="utf-8"):
-                print(f"FAIL {d.name} (--show-inferred): expected\n{inferred.read_text(encoding='utf-8')}got\n{got}")
+                print(f"FAIL {d.name} (--report=types): expected\n{inferred.read_text(encoding='utf-8')}got\n{got}")
                 failed += 1
                 continue
             out = Path(tmp) / d.name
-            r = subprocess.run([str(args.snakehead.resolve()), "cpp", rel, "-o", str(out)], capture_output=True, text=True, cwd=ROOT)
+            r = subprocess.run([str(args.snakehead.resolve()), "emit", "cpp", rel, "-o", str(out)], capture_output=True, text=True, cwd=ROOT)
             rejected = d / "rejected.txt"
             if rejected.exists():
                 want = rejected.read_text(encoding="utf-8").strip()
                 if r.returncode == 0 or want not in r.stderr:
-                    print(f"FAIL {d.name} (snakehead cpp): expected the rejection\n  {want}\n  got: {r.stderr.strip()}")
+                    print(f"FAIL {d.name} (snakehead emit cpp): expected the rejection\n  {want}\n  got: {r.stderr.strip()}")
                     failed += 1
                 continue
             if r.returncode != 0:
-                print(f"FAIL {d.name} (snakehead cpp): {r.stderr.strip()}")
+                print(f"FAIL {d.name} (snakehead emit cpp): {r.stderr.strip()}")
                 failed += 1
                 continue
             if cpython and (d / "expected.txt").exists():

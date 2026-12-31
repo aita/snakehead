@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// What `snakehead build --assert-ranges` puts where a relation between values removed a check (an index, a
+// What `snakehead build -X assert-ranges` puts where a relation between values removed a check (an index, a
 // divisor, a shift's count, a pop()): a proof that is true is not noticed, and one that is wrong ends the
 // program there with its line.
 #include "snakehead/snakehead.hpp"
@@ -60,7 +60,7 @@ bool stops(F f)
     int status = 0;
     waitpid(child, &status, 0);
     return !(WIFEXITED(status) && WEXITSTATUS(status) == 0)
-        && text.find("a range the compiler proved does not hold (--assert-ranges): line 7,") != std::string::npos;
+        && text.find("a range the compiler proved does not hold (-X assert-ranges): line 7,") != std::string::npos;
 }
 #endif
 

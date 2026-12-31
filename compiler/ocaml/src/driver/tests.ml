@@ -2,7 +2,7 @@
 (* snakehead test (docs/design/test-native.md): the program's test files, and the runner that a build of the program for
    them starts with.
 
-   A test file is compiled to bytecode as a module that a program loads while it runs (`vm --module`). The program is one
+   A test file is compiled to bytecode as a module that a program loads while it runs (`build --lib --vm`). The program is one
    more module of dynamic code, written here: it imports the program's modules, which build(register=True) then gives
    the files that it loads, and calls each file's tests. It is in no file, but beside the program's first module, where
    the program's modules are found (Front.given).

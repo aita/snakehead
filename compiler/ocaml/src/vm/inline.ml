@@ -13,7 +13,14 @@ exception Give of string
 type pos = { ln : int; site : site option }
 and site = { callee : int (* a funcref *); up : pos }
 
+(* The expression an instruction was made for, for the table of places (places.ml): its line and column, and what it is in: a function
+   that was taken in ([inside]: a funcref, -1 where none was), [copy] apart for each place it was taken in at. Line 0: the
+   compiler's own. No part of the image *)
+type place = { line : int; col : int; inside : int; copy : int list }
+let no_place = { line = 0; col = 0; inside = -1; copy = [] }
+
 type ins = { mutable op : string; mutable a : int; mutable b : int; mutable c : int; mutable bx : int; mutable words : int list; mutable dest : ins option; mutable pos : pos;
+             mutable place : place;
              mutable k : int (* its index, set by [number] *) }
 
 type handler = { mutable hs : ins; mutable he : ins option; mutable ht : ins; hc : int; hr : int }
@@ -97,6 +104,7 @@ type raw = {
   lines : (int * int) list;                             (* from a pc on, its line *)
   catches : (int * int * int * int * int) list;         (* start, end, target, class, register *)
   types : (int * int) list;                             (* the typed registers, in order, and 1 + their types *)
+  places : place array;                                 (* by pc; empty where no table of places is asked for *)
 }
 
 type fn = {
@@ -122,7 +130,8 @@ let read ops (r : raw) =
     let m = words_after op in
     let bx = with_bx op in
     let i = { op; a = (w lsr 8) land 255; b = (if bx then 0 else (w lsr 16) land 255); c = (if bx then 0 else (w lsr 24) land 255); bx = (if bx then (w lsr 16) land 0xffff else 0);
-              words = List.init m (fun j -> r.words.(!pc + 1 + j)); dest = None; pos = !pos; k = 0 } in
+              words = List.init m (fun j -> r.words.(!pc + 1 + j)); dest = None; pos = !pos; k = 0;
+              place = (if r.places = [||] then no_place else r.places.(!pc)) } in
     at.(!pc) <- Some i;
     code := i :: !code;
     pc := !pc + 1 + m;
@@ -144,6 +153,7 @@ let write op_of fn =
   Array.iter (fun i -> i.k <- !pc; pc := !pc + 1 + List.length i.words) fn.code;
   let n = !pc in
   let words = Array.make n 0 in
+  let places = if fn.raw.places = [||] then [||] else Array.make n no_place in
   let lines = ref [] in
   Array.iter (fun i ->
       (match !lines with (_, p) :: _ when p == i.pos || p = i.pos -> () | _ -> lines := (i.k, i.pos) :: !lines);
@@ -156,6 +166,7 @@ let write op_of fn =
        | None -> ());
       if i.a > 255 || i.b > 255 || i.c > 255 then raise (Give "registers");
       words.(i.k) <- op_of i.op lor (i.a lsl 8) lor (if with_bx i.op then i.bx lsl 16 else (i.b lsl 16) lor (i.c lsl 24));
+      if places <> [||] then places.(i.k) <- i.place;
       List.iteri (fun j w -> words.(i.k + 1 + j) <- w) i.words) fn.code;
   let lines = List.rev !lines in
   let nl = List.length lines in
@@ -172,7 +183,7 @@ let write op_of fn =
          more := (0xffffffff, up) :: (mark lor s.callee, p.ln) :: !more;
          Hashtbl.replace sites p v; v) in
   let own = List.map (fun (pc, p) -> (pc, value p)) lines in
-  { fn.raw with words; lines = own @ List.rev !more; count = max fn.nregs (max fn.raw.params 1);
+  { fn.raw with words; places; lines = own @ List.rev !more; count = max fn.nregs (max fn.raw.params 1);
                 catches = List.map (fun h -> (h.hs.k, (match h.he with Some e -> e.k | None -> n), h.ht.k, h.hc, h.hr)) fn.handlers }
 
 (* -- the flow of a function -- *)
@@ -344,6 +355,7 @@ let limit = ref 60
 let quiet = ref (fun _ _ -> false)     (* an instruction with this word runs nothing of the program's or a host's *)
 let plain_type = ref (fun _ -> false)   (* a type whose str() runs nothing of the program's *)
 let taken = ref 0 and met = ref 0
+let copies_made = ref 0
 
 let fits fn =
   Array.length fn.code <= !limit && fn.handlers = []
@@ -425,7 +437,9 @@ let rec optimise find fn =
                 let entry = (flow g).live_in.(0) in
                 let base = i.a and here = i.pos in
                 let from = arguments g base (if i.k = target then [] (* (ways meet here) *) else List.tl !out) in
-                let made op a b dest = { op; a; b; c = 0; bx = 0; words = []; dest; pos = here; k = 0 } in
+                let made op a b dest = { op; a; b; c = 0; bx = 0; words = []; dest; pos = here; place = no_place; k = 0 } in
+                incr copies_made;
+                let this = !copies_made in
                 let f r = if r < 256 && from.(r) >= 0 then from.(r) else r + base in
                 nop i;
                 for x = g.raw.params to 255 do if live_at entry x then put (made "LOADNIL" (base + x) 0 None) done;
@@ -436,6 +450,7 @@ let rec optimise find fn =
                     y.dest <- (match g.code.(k).dest with Some d -> copies.(d.k).k <- target; Some copies.(d.k) | None -> None);
                     if y.pos != !last then (last := y.pos; of_last := under r here y.pos);
                     y.pos <- !of_last;
+                    y.place <- { y.place with inside = (if y.place.inside < 0 then r else y.place.inside); copy = this :: y.place.copy };
                     match y.op with
                     | "RET" -> y.op <- "MOV"; y.b <- f y.a; y.a <- base; y.c <- 0; put y; put (made "JMP" 0 0 (Some stop))
                     | "RET0" -> y.op <- "LOADNIL"; y.a <- base; y.b <- 0; y.c <- 0; put y; put (made "JMP" 0 0 (Some stop))
@@ -540,7 +555,7 @@ let grow fn =
       let shares = Array.init n (fun k -> if added.(k) then [] else List.filter (fun r -> uses_reg fn.code.(k) r && not (lent k r)) grown) in
       let moved r = if r >= first then r + m else r in
       let room r = let rec at k = function x :: xs -> if x = r then first + k else at (k + 1) xs | [] -> assert false in at 0 grown in
-      let made op a b bx pos = { op; a; b; c = 0; bx; words = []; dest = None; pos; k = 0 } in
+      let made op a b bx pos = { op; a; b; c = 0; bx; words = []; dest = None; pos; place = no_place; k = 0 } in
       let out = ref [] in
       let put i = out := i :: !out in
       let none r pos = put (made "LOADI" (room r) 0 32768 pos) in

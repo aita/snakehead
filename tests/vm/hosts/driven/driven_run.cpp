@@ -1,9 +1,9 @@
 // The program's driver (hand-written; run.py is its CPython twin): it calls the script's
-// functions as the C++ path's, which the VM runs when snakehead vm builds it.
+// functions as the C++ path's, which the VM runs when snakehead run builds it.
 #include <cstdint>
 
 // (the header form, the C++ path's default, defines SNAKEHEAD_NO_MODULES and puts the generated
-// headers on the include path; the VM's build imports the module snakehead vm writes)
+// headers on the include path; the VM's build imports the module snakehead run writes)
 #ifdef SNAKEHEAD_NO_MODULES
 #include "driven.hpp"
 #else

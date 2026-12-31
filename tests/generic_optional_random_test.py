@@ -348,9 +348,9 @@ def check(seed: int, where: Path, vm: bool, env: dict[str, str]) -> tuple[str, s
     )
     if want.returncode != 0:
         return "FAIL", "CPython: " + want.stderr[-300:]
-    commands = [["run", str(source), "-o", str(where / f"out{seed}")]]
+    commands = [["run", "--native", str(source), "--build-dir", str(where / f"out{seed}")]]
     if vm:
-        commands.append(["vm", "--run", str(source), "-o", str(source.with_suffix(".shbc"))])
+        commands.append(["run", str(source), "--build-dir", str(where / f"vm{seed}")])
     for command in commands:
         got = subprocess.run(
             [str(SNAKEHEAD), *command], check=False, capture_output=True, text=True, timeout=600, env=env
@@ -363,7 +363,7 @@ def check(seed: int, where: Path, vm: bool, env: dict[str, str]) -> tuple[str, s
             first = next(
                 (f"want {a}\n  got  {b}" for a, b in pairs if a != b), got.stderr[-900:]
             )
-            return "FAIL", f"{command[0]}: {first}"
+            return "FAIL", f"{" ".join(command[:2]) if command[1] == "--native" else "run"}: {first}"
     return "same", ""
 
 

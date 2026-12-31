@@ -62,7 +62,7 @@ def check(seed: int, a: argparse.Namespace, tmp: Path) -> str:
     if want.returncode != 0:
         return f"CPython: {want.stderr[-300:]}"
     image = src.with_suffix(".shbc")
-    made = subprocess.run([str(a.snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+    made = subprocess.run([str(a.snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
     if made.returncode != 0:
         return f"does not compile: {made.stderr[-300:]}"
     for way in WAYS:

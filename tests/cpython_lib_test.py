@@ -2098,7 +2098,7 @@ def main() -> int:
 
         def one(job: tuple[Case, Path, str]) -> tuple[str, str]:
             c, d, _ = job
-            made = run([exe, "vm", "t.py"], d)
+            made = run([exe, "build", "--vm", "t.py", "-o", "t.shbc"], d)
             vm = outcome(*(run([shvm, "../t.shbc"], fresh(d / "run")) if made[0] == 0 else made), c.name)
             # (CPython's own is for the message of one that fails)
             return "ok" if vm == "ok" else outcome(*run([sys.executable, "../t.py"], fresh(d / "run")), c.name), vm
@@ -2140,7 +2140,7 @@ def main() -> int:
                 for shim in ["unittest.py", "support.py", *suite.beside]:
                     shutil.copy(SHIM / shim, d / shim)
                 (d / "t.py").write_text(program(source, ast.parse(source), suite, module, cases), encoding="utf-8")
-                rc, out, err = run([exe, "run", "t.py"], d)
+                rc, out, err = run([exe, "run", "--native", "t.py"], d)
                 for c in cases:
                     got = outcome(rc, out, err, c.name)
                     if got == "ok":

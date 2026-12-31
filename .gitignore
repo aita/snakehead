@@ -4,9 +4,9 @@ __pycache__/
 # Rocq's arithmetic tactics write these where they run
 .lia.cache
 .nia.cache
-# an image snakehead vm writes beside its program
+# an image snakehead build --vm writes beside its program
 tests/**/*.shbc
 .mypy_cache/
-# what snakehead vm builds beside a program with a host API
+# what snakehead run builds beside a program with a host API
 tests/**/*.shvm/
 tests/**/*.host.cpp

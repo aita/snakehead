@@ -171,7 +171,7 @@ def main() -> int:
     port = str(ROOT / "compiler" / "python" / "print_analyses.py")
     sides = {"ocaml": [str(args.analyses)], "cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--cpython-may-diff-warnings=off", "--build-dir", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -188,7 +188,7 @@ def main() -> int:
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"
-            r = subprocess.run([str(args.snakehead), "hir", "--no-relations", "--no-cpython-may-diff-warnings", str(p), "-o", str(to)], capture_output=True, text=True)
+            r = subprocess.run([str(args.snakehead), "emit", "hir", "-X", "no-relations", "--cpython-may-diff-warnings=off", str(p), "-o", str(to)], capture_output=True, text=True)
             return to if r.returncode == 0 else None
 
         with ThreadPoolExecutor(os.cpu_count()) as pool:

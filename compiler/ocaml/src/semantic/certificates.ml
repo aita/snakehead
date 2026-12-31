@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The proofs of the relations between values (Relations), handed to a checker outside the compiler
-   as JSON: `snakehead check --certificates FILE`; docs/design/relations.md, section 8, has the format.
+   as JSON: `snakehead check -X certificates=FILE`; docs/design/relations.md, section 8, has the format.
    Relations fills one [func] for each function it walks; nothing here decides anything. *)
 
 module L = Linear
@@ -54,7 +54,7 @@ type func = {
   mutable complete : bool;  (** no proof the walk relied on is missing *)
 }
 
-(* The file --certificates names. Lifetime: the process. *)
+(* The file -X certificates names. Lifetime: the process. *)
 let file : string option ref = ref None
 
 (* Each function walked, last first, by its module. Lifetime: one program (Relations.program). *)

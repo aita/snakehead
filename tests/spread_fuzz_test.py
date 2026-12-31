@@ -194,11 +194,11 @@ def one(seed: int) -> tuple[list[str], int, int]:
             (d / f"{name}.py").write_text(first + text, encoding="utf-8")
         want = said(sys.executable, "typed.py", cwd=d)
         for name in ("typed", "untyped"):
-            for how, command in (("compiled", ["run", f"{name}.py"]), ("on the VM", ["vm", f"{name}.py", "-o", "a.shbc", "--run"])):
+            for how, command in (("compiled", ["run", "--native", f"{name}.py"]), ("on the VM", ["run", f"{name}.py"])):
                 got = said(str(SNAKEHEAD), *command, cwd=d)
                 if got != want:
                     bad.append(f"seed {seed}, {name}, {how}: not CPython's output:\n{got[-600:]}")
-        met = [x for x in said(str(SNAKEHEAD), "check", "--opts", "typed.py", cwd=d).splitlines() if "spread: a loop over" in x]
+        met = [x for x in said(str(SNAKEHEAD), "check", "--report=rewrites", "typed.py", cwd=d).splitlines() if "spread: a loop over" in x]
     return bad, sum("not rewritten" not in x for x in met), len(met)
 
 

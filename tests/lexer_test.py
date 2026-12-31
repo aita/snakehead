@@ -87,7 +87,7 @@ def main() -> int:
     port = str(ROOT / "compiler" / "python" / "print_tokens.py")
     ports = {"cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--cpython-may-diff-warnings=off", "--build-dir", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")

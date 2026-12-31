@@ -503,13 +503,35 @@ JH(h_box)
     return 0;
 }
 void learn(Cell* cell, std::uint64_t place);
+// While the VM records (record.inc): what comes to the instruction at ip, called where a cell learns of it. So every class that a cell
+// ever held is in the record, whatever becomes of the cell and of the code
+#if SNAKEHEAD_VM_RECORD
+inline bool recording() { return record::on; }
+inline void noted(const std::uint32_t* ip, const Word* R)
+{
+    if (record::on) [[unlikely]]
+        record::operands(ip, R);
+}
+inline void noted_first(const std::uint32_t* ip, Word w)
+{
+    if (record::on) [[unlikely]]
+        record::first_operand(ip, w);
+}
+void h_sampled(std::int32_t* left) { record::sampled(left); }
+#else
+inline constexpr bool recording() { return false; }
+inline void noted(const std::uint32_t*, const Word*) {}
+inline void noted_first(const std::uint32_t*, Word) {}
+#endif
 JH(h_dynto)
 {
     // (an object of the class, or a str: itself, which the cell knows by its type from then on)
     if (Word v; cell != nullptr && plain_word(im, ip[1], R[opB(ins)], &v)) {
         cache.asked++;
-        if (anyw::is_ref(v))
+        if (anyw::is_ref(v)) {
+            noted(ip, R);
             learn(cell, reinterpret_cast<std::uint64_t>(v.p->type));
+        }
         R[opA(ins)] = v;
         return 0;
     }
@@ -651,6 +673,10 @@ JH(h_attr)
             if (raised())
                 return 1;
             const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
+            const auto learn = [&](Cell* to, std::uint64_t place) {   // (the result may lie over the object)
+                noted_first(ip, pair[0]);
+                jit::learn(to, place);
+            };
             if (e->c == c && e->at >= 0 && e->at % 8 == 0 && e->at / 8 <= 0xffff && (cls >> 48) == 0)
                 learn(cell, cls | static_cast<std::uint64_t>(e->at / 8) << 48);
             else if (e->c == c && e->i >= 0 && e->i < (c->set_slot < 0 ? 256 : 60) && e->how != 0 && (cls >> 48) == 0
@@ -786,6 +812,7 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
         && (c != nullptr ? !snakehead::load(c->hides) : fn_value && static_cast<FnObj*>(x[0].p)->self_ == nullptr)) {
         // (what DCALL does without a call from now on)
         const Target* const to = target_of(c, f, (flags & D_BOX) != 0, (flags & D_CONVERT) != 0);
+        noted(ip, R);
         learn(cell, to);
         if (to != &no_target)
             return 1;
@@ -978,7 +1005,7 @@ bool by_identity(const VClass* c)
     }
     return c->by_identity == 1;
 }
-bool equal_fast(DOp op, Word a, Word b, Word* out, Cell* cell)
+bool equal_fast(DOp op, Word a, Word b, Word* out, Cell* cell, const std::uint32_t* ip, const Word* R)
 {
     if (op != DOp::Eq && op != DOp::Ne)
         return false;
@@ -989,6 +1016,7 @@ bool equal_fast(DOp op, Word a, Word b, Word* out, Cell* cell)
     if ((a.u != 0 && !plain(a)) || (b.u != 0 && !plain(b)))
         return false;
     // (the classes for the stencils' own test: same_value, EQ_MORE)
+    noted(ip, R);
     for (const Word x : {a, b})
         if (cell != nullptr && x.u != 0)
             learn(cell, reinterpret_cast<std::uint64_t>(x.p->type));
@@ -1043,7 +1071,7 @@ JH(h_dyn)
     if ((ins & 0xff) == DYN2) {
         Word x[2] = {R[b], R[opC(ins)]};
         if (op == DOp::GetItem ? item_fast(x, &R[a])
-                               : equal_fast(op, x[0], x[1], &R[a], cell) || dyn_ints(op, x[0], x[1], &R[a]) || dyn_fast(op, x, &R[a]) || dyn_strs(op, x[0], x[1], &R[a]))
+                               : equal_fast(op, x[0], x[1], &R[a], cell, ip, R) || dyn_ints(op, x[0], x[1], &R[a]) || dyn_fast(op, x, &R[a]) || dyn_strs(op, x[0], x[1], &R[a]))
             return 0;
         v = dyn_exec(op, const_name(im, w >> 8), x, 2);
     } else {
@@ -1095,6 +1123,7 @@ JH(h_is_any)
     const VClass *const c = script_class(x), *const d = script_class(y);
     if (c == nullptr || d == nullptr || c->namedtuple || d->namedtuple)
         return h_dyn(R, ins, im, ip, cell);
+    noted(ip, R);
     learn(cell, reinterpret_cast<std::uint64_t>(x.p->type));
     learn(cell, reinterpret_cast<std::uint64_t>(y.p->type));
     R[opA(ins)] = wi((x.u == y.u) == (op == DOp::Is));
@@ -1108,6 +1137,7 @@ JH(h_method_there)
     if (c == nullptr || seen_method(c, as_str(R[opB(ins) + 1]).view()) == nullptr)
         return h_dyn(R, ins, im, ip, cell);
     cache.asked++;
+    noted(ip, R);
     learn(cell, reinterpret_cast<std::uint64_t>(x.p->type));
     R[opA(ins)] = x;
     return 0;
@@ -1158,7 +1188,7 @@ JH(h_eqt)
     const std::uint32_t t = ip[1] & 0x3fffffffu;
     const Word x = R[opB(ins)], y = R[opC(ins)];
     bool r;
-    if (cell != nullptr && equal_fast((ip[1] >> 31) != 0 ? DOp::Ne : DOp::Eq, x, y, &R[opA(ins)], cell))   // (of objects or None)
+    if (cell != nullptr && equal_fast((ip[1] >> 31) != 0 ? DOp::Ne : DOp::Eq, x, y, &R[opA(ins)], cell, ip, R))   // (of objects or None)
         return 0;
     if ((ip[1] >> 31) != 0) {
         const TypeDesc& d = im->types[t].tag == T_OPT ? im->types[im->types[t].a] : im->types[t];
@@ -1244,8 +1274,10 @@ JH(h_unbox)
         return 1;
     if (cell != nullptr) {
         cache.asked++;
-        if (v.u == w.u && anyw::is_ref(w) && by_type(w, im, cls, ip[1]))
+        if (v.u == w.u && anyw::is_ref(w) && by_type(w, im, cls, ip[1])) {
+            noted(ip, R);
             learn(cell, reinterpret_cast<std::uint64_t>(w.p->type));
+        }
     }
     R[opA(ins)] = v;
     return 0;
@@ -1259,6 +1291,7 @@ JH(h_anyis)
         return 1;
     if (cell != nullptr && anyw::is_ref(w)) {
         cache.asked++;
+        noted(ip, R);
         learn(cell, reinterpret_cast<std::uint64_t>(w.p->type) | static_cast<std::uint64_t>(is ? 2 : 0) << 48);
     }
     R[opA(ins)] = wi(is);
@@ -1707,6 +1740,20 @@ struct Compiler {
         }
 #endif
         helper(pc, &h_newtup, a);
+    }
+    // while the VM records: the count of the function's entry, or of the loop whose end is at pc
+    void count([[maybe_unused]] std::uint32_t pc, [[maybe_unused]] bool entry)
+    {
+#if SNAKEHEAD_VM_RECORD
+        if (!recording())
+            return;
+        const std::int32_t* const left = record::count_at(fn, pc, entry);
+        if (left == nullptr)
+            return;
+        Piece& p = emit(ST_COUNT, pc);
+        p.v[H_COUNT] = reinterpret_cast<std::uint64_t>(left);
+        p.slow = ST_COUNTED;
+#endif
     }
     // the interpreter's: whatever it writes, nothing is known after it
     void leave(std::uint32_t pc)
@@ -2207,12 +2254,14 @@ void Compiler::instruction(std::uint32_t pc)
         }
         break;
     case JMP: emit(ST_JMP, pc).target = off; break;
-    case LOOP: emit(ST_LOOP, pc).target = off; break;
+    case LOOP: count(pc, false); emit(ST_LOOP, pc).target = off; break;
     case JT: emit(now.in_t(a) ? ST_JT_T : ST_JT_M, pc).target = off; break;
     case JF: emit(now.in_t(a) ? ST_JF_T : ST_JF_M, pc).target = off; break;
     IJ(JFEQI) IJ(JFNEI) IJ(JFLTI) IJ(JFLEI) IJ(JFGTI) IJ(JFGEI)
     FJ(JFEQF) FJ(JFNEF) FJ(JFLTF) FJ(JFLEF) FJ(JFGTF) FJ(JFGEF)
-    case FORLT: case FORGT: emit(op == FORLT ? ST_FORLT : ST_FORGT, pc).target = word_off; wrote_t(a); break;
+    case FORLT: case FORGT:
+        count(pc, false);
+        emit(op == FORLT ? ST_FORLT : ST_FORGT, pc).target = word_off; wrote_t(a); break;
     case CALL:
         call(pc, next);
         now = Cached{};
@@ -2563,6 +2612,7 @@ bool Compiler::run(FnCode* out)
     leader.assign(fn->ncode + 1, 0);
     first.assign(fn->ncode + 1, -1);
     entries.assign(fn->ncode, {});
+    count(0, true);   // (before the first instruction's code: calls of compiled code come by it, the interpreter counts its own)
     std::uint32_t last = 0;
     for (std::uint32_t pc = 0; pc < fn->ncode;) {
         const std::uint32_t ins = fn->code[pc];
@@ -2672,6 +2722,9 @@ bool Compiler::run(FnCode* out)
         case H_to_step: v = reinterpret_cast<std::uint64_t>(&snakehead::gc::current_heap().state.to_step); break;
 #endif
         case H_store: v = reinterpret_cast<std::uint64_t>(&h_store); break;
+#endif
+#if SNAKEHEAD_VM_RECORD
+        case H_sampled: v = reinterpret_cast<std::uint64_t>(&h_sampled); break;
 #endif
         case H_fill: v = reinterpret_cast<std::uint64_t>(&h_fill); break;
         case H_OPERS_AT: v = shared_code(ST_OPERS); break;

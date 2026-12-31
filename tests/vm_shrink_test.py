@@ -122,7 +122,7 @@ def compiled(seed: int, snakehead: Path, tmp: Path) -> Path:
     src = tmp / f"shrink_{seed}.py"
     src.write_text(program(random.Random(seed)))
     image = src.with_suffix(".shbc")
-    made = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+    made = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
     if made.returncode != 0:
         raise SystemExit(f"seed {seed}: the program does not compile: {made.stderr[-500:]}")
     return image

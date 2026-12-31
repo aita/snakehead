@@ -5,7 +5,7 @@ source.
 For each program of tests/infer, a copy is annotated, and then:
 
 - it passes `mypy --strict`;
-- `snakehead cpp` writes the same C++ for it as for the program without hints (comments and
+- `snakehead emit cpp` writes the same C++ for it as for the program without hints (comments and
   place-named temporaries aside);
 - a second `snakehead annotate` changes nothing (`--check` passes);
 - only lines that get a hint changed (a def's header, an assignment) and the imports the hints
@@ -84,7 +84,7 @@ def types_imported(snakehead: str) -> int:
         (t / "shapes.py").write_text("# snakehead: dynamic\nclass Ship:\n    def __init__(self, x):\n        self.x = x\n")
         (t / "use.py").write_text("# snakehead: dynamic\nimport math\n\n\ndef move(s, n):\n    s.x += n\n    return math.gcd(s.x, 4)\n")
         (t / "main.py").write_text("# snakehead: dynamic\nimport use\nimport shapes\n\nprint(use.move(shapes.Ship(1), 3))\n")
-        shown = run([snakehead, "check", "--show-inferred", "main.py"], cwd=t).stdout
+        shown = run([snakehead, "check", "--report=types", "main.py"], cwd=t).stdout
         run([snakehead, "annotate", "main.py"], cwd=t)
         want = ("from __future__ import annotations\n# snakehead: dynamic\nimport math\nfrom typing import TYPE_CHECKING\n\n"
                 "if TYPE_CHECKING:\n    from shapes import Ship\n\n\n"
@@ -123,10 +123,10 @@ def main() -> int:
                 problems.append("mypy --strict:\n    " + out.replace("\n", "\n    "))
             (t / "a").mkdir()
             (t / "b").mkdir()
-            ra = run([snakehead, "cpp", str(p), "-o", str(t / "a")])
-            rb = run([snakehead, "cpp", str(f), "-o", str(t / "b")])
+            ra = run([snakehead, "emit", "cpp", str(p), "-o", str(t / "a")])
+            rb = run([snakehead, "emit", "cpp", str(f), "-o", str(t / "b")])
             if ra.returncode != 0 or rb.returncode != 0:
-                problems.append(f"snakehead cpp failed\n{ra.stderr}{rb.stderr}")
+                problems.append(f"snakehead emit cpp failed\n{ra.stderr}{rb.stderr}")
             elif placed(t / "a") != placed(t / "b"):
                 problems.append("the C++ of P and of annotate(P) differ")
             again = run([snakehead, "annotate", "--check", p.name], cwd=f.parent)
@@ -198,7 +198,7 @@ def record(snakehead: str) -> int:
             steps.append(f"first annotate\n{r.stderr}")
         # a new call with a new type: the recorded hints, unedited, follow it
         f.write_text(f.read_text(encoding="utf-8").replace("double(2))", "double(2.5))"), encoding="utf-8")
-        b = run([snakehead, "build", "double.py", "-o", str(t / "build")], cwd=t)
+        b = run([snakehead, "build", "double.py", "--build-dir", str(t / "build")], cwd=t)
         r = annotate()
         if b.returncode != 0 or r.returncode != 0 or not has("def double(x: float) -> float:"):
             steps.append(f"re-inferred recorded hints\n{b.stderr}{r.stderr}")

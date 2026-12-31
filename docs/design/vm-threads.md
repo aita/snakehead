@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (2026-12-30), for `snakehead vm --run`, bytecode and bundles (`runtime/vm/threads.inc`). Not built: threads in a compiled program that
+**Status: built** (2026-12-30), for `snakehead run`, bytecode and bundles (`runtime/vm/threads.inc`). Not built: threads in a compiled program that
 loads modules (section 5), and at the prompt.
 
 `threading`, `queue` and `concurrent.futures` run on the VM with the program unchanged.

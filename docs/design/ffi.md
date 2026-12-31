@@ -3,11 +3,11 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). What
 `snakehead.ffi` is, on the C++ path, is in [docs/ffi.md](../ffi.md).
 
-**Status: proposed** (checked 2026-12-25). `snakehead vm` refuses a program that calls a C function or makes a cdata, and
+**Status: proposed** (checked 2026-12-25). the VM refuses a program that calls a C function or makes a cdata, and
 names the place ("not supported by the VM yet").
 
 **What is there.** A C function is a host function to the checker, so its call is one in the HIR, and the
-VM has a way to call those: `snakehead vm` writes the C++ glue of the host functions a program uses, and
+VM has a way to call those: `snakehead run` writes the C++ glue of the host functions a program uses, and
 `shvm` is built with it (`Host_glue`, `runtime/vm/vm_host.hpp`). A cdata is a heap object of the
 runtime's, which the VM can hold in a register as it holds a host object. The mini collector, which the
 VM uses, pins what a cdata points into.

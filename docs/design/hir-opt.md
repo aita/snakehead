@@ -16,7 +16,7 @@ the rewrites, is none of them: it writes what the lists of dynamic code need whe
 ## Where it runs
 
 ```
-check -> analyses, verdicts -> [snakehead hir writes here] -> rewrites -> analyses again -> C++ | VM
+check -> analyses, verdicts -> [snakehead emit hir writes here] -> rewrites -> analyses again -> C++ | VM
 ```
 
 - **It reads** what the first run of the analyses found: what an expression may raise and whether
@@ -25,21 +25,21 @@ check -> analyses, verdicts -> [snakehead hir writes here] -> rewrites -> analys
   claims, ranges, levels and raise sets are those of the code that is compiled. The second run's
   cost is small (below), and one rule, "every fact is of the program compiled", is simpler to keep
   than a list of the facts each rewrite preserves.
-- **HIR JSON** (`snakehead hir`) is written before the rewrites. `cpp --from-hir` and
-  `vm --from-hir` rewrite what they read, as a program just checked.
-- **The reports** of `snakehead check` (`--effects`, `--escapes`, `--ranges`, `--checks`) are of the
-  program as written; `--opts` is the rewrites' own.
+- **HIR JSON** (`snakehead emit hir`) is written before the rewrites. `cpp -X from-hir` and
+  `vm -X from-hir` rewrite what they read, as a program just checked.
+- **The reports** of `snakehead check` (`--report=effects`, `--report=escapes`, `--report=ranges`, `--report=bounds`) are of the
+  program as written; `--report=rewrites` is the rewrites' own.
 
 ### Whether a program is accepted
 
-It must not depend on `--no-opt`, the verdicts of `@noalloc` and `@noraise` included. Two ways:
+It must not depend on `-X no-opt`, the verdicts of `@noalloc` and `@noraise` included. Two ways:
 
 1. **Judge before the rewrites** (recommended, and built). The first run of the analyses decides:
    its errors and warnings are the program's. The second run decides nothing; an error in it is
    the compiler's (`internal error`), as one of the lowering's assertions is.
 2. Let the specified rewrites count: `@noalloc` would accept `sum([x * 2 for x in xs])`. The
    preconditions would then be part of the language: a change of one, or of an analysis one
-   reads, could reject a program that compiled, and `--no-opt` would have to keep the
+   reads, could reject a program that compiled, and `-X no-opt` would have to keep the
    verdict of the rewrites it does not run.
 
 With the first, a claim is about the source, stays put when the compiler gets better or worse, and
@@ -53,11 +53,11 @@ must be so after. The second run checks it, since it judges the claims too.
 
 | | |
 |---|---|
-| `--no-opt` | no rewrite |
-| `--no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)); `branch`: an exception object wherever something fails, which the back ends else leave out where the clause cannot tell ([exceptions.md](exceptions.md)) |
+| `-X no-opt` | no rewrite |
+| `-X no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)); `branch`: an exception object wherever something fails, which the back ends else leave out where the clause cannot tell ([exceptions.md](exceptions.md)) |
 | `SNAKEHEAD_NO_OPT=1`, `SNAKEHEAD_NO_OPT=NAME,...` | the same, for a test suite |
 | `build(opt=False)`, `build(opt=["NAME", ...])` | in `snakehead.build`: no rewrite, or these alone |
-| `snakehead check --opts FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |
+| `snakehead check --report=rewrites FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |
 
 The command line is over the environment, which is over the project file. An unknown name is
 an error in each.
@@ -420,7 +420,7 @@ Tests: `tests/opts/literals.py`, `tests/cases/literals_looked_into.py`, `tests/c
   copy's place, and what is beyond a bound goes to the loop of `Any`s, so there is no third version.
 - Not on the VM, whose ints are tagged words either way, nor with ints of a fixed size.
 
-| columns of textured, shaded pixels (12.8 million), release | as it was | with | ints that wrap (`--no-bigint`) |
+| columns of textured, shaded pixels (12.8 million), release | as it was | with | ints that wrap (`--int=native`) |
 |---|---|---|---|
 | with hints: instructions | 2,102 M | 1,090 M | 931 M |
 | the same, ms | 90 | 46 | 46 |
@@ -432,7 +432,7 @@ Tests: `tests/opts/literals.py`, `tests/cases/literals_looked_into.py`, `tests/c
 Of 3,002 innermost loops of the test programs and benchmarks 5 have a copy (and those written for it); the C++ of all golden files
 grows by 167 lines of 505,000, the engine of dynamic-speed.md section 9 by 0.1% of its machine code. A build for size
 (`--size=small`) has none. `tests/ranges_random_test.py` (typed) and `tests/typed_loops_random_test.py --cpp` (dynamic) have every
-loop that can be written twice so, with values at the bounds; `--assert-ranges` checks each proof as the program runs.
+loop that can be written twice so, with values at the bounds; `-X assert-ranges` checks each proof as the program runs.
 
 ### Functions given by their type (built, not a rewrite)
 
@@ -507,11 +507,11 @@ Linux x86-64:
 
 The sum of floats is left as it is for the VM: its steps written out took 23% more instructions than the
 native that adds a list. This is the one place where the two back ends are given different HIR, and
-`snakehead check --opts` reports the C++ path's.
+`snakehead check --report=rewrites` reports the C++ path's.
 
 A function there has 256 registers, one for each local. A body that rewritten would need more than 200, by a
-count of its locals and of the operands an expression holds, is left as it is written, so that `snakehead vm`
-takes the programs it takes with `--no-opt`.
+count of its locals and of the operands an expression holds, is left as it is written, so that `snakehead build --vm`
+takes the programs it takes with `-X no-opt`.
 
 `concat` makes f-strings of at most 32 pieces, since the VM holds each piece in a register; a longer
 chain is the sum of several.
@@ -542,7 +542,7 @@ gives one of the runs the program had:
 ## Left
 
 - `str` literals of more than 64 bytes are made at each evaluation.
-- The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
+- The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead build --vm -X no-opt`: the stage itself
   is not ported.
 
 ### inline (built)
@@ -560,7 +560,7 @@ gives one of the runs the program had:
 
   *Where*: optimised native builds with clang, GCC or MSVC (`--release`, `--pgo`, `test --native`). Not the dev profile, where a
   debugger steps into functions as they are written; not `--size=small`; not WebAssembly, where a fatal error reads the functions
-  from the engine's stack. The VM's code has a pass of its own (bytecode-opt.md, 7). `--no-opt=inline` leaves it out,
+  from the engine's stack. The VM's code has a pass of its own (bytecode-opt.md, 7). `-X no-opt=inline` leaves it out,
   `SNAKEHEAD_INLINE=1` has it in every build and `=0` in none, for a test.
 
   *Order of evaluation*: each argument is evaluated once, in the call's order, into a new name. A constant, `self` and a local that

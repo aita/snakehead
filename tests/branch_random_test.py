@@ -288,16 +288,16 @@ def main() -> int:
 
         want = out([sys.executable, path])
         ways = {}
-        for named, options in (("", []), (", exceptions", ["--no-opt=branch"])):
+        for named, options in (("", []), (", exceptions", ["-X", "no-opt=branch"])):
             image = keep / f"branch{seed}{len(options)}.shbc"
-            made = out([SNAKEHEAD, "vm", path, "-o", image, *options])
+            made = out([SNAKEHEAD, "build", "--vm", path, "-o", image, *options])
             if "exit " in made:
                 return f"{path}: {made}"
             ways["VM, compiled at once" + named] = out([shvm, image], SNAKEHEAD_VM_JIT="1")
             ways["VM" + named] = out([shvm, image])
             ways["VM, interpreted" + named] = out([shvm, image], SNAKEHEAD_VM_JIT="off")
         if seed - first < args.cpp:
-            ways["C++"] = out([SNAKEHEAD, "run", path, "-o", keep / f"build{seed}"])
+            ways["C++"] = out([SNAKEHEAD, "run", "--native", path, "--build-dir", keep / f"build{seed}"])
         for way, got in ways.items():
             if got != want:
                 a, b = want.splitlines(), got.splitlines()

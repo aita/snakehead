@@ -789,7 +789,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     (* (the chunk's: none before it could import the module) *)
     if !Syntax.Threads.on then
       Diag.error (match p.body @ List.map (fun (c : cell) -> c.stmt) p.own with s :: _ -> s.sloc | [] -> A.no_loc)
-        "import of threading: the prompt has no threads yet (snakehead vm --run has)";
+        "import of threading: the prompt has no threads yet (snakehead run has)";
     Hashtbl.iter (fun md path -> Hashtbl.replace module_files md (path, Option.value (Hashtbl.find_opt Hir.mod_pynames md) ~default:md)) Hir.mod_files;
     let within cells (l : A.loc) = List.exists (fun c -> l.line >= c.first && l.line <= c.last) cells in
     incr sent;

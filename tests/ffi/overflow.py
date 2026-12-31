@@ -1,5 +1,5 @@
 """snakehead.ffi (tier 1 step 1): an unsigned 64-bit result above 2**63 - 1
-is that int, as CPython gives it (tests/ffi_test.py; with --no-bigint an OverflowError at the
+is that int, as CPython gives it (tests/ffi_test.py; with --int=native an OverflowError at the
 call)."""
 from _tiny import lib
 

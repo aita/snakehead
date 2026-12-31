@@ -115,9 +115,9 @@ def check(seed: int, where: Path, cpp: bool) -> str:
     want = run([sys.executable, str(source)])
     if want.returncode != 0:
         return "skipped"
-    commands = [["vm", "--run", str(source), "-o", str(source.with_suffix(".shbc"))]]
+    commands = [["run", str(source), "--build-dir", str(where / f"vm{seed}")]]
     if cpp:
-        commands.append(["run", str(source), "-o", str(where / f"out{seed}")])
+        commands.append(["run", "--native", str(source), "--build-dir", str(where / f"out{seed}")])
     for command in commands:
         got = run([str(SNAKEHEAD), *command])
         if got.stdout != want.stdout:
@@ -125,7 +125,7 @@ def check(seed: int, where: Path, cpp: bool) -> str:
                 return "refused"
             pairs = zip(want.stdout.splitlines(), got.stdout.splitlines(), strict=False)
             first = next((f"want {a}, got {b}" for a, b in pairs if a != b), got.stderr[-300:])
-            return f"FAIL {command[0]}: {first}"
+            return f"FAIL {" ".join(command[:2]) if command[1] == "--native" else "run"}: {first}"
     return "same"
 
 

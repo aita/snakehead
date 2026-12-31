@@ -35,7 +35,7 @@ def check(exe: Path, cache: Path | None, cwd: Path, *words: str, **more: str) ->
         env["SNAKEHEAD_NO_CACHE"] = "1"
     else:
         env["SNAKEHEAD_CACHE_DIR"] = str(cache)
-    r = subprocess.run([str(exe), "check", "--no-ast-compare", *words], cwd=cwd, env=env, capture_output=True, timeout=300)
+    r = subprocess.run([str(exe), "check", *words], cwd=cwd, env=env, capture_output=True, timeout=300)
     return r.returncode, r.stdout, r.stderr
 
 
@@ -136,7 +136,7 @@ def edits(exe: Path) -> list[str]:
         step("a standard module", new=True)
         words.append("--pedantic")
         step("an option", new=True)
-        words[1] = "--effects"
+        words[1] = "--report=effects"
         step("a report", new=True)
         step("the report again", new=False)
         words.pop()

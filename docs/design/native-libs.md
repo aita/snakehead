@@ -31,8 +31,8 @@ compiles, has nothing of it; a header of the runtime's has the declarations, and
 | First build (4 cores) | nothing | zlib 1.3 s, SQLite 28 s (one file); then cached |
 | Windows, MSVC | no usual place | works |
 
-**(a) where it is found, else (b)**, and one option to force either, `--libs=MODE` or
-`build(libs=MODE)`:
+**(a) where it is found, else (b)**, and one option to force either, `--c-libs=MODE` or
+`build(c_libs=MODE)`:
 
 - `auto` (the default): the system's, else the sources, with one line that says so when it fetches.
 - `system`: the system's, else an error. It never fetches.
@@ -74,7 +74,7 @@ directory that SNAKEHEAD_NATIVE_SOURCES names
 ## 3. The register VM
 
 An image calls natives by name, so its format does not change. `runtime/vm/build.py --native zlib` links the
-binding and a table of its natives, as a host's glue is linked. `snakehead vm FILE --run` of a program
+binding and a table of its natives, as a host's glue is linked. `snakehead run FILE` of a program
 that imports `zlib` builds such a `shvm` in a directory of its own. A plain `shvm`, a board's too, refuses the image
 when it loads it: `this image needs the module zlib: build shvm with --native zlib`.
 
@@ -128,7 +128,7 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
 3. **`hashlib`, `hmac`**: the HACL* files that CPython carries (MD5, SHA-1, SHA-2, SHA-3, BLAKE2, HMAC): plain C.
    Not OpenSSL, a large library for the same digests. They have no system package and no archive of
    their own: kept in the repository (`runtime/native/hacl`, 0.45 MB), compiled only for a program that imports the
-   module, whatever `--libs` says. `hmac` is CPython's Python version over them; `pbkdf2_hmac` is in the binding.
+   module, whatever `--c-libs` says. `hmac` is CPython's Python version over them; `pbkdf2_hmac` is in the binding.
    On x86-64 (clang and GCC) SHA-1 and SHA-256 use the processor's SHA instructions where a test when the program runs finds them
    (`snakehead_sha_x86.h`, Snakehead's own): 0.7 ns a byte for 6. MD5, SHA-512 and SHA-3 have their steps written out (`snakehead_blocks.h`).
    On Linux the system's OpenSSL does the blocks of SHA-512, and of SHA-1 and SHA-256 without such instructions, if the running system

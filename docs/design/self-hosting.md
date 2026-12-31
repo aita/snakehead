@@ -27,7 +27,7 @@ patterns with nested parts, both closed since, as are the recursion limit of 100
 
 | Piece | What |
 |---|---|
-| `snakehead cpp --dump-cpp-tree FILE` (`compiler/ocaml/src/driver/tree_dump.ml`) | writes the program's trees, before they are split and printed, as JSON, with what `Build.generate` reads beside them (the statements' Python lines, the import closures, the cycles) and the function digests to compare with |
+| `snakehead emit cpp -X dump-cpp-tree=FILE` (`compiler/ocaml/src/driver/tree_dump.ml`) | writes the program's trees, before they are split and printed, as JSON, with what `Build.generate` reads beside them (the statements' Python lines, the import closures, the cycles) and the function digests to compare with |
 | `compiler/python/cpp/cpp.py`, `emit.py`, `split.py`, `cycle_unit.py` | the port of the four OCaml files |
 | `compiler/python/cpp/generate.py` | what `Build.generate` does with the trees after the lowering, and `Decls.source_map` |
 | `compiler/python/cpp/tree_json.py`, `md5.py`, `chars.py` | the dump's reader, MD5 for the function digests, the characters the scanners look for |
@@ -52,7 +52,7 @@ by design.
 - The program's files, source map included: 4,134 files, all identical, under CPython and compiled
   (release profile). The interface summaries (`.snki`) are not the printer's and are left out.
 - Each module's tree by itself, whole and split in every way (`members` and `templates` true and
-  false, which `snakehead cpp` alone never asks for): 10,683 files, all identical to `replay.ml`'s.
+  false, which `snakehead emit cpp` alone never asks for): 10,683 files, all identical to `replay.ml`'s.
 - Every function digest is the same.
 - A cycle that no order of definitions compiles gives the same error text.
 - `mypy --strict` and `snakehead check` accept the port.
@@ -142,7 +142,7 @@ included; the program is 17.5 MB with debug information.
 
 ## The cost of the JSON step
 
-- **Writing:** `snakehead cpp` takes 22.9 ms a program, 24.7 ms with the dump: 8% more. The JSON is
+- **Writing:** `snakehead emit cpp` takes 22.9 ms a program, 24.7 ms with the dump: 8% more. The JSON is
   1.5 times the size of the C++ it stands for.
 - **Reading:** for a program's own files the port spends as long decoding the tree as printing it
   (compiled: 0.54 s and 0.48 s over the 427 programs; CPython: 1.3 s and 1.0 s).
@@ -290,10 +290,10 @@ the compiler found.
 | `compiler/python/semantic/allocations.py` | what allocates, where a collection may run and where a thread may stop (`effects.ml`) |
 | `compiler/python/semantic/claims.py` | the claims `@noalloc` and `@noraise`, with the calls that lead to what breaks one, and what a generator or an override of a host's method may raise (`effects.ml`) |
 | `compiler/python/semantic/may_differ.py` | the warnings of code that may differ from CPython (`passes.ml`) |
-| not yet | of `effects.ml`, the rule on objects whose text the runtime makes for a union, which reads what the checker noted, the report of `--effects`, and what the lowering alone asks; `cdata_views.ml`; of `passes.ml`, what generic code does with the classes it is given (`check_type_args`), which reads what the checker noted, and the order of the passes; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document; the relations between values (`relations.ml`, [relations.md](relations.md)) |
+| not yet | of `effects.ml`, the rule on objects whose text the runtime makes for a union, which reads what the checker noted, the report of `--report=effects`, and what the lowering alone asks; `cdata_views.ml`; of `passes.ml`, what generic code does with the classes it is given (`check_type_args`), which reads what the checker noted, and the order of the passes; the test of class patterns in `unset.ml` (`pattern_reads`), whose places are not in the document; the relations between values (`relations.ml`, [relations.md](relations.md)) |
 
 Without the relations a port cannot know that an index is inside or a divisor is not 0, so the tests make the documents, and ask the
-compiler, with nothing proven (`--no-relations`). Porting `relations.ml`, with `linear.ml` and `touches.ml`, is on 0.4's list (SPEC.md).
+compiler, with nothing proven (`-X no-relations`). Porting `relations.ml`, with `linear.ml` and `touches.ml`, is on 0.4's list (SPEC.md).
 
 **The same result.** `tests/analyses_test.py` compares 505,456 lines of 982 programs, under CPython and compiled: each class's fields; each
 function's level, size, escaping parameters and locals; where each of 10,146 objects lives and why; and eight answers about every expression. No program that compiles
@@ -363,7 +363,7 @@ calls and conditions in their fields, sorting by a key of tuples.
 
 One nuisance: every function on a cycle of calls gives a `cpython-may-diff` warning about the depth
 of `RecursionError`, 26 for this port; a compiler is made of such functions. The test passes
-`--no-cpython-may-diff-warnings`.
+`--cpython-may-diff-warnings=off`.
 
 ## What it suggests
 
@@ -387,7 +387,7 @@ were closed (December 2026). The port run on itself first: its two programs (`pr
 
 **Why `vmgen.ml`** (4,354 lines, 229 functions):
 
-- Its input exists: the HIR's JSON. Its output is bytes, `snakehead vm -o`'s image, so a comparison is
+- Its input exists: the HIR's JSON. Its output is bytes, `snakehead build --vm -o`'s image, so a comparison is
   exact and says where the first difference is; every program of the corpus the VM takes is a test.
 - It needs little of the checker: `Unset` (430 lines), `Reflect_types`, the constant folding of `Types`
   (ported with the effects pass) and small lookups of `Decl`, `Dynamic` and `Exceptions`.

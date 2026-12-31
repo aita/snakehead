@@ -1,31 +1,52 @@
 # Commands
 
-`snakehead COMMAND FILE [options]`. `snakehead --help` lists every command and option. Options can also be
-written in the source or in `snakehead.build`: [Options](options.md).
+`snakehead COMMAND FILE [options]`. `snakehead --help` lists the commands and `snakehead COMMAND --help` a command's
+options. Options can also be written in the source or in `snakehead.build`: [Options](options.md).
 
 | Command | Does |
 |---|---|
+| `run FILE [-- ARGS]` | runs on the register VM; `--native`: compiles to C++, then runs that |
+| `build FILE` | compiles to an executable, and prints where it is |
 | `check FILE` | reports what would not compile; builds nothing |
-| `run FILE [-- ARGS]` | builds, then runs with ARGS |
-| `build FILE` | builds, and prints where the program is |
-| `vm FILE --run [-- ARGS]` | runs on the register VM |
-| `repl [FILE]` | the prompt, after FILE if given |
-| `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
+| `test FILE [TESTS]` | runs the program's tests ([below](#tests)) |
+| `repl [FILE [-- ARGS]]` | the prompt, after FILE if given |
 | `fmt FILE` | formats as `ruff format` does (`--diff`, `--check`) |
-| `prebuild [NAME...]` | makes beforehand what the first builds and checks would make ([below](#building-beforehand)) |
-| `cpp FILE -o DIR` | writes the C++ to read or to build yourself |
+| `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
+| `emit cpp FILE -o DIR` | writes the C++ to read or to build yourself (`emit hir`: the checked program as JSON) |
+| `prebuild [NAME...]` | makes beforehand what the first runs, builds and checks would make ([below](#building-beforehand)) |
+| `merge-pgo` | joins the PGO data of several runs ("The register VM and the REPL", below) |
+| `stubgen`, `symbolize` | [a C++ host's stubs](hosts.md); the lines of a [WebAssembly](packaging.md) error report |
 
 For CI: `fmt` and `annotate` with `--check` or `--diff` change nothing; `fmt` exits with 1 where a file
 would change.
 
-Options you are likely to use with `build` and `run`:
+## On the VM, or compiled to C++
+
+`run` and `test` use the register VM, `build` compiles to C++; `--native` and `--vm` say the other.
+
+| | default | the other |
+|---|---|---|
+| `run`, `test` | the VM: starts at once, needs no C++ compiler | `--native` |
+| `build` | an executable compiled from C++ | `--vm`: an image, `FILE.shbc`; `--vm --standalone`: one file of the VM and the image |
+
+- **To measure speed, use `snakehead run --native --release`.** The VM is made to start quickly; an optimised build is
+  several times as fast.
+- **What the VM cannot run is an error** that says so and names `--native`: a C library called with `snakehead.ffi`, an int of a
+  fixed size (`--int 64`), and what it does not support yet. It is never compiled to C++ unasked: write `run(native=True)` in `snakehead.build` for a program that always needs it (`run --vm` takes that back). A program with a
+  [C++ host](hosts.md) runs on a VM that is built with the host, for which it needs clang++.
+- The options of compiled C++ (`--release`, `--cc`...) are errors without `--native`; in the source's comment and in
+  `snakehead.build` they are for the C++ build alone.
+- A program behaves the same both ways, but for what [Differences](differences.md) lists of the VM.
+
+Options you are likely to use with `build`, and with `run --native`:
 
 | Option | Does |
 |---|---|
 | `--release` | the optimised build; without it, the `dev` build |
-| `-o DIR` | builds under DIR instead of `build/` |
-| `--cc clang`, `msvc`, `gcc`, `wasm` | the C++ compiler; `--cc clang=PATH` names one |
-| `--kind=KIND` | what to make (below) |
+| `-o PATH` | `build` alone: where the result goes, a file, or a directory that is there or ends in `/`; what the program needs is put beside it |
+| `--build-dir DIR` | keeps what is compiled under DIR instead of `build/`; without `-o` the result is there too |
+| `--cc clang`, `msvc`, `gcc` | the C++ compiler; `--cc clang=PATH` names one |
+| `--target=wasm`, `--vm`, `--standalone`, `--pack` | another form ([Packaging and platforms](packaging.md)) |
 | `--static-cxx` | links the C++ library into the program |
 | `--size=small` | optimises for size |
 | `--separate-methods` | a faster build where a release has no link-time optimisation (GCC, clang without lld): methods are not inlined into other modules |
@@ -39,6 +60,7 @@ A second `build` compiles only what changed.
 
 `snakehead prebuild` is for a CI image, an installer or a new checkout. Nothing needs it: what is missing is made at its first use.
 
+- It builds the VM that `run`, `test` and `repl` use, and the standard library for the modules that programs load. (Not with names or `-o`.)
 - It makes the C++ of the standard library that [development builds share](build.md#build-speed-the-header-form-by-default), about a minute once for
   each version of Snakehead. With `--objects` it compiles that C++ too, for the toolchain `--cc` names (some minutes): the first build
   of a program then compiles the program's own files alone. Modules that need a C library (`zlib`, `sqlite3`...) are left to the first build that uses them.
@@ -76,21 +98,20 @@ it does what any build does, faster. Over are-we-fast-yet's 14 programs a run ta
 - clang only, with `llvm-profdata` and clang's profiling library beside it: on Debian and Ubuntu the packages `llvm` and
   `libclang-rt-<version>-dev`.
 
-## Kinds of build and packing
-
-`--kind=native` (the default), `bytecode`, `bundle` or `wasm` says what `build` makes, and `--pack` puts the
-result into an AppImage or an `.app`: [Packaging and platforms](packaging.md).
-
 ## The register VM and the REPL
 
-`snakehead vm FILE` compiles FILE to an image for a small virtual machine, `FILE.shbc` (`-o PATH` names
-another); `--run` runs it. It starts quickly and needs no C++ build of your program. It is made for
-microcontrollers first and covers less of the language than the compiler: what it lacks is an error that
-says `not supported by the VM yet` or names why. It has no C libraries and no C++ hosts, and its threads [take turns](concurrency.md).
+`snakehead run FILE` compiles FILE to an image for a small virtual machine and runs it; `snakehead build --vm FILE` writes the
+image, `build/bytecode/FILE.shbc` (`-o PATH` names another), for `shvm FILE.shbc`. It needs no C++ build of your program. It covers less of the
+language than the compiler: what it lacks is an error that says `not supported by the VM yet` or names why. Its threads [take turns](concurrency.md).
 
-The VM itself, `shvm`, is built with Python and clang the first time it is needed (`SNAKEHEAD_SHVM` names
-one you have). On x86-64 Linux it compiles hot functions to machine code as it runs
+The VM itself, `shvm`, is built with Python and clang the first time it is needed (`--shvm` or `SNAKEHEAD_SHVM` names
+one you have; `snakehead prebuild` builds it beforehand). On x86-64 Linux it compiles hot functions to machine code as it runs
 (`SNAKEHEAD_VM_JIT=off` turns that off).
+
+`snakehead run --pgo-generate=app.pgo app.py` also writes what types came to each place of the source while it ran, and how often: which
+classes an attribute was read of, whether a parameter was ever a float. It is text, sorted, and the same for two like runs but for the counts. It
+is a sample, for you to read; **the compiler does not use it yet** ([design/bytecode-aot.md](design/bytecode-aot.md), 5.2). `snakehead merge-pgo
+a.pgo b.pgo -o app.pgo` joins the files of several runs. `build --pgo` is another thing so far: it measures a program compiled to C++, and uses that at once.
 
 `snakehead repl` is a prompt:
 
@@ -100,7 +121,7 @@ one you have). On x86-64 Linux it compiles hot functions to machine code as it r
 - Ctrl-C stops what runs; `exit()`, `quit()` and Ctrl-D leave.
 - The keys are those of CPython's prompt, with history and Tab completion.
 - `import` finds the modules of the current directory; `%reload mod` loads one again.
-- `snakehead repl FILE ARGS` runs the program first and keeps its names, as `python -i` does.
+- `snakehead repl FILE -- ARGS` runs the program first and keeps its names, as `python -i` does.
 
 What differs from CPython's prompt is in [Differences](differences.md#the-repl). Running on a board (a
 Raspberry Pi Pico, QEMU, a game console in an emulator) is an experiment:
@@ -110,7 +131,7 @@ Raspberry Pi Pico, QEMU, a game console in an emulator) is an experiment:
 
 A program can load modules that it did not know when it was compiled: plug-ins, a user's scripts
 ([design/loading.md](design/loading.md), section 3). They are bytecode. A program compiled to C++ holds the register VM to run them; one that
-runs on the VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) has it already.
+runs on the VM (`snakehead run`, `build --vm`) has it already.
 
 ```python
 # app.py
@@ -139,18 +160,18 @@ build(register=["api"])
 ```
 
 ```bash
-snakehead vm --module plugins/greet.py    # plugins/greet.shbc
-snakehead run app.py                      # compiled to C++; or: snakehead vm app.py --run
+snakehead build --lib --vm plugins/greet.py    # plugins/greet.shbc
+snakehead run app.py                       # on the VM; or compiled to C++: snakehead run --native app.py
 ```
 
 CPython runs the same files, from `greet.py`.
 
 - **Its errors before it runs**: `build`, `run` and `vm` write `app.exports` beside the program, the names that it gives and what each takes, without a body and
-  without a private name. `snakehead vm --module --against app.exports plugins/greet.py` then refuses a name that the program does not give, a call with
+  without a private name. `snakehead build --lib --vm --against app.exports plugins/greet.py` then refuses a name that the program does not give, a call with
   other arguments than the function or class takes, and a constant for a parameter that never takes one of its type. It looks at names that an import at the module's
   top gives and nothing else in the module binds. The image is the same as without, and the file is the same for an author with another version of Snakehead.
 - **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
-  `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
+  `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead build --lib --vm plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
   `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
@@ -159,7 +180,7 @@ CPython runs the same files, from `greet.py`.
   programs derive from: `json.JSONEncoder` and `JSONDecoder`, `html.parser.HTMLParser`, `logging`'s handlers, `Formatter` and `Filter`, `argparse.Action` and the formatters,
   `csv.Dialect`, `datetime`'s, `random.Random`, `configparser`'s, `io`'s and every exception. The program calls the methods that such a class has, `super()` works, and an object of it is one of
   the program's class to both sides. What the program's typed code gets of a method or a class attribute (`kind = "star"`) is converted to the type of its
-  hint, a `TypeError` where it is of another. Not yet, each a `TypeError` of the class statement that says so, or an error of `vm --module`:
+  hint, a `TypeError` where it is of another. Not yet, each a `TypeError` of the class statement that says so, or an error of `build --lib --vm`:
   - a class that is `@final`, generic, a `NamedTuple`, a Protocol, or a frozen dataclass whose objects are values; `__new__`;
   - `@dataclass` with `frozen`, `slots` or `unsafe_hash`, or on a class that derives from a dataclass of the program's with a `__post_init__` or an `InitVar`. Else it is there, and gives
     what CPython's does, the program's fields first;
@@ -178,7 +199,7 @@ CPython runs the same files, from `greet.py`.
   module; the rest is a part of the program that is loaded when a module first asks for it, about 2.5 MB. (`typing`, `dataclasses`, `enum`, `collections`, `functools`,
   `itertools`, `math`, `time`, `sys` and the like are copies in the module's own image.)
   - `bz2`, `lzma`, `zlib`, `gzip`, `compression.zstd` and `sqlite3` need a C library: only a program that imports one of them gives it.
-  - `threading`, `queue`, `concurrent.futures`, `asyncio`, `array` and `types` are not there yet, nor what Snakehead has not: an error of `vm --module`, or a
+  - `threading`, `queue`, `concurrent.futures`, `asyncio`, `array` and `types` are not there yet, nor what Snakehead has not: an error of `build --lib --vm`, or a
     `ModuleNotFoundError`.
   - A program refuses modules by name in its project file: `build(register=["api"], refuse=["subprocess", "os"])`. An import of one, or of what is below it, is an
     `ImportError` that says so. Each is refused by its own name alone (`shutil` still opens files), so this keeps a module honest and is no sandbox. `snakehead.ffi`
@@ -198,14 +219,14 @@ CPython runs the same files, from `greet.py`.
   a hint: setting it is an `AttributeError` that says so. For this a name of an exported module that the program itself never sets is a variable and no
   constant, which is a little slower to read; where the program cannot be compiled so (a `case api.RED:`), such names stay constants, which cannot be set.
 - **It is checked before it runs**: its instructions against the types of their operands, its tables, its version. A
-  damaged file, one made by another version, or one that is not what `vm --module` writes, is an `ImportError` naming the file and what is wrong; it
+  damaged file, one made by another version, or one that is not what `build --lib --vm` writes, is an `ImportError` naming the file and what is wrong; it
   never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
   run without end, and may take all the memory there is.
 - **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
   same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux and on arm64 Linux and macOS (`SNAKEHEAD_VM_JIT=off`: not). The executable
   grows by the VM, about 3 MB, and by the standard library's 2.5; a program that loads nothing has none of it. The first build with a
   version of Snakehead compiles the library, which takes a minute. Not yet, each an error that says so:
-  - with `import threading`; with `--int 32` (or `native` where that is 32); with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
+  - with `import threading`; with `--int 32` (or `native` where that is 32); with `--gc mini`; as C++ modules (`--cxx-modules`); built by MSVC or for the web;
   - what dynamic code in C++ cannot take of an exported module: a coroutine, a type it has no form for. The error names it.
 - **What it may put in the program's containers.** What the hint says, or, without a hint, what the program itself puts there: another value is a `TypeError`, where CPython takes it.
   - `--open-exports[=NAME,...]`, or `build(open_exports=True)` or a list of modules: the lists, dicts and sets of the modules that `build(register=[...])` names take anything, as in CPython, with a
@@ -310,7 +331,7 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **Private names** (`shop._find`) are kept where a test file mentions them. The first mention of one compiles its module again.
 - **The build that is tested is not the one that is shipped.** With `--native` it has the same optimiser and options, and these differences:
   - every public function and class is kept, and each private one that a test mentions, where the shipped program leaves out what nothing calls;
-  - an ordinary class that the shipped program may hold by value (`snakehead check --values`) is held by reference;
+  - an ordinary class that the shipped program may hold by value (`snakehead check --report=values`) is held by reference;
   - the VM and the tables that it finds names by are in it;
   - the program's first file is the module `app`, not `__main__`, as under pytest.
 - A function or a method that nothing in the program calls needs hints, or the build ends with an error that names all of them.

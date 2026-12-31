@@ -249,7 +249,7 @@ bool big_truediv(bigint::word a, bigint::word b, double& out)
 
 void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
 {
-    std::string text = "a range the compiler proved does not hold (--assert-ranges): line " + std::to_string(line) + ", ";
+    std::string text = "a range the compiler proved does not hold (-X assert-ranges): line " + std::to_string(line) + ", ";
     std::int64_t x = 0;
 #if SNAKEHEAD_BIGINT
     const bool fits = v.is_small() ? (x = v.value(), true) : bigint::to_i64(v.word(), x);

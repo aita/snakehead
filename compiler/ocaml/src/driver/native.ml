@@ -147,7 +147,7 @@ let of_the_system l = l.header = "" && l.sources.files = []
 (* It is taken from the system alone *)
 let no_sources l = l.sources.urls = [] && l.sources.files = []
 
-(* --libs=MODE, or build(libs=MODE) in snakehead.build *)
+(* --c-libs=MODE, or build(c_libs=MODE) in snakehead.build *)
 type mode = Auto | System | Static | Source
 
 let mode_of = function "auto" -> Some Auto | "system" -> Some System | "static" -> Some Static | "source" -> Some Source | _ -> None
@@ -375,7 +375,7 @@ let find (toolchain : Toolchain.t) ~runtime ~mode ~cache ~dir l =
      | None -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l ""))
   | _, Source -> sources ()
   | _ when in_repository l -> sources ()
-  (* (a port is fetched by em++: not for --libs=system, nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
+  (* (a port is fetched by em++: not for --c-libs=system, nor where SNAKEHEAD_NATIVE_SOURCES says no network) *)
   | Toolchain.Emscripten _, (Auto | Static) when l.port <> [] && (match Sys.getenv_opt "SNAKEHEAD_NATIVE_SOURCES" with Some d -> d = "" | None -> true) ->
     { lib = l; cflags = l.port; libs = l.port; objects = []; archives = []; jobs = []; inside = true; identity = "port " ^ String.concat " " l.port }
   | _, System -> (match system toolchain l ~static:false ~dir with Some f -> f | None -> missing l "")

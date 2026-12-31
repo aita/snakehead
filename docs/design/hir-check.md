@@ -129,14 +129,14 @@ what the form in stage 1 must not shut out. **The HIR is H1 and H2** (the owner,
 What is for C++ alone, and is mixed into `Hir` now, is no layer of the HIR. It is **CppIR**, data of the way out to C++, between H2 and the C++ tree: the compiler alone makes it, and nothing else reads it.
 Whether it is a tree or tables is that part's own choice. The layers of the whole compiler are in [ir-layers.md](ir-layers.md).
 
-**1. It can be made from outside.** `--from-hir` reads `Hir` as JSON already ([hir-json.md](hir-json.md)), but the reader checks the form alone: keys, nodes, indexes. That the types fit is not
+**1. It can be made from outside.** `-X from-hir` reads `Hir` as JSON already ([hir-json.md](hir-json.md)), but the reader checks the form alone: keys, nodes, indexes. That the types fit is not
 looked at. So:
 
 - The assumptions are written down, each with a name, as part of the format: a node's operand types and result; a local assigned before it is read, or marked; what `order` may hold; which narrowings need a test before
   them; that a name resolves to a declaration in the document.
-- A **verifier** tests them on H2, apart from the checker, and names the assumption and the node. It runs on what `--from-hir` reads, and in the tests after the checker and after each rewrite of `opt/`, which
+- A **verifier** tests them on H2, apart from the checker, and names the assumption and the node. It runs on what `-X from-hir` reads, and in the tests after the checker and after each rewrite of `opt/`, which
   makes it earn its keep before anyone else writes a HIR.
-- What it cannot test is not trusted: it is computed again (the effects, ranges and escapes, as `--analyse` does) or refused. No fact that lets the C++ leave out a test comes from outside unseen.
+- What it cannot test is not trusted: it is computed again (the effects, ranges and escapes, as `-X analyse` does) or refused. No fact that lets the C++ leave out a test comes from outside unseen.
 - An outside front end has the choice of H1, where the checker finds the types and gives the errors, or H2, where it must know them. H1 so needs a JSON form too, and places that may be of a file that is not Python.
 - No meaning by identity of nodes, by a table beside the tree, or by a name's spelling (`$init`, `Dynamic`'s made names): a document holds none of the first two. hir-json.md's "To decide", 7, 8 and 9, are the list for H2.
 
@@ -159,7 +159,7 @@ of `check.ml`, whose test is that the HIR stays the same.
 
 A language's rule that no node says is spelled out by its front end in nodes there are (a truncating division from a floor division and a test), and gets a node only where that costs speed or the Python text gets unreadable.
 
-**Decided** (2026-12-30): the first version takes H1 alone from outside. The checker finds its types and gives its errors, so nothing in it has to be trusted. `--from-hir` stays what it is, for the
+**Decided** (2026-12-30): the first version takes H1 alone from outside. The checker finds its types and gives its errors, so nothing in it has to be trusted. `-X from-hir` stays what it is, for the
 compiler's own documents; the verifier of H2 is then a test of the compiler's own passes, and H2 from outside waits.
 
 **To decide by the owner:** whether "same meaning" of the Python text is CPython's, or Snakehead's where they differ (SPEC.md 8.1);

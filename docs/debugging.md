@@ -56,7 +56,7 @@ and makes a smaller program; a fatal error may then lack the Python line.
 ## C++ debuggers
 
 gdb, lldb and Visual Studio debug the generated C++, not your Python: there are no breakpoints on `.py`
-lines. `snakehead cpp program.py -o out` writes the C++ to read. Views that show an `int`'s value are in
+lines. `snakehead emit cpp program.py -o out` writes the C++ to read. Views that show an `int`'s value are in
 `runtime/debug/`:
 
 ```
