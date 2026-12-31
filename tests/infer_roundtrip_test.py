@@ -2062,6 +2062,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/none_times_n.py::Slots.add": GENERIC_CLASSES,
     "tests/cases/none_times_n.py::either": 'a list of None is not supported',
     "tests/cases/none_times_n.py::tree": BY_DESIGN_ANY,
+    "tests/cases/entry_lengths.py::never": NEVER_CALLED,
     "tests/cases/param_ranges.py::Answers.ask": PROTOCOL_CONFORMANCE,
     "tests/cases/param_ranges.py::ask": BY_DESIGN_PROTOCOL,
     "tests/cases/param_ranges.py::Ring.__init__": GENERIC_CLASSES,
