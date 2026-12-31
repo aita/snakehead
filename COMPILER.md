@@ -111,6 +111,9 @@ experiment (made to measure, not a part of a release); dropped.
 | Language features CPython has and Snakehead lacks, by what they stop in CPython's own tests | a list | [docs/design/language-gaps.md](docs/design/language-gaps.md) |
 | Several base classes (0.5) | built in part | [docs/design/multiple-inheritance.md](docs/design/multiple-inheritance.md) |
 | A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
+| An optimising tier for hot loops, built to measure what it gives | experiment, its code not taken in | [docs/design/opt-jit.md](docs/design/opt-jit.md) |
+| Units of recorded ways above the JIT (tracing), and objects that a loop need not make | experiment, its code not taken in | [docs/design/trace-jit.md](docs/design/trace-jit.md) |
+| Item kinds and int ranges noted in the bytecode for the JIT, built to measure what they give | experiment, its code not taken in | [docs/design/typed-bytecode.md](docs/design/typed-bytecode.md) |
 | Types in the bytecode: classes, fields, typed instructions, built to measure what they give | experiment, off by default | [docs/design/typed-ops.md](docs/design/typed-ops.md) |
 | The JIT after 0.4: an optimising tier, deoptimisation, what the bytecode carries, compiled code beside it | decided in part, not built | [docs/design/jit.md](docs/design/jit.md#9-after-04-tiers-and-a-jit-beside-compiled-code) |
 | Small functions and objects taken out of the register VM's bytecode, measured with a prototype | experiment | [docs/design/bytecode-opt.md](docs/design/bytecode-opt.md) |

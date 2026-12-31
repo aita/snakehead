@@ -4,7 +4,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 **Status: experiment** (2026-12-30), off by default. The JIT's side (`fixed` and `strs` below) is taken in for 0.5, always on, without the options that
 this page measures it by; the instruction `FIX` is made only with `SNAKEHEAD_VM_TYPED=1`. The first part, item kinds and int ranges, is
-`typed-bytecode.md` on the branch `claude/05-typed-bytecode`.
+[typed-bytecode.md](typed-bytecode.md).
 
 **The question.** Could the VM's bytecode carry types as the JVM's and .NET's do? For typed code it mostly does already: an instruction for each type of operand, a type for each variable's register.
 What is still lost between the compiler and the JIT, and what would it give to say it?
