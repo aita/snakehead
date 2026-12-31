@@ -6,6 +6,8 @@
    command that speaks the same protocol on its stdin and stdout (--device CMD: a QEMU board, a
    serial port bridge). *)
 
+module Unix = Host_unix
+
 let runtime_root ?runtime () = Filename.dirname (Driver.Build.find_runtime ?runtime ())
 
 (* The VM's options the project file asks for (build(vm_profile=..., vm_options=[...])), as
@@ -89,13 +91,9 @@ let make_shvm ~building root out opts =
     | None ->
     building ();
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
-    let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
-    let ic = Unix.open_process_in cmd in
-    let path = try String.trim (input_line ic) with End_of_file -> "" in
-    (match Unix.close_process_in ic with
-     | Unix.WEXITED 0 when path <> "" -> ()
-     | _ -> failwith "building shvm failed (runtime/vm/build.py)");
-    path
+    (match Driver.Toolchain.first_line python ([ script; "-o"; out ] @ opts) with
+     | Some path when path <> "" -> path
+     | _ -> failwith "building shvm failed (runtime/vm/build.py)")
 
 (* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
@@ -190,12 +188,9 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic
              @ (if modules then [ "--modules" ] else [])
              @ (if loading then [ "--loading" ] else [])
              @ vm_option_args project @ native_args ~runtime:(Filename.concat (runtime_root ?runtime ()) "runtime") ~libs ~dir in
-  let ic = Unix.open_process_in (Filename.quote_command python args) in
-  let path = try String.trim (input_line ic) with End_of_file -> "" in
-  (match Unix.close_process_in ic with
-   | Unix.WEXITED 0 when path <> "" -> ()
-   | _ -> failwith "building shvm with the host glue failed (runtime/vm/build.py)");
-  path
+  match Driver.Toolchain.first_line python args with
+  | Some path when path <> "" -> path
+  | _ -> failwith "building shvm with the host glue failed (runtime/vm/build.py)"
 
 let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))

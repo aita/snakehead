@@ -12573,13 +12573,13 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
     restore ();
     Implicit.empties := empties;   (* (those of its body have hints there: none for what calls it) *)
     (* (one that failed in an attempt whose error was caught is checked again: its error, at its place, is told of there) *)
-    let error loc = if runs_on () then Hashtbl.remove Implicit.instances key; error loc in
-    if Anys.lost ("result:" ^ key) then error loc "%s" Anys.cascade;
+    let forget () = if runs_on () then Hashtbl.remove Implicit.instances key; loc in
+    if Anys.lost ("result:" ^ key) then error (forget ()) "%s" Anys.cascade;
     let result = match gen with
       | Some _ -> (match i.yields with
           | Some y when gives || sent <> TNone -> TGen (y, sent, Option.value i.binding ~default:TNone)
           | Some y -> TIter y
-          | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
+          | None -> error (forget ()) "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" name)
       | None -> (match i.binding with Some t -> t | None -> TNone) in
     (* (it is checked again with the guess, and so is what read it. One that names a type which waits for a record has that one's
        number in this run, which only a run from the start gives again) *)
@@ -12592,14 +12592,14 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | Some t when gen = None && not (runs_on ()) && Implicit.mentions_placeholder t && Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key ->
         guessed (Hashtbl.find Implicit.parts key)
       | Some t when Implicit.find_guess ~by:i key <> Some (ty_name t) -> guessed t
-      | Some _ -> error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
+      | Some _ -> error (forget ()) "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
       | None when Implicit.find_guess ~by:i key = None && Hashtbl.mem Implicit.parts key -> guessed (Hashtbl.find Implicit.parts key)
-      | None -> error loc "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
+      | None -> error (forget ()) "cannot infer the result of %s: every return waits on a recursive call; add a hint, e.g. `-> int`" name
     end;
     (match Implicit.find_guess ~by:i key with
      (* (a result that holds the last guess gains a level each run, without end: each run slower than the last) *)
      | Some text when text <> ty_name result && type_depth result > 32 ->
-       error loc "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
+       error (forget ()) "cannot infer the result of %s: its recursive calls do not settle; add a hint" name
      | Some text when text <> ty_name result -> guessed result
      | _ -> ());
     i.ret <- Some result;

@@ -1,7 +1,4 @@
 (library
  (name term)
  (wrapped false)
- (foreign_stubs
-  (language c)
-  (names tty_stubs))
- (libraries unix))
+ (libraries host))

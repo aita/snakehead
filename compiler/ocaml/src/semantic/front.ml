@@ -745,6 +745,9 @@ and kept_key = { held : Class_consts.held; defaults : (string * int * int) list;
 and dynamic_key = { more : (string * (int * int)) list; hooks : ((string * string) * (string * string) option) list; loops : (string * int * int) list;
                     dropped : bool; imports : (string * string) list; patched : string list }
 
+(* Whether two loads kept different things (Unchanged.verified, for the tests): Driver.Kept_same, which compares values of any type *)
+let kept_differ : (kept -> kept -> bool) ref = ref (fun (_ : kept) (_ : kept) -> false)
+
 let kept_units : (string, kept) Hashtbl.t = Hashtbl.create 16   (* by path: the last *)
 let versions = ref 0
 (* the version of each module of this load that has one, by its Python name *)
@@ -1025,10 +1028,7 @@ and keep st (u : unit_) key dyn (noted, constants, scanned) =
               told = Class_consts.told ~md:u.cname; dyn } in
     let version = match Hashtbl.find_opt kept_units u.path with
       | Some b when Lazy.force Unchanged.verified && b.key = key && b.kdeps = k.kdeps ->
-        let bindings t = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) t []) in
-        let as_text k = (k.kast, k.kparsed, (bindings k.kdefs, bindings k.kdefs0, bindings k.knames, bindings k.kaliases, bindings k.kexported),
-                         (bindings k.ktop_lines, bindings k.kforeign), (k.noted, k.constants, k.scanned, k.dyn), k.kreads, List.sort compare k.kuses, k.told) in
-        if compare (as_text b) (as_text k) <> 0 then
+        if !kept_differ b k then
           prerr_endline (Printf.sprintf "%s: internal error: the module %s is not loaded as it was in the load before" u.display u.pyname);
         b.version
       | _ -> k.version in

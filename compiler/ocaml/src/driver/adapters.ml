@@ -170,9 +170,11 @@ let class_ other (c : cls) =
   let exception_ = subclass c Semantic.Exceptions.base_exc in
   fact "c %s" c.cname;
   (* (its own: a class that @dataclass gives one has it nowhere else, nor has an exception's compiled to C++) *)
-  (match init_source c with
+  let init = init_source c in
+  let own = match init with `Own m -> Some m | `Gen _ | `None -> None in
+  (match init with
    | `None -> ()
-   | (`Own _ | `Gen _) as from ->
+   | `Own _ | `Gen _ ->
      fact "i";
      let factory (p : param) =
        if not (Semantic.Decl.is_factory_default p.pdefault) then None
@@ -188,9 +190,9 @@ let class_ other (c : cls) =
                | _ -> no ())
             | _ -> no ())
          | None | Some _ -> cannot "whose parameter %s has a default that is not known" p.pname in
-     (match parameters ~factory ?def:(match from with `Own m -> Some m.mast | `Gen _ -> None) other ~take:reads (Semantic.Decl.ctor_params c) with
+     (match parameters ~factory ?def:(Option.map (fun (m : meth) -> m.mast) own) other ~take:reads (Semantic.Decl.ctor_params c) with
       | def, pass, lists -> put "__init__" ([ Printf.sprintf "def __init__(self%s) -> None:" def ] @ lists @ [ Printf.sprintf "    super().__init__(%s)" pass ])
-      | exception Cannot why -> (match from with `Own _ when not exception_ -> () | _ -> cannot "it has an __init__ %s" why)));
+      | exception Cannot why -> (if own <> None && not exception_ then () else cannot "it has an __init__ %s" why)));
   let asked ?(prop = false) ?(level = false) ?(lists = []) n def ret first rest =
     if prop then fact "p %s" n else fact "m %s" n;
     (* (a static one too has the class here: what is called on the class, or on an object, runs on one of that class) *)

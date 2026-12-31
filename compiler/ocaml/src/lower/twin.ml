@@ -956,7 +956,10 @@ and run st env (body : stmt list) : C.stmt list =
       eval st env x (fun env x -> arith st env op old x (fun env value -> assign env v value go))
     | Unpack (vs, x) -> eval st env x (fun env value -> match value with
         | Tup values when List.length values = List.length vs ->
-          List.fold_right2 (fun v value next env -> assign env v value next) vs values go env
+          let rec each vs values env = match vs, values with
+            | v :: vs, value :: values -> assign env v value (each vs values)
+            | _ -> go env in
+          each vs values env
         | _ -> raise No)
     | ExprStmt { e = Str _ | None_; _ } -> go env
     | ExprStmt x -> eval st env x (fun env _ -> go env)

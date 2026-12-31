@@ -8,6 +8,9 @@
    the program's modules are found (Front.given).
 
    What a test file has that would not run is said, never left out: by [refused] of one test, or of the whole file. *)
+
+module Unix = Host_unix
+
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module Front = Semantic.Front
@@ -451,7 +454,7 @@ let conftests ~program tests =
   let near path =
     let d = Unix.realpath (Filename.dirname path) in
     if d = top || String.starts_with ~prefix:(top ^ Filename.dir_sep) d then above d else [ d ] in
-  let says part f = Sys.file_exists f && Str.string_match (Str.regexp (".*" ^ Str.quote part)) (String.map (fun c -> if c = '\n' then ' ' else c) (Syntax.Parse.read_file f)) 0 in
+  let says part f = Sys.file_exists f && Syntax.Find.first part (String.map (fun c -> if c = '\n' then ' ' else c) (Syntax.Parse.read_file f)) 0 <> None in
   List.filter Sys.file_exists (List.map (fun d -> Filename.concat d "conftest.py") (List.sort_uniq compare (List.concat_map near tests)))
   @ List.filter_map (fun (n, part) -> let f = Filename.concat top n in if says part f then Some f else None)
     [ ("pytest.ini", ""); (".pytest.ini", ""); ("pyproject.toml", "[tool.pytest"); ("tox.ini", "[pytest]"); ("setup.cfg", "[tool:pytest]") ]

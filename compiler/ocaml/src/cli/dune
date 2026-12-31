@@ -15,4 +15,4 @@
   repl_chunk
   hir
   hirjson
-  unix))
+  host))

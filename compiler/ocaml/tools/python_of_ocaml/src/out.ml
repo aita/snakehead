@@ -128,7 +128,7 @@ let print buf (comments : (int * string list) list ref) (b : block) =
     List.iter (fun line -> match (match line with L s -> L (first annotated s) | l -> l) with
         | At n ->
           let rec flush () = match !comments with
-            | (line, c) :: rest when line <= n -> List.iter (fun l -> Buffer.add_string buf (pad ^ (if l = "" then "#" else "# " ^ l) ^ "\n")) c; comments := rest; flush ()
+            | (line, c) :: rest when line <= n -> List.iter (fun l -> Buffer.add_string buf (pad ^ (if l = "" then "#" else if String.starts_with ~prefix:"snakehead:" l then "#: " ^ l (* (no option of the source) *) else "# " ^ l) ^ "\n")) c; comments := rest; flush ()
             | _ -> () in
           flush ()
         | L "" -> Buffer.add_char buf '\n'

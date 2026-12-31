@@ -13,6 +13,8 @@
    Every match names every constructor, and every record pattern every field (the dune file makes
    warnings 8 and 9 errors). What is left out on purpose is matched as [_name] with why. *)
 
+module Json = Syntax.Json
+
 module A = Syntax.Ast
 open Hir
 
@@ -24,7 +26,7 @@ let raw text : json = fun b -> Buffer.add_string b text
 let null = raw "null"
 let int n = raw (string_of_int n)
 let bool b = raw (string_of_bool b)
-let string s : json = fun b -> Yojson.Basic.write_json b (`String s)
+let string s : json = fun b -> Json.write_string b s
 
 let sequence left right (f : 'a -> json) xs : json = fun b ->
   Buffer.add_char b left;
@@ -449,9 +451,9 @@ and builtin w { bk; info = { bcall; bfails; balloc; bwaits; level; writes_receiv
     (obj [ ("op", bkind w bk); ("cpp", call); ("fails", bool bfails); ("allocates", opt str balloc); ("waits", bool bwaits);
               ("effect", name Format.level level); ("writes_receiver", bool writes_receiver); ("args", args) ])
 
-and bkind w : bkind -> json =
+and bkind w (k : bkind) : json =
   let op k name = node k [ ("name", str name) ] and of_ k t = node k [ ("of", ty w t) ] in
-  function
+  match k with
   | Print (stderr, sep_end) -> node "print" [ ("stderr", bool stderr); ("sep_end", bool sep_end) ]
   | Len -> node "len" []
   | ParseInt -> node "parse_int" []

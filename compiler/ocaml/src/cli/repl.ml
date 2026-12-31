@@ -16,6 +16,9 @@
    (Vmgen.Chunk.device_names); in the program that is checked the last is `f` and an earlier one `f$1`,
    there only where something still needs it. A type named by an earlier cell (a base class, an
    annotation) stays the class it was, because the objects made then are laid out by it. *)
+
+module Unix = Host_unix
+
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module Diag = Syntax.Diag
@@ -600,8 +603,9 @@ let program ~dynamic ~whole (p : plan) =
 (* -- the device ----------------------------------------------------------------------- *)
 
 type device = {
-  dev_out : in_channel;
-  dev_in : out_channel;
+  dev_out : Unix.file_descr;
+  dev_in : Unix.file_descr;
+  dev_pid : int;
   mutable features : string list;   (* what it says it does beside running images *)
 }
 
@@ -610,11 +614,14 @@ type outcome = Done | Raised | Stopped | Refused | Exit of int | Other
 (* An image sent and run: how it ended, what it wrote and what it answered (Dynamic.answer_name);
    [quiet]: what it writes is given back and not shown. *)
 let send ?(quiet = false) d image =
-  output_string d.dev_in "SHRP";
   let n = String.length image in
-  output_string d.dev_in (String.init 4 (fun i -> Char.chr ((n lsr (8 * i)) land 0xff)));
-  output_string d.dev_in image;
-  flush d.dev_in;
+  let all = "SHRP" ^ String.init 4 (fun i -> Char.chr ((n lsr (8 * i)) land 0xff)) ^ image in
+  let rec write i =
+    if i < String.length all then
+      match Unix.write_substring d.dev_in all i (String.length all - i) with
+      | k -> write (i + k)
+      | exception Unix.Unix_error (Unix.EINTR, _, _) -> write i in
+  write 0;
   (* the device's output, shown as it comes, until its end mark: "\x1e", the status and a newline. A
      program's own "\x1e" comes twice from a device that says `escaped`; an answer is between "\x1eA" and "\x1eZ" *)
   let escaped = List.mem "escaped" d.features in
@@ -632,7 +639,8 @@ let send ?(quiet = false) d image =
     else if c = '\n' then status := Some (String.trim (Buffer.sub mark 1 (Buffer.length mark - 1)))
     else Buffer.add_char mark c in
   let rec wait () =
-    match In_channel.input d.dev_out buf 0 (Bytes.length buf) with
+    match Unix.read d.dev_out buf 0 (Bytes.length buf) with
+    | exception Unix.Unix_error (Unix.EINTR, _, _) -> wait ()
     | 0 -> prerr_endline "repl: the device closed the connection"; exit 1
     | n ->
       for i = 0 to n - 1 do byte (Bytes.get buf i) done;
@@ -663,23 +671,23 @@ let ask_features d =
 
 exception Interrupted
 
-let on_ctrl_c f = try ignore (Sys.signal Sys.sigint f) with Invalid_argument _ | Sys_error _ -> ()
+let on_ctrl_c f = try ignore (Unix.signal Unix.sigint f) with Invalid_argument _ | Sys_error _ -> ()
 
 (* [f] reads what is typed: Ctrl-C drops it *)
 let reading f =
-  on_ctrl_c (Sys.Signal_handle (fun _ -> raise Interrupted));
-  Fun.protect ~finally:(fun () -> on_ctrl_c Sys.Signal_ignore) f
+  on_ctrl_c (Unix.Signal_handle (fun _ -> raise Interrupted));
+  Fun.protect ~finally:(fun () -> on_ctrl_c Unix.Signal_ignore) f
 
 (* [f] waits for the device, which Ctrl-C reaches by itself where it is on this machine. *)
 let running d f =
   if not (List.mem "signal" d.features) then begin
     let asked = ref false in
-    on_ctrl_c (Sys.Signal_handle (fun _ ->
+    on_ctrl_c (Unix.Signal_handle (fun _ ->
         if !asked then exit 130;
         asked := true;
         prerr_endline "\nrepl: this device cannot be interrupted; Ctrl-C again leaves the REPL"))
   end;
-  Fun.protect ~finally:(fun () -> on_ctrl_c Sys.Signal_ignore) f
+  Fun.protect ~finally:(fun () -> on_ctrl_c Unix.Signal_ignore) f
 
 (* -- the loop ---------------------------------------------------------------------------- *)
 
@@ -701,10 +709,9 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   if dynamic then Semantic.Module_values.session := file;
   Semantic.Class_consts.all_plain := true;
   Semantic.Class_consts.open_ended := true;
-  let dev_out, dev_in = Unix.open_process cmd in
-  let device = { dev_out; dev_in; features = [] } in
-  set_binary_mode_out dev_in true;
-  on_ctrl_c Sys.Signal_ignore;
+  let dev_pid, dev_out, dev_in = Unix.open_shell cmd in
+  let device = { dev_out; dev_in; dev_pid; features = [] } in
+  on_ctrl_c Unix.Signal_ignore;
   let text = Buffer.create 4096 and lines = ref 0 in   (* all that was typed: a line's number is its own for good *)
   let chunks = ref [] in   (* the last first *)
   let chunk_at l = List.find_opt (fun c -> c.from <= l) !chunks in
@@ -852,11 +859,11 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     end;
     (outcome, if List.mem "escaped" device.features then answer else written) in
   let leave code =
-    close_out dev_in;
+    Unix.close dev_in;
     (* a board's serial line has no end of input: the device stops when it is told to *)
     (* (Windows knows the one signal that ends a process at once) *)
-    (try Unix.kill (Unix.process_pid (dev_out, dev_in)) (if Sys.win32 then Sys.sigkill else Sys.sigterm) with Unix.Unix_error _ | Invalid_argument _ -> ());
-    (try ignore (Unix.close_process (dev_out, dev_in)) with Unix.Unix_error _ | Sys_error _ -> ());
+    (try Unix.kill dev_pid (if Sys.win32 then Unix.sigkill else Unix.sigterm) with Unix.Unix_error _ | Invalid_argument _ -> ());
+    (try Unix.close dev_out; ignore (Driver.Toolchain.waitpid dev_pid) with Unix.Unix_error _ | Sys_error _ -> ());
     exit code in
   (* the definitions as they were typed, by their lines, for help(): the cells leave out hints *)
   let written = Hashtbl.create 16 in

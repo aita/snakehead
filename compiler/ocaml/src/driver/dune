@@ -8,7 +8,4 @@
   cppgen
   lowering
   formatter
-  unix
-  str
-  yojson
-  threads.posix))
+  host))

@@ -57,6 +57,18 @@ function inside it, and is small: 100 expressions of the typed tree at most, and
 places it is written. A function written out as an argument of such a function, which calls it, is written at those
 calls too. Else it stays a function of Python, whose object and shared variables are made at every call.
 
+## The whole compiler
+
+`tools/self_host.py` translates all of the compiler, its driver and commands too, and builds it with Snakehead; the result is
+to be the distributed `snakehead` ([the note](../../../../docs/design/self-hosting-front.md)).
+
+| In `runtime/` | What |
+|---|---|
+| `snakehead.py`, `snakehead.build` | the program's entry, and how it is built |
+| `host_unix.py` | what stands in place of `Host_unix`, the one module of the compiler that asks things of the system |
+| `host/snk_os.hpp`, `.cpp`, `.snkstub` | what `os` has not: processes, signals, locks, the terminal, the stack; `snk_os.py` is the same under CPython |
+| `kept_same.py` | in place of `Kept_same`, what the compiler checks of the values it keeps between modules |
+
 ## What it does not do
 
 - Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; user-defined functors, module types and

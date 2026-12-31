@@ -124,11 +124,13 @@ type decl =
   | DNamespace of string * bool * decl list  (** name, exported *)
   | DBlank
 
+module Name_set = Set.Make (String)
+
 (* The short names a file may use in a namespace (Spelling). *)
 type names = {
   ns : string;
   alias : bool;  (** py for snakehead *)
-  bare : Set.Make (String).t;  (** the runtime's types that stand alone *)
+  bare : Name_set.t;  (** the runtime's types that stand alone *)
   own : bool;  (** a name of the module's own with the last part of its namespace alone *)
 }
 

@@ -74,6 +74,7 @@ let rec module_ ?names m : string =
   Hashtbl.reset module_aliases;
   Option.iter (import_names m) names;
   let str = Inline.run (Inline.specialize m.str) in
+  Trans.staged_too m str;
   Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; functor_compares := []; Hashtbl.reset local_exns; local_exn_count := 0;
   (* (the module is translated twice: a comparison kept from the first time is made again) *)
   Hashtbl.iter (fun _ f -> f.fcmp <- None) m.functors;
@@ -82,7 +83,7 @@ let rec module_ ?names m : string =
   let taken = Hashtbl.fold (fun _ v acc -> SS.add v acc) m.stamps SS.empty in
   let taken = SS.union taken (Option.value names ~default:SS.empty) in
   let env = { f; scope = SS.union taken (SS.of_list [ "poly" ]); tail = None } in
-  let guard loc g = try (try g () with (Not_found | Assert_failure _ | Failure _ | Invalid_argument _) as e -> unsupported loc "%s" ("a form the translator does not know: " ^ Printexc.to_string e)) with Unsupported (l, s) -> todos := ((if l = Location.none then loc else l), s) :: !todos; [ L ""; L ""; L (strf "# not translated (line %d): %s" l.loc_start.pos_lnum s) ] in
+  let guard loc g = try (try g () with (Not_found | Assert_failure _ | Failure _ | Invalid_argument _) as e -> if Sys.getenv_opt "PYTHON_OF_OCAML_TRACE" <> None then Printexc.print_backtrace stderr; unsupported loc "%s" ("a form the translator does not know: " ^ Printexc.to_string e)) with Unsupported (l, s) -> todos := ((if l = Location.none then loc else l), s) :: !todos; [ L ""; L ""; L (strf "# not translated (line %d): %s" l.loc_start.pos_lnum s) ] in
   let rec item it : block = match it.str_desc with
     | Tstr_type (_, ds) -> List.concat_map (fun d -> guard d.typ_loc (fun () -> type_decl m d)) ds
     | Tstr_exception x -> guard it.str_loc (fun () -> L "" :: L "" :: At (line_of it.str_loc) :: exn m x.tyexn_constructor)
@@ -101,8 +102,8 @@ let rec module_ ?names m : string =
                List.concat_map (fun (_, types, n) ->
                    let _, f = Inline.copy ~types [] vb.vb_expr in
                    Hashtbl.reset tv;
-                   [ L ""; L ""; at ] @ define ~named:true env n (Some id) f f.exp_type) (snd (Hashtbl.find variants (m.mname ^ "." ^ n)))
-             | Texp_function _ -> [ L ""; L ""; at ] @ define ~named:true env n (Some id) vb.vb_expr vb.vb_pat.pat_type
+                   [ L ""; L ""; at ] @ define ?own:(staged_ident id) env n (Some id) f f.exp_type) (snd (Hashtbl.find variants (m.mname ^ "." ^ n)))
+             | Texp_function _ -> [ L ""; L ""; at ] @ define ?own:(staged_ident id) env n (Some id) vb.vb_expr vb.vb_pat.pat_type
              | _ -> [ L ""; at ] @ stmt env (Set (n, ty vb.vb_expr.exp_type, ref true)) vb.vb_expr)
           | Tpat_construct _ | Tpat_any -> [ L ""; at ] @ stmt env Drop vb.vb_expr
           | _ -> unsupported vb.vb_loc "a pattern at the module's level")) vbs
@@ -195,10 +196,10 @@ let () =
                 let stop = List.fold_left (fun a c -> match String.index_opt l c with Some i -> min a i | None -> a) (String.length l) [ '('; '[' ] in
                 if stop < String.length l && l.[stop] = '[' then Hashtbl.replace rt_generic (String.sub l 0 stop) ();
                 Hashtbl.replace rt_defs (String.sub l 0 stop) ()) (String.split_on_char '\n' src);
-  if !mods = [ "all" ] then mods := List.sort compare (Hashtbl.fold (fun n _ l -> if Hashtbl.mem wrappers n then l else n :: l) units []);
+  if !mods = [ "all" ] then mods := List.sort compare (Hashtbl.fold (fun n _ l -> if only_aliases n then l else n :: l) units []);
   (* the functions of any type, with the types that the whole program uses them with *)
   let whole f =
-    let names = List.sort compare (Hashtbl.fold (fun n _ l -> if Hashtbl.mem wrappers n || Hashtbl.mem given n then l else n :: l) units []) in
+    let names = List.sort compare (Hashtbl.fold (fun n _ l -> if only_aliases n || Hashtbl.mem given n then l else n :: l) units []) in
     List.iter (fun n -> let m = load n in out_mod := m; within m (fun () -> f m)) names;
     Hashtbl.reset mods_used in
   let link (m : modinfo) = Mono.run m.str in
@@ -219,6 +220,6 @@ let () =
   List.iter make (List.rev !mods);
   write (Filename.concat !out "poly.py") (poly_module ());
   write (Filename.concat !out "ocaml_rt.py") src;
-  List.iter (fun (path, file) -> write (Filename.concat !out path) (String.concat "" (List.map (fun f -> In_channel.with_open_bin f In_channel.input_all) (String.split_on_char '+' file)))) !copies;
+  List.iter (fun (path, file) -> write (Filename.concat !out path) (String.concat "\n\n" (List.map (fun f -> In_channel.with_open_bin f In_channel.input_all) (String.split_on_char '+' file)))) !copies;
   List.iter (fun ((l : Location.t), s) -> Printf.printf "%s:%d: not translated: %s\n" l.loc_start.pos_fname l.loc_start.pos_lnum s) (List.sort_uniq compare !todos);
   exit (if !todos = [] then 0 else 1)
