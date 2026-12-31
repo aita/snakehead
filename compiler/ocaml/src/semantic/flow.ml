@@ -984,10 +984,13 @@ let rec annotation ?(ext = false) (u : unit_in) (e : A.expr option) =
   (* (a list of ints and the like: in a place of its own, whose items are what the hint says. What typed code that is not
      followed gives so is as its hint says; elsewhere only where the hint says all of it) *)
   let holds (e : A.expr) n mk (parts : (key * A.expr) list) =
+    let rec boxes (x : A.expr) = (match x.desc with A.Name ("Any" | "object" | "Callable" | "type" | "Self") -> true | _ -> false) || List.exists boxes (W.children x) in
+    let boxed = List.exists (fun (_, x) -> boxes x) parts in
     let parts = List.map (fun (k, x) -> (k, annotation u (Some x))) parts in
-    (* (of classes, with nothing in it that a hint converts, an int to a float: what comes is what is there) *)
+    (* (of classes, with nothing in it that a hint converts, an int to a float: what comes is what is there. A `list[Any]` of typed code
+       holds boxes, which a list of ints does not) *)
     let kept = function As_given -> true | Prims (Of x) -> not (S.mem Float x) && S.for_all (function Lst _ | Dct _ | St _ | Tup _ | Iter _ -> false | _ -> true) x | _ -> false in
-    if not ext && List.exists (fun (_, a) -> a = As_given) parts && List.for_all (fun (_, a) -> kept a) parts then As_given
+    if not ext && not boxed && List.exists (fun (_, a) -> a = As_given) parts && List.for_all (fun (_, a) -> kept a) parts then As_given
     else if not ext && List.exists (fun (_, a) -> match a with Prims _ -> false | _ -> true) parts then Unknown
     else (ignore n; ignore e; List.iter (fun (k, a) -> add k (match a with Prims p -> p | _ -> Top)) parts; Prims (one mk)) in
   match e with

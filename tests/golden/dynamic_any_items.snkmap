@@ -22,36 +22,38 @@ f 84 89 25 mixed
 92 30 def maybe(xs: Optional[list[Any]] = None) -> list[Any]:
 96 31 if xs is None:
 97 32 xs = []
-100 33 xs.append(1.5)
-103 34 return xs
-f 93 104 30 maybe
-107 37 def total(xs: list[Any]) -> Any:
-111 38 t = 0
-113 39 for x in xs:
-114 40 t += x
-116 41 return t
-f 108 117 37 total
-120 44 def never(xs: list[Any]) -> int:
-122 45 return len(xs)
-126 0 
-149 48 b = Bag()
-152 49 ys: list[Any] = b.get()
-157 50 ys.append(3)
-159 51 fill(b.items, 2)
-166 52 print(b.items, ys is b.items, total(ys), ys)
-180 53 d: dict[str, Any] = b.names()
-185 54 d["a"] = 1
-187 55 print(b.named, d is b.named, b.names()["a"] + 1)
-203 56 zs: list[Any] = [1, 2]
-205 57 alias = zs
-207 58 print(mixed(zs), zs, alias, alias is zs)
-215 59 print(maybe(), maybe([0.5]), never([]))
-220 60 e: dict[Any, Any] = {1: "x", "k": 2}
-227 61 print(e, {**d})
-232 62 t: tuple[Any, ...] = (1, 2)
-236 63 print(t, sum(t))
-f 127 245 1 <module>
-249 0 
-g 297
-g 300
-g 303
+99 33 xs.append(1.5)
+100 34 return xs
+f 93 101 30 maybe
+104 37 def total(xs: list[Any]) -> Any:
+108 38 t = 0
+110 39 for x in xs:
+111 40 t += x
+113 41 return t
+f 105 114 37 total
+117 44 def never(xs: list[Any]) -> int:
+119 45 return len(xs)
+123 48 b = Bag()
+136 49 ys: list[Any] = b.get()
+137 50 ys.append(3)
+138 51 fill(b.items, 2)
+140 52 print(b.items, ys is b.items, total(ys), ys)
+147 53 d: dict[str, Any] = b.names()
+148 54 d["a"] = 1
+150 55 print(b.named, d is b.named, b.names()["a"] + 1)
+157 56 zs: list[Any] = [1, 2]
+159 57 alias = zs
+161 58 print(mixed(zs), zs, alias, alias is zs)
+169 59 print(maybe(), maybe([0.5]), never([]))
+179 60 e: dict[Any, Any] = {1: "x", "k": 2}
+184 61 print(e, {**d})
+188 62 t: tuple[Any, ...] = (1, 2)
+192 63 print(t, sum(t))
+f 124 201 1 <module>
+205 48 b = Bag()
+g 252
+253 48 b = Bag()
+g 255
+256 48 b = Bag()
+g 258
+259 48 b = Bag()

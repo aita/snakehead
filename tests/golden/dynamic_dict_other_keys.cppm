@@ -39,7 +39,7 @@ struct Cell : Object {
 };
 
 inline dict<Int, Cell*> a = dict<Int, Cell*>::of_object(nullptr);
-inline dict<str, Int> hinted = dict<str, Int>::of_object(nullptr);
+inline dict<str, Any> hinted = dict<str, Any>::of_object(nullptr);
 inline Any h{};
 inline Any f{};
 inline bool snk_h_set_f{};

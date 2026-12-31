@@ -10,10 +10,10 @@ first_or: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, In
 two: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 87 resumes a generator, which may do anything
 Up.__init__: noraise; noalloc
 Up.__iter__: noraise; noalloc
-Up.__next__: may raise StopIteration; may allocate: line 102 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Up.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 100 runs a dynamic operation, which may do anything
 Up._snk_iterate: noraise; may allocate: line 99 creates a generator, which allocates its frame
 bad: may raise ZeroDivisionError; may allocate: line 106 is a generator, whose call allocates its frame
-Up__snk_iterate: noraise; may allocate: line 99 is a generator, whose call allocates its frame
+Up__snk_iterate: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 99 is a generator, whose call allocates its frame
 _genexpr_23_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 is a generator, whose call allocates its frame
 _genexpr_24_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame
 _genexpr_24_33_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame
@@ -59,6 +59,7 @@ _genexpr_30_10 (line 30): noraise; may allocate: line 30 creates a generator, wh
 lambda (line 31): noraise; may allocate: line 31 allocates a str
 _genexpr_31_10 (line 31): noraise; may allocate: line 31 creates a generator, which allocates its frame
 _genexpr_32_10 (line 32): noraise; may allocate: line 32 creates a generator, which allocates its frame
+_genexpr_55_11 (line 55): noraise; may allocate: line 55 creates a generator, which allocates its frame
 _genexpr_57_11 (line 57): noraise; may allocate: line 57 creates a generator, which allocates its frame
 _genexpr_60_19 (line 60): noraise; may allocate: line 60 creates a generator, which allocates its frame
 _genexpr_61_12 (line 61): noraise; may allocate: line 61 creates a generator, which allocates its frame
@@ -80,4 +81,3 @@ _genexpr_120_15 (line 120): noraise; may allocate: line 120 creates a generator,
 _genexpr_122_11 (line 122): noraise; may allocate: line 122 creates a generator, which allocates its frame
 _genexpr_123_16 (line 123): noraise; may allocate: line 123 creates a generator, which allocates its frame
 _genexpr_125_16 (line 125): noraise; may allocate: line 125 creates a generator, which allocates its frame
-_genexpr_55_11 (line 55): noraise; may allocate: line 55 creates a generator, which allocates its frame

@@ -7,7 +7,6 @@
 module;
 
 #include <tuple>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_iterator_parameter;
@@ -17,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_iterator_parameter {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Generator, py::Iterator, py::list;
 
 }  // namespace snk::dynamic_iterator_parameter
 
@@ -48,13 +47,20 @@ struct numbers final : Generator<Any, py::NoneType, py::NoneType> {
 
 // L14: lambda q:
 struct lambda_closure_0 {
-    Int operator()(Int q);
+    Any operator()(Any q);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L14: lambda q:
+struct lambda_closure_1 {
+    Any operator()(Any q);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L13: def f(xs: list[Any], it: Iterator[Any]) -> Any:
-std::tuple<list<Int>, std::variant<Int, str>, list<Int>> f(list<Int> xs, Iterator<Any>* it);
+Any f(list<Any> xs, Iterator<Any>* it);
 
 // dynamic_iterator_parameter.py's top, which the initialisation runs.
 void snk_h_top();
