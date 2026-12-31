@@ -116,10 +116,6 @@ returns = Some (A.mk (A.Subscript (name "Iterator", any)) loc);
 ==
 returns = Some (S.mk (S.Subscript (S.mk (S.Name "Iterator") loc, any)) loc);
 @@
-  cm_ast : A.module_;
-==
-  cm_ast : S.module_;
-@@
 (ann : A.expr)
 ==
 (ann : A.hint)
@@ -135,21 +131,6 @@ List.exists used (List.map Lower.of_syntax c.bases @ c.cdecorators)
 Syntax.Decorate.gives_back ~called f.fast |
 ==
 Syntax.Decorate.gives_back ~called (Lower.back_def f.fast) |
-@@
-?(imported = []) (m : A.module_) =
-  let menv_ = ref None in
-==
-?(imported = []) (tree : S.module_) =
-  let m = Lower.module_ tree in
-  let menv_ = ref None in
-@@
-?imports ?imported (m : A.module_) : module_ =
-==
-?imports ?imported (m : S.module_) : module_ =
-@@
-(Early_reads.may_read ~beside m.body)
-==
-(Early_reads.may_read ~beside tree.body)
 @@
           | [ { s = A.FunctionDef fd; _ } ] -> fd
           | _ -> failwith "internal error: Ffi.signature_text" in

@@ -40,7 +40,7 @@ the calls by which `Dynamic` marks its own operations are not taken apart. Each 
 | `array_check`, `eq_object`, `total_ordering`, `context`, `crossing` | the script, and 12 edits |
 | `h1/walk.ml` | made by the script from `ast_walk.ml` and four more, 15 edits |
 
-A module's tree is made H1 once, whole, where its check begins (`Check.module_phases`), and nothing after that finds one tree by the other: no table, no identity across them. What reads the records outside the checker (`lower`, `vm`,
+A module's tree is made H1 once for a load, whole, before the inference (`Front.load_program`; until 2026-12-31 where its check began), and nothing after that finds one tree by the other: no table, no identity across them. What reads the records outside the checker (`lower`, `vm`,
 `hirjson`, `formal`, some thirty files) asks for type parameters, decorators and `async` for the most part, and changed in a dozen lines. The document of [hir-json.md](hir-json.md) is as it was.
 
 **The same HIR.** `python tests/hir_same_test.py --base TREE` compares with a compiler built from 0.4: 5,046 programs, 2,041 of them ones with an error (its place and text compared), and the warnings of every kind. None differs. An error
@@ -48,7 +48,20 @@ planted in the lowering, the place of an operator's right side, was found in 69 
 
 **Conversions that are left**, each of a small tree and by its form alone (`Tree.to_syntax`, `Lower.of_...`, `Lower.back_...`): a hint read from an expression; a text that the checker parses (a stub, C's signatures);
 and rewrites of the syntax tree that are asked for while checking (`Mangle` for a nested generator, `Overloads` and `Read_params` for `$eq_object`, `Decorate.gives_back`). The names in what they give are `Made`.
-`Early_reads`, and all that runs as a module is loaded, reads the syntax tree.
+All that runs as a module is loaded reads the syntax tree.
+
+## The inference
+
+The owner decided (2026-12-31) that the inference of types moves to H1 too. In stages, each held to the HIR, errors, warnings, `--show-inferred` and `--emit-annotated` of before:
+
+1. **`infer.ml` reads H1** (done), with `unchanged`, `value_classes` and `early_reads`, which look at the tree that the checker is given. The hints are written into H1 (`Infer.apply`), no longer into the
+   syntax tree: `unit_.ast` stays as the module was loaded, `unit_.h1` is what was checked. The hints of the record (`Record.strip`) are taken out of the syntax tree before. What needs a syntax tree with the hints
+   is one thing, `Const_params` after the last load, and has it back from H1 (`Lower.back_module`).
+2. **The hints in a table** (decided 2026-12-31: as it is). What the inference finds is a table from the places of H1's nodes to hints (`Infer.result`); `Infer.apply` makes of it and of the module's H1, before
+   the check, the tree that the checker reads. The checker does not ask the table at each hint: some 150 places of `check`, `decl` and `walk` would change for the same output, and the records of `Hir` (`fast`, `mast`),
+   which the lowering, the VM and the formal tools read, need the hints in the tree all the same.
+3. **What the inference asks of others**: `anys`, `bare_hints`, `late_attributes`. `anys` shares its trees and names with `flow`, so it goes with stage 4.
+4. **`flow.ml`**, once the branches that change it are in. Until then it is given the syntax trees.
 
 ## What was tried
 
@@ -96,8 +109,8 @@ An estimate, from the text alone: what "can stay" was not tried.
 |---|---|---|---|
 | `narrow` | 795 | 14% | with `check`, by the same script; what a test tells is read from the typed HIR already |
 | `ast_walk` | 1,120 | 44% | a twin for the new form while both are in use |
-| `infer` | 1,170 | 19% | can stay: it writes hints into the tree by their places, before the lowering of each load |
-| `flow` | 2,450 | 13% | can stay, for the same reason; it would gain from the resolved names, which it finds itself now |
+| `infer` | 1,170 | 19% | moved since ("The inference", above) |
+| `flow` | 2,450 | 13% | to be moved ("The inference", above); it would gain from the resolved names, which it finds itself now |
 | `anys` | 670 | 24% | can stay: its keys are places and names |
 | `decl` | 2,580 | 18% | its hints stay; the defaults and bodies that it hands to the checker change |
 

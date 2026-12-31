@@ -9,8 +9,10 @@
    disqualifies would, with a gap, change what a program prints. *)
 
 open Hir
-module A = Syntax.Ast
-module W = Syntax.Ast_walk
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
 
 (* `snakehead build` and `run` of a program without a host, which the compiler sees whole (Driver.Build), and the report *)
 let enabled = ref false
@@ -53,7 +55,7 @@ let copied (f : A.funcdef) =
       let store (s : A.stmt) =
         let of_ (t : A.expr) (v : A.expr) =
           match (t.desc, v.desc) with
-          | A.Attribute ({ desc = A.Name o; _ }, x), A.Name p when o = self.name && x = p -> Some (p, s.sloc)
+          | A.Attribute ({ desc = A.Name (o, _); _ }, x), A.Name (p, _) when o = self.name && x = p -> Some (p, s.sloc)
           | _ -> None in
         match s.s with
         | A.Assign ([ t ], v) -> of_ t v
@@ -90,7 +92,7 @@ let stores_own (f : A.funcdef) =
   match f.fargs.posonlyargs @ f.fargs.args with
   | [] -> None
   | self :: _ ->
-    let own (t : A.expr) = W.exists_expr (fun (t : A.expr) -> match t.desc with A.Attribute ({ desc = A.Name o; _ }, _) -> o = self.name | _ -> false) t in
+    let own (t : A.expr) = W.exists_expr (fun (t : A.expr) -> match t.desc with A.Attribute ({ desc = A.Name (o, _); _ }, _) -> o = self.name | _ -> false) t in
     let rec at (s : A.stmt) =
       let hit = match s.s with
         | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> match t.desc with A.Attribute _ | A.Tuple _ | A.List _ -> own t | _ -> false) ts
@@ -128,9 +130,9 @@ let shape (c : A.classdef) =
 (* The class as the frozen dataclass: its fields where __init__ stores them, its other methods as they are *)
 let rewritten (s : A.stmt) (c : A.classdef) fields =
   let flag name = { A.arg = Some name; value = A.mk (A.Constant (A.Bool false)) s.sloc; kloc = s.sloc } in
-  let decorator = A.mk (A.Call (A.mk (A.Name "dataclass") s.sloc, [],
+  let decorator = A.mk (A.Call (A.mk (A.Name ("dataclass", A.Made)) s.sloc, [],
                                 { (flag "frozen") with value = A.mk (A.Constant (A.Bool true)) s.sloc } :: List.map flag [ "eq"; "repr"; "match_args" ])) s.sloc in
-  let field (n, ann, default, l) = { A.s = A.AnnAssign (A.mk (A.Name n) l, ann, default, true); sloc = l } in
+  let field (n, ann, default, l) = { A.s = A.AnnAssign (A.mk (A.Name (n, A.Made)) l, ann, default, true); sloc = l } in
   let doc, rest = List.partition is_docstring c.cbody in
   let methods = List.filter (fun (s : A.stmt) -> match s.s with A.FunctionDef f -> f.fname <> "__init__" | _ -> false) rest in
   { s with s = A.ClassDef { c with cdecorators = [ decorator ]; cbody = doc @ List.map field fields @ methods } }
@@ -172,7 +174,7 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
   (* as a frozen dataclass it would be held by reference (Decl.may_be_value) *)
   let unsure (k : cls) =
     let own (u : unit_) = u.cname = k.cmod && List.exists (fun (s : A.stmt) -> match s.s with
-        | A.ClassDef c -> c.cname = k.cname && not (Own_eq.sure_of_itself (H1.Lower.of_class c) (List.map (fun (f : field) -> (f.fname, f.fty)) k.fields))
+        | A.ClassDef c -> c.cname = k.cname && not (Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) k.fields))
         | _ -> false) u.ast.body in
     List.exists own units in
   List.iter (fun (u : unit_) ->
