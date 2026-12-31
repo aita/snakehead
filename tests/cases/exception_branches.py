@@ -272,6 +272,30 @@ def context(d: dict[int, int]) -> None:
         print(repr(e), [f.name for f in traceback.extract_tb(e.__traceback__)])
 
 
+# an exception that the program holds: the raise is seen in it, whatever the clause does
+def held(d: dict[int, int]) -> None:
+    kept = Own("kept")
+    for _ in range(2):
+        try:
+            raise kept
+        except Own:
+            pass
+    print([f.name for f in traceback.extract_tb(kept.__traceback__)], repr(kept.__context__))
+    other = ValueError("other")
+    try:
+        d[9]
+    except KeyError:
+        try:
+            throws(other)
+        except ValueError:
+            pass
+    print([f.name for f in traceback.extract_tb(other.__traceback__)], repr(other.__context__))
+
+
+def throws(e: ValueError) -> None:
+    raise e
+
+
 def last(d: dict[int, int], k: int) -> int:
     t = 0
     try:
@@ -407,6 +431,7 @@ def main() -> None:
     print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1): 5}, 3))
     seen(d)
     context(d)
+    held(d)
     print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
 
 

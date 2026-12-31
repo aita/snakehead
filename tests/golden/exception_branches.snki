@@ -34,6 +34,8 @@ def first_clause(d: dict[int, int], xs: list[int]) -> str: may raise ValueError,
 def keyed(d: dict[Key, int], n: int) -> int: may raise RecursionError; may allocate; escapes n
 def seen(d: dict[int, int]) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
 def context(d: dict[int, int]) -> None: may raise UnicodeEncodeError, RecursionError, BaseException, ValueError, KeyboardInterrupt; may allocate
+def held(d: dict[int, int]) -> None: may raise UnicodeEncodeError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def throws(e: ValueError) -> None: may raise ValueError, RecursionError; noalloc; escapes e
 def last(d: dict[int, int], k: int) -> int: may raise ValueError, RecursionError; may allocate; escapes k
 def inner_finally(d: dict[int, int], k: int) -> int: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes k
 class Manager: heap
@@ -52,4 +54,4 @@ def tail(d: dict[int, int], k: int) -> None: may raise ValueError, RecursionErro
 def main() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, KeyError, BaseException, ValueError; may allocate
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, KeyError, BaseException, ValueError; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, KeyError, BaseException, ValueError; may allocate
-cpp-interface f27dc2a47e1d2547891b9f343316a8ee
+cpp-interface 63797780be91a7e84f6aaa27b7f8068a

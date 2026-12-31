@@ -19,14 +19,15 @@ import snakehead;
 namespace snk::exception_branches {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Generator, py::Int, py::Object, py::bytes, py::dict,
-        py::list, py::str, py::tuple_of;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Object, py::ValueError,
+        py::bytes, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::exception_branches
 
 export namespace snk::exception_branches {
 
 Int say(Int n);
+void throws(ValueError* e);
 Int deep(dict<Int, Int> d, Int k);
 
 // L8: class Own(Exception):
@@ -76,15 +77,15 @@ struct Key : Object {
 inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
-// L301: class Manager:
+// L325: class Manager:
 struct Manager : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L302: def __enter__(self) -> None:
+    // L326: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L305: def __exit__(self, kind: object, value: BaseException | None, tb: object) -> None:
+    // L329: def __exit__(self, kind: object, value: BaseException | None, tb: object) -> None:
     SNK_SMALL bool exit_(BaseException* value);
 
     void trace_fields(py::Tracer&) const;
@@ -93,7 +94,7 @@ struct Manager : Object {
 inline Int _{};
 inline bool snk_h_set_Zu{};
 
-// L317: def steps(n: int) -> Iterator[int]:
+// L341: def steps(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct steps final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -113,7 +114,7 @@ struct steps final : Generator<Int, py::NoneType, py::NoneType> {
 
     explicit steps(Int n);
 
-    // L318: try (finally): the body, to its next yield (false when it ends)
+    // L342: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -132,7 +133,7 @@ struct steps final : Generator<Int, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L335: def gives(d: dict[int, int]) -> Iterator[int]:
+// L359: def gives(d: dict[int, int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct gives final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -150,7 +151,7 @@ struct gives final : Generator<Int, py::NoneType, py::NoneType> {
 
     explicit gives(dict<Int, Int> d);
 
-    // L342: try (except): the body, to its next yield (false when it ends)
+    // L366: try (except): the body, to its next yield (false when it ends)
     bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -241,25 +242,31 @@ void seen(dict<Int, Int> d);
 // L251: def context(d: dict[int, int]) -> None:
 void context(dict<Int, Int> d);
 
-// L275: def last(d: dict[int, int], k: int) -> int:
+// L276: def held(d: dict[int, int]) -> None:
+void held(dict<Int, Int> d);
+
+// L295: def throws(e: ValueError) -> None:
+void throws(ValueError* e);
+
+// L299: def last(d: dict[int, int], k: int) -> int:
 Int last(dict<Int, Int> d, Int k);
 
-// L288: def inner_finally(d: dict[int, int], k: int) -> int:
+// L312: def inner_finally(d: dict[int, int], k: int) -> int:
 Int inner_finally(dict<Int, Int> d, Int k);
 
-// L309: def managed(d: dict[int, int], k: int) -> int:
+// L333: def managed(d: dict[int, int], k: int) -> int:
 Int managed(dict<Int, Int> d, Int k);
 
-// L325: def looped(d: dict[int, int]) -> int:
+// L349: def looped(d: dict[int, int]) -> int:
 Int looped(dict<Int, Int> d);
 
-// L348: def comprehended(d: dict[int, int], ks: list[int]) -> int:
+// L372: def comprehended(d: dict[int, int], ks: list[int]) -> int:
 Int comprehended(dict<Int, Int> d, list<Int> ks);
 
-// L355: def either(d: dict[int, int], k: int) -> int:
+// L379: def either(d: dict[int, int], k: int) -> int:
 Int either(dict<Int, Int> d, Int k);
 
-// L365: def add() -> None:
+// L389: def add() -> None:
 struct add_closure_0 {
     py::Cell<Int>* t;
     dict<Int, Int> d;
@@ -269,19 +276,19 @@ struct add_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L362: def closure(d: dict[int, int], k: int) -> int:
+// L386: def closure(d: dict[int, int], k: int) -> int:
 Int closure(dict<Int, Int> d, Int k);
 
-// L377: def below(d: dict[int, int], k: int) -> int:
+// L401: def below(d: dict[int, int], k: int) -> int:
 Int below(dict<Int, Int> d, Int k);
 
-// L384: def deep(d: dict[int, int], k: int) -> int:
+// L408: def deep(d: dict[int, int], k: int) -> int:
 SNK_SMALL Int deep(dict<Int, Int> d, Int k);
 
-// L388: def tail(d: dict[int, int], k: int) -> None:
+// L412: def tail(d: dict[int, int], k: int) -> None:
 void tail(dict<Int, Int> d, Int k);
 
-// L397: def main() -> None:
+// L421: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

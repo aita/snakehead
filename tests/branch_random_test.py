@@ -6,7 +6,7 @@ place of the raise"; compiler/ocaml/src/semantic/quiet.ml).
     python tests/branch_random_test.py [--seeds A:B] [--functions N] [--cpp N] [--jobs N] [--shvm SHVM] [--keep DIR]
 
 Most clauses cannot tell; the others print what sys.exception() and __context__ are, so an exception that is missing, or one that is
-left over, shows. The first N seeds of --cpp are compiled to C++ too.
+left over, shows; an exception that the function holds shows its traceback and __context__ at the end. The first N seeds of --cpp are compiled to C++ too.
 """
 from __future__ import annotations
 
@@ -202,7 +202,7 @@ class Maker:
         else:
             put(f"{pad}if {self.small()} > {r.randrange(3)}:")
             put(f"{pad}    raise " + r.choice(["ValueError", 'ValueError("v")', "KeyError(i)", 'KeyError(s + "k")', "Own", "Own(u, s)", 'Below(f"{s}")', "IndexError(tell(1))",
-                                                'ZeroDivisionError(str(xs[1]))']))
+                                                'ZeroDivisionError(str(xs[1]))', "kept", "kept"]))
 
     def function(self, n: int) -> None:
         put, r = self.out.append, self.r
@@ -211,6 +211,7 @@ class Maker:
         put("    t = 0")
         put("    u = 1")
         put("    i = b")
+        put('    kept = Own("kept")')
         put('    names = {"a": 5, "é": 6}')
         put('    pairs = {(1, "a"): 7, (2, "é"): 8}')
         put(f"    for i in range({r.randrange(2, 7)}):")
@@ -224,6 +225,7 @@ class Maker:
         else:
             put("        t &= 0xffff")
             put("        u &= 0xff")
+            put("    print(kept.__traceback__ is None, repr(kept.__context__))")
             put('    return t + u + len(names) + len(pairs)')
         put("")
         put("")

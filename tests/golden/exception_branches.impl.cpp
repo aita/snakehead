@@ -60,32 +60,32 @@ SNK_SMALL bool Key::eq_(Key* other)
     return other->n == this->n;
 }
 
-// L302: def __enter__(self) -> None:
+// L326: def __enter__(self) -> None:
 SNK_SMALL void Manager::enter_()
 {
-    SNK_DEF("__enter__", 302, void);
+    SNK_DEF("__enter__", 326, void);
 
     py::print("enter");
 }
 
-// L305: def __exit__(self, kind: object, value: BaseException | None, tb: object) -> None:
+// L329: def __exit__(self, kind: object, value: BaseException | None, tb: object) -> None:
 SNK_SMALL bool Manager::exit_(BaseException* value)
 {
-    SNK_DEF("__exit__", 305, bool);
+    SNK_DEF("__exit__", 329, bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS((str) tmp_1);
-    // L306: print("exit", repr(value))
-    str tmp_1 = py::exception_repr_or_none(value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(306);
-    py::print("exit", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(306);
+    // L330: print("exit", repr(value))
+    str tmp_1 = py::exception_repr_or_none(value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(330);
+    py::print("exit", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(330);
     return false;
 }
 
 steps::steps(Int n) : n(n) {}
 
-// L318: try (finally): the body, to its next yield (false when it ends)
+// L342: try (finally): the body, to its next yield (false when it ends)
 bool steps::body_1(Int& out)
 {
-    SNK_PART_OF("steps", 317);
+    SNK_PART_OF("steps", 341);
 
     switch (tstate_1) {
     case 0:
@@ -97,13 +97,13 @@ bool steps::body_1(Int& out)
                 tstate_1 = 0;
                 return false;
             }
-            // L320: yield i
+            // L344: yield i
             out = i;
             tstate_1 = 1;
             return true;
         case 1:;
             if (py::raised()) {
-                py::tb_here(&fn_, 320);
+                py::tb_here(&fn_, 344);
                 tstate_1 = 0;
                 return false;
             }
@@ -116,7 +116,7 @@ bool steps::body_1(Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool steps::snk_h_step(Int& out)
 {
-    SNK_PART_OF("steps", 317);
+    SNK_PART_OF("steps", 341);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -124,7 +124,7 @@ bool steps::snk_h_step(Int& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L318: try:
+        // L342: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -181,17 +181,17 @@ void steps::snk_h_release()
 
 gives::gives(dict<Int, Int> d) : d(d) {}
 
-// L342: try (except): the body, to its next yield (false when it ends)
+// L366: try (except): the body, to its next yield (false when it ends)
 bool gives::body_1(Int& out)
 {
-    SNK_PART_OF("gives", 335);
+    SNK_PART_OF("gives", 359);
 
     switch (tstate_1) {
     case 0:
-        // L343: yield d[i + 1]
+        // L367: yield d[i + 1]
         item_2 = Int{};
         if (!d.item(i + 1, item_2)) {
-            py::tb_here(&fn_, 343);
+            py::tb_here(&fn_, 367);
             tstate_1 = 0;
             return false;
         }
@@ -200,7 +200,7 @@ bool gives::body_1(Int& out)
         return true;
     case 1:;
         if (py::raised()) {
-            py::tb_here(&fn_, 343);
+            py::tb_here(&fn_, 367);
             tstate_1 = 0;
             return false;
         }
@@ -212,7 +212,7 @@ bool gives::body_1(Int& out)
 // The machine: runs to the next yield (true) or to the end (false).
 bool gives::snk_h_step(Int& out)
 {
-    SNK_PART_OF("gives", 335);
+    SNK_PART_OF("gives", 359);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -224,7 +224,7 @@ bool gives::snk_h_step(Int& out)
             missed = false;
             SNK_TRY {
                 {
-                    // L338: v = d[i]
+                    // L362: v = d[i]
                     Int item_1{};
                     SNK_MISSED(d.found(i, item_1), missed);
                     v = item_1;
@@ -235,25 +235,25 @@ bool gives::snk_h_step(Int& out)
             if (missed) {
                 v = -1;
             }
-            // L341: yield v
+            // L365: yield v
             out = v;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_CHECK(341);
-            // L342: try:
+        case 1:;  SNK_LEAVE_CHECK(365);
+            // L366: try:
         case 2:;
             if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 2;
                 return true;
             }
             if (py::raised_is<KeyError>()) {
-                // L344: except KeyError:
+                // L368: except KeyError:
                 py::generator_handle(this, py::take_raised(), hprev_1);
-                // L345: yield -2
+                // L369: yield -2
                 out = -2;  SNK_KEEP(out);
                 state = 3;
                 return true;
-            case 3:;  SNK_LEAVE_CHECK(345);
+            case 3:;  SNK_LEAVE_CHECK(369);
                 py::generator_unhandle(this, hprev_1);
             } else {  SNK_LEAVE_PASS();
             }
@@ -1056,18 +1056,89 @@ void context(dict<Int, Int> d)
     } SNK_END_TRY
 }
 
-// L275: def last(d: dict[int, int], k: int) -> int:
+// L276: def held(d: dict[int, int]) -> None:
+void held(dict<Int, Int> d)
+{
+    SNK_DEF("held", 276, void);
+    SNK_ROOTS(d, (Own*) kept, (list<str>) comp,
+            (list<::snk::traceback::FrameSummary*>) extract_tb_1,
+            (::snk::traceback::FrameSummary*) f, (str) tmp_1, (ValueError*) other,
+            (list<str>) comp_2, (list<::snk::traceback::FrameSummary*>) extract_tb_2,
+            (::snk::traceback::FrameSummary*) f_2, (str) tmp_2);
+
+    Own* kept = py::exception_with<Own>(py::box(str("kept")));  SNK_KEEP(kept); SNK_GC();
+    for (std::int64_t _ = 0; _ < 2; _++) {  SNK_GC();
+        bool missed = false;
+        SNK_TRY {
+            // L280: raise kept
+            SNK_RAISE(kept, 280);
+        } SNK_EXCEPT(Own) {
+            missed = true;
+        } SNK_END_GUARD  py::expect_none_left();
+        if (missed) {
+        }
+    }
+    // L283: print([f.name for f in traceback.extract_tb(kept.__traceback__)],
+    //         repr(kept.__context__))
+    list<str> comp;  SNK_KEEP(comp);
+    list<::snk::traceback::FrameSummary*> extract_tb_1 =
+            ::snk::traceback::extract_tb(py::exception_traceback_read(kept),
+            Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(283);
+    for (::snk::traceback::FrameSummary* f : extract_tb_1) {  SNK_KEEP(f); SNK_GC_POLL(283);
+        comp.append(f->name);
+    }
+            SNK_DROP(extract_tb_1);
+    str tmp_1 = py::exception_repr_or_none(py::exception_context(kept));
+            SNK_KEEP(tmp_1); SNK_DROP(kept); SNK_CHECK_GC(283);
+    py::print(comp, tmp_1);  SNK_DROP(comp, tmp_1); SNK_CHECK_GC(283);
+    ValueError* other = py::exception_with<ValueError>(py::box(str("other")));
+            SNK_KEEP(other); SNK_GC();
+    SNK_TRY {
+        // L286: d[9]
+        Int item_1{};
+        SNK_REQUIRE(d.item(9, item_1), 286);
+    } SNK_EXCEPT(KeyError) {
+        SNK_TRY {
+            exception_branches::throws(other);  SNK_CHECK(289);
+        } SNK_EXCEPT(ValueError) {
+        } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
+    // L292: print([f.name for f in traceback.extract_tb(other.__traceback__)],
+    //         repr(other.__context__))
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::traceback::FrameSummary*> extract_tb_2 =
+            ::snk::traceback::extract_tb(py::exception_traceback_read(other),
+            Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_2); SNK_CHECK_GC(292);
+    for (::snk::traceback::FrameSummary* f_2 : extract_tb_2) {  SNK_KEEP(f_2); SNK_GC_POLL(292);
+        comp_2.append(f_2->name);
+    }
+            SNK_DROP(extract_tb_2);
+    str tmp_2 = py::exception_repr_or_none(py::exception_context(other));
+            SNK_KEEP(tmp_2); SNK_DROP(other); SNK_CHECK_GC(292);
+    py::print(comp_2, tmp_2);  SNK_DROP(comp_2, tmp_2); SNK_CHECK_GC(292);
+}
+
+// L295: def throws(e: ValueError) -> None:
+void throws(ValueError* e)
+{
+    SNK_DEF("throws", 295, void);
+
+    // L296: raise e
+    SNK_RAISE(e, 296);
+}
+
+// L299: def last(d: dict[int, int], k: int) -> int:
 Int last(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("last", 275, Int);
+    SNK_DEF("last", 299, Int);
 
     Int result = 0;
     bool returning = false;
     Int t = 0;  SNK_ROOTS(d, k, result, t, (str) handled_1);
     SNK_TRY {
-        // L278: t += d[k]
+        // L302: t += d[k]
         Int item_1{};
-        SNK_REQUIRE(d.item(k, item_1), 278);
+        SNK_REQUIRE(d.item(k, item_1), 302);
         t += item_1;  SNK_KEEP(t);
     } SNK_EXCEPT(KeyError) {
         t -= 1;  SNK_KEEP(t);
@@ -1075,31 +1146,31 @@ Int last(dict<Int, Int> d, Int k)
         returning = true;
     } SNK_FINALLY {
         t += 10;  SNK_KEEP(t);
-        // L284: print("finally", t, handled())
-        str handled_1 = exception_branches::handled();  SNK_KEEP(handled_1); SNK_CHECK_GC(284);
-        py::print("finally", t, handled_1);  SNK_DROP(handled_1); SNK_CHECK_GC(284);
+        // L308: print("finally", t, handled())
+        str handled_1 = exception_branches::handled();  SNK_KEEP(handled_1); SNK_CHECK_GC(308);
+        py::print("finally", t, handled_1);  SNK_DROP(handled_1); SNK_CHECK_GC(308);
     } SNK_END_TRY
     if (returning)
         return result;
     return t;
 }
 
-// L288: def inner_finally(d: dict[int, int], k: int) -> int:
+// L312: def inner_finally(d: dict[int, int], k: int) -> int:
 Int inner_finally(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("inner_finally", 288, Int);
+    SNK_DEF("inner_finally", 312, Int);
 
     Int t = 0;  SNK_ROOTS(d, k, t, (str) handled_1);
     SNK_TRY {
         SNK_TRY {
-            // L292: t += d[k]
+            // L316: t += d[k]
             Int item_1{};
-            SNK_REQUIRE(d.item(k, item_1), 292);
+            SNK_REQUIRE(d.item(k, item_1), 316);
             t += item_1;  SNK_KEEP(t);
         } SNK_FINALLY {
-            // L294: print("on the way", handled())
-            str handled_1 = exception_branches::handled();  SNK_KEEP(handled_1); SNK_CHECK_GC(294);
-            py::print("on the way", handled_1);  SNK_DROP(handled_1); SNK_CHECK_GC(294);
+            // L318: print("on the way", handled())
+            str handled_1 = exception_branches::handled();  SNK_KEEP(handled_1); SNK_CHECK_GC(318);
+            py::print("on the way", handled_1);  SNK_DROP(handled_1); SNK_CHECK_GC(318);
             t += 10;  SNK_KEEP(t);
         } SNK_END_TRY
     } SNK_EXCEPT(KeyError) {
@@ -1108,10 +1179,10 @@ Int inner_finally(dict<Int, Int> d, Int k)
     return t;
 }
 
-// L309: def managed(d: dict[int, int], k: int) -> int:
+// L333: def managed(d: dict[int, int], k: int) -> int:
 Int managed(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("managed", 309, Int);
+    SNK_DEF("managed", 333, Int);
     SNK_ROOTS(d, k, (py::stack<Manager>) manager_obj, (Int) result, (py::shadow::ErasedWide) held);
 
     py::stack<Manager> manager_obj;  SNK_KEEP(manager_obj);
@@ -1120,10 +1191,10 @@ Int managed(dict<Int, Int> d, Int k)
     SNK_TRY {
         {
             auto&& held = manager_obj.make();  SNK_KEEP(held); SNK_GC();
-            SNK_WITH(held, 311, void) {
-                // L312: return d[k]
+            SNK_WITH(held, 335, void) {
+                // L336: return d[k]
                 Int item_1{};
-                SNK_REQUIRE(d.item(k, item_1), 312);
+                SNK_REQUIRE(d.item(k, item_1), 336);
                 result = item_1;  SNK_KEEP(result);
                 returning = true;
             } SNK_END_WITH
@@ -1137,10 +1208,10 @@ Int managed(dict<Int, Int> d, Int k)
     return result;
 }
 
-// L325: def looped(d: dict[int, int]) -> int:
+// L349: def looped(d: dict[int, int]) -> int:
 Int looped(dict<Int, Int> d)
 {
-    SNK_DEF("looped", 325, Int);
+    SNK_DEF("looped", 349, Int);
 
     Int t = 0;  SNK_ROOTS(d, t, (Int) i, (exception_branches::steps*) steps_1);
     SNK_TRY {
@@ -1148,13 +1219,13 @@ Int looped(dict<Int, Int> d)
         exception_branches::steps* steps_1 = py::make<exception_branches::steps>(5);
                 SNK_KEEP(steps_1);
         SNK_TRY {
-            while (steps_1->snk_h_next(i)) {  SNK_KEEP(i); SNK_GC_POLL(328);
-                // L329: t += d[i]
+            while (steps_1->snk_h_next(i)) {  SNK_KEEP(i); SNK_GC_POLL(352);
+                // L353: t += d[i]
                 Int item_1{};
-                SNK_REQUIRE(d.item(i, item_1), 329);
+                SNK_REQUIRE(d.item(i, item_1), 353);
                 t = py::own::add<1>(t, item_1);  SNK_KEEP(t);
             }
-                    SNK_KEEP(i); SNK_CHECK_GC(328);
+                    SNK_KEEP(i); SNK_CHECK_GC(352);
         } SNK_FINALLY {
             py::close_generator(steps_1);  SNK_GC();
         } SNK_END_TRY
@@ -1164,17 +1235,17 @@ Int looped(dict<Int, Int> d)
     return t;
 }
 
-// L348: def comprehended(d: dict[int, int], ks: list[int]) -> int:
+// L372: def comprehended(d: dict[int, int], ks: list[int]) -> int:
 Int comprehended(dict<Int, Int> d, list<Int> ks)
 {
-    SNK_DEF("comprehended", 348, Int);
+    SNK_DEF("comprehended", 372, Int);
 
     Int result = 0;
     bool missed = false;  SNK_ROOTS(d, ks, result, (Int) sum_of_comp, (Int) k);
     SNK_TRY {
-        // L350: return sum([d[k] for k in ks])
+        // L374: return sum([d[k] for k in ks])
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (Int k : ks) {  SNK_KEEP(k); SNK_POLL(350);
+        for (Int k : ks) {  SNK_KEEP(k); SNK_POLL(374);
             Int item_1{};
             SNK_MISSED(d.found(k, item_1), missed);
             sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -1189,15 +1260,15 @@ Int comprehended(dict<Int, Int> d, list<Int> ks)
     return result;
 }
 
-// L355: def either(d: dict[int, int], k: int) -> int:
+// L379: def either(d: dict[int, int], k: int) -> int:
 Int either(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("either", 355, Int);
+    SNK_DEF("either", 379, Int);
 
     Int result = 0;
     bool missed = false;
     SNK_TRY {
-        // L357: return 1 if k == 0 or d[k] > 2 and d[k + 1] > 0 else 2
+        // L381: return 1 if k == 0 or d[k] > 2 and d[k + 1] > 0 else 2
         bool or_1 = k == 0;
         if (!or_1) {
             Int item_1{};
@@ -1222,11 +1293,11 @@ Int either(dict<Int, Int> d, Int k)
 
 void add_closure_0::operator()()
 {
-    SNK_DEF("add", 365, void);
+    SNK_DEF("add", 389, void);
 
     bool missed = false;
     SNK_TRY {
-        // L368: t += d[k]
+        // L392: t += d[k]
         Int item_1{};
         SNK_MISSED(d.found(k, item_1), missed);
         t->value += item_1;
@@ -1238,34 +1309,34 @@ void add_closure_0::operator()()
     }
 }
 
-// L362: def closure(d: dict[int, int], k: int) -> int:
+// L386: def closure(d: dict[int, int], k: int) -> int:
 Int closure(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("closure", 362, Int);
+    SNK_DEF("closure", 386, Int);
 
     py::Cell<Int>* t = py::make<py::Cell<Int>>();
     t->value = 0;
 
     fn<void()> add = add_closure_0{t, d, k};  SNK_ROOTS(t, add);
 
-    add();  SNK_CHECK_GC(372);
-    add();  SNK_DROP(add); SNK_CHECK_GC(373);
+    add();  SNK_CHECK_GC(396);
+    add();  SNK_DROP(add); SNK_CHECK_GC(397);
     return t->value;
 }
 
-// L377: def below(d: dict[int, int], k: int) -> int:
+// L401: def below(d: dict[int, int], k: int) -> int:
 Int below(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("below", 377, Int);
+    SNK_DEF("below", 401, Int);
 
     Int result = 0;
     bool missed = false;  SNK_ROOTS(d, k, result, (Int) key_1);
     SNK_TRY {
-        // L379: return key(d, k) + d[k] + deep(d, k)
-        Int key_1 = exception_branches::key(d, k);  SNK_KEEP(key_1); SNK_CHECK_GC(379);
+        // L403: return key(d, k) + d[k] + deep(d, k)
+        Int key_1 = exception_branches::key(d, k);  SNK_KEEP(key_1); SNK_CHECK_GC(403);
         Int item_1{};
         SNK_MISSED(d.found(k, item_1), missed);
-        Int deep_1 = exception_branches::deep(d, k);  SNK_CHECK(379);
+        Int deep_1 = exception_branches::deep(d, k);  SNK_CHECK(403);
         result = py::own::add<1>(key_1 + item_1, deep_1);  SNK_KEEP(result);
     } SNK_EXCEPT(KeyError) {
         missed = true;
@@ -1276,29 +1347,29 @@ Int below(dict<Int, Int> d, Int k)
     return result;
 }
 
-// L384: def deep(d: dict[int, int], k: int) -> int:
+// L408: def deep(d: dict[int, int], k: int) -> int:
 SNK_SMALL Int deep(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("deep", 384, Int);
+    SNK_DEF("deep", 408, Int);
 
-    // L385: return d[k + 1]
+    // L409: return d[k + 1]
     Int item_1{};
-    SNK_REQUIRE(d.item(k + 1, item_1), 385);
+    SNK_REQUIRE(d.item(k + 1, item_1), 409);
     return item_1;
 }
 
-// L388: def tail(d: dict[int, int], k: int) -> None:
+// L412: def tail(d: dict[int, int], k: int) -> None:
 void tail(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("tail", 388, void);
+    SNK_DEF("tail", 412, void);
 
     bool returning = false;
     bool missed = false;  SNK_ROOTS(d, k);
     SNK_TRY {
-        // L390: print("got", d[k])
+        // L414: print("got", d[k])
         Int item_1{};
         SNK_MISSED(d.found(k, item_1), missed);
-        py::print("got", item_1);  SNK_CHECK_GC(390);
+        py::print("got", item_1);  SNK_CHECK_GC(414);
         returning = true;
     } SNK_EXCEPT(KeyError) {
         returning = false;
@@ -1308,13 +1379,13 @@ void tail(dict<Int, Int> d, Int k)
     }
     if (returning)
         return;
-    py::print("missing", k);  SNK_DROP(k); SNK_CHECK_GC(394);
+    py::print("missing", k);  SNK_DROP(k); SNK_CHECK_GC(418);
 }
 
-// L397: def main() -> None:
+// L421: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 397, void);
+    SNK_DEF("main", 421, void);
 
     dict<Int, Int> d = dict<Int, Int>{{1, 2}, {2, 3}, {3, 4}};
             SNK_ROOTS(d, (Int) key_1, (Int) order_1, (Int) below_1, (Int) either_1, (Int) closure_1,
@@ -1325,94 +1396,94 @@ void main()
                     (str) digits_2, (str) first_clause_1, (Int) keyed_1, (Int) keyed_2,
                     (Int) looped_1, (list<Int>) comp_2, (Int) elt,
                     (exception_branches::gives*) gives_1, (Int) comprehended_1);
-    for (std::int64_t k = -1; k < 6; ) {  SNK_GC_POLL(399);
+    for (std::int64_t k = -1; k < 6; ) {  SNK_GC_POLL(423);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L400: print(k, key(d, k), order(d, k), below(d, k), either(d, k), closure(d, k),
+            // L424: print(k, key(d, k), order(d, k), below(d, k), either(d, k), closure(d, k),
             //         last(d, k), inner_finally(d, k), managed(d, k))
-            Int key_1 = exception_branches::key(d, py::small(k));  SNK_KEEP(key_1); SNK_CHECK(400);
+            Int key_1 = exception_branches::key(d, py::small(k));  SNK_KEEP(key_1); SNK_CHECK(424);
             Int order_1 = exception_branches::order(d, py::small(k));
-                    SNK_KEEP(order_1); SNK_CHECK(400);
+                    SNK_KEEP(order_1); SNK_CHECK(424);
             Int below_1 = exception_branches::below(d, py::small(k));
-                    SNK_KEEP(below_1); SNK_CHECK(400);
+                    SNK_KEEP(below_1); SNK_CHECK(424);
             Int either_1 = exception_branches::either(d, py::small(k));
-                    SNK_KEEP(either_1); SNK_CHECK(400);
+                    SNK_KEEP(either_1); SNK_CHECK(424);
             Int closure_1 = exception_branches::closure(d, py::small(k));
-                    SNK_KEEP(closure_1); SNK_CHECK(400);
+                    SNK_KEEP(closure_1); SNK_CHECK(424);
             Int last_1 = exception_branches::last(d, py::small(k));
-                    SNK_KEEP(last_1); SNK_CHECK(400);
+                    SNK_KEEP(last_1); SNK_CHECK(424);
             Int inner_finally_1 = exception_branches::inner_finally(d, py::small(k));
-                    SNK_KEEP(inner_finally_1); SNK_CHECK(400);
-            Int managed_1 = exception_branches::managed(d, py::small(k));  SNK_CHECK(400);
+                    SNK_KEEP(inner_finally_1); SNK_CHECK(424);
+            Int managed_1 = exception_branches::managed(d, py::small(k));  SNK_CHECK(424);
             py::print(k, key_1, order_1, below_1, either_1, closure_1, last_1, inner_finally_1,
-                    managed_1);  SNK_CHECK(400);
-            exception_branches::tail(d, py::small(k));  SNK_CHECK(401);
+                    managed_1);  SNK_CHECK(424);
+            exception_branches::tail(d, py::small(k));  SNK_CHECK(425);
         }
     }
-    // L402: print(names({"a": "b"}, "a"), names({"a": "b"}, "é"), pairs({(1, "x"): 2.5}, 1, "x"),
+    // L426: print(names({"a": "b"}, "a"), names({"a": "b"}, "é"), pairs({(1, "x"): 2.5}, 1, "x"),
     //         pairs({(1, "x"): 2.5}, 1, "y"))
     str names_1 = exception_branches::names(dict<str, str>{{"a", "b"}}, "a");
-            SNK_KEEP(names_1); SNK_CHECK_GC(402);
+            SNK_KEEP(names_1); SNK_CHECK_GC(426);
     str names_2 = exception_branches::names(dict<str, str>{{"a", "b"}}, "é");
-            SNK_KEEP(names_2); SNK_CHECK(402);
+            SNK_KEEP(names_2); SNK_CHECK(426);
     double pairs_1 = exception_branches::pairs(
             dict<std::pair<Int, str>, double>{{std::pair<Int, str>{1, "x"}, 2.5}}, 1, "x");
-            SNK_CHECK(402);
+            SNK_CHECK(426);
     double pairs_2 = exception_branches::pairs(
             dict<std::pair<Int, str>, double>{{std::pair<Int, str>{1, "x"}, 2.5}}, 1, "y");
-            SNK_CHECK(402);
-    py::print(names_1, names_2, pairs_1, pairs_2);  SNK_DROP(names_1, names_2); SNK_CHECK_GC(402);
-    // L403: print(count("a b a c b a".split()), nested({1: {"a": 2}}, 1, "a"), nested({1: {"a":
+            SNK_CHECK(426);
+    py::print(names_1, names_2, pairs_1, pairs_2);  SNK_DROP(names_1, names_2); SNK_CHECK_GC(426);
+    // L427: print(count("a b a c b a".split()), nested({1: {"a": 2}}, 1, "a"), nested({1: {"a":
     //         2}}, 1, "b"), nested({1: {"a": 2}}, 2, "a"))
     dict<str, Int> count_1 = exception_branches::count(str("a b a c b a").split());
-            SNK_KEEP(count_1); SNK_CHECK_GC(403);
+            SNK_KEEP(count_1); SNK_CHECK_GC(427);
     Int nested_1 = exception_branches::nested(
             dict<Int, dict<str, Int>>{{1, dict<str, Int>{{"a", 2}}}}, 1, "a");
-            SNK_KEEP(nested_1); SNK_CHECK(403);
+            SNK_KEEP(nested_1); SNK_CHECK(427);
     Int nested_2 = exception_branches::nested(
             dict<Int, dict<str, Int>>{{1, dict<str, Int>{{"a", 2}}}}, 1, "b");
-            SNK_KEEP(nested_2); SNK_CHECK(403);
+            SNK_KEEP(nested_2); SNK_CHECK(427);
     Int nested_3 = exception_branches::nested(
-            dict<Int, dict<str, Int>>{{1, dict<str, Int>{{"a", 2}}}}, 2, "a");  SNK_CHECK(403);
-    py::print(count_1, nested_1, nested_2, nested_3);  SNK_DROP(count_1); SNK_CHECK_GC(403);
-    for (std::int64_t i = -5; i < 5; ) {  SNK_GC_POLL(404);
+            dict<Int, dict<str, Int>>{{1, dict<str, Int>{{"a", 2}}}}, 2, "a");  SNK_CHECK(427);
+    py::print(count_1, nested_1, nested_2, nested_3);  SNK_DROP(count_1); SNK_CHECK_GC(427);
+    for (std::int64_t i = -5; i < 5; ) {  SNK_GC_POLL(428);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L405: print(i, item([1, 2, 3], i), store([1, 2, 3], i), letters("héé", i),
+            // L429: print(i, item([1, 2, 3], i), store([1, 2, 3], i), letters("héé", i),
             //         octets(b"abc", i), many((4, 5, 6), i), far([1], i), share(7, i), part(1.0,
             //         i))
             Int item_1 = exception_branches::item(list<Int>{1, 2, 3}, py::small(i));
-                    SNK_KEEP(item_1); SNK_CHECK(405);
+                    SNK_KEEP(item_1); SNK_CHECK(429);
             Int store_1 = exception_branches::store(list<Int>{1, 2, 3}, py::small(i));
-                    SNK_KEEP(store_1); SNK_CHECK(405);
+                    SNK_KEEP(store_1); SNK_CHECK(429);
             str letters_1 = exception_branches::letters("héé", py::small(i));
-                    SNK_KEEP(letters_1); SNK_CHECK(405);
+                    SNK_KEEP(letters_1); SNK_CHECK(429);
             Int octets_1 = exception_branches::octets(py::bytes_literal<"abc">(), py::small(i));
-                    SNK_KEEP(octets_1); SNK_CHECK(405);
+                    SNK_KEEP(octets_1); SNK_CHECK(429);
             Int many_1 = exception_branches::many(tuple_of<Int>{4, 5, 6}, py::small(i));
-                    SNK_KEEP(many_1); SNK_CHECK(405);
+                    SNK_KEEP(many_1); SNK_CHECK(429);
             str far_1 = exception_branches::far_(list<Int>{1}, py::small(i));
-                    SNK_KEEP(far_1); SNK_CHECK(405);
+                    SNK_KEEP(far_1); SNK_CHECK(429);
             Int share_1 = exception_branches::share(7, py::small(i));
-                    SNK_KEEP(share_1); SNK_CHECK(405);
-            double part_1 = exception_branches::part(1.0, static_cast<double>(i));  SNK_CHECK(405);
+                    SNK_KEEP(share_1); SNK_CHECK(429);
+            double part_1 = exception_branches::part(1.0, static_cast<double>(i));  SNK_CHECK(429);
             py::print(i, item_1, store_1, letters_1, octets_1, many_1, far_1, share_1, part_1);
-                    SNK_DROP(far_1, letters_1); SNK_CHECK(405);
+                    SNK_DROP(far_1, letters_1); SNK_CHECK(429);
         }
     }
-    // L406: print(raised(4), raised(20), [constructed(i) for i in range(2)], digits(12),
+    // L430: print(raised(4), raised(20), [constructed(i) for i in range(2)], digits(12),
     //         digits(10**5000), of_errno())
-    Int raised_1 = exception_branches::raised(4);  SNK_KEEP(raised_1); SNK_CHECK(406);
-    Int raised_2 = exception_branches::raised(20);  SNK_KEEP(raised_2); SNK_CHECK(406);
+    Int raised_1 = exception_branches::raised(4);  SNK_KEEP(raised_1); SNK_CHECK(430);
+    Int raised_2 = exception_branches::raised(20);  SNK_KEEP(raised_2); SNK_CHECK(430);
     list<str> comp;  SNK_KEEP(comp);
-    for (std::int64_t i_2 = 0; i_2 < 2; ) {  SNK_GC_POLL(406);
+    for (std::int64_t i_2 = 0; i_2 < 2; ) {  SNK_GC_POLL(430);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 2, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            str constructed_1 = exception_branches::constructed(py::small(i_2));  SNK_CHECK(406);
+            str constructed_1 = exception_branches::constructed(py::small(i_2));  SNK_CHECK(430);
             comp.append(constructed_1);
         }
     }
-    str digits_1 = exception_branches::digits(12);  SNK_KEEP(digits_1); SNK_CHECK(406);
+    str digits_1 = exception_branches::digits(12);  SNK_KEEP(digits_1); SNK_CHECK(430);
     str digits_2 = exception_branches::digits(
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
@@ -1480,39 +1551,40 @@ void main()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(digits_2); SNK_CHECK(406);
-    str of_errno_1 = exception_branches::of_errno();  SNK_CHECK(406);
+            SNK_KEEP(digits_2); SNK_CHECK(430);
+    str of_errno_1 = exception_branches::of_errno();  SNK_CHECK(430);
     py::print(raised_1, raised_2, comp, digits_1, digits_2, of_errno_1);
-            SNK_DROP(digits_1, digits_2, comp); SNK_CHECK_GC(406);
-    // L407: print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1):
+            SNK_DROP(digits_1, digits_2, comp); SNK_CHECK_GC(430);
+    // L431: print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1):
     //         5}, 3))
     str first_clause_1 = exception_branches::first_clause(d, list<Int>());
-            SNK_KEEP(first_clause_1); SNK_CHECK_GC(407);
-    dict<Key*, Int> tmp_1 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(407);
-    Int keyed_1 = exception_branches::keyed(tmp_1, 1);  SNK_KEEP(keyed_1); SNK_CHECK(407);
-    dict<Key*, Int> tmp_2 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(407);
-    Int keyed_2 = exception_branches::keyed(tmp_2, 2);  SNK_KEEP(keyed_2); SNK_CHECK(407);
-    dict<Key*, Int> tmp_3 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(407);
-    Int keyed_3 = exception_branches::keyed(tmp_3, 3);  SNK_CHECK(407);
+            SNK_KEEP(first_clause_1); SNK_CHECK_GC(431);
+    dict<Key*, Int> tmp_1 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(431);
+    Int keyed_1 = exception_branches::keyed(tmp_1, 1);  SNK_KEEP(keyed_1); SNK_CHECK(431);
+    dict<Key*, Int> tmp_2 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(431);
+    Int keyed_2 = exception_branches::keyed(tmp_2, 2);  SNK_KEEP(keyed_2); SNK_CHECK(431);
+    dict<Key*, Int> tmp_3 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(431);
+    Int keyed_3 = exception_branches::keyed(tmp_3, 3);  SNK_CHECK(431);
     py::print(first_clause_1, keyed_1, keyed_2, keyed_3);
-            SNK_DROP(first_clause_1); SNK_CHECK_GC(407);
-    exception_branches::seen(d);  SNK_CHECK(408);
-    exception_branches::context(d);  SNK_CHECK(409);
-    // L410: print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
-    Int looped_1 = exception_branches::looped(d);  SNK_KEEP(looped_1); SNK_CHECK(410);
+            SNK_DROP(first_clause_1); SNK_CHECK_GC(431);
+    exception_branches::seen(d);  SNK_CHECK(432);
+    exception_branches::context(d);  SNK_CHECK(433);
+    exception_branches::held(d);  SNK_CHECK(434);
+    // L435: print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
+    Int looped_1 = exception_branches::looped(d);  SNK_KEEP(looped_1); SNK_CHECK(435);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
     exception_branches::gives* gives_1 = py::make<exception_branches::gives>(d);  SNK_KEEP(gives_1);
-    while (gives_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(410);
+    while (gives_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(435);
         comp_2.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(gives_1); SNK_CHECK(410);
+            SNK_KEEP(elt); SNK_DROP(gives_1); SNK_CHECK(435);
     Int comprehended_1 = exception_branches::comprehended(d, list<Int>{1, 2});
-            SNK_KEEP(comprehended_1); SNK_CHECK(410);
+            SNK_KEEP(comprehended_1); SNK_CHECK(435);
     Int comprehended_2 = exception_branches::comprehended(d, list<Int>{1, 9});
-            SNK_DROP(d); SNK_CHECK(410);
+            SNK_DROP(d); SNK_CHECK(435);
     py::print(looped_1, comp_2, comprehended_1, comprehended_2);
-            SNK_DROP(comp_2); SNK_CHECK_GC(410);
+            SNK_DROP(comp_2); SNK_CHECK_GC(435);
 }
 
 // exception_branches.py's top, which the initialisation runs.
@@ -1522,14 +1594,14 @@ void snk_h_top()
 
     ::snk::traceback::snk_h_init();
 
-    for (std::int64_t _i_1 = 0; _i_1 < 3; ) {  SNK_GC_POLL(413);
+    for (std::int64_t _i_1 = 0; _i_1 < 3; ) {  SNK_GC_POLL(438);
 
         const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 3, 1);
         for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
             exception_branches::_ = _i_1;
 
             exception_branches::snk_h_set_Zu = true;
-            exception_branches::main();  SNK_CHECK(414);
+            exception_branches::main();  SNK_CHECK(439);
         }
     }
 }

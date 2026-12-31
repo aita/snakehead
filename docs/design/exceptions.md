@@ -58,7 +58,8 @@ operation says that it failed, and the code goes on at the clause. `compiler/oca
   are asked without the exception: `dict::found`, `dict::update_found`, `snakehead::reaches`, `snakehead::divides`.
 - *VM*: such a clause's handler has no register (0xffff, image version 36), and its code sets no exception being handled. An instruction that would raise looks for its handler first
   (`unseen`, vm.cpp) and goes there; compiled code's helpers do the same. A `raise` is a jump. The hit costs nothing: the instructions are the same.
-  Not on the VM: an index of bytes or of a tuple, which is a native's, makes its exception, but goes to the clause without a traceback.
+  Not on the VM: an index of bytes or of a tuple, which is a native's, makes its exception. One that is made, or that the program held before (`raise e`), gets its traceback
+  and its `__context__` as ever: the program may look at it after the clause.
 
 Nanoseconds a round, every second round failing (C++, the VM's JIT, the VM interpreted; the least of five runs; one shared machine), and with nothing failing:
 

@@ -9167,7 +9167,7 @@ bool unwind(int stop)
             const Image* im = f.fn->image;
             if (h.cls >= 0 && !is_instance(e, im->classrefs[static_cast<std::size_t>(h.cls)].desc))
                 continue;
-            if (!again && h.reg != Handler::dropped)
+            if (!again)   // (also where the clause drops it: the program may hold the object from before)
                 entries_at(*f.fn, pc);
             take_raised();
             if (h.reg != Handler::dropped)

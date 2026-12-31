@@ -36,21 +36,23 @@ first_clause: noraise; may allocate: line 216 makes an int that has no range (`d
 keyed: noraise; may allocate: line 225 allocates a Key object (it escapes: kept by the KeyError of a missing key at line 225)
 seen: noraise; may allocate: line 235 calls handled, which allocates a str (line 37)
 context: may raise BaseException, ValueError; may allocate: line 258 allocates a str
-last: noraise; may allocate: line 278 makes an int that has no range (`t` has no range), which may be a big int, which allocates
-inner_finally: noraise; may allocate: line 292 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+held: may raise ValueError; may allocate: line 277 allocates a Own object (an exception)
+throws: may raise ValueError; noalloc
+last: noraise; may allocate: line 302 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+inner_finally: noraise; may allocate: line 316 makes an int that has no range (`t` has no range), which may be a big int, which allocates
 Manager.__enter__: noraise; noalloc
-Manager.__exit__: noraise; may allocate: line 306 allocates a str
-managed: noraise; may allocate: line 311 calls Manager.__exit__, which allocates a str (line 306)
-steps: noraise; may allocate: line 317 is a generator, whose call allocates its frame
-looped: noraise; may allocate: line 328 creates a generator, which allocates its frame
-gives: noraise; may allocate: line 335 is a generator, whose call allocates its frame
-comprehended: noraise; may allocate: line 350 allocates a list
-either: noraise; may allocate: line 357 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
-closure: noraise; may allocate: line 365 makes a function value, which allocates
-below: noraise; may allocate: line 379 calls key, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 44)
-deep: may raise KeyError; may allocate: line 385 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Manager.__exit__: noraise; may allocate: line 330 allocates a str
+managed: noraise; may allocate: line 335 calls Manager.__exit__, which allocates a str (line 330)
+steps: noraise; may allocate: line 341 is a generator, whose call allocates its frame
+looped: noraise; may allocate: line 352 creates a generator, which allocates its frame
+gives: noraise; may allocate: line 359 is a generator, whose call allocates its frame
+comprehended: noraise; may allocate: line 374 allocates a list
+either: noraise; may allocate: line 381 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+closure: noraise; may allocate: line 389 makes a function value, which allocates
+below: noraise; may allocate: line 403 calls key, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 44)
+deep: may raise KeyError; may allocate: line 409 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
 tail: noraise; noalloc
-main: may raise KeyError, BaseException, ValueError; may allocate: line 398 allocates a dict
-$init: may raise KeyError, BaseException, ValueError; may allocate: line 414 calls main, which allocates a dict (line 398)
-$start: may raise KeyError, BaseException, ValueError; may allocate: line 4 calls $init, which calls main, which allocates a dict (line 398)
-add (line 365): noraise; may allocate: line 368 makes an int that has no range (`t` is shared with a closure that assigns it), which may be a big int, which allocates
+main: may raise KeyError, BaseException, ValueError; may allocate: line 422 allocates a dict
+$init: may raise KeyError, BaseException, ValueError; may allocate: line 439 calls main, which allocates a dict (line 422)
+$start: may raise KeyError, BaseException, ValueError; may allocate: line 4 calls $init, which calls main, which allocates a dict (line 422)
+add (line 389): noraise; may allocate: line 392 makes an int that has no range (`t` is shared with a closure that assigns it), which may be a big int, which allocates
