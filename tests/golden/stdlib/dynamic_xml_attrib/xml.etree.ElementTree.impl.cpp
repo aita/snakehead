@@ -462,7 +462,7 @@ void SnkWriter_::write_namespaces(Any namespaces)
             SNK_KEEP(tmp_2); SNK_CHECK(1012);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_1, tmp_2});
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK(1012);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(1012);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(1012);
     while (loop_1.next(item1012_12)) {  SNK_KEEP(item1012_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item1012_12, 2));  SNK_KEEP(held);
         auto& [_dyn_v_1012_8, _dyn_k_1012_8] = held;  SNK_CHECK(1012);
@@ -515,7 +515,7 @@ void SnkWriter_::write_items(Any items)
     //            out.append("\"")
     Any tmp_1 = py::dyn::is_a_plainly<Element>(items) ? py::dyn::as_a<Element>(items)->items()
             : py::dyn::callmethod(site_items_1, items, {});  SNK_CHECK(1021);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(1021);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(1021);
     while (loop_1.next(item1021_12)) {  SNK_KEEP(item1021_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item1021_12, 2));  SNK_KEEP(held);
         auto& [_dyn_k_1021_8, _dyn_v_1021_8] = held;  SNK_CHECK(1021);
@@ -4154,7 +4154,7 @@ void SnkNames_::add_items(Any items)
     //               self.add_qname(key)
     //           if isinstance(value, QName) and value.text not in self.qnames:
     //               self.add_qname(value.text)
-    py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK(899);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(items);  SNK_KEEP(loop_1); SNK_CHECK(899);
     while (loop_1.next(item899_12)) {  SNK_KEEP(item899_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item899_12, 2));  SNK_KEEP(held);
         auto& [_dyn_key_899_8, _dyn_value_899_8] = held;  SNK_CHECK(899);
@@ -5189,7 +5189,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
             Any tmp_2 = py::dyn::is_a_plainly<Element>(attrs)
                     ? py::dyn::as_a<Element>(attrs)->items()
                     : py::dyn::callmethod(site_items_1, attrs, {});  SNK_CHECK(2091);
-            py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(2091);
+            py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(2091);
             while (loop_1.next(item2091_30)) {  SNK_KEEP(item2091_30);
                 auto held = py::dyn::as_pair(py::dyn::unpacked(item2091_30, 2));  SNK_KEEP(held);
                 auto& [k_2, v_2] = held;  SNK_CHECK(2091);
@@ -5311,7 +5311,8 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
     if (tmp_10) {
         list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
         Any item2122_20;  SNK_KEEP(item2122_20);
-        py::dyn::Loop loop_4 = py::dyn::loop(new_namespaces);  SNK_KEEP(loop_4); SNK_CHECK(2120);
+        py::dyn::Loop loop_4 = py::dyn::loop_apart(new_namespaces);
+                SNK_KEEP(loop_4); SNK_CHECK(2120);
         while (loop_4.next(item2122_20)) {  SNK_KEEP(item2122_20);
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item2122_20, 2));  SNK_KEEP(held_2);
             auto& [uri_2, prefix] = held_2;  SNK_CHECK(2120);
@@ -5354,7 +5355,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                 : py::dyn::callmethod(site_items_2, attrs, {});  SNK_KEEP(tmp_14); SNK_CHECK(2131);
         Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_14});
                 SNK_KEEP(tmp_15); SNK_CHECK(2131);
-        py::dyn::Loop loop_5 = py::dyn::loop(tmp_15);  SNK_KEEP(loop_5); SNK_CHECK(2131);
+        py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_15);  SNK_KEEP(loop_5); SNK_CHECK(2131);
         while (loop_5.next(item2131_16)) {  SNK_KEEP(item2131_16);
             auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item2131_16, 2));  SNK_KEEP(held_3);
             auto& [_dyn_k_2131_12, _dyn_v_2131_12] = held_3;  SNK_CHECK(2131);
@@ -5479,7 +5480,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
         // L2148: write(''.join([f' {k}="{_escape_attrib_c14n(v)}"' for k, v in attr_list]))
         list<str> comp_4;  SNK_KEEP(comp_4);
         Any item2148_66;  SNK_KEEP(item2148_66);
-        py::dyn::Loop loop_6 = py::dyn::loop(attr_list);  SNK_KEEP(loop_6); SNK_CHECK(2148);
+        py::dyn::Loop loop_6 = py::dyn::loop_apart(attr_list);  SNK_KEEP(loop_6); SNK_CHECK(2148);
         while (loop_6.next(item2148_66)) {  SNK_KEEP(item2148_66);
             auto held_4 = py::dyn::as_pair(py::dyn::unpacked(item2148_66, 2));  SNK_KEEP(held_4);
             auto& [k_3, v_3] = held_4;  SNK_CHECK(2148);
@@ -6334,7 +6335,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                                  return f(a[0]); });  SNK_KEEP(tmp_14); SNK_CHECK_GC(1110);
                         Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_13, tmp_14});
                                 SNK_KEEP(tmp_15); SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(1110);
-                        py::dyn::Loop loop_2 = py::dyn::loop(tmp_15);
+                        py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_15);
                                 SNK_KEEP(loop_2); SNK_DROP(tmp_15); SNK_CHECK_GC(1110);
                         while (loop_2.next(item1110_24)) {
                                     SNK_KEEP(item1110_24); SNK_GC_POLL(1110);
@@ -6376,7 +6377,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
                     //            else:
                     //                v = _escape_attrib(v)
                     //            write(" %s=\"%s\"" % (qnames[k], v))
-                    py::dyn::Loop loop_3 = py::dyn::loop(items);
+                    py::dyn::Loop loop_3 = py::dyn::loop_apart(items);
                             SNK_KEEP(loop_3); SNK_CHECK_GC(1118);
                     while (loop_3.next(item1118_20)) {  SNK_KEEP(item1118_20); SNK_GC_POLL(1118);
                         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item1118_20, 2));
@@ -6754,7 +6755,7 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                                  return f(a[0]); });  SNK_KEEP(tmp_14); SNK_CHECK_GC(1165);
                         Any tmp_15 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_13, tmp_14});
                                 SNK_KEEP(tmp_15); SNK_DROP(tmp_13, tmp_14); SNK_CHECK_GC(1165);
-                        py::dyn::Loop loop_2 = py::dyn::loop(tmp_15);
+                        py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_15);
                                 SNK_KEEP(loop_2); SNK_DROP(tmp_15); SNK_CHECK_GC(1165);
                         while (loop_2.next(item1165_24)) {
                                     SNK_KEEP(item1165_24); SNK_GC_POLL(1165);
@@ -6797,7 +6798,7 @@ void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, 
                     //                v = _escape_attrib_html(v)
                     //            # FIXME: handle boolean attributes
                     //            write(" %s=\"%s\"" % (qnames[k], v))
-                    py::dyn::Loop loop_3 = py::dyn::loop(items);
+                    py::dyn::Loop loop_3 = py::dyn::loop_apart(items);
                             SNK_KEEP(loop_3); SNK_CHECK_GC(1173);
                     while (loop_3.next(item1173_20)) {  SNK_KEEP(item1173_20); SNK_GC_POLL(1173);
                         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item1173_20, 2));
@@ -6975,7 +6976,7 @@ void register_namespace(Any prefix, Any uri)
             SNK_KEEP(tmp_2); SNK_CHECK(1225);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_2});
             SNK_DROP(match_1, tmp_1, tmp_2); SNK_CHECK(1225);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(1225);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK(1225);
     while (loop_1.next(item1225_8)) {  SNK_KEEP(item1225_8);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item1225_8, 2));  SNK_KEEP(held);
         auto& [_dyn_k_1225_4, _dyn_v_1225_4] = held;  SNK_CHECK(1225);

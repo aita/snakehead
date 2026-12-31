@@ -400,6 +400,13 @@ Object* new_dict_of(int kind, std::uint32_t size = 0)
     return o;
 }
 
+// An Any's word: a reference by what it says, not looked for as mark_raw does
+inline void trace_any_word(Tracer& t, const Word& w)
+{
+    if (w.u > 7 && w.u < (std::uint64_t{1} << 48))   // anyw::is_ref (defined further on)
+        t.edge(w.p);
+}
+
 // A key of a dict of dynamic code (dynamic.inc): an Any, hashed and compared as CPython does
 // (1, 1.0 and True are one key; a list is unhashable). Its functions are in dynamic.inc.
 namespace {
@@ -408,7 +415,7 @@ struct AnyKey {
     using becomes = void;   // (dict.hpp, Successor: a dict of the VM's has the runtime's size, border.inc)
 #endif
     Word w;
-    void trace_fields(Tracer& t) const { w.trace_fields(t); }
+    void trace_fields(Tracer& t) const { trace_any_word(t, w); }
     bool same_as(const AnyKey& k) const { return w.u == k.w.u; }   // (dict.hpp: the same object)
     bool replaced_by(const AnyKey& k) const { return w.u != k.w.u; }
 };
@@ -452,6 +459,11 @@ bool sets_equal(Object* a, Object* b);
 std::int64_t set_used(Object* s);
 int dview_kind(const Object* o);
 std::string dview_text(Object* v);
+// d[k], d.get(k, x)... of a dict of Anys by a tuple of typed code's of type t
+Word tuple_get(Word d, Word k, const Word* other, const Image* im, std::uint32_t t);
+void tuple_set(Word d, Word k, Word x, const Image* im, std::uint32_t t);
+bool tuple_in(Word d, Word k, const Image* im, std::uint32_t t);
+void tuple_del(Word d, Word k, const Image* im, std::uint32_t t);
 }  // namespace
 using VDictA = DictObject<AnyKey, Word>;
 // Typed code takes a dict of dynamic code whose keys are strs as its dict[str, Any], the object itself. It has this
@@ -1370,8 +1382,7 @@ void trace_kind(Tracer& t, const Word& w, FieldKind k) noexcept
     case FK_NONE:
         return;
     case FK_ANY:
-        if (w.u > 7 && w.u < (std::uint64_t{1} << 48))   // anyw::is_ref (defined further on)
-            t.edge(w.p);
+        trace_any_word(t, w);
         return;
     case FK_RAW:
         mark_raw(t, w);
@@ -1439,7 +1450,7 @@ void trace_vobj(snakehead::gc::Object* g, Tracer& t) noexcept
         const std::uint32_t r = static_cast<VTuple*>(o)->tref;
         if (r == TREF_ANY) {
             for (std::uint32_t i = 0; i < n; i++)
-                f[i].trace_fields(t);
+                trace_any_word(t, f[i]);
             return;
         }
         if (r != TREF_UNKNOWN) {
@@ -3539,6 +3550,12 @@ constexpr NativeEntry native_table[] = {
             Word* v = d.find(iv(a[1]));
             *r = v != nullptr ? *v : (n > 2 ? a[2] : wi(0));
         } NE},
+    // of a dict of Anys by a key that is a tuple of typed code's, its type the last argument (dynamic.inc, TupleKey)
+    {"dict.tuple_item", NV(x) *r = tuple_get(a[0], a[1], nullptr, native_image, static_cast<std::uint32_t>(iv(a[2]).value())); NE},
+    {"dict.tuple_get", NV(x) *r = tuple_get(a[0], a[1], &a[2], native_image, static_cast<std::uint32_t>(iv(a[3]).value())); NE},
+    {"dict.tuple_set", NV(x) tuple_set(a[0], a[1], a[2], native_image, static_cast<std::uint32_t>(iv(a[3]).value())); *r = wi(0); NE},
+    {"dict.tuple_in", NV(x) *r = wi(tuple_in(a[1], a[0], native_image, static_cast<std::uint32_t>(iv(a[2]).value())) ? 1 : 0); NE},   // (k, d)
+    {"dict.tuple_del", NV(x) tuple_del(a[0], a[1], native_image, static_cast<std::uint32_t>(iv(a[2]).value())); *r = wi(0); NE},
     {"dict.pop", NV(x)
         if (has_strs(a[0].p))
             *r = with_strs(a[0].p, [&](auto d) { return n > 2 ? d.pop(as_str(a[1]), a[2]) : d.pop(as_str(a[1])); });
@@ -3616,42 +3633,41 @@ constexpr NativeEntry native_table[] = {
         *r = (code & 15) == 7 ? u64_word(static_cast<std::uint64_t>(fixed_apply<std::uint64_t>(code >> 4, x, y)))
                               : wi(fixed_op(x, y, code)); NE},
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
-    // a for loop's step over a dict: its size as at the start (CPython's dictiter), the dict again
-    // a for loop over a dict (dict.hpp's iterator, CPython's dictiter): the next live entry's
-    // position from a[0] (-1: the end), with a[1] entries left of the a[2] the dict a[3] had at the
-    // start; "changed size" and "keys changed" raised as CPython's
-    {"dict.step", NV(x)
-        auto next = [&](auto* o) -> std::int64_t {
+    // a step of a for loop over a dict (dict.hpp's iterator, CPython's dictiter): whether there is one, and the next live
+    // entry's key in a[5] and value in a[6]. a[1] is the position to look from, a[2] the entries left of the a[3] that the
+    // dict a[4] had at the start; "changed size" and "keys changed" raised as CPython's
+    {"dict.walk", NV(x)
+        const auto step = [&](auto* o, const auto& key_word) -> bool {
             const auto& t = o->table;
-            if (static_cast<std::int64_t>(t.used) != iv(a[2]).value()) {
+            if (static_cast<std::int64_t>(t.used) != iv(a[3]).value()) [[unlikely]] {
                 raise_text<RuntimeError>("dictionary changed size during iteration");
-                return -1;
+                return false;
             }
-            std::int64_t i = std::max(iv(a[0]).value(), static_cast<std::int64_t>(t.front));
-            const auto size = static_cast<std::int64_t>(t.entries.size());
-            while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
+            std::size_t i = std::max(static_cast<std::size_t>(iv(a[1]).value()), t.front);
+            const std::size_t size = t.entries.size();
+            const auto* const all = t.entries.begin();
+            while (i < size && !all[i].live)
                 ++i;
             if (i >= size)
-                return -1;
-            if (iv(a[1]).value() == 0) {
+                return false;
+            const std::int64_t left = iv(a[2]).value();
+            if (left == 0) [[unlikely]] {
                 raise_text<RuntimeError>("dictionary keys changed during iteration");
-                return -1;
+                return false;
             }
-            return i;
+            a[1] = wi(static_cast<std::int64_t>(i) + 1);
+            a[2] = wi(left - 1);
+            a[5] = key_word(all[i].key);
+            a[6] = all[i].value;
+            return true;
         };
-        Object* const d = a[3].p;
-        *r = wI(is_dict_s(d) ? next(static_cast<VDictS*>(d)) : is_a_dict(d) ? next(static_cast<VDictA*>(d)) : next(static_cast<VDictI*>(d))); NE},
-    // the key and the value of the entry at a[0] of the dict a[1]
-    {"dict.key_at", NV(x)
-        const auto i = static_cast<std::size_t>(iv(a[0]).value());
-        Object* const d = a[1].p;
-        *r = is_dict_s(d) ? of_str(static_cast<VDictS*>(d)->table.entries[i].key) : is_a_dict(d) ? static_cast<VDictA*>(d)->table.entries[i].key.w
-                          : wI(static_cast<VDictI*>(d)->table.entries[i].key); NE},
-    {"dict.value_at", NV(x)
-        const auto i = static_cast<std::size_t>(iv(a[0]).value());
-        Object* const d = a[1].p;
-        *r = is_dict_s(d) ? static_cast<VDictS*>(d)->table.entries[i].value : is_a_dict(d) ? static_cast<VDictA*>(d)->table.entries[i].value
-                          : static_cast<VDictI*>(d)->table.entries[i].value; NE},
+        Object* const d = a[4].p;
+        if (d->type == &VDictA::gc_type)
+            *r = wi(step(static_cast<VDictA*>(d), [](const AnyKey& k) { return k.w; }));
+        else
+            *r = wi(is_dict_s(d) ? step(static_cast<VDictS*>(d), [](const str& k) { return of_str(k); })
+                    : is_a_dict(d) ? step(static_cast<VDictA*>(d), [](const AnyKey& k) { return k.w; })
+                                   : step(static_cast<VDictI*>(d), [](Int k) { return wI(k); })); NE},
     // reversed() of a dict: its entries' end, then the live entry before position a[1] (-1 none),
     // its size still a[2] (CPython's dictreviter)
     {"dict.end_pos", NV(x)
@@ -4676,7 +4692,8 @@ void init_tuple_class()
 
 Object* new_tuple(std::uint32_t n, std::uint32_t tref)
 {
-    init_tuple_class();
+    if (tuple_class.gctype.trace == nullptr) [[unlikely]]
+        init_tuple_class();
     const std::size_t bytes = tuple_class.field_offset + n * sizeof(Word);
     void* p = snakehead::allocate(bytes);
     const snakehead::gc::Type* t = &tuple_class.gctype;
@@ -8779,7 +8796,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     break;
                 } else if (it->kind != DI_GEN) {   // a list by index, or enumerate's and zip's iterators
                     Word x;
-                    if (dyn_step(it, &x)) {
+                    if ((mode_word & 0x200) != 0 ? step_apart(it, &x) : dyn_step(it, &x)) {
                         R[a] = x;
                         R[a + 1] = wi(0);
                     } else {

@@ -131,7 +131,6 @@ dict.get
 dict.get_t
 dict.item_at
 dict.iter_check
-dict.key_at
 dict.merge
 dict.no_key
 dict.pop
@@ -140,9 +139,13 @@ dict.pop_t
 dict.popitem
 dict.prev_pos
 dict.setdefault
-dict.step
+dict.tuple_del
+dict.tuple_get
+dict.tuple_in
+dict.tuple_item
+dict.tuple_set
 dict.update
-dict.value_at
+dict.walk
 divmod_f
 dyn.bump = snakehead::dyn::bump
 dyn.chain = snakehead::dyn::chain_of

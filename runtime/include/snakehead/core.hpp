@@ -1865,6 +1865,8 @@ struct Buffer : Object {
 };
 inline constexpr std::size_t buffer_header = 16;
 void* new_buffer(std::size_t bytes);
+// one that is not cleared, where it is large: whoever has it reads nothing that was not written
+void* new_buffer_unfilled(std::size_t bytes);
 
 // The most bytes the runtime asks for in one request: the collector's reserved range, and at most
 // half of size_t's range, so that a header added to it, and a capacity doubled, still fit (on a
@@ -2011,11 +2013,17 @@ public:
         if (n > capacity())
             grow(n);
     }
+    // ... for elements that assign() or push_back() writes: what is past them is not 0, as assign_zero() has it
+    void reserve_unfilled(std::size_t n)
+    {
+        if (n > capacity())
+            grow<false>(n);
+    }
     void push_back(const T& v)
     {
         const T copy = v;   // v may be an element: copied before a grow moves them
         if (size() == capacity())
-            grow(size() + 1);
+            grow<false>(size() + 1);
         publish(&copy, &copy + 1);
         write_item(data_ + size(), copy);
         write_size(size() + 1);
@@ -2133,7 +2141,7 @@ public:
             return;
         }
         write_size(0);
-        reserve(static_cast<std::size_t>(std::distance(first, last)));
+        reserve_unfilled(static_cast<std::size_t>(std::distance(first, last)));
         publish(first, last);
         if constexpr (by_bytes && std::is_pointer_v<It>) {
             if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
@@ -2381,13 +2389,14 @@ private:
             return false;
     }
 
+    template <bool Clear = true>
     void grow(std::size_t need)
     {
         // (overflow-safe: past max_own_bytes the heap could never hold it, the fatal error)
         const auto room = static_cast<std::size_t>(grown_capacity(capacity(), need, sizeof(T), max_own_bytes));
         if (room == 0) [[unlikely]]
             gc_failed(snakehead::gc::Status::out_of_memory);
-        auto* block = static_cast<char*>(new_buffer(room * sizeof(T)));
+        auto* block = static_cast<char*>(Clear || !by_bytes ? new_buffer(room * sizeof(T)) : new_buffer_unfilled(room * sizeof(T)));
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
         if constexpr (by_bytes)

@@ -574,7 +574,7 @@ void OrderedDict::update(Any other, dict<str, Any> _dyn_kwds)
         Any item316_16;  SNK_KEEP(item316_16);
         // L316: for key, value in other:
         //           self[key] = value
-        py::dyn::Loop loop_3 = py::dyn::loop(other);  SNK_KEEP(loop_3); SNK_CHECK(316);
+        py::dyn::Loop loop_3 = py::dyn::loop_apart(other);  SNK_KEEP(loop_3); SNK_CHECK(316);
         while (loop_3.next(item316_16)) {  SNK_KEEP(item316_16);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item316_16, 2));  SNK_KEEP(held);
             auto& [_dyn_key_316_12, _dyn_value_316_12] = held;  SNK_CHECK(316);
@@ -2323,7 +2323,7 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
         Any item832_16;  SNK_KEEP(item832_16);
         // L832: for key, value in other:
         //           self[key] = value
-        py::dyn::Loop loop_2 = py::dyn::loop(other);  SNK_KEEP(loop_2); SNK_CHECK(832);
+        py::dyn::Loop loop_2 = py::dyn::loop_apart(other);  SNK_KEEP(loop_2); SNK_CHECK(832);
         while (loop_2.next(item832_16)) {  SNK_KEEP(item832_16);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item832_16, 2));  SNK_KEEP(held);
             auto& [_dyn_key_832_12, _dyn_value_832_12] = held;  SNK_CHECK(832);
@@ -2340,7 +2340,7 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     Any tmp_6 = py::dyn::is_exactly_plainly<ChainMap>(kwds) ? py::dyn::as_a<ChainMap>(kwds)->items()
             : py::dyn::is_a_plainly<DictBase>(kwds) ? py::dyn::as_a<DictBase>(kwds)->items()
             : py::dyn::callmethod(site_items_1, kwds, {});  SNK_DROP(kwds); SNK_CHECK(834);
-    py::dyn::Loop loop_3 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_3); SNK_CHECK(834);
+    py::dyn::Loop loop_3 = py::dyn::loop_apart(tmp_6);  SNK_KEEP(loop_3); SNK_CHECK(834);
     while (loop_3.next(item834_12)) {  SNK_KEEP(item834_12);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item834_12, 2));  SNK_KEEP(held_2);
         auto& [_dyn_key_834_8, _dyn_value_834_8] = held_2;  SNK_CHECK(834);

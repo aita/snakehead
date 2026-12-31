@@ -3388,21 +3388,29 @@ public:
         out = one;
         return true;
     }
-    SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
+    SNAKEHEAD_INLINE void trace_words(Tracer& t) const
+    {
+        trace(t, over_);
+        trace(t, pair_);
+    }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
+    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs, items };
+    friend Loop loop_apart(Any v);
     friend Loop loop(Any v);
     friend Loop loop_other(Any v);
     template <class A, class B>
     friend Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to);
     bool step(Any& out);
+    Any pair_;                // (loop_apart) the pair of a dict's items, one for all steps
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
     std::int64_t size_ = 0;   // a range's length; a set's when the loop began, -1 once it was found changed
     Of of_ = Of::nothing;
 };
 Loop loop_other(Any v);
+// loop(v) for a loop that takes each value apart at once and does nothing else with it: `for k, v in d.items()` makes no tuple at each step
+Loop loop_apart(Any v);
 // (made at the place where it is of a list: one that a function gives is written in halves and read whole)
 inline Loop loop(Any v)
 {

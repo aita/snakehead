@@ -525,6 +525,10 @@ inline void noted_first(const std::uint32_t*, Word) {}
 #endif
 JH(h_dynto)
 {
+    if (Word v; im->types[ip[1]].tag == T_TUPLE && plain_tuple_to(R[opB(ins)], im, im->types[ip[1]], ip[1], &v)) {
+        R[opA(ins)] = v;
+        return 0;
+    }
     // (an object of the class, or a str: itself, which the cell knows by its type from then on)
     if (Word v; cell != nullptr && plain_word(im, ip[1], R[opB(ins)], &v)) {
         cache.asked++;
@@ -1401,7 +1405,7 @@ std::uint64_t h_holds(Word* R, std::uint32_t ins)
     if (o->type == &dyniter_class.gctype) {
         if (static_cast<DynIter*>(o)->kind != DI_GEN) {
             Word x;
-            if (dyn_step(static_cast<DynIter*>(o), &x)) {
+            if ((ip[1] & 0x200) != 0 ? step_apart(static_cast<DynIter*>(o), &x) : dyn_step(static_cast<DynIter*>(o), &x)) {
                 R[a] = x;
                 R[a + 1] = wi(0);
             } else {

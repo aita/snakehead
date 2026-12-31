@@ -1657,7 +1657,9 @@ struct TableIter final : DynIterator {
     // had then. One that typed code took meanwhile (become, take_strs) left it empty
     enum Form : std::uint8_t { Any_form, Own_dict, Own_set } form = Any_form;
     std::int64_t index = 0, used = 0, left = 0;
-    bool next(Any& out) override;
+    bool next(Any& out) override { return next_into(out, nullptr); }
+    // the same; of a dict's items `pair`, where one is given, has them from then on and is what it gives (a loop that takes each apart at once)
+    bool next_into(Any& out, const Any* pair);
     void trace_fields(Tracer& t) const { trace(t, over); }
 };
 const GcType TableIter::gc_type = heap_type<TableIter>();
@@ -3545,6 +3547,16 @@ SNK_AT_ONCE bool hash_kept(const Any& a, std::int64_t& h)
     h = detail::hash_seen_word(kept);
     return kept != 0;
 }
+// ... of an int that is its own hash
+SNK_AT_ONCE bool hash_small(const Any& a, std::int64_t& h)
+{
+    if (a.type() != &int_type || detail::word_bits != 64 || !a.int_value().is_small())
+        return false;
+    constexpr std::int64_t own = std::int64_t{1} << 60;
+    const std::int64_t v = a.int_value().value();
+    h = v == -1 ? -2 : v;
+    return v < own && v > -own;
+}
 bool plain_hash(const Any& a, std::int64_t& h, int deep = 6)
 {
     if (a.type() == &StrObject::descriptor) {
@@ -3572,7 +3584,7 @@ bool plain_hash(const Any& a, std::int64_t& h, int deep = 6)
         const auto& items = static_cast<const ListObject<Any>*>(a.object_unchecked())->items;
         for (std::size_t i = 0; i < items.size(); i++) {
             std::int64_t lane;
-            if (!hash_kept(items[i], lane) && !plain_hash(items[i], lane, deep - 1))
+            if (!hash_small(items[i], lane) && !hash_kept(items[i], lane) && !plain_hash(items[i], lane, deep - 1))
                 return false;
             acc = snk_hash_tuple_add(acc, lane);
         }
@@ -3630,7 +3642,11 @@ int plain_same(const Any& a, const Any& b, int deep = 6)
         if (deep == 0)
             return -1;
         for (std::size_t i = 0; i < x.size(); i++)
-            if (!x[i].same_bits(y[i]))   // (an object is what it is, whatever its ==)
+            if (x[i].same_bits(y[i]))   // (an object is what it is, whatever its ==)
+                continue;
+            else if (two_small(x[i], y[i]))
+                return 0;
+            else
                 if (const int same = plain_same(x[i], y[i], deep - 1); same != 1)
                     return same;
         return 1;
@@ -3655,6 +3671,32 @@ int plain_same(const Any& a, const Any& b, int deep = 6)
     if (!plain_hash(key, h))
         return {AnyTable::ask, 0};
     return {t.find_at_once(h, [&](const AnyKey& held) { return plain_same(held.a, key); }), h};
+}
+// ... of a tuple, whose items are mostly small ints and strs that have their hashes
+[[gnu::noinline]] Place place_of_tuple(const AnyTable& t, const Any& key)
+{
+    const auto& items = static_cast<const ListObject<Any>*>(key.object_unchecked())->items;
+    const std::size_t n = items.size();
+    std::uint64_t acc = snk_hash_tuple_start;
+    for (std::size_t i = 0; i < n; i++) {
+        std::int64_t lane;
+        if (!hash_small(items[i], lane) && !hash_kept(items[i], lane) && !plain_hash(items[i], lane, 5)) [[unlikely]]
+            return {AnyTable::ask, 0};
+        acc = snk_hash_tuple_add(acc, lane);
+    }
+    const std::int64_t h = detail::hash_seen_word(snk_hash_tuple_end(acc, n));
+    return {t.find_at_once(h, [&](const AnyKey& held) {
+        if (held.a.type() != &tuple_type) [[unlikely]]
+            return plain_same(held.a, key);
+        const auto& x = static_cast<const ListObject<Any>*>(held.a.object_unchecked())->items;
+        if (x.size() != n) [[unlikely]]
+            return 0;
+        for (std::size_t i = 0; i < n; i++)
+            if (!x[i].same_bits(items[i]))
+                if (const int same = two_small(x[i], items[i]) ? 0 : plain_same(x[i], items[i], 5); same != 1)
+                    return same;
+        return 1;
+    }), h};
 }
 SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
 {
@@ -3688,6 +3730,8 @@ SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
             }), h};
         }
     }
+    if (key.type() == &tuple_type)
+        return place_of_tuple(t, key);
     if (key.kind() == Kind::Type)
         if (std::int64_t h = 0; plain_hash(key, h))
             return {t.find_at_once(h, [&](const AnyKey& held) {
@@ -4915,10 +4959,19 @@ Stepped any_iter_next(TableIter& it, const Any& from)
 }
 
 // what a step gives, or its error
-SNK_AT_ONCE bool stepped(const TableIter& it, const Any& from, TableStep step, const Any& key, const Any& value, Any& out)
+SNK_AT_ONCE bool stepped(const TableIter& it, const Any& from, TableStep step, const Any& key, const Any& value, Any& out, const Any* pair)
 {
-    if (step == TableStep::found) [[likely]]
+    if (step == TableStep::found) [[likely]] {
+        if (it.mode == 2 && pair != nullptr) {
+            Object* const o = pair->object_unchecked();
+            auto& items = static_cast<ListObject<Any>*>(o)->items;
+            items.in_place(0) = stored(o, key);
+            items.in_place(1) = stored(o, value);
+            out = *pair;
+            return true;
+        }
         return out = it.mode == 0 ? key : it.mode == 1 ? value : tuple_any(list<Any>{key, value}), true;
+    }
     if (step == TableStep::size_changed)
         size_changed(is_set(from));
     else if (step == TableStep::keys_changed)
@@ -4926,7 +4979,7 @@ SNK_AT_ONCE bool stepped(const TableIter& it, const Any& from, TableStep step, c
     return false;
 }
 
-bool TableIter::next(Any& out)
+bool TableIter::next_into(Any& out, const Any* pair)
 {
     const Any from = load(over);
     if (from.is_none())
@@ -4947,7 +5000,7 @@ bool TableIter::next(Any& out)
             value = r.value;
         }
     }
-    return stepped(*this, from, step, key, value, out);
+    return stepped(*this, from, step, key, value, out, pair);
 }
 
 // iter(v): an iterator itself; a list's or a tuple's items live; a range's; a dict's, a
@@ -10267,8 +10320,20 @@ Loop loop_other(Any v)
     l.over_ = v;
     return l;
 }
+Loop loop_apart(Any v)
+{
+    Loop l = loop(v);
+    if (l.of_ == Loop::Of::iterator && l.over_.type() == &TableIter::descriptor)
+        if (const auto* const it = static_cast<TableIter*>(dyn_iter(l.over_)); it->mode == 2) {
+            l.of_ = Loop::Of::items;
+            l.pair_ = tuple_any(list<Any>{Any(), Any()});
+        }
+    return l;
+}
 bool Loop::step(Any& out)
 {
+    if (of_ == Of::items)
+        return static_cast<TableIter*>(dyn_iter(over_))->next_into(out, &pair_);
     if (of_ == Of::iterator)
         return dyn_iter(over_)->next(out);
     if (of_ == Of::pairs)
@@ -11455,6 +11520,9 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
     if (const std::size_t n = args.size(); (n == 1 || n == 2) && s.hash == name_hash("get") && std::string_view(s.name, s.size) == "get"
         && is_dict(o) && !is_iter(*args.begin())) {
+        if (const AnyTable* const t = own_table(o)) [[likely]]
+            if (const Place p = place_of(*t, *args.begin()); p.at != AnyTable::ask) [[likely]]   // (nothing was made or run)
+                return p.at >= 0 ? t->entries[static_cast<std::size_t>(p.at)].value : n == 2 ? args.begin()[1] : Any();
         hook_values();
         const std::optional<Any> v = dict_find(o, *args.begin());
         return settled(v ? *v : n == 2 && !raised() ? args.begin()[1] : Any());   // (it may be held here alone by then)

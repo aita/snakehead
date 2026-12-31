@@ -323,7 +323,11 @@ and lfor_any fx sx (s : stmt) (v : var) (over : expr) (b : stmt list) =
       (* (a list with a type is given as it is) *)
       let lowered = List.map (fun (x : expr) -> lexpr fx sx (match x.e with Call (Builtin { bk = Dyn "reflist"; _ }, [ y ], _) -> y | _ -> x)) xs in
       (List.concat_map fst lowered, C.Call (C.Id "snakehead::dyn::loop_pairs", List.map snd lowered))
-    | _ -> (pre, C.Call (C.Id "snakehead::dyn::loop", [ c ])) in
+    | _ ->
+      (* (for a, b in x: the item has a name of the compiler's own, which only the unpacking after it reads) *)
+      let rec item (e : expr) = match e.e with Local x -> x.vid = v.vid | Call (_, [ y ], _) -> item y | _ -> false in
+      let apart = String.starts_with ~prefix:"$item" v.vname && (match b with { s = Unpack (_, e); _ } :: _ -> item e | _ -> false) in
+      (pre, C.Call (C.Id (if apart then "snakehead::dyn::loop_apart" else "snakehead::dyn::loop"), [ c ])) in
   let loop = fresh fx "loop" in
   let body = loop_flags lp (polled fx sx s (lblock fx { sx with loop = Some lp; crossed = false } b)) in
   C.s (C.Comment (stmt_comment fx.src s.sloc))

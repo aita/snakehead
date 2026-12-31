@@ -871,8 +871,16 @@ str chr_unchecked(std::int64_t code)
     return str(std::move(out));
 }
 
+namespace detail {
+std::int64_t hash_text(const str& s);   // (builtins.hpp)
+}
+// A dict's hash of a str. Of a long one that keeps its hash() it is that one, which is taken once (the first time in twice
+// the time of the other); of any other, one that costs less than to take hash() of it. Equal strs agree in which.
 std::uint64_t hash_key(const str& s)
 {
+    if constexpr (StrObject::keeps_hash)
+        if (const StrObject* const o = s.object(); o != nullptr && o->size >= 32 && o->all_ascii())
+            return static_cast<std::uint64_t>(detail::hash_text(s));
     const std::string_view t = s.view();
     return snk_hash_key_bytes(t.data(), t.size());
 }

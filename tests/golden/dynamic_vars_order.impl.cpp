@@ -201,7 +201,7 @@ void show(Any o)
             SNK_KEEP(object_dict_1); SNK_CHECK_GC(24);
     Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});
             SNK_DROP(object_dict_1); SNK_CHECK(24);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
     while (loop_1.next(item24_17)) {  SNK_KEEP(item24_17); SNK_GC_POLL(24);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item24_17, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(24);

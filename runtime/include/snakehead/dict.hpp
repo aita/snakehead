@@ -142,6 +142,107 @@ std::int64_t used_unlocked(const T& table)
 }
 #endif
 
+// The index of a dict's table: the entries' positions by their hashes, 4 bytes a slot. A slot is 0 where nothing was,
+// `gone` where the entry was removed, else position + 1 in as many bits as the table's mask has, bits of the hash that
+// the mask does not take in those above (the tag: an entry of another key is mostly not looked at), and the top bit.
+// So a block fresh from the heap is an empty index, and one has at most 2**31 slots.
+using Slots = HeapVec<std::uint32_t>;
+struct Slot {
+    static constexpr std::uint32_t unused = 0, gone = 1, taken = std::uint32_t{1} << 31;
+    static SNAKEHEAD_INLINE std::uint32_t of(std::int64_t at, std::uint32_t hash, std::uint32_t mask)
+    {
+        return taken | (hash & ~mask) | static_cast<std::uint32_t>(at + 1);
+    }
+    // whether the slot s may be of a key of this hash (never an unused one, nor one that is gone)
+    static SNAKEHEAD_INLINE bool may_be(std::uint32_t s, std::uint32_t hash, std::uint32_t mask) { return ((s ^ (hash | taken)) & ~mask) == 0; }
+    static SNAKEHEAD_INLINE std::int64_t position(std::uint32_t s, std::uint32_t mask) { return static_cast<std::int64_t>(s & mask) - 1; }
+};
+constexpr std::size_t most_slots = std::size_t{1} << 31;
+// (`size` slots of CPython's, or as many as there can be; more entries than those take are the heap's end)
+inline std::size_t slots_within(std::uint64_t size, std::int64_t used)
+{
+    if (size <= most_slots) [[likely]]
+        return static_cast<std::size_t>(size);
+    if (static_cast<std::uint64_t>(used) >= most_slots / 3 * 2)
+        gc_failed(snakehead::gc::Status::out_of_memory);
+    return most_slots;
+}
+// this table's entries and index made copies of another's
+template <class T>
+void copy_blocks(T& to, const T& other)
+{
+    to.entries.clear();
+    to.index.clear();
+    to.entries.reserve_unfilled(other.entries.size());
+    to.index.reserve_unfilled(other.index.size());
+    // (nothing is allocated from here on: whether a mark is under way does not change)
+#if !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_GC_FREEZE)
+    if (snakehead::gc::marking())
+#endif
+        for (const auto& e : other.entries)
+            if (e.live) {
+                (void)stored(&to, e.key);
+                (void)stored(&to, e.value);
+            }
+    to.entries.assign(other.entries.begin(), other.entries.end());
+    to.index.assign(other.index.begin(), other.index.end());
+}
+
+// A key's hash in Table, which nothing shows: of an int its bits' product with a constant, the halves folded, one
+// multiplication for each int of a tuple (where 128 bits of it are one instruction); of another key hash_key's
+SNAKEHEAD_INLINE std::uint64_t fold_bits(std::uint64_t x)
+{
+#if defined(__SIZEOF_INT128__) && !defined(__wasm__)
+    __extension__ using Wide = unsigned __int128;
+    const Wide w = static_cast<Wide>(x ^ 0x2d358dccaa6c78a5ULL) * 0x9e3779b97f4a7c15ULL;
+    return static_cast<std::uint64_t>(w) ^ static_cast<std::uint64_t>(w >> 64);
+#else
+    return key_mix(x);
+#endif
+}
+template <class K>
+struct TableHash {
+    static SNAKEHEAD_INLINE std::uint64_t of(const K& k) { return with(0, k); }
+    static SNAKEHEAD_INLINE std::uint64_t with(std::uint64_t h, const K& k)
+    {
+        if constexpr (std::is_same_v<K, Int>) {
+#if SNAKEHEAD_BIGINT
+            if (!k.is_small()) [[unlikely]]
+                return fold_bits(h ^ hash_key(k));
+#endif
+            return fold_bits(h ^ static_cast<std::uint64_t>(k.value()));
+        } else if constexpr (std::is_integral_v<K> || std::is_enum_v<K>)
+            return fold_bits(h ^ static_cast<std::uint64_t>(k));
+        else
+            return h == 0 ? hash_key(k) : fold_bits(h ^ hash_key(k));
+    }
+};
+template <class A, class B>
+struct TableHash<std::pair<A, B>> {
+    static SNAKEHEAD_INLINE std::uint64_t of(const std::pair<A, B>& k) { return with(0, k); }
+    static SNAKEHEAD_INLINE std::uint64_t with(std::uint64_t h, const std::pair<A, B>& k)
+    {
+        h = TableHash<A>::with(h, k.first);
+        return TableHash<B>::with(h, k.second);
+    }
+};
+template <class... Ts>
+struct TableHash<std::tuple<Ts...>> {
+    static SNAKEHEAD_INLINE std::uint64_t of(const std::tuple<Ts...>& k) { return with(0, k); }
+    static SNAKEHEAD_INLINE std::uint64_t with(std::uint64_t h, const std::tuple<Ts...>& k)
+    {
+        std::apply([&](const Ts&... xs) { static_cast<void>(((h = TableHash<Ts>::with(h, xs)), ...)); }, k);
+        return h;
+    }
+};
+
+struct NoHash {
+    SNAKEHEAD_INLINE NoHash(std::uint32_t = 0) {}
+};
+// Whether an entry keeps its key's hash (in what is padding on most targets): where that costs more than a multiplication or two
+template <class K>
+constexpr bool entry_keeps_hash = !(std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int>);
+
 template <class K, class V>
 struct Table {
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
@@ -153,6 +254,7 @@ struct Table {
         K key;
         V value;
         bool live;
+        SNK_EMPTY_MEMBER std::conditional_t<entry_keeps_hash<K>, std::uint32_t, NoHash> hash = 0;   // (0 too while there is no index)
         // word by word, for read_unlocked()
         static void write_whole(Entry* at, const Entry& e)
             requires(atomic_operations && one_word<K>)
@@ -162,52 +264,103 @@ struct Table {
             else
                 ::new (static_cast<void*>(&at->value)) V(e.value);
             detail::write_whole(at->key, e.key);
+            at->hash = e.hash;
             detail::write_whole(at->live, e.live);
         }
     };
     static_assert(!reads_unlocked || HeapVec<Entry>::whole_item);
     HeapVec<Entry> entries;
-    static constexpr std::int64_t unused = -1, gone = -2;
-    HeapVec<std::int64_t> index;   // unused, gone (an entry removed was there), or a position in entries; empty: at most `few` entries
+    Slots index;                       // twice as many as CPython's, or 0: at most `few` entries
     std::int64_t used = 0;             // live entries
     std::int64_t size = 0;             // the slots CPython's index has now: when the entries move depends on them
     std::int64_t filled = 0;           // entries placed since the table was made, those removed too
     std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
+    static SNAKEHEAD_INLINE std::uint64_t hash_of(const K& key) { return TableHash<K>::of(key); }
+    // The bits of a key's hash that the table uses
+    static SNAKEHEAD_INLINE std::uint32_t short_hash(std::uint64_t hash) { return static_cast<std::uint32_t>(hash); }
+
     // The position of key's entry, or -1.
-    std::int64_t find(const K& key) const { return index.empty() ? find_few(key) : find(key, hash_key(key)); }
-    std::int64_t find(const K& key, std::uint64_t hash) const
+    SNAKEHEAD_INLINE std::int64_t find(const K& key) const { return index.empty() ? find_few(key) : find_hashed(key, hash_of(key)); }
+    SNAKEHEAD_INLINE std::int64_t find(const K& key, std::uint64_t hash) const { return index.empty() ? find_few(key) : find_hashed(key, hash); }
+    SNAKEHEAD_INLINE std::int64_t find_hashed(const K& key, std::uint64_t hash) const
     {
-        if (index.empty())
-            return find_few(key);
-        const std::size_t mask = index.size() - 1;
-        for (auto slot = static_cast<std::size_t>(hash) & mask;; slot = (slot + 1) & mask) {
-            const std::int64_t at = index[slot];
-            if (at == unused)
+        if constexpr (one_word_same) {
+            if (is_one_word(key)) [[likely]]
+                return find_by(hash, [w = word_of(key)](const K& held) { return word_of(held) == w; });
+        }
+        return find_other(key, hash);
+    }
+    SNAKEHEAD_NOINLINE std::int64_t find_other(const K& key, std::uint64_t hash) const
+    {
+        return find_by(hash, [&](const K& held) { return key_equal(held, key); });
+    }
+    // Whether a key is mostly equal to what has the same word and to nothing else: a small int
+#if SNAKEHEAD_BIGINT
+    static constexpr bool one_word_same = std::is_same_v<K, Int>;
+#else
+    static constexpr bool one_word_same = false;
+#endif
+    static SNAKEHEAD_INLINE bool is_one_word([[maybe_unused]] const K& key)
+    {
+        if constexpr (one_word_same)
+            return key.is_small();
+        else
+            return false;
+    }
+    static SNAKEHEAD_INLINE auto word_of(const K& key)
+    {
+        if constexpr (one_word_same)
+            return key.word();
+        else
+            return 0;
+    }
+    template <class Same>
+    SNAKEHEAD_INLINE std::int64_t find_by(std::uint64_t hash, Same same) const
+    {
+        const std::uint32_t* const slots = index.begin();
+        const Entry* const all = entries.begin();
+        const auto mask = static_cast<std::uint32_t>(index.size() - 1);
+        const std::uint32_t h = short_hash(hash);
+        for (std::uint32_t slot = h & mask;; slot = (slot + 1) & mask) {
+            const std::uint32_t s = slots[slot];
+            if (Slot::may_be(s, h, mask)) {
+                const std::int64_t at = Slot::position(s, mask);
+                if (same(all[at].key)) [[likely]]
+                    return at;
+            } else if (s == Slot::unused)
                 return -1;
-            if (static_cast<std::size_t>(at) >= entries.size()) [[unlikely]]
-                continue;   // gone
-            const Entry& e = entries[static_cast<std::size_t>(at)];
-            if (e.live && key_equal(e.key, key))
-                return at;
         }
     }
 
     static constexpr std::int64_t few = 5;   // usable(8)
-    std::int64_t find_few(const K& key) const
+    SNAKEHEAD_INLINE std::int64_t find_few(const K& key) const
+    {
+        if constexpr (one_word_same) {
+            if (is_one_word(key)) [[likely]]
+                return find_few_by([w = word_of(key)](const K& held) { return word_of(held) == w; });
+        }
+        return find_few_other(key);
+    }
+    SNAKEHEAD_NOINLINE std::int64_t find_few_other(const K& key) const
+    {
+        return find_few_by([&](const K& held) { return key_equal(held, key); });
+    }
+    template <class Same>
+    SNAKEHEAD_INLINE std::int64_t find_few_by(Same same) const
     {
         const Entry* const all = entries.begin();
         for (std::size_t i = front, n = entries.size(); i < n; ++i)
-            if (all[i].live && key_equal(all[i].key, key))
+            if (all[i].live && same(all[i].key))
                 return static_cast<std::int64_t>(i);
         return -1;
     }
     // The key's hash for find() and put(), or 0 where neither will look at it
-    std::uint64_t hash_wanted(const K& key) const { return index.empty() && filled < few ? 0 : hash_key(key); }
+    std::uint64_t hash_wanted(const K& key) const { return index.empty() && filled < few ? 0 : hash_of(key); }
     // find(), and the hash remove_at() is to have
     std::int64_t find_to_remove(const K& key, std::uint64_t& hash) const
     {
-        hash = index.empty() ? 0 : hash_key(key);
+        hash = index.empty() ? 0 : hash_of(key);
         return find(key, hash);
     }
 
@@ -217,7 +370,7 @@ struct Table {
     template <class Lock, class F>
     SNAKEHEAD_INLINE void locked(const K& key, F&& f, [[maybe_unused]] Asked asked = {})
     {
-        const std::uint64_t hash = hash_key(key);
+        const std::uint64_t hash = hash_of(key);
         const Lock hold(this, asked);
         f(find(key, hash), hash);
     }
@@ -226,17 +379,20 @@ struct Table {
     SNAKEHEAD_INLINE void locked_hashed(const K& key, std::uint64_t, F&& f) { locked<Lock>(key, f); }
 
     // Insert or replace (a replaced key keeps its position); the entry's position.
-    std::int64_t insert(const K& key, V value)
+    SNAKEHEAD_INLINE std::int64_t insert(const K& key, V value)
     {
         const std::uint64_t hash = hash_wanted(key);
         const std::int64_t at = find(key, hash);
         if (at < 0)
             return append(key, std::move(value), hash);
         (void)stored(this, value);   // the write barrier (and T7's store entry: the table is its dict's member)
-        return put(at, hash, key, std::move(value));
+        V& slot = entries.in_place(static_cast<std::size_t>(at)).value;
+        dropping(slot);
+        put_value(slot, std::move(value));
+        return at;
     }
     // Insert a key that find() did not find.
-    std::int64_t append(const K& key, V value, std::uint64_t hash)
+    SNAKEHEAD_NOINLINE std::int64_t append(const K& key, V value, std::uint64_t hash)
     {
         (void)stored(this, key);
         (void)stored(this, value);
@@ -253,9 +409,9 @@ struct Table {
         }
         if (filled >= usable(size))
             resize(used * 3);
-        entries.push_back(Entry{key, std::move(value), true});
+        entries.push_back(Entry{key, std::move(value), true, short_hash(hash)});
         const auto position = static_cast<std::int64_t>(entries.size() - 1);
-        place(position, hash);
+        place(position, short_hash(hash));
         set_used(used + 1);
         return position;
     }
@@ -268,7 +424,7 @@ struct Table {
             slot = std::move(value);
     }
 
-    void remove_at(std::int64_t at) { remove_at(at, index.empty() ? 0 : hash_key(entries[static_cast<std::size_t>(at)].key)); }
+    void remove_at(std::int64_t at) { remove_at(at, index.empty() ? 0 : hash_at(static_cast<std::size_t>(at))); }
     void remove_at(std::int64_t at, std::uint64_t hash)
     {
         Entry& e = entries.in_place(static_cast<std::size_t>(at));
@@ -297,7 +453,7 @@ struct Table {
         dropping(e.key);
         dropping(e.value);
         if (!index.empty())
-            forget(static_cast<std::int64_t>(entries.size()) - 1, hash_key(e.key));
+            forget(static_cast<std::int64_t>(entries.size()) - 1, hash_at(entries.size() - 1));
         entries.pop_back();
         set_used(used - 1);
         front = std::min(front, entries.size());
@@ -369,7 +525,7 @@ struct Table {
         const std::atomic<LockWord>* const lock = lock_of(this);
         if (lock == nullptr || read_with_lock(lock)) [[unlikely]]
             return Read::not_now;
-        const auto h = static_cast<std::size_t>(hash_key(key));
+        const std::uint32_t h = short_hash(hash_of(key));
         for (int tries = 0; tries < 12; ++tries) {
             if (tries > 0) [[unlikely]] {
                 read_failed(lock);
@@ -381,7 +537,7 @@ struct Table {
                     return Read::not_now;   // (to another thread: taking the lock takes it back)
                 continue;
             }
-            const std::int64_t* const slots = index.data_now();
+            const std::uint32_t* const slots = index.data_now();
             const std::size_t size = index.size_now();
             const Entry* const all = entries.data_now();
             const std::size_t count = entries.size_now();
@@ -390,10 +546,17 @@ struct Table {
             Read r = Read::absent;
             const bool all_of_them = size == 0;   // (find_few)
             std::size_t left = all_of_them ? count : size;   // (a table seen while it changes may have no empty place)
-            for (std::size_t slot = all_of_them ? 0 : h & (size - 1); left != 0; slot = all_of_them ? slot + 1 : (slot + 1) & (size - 1), --left) {
-                const std::int64_t at = all_of_them ? static_cast<std::int64_t>(slot) : load_word_after(slots[slot]);
-                if (at == unused)
-                    break;
+            const auto mask = static_cast<std::uint32_t>(size - 1);
+            for (std::size_t slot = all_of_them ? 0 : h & mask; left != 0; slot = all_of_them ? slot + 1 : (slot + 1) & mask, --left) {
+                std::int64_t at = static_cast<std::int64_t>(slot);
+                if (!all_of_them) {
+                    const std::uint32_t s = load_word_after(slots[slot]);
+                    if (s == Slot::unused)
+                        break;
+                    if (!Slot::may_be(s, h, mask))
+                        continue;
+                    at = Slot::position(s, mask);
+                }
                 if (static_cast<std::size_t>(at) >= count) [[unlikely]]
                     continue;
                 const Entry& e = all[static_cast<std::size_t>(at)];
@@ -435,13 +598,13 @@ struct Table {
         presize(static_cast<std::int64_t>(n));
         entries.reserve(n);
         for (const Item* x = items; x != items + n; ++x) {
-            const std::uint64_t hash = hash_key(x->first);
+            const std::uint64_t hash = hash_of(x->first);
             if (const std::int64_t at = find(x->first, hash); at >= 0) [[unlikely]] {
                 entries.in_place(static_cast<std::size_t>(at)).value = x->second;
                 continue;
             }
-            entries.push_back_unshared(Entry{x->first, x->second, true});
-            place(used, hash);
+            entries.push_back_unshared(Entry{x->first, x->second, true, short_hash(hash)});
+            place(used, short_hash(hash));
             used += 1;
         }
     }
@@ -455,65 +618,67 @@ private:
 
     void clone(const Table& other)
     {
-        entries.clear();
-        for (const Entry& e : other.entries) {
-            if (e.live) {
-                (void)stored(this, e.key);
-                (void)stored(this, e.value);
-            }
-            entries.push_back(e);
-        }
-        index.assign(other.index.size(), unused);
-        for (std::size_t i = 0; i < other.index.size(); ++i)
-            index.write_item(&index[i], other.index[i]);
+        copy_blocks(*this, other);
         set_used(other.used);
         size = other.size;
         filled = other.filled;
         front = other.front;
     }
 
-    void place(std::int64_t position, std::uint64_t hash)
+    // The hash of the entry at i, where there is an index
+    SNAKEHEAD_INLINE std::uint32_t hash_at(std::size_t i) const
+    {
+        if constexpr (entry_keeps_hash<K>)
+            return entries[i].hash;
+        else
+            return short_hash(hash_of(entries[i].key));
+    }
+
+    SNAKEHEAD_INLINE void place(std::int64_t position, std::uint32_t h)
     {
         filled += 1;
         if (index.empty())
             return;
-        const std::size_t mask = index.size() - 1;
-        auto slot = static_cast<std::size_t>(hash) & mask;
-        while (index[slot] >= 0)
+        const auto mask = static_cast<std::uint32_t>(index.size() - 1);
+        std::uint32_t slot = h & mask;
+        while (index[slot] > Slot::gone)
             slot = (slot + 1) & mask;
-        index.write_item(&index[slot], position);
+        index.write_item(&index[slot], Slot::of(position, h, mask));
     }
     // `at` out of the index. Its place is free for a new entry; with nothing after it, for a search to end at too: a key
     // that is taken out and put back over and over leaves no trail that each search walks.
     void forget(std::int64_t at, std::uint64_t hash)
     {
-        const std::size_t mask = index.size() - 1;
-        auto slot = static_cast<std::size_t>(hash) & mask;
-        while (index[slot] != at)
+        const auto mask = static_cast<std::uint32_t>(index.size() - 1);
+        const std::uint32_t h = short_hash(hash), own = Slot::of(at, h, mask);
+        std::uint32_t slot = h & mask;
+        while (index[slot] != own)
             slot = (slot + 1) & mask;
-        if (index[(slot + 1) & mask] != unused) {
-            index.write_item(&index[slot], gone);
+        if (index[(slot + 1) & mask] != Slot::unused) {
+            index.write_item(&index[slot], Slot::gone);
             return;
         }
         do {
-            index.write_item(&index[slot], unused);
+            index.write_item(&index[slot], Slot::unused);
             slot = (slot - 1) & mask;
-        } while (index[slot] == gone);
+        } while (index[slot] == Slot::gone);
     }
 
     // CPython's dictresize: the smallest size of at least `need` slots, without the dead entries.
-    // The index itself has twice the slots from the first growth on, so that it is made anew at
-    // every other one: a dict only added to needs no more of it. One of eight slots has none.
+    // The index itself has twice the slots from the first growth on: of the keys that are not there most are told by the
+    // first slot looked at. One of eight slots has none.
     void resize(std::int64_t need)
     {
         const bool first = size == 0;
         size = 8;
         while (size < need)
             size *= 2;
-        if (filled == static_cast<std::int64_t>(entries.size()) && used == filled && (size == 8 ? index.empty() : index.size() >= static_cast<std::size_t>(size)))
-            return;   // (nothing dead: no entry moves)
+        const bool dead = filled != static_cast<std::int64_t>(entries.size()) || used != filled;
+        if (!dead && (size == 8 ? index.empty() : index.size() >= slots_within(static_cast<std::uint64_t>(size) * 2, used)))
+            return;   // (no entry moves)
         rearranging(this);
-        entries.erase_if([](const Entry& e) { return !e.live; });
+        if (used != static_cast<std::int64_t>(entries.size()))
+            entries.erase_if([](const Entry& e) { return !e.live; });
         front = 0;
         filled = 0;
         if (size == 8) {
@@ -521,9 +686,13 @@ private:
             filled = used;
             return;
         }
-        index.assign(static_cast<std::size_t>(first ? size : size * 2), unused);
+        if constexpr (entry_keeps_hash<K>)
+            if (index.empty())   // (none was hashed yet)
+                for (std::size_t i = 0; i < entries.size(); ++i)
+                    entries.in_place(i).hash = short_hash(hash_of(entries[i].key));
+        index.assign_zero(slots_within(static_cast<std::uint64_t>(first ? size : size * 2), used));
         for (std::size_t i = 0; i < entries.size(); ++i)
-            place(static_cast<std::int64_t>(i), hash_key(entries[i].key));
+            place(static_cast<std::int64_t>(i), hash_at(i));
     }
 };
 
@@ -1248,7 +1417,6 @@ struct HashedTable {
     using in_container = void;   // (container_of)
 #endif
     static constexpr bool reads_unlocked = false;
-    static constexpr std::int64_t unused = -1, dummy = -2;
     struct Entry {
         K key;
         V value;
@@ -1256,7 +1424,7 @@ struct HashedTable {
         std::int64_t hash;
     };
     HeapVec<Entry> entries;
-    HeapVec<std::int64_t> index;   // unused, dummy, or a position in entries
+    Slots index;                       // (as many as CPython's)
     std::int64_t used = 0;             // live entries
     std::int64_t spent = 0;            // entries placed since the index was made (dk_usable, counted up)
     std::size_t front = 0;             // every entry before it is dead: where a walk starts
@@ -1272,6 +1440,9 @@ struct HashedTable {
     static std::size_t slots_for(std::size_t n) { return n <= 5 ? 8 : n <= 10 ? 16 : 32; }
     static std::size_t places_for(std::size_t n) { return static_cast<std::size_t>(usable(slots_for(n))); }
 
+    // The bits of a hash for the slots' tags: all of it counts in them (an int is its own hash)
+    static SNAKEHEAD_INLINE std::uint32_t tag_of(std::int64_t h) { return static_cast<std::uint32_t>(static_cast<std::uint64_t>(h) * 0x9e3779b97f4a7c15ULL >> 32); }
+
     // The position of key's entry, or -1 (also with an exception pending).
     std::int64_t find(const K& key) const
     {
@@ -1282,14 +1453,18 @@ struct HashedTable {
     {
     again:
         if (index.empty())
-            return unused;
+            return -1;
         const std::uint64_t mask = index.size() - 1;
+        const std::uint32_t tag = tag_of(h), low = static_cast<std::uint32_t>(mask);
         std::uint64_t perturb = static_cast<std::uint64_t>(h);
         for (std::uint64_t i = perturb & mask;; perturb >>= 5, i = (i * 5 + perturb + 1) & mask) {
-            const std::int64_t at = index[static_cast<std::size_t>(i)];
-            if (at == unused)
+            const std::uint32_t s = index[static_cast<std::size_t>(i)];
+            if (s == Slot::unused)
                 return -1;
-            if (at == dummy || entries[static_cast<std::size_t>(at)].hash != h)
+            if (!Slot::may_be(s, tag, low))
+                continue;
+            const std::int64_t at = Slot::position(s, low);
+            if (entries[static_cast<std::size_t>(at)].hash != h)
                 continue;
             const K held = entries[static_cast<std::size_t>(at)].key;
             if (same_key(held, key))   // the same object: no __eq__
@@ -1315,13 +1490,17 @@ struct HashedTable {
         if (index.empty())
             return -1;
         const std::uint64_t mask = index.size() - 1;
+        const std::uint32_t tag = tag_of(h), low = static_cast<std::uint32_t>(mask);
+        const std::uint32_t* const slots = index.begin();
         std::uint64_t perturb = static_cast<std::uint64_t>(h);
         for (std::uint64_t i = perturb & mask;; perturb >>= 5, i = (i * 5 + perturb + 1) & mask) {
-            const std::int64_t at = index[static_cast<std::size_t>(i)];
-            if (at == unused)
-                return -1;
-            if (at == dummy)
+            const std::uint32_t s = slots[static_cast<std::size_t>(i)];
+            if (!Slot::may_be(s, tag, low)) {
+                if (s == Slot::unused)
+                    return -1;
                 continue;
+            }
+            const std::int64_t at = Slot::position(s, low);
             const Entry& e = entries[static_cast<std::size_t>(at)];
             if (e.hash != h)
                 continue;
@@ -1364,6 +1543,7 @@ struct HashedTable {
                     return;
                 }
                 const std::uint64_t mask = index.size() - 1;
+                const std::uint32_t tag = tag_of(h), low = static_cast<std::uint32_t>(mask);
                 if (held) {
                     perturb >>= 5;
                     i = (i * 5 + perturb + 1) & mask;
@@ -1373,12 +1553,15 @@ struct HashedTable {
                 }
                 before = changes;
                 for (;; perturb >>= 5, i = (i * 5 + perturb + 1) & mask) {
-                    at = index[static_cast<std::size_t>(i)];
-                    if (at == unused) {
+                    const std::uint32_t s = index[static_cast<std::size_t>(i)];
+                    if (s == Slot::unused) {
                         f(std::int64_t{-1}, hash);
                         return;
                     }
-                    if (at != dummy && entries[static_cast<std::size_t>(at)].hash == h)
+                    if (!Slot::may_be(s, tag, low))
+                        continue;
+                    at = Slot::position(s, low);
+                    if (entries[static_cast<std::size_t>(at)].hash == h)
                         break;
                 }
                 held = entries[static_cast<std::size_t>(at)].key;
@@ -1460,7 +1643,7 @@ struct HashedTable {
         Entry& e = entries.in_place(static_cast<std::size_t>(at));
         dropping(e.key);
         dropping(e.value);
-        index[slot_of(at, e.hash)] = dummy;
+        index[slot_of(at, e.hash)] = Slot::gone;
         e.live = false;
         set_used(used - 1);
         while (front < entries.size() && !entries[front].live)
@@ -1475,7 +1658,7 @@ struct HashedTable {
         Entry e = entries[entries.size() - 1];
         dropping(e.key);
         dropping(e.value);
-        index[slot_of(static_cast<std::int64_t>(entries.size()) - 1, e.hash)] = dummy;
+        index[slot_of(static_cast<std::int64_t>(entries.size()) - 1, e.hash)] = Slot::gone;
         entries.pop_back();
         set_used(used - 1);
         if constexpr (atomic_operations && !std::is_pointer_v<K>)
@@ -1566,9 +1749,10 @@ private:
     std::size_t slot_of(std::int64_t at, std::int64_t h) const
     {
         const std::uint64_t mask = index.size() - 1;
+        const std::uint32_t own = Slot::of(at, tag_of(h), static_cast<std::uint32_t>(mask));
         std::uint64_t perturb = static_cast<std::uint64_t>(h);
         for (std::uint64_t i = perturb & mask;; perturb >>= 5, i = (i * 5 + perturb + 1) & mask)
-            if (index[static_cast<std::size_t>(i)] == at)
+            if (index[static_cast<std::size_t>(i)] == own)
                 return static_cast<std::size_t>(i);
     }
 
@@ -1578,11 +1762,11 @@ private:
         const std::uint64_t mask = index.size() - 1;
         std::uint64_t perturb = static_cast<std::uint64_t>(h);
         std::uint64_t i = perturb & mask;
-        while (index[static_cast<std::size_t>(i)] >= 0) {
+        while (index[static_cast<std::size_t>(i)] > Slot::gone) {
             perturb >>= 5;
             i = (i * 5 + perturb + 1) & mask;
         }
-        index[static_cast<std::size_t>(i)] = at;
+        index[static_cast<std::size_t>(i)] = Slot::of(at, tag_of(h), static_cast<std::uint32_t>(mask));
         spent += 1;
     }
 
@@ -1601,12 +1785,14 @@ private:
     void resize(std::int64_t need)
     {
         rearranging(this);
-        entries.erase_if([](const Entry& e) { return !e.live; });
+        if (used != static_cast<std::int64_t>(entries.size()))
+            entries.erase_if([](const Entry& e) { return !e.live; });
         std::size_t size = 8;
         while (size < static_cast<std::size_t>(need))
             size *= 2;
-        entries.reserve(usable(size));   // (as many as the index takes)
-        index.assign(size, unused);
+        size = slots_within(size, used);
+        entries.reserve_unfilled(usable(size));   // (as many as the index takes)
+        index.assign_zero(size);
         spent = 0;
         front = 0;
         changes += 1;
@@ -1616,17 +1802,7 @@ private:
 
     void clone(const HashedTable& other)
     {
-        entries.clear();
-        for (const Entry& e : other.entries) {
-            if (e.live) {
-                (void)stored(this, e.key);
-                (void)stored(this, e.value);
-            }
-            entries.push_back(e);
-        }
-        index.assign(other.index.size(), unused);
-        for (std::size_t i = 0; i < other.index.size(); ++i)
-            index[i] = other.index[i];
+        copy_blocks(*this, other);
         set_used(other.used);
         spent = other.spent;
         front = other.front;
@@ -2016,14 +2192,16 @@ public:
             }
             return now;
         }
-        dict out;
         if constexpr (atomic_operations) {
+            dict out;
             const LockedRead hold(o_);
             out.o_->table.copy(o_->table);
+            return out;
         } else {
+            const dict out(made_with(o_->table.used == 0 ? 0 : o_->table.index.size(), o_->table.entries.size()), detail::Adopt{});
             out.o_->table.copy(o_->table);
+            return out;
         }
-        return out;
     }
 
     // The first live entry from place i on, which i then names, as one operation; and the value of a key whose hash is known: for a walk that runs user code between two entries.
@@ -2219,7 +2397,12 @@ public:
         if constexpr (atomic_operations)
             o_->table.template locked<Locked>(key, move);
         else
-            move(o_->table.find(key), detail::plain_key<K> ? hash_key(key) : 0);
+            move(o_->table.find(key), [&] {
+                if constexpr (detail::plain_key<K>)
+                    return o_->table.hash_of(key);
+                else
+                    return std::uint64_t{0};
+            }());
     }
 
     SNAKEHEAD_INLINE V setdefault(const K& key, V otherwise) const
@@ -2521,15 +2704,19 @@ private:
     // A new dict for n entries, a small one with its table in its own cell (HeapVec::start_inside)
     static DictObject<K, V>* made_for([[maybe_unused]] std::size_t n)
     {
-#if defined(SNAKEHEAD_ITEMS_INSIDE)
         using Table = detail::DictTable<K, V>;
-        using Entry = typename Table::Entry;
+        return n != 0 && n <= 15 ? made_with(Table::slots_for(n), Table::places_for(n)) : make<DictObject<K, V>>();
+    }
+    // ... with an index of so many slots and so many places for entries
+    static DictObject<K, V>* made_with([[maybe_unused]] std::size_t slots, [[maybe_unused]] std::size_t places)
+    {
+#if defined(SNAKEHEAD_ITEMS_INSIDE)
+        using Entry = typename detail::DictTable<K, V>::Entry;
         if constexpr (alignof(Entry) <= 8 && sizeof(DictObject<K, V>) % 8 == 0)
-            if (n != 0 && n <= 15) {
-                const std::size_t slots = Table::slots_for(n), places = Table::places_for(n);
-                if (const std::size_t more = slots * sizeof(std::int64_t) + places * sizeof(Entry); more <= 512) {
+            if (places != 0 && slots <= 32 && places <= 21) {
+                if (const std::size_t more = slots * sizeof(std::uint32_t) + places * sizeof(Entry); more <= 512) {
                     auto* const o = make_larger<DictObject<K, V>>(more);
-                    auto* const at = reinterpret_cast<std::int64_t*>(o + 1);
+                    auto* const at = reinterpret_cast<std::uint32_t*>(o + 1);
                     if (slots != 0)
                         o->table.index.start_inside(at, slots);
                     o->table.entries.start_inside(reinterpret_cast<Entry*>(at + slots), places);
