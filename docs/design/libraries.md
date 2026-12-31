@@ -123,7 +123,7 @@ for name in names:
 # snakehead.build
 build(register=["api"],            # 読み込まれる側に見せるモジュール
       load=["greet"],              # import を書いてあるが、本体は実行時に読む
-      load_native=True)            # 名前を決めずに読むものにもネイティブを許す
+      load_native=True)            # 名前を決めずに読むものにもネイティブを許す (CLI のオプションはない)
 ```
 
 - `load=` に書かないライブラリは、今と同じくプログラムに組み込む。ソースがなく `load=` もないときは、書き方を示すビルドエラー。実行に必要なファイルが黙って増えないようにするため。
@@ -146,8 +146,8 @@ Linux は CPython 3.13 と 3.14 で動かした。Windows と macOS は実機で
 
 **気を付けること**
 
-1. **`lib` で始まるモジュール** (Linux)。`libtool2.py` の隣に、モジュール `tool2` のネイティブ `libtool2.so` があると、CPython の `import libtool2` は `.so` を先に読んで失敗する (**確認**)。`build --lib` は、書き出す場所に `lib<名前>.py` か `lib<名前>/` があればエラーにする。`libtool2` 自身のネイティブは `liblibtool2.so` なので、自分とはぶつからない。
-2. **OS のライブラリと同じ名前。** モジュール `ssl` は `libssl.so`、`version` は `version.dll` になる。Windows は実行ファイルの隣の DLL を先に使うことがあるので、**実行ファイルの隣には置かず、専用のディレクトリに置いて、道を全部書いて開く**。
+1. **`lib` で始まるモジュール** (Linux)。`libtool2.py` の隣に、モジュール `tool2` のネイティブ `libtool2.so` があると、CPython の `import libtool2` は `.so` を先に読んで失敗する (**確認**)。`build --lib` は、書き出す場所に `lib<名前>.py` か `lib<名前>/` があればエラーにする。Snakehead のものでない `lib<名前>.so` があるときも、上書きせずエラーにする。`libtool2` 自身のネイティブは `liblibtool2.so` なので、自分とはぶつからない。
+2. **OS のライブラリと同じ名前。** モジュール `ssl` は `libssl.so`、`version` は `version.dll` になる。`build --lib` は**ソースの隣**に書き出し (`plugins/greet.py` → `plugins/libgreet.so`)、**開くときは道を全部書く**。Windows は実行ファイルの隣の DLL を先に使うことがあるので、実行ファイルの隣には置かないよう利用者に勧める (usage.md)。
 3. **普通の C ライブラリと見分けがつかない。** 開く前にファイルの中の鍵を読む今の仕組みで見分け、鍵がなければ「Snakehead のライブラリではない」と言う。
 
 `claude/05-load-native` の `.shso` はこの名前に変える。
@@ -159,7 +159,7 @@ Linux は CPython 3.13 と 3.14 で動かした。Windows と macOS は実機で
 3. 同じディレクトリの中では、使えるネイティブ、`.shbc` の順。
 4. 入れたパッケージ (10 節)。鍵の合うものを同じ順で探す。
 
-`load=` のライブラリは、実行ファイルの隣を先に探す。
+`load=` のライブラリは、`build` がそれを置いた専用のディレクトリ (実行ファイルのある所の下) を先に探す。
 
 ## 6. 型: `Any` にしない
 
