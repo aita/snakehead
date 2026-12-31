@@ -464,7 +464,7 @@ struct AllowMissing : Object {
 struct Environ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, str> _data{};
+    dict<str, str> _data = py::unfilled<dict<str, str>>();
 
     void init_();
 

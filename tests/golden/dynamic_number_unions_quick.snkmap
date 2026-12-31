@@ -11,7 +11,7 @@ file dynamic_number_unions_quick.cppm dynamic_number_unions_quick.py
 86 28 class Ball:
 103 42 class Wall:
 119 53 class Scene:
-147 94 print(attempt(lambda: Vec(0, 0).unit()), attempt(lambda: Vec(1e200, big).size()))
+148 94 print(attempt(lambda: Vec(0, 0).unit()), attempt(lambda: Vec(1e200, big).size()))
 file dynamic_number_unions_quick.impl.cpp dynamic_number_unions_quick.py
 35 8 def __init__(self, x, y):
 37 9 self.x = x

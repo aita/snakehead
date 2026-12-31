@@ -64,7 +64,7 @@ struct Leaf : Node {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L41: def __init__(self):

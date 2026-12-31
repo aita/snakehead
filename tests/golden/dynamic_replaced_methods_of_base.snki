@@ -42,4 +42,4 @@ def main() -> None: may raise MemoryError, IndexError, OverflowError, ValueError
 def Flat_places(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
 def $init() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 983b3a9f1ccec44f4a948da9b19cf9c6
+cpp-interface 846d552a25f0dbe8c01a55bcc4b23cdb

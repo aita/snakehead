@@ -26,4 +26,4 @@ class Segment: heap
 def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
 def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes sep, fold, recursive
 def $init() -> None: noalloc
-cpp-interface 51a9e5bb552c44c15ca3fe62dbfa3163
+cpp-interface 60855fb55621822e20394fcb203e6278

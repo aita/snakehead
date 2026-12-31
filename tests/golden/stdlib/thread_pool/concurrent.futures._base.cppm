@@ -113,7 +113,7 @@ struct Waiter_ : Object {
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Event> event{};
     py::member<::snk::threading::Lock> lock{};
-    list<Future<T>*> finished{};
+    list<Future<T>*> finished = snakehead::unfilled<snakehead::list<Future<T>*>>();
     Int awaited{};
     bool first{};
     bool stop_on_exception{};
@@ -156,10 +156,11 @@ struct Future : Object {
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Condition> _condition{};
     Int _state{};
-    list<T> _result{};
+    list<T> _result = snakehead::unfilled<snakehead::list<T>>();
     BaseException* _exception{};
-    list<Waiter_<T>*> _waiters{};
-    list<py::fn<Any(Future<T>*)>> _done_callbacks{};
+    list<Waiter_<T>*> _waiters = snakehead::unfilled<snakehead::list<Waiter_<T>*>>();
+    list<py::fn<Any(Future<T>*)>> _done_callbacks =
+            snakehead::unfilled<snakehead::list<snakehead::fn<snakehead::Any(Future<T>*)>>>();
 
     SNK_SMALL void init_();
 
@@ -226,8 +227,8 @@ template <class T>
 struct DoneAndNotDoneFutures : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Future<T>*> done{};
-    set<Future<T>*> not_done{};
+    set<Future<T>*> done = snakehead::unfilled<snakehead::set<Future<T>*>>();
+    set<Future<T>*> not_done = snakehead::unfilled<snakehead::set<Future<T>*>>();
 
     SNK_SMALL void init_(set<Future<T>*> done, set<Future<T>*> not_done);
 

@@ -80,7 +80,7 @@ struct Free : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     bytes data{};
-    list<Any> parts{};
+    list<Any> parts = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L18: def __init__(self, data):

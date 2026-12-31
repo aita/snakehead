@@ -34,7 +34,7 @@ struct N : Object {
     Int n{};
     std::int64_t hits{};
     str name{};
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L8: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);

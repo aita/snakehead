@@ -62,7 +62,7 @@ struct TeeData_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Iterator<T>* it{};
-    list<T> values{};
+    list<T> values = snakehead::unfilled<snakehead::list<T>>();
     bool done{};
     bool running{};
 

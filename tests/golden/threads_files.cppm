@@ -34,7 +34,7 @@ struct Reader : ::snk::threading::Thread {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int fd{};
-    list<str> lines{};
+    list<str> lines = py::unfilled<list<str>>();
     bytes whole{};
 
     // L22: def __init__(self, fd: int) -> None:

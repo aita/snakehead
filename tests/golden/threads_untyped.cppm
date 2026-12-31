@@ -30,7 +30,7 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any v{};
-    list<Any> items{};
+    list<Any> items = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L10: def __init__(self, v):

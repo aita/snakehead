@@ -536,7 +536,7 @@ struct LifoQueue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int maxsize{};
-    list<T> queue{};
+    list<T> queue = snakehead::unfilled<snakehead::list<T>>();
     py::member<::snk::threading::Lock> mutex{};
     py::member<::snk::threading::Condition> not_empty{};
     py::member<::snk::threading::Condition> not_full{};

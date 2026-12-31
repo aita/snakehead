@@ -73,7 +73,7 @@ struct Tray : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any span{};
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L21: def __init__(self, xs: list[int]) -> None:

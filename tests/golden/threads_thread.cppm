@@ -28,7 +28,7 @@ export namespace snk::threads_thread {
 struct Selfish : ::snk::threading::Thread {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> said{};
+    list<str> said = py::unfilled<list<str>>();
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

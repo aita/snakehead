@@ -91,10 +91,10 @@ struct lambda_closure_1 {
 struct MimeTypes : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, str> encodings_map{};
-    dict<str, str> suffix_map{};
-    list<dict<str, str>> types_map{};
-    list<dict<str, list<str>>> types_map_inv{};
+    dict<str, str> encodings_map = py::unfilled<dict<str, str>>();
+    dict<str, str> suffix_map = py::unfilled<dict<str, str>>();
+    list<dict<str, str>> types_map = py::unfilled<list<dict<str, str>>>();
+    list<dict<str, list<str>>> types_map_inv = py::unfilled<list<dict<str, list<str>>>>();
 
     void init_(Optional<list<str>> filenames = Optional<list<str>>{py::nothing},
             bool strict = true);

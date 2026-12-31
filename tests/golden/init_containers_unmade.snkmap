@@ -1,0 +1,58 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+32 19 def _collect() -> None: ...
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
+file init_containers_unmade.cppm init_containers_unmade.py
+30 3 class A:
+43 11 class B:
+57 15 class C(B):
+file init_containers_unmade.impl.cpp init_containers_unmade.py
+28 4 def __init__(self, n: int) -> None:
+32 5 if n < 0:
+34 6 raise ValueError("n")
+36 7 self.xs = [n] * 3
+37 8 self.d = {n: "a"}
+f 29 38 4 __init__
+41 12 def __init__(self, n: int) -> None:
+46 13 self.xs: list[int] = f(n)
+48 14 self.s: set[int] = {n}
+f 42 49 12 __init__
+52 16 def __init__(self, n: int) -> None:
+56 17 try:
+57 18 super().__init__(n)
+l 57 58
+59 20 print("caught")
+l 59 60
+61 21 self.ys = [n]
+f 53 62 16 __init__
+65 22 def show(self) -> None:
+69 23 try:
+71 24 print(self.ys, self.xs)
+l 70 75
+77 26 print(e)
+l 76 79
+f 66 80 22 show
+83 9 def f(n: int) -> list[int]:
+88 10 raise KeyError(n)
+f 84 89 9 f
+92 27 def make(n: int) -> None:
+97 28 try:
+98 29 A(n)
+l 98 99
+100 31 print("ValueError", e)
+l 100 101
+f 93 102 27 make
+105 32 def main() -> None:
+110 33 make(1)
+111 34 make(-1)
+112 35 gc.collect()
+114 36 C(2).show()
+f 106 116 32 main
+119 2 import gc
+123 37 main()
+f 120 124 1 <module>
+128 2 import gc

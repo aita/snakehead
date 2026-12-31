@@ -107,7 +107,7 @@ inline bool key_equal(Num* a, Num* b) { return py::py_eq(a, b); }
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Num*> xs{};
+    list<Num*> xs = py::unfilled<list<Num*>>();
 
     // L103: def __init__(self, xs: list[Num]) -> None:
     SNK_SMALL void init_(list<Num*> xs);

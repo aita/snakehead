@@ -28,7 +28,7 @@ struct C : Object {
     static const py::Descriptor descriptor;
     Int n{};
     py::member<C> next{};
-    list<str> tags{};
+    list<str> tags = py::unfilled<list<str>>();
 
     // L5: def __init__(self, n: int, next: "C | None" = None) -> None:
     SNK_SMALL void init_(Int n, C* next = nullptr);

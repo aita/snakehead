@@ -745,14 +745,15 @@ let asked_at (l : expr) own (cl : C.expr) (ci : C.expr) k =
 
 (* The temporary [t] that a test's operation gives its value: declared with none, which of a container is no
    object (snakehead::unfilled), as T{} makes a new one. *)
+let rec makes_container = function
+  | TList _ | TDict _ | TSet _ | TFrozenSet _ | TByteArray | TTupleOf _ | TVar _ -> true
+  | TTuple ts | TUnion ts -> List.exists makes_container ts
+  | TMaybe t | TOptional t -> makes_container t
+  | _ -> false
+let unfilled_value c = C.Eq (C.Call (C.Id ("snakehead::unfilled<" ^ c ^ ">"), []))
 let unfilled (ty : ty) t =
-  let rec makes = function
-    | TList _ | TDict _ | TSet _ | TFrozenSet _ | TByteArray | TTupleOf _ | TVar _ -> true
-    | TTuple ts | TUnion ts -> List.exists makes ts
-    | TMaybe t | TOptional t -> makes t
-    | _ -> false in
   let c = cty ty in
-  C.s (C.Decl (c, t, if makes ty then C.Eq (C.Call (C.Id ("snakehead::unfilled<" ^ c ^ ">"), []))
+  C.s (C.Decl (c, t, if makes_container ty then unfilled_value c
                      else if String.ends_with ~suffix:"*" c then C.Eq (C.Id "nullptr")
                      else C.Brace []))
 

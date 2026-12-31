@@ -64,7 +64,7 @@ struct Scanner : Object {
     bool strict{};
     std::int64_t size{};
     bool ascii{};
-    list<str> names{};
+    list<str> names = py::unfilled<list<str>>();
     std::int64_t found{};
     std::int64_t end{};
 

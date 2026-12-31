@@ -2714,6 +2714,12 @@ constexpr NativeEntry native_table[] = {
     {"list.reverse", NV(x) visit_list(a[0].p, [](auto l) { l.reverse(); }); *r = wi(0); NE},
     {"list.clear", NV(x) visit_list(a[0].p, [](auto l) { l.clear(); }); *r = wi(0); NE},
     {"list.repeat", NV(x) *r = wp(visit_list(a[0].p, [&](auto l) -> Object* { return (l * iv(a[1])).object(); })); NE},
+    {"list.fill", NV(x)   // [x] * n: x n times into the empty list just made (at once: one list, its items allocated once)
+        visit_list(a[0].p, [&](auto l) {
+            using T = std::remove_cvref_t<decltype(l.pop())>;
+            l.fill(iv(a[2]), from_w<T>(a[1]));
+        });
+        *r = wi(0); NE},
     {"list.irepeat", NV(x) visit_list(a[0].p, [&](auto l) { l *= iv(a[1]); }); *r = wi(0); NE},
     {"list.copy", NV(x) *r = wp(list_copy(a[0].p)); NE},
     {"list.sort_t", NV(x) sort_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), n > 2 && a[1].i != 0); *r = wi(0); NE},

@@ -36,7 +36,7 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     Int key{};
     py::member<Node> below{};
-    list<str> names{};
+    list<str> names = py::unfilled<list<str>>();
 
     // L11: def __init__(self, key: int, below: "Node | None") -> None:
     SNK_SMALL void init_(Int key, Node* below);
@@ -50,7 +50,7 @@ struct Account : Object {
     static const py::Descriptor descriptor;
     py::member<::snk::threading::RLock> lock{};
     Int total{};
-    dict<Int, Int> log{};
+    dict<Int, Int> log = py::unfilled<dict<Int, Int>>();
 
     // L18: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -69,7 +69,7 @@ struct Channel : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<::snk::threading::Condition> changed{};
-    list<Node*> items{};
+    list<Node*> items = py::unfilled<list<Node*>>();
     Int room{};
     bool closed{};
 

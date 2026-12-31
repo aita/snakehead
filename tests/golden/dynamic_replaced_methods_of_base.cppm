@@ -61,7 +61,7 @@ struct Flat : Object {
     static const py::Descriptor descriptor;
     Int width{};
     Int height{};
-    list<py::array<double>> data{};
+    list<py::array<double>> data = py::unfilled<list<py::array<double>>>();
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any w, Any h);

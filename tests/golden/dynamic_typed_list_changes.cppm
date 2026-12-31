@@ -31,9 +31,9 @@ export namespace snk::dynamic_typed_list_changes {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
-    list<double> fs{};
-    list<std::pair<Int, str>> ps{};
+    list<Int> xs = py::unfilled<list<Int>>();
+    list<double> fs = py::unfilled<list<double>>();
+    list<std::pair<Int, str>> ps = py::unfilled<list<std::pair<Int, str>>>();
     Any dyn_attrs_{};
 
     // L7: def __init__(self):

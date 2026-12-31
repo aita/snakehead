@@ -1397,7 +1397,7 @@ struct StringIO : TextIOBase {
     bool _translate{};
     str _end{};
     str _text{};
-    list<str> _parts{};
+    list<str> _parts = py::unfilled<list<str>>();
     Int _size{};
     Int _at{};
     Int _seen{};

@@ -51,9 +51,9 @@ struct Cell : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
-    dict<Int, Int> table{};
-    dict<Int, Cell*> cells{};
+    list<Int> xs = py::unfilled<list<Int>>();
+    dict<Int, Int> table = py::unfilled<dict<Int, Int>>();
+    dict<Int, Cell*> cells = py::unfilled<dict<Int, Cell*>>();
     bool stop{};
     std::int64_t count{};
     py::member<::snk::threading::Event> began{};

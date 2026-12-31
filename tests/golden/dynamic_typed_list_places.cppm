@@ -31,7 +31,7 @@ struct Canvas : Object {
     static const py::Descriptor descriptor;
     Int w{};
     Int h{};
-    list<Int> buf{};
+    list<Int> buf = py::unfilled<list<Int>>();
 
     // L7: def __init__(self, w=4, h=2):
     SNK_SMALL void init_(Int w = 4, Int h = 2);
@@ -52,8 +52,8 @@ struct Canvas : Object {
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> buf{};
-    list<double> fs{};
+    list<Int> buf = py::unfilled<list<Int>>();
+    list<double> fs = py::unfilled<list<double>>();
 
     // L31: def __init__(self):
     SNK_SMALL void init_();

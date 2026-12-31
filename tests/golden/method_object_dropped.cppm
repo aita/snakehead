@@ -43,7 +43,7 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     py::member<Holder> holder{};
     str name{};
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
 
     // L10: def __init__(self, holder: Holder, name: str) -> None:
     SNK_SMALL void init_(Holder* holder, str name);

@@ -27,7 +27,7 @@ export namespace snk::dynamic_itertools_given {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L6: def __init__(self, xs):

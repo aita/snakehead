@@ -40,7 +40,7 @@ struct V : Object {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<V*> items{};
+    list<V*> items = py::unfilled<list<V*>>();
 
     // L15: def __init__(self) -> None:
     SNK_SMALL void init_();

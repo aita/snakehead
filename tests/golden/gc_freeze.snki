@@ -15,4 +15,4 @@ def counter() -> Callable[[], Node]: may raise ValueError, RecursionError; may a
 def main() -> None: may raise RecursionError, KeyboardInterrupt, OverflowError, ValueError, RuntimeError, StopIteration, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, OverflowError, ValueError, RuntimeError, StopIteration, IndexError, KeyError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, OverflowError, ValueError, RuntimeError, StopIteration, IndexError, KeyError, UnicodeEncodeError; may allocate
-cpp-interface 38a8eb50f6e876ef52845d2729723ec4
+cpp-interface 28d3b74d1c28ff0526c98a5353b7ca3e

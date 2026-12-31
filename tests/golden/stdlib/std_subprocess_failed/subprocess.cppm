@@ -797,7 +797,7 @@ struct Pipes_ : Object {
     Int errread{};
     Int errwrite{};
     Int devnull{};
-    list<Int> pipes{};
+    list<Int> pipes = py::unfilled<list<Int>>();
 
     // L286: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -900,8 +900,8 @@ struct Popen : Object {
     bool _communication_started{};
     bytes _input{};
     Int _input_offset{};
-    list<bytes> _outs{};
-    list<bytes> _errs{};
+    list<bytes> _outs = snakehead::unfilled<snakehead::list<snakehead::bytes>>();
+    list<bytes> _errs = snakehead::unfilled<snakehead::list<snakehead::bytes>>();
 
     // L450: def __init__(self, args: _Command, encoding: str, errors: str) -> None:
     void init_(std::variant<list<str>, str> args, str encoding, str errors);

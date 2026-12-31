@@ -191,8 +191,8 @@ struct Element_ : Object {
     static const py::Descriptor descriptor;
     bytes raw{};
     str name{};
-    list<str> prefixes{};
-    list<Optional<str>> before{};
+    list<str> prefixes = py::unfilled<list<str>>();
+    list<Optional<str>> before = py::unfilled<list<Optional<str>>>();
 
     // L160: def __init__(self, raw: bytes, name: str, prefixes: list[str], before: list[str |
     //         None]) -> None:
@@ -230,7 +230,7 @@ struct XMLScanner : Object {
     str name{};
     str text{};
     Optional<str> public_{};
-    dict<str, Any> attrs{};
+    dict<str, Any> attrs = py::unfilled<dict<str, Any>>();
     bool lends{};
     Optional<str> _encoding{};
     str _codec{};
@@ -250,17 +250,17 @@ struct XMLScanner : Object {
     bool _doctype{};
     bool _subset{};
     bool _external{};
-    list<Element_*> _open{};
-    list<Source_*> _sources{};
+    list<Element_*> _open = py::unfilled<list<Element_*>>();
+    list<Source_*> _sources = py::unfilled<list<Source_*>>();
     Int _outer{};
     bool _cdata{};
-    list<std::tuple<Int, str, str>> _queue{};
+    list<std::tuple<Int, str, str>> _queue = py::unfilled<list<std::tuple<Int, str, str>>>();
     Int _queued{};
-    dict<str, Any> _start_attrs{};
-    dict<str, str> _bound{};
-    dict<bytes, str> _names{};
-    dict<str, Entity_*> _entities{};
-    dict<str, list<Attribute_*>> _attributes{};
+    dict<str, Any> _start_attrs = py::unfilled<dict<str, Any>>();
+    dict<str, str> _bound = py::unfilled<dict<str, str>>();
+    dict<bytes, str> _names = py::unfilled<dict<bytes, str>>();
+    dict<str, Entity_*> _entities = py::unfilled<dict<str, Entity_*>>();
+    dict<str, list<Attribute_*>> _attributes = py::unfilled<dict<str, list<Attribute_*>>>();
     bool _declaring{};
     Int _literal_at{};
     py::member<XMLError> _failed{};
