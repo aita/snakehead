@@ -497,7 +497,7 @@ The header form is the default ("The header form", above). Three changes came wi
 - **What the compiler made of the standard modules** (`library/<key>/<module>.unit`; every command but the REPL takes them): their trees
   and which of their bodies pass, so that a program that imports them neither parses nor rewrites them. Made at the first use of a module, by a process
   of its own, once for each compiler, `stdlib/` and set of the options that they go by. `snakehead library-units` makes all of them beside the compiler, in
-  `library-checked/`, for a package of Snakehead (half a minute on 4 cores; 19 MB, 9 MB compressed), or in DIR with `-o DIR`; that directory is only read, and is
+  `library-checked/`, for a package of Snakehead, which may have them in `lib/` beside `bin/` too (half a minute on 4 cores; 19 MB, 9 MB compressed), or in DIR with `-o DIR`; that directory is only read, and is
   looked into first. `SNAKEHEAD_LIBRARY_STORE=0`: without them.
 - **Standard modules' objects in the shared cache** (`Build.std_cache_root`; the header form): `std/<module>-<key>/` holds a module's C++, the headers it includes and its object, which
   is compiled from there, so that its debug information does not name one program's build directory. The

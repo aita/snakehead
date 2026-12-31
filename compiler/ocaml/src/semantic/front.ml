@@ -770,6 +770,10 @@ let unordered_last : (string * string list) list ref = ref []   (* what Dynamic.
 let recorded : (string, stored list) Hashtbl.t = Hashtbl.create 16
 let recorded_bodies : (string * bool list, Unchanged.stored) Hashtbl.t = Hashtbl.create 16
 
+(* (SNAKEHEAD_LIBRARY_STORE=verify) the modules compared in this process: the passes after a load add to the tables of a module too, so
+   that at the next load of the program these may have more than its loading told *)
+let compared : (string, unit) Hashtbl.t = Hashtbl.create 16
+
 let file_of (u : unit_) : (stored, Unchanged.stored) Library_store.file option =
   Library_store.find ~parts:(fun s -> [ Obj.repr s.unit_.key; Obj.repr s.said ]) ~pyname:u.pyname ~cname:u.cname ~source_path:u.path
 
@@ -1021,8 +1025,12 @@ and compare_stored (u : unit_) =
   | Some k, Some f when Hashtbl.mem version_of u.pyname ->
     (match List.find_opt (fun s -> s.unit_.key = k.key) f.variants with
      | Some s when List.for_all (fun (n, d) -> Option.bind (Hashtbl.find_opt version_of n) (Hashtbl.find_opt stamp_of) = Some d) s.on ->
-       let entries (t : Library_store.told) = (List.map (List.sort compare) t.entries, t.unordered, t.walrus) in
-       let same = List.map fst k.kdeps = List.map fst s.on && compare (as_text k) (as_text s.unit_) = 0 && compare (entries (said_of u k)) (entries s.said) = 0 in
+       let now : Library_store.told = said_of u k and first = not (Hashtbl.mem compared u.path) in
+       Hashtbl.replace compared u.path ();
+       let told = now.unordered = s.said.unordered && now.walrus = s.said.walrus
+                  && List.for_all2 (fun now kept -> List.for_all (fun e -> List.exists (fun x -> compare x e = 0) now) kept
+                                                    && (not first || List.compare_lengths now kept = 0)) now.entries s.said.entries in
+       let same = List.map fst k.kdeps = List.map fst s.on && compare (as_text k) (as_text s.unit_) = 0 && told in
        if same then begin
          let version = version_for s.stamp in
          Hashtbl.replace version_of u.pyname version; Hashtbl.replace kept_units u.path { k with version }

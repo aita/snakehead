@@ -1,13 +1,21 @@
 (* SPDX-License-Identifier: MIT *)
 (* The files of the standard modules (Semantic.Library_store): where they are, and how one that is missing is made.
 
-   They are looked for beside the compiler, in library-checked/, as a package of Snakehead brings them, then in the user's cache, where one
+   They are looked for by the compiler, as a package of Snakehead brings them: in library-checked/ beside it, or in lib/ beside the directory that it is
+   in (bin/snakehead, lib/library-checked/), whether it was started by its own name or by a link to it; then in the user's cache, where one
    that is missing is made at its first use, by a process of its own: `snakehead library-unit OPTIONS DIR NAME` writes the files
    of the module and of those that it imports. `snakehead library-units [-o DIR]` makes all of them. *)
 
 module Store = Semantic.Library_store
 
-let beside = Filename.concat (Filename.dirname Sys.executable_name) "library-checked"
+let name = "library-checked"
+let beside = Filename.concat (Filename.dirname Sys.executable_name) name
+let shipped () =
+  let exe = Sys.executable_name in
+  let real = try Unix.realpath exe with Unix.Unix_error _ | Invalid_argument _ -> exe in
+  List.filter Sys.file_exists (List.concat_map (fun e ->
+      let d = Filename.dirname e in
+      [ Filename.concat d name; Filename.concat (Filename.concat (Filename.dirname d) "lib") name ]) (List.sort_uniq compare [ exe; real ]))
 
 (* The files of the module [name] and of those it imports, into [root] *)
 let write (o : Store.options) root name =
@@ -39,9 +47,8 @@ let used root dir =
 (* Where the compiler looks, and makes what is missing. Without a cache (SNAKEHEAD_NO_CACHE) only what is beside it is read. *)
 let use ~compiler =
   Store.compiler := compiler;
-  let shipped = if Sys.file_exists beside then [ beside ] else [] in
   let own = Option.map (fun r -> Filename.concat r "library") (Cache.root ()) in
-  Store.roots := shipped @ Option.to_list own;
+  Store.roots := shipped () @ Option.to_list own;
   Option.iter (fun root -> Store.used := used root) own;
   Store.make := (fun o name -> match own with
       | None -> false

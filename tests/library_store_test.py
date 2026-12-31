@@ -59,6 +59,10 @@ def names_of_fields() -> dict[int, str]:
 def state(jobs: int, shown: shard.Shard, tmp: Path) -> list[str]:
     subprocess.run(["dune", "build", "./" + STATE.relative_to(ROOT / "_build" / "default").as_posix()], cwd=ROOT, check=True)
     where = names_of_fields()
+    # (the files are made from a copy of stdlib/, as those of a package are: no path of that place may be left in what a program here has)
+    elsewhere = tmp / "made_from" / "stdlib"
+    shutil.copytree(STDLIB, elsewhere, ignore=shutil.ignore_patterns("__pycache__"))
+    away = {**os.environ, "SNAKEHEAD_STDLIB": str(elsewhere)}
 
     def one(item: tuple[str, str]) -> str:
         name, marker = item
@@ -67,7 +71,9 @@ def state(jobs: int, shown: shard.Shard, tmp: Path) -> list[str]:
         store.mkdir(parents=True)
         program = tmp / "state" / f"use_{key}.py"
         program.write_text(f"{marker}import {name}\n", encoding="utf-8")
-        subprocess.run([str(STATE), "--make", str(store), name], capture_output=True, cwd=ROOT, timeout=TIMEOUT, check=True)
+        subprocess.run([str(STATE), "--make", str(store), name], capture_output=True, cwd=ROOT, env=away, timeout=TIMEOUT, check=True)
+        if not list(store.rglob("*.unit")):
+            return f"import {name}: no file was made"
         alone, stored = (subprocess.run([str(STATE), str(program), *extra], capture_output=True, text=True, cwd=ROOT, timeout=TIMEOUT, check=True).stdout
                          for extra in ([], ["--store", str(store)]))
         if len(alone.splitlines()) < 1000:
@@ -148,6 +154,17 @@ def files(snakehead: Path, tmp: Path) -> list[str]:
     checked = [run(package / snakehead.name, cmd, mode, tmp / "unused", SNAKEHEAD_CHECK_STATS="1", **env)[1] for mode in ("", "0")]
     if checked[0] == checked[1]:
         wrong.append("files: beside the compiler: not read")
+    # ... in lib/ beside bin/, started by a link that is elsewhere
+    (package / "bin").mkdir()
+    (package / snakehead.name).rename(package / "bin" / snakehead.name)
+    (package / "lib").mkdir()
+    (package / "library-checked").rename(package / "lib" / "library-checked")
+    link = tmp / "links" / "snakehead"
+    link.parent.mkdir()
+    link.symlink_to(package / "bin" / snakehead.name)
+    for exe in (package / "bin" / snakehead.name, link):
+        if run(exe, cmd, "", tmp / "unused", SNAKEHEAD_CHECK_STATS="1", **env)[1] != checked[0]:
+            wrong.append(f"files: in lib/, started as {exe.relative_to(tmp)}: not read")
 
     # stdlib/ in another place, as a package has it: the files made here serve there; one source changed there: made again, with those that import it
     elsewhere = tmp / "moved" / "stdlib"
