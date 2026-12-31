@@ -25,6 +25,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "bench"))
+import originals  # noqa: E402
 FIGURES = HERE / "figures.json"
 KINDS = ("off", "logger_off", "name_off", "json3", "json6", "text3", "program", "bind")
 FEW, MANY = 1000, 11000
@@ -51,6 +53,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--update", action="store_true")
     a = ap.parse_args()
+    originals.check("bench/log/")
     out = ROOT / "build" / "bench-log"
     built = subprocess.run([str(a.snakehead), "build", str(HERE / "calls.py"), "--release", "--build-dir", str(out)], capture_output=True, text=True, cwd=ROOT)
     if built.returncode != 0:

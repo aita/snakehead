@@ -1,69 +1,85 @@
 # SPDX-License-Identifier: MIT
-"""The programs of are-we-fast-yet with type hints, as edits of the suite's files (typed.json).
+"""The programs of are-we-fast-yet with type hints: the suite's files with the hints of hints.json, and nothing else changed.
 
-An edit is [start, end, text]: the characters start to end of the file become the text. So the files
-themselves are not here. An edited file keeps the licence of the file it was made from.
+The files themselves are not here; one with hints keeps the licence of the file it was made from. hints.json says, for each
+program and file, where a hint goes. No other edit can be written in it:
 
-    python bench/awfy/typed.py show DIR    write the typed programs into DIR, one directory each
-    python bench/awfy/typed.py make DIR    typed.json from the programs in DIR
+    "imports": "Callable, cast"          from typing import ..., the first statement after the comments and docstring
+    "Vector": "T"                        class Vector[T]:
+    "_tree_minimum[]": "K, V"            def _tree_minimum[K, V](...)
+    "Vector.at": "T | None"              the result
+    "Vector.at(idx)": "int"              a parameter
+    "Vector.__init__ self._storage": "list[T | None] | None"    the first assignment to it in that function ("" is the module)
+
+    python bench/awfy/typed.py DIR       write the programs with hints into DIR, one directory each
 """
 from __future__ import annotations
 
-import difflib
+import ast
 import json
-import re
 import sys
 from pathlib import Path
 
-EDITS = Path(__file__).with_suffix(".json")
+HINTS = Path(__file__).with_name("hints.json")
 
 
-def programs() -> dict[str, dict[str, list[tuple[int, int, str]]]]:
-    found: dict[str, dict[str, list[tuple[int, int, str]]]] = json.loads(EDITS.read_text(encoding="utf-8"))
+def programs() -> dict[str, dict[str, dict[str, str]]]:
+    found: dict[str, dict[str, dict[str, str]]] = json.loads(HINTS.read_text(encoding="utf-8"))
     return found
 
 
-def write(name: str, suite: Path, to: Path) -> None:
-    """The typed files of a program, from the suite's Python directory."""
-    edits = programs()[name]
-    for path in suite.rglob("*.py"):
-        text = path.read_text(encoding="utf-8")
-        for start, end, new in reversed(edits.get(path.relative_to(suite).as_posix(), [])):
-            text = text[:start] + new + text[end:]
-        copy = to / path.relative_to(suite)
-        copy.parent.mkdir(parents=True, exist_ok=True)
-        copy.write_text(text, encoding="utf-8")
+def hinted(text: str, hints: dict[str, str]) -> str:
+    """The text with the hints, each written where its name says."""
+    lines = text.split("\n")
+    at: dict[str, tuple[int, int, str]] = {}   # name of a place: the end of what the hint follows, and what stands before the hint
 
+    def walk(node: ast.AST, scope: str) -> None:
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.ClassDef):
+                name = f"{scope}.{child.name}".lstrip(".")
+                at[name] = (child.lineno - 1, child.col_offset + len("class ") + len(child.name), "[")
+                walk(child, name)
+            elif isinstance(child, ast.FunctionDef):
+                name = f"{scope}.{child.name}".lstrip(".")
+                at[f"{name}[]"] = (child.lineno - 1, child.col_offset + len("def ") + len(child.name), "[")
+                for a in (*child.args.args, *child.args.kwonlyargs):
+                    at[f"{name}({a.arg})"] = ((a.end_lineno or 0) - 1, a.end_col_offset or 0, ": ")
+                # (the parenthesis that ends the parameters is the last before the body, and nothing but a colon follows it)
+                row = child.body[0].lineno - 2
+                while not lines[row].rstrip().endswith("):"):
+                    row -= 1
+                at[name] = (row, lines[row].rindex("):") + 1, " -> ")
+                walk(child, name)
+            else:
+                if isinstance(child, ast.Assign) and len(child.targets) == 1 and isinstance(child.targets[0], (ast.Name, ast.Attribute)):
+                    target = child.targets[0]
+                    at.setdefault(f"{scope} {ast.unparse(target)}", ((target.end_lineno or 0) - 1, target.end_col_offset or 0, ": "))
+                walk(child, scope)
 
-def edits_of(old: str, new: str) -> list[tuple[int, int, str]]:
-    a, b = re.findall(r"\w+|\s+|.", old), re.findall(r"\w+|\s+|.", new)
-    at = [0]
-    for word in a:
-        at.append(at[-1] + len(word))
-    return [(at[i], at[j], "".join(b[k:m])) for op, i, j, k, m in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if op != "equal"]
+    tree = ast.parse(text)
+    walk(tree, "")
+    edits = []
+    for name, hint in hints.items():
+        if name == "imports":
+            first = next(s for s in tree.body if not (isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant)))
+            edits.append((first.lineno - 1, 0, f"from __future__ import annotations\n\nfrom typing import {hint}\n\n" if hint else "from __future__ import annotations\n\n"))
+        elif name not in at:
+            raise SystemExit(f"hints.json: there is no {name!r}")
+        else:
+            row, column, before = at[name]
+            edits.append((row, column, f"{before}{hint}" + ("]" if before == "[" else "")))
+    for row, column, new in sorted(edits, reverse=True):
+        lines[row] = lines[row][:column] + new + lines[row][column:]
+    return "\n".join(lines)
 
 
 def main() -> int:
     import measure
-    if len(sys.argv) != 3 or sys.argv[1] not in ("show", "make"):
+    if len(sys.argv) != 2:
         sys.exit(__doc__)
-    suite, where = measure.python_files(), Path(sys.argv[2])
-    if sys.argv[1] == "show":
-        for name in programs():
-            write(name, suite, where / name)
-        return 0
-    made: dict[str, dict[str, list[tuple[int, int, str]]]] = {}
-    for name in measure.PROGRAMS:
-        if (where / name).is_dir():
-            made[name] = {}
-            for path in sorted((where / name).rglob("*.py")):
-                file = path.relative_to(where / name).as_posix()
-                edits = edits_of((suite / file).read_text(encoding="utf-8"), path.read_text(encoding="utf-8"))
-                if edits:
-                    made[name][file] = edits
-    lines = [f' {json.dumps(n)}: {{\n' + ",\n".join(f"  {json.dumps(f)}: [\n   " + ",\n   ".join(json.dumps(e) for e in edits) + "]" for f, edits in files.items()) + "}"
-             for n, files in made.items()]
-    EDITS.write_text("{\n" + ",\n".join(lines) + "\n}\n", encoding="utf-8")
+    suite = measure.Suite({})
+    for name in programs():
+        suite.copy(name, True, Path(sys.argv[1]) / name)
     return 0
 
 
