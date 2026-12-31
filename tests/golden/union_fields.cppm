@@ -106,7 +106,7 @@ struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int line{};
-    list<std::variant<A*, Plain*>> kids{};
+    list<std::variant<A*, Plain*>> kids = py::unfilled<list<std::variant<A*, Plain*>>>();
 
     // L35: def __init__(self, line: int) -> None:
     SNK_SMALL void init_(Int line);

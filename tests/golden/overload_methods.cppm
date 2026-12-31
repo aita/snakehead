@@ -95,7 +95,7 @@ template <class T>
 struct Shelf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items{};
+    list<T> items = snakehead::unfilled<snakehead::list<T>>();
 
     // L64: def __init__(self, items: list[T]) -> None:
     SNK_SMALL void init_(list<T> items);

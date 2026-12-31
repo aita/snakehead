@@ -13,4 +13,4 @@ def read(b: Box, bad: list[str]) -> None: may raise TypeError, AttributeError, I
 def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError, ValueError, OverflowError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, IndexError, TypeError, AttributeError, ValueError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface 403ecb6b9f42eba6273c6c9880790b92
+cpp-interface 89e71fb821ec6710f897bb71343e8fa7

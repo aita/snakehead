@@ -30,7 +30,7 @@ export namespace snk::heap_figures_threads {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L13: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);

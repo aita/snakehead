@@ -29,8 +29,8 @@ export namespace snk::dynamic_any_items {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> items{};
-    dict<str, Any> named{};
+    list<Any> items = py::unfilled<list<Any>>();
+    dict<str, Any> named = py::unfilled<dict<str, Any>>();
     Any dyn_attrs_{};
 
     // L8: def __init__(self) -> None:

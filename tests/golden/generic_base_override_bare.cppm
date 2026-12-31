@@ -32,7 +32,7 @@ template <class T>
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> xs{};
+    list<T> xs = snakehead::unfilled<snakehead::list<T>>();
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();

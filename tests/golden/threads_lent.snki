@@ -17,4 +17,4 @@ def work(me: int) -> None: may raise ValueError, OverflowError, KeyboardInterrup
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, ValueError, OverflowError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, IndexError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise ValueError, MemoryError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, IndexError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, MemoryError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, TypeError, KeyError, threading.BrokenBarrierError, BaseException, IndexError, UnicodeEncodeError; may allocate
-cpp-interface 8a206edd3e99d548d9cb89c2351d92e1
+cpp-interface 80e40f5a9af78ac5975cfbecaa66ad61

@@ -48,7 +48,7 @@ struct Node : Object {
     Int n{};
     py::member<Point> at{};
     py::member<Node> next{};
-    list<str> names{};
+    list<str> names = py::unfilled<list<str>>();
 
     // L14: def __init__(self, n: int, at: Point) -> None:
     SNK_SMALL void init_(Int n, Point* at);
@@ -60,9 +60,9 @@ struct Node : Object {
 struct Data : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Node*> nodes{};
-    list<Node*> maybe{};
-    list<list<Node*>> groups{};
+    list<Node*> nodes = py::unfilled<list<Node*>>();
+    list<Node*> maybe = py::unfilled<list<Node*>>();
+    list<list<Node*>> groups = py::unfilled<list<list<Node*>>>();
     Int round{};
 
     // L22: def __init__(self) -> None:

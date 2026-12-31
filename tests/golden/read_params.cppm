@@ -29,7 +29,7 @@ inline constexpr const char* snk_file_ = "read_params.py";
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
 
     // L76: def __init__(self) -> None:
     SNK_SMALL void init_();

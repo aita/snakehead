@@ -46,7 +46,7 @@ struct N : Object {
 struct Loud : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
 
     // (object.__format__: str(self), for an empty spec)
     str format_(str);

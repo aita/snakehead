@@ -9,7 +9,7 @@ from vm.inline import Inliner, Raw
 from vm.vm_natives import OP_CODES
 
 IMAGE_MAGIC = 0x43424853
-IMAGE_VERSION = 34
+IMAGE_VERSION = 35
 
 
 class Unsupported(Exception):
@@ -222,15 +222,14 @@ class Image:
         self.funcs.append((head, regs_at, f))
 
     def inline_small(self) -> list[Raw]:
-        """The functions, small ones in the place of their calls (inline.py); as they are in a program that loads modules
+        """The functions, small ones in the place of their calls (inline.py), but in a program that loads modules
         while it runs."""
         funcs = [f for _, _, f in self.funcs]
         natives = list(self.natives.index)
-        if any(n.startswith("import.") for n in natives):
-            return funcs
+        loads = any(n.startswith("import.") for n in natives)
         plain = {self.types[key] for key in ["i", "f", "b", "s"] if key in self.types}
         calls = {OP_CODES["call"], OP_CODES["callmethod"]}
-        return Inliner(list(self.funcrefs.index), natives, plain, calls).run(funcs)
+        return Inliner(list(self.funcrefs.index), natives, plain, calls).run(funcs, not loads)
 
     def write(self, entry: str) -> bytearray:
         funcs = self.inline_small()

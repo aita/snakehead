@@ -38,7 +38,7 @@ export namespace snk::forest {
 struct Payload : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> values{};
+    list<Int> values = py::unfilled<list<Int>>();
     str label{};
 
     // L18: def __init__(self, seed: int) -> None:
@@ -52,7 +52,7 @@ struct Item : tree::TreeNode {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<str> tags{};
+    list<str> tags = py::unfilled<list<str>>();
     py::member<Payload> payload{};
     using snk_host_ = tree::TreeNode;
 

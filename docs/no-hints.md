@@ -131,9 +131,10 @@ of them. Only a name for which no type is found becomes an `Any`, whose type is 
 
 <!-- from: examples/dynamic.inferred.txt -->
 ```
-dynamic.py:4: def describe(value: int | str) -> str
+dynamic.py:4: def describe(value: int) -> str
+dynamic.py:4: def describe(value: str) -> str
 dynamic.py:8: setting: int | str
-dynamic.py: 3 names without hints: 0 are Any (parameters 0 of 1, results 0 of 1, module variables 0 of 1), 0 hold Any items
+dynamic.py: 1 names without hints: 0 are Any (module variables 0 of 1), 0 hold Any items
 dynamic.py: ok
 ```
 

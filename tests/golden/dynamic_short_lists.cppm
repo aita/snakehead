@@ -99,7 +99,7 @@ struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    list<std::variant<B*, Int>> l{};
+    list<std::variant<B*, Int>> l = py::unfilled<list<std::variant<B*, Int>>>();
     Any dyn_attrs_{};
 
     // L101: def __init__(self, v, l):
@@ -127,7 +127,7 @@ struct R : Object {
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<std::variant<H*, Int>> l{};
+    list<std::variant<H*, Int>> l = py::unfilled<list<std::variant<H*, Int>>>();
     Any dyn_attrs_{};
 
     // L137: def __init__(self, l):

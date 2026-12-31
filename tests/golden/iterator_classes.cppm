@@ -92,7 +92,7 @@ struct Doubled : Count {
 struct Lines : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> rest{};
+    list<str> rest = py::unfilled<list<str>>();
 
     SNK_SMALL void init_(str text);
 

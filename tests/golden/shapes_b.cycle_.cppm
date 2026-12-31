@@ -62,13 +62,7 @@ SNK_SMALL str describe(Shape* s);
 
 // L29: def total_area() -> int:
 Int total_area();
-
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
-{
-    py::trace(tracer, registry);
-    py::trace(tracer, count);
-}
+inline void snk_h_trace(py::Tracer& snk_h_tracer, void*) noexcept;
 
 // shapes_a.py's top, which the initialisation runs.
 void snk_h_top();
@@ -107,3 +101,14 @@ void snk_h_top();
 void snk_h_init();
 
 }  // namespace snk::shapes_b
+
+export namespace snk::shapes_a {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, registry);
+    py::trace(tracer, count);
+}
+
+}  // namespace snk::shapes_a

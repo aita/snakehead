@@ -86,8 +86,7 @@ import snakehead;
 #include "border.hpp"
 #include "border_objects.hpp"
 #endif
-#if SNAKEHEAD_VM_LOADING
-#if defined(_WIN32)
+#if defined(_WIN32) && (SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_THREADS)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -97,6 +96,9 @@ import snakehead;
 #include <windows.h>
 // (excpt.h, through it, defines exception_code as _exception_code: the runtime's keeps its name)
 #undef exception_code
+#endif
+#if SNAKEHEAD_VM_LOADING
+#if defined(_WIN32)
 #define SNAKEHEAD_VM_BACKSLASH true
 #else
 #include <fcntl.h>
@@ -802,6 +804,20 @@ void update_strs(Object* o, Object* other)
         dict<AnyKey, Word>::of_object(static_cast<VDictA*>(o)).update(dict<AnyKey, Word>::of_object(static_cast<VDictA*>(other)));
     else
         with_strs(o, [&](auto d) { each_strs(other, [&](const str& k, Word v) { d.set(k, v); }); });
+}
+// APPEND and SHARE: the str local's word and its room (snakehead::own)
+inline Word str_append(Word s, Word piece, Word& room)
+{
+    std::uint64_t held = room.u;
+    const Word r = of_str(snakehead::own::append(as_str(s), held, as_str(piece)));
+    room.u = held;
+    return r;
+}
+inline void str_share(Word s, Word& room)
+{
+    std::uint64_t held = room.u;
+    snakehead::own::share(as_str(s), held);
+    room.u = held;
 }
 inline std::string as_str_text(Word w) { return w.p == nullptr ? std::string("None") : as_str(w).text(); }
 
@@ -2281,6 +2297,15 @@ snakehead::Any tuple_any_of(Word w)
 void set_exception_args_from(Word* a, std::uint32_t n)
 {
     Object* args = nullptr;
+    if (n == 2) {
+        const snakehead::Any one = argument_over(a[1]);
+        auto* const e = static_cast<BaseException*>(a[0].p);
+        if (snakehead::detail::set_lone_argument(e, one))
+            return;
+        tuple_of<snakehead::Any> t;
+        t.append(one);
+        return e->set_args(t.object());
+    }
     if (n > 1) {
         tuple_of<snakehead::Any> t;
         for (std::uint32_t i = 1; i < n; i++)
@@ -2301,7 +2326,7 @@ void set_exception_args_from(Word* a, std::uint32_t n)
             }
         }
     }
-    static_cast<BaseException*>(a[0].p)->args_ = shaded(args);
+    static_cast<BaseException*>(a[0].p)->set_args(args);
 }
 
 // e.errno, e.strerror, e.filename and e.filename2 of an OSError; the typed ones raise as compiled
@@ -2851,6 +2876,12 @@ constexpr NativeEntry native_table[] = {
     {"list.reverse", NV(x) visit_list(a[0].p, [](auto l) { l.reverse(); }); *r = wi(0); NE},
     {"list.clear", NV(x) visit_list(a[0].p, [](auto l) { l.clear(); }); *r = wi(0); NE},
     {"list.repeat", NV(x) *r = wp(visit_list(a[0].p, [&](auto l) -> Object* { return (l * iv(a[1])).object(); })); NE},
+    {"list.fill", NV(x)   // [x] * n: x n times into the empty list just made (at once: one list, its items allocated once)
+        visit_list(a[0].p, [&](auto l) {
+            using T = std::remove_cvref_t<decltype(l.pop())>;
+            l.fill(iv(a[2]), from_w<T>(a[1]));
+        });
+        *r = wi(0); NE},
     {"list.irepeat", NV(x) visit_list(a[0].p, [&](auto l) { l *= iv(a[1]); }); *r = wi(0); NE},
     {"list.copy", NV(x) *r = wp(list_copy(a[0].p)); NE},
     {"list.sort_t", NV(x) sort_t(a[0].p, static_cast<std::uint32_t>(iv(a[n - 1]).value()), n > 2 && a[1].i != 0); *r = wi(0); NE},
@@ -3281,6 +3312,7 @@ constexpr NativeEntry native_table[] = {
     {"str.digits_at", NV(x) *r = wI(snakehead::digits_at(as_str(a[0]), iv(a[1]), iv(a[2]))); NE},
     {"str.posix_normpath", NV(x) *r = of_str(snakehead::posix_normpath(as_str(a[0]))); NE},
     {"bytes.give_back", NV(x) *r = wp(nullptr); NE},   // (left to the collector)
+    {"bytes.put", NV(x) snakehead::put_bytes(ba(a[0]), as_bytes(a[1]), iv(a[2]), iv(a[3])); *r = wp(nullptr); NE},
     {"bytes.of_ascii", NV(x) *r = wp(nullptr); NE},   // (none: the caller encodes it)
     {"bytes.unset", NV(x) *r = wbytes(snakehead::unset_bytes(iv(a[0]))); NE},
     {"str.isalnum", NV(x) *r = wi(as_str(a[0]).isalnum_()); NE},
@@ -3891,7 +3923,7 @@ bool is_own_object(const Object* o)
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
-    if (e->args_ == nullptr)
+    if (e->args() == nullptr)
         return false;
     if (const unsigned there = as_repr || !is_instance(e, &OSError::descriptor) ? 0 : snakehead::os_error_there(e); (there & 4) != 0 || (there & 3) == 3) {   // OSError.__str__: its file names are not in its args
         const snakehead::Any win = os_error_attribute(e, 4), file = os_error_attribute(e, 2), file2 = os_error_attribute(e, 3);
@@ -3903,7 +3935,7 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
             *out += " -> " + any_text(from_any(file2), false);
         return true;
     }
-    const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
+    const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args())->items;
     bool own = false;
     for (const snakehead::Any& a : items)
 #if SNAKEHEAD_VM_BORDER
@@ -3916,7 +3948,7 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
         return false;
     const std::size_t n = items.size();
     std::string s;
-    snakehead::repr_guard guard(e->args_);
+    snakehead::repr_guard guard(e->args());
     if (n > 1 && guard.running())
         s = as_repr ? "..." : "(...)";
     else if (n == 1 && !as_repr)
@@ -3925,7 +3957,7 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
         for (std::size_t i = 0; i < n; i++) {
             if (i > 0)
                 s += ", ";
-            s += any_text(from_any(static_cast<ListObject<snakehead::Any>*>(e->args_)->items[i]), false);
+            s += any_text(from_any(static_cast<ListObject<snakehead::Any>*>(e->args())->items[i]), false);
         }
         if (!as_repr)
             s = "(" + s + ")";
@@ -6194,7 +6226,7 @@ RegKind result_kind(Op op) noexcept
     case PARSEF: case ABSF:
         return RK_FLOAT;
     case NEW: case NEWLIST: case LSLICE: case NEWDICT: case DKEYS: case DVALUES: case DITEMS: case NEWTUP:
-    case SGET: case CONCAT: case STRMUL: case SLICE: case JOIN: case TOSTR: case REPR: case FIXED: case NEWEXC:
+    case SGET: case CONCAT: case APPEND: case STRMUL: case SLICE: case JOIN: case TOSTR: case REPR: case FIXED: case NEWEXC:
     case EXCSTR: case FUNC: case BIND: case BINDV:
         return RK_REF;
     case BOX:
@@ -8410,7 +8442,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     if (boxed.u != 0) {   // (an Optional's None: no value)
                         tuple_of<snakehead::Any> args;
                         args.append(argument_over(boxed));
-                        stop_exc->args_ = shaded(static_cast<Object*>(args.object()));
+                        stop_exc->set_args(static_cast<Object*>(args.object()));
                     }
                 }
                 snakehead::raise(stop_exc);
@@ -8757,6 +8789,8 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             VM_NEXT;
         }
         VM_CASE(CONCAT) R[a] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); VM_NEXT;
+        VM_CASE(APPEND) { const Word v_ = str_append(R[a], R[opB(ins)], R[opC(ins)]); R[a] = v_; } VM_NEXT;
+        VM_CASE(SHARE) str_share(R[a], R[opB(ins)]); VM_NEXT;
         VM_CASE(STRMUL) { const Word v_ = of_str(as_str(R[opB(ins)]) * iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(SLICE) R[a] = of_str(as_str(R[opB(ins)]).slice(iv(R[opC(ins)]), iv(R[opC(ins) + 1]))); VM_NEXT;
         VM_CASE(SIN) R[a] = wi(as_str(R[opC(ins)]).contains(as_str(R[opB(ins)]))); VM_NEXT;
@@ -9051,8 +9085,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 }
 
 // The traceback's entries of an instruction: of the functions taken in, the innermost first, then of its own
-void entries_at(const Func& f, std::uint32_t pc)
+// (when something looks at the traceback)
+void entries_of(BaseException* e, const snakehead::Function* tb, std::int32_t place)
 {
+    const auto& f = *reinterpret_cast<const Func*>(reinterpret_cast<const char*>(tb) - offsetof(Func, tb));
+    const auto pc = static_cast<std::uint32_t>(place);
     std::uint32_t line = f.line_at(pc);
     for (std::uint32_t before = f.lines.n; (line & Func::taken_in) != 0;) {
         const std::uint32_t k = line & ~Func::taken_in;
@@ -9060,13 +9097,15 @@ void entries_at(const Func& f, std::uint32_t pc)
             return;
         const Func* const in = f.image->funcrefs[f.lines.p[k].pc & ~Func::taken_in];
         if (in != nullptr && !in->file.empty())
-            snakehead::tb_here(&in->tb, static_cast<std::int32_t>(f.lines.p[k].line));
+            snakehead::detail::add_trace(e, &in->tb, static_cast<std::int32_t>(f.lines.p[k].line));
         before = k;
         line = f.lines.p[k + 1].line;
     }
     if (!f.file.empty())
-        snakehead::tb_here(&f.tb, static_cast<std::int32_t>(line));
+        snakehead::detail::add_trace(e, &f.tb, static_cast<std::int32_t>(line));
 }
+
+void entries_at(const Func& f, std::uint32_t pc) { snakehead::detail::tb_later(&f.tb, static_cast<std::int32_t>(pc), &entries_of); }
 
 // The innermost handler for the pending exception in the frames above `stop`: the frames it
 // leaves get their traceback entries and are dropped. True: the top frame resumes there (the

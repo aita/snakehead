@@ -13,6 +13,7 @@ from vm.vm_ops import (
     ADDF,
     ADDI,
     ANYIS,
+    APPEND,
     BAND,
     BIND,
     BINDV,
@@ -153,6 +154,7 @@ from vm.vm_ops import (
     SETFS,
     SETG,
     SGET,
+    SHARE,
     SHL,
     SHR,
     SIN,
@@ -266,6 +268,9 @@ PURE = {MOV, LOADK, LOADI, LOADNIL, LOADB, GETG, NEW, GETF, ADDI, SUBI, MULI, BA
 PURE |= {MULF, NEGF, ABSF, EQI, NEI, LTI, LEI, GTI, GEI, EQF, NEF, LTF, LEF, GTF, GEF, CMPIF, NOT, IS, TGET, LLEN, STRLEN}
 PURE |= {NEWTUP, ISINST, EQS, NES, LTS, LES, GTS, GES, FIX}
 DEFINES = READS_BC | READS_B | READS_NONE | CALLS | FORS | FROM_B | SLICES | {CALLN, NEWEXC}
+# a read that only looks at a str's text (and CALLN of a native that does: LOOKS_NATIVES)
+LOOKS = {CONCAT, EQS, NES, LTS, LES, GTS, GES, SIN, STRLEN, SGET, STRMUL, SLICE, TRUTH, PARSEI, PARSEF, JOIN, PRINT}
+LOOKS_NATIVES = ["str.count", "str.endswith", "str.find", "str.index", "str.is", "str.rfind", "str.rindex", "str.startswith"]
 # (what no function taken in has)
 NEVER = {GEN, YIELD, RESUME, HALT, RERAISE, PRINT, ECHO}
 # (what may run the program's code, by a method of an Any's class, or a host's)
@@ -427,6 +432,8 @@ class Inliner:
         self.calm = [n in CALM_NAMES or any(n.startswith(p) for p in CALM) for n in natives]
         self.plain_types = plain_types  # those whose str() and == run nothing of the program's
         self.dyn_calls = dyn_calls  # the operations of DYN that call: a frame lies over the window
+        self.looking = [any(n.startswith(p) for p in LOOKS_NATIVES) for n in natives]
+        self.print_reads = True
         self.places: list[Pos] = []
         self.known: dict[Pos, int] = {}  # each place's index
         self.by_name: dict[str, Fn] = {}
@@ -554,7 +561,7 @@ class Inliner:
             if r > 255:
                 raise Give("registers")
             live.add(r)
-        if i.op == TOSTR:  # (a print()'s other arguments are read where it raises)
+        if i.op == TOSTR and self.print_reads:  # (a print()'s other arguments are read where it raises)
             live |= set(range(min(256, fn.nregs)))
         thrown(blocks, b, live)
 
@@ -798,7 +805,7 @@ class Inliner:
                 y.op = LOADNIL
                 y.b = 0
             else:
-                rename_moved(y, found, base)
+                rename_moved(y, {} if windowed(y.op) else found, base)
                 out.append(y)
                 continue
             y.a = base
@@ -807,8 +814,158 @@ class Inliner:
             out.append(Ins(JMP, 0, 0, 0, 0, [], stop, here))
         out.append(stop)
 
-    def run(self, funcs: list[Raw]) -> list[Raw]:
-        """The program's functions with small ones in the place of their calls. (The last first, as the OCaml has them.)"""
+    # -- strs that grow (inline.ml, "strs that grow": what APPEND and SHARE do, and when) --
+
+    def looks(self, i: Ins) -> bool:
+        return i.op in LOOKS or (i.op == CALLN and self.looking[i.words[0]])
+
+    def over(self, i: Ins) -> int:
+        """The first of the registers that a call may write; 256: none."""
+        r = i.a if i.op == CALLN else self.clobbers(i)
+        return r if r >= 0 else 256
+
+    def live_after(self, fn: Fn, blocks: list[Block], b: Block, k: int, r: int) -> bool:
+        live = at_end(blocks, b)
+        for m in range(b.end - 1, k, -1):
+            self.back(fn, blocks, b, fn.code[m], live)
+        return r in live
+
+    def chain(self, fn: Fn, blocks: list[Block], b: Block, k: int) -> list[int]:
+        """The CONCATs that together add to a register, the one that writes it last; none where it is not so."""
+        r = fn.code[k].a
+        found = [k]
+        i = fn.code[k]
+        j = k
+        while i.b != r:
+            t = i.b
+            if i.c == r or i.c == t or self.live_after(fn, blocks, b, j, t):
+                return []
+            j -= 1
+            while j >= b.start and defines(fn.code[j]) != t:
+                i = fn.code[j]
+                read = uses(i)
+                if t in read or r in read or defines(i) == r or t >= self.over(i):
+                    return []
+                j -= 1
+            if j < b.start or fn.code[j].op != CONCAT:
+                return []
+            i = fn.code[j]
+            found.append(j)
+        if len(found) > 1 and any(r in blocks[t].live_in for t, _ in b.throws):
+            # (r is longer before what follows is evaluated: nothing may see that where it raises)
+            for m in range(j, k):
+                i = fn.code[m]
+                if m not in found and i.op not in PURE and not (i.op == TOSTR and i.words[0] in self.plain_types):
+                    return []
+        return found
+
+    def lent(self, fn: Fn, blocks: list[Block], b: Block, k: int, r: int, into: dict[int, int]) -> bool:
+        """Whether the instruction at k only looks at register r, or copies it for a window of one that does."""
+        i = fn.code[k]
+        if self.looks(i):
+            return True
+        if i.op != MOV or i.a == r:
+            return False
+        w = i.a
+        for m in range(k + 1, b.end):
+            y = fn.code[m]
+            if w in uses(y):
+                return self.looks(y) and (defines(y) == w or not self.live_after(fn, blocks, b, m, w))
+            if defines(y) == w or defines(y) == r or into.get(m, -1) == r or w >= self.over(y):
+                return False
+        return False
+
+    def grow(self, fn: Fn) -> bool:
+        typed = [r for r, _ in fn.raw.types]
+        number(fn)
+        loops = [(i.dest.k, i.k) for i in fn.code if i.dest is not None and i.dest.k <= i.k]
+        adds = [i.k for i in fn.code if i.op == CONCAT and i.a in typed]
+        looped = {k for k in adds if any(start <= k <= end for start, end in loops)}
+        if len(looped) == 0:
+            return False
+        blocks = self.flow(fn)
+        chains: list[tuple[int, list[int]]] = []
+        in_loop: set[int] = set()
+        at = 0
+        for k in adds:
+            while blocks[at].end <= k:
+                at += 1
+            ks = self.chain(fn, blocks, blocks[at], k)
+            if len(ks) > 0:
+                chains.append((fn.code[k].a, ks))
+                if k in looped:
+                    in_loop.add(fn.code[k].a)
+        grown = sorted(in_loop)
+        # the rooms' registers come after the locals': what lies above is the frames' that are called
+        first = max([fn.raw.params] + [r + 1 for r in typed])
+        if len(grown) == 0 or fn.nregs + len(grown) > 250 or any(h.reg in in_loop for h in fn.handlers):
+            return False
+        for i in fn.code:
+            if self.over(i) < first or (i.dest is not None and defines(i) in in_loop):
+                return False
+            if windowed(i.op):
+                run = run_of(i)
+                if len(run) > 0 and run[0] < first <= run[-1]:
+                    return False
+        into: dict[int, int] = {}
+        for r, ks in chains:
+            if r in in_loop:
+                for k in ks:
+                    into[k] = r
+        shares: list[list[int]] = []
+        for b in blocks:
+            for k in range(b.start, b.end):
+                read = [] if k in into else uses(fn.code[k])
+                shares.append([r for r in grown if r in read and not self.lent(fn, blocks, b, k, r, into)])
+        room = {r: first + n for n, r in enumerate(grown)}
+        moved = {r: r + len(grown) for r in range(first, 256)}
+        out = [Ins(LOADI, room[r], 0, 0, 32768, [], None, fn.code[0].pos) for r in grown]
+        for k, i in enumerate(fn.code):
+            rename_moved(i, moved, 0)
+            if k in into:
+                i.op = APPEND
+                i.a = into[k]
+                i.b = i.c
+                i.c = room[i.a]
+                out.append(i)
+                continue
+            d = defines(i)
+            if len(shares[k]) > 0:  # (what jumped to i goes to the first SHARE)
+                own = replace(i, k=0)
+                make_nop(i)
+                i.op = SHARE
+                i.a = shares[k][0]
+                i.b = room[i.a]
+                out.append(i)
+                for r in shares[k][1:]:
+                    out.append(Ins(SHARE, r, room[r], 0, 0, [], None, i.pos))
+                out.append(own)
+            else:
+                out.append(i)
+            if d in room:
+                out.append(Ins(LOADI, room[d], 0, 0, 32768, [], None, i.pos))
+        fn.code = out
+        for h in fn.handlers:
+            h.reg = moved.get(h.reg, h.reg)
+        fn.nregs += len(grown)
+        return True
+
+    def finish(self, r: Raw, one: Fn | None) -> Raw:
+        try:
+            fn = one if one is not None and one.state == DONE and one.changed else self.read(r)
+            self.print_reads = False
+            try:
+                grew = self.grow(fn)
+            except Give:
+                grew = False
+            self.print_reads = True
+            return self.write(fn) if grew or fn.changed else r
+        except Give:
+            return r
+
+    def run(self, funcs: list[Raw], calls: bool) -> list[Raw]:
+        """The program's functions with small ones in the place of their calls (where `calls`), and the strs that grow in
+        place. (The last first, as the OCaml has them.)"""
         fns: list[Fn | None] = []
         for r in reversed(funcs):
             try:
@@ -818,20 +975,12 @@ class Inliner:
             except Give:
                 fns.append(None)
         for one in fns:
-            if one is not None:
+            if one is not None and calls:
                 try:
                     self.optimise(one)
                 except Give:
                     one.state = LEFT
-        out: list[Raw] = []
-        for r, one in zip(funcs, reversed(fns)):
-            if one is not None and one.state == DONE and one.changed:
-                try:
-                    r = self.write(one)
-                except Give:
-                    pass
-            out.append(r)
-        return out
+        return [self.finish(r, one) for r, one in zip(funcs, reversed(fns))]
 
 
 TARGET = -1  # (Ins.k of what something jumps to)
@@ -872,11 +1021,9 @@ def rename_read(i: Ins, copy: dict[int, int]) -> None:
 
 
 def rename_moved(i: Ins, found: dict[int, int], base: int) -> None:
-    """The registers of an instruction taken in: a parameter's, where it is known to be one of the caller's (but not of a
-    window's), else the one in the window at `base`."""
+    """The registers of an instruction taken in: a parameter's, where it is known to be one of the caller's (`found`; none for
+    a window), else the one in the window at `base`."""
     o = i.op
-    if windowed(o):
-        found = {}
     if o in READS_BC or o in FORS or o in READS_ABC or o in SLICES:
         i.b = found.get(i.b, i.b + base)
         i.c = found.get(i.c, i.c + base)

@@ -27,7 +27,7 @@ export namespace snk::dynamic_same_items {
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Node*> children{};
+    list<Node*> children = py::unfilled<list<Node*>>();
     Any dyn_attrs_{};
 
     // L7: def __init__(self, size: int) -> None:

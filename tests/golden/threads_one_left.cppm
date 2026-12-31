@@ -44,11 +44,11 @@ struct Note : Object {
 struct Board : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
-    dict<Int, Int> seen{};
-    set<Int> names{};
+    list<Int> items = py::unfilled<list<Int>>();
+    dict<Int, Int> seen = py::unfilled<dict<Int, Int>>();
+    set<Int> names = py::unfilled<set<Int>>();
     py::member<Note> last{};
-    list<Note*> notes{};
+    list<Note*> notes = py::unfilled<list<Note*>>();
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -157,6 +157,10 @@ void turn_wanted() noexcept
 {
     if (me == nullptr || me->waits)
         return;
+    // In the middle of a step of a built-in iterator (iter(), enumerate(): a generator of the compiler's own, as M_CLOSE says), which another
+    // thread may step too: CPython's is one step for all. At the next safe point then
+    if (nframes > 0 && frames[nframes - 1].gen != nullptr && frames[nframes - 1].fn->name.starts_with('$'))
+        return;
     give_turn(*me, true);
     take_turn(*me);
 }

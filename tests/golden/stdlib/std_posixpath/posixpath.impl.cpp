@@ -83,22 +83,46 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
     SNK_LIB_FRAME(std::pair<str, str>);
 
     str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), name, (Int) i, (str) head, (str) value_1);
+            SNK_ROOTS_IN(py::ctx(), name, (Int) i, (Int) _head_end_1);
     Int i = name.rfind("/") + 1;  SNK_KEEP(i);
-    str head = name.slice(0, i);  SNK_KEEP(head);
-    // L69: if head and head != "/" * len(head):
-    //          head = head.rstrip("/")
-    if (py::len(head) != 0) {
-        str value_1 = str("/") * py::len(head);  SNK_KEEP(value_1); SNK_CHECK(69);
-        if (head != value_1) {
-            head = head.rstrip("/");  SNK_KEEP(head);
-        }
-                SNK_DROP(value_1);
-    }
-    return {head, name.slice(i, py::len(name))};
+    // L68: return name[: _head_end(name, i)], name[i:]
+    Int _head_end_1 = posixpath::_head_end(name, i);  SNK_KEEP(_head_end_1); SNK_CHECK(68);
+    return {name.slice(0, _head_end_1), name.slice(i, py::len(name))};
 }
 
-// L74: def splitext(p: StrPath) -> tuple[str, str]:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i)
+{
+    SNK_LIB_FRAME(Int);
+
+    Int end = i;
+    // L74: while end > 0 and name[end - 1] == "/":
+    //          end -= 1
+    while (true) {
+        bool and_1 = end > 0;
+        if (and_1) {
+            char32_t code_1{};
+            SNK_REQUIRE(name.code(end - 1, code_1), 74);
+            and_1 = code_1 == U'/';
+        }
+        if (!and_1)
+            break;
+        end -= 1;
+    }
+    return end > 0 ? end : i;
+}
+
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L79: def splitext(p: StrPath) -> tuple[str, str]:
 // Split the extension from a pathname.
 //
 // Extension is everything from the last dot to the end, ignoring
@@ -114,10 +138,10 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
     if (dot >= py::small(start)) {
         std::int64_t i = start;
         while (py::small(i) < dot) {
-            // L86: if name[i] != ".":
+            // L91: if name[i] != ".":
             //          return name[:dot], name[dot:]
             char32_t code_1{};  SNK_KEEP(code_1);
-            SNK_REQUIRE(name.code(i, code_1), 86);
+            SNK_REQUIRE(name.code(i, code_1), 91);
             if (code_1 != U'.') {
                 return {name.slice(0, dot), name.slice(dot, py::len(name))};
             }
@@ -128,7 +152,7 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
     return {name, ""};
 }
 
-// L92: def splitdrive(p: StrPath) -> tuple[str, str]:
+// L97: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive and path. On Posix, drive is always
 // empty.
 SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p)
@@ -136,7 +160,7 @@ SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::Pa
     return {"", ::snk::snakehead_files::fspath(p)};
 }
 
-// L98: def splitroot(p: StrPath) -> tuple[str, str, str]:
+// L103: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
 //
 // The tail contains anything after the root.
@@ -152,7 +176,7 @@ std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLik
     return {"", "//", name.slice(2, py::len(name))};
 }
 
-// L110: def basename(p: StrPath) -> str:
+// L115: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
@@ -160,22 +184,23 @@ SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
     return name.slice(name.rfind("/") + 1, py::len(name));
 }
 
-// L116: def dirname(p: StrPath) -> str:
+// L121: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     SNK_LIB_FRAME(str);
 
-    // L118: return split(p)[0]
-    std::pair<str, str> split_1 = posixpath::split(p);  SNK_CHECK(118);
-    return std::get<0>(split_1);
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), name);
+    // L124: return name[: _head_end(name, name.rfind("/") + 1)]
+    Int _head_end_1 = posixpath::_head_end(name, name.rfind("/") + 1);  SNK_CHECK(124);
+    return name.slice(0, _head_end_1);
 }
 
 }  // namespace snk::posixpath
 
 namespace snk::posixpath {
 
-// L189: def _normal(name: str, /) -> str:
+// L195: def _normal(name: str, /) -> str:
 SNK_SMALL str _normal(str name)
 {
     return py::posix_normpath(name);
@@ -185,7 +210,7 @@ SNK_SMALL str _normal(str name)
 
 namespace snk::posixpath {
 
-// L192: def normpath(path: StrPath) -> str:
+// L198: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
 SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
@@ -198,7 +223,7 @@ SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path
 
 namespace snk::posixpath {
 
-// L280: def _common(a: list[str], b: list[str]) -> int:
+// L286: def _common(a: list[str], b: list[str]) -> int:
 // How many parts two paths start with in common.
 Int _common(list<str> a, list<str> b)
 {
@@ -214,13 +239,13 @@ Int _common(list<str> a, list<str> b)
 
 namespace snk::posixpath {
 
-// L288: def commonpath(paths: Iterable[str]) -> str:
+// L294: def commonpath(paths: Iterable[str]) -> str:
 // Given a sequence of path names, returns the longest common sub-path.
 str commonpath(Iterator<str>* paths)
 {
     SNK_LIB_FRAME(str);
 
-    // L290: names = list(paths)
+    // L296: names = list(paths)
     list<str> comp;
     str elt;
     Iterator<str>* generator_1 = paths;
@@ -230,12 +255,12 @@ str commonpath(Iterator<str>* paths)
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(290);
+            SNK_KEEP(elt); SNK_CHECK(296);
     list<str> names = comp;  SNK_KEEP(names);
     if (py::len(names) == 0) {
-        // L292: raise ValueError("commonpath() arg is an empty sequence")
+        // L298: raise ValueError("commonpath() arg is an empty sequence")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("commonpath() arg is an empty sequence"))), 292);
+                py::box(str("commonpath() arg is an empty sequence"))), 298);
     }
             SNK_DROP(generator_1, comp, elt);
     bool absolute = names.unchecked(0).startswith("/");
@@ -243,15 +268,15 @@ str commonpath(Iterator<str>* paths)
     for (str path_item_1 : names) {  SNK_KEEP(path_item_1);
         path = path_item_1;  SNK_KEEP(path);
         if (path.startswith("/") != absolute) {
-            // L296: raise ValueError("Can't mix absolute and relative paths")
+            // L302: raise ValueError("Can't mix absolute and relative paths")
             SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(str("Can't mix absolute and relative paths"))), 296);
+                    py::box(str("Can't mix absolute and relative paths"))), 302);
         }
     }
             SNK_DROP(paths);
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L297: [c for c in names[0].split("/") if c and c != "."]
-    list<str> tmp_1 = names.unchecked(0).split("/");  SNK_CHECK(297);
+    // L303: [c for c in names[0].split("/") if c and c != "."]
+    list<str> tmp_1 = names.unchecked(0).split("/");  SNK_CHECK(303);
     for (str c : tmp_1) {
         if (py::len(c) != 0 && c != ".") {
             comp_2.append(c);
@@ -263,10 +288,10 @@ str commonpath(Iterator<str>* paths)
                 SNK_KEEP(held);
         for (str path_item_2 : held) {  SNK_KEEP(path_item_2);
             path = path_item_2;  SNK_KEEP(path);
-            // L299: common = common[: _common(common, [c for c in path.split("/") if c and c !=
+            // L305: common = common[: _common(common, [c for c in path.split("/") if c and c !=
             //         "."])]
             list<str> comp_3;  SNK_KEEP(comp_3);
-            list<str> tmp_2 = path.split("/");  SNK_CHECK(299);
+            list<str> tmp_2 = path.split("/");  SNK_CHECK(305);
             for (str c_2 : tmp_2) {
                 if (py::len(c_2) != 0 && c_2 != ".") {
                     comp_3.append(c_2);
@@ -280,36 +305,36 @@ str commonpath(Iterator<str>* paths)
     return (absolute ? str("/") : str("")) + str("/").join(common);
 }
 
-// L397: def commonprefix(m: Iterable[str]) -> str:
+// L403: def commonprefix(m: Iterable[str]) -> str:
 // Given a list of pathnames, returns the longest common leading component
 str commonprefix(Iterator<str>* m)
 {
     SNK_LIB_FRAME(str);
 
-    // L399: names = list(m)
+    // L405: names = list(m)
     list<str> comp;
     str elt;
     Iterator<str>* generator_1 = m;
             SNK_ROOTS_IN(py::ctx(), comp, elt, generator_1, (list<str>) names, (str) s1, (str) s2,
-                    (py::shadow::ErasedWide) held, (str) counted404_16,
+                    (py::shadow::ErasedWide) held, (str) counted410_16,
                     (py::shadow::ErasedWide) held_2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_DROP(generator_1, elt); SNK_CHECK(399);
+            SNK_DROP(generator_1, elt); SNK_CHECK(405);
     list<str> names = comp;  SNK_KEEP(names); SNK_DROP(comp);
     if (py::len(names) == 0) {
         return "";
     }
-    str s1 = py::list_min(names);  SNK_KEEP(s1); SNK_CHECK(402);
-    str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(403);
-    std::int64_t count404_16 = 0;
+    str s1 = py::list_min(names);  SNK_KEEP(s1); SNK_CHECK(408);
+    str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(409);
+    std::int64_t count410_16 = 0;
     {
         auto&& held = s1.chars();  SNK_KEEP(held);
-        for (str counted404_16 : held) {  SNK_KEEP(counted404_16);
-            auto held_2 = std::pair<Int, str>{count404_16, counted404_16};  SNK_KEEP(held_2);
+        for (str counted410_16 : held) {  SNK_KEEP(counted410_16);
+            auto held_2 = std::pair<Int, str>{count410_16, counted410_16};  SNK_KEEP(held_2);
             auto& [i, c] = held_2;
-            count404_16 += 1;
+            count410_16 += 1;
             if (i >= py::len(s2) || c != s2.unchecked(i.value())) {
                 return s1.slice(0, i);
             }

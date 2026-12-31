@@ -36,13 +36,13 @@ constexpr std::int64_t ROUNDS = 24;
 struct Data : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> rising{};
-    list<Int> own{};
-    list<double> reals{};
-    list<list<Int>> rows{};
-    list<str> names{};
-    list<Int> left{};
-    list<Int> right{};
+    list<Int> rising = py::unfilled<list<Int>>();
+    list<Int> own = py::unfilled<list<Int>>();
+    list<double> reals = py::unfilled<list<double>>();
+    list<list<Int>> rows = py::unfilled<list<list<Int>>>();
+    list<str> names = py::unfilled<list<str>>();
+    list<Int> left = py::unfilled<list<Int>>();
+    list<Int> right = py::unfilled<list<Int>>();
     std::int64_t done{};
 
     // L13: def __init__(self) -> None:

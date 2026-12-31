@@ -71,6 +71,12 @@ def _give_back(data: bytes, /) -> None:
     ...
 
 
+@cpp("snakehead::put_bytes", raises=False, allocates=None)
+def _put(to: bytearray, data: bytes, start: int, n: int, /) -> None:
+    """n bytes of data, from start on, at the start of a bytearray that has room for them (as many as fit)."""
+    ...
+
+
 @cpp("snakehead::ffi::of_ascii", raises=False, allocates="allocates a cdata")
 def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
     """The characters of an ASCII str, for a C function that reads them; None for any other (and on the register VM)."""
@@ -1077,6 +1083,10 @@ class BufferedReader(BufferedFile):
                 self._took(got)
                 if got == n or got == 0:
                     return got
+            if got == 0 and n <= len(self._data) - self._pos:   # (from what was read ahead, with no bytes between)
+                _put(buffer, self._data, self._pos, n)
+                self._pos += n
+                return n
             data = self._some(n - got)
             buffer[got : got + len(data)] = data
             return got + len(data)

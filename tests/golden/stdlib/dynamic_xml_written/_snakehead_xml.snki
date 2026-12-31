@@ -178,4 +178,4 @@ def _line_start(data: bytes, at: int) -> int: may raise IndexError; may allocate
 def _characters(data: bytes) -> int: noalloc
 def _codec_of(name: str) -> str: may raise UnicodeDecodeError, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise ValueError; may allocate
-cpp-interface 11c1bd0488c0fe89fc1a1d1942cf769d
+cpp-interface c90bc4800354e0ba85ed27f7ecd07877

@@ -32,4 +32,4 @@ def Lines__snk_iterate(self: Lines) -> Iterator[str]: generator; may raise Index
 def Broken__snk_iterate(self: Broken) -> Iterator[int]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; noalloc; escapes self
 def $init() -> None: may raise StopIteration, RecursionError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate
 def $start() -> None: may raise StopIteration, RecursionError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate
-cpp-interface 95e21faa5054e849eccd7a3fb826ae02
+cpp-interface c5a99b21e3232cdf09e3cd67866ca611

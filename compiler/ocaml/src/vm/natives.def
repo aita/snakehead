@@ -118,6 +118,7 @@ bytes.of_ascii = snakehead::ffi::of_ascii
 bytes.of_count
 bytes.of_ints
 bytes.of_view
+bytes.put = snakehead::put_bytes
 bytes.unset = snakehead::unset_bytes
 chr
 decimal.product = snakehead::decimal::product
@@ -263,6 +264,7 @@ list.copy = snakehead::to_tuple
 list.erase
 list.erase_slice
 list.extend
+list.fill
 list.insert
 list.irepeat
 list.own = snakehead::dyn::own_list

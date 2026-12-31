@@ -43,8 +43,8 @@ inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 struct H : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<K*> s{};
-    dict<K*, Int> d{};
+    set<K*> s = py::unfilled<set<K*>>();
+    dict<K*, Int> d = py::unfilled<dict<K*, Int>>();
 
     // L19: def __init__(self) -> None:
     SNK_SMALL void init_();

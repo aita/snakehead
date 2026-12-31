@@ -30,7 +30,7 @@ let ops =
      "RAISE"; "RERAISE"; "NEWEXC"; "EXCSTR"; "F2I"; "PARSEI"; "PARSEF"; "ABSI"; "ABSF"; "ISINST"; "ECHO"; "CHECK"; "NOTNONE";
      "GEN"; "YIELD"; "RESUME"; "FUNC"; "BIND"; "BINDV"; "CALLF";
      "JFEQI"; "JFNEI"; "JFLTI"; "JFLEI"; "JFGTI"; "JFGEI"; "JFEQF"; "JFNEF"; "JFLTF"; "JFLEF"; "JFGTF"; "JFGEF";
-     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "DYN2"; "QDYN"; "LGETV"; "LSETV"; "LAPPENDV"; "FIX"; "HALT" |]
+     "FORLT"; "FORGT"; "BOX"; "ANYIS"; "UNBOX"; "DYN"; "DYNTO"; "ORD"; "LFIND"; "SETFS"; "GETFC"; "CALLM"; "DYN2"; "QDYN"; "LGETV"; "LSETV"; "LAPPENDV"; "FIX"; "APPEND"; "SHARE"; "HALT" |]
 
 let op_table = Hashtbl.create 128
 let () = Array.iteri (fun i n -> Hashtbl.replace op_table n i) ops
@@ -1791,6 +1791,21 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     abx fc "CALLN" base 2;
     word fc (native "list.extend");
     abc fc "MOV" d t 0
+  | TList _, A.Mult when (match a.e, b.e with ListLit [ _ ], _ | _, ListLit [ _ ] -> true | _ -> false) ->
+    (* [x] * n: one list, x n times in it *)
+    let base = temps loc fc 3 in
+    (match a.e with
+     | ListLit [ y ] -> into fc y (base + 1); into fc b (base + 2)
+     | _ -> into fc a (base + 2); (match b.e with ListLit [ y ] -> into fc y (base + 1) | _ -> ()));
+    let lit = match a.e with ListLit _ -> a | _ -> b in
+    abc fc "NEWLIST" base base 0;
+    word fc (storage_kind (elt_of loc lit.ty));
+    typed fc loc base lit.ty;
+    let made = temp loc fc in
+    abc fc "MOV" made base 0;
+    abx fc "CALLN" base 3;
+    word fc (native "list.fill");
+    abc fc "MOV" d made 0
   | (TList _ | TTupleOf _), A.Mult ->
     let base = temps loc fc 2 in
     (match base_ty a.ty with
@@ -5084,7 +5099,7 @@ let for_board = ref false
 
 (* Small functions in the place of their calls (inline.ml), but where SNAKEHEAD_VM_INLINE is 0. `small`, and on a board: only
    those that take about as much room as their call *)
-let inline_small how =
+let inline_small ~calls how =
   let im = !img in
   let call = List.assoc "call" dyn_ops and meth = List.assoc "callmethod" dyn_ops in
   Inline.dyn_call := (fun w -> w land 255 = call || w land 255 = meth);
@@ -5100,7 +5115,9 @@ let inline_small how =
       | "EQT" | "ORD" | "LIN" | "LFIND" -> plain (w land 0x3fffffff)
       | _ -> false);
   Inline.limit := (if how = "small" || !for_board then 6 else 60);
-  let funcs = Inline.run ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) (List.map (fun (_, _, r) -> r) im.funcs) in
+  let looks = [ "str.count"; "str.endswith"; "str.find"; "str.index"; "str.is"; "str.rfind"; "str.rindex"; "str.startswith" ] in
+  Inline.looks_native := (fun w -> List.exists (fun p -> String.starts_with ~prefix:p natives.(w)) looks);
+  let funcs = Inline.run ~calls ~ops ~op_of:op ~refs:(Array.of_list (items im.funcrefs)) (List.map (fun (_, _, r) -> r) im.funcs) in
   im.funcs <- List.map2 (fun (hd, at, _) r -> (hd, at, r)) im.funcs funcs
 (* What a program gives the modules that it loads beside its own (Semantic.Given_std): the image of the standard modules that it
    does not import itself (none: ""), their names, and the modules that it refuses *)
@@ -5118,11 +5135,13 @@ let add_beside b =
 
 let write_image ?exports ~entry () =
   let how = Option.value (Sys.getenv_opt "SNAKEHEAD_VM_INLINE") ~default:"" in
-  if how <> "0" && exports = None && not (loads_modules ()) then inline_small how;   (* (a module loaded can put another function in one's place) *)
+  (* (a module loaded can put another function in one's place; what a loaded module's own code does is proved before it runs, but for a str that grows) *)
+  let calls = how <> "0" && exports = None && not (loads_modules ()) in
+  if calls || not !verified then inline_small ~calls how;
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 34;
+  u16 b 35;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

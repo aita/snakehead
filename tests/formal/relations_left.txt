@@ -1,9 +1,9 @@
-# indexes: 5985 of 7143; 5420 of 6613; 2300 of 2567
+# indexes: 6007 of 7168; 5436 of 6638; 2306 of 2577
 # divisors: 291 of 292; 207 of 208; 135 of 135
 # shift counts: 727 of 727; 495 of 495; 148 of 166
 # pop()s: 175 of 235; 173 of 232; 89 of 94
-# bounds: 49887 of 52432; none claimed; none claimed
-# programs with threads, not checked: 123 of 1998; 123 of 1984; 108 of 1810
+# bounds: 50187 of 52738; none claimed; none claimed
+# programs with threads, not checked: 123 of 2003; 123 of 1989; 108 of 1814
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -75,6 +75,7 @@ tests/cases/bytes_words.py:
   total: bound 0 to 4294967295 (x4)
 tests/cases/bytes_words_small.py:
   total: bound 0 to 281474976710655 (x2)
+tests/cases/bytes_written_once.py:
 tests/cases/c_macro_names.py:
 tests/cases/callable_module_function.py:
 tests/cases/callable_objects.py:
@@ -1452,6 +1453,7 @@ tests/cases/exception_chaining.py:
 tests/cases/exception_context_narrowing.py:
 tests/cases/exception_in_args.py:
 tests/cases/exception_in_args_text.py:
+tests/cases/exception_late_parts.py:
 tests/cases/exception_notes_changed.py:
 tests/cases/exception_objects.py:
 tests/cases/exception_own_attributes.py:
@@ -1709,6 +1711,7 @@ tests/cases/infer_nested_empties.py:
   rows: index
 tests/cases/infer_none_defaults.py:
 tests/cases/inherited_field_top.py:
+tests/cases/init_containers_unmade.py:
 tests/cases/init_dispatch.py:
 tests/cases/init_dispatch_more.py:
 tests/cases/init_dispatch_special.py:
@@ -2568,11 +2571,15 @@ tests/cases/std_bz2.py:
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
 tests/cases/std_calendar.py:
+  _monthlen: bound 0 to 1
   _scaled: bound 0 to (x5)
   _scaled: bound 0 to 4294967295 (x3)
+  monthrange: bound 0 to 1
 tests/cases/std_calendar_dates.py:
+  _monthlen: bound 0 to 1
   _scaled: bound 0 to (x5)
   _scaled: bound 0 to 4294967295 (x3)
+  monthrange: bound 0 to 1
 tests/cases/std_chainmap.py:
   ChainMap.popitem: index
 tests/cases/std_collections.py:
@@ -3173,6 +3180,8 @@ tests/cases/std_re_walrus.py:
   _simple: index
 tests/cases/std_sets_of_lists.py:
 tests/cases/std_shlex.py:
+  --int 32 _posix_words: index
+  --int 64 _posix_words: index (x6)
 tests/cases/std_shutil.py:
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
@@ -3862,6 +3871,10 @@ tests/cases/unset_field_of_field.py:
 tests/cases/value_aug_operator.py:
 tests/cases/value_classes.py:
   main: index
+tests/cases/value_classes_apart.py:
+  Table._find: index (x2)
+  Table.put: index
+tests/cases/value_classes_generic.py:
 tests/cases/value_classes_held.py:
 tests/cases/value_classes_kept.py:
 tests/cases/value_dataclass_own_eq.py:
@@ -4319,6 +4332,7 @@ tests/corpus/big_int_arguments.py:
   _blake2: bound 0 to
   _blake2: bound 0 to 4294967295
   _combinations: index
+  _monthlen: bound 0 to 1
   _scaled: bound 0 to (x5)
   _scaled: bound 0 to 4294967295 (x3)
   comb: bound 3 to
@@ -4326,6 +4340,7 @@ tests/corpus/big_int_arguments.py:
   deque.__setitem__: index (x2)
   deque._fill_left: index
   deque._fill_right: index
+  monthrange: bound 0 to 1
   perm: bound 0 to
   perm: bound 1 to (x2)
 tests/corpus/dunder_raises.py:

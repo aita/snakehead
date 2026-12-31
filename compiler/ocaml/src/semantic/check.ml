@@ -19148,8 +19148,7 @@ let restore_state s =
    that are (a member's not declared yet); [cyclic]: every member gets an initialisation (a
    member's import of another runs the other's, whichever has statements). *)
 let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) ?(bindings = []) ?(refresh = fun () -> [])
-    ?(foreign = []) ?(cyclic = false) ?(beside = []) ~reachable ~root ?(imports = []) ?(imported = []) (tree : S.module_) =
-  let m = Lower.module_ tree in
+    ?(foreign = []) ?(cyclic = false) ?(beside = []) ~reachable ~root ?(imports = []) ?(imported = []) (m : A.module_) =
   let menv_ = ref None in
   let menv () = Option.get !menv_ in
   let top = ref None and classes = ref [] and enum_methods = ref [] and ordered = ref [] and gen_methods = ref [] in
@@ -19313,7 +19312,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside tree.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
@@ -19352,7 +19351,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     ([ p0; refreshed p1; refreshed p2; refreshed p3; refreshed p3b; refreshed p3c; refreshed p4; refreshed p5a; refreshed p5e; refreshed p5b ], refreshed finish)
   else ([ p0; p1; p2; p3; p3b; p4; p5 ], finish)
 
-let check_module ~mod_name ~file ~source ?stubs ?bindings ~reachable ~root ?imports ?imported (m : S.module_) : module_ =
+let check_module ~mod_name ~file ~source ?stubs ?bindings ~reachable ~root ?imports ?imported (m : A.module_) : module_ =
   let steps, finish = module_phases ~mod_name ~file ~source ?stubs ?bindings ~reachable ~root ?imports ?imported m in
   List.iter (fun f -> f ()) steps;
   finish ()
@@ -19372,7 +19371,7 @@ type cycle_member = {
   cm_root : bool;
   cm_imports : string list;
   cm_imported : string list;
-  cm_ast : S.module_;
+  cm_ast : A.module_;
 }
 
 (* The modules of an import cycle, in their order of initialisation (CPython's: the
