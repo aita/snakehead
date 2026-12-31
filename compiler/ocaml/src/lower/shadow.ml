@@ -248,7 +248,7 @@ let is_dyn_operation f =
   || starts dyn_prefix f
   && List.mem (String.sub f (String.length dyn_prefix) (String.length f - String.length dyn_prefix))
     [ "add"; "sub"; "iadd"; "isub"; "mul"; "truediv"; "floordiv"; "mod"; "bit_and"; "bit_or"; "bit_xor"; "lshift"; "rshift"; "arith"; "eq"; "ne"; "lt"; "le"; "gt"; "ge"; "truth";
-      "len"; "neg"; "absolute"; "is_in"; "eq_pair"; "zip_of"; "loop_pairs"; "is_not_in"; "str_text"; "repr_text"; "plain_text"; "type_of"; "id_of"; "getattr_or"; "hasattr_of"; "setattr_value"; "whole_of"; "number_of"; "getitem"; "setitem"; "delitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_there"; "setattr"; "callmethod"; "callmethod_spread"; "call"; "call_spread"; "keywords_of"; "positional_of"; "index_value"; "str_to_find"; "unpacked"; "lesser"; "greater"; "exact_int"; "exact_str"; "run" ]
+      "len"; "neg"; "absolute"; "is_in"; "eq_pair"; "zip_of"; "loop_pairs"; "is_not_in"; "str_text"; "repr_text"; "plain_text"; "type_of"; "id_of"; "getattr_or"; "hasattr_of"; "setattr_value"; "whole_of"; "number_of"; "getitem"; "setitem"; "delitem"; "getslice"; "setslice"; "getattr"; "method_held"; "method_kept"; "call_kept"; "method_there"; "setattr"; "callmethod"; "callmethod_spread"; "call"; "call_spread"; "keywords_of"; "positional_of"; "index_value"; "str_to_find"; "unpacked"; "lesser"; "greater"; "exact_int"; "exact_str"; "run" ]
 
 (* list<T>::filled(n, x): what it allocates is said by its operand's mark (mark_bulk), as for xs * n *)
 let filled = "::filled"

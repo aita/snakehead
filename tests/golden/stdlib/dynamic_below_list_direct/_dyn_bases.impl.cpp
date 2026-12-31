@@ -198,6 +198,7 @@ Any ListObject::snk_u_ZuZugetitem_Zu(Any i)
 
     static constinit const py::dyn::Site site_snk_get_1{"_snk_get"};
     static constinit const py::dyn::Site site_snk_get_2{"_snk_get"};
+    static constinit const py::dyn::Site site_snk_get_3{"_snk_get"};
             SNK_ROOTS_IN(py::ctx(), this, i, (Any) attribute_of_1, (list<Any>) tmp_3,
                     (Int) value_1);
     // L132: if not isinstance(i, int) and hasattr(i, "_snk_get"):
@@ -207,10 +208,10 @@ Any ListObject::snk_u_ZuZugetitem_Zu(Any i)
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(132);
         if (tmp_2) {
             // L133: return i._snk_get(self._snk_l)
-            Any attribute_of_1 = py::dyn::method_held(site_snk_get_2, i);
+            Any attribute_of_1 = py::dyn::method_kept(site_snk_get_2, i);
                     SNK_KEEP(attribute_of_1); SNK_CHECK(133);
             SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 133);
-            Any attribute_value_1 = py::dyn::call(attribute_of_1,
+            Any attribute_value_1 = py::dyn::call_kept(site_snk_get_3, attribute_of_1,
                     {
                     py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
                     "_snk_l"))});  SNK_DROP(attribute_of_1); SNK_CHECK(133);

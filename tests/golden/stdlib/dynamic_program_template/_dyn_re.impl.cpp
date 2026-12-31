@@ -1259,6 +1259,7 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_groups_1{"groups"};
     static constinit const py::dyn::Site site_string_2{"string"};
+    static constinit const py::dyn::Site site_groups_2{"groups"};
     static constinit const py::dyn::Site site_append_4{"append"};
     Any out_ = py::dyn::unbound();
     Any m = py::dyn::unbound();
@@ -1309,12 +1310,12 @@ Any Pattern::findall(Any string, Any pos, Any endpos)
             // L302: out.append(m.groups(m.string[:0]))
             Any tmp_6 = py::dyn::method_there(site_append_3, out_);
                     SNK_KEEP(tmp_6); SNK_CHECK(302);
-            Any attribute_of_6 = py::dyn::method_held(site_groups_1, m);
+            Any attribute_of_6 = py::dyn::method_kept(site_groups_1, m);
                     SNK_KEEP(attribute_of_6); SNK_CHECK(302);
             Any tmp_7 = py::dyn::getattr(site_string_2, m);  SNK_KEEP(tmp_7); SNK_CHECK(302);
             Any tmp_8 = py::dyn::getslice(tmp_7, Any(), py::box(Int(0)), Any());
                     SNK_DROP(tmp_7); SNK_CHECK(302);
-            Any attribute_value_6 = py::dyn::call(attribute_of_6, {tmp_8});
+            Any attribute_value_6 = py::dyn::call_kept(site_groups_2, attribute_of_6, {tmp_8});
                     SNK_DROP(attribute_of_6); SNK_CHECK(302);
             py::dyn::callmethod(site_append_4, tmp_6, {attribute_value_6});
                     SNK_DROP(tmp_6); SNK_CHECK(302);

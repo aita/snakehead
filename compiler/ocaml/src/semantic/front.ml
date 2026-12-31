@@ -3887,14 +3887,15 @@ and dynamic_copies () =
   (* (a tuple would be another object each time) *)
   let tuple = function Hir.TTuple _ | TTupleOf _ | TOptional (TTuple _ | TTupleOf _) -> true | _ -> false in
   let hidden t = not (Implicit.mentions_placeholder t) && (Types.copied t || tuple t || Types.unboxable t <> None) in
-  let set_any = Hashtbl.mem Anys.reached Anys.Any_set in
-  let reached n = Hashtbl.mem Anys.reached Anys.Any_read || Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
+  let own (c : cls) = Syntax.Nested.own_name c.cname in
+  let set_any c = Hashtbl.mem Anys.reached Anys.Any_set || (Hashtbl.mem Anys.reached Anys.Set_known && Anys.may_be_set (own c)) in
+  let reached c n = Hashtbl.mem Anys.reached Anys.Any_read || (Hashtbl.mem Anys.reached Anys.Read_known && Anys.may_be_read (own c)) || Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
   List.iter (fun (c : cls) ->
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
         (* (a field with a hint keeps its type: a list goes by reference) *)
-        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && reached f.fname) then
+        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any c || hidden f.fty && reached c f.fname) then
                       Anys.reach (Anys.Set f.fname)) c.fields;
-        List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
+        List.iter (fun (m : meth) -> if hidden m.msig.ret && reached c m.mname then
                       Anys.reach (Anys.Result_of m.mname)) c.methods
       end) !all_classes
 
@@ -4226,6 +4227,7 @@ and load_program_once ~first ~again ~project source : program =
     if !Type_copies.on && constants_passed ~project st then (Flow.reset (); raise Class_consts.Load_again);
     if Apart.found (flow_units as_loaded) then (Flow.reset (); raise Class_consts.Load_again)
   end;
+  Dynamic.know_names !Flow.any_named;
   Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;
   incr Flow.every_load; Types.converted := 0;
   (match Sys.getenv_opt "SNAKEHEAD_FLOW_SHOW" with
@@ -4234,7 +4236,9 @@ and load_program_once ~first ~again ~project source : program =
      (* (the sets, for the tests: tests/flow_test.py) *)
      let units = flow_units as_loaded in
      if not (whole_program ~project st root reached) || Flow.names_computed units then prerr_endline "flow: not solved: a name may be computed, or the program is not seen whole"
-     else (Flow.solve units; Flow.show ());
+     else (match Flow.solve units with
+         | () -> Flow.show ()
+         | exception Unreached.Open -> prerr_endline "flow: not solved: an attribute of a class may be named by a computed name");
      exit 0
    | _ -> ());
   let record_path = match !Infer.record_file with

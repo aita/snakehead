@@ -260,8 +260,8 @@ Inference is sound for the values that reach a name through code the compiler se
 | use | what it can do | rule |
 |---|---|---|
 | `o.m(x)`, `o.f = v` with `o` an `Any` | reach any class with that name | the name is constant: `x` and `v` join the parameter, or the field, of every class that has it |
-| `setattr(o, name, v)`, name not a constant | write any field | every field of the classes of marked modules is an `Any` |
-| `getattr(o, name)`, name not a constant | give any method, then called with anything | every parameter of those methods is an `Any` |
+| `setattr(o, name, v)`, name not a constant | write any field of `o` | every field of the classes that `o` may be of is an `Any` (section 4, "Names that are computed") |
+| `getattr(o, name)`, name not a constant | give any method of `o`, then called with anything | every parameter of the methods of those classes is an `Any` |
 | a function or a bound method as a value | called with anything | its parameters are `Any` (section 5 gives the typed body back) |
 | another module of the program | nothing unseen | none: the whole program is inferred at once |
 | a function a host may call, a REPL chunk | called with anything | as a function used as a value |
@@ -305,7 +305,7 @@ instructions, 2.5 s more of the checker's time.
 
 - **Whose name it is** (`Whose`, `Check.whose`): every class that defines it, in its body or by `self.pending = v`, has one type for it, one that an Any
   holds as it is (a number, a str, an object, or None beside one). Not a name that an object of a built-in type answers to (`Whose.built_in`), nor
-  any name of a program that has `setattr` with a computed name, `vars()` or `__dict__`, or that is typed at the prompt.
+  any name where `o` may be an object that a computed name is stored to (`setattr`, `vars()`, `__dict__`), or that is typed at the prompt.
 - **Of an object of a class that lacks it** (`d.count` of a `d` that is any of four data classes below `Record`): so too, asked of the classes below that
   one alone. A built-in type's names count for nothing there.
 - **A read** is the same look-up as it runs, so an object without the name says AttributeError. Its value is checked to be of the type. The C++
@@ -432,9 +432,12 @@ the name another value, so the names it stores are collected before anything is 
 - **Typed code** calls such a method by the look-up too, with the arguments as they are written, and takes the result for the method's type. Where
   that is not possible yet it is an error: arguments or a result that no `Any` holds, the method read as a value, an object given as a
   Protocol that has the method. For a name that only a computed `setattr` may be, the method itself is taken there (docs/differences.md).
-- **`setattr` with a computed name**, or `setattr` as a value, may store any name: then every method is looked up. argparse's own such stores count
-  only where the program gives `parse_args` an object of its own. The prompt, which has not seen what comes, looks every method up.
+- **`setattr` with a computed name** may store any name, of the objects that it is used on alone: the next section. `setattr` as a value, which anything
+  may call, stores to any object: then every method is looked up. argparse's own such stores count only where the program gives `parse_args` an object of
+  its own. The prompt, which has not seen what comes, looks every method up.
 - **Before the arguments**: `o.step(f(o))` reads `o.step` and then runs `f`, for such a name. Where the arguments run nothing it is one call by name.
+  Where they do, the C++ holds the object itself in place of the method, if the method is its class's, and calls it as any other
+  (`Lexpr.kept_method`, `dyn::method_kept`): no method object is made.
 - **A function as a class attribute** (`take = other`, `take = lambda self, q: q`) is a method of the class's objects; a built-in or a class is not. The
   runtimes bind it where it is read (`of_class`), and a call passes the object without making the method object.
 - **A special method as a class attribute** (`__eq__ = same`): the class gets a def of the name that calls the value (`Dynamic.special_def`), so
@@ -447,6 +450,39 @@ the name another value, so the names it stores are collected before anything is 
   receiver goes through `method_there(o)`, which gives it back; its place keeps the type that it found to have the method.
 
 `tests/stored_methods_random_test.py` compares random classes with CPython.
+
+### Names that are computed
+
+`setattr(o, name, v)`, `getattr(o, name)`, `hasattr(o, name)`, `vars(o)` and `o.__dict__` may be of any attribute, but only of `o`. One of them
+used to take from the whole program what it knew: every method was looked up, every field was an `Any`, and the flow of types was not
+solved. Now the flow of types says which classes `o` may be of ([flow-types.md](flow-types.md), `Flow.of_any_name`), and the checker
+takes for unknown what is of those classes and of the ones above them (`Dynamic.know_names`):
+
+- **A store**, `vars(o)`, `o.__dict__`: their fields without a hint are `Any`s; a field with one tests what it is given, as ever.
+- **`setattr`** besides: their methods are looked up. The call asks whether the object has attributes of its own and calls the method directly if not.
+- **`getattr`**: the parameters of their methods are `Any`s, and their fields that an `Any` would hold as a copy.
+- **An `o` that may be anything**: every class of which an object has gone where the flow does not follow it. A parameter's hint that is a class
+  (`def flags(node: Node, names)`), a method's `self` and a local made by a call of a class (`p = Point(1, 2)`) say more.
+- **An `o` that may be a class** (`setattr(C, name, v)`), a program with a host, one that loads modules: nothing is known, as before.
+
+A field's name stands for the fields of that name in every class (`Anys.Field`), so `Options.name` made an `Any` makes `Node.name` one, if that has no hint.
+
+In ms, a program of 330 lines in mypy's style (types, visitors, `expand_type`, `is_subtype`), the best of 5 processes, before and after:
+
+| The program has once | with hints | | without | |
+|---|---:|---:|---:|---:|
+| no computed name | 0.12 | 0.12 | 0.20 | 0.20 |
+| `setattr(options, key, value)` | 1.29 | 0.12 | 1.18 | 0.20 |
+| the same in a method of `Options`, of `self` | 0.73 | 0.12 | | |
+| the same in a program with a dataclass | 1.28 | 0.12 | | |
+| `getattr(options, key)` | 0.38 | 0.12 | 0.46 | 0.20 |
+| `hasattr(options, key)`, `vars(options)` | 0.12 | 0.12 | 0.42 | 0.20 |
+| `options.__dict__[key] = v` | 0.49 | 0.30 | 0.48 | 0.20 |
+| `setattr(x, key, value)`, `x` anything | 1.31 | 0.56 | | |
+| `setattr(node, key, True)` of the types themselves | 1.30 | 0.57 | | |
+
+(0.30: the fields named `items` are `Any`s, as the dict that `__dict__` gives has a method of the name.) `tests/computed_names_random_test.py` compares
+random programs with CPython.
 
 ## 5. Tested entries
 

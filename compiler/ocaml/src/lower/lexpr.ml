@@ -247,6 +247,25 @@ type ik =
    (Check.range_room: the bounds held, then the test).
    [None for _ in range(n)] likewise, of a constant: list<T>::same, one allocation. As the loop, it raises nothing, and a list that
    the memory cannot hold ends the program. *)
+(* o.name(args) whose arguments may store another method (Check.stored_call): the attribute is held, then called. Where it is a method of
+   the object's class, as nearly always, the object is held in its place, and the method called as in any other call; "keep:NAME" and
+   "callkept:NAME" are operations of the C++ alone, made here *)
+let kept_method (b : stmt list) : stmt list option =
+  match b with
+  | [ ({ s = Assign (f, ({ e = Call (Builtin ({ bk = Dyn look; _ } as held), o :: more, _); _ } as x)); _ } as s1);
+      ({ s = Assign (r, ({ e = Call (Builtin ({ bk = Dyn "call"; _ } as called), ({ e = Local g; _ } :: _ as args), order); _ } as y)); _ } as s2) ]
+    when f == g && f.vglobal = None && not f.boxed ->
+    let name = match more with
+      | [] when String.starts_with ~prefix:"getattr:" look -> Some (String.sub look 8 (String.length look - 8))
+      | [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Str n; _ } ], _); _ } ] when look = "builtin:method_held" -> Some n
+      | _ -> None in
+    (match name with
+     | Some n when not (String.starts_with ~prefix:"__" n) ->
+       Some [ { s1 with s = Assign (f, { x with e = Call (Builtin { held with bk = Dyn ("keep:" ^ n) }, [ o ], [ 0 ]) }) };
+              { s2 with s = Assign (r, { y with e = Call (Builtin { called with bk = Dyn ("callkept:" ^ n) }, args, order) }) } ]
+     | _ -> None)
+  | _ -> None
+
 let listed_range (b : stmt list) (into : var) : stmt list option =
   let listed ~fails name a k z =
     (* (an int past 62 bits would be written as an Int) *)
@@ -628,6 +647,10 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
     (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
+  | "keep", _, [ o ] -> let c, t = at_site "method_kept" xs in (Known_classes.keep ~of_ o rest c, t)
+  | "callkept", _, o :: args ->
+    let c, t = at_site "call_kept" [ o; C.Braced (None, args) ] in
+    (Known_classes.call ~kept:true o rest (List.combine args (List.tl typed)) c, t)
   | "contains", _, [ _; _ ] -> (f "is_in" xs, TBool)
   | "notcontains", _, [ _; _ ] -> (f "is_not_in" xs, TBool)
   | ("str" | "repr"), "", [ _ ] -> (f (op ^ "_text") xs, TAny)
@@ -1703,6 +1726,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     (pre @ [ C.s (C.Decl (temp_ty e k, t, C.Eq c)) ], C.Id t, k)
   | Comp (b, v) when listed_range b v <> None ->
     lexpr_k fx sx ~text { e with e = Comp (Option.get (listed_range b v), v) }
+  | Comp (b, v) when kept_method b <> None ->
+    lexpr_k fx sx ~text { e with e = Comp (Option.get (kept_method b), v) }
   | Comp (b, v) ->
     (* its loops come first, in Python's order with the operands around it (seq_k); its
        variables are declared in them *)
@@ -2867,7 +2892,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | None, _ -> internal "line %d: an attribute read in a constant expression" e.loc.line in
     checked_call fx sx ~top e callee pre (Known_classes.read_as ~of_:known.ty t o name general)
   (* o.name = v and o.name(v) of an Any, v of a type: held as it is where it is computed first, for a class that takes it so *)
-  | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec) && List.exists boxed_here (List.tl args) ->
+  | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec || String.starts_with ~prefix:"callkept:" spec) && List.exists boxed_here (List.tl args) ->
     lcall_k fx sx ~top e callee (List.hd args :: List.map (fun x -> if boxed_here x then unboxed x else x) (List.tl args)) order
   (* o.name(a, *xs): the values that are spread are given from where they are *)
   | Builtin { bk = Dyn spec; _ } when spread_call spec args <> None ->

@@ -11271,6 +11271,45 @@ Any method_there_of(const Site& s, Any o)
     return there(o, std::string_view(s.name, s.size));
 }
 
+namespace {
+// what method_kept gives for an attribute that is itself an object of a class with a table: that is no object to call the method of
+struct KeptValue : Object {
+    static const GcType gc_type;
+    static const Descriptor descriptor;
+    Any value;
+    void trace_fields(Tracer& t) const { trace(t, value); }
+};
+const GcType KeptValue::gc_type = heap_type<KeptValue>();
+const Descriptor KeptValue::descriptor = detail::runtime_descriptor<KeptValue>("object");
+}  // namespace
+
+Any method_kept_of(const Site& s, Any o)
+{
+    if (has_table(o)) {
+        const Answer* const a = answer_of(s, o);
+        if (Any own; a->what == Answer::IsMethod && !extra_at(a, s, o, own))
+            return o;
+    }
+    const Any value = method_held(s, o);
+    if (raised() || !has_table(value))
+        return value;
+    KeptValue* const k = make<KeptValue>();
+    k->value = stored_new(k, value);
+    return Any::of_object(&KeptValue::descriptor, k);
+}
+
+Any call_kept_of(const Site& s, Any held, std::initializer_list<Any> args)
+{
+    if (held.type() == &KeptValue::descriptor)
+        return call(load(static_cast<KeptValue*>(held.object_unchecked())->value), args);
+    if (!has_table(held))
+        return call(held, args);
+    const Answer* const a = answer_of(s, held);
+    if (a->plain && args.size() == a->nparams && !is_special(s.name))
+        return a->call(held.object_unchecked(), args.begin());
+    return settled(call_bound(held, a->method, args.begin(), args.size(), nullptr, 0, false));
+}
+
 void setattr_of(const Site& s, Any o, Any v)
 {
     const Answer* const a = answer_of(s, o);

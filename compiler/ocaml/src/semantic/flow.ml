@@ -112,6 +112,10 @@ type cls = {
   split : bool;   (** its objects are kept apart by the place that makes them *)
 }
 
+(* The objects that something that is not followed may be: every one, or those of the classes of these names and of those below them *)
+type among = { mutable every : bool; mutable only : string list }
+let nobody () = { every = false; only = [] }
+
 type state = {
   units : (string, unit_in) Hashtbl.t;   (** by Python name *)
   by_cname : (string, unit_in) Hashtbl.t;
@@ -153,6 +157,11 @@ type state = {
   replaced : (key, unit) Hashtbl.t;   (** the names of standard modules that the program's own code gives a value *)
   deleted : (string, unit) Hashtbl.t;   (** the attributes that a del may take from a class *)
   by_name : (string, unit) Hashtbl.t;   (** the attributes that getattr, setattr, hasattr or delattr name by a constant *)
+  (* What a name that is computed may be of: every attribute of the object. A class each (its own objects) *)
+  any_set : (int, unit) Hashtbl.t;   (** setattr(o, n, v) *)
+  any_dict : (int, unit) Hashtbl.t;   (** vars(o), o.__dict__: what is stored there, and read *)
+  any_read : (int, unit) Hashtbl.t;   (** getattr(o, n) *)
+  all_set : among; all_dict : among; all_read : among;   (** ... of what may be any object that is not followed (met) *)
   class_names : (string * string, unit) Hashtbl.t;   (** the classes of the modules' tops: a module's C++ name, the class's *)
   named : (string, key) Hashtbl.t;   (** a field's or class attribute's places, by its name *)
   methods_named : (string, int) Hashtbl.t;
@@ -171,12 +180,18 @@ let cls_of id = (s ()).classes.(id)
 
 (* -- places ------------------------------------------------------------------------------- *)
 
+(* The attribute that stands for whatever name is computed (put_any). Each field of the class holds what it does, from the start *)
+let any_name = "<any>"
+
 let place k =
   let s = s () in
   match Hashtbl.find_opt s.places k with
   | Some p -> p
   | None ->
-    let p = { v = none; readers = Hashtbl.create 2 } in
+    let v = match k with
+      | Field (c, _, n) when n <> any_name -> (match Hashtbl.find_opt s.places (Field (c, 0, any_name)) with Some p -> p.v | None -> none)
+      | _ -> none in
+    let p = { v; readers = Hashtbl.create 2 } in
     Hashtbl.replace s.places k p;
     (match k with Field (_, _, n) | Cattr (_, n) -> Hashtbl.add s.named n k | _ -> ());
     p
@@ -283,6 +298,10 @@ let as_list = function
   | a -> a
 let as_lists = function Top -> Top | Of x -> Of (S.map as_list x)
 let number_methods = [ "bit_length"; "bit_count"; "to_bytes"; "from_bytes"; "as_integer_ratio"; "conjugate"; "is_integer"; "hex"; "fromhex"; "from_number" ]
+let met_ : (int -> unit) ref = ref ignore   (* (met, below) *)
+let met c = let s = s () in if List.exists (fun a -> a.every || a.only <> []) [ s.all_set; s.all_dict; s.all_read ] then !met_ c
+(* Solving for Hint_conflicts alone (doubted) *)
+let doubt = ref false
 let list_names = [ "append"; "extend"; "insert"; "remove"; "pop"; "clear"; "index"; "count"; "sort"; "reverse"; "copy" ]
 
 (* ([quiet]: a container is opened, which puts no value of the program's into it) *)
@@ -300,6 +319,7 @@ let rec add ?(def = false) ?(quiet = false) ?(by_name = false) k v =
   let old = p.v in
   let v = match k with
     | (Field (_, _, n) | Cattr (_, n)) when Hashtbl.mem (s ()).wild_read n -> leave v; v
+    | Field (c, _, _) when Hashtbl.mem (s ()).any_read c || Hashtbl.mem (s ()).any_dict c -> leave v; v
     | Field (c, _, n) when Hashtbl.mem (s ()).lib_reads n && (Hashtbl.mem (s ()).left c || Hashtbl.mem (s ()).strange c) -> leave v; v
     | Cattr _ when Hashtbl.mem (s ()).leaky k -> leave v; v
     | Elem g when Hashtbl.mem (s ()).leaky (Elem (Option.value (Hashtbl.find_opt (s ()).site_orig g) ~default:g)) -> leave v; v
@@ -353,7 +373,7 @@ and mix v = List.iter (function
       let s = s () in
       if (cls_of c).below_list then opened_items (as_list a);
       if s.any_given then leave_atom a
-      else if not (Hashtbl.mem s.left c || Hashtbl.mem s.mixed c) then (Hashtbl.replace s.mixed c (); if s.any_called then made_by_any c; if s.any_index then operated ~items_alone:true c)
+      else if not (Hashtbl.mem s.left c || Hashtbl.mem s.mixed c) then (Hashtbl.replace s.mixed c (); met c; if s.any_called then made_by_any c; if s.any_index then operated ~items_alone:true c)
     | a -> leave_atom a) (atoms v)
 and leave_atom = function
   | Fn f -> open_fn ~self:true f
@@ -371,7 +391,7 @@ and leave_atom = function
     end
   | Obj (c, _) ->
     let s = s () in
-    if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); if (cls_of c).below_list then leave_atom (as_list (Obj (c, 0))); lib_uses c; operated c; if s.any_called then made_by_any c)
+    if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); met c; if (cls_of c).below_list then leave_atom (as_list (Obj (c, 0))); lib_uses c; operated c; if s.any_called then made_by_any c)
   | Int | Float | Bool | Str | Bytes | Barr | Arr _ | None_ | Range | Exc _ | Not_impl -> ()
 
 (* What is done to a container may put anything into it *)
@@ -432,7 +452,7 @@ and open_fn ~self id =
    its order may run, for any object *)
 and open_cls c =
   let k = cls_of c in
-  k.any_makes <- true;
+  if not k.any_makes then (k.any_makes <- true; met c);
   if not k.opaque then begin
     made c;
     List.iter (fun b -> Hashtbl.iter (fun _ m -> open_fn ~self:true m) (cls_of b).methods;
@@ -489,7 +509,7 @@ and strangers_leave () =
     for c = 0 to s.ncls - 1 do
       if s.classes.(c).made then begin
         if s.any_types then leave_atom (Obj (c, 0))
-        else if not (Hashtbl.mem s.strange c || Hashtbl.mem s.left c) then (Hashtbl.replace s.strange c (); lib_uses c; operated c)
+        else if not (Hashtbl.mem s.strange c || Hashtbl.mem s.left c) then (Hashtbl.replace s.strange c (); met c; lib_uses c; operated c)
       end
     done
 
@@ -1242,6 +1262,140 @@ and attribute v n =
       | Fn _ | Bound _ | Bound_cls _ when n = "__name__" || n = "__qualname__" -> one Str   (* (that nothing but a str is stored into) *)
       | a -> leave_atom a; Top   (* (a method of a built-in type as a value: it may change a list as it is called) *)) (atoms v))
 
+(* -- names that are computed: setattr(o, n, v), getattr(o, n), vars(o) --
+
+   Of an object of a known class, any attribute of that class's objects. Of what may be anything, of each class of which an object
+   is where it is not followed, or comes there later (met): the others' are followed, so that none of them is there. *)
+and met_now c =
+  let s = s () in
+  let own = lazy (Syntax.Nested.own_name (cls_of c).cdef.cname) in
+  let may_be a = a.every || List.exists (fun b -> b = Lazy.force own || Dynamic.derives (Lazy.force own) b) a.only in
+  if may_be s.all_set then put_any s.any_set c Top;
+  if may_be s.all_dict then (dict_read c; put_any s.any_dict c Top);
+  if may_be s.all_read then read_any c;
+  (* (the class itself: C.n = v) *)
+  if (s.all_set.every || s.all_dict.every) && (cls_of c).any_makes then
+    Hashtbl.iter (fun n () -> add (Cattr (c, n)) Top; Option.iter (fun k -> add k Top) (nested c n)) (cls_of c).binds
+and all_met () =
+  let s = s () in
+  for c = 0 to s.ncls - 1 do
+    if Hashtbl.mem s.left c || Hashtbl.mem s.mixed c || Hashtbl.mem s.strange c || s.classes.(c).any_makes || s.classes.(c).opaque then met_now c
+  done
+
+(* Whatever attribute of the objects of [c] may be given [v] *)
+and put_any table c v =
+  let s = s () in
+  let first = not (Hashtbl.mem table c) in
+  Hashtbl.replace table c ();
+  leave v;
+  if not (cls_of c).opaque then begin
+    let all = Field (c, 0, any_name) in
+    let was = (place all).v in
+    add all v;
+    let now = (place all).v in
+    if first || not (same was now) then
+      List.iter (fun k -> add k now) (Hashtbl.fold (fun k _ acc -> match k with Field (d, _, n) when d = c && n <> any_name -> k :: acc | _ -> acc) s.places []);
+    if table == s.any_set then
+      List.iter (fun b -> List.iter (fun m -> ignore (call_fn m [ one (Obj (c, 0)); v ] [] ~star:false)) (Hashtbl.fold (fun _ m acc -> m :: acc) (cls_of b).setters [])) (cls_of c).mro
+  end
+
+(* Whatever attribute of the objects of [c] is read, and goes where it is not followed *)
+and read_any ?(again = false) c =
+  let s = s () in
+  if again || not (Hashtbl.mem s.any_read c) then begin
+    Hashtbl.replace s.any_read c ();
+    leave_atom (Obj (c, 0));   (* (__class__ makes another) *)
+    fields_leave c;
+    if not (cls_of c).opaque then
+      List.iter (fun b ->
+          Hashtbl.iter (fun _ m ->
+              let f = fn_of m in
+              if f.kind <> Static then give m (self_name f) (one (match f.kind with Class_method -> Cls c | _ -> Obj (c, 0)));
+              open_fn ~self:false m) (cls_of b).methods;
+          Hashtbl.iter (fun n () ->
+              let key = Cattr (b, n) in
+              if not (Hashtbl.mem s.leaky key) then (Hashtbl.replace s.leaky key (); leave (place key).v);
+              Option.iter (fun k -> leave (get k)) (nested b n)) (cls_of b).binds) (cls_of c).mro
+  end
+and dict_read c =
+  let s = s () in
+  if not (Hashtbl.mem s.any_dict c) then (Hashtbl.replace s.any_dict c (); fields_leave c; put_any s.any_dict c Top)
+and fields_leave c =
+  List.iter leave (Hashtbl.fold (fun k (p : place) acc -> match k with Field (d, _, _) when d = c -> p.v :: acc | _ -> acc) (s ()).places [])
+
+(* The class of the program that the expression [e] is surely an object of, or of one below it, though what it holds is not followed: a parameter with
+   the class as its hint, which the program checks, a method's own object, a local that is made once, by a call of the class *)
+and class_of_object ctx (e : A.expr) : string option =
+  let s = s () in
+  (* (not a Protocol, which an object of any class may be: its bases say it) *)
+  let of_program ?(made = false) u (h : A.expr) = match h.desc with
+    | A.Name n | A.Constant (A.Str n) -> (match global u n 0 with
+        | Place (Glob (m, x)) -> (match Hashtbl.find_opt s.by_cname m with
+            | Some v when not v.std ->
+              let same (d : A.expr) = transparent d || (match d.desc with
+                  | A.Name ("dataclass" | "total_ordering") | A.Call ({ desc = A.Name "dataclass"; _ }, _, _) -> true | _ -> false) in
+              let protocol (b : A.expr) = W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name "Protocol" | A.Attribute (_, "Protocol") -> true | _ -> false) b in
+              let one = List.filter_map (fun (st : A.stmt) -> match st.s with A.ClassDef k when k.cname = x -> Some k | _ -> None) v.ast.body in
+              (match one with
+               | [ k ] when not (List.exists protocol k.bases) && (not made || List.for_all same k.cdecorators) -> Some (Syntax.Nested.own_name x)
+               | _ -> None)
+            | _ -> None)
+        | _ -> None)
+    | _ -> None in
+  match e.desc with
+  | A.Name n -> (match resolve ctx n with
+      | Place (Var (id, n)) ->
+        let f = fn_of id in
+        (match f.body with
+         | Def d when fixed id n ->
+           (match List.find_opt (fun (x : A.arg) -> x.name = n) (params d.fargs @ d.fargs.kwonlyargs), f.cls with
+            | Some { annotation = Some h; _ }, _ -> of_program f.u h
+            | Some x, Some c when (f.kind = Plain || f.kind = Getter || f.kind = Setter) && (match params d.fargs with p :: _ -> p == x | [] -> false) ->
+              Some (Syntax.Nested.own_name (cls_of c).cdef.cname)
+            | _ -> None)
+         | Def d when not (Hashtbl.mem (rebound f.orig) n) && not (List.exists (fun (x : A.arg) -> x.name = n) (all_params d.fargs)) ->
+           let given = ref [] and others = ref false in
+           every_stmt (fun x -> match x.s with
+               | A.Assign ([ { desc = A.Name m; _ } ], { desc = A.Call (c, _, _); _ }) when m = n -> given := c :: !given
+               | _ -> if Hashtbl.mem (binds [ { x with s = (match x.s with
+                   | A.FunctionDef d -> A.FunctionDef { d with body = [] }
+                   | A.If (c, _, _) -> A.If (c, [], []) | A.For (t, i, _, _) -> A.For (t, i, [], []) | A.While (c, _, _) -> A.While (c, [], [])
+                   | A.With (i, _) -> A.With (i, [])
+                   | A.Try (_, hs, _, _) -> A.Try ([], List.map (fun (h : A.handler) -> { h with hbody = [] }) hs, [], [])
+                   | s -> s) } ]) n then others := true) d.body;
+           (match !given with
+            (* (what the class gives is its object: no __new__, and no decorator that gives another thing) *)
+            | [ ({ desc = A.Name _; _ } as c) ] when not !others && not (Hashtbl.mem s.methods_named "__new__") -> of_program ~made:true f.u c
+            | _ -> None)
+         | _ -> None)
+      | _ -> None)
+  | _ -> None
+
+(* ... of the objects that [v] may be, what [e] gives. Of a class itself nothing is known then *)
+and of_any_name what ctx (e : A.expr) (v : v) x =
+  let s = s () in
+  match v with
+  | Top ->
+    let a = match what with `Set -> s.all_set | `Dict -> s.all_dict | `Read | `Has -> s.all_read in
+    let first = match class_of_object ctx e with
+      | Some c -> let first = not (a.every || List.mem c a.only) in if first then a.only <- c :: a.only; first
+      | None -> let first = not a.every in a.every <- true; first in
+    if what = `Set then goes ~star:false [ x ];
+    if first then all_met ()
+  | Of l -> S.iter (function
+      | Obj (c, _) ->
+        ignore (get (Shape c));
+        (match what with
+         | `Set -> put_any s.any_set c x
+         | `Dict -> dict_read c
+         | `Read -> read_any c
+         (* (the properties run) *)
+         | `Has ->
+           if (cls_of c).opaque then read_any c
+           else List.iter (fun b -> Hashtbl.iter (fun _ m -> if (fn_of m).kind = Getter then ignore (call_fn m [ one (Obj (c, 0)) ] [] ~star:false)) (cls_of b).methods) (cls_of c).mro)
+      | Cls _ when not !doubt -> raise Unreached.Open
+      | a -> leave x; leave_atom a) l
+
 and store v n x =
   if v = Top then begin
     let s = s () in
@@ -1907,6 +2061,7 @@ and eval_ ctx (e : A.expr) : v =
   (* (the class of a value, compared or named: no object of it is made) *)
   | A.Compare (a, ops, bs) -> compare_ ops (List.map (fun x -> match type_of ctx x with Some y -> ignore (ev y); one Range | None -> ev x) (a :: bs))
   | A.Attribute (x, ("__name__" | "__qualname__" | "__module__")) when type_of ctx x <> None -> ignore (ev (Option.get (type_of ctx x))); one Str
+  | A.Attribute (x, "__dict__") -> let xv = latest ctx x in receives u x.loc xv; of_any_name `Dict ctx x xv none; Top
   | A.Attribute (x, n) -> let xv = latest ctx x in receives u x.loc xv; attribute xv n
   | A.List xs | A.Set xs ->
     let g = site u e.loc 0 in
@@ -2134,11 +2289,19 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
        | ("getattr" | "setattr" | "hasattr" | "delattr"), _ :: { desc = A.Constant (A.Str x); _ } :: _ -> Hashtbl.replace (s ()).by_name x ()
        | _ -> ());
     (match n, args with
+     | "getattr", o :: ({ desc = A.Constant (A.Str "__dict__"); _ } :: _ as rest) -> let ov = ev o in List.iter (fun x -> leave (ev x)) rest; of_any_name `Dict ctx o ov none; Top
      | "getattr", [ o; { desc = A.Constant (A.Str x); _ } ] -> attribute (ev o) x
      | "getattr", [ o; { desc = A.Constant (A.Str x); _ }; d ] -> join (attribute (ev o) x) (ev d)
      (* (a property runs) *)
      | "hasattr", [ o; { desc = A.Constant (A.Str x); _ } ] -> ignore (attribute (ev o) x); one Bool
      | "setattr", [ o; { desc = A.Constant (A.Str x); _ }; v ] -> store (ev o) x (ev v); one None_
+     | ("setattr" | "getattr" | "hasattr" | "vars"), _ :: _ when Unreached.is_followed e ->
+       (match List.map ev args with
+        | [ o; name; v ] when n = "setattr" -> leave name; of_any_name `Set ctx (List.hd args) o v; one None_
+        | o :: rest when n = "getattr" -> List.iter leave rest; of_any_name `Read ctx (List.hd args) o none; Top
+        | o :: rest when n = "hasattr" -> List.iter leave rest; of_any_name `Has ctx (List.hd args) o none; one Bool
+        | o :: _ -> of_any_name `Dict ctx (List.hd args) o none; Top
+        | [] -> Top)
      | _ -> if star || starred then builtin ctx e "" (pos ()) (kw ()) else builtin ctx e n (pos ()) (kw ()))
   | A.Attribute (o, n) ->
     let ov = latest ctx o in
@@ -2151,8 +2314,11 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
     (match ov with
      | Top -> goes ~star (pos @ List.map snd kw); wild_read n; Top
      | Of s -> joins (List.map (fun a -> match a with
-         | Obj (c, x) when (cls_of c).below_list && List.mem n list_names && empty (joins [ get (Field (c, x, n)); get (Wild n); class_values ~through:(Some (c, x)) c n ]) ->
-           method_call ctx e (as_list a) (if star || starred then "" else n) pos kw
+         (* (what the list does, and what an object that was given another value for the name does) *)
+         | Obj (c, x) when (cls_of c).below_list && List.mem n list_names && not (cls_of c).opaque ->
+           let own = joins [ get (Field (c, x, n)); get (Wild n); class_values ~through:(Some (c, x)) c n ] in
+           let listed = method_call ctx e (as_list a) (if star || starred then "" else n) pos kw in
+           if empty own then listed else join listed (call_value ~at:(site ~here:false u e.loc 7) ~way own pos kw ~star)
          | Obj _ | Cls _ -> call_value ~at:(site ~here:false u e.loc 7) ~way (attribute (one a) n) pos kw ~star
          | Lst _ | Dct _ | St _ | Tup _ | Str | Iter _ | Bytes | Barr | Arr _ | Int | Float -> method_call ctx e a (if star || starred then "" else n) pos kw
          | None_ when not (special n) -> none
@@ -2548,7 +2714,8 @@ and stmt ctx (st : A.stmt) =
            if Hashtbl.mem s.wild_read d.fname || k_.opaque || (k = Setter && Hashtbl.mem s.wild_stored d.fname) then open_fn ~self:true id;
            (* (an object of the class is there already: an Enum's members, which its body makes before its methods) *)
            if k_.made then made ~again:true c;
-           if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c)
+           if Hashtbl.mem s.left c || Hashtbl.mem s.strange c then (lib_uses c; operated c);
+           by_any_name c
          end
        | _, None -> given_any (); open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
        | None, Some _ -> (match resolve ctx d.fname with Place k -> add ~def:true k (one (Fn id)) | Builtin _ -> ()))
@@ -2573,6 +2740,13 @@ and caught ctx (x : A.expr) =
        of_program (fun k -> S.exists (function Cls c -> List.mem c k.mro | _ -> false) cs)
      | Of cs when S.is_empty cs -> none
      | _ -> Top)
+
+(* (what a class has beside what was there when a computed name was met) *)
+and by_any_name c =
+  let s = s () in
+  let below table = List.filter (fun d -> d < s.ncls && (d = c || List.mem c s.classes.(d).mro)) (Hashtbl.fold (fun d () acc -> d :: acc) table []) in
+  List.iter (read_any ~again:true) (below s.any_read);
+  List.iter (fun d -> put_any s.any_set d (place (Field (d, 0, any_name))).v) (below s.any_set)
 
 and class_def ctx (st : A.stmt) (c : A.classdef) =
   let s = s () in
@@ -2643,7 +2817,8 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
     k.opaque <- true;
     k.mro <- [ cid ];
     Hashtbl.iter (fun _ m -> open_fn ~self:true m) k.methods;
-    Hashtbl.iter (fun _ m -> open_fn ~self:true m) k.setters
+    Hashtbl.iter (fun _ m -> open_fn ~self:true m) k.setters;
+    met cid
   end;
   (* (the objects of a class that is not followed run the methods of the classes above it) *)
   if k.opaque then List.iter open_cls k.bases;
@@ -2652,12 +2827,15 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
     touch (Shape cid); touch (Shape (-1));
     if k.made then made ~again:true cid;
     if Hashtbl.mem s.left cid || Hashtbl.mem s.strange cid then (lib_uses cid; operated cid);
-    if k.any_makes then open_cls cid
+    if k.any_makes then open_cls cid;
+    by_any_name cid
   end;
   let inner = { ctx with in_cls = Some cid } in
   stmts inner c.cbody;
   List.iter (fun n -> if Hashtbl.mem k.binds n && (Hashtbl.find_all k.methods n = [] || not (empty (get1 (Cattr (cid, n))))) then add (compared n) Top) comparisons;
   (match resolve ctx c.cname with Place p -> add p (if k.opaque then Top else one (Cls cid)) | Builtin _ -> ())
+
+let () = met_ := met_now
 
 (* The top of a standard module: its functions by their hints, its classes and variables unknown *)
 let rec std_top ctx (b : A.stmt list) =
@@ -2684,7 +2862,6 @@ exception Too_much
 (* Solving for Hint_conflicts alone (doubted, below): a name that a test speaks of which the solver does not read may be
    anything, wherever it goes. `if type(v) is int: h(v)` keeps the call from running for the values that do not fit; so do
    the flag `ok = type(v) is int` and a try whose handler leaves the function or the round. *)
-let doubt = ref false
 
 (* The names of a body, those of the tests in it and those that are assigned together with one, that are not a class *)
 let doubt_names ctx (body : A.stmt list) =
@@ -2795,7 +2972,9 @@ let gives_namespace (u : unit_in) =
   !found
 
 (* Whether the program may name an attribute, a function or a class in a way that is not seen: a name that is
-   computed, the names of an object listed (Unreached). Nothing is known of such a program. *)
+   computed, the names of an object listed (Unreached). Nothing is known of such a program. A computed name of an attribute of an object
+   (setattr(o, n, v), vars(o)) is followed: it is of the object's class (of_any_name), or, where only solving tells that the object
+   may be a class, Unreached.Open is raised then. *)
 let names_computed (units : unit_in list) =
   let parser_ = List.exists (fun (u : unit_in) -> u.std && u.py = "argparse") units in
   try
@@ -2805,7 +2984,7 @@ let names_computed (units : unit_in list) =
           if parser_ && not u.std && gives_namespace u then raise Unreached.Open;
           (* (snakehead.reflect finds methods and fields by names that may be computed) *)
           let use n = if not u.std && (n = "reflect" || String.starts_with ~prefix:"reflect." n || String.ends_with ~suffix:".reflect" n) then raise Unreached.Open in
-          List.iter (Unreached.stmt use (fun _ _ _ -> false) None) (reached_top u)
+          Unreached.following (not u.std) (fun () -> List.iter (Unreached.stmt use (fun _ _ _ -> false) None) (reached_top u))
         end) units;
     false
   with Unreached.Open -> true
@@ -2885,6 +3064,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
             made_as = Hashtbl.create 8; site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
             cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; targets = Hashtbl.create 16; receivers = Hashtbl.create 256;
             leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; all_index = false; any_index = false; gone_through = Hashtbl.create 4; mixed = Hashtbl.create 16; strangers = false; any_given = false; any_types = false; strange = Hashtbl.create 4; spread = Hashtbl.create 8; replaced = Hashtbl.create 4; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
+            any_set = Hashtbl.create 4; any_dict = Hashtbl.create 4; any_read = Hashtbl.create 4; all_set = nobody (); all_dict = nobody (); all_read = nobody ();
             named = Hashtbl.create 64; methods_named = Hashtbl.create 64; sides = Hashtbl.create 16; rests = Hashtbl.create 4; lone_given = Hashtbl.create 4; cur = -1; steps = 0 } in
   st := Some s;
   List.iter (fun (u : unit_in) ->
@@ -2945,7 +3125,7 @@ let choose () =
       | A.ClassDef _ -> true
       | A.FunctionDef d -> has_class d.body
       | _ -> List.exists has_class (W.blocks x)) b in
-  let ok c = let k = cls_of c in not (k.opaque || k.enum || k.outside || k.cu.std || has_class k.cdef.cbody) in
+  let ok c = let k = cls_of c in not (Hashtbl.mem s.any_set c || Hashtbl.mem s.any_dict c || k.opaque || k.enum || k.outside || k.cu.std || has_class k.cdef.cbody) in
   let chosen = Hashtbl.create 16 in
   Hashtbl.iter (fun k (p : place) -> match k with Field (c, _, _) when ok c && wide 0 p.v -> Hashtbl.replace chosen c () | _ -> ()) s.places;
   for c = 0 to s.ncls - 1 do
@@ -3104,6 +3284,10 @@ type var_hint = { vu : string; vloc : A.loc; target : string; hint : string }
 
 (* Whether the program's sets are there: found in its first load, where it is seen whole and computes no name *)
 let solved = ref false
+(* (or found to be none that can be followed: Unreached.Open) *)
+let open_ = ref false
+(* What any_names gives of the program that is solved *)
+let any_named : ((string * string) list option * (string * string) list option * (string * string) list option) option ref = ref None
 (* The names tried without their Any in this load *)
 let live : (Anys.key, unit) Hashtbl.t = Hashtbl.create 64
 (* The names whose hint the checker did not take: Anys, as they were *)
@@ -3155,7 +3339,7 @@ let receiver_classes cname (loc : A.loc) : (string * string) list option =
       | _ -> None)
 
 let reset_hook : (unit -> unit) ref = ref ignore
-let reset () = solved := false; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
+let reset () = solved := false; open_ := false; any_named := None; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
 
 (* The rounds of tries at the end of the loads (Front.typed_more: the names that are Anys and have a type here are checked without their Any)
    after the first, SNAKEHEAD_FLOW_ROUNDS; -1: not the first either. They are what types a function called by name out of a table (tests/table_calls_test.py), and
@@ -3405,9 +3589,20 @@ let full_at_place : (string * (int * int), int) Hashtbl.t = Hashtbl.create 64   
 
 (* The sets of the program [units], for the loads that follow *)
 let solved_units : unit_in list ref = ref []
+
+(* The classes of which an attribute of a computed name may be: (stored by setattr(), through vars() or __dict__, read by getattr()),
+   each class by its module and its name. None where one is a class inside a function, whose name here is not the checker's *)
+let any_names s =
+  let named table =
+    let ks = List.map (fun c -> s.classes.(c)) (Hashtbl.fold (fun c () acc -> c :: acc) table []) in
+    if List.exists (fun (k : cls) -> not k.top) ks then None
+    else Some (List.map (fun (k : cls) -> (k.cu.cname, k.cdef.cname)) ks) in
+  (named s.any_set, named s.any_dict, named s.any_read)
 let solve_once (units : unit_in list) =
-  if not !solved && not (off ()) && units <> [] && not (names_computed units) then begin
-    solve units;
+  if not !solved && not !open_ && not (off ()) && units <> [] && not (names_computed units) then
+    match solve units with
+    | exception Unreached.Open -> open_ := true; st := None; plain_state := None; full_state := None
+    | () ->
     solved_units := units;
     st := !plain_state;
     find_groups ();
@@ -3419,8 +3614,8 @@ let solve_once (units : unit_in list) =
       done in
     fill fn_at_place (s ());
     Option.iter (fill full_at_place) !full_state;
+    any_named := Option.map any_names !full_state;
     solved := true
-  end
 
 (* The places of the expressions of the functions that nothing reaches: what an expression there gives is read as whatever
    type is wanted, with the test that such a read has *)
@@ -3508,6 +3703,20 @@ let proves ~contents = (fun cname loc t ->
                   | _ -> false)
               | _ -> (fun _ -> false) in
             not (S.is_empty x) && S.for_all (of_type t) x))
+
+(* (an object of a class that is in no place that holds anything, and has gone nowhere, is not what may be anything) *)
+let () = Types.stored_to_by_names := (fun cname loc ->
+    match if !solved then !full_state else None with
+    | None -> true
+    | Some s ->
+      let named c = Hashtbl.mem s.any_set c || Hashtbl.mem s.any_dict c in
+      Hashtbl.length s.any_set + Hashtbl.length s.any_dict > 0
+      && (match Hashtbl.find_opt s.values (cname, loc) with
+          | Some (Of x) -> S.exists (function Obj (c, _) -> named c | Cls _ -> true | _ -> false) x
+          | Some Top ->
+            let free c = Hashtbl.mem s.left c || Hashtbl.mem s.mixed c || Hashtbl.mem s.strange c || s.classes.(c).any_makes || s.classes.(c).opaque in
+            Hashtbl.fold (fun c () any -> any || free c) s.any_set false || Hashtbl.fold (fun c () any -> any || free c) s.any_dict false
+          | None -> true))
 
 let () = Types.other_keys := (fun cname loc ->
     match if !solved then !full_state else None with
@@ -3616,6 +3825,10 @@ let doubted f =
       full_state := !st;
       f ())
 
+(* Whether an attribute of an object of the class [c], or of one below it, is asked for by a name that is computed *)
+let by_any_name_of s c =
+  List.exists (fun t -> Hashtbl.fold (fun d () any -> any || List.mem c s.classes.(d).mro) t false) [ s.any_set; s.any_dict; s.any_read ]
+
 (* Whether something may be stored under the name [n] over a method of the class at the top of the module [cname]: in an object of
    it, of a class above or below it, in one of those classes, or in what may be any object (`o.m = f`, `m = str` in a class body) *)
 let stored_over (cname, name) n =
@@ -3628,7 +3841,7 @@ let stored_over (cname, name) n =
                     || (let found = ref false in
                         for i = 0 to s.ncls - 1 do if is_c i && List.mem c s.classes.(i).mro then found := true done;
                         !found) in
-    holds (Wild n) || List.exists (function (Field (c, _, _) | Cattr (c, _)) as k -> holds k && related c | _ -> false) (Hashtbl.find_all s.named n)
+    holds (Wild n) || Hashtbl.fold (fun c () any -> any || related c) s.any_set false || List.exists (function (Field (c, _, _) | Cattr (c, _)) as k -> holds k && related c | _ -> false) (Hashtbl.find_all s.named n)
 
 let () = if convert then
     Types.lists_own := (fun cname c n -> !solved && (match !full_state with
@@ -3639,7 +3852,7 @@ let () = if convert then
           (* (one that is not followed has none above it in its mro) *)
           let rec line (k : cls) = k :: List.concat_map (fun b -> line s.classes.(b)) k.bases in
           List.exists (fun k -> is_it k && k.below_list) ks
-          && not (Hashtbl.mem s.by_name n) && not (stored_over (cname, c) n)
+          && not (Hashtbl.mem s.by_name n) && not (stored_over (cname, c) n) && not (List.exists (fun k -> is_it k && by_any_name_of s k.cid) ks)
           && List.for_all (fun (k : cls) -> let ks = line k in
                             not (List.exists is_it ks) || k.below_list && not k.opaque && not (List.exists (fun (b : cls) -> Hashtbl.mem b.binds n) ks)) ks))
 
@@ -3832,6 +4045,14 @@ let () = Bare_hints.no_type := (fun k -> !solved && (match k with
       not !any
     | k -> hint_of k = None))
 
+(* Whether the program stores or reads the field [x] of a class by a name that is computed *)
+let any_field x =
+  let s = s () in
+  Hashtbl.length s.any_set + Hashtbl.length s.any_dict + Hashtbl.length s.any_read > 0
+  && (let any = ref false in
+      for c = 0 to s.ncls - 1 do if by_any_name_of s c && List.mem_assoc x (field_sites s.classes.(c)) then any := true done;
+      !any)
+
 (* Whether the name has a hint to try: an Any of the present inference for which the sets give one type *)
 let candidate (k : Anys.key) =
   not (Hashtbl.mem rejected k)
@@ -3851,7 +4072,7 @@ let candidate (k : Anys.key) =
       | Anys.Field _ | Anys.Display _ | Anys.Ends _ -> Hashtbl.fold (fun path () ok -> ok && Stdmods.in_dir path) Anys.whole true)
   && match k with
   (* (a field that the program reads or sets by its name as a str is the runtime's to find, as an Any) *)
-  | Anys.Field x when Hashtbl.mem (s ()).by_name x || Hashtbl.mem (s ()).deleted x -> false
+  | Anys.Field x when Hashtbl.mem (s ()).by_name x || Hashtbl.mem (s ()).deleted x || any_field x -> false
   | Anys.Field x ->
     let s = s () in
     let any = ref false in

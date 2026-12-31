@@ -83,17 +83,21 @@ let mentions text part =
 
 exception Any_field
 
-(* The names of the attributes that dynamic code stores; Any_field where the name is known only when it runs *)
+(* The names of the attributes that dynamic code stores, and the classes of the objects that it stores to by a name known only when it runs
+   (setattr(o, n, v)); Any_field where such an object may be of any class *)
 let stored_by_name bodies =
-  let names = Hashtbl.create 16 in
+  let names = Hashtbl.create 16 and classes = ref [] in
+  let of_object (o : expr) = match o.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y.ty | _ -> o.ty in
   let expr (x : expr) = match x.e with
+    | Call (Builtin { bk = Dyn "builtin:setattr"; _ }, o :: _, _) when (match of_object o with TClass _ -> true | _ -> false) ->
+      (match of_object o with TClass c -> if not (List.memq c !classes) then classes := c :: !classes | _ -> ())
     | Call (Builtin { bk = Reflect _; _ }, _, _) -> raise Any_field
     | Call (Builtin { bk = Dyn spec; _ }, _, _) ->
       if String.starts_with ~prefix:"setattr:" spec then Hashtbl.replace names (String.sub spec 8 (String.length spec - 8)) "dynamic code stores into an attribute of the name"
       else if List.exists (mentions spec) [ "setattr"; "__dict__"; "vars"; "exec"; "eval" ] then raise Any_field
     | _ -> () in
   List.iter (fun (_, b) -> List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
-  names
+  (names, !classes)
 
 let rec below (c : cls) = List.concat_map (fun d -> d :: below d) c.subclasses
 
@@ -103,9 +107,9 @@ let fields (p : program) bodies : (key * (R.range, string) result) list =
   let classes = program_classes p in
   let named = match stored_by_name bodies with
     | exception Any_field -> None
-    | named ->
+    | named, to_ ->
       List.iter (fun (c : cls) -> if is_protocol c then List.iter (fun (f : field) -> Hashtbl.replace named f.fname "a Protocol has an attribute of the name") c.fields) classes;
-      Some named in
+      Some (named, to_) in
   let kind (c : cls) =
     if Stdmods.is_std_module c.cmod then Some "a class of the standard library"
     else if c.cbuiltin || c.chost <> None then Some "a class of the host's, or a built-in one"
@@ -128,9 +132,10 @@ let fields (p : program) bodies : (key * (R.range, string) result) list =
           else Some ((c.cmod, c.cname, f.fname), match (kind, named) with
             | Some why, _ -> Error why
             | None, None -> Error "a setattr of a computed name, vars() or __dict__ in the program"
-            | None, Some named -> (
+            | None, Some (named, to_) -> (
               match Hashtbl.find_opt named f.fname with
               | Some why -> Error why
+              | None when List.exists (fun d -> generic_of d == c || List.memq (generic_of d) (Lazy.force kin)) to_ -> Error "a setattr of a computed name of such an object"
               | None ->
                 if is_instance_attribute c f.fname || is_defaultable c f.fname then Error "a value of the class itself, which an object's own hides"
                 else if List.exists (declares f.fname) (Lazy.force kin) then Error "a class above or below declares the name too"

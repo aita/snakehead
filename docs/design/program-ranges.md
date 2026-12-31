@@ -39,7 +39,8 @@ declares the field, whichever class below makes it. A field that something else 
 |---|---|
 | the `__init__` that a dataclass or a NamedTuple generates, and so `replace()` | their fields |
 | `o.f = v` with `o` an `Any` | every field named `f` |
-| `setattr()` in dynamic code, of a name written out too; `vars()`, reflection, `exec` | every field of the program |
+| `setattr(o, ...)` in dynamic code, of a name written out too, `o` an object of a known class | every field of that class, of those above it and of those below it |
+| ... with `o` an `Any`; `vars()`, reflection, `exec` | every field of the program |
 | code that is not there yet: `importlib.import_module`, the REPL; a host, `register=` | every field of the program |
 | a Protocol with the attribute, through which another class's field may be meant | every field of that name |
 | a generic class, a class held by value, one below a host's or a built-in one, one of `stdlib/` | their fields |

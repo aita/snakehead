@@ -13,6 +13,7 @@ from hir.hir import (
     AugField,
     AugLocal,
     BoolOp,
+    Builtin,
     Call,
     CBuiltin,
     Chain,
@@ -140,10 +141,12 @@ def meth_bodies(m: Meth) -> list[Body]:
 
 
 class Names:
-    """The names of the attributes that dynamic code stores; `every`: a name is known only when the program runs."""
+    """The names of the attributes that dynamic code stores, and the classes (by their places) of the objects that it stores to by a
+    name known only when the program runs (setattr(o, n, v)); `every`: such an object may be of any class."""
 
     def __init__(self) -> None:
         self.names: dict[str, bool] = {}
+        self.classes: list[int] = []
         self.every = False
 
     def expr(self, x: Expr) -> None:
@@ -154,12 +157,34 @@ class Names:
                 elif b.op == "dynamic":
                     if b.name.startswith("setattr:"):
                         self.names[b.name[8:]] = True
+                    elif b.name == "builtin:setattr" and self.stores_to(x):
+                        pass
                     elif any(part in b.name for part in ("setattr", "__dict__", "vars", "exec", "eval")):
                         self.every = True
             case _:
                 pass
         for y in children(x):
             self.expr(y)
+
+    def stores_to(self, x: Expr) -> bool:
+        """Whether the object of the setattr() [x] is of a class that is known, which is noted."""
+        match x.e:
+            case Call(_, xs) if len(xs) > 0:
+                t = xs[0].ty
+                match xs[0].e:
+                    case Call(CBuiltin(Builtin("any_box")), [y]):
+                        t = y.ty
+                    case _:
+                        pass
+                match t:
+                    case TClass(i):
+                        if i not in self.classes:
+                            self.classes.append(i)
+                        return True
+                    case _:
+                        return False
+            case _:
+                return False
 
     def block(self, body: list[Stmt]) -> None:
         for s in body:
@@ -631,6 +656,10 @@ class FieldRanges:
         q = self.ranges
         library = {m.name: True for m in self.p.modules if "stdlib/" in m.path}
         classes = [c for m in self.p.modules for c in m.classes]
+        stored: list[Cls] = []  # (an object of one may be given any attribute)
+        for i in named.classes:
+            d = self.p.classes[i]
+            stored.append(d if d.origin is None else d.origin)
         for c in classes:
             if c.kind == "protocol":
                 for f in c.fields:
@@ -638,6 +667,8 @@ class FieldRanges:
         for c in classes:
             if self.plain(c, library):
                 kin = above(c) + below(c)
+                if any(d is k for d in stored for k in [c] + kin):
+                    continue
                 for f in c.fields:
                     first = q.of(0, 0)
                     if f.default is not None:

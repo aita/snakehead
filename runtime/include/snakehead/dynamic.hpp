@@ -2816,6 +2816,23 @@ SNAKEHEAD_INLINE Any method_held(const Site& s, Any o)
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return method_held_of(s, o);
 }
+// The same where nothing but the call reads it: o itself where that is a method of o's class (call_kept), so that no object is made for it
+Any method_kept_of(const Site& s, Any o);
+SNAKEHEAD_INLINE Any method_kept(const Site& s, Any o)
+{
+    if (o.type() == s.last.load(std::memory_order_acquire)->calls) [[likely]]
+        return o;
+    return method_kept_of(s, o);
+}
+// ... and the call: of the method of the object's class, whatever attribute the object was given since
+Any call_kept_of(const Site& s, Any held, std::initializer_list<Any> args);
+SNAKEHEAD_INLINE Any call_kept(const Site& s, Any held, std::initializer_list<Any> args)
+{
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (held.type() == a->calls && args.size() == a->nparams) [[likely]]
+        return a->call(held.object_unchecked(), args.begin());
+    return call_kept_of(s, held, args);
+}
 // o itself, for a call o.m(...) whose arguments do something: CPython's AttributeError where o has no m, raised before they run
 Any method_there_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any method_there(const Site& s, Any o)

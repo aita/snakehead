@@ -93,7 +93,7 @@ struct Some : Point {
     Any s{};
 
     // L17: def __init__(self, go: Any, x: Any) -> None:
-    SNK_SMALL void init_(Any go, Any x);
+    SNK_SMALL void init_(bool go, Int x);
 
     void trace_fields(py::Tracer& t) const;
 };

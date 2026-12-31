@@ -26,6 +26,14 @@ let names : (key, unit) Hashtbl.t = Hashtbl.create 64
    set or called of an Any, functions made into Anys (their names) *)
 type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string
            | Any_read | Any_set   (* getattr(), setattr() of a name computed when the program runs *)
+           | Read_known | Set_known   (* ... of an object whose class the flow of types knows: named_known *)
+
+(* The classes, by their own names in the source, of which an attribute may be read, or stored, by such a name (Flow.any_names, with those
+   above them): vars(o) and o.__dict__ do both. None where that is not known: of any. Lifetime: a load (Dynamic.know_names) *)
+type named_known = { sets : string -> bool; dicts : string -> bool; reads : string -> bool }
+let named_known : named_known option ref = ref None
+let may_be_set c = match !named_known with Some k -> k.sets c || k.dicts c | None -> true
+let may_be_read c = match !named_known with Some k -> k.reads c || k.dicts c | None -> true
 
 (* Why a name is in the set, for the reports (Untyped): the error it was added for, with its file; that no call of
    its function is seen; that it may be unbound (start); what a dynamic operation reached; or that it takes the
@@ -953,6 +961,7 @@ let close () =
          | Result_of n -> add (List.concat_map result (methods n))
          | Value n -> add (given (List.filter (fun fn -> fn.f.fname = n || (fn.f.fname = "__init__" && fn.cls = Some n)) all))
          | Any_read -> add (given (List.filter (fun fn -> fn.cls <> None) all))
-         | Any_set -> false (* (Front.dynamic_copies names the fields) *))
+         | Read_known -> add (given (List.filter (fun fn -> match fn.cls with Some c -> may_be_read (Syntax.Nested.own_name c) | None -> false) all))
+         | Any_set | Set_known -> false (* (Front.dynamic_copies names the fields) *))
         || acc) reached false
   end
