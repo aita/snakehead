@@ -359,6 +359,7 @@ class Suite:
         self.wraps = False   # (--int 64)
         self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
         self.stress = False
+        self.sanitized = False
         self.slow = False   # (a collection at every safe point)
         self.programs: dict[str, list[str]] = {}
 
@@ -424,7 +425,7 @@ class Suite:
         def plain(text: str) -> str:
             return re.sub(r"(?m)^ +[~^]+\n", "", re.sub(r'File "[^"]*?([^"/\\]+)"', r'File "\1"', text))
         through = self.program(HERE, "through", "sides.build")
-        for what in ("through", "cause", "own") if self.stress else ("depths", "through", "cause", "own"):   # (depths: each level collects)
+        for what in ("through", "cause", "own") if self.stress or self.sanitized else ("depths", "through", "cause", "own"):   # (depths: each level collects, or has a sanitizer's frames, for which the C stack is short)
             w = subprocess.run([sys.executable, "-B", "through.py", "plugins", what], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
             g = subprocess.run([*through, str(images), what], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout, plain(w.stderr)) != (g.returncode, g.stdout, plain(g.stderr)):
@@ -799,6 +800,7 @@ def main() -> int:
         shvm = Path(r.stdout.strip().splitlines()[-1])
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         s = Suite(a.snakehead.resolve(), shvm.resolve(), Path(tmp).resolve())
+        s.sanitized = a.sanitize is not None
         s.slow = a.stress or a.gc == "checked"
         if a.compiled:
             s.compiled = (["--release"] if a.release else []) + (["--int", a.int] if a.int else [])

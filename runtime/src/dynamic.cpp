@@ -7018,6 +7018,12 @@ constexpr BytesHost bytes_host{
     [](const Any& a) {
         const bool number = is_num(a) || (has_table(a) && (has_method(a, "__float__"_site) || has_method(a, "__index__"_site)));
         return number ? eval(Op::Float, "", {a}) : Any();
+    },
+    [](const Any& a, Any& out) {
+        if (!has_table(a) || !has_method(a, "__bytes__"_site))
+            return false;
+        out = eval(Op::CallMethod, "__bytes__", {a});
+        return true;
     }};
 
 // Whether the class is an exception's that has no __init__ of its own: BaseException's keeps the arguments

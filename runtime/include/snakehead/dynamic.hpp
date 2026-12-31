@@ -272,6 +272,7 @@ struct BytesHost {
     Any (*index)(const Any& a);
     bool (*truth)(const Any& a);
     Any (*real)(const Any& a);   // float(a) of a number or an object with __float__ or __index__, None for another value
+    bool (*as_bytes)(const Any& a, Any& out);   // a.__bytes__(), of an object of the program's that has it
 };
 // a op b with a bytes or a bytearray on either side (false: no operation of theirs), and a op= b of
 // a bytearray changed in place

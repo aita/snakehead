@@ -1905,6 +1905,30 @@ bool same_type(const Image* im, std::uint32_t t, const Image* jm, std::uint32_t 
     }
 }
 
+// Whether o is a function of the signature t (a Callable[[...], R] of image im) as it is: typed code calls it with its values as they are
+bool has_signature(const FnObj* o, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    const Func* const f = o->fn;
+    const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
+    bool same = !o->loose && f->rtype != 0 && f->nparams == d.items.size() + skip && f->ptypes.size() == f->nparams && !f->varied && same_type(f->image, f->rtype - 1, im, d.a - 1);
+    for (std::uint32_t i = skip; same && i < f->nparams; i++)
+        same = f->ptypes[i] != 0 && (i >= f->params.size() || f->params[i].kind <= 2) && same_type(f->image, f->ptypes[i] - 1, im, d.items[i - skip]);
+    return same;
+}
+#if !SNAKEHEAD_VM_LOADING
+// w where dynamic code gives typed code a Callable of type t. One whose values are others (a function without hints: each an Any) would be
+// called with values that it takes for Anys, and what it gives taken for the type's
+bool of_signature(Word w, const Image* im, std::uint32_t t)
+{
+    if (any_kind(w) != A_OBJ || w.p == nullptr || w.p->type != &fn_class_gctype() || static_cast<const FnObj*>(w.p)->loose)
+        return false;
+    if (has_signature(static_cast<const FnObj*>(w.p), im, t))
+        return true;
+    return throw_refused<TypeError>("a function of dynamic code given as " + type_text(im, t) + " is not supported on the register VM yet: give its parameters and its result these hints"), false;
+}
+#endif
+
 #if SNAKEHEAD_VM_LOADING
 extern bool only_read, refused_inside;
 // The type that a dict of dynamic code has from the moment on that it is typed code's as well, of type t (TypeDesc::shared_dict)
@@ -2031,12 +2055,7 @@ bool typed_function(Word w, const Image* im, std::uint32_t t, Word* out)
     const TypeDesc& d = im->types[t];
     FnObj* const o = w.p->type == &fn_class_gctype() ? static_cast<FnObj*>(w.p) : nullptr;
     if (o != nullptr && !o->loose) {
-        const Func* const f = o->fn;
-        const std::uint32_t skip = o->self_ != nullptr ? 1 : 0;
-        bool same = f->rtype != 0 && f->nparams == d.items.size() + skip && f->ptypes.size() == f->nparams && !f->varied && same_type(f->image, f->rtype - 1, im, d.a - 1);
-        for (std::uint32_t i = skip; same && i < f->nparams; i++)
-            same = f->ptypes[i] != 0 && (i >= f->params.size() || f->params[i].kind <= 2) && same_type(f->image, f->ptypes[i] - 1, im, d.items[i - skip]);
-        if (same)
+        if (has_signature(o, im, t))
             return true;
         if (o->typed != nullptr && static_cast<const FnObj*>(o->typed)->fn->image == im && typed_function(wp(o->typed), im, t, out)) {
             *out = wp(o->typed);
@@ -2331,6 +2350,9 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
 #if SNAKEHEAD_VM_LOADING
         if (d.a != 0)
             return typed_function(w, im, t, out);
+#else
+        if (d.a != 0)
+            return of_signature(w, im, t);
 #endif
         return k == A_OBJ && w.p->type == &fn_class_gctype() && !static_cast<const FnObj*>(w.p)->loose;
     case T_GEN:
@@ -3914,6 +3936,14 @@ constexpr snakehead::dyn::BytesHost bytes_host{
             return snakehead::Any();
         const Word r = dyn_exec(DOp::Float, "", &v, 1);
         return raised() ? snakehead::Any() : snakehead::Any::of_float(r.f);
+    },
+    [](const snakehead::Any& a, snakehead::Any& out) {
+        Word v = from_any(a);
+        if (script_class(v) == nullptr || !has_method(v, "__bytes__"))
+            return false;
+        const Word made = dyn_exec(DOp::CallMethod, "__bytes__", &v, 1);
+        out = raised() ? snakehead::Any() : to_any(made);
+        return true;
     }};
 
 // Whether the built-in sequence v is indexed by an object, which may be a slice (stdlib/_dyn_slice.py)

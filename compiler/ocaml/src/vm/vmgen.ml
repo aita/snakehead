@@ -380,6 +380,8 @@ let shared_types : ty list ref = ref []
 let shared_dicts = ref false
 (* ... and a function's signature is in its type, by which one of a loaded module becomes a function of typed code's as it crosses *)
 let signatures = ref false
+(* ... or only told in its type, in a program with dynamic code: a function of another signature that such code gives typed code is then refused *)
+let signatures_told = ref false
 
 let rec base_ty (t : ty) =
   match t with
@@ -641,7 +643,7 @@ let rec type_index loc (t : ty) : int =
     | TDictView (m, k, v) when not (is_adict (TDict (k, v))) -> DView (type_index loc (TDict (k, v)), match m with VKeys -> 0 | VValues -> 1 | VItems -> 2)
     | TDictView _ -> DAny   (* (of a dict of dynamic code: the view that it has there) *)
     | TIter _ | TGen _ | TCoro _ -> DGen
-    | TFunc (ps, r) when !signatures ->
+    | TFunc (ps, r) when !signatures || !signatures_told ->
       (match List.map (read_type loc) ps, read_type loc r with
        | ps, r -> DFnOf (ps, r)
        | exception Unsupported _ -> DFn)
@@ -4242,10 +4244,15 @@ let rec emit_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ?(ptys = [])
 
 (* The function that makes the default of [p], which is no constant of the image's: a tuple, a member of an Enum *)
 and made_default ~link ~file ~defloc (p : param) =
+  (* (one of the function around, a def in a loop's `x=k`: only a call that names the def passes it) *)
+  let reads_locals e =
+    let found = ref false in
+    iter_expr (fun x -> match x.e with Local { vglobal = None; _ } -> found := true | _ -> ()) e;
+    !found in
   let b = Buffer.create 16 in
   default_word b p.pdefault;
   match p.pdefault with
-  | Some e when Buffer.length b = 1 && Buffer.nth b 0 = '\007' && not (Semantic.Decl.is_factory_default p.pdefault) ->
+  | Some e when Buffer.length b = 1 && Buffer.nth b 0 = '\007' && not (Semantic.Decl.is_factory_default p.pdefault) && not (reads_locals e) ->
     let mk = new_fc ~echo:false in
     let r = expr mk e in
     abc mk "RET" r 0 0;
@@ -5398,6 +5405,7 @@ let dicts_shared (p : program) =
 let compile ?shared p =
   shared_dicts := Sys.getenv_opt "SNAKEHEAD_SHARED_DICTS" <> None || Option.value shared ~default:!Semantic.Front.loads;
   signatures := !shared_dicts || !Semantic.Front.loads;
+  signatures_told := Hashtbl.length Semantic.Types.dynamic_mods > 0;
   let image () = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p in
   (* (at the prompt and with the images of other modules, each dict is as its type alone says) *)
   let by_types () =
