@@ -245,7 +245,7 @@ exception Unsure
 (* What a field's value is, as far as two fields differ: objects of two classes meet in a class above both *)
 let type_of_atom = function
   | Obj _ -> "object"
-  | Fn _ | Bound _ | Bound_cls _ | Cls _ | Iter _ | Exc _ | Not_impl | Std _ -> raise Unsure
+  | Fn _ | Bound _ | Bound_cls _ | Cls _ | Iter _ | Exc _ | Not_impl | Std _ | Meth _ -> raise Unsure
   | Arr floats -> if floats then "array of floats" else "array of ints"
   | a -> type_name a
 

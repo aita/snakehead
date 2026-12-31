@@ -32,6 +32,7 @@ type atom =
   | Lst of int | Dct of int | St of int | Tup of int * int   (** a tuple with its length *)
   | Tups of int   (** a tuple whose length is not known: tuple(xs), t[i:]. Its items are one place, as a list's *)
   | Iter of int   (** what gives the items of a group one after the other *)
+  | Meth of atom * string   (** a method of a list, a dict, a set, a str or a bytes as a value: `put = out.append` *)
   | Std of string * string   (** an object of a standard module's class (io, BufferedReader), or of one below it there: its methods give what their hints say *)
 
 module S = Set.Make (struct type t = atom let compare = compare end)
@@ -228,6 +229,7 @@ let special n = String.length n > 4 && String.starts_with ~prefix:"__" n && Stri
 (* SNAKEHEAD_FLOW_WHY=1: each place that comes to hold anything, as it does, with the function looked at then *)
 let why = ref false
 let at_line = ref 0
+let shown_atom : (atom -> string) ref = ref (fun _ -> "?")
 let anything_in = ref false   (* whether an expression inside the one looked at gave anything *)
 let told_places : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
 let key_text = function
@@ -255,15 +257,17 @@ let squeeze (x : S.t) =
   if Hashtbl.length st.ctxs = 0 then x
   else begin
     let o g = match Hashtbl.find_opt st.site_orig g with Some o -> o | None -> g in
-    S.map (function
-        | Obj (c, _) -> Obj (c, 0) | Bound (c, _, f) -> Bound (c, 0, f)
-        | Lst g -> Lst (o g) | Dct g -> Dct (o g) | St g -> St (o g) | Tup (g, n) -> Tup (o g, n) | Tups g -> Tups (o g) | Iter g -> Iter (o g)
-        | a -> a) x
+    let rec atom = function
+      | Obj (c, _) -> Obj (c, 0) | Bound (c, _, f) -> Bound (c, 0, f)
+      | Lst g -> Lst (o g) | Dct g -> Dct (o g) | St g -> St (o g) | Tup (g, n) -> Tup (o g, n) | Tups g -> Tups (o g) | Iter g -> Iter (o g)
+      | Meth (a, n) -> Meth (atom a, n)
+      | a -> a in
+    S.map atom x
   end
-(* A set of tuples alone, or of named functions and classes, as the entries of a table are, may have a few more *)
+(* A set of tuples, lists and the like and a few others beside, or of named functions and classes, as the entries of a table are, may have a few more *)
 let too_many s =
   let n = S.cardinal s in
-  n > cap && (n > 4 * cap || not (S.for_all (function Tup _ -> true | _ -> false) s
+  n > cap && (n > 4 * cap || not (S.cardinal (S.filter (function Tup _ | Lst _ | Dct _ | St _ -> false | _ -> true) s) <= 4
                                   || S.for_all (function Fn f -> (match (fn_of f).body with Def _ -> true | _ -> false) | Cls _ -> true | _ -> false) s))
 let union a b = match a, b with
   | Top, _ | _, Top -> Top
@@ -317,7 +321,12 @@ let rec add ?(def = false) ?(quiet = false) ?(by_name = false) ?(placed = false)
   let now = union old v in
   if not (same now old) then begin
     p.v <- now;
-    if now = Top && !why then told k;
+    if now = Top && !why then begin
+      told k;
+      match old, v with
+      | Of x, Of y -> prerr_endline ("flow: too many there: " ^ String.concat "," (List.map (function Tup (g, n) -> Printf.sprintf "tuple of %d at %d" n g | a -> !shown_atom a) (S.elements (S.union x y))))
+      | _ -> ()
+    end;
     if now = Top then begin
       mix old; mix v;
       (match whichever k with Some w -> add ~quiet:true w Top | None -> ());
@@ -398,6 +407,7 @@ and leave_atom = function
   | Obj (c, _) ->
     let s = s () in
     if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); if (cls_of c).below_list then leave_atom (as_list (Obj (c, 0))); lib_uses c; operated c; if s.any_called then made_by_any c)
+  | Meth (a, _) -> leave_atom a
   | Int | Float | Bool | Str | Bytes | Barr | Arr _ | None_ | Range | Exc _ | Not_impl | Std _ -> ()
 
 (* What is done to a container may put anything into it *)
@@ -1387,6 +1397,7 @@ and attribute v n =
       | None_ when not (special n) -> none   (* (an AttributeError) *)
       | Std (m, c) -> (match get (Wild n) with Of w when S.is_empty w -> std_member ~called:false m c n | _ -> Top)
       | Fn _ | Bound _ | Bound_cls _ when n = "__name__" || n = "__qualname__" -> one Str   (* (that nothing but a str is stored into) *)
+      | (Lst _ | Dct _ | St _ | Str | Bytes) as a when not (special n) -> one (Meth (a, n))
       | a -> leave_atom a; Top   (* (a method of a built-in type as a value: it may change a list as it is called) *)) (atoms v))
 
 and store v n x =
@@ -1539,6 +1550,8 @@ and call_value ?at ?way v pos kw ~star =
          | Some ms when not (cls_of c).opaque -> joins (List.map ret ms)
          | _ -> Top)
       | Std _ -> goes ~star (pos @ List.map snd kw); Top
+      (* (called where its place is not known: map(out.append, xs); a call that is written is call_with's) *)
+      | Meth (a, _) -> leave_atom a; goes ~star (pos @ List.map snd kw); Top
       | _ -> none) (atoms v))
 
 (* A method of a list, dict, set, tuple or str, called *)
@@ -1798,6 +1811,9 @@ and binop (op : A.binop) l r =
         | _, Std (n, d), _ -> leave_atom a; std_member ~called:true n d ("__r" ^ name ^ "__")
         | Cls _, _, _ | _, Cls _, _ -> Top   (* (a union of types) *)
         | None_, _, _ | _, None_, _ -> none   (* (a TypeError) *)
+        (* (so is that of any two of the built-in types that the rules above do not have: b"a" + 1, what `t[i] + 1` is for the names in a record) *)
+        | (Int | Bool | Float | Str | Bytes | Barr | Lst _ | Tup _ | Tups _), (Int | Bool | Float | Str | Bytes | Barr | Lst _ | Tup _ | Tups _), _
+          when not (match a, b with (Tup _ | Tups _), (Tup _ | Tups _ | Int | Bool) | (Int | Bool), (Tup _ | Tups _) -> true | _ -> false) -> none
         | _ -> leave_atom a; leave_atom b; Top) (S.elements y)) (S.elements x))
 
 and compare_ (ops : A.cmpop list) (vs : v list) =
@@ -2411,7 +2427,16 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
   | A.Name n when (match resolve ctx n with
       | Place (Glob (m, _) as k) -> (match Hashtbl.find_opt (s ()).by_cname m with Some u -> u.std | None -> false) && not (Hashtbl.mem (s ()).replaced k) && get k = Top
       | _ -> false) -> goes ~star (pos () @ List.map snd (kw ())); Top
-  | _ -> let fv = ev f in call_value ~at:(site ~here:false u e.loc 7) ~way fv (pos ()) (kw ()) ~star
+  | _ ->
+    let fv = ev f in
+    let at = site ~here:false u e.loc 7 in
+    match fv with
+    | Of x when S.exists (function Meth _ -> true | _ -> false) x ->
+      let ms, rest = S.partition (function Meth _ -> true | _ -> false) x in
+      let pos = pos () and kw = kw () in
+      let v = joins (List.map (function Meth (a, n) -> method_call ctx e a (if star || starred then "" else n) pos kw | _ -> none) (S.elements ms)) in
+      if S.is_empty rest then v else join v (call_value ~at ~way (Of rest) pos kw ~star)
+    | _ -> call_value ~at ~way fv (pos ()) (kw ()) ~star
 
 (* A call of a standard module's class, or of a function of one whose hints say more than a built-in type (its result is anything to
    call_fn): an object of that class, or what the hints say *)
@@ -3298,11 +3323,14 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
 let short n = match String.rindex_opt n '.' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n
 let type_name = function
   | Int -> "int" | Float -> "float" | Bool -> "bool" | Str -> "str" | Bytes -> "bytes" | Barr -> "bytearray" | Arr _ -> "array" | None_ -> "NoneType" | Range -> "range"
+  | Meth _ -> "builtin_function_or_method"
   | Exc n -> "!" ^ n | Not_impl -> "NotImplementedType" | Std (_, c) -> "~" ^ c   (* (as tests/flow/record.py names it) *)
   | Obj (c, _) -> short (cls_of c).cdef.cname
   | Cls _ -> "type" | Fn _ -> "function" | Bound _ | Bound_cls _ -> "method"
   | (Lst g | Dct g) when made_as g <> None -> Option.get (made_as g)
   | Lst _ -> "list" | Tup (g, _) when is_rest g -> "list" | Dct _ -> "dict" | St _ -> "set" | Tup _ | Tups _ -> "tuple" | Iter _ -> "<iterator>"
+
+let () = shown_atom := type_name
 
 (* After a solving without contexts: the classes a field of which holds values of several types, itself or in
    the list, dict, set or tuple that it holds (a class used as a container, for one), the classes whose methods
@@ -3349,7 +3377,8 @@ let project () =
   let s = s () in
   let o g = match Hashtbl.find_opt s.site_orig g with Some o -> o | None -> g in
   let fo f = (fn_of f).orig in
-  let atom = function
+  let rec atom = function
+    | Meth (a, n) -> Meth (atom a, n)
     | Obj (c, _) -> Obj (c, 0) | Bound (c, _, f) -> Bound (c, 0, fo f) | Fn f -> Fn (fo f) | Bound_cls (c, f) -> Bound_cls (c, fo f)
     | Lst g -> Lst (o g) | Dct g -> Dct (o g) | St g -> St (o g) | Tup (g, n) -> Tup (o g, n) | Tups g -> Tups (o g) | Iter g -> Iter (o g)
     | a -> a in
@@ -3937,7 +3966,7 @@ let () = if convert then Types.proved_why := (fun cname loc -> match !full_state
     | None -> "not solved"
     | Some s -> match Hashtbl.find_opt s.values (cname, loc) with
       | None -> "nothing at that place" | Some Top -> "anything"
-      | Some (Of x) -> String.concat ", " (List.sort_uniq compare (List.map (function Obj (c, _) -> s.classes.(c).cdef.cname | a -> (match a with Int -> "int" | Float -> "float" | Str -> "str" | None_ -> "None" | Bool -> "bool" | _ -> "another")) (S.elements x))))
+      | Some (Of x) -> String.concat ", " (List.sort_uniq compare (List.map (function Obj (c, _) -> s.classes.(c).cdef.cname | a -> (match a with Int -> "int" | Float -> "float" | Str -> "str" | None_ -> "None" | Bool -> "bool" | Bytes -> "bytes" | Lst _ -> "list" | Dct _ -> "dict" | Tup _ | Tups _ -> "tuple" | _ -> "another")) (S.elements x))))
 
 (* What the expression at [loc] of the module [cname] gives, as the names of its types, where none of it can be a value
    of the type [t]: such an expression raises where a [t] is needed, whenever it is evaluated (Hint_conflicts). None where
@@ -4120,7 +4149,7 @@ let () = Anys.holders := (fun file (l : A.loc) ->
       let inside = Hashtbl.create 8 in
       let todo = Queue.create () in
       let note g = let g = whole_site g in if not (Hashtbl.mem inside g) then (Hashtbl.replace inside g (); Queue.add g todo) in
-      let containers = function Top -> [] | Of x -> List.filter_map (function Lst g | St g | Dct g | Tup (g, _) | Tups g -> Some (whole_site g) | _ -> None) (S.elements x) in
+      let containers = function Top -> [] | Of x -> List.filter_map (function (Lst g | St g | Dct g | Tup (g, _) | Tups g | Meth ((Lst g | St g | Dct g), _)) -> Some (whole_site g) | _ -> None) (S.elements x) in
       Hashtbl.iter (fun (c, (at : A.loc)) v -> if c = u.cname && Anys.at at = Anys.at l then List.iter note (containers v)) s.values;
       (* (the places by what they hold) *)
       let held = Hashtbl.create 64 in
