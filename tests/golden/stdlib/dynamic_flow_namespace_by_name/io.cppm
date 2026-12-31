@@ -52,7 +52,7 @@ using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::OSEr
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "closed\000close\000flush\000fileno\000isatty\000readable\000writable\000seekable\000seek\000tell\000truncate\000read\000write\000readline\000readlines\000_snk_readlines\000writelines\000_snk_then_close_first\000_snk_then_close___next__\000_snk_then_close_iterate\000_snk_then_close_read\000_snk_then_close_readline\000_snk_then_close_readlines\000_snk_then_close_write\000_snk_then_close_writelines\000_snk_iterate\000readall\000read1\000readinto\000readinto1\000closefd\000write_only\000shown_name\000name\000mode\000raw\000_end_buffer\000peek\000encoding\000errors\000buffer\000line_buffering\000write_through\000_snk_redirect\000newlines\000reconfigure\000";
+        "closed\000close\000flush\000fileno\000isatty\000readable\000writable\000seekable\000seek\000tell\000truncate\000read\000write\000readline\000readlines\000_snk_readlines\000writelines\000_snk_then_close_first\000_snk_then_close___next__\000_snk_then_close_iterate\000_snk_then_close_read\000_snk_then_close_readline\000_snk_then_close_readlines\000_snk_then_close_write\000_snk_then_close_writelines\000_snk_iterate\000readall\000read1\000readinto\000readinto1\000closefd\000write_only\000shown_name\000name\000mode\000raw\000peek\000encoding\000errors\000buffer\000line_buffering\000write_through\000_snk_redirect\000newlines\000reconfigure\000";
 // snakehead.ffi: the C types of the module's cdata
 constexpr py::ffi::CType ffi_type_char_{"char", py::ffi::CKind::number, sizeof(char), nullptr, -1,
         nullptr, nullptr, false};
@@ -1140,12 +1140,11 @@ inline constexpr py::Member BufferedFile_members_[] =
         {51, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {13, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {7, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {417, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {354, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t BufferedFile_by_name_[] = {11, 10, 1, 4, 9, 5, 3, 2, 0, 6, 12, 8, 7};
+inline constexpr std::uint16_t BufferedFile_by_name_[] = {10, 1, 4, 9, 5, 3, 2, 0, 6, 11, 8, 7};
 inline constexpr py::MemberRef BufferedFile_vars_[] = {{3, 0}};
 inline constexpr py::TypeTable BufferedFile_table_{reflect_pool_, BufferedFile_members_,
-        BufferedFile_by_name_, 13, nullptr, nullptr, nullptr, 0, BufferedFile_vars_, 1, 1};
+        BufferedFile_by_name_, 12, nullptr, nullptr, nullptr, 0, BufferedFile_vars_, 1, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -1208,7 +1207,7 @@ inline constexpr py::Member BufferedReader_members_[] =
         {79, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {354, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {348, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {429, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {417, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {90, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {60, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {65, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
@@ -1343,7 +1342,7 @@ inline constexpr py::Member BufferedRandom_members_[] =
         {79, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {354, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {348, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {429, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {417, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {90, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {84, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {60, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
@@ -1422,8 +1421,8 @@ inline Any TextIOBase_prop_errors_get_(const Object* o) {
         py::object_offset_of<TextIOBase>)->errors(); return {}; }
 inline constexpr py::PropertyAccess TextIOBase_prop_errors_{&TextIOBase_prop_errors_get_, false};
 inline constexpr py::Member TextIOBase_members_[] =
-        {{434, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOBase_prop_encoding_},
-        {443, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOBase_prop_errors_},
+        {{422, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOBase_prop_encoding_},
+        {431, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOBase_prop_errors_},
         {79, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {84, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {90, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
@@ -1627,25 +1626,25 @@ inline constexpr py::FieldType TextIOWrapper_types_[] =
         {py::Kind::Bool, 0, false, 0, nullptr, nullptr},
         {py::Kind::Str, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member TextIOWrapper_members_[] =
-        {{450, py::MemberKind::Field, 1038, &TextIOWrapper_types_[0],
+        {{438, py::MemberKind::Field, 1038, &TextIOWrapper_types_[0],
         static_cast<std::uint32_t>(offsetof(TextIOWrapper, buffer) -
         py::object_offset_of<TextIOWrapper>), 0, 0, 0, 0, nullptr},
-        {457, py::MemberKind::Field, 1038, &TextIOWrapper_types_[1],
+        {445, py::MemberKind::Field, 1038, &TextIOWrapper_types_[1],
         static_cast<std::uint32_t>(offsetof(TextIOWrapper, line_buffering) -
         py::object_offset_of<TextIOWrapper>), 0, 0, 0, 0, nullptr},
-        {472, py::MemberKind::Field, 1038, &TextIOWrapper_types_[2],
+        {460, py::MemberKind::Field, 1038, &TextIOWrapper_types_[2],
         static_cast<std::uint32_t>(offsetof(TextIOWrapper, write_through) -
         py::object_offset_of<TextIOWrapper>), 0, 0, 0, 0, nullptr},
         {408, py::MemberKind::Field, 1038, &TextIOWrapper_types_[3],
         static_cast<std::uint32_t>(offsetof(TextIOWrapper, mode) -
         py::object_offset_of<TextIOWrapper>), 0, 0, 0, 0, nullptr},
-        {486, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {434, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_encoding_},
-        {443, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_errors_},
-        {500, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_newlines_},
+        {474, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {422, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_encoding_},
+        {431, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_errors_},
+        {488, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_newlines_},
         {0, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_closed_},
         {403, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &TextIOWrapper_prop_name_},
-        {509, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {497, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {19, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {26, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {33, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},

@@ -2572,9 +2572,9 @@ struct RunName {
     template <std::size_t N>
     consteval RunName(const char (&t)[N])
         : data(t), size(static_cast<std::uint32_t>(N - 1)), number(static_cast<std::uint8_t>(builtin_number(std::string_view(t, N - 1)))) {}
-    constexpr RunName(std::string_view t) : data(t.data()), size(static_cast<std::uint32_t>(t.size())), number(0) {}
-    RunName(const std::string& t) : RunName(std::string_view(t)) {}
-    constexpr std::string_view text() const { return {data, size}; }
+    constexpr inline RunName(std::string_view t) : data(t.data()), size(static_cast<std::uint32_t>(t.size())), number(0) {}
+    inline RunName(const std::string& t) : RunName(std::string_view(t)) {}
+    constexpr inline std::string_view text() const { return {data, size}; }
 };
 
 // How the objects of a class answer to an attribute's name, looked up once (dynamic.cpp, answer_of): made when
@@ -2658,7 +2658,7 @@ struct Site {
     mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
-    explicit Site(std::string_view n) : name(n.data()), size(static_cast<std::uint32_t>(n.size())), hash(name_hash(n)) {}   // (one that stays)
+    inline explicit Site(std::string_view n) : name(n.data()), size(static_cast<std::uint32_t>(n.size())), hash(name_hash(n)) {}   // (one that stays)
 };
 Any getattr_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)

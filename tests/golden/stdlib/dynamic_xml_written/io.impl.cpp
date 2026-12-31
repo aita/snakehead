@@ -8317,7 +8317,7 @@ static const py::dyn::Field snk_dyn_BufferedFile_fields_[] = {
 };
 static const py::dyn::Param snk_dyn_BufferedFile_params0_[] =
         {{"raw", 0, false}, {"buffer_size", 0, false}};
-static const py::dyn::Param snk_dyn_BufferedFile_params9_[] = {{"buffer", 1, false}};
+static const py::dyn::Param snk_dyn_BufferedFile_params8_[] = {{"buffer", 1, false}};
 static const py::dyn::Method snk_dyn_BufferedFile_methods_[] = {
     {"__init__", snk_dyn_BufferedFile_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -8345,10 +8345,7 @@ static const py::dyn::Method snk_dyn_BufferedFile_methods_[] = {
     {"close", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<BufferedFile*>(o)->close(); return Any(); }},
-    {"_end_buffer", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<BufferedFile*>(o)->_end_buffer(); return Any(); }},
-    {"readinto", snk_dyn_BufferedFile_params9_, 1,
+    {"readinto", snk_dyn_BufferedFile_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytearray(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BufferedFile*>(o)->BufferedFile::readinto(a0_)); }},
@@ -8364,7 +8361,7 @@ static const py::dyn::Field snk_dyn_BufferedFile_attrs_[] = {
 static const py::dyn::Param snk_dyn_BufferedFile_init_[] =
         {{"raw", 0, false}, {"buffer_size", 0, false}};
 static const py::dyn::ClassTable snk_dyn_BufferedFile_{&BufferedFile::descriptor,
-        snk_dyn_BufferedFile_fields_, 1, snk_dyn_BufferedFile_methods_, 10,
+        snk_dyn_BufferedFile_fields_, 1, snk_dyn_BufferedFile_methods_, 9,
         snk_dyn_BufferedFile_attrs_, 3, nullptr, snk_dyn_BufferedFile_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<FileIO>(a[0], false);
