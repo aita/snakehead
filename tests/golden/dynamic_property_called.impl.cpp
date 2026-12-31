@@ -89,13 +89,10 @@ void main()
     static constinit const py::dyn::Site site_g_1{"g"};
     static constinit const py::dyn::Site site_g_2{"g"};
     static constinit const py::dyn::Site site_f_3{"f"};
-    Any c = py::dyn::unbound();
-    Any d = py::dyn::unbound();
-    Any e1 = py::dyn::unbound();
     list<C*> unpacked26_4{py::init(py::make<C>(), 3), py::init(py::make<D>(), 5),
             py::init(py::make<C>(), 1)};
-            SNK_ROOTS(c, d, e1, unpacked26_4, (Any) held27, (Any) held27_2, (Any) held27_3,
-                    (Any) held27_4, (Any) held27_5, (str) tmp_1);
+            SNK_ROOTS(unpacked26_4, (C*) c, (C*) d, (C*) e1, (Any) held27, (Any) held27_2,
+                    (Any) held27_3, (Any) held27_4, (Any) held27_5, (str) tmp_1);
     if (py::len(unpacked26_4) < 3) {
         // L26: c, d, e1 = [C(3), D(5), C(1)]
         SNK_RAISE(py::exception_with<ValueError>(
@@ -108,24 +105,25 @@ void main()
                 py::box(py::format("too many values to unpack (expected 3, got ",
                 py::len(unpacked26_4), ")"))), 26);
     }
-    c = py::box(unpacked26_4.unchecked(0));  SNK_KEEP(c); SNK_GC();
-    d = py::box(unpacked26_4.unchecked(1));  SNK_KEEP(d); SNK_GC();
-    e1 = py::box(unpacked26_4.unchecked(2));  SNK_KEEP(e1); SNK_GC();
+    C* c = unpacked26_4.unchecked(0);  SNK_KEEP(c);
+    C* d = unpacked26_4.unchecked(1);  SNK_KEEP(d);
+    C* e1 = unpacked26_4.unchecked(2);  SNK_KEEP(e1);
     // L27: print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-    Any held27 = py::dyn::callmethod(site_f_1, c, {py::box(Int(4))});
+    Any held27 = py::dyn::callmethod(site_f_1, py::box(c), {py::box(Int(4))});
             SNK_KEEP(held27); SNK_CHECK_GC(27);
-    Any held27_2 = py::dyn::callmethod(site_f_2, c, {py::box(Int(4)), py::box(Int(5))});
+    Any held27_2 = py::dyn::callmethod(site_f_2, py::box(c), {py::box(Int(4)), py::box(Int(5))});
             SNK_KEEP(held27_2); SNK_CHECK_GC(27);
-    Any held27_3 = py::dyn::run(py::dyn::Op(36), "f/y", {c, py::box(Int(4)), py::box(Int(6))});
+    Any held27_3 = py::dyn::run(py::dyn::Op(36), "f/y",
+            {py::box(c), py::box(Int(4)), py::box(Int(6))});
             SNK_KEEP(held27_3); SNK_DROP(unpacked26_4); SNK_CHECK_GC(27);
-    Any held27_4 = py::dyn::callmethod(site_g_1, c, {py::box(Int(2))});
+    Any held27_4 = py::dyn::callmethod(site_g_1, py::box(c), {py::box(Int(2))});
             SNK_KEEP(held27_4); SNK_DROP(c); SNK_CHECK_GC(27);
-    Any held27_5 = py::dyn::callmethod(site_g_2, d, {py::box(Int(2))});
+    Any held27_5 = py::dyn::callmethod(site_g_2, py::box(d), {py::box(Int(2))});
             SNK_KEEP(held27_5); SNK_DROP(d); SNK_CHECK_GC(27);
     py::print_in_turn(held27, held27_2, held27_3, held27_4, held27_5);
             SNK_DROP(held27, held27_2, held27_3, held27_4, held27_5); SNK_CHECK_GC(27);
     SNK_TRY {
-        py::dyn::callmethod(site_f_3, e1, {});  SNK_CHECK(29);
+        py::dyn::callmethod(site_f_3, py::box(e1), {});  SNK_CHECK_GC(29);
     } SNK_EXCEPT(TypeError, e) {
         // L31: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);

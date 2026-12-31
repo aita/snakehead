@@ -109,6 +109,27 @@ let given_methods (c : A.classdef) : A.classdef * A.stmt list =
       | _ -> Left s) c.cbody in
   ((if after = [] then c else { c with cbody = stays }), after)
 
+(* A method that a decorator of the program's gives the class, by its first parameter's name (@classproperty def x(cls)): a function before
+   the class, for what it is called with is no object of the class *)
+let given_class (c : A.classdef) : A.stmt list * A.classdef =
+  let before = ref [] in
+  let inside = W.assigned_names c.cbody in
+  let own_reads (e : A.expr) = W.exists_expr (fun (x : A.expr) -> match x.desc with A.Name n -> Hashtbl.mem inside n | _ -> false) e in
+  let cbody = List.map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef ({ decorators = _ :: _ as ds; is_async = false; _ } as f)
+        when (match args_of f.fargs with { name = "cls"; _ } :: _ -> true | _ -> false) && not (List.mem f.fname [ "__new__"; "__init_subclass__"; "__class_getitem__" ])
+             && List.for_all (fun (d : A.expr) -> match d.desc with
+                 | A.Name n | A.Call ({ desc = A.Name n; _ }, _, _) -> not (List.mem n Small_forms.known) && not (own_reads d) | _ -> false) ds
+             && not (List.exists own_reads (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)) ->
+        let shown = Option.value (Hashtbl.find_opt Diag.shown_names f.fname) ~default:f.fname in
+        let hidden = Printf.sprintf "%s$%d" shown (300_000 + s.sloc.line) in
+        Hashtbl.replace Diag.shown_names hidden shown;
+        let l = (List.hd ds).loc in
+        before := { A.sloc = { s.sloc with line = l.line; col = l.col }; s = A.FunctionDef { f with fname = hidden; decorators = [] } } :: !before;
+        { A.sloc = l; s = A.Assign ([ A.mk (A.Name f.fname) l ], List.fold_right (fun (d : A.expr) x -> A.mk (A.Call (d, [ x ], [])) d.loc) ds (A.mk (A.Name hidden) { l with col = l.col + 1 })) }
+      | _ -> s) c.cbody in
+  (List.rev !before, if !before = [] then c else { c with cbody })
+
 (* The functions of a class's body that the body itself calls, as a decorator or for a value: each a function before the class, which the
    method calls. (The body has names that the module does not: a default that reads one keeps the function where it is.) *)
 let called_inside (c : A.classdef) : A.stmt list * A.classdef =
@@ -196,8 +217,9 @@ let module_ (m : A.module_) : A.module_ =
   let body = List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c ->
         let c, after = given_methods c in
+        let first, c = given_class c in
         let before, c = called_inside c in
-        before @ [ { s with s = A.ClassDef c } ] @ after
+        first @ before @ [ { s with s = A.ClassDef c } ] @ after
       | _ -> [ s ]) m.body in
   let body = List.map stmt body in
   (* (after the classes: what is left of staticmethod() is outside them, but as a decorator, which is no call) *)

@@ -31,4 +31,4 @@ class ObjectDict(_dyn_collections.DictBase): heap
 def attributes_to_sort(of: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes of
 def object_dict(of: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes of
 def $init() -> None: may allocate
-cpp-interface 35d626b92950ca7335c3d94cc14a6375
+cpp-interface 23b8a6550b39d22d03504ab67205d733

@@ -1433,18 +1433,20 @@ let decorated_methods (body : A.stmt list) =
             (* (a name defined again: another method) *)
             let nth = List.length (Hashtbl.find_all named f.fname) in
             Hashtbl.add named f.fname ();
-            let whose = Printf.sprintf "%s_%s%s_snk_as_%s" file (word c.cname) (if nth = 0 then "" else string_of_int nth) f.fname in
+            let written = if String.starts_with ~prefix:Syntax.Descriptors.held_prefix f.fname then Syntax.Descriptors.written f.fname else f.fname in
+            let whose = Printf.sprintf "%s_%s%s_snk_as_%s" file (word c.cname) (if nth = 0 then "" else string_of_int nth) written in
             let plain = plain_method ^ whose and make = "_snk_function_" ^ whose in
-            Ctxmgr.name_source plain b.sloc.line f.fname;
+            Ctxmgr.name_source plain b.sloc.line written;
+            Ctxmgr.name_source make l.line (Hir.method_maker ^ c.cname ^ "." ^ written);
             let arg name = { A.name; annotation = None; aloc = l } in
             let none = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
             let call = e 1 (A.Call (e 1 (A.Attribute (e 1 (A.Name c.cname), plain)), [ e 1 (A.Name "self"); e 2 (A.Starred (e 2 (A.Name "a"))) ],
                                     [ { A.arg = None; value = e 3 (A.Name "k"); kloc = l } ])) in
             let doc = match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d :: _ -> [ d ] | _ -> [] in
             let def ?(args = none) fname body = A.FunctionDef { f with fname; fargs = args; body; decorators = []; returns = None; type_params = [] } in
-            made := !made @ [ st 0 (def make [ st 1 (def ~args:{ none with args = [ arg "self" ]; vararg = Some (arg "a"); kwarg = Some (arg "k") } f.fname
+            made := !made @ [ st 0 (def make [ st 1 (def ~args:{ none with args = [ arg "self" ]; vararg = Some (arg "a"); kwarg = Some (arg "k") } written
                                                       (doc @ [ st 2 (A.Return (Some call)) ]));
-                                               st 3 (A.Return (Some (e 3 (A.Name f.fname)))) ]) ];
+                                               st 3 (A.Return (Some (e 3 (A.Name written)))) ]) ];
             let value = List.fold_right (fun (d : A.expr) x -> A.mk (A.Call (d, [ x ], [])) d.loc) ds (e 0 (A.Call (e 0 (A.Name make), [], []))) in
             [ { b with s = A.FunctionDef { f with fname = plain; decorators = [] } }; st 4 (A.Assign ([ e 4 (A.Name f.fname) ], value)) ]
           | _ -> [ b ]) c.cbody in
@@ -1482,6 +1484,8 @@ let slots_of (c : A.classdef) =
    class is the slot's: such a statement is an error where it runs. Lifetime: one program. *)
 let given_below : (string, string) Hashtbl.t = Hashtbl.create 8   (* a class, the attribute *)
 let given_own : (string, string) Hashtbl.t = Hashtbl.create 8
+(* What a function stores in its first parameter, one inside it too: as a class's decorator, in the class *)
+let given_first : (string, string) Hashtbl.t = Hashtbl.create 8
 let parents : (string, string) Hashtbl.t = Hashtbl.create 16
 let bound_in : (string, string) Hashtbl.t = Hashtbl.create 64     (* a class, each name its body binds *)
 let slots : (string, string) Hashtbl.t = Hashtbl.create 16        (* a class, each name of its __slots__ *)
@@ -1510,6 +1514,25 @@ let note_given (body : A.stmt list) =
       Hashtbl.add t k v;
       if Hashtbl.length given_below + Hashtbl.length given_own > 0 then found_more := true
     end in
+  let rec firsts outer (s : A.stmt) = match s.s with
+    | A.FunctionDef f ->
+      let names = f.fname :: outer in
+      (match f.fargs.posonlyargs @ f.fargs.args with
+       | (p : A.arg) :: _ ->
+         let rec stmt (s : A.stmt) =
+           let rec target (t : A.expr) = match t.desc with
+             | A.Attribute ({ desc = A.Name n; _ }, x) when n = p.name && not (String.starts_with ~prefix:"__" x && String.ends_with ~suffix:"__" x) ->
+               List.iter (fun f -> if not (List.mem x (Hashtbl.find_all given_first f)) then Hashtbl.add given_first f x) names
+             | A.Tuple xs | A.List xs -> List.iter target xs
+             | _ -> () in
+           (match s.s with A.Assign (ts, _) -> List.iter target ts | A.AugAssign (t, _, _) -> target t | _ -> ());
+           List.iter (List.iter stmt) (Ast_walk.blocks s) in
+         List.iter stmt f.body
+       | [] -> ());
+      List.iter (firsts names) f.body
+    | A.ClassDef _ -> ()
+    | _ -> List.iter (List.iter (firsts outer)) (Ast_walk.blocks s) in
+  List.iter (firsts []) body;
   let rec classes (s : A.stmt) = match s.s with
     | A.ClassDef c ->
       let own = Syntax.Nested.own_name c.cname in
@@ -1551,6 +1574,14 @@ let note_given (body : A.stmt list) =
     let rec expr (e : A.expr) =
       (match e.desc with
        | A.Call ({ desc = A.Name "setattr"; _ }, [ o; { desc = A.Constant (A.Str n); _ }; _ ], []) -> give o n
+       (* (a class's decorator is a call of it by now: Syntax.Decorate) *)
+       | A.Call (f, [ { desc = A.Name k; _ } ], []) when Hashtbl.length given_first > 0 && Hashtbl.mem bound_in (Syntax.Nested.own_name k) ->
+         (match (match f.desc with A.Call (g, _, _) -> g | _ -> f).desc with
+          | A.Name f | A.Attribute (_, f) -> List.iter (add given_own (Syntax.Nested.own_name k)) (Hashtbl.find_all given_first f)
+          | _ -> ())
+       (* (a __set_name__, which is given the class: Syntax.Descriptors) *)
+       | A.Call ({ desc = A.Attribute (_, "_snk_descr_name"); _ }, [ { desc = A.Name k; _ }; _ ], []) ->
+         Hashtbl.iter (fun n () -> add given_own (Syntax.Nested.own_name k) n) Syntax.Descriptors.stored
        | _ -> ());
       List.iter expr (Ast_walk.children e) in
     List.iter expr (Ast_walk.own_exprs s);
@@ -1579,7 +1610,7 @@ let stars : (string, string) Hashtbl.t = Hashtbl.create 8                    (* 
 let modules : (string * string, string) Hashtbl.t = Hashtbl.create 64        (* import m as k *)
 let some_kind = ref false
 let forget_given () =
-  Hashtbl.reset maybe_unbound; List.iter Hashtbl.reset [ given_below; given_own; parents; bound_in; slots; stars ];
+  Hashtbl.reset maybe_unbound; List.iter Hashtbl.reset [ given_below; given_own; given_first; parents; bound_in; slots; stars ];
   Hashtbl.reset meanings; Hashtbl.reset modules; some_kind := false
 
 (* (its class, the name that a module has for it) *)

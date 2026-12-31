@@ -123,7 +123,7 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 // L16: twice def text(self, end="."):
 Any _snk_function_dynamic_enum_flow_Kind_snk_as_text()
 {
-    SNK_DEF("_snk_function_dynamic_enum_flow_Kind_snk_as_text", 16, Any);
+    SNK_DEF("<method>Kind.text", 16, Any);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> text = text_closure_1{};
             SNK_ROOTS(text, (Any) tmp_1);
@@ -133,9 +133,7 @@ Any _snk_function_dynamic_enum_flow_Kind_snk_as_text()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_enum_flow_Kind_snk_as_text.<locals>.text", ps, 3}; return &info;
-            }(),
+            static constexpr py::dyn::FuncInfo info{"Kind.text", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {

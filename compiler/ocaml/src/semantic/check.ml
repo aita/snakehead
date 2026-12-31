@@ -9169,6 +9169,7 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
   | None when is_typeddict c -> error loc "a TypedDict's %s() is not supported yet (d[k], d.get(k), `k in d`, len(d) and del d[k] are)" attr
   | None when is_namedtuple c && List.mem attr [ "_asdict"; "_make"; "_fields"; "count"; "index" ] ->
     error loc "a NamedTuple's %s is not supported yet" attr
+  | Some m when is_property m && dynamic_now () -> method_by_name fs loc (to_any loc b) attr args kws   (* (what the getter gives, called) *)
   | Some m when is_property m -> error loc "%s is a property: read it without calling it" attr
   | Some m when Log_calls.is_method m -> log_call fs loc f attr (Some (b, c)) args kws
   | Some m when meth_variants c m <> [] && Hashtbl.mem Syntax.Read_params.of_def (m.mcls.cmod, m.mloc) ->
@@ -13128,6 +13129,10 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
   | A.Attribute (b, f), Some v when (not written || (dynamic_now () && ty = TAny)) && is_self fs b && held_by_exception (Option.get fs.self_cls) f ->
     (* (dynamic code's hint; the None before what sets it on some paths only, Dynamic.fields: nothing) *)
     if v.desc = A.Constant A.None_ && v.loc = target.loc then [] else assign_field fs loc target f v
+  (* (dynamic code's hint again, of a name that is a property of the class or of one above: its setter) *)
+  | A.Attribute (b, f), Some v when dynamic_now () && ty = TAny && is_self fs b && fs.in_init
+                                    && (match find_method (Option.get fs.self_cls) f with Some m -> is_user_property m | None -> false) ->
+    if v.desc = A.Constant A.None_ && v.loc = target.loc then [] else check_stmt fs { A.s = A.Assign ([ target ], v); sloc = loc }
   | A.Attribute (b, f), Some v when is_self fs b && fs.in_init ->
     let c = Option.get fs.self_cls in
     no_host_shadow loc c f;

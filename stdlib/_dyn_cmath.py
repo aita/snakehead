@@ -7,87 +7,87 @@ under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICE
 """
 
 import cmath
-from _dyn_snakehead_complex import number
+from _dyn_snakehead_complex import _number
 
 
 def acos(z, /):
     """Return the arc cosine of z."""
-    return cmath.acos(number(z))
+    return cmath.acos(_number(z))
 
 
 def acosh(z, /):
     """Return the inverse hyperbolic cosine of z."""
-    return cmath.acosh(number(z))
+    return cmath.acosh(_number(z))
 
 
 def asin(z, /):
     """Return the arc sine of z."""
-    return cmath.asin(number(z))
+    return cmath.asin(_number(z))
 
 
 def asinh(z, /):
     """Return the inverse hyperbolic sine of z."""
-    return cmath.asinh(number(z))
+    return cmath.asinh(_number(z))
 
 
 def atan(z, /):
     """Return the arc tangent of z."""
-    return cmath.atan(number(z))
+    return cmath.atan(_number(z))
 
 
 def atanh(z, /):
     """Return the inverse hyperbolic tangent of z."""
-    return cmath.atanh(number(z))
+    return cmath.atanh(_number(z))
 
 
 def cos(z, /):
     """Return the cosine of z."""
-    return cmath.cos(number(z))
+    return cmath.cos(_number(z))
 
 
 def cosh(z, /):
     """Return the hyperbolic cosine of z."""
-    return cmath.cosh(number(z))
+    return cmath.cosh(_number(z))
 
 
 def exp(z, /):
     """Return the exponential value e**z."""
-    return cmath.exp(number(z))
+    return cmath.exp(_number(z))
 
 
 def log10(z, /):
     """Return the base-10 logarithm of z."""
-    return cmath.log10(number(z))
+    return cmath.log10(_number(z))
 
 
 def sin(z, /):
     """Return the sine of z."""
-    return cmath.sin(number(z))
+    return cmath.sin(_number(z))
 
 
 def sinh(z, /):
     """Return the hyperbolic sine of z."""
-    return cmath.sinh(number(z))
+    return cmath.sinh(_number(z))
 
 
 def sqrt(z, /):
     """Return the square root of z."""
-    return cmath.sqrt(number(z))
+    return cmath.sqrt(_number(z))
 
 
 def tan(z, /):
     """Return the tangent of z."""
-    return cmath.tan(number(z))
+    return cmath.tan(_number(z))
 
 
 def tanh(z, /):
     """Return the hyperbolic tangent of z."""
-    return cmath.tanh(number(z))
+    return cmath.tanh(_number(z))
 
 
 def phase(z, /):
     """Return argument, also known as the phase angle, of a complex."""
-    return cmath.phase(number(z))
+    return cmath.phase(_number(z))
 
 
 def polar(z, /):
@@ -95,22 +95,22 @@ def polar(z, /):
 
     r is the distance from 0 and phi the phase angle.
     """
-    return cmath.polar(number(z))
+    return cmath.polar(_number(z))
 
 
 def isfinite(z, /):
     """Return True if both the real and imaginary parts of z are finite, else False."""
-    return cmath.isfinite(number(z))
+    return cmath.isfinite(_number(z))
 
 
 def isnan(z, /):
     """Checks if the real or imaginary part of z not a number (NaN)."""
-    return cmath.isnan(number(z))
+    return cmath.isnan(_number(z))
 
 
 def isinf(z, /):
     """Checks if the real or imaginary part of z is infinite."""
-    return cmath.isinf(number(z))
+    return cmath.isinf(_number(z))
 
 
 def log(z, *base):
@@ -120,7 +120,7 @@ def log(z, *base):
     """
     if len(base) > 1:
         raise TypeError(f"log expected at most 2 arguments, got {len(base) + 1}")
-    return cmath.log(number(z), number(base[0])) if base else cmath.log(number(z))
+    return cmath.log(_number(z), _number(base[0])) if base else cmath.log(_number(z))
 
 
 def rect(r, phi, /):
@@ -146,4 +146,4 @@ def isclose(a, b, *, rel_tol=1e-09, abs_tol=0.0):
     -inf, inf and NaN behave similarly to the IEEE 754 Standard. That is, NaN is
     not close to anything, even itself. inf and -inf are only close to themselves.
     """
-    return cmath.isclose(number(a), number(b), rel_tol=float(rel_tol), abs_tol=float(abs_tol))
+    return cmath.isclose(_number(a), _number(b), rel_tol=float(rel_tol), abs_tol=float(abs_tol))

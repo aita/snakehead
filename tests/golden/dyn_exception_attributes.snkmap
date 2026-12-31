@@ -134,82 +134,74 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 240 66 def get(self, key, default=None):
 247 67 return self._snk_named().get(key, default)
 256 69 def __setitem__(self, key, value):
-260 70 setattr(self._snk_of, key, value)
-264 72 def __delitem__(self, key):
-270 73 if key not in self._snk_named():
-274 74 raise KeyError(key)
-281 75 raise TypeError(
-289 79 def __getitem__(self, key):
-294 80 return self._snk_named()[key]
-300 82 def __repr__(self):
-306 83 return repr(self._snk_held())
-312 85 def __or__(self, other):
-321 86 return self._snk_held() | (
-324 87 other._snk_held() if isinstance(other, DictBase) else other
-334 86 return self._snk_held() | (
-339 90 def __ror__(self, other):
-344 91 return other | self._snk_held()
-350 93 def __ior__(self, other):
-357 94 self.update(other)
-360 95 return self
-365 97 def copy(self):
-370 98 return self._snk_held()
-375 100 def setdefault(self, key, default=None):
-379 101 d = self._snk_named()
-384 102 if key not in d:
-386 103 self[key] = default
-387 104 return default
-391 105 return d[key]
-396 107 def pop(self, key, *default):
-401 108 d = self._snk_named()
-407 109 if key not in d:
-411 110 if default:
-414 111 return default[0]
-418 112 raise KeyError(key)
-421 113 del self[key]
-423 114 return d[key]
-428 116 def popitem(self):
-433 117 d = self._snk_held()
-438 118 key, value = d.popitem()
-446 119 del self[key]
-447 120 return key, value
-451 122 def clear(self):
-455 123 for key in self._snk_named():
-463 124 del self[key]
-469 126 def update(self, /, *args, **kwds):
-478 127 d = {}
-482 128 self._snk_merge(d, "update", args, kwds)
-486 129 for key in d:
-490 130 self[key] = d[key]
-497 133 def attributes_to_sort(of):
-502 134 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
-505 135 d = _vars_in_any_order(of)
-508 136 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-523 139 def object_dict(of):
-527 140 if isinstance(of, type):
-536 141 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-539 142 own = attributes(of)
-540 143 if own is not None:  # (a function's)
-541 144 return own
-543 145 _vars_in_any_order(of)  # (or its TypeError)
-549 146 if hasattr(type(of), "__slots__"):
-558 148 f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet"
-560 147 raise TypeError(
-561 148 f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet"
-567 150 return ObjectDict(of)
-574 7 from _dyn_class_parts import attributes
-576 8 from _dyn_collections import DictBase
-581 7 from _dyn_class_parts import attributes
-g 637
-638 7 from _dyn_class_parts import attributes
-g 640
-641 7 from _dyn_class_parts import attributes
-g 643
-644 7 from _dyn_class_parts import attributes
-g 646
-647 7 from _dyn_class_parts import attributes
-g 649
-650 7 from _dyn_class_parts import attributes
+263 71 if isinstance(key, str) and hasattr(type(self._snk_of), "_snk_descr_" + key):
+271 72 key = "_snk_cached_" + key
+275 73 setattr(self._snk_of, key, value)
+279 75 def __delitem__(self, key):
+285 76 if key not in self._snk_named():
+289 77 raise KeyError(key)
+296 78 raise TypeError(
+304 82 def __getitem__(self, key):
+309 83 return self._snk_named()[key]
+315 85 def __repr__(self):
+321 86 return repr(self._snk_held())
+327 88 def __or__(self, other):
+336 89 return self._snk_held() | (
+339 90 other._snk_held() if isinstance(other, DictBase) else other
+349 89 return self._snk_held() | (
+354 93 def __ror__(self, other):
+359 94 return other | self._snk_held()
+365 96 def __ior__(self, other):
+372 97 self.update(other)
+375 98 return self
+380 100 def copy(self):
+385 101 return self._snk_held()
+390 103 def setdefault(self, key, default=None):
+394 104 d = self._snk_named()
+399 105 if key not in d:
+401 106 self[key] = default
+402 107 return default
+406 108 return d[key]
+411 110 def pop(self, key, *default):
+416 111 d = self._snk_named()
+422 112 if key not in d:
+426 113 if default:
+429 114 return default[0]
+433 115 raise KeyError(key)
+436 116 del self[key]
+438 117 return d[key]
+443 119 def popitem(self):
+448 120 d = self._snk_held()
+453 121 key, value = d.popitem()
+461 122 del self[key]
+462 123 return key, value
+466 125 def clear(self):
+470 126 for key in self._snk_named():
+478 127 del self[key]
+484 129 def update(self, /, *args, **kwds):
+493 130 d = {}
+497 131 self._snk_merge(d, "update", args, kwds)
+501 132 for key in d:
+505 133 self[key] = d[key]
+512 136 def attributes_to_sort(of):
+517 137 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
+520 138 d = _vars_in_any_order(of)
+523 139 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
+538 142 def object_dict(of):
+542 143 if isinstance(of, type):
+551 144 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+554 145 own = attributes(of)
+555 146 if own is not None:  # (a function's)
+556 147 return own
+558 148 _vars_in_any_order(of)  # (or its TypeError)
+564 149 if hasattr(type(of), "__slots__"):
+573 151 f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet"
+575 150 raise TypeError(
+576 151 f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet"
+582 153 return ObjectDict(of)
+589 7 from _dyn_class_parts import attributes
+591 8 from _dyn_collections import DictBase
+596 7 from _dyn_class_parts import attributes
 g 652
 653 7 from _dyn_class_parts import attributes
 g 655
@@ -224,16 +216,16 @@ g 667
 668 7 from _dyn_class_parts import attributes
 g 670
 671 7 from _dyn_class_parts import attributes
-g 674
-675 7 from _dyn_class_parts import attributes
-g 677
-678 7 from _dyn_class_parts import attributes
-g 680
-681 7 from _dyn_class_parts import attributes
-g 683
-684 7 from _dyn_class_parts import attributes
-g 686
-687 7 from _dyn_class_parts import attributes
+g 673
+674 7 from _dyn_class_parts import attributes
+g 676
+677 7 from _dyn_class_parts import attributes
+g 679
+680 7 from _dyn_class_parts import attributes
+g 682
+683 7 from _dyn_class_parts import attributes
+g 685
+686 7 from _dyn_class_parts import attributes
 g 689
 690 7 from _dyn_class_parts import attributes
 g 692
@@ -242,14 +234,24 @@ g 695
 696 7 from _dyn_class_parts import attributes
 g 698
 699 7 from _dyn_class_parts import attributes
-g 703
-704 7 from _dyn_class_parts import attributes
+g 701
+702 7 from _dyn_class_parts import attributes
+g 704
+705 7 from _dyn_class_parts import attributes
 g 707
 708 7 from _dyn_class_parts import attributes
 g 710
 711 7 from _dyn_class_parts import attributes
 g 713
 714 7 from _dyn_class_parts import attributes
+g 718
+719 7 from _dyn_class_parts import attributes
+g 722
+723 7 from _dyn_class_parts import attributes
+g 725
+726 7 from _dyn_class_parts import attributes
+g 728
+729 7 from _dyn_class_parts import attributes
 file dyn_exception_attributes.cppm dyn_exception_attributes.py
 43 6 class Plain(OSError):
 62 10 class WithInit(ValueError):

@@ -22,14 +22,14 @@ f 64 70 18 <lambda>
 f 74 80 4 add
 83 25 def main():
 92 26 c, d, e1 = [C(3), D(5), C(1)]
-115 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
-127 28 try:
-128 29 e1.f()
-l 128 129
-131 31 print(e)
-l 130 133
-f 84 134 25 main
-137 34 main()
-f 138 142 1 <module>
-g 201
-202 34 main()
+112 27 print(c.f(4), c.f(4, 5), c.f(4, y=6), c.g(2), d.g(2))
+125 28 try:
+126 29 e1.f()
+l 126 127
+129 31 print(e)
+l 128 131
+f 84 132 25 main
+135 34 main()
+f 136 140 1 <module>
+g 199
+200 34 main()

@@ -1595,6 +1595,10 @@ let rec iter_own_stmt f (s : stmt) = f s; List.iter (List.iter (iter_own_stmt f)
 (* The parameters of the lambda that Check.check_lambda puts around one with defaults that are no constants *)
 let lambda_default = "_dyn_default_"
 
+(* What the source name of a function begins with that only makes the function a method's decorator is given (Dynamic.decorated_methods): the
+   method's __qualname__ follows, which is the made function's *)
+let method_maker = "<method>"
+
 (* The names CPython gives a module's closures as values (their __qualname__): the function, the
    method (Class.m) or the closure whose body holds each, then ".<locals>." and its own name
    (<lambda> for a lambda). *)
@@ -1634,6 +1638,7 @@ let closure_qualnames (m : module_) : (func * string) list =
             | _ -> List.find_map (List.find_map attr_of) (sub_blocks s) in
           List.find_map (function IFunc { name = "$init"; body; _ } -> List.find_map attr_of body | _ -> None) m.items in
         let q = match parent with
+          | Some p when String.starts_with ~prefix:method_maker p -> String.sub p (String.length method_maker) (String.length p - String.length method_maker)
           | Some p when p <> "$init" -> p ^ ".<locals>." ^ own c
           | _ -> (match of_class () with Some k -> k ^ "." ^ own c | None -> own c) in
         let q = Syntax.Redefined.written_name q in

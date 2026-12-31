@@ -390,7 +390,7 @@ Any go_closure_3::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 // L30: log def go(self, x, y=2):
 Any _snk_function_dynamic_decorated_methods_M_snk_as_go()
 {
-    SNK_DEF("_snk_function_dynamic_decorated_methods_M_snk_as_go", 30, Any);
+    SNK_DEF("<method>M.go", 30, Any);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go = go_closure_3{};  SNK_ROOTS(go, (Any) tmp_1);
     // L30: log
@@ -399,9 +399,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_go()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_decorated_methods_M_snk_as_go.<locals>.go", ps, 3}; return &info;
-            }(),
+            static constexpr py::dyn::FuncInfo info{"M.go", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
@@ -439,7 +437,7 @@ Any twice_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _
 // L35: times(2) @log def twice(self, x):
 Any _snk_function_dynamic_decorated_methods_M_snk_as_twice()
 {
-    SNK_DEF("_snk_function_dynamic_decorated_methods_M_snk_as_twice", 35, Any);
+    SNK_DEF("<method>M.twice", 35, Any);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> twice = twice_closure_4{};
             SNK_ROOTS(twice, (Any) tmp_1);
@@ -449,9 +447,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_twice()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_decorated_methods_M_snk_as_twice.<locals>.twice", ps, 3};
-            return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"M.twice", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
@@ -489,7 +485,7 @@ Any gen_closure_5::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dy
 // L40: log def gen(self, n):
 Any _snk_function_dynamic_decorated_methods_M_snk_as_gen()
 {
-    SNK_DEF("_snk_function_dynamic_decorated_methods_M_snk_as_gen", 40, Any);
+    SNK_DEF("<method>M.gen", 40, Any);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> gen = gen_closure_5{};  SNK_ROOTS(gen, (Any) tmp_1);
     // L40: log
@@ -498,9 +494,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_gen()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_decorated_methods_M_snk_as_gen.<locals>.gen", ps, 3};
-            return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"M.gen", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
@@ -538,7 +532,7 @@ Any snk_u_ZuZuadd_Zu_closure_6::operator()(Any self, tuple_of<Any> _dyn_a, dict<
 // L45: log def __add__(self, o):
 Any snk_u_Zusnk_function_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu()
 {
-    SNK_DEF("_snk_function_dynamic_decorated_methods_M_snk_as___add__", 45, Any);
+    SNK_DEF("<method>M.__add__", 45, Any);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> snk_u_ZuZuadd_Zu = snk_u_ZuZuadd_Zu_closure_6{};
             SNK_ROOTS(snk_u_ZuZuadd_Zu, (Any) tmp_1);
@@ -548,9 +542,7 @@ Any snk_u_Zusnk_function_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_decorated_methods_M_snk_as___add__.<locals>.__add__", ps, 3};
-            return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"M.__add__", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
@@ -585,7 +577,7 @@ Any go_closure_7::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn
 // L59: log def go(self, x, y=3):
 Any _snk_function_dynamic_decorated_methods_N_snk_as_go()
 {
-    SNK_DEF("_snk_function_dynamic_decorated_methods_N_snk_as_go", 59, Any);
+    SNK_DEF("<method>N.go", 59, Any);
 
     fn<Any(Any, tuple_of<Any>, dict<str, Any>)> go = go_closure_7{};  SNK_ROOTS(go, (Any) tmp_1);
     // L59: log
@@ -593,9 +585,7 @@ Any _snk_function_dynamic_decorated_methods_N_snk_as_go()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"self", 0, false}, {"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
-            static constexpr py::dyn::FuncInfo info{
-            "_snk_function_dynamic_decorated_methods_N_snk_as_go.<locals>.go", ps, 3}; return &info;
-            }(),
+            static constexpr py::dyn::FuncInfo info{"N.go", ps, 3}; return &info; }(),
             [](
             const fn<Any(Any, tuple_of<Any>,
             dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {

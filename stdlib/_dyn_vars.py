@@ -67,6 +67,9 @@ class ObjectDict(DictBase):
         return self._snk_named().get(key, default)
 
     def __setitem__(self, key, value):
+        # (what a descriptor of the class, or the class's __setattr__, does not see: _dyn_descriptors.py)
+        if isinstance(key, str) and hasattr(type(self._snk_of), "_snk_descr_" + key):
+            key = "_snk_cached_" + key
         setattr(self._snk_of, key, value)
 
     def __delitem__(self, key):

@@ -79,42 +79,42 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
     SNK_SMALL Any get(Any key, Any default_ = Any()) override;
 
     // L69: def __setitem__(self, key, value):
-    SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any value) override;
+    void snk_u_ZuZusetitem_Zu(Any key, Any value) override;
 
-    // L72: def __delitem__(self, key):
+    // L75: def __delitem__(self, key):
     void snk_u_ZuZudelitem_Zu(Any key) override;
 
-    // L79: def __getitem__(self, key):
+    // L82: def __getitem__(self, key):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key) override;
 
-    // L82: def __repr__(self):
+    // L85: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L85: def __or__(self, other):
+    // L88: def __or__(self, other):
     SNK_SMALL Any snk_u_ZuZuor_Zu(Any other);
 
-    // L90: def __ror__(self, other):
+    // L93: def __ror__(self, other):
     SNK_SMALL Any snk_u_ZuZuror_Zu(Any other);
 
-    // L93: def __ior__(self, other):
+    // L96: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
 
-    // L97: def copy(self):
+    // L100: def copy(self):
     SNK_SMALL Any copy();
 
-    // L100: def setdefault(self, key, default=None):
-    Any setdefault(Any key, Any default_ = Any()) override;
+    // L103: def setdefault(self, key, default=None):
+    SNK_SMALL Any setdefault(Any key, Any default_ = Any()) override;
 
-    // L107: def pop(self, key, *default):
+    // L110: def pop(self, key, *default):
     Any pop(Any key, tuple_of<Any> _dyn_default) override;
 
-    // L116: def popitem(self):
+    // L119: def popitem(self):
     Any popitem() override;
 
-    // L122: def clear(self):
+    // L125: def clear(self):
     void clear() override;
 
-    // L126: def update(self, /, *args, **kwds):
+    // L129: def update(self, /, *args, **kwds):
     void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds) override;
 
     void trace_fields(py::Tracer& t) const;
@@ -149,10 +149,10 @@ inline constexpr py::TypeTable ObjectDict_table_{reflect_pool_, ObjectDict_membe
 #pragma GCC diagnostic pop
 #endif
 
-// L133: def attributes_to_sort(of):
+// L136: def attributes_to_sort(of):
 Any attributes_to_sort(Any of);
 
-// L139: def object_dict(of):
+// L142: def object_dict(of):
 Any object_dict(Any of);
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.
