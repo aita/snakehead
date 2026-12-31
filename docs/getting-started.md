@@ -22,8 +22,8 @@ not choose the VM's compiler.
 
 ### A release
 
-From 0.5, [a release](https://github.com/aita/snakehead/releases) has an archive for Linux (x86-64, arm64), macOS (Apple silicon) and Windows (x86-64). Unpack it where you
-like and put its `bin` directory on the PATH; keep its files together. Its `README.md` says what that system needs.
+From 0.5, [a release](https://github.com/aita/snakehead/releases) has an archive for Linux (x86-64, arm64), macOS (Apple silicon) and Windows (x86-64); for Linux also a `.deb` and an `.AppImage`, and for
+macOS an `.app` ([the files](releases.md#the-files)). Unpack an archive where you like and put its `bin` directory on the PATH; keep its files together. Its `README.md` says what that system needs.
 
 ```bash
 tar -xzf snakehead-0.5.0-linux-x86_64.tar.gz

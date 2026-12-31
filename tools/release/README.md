@@ -5,12 +5,11 @@ The documentation of this release: https://github.com/aita/snakehead/blob/{versi
 
 ## Installing
 
-Unpack the archive where you like, and put its `bin` directory on the PATH{link}. Keep the files together: `bin/snakehead` finds `runtime` and
-`stdlib` beside `bin`, wherever that is. Nothing is written there: what is built is kept in {cache}.
+{install} Nothing is written there: what is built is kept in {cache}.
 
 {first}
 
-To check the archive: `{check}`, with `SHA256SUMS` of the same release.
+To check the file: `{check}`, with `SHA256SUMS` of the same release.
 
 ## What it needs
 

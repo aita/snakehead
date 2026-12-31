@@ -19,6 +19,7 @@ let built_in root =
     Filename.concat (Filename.concat cache "release") (String.sub (Digest.to_hex (Digest.string what)) 0 16)
   | None -> Filename.concat root "build"
 (* (runtime/vm/build.py keeps what it shares between them in build/vm of the source tree by itself) *)
+let python_args root script = if released root then [ "-B"; script ] else [ script ]   (* (-B: nor does Python write __pycache__ there) *)
 let shared root = if released root then [ "--shared"; Filename.concat (built_in root) "vm" ] else []
 
 (* The VM's options the project file asks for (build(vm_profile=..., vm_options=[...])), as
@@ -103,7 +104,7 @@ let make_shvm ~building root out opts =
     | None ->
     building ();
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
-    let cmd = Filename.quote_command python (script :: args) in
+    let cmd = Filename.quote_command python (python_args root script @ args) in
     let ic = Unix.open_process_in cmd in
     let path = try String.trim (input_line ic) with End_of_file -> "" in
     (match Unix.close_process_in ic with
@@ -214,7 +215,7 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic
   let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
   let dirs = List.sort_uniq compare (header_dirs @ List.map (fun t -> Filename.dirname (absolute t)) traces
                                      @ List.map absolute project.include_dirs) in
-  let args = [ script; "-o"; dir ] @ shared root @ [ "--host-glue"; glue ]
+  let args = python_args root script @ [ "-o"; dir ] @ shared root @ [ "--host-glue"; glue ]
              @ List.concat_map (fun s -> [ "--host-source"; absolute s ]) (project.sources @ traces)
              @ List.concat_map (fun d -> [ "--include"; d ]) dirs
              @ List.concat_map (fun d -> [ "--define"; d ]) project.defines

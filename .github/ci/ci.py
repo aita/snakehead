@@ -94,7 +94,7 @@ MSVC = Tools(WINDOWS, ("pip",))
 BOARDS = Tools(LINUX, ("arm",))                     # GCC for ARM, FreeRTOS's kernel
 ARM64 = Tools(ARM, ("llvm", "pip"))
 APPLE = Tools(MAC, ("pip",))                        # (Xcode's clang)
-DIST = {LINUX: Tools(LINUX, ("llvm", "dist")), ARM: Tools(ARM, ("llvm", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
+DIST = {LINUX: Tools(LINUX, ("llvm", "squashfs", "dist")), ARM: Tools(ARM, ("llvm", "squashfs", "dist")), WINDOWS: Tools(WINDOWS, ("dist",)), MAC: Tools(MAC, ("dist",))}   # (dist: what is in build/dist is kept, for release.sh)
 ROCQ = Tools(LINUX, ("rocq",))                      # Rocq (ci.yml pins it) and its dune, in an opam switch
 
 
@@ -422,7 +422,7 @@ JOBS = [
         some("--cc", "clang", "--modules", turn=(1,)),
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
     ], 3),
-    # the archives of a release (docs/releases.md): each made on its system, and tried by itself. What a release's run leaves is what
+    # the files of a release (docs/releases.md): each made on its system, and tried by itself. What a release's run leaves is what
     # release.sh puts on GitHub, so these are never carried. macOS's is in no set, as `macos`: by hand, for the commit of the release
     *(Job(f"dist-{name}", BY_HAND if system == MAC else WEEK, DIST[system], [py("tests/dist_test.py")])
       for name, system in (("linux", LINUX), ("arm64", ARM), ("windows", WINDOWS), ("macos", MAC))),

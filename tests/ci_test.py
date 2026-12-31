@@ -182,9 +182,9 @@ def release(tmp: Path) -> None:
     three = {"dist-linux", "dist-arm64", "dist-windows"}
     draft, published = [{"id": 5, "tag_name": "0.9.1", "draft": True}], [{"id": 5, "tag_name": "0.9.1", "draft": False}]
     cases: list[tuple[str, set[str], list[dict[str, Any]], int | None, dict[str, Any]]] = [
-            ("all four", {*systems}, [], 5, {}), ("no Mac", three, [], 4, {}), ("no Windows", {"dist-linux", "dist-arm64", "dist-macos"}, [], None, {}),
+            ("all four", {*systems}, [], 8, {}), ("no Mac", three, [], 7, {}), ("no Windows", {"dist-linux", "dist-arm64", "dist-macos"}, [], None, {}),
             ("another commit's", {*systems}, [], None, {"sha": "0" * 40}), ("another version's", {*systems}, [], None, {"version": "0.9.1-dev"}),
-            ("a damaged one", {*systems}, [], None, {"damaged": True}), ("published already", {*systems}, published, 0, {}), ("a draft without a Mac", {*systems}, draft, 5, {}),
+            ("a damaged one", {*systems}, [], None, {"damaged": True}), ("published already", {*systems}, published, 0, {}), ("a draft without a Mac", {*systems}, draft, 8, {}),
             ("a dry run", {*systems}, [], 0, {"dry": True})]
     for what, jobs, releases, uploads, options in cases:
         answers: dict[str, str] = {}
@@ -194,6 +194,9 @@ def release(tmp: Path) -> None:
             with zipfile.ZipFile(tmp / f"{job}.zip", "w") as z:
                 z.writestr(name, data + (b"x" if options.get("damaged") else b""))
                 z.writestr(f"{name}.sha256", f"{hashlib.sha256(data).hexdigest()}  {name}\n")
+                for other in ("snakehead_0.9.1_amd64.deb", "snakehead-0.9.1-x86_64.AppImage", "snakehead-vm-0.9.1-linux-x86_64.tar.gz") if job == "dist-linux" else ():
+                    z.writestr(other, data)
+                    z.writestr(f"{other}.sha256", f"{hashlib.sha256(data).hexdigest()}  {other}\n")
             files[f"artifacts/{number}/zip"] = tmp / f"{job}.zip"
             answers[f"artifacts?name={job}&"] = json.dumps({"artifacts": [
                 {"id": number, "expired": False, "created_at": "2026-01-02", "workflow_run": {"head_sha": options.get("sha", commit)}},

@@ -53,8 +53,8 @@ $ snakehead run primes.py --release
 
 ## Getting started
 
-From 0.5, each [release](docs/getting-started.md#a-release) has an archive for Linux, macOS and Windows: unpack it, and put its `bin`
-on the PATH. It needs a C++20 compiler: clang, MSVC, GCC 13 or later (Linux), or Emscripten for WebAssembly.
+From 0.5, each [release](docs/getting-started.md#a-release) has files for Linux, macOS and Windows. Programs run on its own virtual machine as they are; to
+compile them it needs a C++20 compiler: clang, MSVC, GCC 13 or later (Linux), or Emscripten for WebAssembly.
 
 To build Snakehead from source, install OCaml 5.1 or later with [opam](https://opam.ocaml.org/) too:
 

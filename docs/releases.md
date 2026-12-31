@@ -46,15 +46,22 @@ releases they name the next one with `-dev` (`0.2.1-dev`).
    what changed. Pushed, it has `.github/workflows/tag.yml` put the tag, once it has checked that the
    commit is on the release's branch, names that version and has a green `Release result`. Merge the
    branch into the next one, which keeps its own number.
-5. From 0.5 the same run then drafts a release on GitHub, with the archives below. Look at it and publish it: nothing else does. The
-   archive for macOS is made by hand, before or after: start `ci.yml` on the tag with the job `dist-macos`, and then run the job `Draft release` again.
+5. From 0.5 the same run then drafts a release on GitHub, with the files below. Look at it and publish it: nothing else does. Those
+   for macOS are made by hand, before or after: start `ci.yml` on the tag with the job `dist-macos`, and then run the job `Draft release` again.
 
-## The archives
+## The files
 
-A release from 0.5 has an archive for each system, `snakehead-0.5.0-linux-x86_64.tar.gz`, `-linux-arm64.tar.gz`, `-macos-arm64.tar.gz` and
-`-windows-x86_64.zip`, and `SHA256SUMS`. An archive works where it is unpacked, and nothing is written there.
+A release from 0.5 has these files, and `SHA256SUMS` of them all:
 
-| In it | |
+| System | Files |
+|---|---|
+| Linux, x86-64 and arm64 | `snakehead-0.5.0-linux-x86_64.tar.gz`, `snakehead_0.5.0_amd64.deb`, `snakehead-0.5.0-x86_64.AppImage`; and `linux-arm64`, `arm64`, `aarch64` |
+| macOS on Apple silicon | `snakehead-0.5.0-macos-arm64.tar.gz`, `snakehead-0.5.0-macos-arm64.app.zip` |
+| Windows, x86-64 | `snakehead-0.5.0-windows-x86_64.zip` |
+
+Each works where it is put, and nothing is written there. In all of them:
+
+| | |
 |---|---|
 | `bin/snakehead`, `bin/shvm` | the compiler and the register VM. With the VM there, `vm --run`, `repl`, `test` and `--kind=bundle` need no C++ compiler and no Python |
 | `runtime/`, `stdlib/`, `cpython-compat/` | as in the repository, without the runtime's tests, its benchmarks and the boards' firmware (`runtime/mcu`) |
@@ -63,20 +70,37 @@ A release from 0.5 has an archive for each system, `snakehead-0.5.0-linux-x86_64
 | `README.md` | how to install it, and what that system needs |
 | `snakehead-release.txt` | the version, the system, the commit. By this file the compiler knows that it is a release: it takes `bin/shvm`, and builds any other VM in the user's cache |
 
-**What a user needs** is a C++20 compiler, for `run` and `build`: clang++ or GCC 13 on Linux, Xcode's command line tools on macOS, and on
-Windows Visual Studio 2022's C++ tools, with or without clang. The Linux archives need the glibc that `GLIBC` in `tools/dist.py` names, which is
-Ubuntu 24.04's; the script fails where an executable asks for a later one.
+- **`.deb`**: in `/usr/lib/snakehead`, with links in `/usr/bin`. It depends on glibc alone and recommends clang and lld, which apt installs too unless it is
+  given `--no-install-recommends`: programs run on the VM without them.
+- **`.AppImage`**: mounted read-only, and at another place at each start. As what a build keeps of the runtime's headers is found by their place, the first start copies the
+  release into the user's cache (40 MB, `~/.cache/snakehead/appimage`) and runs it from there; without a cache it runs from the mount, and each run compiles the runtime again.
+- **`.app`**: opened, it starts a Terminal in which `snakehead` is on the PATH, and prints the line that puts it on the PATH of every one. The files are in `Contents/Resources/snakehead`.
+
+**What a user needs** is a C++20 compiler, for what is compiled to C++: clang++ or GCC 13 on Linux, Xcode's command line tools on macOS, and on
+Windows Visual Studio 2022's C++ tools, with or without clang. On Linux the executables need the glibc that `GLIBC` in `tools/dist.py` names, which is
+Ubuntu 24.04's; the script fails where one asks for a later.
 
 ```bash
-python tools/dist.py --build      # build/dist/snakehead-VERSION-SYSTEM.tar.gz, for this machine
-python tests/dist_test.py         # tries it, unpacked elsewhere, first with an empty PATH
+python tools/dist.py --build                # build/dist: all that this machine's system has (--format archive, deb, appimage, app)
+python tests/dist_test.py                   # tries each, put elsewhere, first with an empty PATH
 ```
 
 - **Which compiler is in it**: `FRONTS` in `tools/dist.py`, one entry for each that can be packed, with how it is built, where its executable is
-  and whose licences that has; `FRONT` names the one that is released. The rest asks of a compiler only that it is one executable,
+  and whose licences that has; `RELEASED` names those that a release has. The rest asks of a compiler only that it is one executable,
   answers `--version`, and finds `runtime/` and `stdlib/` upward from itself.
+- **Compiled to C++, or bytecode with the VM**: a compiler written in Python can be either (`snakehead build --release`, or `--kind=bundle`). An entry with `on_vm` is the second, and
+  its files are named `snakehead-vm`. The one in OCaml has no such form, so that no release has it yet.
 - **The CI makes them** in the jobs `dist-linux`, `dist-arm64` and `dist-windows`, which are of the week's set and so of a release's run: a commit
-  whose archive does not work gets no tag. `.github/ci/release.sh` takes the files that these jobs left, by the tagged commit, and builds nothing
-  again: what is published is what was tried. They are kept for 30 days. `dist-macos` is in no set, as `macos` is not.
-- `bash .github/ci/release.sh --dry-run` fetches and checks the archives, and says what it would draft.
-- **They are not signed.** macOS and Windows warn of a program that a browser downloaded; `README.md` in the archive says what to do.
+  whose files do not work gets no tag. `.github/ci/release.sh` takes what these jobs left, by the tagged commit, and builds nothing
+  again: what is published is what was tried. It is kept for 30 days. `dist-macos` is in no set, as `macos` is not.
+- `bash .github/ci/release.sh --dry-run` fetches and checks the files, and says what it would draft.
+
+**Signing.** Without a certificate the files for macOS are signed ad hoc, which arm64 needs to start them, and those for Windows are not signed: both systems warn of
+what a browser downloaded, and `README.md` says what to do. With a Developer ID (Apple's developer programme) in the keychain of a Mac:
+
+```bash
+SNAKEHEAD_CODESIGN_IDENTITY="Developer ID Application: NAME (TEAM)" python tools/dist.py --format app
+xcrun notarytool submit build/dist/snakehead-0.5.0-macos-arm64.app.zip --keychain-profile PROFILE --wait
+```
+
+Then unpack it, `xcrun stapler staple Snakehead.app`, and pack it again with `ditto -c -k --keepParent`; its `.sha256` is to be made again. None of this has been run on a Mac.
