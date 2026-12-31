@@ -479,11 +479,12 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   let at_site n args = match site rest with Some s -> (f n (C.Id s :: args), TAny) | None -> by_eval () in
   match (op, rest, xs) with
   | ("add" | "sub" | "iadd" | "isub" | "mul" | "truediv" | "floordiv" | "mod"), _, _ -> (f op xs, TAny)
+  | "pow", _, _ -> (f "power" xs, TAny)
   | "and", _, _ -> (f "bit_and" xs, TAny)
   | "or", _, _ -> (f "bit_or" xs, TAny)
   | "xor", _, _ -> (f "bit_xor" xs, TAny)
   | ("lshift" | "rshift"), _, _ -> (f op xs, TAny)
-  | ("pow" | "imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
+  | ("imul" | "itruediv" | "ifloordiv" | "imod" | "ipow" | "ilshift" | "irshift" | "iand" | "ior" | "ixor"), _, _ ->
     (f "arith" (number () :: xs), TAny)
   | "eq", _, [ C.Call (C.Id "snakehead::box", [ C.Braced (Some ("std::pair<snakehead::Any, snakehead::Any>" | "std::pair<Any, Any>"), [ a; b ]) ]); c ] -> (f "eq_pair" [ a; b; c ], TBool)
   | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)

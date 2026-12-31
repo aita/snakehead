@@ -120,6 +120,98 @@ let note_powers ~dynamic (body : A.stmt list) =
   List.iter defs body;
   !open_
 
+(* -- a loop with such a power, first as one of floats --------------------------------------
+
+   The result of a power that may be a complex number is an Any, and so is what is computed of it. A function that only
+   computes, with such a power in a loop, is written twice:
+
+       def total(xs, p):                      def _snk_real_total(xs, p):
+           try:                                   s = 0.0
+               return _snk_real_total(xs, p)      for x in xs:
+           except Exception:                          s += x ** p if x >= 0.0 else _snk_not_real(x)
+               pass                               return s
+           s = 0.0
+           for x in xs: s += x ** p
+           return s
+
+   the other one's powers floats, and it raises where one is none. As it changes nothing but its own variables, the function
+   itself then runs from its start, as it does after any other exception, which it raises again. What runs code of the
+   program's, or holds an Any, is no such function: Semantic.Real_loops takes the first try away again. *)
+
+let real_prefix = "_snk_real_"
+let is_real = String.starts_with ~prefix:real_prefix
+let not_real = "_snk_not_real"
+let copy = 150   (* (Ast.copied: the other function's places) *)
+let in_copy (l : A.loc) = l.col / A.copy_columns = copy
+
+let computes = [ "abs"; "len"; "range"; "min"; "max"; "sum"; "float"; "int"; "enumerate"; "zip"; "reversed"; "round"; "divmod" ]
+
+let real_loop ~binds (f : A.funcdef) =
+  let a = f.fargs in
+  let params = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args) in
+  let own = Hashtbl.create 16 in
+  List.iter (fun n -> Hashtbl.replace own n ()) params;
+  Hashtbl.iter (fun n () -> Hashtbl.replace own n ()) (W.assigned_names f.body);
+  let rec pure (e : A.expr) = match e.desc with
+    | A.Name _ | A.Constant (A.Int _ | A.Float _ | A.Bool _ | A.None_) -> true
+    | A.BinOp _ | A.UnaryOp _ | A.BoolOp _ | A.Compare _ | A.IfExp _ | A.Subscript _ | A.Tuple _ -> List.for_all pure (W.children e)
+    | A.Call ({ desc = A.Name n; _ }, xs, []) -> List.mem n computes && not (Hashtbl.mem own n || binds n) && List.for_all pure xs
+    | A.Call ({ desc = A.Attribute ({ desc = A.Name "math"; _ }, _); _ }, xs, []) -> not (Hashtbl.mem own "math") && List.for_all pure xs
+    | _ -> false in
+  let rec local (t : A.expr) = match t.desc with A.Name _ -> true | A.Tuple xs -> List.for_all local xs | _ -> false in
+  let found = ref false in
+  let open_ (e : A.expr) = match e.desc with
+    | A.BinOp (_, A.Pow, _) -> Hashtbl.mem open_powers (!Diag.file, e.loc) | _ -> false in
+  let rec stmt ~loop (s : A.stmt) =
+    if loop && (List.exists (W.exists_expr open_) (W.own_exprs s) || (match s.s with A.AugAssign (_, A.Pow, _) -> Hashtbl.mem open_powers (!Diag.file, s.sloc) | _ -> false)) then
+      found := true;
+    match s.s with
+    | A.Assign (ts, v) -> List.for_all local ts && pure v
+    | A.AugAssign ({ desc = A.Name _; _ }, _, v) | A.Return (Some v) -> pure v
+    | A.AnnAssign (t, _, v, _) -> local t && Option.fold ~none:true ~some:pure v
+    | A.For (t, it, b, o) -> local t && pure it && List.for_all (stmt ~loop:true) b && List.for_all (stmt ~loop) o
+    | A.While (c, b, o) -> pure c && List.for_all (stmt ~loop:true) b && List.for_all (stmt ~loop) o
+    | A.If (c, b, o) -> pure c && List.for_all (stmt ~loop) b && List.for_all (stmt ~loop) o
+    | A.Pass | A.Break | A.Continue | A.Expr { desc = A.Constant _; _ } -> true
+    | _ -> false in
+  f.decorators = [] && f.type_params = [] && not f.is_async && a.vararg = None && a.kwarg = None && a.kwonlyargs = []
+  && List.for_all (stmt ~loop:false) f.body && !found
+
+(* The two functions of [f] *)
+let both (s : A.stmt) (f : A.funcdef) =
+  let name = real_prefix ^ f.fname in
+  let at = s.sloc in
+  let e desc = A.mk desc at in
+  let a = f.fargs in
+  let params = List.map (fun (x : A.arg) -> x.name) (a.posonlyargs @ a.args) in
+  let count = ref 0 in
+  let power loc (x : A.expr) y =
+    let far = A.copied copy loc in
+    let mk d = A.mk d far in
+    Hashtbl.replace real_powers (!Diag.file, far) ();
+    let base, first = match x.desc with
+      | A.Name _ -> (x, x)
+      | _ ->
+        incr count;
+        W.any_walrus := true;
+        let t = mk (A.Name (Printf.sprintf "_snk_base_%d" !count)) in
+        (t, mk (A.NamedExpr (t, x))) in
+    A.IfExp (mk (A.Compare (first, [ A.GtE ], [ mk (A.Constant (A.Float (0.0, "0.0"))) ])), mk (A.BinOp (base, A.Pow, y)), mk (A.Call (mk (A.Name not_real), [ base ], []))) in
+  let expr (e : A.expr) = match e.desc with
+    | A.BinOp (x, A.Pow, y) when Hashtbl.mem open_powers (!Diag.file, A.written e.loc) -> { e with desc = power (A.written e.loc) x y }
+    | _ -> e in
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.AugAssign (t, A.Pow, v) when Hashtbl.mem open_powers (!Diag.file, A.written s.sloc) -> { s with s = A.Assign ([ t ], A.mk (power (A.written s.sloc) t v) s.sloc) }
+    | _ -> W.map_blocks (List.map stmt) s in
+  let body = List.map (fun s -> stmt (Ctxmgr.map_stmt expr s)) (Decorate.copy_body copy f.body) in
+  let bare = { a with posonlyargs = []; defaults = []; args = List.map (fun (x : A.arg) -> { x with A.annotation = None; aloc = A.copied copy x.aloc }) (a.posonlyargs @ a.args) } in
+  let first = { A.sloc = at; s = A.Try ([ { A.sloc = at; s = A.Return (Some (e (A.Call (e (A.Name name), List.map (fun p -> e (A.Name p)) params, [])))) } ],
+                                       [ { A.htype = Some (e (A.Name "Exception")); hname = None; hbody = [ { A.sloc = at; s = A.Pass } ]; hloc = at } ], [], []) } in
+  let doc, rest = match f.body with
+    | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d) :: rest -> ([ d ], rest) | b -> ([], b) in
+  [ { A.sloc = A.copied copy at; s = A.FunctionDef { f with fname = name; fargs = bare; body; returns = None } };
+    { s with s = A.FunctionDef { f with body = doc @ (first :: rest) } } ]
+
 let module_ ~dynamic (m : A.module_) : A.module_ =
   let powers = note_powers ~dynamic m.body in
   let own = Implicit_import.binds "complex" m.body in
@@ -136,8 +228,14 @@ let module_ ~dynamic (m : A.module_) : A.module_ =
       { e with desc = A.Call ({ f with desc = A.Name maker }, args, kws) }
     | _ -> e in
   let body = List.map (Ctxmgr.map_stmt expr) m.body in
+  let twice = ref false in
+  let count n = List.length (List.filter (fun s -> W.def_name s = Some n) body) in
+  let body = if not (dynamic && powers) then body else List.concat_map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f when count f.fname = 1 && real_loop ~binds:(fun n -> Implicit_import.binds n m.body) f -> twice := true; both s f
+      | _ -> [ s ]) body in
   let named = not own && Implicit_import.(reads "complex" body || annotates "complex" body) in
   let add used ?as_ name body = if used then Implicit_import.add ~m:module_name ?as_ name body else body in
   (* (dynamic code's maker is also what gives the runtimes 0j: Twins) *)
   let body = add (!made || (dynamic && (powers || !literal || named))) ~as_:maker "make" body in
+  let body = add !twice ~as_:not_real "not_real" body in
   { A.body = add named "complex" (add !literal ~as_:literal_name "imaginary" body) }

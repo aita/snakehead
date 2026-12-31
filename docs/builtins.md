@@ -220,6 +220,9 @@ int or a float, `==`, `abs()`, `hash()` (that of the int or the float it equals)
   module are inferred, the result of a power of floats is an `Any`, so that it can be one, unless the module's text shows that it
   is a float: y is a whole number, or x a sum of squares, an `abs()`, a constant, or a variable that gets nothing else
   (`Complex_forms.not_negative`).
+- A function that only computes, with such a power in a loop, is written twice (`Complex_forms.both`): first it runs with floats for the
+  powers, and at the first negative number, as at any exception, it runs again from its start with the powers as they are. Only one
+  whose names all have known types, that changes no object and reads no iterator it was given, is (`semantic/real_loops.ml`).
 - Not yet: an int or a float given to a parameter or a variable with the hint `complex` (write `complex(x)`), a complex number as a
   match statement's pattern, `complex` as a value that is called (but in `map(complex, xs)`), a class derived from it,
   `complex.from_number`.

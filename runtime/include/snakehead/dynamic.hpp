@@ -2237,6 +2237,14 @@ SNAKEHEAD_INLINE Any truediv(Any a, Any b)
         return Any::of_float(a.float_value() / b.float_value());
     return truediv_other(a, b);
 }
+// a ** b: of a float above 0 a float (another one may be a complex number, or an error)
+SNAKEHEAD_INLINE Any power(Any a, Any b)
+{
+    if (two_floats(a, b) && a.float_value() > 0.0) [[likely]]
+        if (const double r = std::pow(a.float_value(), b.float_value()); std::isfinite(r)) [[likely]]
+            return Any::of_float(r);
+    return arith(Op::Pow, a, b);
+}
 Any floordiv(Any a, Any b);
 Any mod(Any a, Any b);
 SNAKEHEAD_INLINE Any bit_and(Any a, Any b)

@@ -30,6 +30,11 @@ def snk_real_complex(x: float) -> complex:
     return complex(x, 0.0)
 
 
+def not_real(x: float) -> float:
+    """Where a loop of floats comes to a negative number's power, which may be a complex number (Complex_forms.real_loop)"""
+    raise ValueError("a negative number")
+
+
 def imaginary(x: float) -> complex:
     """What a literal is: 2j"""
     return complex(0.0, x)

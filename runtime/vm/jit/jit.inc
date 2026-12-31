@@ -724,6 +724,20 @@ JH(h_dyn)
     R[a] = v;
     return 0;
 }
+// a ** b of two Anys: of floats at once
+JH(h_dpow)
+{
+    const Word x[2] = {R[opB(ins)], R[opC(ins)]};
+    if (anyw::is_float(x[0]) && anyw::is_float(x[1])) [[likely]] {
+        const double base = any_float(x[0]);
+        if (base > 0.0) [[likely]]
+            if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) [[likely]] {
+                R[opA(ins)] = box_float(r);
+                return 0;
+            }
+    }
+    return h_dyn(R, ins, im, ip, cell);
+}
 // The builtins a loop asks most, each by a function of its own: found by the name when the code is made (what a
 // module defines itself under such a name, or assigns later, is no Builtin operation)
 template <bool Less>
@@ -1425,6 +1439,11 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         wrote_t(a);
         return true;
     }
+    case DOp::Pow:
+        if (!two)
+            break;
+        helper(pc, &h_dpow, a);
+        return true;
     DB(case DOp::Lt:, DLT)
     DB(case DOp::Le:, DLE)
     DB(case DOp::Gt:, DGT)

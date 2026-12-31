@@ -1331,6 +1331,10 @@ let signature_text (ff : fn_fill) (fm : form) =
   let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
   as_written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
 
+(* The functions of the source, without those that Syntax.Complex_forms.both wrote beside them *)
+let shown (r : result) = List.filter (fun ff -> not (Syntax.Complex_forms.is_real ff.fdef.fname)) r.fns
+let shown_vars (r : result) = List.filter (fun v -> not (Syntax.Complex_forms.in_copy v.vloc)) r.vars
+
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =
   let lines = List.concat_map (fun ff ->
@@ -1338,8 +1342,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (v.vtarget ^ ": " ^ v.vhint))) r.vars in
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, as_written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) (shown r)
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, as_written (v.vtarget ^ ": " ^ v.vhint))) (shown_vars r) in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines
@@ -1404,8 +1408,8 @@ let annotated_source (r : result) (u : unit_in) =
         let close = skip_balanced !i '(' ')' 0 in
         (match fm.ret with Some t -> insert close (" -> " ^ t) | None -> ());
         List.iter (fun (l, t) -> insert (target_end l) (": " ^ t)) fm.locals
-      | _ -> ()) r.fns;
-  List.iter (fun v -> if v.vu.py = u.py then insert (target_end v.vloc) (": " ^ v.vhint)) r.vars;
+      | _ -> ()) (shown r);
+  List.iter (fun v -> if v.vu.py = u.py then insert (target_end v.vloc) (": " ^ v.vhint)) (shown_vars r);
   let orig = Syntax.Parse.module_ src in
   let doc, after = import_lines orig.body in
   let future = if needs_future r u orig.body then future_import ^ "\n" else "" in

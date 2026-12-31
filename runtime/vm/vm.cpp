@@ -4565,6 +4565,16 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
     using Op = snakehead::dyn::Op;
     const Word a = x[0];
     switch (op) {
+    case Op::Pow:   // of two floats, the first above 0
+        if (anyw::is_float(a) && anyw::is_float(x[1])) {
+            const double base = any_float(a);
+            if (base > 0.0)
+                if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) {
+                    *out = box_float(r);
+                    return true;
+                }
+        }
+        return false;
     case Op::Add: case Op::Sub: case Op::Mul: case Op::TrueDiv: case Op::FloorDiv: case Op::Mod:
     case Op::Eq: case Op::Ne: case Op::Lt: case Op::Le: case Op::Gt: case Op::Ge:
         break;
