@@ -7,7 +7,7 @@ import tempfile
 
 def fill(path: str, n: int, how: str = "wb") -> None:
     with open(path, "wb") if how == "wb" else open(path, "ab") as f:
-        f.write(bytes([i % 251 for i in range(n)]))
+        f.write((bytes(range(251)) * (n // 251 + 1))[:n])
 
 
 def look(path: str, size: int, first: int, change: int, step: int) -> str:
@@ -26,7 +26,7 @@ def look(path: str, size: int, first: int, change: int, step: int) -> str:
         f.seek(5)
         rest = f.read()
         out.append(len(rest))
-        out.append(sum([b for b in rest]) % 1000)
+        out.append(sum(rest) % 1000)
         fill(path, 20000, "ab")
         out.append(len(f.read()))
         out.append(len(f.read()))

@@ -46,7 +46,8 @@ def look(t: Table, rounds: int) -> None:
         a, b = t.pairs[r % 16]
         if a != -b:
             WRONG.append("half of a pair")
-        if len(t.log) > len(t.log) + 1 or len(t.items) != 64 or len(t.counts) != 32:
+        before = len(t.log)   # (it only grows)
+        if len(t.log) < before or len(t.items) != 64 or len(t.counts) != 32:
             WRONG.append("a length")
         copy = t.log.copy()
         if any(x < 0 or x > 3 for x in copy):

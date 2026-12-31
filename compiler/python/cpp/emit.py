@@ -1583,6 +1583,12 @@ def tables(gc_type: str, descriptor: str) -> str | None:
     """A class's tables (Lower.Decls) with the words of check.hpp, where they are the usual ones: the
     texts of its GcType and its Descriptor. The usual class has no base and no finalizer, and == of its objects is `is`
     (DescFlags::identity_eq)."""
+    words = ""
+    # (one that is traced with no lock: Lower.Decls.by_words)
+    owner, made, rest = gc_type.partition("::gc_type = snakehead::by_words(snakehead::GcType{")
+    if made != "" and rest.endswith("});"):
+        gc_type = f"{owner}::gc_type{{{rest.removesuffix('});')}}};"
+        words = "_BY_WORDS"
     c = gc_type.removeprefix("const snakehead::GcType ").split(" ")[0].split("{")[0]
     if not c.endswith("::gc_type"):
         return None
@@ -1605,7 +1611,7 @@ def tables(gc_type: str, descriptor: str) -> str | None:
         md = parts[3][1:]
         flags = "snakehead::DescFlags::identity_eq"
         if descriptor == f"{head}{name}, nullptr, &{c}::gc_type, {md}, snakehead::type_id({md}, {name}), snakehead::Kind::Class, {flags}, {at}":
-            return f"SNK_CLASS_TABLES({c}, {name}, {md});"
+            return f"SNK_CLASS_TABLES{words}({c}, {name}, {md});"
     return None
 
 
