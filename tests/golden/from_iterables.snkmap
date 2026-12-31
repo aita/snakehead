@@ -57,24 +57,22 @@ f 167 173 60 <lambda>
 353 59 tuple(x * x for x in range(3)),
 357 58 print(
 359 60 tuple(map(str, [1, 2])),
-360 58 print(
-361 60 tuple(map(str, [1, 2])),
-369 58 print(
-371 61 tuple(reversed([1, 2])),
-372 58 print(
-373 61 tuple(reversed([1, 2])),
-379 58 print(
-381 62 tuple(zip([1], ["a"])),
-382 58 print(
-383 62 tuple(zip([1], ["a"])),
-390 58 print(
-395 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
-417 65 print([list(range(i)) for i in range(3)])
-426 66 n = 4
-428 67 xs = list(range(n))
-430 68 n = 7
-431 69 xs.append(n)
-433 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
-f 177 436 35 main
-439 73 main()
-f 440 444 1 <module>
+368 58 print(
+370 61 tuple(reversed([1, 2])),
+371 58 print(
+372 61 tuple(reversed([1, 2])),
+378 58 print(
+380 62 tuple(zip([1], ["a"])),
+381 58 print(
+382 62 tuple(zip([1], ["a"])),
+389 58 print(
+394 64 print(list(enumerate(["a"])), tuple(enumerate("ab")))
+416 65 print([list(range(i)) for i in range(3)])
+425 66 n = 4
+427 67 xs = list(range(n))
+429 68 n = 7
+430 69 xs.append(n)
+432 70 print(xs, list(range(-1, n, 4)), " ".join(list("ab")))
+f 177 435 35 main
+438 73 main()
+f 439 443 1 <module>

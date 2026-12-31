@@ -204,7 +204,11 @@ template <class T> bool GroupBy_Zugrouper<T>::snk_h_step(T& out)
             //           return
             and_1 = !self->fresh;
             if (and_1) {
-                advance_1 = self->advance();  SNK_LEAVE_PASS();
+                advance_1 = self->advance();
+                if (py::raised()) {
+                    state = -1;
+                    return py::ended_or_raised(this);
+                }
                 and_1 = !advance_1;
             }
             if (and_1) {
@@ -220,12 +224,16 @@ template <class T> bool GroupBy_Zugrouper<T>::snk_h_step(T& out)
             item_1 = py::unfilled<T>();
             if (!self->value.item(0, item_1)) {
                 state = -1;
-                return py::raised_out(this);
+                return py::ended_or_raised(this);
             }
             out = item_1;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
         }
     }
     state = -1;
@@ -315,7 +323,11 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, Iterator<T>
             while (py::len(self->currkey) == 0 || py::len(self->tgtkey) == 1 && self->same_key()) {
                 // L272: if not self.advance():
                 //           return
-                advance_1 = self->advance();  SNK_LEAVE_PASS();
+                advance_1 = self->advance();
+                if (py::raised()) {
+                    state = -1;
+                    return py::ended_or_raised(this);
+                }
                 if (!advance_1) {
                     state = -1;
                     return false;
@@ -325,7 +337,7 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, Iterator<T>
             item_1 = py::unfilled<T>();
             if (!self->currkey.item(0, item_1)) {
                 state = -1;
-                return py::raised_out(this);
+                return py::ended_or_raised(this);
             }
             now = item_1;
             if (py::len(self->tgtkey) != 0) {
@@ -339,7 +351,11 @@ template <class T> bool GroupBy_Zugroups<T>::snk_h_step(std::pair<T, Iterator<T>
             out = std::pair<T, Iterator<T>*>{now, grouper_1};  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
         }
     }
     state = -1;
@@ -436,7 +452,11 @@ template <class T, class K> bool GroupByKey_Zugrouper<T, K>::snk_h_step(T& out)
             //           return
             and_1 = py::len(self->value) == 0;
             if (and_1) {
-                advance_1 = self->advance();  SNK_LEAVE_PASS();
+                advance_1 = self->advance();
+                if (py::raised()) {
+                    state = -1;
+                    return py::ended_or_raised(this);
+                }
                 and_1 = !advance_1;
             }
             if (and_1) {
@@ -451,7 +471,7 @@ template <class T, class K> bool GroupByKey_Zugrouper<T, K>::snk_h_step(T& out)
             item_1 = py::unfilled<T>();
             if (!self->value.item(0, item_1)) {
                 state = -1;
-                return py::raised_out(this);
+                return py::ended_or_raised(this);
             }
             v = item_1;
             self->value = py::stored<list<T>>(self, list<T>());
@@ -459,7 +479,11 @@ template <class T, class K> bool GroupByKey_Zugrouper<T, K>::snk_h_step(T& out)
             out = v;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
         }
     }
     state = -1;
@@ -557,7 +581,11 @@ template <class T,
             while (py::len(self->currkey) == 0 || py::len(self->tgtkey) == 1 && self->same_key()) {
                 // L325: if not self.advance():
                 //           return
-                advance_1 = self->advance();  SNK_LEAVE_PASS();
+                advance_1 = self->advance();
+                if (py::raised()) {
+                    state = -1;
+                    return py::ended_or_raised(this);
+                }
                 if (!advance_1) {
                     state = -1;
                     return false;
@@ -567,7 +595,7 @@ template <class T,
             item_1 = py::unfilled<K>();
             if (!self->currkey.item(0, item_1)) {
                 state = -1;
-                return py::raised_out(this);
+                return py::ended_or_raised(this);
             }
             self->tgtkey = py::stored<list<K>>(self, list<K>{item_1});
             self->same = true;
@@ -577,7 +605,11 @@ template <class T,
             out = std::pair<K, Iterator<T>*>{tmp_1, grouper_1};  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
         }
     }
     state = -1;

@@ -79,8 +79,8 @@ l 570 571
 574 65 print(bad.cache_info())
 575 66 g = fib
 579 67 print(g(10), list(map(fib, [5, 6])), fib.cache_info())
-591 68 print([fib(i) for i in range(5)], fib(1), fib.cache_info())
-604 69 print(bad(1.0), bad(1.0), bad.cache_info())
-607 70 print(bad.cache_info().misses, bad.cache_info()[0])
-f 455 609 1 <module>
-613 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""
+589 68 print([fib(i) for i in range(5)], fib(1), fib.cache_info())
+602 69 print(bad(1.0), bad(1.0), bad.cache_info())
+605 70 print(bad.cache_info().misses, bad.cache_info()[0])
+f 455 607 1 <module>
+611 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""

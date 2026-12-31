@@ -40,6 +40,6 @@ class Emitter: heap
   def emit(name: str, x: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes name, x
 def once(f: Callable[[int], int] | None) -> int: may raise RecursionError; may allocate
 def inc(x: int) -> int: may allocate
-def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
-def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
 cpp-interface 8580d7155dc1112dc8faa992c5380f8c

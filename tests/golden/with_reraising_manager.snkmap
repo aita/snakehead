@@ -85,50 +85,50 @@ c 107 141 32 logged
 191 8 return n
 f 184 192 5 boom
 195 11 def a(x: int | str, n: int) -> str:
-202 12 if isinstance(x, int):
-203 13 with suppress(ValueError):
-208 14 x = "s"
-209 15 boom(n)
-210 16 x = 3
-l 207 211
-213 13 with suppress(ValueError):
-215 17 return "?" if isinstance(x, str) else str(x + 1)
-225 18 return x
-f 196 226 11 a
-229 21 def b(x: int | None, n: int) -> int:
-236 22 if x is not None:
-237 23 with suppress(ValueError):
-243 24 x += boom(n)
-245 25 if n == 0:
-246 26 x = 100
-248 27 boom(n + 1)
-l 241 249
-251 23 with suppress(ValueError):
-252 28 return x + 1
-254 29 return 0
-f 230 255 21 b
-258 33 def logged(name: str) -> Iterator[str]:
-f 259 264 33 logged
-267 45 def c(n: int) -> int:
-276 46 with logged("c"):
-280 47 return boom(n) + 10
-l 278 283
-287 46 with logged("c"):
-f 268 290 45 c
-293 50 def d(n: int) -> int:
-303 51 with logged("d") as s:
-309 52 k = boom(n)
-l 305 311
-312 53 return k + len(s)
-f 294 313 50 d
-316 1 from collections.abc import Iterator
-325 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-340 57 print(c(1), d(1))
-343 58 for f in (c, d):
-349 59 try:
-351 60 f(2)
-l 350 353
-355 62 print(repr(e), repr(e.__cause__))
-l 354 358
-f 317 361 1 <module>
-365 1 from collections.abc import Iterator
+199 12 if isinstance(x, int):
+200 13 with suppress(ValueError):
+201 14 x = "s"
+202 15 boom(n)
+203 16 x = 3
+l 201 204
+l 205 205
+207 17 return "?" if isinstance(x, str) else str(x + 1)
+217 18 return x
+f 196 218 11 a
+221 21 def b(x: int | None, n: int) -> int:
+225 22 if x is not None:
+226 23 with suppress(ValueError):
+228 24 x += boom(n)
+230 25 if n == 0:
+231 26 x = 100
+233 27 boom(n + 1)
+l 227 234
+l 235 235
+236 28 return x + 1
+238 29 return 0
+f 222 239 21 b
+242 33 def logged(name: str) -> Iterator[str]:
+f 243 248 33 logged
+251 45 def c(n: int) -> int:
+260 46 with logged("c"):
+264 47 return boom(n) + 10
+l 262 267
+271 46 with logged("c"):
+f 252 274 45 c
+277 50 def d(n: int) -> int:
+287 51 with logged("d") as s:
+293 52 k = boom(n)
+l 289 295
+296 53 return k + len(s)
+f 278 297 50 d
+300 1 from collections.abc import Iterator
+309 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+324 57 print(c(1), d(1))
+327 58 for f in (c, d):
+333 59 try:
+335 60 f(2)
+l 334 337
+339 62 print(repr(e), repr(e.__cause__))
+l 338 342
+f 301 345 1 <module>
+349 1 from collections.abc import Iterator

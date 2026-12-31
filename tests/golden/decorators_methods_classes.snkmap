@@ -89,28 +89,30 @@ f 186 197 36 inner
 206 41 return inner
 f 201 207 35 swap
 210 102 def main() -> None:
-224 103 b = Box(3)
-225 104 b.put(4)
-227 105 print(b.get(), b.val, Box("s").get())
-231 106 p, q = P2(1), P2(5)
-235 107 print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
-241 108 h: HasDist = p
-243 109 print(h.dist(q))
-246 110 print(E.A.twice(), E.B.twice())
-249 111 for x in [Base(), Kid(), Grand()]:
-254 112 print(x.run())
-258 113 g = Grand().go
-260 114 print(g(7), list(map(Base().go, [1, 2])))
-271 115 Grand().fail()
-f 211 272 102 main
-275 73 @chk
-279 75 return self.value * 2
-f 276 280 73 E__decorated_decorators_methods_classes_1_E_twice
-283 73 @chk
-287 11 print(f.__name__)
-289 12 return f(*args, **kwargs)
-f 284 293 73 E_twice
-295 48 @swap
-305 118 main()
-f 302 306 1 <module>
-310 48 @swap
+225 103 b = Box(3)
+226 104 b.put(4)
+228 105 print(b.get(), b.val, Box("s").get())
+232 106 p, q = P2(1), P2(5)
+236 107 print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
+242 108 h: HasDist = p
+244 109 print(h.dist(q))
+247 110 print(E.A.twice(), E.B.twice())
+250 111 for x in [Base(), Kid(), Grand()]:
+255 112 print(x.run())
+259 113 g = Grand().go
+261 114 print(g(7), list(map(Base().go, [1, 2])))
+l 270 272
+l 273 274
+282 115 Grand().fail()
+f 211 283 102 main
+286 73 @chk
+290 75 return self.value * 2
+f 287 291 73 E__decorated_decorators_methods_classes_1_E_twice
+294 73 @chk
+298 11 print(f.__name__)
+300 12 return f(*args, **kwargs)
+f 295 304 73 E_twice
+306 48 @swap
+316 118 main()
+f 313 317 1 <module>
+321 48 @swap

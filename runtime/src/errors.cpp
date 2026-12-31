@@ -1401,6 +1401,12 @@ void detail::stop_iteration_left(bool coroutine)
     c.handling = outer;
 }
 
+void detail::stop_iteration_ends()
+{
+    if (is_instance(ctx().raised, &StopIteration::descriptor))
+        static_cast<void>(take_raised());
+}
+
 static void raise_key(const Any& key)
 {
     KeyError* e = make<KeyError>();

@@ -54,61 +54,61 @@ f 172 184 100 inner
 186 105 g: Callable[[int], str | Any] = lambda q: text(q)
 f 187 193 105 <lambda>
 196 72 def run(k: int) -> None:
-218 73 try:
-220 74 print(color(k), color(k) == Color.RED, color(k) is None)
-227 75 print(color(k).name, color(k).value)
-l 219 235
-237 77 print(e)
-l 236 239
-240 78 try:
-242 79 print(val(k), val(k).a, val(k).b)
-l 241 250
-252 81 print(e)
-l 251 254
-255 82 try:
-257 83 a, b = pair(k)
-264 84 print(a, b, pair(k)[1])
-l 256 269
-271 86 print(e)
-l 270 273
-274 87 try:
-276 88 print(fl(k) * 2, fl(k) + 1, int(fl(k)))
-l 275 290
-292 90 print(e)
-l 291 294
-295 91 try:
-296 92 f = fn(k)
-298 93 print(f(3))
-l 296 300
-302 95 print(e)
-l 301 304
-307 96 if boolean(k):
-311 97 print("true")
-314 98 t = text(k)
-317 100 def inner() -> str:
-320 103 print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
-334 104 print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
-345 105 g: Callable[[int], str | Any] = lambda q: text(q)
-347 106 print(g(k), [y for y in map(text, [0, 1, k])])
-362 107 while t:
-370 108 t = None
-372 109 print(t)
-373 110 xs: list[str | Any] = []
-374 111 xs.append(t)
-375 112 xs.append("z")
-376 113 xs[0] = "y"
-378 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
-385 115 tup = (t, 1)
-387 116 print(tup, tup[0] is None)
-389 117 s = {text(k), "u"}
-391 118 print(len(s))
-392 119 q = [text(i) for i in (0, 1)]
-402 120 for item in q:
-403 121 if item is None:
-404 122 continue
-406 123 print(item.upper())
-f 197 408 72 run
-411 126 def main() -> None:
-415 127 run(1)
-416 128 run(0)
-f 412 417 126 main
+217 73 try:
+219 74 print(color(k), color(k) == Color.RED, color(k) is None)
+226 75 print(color(k).name, color(k).value)
+l 218 234
+236 77 print(e)
+l 235 238
+239 78 try:
+241 79 print(val(k), val(k).a, val(k).b)
+l 240 249
+251 81 print(e)
+l 250 253
+254 82 try:
+256 83 a, b = pair(k)
+263 84 print(a, b, pair(k)[1])
+l 255 268
+270 86 print(e)
+l 269 272
+273 87 try:
+275 88 print(fl(k) * 2, fl(k) + 1, int(fl(k)))
+l 274 289
+291 90 print(e)
+l 290 293
+294 91 try:
+295 92 f = fn(k)
+297 93 print(f(3))
+l 295 299
+301 95 print(e)
+l 300 303
+306 96 if boolean(k):
+310 97 print("true")
+313 98 t = text(k)
+316 100 def inner() -> str:
+319 103 print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
+333 104 print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
+344 105 g: Callable[[int], str | Any] = lambda q: text(q)
+346 106 print(g(k), [y for y in map(text, [0, 1, k])])
+358 107 while t:
+366 108 t = None
+368 109 print(t)
+369 110 xs: list[str | Any] = []
+370 111 xs.append(t)
+371 112 xs.append("z")
+372 113 xs[0] = "y"
+374 114 print(xs, xs[1].upper(), "z" in xs, None in xs, xs.index("z"))
+381 115 tup = (t, 1)
+383 116 print(tup, tup[0] is None)
+385 117 s = {text(k), "u"}
+387 118 print(len(s))
+388 119 q = [text(i) for i in (0, 1)]
+398 120 for item in q:
+399 121 if item is None:
+400 122 continue
+402 123 print(item.upper())
+f 197 404 72 run
+407 126 def main() -> None:
+411 127 run(1)
+412 128 run(0)
+f 408 413 126 main

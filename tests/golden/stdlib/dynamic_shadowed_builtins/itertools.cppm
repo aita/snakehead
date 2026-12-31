@@ -156,7 +156,10 @@ template <class T> bool takewhile<T>::snk_h_step(T& out)
             state = 1;
             return true;
         }
-                SNK_LEAVE_PASS();
+        if (py::raised()) {
+            state = -1;
+            return py::ended_or_raised(this);
+        }
     }
     state = -1;
     return false;

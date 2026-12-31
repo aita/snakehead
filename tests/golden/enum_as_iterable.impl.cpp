@@ -173,65 +173,63 @@ void snk_h_top()
                     (Color) elt_12, (list<Color>) comp_13, (py::shadow::ErasedWide) held_11,
                     (Color) elt_13, (Iterator<Color>*) generator_5,
                     (list<std::pair<Int, Level>>) comp_14, (py::shadow::ErasedWide) held_12,
-                    (Level) counted45_34, (list<str>) comp_15, (str) elt_15,
-                    (fn<str(Color)>) snk_u_7, (list<Color>) comp_16,
-                    (py::shadow::ErasedWide) held_13, (Color) elt_16, (Iterator<Color>*) snk_u_8,
-                    (Iterator<str>*) tmp_1, (Iterator<str>*) generator_6),
-                    ((list<Color>) comp_17, (Color) elt_17, (fn<bool(Color)>) snk_u_9,
-                    (list<Color>) comp_18, (py::shadow::ErasedWide) held_14, (Color) elt_18,
-                    (Iterator<Color>*) snk_u_10, (Iterator<Color>*) tmp_2,
-                    (Iterator<Color>*) generator_7, (list<Color>) comp_19,
-                    (py::shadow::ErasedWide) held_15, (Color) elt_19, (Color) tmp_3,
-                    (list<Color>) comp_20, (py::shadow::ErasedWide) held_16, (Color) elt_20,
-                    (Color) tmp_4, (list<Color>) comp_21, (py::shadow::ErasedWide) held_17,
-                    (Color) elt_21, (set<Color>) tmp_5, (Int) snk_u_11, (Color) snk_u_12,
-                    (list<Color>) comp_22, (py::shadow::ErasedWide) held_18, (Color) elt_22,
-                    (set<Color>) tmp_6, (list<Color>) comp_23, (py::shadow::ErasedWide) held_19,
-                    (Color) elt_23, (Int) snk_u_14, (list<Color>) part_display,
-                    (list<Color>) comp_24, (py::shadow::ErasedWide) held_20, (Color) elt_24,
-                    (list<Color>) part_display_2, (list<Color>) comp_25,
-                    (py::shadow::ErasedWide) held_21, (Color) elt_25, (list<Color>) snk_u_15,
-                    (list<Level>) part_display_3, (list<Level>) comp_26,
+                    (Level) counted45_34, (list<str>) comp_15, (list<Color>) comp_16,
+                    (py::shadow::ErasedWide) held_13, (Color) elt_15, (list<Color>) from2_elt,
+                    (Color) now1_elt, (list<Color>) comp_17, (list<Color>) comp_18,
+                    (py::shadow::ErasedWide) held_14),
+                    ((Color) elt_17, (list<Color>) from4_elt, (Color) now3_elt,
+                    (list<Color>) comp_19, (py::shadow::ErasedWide) held_15, (Color) elt_19,
+                    (Color) tmp_1, (list<Color>) comp_20, (py::shadow::ErasedWide) held_16,
+                    (Color) elt_20, (Color) tmp_2, (list<Color>) comp_21,
+                    (py::shadow::ErasedWide) held_17, (Color) elt_21, (set<Color>) tmp_3,
+                    (Int) snk_u_7, (Color) snk_u_8, (list<Color>) comp_22,
+                    (py::shadow::ErasedWide) held_18, (Color) elt_22, (set<Color>) tmp_4,
+                    (list<Color>) comp_23, (py::shadow::ErasedWide) held_19, (Color) elt_23,
+                    (Int) snk_u_10, (list<Color>) part_display, (list<Color>) comp_24,
+                    (py::shadow::ErasedWide) held_20, (Color) elt_24, (list<Color>) part_display_2,
+                    (list<Color>) comp_25, (py::shadow::ErasedWide) held_21, (Color) elt_25,
+                    (list<Color>) snk_u_11, (list<Level>) part_display_3, (list<Level>) comp_26,
                     (py::shadow::ErasedWide) held_22, (Level) elt_26, (list<Level>) comp_27,
                     (py::shadow::ErasedWide) held_23, (Level) elt_27, (list<Level>) comp_28,
                     (py::shadow::ErasedWide) held_24, (Level) elt_28, (list<Level>) comp_29,
-                    (py::shadow::ErasedWide) held_25, (Level) elt_29, (Level) tmp_7,
+                    (py::shadow::ErasedWide) held_25, (Level) elt_29, (Level) tmp_5,
                     (list<Level>) comp_30, (py::shadow::ErasedWide) held_26, (Level) elt_30,
-                    (Level) tmp_8, (list<Word>) comp_31, (py::shadow::ErasedWide) held_27,
+                    (Level) tmp_6, (list<Word>) comp_31, (py::shadow::ErasedWide) held_27,
                     (Word) elt_31, (list<Word>) comp_32, (py::shadow::ErasedWide) held_28,
-                    (Word) elt_32), ((Word) tmp_9, (list<Word>) comp_33,
-                    (py::shadow::ErasedWide) held_29, (Word) elt_33, (Word) tmp_10,
-                    (list<Level>) tmp_11, (Level) tmp_12, (list<Color>) comp_34,
-                    (py::shadow::ErasedWide) held_30, (Color) elt_34, (Color) tmp_13,
-                    (Color) tmp_14, (Optional<Color>) tmp_15, (Optional<Color>) tmp_16,
+                    (Word) elt_32, (Word) tmp_7, (list<Word>) comp_33,
+                    (py::shadow::ErasedWide) held_29, (Word) elt_33, (Word) tmp_8,
+                    (list<Level>) tmp_9), ((Level) tmp_10, (list<Color>) comp_34,
+                    (py::shadow::ErasedWide) held_30, (Color) elt_34, (Color) tmp_11,
+                    (Color) tmp_12, (Optional<Color>) tmp_13, (Optional<Color>) tmp_14,
                     (list<Color>) comp_35, (py::shadow::ErasedWide) held_31, (Color) elt_35,
                     (list<Color>) comp_36, (py::shadow::ErasedWide) held_32, (Color) elt_36,
                     (list<Perm>) comp_37, (py::shadow::ErasedWide) held_33, (Perm) elt_37,
-                    (list<Perm>) snk_u_20, (list<std::pair<Perm, str>>) comp_38,
+                    (list<Perm>) snk_u_16, (list<std::pair<Perm, str>>) comp_38,
                     (std::pair<Perm, str>) elt_38, (list<Perm>) comp_39,
-                    (py::shadow::ErasedWide) held_34, (Perm) elt_39, (Iterator<Perm>*) snk_u_21,
-                    (Iterator<std::pair<Perm, str>>*) generator_8, (list<str>) comp_40,
-                    (str) elt_40, (fn<str(Color, Int)>) snk_u_22, (list<Color>) comp_41,
-                    (py::shadow::ErasedWide) held_35, (Color) elt_41, (Iterator<Color>*) snk_u_23,
-                    (Iterator<str>*) tmp_17, (Iterator<str>*) generator_9,
+                    (py::shadow::ErasedWide) held_34, (Perm) elt_39, (Iterator<Perm>*) snk_u_17,
+                    (Iterator<std::pair<Perm, str>>*) generator_6, (list<str>) comp_40,
+                    (str) elt_40, (fn<str(Color, Int)>) snk_u_18, (list<Color>) comp_41,
+                    (py::shadow::ErasedWide) held_35, (Color) elt_41, (Iterator<Color>*) snk_u_19,
+                    (Iterator<str>*) tmp_15, (Iterator<str>*) generator_7,
                     (dict<Color, Int>) comp_42, (py::shadow::ErasedWide) held_36,
                     (Color) counted61_24, (py::shadow::ErasedWide) held_37,
                     (dict<Color, Int>) comp_43, (std::pair<Color, Int>) item61_48,
                     (list<Color>) comp_44, (py::shadow::ErasedWide) held_38, (Color) elt_42,
-                    (Iterator<Color>*) snk_u_24, (Iterator<std::pair<Color, Int>>*) generator_10,
+                    (Iterator<Color>*) snk_u_20, (Iterator<std::pair<Color, Int>>*) generator_8,
                     (py::shadow::ErasedWide) held_39, (Int) len_of_comp, (tuple_of<Color>) elt_43,
                     (list<Color>) comp_45, (py::shadow::ErasedWide) held_40, (Color) elt_44,
-                    (Iterator<Color>*) tmp_18, (list<Color>) comp_46,
-                    (py::shadow::ErasedWide) held_41, (Color) elt_45, (Iterator<Color>*) tmp_19,
-                    (Iterator<tuple_of<Color>>*) generator_11, (Int) len_of_comp_2),
-                    ((tuple_of<Color>) elt_46, (list<Color>) comp_47,
+                    (Iterator<Color>*) tmp_16, (list<Color>) comp_46,
+                    (py::shadow::ErasedWide) held_41, (Color) elt_45, (Iterator<Color>*) tmp_17,
+                    (Iterator<tuple_of<Color>>*) generator_9, (Int) len_of_comp_2,
+                    (tuple_of<Color>) elt_46, (list<Color>) comp_47,
                     (py::shadow::ErasedWide) held_42, (Color) elt_47,
                     (Iterator<tuple_of<Color>>*) combinations_1,
-                    (Iterator<tuple_of<Color>>*) generator_12, (list<Color>) comp_48,
-                    (list<Color>) comp_49, (py::shadow::ErasedWide) held_43, (Color) elt_48,
-                    (list<Color>) from0_1_elt, (list<Color>) from1_1_elt, (list<Color>) part1_elt,
-                    (Color) elt_49, (list<Level>) comp_50, (list<Level>) comp_51,
-                    (py::shadow::ErasedWide) held_44, (Level) elt_50, (list<Level>) from2_elt));
+                    (Iterator<tuple_of<Color>>*) generator_10),
+                    ((list<Color>) comp_48, (list<Color>) comp_49, (py::shadow::ErasedWide) held_43,
+                    (Color) elt_48, (list<Color>) from0_5_elt, (list<Color>) from1_5_elt,
+                    (list<Color>) part5_elt, (Color) elt_49, (list<Level>) comp_50,
+                    (list<Level>) comp_51, (py::shadow::ErasedWide) held_44, (Level) elt_50,
+                    (list<Level>) from6_elt));
 
     {
         auto&& held = enum_members_(Color{});  SNK_KEEP(held); SNK_GC();
@@ -416,43 +414,35 @@ void snk_h_top()
     // L46: print(list(map(lambda c: c.name.lower(), Color)), list(filter(lambda c: c.value > 1,
     //         Color)))
     list<str> comp_15;  SNK_KEEP(comp_15);
-    str elt_15;  SNK_KEEP(elt_15);
-    fn<str(Color)> snk_u_7 = lambda_closure_2{};  SNK_KEEP(snk_u_7);
     list<Color> comp_16;  SNK_KEEP(comp_16);
     {
         auto&& held_13 = enum_members_(Color{});  SNK_KEEP(held_13); SNK_GC();
-        for (Color elt_16 : held_13) {  SNK_KEEP(elt_16); SNK_GC_POLL(46);
-            comp_16.append(elt_16);
+        for (Color elt_15 : held_13) {  SNK_KEEP(elt_15); SNK_GC_POLL(46);
+            comp_16.append(elt_15);
         }
     }
-    Iterator<Color>* snk_u_8 = py::iter_list(comp_16);
-            SNK_KEEP(snk_u_8); SNK_DROP(comp_16); SNK_GC();
-    Iterator<str>* tmp_1 = py::map_iter(snk_u_7, snk_u_8);
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u_7, snk_u_8); SNK_CHECK_GC(46);
-    Iterator<str>* generator_6 = tmp_1;  SNK_KEEP(generator_6); SNK_DROP(tmp_1);
-    while (generator_6->next(elt_15)) {  SNK_KEEP(elt_15); SNK_GC_POLL(46);
-        comp_15.append(elt_15);
+    list<Color> from2_elt = comp_16;  SNK_KEEP(from2_elt); SNK_DROP(comp_16);
+    for (Color now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(46);
+        str elt_16 = str(enum_name_(now1_elt)).lower();
+        comp_15.append(elt_16);
     }
-            SNK_DROP(generator_6, elt_15); SNK_CHECK(46);
+            SNK_DROP(from2_elt);
     list<Color> comp_17;  SNK_KEEP(comp_17);
-    Color elt_17 = py::unset<Color>();  SNK_KEEP(elt_17);
-    fn<bool(Color)> snk_u_9 = lambda_closure_3{};  SNK_KEEP(snk_u_9);
     list<Color> comp_18;  SNK_KEEP(comp_18);
     {
         auto&& held_14 = enum_members_(Color{});  SNK_KEEP(held_14); SNK_GC();
-        for (Color elt_18 : held_14) {  SNK_KEEP(elt_18); SNK_GC_POLL(46);
-            comp_18.append(elt_18);
+        for (Color elt_17 : held_14) {  SNK_KEEP(elt_17); SNK_GC_POLL(46);
+            comp_18.append(elt_17);
         }
     }
-    Iterator<Color>* snk_u_10 = py::iter_list(comp_18);
-            SNK_KEEP(snk_u_10); SNK_DROP(comp_18); SNK_GC();
-    Iterator<Color>* tmp_2 = py::filter_iter(snk_u_9, snk_u_10);
-            SNK_KEEP(tmp_2); SNK_DROP(snk_u_10, snk_u_9); SNK_CHECK_GC(46);
-    Iterator<Color>* generator_7 = tmp_2;  SNK_KEEP(generator_7); SNK_DROP(tmp_2);
-    while (generator_7->next(elt_17)) {  SNK_KEEP(elt_17); SNK_GC_POLL(46);
-        comp_17.append(elt_17);
+    list<Color> from4_elt = comp_18;  SNK_KEEP(from4_elt); SNK_DROP(comp_18);
+    for (Color now3_elt : from4_elt) {  SNK_KEEP(now3_elt); SNK_GC_POLL(46);
+        if (enum_value_(now3_elt) > 1) {
+            Color elt_18 = now3_elt;
+            comp_17.append(elt_18);
+        }
     }
-            SNK_DROP(generator_7, elt_17); SNK_CHECK(46);
+            SNK_DROP(from4_elt);
     py::print(comp_15, comp_17);  SNK_DROP(comp_15, comp_17); SNK_CHECK_GC(46);
     // L47: print(max(Color, key=lambda c: c.value), min(Color, key=lambda c: c.value))
     list<Color> comp_19;  SNK_KEEP(comp_19);
@@ -462,8 +452,8 @@ void snk_h_top()
             comp_19.append(elt_19);
         }
     }
-    Color tmp_3 = py::list_max_by(comp_19, lambda_closure_4{});
-            SNK_KEEP(tmp_3); SNK_DROP(comp_19); SNK_CHECK_GC(47);
+    Color tmp_1 = py::list_max_by(comp_19, lambda_closure_4{});
+            SNK_KEEP(tmp_1); SNK_DROP(comp_19); SNK_CHECK_GC(47);
     list<Color> comp_20;  SNK_KEEP(comp_20);
     {
         auto&& held_16 = enum_members_(Color{});  SNK_KEEP(held_16); SNK_GC();
@@ -471,9 +461,9 @@ void snk_h_top()
             comp_20.append(elt_20);
         }
     }
-    Color tmp_4 = py::list_min_by(comp_20, lambda_closure_5{});
-            SNK_KEEP(tmp_4); SNK_DROP(comp_20); SNK_CHECK_GC(47);
-    py::print(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_GC();
+    Color tmp_2 = py::list_min_by(comp_20, lambda_closure_5{});
+            SNK_KEEP(tmp_2); SNK_DROP(comp_20); SNK_CHECK_GC(47);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
     // L48: print(len(set(Color)), Color.RED in set(Color), len(frozenset(Color)))
     list<Color> comp_21;  SNK_KEEP(comp_21);
     {
@@ -482,9 +472,9 @@ void snk_h_top()
             comp_21.append(elt_21);
         }
     }
-    set<Color> tmp_5 = py::set_of(comp_21);  SNK_KEEP(tmp_5); SNK_DROP(comp_21); SNK_CHECK_GC(48);
-    Int snk_u_11 = py::len(tmp_5);  SNK_KEEP(snk_u_11); SNK_DROP(tmp_5);
-    Color snk_u_12 = Color::RED;  SNK_KEEP(snk_u_12);
+    set<Color> tmp_3 = py::set_of(comp_21);  SNK_KEEP(tmp_3); SNK_DROP(comp_21); SNK_CHECK_GC(48);
+    Int snk_u_7 = py::len(tmp_3);  SNK_KEEP(snk_u_7); SNK_DROP(tmp_3);
+    Color snk_u_8 = Color::RED;  SNK_KEEP(snk_u_8);
     list<Color> comp_22;  SNK_KEEP(comp_22);
     {
         auto&& held_18 = enum_members_(Color{});  SNK_KEEP(held_18); SNK_GC();
@@ -492,8 +482,8 @@ void snk_h_top()
             comp_22.append(elt_22);
         }
     }
-    set<Color> tmp_6 = py::set_of(comp_22);  SNK_KEEP(tmp_6); SNK_DROP(comp_22); SNK_CHECK_GC(48);
-    bool snk_u_13 = tmp_6.contains(snk_u_12);  SNK_DROP(snk_u_12, tmp_6); SNK_GC();
+    set<Color> tmp_4 = py::set_of(comp_22);  SNK_KEEP(tmp_4); SNK_DROP(comp_22); SNK_CHECK_GC(48);
+    bool snk_u_9 = tmp_4.contains(snk_u_8);  SNK_DROP(snk_u_8, tmp_4); SNK_GC();
     list<Color> comp_23;  SNK_KEEP(comp_23);
     {
         auto&& held_19 = enum_members_(Color{});  SNK_KEEP(held_19); SNK_GC();
@@ -501,9 +491,9 @@ void snk_h_top()
             comp_23.append(elt_23);
         }
     }
-    Int snk_u_14 = py::len(py::frozenset_of(comp_23));
-            SNK_KEEP(snk_u_14); SNK_DROP(comp_23); SNK_GC();
-    py::print(snk_u_11, snk_u_13, snk_u_14);  SNK_GC();
+    Int snk_u_10 = py::len(py::frozenset_of(comp_23));
+            SNK_KEEP(snk_u_10); SNK_DROP(comp_23); SNK_GC();
+    py::print(snk_u_7, snk_u_9, snk_u_10);  SNK_GC();
     // L49: print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
     list<Color> part_display;  SNK_KEEP(part_display);
     list<Color> comp_24;  SNK_KEEP(comp_24);
@@ -523,9 +513,9 @@ void snk_h_top()
         }
     }
     part_display_2.extend(comp_25);  SNK_DROP(comp_25); SNK_GC();
-    list<Color> snk_u_15 = part_display_2.slice(1,
+    list<Color> snk_u_11 = part_display_2.slice(1,
             py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(snk_u_15); SNK_DROP(part_display_2); SNK_GC();
+            SNK_KEEP(snk_u_11); SNK_DROP(part_display_2); SNK_GC();
     list<Level> part_display_3;  SNK_KEEP(part_display_3);
     list<Level> comp_26;  SNK_KEEP(comp_26);
     {
@@ -536,8 +526,8 @@ void snk_h_top()
     }
     part_display_3.extend(comp_26);  SNK_DROP(comp_26); SNK_GC();
     part_display_3.extend(list<Level>{Level::LOW});  SNK_GC();
-    py::print(part_display, snk_u_15, part_display_3);
-            SNK_DROP(part_display_3, part_display, snk_u_15); SNK_CHECK_GC(49);
+    py::print(part_display, snk_u_11, part_display_3);
+            SNK_DROP(part_display_3, part_display, snk_u_11); SNK_CHECK_GC(49);
     // L50: print(sorted(Level), sorted(Level, reverse=True), min(Level), max(Level), sorted(Word),
     //         min(Word), max(Word))
     list<Level> comp_27;  SNK_KEEP(comp_27);
@@ -563,8 +553,8 @@ void snk_h_top()
             comp_29.append(elt_29);
         }
     }
-    Level tmp_7 = py::list_min_by(comp_29, lambda_closure_8{});
-            SNK_KEEP(tmp_7); SNK_DROP(comp_29); SNK_CHECK_GC(50);
+    Level tmp_5 = py::list_min_by(comp_29, lambda_closure_8{});
+            SNK_KEEP(tmp_5); SNK_DROP(comp_29); SNK_CHECK_GC(50);
     list<Level> comp_30;  SNK_KEEP(comp_30);
     {
         auto&& held_26 = enum_members_(Level{});  SNK_KEEP(held_26); SNK_GC();
@@ -572,8 +562,8 @@ void snk_h_top()
             comp_30.append(elt_30);
         }
     }
-    Level tmp_8 = py::list_max_by(comp_30, lambda_closure_9{});
-            SNK_KEEP(tmp_8); SNK_DROP(comp_30); SNK_CHECK_GC(50);
+    Level tmp_6 = py::list_max_by(comp_30, lambda_closure_9{});
+            SNK_KEEP(tmp_6); SNK_DROP(comp_30); SNK_CHECK_GC(50);
     list<Word> comp_31;  SNK_KEEP(comp_31);
     {
         auto&& held_27 = enum_members_(Word{});  SNK_KEEP(held_27); SNK_GC();
@@ -589,8 +579,8 @@ void snk_h_top()
             comp_32.append(elt_32);
         }
     }
-    Word tmp_9 = py::list_min_by(comp_32, lambda_closure_11{});
-            SNK_KEEP(tmp_9); SNK_DROP(comp_32); SNK_CHECK_GC(50);
+    Word tmp_7 = py::list_min_by(comp_32, lambda_closure_11{});
+            SNK_KEEP(tmp_7); SNK_DROP(comp_32); SNK_CHECK_GC(50);
     list<Word> comp_33;  SNK_KEEP(comp_33);
     {
         auto&& held_29 = enum_members_(Word{});  SNK_KEEP(held_29); SNK_GC();
@@ -598,19 +588,19 @@ void snk_h_top()
             comp_33.append(elt_33);
         }
     }
-    Word tmp_10 = py::list_max_by(comp_33, lambda_closure_12{});
-            SNK_KEEP(tmp_10); SNK_DROP(comp_33); SNK_CHECK_GC(50);
-    py::print(comp_27, comp_28, tmp_7, tmp_8, comp_31, tmp_9, tmp_10);
-            SNK_DROP(comp_27, comp_28, comp_31, tmp_10, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(50);
+    Word tmp_8 = py::list_max_by(comp_33, lambda_closure_12{});
+            SNK_KEEP(tmp_8); SNK_DROP(comp_33); SNK_CHECK_GC(50);
+    py::print(comp_27, comp_28, tmp_5, tmp_6, comp_31, tmp_7, tmp_8);
+            SNK_DROP(comp_27, comp_28, comp_31, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(50);
     // L51: print(sorted([Level.HIGH, Level.LOW, Level.HIGH]), max([Level.LOW, Level.MID]))
-    list<Level> snk_u_16 = list<Level>{Level::HIGH, Level::LOW, Level::HIGH};
-    fn<Int(Level)> snk_u_17 = lambda_closure_13{};
-    list<Level> tmp_11 = py::sorted_by(snk_u_16, snk_u_17, false);
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(51);
-    list<Level> snk_u_18 = list<Level>{Level::LOW, Level::MID};
-    fn<Int(Level)> snk_u_19 = lambda_closure_14{};
-    Level tmp_12 = py::list_max_by(snk_u_18, snk_u_19);  SNK_KEEP(tmp_12); SNK_CHECK_GC(51);
-    py::print(tmp_11, tmp_12);  SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(51);
+    list<Level> snk_u_12 = list<Level>{Level::HIGH, Level::LOW, Level::HIGH};
+    fn<Int(Level)> snk_u_13 = lambda_closure_13{};
+    list<Level> tmp_9 = py::sorted_by(snk_u_12, snk_u_13, false);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(51);
+    list<Level> snk_u_14 = list<Level>{Level::LOW, Level::MID};
+    fn<Int(Level)> snk_u_15 = lambda_closure_14{};
+    Level tmp_10 = py::list_max_by(snk_u_14, snk_u_15);  SNK_KEEP(tmp_10); SNK_CHECK_GC(51);
+    py::print(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(51);
     // L52: it = iter(Color)
     list<Color> comp_34;  SNK_KEEP(comp_34);
     {
@@ -622,15 +612,15 @@ void snk_h_top()
     enum_as_iterable::it = py::stored_global<Iterator<Color>*>(py::iter_list(comp_34));
             SNK_DROP(comp_34); SNK_GC();
     // L53: print(next(it), next(it), next(it, None), next(it, None))
-    Color tmp_13 = py::next_or_stop(enum_as_iterable::it);  SNK_KEEP(tmp_13); SNK_CHECK_GC(53);
-    Color tmp_14 = py::next_or_stop(enum_as_iterable::it);  SNK_KEEP(tmp_14); SNK_CHECK_GC(53);
-    Optional<Color> tmp_15 = py::next_or(enum_as_iterable::it, Optional<Color>{py::nothing});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(53);
-    Optional<Color> tmp_16 = py::next_or(enum_as_iterable::it, Optional<Color>{py::nothing});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(53);
-    py::print(tmp_13, tmp_14, enum_as_iterable::union_text_(tmp_15),
-            enum_as_iterable::union_text_(tmp_16));
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16); SNK_CHECK_GC(53);
+    Color tmp_11 = py::next_or_stop(enum_as_iterable::it);  SNK_KEEP(tmp_11); SNK_CHECK_GC(53);
+    Color tmp_12 = py::next_or_stop(enum_as_iterable::it);  SNK_KEEP(tmp_12); SNK_CHECK_GC(53);
+    Optional<Color> tmp_13 = py::next_or(enum_as_iterable::it, Optional<Color>{py::nothing});
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(53);
+    Optional<Color> tmp_14 = py::next_or(enum_as_iterable::it, Optional<Color>{py::nothing});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(53);
+    py::print(tmp_11, tmp_12, enum_as_iterable::union_text_(tmp_13),
+            enum_as_iterable::union_text_(tmp_14));
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14); SNK_CHECK_GC(53);
     enum_as_iterable::xs = py::stored_global<list<Color>>(list<Color>{Color::BLUE});
     py::print(enum_as_iterable::xs);  SNK_CHECK_GC(55);
     // L56: members = list(Color)
@@ -661,7 +651,7 @@ void snk_h_top()
             comp_37.append(elt_37);
         }
     }
-    list<Perm> snk_u_20 = comp_37.copy();  SNK_KEEP(snk_u_20); SNK_DROP(comp_37); SNK_GC();
+    list<Perm> snk_u_16 = comp_37.copy();  SNK_KEEP(snk_u_16); SNK_DROP(comp_37); SNK_GC();
     list<std::pair<Perm, str>> comp_38;  SNK_KEEP(comp_38);
     std::pair<Perm, str> elt_38;  SNK_KEEP(elt_38);
     list<Perm> comp_39;  SNK_KEEP(comp_39);
@@ -671,20 +661,20 @@ void snk_h_top()
             comp_39.append(elt_39);
         }
     }
-    Iterator<Perm>* snk_u_21 = py::iter_list(comp_39);
-            SNK_KEEP(snk_u_21); SNK_DROP(comp_39); SNK_GC();
-    Iterator<std::pair<Perm, str>>* generator_8 =
-            py::zip_iter(snk_u_21, py::iter_list(str("xyz").chars()));
-            SNK_KEEP(generator_8); SNK_DROP(snk_u_21); SNK_GC();
-    while (generator_8->next(elt_38)) {  SNK_KEEP(elt_38); SNK_GC_POLL(59);
+    Iterator<Perm>* snk_u_17 = py::iter_list(comp_39);
+            SNK_KEEP(snk_u_17); SNK_DROP(comp_39); SNK_GC();
+    Iterator<std::pair<Perm, str>>* generator_6 =
+            py::zip_iter(snk_u_17, py::iter_list(str("xyz").chars()));
+            SNK_KEEP(generator_6); SNK_DROP(snk_u_17); SNK_GC();
+    while (generator_6->next(elt_38)) {  SNK_KEEP(elt_38); SNK_GC_POLL(59);
         comp_38.append(elt_38);
     }
-            SNK_DROP(generator_8, elt_38); SNK_CHECK(59);
-    py::print(snk_u_20, 3, comp_38);  SNK_DROP(comp_38, snk_u_20); SNK_CHECK_GC(59);
+            SNK_DROP(generator_6, elt_38); SNK_CHECK(59);
+    py::print(snk_u_16, 3, comp_38);  SNK_DROP(comp_38, snk_u_16); SNK_CHECK_GC(59);
     // L60: print(list(map(pair, Color, [1, 2, 3])))
     list<str> comp_40;  SNK_KEEP(comp_40);
     str elt_40;  SNK_KEEP(elt_40);
-    fn<str(Color, Int)> snk_u_22 = enum_as_iterable::pair;  SNK_KEEP(snk_u_22);
+    fn<str(Color, Int)> snk_u_18 = enum_as_iterable::pair;  SNK_KEEP(snk_u_18);
     list<Color> comp_41;  SNK_KEEP(comp_41);
     {
         auto&& held_35 = enum_members_(Color{});  SNK_KEEP(held_35); SNK_GC();
@@ -692,15 +682,15 @@ void snk_h_top()
             comp_41.append(elt_41);
         }
     }
-    Iterator<Color>* snk_u_23 = py::iter_list(comp_41);
-            SNK_KEEP(snk_u_23); SNK_DROP(comp_41); SNK_GC();
-    Iterator<str>* tmp_17 = py::map_iter(snk_u_22, snk_u_23, py::iter_list(list<Int>{1, 2, 3}));
-            SNK_KEEP(tmp_17); SNK_DROP(snk_u_22, snk_u_23); SNK_CHECK_GC(60);
-    Iterator<str>* generator_9 = tmp_17;  SNK_KEEP(generator_9); SNK_DROP(tmp_17);
-    while (generator_9->next(elt_40)) {  SNK_KEEP(elt_40); SNK_GC_POLL(60);
+    Iterator<Color>* snk_u_19 = py::iter_list(comp_41);
+            SNK_KEEP(snk_u_19); SNK_DROP(comp_41); SNK_GC();
+    Iterator<str>* tmp_15 = py::map_iter(snk_u_18, snk_u_19, py::iter_list(list<Int>{1, 2, 3}));
+            SNK_KEEP(tmp_15); SNK_DROP(snk_u_18, snk_u_19); SNK_CHECK_GC(60);
+    Iterator<str>* generator_7 = tmp_15;  SNK_KEEP(generator_7); SNK_DROP(tmp_15);
+    while (generator_7->next(elt_40)) {  SNK_KEEP(elt_40); SNK_GC_POLL(60);
         comp_40.append(elt_40);
     }
-            SNK_DROP(generator_9, elt_40); SNK_CHECK(60);
+            SNK_DROP(generator_7, elt_40); SNK_CHECK(60);
     py::print(comp_40);  SNK_DROP(comp_40); SNK_CHECK_GC(60);
     // L61: print({c: i for i, c in enumerate(Color)}, dict(zip(Color, [7, 8, 9])))
     dict<Color, Int> comp_42;  SNK_KEEP(comp_42);
@@ -723,17 +713,17 @@ void snk_h_top()
             comp_44.append(elt_42);
         }
     }
-    Iterator<Color>* snk_u_24 = py::iter_list(comp_44);
-            SNK_KEEP(snk_u_24); SNK_DROP(comp_44); SNK_GC();
-    Iterator<std::pair<Color, Int>>* generator_10 =
-            py::zip_iter(snk_u_24, py::iter_list(list<Int>{7, 8, 9}));
-            SNK_KEEP(generator_10); SNK_DROP(snk_u_24); SNK_GC();
-    while (generator_10->next(item61_48)) {  SNK_KEEP(item61_48); SNK_GC_POLL(61);
+    Iterator<Color>* snk_u_20 = py::iter_list(comp_44);
+            SNK_KEEP(snk_u_20); SNK_DROP(comp_44); SNK_GC();
+    Iterator<std::pair<Color, Int>>* generator_8 =
+            py::zip_iter(snk_u_20, py::iter_list(list<Int>{7, 8, 9}));
+            SNK_KEEP(generator_8); SNK_DROP(snk_u_20); SNK_GC();
+    while (generator_8->next(item61_48)) {  SNK_KEEP(item61_48); SNK_GC_POLL(61);
         auto held_39 = item61_48;  SNK_KEEP(held_39);
         auto& [key_of, value_of] = held_39;
         comp_43.set(key_of, value_of);
     }
-            SNK_DROP(generator_10, item61_48); SNK_CHECK(61);
+            SNK_DROP(generator_8, item61_48); SNK_CHECK(61);
     py::print(comp_42, comp_43);  SNK_DROP(comp_43, comp_42); SNK_CHECK_GC(61);
     // L62: print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color,
     //         2))))
@@ -746,8 +736,8 @@ void snk_h_top()
             comp_45.append(elt_44);
         }
     }
-    Iterator<Color>* tmp_18 = py::iter_list(comp_45);
-            SNK_KEEP(tmp_18); SNK_DROP(comp_45); SNK_GC();
+    Iterator<Color>* tmp_16 = py::iter_list(comp_45);
+            SNK_KEEP(tmp_16); SNK_DROP(comp_45); SNK_GC();
     list<Color> comp_46;  SNK_KEEP(comp_46);
     {
         auto&& held_41 = enum_members_(Color{});  SNK_KEEP(held_41); SNK_GC();
@@ -755,20 +745,20 @@ void snk_h_top()
             comp_46.append(elt_45);
         }
     }
-    Iterator<Color>* tmp_19 = py::iter_list(comp_46);
-            SNK_KEEP(tmp_19); SNK_DROP(comp_46); SNK_GC();
+    Iterator<Color>* tmp_17 = py::iter_list(comp_46);
+            SNK_KEEP(tmp_17); SNK_DROP(comp_46); SNK_GC();
     Iterator<tuple_of<Color>>* product_1 =
-            ::snk::itertools::product<Color>(tuple_of<Iterator<Color>*>{tmp_18, tmp_19}, 1);
-            SNK_DROP(tmp_18, tmp_19); SNK_CHECK(62);
-    Iterator<tuple_of<Color>>* generator_11 = product_1;  SNK_KEEP(generator_11);
+            ::snk::itertools::product<Color>(tuple_of<Iterator<Color>*>{tmp_16, tmp_17}, 1);
+            SNK_DROP(tmp_16, tmp_17); SNK_CHECK(62);
+    Iterator<tuple_of<Color>>* generator_9 = product_1;  SNK_KEEP(generator_9);
     SNK_TRY {
-        while (generator_11->next(elt_43)) {  SNK_KEEP(elt_43); SNK_GC_POLL(62);
+        while (generator_9->next(elt_43)) {  SNK_KEEP(elt_43); SNK_GC_POLL(62);
             len_of_comp += 1;  SNK_KEEP(len_of_comp);
         }
                 SNK_KEEP(elt_43);
     } SNK_FINALLY {
-        py::close_generator(generator_11);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_11, elt_43); SNK_CHECK(62);
+        py::close_generator(generator_9);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_9, elt_43); SNK_CHECK(62);
     Int len_of_comp_2 = 0;  SNK_KEEP(len_of_comp_2);
     tuple_of<Color> elt_46 = py::unset<tuple_of<Color>>();  SNK_KEEP(elt_46);
     list<Color> comp_47;  SNK_KEEP(comp_47);
@@ -781,16 +771,16 @@ void snk_h_top()
     Iterator<tuple_of<Color>>* combinations_1 =
             ::snk::itertools::combinations<Color>(py::iter_list(comp_47), 2);
             SNK_KEEP(combinations_1); SNK_DROP(comp_47); SNK_CHECK_GC(62);
-    Iterator<tuple_of<Color>>* generator_12 = combinations_1;
-            SNK_KEEP(generator_12); SNK_DROP(combinations_1);
+    Iterator<tuple_of<Color>>* generator_10 = combinations_1;
+            SNK_KEEP(generator_10); SNK_DROP(combinations_1);
     SNK_TRY {
-        while (generator_12->next(elt_46)) {  SNK_KEEP(elt_46); SNK_GC_POLL(62);
+        while (generator_10->next(elt_46)) {  SNK_KEEP(elt_46); SNK_GC_POLL(62);
             len_of_comp_2 += 1;  SNK_KEEP(len_of_comp_2);
         }
                 SNK_KEEP(elt_46);
     } SNK_FINALLY {
-        py::close_generator(generator_12);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_12, elt_46); SNK_CHECK(62);
+        py::close_generator(generator_10);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_10, elt_46); SNK_CHECK(62);
     py::print(len_of_comp, len_of_comp_2);  SNK_CHECK_GC(62);
     // L63: print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
     list<Color> comp_48;  SNK_KEEP(comp_48);
@@ -801,20 +791,20 @@ void snk_h_top()
             comp_49.append(elt_48);
         }
     }
-    list<Color> from0_1_elt = comp_49;  SNK_KEEP(from0_1_elt); SNK_DROP(comp_49);
-    list<Color> from1_1_elt{Color::RED};  SNK_KEEP(from1_1_elt);
-    for (std::int64_t chain1_elt = 0; chain1_elt < 2; ) {  SNK_GC_POLL(63);
-        const std::int64_t chain1_elt_end_1 = py::range_block_end(chain1_elt, 2, 1);
-        for (; chain1_elt < chain1_elt_end_1; chain1_elt++) {  SNK_GC();
-            list<Color> part1_elt = chain1_elt == 0 ? from0_1_elt : from1_1_elt;
-                    SNK_KEEP(part1_elt);
-            for (Color elt_49 : part1_elt) {  SNK_KEEP(elt_49); SNK_GC_POLL(63);
+    list<Color> from0_5_elt = comp_49;  SNK_KEEP(from0_5_elt); SNK_DROP(comp_49);
+    list<Color> from1_5_elt{Color::RED};  SNK_KEEP(from1_5_elt);
+    for (std::int64_t chain5_elt = 0; chain5_elt < 2; ) {  SNK_GC_POLL(63);
+        const std::int64_t chain5_elt_end_1 = py::range_block_end(chain5_elt, 2, 1);
+        for (; chain5_elt < chain5_elt_end_1; chain5_elt++) {  SNK_GC();
+            list<Color> part5_elt = chain5_elt == 0 ? from0_5_elt : from1_5_elt;
+                    SNK_KEEP(part5_elt);
+            for (Color elt_49 : part5_elt) {  SNK_KEEP(elt_49); SNK_GC_POLL(63);
                 comp_48.append(elt_49);
             }
-                    SNK_DROP(part1_elt);
+                    SNK_DROP(part5_elt);
         }
     }
-            SNK_DROP(from0_1_elt, from1_1_elt);
+            SNK_DROP(from0_5_elt, from1_5_elt);
     list<Level> comp_50;  SNK_KEEP(comp_50);
     list<Level> comp_51;  SNK_KEEP(comp_51);
     {
@@ -823,15 +813,15 @@ void snk_h_top()
             comp_51.append(elt_50);
         }
     }
-    list<Level> from2_elt = comp_51;  SNK_KEEP(from2_elt); SNK_DROP(comp_51);
-    for (std::int64_t k2_elt = 0; k2_elt < 2; k2_elt++) {  SNK_GC();
-        if (py::small(k2_elt) >= py::len(from2_elt)) {
+    list<Level> from6_elt = comp_51;  SNK_KEEP(from6_elt); SNK_DROP(comp_51);
+    for (std::int64_t k6_elt = 0; k6_elt < 2; k6_elt++) {  SNK_GC();
+        if (py::small(k6_elt) >= py::len(from6_elt)) {
             break;
         }
-        Level elt_51 = from2_elt.unchecked(k2_elt);
+        Level elt_51 = from6_elt.unchecked(k6_elt);
         comp_50.append(elt_51);
     }
-            SNK_DROP(from2_elt);
+            SNK_DROP(from6_elt);
     py::print(comp_48, comp_50);  SNK_DROP(comp_48, comp_50); SNK_CHECK_GC(63);
 }
 

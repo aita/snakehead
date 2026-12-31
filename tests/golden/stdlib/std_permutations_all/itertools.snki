@@ -10,4 +10,4 @@ def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: m
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def combinations_with_replacement[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError; may allocate; escapes r
 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-cpp-interface e6be2fb69728a955a1d626d71ff22889
+cpp-interface f6823e1ffc52440d3318732007a7431a

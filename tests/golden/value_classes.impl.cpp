@@ -25,8 +25,8 @@ import math;
 namespace snk::value_classes {
 
 namespace py = snakehead;
-using py::AttributeError, py::Int, py::Iterator, py::Optional, py::ValueError, py::dict, py::fn,
-        py::list, py::none, py::str, py::tuple_of;
+using py::AttributeError, py::Int, py::Iterator, py::Optional, py::ValueError, py::dict, py::list,
+        py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "value_classes.py";
@@ -310,9 +310,9 @@ void lists()
                     (Iterator<std::pair<P, P>>*) generator_1, (P) q, (Iterator<P>*) generator_2,
                     (P) big, (list<P>) ws, (dict<str, P>) d, (Optional<P>) g, (P) tmp_1,
                     (Int) snk_u, (list<Int>) comp_2, (const P&) w, (Int) sum_of_comp,
-                    (const P&) p_3, (list<Int>) comp_4, (Int) elt, (fn<Int(P)>) snk_u_1,
-                    (Iterator<Int>*) generator_3, (list<Int>) m, (list<P>) comp_5, (P) p_4,
-                    (fn<bool(P)>) snk_u_2, (Iterator<P>*) generator_4, (list<P>) n);
+                    (const P&) p_3, (list<Int>) comp_4, (list<P>) from2_elt, (const P&) now1_elt,
+                    (list<Int>) m, (list<P>) comp_5, (list<P>) from4_p, (const P&) now3_p,
+                    (list<P>) n);
     for (std::int64_t i_2 = 0; i_2 < 9; ) {  SNK_GC_POLL(155);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 9, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
@@ -417,25 +417,22 @@ void lists()
     }
     // L188: m = list(map(lambda p: p.x, ys))
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    Int elt;  SNK_KEEP(elt);
-    fn<Int(P)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
-    Iterator<Int>* generator_3 = py::map_iter(snk_u_1, py::iter_list(ys));
-            SNK_KEEP(generator_3); SNK_DROP(snk_u_1); SNK_GC();
-    while (generator_3->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(188);
+    list<P> from2_elt = ys;  SNK_KEEP(from2_elt);
+    for (const P& now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(188);
+        Int elt = now1_elt.x;
         comp_4.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_3); SNK_CHECK(188);
+            SNK_DROP(from2_elt);
     list<Int> m = comp_4;  SNK_KEEP(m); SNK_DROP(comp_4);
     list<P> comp_5;  SNK_KEEP(comp_5);
-    P p_4 = py::unset<P>();  SNK_KEEP(p_4);
-    // L189: [p for p in filter(lambda p: p.x > 2, ys)]
-    fn<bool(P)> snk_u_2 = lambda_closure_4{};  SNK_KEEP(snk_u_2);
-    Iterator<P>* generator_4 = py::filter_iter(snk_u_2, py::iter_list(ys));
-            SNK_KEEP(generator_4); SNK_DROP(snk_u_2, ys); SNK_GC();
-    while (generator_4->next(p_4)) {  SNK_KEEP(p_4); SNK_GC_POLL(189);
-        comp_5.append(p_4);
+    list<P> from4_p = ys;  SNK_KEEP(from4_p); SNK_DROP(ys);
+    for (const P& now3_p : from4_p) {  SNK_KEEP(now3_p); SNK_POLL(189);
+        if (now3_p.x > 2) {  SNK_GC();
+            P p_4 = now3_p;
+            comp_5.append(p_4);
+        }
     }
-            SNK_DROP(generator_4, p_4); SNK_CHECK(189);
+            SNK_DROP(from4_p);
     list<P> n = comp_5;  SNK_KEEP(n); SNK_DROP(comp_5);
     py::print(m, py::len(n));  SNK_DROP(m, n); SNK_CHECK_GC(190);
 }

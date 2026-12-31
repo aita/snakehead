@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::decorators_wrappers {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::RuntimeError, py::ValueError, py::fn, py::list, py::str;
+using py::Int, py::RuntimeError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "decorators_wrappers.py";
 
@@ -362,8 +362,6 @@ namespace snk::decorators_wrappers {
 // L58: positive def even(x: int) -> bool:
 SNK_SMALL bool even(Int x)
 {
-    SNK_DEF("check", 58, bool);
-
     return x > 0 && decorators_wrappers::_decorated_even(x);
 }
 
@@ -426,8 +424,8 @@ void snk_h_top()
 
     decorators_wrappers::snk_u_Zudecorated_parseZd_times = 2;
             SNK_ROOTS((Int) parse_1, (Int) total_1, (Int) total_2, (list<Int>) comp,
-                    (py::shadow::ErasedWide) held, (Int) x, (list<Int>) comp_2, (Int) elt,
-                    (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1, (str) clash_1);
+                    (py::shadow::ErasedWide) held, (Int) x, (list<Int>) comp_2,
+                    (list<Int>) from2_elt, (Int) now1_elt, (str) clash_1);
     // L63: print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
 
     Int parse_1 = decorators_wrappers::parse("12");  SNK_KEEP(parse_1); SNK_CHECK_GC(63);
@@ -440,21 +438,20 @@ void snk_h_top()
     {
         auto&& held = list<Int>{-2, 1, 2};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(64);
-            bool even_1 = decorators_wrappers::even(x);  SNK_CHECK(64);
-            if (even_1) {
+            if (decorators_wrappers::even(x)) {
                 comp.append(x);
             }
         }
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_1 = py::filter_iter(decorators_wrappers::even,
-            py::iter_list(list<Int>{1, 2, 4}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(64);
-        comp_2.append(elt);
+    list<Int> from2_elt{1, 2, 4};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_POLL(64);
+        if (decorators_wrappers::even(now1_elt)) {  SNK_GC();
+            Int elt = now1_elt;
+            comp_2.append(elt);
+        }
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(64);
+            SNK_DROP(from2_elt);
     py::print(comp, comp_2);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(64);
     SNK_TRY {
         decorators_wrappers::parse("x");  SNK_CHECK(66);

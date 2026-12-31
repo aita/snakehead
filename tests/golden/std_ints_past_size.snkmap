@@ -5,186 +5,186 @@ file itertools.cppm ../../stdlib/itertools.py
 148 93 if times is None:
 149 94 while True:
 151 95 yield object
-157 97 for _ in range(_size(times)):
-163 98 yield object
-215 144 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
-268 147 batch.append(element)
-269 148 if len(batch) == n:
-271 149 yield _as_tuple(*batch)
-279 150 batch = []
-300 145 batch: list[T] = []
-302 146 for element in it:
-309 151 if batch:
-310 152 if strict:
-312 153 raise ValueError("batched(): incomplete batch")
-318 154 yield _as_tuple(*batch)
-374 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-448 424 yield x
-472 427 taken += 1
-474 428 yield x
-482 429 if taken >= stop:
-483 430 return
-503 436 taken += 1
-504 437 old = at
-505 438 at += step
-506 439 if at < old or (stop != -1 and at > stop):
-507 440 at = stop
-510 441 yield x
-518 442 more = True
-519 443 break
-539 416 taken = 0
-540 417 while taken < start:
-543 418 if not _advance(it):
-545 419 return
-548 420 taken += 1
-550 421 if step == 1:
-551 422 if stop == -1:
-553 423 for x in it:
-560 425 elif taken < stop:
-562 426 for x in it:
-574 431 return
-577 432 at = start
-578 433 while stop == -1 or taken < stop:
-579 434 more = False
-581 435 for x in it:
-588 444 if not more:
-589 445 return
-592 446 while taken < at:
-595 447 if not _advance(it):
-597 448 return
-600 449 taken += 1
-669 679 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-750 681 n = len(pool)
-751 682 if r > n:
-752 683 return
-755 684 indices = [i for i in range(n)]
-757 685 cycles = [n - i for i in range(r)]
-773 686 result = [pool[k] for k in range(r)]
-790 687 yield _as_tuple(*result)
-794 688 if n == 0:
-795 689 return
-798 690 last = r - 1 if r < n else n - 2   # (the last of all n places has nothing after it to change with)
-799 691 i = last
-800 692 while i >= 0:
-802 693 j = cycles[i] - 1
-808 694 if j == 0:
-810 695 moved = indices[i]
-818 696 for k in range(i, n - 1):
-826 697 indices[k] = indices[k + 1]
-833 696 for k in range(i, n - 1):
-834 698 indices[n - 1] = moved
-838 699 cycles[i] = n - i
-839 701 i -= 1
-841 703 cycles[i] = j
-843 704 swapped = indices[i]
-850 705 indices[i] = indices[n - j]
-856 706 indices[n - j] = swapped
-859 707 for k in range(i, r):
-867 708 result[k] = pool[indices[k]]
-882 707 for k in range(i, r):
-884 709 yield _as_tuple(*result)
-888 710 i = last
-972 723 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-1034 724 n = len(pool)
-1035 725 if r > n:
-1036 726 return
-1039 727 indices = [i for i in range(r)]
-1041 728 result = [pool[i] for i in indices]
-1057 729 yield _as_tuple(*result)
-1061 730 while True:
-1062 731 found = -1
-1063 732 for i in reversed(range(r)):
-1070 733 if indices[i] != i + n - r:
-1076 734 found = i
-1077 735 break
-1080 736 if found < 0:
-1081 737 return
-1084 738 v = indices[found] + 1
-1089 739 for j in range(found, r):
-1096 740 indices[j] = v
-1101 741 result[j] = pool[v]
-1110 742 v += 1
-1112 739 for j in range(found, r):
-1114 743 yield _as_tuple(*result)
-1181 756 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-1251 757 n = len(pool)
-1252 758 if n == 0 and r > 0:
-1253 759 return
-1256 760 indices = [0 for _ in range(r)]
-1258 761 result = [pool[0] for _ in range(r)]
-1281 762 yield _as_tuple(*result)
-1285 763 while True:
-1286 764 found = -1
-1287 765 for i in reversed(range(r)):
-1294 766 if indices[i] != n - 1:
-1300 767 found = i
-1301 768 break
-1304 769 if found < 0:
-1305 770 return
-1308 771 v = indices[found] + 1
-1312 772 for j in range(found, r):
-1319 773 indices[j] = v
-1324 774 result[j] = pool[v]
-1334 772 for j in range(found, r):
-1336 775 yield _as_tuple(*result)
-1408 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-1410 44 return items
-1442 121 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
-1448 139 if _size(n) < 1:
-1451 140 raise ValueError("n must be at least one")
-1453 141 return _batched(iter(iterable), n, strict)
-1466 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-1470 392 count = len(args)
-1473 393 if count < 1:
-1475 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-1478 395 if count > 3:
-1480 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-1483 397 start: int | None = None if count == 1 else args[0]
-1484 398 stop: int | None = args[0] if count == 1 else args[1]
-1485 399 step: int | None = None if count < 3 else args[2]
-1486 400 if stop is not None and (stop < 0 or not _fits(stop)):
-1487 402 if stop == -1 or not _fits(stop):
-1490 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1498 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1503 405 first = 0 if start is None else start
-1504 406 by = 1 if step is None else step
-1505 407 if first < 0 or not _fits(first):
-1508 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1513 409 if by < 1 or not _fits(by):
-1515 410 raise ValueError("Step for islice() must be a positive integer or None.")
-1519 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1527 452 def _advance[T](it: Iterator[T]) -> bool:
-1534 453 for _ in it:
-1536 454 return True
-1539 455 return False
-1551 664 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1558 669 if r is not None:
-1559 670 _size(r)
-1561 671 pool = [x for x in iterable]
-1570 672 n = len(pool)
-1571 673 k = n if r is None else r
-1572 674 if k < 0:
-1574 675 raise ValueError("r must be non-negative")
-1576 676 return _permutations(pool, k)
-1583 713 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1589 718 if _size(r) < 0:
-1594 719 raise ValueError("r must be non-negative")
-1597 720 return _combinations([x for x in iterable], r)
-1614 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1621 751 if _size(r) < 0:
-1626 752 raise ValueError("r must be non-negative")
-1629 753 return _combinations_with_replacement([x for x in iterable], r)
+161 97 for _ in range(_size(times)):
+171 98 yield object
+227 144 def _batched[T](it: Iterator[T], n: int, strict: bool) -> Iterator[tuple[T, ...]]:
+280 147 batch.append(element)
+281 148 if len(batch) == n:
+283 149 yield _as_tuple(*batch)
+291 150 batch = []
+312 145 batch: list[T] = []
+314 146 for element in it:
+324 151 if batch:
+325 152 if strict:
+327 153 raise ValueError("batched(): incomplete batch")
+333 154 yield _as_tuple(*batch)
+393 414 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+467 424 yield x
+491 427 taken += 1
+493 428 yield x
+501 429 if taken >= stop:
+502 430 return
+522 436 taken += 1
+523 437 old = at
+524 438 at += step
+525 439 if at < old or (stop != -1 and at > stop):
+526 440 at = stop
+529 441 yield x
+537 442 more = True
+538 443 break
+558 416 taken = 0
+559 417 while taken < start:
+562 418 if not _advance(it):
+568 419 return
+571 420 taken += 1
+573 421 if step == 1:
+574 422 if stop == -1:
+576 423 for x in it:
+586 425 elif taken < stop:
+588 426 for x in it:
+603 431 return
+606 432 at = start
+607 433 while stop == -1 or taken < stop:
+608 434 more = False
+610 435 for x in it:
+620 444 if not more:
+621 445 return
+624 446 while taken < at:
+627 447 if not _advance(it):
+633 448 return
+636 449 taken += 1
+705 679 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+786 681 n = len(pool)
+787 682 if r > n:
+788 683 return
+791 684 indices = [i for i in range(n)]
+793 685 cycles = [n - i for i in range(r)]
+812 686 result = [pool[k] for k in range(r)]
+832 687 yield _as_tuple(*result)
+840 688 if n == 0:
+841 689 return
+844 690 last = r - 1 if r < n else n - 2   # (the last of all n places has nothing after it to change with)
+845 691 i = last
+846 692 while i >= 0:
+848 693 j = cycles[i] - 1
+854 694 if j == 0:
+856 695 moved = indices[i]
+864 696 for k in range(i, n - 1):
+872 697 indices[k] = indices[k + 1]
+879 696 for k in range(i, n - 1):
+883 698 indices[n - 1] = moved
+887 699 cycles[i] = n - i
+888 701 i -= 1
+890 703 cycles[i] = j
+892 704 swapped = indices[i]
+899 705 indices[i] = indices[n - j]
+905 706 indices[n - j] = swapped
+908 707 for k in range(i, r):
+916 708 result[k] = pool[indices[k]]
+931 707 for k in range(i, r):
+936 709 yield _as_tuple(*result)
+944 710 i = last
+1028 723 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+1090 724 n = len(pool)
+1091 725 if r > n:
+1092 726 return
+1095 727 indices = [i for i in range(r)]
+1097 728 result = [pool[i] for i in indices]
+1113 729 yield _as_tuple(*result)
+1121 730 while True:
+1122 731 found = -1
+1123 732 for i in reversed(range(r)):
+1130 733 if indices[i] != i + n - r:
+1136 734 found = i
+1137 735 break
+1140 736 if found < 0:
+1141 737 return
+1144 738 v = indices[found] + 1
+1149 739 for j in range(found, r):
+1156 740 indices[j] = v
+1161 741 result[j] = pool[v]
+1170 742 v += 1
+1172 739 for j in range(found, r):
+1177 743 yield _as_tuple(*result)
+1248 756 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+1318 757 n = len(pool)
+1319 758 if n == 0 and r > 0:
+1320 759 return
+1323 760 indices = [0 for _ in range(r)]
+1325 761 result = [pool[0] for _ in range(r)]
+1351 762 yield _as_tuple(*result)
+1359 763 while True:
+1360 764 found = -1
+1361 765 for i in reversed(range(r)):
+1368 766 if indices[i] != n - 1:
+1374 767 found = i
+1375 768 break
+1378 769 if found < 0:
+1379 770 return
+1382 771 v = indices[found] + 1
+1386 772 for j in range(found, r):
+1393 773 indices[j] = v
+1398 774 result[j] = pool[v]
+1408 772 for j in range(found, r):
+1413 775 yield _as_tuple(*result)
+1489 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+1491 44 return items
+1523 121 def batched[T](iterable: Iterable[T], n: int, *, strict: bool = False) -> Iterator[tuple[T, ...]]:
+1529 139 if _size(n) < 1:
+1532 140 raise ValueError("n must be at least one")
+1534 141 return _batched(iter(iterable), n, strict)
+1547 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+1551 392 count = len(args)
+1554 393 if count < 1:
+1556 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+1559 395 if count > 3:
+1561 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+1564 397 start: int | None = None if count == 1 else args[0]
+1565 398 stop: int | None = args[0] if count == 1 else args[1]
+1566 399 step: int | None = None if count < 3 else args[2]
+1567 400 if stop is not None and (stop < 0 or not _fits(stop)):
+1568 402 if stop == -1 or not _fits(stop):
+1571 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1579 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1584 405 first = 0 if start is None else start
+1585 406 by = 1 if step is None else step
+1586 407 if first < 0 or not _fits(first):
+1589 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1594 409 if by < 1 or not _fits(by):
+1596 410 raise ValueError("Step for islice() must be a positive integer or None.")
+1600 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1608 452 def _advance[T](it: Iterator[T]) -> bool:
+1615 453 for _ in it:
+1617 454 return True
+1620 455 return False
+1632 664 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+1639 669 if r is not None:
+1640 670 _size(r)
+1642 671 pool = [x for x in iterable]
+1651 672 n = len(pool)
+1652 673 k = n if r is None else r
+1653 674 if k < 0:
+1655 675 raise ValueError("r must be non-negative")
+1657 676 return _permutations(pool, k)
+1664 713 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1670 718 if _size(r) < 0:
+1675 719 raise ValueError("r must be non-negative")
+1678 720 return _combinations([x for x in iterable], r)
+1695 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1702 751 if _size(r) < 0:
+1707 752 raise ValueError("r must be non-negative")
+1710 753 return _combinations_with_replacement([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 65 71 n = start
 66 72 while True:
 68 73 yield n
-72 74 n += step
-103 47 def _fits(n: int) -> bool:
-105 49 return -sys.maxsize - 1 <= n <= sys.maxsize
-109 52 def _size(n: int) -> int:
-113 53 if not _fits(n):
-115 54 raise OverflowError("Python int too large to convert to C ssize_t")
-118 55 return n
+76 74 n += step
+107 47 def _fits(n: int) -> bool:
+109 49 return -sys.maxsize - 1 <= n <= sys.maxsize
+113 52 def _size(n: int) -> int:
+117 53 if not _fits(n):
+119 54 raise OverflowError("Python int too large to convert to C ssize_t")
+122 55 return n
 file re._casefix.cppm ../../stdlib/re/_casefix.py
 file re._casefix.impl.cpp ../../stdlib/re/_casefix.py
 28 14 EXTRA_CASES: Final[dict[int, tuple[int, ...]]] = {

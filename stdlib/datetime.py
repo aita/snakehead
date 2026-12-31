@@ -170,6 +170,8 @@ def _check_date_fields(year: int, month: int, day: int) -> None:
         raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
     if not 1 <= month <= 12:
         raise ValueError(f"month must be in 1..12, not {month}")
+    if 1 <= day <= 28:   # (every month has these)
+        return
     dim = _days_in_month(year, month)
     if not 1 <= day <= dim:
         raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
@@ -1161,9 +1163,11 @@ class date:
         return self._cmp(other) > 0
 
     def _cmp(self, other: date) -> int:
-        a = (self._year, self._month, self._day)
-        b = (other._year, other._month, other._day)
-        return 0 if a == b else 1 if a > b else -1
+        if self._year != other._year:
+            return 1 if self._year > other._year else -1
+        if self._month != other._month:
+            return 1 if self._month > other._month else -1
+        return 0 if self._day == other._day else 1 if self._day > other._day else -1
 
     def __hash__(self) -> int:
         return hash((self._year, self._month, self._day))
@@ -1968,12 +1972,20 @@ class datetime:
                     return 2
             base_compare = _same_offset(myoff, otoff)
         if base_compare:
-            # (one number for what is above the microseconds, which grows with the time)
-            a = (((self._year * 12 + self._month) * 31 + self._day) * 24 + self._hour) * 60 + self._minute
-            b = (((other._year * 12 + other._month) * 31 + other._day) * 24 + other._hour) * 60 + other._minute
-            if a == b:
-                a = self._second * _US + self._microsecond
-                b = other._second * _US + other._microsecond
+            # (field by field, the first that differs decides)
+            if self._year != other._year:
+                return 1 if self._year > other._year else -1
+            if self._month != other._month:
+                return 1 if self._month > other._month else -1
+            if self._day != other._day:
+                return 1 if self._day > other._day else -1
+            if self._hour != other._hour:
+                return 1 if self._hour > other._hour else -1
+            if self._minute != other._minute:
+                return 1 if self._minute > other._minute else -1
+            if self._second != other._second:
+                return 1 if self._second > other._second else -1
+            a, b = self._microsecond, other._microsecond
             return 0 if a == b else 1 if a > b else -1
         if myoff is None or otoff is None:
             if allow_mixed:

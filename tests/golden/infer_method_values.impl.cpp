@@ -20,7 +20,7 @@ import itertools;
 namespace snk::infer_method_values {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
+using py::Int, py::StopIteration, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "infer_method_values.py";
 
@@ -245,14 +245,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Button>) button_obj, (Int) snk_u, (Int) apply_1, (list<Int>) comp,
-            (Int) elt, (Iterator<Int>*) generator_1, (Int) use_1, (Int) use_2, (list<Int>) tmp_1,
-            (Int) tmp_2, (list<Int>) tmp_3, (list<Int>) from1_reduced, (Int) value_1,
-            (Int) reduce_1, (Int) total1_reduced, (Int) now1_reduced,
-            (fn<Int(Int, Int)>) step2_reduced, (list<Int>) from3_reduced, (Int) total2_reduced,
-            (Int) now2_reduced, (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) tmp_4,
-            (Iterator<Int>*) generator_2, (list<Int>) comp_3, (fn<bool(Int)>) test4_elt,
-            (list<Int>) from5_elt, (Int) now4_elt, (list<Int>) comp_4, (list<Int>) from7_elt,
-            (Int) total6_elt, (Int) now6_elt, (Bus*) bus_1, (Log*) log_1, (fn<Int(Int)>) item_1,
+            (fn<Int(Int)>) made1_elt, (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt,
+            (Int) use_1, (Int) use_2, (list<Int>) tmp_1, (Int) tmp_2, (list<Int>) tmp_3,
+            (list<Int>) from3_reduced, (Int) value_1, (Int) reduce_1, (Int) total3_reduced,
+            (Int) now3_reduced, (fn<Int(Int, Int)>) step4_reduced, (list<Int>) from5_reduced,
+            (Int) total4_reduced, (Int) now4_reduced, (list<Int>) comp_2, (fn<bool(Int)>) test6_elt,
+            (list<Int>) from7_elt, (Int) now6_elt, (list<Int>) comp_3, (fn<bool(Int)>) test8_elt,
+            (list<Int>) from9_elt, (Int) now8_elt, (list<Int>) comp_4, (list<Int>) from11_elt,
+            (Int) total10_elt, (Int) now10_elt, (Bus*) bus_1, (Log*) log_1, (fn<Int(Int)>) item_1,
             (Int) snk_u_1, (fn<Int(Int)>) item_2, (Int) snk_u_2, (Int) once_1);
 
     py::stack<Button> button_obj;  SNK_KEEP(button_obj);
@@ -265,14 +265,22 @@ void snk_h_top()
             py::bind_method(py::init(py::make<Scale>(), 3), &Scale::by), 5);
             SNK_KEEP(apply_1); SNK_CHECK_GC(52);
     list<Int> comp;  SNK_KEEP(comp);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* generator_1 = py::map_iter(
-            py::bind_method(py::init(py::make<Scale>(), 4), &Scale::by),
-            py::iter_list(list<Int>{1, 2}));  SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(52);
+    fn<Int(Int)> made1_elt = py::bind_method(py::init(py::make<Scale>(), 4), &Scale::by);
+            SNK_KEEP(made1_elt); SNK_GC();
+    list<Int> from2_elt{1, 2};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+        bool breaking = false;  SNK_POLL(52);
+        Int asked1_elt;  SNK_KEEP(asked1_elt);
+        SNK_TRY {
+            asked1_elt = made1_elt(now1_elt);  SNK_KEEP(asked1_elt);
+        } SNK_EXCEPT(StopIteration) {
+            breaking = true;
+        } SNK_END_GUARD  py::expect_none_left();
+        if (breaking)
+            break;
+        Int elt = asked1_elt;
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(52);
     py::print(snk_u, apply_1, comp);  SNK_CHECK_GC(52);
     // L53: print(use(Plain()), use(Double(2)))
     Int use_1 = infer_method_values::use(py::make<Plain>());  SNK_KEEP(use_1); SNK_CHECK(53);
@@ -291,69 +299,88 @@ void snk_h_top()
     py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(54);
     // L55: print(reduce(add, [1, 2, 3]), reduce(Scale(1).both, [1, 2, 3], 2),
     //         list(filter(Scale(2).even, [1, 2, 3, 4])))
-    list<Int> from1_reduced{1, 2, 3};  SNK_KEEP(from1_reduced);
+    list<Int> from3_reduced{1, 2, 3};  SNK_KEEP(from3_reduced);
     Int value_1;  SNK_KEEP(value_1);
-    if (py::len(from1_reduced) == 0) {
+    if (py::len(from3_reduced) == 0) {
         Int reduce_1 = ::snk::functools::reduce<Int>(infer_method_values::add,
                 py::iter_list(list<Int>()), tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_CHECK_GC(55);
         value_1 = reduce_1;  SNK_KEEP(value_1);
     } else {
-        value_1 = from1_reduced.unchecked(0);  SNK_KEEP(value_1);
+        value_1 = from3_reduced.unchecked(0);  SNK_KEEP(value_1);
     }
-    Int total1_reduced = value_1;  SNK_KEEP(total1_reduced);
-    bool first1_reduced = true;
-    for (Int now1_reduced : from1_reduced) {  SNK_KEEP(now1_reduced); SNK_POLL(55);
-        if (first1_reduced) {
-            first1_reduced = false;
+    Int total3_reduced = value_1;  SNK_KEEP(total3_reduced);
+    bool first3_reduced = true;
+    for (Int now3_reduced : from3_reduced) {  SNK_KEEP(now3_reduced); SNK_POLL(55);
+        if (first3_reduced) {
+            first3_reduced = false;
         } else {  SNK_GC();
-            total1_reduced = infer_method_values::add(total1_reduced, now1_reduced);
-                    SNK_KEEP(total1_reduced);
+            total3_reduced = infer_method_values::add(total3_reduced, now3_reduced);
+                    SNK_KEEP(total3_reduced);
         }
     }
-    fn<Int(Int, Int)> step2_reduced = py::bind_method(py::init(py::make<Scale>(), 1), &Scale::both);
-            SNK_KEEP(step2_reduced); SNK_GC();
-    list<Int> from3_reduced{1, 2, 3};  SNK_KEEP(from3_reduced);
-    Int total2_reduced = 2;  SNK_KEEP(total2_reduced);
-    for (Int now2_reduced : from3_reduced) {  SNK_KEEP(now2_reduced); SNK_GC_POLL(55);
-        total2_reduced = step2_reduced(total2_reduced, now2_reduced);  SNK_KEEP(total2_reduced);
+    fn<Int(Int, Int)> step4_reduced = py::bind_method(py::init(py::make<Scale>(), 1), &Scale::both);
+            SNK_KEEP(step4_reduced); SNK_GC();
+    list<Int> from5_reduced{1, 2, 3};  SNK_KEEP(from5_reduced);
+    Int total4_reduced = 2;  SNK_KEEP(total4_reduced);
+    for (Int now4_reduced : from5_reduced) {  SNK_KEEP(now4_reduced); SNK_GC_POLL(55);
+        total4_reduced = step4_reduced(total4_reduced, now4_reduced);  SNK_KEEP(total4_reduced);
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int elt_2;  SNK_KEEP(elt_2);
-    Iterator<Int>* tmp_4 = py::filter_iter(
-            py::bind_method(py::init(py::make<Scale>(), 2), &Scale::even),
-            py::iter_list(list<Int>{1, 2, 3, 4}));  SNK_KEEP(tmp_4); SNK_CHECK_GC(55);
-    Iterator<Int>* generator_2 = tmp_4;  SNK_KEEP(generator_2);
-    while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(55);
-        comp_2.append(elt_2);
+    fn<bool(Int)> test6_elt = py::bind_method(py::init(py::make<Scale>(), 2), &Scale::even);
+            SNK_KEEP(test6_elt); SNK_GC();
+    list<Int> from7_elt{1, 2, 3, 4};  SNK_KEEP(from7_elt);
+    for (Int now6_elt : from7_elt) {  SNK_KEEP(now6_elt); SNK_GC();
+        bool breaking_1 = false;  SNK_POLL(55);
+        bool asked6_elt;
+        SNK_TRY {
+            bool result_1 = test6_elt(now6_elt);  SNK_CHECK(55);
+            asked6_elt = result_1;
+        } SNK_EXCEPT(StopIteration) {
+            breaking_1 = true;
+        } SNK_END_TRY
+        if (breaking_1)
+            break;
+        if (asked6_elt) {
+            Int elt_2 = now6_elt;
+            comp_2.append(elt_2);
+        }
     }
-            SNK_KEEP(elt_2); SNK_CHECK(55);
-    py::print(total1_reduced, total2_reduced, comp_2);  SNK_CHECK_GC(55);
+    py::print(total3_reduced, total4_reduced, comp_2);  SNK_CHECK_GC(55);
     // L56: print(list(itertools.takewhile(Scale(1).even, [1, 2])), list(itertools.accumulate([1, 2,
     //         3], add)))
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    fn<bool(Int)> test4_elt = py::bind_method(py::init(py::make<Scale>(), 1), &Scale::even);
-            SNK_KEEP(test4_elt); SNK_GC();
-    list<Int> from5_elt{1, 2};  SNK_KEEP(from5_elt);
-    for (Int now4_elt : from5_elt) {  SNK_KEEP(now4_elt); SNK_GC_POLL(56);
-        bool result_1 = test4_elt(now4_elt);  SNK_CHECK(56);
-        if (!result_1) {
+    fn<bool(Int)> test8_elt = py::bind_method(py::init(py::make<Scale>(), 1), &Scale::even);
+            SNK_KEEP(test8_elt); SNK_GC();
+    list<Int> from9_elt{1, 2};  SNK_KEEP(from9_elt);
+    for (Int now8_elt : from9_elt) {  SNK_KEEP(now8_elt); SNK_GC();
+        bool breaking_2 = false;  SNK_POLL(56);
+        bool asked8_elt;
+        SNK_TRY {
+            bool result_2 = test8_elt(now8_elt);  SNK_CHECK(56);
+            asked8_elt = result_2;
+        } SNK_EXCEPT(StopIteration) {
+            breaking_2 = true;
+        } SNK_END_TRY
+        if (breaking_2)
+            break;
+        if (!asked8_elt) {
             break;
         }
-        Int elt_3 = now4_elt;
+        Int elt_3 = now8_elt;
         comp_3.append(elt_3);
     }
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    list<Int> from7_elt{1, 2, 3};  SNK_KEEP(from7_elt);
-    Int total6_elt = 0;  SNK_KEEP(total6_elt);
-    bool first6_elt = true;
-    for (Int now6_elt : from7_elt) {  SNK_KEEP(now6_elt); SNK_GC_POLL(56);
-        if (first6_elt) {
-            first6_elt = false;
-            total6_elt = now6_elt;  SNK_KEEP(total6_elt);
+    list<Int> from11_elt{1, 2, 3};  SNK_KEEP(from11_elt);
+    Int total10_elt = 0;  SNK_KEEP(total10_elt);
+    bool first10_elt = true;
+    for (Int now10_elt : from11_elt) {  SNK_KEEP(now10_elt); SNK_GC_POLL(56);
+        if (first10_elt) {
+            first10_elt = false;
+            total10_elt = now10_elt;  SNK_KEEP(total10_elt);
         } else {
-            total6_elt = infer_method_values::add(total6_elt, now6_elt);  SNK_KEEP(total6_elt);
+            total10_elt = infer_method_values::add(total10_elt, now10_elt);  SNK_KEEP(total10_elt);
         }
-        Int elt_4 = total6_elt;
+        Int elt_4 = total10_elt;
         comp_4.append(elt_4);
     }
     py::print(comp_3, comp_4);  SNK_CHECK_GC(56);
@@ -392,9 +419,9 @@ void snk_h_top()
     infer_method_values::b->click(3);  SNK_CHECK(119);
     infer_method_values::snk_h_class_EmitterZd_handlers =
             py::stored_global<dict<str, list<fn<void(Int)>>>>(dict<str, list<fn<void(Int)>>>());
-            SNK_DROP(bus_1, generator_1, generator_2, item_1, item_2, log_1, comp, comp_2);
-            SNK_DROP(comp_3, comp_4, from1_reduced, from3_reduced, from5_elt, from7_elt);
-            SNK_DROP(step2_reduced, test4_elt, tmp_1, tmp_3, tmp_4); SNK_GC();
+            SNK_DROP(bus_1, item_1, item_2, log_1, comp, comp_2, comp_3, comp_4);
+            SNK_DROP(from11_elt, from2_elt, from3_reduced, from5_reduced, from7_elt, from9_elt);
+            SNK_DROP(made1_elt, step4_reduced, test6_elt, test8_elt, tmp_1, tmp_3); SNK_GC();
 
     infer_method_values::e = py::stored_global<Emitter*>(py::make<Emitter>());
     infer_method_values::e->on("a", infer_method_values::one);  SNK_CHECK(134);

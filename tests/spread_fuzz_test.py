@@ -4,7 +4,8 @@
     python tests/spread_fuzz_test.py [--count N] [--seed S] [-j J]
 
 Each program loops over a deque, forwards and backwards, and over itertools' chain(), pairwise(), takewhile(),
-accumulate(), islice(), cycle(), count() and repeat(), one in another too, and calls functools.reduce(), with break, continue, return, else, exceptions,
+accumulate(), islice(), cycle(), count() and repeat(), map() and filter(), one in another too, and calls
+functools.reduce(), with functions that raise StopIteration too, break, continue, return, else, exceptions,
 try/finally, comprehensions and lists changed meanwhile, and is run typed and as dynamic code, compiled and on the
 register VM. At least half of its loops must have been written out.
 """
@@ -68,7 +69,7 @@ def limit(r: random.Random) -> str:
 def source(r: random.Random, names: list[str], depth: int = 0) -> str:
     """The text of an iterable of the lists' elements."""
     a = r.choice(names + ["say(%s)" % r.choice(names)])
-    k = r.randrange(9 if depth < 2 else 1)
+    k = r.randrange(11 if depth < 2 else 1)
     if k == 1:
         return f"itertools.takewhile({r.choice(['lambda q: True', 'lambda q: q != a[-1]', 'test', 'lambda q: test(q)'])}, {source(r, names, depth + 1)})"
     if k == 2:
@@ -86,6 +87,13 @@ def source(r: random.Random, names: list[str], depth: int = 0) -> str:
         return f"itertools.repeat({names[0]}[0]{r.choice(['', ', 3', ', n % 5', ', 2 - n'])})"
     if k == 8:
         return f"itertools.chain({a}, {r.choice(names)})"
+    if k == 9:
+        xs = "cycle"
+        while "cycle" in xs or "repeat" in xs:   # (one without an end may have none that the function takes)
+            xs = source(r, names, depth + 1)
+        return f"filter({r.choice(['lambda q: q != a[0]', 'test', 'lambda q: test(q)', 'again[-1]'])}, {xs})"
+    if k == 10:
+        return f"map({r.choice(['lambda q: q', 'lambda q: step(q, q)', 'same'])}, {source(r, names, depth + 1)})"
     return a
 
 
@@ -138,7 +146,7 @@ def program(seed: int) -> str:
     r = random.Random(seed)
     text: list[str] = []
     emit = text.append
-    emit("import functools\nimport itertools\nfrom collections import deque\n\n\nclass Box:\n    def __init__(self, v: int) -> None:\n        self.v = v\n\n    def __repr__(self) -> str:\n        return f'Box({self.v})'\n\n    def __eq__(self, o: object) -> bool:\n        return isinstance(o, Box) and self.v == o.v\n\n")
+    emit("import functools\nimport itertools\nfrom collections import deque\nfrom collections.abc import Callable\n\n\nclass Box:\n    def __init__(self, v: int) -> None:\n        self.v = v\n\n    def __repr__(self) -> str:\n        return f'Box({self.v})'\n\n    def __eq__(self, o: object) -> bool:\n        return isinstance(o, Box) and self.v == o.v\n\n")
     calls = []
     for i in range(12):
         t = r.choice(list(TYPES))
@@ -147,11 +155,13 @@ def program(seed: int) -> str:
         if any("accumulate(" in l for l in lines):   # (whose elements are ints, floats or strs)
             t = r.choice(["int", "float", "str"])
         emit(f"def say{i}(x: list[{t}]) -> list[{t}]:\n    print('say', len(x))\n    return x\n\n")
-        emit(f"def test{i}(x: {t}) -> bool:\n    print('test', x)\n    return x != {r.choice(TYPES[t])}\n\n")
+        emit(f"def test{i}(x: {t}) -> bool:\n    print('test', x)\n    if x == {r.choice(TYPES[t])}:\n        raise {r.choice(['StopIteration', 'StopIteration', 'KeyError(1)'])}\n    return x != {r.choice(TYPES[t])}\n\n")
+        emit(f"def same{i}(x: {t}) -> {t}:\n    if x == {r.choice(TYPES[t])}:\n        raise StopIteration(1)\n    return x\n\n")
+        emit(f"again{i}: list[Callable[[{t}], bool]] = [test{i}]\n\n")
         emit(f"def step{i}(x: {t}, y: {t}) -> {t}:\n    print('step', x, y)\n    return y\n\n")
         emit(f"def f{i}(a: list[{t}], b: list[{t}]) -> int:\n    n = 0")
         for l in lines:
-            for name in ("say", "test", "step"):
+            for name in ("say", "test", "step", "same", "again"):
                 l = re.sub(rf"\b{name}\b", f"{name}{i}", l)
             emit("    " + l)
         emit("    return n\n\n")
@@ -159,7 +169,7 @@ def program(seed: int) -> str:
     emit("def main() -> None:")
     for i, a, b, t in calls:
         emit(f"    p{i}: list[{t}] = {a}\n    q{i}: list[{t}] = {b}" if calls.index((i, a, b, t)) % 6 == 0 else f"    p{i} = {a}\n    q{i} = {b}")
-        emit(f"    try:\n        print('=', f{i}(p{i}, q{i}), p{i}, q{i})\n    except (ValueError, IndexError, TypeError, RuntimeError, OverflowError, ZeroDivisionError) as e:\n        print(type(e).__name__, e, p{i}, q{i})")
+        emit(f"    try:\n        print('=', f{i}(p{i}, q{i}), p{i}, q{i})\n    except (ValueError, IndexError, TypeError, RuntimeError, OverflowError, ZeroDivisionError, KeyError, StopIteration) as e:\n        print(type(e).__name__, e, p{i}, q{i})")
     emit("\n\nmain()")
     return "\n".join(text) + "\n"
 

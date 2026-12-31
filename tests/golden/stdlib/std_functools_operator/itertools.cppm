@@ -151,7 +151,11 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             total = py::value_of<T>(initial);
         } else {
             // L111: first = _take(it)
-            _take_1 = itertools::_take<T>(it);  SNK_LEAVE_PASS();
+            _take_1 = itertools::_take<T>(it);
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             first = _take_1;
             if (py::len(first) == 0) {
                 state = -1;
@@ -163,7 +167,11 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         out = total;  SNK_KEEP(out);
         state = 1;
         return true;
-    case 1:;  SNK_LEAVE_PASS();
+    case 1:;
+        if (py::raised()) {
+            state = -1;
+            return py::ended_or_raised(this);
+        }
         // L116: for element in it:
         generator_1 = it;
     case 2:;
@@ -171,7 +179,10 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
             state = 2;
             return true;
         }
-                SNK_LEAVE_PASS();
+        if (py::raised()) {
+            state = -1;
+            return py::ended_or_raised(this);
+        }
     }
     state = -1;
     return false;

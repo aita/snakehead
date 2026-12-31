@@ -175,7 +175,10 @@ template <class A, class B, class R> bool starmap<A, B, R>::snk_h_step(R& out)
             state = 1;
             return true;
         }
-                SNK_LEAVE_PASS();
+        if (py::raised()) {
+            state = -1;
+            return py::ended_or_raised(this);
+        }
         if (returning) {
             state = -1;
             return false;

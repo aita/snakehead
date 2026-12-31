@@ -500,6 +500,7 @@ PROGRAMS += [
     ("spent_texts", "tests/modules/spent_texts/spent_texts.py", "tests/modules/spent_texts/spent_texts.py", []),
     ("opt_spread", "tests/modules/opt_spread/opt_spread.py", "tests/modules/opt_spread/opt_spread.py", []),
     ("opt_spread_own", "tests/modules/opt_spread_own/opt_spread_own.py", "tests/modules/opt_spread_own/opt_spread_own.py", []),
+    ("std_itertools_stops", "tests/modules/std_itertools_stops/std_itertools_stops.py", "tests/modules/std_itertools_stops/std_itertools_stops.py", []),
     ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
     ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),

@@ -25,7 +25,7 @@ open Rewrite
 module A = Syntax.Ast
 module B = Semantic.Builtins
 
-let given_of m = List.mem m [ "itertools"; "functools"; "collections" ]
+let given_of m = List.mem m [ "itertools"; "functools"; "collections"; "contextlib" ]
 let given (f : func) = given_of f.fmod
 let given_class (c : cls) = given_of c.cmod
 
@@ -131,6 +131,23 @@ let calling name role (f : expr) : stmt list * (expr list -> expr) * expr =
     let held = name role f.ty in
     ([ set held f ], (fun xs -> mk (CallValue (local held at, xs, ordered xs)) result at), local held at)
 
+(* Whether a function never raises a StopIteration, by what the analyses found that it raises *)
+let never_stops (f : expr) =
+  let stop = Semantic.Exceptions.find "StopIteration" in
+  match f.e with
+  | Closure g | FuncRef g -> g.extern = None && not (List.exists (fun c -> subclass c stop || subclass stop c) g.raises)
+  | _ -> false
+
+(* The value of a call that a generator of C makes: a StopIteration it raises is that generator's own end, which a loop
+   over it sees as its last element taken. The statements that hold the value, and the value. *)
+let asked name (f : expr) (value : expr) at =
+  if never_stops f then ([], value)
+  else begin
+    let held = name "asked" value.ty and stop = Semantic.Exceptions.find "StopIteration" in
+    let handler = { htype = stop; hclasses = [ stop ]; hvar = None; hunbind = None; hbody = [ stmt_at at Break ]; hloc = at } in
+    ([ stmt_at at (Try ([ set held value ], [ handler ], [], [])) ], local held at)
+  end
+
 (* -- the generators ----------------------------------------------------------------- *)
 
 (* A list as a source *)
@@ -218,16 +235,36 @@ let takewhile name (f : expr) (from : loop) t at =
   let held, call, _ = calling name "test" f in
   let over v b =
     let now = name "now" t in
-    from.over now (if_ (not_ (call [ local now at ])) [ stmt_at at Break ] [] :: set v (local now at) :: b) in
+    let ask, yes = asked name f (call [ local now at ]) at in
+    from.over now (ask @ [ if_ (not_ yes) [ stmt_at at Break ] []; set v (local now at) ] @ b) in
   { before = held @ from.before; over; quiet = false }
 
-(* The total with one more element *)
+(* filter(f, xs) and map(f, xs), whose iterators are the runtime's *)
+let filter name (f : expr) (from : loop) t at =
+  let held, call, _ = calling name "test" f in
+  let over v b =
+    let now = name "now" t in
+    let ask, yes = asked name f (call [ local now at ]) at in
+    from.over now (ask @ [ if_ yes (set v (local now at) :: b) [] ]) in
+  { before = held @ from.before; over; quiet = false }
+
+let map_ name (f : expr) (from : loop) t at =
+  let held, call, _ = calling name "made" f in
+  let over v b =
+    let now = name "now" t in
+    let ask, made = asked name f (call [ local now at ]) at in
+    from.over now (ask @ (set v made :: b)) in
+  { before = held @ from.before; over; quiet = false }
+
+(* The statements that make the total one with one more element *)
 let adding name (f : expr) t at =
   match f.e with
   | None_ ->
     (match t with TInt | TFloat -> () | _ -> refuse "its elements are not added as numbers");
-    ([], fun total x -> plus { total with loc = at } x)
-  | _ -> let held, call, _ = calling name "step" f in (held, fun total x -> call [ total; x ])
+    ([], fun total x -> [ set total (plus (local total at) x) ])
+  | _ ->
+    let held, call, _ = calling name "step" f in
+    (held, fun total x -> let ask, made = asked name f (call [ local total at; x ]) at in ask @ [ set total made ])
 
 (* accumulate(xs, f) *)
 let accumulate name (from : loop) (f : expr) t at =
@@ -239,7 +276,7 @@ let accumulate name (from : loop) (f : expr) t at =
     @ from.over now
       (if_ (local first at)
          [ set first (bool_ false at); set total (local now at) ]
-         [ set total (step (local total at) (local now at)) ]
+         (step total (local now at))
        :: set v (local total at) :: b) in
   { before = from.before @ held; over; quiet = from.quiet && f.e = None_ }
 
@@ -254,8 +291,8 @@ let accumulate_from name (x : expr) (f : expr) (initial : expr) t at =
     [ set total (local start at);
       stmt_at at (ForRange (k, int_ 0L at, int_ (past_any ()) at, 1L,
                             if_ (compare_ A.Gt (local k at) (int_ 0L at))
-                              [ if_ (compare_ A.Gt (local k at) (len (local l at))) [ stmt_at at Break ] [];
-                                set now (item (local l at) i); set total (step (local total at) (local now at)) ] []
+                              ([ if_ (compare_ A.Gt (local k at) (len (local l at))) [ stmt_at at Break ] [];
+                                 set now (item (local l at) i) ] @ step total (local now at)) []
                             :: set v (local total at) :: b)) ] in
   { before = from.before @ held @ [ set start initial ]; over; quiet = false }
 
@@ -353,6 +390,7 @@ let known = [ "chain"; "pairwise"; "count"; "repeat"; "cycle"; "takewhile"; "acc
 let generator (x : expr) =
   match x.e with
   | Call ((Func f | Generic (f, _)), _, _) when given f && f.fmod = "itertools" && List.mem f.name known -> Some f.name
+  | Call (Builtin { bk = IterOp ("map" | "filter" as op); _ }, [ _; _ ], _) -> Some op
   | Call (Method { mname = "__iter__" | "__reversed__"; mcls; _ }, [ _ ], _) when given_class mcls && mcls.cname = "deque" -> Some "deque"
   | _ -> None
 
@@ -362,6 +400,9 @@ let item_ty (x : expr) = match x.ty with TIter t | TList t -> t | _ -> refuse "i
 let rec loop (v : var) (x : expr) : loop =
   let name = names v and at = x.loc in
   match x.e with
+  | Call (Builtin { bk = IterOp op; _ }, [ g; y ], order) ->
+    in_order order;
+    (if op = "map" then map_ else filter) name g (within v y) (item_ty y) at
   | Call (Method me, [ d ], _) -> deque name me d ~reversed:(me.mname = "__reversed__") at
   | Call (((Func f | Generic (f, _)) as callee), args, order) -> (
     in_order order;
@@ -416,6 +457,21 @@ let reduce (x : expr) callee (f : expr) (xs : expr) (args : expr) order =
     | _ -> refuse "it has more than one initial value" in
   mk (Comp (held @ body, total)) t at
 
+(* -- suppress ---------------------------------------------------------------------- *)
+
+(* with suppress(E, ...): b, each E a class by its name. Its __exit__ does nothing but say whether the exception that
+   leaves [b] is one of these, as an `except` clause of them does, whose block is empty. *)
+let suppress (classes : (expr * bool) list) (b : stmt list) at =
+  let classes = List.map (function
+      | ({ e = TypeRef (TClass c); _ }, false) -> c
+      | _ -> refuse "what it suppresses is not named") classes in
+  match classes with
+  | [] -> b
+  | c :: _ ->
+    let htype = if List.for_all (( == ) c) classes then c else List.fold_left common_base c classes in
+    let handler = { htype; hclasses = classes; hvar = None; hunbind = None; hbody = [ stmt_at at Pass ]; hloc = at } in
+    [ stmt_at at (Try (b, [ handler ], [], [])) ]
+
 let suspends (b : stmt list) =
   List.exists (exists_stmt (fun s -> match s.s with Yield _ | YieldFrom _ | Await _ -> true | _ -> false)) b
 
@@ -441,6 +497,8 @@ let body cx (b : stmt list) =
             if not (equal_ty v.vty (item_ty call)) then refuse "its variable is of another type than the elements";
             let made = loop v call in
             made.before @ made.over v b))
+    | With ({ e = Call (Ctor (c, _), [ { e = Pack classes; _ } ], _); _ } as m, None, _, _, b) when given_class c && c.cname = "suppress" ->
+      candidate cx ~at:m.loc ~what:"with suppress()" ~keep:[ s ] (fun () -> suppress classes b s.sloc)
     | _ -> [ s ] in
   block b
 

@@ -15,11 +15,13 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: typeshed's types on the public signatures; no __class_getitem__ and no
-// __slots__.
+// __slots__; the nodes' records hold each
+// other's, and _find_cycle()'s walk.
 module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module graphlib;
@@ -31,34 +33,21 @@ namespace snk::graphlib {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
-        py::StopIteration, py::ValueError, py::list, py::str, py::tuple_of;
-
-// L26: def __init__(self, node):
-SNK_SMALL void NodeInfo_::init_(Any node)
-{
-    this->node = py::stored<Any>(this, node);
-
-    this->npredecessors = py::stored<Any>(this, py::box(Int(0)));
-
-    this->successors = py::stored<Any>(this, py::box(list<Any>::to_fill()));
-}
-
-}  // namespace snk::graphlib
-
-namespace snk::graphlib {
+        py::Optional, py::ValueError, py::list, py::none, py::str, py::tuple_of;
+using py::operator*;
 
 TopologicalSorter_static_order::TopologicalSorter_static_order(TopologicalSorter* self) : self(self)
 {
 }
 
-// L265: for: the body, to its next yield (false when it ends)
+// L296: for: the body, to its next yield (false when it ends)
 bool TopologicalSorter_static_order::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_from_265_12)) {
-            // L265: yield from node_group
-            out = _dyn_from_265_12;
+        while (generator_1->next(_dyn_from_296_12)) {
+            // L296: yield from node_group
+            out = _dyn_from_296_12;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -87,7 +76,7 @@ bool TopologicalSorter_static_order::snk_h_step(Any& out)
     case 0:
         node_group = py::dyn::unbound();
         self->prepare();  SNK_LEAVE_PASS();
-        // L263: while self.is_active():
+        // L294: while self.is_active():
         //           node_group = self.get_ready()
         //           yield from node_group
         //           self.done(*node_group)
@@ -95,10 +84,10 @@ bool TopologicalSorter_static_order::snk_h_step(Any& out)
             is_active_1 = self->is_active();  SNK_LEAVE_PASS();
             if (!is_active_1)
                 break;
-            // L264: node_group = self.get_ready()
+            // L295: node_group = self.get_ready()
             get_ready_1 = self->get_ready();  SNK_LEAVE_PASS();
             node_group = py::box(get_ready_1);
-            // L265: yield from node_group
+            // L296: yield from node_group
             tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {node_group}));
                     SNK_LEAVE_PASS();
             generator_1 = tmp_1;
@@ -108,7 +97,7 @@ bool TopologicalSorter_static_order::snk_h_step(Any& out)
                 return true;
             }
                     SNK_LEAVE_PASS();
-            // L266: self.done(*node_group)
+            // L297: self.done(*node_group)
             tmp_2 = py::dyn::method_there(site_done_1, py::box(self));  SNK_LEAVE_PASS();
             tmp_3 = py::dyn::positional_of(node_group);  SNK_LEAVE_PASS();
             tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_LEAVE_PASS();
@@ -144,7 +133,31 @@ void TopologicalSorter_static_order::snk_h_release()
     hexc_1 = nullptr;
 }
 
-// L58: def __init__(self, graph: Any = None) -> None:
+}  // namespace snk::graphlib
+
+namespace snk::graphlib {
+
+// L31: def __init__(self, node: Any) -> None:
+void NodeInfo_::init_(Any node)
+{
+    this->node = py::stored<Any>(this, node);
+
+    this->npredecessors = 0;
+
+    this->successors = py::stored<list<Any>>(this, list<Any>::to_fill());
+            SNK_ROOTS_IN(py::ctx(), this);
+
+    this->infos = py::stored<list<NodeInfo_*>>(this, list<NodeInfo_*>());
+
+    this->place = py::stored<Int>(this, graphlib::UNSEEN_);
+    this->taken = 0;
+}
+
+}  // namespace snk::graphlib
+
+namespace snk::graphlib {
+
+// L70: def __init__(self, graph: Any = None) -> None:
 void TopologicalSorter::init_(Any graph)
 {
     SNK_LIB_FRAME(void);
@@ -152,191 +165,202 @@ void TopologicalSorter::init_(Any graph)
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
+    Any own = py::dyn::unbound();
     Any node = py::dyn::unbound();
     Any predecessors = py::dyn::unbound();
-    // L59: self._node2info = {}
-    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(59);
+    // L71: self._node2info = {}
+    Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(71);
     this->_node2info = py::stored<Any>(this, tmp_1);
-            SNK_ROOTS_IN(py::ctx(), this, graph, node, predecessors, (Any) item65_16,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
-    this->_ready_nodes = py::stored<Any>(this, Any());
-    this->_npassedout = py::stored<Any>(this, py::box(Int(0)));
-    this->_nfinished = py::stored<Any>(this, py::box(Int(0)));
+            SNK_ROOTS_IN(py::ctx(), this, graph, own, node, predecessors, tmp_1, (Any) item79_16,
+                    (Any) tmp_2, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
+    this->_infos = py::stored<list<NodeInfo_*>>(this, list<NodeInfo_*>());
+    this->_ready_nodes = py::stored<Optional<list<Any>>>(this, Optional<list<Any>>{py::nothing});
+    this->_npassedout = 0;
+    this->_nfinished = 0;
 
     if (!graph.is_none()) {
-        Any item65_16;  SNK_KEEP(item65_16);
-        // L65: for node, predecessors in graph.items():
-        //          self.add(node, *predecessors)
-        Any tmp_2 = py::dyn::callmethod(site_items_1, graph, {});  SNK_CHECK(65);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(65);
-        while (loop_1.next(item65_16)) {  SNK_KEEP(item65_16);
-            auto held = py::dyn::as_pair(py::dyn::unpacked(item65_16, 2));  SNK_KEEP(held);
-            auto& [_dyn_node_65_12, _dyn_predecessors_65_12] = held;  SNK_CHECK(65);
-            node = _dyn_node_65_12;  SNK_KEEP(node);
-            predecessors = _dyn_predecessors_65_12;  SNK_KEEP(predecessors);
-            // L66: self.add(node, *predecessors)
-            Any tmp_3 = py::dyn::method_there(site_add_1, py::box(this));  SNK_CHECK(66);
-            py::dyn::callmethod_spread(site_add_2, tmp_3, {node, predecessors});  SNK_CHECK(66);
+        own = py::box(py::type_of(this) != &TopologicalSorter::descriptor);  SNK_KEEP(own);
+        Any item79_16;  SNK_KEEP(item79_16);
+        // L79: for node, predecessors in graph.items():
+        //          if own:
+        //              self.add(node, *predecessors)
+        //          else:
+        //              self._add(node, tuple(predecessors))
+        Any tmp_2 = py::dyn::callmethod(site_items_1, graph, {});  SNK_KEEP(tmp_2); SNK_CHECK(79);
+        py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(79);
+        while (loop_1.next(item79_16)) {  SNK_KEEP(item79_16);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item79_16, 2));  SNK_KEEP(held);
+            auto& [_dyn_node_79_12, _dyn_predecessors_79_12] = held;  SNK_CHECK(79);
+            node = _dyn_node_79_12;  SNK_KEEP(node);
+            predecessors = _dyn_predecessors_79_12;  SNK_KEEP(predecessors);
+            // L80: if own:
+            //          self.add(node, *predecessors)
+            //      else:
+            //          self._add(node, tuple(predecessors))
+            bool tmp_3 = py::dyn::truth(own);  SNK_CHECK(80);
+            if (tmp_3) {
+                // L81: self.add(node, *predecessors)
+                Any tmp_4 = py::dyn::method_there(site_add_1, py::box(this));  SNK_CHECK(81);
+                py::dyn::callmethod_spread(site_add_2, tmp_4, {node, predecessors});  SNK_CHECK(81);
+            } else {
+                // L83: self._add(node, tuple(predecessors))
+                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "tuple", {predecessors});  SNK_CHECK(83);
+                tuple_of<Any> tmp_6 = py::dyn::to_tuple(tmp_5);  SNK_CHECK(83);
+                _add(node, tmp_6);  SNK_CHECK(83);
+            }
         }
-                SNK_KEEP(item65_16); SNK_CHECK(65);
+                SNK_KEEP(item79_16); SNK_CHECK(79);
     }
 }
 
-// L68: def _get_nodeinfo(self, node):
-Any TopologicalSorter::_get_nodeinfo(Any node)
+// L85: def _get_nodeinfo(self, node: Any) -> _NodeInfo:
+NodeInfo_* TopologicalSorter::_get_nodeinfo(Any node)
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(NodeInfo_*);
 
     static constinit const py::dyn::Site site_get_1{"get"};
     Any result = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, node, result, (NodeInfo_*) chained70_12);
-    // L69: if (result := self._node2info.get(node)) is None:
+            SNK_ROOTS_IN(py::ctx(), this, node, result, (NodeInfo_*) chained87_12,
+                    (list<NodeInfo_*>) snk_u);
+    // L86: if (result := self._node2info.get(node)) is None:
     //          self._node2info[node] = result = _NodeInfo(node)
+    //          self._infos.append(result)
     result = py::dyn::callmethod(site_get_1, this->_node2info, {node});
-            SNK_KEEP(result); SNK_CHECK(69);
+            SNK_KEEP(result); SNK_CHECK(86);
     if (result.is_none()) {
-        NodeInfo_* chained70_12 = py::init_rooted(py::make<NodeInfo_>(), node);
-                SNK_KEEP(chained70_12);
-        py::dyn::setitem(this->_node2info, node, py::box(chained70_12));  SNK_CHECK(70);
-        result = py::box(chained70_12);  SNK_KEEP(result);
+        NodeInfo_* chained87_12 = py::init_rooted(py::make<NodeInfo_>(), node);
+                SNK_KEEP(chained87_12);
+        py::dyn::setitem(this->_node2info, node, py::box(chained87_12));  SNK_CHECK(87);
+        result = py::box(chained87_12);  SNK_KEEP(result); SNK_DROP(chained87_12);
+        // L88: self._infos.append(result)
+        list<NodeInfo_*> snk_u = this->_infos;  SNK_KEEP(snk_u);
+        NodeInfo_* tmp_1 = py::dyn::to_object<NodeInfo_>(result, false);  SNK_CHECK(88);
+        snk_u.append(tmp_1);  SNK_DROP(snk_u);
     }
-    return result;
+            SNK_DROP(node);
+    // L89: return result
+    NodeInfo_* tmp_2 = py::dyn::to_object<NodeInfo_>(result, false);  SNK_CHECK(89);
+    return tmp_2;
 }
 
-// L73: def add(self, node: Any, *predecessors: Any) -> None:
+// L91: def add(self, node: Any, *predecessors: Any) -> None:
+// Add a new node and its predecessors to the graph.
+//
+// Both the *node* and all elements in *predecessors* must be hashable.
+//
+// If called multiple times with the same node argument, the set of dependencies
+// will be the union of all dependencies passed in.
+//
+// It is possible to add a node with no dependencies (*predecessors* is not provided)
+// as well as provide a dependency twice. If a node that has not been provided before
+// is included among *predecessors* it will be automatically added to the graph with
+// no predecessors of its own.
+//
+// Raises ValueError if called after "prepare".
 void TopologicalSorter::add(Any node, tuple_of<Any> predecessors)
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, node, predecessors);
+
+    if (this->_ready_nodes != none) {
+        // L107: raise ValueError("Nodes cannot be added after a call to prepare()")
+        SNK_RAISE(py::exception_with<ValueError>(
+                py::box(str("Nodes cannot be added after a call to prepare()"))), 107);
+    }
+    _add(node, predecessors);  SNK_CHECK(108);
+}
+
+// L110: def _add(self, node: Any, predecessors: tuple[Any, ...]) -> None:
+void TopologicalSorter::_add(Any node, tuple_of<Any> predecessors)
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const py::dyn::Site site_npredecessors_1{"npredecessors"};
-    static constinit const py::dyn::Site site_npredecessors_2{"npredecessors"};
-    static constinit const py::dyn::Site site_successors_1{"successors"};
-    static constinit const py::dyn::Site site_append_1{"append"};
-    Any nodeinfo = py::dyn::unbound();
     Any pred = py::dyn::unbound();
-    Any pred_info = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, node, predecessors, nodeinfo, pred, pred_info,
-                    (Any) aug_item93_8, (Any) _dyn_pred_96_8);
-    if (!this->_ready_nodes.is_none()) {
-        // L89: raise ValueError("Nodes cannot be added after a call to prepare()")
-        SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Nodes cannot be added after a call to prepare()"))), 89);
-    }
+            SNK_ROOTS_IN(py::ctx(), this, node, predecessors, pred, (NodeInfo_*) nodeinfo,
+                    (Any) _dyn_pred_116_8);
+    NodeInfo_* nodeinfo = _get_nodeinfo(node);  SNK_KEEP(nodeinfo); SNK_CHECK(112);
+    nodeinfo->npredecessors += py::len(predecessors);
 
-    nodeinfo = _get_nodeinfo(node);  SNK_KEEP(nodeinfo); SNK_CHECK(92);
-    Any aug_item93_8 = py::dyn::is_exactly<NodeInfo_>(nodeinfo)
-            ? py::dyn::as_a<NodeInfo_>(nodeinfo)->npredecessors
-            : py::dyn::getattr(site_npredecessors_1, nodeinfo);
-            SNK_KEEP(aug_item93_8); SNK_CHECK(93);
-    aug_item93_8 = py::dyn::iadd(aug_item93_8, py::box(py::len(predecessors)));
-            SNK_KEEP(aug_item93_8); SNK_CHECK(93);
-    static_cast<void>(py::dyn::is_exactly<NodeInfo_>(nodeinfo)
-            ? static_cast<void>(py::dyn::as_a<NodeInfo_>(nodeinfo)->npredecessors =
-            py::stored<Any>(py::dyn::as_a<NodeInfo_>(nodeinfo), aug_item93_8))
-            : py::dyn::setattr(site_npredecessors_2, nodeinfo, aug_item93_8));
-            SNK_DROP(nodeinfo, aug_item93_8); SNK_CHECK(93);
+    for (Any _dyn_pred_116_8 : predecessors) {  SNK_KEEP(_dyn_pred_116_8);
 
-    for (Any _dyn_pred_96_8 : predecessors) {  SNK_KEEP(_dyn_pred_96_8);
-
-        pred = _dyn_pred_96_8;  SNK_KEEP(pred);
-        pred_info = _get_nodeinfo(pred);  SNK_KEEP(pred_info); SNK_CHECK(97);
-        // L98: pred_info.successors.append(node)
-        Any tmp_1 = py::dyn::is_exactly<NodeInfo_>(pred_info)
-                ? py::dyn::as_a<NodeInfo_>(pred_info)->successors
-                : py::dyn::getattr(site_successors_1, pred_info);  SNK_CHECK(98);
-        py::dyn::callmethod(site_append_1, tmp_1, {node});  SNK_CHECK(98);
+        pred = _dyn_pred_116_8;  SNK_KEEP(pred);
+        NodeInfo_* pred_info = _get_nodeinfo(pred);  SNK_CHECK(117);
+        pred_info->successors.append(node);  SNK_CHECK(118);
+        pred_info->infos.append(nodeinfo);
     }
 }
 
-// L100: def prepare(self) -> None:
+// L121: def prepare(self) -> None:
 void TopologicalSorter::prepare()
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const py::dyn::Site site_values_1{"values"};
-    static constinit const py::dyn::Site site_npredecessors_1{"npredecessors"};
-    static constinit const py::dyn::Site site_node_1{"node"};
     Any cycle = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, cycle, (list<Any>) comp, (Any) i, (Any) tmp_2,
-                    (py::dyn::Loop) loop_1, (Any) tmp_3);
-    // L111: if self._npassedout > 0:
-    //           raise ValueError("cannot prepare() after starting sort")
-    bool tmp_1 = py::dyn::gt(this->_npassedout, py::box(Int(0)));  SNK_CHECK(111);
-    if (tmp_1) {
-        // L112: raise ValueError("cannot prepare() after starting sort")
+            SNK_ROOTS_IN(py::ctx(), this, cycle, (py::shadow::ErasedWide) held,
+                    (Optional<list<Any>>) _find_cycle_1);
+    if (this->_npassedout > 0) {
+        // L133: raise ValueError("cannot prepare() after starting sort")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("cannot prepare() after starting sort"))), 112);
+                py::box(str("cannot prepare() after starting sort"))), 133);
     }
 
-    if (this->_ready_nodes.is_none()) {
-        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-        Any i;  SNK_KEEP(i);
-        // L115: [
-        //       i.node for i in self._node2info.values() if i.npredecessors == 0
-        //       ]
-        Any tmp_2 = py::dyn::callmethod(site_values_1, this->_node2info, {});
-                SNK_KEEP(tmp_2); SNK_CHECK(116);
-        py::dyn::Loop loop_1 = py::dyn::loop(
-                py::line_arg(tmp_2));  SNK_KEEP(loop_1); SNK_DROP(tmp_2); SNK_CHECK(116);
-        while (loop_1.next(i)) {  SNK_KEEP(i);
-            // L115: [
-            //       i.node for i in self._node2info.values() if i.npredecessors == 0
-            //       ]
-            Any tmp_3 = py::dyn::is_exactly<NodeInfo_>(i)
-                    ? py::dyn::as_a<NodeInfo_>(i)->npredecessors
-                    : py::dyn::getattr(site_npredecessors_1, i);  SNK_KEEP(tmp_3); SNK_CHECK(116);
-            bool tmp_4 = py::dyn::eq(tmp_3, py::box(Int(0)));  SNK_DROP(tmp_3); SNK_CHECK(116);
-            if (
-                    tmp_4) {
-                // L115: [
-                //       i.node for i in self._node2info.values() if i.npredecessors == 0
-                //       ]
-                Any tmp_5 = py::dyn::is_exactly<NodeInfo_>(i) ? py::dyn::as_a<NodeInfo_>(i)->node
-                        : py::dyn::getattr(site_node_1, i);  SNK_CHECK(116);
-                comp.append(
-                        py::line_arg(tmp_5));  SNK_CHECK(116);
+    if (this->_ready_nodes == none) {
+        list<Any> comp = list<Any>::to_fill();
+        {
+            auto&& held =
+                    this->_infos;  SNK_KEEP(held);
+            for (NodeInfo_* i : held) {
+                if (
+                        i->npredecessors == 0) {
+                    comp.append(
+                            py::line_arg(i->node));  SNK_CHECK(137);
+                }
             }
         }
-                SNK_DROP(loop_1, i); SNK_CHECK(116);
-        this->_ready_nodes = py::stored<Any>(this, py::box(comp));  SNK_DROP(comp);
+        this->_ready_nodes = py::stored<Optional<list<Any>>>(this,
+                Optional<list<Any>>{py::some, comp});
     }
-    cycle = _find_cycle();  SNK_KEEP(cycle); SNK_CHECK(122);
-    // L123: if cycle:
+    // L143: cycle = self._find_cycle()
+    Optional<list<Any>> _find_cycle_1 = _find_cycle();  SNK_KEEP(_find_cycle_1); SNK_CHECK(143);
+    cycle = std::visit([](const auto& v) { return py::box(v); }, _find_cycle_1);
+            SNK_KEEP(cycle); SNK_DROP(_find_cycle_1);
+    // L144: if cycle:
     //           raise CycleError("nodes are in a cycle", cycle)
-    bool tmp_6 = py::dyn::truth(cycle);  SNK_CHECK(123);
-    if (tmp_6) {
-        // L124: raise CycleError("nodes are in a cycle", cycle)
-        SNK_RAISE(py::exception_with<CycleError>(py::box(str("nodes are in a cycle")), cycle), 124);
+    bool tmp_1 = py::dyn::truth(cycle);  SNK_CHECK(144);
+    if (tmp_1) {
+        // L145: raise CycleError("nodes are in a cycle", cycle)
+        SNK_RAISE(py::exception_with<CycleError>(py::box(str("nodes are in a cycle")), cycle), 145);
     }
 }
 
-// L126: def get_ready(self) -> tuple[Any, ...]:
+// L147: def get_ready(self) -> tuple[Any, ...]:
 tuple_of<Any> TopologicalSorter::get_ready()
 {
     SNK_LIB_FRAME(tuple_of<Any>);
 
     static constinit const py::dyn::Site site_npredecessors_1{"npredecessors"};
-    static constinit const py::dyn::Site site_clear_1{"clear"};
     Any result = py::dyn::unbound();
     Any n2i = py::dyn::unbound();
     Any node = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, result, n2i, node, (Any) _dyn_node_142_8,
-                    (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) aug_item148_8, (Int) tmp_2);
-    if (this->_ready_nodes.is_none()) {
-        // L137: raise ValueError("prepare() must be called first")
+            SNK_ROOTS_IN(py::ctx(), this, result, n2i, node, (Any) _dyn_node_163_8,
+                    (py::dyn::Loop) loop_1, (Any) tmp_1, (Int) old_1);
+    if (this->_ready_nodes == none) {
+        // L158: raise ValueError("prepare() must be called first")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("prepare() must be called first"))),
-                137);
+                158);
     }
 
-    result = py::dyn::run(py::dyn::Op(49), "tuple", {this->_ready_nodes});
-            SNK_KEEP(result); SNK_CHECK(140);
+    // L161: result = tuple(self._ready_nodes)
+    SNK_REQUIRE(py::holds_member<0>(this->_ready_nodes,
+            "field '_ready_nodes' of 'TopologicalSorter'", "list", "list|NoneType"), 161);
+    result = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(*this->_ready_nodes)});
+            SNK_KEEP(result); SNK_CHECK(161);
     n2i = this->_node2info;  SNK_KEEP(n2i);
-    Any _dyn_node_142_8;  SNK_KEEP(_dyn_node_142_8);
-    // L142: for node in result:
+    Any _dyn_node_163_8;  SNK_KEEP(_dyn_node_163_8);
+    // L163: for node in result:
     //           n2i[node].npredecessors = _NODE_OUT
-    py::dyn::Loop loop_1 = py::dyn::loop(result);  SNK_KEEP(loop_1); SNK_CHECK(142);
-    while (loop_1.next(_dyn_node_142_8)) {  SNK_KEEP(_dyn_node_142_8);
-        node = _dyn_node_142_8;  SNK_KEEP(node);
+    py::dyn::Loop loop_1 = py::dyn::loop(result);  SNK_KEEP(loop_1); SNK_CHECK(163);
+    while (loop_1.next(_dyn_node_163_8)) {  SNK_KEEP(_dyn_node_163_8);
+        node = _dyn_node_163_8;  SNK_KEEP(node);
         bool quick_1 = false;
         while (!quick_1) {
             std::int64_t n_1 = 0;
@@ -349,40 +373,43 @@ tuple_of<Any> TopologicalSorter::get_ready()
             if (!py::quick_index(n_1, size_1, at_1))
                 break;
             const Any item_1 = py::dyn::quick_part(n2i, at_1);
-            const Any NODE_OUT_1 = graphlib::NODE_OUT_;
+            std::int64_t NODE_OUT_1 = 0;
+            if (!py::quick_int(graphlib::NODE_OUT_, NODE_OUT_1))
+                break;
             if (!py::dyn::is_exactly<NodeInfo_>(item_1))
                 break;
             NodeInfo_* const object_1 = py::dyn::as_a<NodeInfo_>(item_1);
-            py::quick_store<Any>(object_1, object_1->npredecessors, NODE_OUT_1);
+            py::quick_store<Int>(object_1, object_1->npredecessors, Int(NODE_OUT_1));
             quick_1 = true;
             break;
         }
         if (!quick_1) {
-            // L143: n2i[node].npredecessors = _NODE_OUT
-            Any tmp_1 = py::dyn::getitem(n2i, node);  SNK_KEEP(tmp_1); SNK_CHECK(143);
+            // L164: n2i[node].npredecessors = _NODE_OUT
+            Any tmp_1 = py::dyn::getitem(n2i, node);  SNK_KEEP(tmp_1); SNK_CHECK(164);
             static_cast<void>(py::dyn::is_exactly<NodeInfo_>(tmp_1)
                     ? static_cast<void>(py::dyn::as_a<NodeInfo_>(tmp_1)->npredecessors =
-                    py::stored<Any>(py::dyn::as_a<NodeInfo_>(tmp_1), graphlib::NODE_OUT_))
-                    : py::dyn::setattr(site_npredecessors_1, tmp_1, graphlib::NODE_OUT_));
-                    SNK_DROP(tmp_1); SNK_CHECK(143);
+                    py::stored<Int>(py::dyn::as_a<NodeInfo_>(tmp_1), graphlib::NODE_OUT_))
+                    : py::dyn::setattr(site_npredecessors_1, tmp_1, py::box(graphlib::NODE_OUT_)));
+                    SNK_DROP(tmp_1); SNK_CHECK(164);
         }
     }
-            SNK_DROP(_dyn_node_142_8, loop_1, n2i, node); SNK_CHECK(142);
+            SNK_DROP(_dyn_node_163_8, loop_1, n2i, node); SNK_CHECK(163);
 
-    py::dyn::callmethod(site_clear_1, this->_ready_nodes, {});  SNK_CHECK(147);
-    Any aug_item148_8 = this->_npassedout;  SNK_KEEP(aug_item148_8);
-    // L148: self._npassedout += len(result)
-    Int tmp_2 = py::dyn::len(result);  SNK_KEEP(tmp_2); SNK_CHECK(148);
-    aug_item148_8 = py::dyn::iadd(aug_item148_8, py::box(tmp_2));
-            SNK_KEEP(aug_item148_8); SNK_CHECK(148);
-    this->_npassedout = py::stored<Any>(this, aug_item148_8);  SNK_DROP(aug_item148_8);
+    // L168: self._ready_nodes.clear()
+    SNK_REQUIRE(py::holds_member<0>(this->_ready_nodes,
+            "field '_ready_nodes' of 'TopologicalSorter'", "list", "list|NoneType"), 168);
+    (*this->_ready_nodes).clear();  SNK_CHECK(168);
+    // L169: self._npassedout += len(result)
+    Int old_1 = this->_npassedout;  SNK_KEEP(old_1);
+    Int tmp_2 = py::dyn::len(result);  SNK_CHECK(169);
+    this->_npassedout = old_1 + tmp_2;
 
-    // L150: return result
-    tuple_of<Any> tmp_3 = py::dyn::to_tuple(result);  SNK_CHECK(150);
+    // L171: return result
+    tuple_of<Any> tmp_3 = py::dyn::to_tuple(result);  SNK_CHECK(171);
     return tmp_3;
 }
 
-// L152: def is_active(self) -> bool:
+// L173: def is_active(self) -> bool:
 // Return ``True`` if more progress can be made and ``False`` otherwise.
 //
 // Progress can be made if cycles do not block the resolution and either there
@@ -393,76 +420,34 @@ tuple_of<Any> TopologicalSorter::get_ready()
 // Raises ValueError if called without calling "prepare" previously.
 bool TopologicalSorter::is_active()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        const Any _ready_nodes_1 = this->_ready_nodes;
-        if (_ready_nodes_1.is_none()) {
-            break;
-        }
-        const Any _nfinished_1 = this->_nfinished;
-        const Any _npassedout_1 = this->_npassedout;
-        bool is_1 = false;
-        if (!py::dyn::quick_lt(_nfinished_1, _npassedout_1, is_1))
-            break;
-        if (is_1) {
-            return true;
-        }
-        bool is_2 = false;
-        if (!py::dyn::quick_truth(_ready_nodes_1, is_2))
-            break;
-        if (is_2) {
-            return true;
-        }
-        return false;
-    }
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
-    if (this->_ready_nodes.is_none()) {
-        // L163: raise ValueError("prepare() must be called first")
+    SNK_LIB_FRAME(bool);
+
+    if (this->_ready_nodes == none) {
+        // L184: raise ValueError("prepare() must be called first")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("prepare() must be called first"))),
-                163);
+                184);
     }
-    // L164: return self._nfinished < self._npassedout or bool(self._ready_nodes)
-    bool tmp_1 = py::dyn::lt(this->_nfinished, this->_npassedout);  SNK_CHECK(164);
-    bool or_1 = tmp_1;
+    // L185: return self._nfinished < self._npassedout or bool(self._ready_nodes)
+    bool or_1 = this->_nfinished < this->_npassedout;
     if (!or_1) {
-        bool tmp_2 = py::dyn::truth(this->_ready_nodes);  SNK_CHECK(164);
-        or_1 = tmp_2;
+        SNK_REQUIRE(py::holds_member<0>(this->_ready_nodes,
+                "field '_ready_nodes' of 'TopologicalSorter'", "list", "list|NoneType"), 185);
+        or_1 = py::len(*this->_ready_nodes) != 0;
     }
     return or_1;
 }
 
-// L166: def __bool__(self) -> bool:
+// L187: def __bool__(self) -> bool:
 bool TopologicalSorter::snk_u_ZuZubool_Zu()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        const Any _ready_nodes_1 = this->_ready_nodes;
-        if (_ready_nodes_1.is_none()) {
-            break;
-        }
-        const Any _nfinished_1 = this->_nfinished;
-        const Any _npassedout_1 = this->_npassedout;
-        bool is_1 = false;
-        if (!py::dyn::quick_lt(_nfinished_1, _npassedout_1, is_1))
-            break;
-        if (is_1) {
-            return true;
-        }
-        bool is_2 = false;
-        if (!py::dyn::quick_truth(_ready_nodes_1, is_2))
-            break;
-        if (is_2) {
-            return true;
-        }
-        return false;
-    }
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
-    // L167: return self.is_active()
-    bool is_active_1 = is_active();  SNK_CHECK(167);
+    SNK_LIB_FRAME(bool);
+
+    // L188: return self.is_active()
+    bool is_active_1 = is_active();  SNK_CHECK(188);
     return is_active_1;
 }
 
-// L169: def done(self, *nodes: Any) -> None:
+// L190: def done(self, *nodes: Any) -> None:
 void TopologicalSorter::done(tuple_of<Any> nodes)
 {
     SNK_LIB_FRAME(void);
@@ -471,49 +456,50 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
     static constinit const py::dyn::Site site_npredecessors_1{"npredecessors"};
     static constinit const py::dyn::Site site_npredecessors_2{"npredecessors"};
     static constinit const py::dyn::Site site_successors_1{"successors"};
+    static constinit const py::dyn::Site site_infos_1{"infos"};
     static constinit const py::dyn::Site site_npredecessors_3{"npredecessors"};
     static constinit const py::dyn::Site site_npredecessors_4{"npredecessors"};
     static constinit const py::dyn::Site site_npredecessors_5{"npredecessors"};
-    static constinit const py::dyn::Site site_append_1{"append"};
     Any n2i = py::dyn::unbound();
     Any node = py::dyn::unbound();
     Any nodeinfo = py::dyn::unbound();
     Any stat = py::dyn::unbound();
-    Any successor = py::dyn::unbound();
+    Any i = py::dyn::unbound();
     Any successor_info = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, nodes, n2i, node, nodeinfo, stat, successor,
-                    successor_info, (Any) _dyn_node_186_8, (str) tmp_1, (str) tmp_4, (str) tmp_6,
-                    (str) tmp_7, (str) tmp_8, (Any) _dyn_successor_209_12, (py::dyn::Loop) loop_1,
-                    (Any) aug_item211_16, (Any) tmp_10, (Any) aug_item214_12);
+            SNK_ROOTS_IN(py::ctx(), this, nodes, n2i, node, nodeinfo, stat, i, successor_info,
+                    (Any) _dyn_node_209_8, (str) tmp_1, (str) tmp_4, (str) tmp_6, (str) tmp_7,
+                    (str) tmp_8, (Any) tmp_9, (list<Any>) successors, (Any) tmp_10,
+                    (list<NodeInfo_*>) infos, (NodeInfo_*) _dyn_successor_info_235_12,
+                    (Any) aug_item236_16, (Any) tmp_11, (list<Any>) snk_u, (Int) value_1);
 
-    if (this->_ready_nodes.is_none()) {
-        // L182: raise ValueError("prepare() must be called first")
+    if (this->_ready_nodes == none) {
+        // L203: raise ValueError("prepare() must be called first")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("prepare() must be called first"))),
-                182);
+                203);
     }
 
     n2i = this->_node2info;  SNK_KEEP(n2i);
 
-    for (Any _dyn_node_186_8 : nodes) {  SNK_KEEP(_dyn_node_186_8);
+    for (Any _dyn_node_209_8 : nodes) {  SNK_KEEP(_dyn_node_209_8);
 
-        node = _dyn_node_186_8;  SNK_KEEP(node);
+        node = _dyn_node_209_8;  SNK_KEEP(node);
 
-        // L189: if (nodeinfo := n2i.get(node)) is None:
+        // L212: if (nodeinfo := n2i.get(node)) is None:
         //           raise ValueError(f"node {node!r} was not added using add()")
         nodeinfo = py::dyn::callmethod(site_get_1, n2i, {node});
-                SNK_KEEP(nodeinfo); SNK_CHECK(189);
+                SNK_KEEP(nodeinfo); SNK_CHECK(212);
 
         if (nodeinfo.is_none()) {
-            // L190: raise ValueError(f"node {node!r} was not added using add()")
-            str tmp_1 = py::dyn::as_str(py::dyn::repr_text(node));  SNK_KEEP(tmp_1); SNK_CHECK(190);
+            // L213: raise ValueError(f"node {node!r} was not added using add()")
+            str tmp_1 = py::dyn::as_str(py::dyn::repr_text(node));  SNK_KEEP(tmp_1); SNK_CHECK(213);
             SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(py::format("node ", tmp_1, " was not added using add()"))), 190);
+                    py::box(py::format("node ", tmp_1, " was not added using add()"))), 213);
         }
 
         stat = py::dyn::is_exactly<NodeInfo_>(nodeinfo)
-                ? py::dyn::as_a<NodeInfo_>(nodeinfo)->npredecessors
-                : py::dyn::getattr(site_npredecessors_1, nodeinfo);  SNK_KEEP(stat); SNK_CHECK(193);
-        // L194: if stat != _NODE_OUT:
+                ? py::box(py::dyn::as_a<NodeInfo_>(nodeinfo)->npredecessors)
+                : py::dyn::getattr(site_npredecessors_1, nodeinfo);  SNK_KEEP(stat); SNK_CHECK(216);
+        // L217: if stat != _NODE_OUT:
         //           if stat >= 0:
         //               raise ValueError(
         //                   f"node {node!r} was not passed out (still not ready)"
@@ -522,9 +508,9 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
         //               raise ValueError(f"node {node!r} was already marked done")
         //           else:
         //               assert False, f"node {node!r}: unknown status {stat}"
-        bool tmp_2 = py::dyn::ne(stat, graphlib::NODE_OUT_);  SNK_CHECK(194);
+        bool tmp_2 = py::dyn::ne(stat, py::box(graphlib::NODE_OUT_));  SNK_CHECK(217);
         if (tmp_2) {
-            // L195: if stat >= 0:
+            // L218: if stat >= 0:
             //           raise ValueError(
             //               f"node {node!r} was not passed out (still not ready)"
             //           )
@@ -532,252 +518,315 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
             //           raise ValueError(f"node {node!r} was already marked done")
             //       else:
             //           assert False, f"node {node!r}: unknown status {stat}"
-            bool tmp_3 = py::dyn::ge(stat, py::box(Int(0)));  SNK_CHECK(195);
+            bool tmp_3 = py::dyn::ge(stat, py::box(Int(0)));  SNK_CHECK(218);
             if (tmp_3) {
-                // L196: raise ValueError(
+                // L219: raise ValueError(
                 //           f"node {node!r} was not passed out (still not ready)"
                 //       )
                 str tmp_4 = py::dyn::as_str(py::dyn::repr_text(node));
-                        SNK_KEEP(tmp_4); SNK_CHECK(197);
+                        SNK_KEEP(tmp_4); SNK_CHECK(220);
                 SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("node ",
-                        py::line_arg(tmp_4), " was not passed out (still not ready)"))), 196);
+                        py::line_arg(tmp_4), " was not passed out (still not ready)"))), 219);
             } else {
-                // L199: elif stat == _NODE_DONE:
+                // L222: elif stat == _NODE_DONE:
                 //           raise ValueError(f"node {node!r} was already marked done")
                 //       else:
                 //           assert False, f"node {node!r}: unknown status {stat}"
-                bool tmp_5 = py::dyn::eq(stat, graphlib::NODE_DONE_);  SNK_CHECK(199);
+                bool tmp_5 = py::dyn::eq(stat, py::box(graphlib::NODE_DONE_));  SNK_CHECK(222);
                 if (tmp_5) {
-                    // L200: raise ValueError(f"node {node!r} was already marked done")
+                    // L223: raise ValueError(f"node {node!r} was already marked done")
                     str tmp_6 = py::dyn::as_str(py::dyn::repr_text(node));
-                            SNK_KEEP(tmp_6); SNK_CHECK(200);
+                            SNK_KEEP(tmp_6); SNK_CHECK(223);
                     SNK_RAISE(py::exception_with<ValueError>(
-                            py::box(py::format("node ", tmp_6, " was already marked done"))), 200);
+                            py::box(py::format("node ", tmp_6, " was already marked done"))), 223);
                 } else {
-                    // L202: assert False, f"node {node!r}: unknown status {stat}"
+                    // L225: assert False, f"node {node!r}: unknown status {stat}"
                     str tmp_7 = py::dyn::as_str(py::dyn::repr_text(node));
-                            SNK_KEEP(tmp_7); SNK_CHECK(202);
+                            SNK_KEEP(tmp_7); SNK_CHECK(225);
                     str tmp_8 = py::dyn::as_str(py::dyn::plain_text(stat));
-                            SNK_KEEP(tmp_8); SNK_CHECK(202);
+                            SNK_KEEP(tmp_8); SNK_CHECK(225);
                     py::raise_assertion(
                             str(py::format("node ", tmp_7, ": unknown status ", tmp_8)));
-                            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(202);
+                            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(225);
                 }
             }
         }
 
         static_cast<void>(py::dyn::is_exactly<NodeInfo_>(nodeinfo)
                 ? static_cast<void>(py::dyn::as_a<NodeInfo_>(nodeinfo)->npredecessors =
-                py::stored<Any>(py::dyn::as_a<NodeInfo_>(nodeinfo), graphlib::NODE_DONE_))
-                : py::dyn::setattr(site_npredecessors_2, nodeinfo, graphlib::NODE_DONE_));
-                SNK_CHECK(205);
-        Any _dyn_successor_209_12;  SNK_KEEP(_dyn_successor_209_12);
-
-        // L209: for successor in nodeinfo.successors:
-        //           successor_info = n2i[successor]
-        //           successor_info.npredecessors -= 1
-        //           if successor_info.npredecessors == 0:
-        //               self._ready_nodes.append(successor)
+                py::stored<Int>(py::dyn::as_a<NodeInfo_>(nodeinfo), graphlib::NODE_DONE_))
+                : py::dyn::setattr(site_npredecessors_2, nodeinfo, py::box(graphlib::NODE_DONE_)));
+                SNK_CHECK(228);
+        // L229: successors: list[Any] = nodeinfo.successors
         Any tmp_9 = py::dyn::is_exactly<NodeInfo_>(nodeinfo)
-                ? py::dyn::as_a<NodeInfo_>(nodeinfo)->successors
-                : py::dyn::getattr(site_successors_1, nodeinfo);  SNK_CHECK(209);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(209);
-        while (loop_1.next(_dyn_successor_209_12)) {  SNK_KEEP(_dyn_successor_209_12);
+                ? py::box(py::dyn::as_a<NodeInfo_>(nodeinfo)->successors)
+                : py::dyn::getattr(site_successors_1, nodeinfo);  SNK_KEEP(tmp_9); SNK_CHECK(229);
+        list<Any> successors = py::dyn::to_list(tmp_9);  SNK_KEEP(successors); SNK_CHECK(229);
+        // L230: infos: list[_NodeInfo] = nodeinfo.infos
+        Any tmp_10 = py::dyn::getattr(site_infos_1, nodeinfo);  SNK_KEEP(tmp_10); SNK_CHECK(230);
+        list<NodeInfo_*> infos = py::dyn::given<py::dyn::Given::Keep>(tmp_10,
+                [](const Any& v) -> list<NodeInfo_*> {
+                 return py::dyn::to_list_by<NodeInfo_*>(v, "list[_NodeInfo]",
+                [](const Any& x) -> NodeInfo_* { return py::dyn::to_object<NodeInfo_>(x, false); });
+                });  SNK_KEEP(infos); SNK_CHECK(230);
 
-            successor = _dyn_successor_209_12;  SNK_KEEP(successor);
-            successor_info = py::dyn::getitem(n2i, successor);
-                    SNK_KEEP(successor_info); SNK_CHECK(210);
-            Any aug_item211_16 = py::dyn::is_exactly<NodeInfo_>(successor_info)
-                    ? py::dyn::as_a<NodeInfo_>(successor_info)->npredecessors
+        i = py::box(Int(0));  SNK_KEEP(i);
+        for (NodeInfo_* _dyn_successor_info_235_12 : infos) {  SNK_KEEP(_dyn_successor_info_235_12);
+            successor_info = py::box(_dyn_successor_info_235_12);  SNK_KEEP(successor_info);
+            Any aug_item236_16 = py::dyn::is_exactly<NodeInfo_>(successor_info)
+                    ? py::box(py::dyn::as_a<NodeInfo_>(successor_info)->npredecessors)
                     : py::dyn::getattr(site_npredecessors_3, successor_info);
-                    SNK_KEEP(aug_item211_16); SNK_CHECK(211);
-            aug_item211_16 = py::dyn::isub(aug_item211_16, py::box(Int(1)));
-                    SNK_KEEP(aug_item211_16); SNK_CHECK(211);
-            static_cast<void>(py::dyn::is_exactly<NodeInfo_>(successor_info)
-                    ? static_cast<void>(py::dyn::as_a<NodeInfo_>(successor_info)->npredecessors =
-                    py::stored<Any>(py::dyn::as_a<NodeInfo_>(successor_info), aug_item211_16))
-                    : py::dyn::setattr(site_npredecessors_4, successor_info, aug_item211_16));
-                    SNK_DROP(aug_item211_16); SNK_CHECK(211);
-            // L212: if successor_info.npredecessors == 0:
-            //           self._ready_nodes.append(successor)
-            Any tmp_10 = py::dyn::is_exactly<NodeInfo_>(successor_info)
-                    ? py::dyn::as_a<NodeInfo_>(successor_info)->npredecessors
+                    SNK_KEEP(aug_item236_16); SNK_CHECK(236);
+            aug_item236_16 = py::dyn::isub(aug_item236_16, py::box(Int(1)));
+                    SNK_KEEP(aug_item236_16); SNK_CHECK(236);
+            py::dyn::setattr(site_npredecessors_4, successor_info, aug_item236_16);  SNK_CHECK(236);
+            // L237: if successor_info.npredecessors == 0:
+            //           self._ready_nodes.append(successors[i])
+            Any tmp_11 = py::dyn::is_exactly<NodeInfo_>(successor_info)
+                    ? py::box(py::dyn::as_a<NodeInfo_>(successor_info)->npredecessors)
                     : py::dyn::getattr(site_npredecessors_5, successor_info);
-                    SNK_KEEP(tmp_10); SNK_CHECK(212);
-            bool tmp_11 = py::dyn::eq(tmp_10, py::box(Int(0)));  SNK_DROP(tmp_10); SNK_CHECK(212);
-            if (tmp_11) {
-                py::dyn::callmethod(site_append_1, this->_ready_nodes, {successor});
-                        SNK_CHECK(213);
+                    SNK_KEEP(tmp_11); SNK_CHECK(237);
+            bool tmp_12 = py::dyn::eq(tmp_11, py::box(Int(0)));  SNK_CHECK(237);
+            if (tmp_12) {
+                // L238: self._ready_nodes.append(successors[i])
+                SNK_REQUIRE(py::holds_member<0>(this->_ready_nodes,
+                        "field '_ready_nodes' of 'TopologicalSorter'", "list", "list|NoneType"),
+                        238);
+                list<Any> snk_u = *this->_ready_nodes;  SNK_KEEP(snk_u);
+                Int value_1;  SNK_KEEP(value_1);
+                if (py::any_is_int(i)) {
+                    Int tmp_13 = py::dyn::to_int(i);  SNK_CHECK(238);
+                    value_1 = tmp_13;  SNK_KEEP(value_1);
+                } else {
+                    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "seq_index",
+                            {i, py::box(str("list"))});  SNK_CHECK(238);
+                    Int tmp_15 = py::dyn::to_int(tmp_14);  SNK_CHECK(238);
+                    value_1 = tmp_15;  SNK_KEEP(value_1);
+                }
+                Any item_1{};
+                SNK_REQUIRE(successors.item(value_1, item_1), 238);
+                snk_u.append(item_1);  SNK_DROP(snk_u); SNK_CHECK(238);
             }
+                    SNK_DROP(aug_item236_16, tmp_11);
+            i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(239);
         }
-                SNK_DROP(_dyn_successor_209_12, loop_1); SNK_CHECK(209);
-        Any aug_item214_12 = this->_nfinished;  SNK_KEEP(aug_item214_12);
-        aug_item214_12 = py::dyn::iadd(aug_item214_12, py::box(Int(1)));
-                SNK_KEEP(aug_item214_12); SNK_CHECK(214);
-        this->_nfinished = py::stored<Any>(this, aug_item214_12);  SNK_DROP(aug_item214_12);
+                SNK_DROP(infos, successors, tmp_10, tmp_9);
+        this->_nfinished += 1;
     }
 }
 
-// L216: def _find_cycle(self):
-Any TopologicalSorter::_find_cycle()
+// L242: def _find_cycle(self) -> list[Any] | None:
+Optional<list<Any>> TopologicalSorter::_find_cycle()
 {
-    SNK_LIB_FRAME(Any);
+    SNK_LIB_FRAME(Optional<list<Any>>);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_place_1{"place"};
+    static constinit const py::dyn::Site site_place_2{"place"};
+    static constinit const py::dyn::Site site_node_1{"node"};
+    static constinit const py::dyn::Site site_place_3{"place"};
+    static constinit const py::dyn::Site site_place_4{"place"};
+    static constinit const py::dyn::Site site_taken_1{"taken"};
+    static constinit const py::dyn::Site site_place_5{"place"};
+    static constinit const py::dyn::Site site_place_6{"place"};
+    static constinit const py::dyn::Site site_taken_2{"taken"};
     static constinit const py::dyn::Site site_successors_1{"successors"};
-    static constinit const py::dyn::Site site_next_1{"__next__"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    static constinit const py::dyn::Site site_append_3{"append"};
-    static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_pop_2{"pop"};
-    Any n2i = py::dyn::unbound();
-    Any stack = py::dyn::unbound();
-    Any itstack = py::dyn::unbound();
-    Any seen = py::dyn::unbound();
-    Any node2stacki = py::dyn::unbound();
+    static constinit const py::dyn::Site site_successors_2{"successors"};
+    static constinit const py::dyn::Site site_taken_3{"taken"};
+    static constinit const py::dyn::Site site_taken_4{"taken"};
+    static constinit const py::dyn::Site site_taken_5{"taken"};
+    static constinit const py::dyn::Site site_infos_1{"infos"};
+    static constinit const py::dyn::Site site_taken_6{"taken"};
+    static constinit const py::dyn::Site site_place_7{"place"};
+    Any info = py::dyn::unbound();
+    Any first = py::dyn::unbound();
     Any node = py::dyn::unbound();
-    n2i = this->_node2info;
-            SNK_ROOTS_IN(py::ctx(), this, n2i, stack, itstack, seen, node2stacki, node,
-                    (Any) _dyn_node_223_8, (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_7, (Any) tmp_8, (Int) tmp_12);
-    stack = py::box(list<Any>::to_fill());  SNK_KEEP(stack);
-    itstack = py::box(list<Any>::to_fill());  SNK_KEEP(itstack);
-    seen = py::dyn::empty_set();  SNK_KEEP(seen); SNK_CHECK(220);
-    node2stacki = py::dyn::empty_dict();  SNK_KEEP(node2stacki); SNK_CHECK(221);
-    Any _dyn_node_223_8;  SNK_KEEP(_dyn_node_223_8);
-
-    // L223: for node in n2i:
-    //           if node in seen:
-    //               continue
-    //
-    //           while True:
-    //               if node in seen:
-    //                   # If we have seen already the node and is in the
-    //                   # current stack we have found a cycle.
-    //                   if node in node2stacki:
-    //                       return stack[node2stacki[node] :] + [node]
-    //                   # else go on to get next successor
-    //               else:
-    //                   seen.add(node)
-    //                   itstack.append(iter(n2i[node].successors).__next__)
-    //                   node2stacki[node] = len(stack)
-    //                   stack.append(node)
-    //
-    //               # Backtrack to the topmost stack entry with
-    //               # at least another successor.
-    //               while stack:
-    //                   try:
-    //                       node = itstack[-1]()
-    //                       break
-    //                   except StopIteration:
-    //                       del node2stacki[stack.pop()]
-    //                       itstack.pop()
-    //               else:
-    //                   break
-    py::dyn::Loop loop_1 = py::dyn::loop(n2i);  SNK_KEEP(loop_1); SNK_CHECK(223);
-    while (loop_1.next(_dyn_node_223_8)) {  SNK_KEEP(_dyn_node_223_8);
-
-        node = _dyn_node_223_8;  SNK_KEEP(node);
-        // L224: if node in seen:
+    list<NodeInfo_*> stack;
+    list<Any> reached = list<Any>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, info, first, node, stack, reached,
+                    (NodeInfo_*) _dyn_info_250_8, (NodeInfo_*) _dyn_first_252_8, (Any) tmp_1,
+                    (Any) tmp_3, (Any) tmp_6, (Any) part_from, (Int) value_1,
+                    (list<Any>) part_from_result, (Any) tmp_11, (Int) tmp_13, (Any) tmp_15,
+                    (Any) aug_item274_24, (Any) value_2, (Any) tmp_17, (Any) tmp_18);
+    for (NodeInfo_* _dyn_info_250_8 : this->_infos) {  SNK_KEEP(_dyn_info_250_8);
+        info = py::box(_dyn_info_250_8);  SNK_KEEP(info);
+        static_cast<void>(py::dyn::is_exactly<NodeInfo_>(info)
+                ? static_cast<void>(py::dyn::as_a<NodeInfo_>(info)->place =
+                py::stored<Int>(py::dyn::as_a<NodeInfo_>(info), graphlib::UNSEEN_))
+                : py::dyn::setattr(site_place_1, info, py::box(graphlib::UNSEEN_)));
+                SNK_CHECK(251);
+    }
+    for (NodeInfo_* _dyn_first_252_8 : this->_infos) {  SNK_KEEP(_dyn_first_252_8);
+        first = py::box(_dyn_first_252_8);  SNK_KEEP(first);
+        // L253: if first.place != _UNSEEN:
         //           continue
-        bool tmp_1 = py::dyn::is_in(node, seen);  SNK_CHECK(224);
-        if (tmp_1) {
+        Any tmp_1 = py::dyn::is_exactly<NodeInfo_>(first)
+                ? py::box(py::dyn::as_a<NodeInfo_>(first)->place)
+                : py::dyn::getattr(site_place_2, first);  SNK_KEEP(tmp_1); SNK_CHECK(253);
+        bool tmp_2 = py::dyn::ne(tmp_1, py::box(graphlib::UNSEEN_));  SNK_CHECK(253);
+        if (tmp_2) {
             continue;
         }
 
+        info = first;  SNK_KEEP(info);
+        node = py::dyn::is_exactly<NodeInfo_>(first) ? py::dyn::as_a<NodeInfo_>(first)->node
+                : py::dyn::getattr(site_node_1, first);  SNK_KEEP(node); SNK_CHECK(257);
         while (true) {
-            // L228: if node in seen:
-            //           # If we have seen already the node and is in the
-            //           # current stack we have found a cycle.
-            //           if node in node2stacki:
-            //               return stack[node2stacki[node] :] + [node]
-            //           # else go on to get next successor
-            //       else:
-            //           seen.add(node)
-            //           itstack.append(iter(n2i[node].successors).__next__)
-            //           node2stacki[node] = len(stack)
-            //           stack.append(node)
-            bool tmp_2 = py::dyn::is_in(node, seen);  SNK_CHECK(228);
-            if (tmp_2) {
-                // L231: if node in node2stacki:
-                //           return stack[node2stacki[node] :] + [node]
-                bool tmp_3 = py::dyn::is_in(node, node2stacki);  SNK_CHECK(231);
-                if (tmp_3) {
-                    // L232: return stack[node2stacki[node] :] + [node]
-                    Any tmp_4 = py::dyn::getitem(node2stacki, node);
-                            SNK_KEEP(tmp_4); SNK_CHECK(232);
-                    Any tmp_5 = py::dyn::getslice(stack, tmp_4, Any(), Any());
-                            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(232);
-                    Any tmp_6 = py::dyn::add(tmp_5, py::box(list<Any>{node}));
-                            SNK_DROP(tmp_5); SNK_CHECK(232);
-                    return tmp_6;
-                }
+            // L259: if info.place == _UNSEEN:
+            //           info.place = len(stack)
+            //           info.taken = 0
+            //           stack.append(info)
+            //           reached.append(node)
+            //       elif info.place != _LEFT:
+            //           # It is in the current stack: a cycle.
+            //           return reached[info.place :] + [node]
+            Any tmp_3 = py::dyn::is_exactly<NodeInfo_>(info)
+                    ? py::box(py::dyn::as_a<NodeInfo_>(info)->place)
+                    : py::dyn::getattr(site_place_3, info);  SNK_KEEP(tmp_3); SNK_CHECK(259);
+            bool tmp_4 = py::dyn::eq(tmp_3, py::box(graphlib::UNSEEN_));  SNK_CHECK(259);
+            if (tmp_4) {
+                static_cast<void>(py::dyn::is_exactly<NodeInfo_>(info)
+                        ? static_cast<void>(py::dyn::as_a<NodeInfo_>(info)->place =
+                        py::stored<Int>(py::dyn::as_a<NodeInfo_>(info), py::len(stack)))
+                        : py::dyn::setattr(site_place_4, info, py::box(py::len(stack))));
+                        SNK_CHECK(260);
+                static_cast<void>(py::dyn::is_exactly<NodeInfo_>(info)
+                        ? static_cast<void>(py::dyn::as_a<NodeInfo_>(info)->taken =
+                        py::stored<Int>(py::dyn::as_a<NodeInfo_>(info), Int(0)))
+                        : py::dyn::setattr(site_taken_1, info, py::box(Int(0))));  SNK_CHECK(261);
+                // L262: stack.append(info)
+                NodeInfo_* tmp_5 = py::dyn::to_object<NodeInfo_>(info, false);  SNK_CHECK(262);
+                stack.append(tmp_5);
+                reached.append(node);  SNK_CHECK(263);
             } else {
-                py::dyn::callmethod(site_add_1, seen, {node});  SNK_CHECK(235);
-                // L236: itstack.append(iter(n2i[node].successors).__next__)
-                Any tmp_7 = py::dyn::method_there(site_append_1, itstack);
-                        SNK_KEEP(tmp_7); SNK_CHECK(236);
-                Any tmp_8 = py::dyn::getitem(n2i, node);  SNK_KEEP(tmp_8); SNK_CHECK(236);
-                Any tmp_9 = py::dyn::is_exactly<NodeInfo_>(tmp_8)
-                        ? py::dyn::as_a<NodeInfo_>(tmp_8)->successors
-                        : py::dyn::getattr(site_successors_1, tmp_8);
-                        SNK_DROP(tmp_8); SNK_CHECK(236);
-                Any tmp_10 = py::dyn::iterator_of(tmp_9);  SNK_CHECK(236);
-                Any tmp_11 = py::dyn::getattr(site_next_1, tmp_10);  SNK_CHECK(236);
-                py::dyn::callmethod(site_append_2, tmp_7, {tmp_11});
-                        SNK_DROP(tmp_7); SNK_CHECK(236);
-                // L237: node2stacki[node] = len(stack)
-                Int tmp_12 = py::dyn::len(stack);  SNK_KEEP(tmp_12); SNK_CHECK(237);
-                py::dyn::setitem(node2stacki, node, py::box(tmp_12));  SNK_CHECK(237);
-                py::dyn::callmethod(site_append_3, stack, {node});  SNK_CHECK(238);
+                // L264: elif info.place != _LEFT:
+                //           # It is in the current stack: a cycle.
+                //           return reached[info.place :] + [node]
+                Any tmp_6 = py::dyn::is_exactly<NodeInfo_>(info)
+                        ? py::box(py::dyn::as_a<NodeInfo_>(info)->place)
+                        : py::dyn::getattr(site_place_5, info);  SNK_KEEP(tmp_6); SNK_CHECK(264);
+                bool tmp_7 = py::dyn::ne(tmp_6, py::box(graphlib::LEFT_));  SNK_CHECK(264);
+                if (tmp_7) {
+                    // L266: return reached[info.place :] + [node]
+                    Any part_from = py::dyn::is_exactly<NodeInfo_>(info)
+                            ? py::box(py::dyn::as_a<NodeInfo_>(info)->place)
+                            : py::dyn::getattr(site_place_6, info);
+                            SNK_KEEP(part_from); SNK_CHECK(266);
+                    Int value_1;  SNK_KEEP(value_1);
+                    if (py::any_is_int(part_from)) {
+                        Int tmp_8 = py::dyn::to_int(part_from);  SNK_CHECK(266);
+                        value_1 = tmp_8;  SNK_KEEP(value_1);
+                    } else {
+                        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "slice_bound",
+                                {part_from, py::box(Int(0))});  SNK_CHECK(266);
+                        Int tmp_10 = py::dyn::to_int(tmp_9);  SNK_CHECK(266);
+                        value_1 = tmp_10;  SNK_KEEP(value_1);
+                    }
+                            SNK_DROP(part_from);
+                    list<Any> part_from_result =
+                            reached.slice(value_1,
+                            py::int_constant<std::int64_t{9223372036854775807}>());
+                            SNK_KEEP(part_from_result);
+                    return Optional<list<Any>>{py::some, part_from_result + list<Any>{node}};
+                }
+                        SNK_DROP(tmp_6);
+            }
+                    SNK_DROP(tmp_3);
+
+            bool broke270_16 = false;
+
+            while (py::len(stack) != 0) {
+                info = py::box(stack[-1]);  SNK_KEEP(info);
+                // L272: if info.taken < len(info.successors):
+                //           node = info.successors[info.taken]
+                //           info.taken += 1
+                //           info = info.infos[info.taken - 1]
+                //           break
+                Any tmp_11 = py::dyn::is_exactly<NodeInfo_>(info)
+                        ? py::box(py::dyn::as_a<NodeInfo_>(info)->taken)
+                        : py::dyn::getattr(site_taken_2, info);  SNK_KEEP(tmp_11); SNK_CHECK(272);
+                Any tmp_12 = py::dyn::is_exactly<NodeInfo_>(info)
+                        ? py::box(py::dyn::as_a<NodeInfo_>(info)->successors)
+                        : py::dyn::getattr(site_successors_1, info);  SNK_CHECK(272);
+                Int tmp_13 = py::dyn::len(tmp_12);  SNK_KEEP(tmp_13); SNK_CHECK(272);
+                bool tmp_14 = py::dyn::lt(tmp_11, py::box(tmp_13));
+                        SNK_DROP(tmp_11); SNK_CHECK(272);
+                if (tmp_14) {
+                    // L273: node = info.successors[info.taken]
+                    Any tmp_15 = py::dyn::is_exactly<NodeInfo_>(info)
+                            ? py::box(py::dyn::as_a<NodeInfo_>(info)->successors)
+                            : py::dyn::getattr(site_successors_2, info);
+                            SNK_KEEP(tmp_15); SNK_CHECK(273);
+                    Any tmp_16 = py::dyn::is_exactly<NodeInfo_>(info)
+                            ? py::box(py::dyn::as_a<NodeInfo_>(info)->taken)
+                            : py::dyn::getattr(site_taken_3, info);  SNK_CHECK(273);
+                    node = py::dyn::getitem(tmp_15, tmp_16);
+                            SNK_KEEP(node); SNK_DROP(tmp_15); SNK_CHECK(273);
+                    Any aug_item274_24 = py::dyn::is_exactly<NodeInfo_>(info)
+                            ? py::box(py::dyn::as_a<NodeInfo_>(info)->taken)
+                            : py::dyn::getattr(site_taken_4, info);
+                            SNK_KEEP(aug_item274_24); SNK_CHECK(274);
+                    aug_item274_24 = py::dyn::iadd(aug_item274_24, py::box(Int(1)));
+                            SNK_KEEP(aug_item274_24); SNK_CHECK(274);
+                    py::dyn::setattr(site_taken_5, info, aug_item274_24);
+                            SNK_DROP(aug_item274_24); SNK_CHECK(274);
+                    Any value_2;  SNK_KEEP(value_2);
+                    bool quick_1 = false;
+                    while (!quick_1) {
+                        if (!py::dyn::is_exactly<NodeInfo_>(info))
+                            break;
+                        NodeInfo_* const object_1 = py::dyn::as_a<NodeInfo_>(info);
+                        const list<NodeInfo_*> infos_1 = object_1->infos;
+                        std::int64_t taken_1 = 0;
+                        if (!py::quick_int(object_1->taken, taken_1))
+                            break;
+                        std::int64_t n_1 = 0;
+                        if (!py::quick_sub(taken_1, 1, n_1))
+                            break;
+                        std::int64_t at_1 = 0;
+                        if (!py::quick_index(n_1, py::dyn::quick_size(infos_1), at_1))
+                            break;
+                        NodeInfo_* const item_1 = py::dyn::quick_item(infos_1, at_1);
+                        value_2 = py::box(item_1);
+                        quick_1 = true;
+                        break;
+                    }
+                            SNK_KEEP(value_2);
+                    if (!quick_1) {
+                        Any tmp_17 = py::dyn::getattr(site_infos_1, info);
+                                SNK_KEEP(tmp_17); SNK_CHECK(275);
+                        Any tmp_18 = py::dyn::is_exactly<NodeInfo_>(info)
+                                ? py::box(py::dyn::as_a<NodeInfo_>(info)->taken)
+                                : py::dyn::getattr(site_taken_6, info);
+                                SNK_KEEP(tmp_18); SNK_CHECK(275);
+                        Any tmp_19 = py::dyn::sub(tmp_18, py::box(Int(1)));
+                                SNK_DROP(tmp_18); SNK_CHECK(275);
+                        Any tmp_20 = py::dyn::getitem(tmp_17, tmp_19);
+                                SNK_DROP(tmp_17); SNK_CHECK(275);
+                        value_2 = tmp_20;  SNK_KEEP(value_2); SNK_CHECK(275);
+                    }
+                    info = value_2;  SNK_KEEP(info); SNK_DROP(value_2);
+                    broke270_16 = true;
+                    break;
+                }
+                static_cast<void>(py::dyn::is_exactly<NodeInfo_>(info)
+                        ? static_cast<void>(py::dyn::as_a<NodeInfo_>(info)->place =
+                        py::stored<Int>(py::dyn::as_a<NodeInfo_>(info), graphlib::LEFT_))
+                        : py::dyn::setattr(site_place_7, info, py::box(graphlib::LEFT_)));
+                        SNK_CHECK(277);
+                stack.pop();  SNK_CHECK(278);
+                reached.pop();  SNK_CHECK(279);
             }
 
-            bool broke242_16 = false;
-
-            // L242: while stack:
-            //           try:
-            //               node = itstack[-1]()
-            //               break
-            //           except StopIteration:
-            //               del node2stacki[stack.pop()]
-            //               itstack.pop()
-            //       else:
-            //           break
-            while (true) {
-                bool tmp_13 = py::dyn::truth(stack);  SNK_CHECK(242);
-                if (!tmp_13)
-                    break;
-                bool breaking = false;
-                SNK_TRY {
-                    // L244: node = itstack[-1]()
-                    Any tmp_14 = py::dyn::getitem(itstack, py::box(Int(-1)));  SNK_CHECK(244);
-                    Any tmp_15 = py::dyn::call(tmp_14, {});  SNK_CHECK(244);
-                    node = tmp_15;  SNK_KEEP(node);
-                    broke242_16 = true;
-                    breaking = true;
-                } SNK_EXCEPT(StopIteration) {
-                    breaking = false;
-                    // L247: del node2stacki[stack.pop()]
-                    Any tmp_16 = py::dyn::callmethod(site_pop_1, stack, {});  SNK_CHECK(247);
-                    py::dyn::delitem(node2stacki, tmp_16);  SNK_CHECK(247);
-                    py::dyn::callmethod(site_pop_2, itstack, {});  SNK_CHECK(248);
-                } SNK_END_TRY
-                if (breaking)
-                    break;
-            }
-
-            if (!broke242_16) {
+            if (!broke270_16) {
                 break;
             }
         }
+                SNK_DROP(tmp_1);
     }
-            SNK_DROP(_dyn_node_223_8, itstack, loop_1, n2i, node, node2stacki, seen, stack);
-            SNK_CHECK(223);
-    return Any();
+    return Optional<list<Any>>{py::nothing};
 }
 
-// L253: def static_order(self) -> Iterator[Any]:
+// L284: def static_order(self) -> Iterator[Any]:
 Iterator<Any>* TopologicalSorter::static_order()
 {
     return py::make<graphlib::TopologicalSorter_static_order>(this);
@@ -788,11 +837,12 @@ void snk_h_top()
 {
     graphlib::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
     graphlib::snk_h_set_ZuZuall_Zu = false;
-    graphlib::NODE_OUT_ = py::stored_global<Any>(py::dyn::unbound());
-    graphlib::NODE_DONE_ = py::stored_global<Any>(py::dyn::unbound());
 
-    graphlib::NODE_OUT_ = py::stored_global<Any>(py::box(Int(-1)));
-    graphlib::NODE_DONE_ = py::stored_global<Any>(py::box(Int(-2)));
+    graphlib::NODE_OUT_ = py::stored_global<Int>(-1);
+    graphlib::NODE_DONE_ = py::stored_global<Int>(-2);
+
+    graphlib::UNSEEN_ = py::stored_global<Int>(-1);
+    graphlib::LEFT_ = py::stored_global<Int>(-2);
 }
 
 // The module's initialisation (../../stdlib/graphlib.py's top): it runs once, at the first import
@@ -822,6 +872,9 @@ void NodeInfo_::trace_fields(py::Tracer& t) const
     py::trace(t, this->node);
     py::trace(t, this->npredecessors);
     py::trace(t, this->successors);
+    py::trace(t, this->infos);
+    py::trace(t, this->place);
+    py::trace(t, this->taken);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -846,6 +899,7 @@ const py::Descriptor CycleError::descriptor{"graphlib.CycleError", &ValueError::
 void TopologicalSorter::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->_node2info);
+    py::trace(t, this->_infos);
     py::trace(t, this->_ready_nodes);
     py::trace(t, this->_npassedout);
     py::trace(t, this->_nfinished);
@@ -863,7 +917,7 @@ void TopologicalSorter_static_order::trace_fields(py::Tracer& t) const
     Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->node_group);
-    py::trace(t, this->_dyn_from_265_12);
+    py::trace(t, this->_dyn_from_296_12);
     py::trace(t, this->is_active_1);
     py::trace(t, this->get_ready_1);
     py::trace(t, this->tmp_1);
@@ -885,10 +939,30 @@ const py::Descriptor TopologicalSorter_static_order::descriptor{"TopologicalSort
 // the names of class _NodeInfo for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_NodeInfo_p_fields_[] = {
     py::dyn::any_field("node", [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->node; }),
-    py::dyn::any_field("npredecessors",
-        [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->npredecessors; }),
-    py::dyn::any_field("successors",
-        [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->successors; }),
+    {"npredecessors",
+        [](Object* o) -> Any { return py::box(static_cast<NodeInfo_*>(o)->npredecessors); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<NodeInfo_*>(o)->npredecessors = py::stored<Int>(o, x); }, true},
+    {"successors", [](Object* o) -> Any { return py::box(static_cast<NodeInfo_*>(o)->successors); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<NodeInfo_*>(o)->successors = py::stored<list<Any>>(o, x); }},
+    {"infos",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<NodeInfo_*>(o)->infos,
+        "list[_NodeInfo]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<NodeInfo_*> {
+         return py::dyn::to_list_by<NodeInfo_*>(v, "list[_NodeInfo]",
+        [](const Any& x) -> NodeInfo_* { return py::dyn::to_object<NodeInfo_>(x, false); }); });
+        if (py::raised()) return; static_cast<NodeInfo_*>(o)->infos =
+        py::stored<list<NodeInfo_*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<NodeInfo_*>(o)->infos, set, fill); }},
+    {"place", [](Object* o) -> Any { return py::box(static_cast<NodeInfo_*>(o)->place); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<NodeInfo_*>(o)->place = py::stored<Int>(o, x); }, true},
+    {"taken", [](Object* o) -> Any { return py::box(static_cast<NodeInfo_*>(o)->taken); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<NodeInfo_*>(o)->taken = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_NodeInfo_p_params0_[] = {{"node", 0, false}};
 static const py::dyn::Method snk_dyn_NodeInfo_p_methods_[] = {
@@ -898,7 +972,7 @@ static const py::dyn::Method snk_dyn_NodeInfo_p_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_NodeInfo_p_init_[] = {{"node", 0, false}};
 static const py::dyn::ClassTable snk_dyn_NodeInfo_p_{&NodeInfo_::descriptor,
-        snk_dyn_NodeInfo_p_fields_, 3, snk_dyn_NodeInfo_p_methods_, 1, nullptr, 0,
+        snk_dyn_NodeInfo_p_fields_, 6, snk_dyn_NodeInfo_p_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->dyn_attrs_; },
         snk_dyn_NodeInfo_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
@@ -917,18 +991,39 @@ static const bool snk_dyn_CycleError_registered_ = py::dyn::register_class(&snk_
 static const py::dyn::Field snk_dyn_TopologicalSorter_fields_[] = {
     py::dyn::any_field("_node2info",
         [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_node2info; }),
-    py::dyn::any_field("_ready_nodes",
-        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_ready_nodes; }),
-    py::dyn::any_field("_npassedout",
-        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_npassedout; }),
-    py::dyn::any_field("_nfinished",
-        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_nfinished; }),
+    {"_infos",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<TopologicalSorter*>(o)->_infos,
+        "list[_NodeInfo]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<NodeInfo_*> {
+         return py::dyn::to_list_by<NodeInfo_*>(v, "list[_NodeInfo]",
+        [](const Any& x) -> NodeInfo_* { return py::dyn::to_object<NodeInfo_>(x, false); }); });
+        if (py::raised()) return; static_cast<TopologicalSorter*>(o)->_infos =
+        py::stored<list<NodeInfo_*>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<TopologicalSorter*>(o)->_infos, set, fill); }},
+    {"_ready_nodes",
+        [](Object* o) -> Any { return py::box(static_cast<TopologicalSorter*>(o)->_ready_nodes); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<list<Any>>>(v, "list[Any] | None"); if (py::raised()) return;
+        static_cast<TopologicalSorter*>(o)->_ready_nodes = py::stored<Optional<list<Any>>>(o, x);
+        }},
+    {"_npassedout",
+        [](Object* o) -> Any { return py::box(static_cast<TopologicalSorter*>(o)->_npassedout); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TopologicalSorter*>(o)->_npassedout = py::stored<Int>(o, x); }, true},
+    {"_nfinished",
+        [](Object* o) -> Any { return py::box(static_cast<TopologicalSorter*>(o)->_nfinished); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TopologicalSorter*>(o)->_nfinished = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_TopologicalSorter_params0_[] = {{"graph", 0, true}};
 static const py::dyn::Param snk_dyn_TopologicalSorter_params1_[] = {{"node", 0, false}};
 static const py::dyn::Param snk_dyn_TopologicalSorter_params2_[] =
         {{"node", 0, false}, {"predecessors", 3, false}};
-static const py::dyn::Param snk_dyn_TopologicalSorter_params7_[] = {{"nodes", 3, false}};
+static const py::dyn::Param snk_dyn_TopologicalSorter_params3_[] =
+        {{"node", 0, false}, {"predecessors", 0, false}};
+static const py::dyn::Param snk_dyn_TopologicalSorter_params8_[] = {{"nodes", 3, false}};
 static const py::dyn::Method snk_dyn_TopologicalSorter_methods_[] = {
     {"__init__", snk_dyn_TopologicalSorter_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -937,11 +1032,15 @@ static const py::dyn::Method snk_dyn_TopologicalSorter_methods_[] = {
         return Any(); }},
     {"_get_nodeinfo", snk_dyn_TopologicalSorter_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<TopologicalSorter*>(o)->_get_nodeinfo(a[0]); }},
+         return py::box(static_cast<TopologicalSorter*>(o)->_get_nodeinfo(a[0])); }},
     {"add", snk_dyn_TopologicalSorter_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
         static_cast<TopologicalSorter*>(o)->add(a[0], a1_); return Any(); }},
+    {"_add", snk_dyn_TopologicalSorter_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        static_cast<TopologicalSorter*>(o)->_add(a[0], a1_); return Any(); }},
     {"prepare", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<TopologicalSorter*>(o)->prepare(); return Any(); }},
@@ -954,20 +1053,20 @@ static const py::dyn::Method snk_dyn_TopologicalSorter_methods_[] = {
     {"__bool__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<TopologicalSorter*>(o)->snk_u_ZuZubool_Zu()); }},
-    {"done", snk_dyn_TopologicalSorter_params7_, 1,
+    {"done", snk_dyn_TopologicalSorter_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
         static_cast<TopologicalSorter*>(o)->done(a0_); return Any(); }},
     {"_find_cycle", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<TopologicalSorter*>(o)->_find_cycle(); }},
+         return py::dyn::boxed(static_cast<TopologicalSorter*>(o)->_find_cycle()); }},
     {"static_order", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::from_iterator(static_cast<TopologicalSorter*>(o)->static_order()); }},
 };
 static const py::dyn::Param snk_dyn_TopologicalSorter_init_[] = {{"graph", 0, true}};
 static const py::dyn::ClassTable snk_dyn_TopologicalSorter_{&TopologicalSorter::descriptor,
-        snk_dyn_TopologicalSorter_fields_, 4, snk_dyn_TopologicalSorter_methods_, 10, nullptr, 0,
+        snk_dyn_TopologicalSorter_fields_, 5, snk_dyn_TopologicalSorter_methods_, 11, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->dyn_attrs_; },
         snk_dyn_TopologicalSorter_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {

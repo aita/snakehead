@@ -140,8 +140,10 @@ let exit_stmt fx sx : C.stmt list =
     match fx.gen with
     | Some g when g.top ->
       (* the generator leaving with an exception: a StopIteration becomes RuntimeError (PEP 479) *)
+      (* (itertools' own are C's iterators, not generators: a StopIteration of a function given to one is its end) *)
+      let left = if !Hir.cur_mod = "itertools" then "snakehead::ended_or_raised" else "snakehead::raised_out" in
       [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value)));
-        C.s (C.Return (Some (C.Call (C.Id "snakehead::raised_out", [ C.Id "this" ])))) ]
+        C.s (C.Return (Some (C.Call (C.Id left, [ C.Id "this" ])))) ]
     | Some g -> [ C.s (C.ExprS (C.Bin ("=", C.Id g.state_var, C.Id g.exit_value))); C.s (C.Return (Some (C.Id "false"))) ]
     | None ->
       if fx.is_exit then [ C.s (C.Return (Some (C.Id "false"))) ]

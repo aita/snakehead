@@ -25,7 +25,7 @@ import string;
 namespace snk::std_functools_operator {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
+using py::Int, py::Optional, py::StopIteration, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_functools_operator.py";
 
@@ -69,7 +69,7 @@ void main()
                     (Int) now8_reduced, (list<Int>) empty, (fn<Int(Int, Int)>) step9_reduced,
                     (list<Int>) from10_reduced, (Int) total9_reduced, (Int) now9_reduced,
                     (list<Int>) comp, (list<Int>) from12_x, (fn<Int(Int, Int)>) step11_x,
-                    (Int) total11_x, (Int) now11_x, (Int) floordiv_1, (Int) mod_1,
+                    (Int) total11_x, (Int) now11_x, (Int) asked11_x, (Int) floordiv_1, (Int) mod_1,
                     (fn<bool(bool, bool)>) step13_reduced, (list<bool>) from13_reduced,
                     (fn<bool(bool, bool)>) step14_reduced, (list<bool>) from14_reduced,
                     (fn<bool(bool, bool)>) step15_reduced, (list<bool>) from15_reduced,
@@ -183,12 +183,21 @@ void main()
     fn<Int(Int, Int)> step11_x = ::snk::operator_::mul<Int>;  SNK_KEEP(step11_x);
     Int total11_x = 0;  SNK_KEEP(total11_x);
     bool first11_x = true;
-    for (Int now11_x : from12_x) {  SNK_KEEP(now11_x); SNK_GC_POLL(16);
+    for (Int now11_x : from12_x) {  SNK_KEEP(now11_x); SNK_GC();
+        bool breaking = false;  SNK_POLL(16);
         if (first11_x) {
             first11_x = false;
             total11_x = now11_x;  SNK_KEEP(total11_x);
         } else {
-            total11_x = step11_x(total11_x, now11_x);  SNK_KEEP(total11_x);
+            Int asked11_x;  SNK_KEEP(asked11_x);
+            SNK_TRY {
+                asked11_x = step11_x(total11_x, now11_x);  SNK_KEEP(asked11_x);
+            } SNK_EXCEPT(StopIteration) {
+                breaking = true;
+            } SNK_END_GUARD  py::expect_none_left();
+            if (breaking)
+                break;
+            total11_x = asked11_x;  SNK_KEEP(total11_x);
         }
         Int x = total11_x;
         comp.append(x);

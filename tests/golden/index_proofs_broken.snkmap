@@ -182,49 +182,51 @@ l 302 305
 671 186 for i in range(n):
 676 187 t += xs[i]
 680 188 t += sum(map(f, [1]))
-692 189 elif k == 29:
-693 190 for i in range(n):
-698 191 t += xs[i]
-702 192 t += [f][0](1)
-707 193 return t
-f 163 708 53 by
-711 196 def strs(k: int, s: str, n: int) -> str:
-717 197 out = ""
-719 198 m = len(s)
-720 199 for i in range(m):
-724 200 out += s[i]
-727 201 if k == 0:
-728 202 s = s[:-1]
-730 203 elif k == 1:
-731 204 s += "é"
-732 205 elif k == 2 and i + n < m:
-734 206 out += s[i + n]
-737 207 elif k == 3:
-739 208 out += s[i - n]
-745 209 return out
-f 712 746 196 strs
-748 217 def cut(i: int) -> int:
-752 218 if xs:
-753 219 xs.pop()
-755 220 return 1
-f 749 756 217 cut
-759 212 def main() -> None:
-767 213 for k in range(30):
-770 214 xs = [i * i + 1 for i in range(6)]
-775 215 p = Popper(xs, k)
-777 217 def cut(i: int) -> int:
-779 222 try:
-781 223 print(k, by(k, xs, p, cut), xs)
-l 780 784
-786 225 print(k, e, xs)
-l 785 789
-793 226 for k in range(4):
-796 227 for n in (1, 5, -3):
-799 228 try:
-801 229 print(strs(k, "ab漢def", n))
-l 800 804
-805 231 print(k, n, e)
-l 805 806
-f 760 811 212 main
-814 234 main()
-f 815 819 1 <module>
+l 687 689
+l 690 691
+701 189 elif k == 29:
+702 190 for i in range(n):
+707 191 t += xs[i]
+711 192 t += [f][0](1)
+716 193 return t
+f 163 717 53 by
+720 196 def strs(k: int, s: str, n: int) -> str:
+726 197 out = ""
+728 198 m = len(s)
+729 199 for i in range(m):
+733 200 out += s[i]
+736 201 if k == 0:
+737 202 s = s[:-1]
+739 203 elif k == 1:
+740 204 s += "é"
+741 205 elif k == 2 and i + n < m:
+743 206 out += s[i + n]
+746 207 elif k == 3:
+748 208 out += s[i - n]
+754 209 return out
+f 721 755 196 strs
+757 217 def cut(i: int) -> int:
+761 218 if xs:
+762 219 xs.pop()
+764 220 return 1
+f 758 765 217 cut
+768 212 def main() -> None:
+776 213 for k in range(30):
+779 214 xs = [i * i + 1 for i in range(6)]
+784 215 p = Popper(xs, k)
+786 217 def cut(i: int) -> int:
+788 222 try:
+790 223 print(k, by(k, xs, p, cut), xs)
+l 789 793
+795 225 print(k, e, xs)
+l 794 798
+802 226 for k in range(4):
+805 227 for n in (1, 5, -3):
+808 228 try:
+810 229 print(strs(k, "ab漢def", n))
+l 809 813
+814 231 print(k, n, e)
+l 814 815
+f 769 820 212 main
+823 234 main()
+f 824 828 1 <module>

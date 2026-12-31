@@ -180,7 +180,8 @@ it stood. Test: `tests/cases/dynamic_held_ranges.py`.
 A loop over a call of a generator of `itertools`, or over a deque, written out as the generator's own loops, with the
 caller's body where the `yield` is: no element comes through a call of `next()`. Built for `chain()`, `pairwise()`, `count()`,
 `repeat()`, `cycle()`, `takewhile()`, `accumulate()`, `islice()`, a deque's `__iter__` and `__reversed__`; and
-`functools.reduce()`, a loop of its own, is written out where it is called.
+`functools.reduce()`, a loop of its own, is written out where it is called. So are loops over `map()` of one source and
+`filter()`, whose iterators are the runtime's, and `with contextlib.suppress(E):`, which becomes a `try` with an empty `except E`.
 
 - **Lemma.** The caller's body runs exactly while the generator is suspended at its one `yield`, so in the place
   of the `yield` it keeps the order of all that is taken and seen. A `break`, a `return` or an exception of the body
@@ -200,6 +201,8 @@ caller's body where the `yield` is: no element comes through a call of `next()`.
 - A `break` of the body leaves both loops of `chain()` and `cycle()`: it sets a hidden flag, which the outer loop tests.
 - A function given as a lambda whose result is an expression that raises nothing is written out too: that it is not called
   is seen by nothing. Any other is called, so that a traceback has it.
+- A StopIteration that the function given to one of them raises is that iterator's own end, as in C: where the function may raise
+  one, by its raise set, each call is in a `try` whose handler leaves the loop.
 - `Spread.given` says that the call is certain to run the library's function. Where a program may put another
   function in its place, it is to say no.
 
@@ -215,6 +218,7 @@ Nanoseconds for each element of a loop over 1000 (clang 18, release), typed or n
 | `islice(cycle([1, 2, 3]), 1000)` | 13.0 | 1.3 | 2.3 |
 | `reduce(lambda a, b: a + b, d)` | 2.9 | 1.1 | 0.8 |
 | a deque | 8.8 | 1.3 | 1.2 |
+| `with suppress(KeyError): ...` | 35 | 0.8 | 0.7 |
 
 Tests: `tests/modules/opt_spread`, `tests/modules/opt_spread_own`, and random programs against CPython, `tests/spread_fuzz_test.py`.
 

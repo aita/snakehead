@@ -186,7 +186,10 @@ template <class T> bool chain<T>::snk_h_step(T& out)
                 state = 1;
                 return true;
             }
-                    SNK_LEAVE_PASS();
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
         }
     }
     state = -1;
@@ -412,7 +415,11 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
         while (taken < start) {
             // L418: if not _advance(it):
             //           return
-            _advance_1 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
+            _advance_1 = itertools::_advance<T>(it);
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             if (!_advance_1) {
                 state = -1;
                 return false;
@@ -428,7 +435,10 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                     state = 1;
                     return true;
                 }
-                        SNK_LEAVE_PASS();
+                if (py::raised()) {
+                    state = -1;
+                    return py::ended_or_raised(this);
+                }
             } else if (taken < stop) {
                 // L426: for x in it:
                 generator_2 = it;
@@ -437,7 +447,10 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                     state = 2;
                     return true;
                 }
-                        SNK_LEAVE_PASS();
+                if (py::raised()) {
+                    state = -1;
+                    return py::ended_or_raised(this);
+                }
                 if (returning) {
                     state = -1;
                     return false;
@@ -456,7 +469,10 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
                 state = 3;
                 return true;
             }
-                    SNK_LEAVE_PASS();
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             if (!more) {
                 state = -1;
                 return false;
@@ -464,7 +480,11 @@ template <class T> bool _islice<T>::snk_h_step(T& out)
             while (taken < at) {
                 // L447: if not _advance(it):
                 //           return
-                _advance_2 = itertools::_advance<T>(it);  SNK_LEAVE_PASS();
+                _advance_2 = itertools::_advance<T>(it);
+                if (py::raised()) {
+                    state = -1;
+                    return py::ended_or_raised(this);
+                }
                 if (!_advance_2) {
                     state = -1;
                     return false;

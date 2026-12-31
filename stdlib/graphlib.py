@@ -10,7 +10,8 @@ Adapted from CPython 3.14's Lib/graphlib.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 this repository). Changes: typeshed's types on the public signatures; no __class_getitem__ and no
-__slots__.
+__slots__; the nodes' records hold each
+other's, and _find_cycle()'s walk.
 """
 
 from typing import Any
@@ -18,23 +19,34 @@ from collections.abc import Iterator
 
 __all__ = ["TopologicalSorter", "CycleError"]
 
-_NODE_OUT = -1
-_NODE_DONE = -2
+_NODE_OUT: int = -1
+_NODE_DONE: int = -2
+
+# Where _find_cycle has a node that is not in its stack: not met yet, or met and left
+_UNSEEN: int = -1
+_LEFT: int = -2
 
 
 class _NodeInfo:
-    def __init__(self, node):
+    def __init__(self, node: Any) -> None:
         # The node this class is augmenting.
         self.node = node
 
         # Number of predecessors, generally >= 0. When this value falls to 0,
         # and is returned by get_ready(), this is set to _NODE_OUT and when the
         # node is marked done by a call to done(), set to _NODE_DONE.
-        self.npredecessors = 0
+        self.npredecessors: int = 0
 
         # List of successor nodes. The list can contain duplicated elements as
         # long as they're all reflected in the successor's npredecessors attribute.
-        self.successors = []
+        self.successors: list[Any] = []
+
+        # The record of each of them.
+        self.infos: list[_NodeInfo] = []
+
+        # _find_cycle's: the node's place in the stack, and how many of its successors were taken.
+        self.place: int = _UNSEEN
+        self.taken: int = 0
 
 
 class CycleError(ValueError):
@@ -57,17 +69,23 @@ class TopologicalSorter:
 
     def __init__(self, graph: Any = None) -> None:
         self._node2info = {}
-        self._ready_nodes = None
-        self._npassedout = 0
-        self._nfinished = 0
+        self._infos: list[_NodeInfo] = []   # its values
+        self._ready_nodes: list[Any] | None = None
+        self._npassedout: int = 0
+        self._nfinished: int = 0
 
         if graph is not None:
+            own = type(self) is not TopologicalSorter   # (a subclass may have an add() of its own)
             for node, predecessors in graph.items():
-                self.add(node, *predecessors)
+                if own:
+                    self.add(node, *predecessors)
+                else:
+                    self._add(node, tuple(predecessors))
 
-    def _get_nodeinfo(self, node):
+    def _get_nodeinfo(self, node: Any) -> _NodeInfo:
         if (result := self._node2info.get(node)) is None:
             self._node2info[node] = result = _NodeInfo(node)
+            self._infos.append(result)
         return result
 
     def add(self, node: Any, *predecessors: Any) -> None:
@@ -87,15 +105,18 @@ class TopologicalSorter:
         """
         if self._ready_nodes is not None:
             raise ValueError("Nodes cannot be added after a call to prepare()")
+        self._add(node, predecessors)
 
+    def _add(self, node: Any, predecessors: tuple[Any, ...]) -> None:
         # Create the node -> predecessor edges
-        nodeinfo = self._get_nodeinfo(node)
+        nodeinfo: _NodeInfo = self._get_nodeinfo(node)
         nodeinfo.npredecessors += len(predecessors)
 
         # Create the predecessor -> node edges
         for pred in predecessors:
-            pred_info = self._get_nodeinfo(pred)
+            pred_info: _NodeInfo = self._get_nodeinfo(pred)
             pred_info.successors.append(node)
+            pred_info.infos.append(nodeinfo)
 
     def prepare(self) -> None:
         """Mark the graph as finished and check for cycles in the graph.
@@ -113,7 +134,7 @@ class TopologicalSorter:
 
         if self._ready_nodes is None:
             self._ready_nodes = [
-                i.node for i in self._node2info.values() if i.npredecessors == 0
+                i.node for i in self._infos if i.npredecessors == 0
             ]
         # ready_nodes is set before we look for cycles on purpose:
         # if the user wants to catch the CycleError, that's fine,
@@ -182,6 +203,8 @@ class TopologicalSorter:
             raise ValueError("prepare() must be called first")
 
         n2i = self._node2info
+        successor_info: _NodeInfo
+        i: int
 
         for node in nodes:
 
@@ -203,49 +226,57 @@ class TopologicalSorter:
 
             # Mark the node as processed
             nodeinfo.npredecessors = _NODE_DONE
+            successors: list[Any] = nodeinfo.successors
+            infos: list[_NodeInfo] = nodeinfo.infos
 
             # Go to all the successors and reduce the number of predecessors, collecting all the ones
             # that are ready to be returned in the next get_ready() call.
-            for successor in nodeinfo.successors:
-                successor_info = n2i[successor]
+            i = 0
+            for successor_info in infos:
                 successor_info.npredecessors -= 1
                 if successor_info.npredecessors == 0:
-                    self._ready_nodes.append(successor)
+                    self._ready_nodes.append(successors[i])
+                i += 1
             self._nfinished += 1
 
-    def _find_cycle(self):
-        n2i = self._node2info
-        stack = []
-        itstack = []
-        seen = set()
-        node2stacki = {}
+    def _find_cycle(self) -> list[Any] | None:
+        # CPython's walk, which keeps the nodes it has seen in a set, their places in the stack in a dict, and an iterator
+        # of each one's successors: here a node's own record has all three.
+        stack: list[_NodeInfo] = []   # the records of the nodes it is at, and the nodes as they were reached
+        reached: list[Any] = []
 
-        for node in n2i:
-            if node in seen:
+        info: _NodeInfo
+        first: _NodeInfo
+        for info in self._infos:
+            info.place = _UNSEEN
+        for first in self._infos:
+            if first.place != _UNSEEN:
                 continue
 
+            info = first
+            node = first.node
             while True:
-                if node in seen:
-                    # If we have seen already the node and is in the
-                    # current stack we have found a cycle.
-                    if node in node2stacki:
-                        return stack[node2stacki[node] :] + [node]
-                    # else go on to get next successor
-                else:
-                    seen.add(node)
-                    itstack.append(iter(n2i[node].successors).__next__)
-                    node2stacki[node] = len(stack)
-                    stack.append(node)
+                if info.place == _UNSEEN:
+                    info.place = len(stack)
+                    info.taken = 0
+                    stack.append(info)
+                    reached.append(node)
+                elif info.place != _LEFT:
+                    # It is in the current stack: a cycle.
+                    return reached[info.place :] + [node]
 
                 # Backtrack to the topmost stack entry with
                 # at least another successor.
                 while stack:
-                    try:
-                        node = itstack[-1]()
+                    info = stack[-1]
+                    if info.taken < len(info.successors):
+                        node = info.successors[info.taken]
+                        info.taken += 1
+                        info = info.infos[info.taken - 1]
                         break
-                    except StopIteration:
-                        del node2stacki[stack.pop()]
-                        itstack.pop()
+                    info.place = _LEFT
+                    stack.pop()
+                    reached.pop()
                 else:
                     break
         return None

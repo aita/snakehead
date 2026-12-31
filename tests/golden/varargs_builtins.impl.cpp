@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::varargs_builtins {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::fn, py::list, py::tuple_of;
+using py::Int, py::Iterator, py::list, py::tuple_of;
 
 constexpr const char* snk_file_ = "varargs_builtins.py";
 
@@ -41,9 +41,8 @@ void describe(tuple_of<Int> xs)
     Int snk_u = py::len(xs);
             SNK_ROOTS(xs, snk_u, (list<Int>) snk_u_1, (list<Int>) comp, (Int) elt,
                     (Iterator<Int>*) generator_1, (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2,
-                    (Int) sum_of_comp, (Int) elt_2, (fn<Int(Int)>) snk_u_2,
-                    (Iterator<Int>*) generator_2, (list<Int>) comp_2, (Int) elt_3,
-                    (fn<bool(Int)>) snk_u_3, (Iterator<Int>*) generator_3);
+                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) now1_elt, (list<Int>) comp_2,
+                    (list<Int>) from4_elt, (Int) now3_elt);
     list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -60,23 +59,21 @@ void describe(tuple_of<Int> xs)
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(8);
     // L9: print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    Int elt_2;  SNK_KEEP(elt_2);
-    fn<Int(Int)> snk_u_2 = lambda_closure_0{};  SNK_KEEP(snk_u_2);
-    Iterator<Int>* generator_2 = py::map_iter(snk_u_2, py::iter_list(xs));
-            SNK_KEEP(generator_2); SNK_DROP(snk_u_2); SNK_GC();
-    while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(9);
+    list<Int> from2_elt = xs;  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(9);
+        Int elt_2 = py::abs_int(now1_elt);
         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(9);
+            SNK_DROP(from2_elt);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int elt_3;  SNK_KEEP(elt_3);
-    fn<bool(Int)> snk_u_3 = lambda_closure_1{};  SNK_KEEP(snk_u_3);
-    Iterator<Int>* generator_3 = py::filter_iter(snk_u_3, py::iter_list(xs));
-            SNK_KEEP(generator_3); SNK_DROP(snk_u_3); SNK_GC();
-    while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(9);
-        comp_2.append(elt_3);
+    list<Int> from4_elt = xs;  SNK_KEEP(from4_elt);
+    for (Int now3_elt : from4_elt) {  SNK_KEEP(now3_elt); SNK_POLL(9);
+        if (now3_elt > 0) {  SNK_GC();
+            Int elt_3 = now3_elt;
+            comp_2.append(elt_3);
+        }
     }
-            SNK_KEEP(elt_3); SNK_DROP(generator_3); SNK_CHECK(9);
+            SNK_DROP(from4_elt);
     py::print(sum_of_comp, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(9);
     py::print(py::frozenset_of(xs) == py::frozenset_of(py::sorted(xs, false)),
             py::frozenset_of(xs).sorted());  SNK_DROP(xs); SNK_CHECK_GC(10);

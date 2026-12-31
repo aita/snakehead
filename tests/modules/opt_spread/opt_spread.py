@@ -5,6 +5,7 @@ writes out: how they are left, what is evaluated and when, and lists changed mea
 import functools
 import itertools
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 
 
@@ -279,7 +280,45 @@ def reduced(a: list[int], words: list[str]) -> None:
         print(e)
 
 
+def stops(x: int) -> bool:
+    if x == 3:
+        raise StopIteration
+    return x != 1
+
+
+def stopping(x: int, y: int) -> int:
+    if y == 3:
+        raise StopIteration
+    return x + y
+
+
+def ended(a: list[int], tests: list[Callable[[int], bool]]) -> None:
+    # (a StopIteration of the function is the end of C's own iterators, and leaves reduce())
+    for x in itertools.takewhile(stops, a[1:]):
+        print(x, end=" ")
+    for x in filter(tests[0], a):
+        print(x, end=" ")
+    for b in map(stops, a):
+        print(b, end=" ")
+    for x in itertools.accumulate(a, stopping):
+        print(x, end=" ")
+    for x in itertools.accumulate(a, stopping, initial=5):
+        print(x, end=" ")
+    print([-x for x in filter(lambda v: v % 2 == 0, map(lambda v: v * 3, a))], list(map(str, a)))
+    try:
+        for x in map(lambda v: v, a):
+            if x == 2:
+                raise StopIteration("the body's")
+    except StopIteration as e:
+        print("left", e)
+    try:
+        print(functools.reduce(stopping, a))
+    except StopIteration:
+        print("reduce() raises it")
+
+
 def main() -> None:
+    ended([1, 2, 3, 4], [stops])
     taken([1, 2, 3, 1])
     totals([1, 2, 3], [1.5, -2.0, 0.1])
     sliced([1, 2, 3, 4], None, 2)
