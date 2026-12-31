@@ -273,6 +273,17 @@ class Test:
             else:
                 print(f"ok   {what}", flush=True)
 
+    def hosted(self, tmp: Path) -> None:
+        """A bundle of a program that calls a host's C++ API: its VM is built with the host in it"""
+        src = ROOT / "tests" / "hosts" / "counter" / "tally.py"
+        b = self.build(src, tmp / "hosted", "--kind=bundle")
+        r = run([b.stdout.strip().splitlines()[-1]]) if b.returncode == 0 else b
+        # (it ends with an error that the host reports)
+        if r.returncode != 1 or not r.stdout.startswith("total 285 81225\ntally!\n") or last_line(r.stderr) != "ZeroDivisionError: share of 0":
+            self.fail(f"a bundle with a host: exit status {r.returncode}, {r.stdout[-500:]!r}\n{r.stderr[-1000:]}")
+        else:
+            print("ok   a bundle with a host", flush=True)
+
     def damaged(self, tmp: Path) -> None:
         """Bundles that are not as they were built, and what is no shvm"""
         src = tmp / "whole.py"
@@ -534,6 +545,7 @@ def main() -> int:
             t.collectors(tmp)
         if "bundle" in t.kinds:
             t.libraries(tmp)
+            t.hosted(tmp)
             t.damaged(tmp)
             t.macos(tmp)
         if on_vm:

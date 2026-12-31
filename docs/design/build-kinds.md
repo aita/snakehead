@@ -29,7 +29,7 @@ A list builds several: `--kind=native,bundle`, `kind=["native", "bundle"]`.
 | For another system | no | the same file | that system's shvm | the same files |
 | `threading` | yes | **error** | **error** | **error** |
 | `snakehead.ffi` | yes | **error** | **error** | yes, linked in |
-| A host | yes | **error** | **error** at first (D3) | yes |
+| A host | yes | **error** | yes, a shvm built with it | yes |
 | C libraries ([native-libs.md](native-libs.md)) | yes | shvm with `--native NAME` | the same | Emscripten's ports of zlib and bzip2, the pinned sources of the others |
 | Dynamic code | yes | yes | yes | yes |
 | Files (0.3) | yes | yes | yes | node's; a browser's in memory |
@@ -77,6 +77,10 @@ with no tool of the target's system.
 
 **Which shvm**: `--shvm PATH`, else `SNAKEHEAD_SHVM`, else one shipped with the compiler (later), else one built with
 `build.py --ship` (stripped, the C++ library linked in) and kept in the user's cache. One of another image version, or without a library the program needs, is an error of the build.
+
+**A program with a host's C++ API** (`build(runner=...)` too, not `main=`) gets a shvm of its own: the driver writes the glue
+that `snakehead vm` writes and builds shvm with it and the host's sources in `build/bundle-vm/`, which takes a C++ compiler.
+With `--shvm`, or beside another kind, it is the error it is for `bytecode`.
 
 **shvm on Windows** is built with clang ([microcontroller.md](microcontroller.md), 9.15); macOS has its parts written, not compiled or tested.
 

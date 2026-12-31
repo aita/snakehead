@@ -92,7 +92,7 @@ def main() -> None:
     if o.translate or o.check:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
-    options = ["--release", "--no-debug", "--separate-methods", f"--size={o.size}", "--timings", "--no-ast-compare", "-j", str(o.jobs)]
+    options = ["--release", "--no-debug", "--separate-methods", f"--size={o.size}", "--no-ast-compare", "-j", str(o.jobs)]
     step("build", lambda: run([OCAML, "build", program, f"--kind={o.kind}", "--cc", o.cc, "-o", out / "build", *options], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
     # (the newest that the build wrote: DIR/<toolchain>-<profile>/, DIR/bundle-<system>/, DIR/bytecode/)
     made = max((f for f in (out / "build").glob("*/snakehead*") if f.suffix in ("", ".exe", ".shbc")), key=lambda f: f.stat().st_mtime)
