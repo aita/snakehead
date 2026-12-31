@@ -30,10 +30,22 @@ export namespace snk::_dyn_operator {
 
 // L197: def getitem(a, b, /):
 // Same as a[b].
-SNK_SMALL Any getitem(Any a, Any b);
+inline SNK_SMALL Any getitem(Any a, Any b)
+{
+    SNK_LIB_FRAME(Any);
+
+    // L199: return a[b]
+    Any tmp_1 = py::dyn::getitem(a, b);  SNK_CHECK(199);
+    return tmp_1;
+}
 
 // L202: def setitem(a, b, c, /):
 // Same as a[b] = c.
-SNK_SMALL void setitem(Any a, Any b, Any c);
+inline SNK_SMALL void setitem(Any a, Any b, Any c)
+{
+    SNK_LIB_FRAME(void);
+
+    py::dyn::setitem(a, b, c);  SNK_CHECK(204);
+}
 
 }  // namespace snk::_dyn_operator

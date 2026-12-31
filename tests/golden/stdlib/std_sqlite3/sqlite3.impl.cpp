@@ -2562,13 +2562,6 @@ SNK_SMALL Connection* connect(str database, double timeout, Optional<str> isolat
     return connection_1;
 }
 
-// L1090: def complete_statement(statement: str) -> bool:
-// Checks if a string contains a complete SQL statement.
-SNK_SMALL bool complete_statement(str statement)
-{
-    return py::sqlite3::complete(statement);
-}
-
 // ../../stdlib/sqlite3.py's top, which the initialisation runs.
 void snk_h_top()
 {

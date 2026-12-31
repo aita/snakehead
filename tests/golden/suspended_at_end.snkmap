@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
+34 63 def collect_for(us: int) -> bool:
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
-30 63 def collect_for(us: int) -> bool:
 file suspended_at_end.cppm suspended_at_end.py
 30 8 class Node:
 48 14 def gen(name: str) -> Iterator[int]:

@@ -581,24 +581,6 @@ str _flags_text(Int flags)
 
 namespace snk::re {
 
-// L751: def purge() -> None:
-// Clear the regular expression caches
-SNK_SMALL void purge()
-{
-    re::_strs.clear();
-    re::_bytes.clear();
-}
-
-}  // namespace snk::re
-
-namespace snk::re {
-
-// L168: def __str__(self) -> str:
-SNK_SMALL str RegexFlag_str_(RegexFlag self)
-{
-    return str(repr_text(self));
-}
-
 // L165: def __repr__(self) -> str:
 SNK_SMALL str RegexFlag_repr_(RegexFlag self)
 {

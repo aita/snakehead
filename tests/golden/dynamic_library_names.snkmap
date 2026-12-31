@@ -93,11 +93,11 @@ g 328
 g 331
 g 334
 file math.cppm ../../stdlib/math.py
+55 54 def sqrt(x: float, /) -> float:
 file math.impl.cpp ../../stdlib/math.py
-48 54 def sqrt(x: float, /) -> float:
-60 46 inf: Final = float("inf")
-68 47 nan: Final = float("nan")
-74 46 inf: Final = float("inf")
+47 46 inf: Final = float("inf")
+55 47 nan: Final = float("nan")
+61 46 inf: Final = float("inf")
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 37 18 def reduce(function, iterable, initial=_missing, /):

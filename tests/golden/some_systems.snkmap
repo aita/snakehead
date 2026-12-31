@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 48 def check_signals() -> None:
-1602 53 def taken(n: int) -> bytes:
-1607 55 return ffi.buffer(lib.sys_data(), n)[:]
-1619 58 def _text(code: int) -> str:
-1624 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1638 62 def os_error(code: int) -> OSError:
-1642 64 if code <= -65536:
-1644 65 return OSError(0, _text(code), None, -code - 65536)
-1651 66 return OSError(-code, _text(code))
-1658 69 def path_error(code: int, path: str) -> OSError:
-1662 70 if code <= -65536:
-1664 71 return OSError(0, _text(code), path, -code - 65536)
-1671 72 return OSError(-code, _text(code), path)
-1680 81 def encode_path(path: str) -> bytes:
-1684 84 if "\0" in path:
-1687 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1695 86 if lib.sys_is_windows():
-1700 87 return path.encode("utf-8", "surrogatepass")
-1704 88 return path.encode("utf-8", "surrogateescape")
-1710 91 def decode_name(name: bytes) -> str:
-1716 93 if lib.sys_is_windows():
-1721 94 return name.decode("utf-8", "surrogatepass")
-1725 95 return name.decode("utf-8", "surrogateescape")
+1593 53 def taken(n: int) -> bytes:
+1598 55 return ffi.buffer(lib.sys_data(), n)[:]
+1610 58 def _text(code: int) -> str:
+1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1629 62 def os_error(code: int) -> OSError:
+1633 64 if code <= -65536:
+1635 65 return OSError(0, _text(code), None, -code - 65536)
+1642 66 return OSError(-code, _text(code))
+1649 69 def path_error(code: int, path: str) -> OSError:
+1653 70 if code <= -65536:
+1655 71 return OSError(0, _text(code), path, -code - 65536)
+1662 72 return OSError(-code, _text(code), path)
+1671 81 def encode_path(path: str) -> bytes:
+1675 84 if "\0" in path:
+1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1686 86 if lib.sys_is_windows():
+1691 87 return path.encode("utf-8", "surrogatepass")
+1695 88 return path.encode("utf-8", "surrogateescape")
+1701 91 def decode_name(name: bytes) -> str:
+1707 93 if lib.sys_is_windows():
+1712 94 return name.decode("utf-8", "surrogatepass")
+1716 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 506 55 class UnsupportedOperation(OSError):
 519 91 class IOBase:
@@ -1897,8 +1897,8 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1726 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 1733 19 from io import open as fdopen
 file time.cppm ../../stdlib/time.py
+40 41 def monotonic() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 41 def monotonic() -> float:
 file subprocess.cppm ../../stdlib/subprocess.py
 536 84 class SubprocessError(Exception):
 549 121 class TimeoutExpired(SubprocessError):

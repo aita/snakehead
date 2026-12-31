@@ -28,21 +28,58 @@ l 57 61
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 11 def abs_(x, /):
+36 12 return abs(x)
+41 69 def len_(obj, /):
+46 70 return len(obj)
+57 160 def sum_(iterable, /, start=0):
+62 161 return sum(iterable, start)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 11 def abs_(x, /):
-32 12 return abs(x)
-37 69 def len_(obj, /):
-42 70 return len(obj)
-47 73 def max_(*args, **kwds):
-56 74 return max(*args, **kwds)
-62 77 def min_(*args, **kwds):
-71 78 return min(*args, **kwds)
-77 160 def sum_(iterable, /, start=0):
-82 161 return sum(iterable, start)
+27 73 def max_(*args, **kwds):
+36 74 return max(*args, **kwds)
+42 77 def min_(*args, **kwds):
+51 78 return min(*args, **kwds)
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 39 292 class itemgetter:
 63 317 class attrgetter:
 86 341 class methodcaller:
+108 24 def eq(a, b, /):
+113 26 return a == b
+119 44 def is_(a, b, /):
+124 46 return a is b
+130 54 def add(a, b, /):
+135 56 return a + b
+141 59 def sub(a, b, /):
+146 61 return a - b
+152 64 def mul(a, b, /):
+157 66 return a * b
+163 69 def truediv(a, b, /):
+168 71 return a / b
+174 89 def or_(a, b, /):
+179 91 return a | b
+185 94 def xor(a, b, /):
+190 96 return a ^ b
+196 99 def pow(a, b, /):
+201 101 return a ** b
+211 121 def neg(a, /):
+216 123 return -a
+222 131 def invert(a, /):
+227 133 return ~a
+237 160 def not_(a, /):
+242 162 return not a
+248 165 def truth(a, /):
+253 167 return True if a else False
+263 175 def contains(a, b, /):
+268 177 return b in a
+280 197 def getitem(a, b, /):
+285 199 return a[b]
+291 202 def setitem(a, b, c, /):
+295 204 a[b] = c
+300 207 def delitem(a, b, /):
+304 209 del a[b]
+309 212 def iadd(a, b, /):
+313 214 a += b
+314 215 return a
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 32 299 def __init__(self, item, /, *items):
 38 300 self._snk_items = (item,) + items
@@ -77,97 +114,60 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 219 361 args.extend([repr(a) for a in self._snk_args])
 230 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
 247 363 return f"operator.methodcaller({', '.join(args)})"
-254 24 def eq(a, b, /):
-259 26 return a == b
-265 44 def is_(a, b, /):
-270 46 return a is b
-276 54 def add(a, b, /):
-281 56 return a + b
-287 59 def sub(a, b, /):
-292 61 return a - b
-298 64 def mul(a, b, /):
-303 66 return a * b
-309 69 def truediv(a, b, /):
-314 71 return a / b
-320 89 def or_(a, b, /):
-325 91 return a | b
-331 94 def xor(a, b, /):
-336 96 return a ^ b
-342 99 def pow(a, b, /):
-347 101 return a ** b
-353 114 def concat(a, b, /):
-359 116 if not hasattr(a, "__getitem__"):
-364 117 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
-371 118 return a + b
-377 121 def neg(a, /):
-382 123 return -a
-388 131 def invert(a, /):
-393 133 return ~a
-399 141 def index(a, /):
-404 143 if isinstance(a, int):
-406 144 return +a
-412 145 if not hasattr(a, "__index__"):
-417 146 raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
-425 147 return a.__index__()
-431 160 def not_(a, /):
-436 162 return not a
-442 165 def truth(a, /):
-447 167 return True if a else False
-453 170 def abs(a, /):
-458 172 return _abs(a)
-464 175 def contains(a, b, /):
-469 177 return b in a
-474 180 def countOf(a, b, /):
-478 181 "Return the number of items in a which are, or which equal, b."
-480 182 count = 0
-485 183 for i in a:
-490 184 if i is b or i == b:
-497 185 count += 1
-500 183 for i in a:
-501 186 return count
-505 189 def indexOf(a, b, /):
-509 190 "Return the first index of b in a."
-511 191 for i, j in enumerate(a):
-526 192 if j is b or j == b:
-533 193 return i
-538 194 raise ValueError("sequence.index(x): x not in sequence")
-544 197 def getitem(a, b, /):
-549 199 return a[b]
-555 202 def setitem(a, b, c, /):
-559 204 a[b] = c
-564 207 def delitem(a, b, /):
-568 209 del a[b]
-573 212 def iadd(a, b, /):
-577 214 a += b
-578 215 return a
-583 284 def iconcat(a, b, /):
-589 286 if not hasattr(a, "__getitem__"):
-594 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
-600 288 a += b
-601 289 return a
-609 311 def _resolve(obj, attr):
-614 312 for name in attr.split("."):
-625 313 obj = getattr(obj, name)
-627 312 for name in attr.split("."):
-628 314 return obj
-g 684
-685 314 return obj
-g 688
-689 314 return obj
-g 691
-692 314 return obj
-g 716
-717 314 return obj
-g 720
-721 314 return obj
-g 723
-724 314 return obj
-g 752
-753 314 return obj
-g 757
-758 314 return obj
-g 760
-761 314 return obj
+254 114 def concat(a, b, /):
+260 116 if not hasattr(a, "__getitem__"):
+265 117 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+272 118 return a + b
+278 141 def index(a, /):
+283 143 if isinstance(a, int):
+285 144 return +a
+291 145 if not hasattr(a, "__index__"):
+296 146 raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
+304 147 return a.__index__()
+310 170 def abs(a, /):
+315 172 return _abs(a)
+320 180 def countOf(a, b, /):
+324 181 "Return the number of items in a which are, or which equal, b."
+326 182 count = 0
+331 183 for i in a:
+336 184 if i is b or i == b:
+343 185 count += 1
+346 183 for i in a:
+347 186 return count
+351 189 def indexOf(a, b, /):
+355 190 "Return the first index of b in a."
+357 191 for i, j in enumerate(a):
+372 192 if j is b or j == b:
+379 193 return i
+384 194 raise ValueError("sequence.index(x): x not in sequence")
+390 284 def iconcat(a, b, /):
+396 286 if not hasattr(a, "__getitem__"):
+401 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+407 288 a += b
+408 289 return a
+416 311 def _resolve(obj, attr):
+421 312 for name in attr.split("."):
+432 313 obj = getattr(obj, name)
+434 312 for name in attr.split("."):
+435 314 return obj
+g 491
+492 314 return obj
+g 495
+496 314 return obj
+g 498
+499 314 return obj
+g 523
+524 314 return obj
+g 527
+528 314 return obj
+g 530
+531 314 return obj
+g 559
+560 314 return obj
+g 564
+565 314 return obj
+g 567
+568 314 return obj
 file dyn_operator.cppm dyn_operator.py
 25 10 class V:
 74 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),

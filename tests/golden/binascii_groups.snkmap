@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file binascii.cppm ../../stdlib/binascii.py
 38 24 class Error(ValueError):
+93 112 def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
+95 114 return _base64_text(data, newline)
 file binascii.impl.cpp ../../stdlib/binascii.py
 36 38 def _hex_text(data: bytes, /) -> bytes: ...
 42 42 def _hex_data(text: bytes, /) -> bytes: ...
@@ -43,101 +45,99 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 163 104 return out
 168 107 def unhexlify(hexstr: bytes, /) -> bytes:
 173 109 return a2b_hex(hexstr)
-179 112 def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
-181 114 return _base64_text(data, newline)
-186 117 def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
-192 119 whole = _base64_data(data)
-193 120 done = len(whole) // 3 * 4
-194 121 if done == len(data):
-195 122 return whole
-197 124 out = bytearray(whole)
-198 125 quad = 0  # the position in the group of four
-199 126 left = 0
-200 127 pads = 0
-236 128 for i in range(done, len(data)):
-247 129 c = data[i]
-248 130 if c == 61:  # =
-249 131 pads += 1
-250 132 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-251 133 continue
-253 134 if quad == 1:
-254 135 break  # the error is the number of data characters
-258 136 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-263 137 v = _BASE64_VALUES[c]
-266 138 if v >= 64:
-267 139 if strict_mode:
-269 140 raise Error("Only base64 data is allowed")
-272 141 continue
-274 142 if strict_mode and pads:
-275 143 if quad + pads == 4:
-277 144 raise Error("Excess data after padding")
-281 145 raise Error("Discontinuous padding not allowed")
-284 146 pads = 0
-285 147 if quad == 0:
-286 148 quad = 1
-287 149 left = v
-288 150 elif quad == 1:
-289 151 quad = 2
-290 152 out.append((left << 2 | v >> 4) & 255)
-294 153 left = v & 15
-295 154 elif quad == 2:
-296 155 quad = 3
-297 156 out.append((left << 4 | v >> 2) & 255)
-301 157 left = v & 3
-303 159 quad = 0
-304 160 out.append((left << 6 | v) & 255)
-307 161 left = 0
-312 129 c = data[i]
-313 130 if c == 61:  # =
-314 131 pads += 1
-315 132 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-316 133 continue
-318 134 if quad == 1:
-319 135 break  # the error is the number of data characters
-323 136 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-328 137 v = _BASE64_VALUES[c]
-331 138 if v >= 64:
-332 139 if strict_mode:
-334 140 raise Error("Only base64 data is allowed")
-337 141 continue
-339 142 if strict_mode and pads:
-340 143 if quad + pads == 4:
-342 144 raise Error("Excess data after padding")
-346 145 raise Error("Discontinuous padding not allowed")
-349 146 pads = 0
-350 147 if quad == 0:
-351 148 quad = 1
-352 149 left = v
-353 150 elif quad == 1:
-354 151 quad = 2
-355 152 out.append((left << 2 | v >> 4) & 255)
-359 153 left = v & 15
-360 154 elif quad == 2:
-361 155 quad = 3
-362 156 out.append((left << 4 | v >> 2) & 255)
-366 157 left = v & 3
-368 159 quad = 0
-369 160 out.append((left << 6 | v) & 255)
-372 161 left = 0
-376 162 if quad == 1:
-379 163 raise Error("Invalid base64-encoded string: number of data characters "
-384 165 if quad and quad + pads < 4:
-386 166 raise Error("Incorrect padding")
-388 167 return bytes(out)
-396 170 def _crc_table() -> list[int]:
-398 171 table: list[int] = []
-399 172 for n in range(256):
-400 173 c = n
-401 174 for k in range(8):
-402 175 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-406 176 table.append(c)
-408 177 return table
-416 32 _HEX = b"0123456789abcdef"
-419 33 _HEX_UPPER = b"0123456789ABCDEF"
-421 53 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-426 64 _BASE64_VALUES = _values(_BASE64)
-430 180 _CRC = _crc_table()
-436 32 _HEX = b"0123456789abcdef"
+179 117 def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
+185 119 whole = _base64_data(data)
+186 120 done = len(whole) // 3 * 4
+187 121 if done == len(data):
+188 122 return whole
+190 124 out = bytearray(whole)
+191 125 quad = 0  # the position in the group of four
+192 126 left = 0
+193 127 pads = 0
+229 128 for i in range(done, len(data)):
+240 129 c = data[i]
+241 130 if c == 61:  # =
+242 131 pads += 1
+243 132 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
+244 133 continue
+246 134 if quad == 1:
+247 135 break  # the error is the number of data characters
+251 136 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
+256 137 v = _BASE64_VALUES[c]
+259 138 if v >= 64:
+260 139 if strict_mode:
+262 140 raise Error("Only base64 data is allowed")
+265 141 continue
+267 142 if strict_mode and pads:
+268 143 if quad + pads == 4:
+270 144 raise Error("Excess data after padding")
+274 145 raise Error("Discontinuous padding not allowed")
+277 146 pads = 0
+278 147 if quad == 0:
+279 148 quad = 1
+280 149 left = v
+281 150 elif quad == 1:
+282 151 quad = 2
+283 152 out.append((left << 2 | v >> 4) & 255)
+287 153 left = v & 15
+288 154 elif quad == 2:
+289 155 quad = 3
+290 156 out.append((left << 4 | v >> 2) & 255)
+294 157 left = v & 3
+296 159 quad = 0
+297 160 out.append((left << 6 | v) & 255)
+300 161 left = 0
+305 129 c = data[i]
+306 130 if c == 61:  # =
+307 131 pads += 1
+308 132 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
+309 133 continue
+311 134 if quad == 1:
+312 135 break  # the error is the number of data characters
+316 136 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
+321 137 v = _BASE64_VALUES[c]
+324 138 if v >= 64:
+325 139 if strict_mode:
+327 140 raise Error("Only base64 data is allowed")
+330 141 continue
+332 142 if strict_mode and pads:
+333 143 if quad + pads == 4:
+335 144 raise Error("Excess data after padding")
+339 145 raise Error("Discontinuous padding not allowed")
+342 146 pads = 0
+343 147 if quad == 0:
+344 148 quad = 1
+345 149 left = v
+346 150 elif quad == 1:
+347 151 quad = 2
+348 152 out.append((left << 2 | v >> 4) & 255)
+352 153 left = v & 15
+353 154 elif quad == 2:
+354 155 quad = 3
+355 156 out.append((left << 4 | v >> 2) & 255)
+359 157 left = v & 3
+361 159 quad = 0
+362 160 out.append((left << 6 | v) & 255)
+365 161 left = 0
+369 162 if quad == 1:
+372 163 raise Error("Invalid base64-encoded string: number of data characters "
+377 165 if quad and quad + pads < 4:
+379 166 raise Error("Incorrect padding")
+381 167 return bytes(out)
+389 170 def _crc_table() -> list[int]:
+391 171 table: list[int] = []
+392 172 for n in range(256):
+393 173 c = n
+394 174 for k in range(8):
+395 175 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+399 176 table.append(c)
+401 177 return table
+409 32 _HEX = b"0123456789abcdef"
+412 33 _HEX_UPPER = b"0123456789ABCDEF"
+414 53 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+419 64 _BASE64_VALUES = _values(_BASE64)
+423 180 _CRC = _crc_table()
+429 32 _HEX = b"0123456789abcdef"
 file base64.cppm ../../stdlib/base64.py
 file base64.impl.cpp ../../stdlib/base64.py
 40 23 def _swap(s: bytes, a: int, b: int, to_a: int, to_b: int) -> bytes:

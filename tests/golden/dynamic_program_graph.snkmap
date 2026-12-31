@@ -874,9 +874,9 @@ g 306
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 64 def mul(a, b, /):
+38 66 return a * b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 64 def mul(a, b, /):
-35 66 return a * b
 file dynamic_program_graph.cppm dynamic_program_graph.py
 29 4 class Graph:
 49 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))

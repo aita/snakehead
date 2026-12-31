@@ -5,11 +5,12 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-377 652 def run() -> None:
-389 653 function()
-398 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-400 652 def run() -> None:
-401 654 return run
+330 34 def get_ident() -> int:
+380 652 def run() -> None:
+392 653 function()
+401 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+403 652 def run() -> None:
+404 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -212,71 +213,70 @@ l 539 547
 642 640 return ident if ident != 0 else None
 647 642 def is_alive(self) -> bool:
 649 644 return self._started != 0 and not _thread_done(self)
-655 34 def get_ident() -> int:
-665 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-675 49 def _lock_release(lock: Lock) -> None: ...
-683 53 def _lock_locked(lock: Lock) -> bool: ...
-689 58 def _lock_restore(lock: Lock) -> None: ...
-695 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-703 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-713 70 def _thread_done(thread: Thread) -> bool: ...
-719 74 def _isnan(x: float) -> bool: ...
-725 77 def _check_range(timeout: float) -> None:
-729 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-731 79 raise ValueError("Invalid value NaN (not a number)")
-734 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-737 81 raise OverflowError("timestamp out of range for platform time_t")
-743 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-747 85 _check_range(timeout)
-748 86 if not blocking and timeout != -1.0:
-750 87 raise ValueError("can't specify a timeout for a non-blocking call")
-753 88 if timeout < 0 and timeout != -1.0:
-755 89 raise ValueError("timeout value must be a non-negative number")
-761 346 def _time() -> float: ...
-767 567 def _newname(target: str) -> str:
+657 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+667 49 def _lock_release(lock: Lock) -> None: ...
+675 53 def _lock_locked(lock: Lock) -> bool: ...
+681 58 def _lock_restore(lock: Lock) -> None: ...
+687 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+695 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+705 70 def _thread_done(thread: Thread) -> bool: ...
+711 74 def _isnan(x: float) -> bool: ...
+717 77 def _check_range(timeout: float) -> None:
+721 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+723 79 raise ValueError("Invalid value NaN (not a number)")
+726 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+729 81 raise OverflowError("timestamp out of range for platform time_t")
+735 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+739 85 _check_range(timeout)
+740 86 if not blocking and timeout != -1.0:
+742 87 raise ValueError("can't specify a timeout for a non-blocking call")
+745 88 if timeout < 0 and timeout != -1.0:
+747 89 raise ValueError("timeout value must be a non-negative number")
+753 346 def _time() -> float: ...
+759 567 def _newname(target: str) -> str:
+764 569 with _counter_lock:
+767 570 _counter += 1
+769 571 n = _counter
+l 766 770
 772 569 with _counter_lock:
-775 570 _counter += 1
-777 571 n = _counter
-l 774 778
-780 569 with _counter_lock:
-781 572 if target != "":
-783 573 return f"Thread-{n} ({target})"
-788 574 return f"Thread-{n}"
-797 30 TIMEOUT_MAX: float = 9223372036.0
-801 400 _counter_lock = Lock()
-803 401 _counter: int = 0
-808 30 TIMEOUT_MAX: float = 9223372036.0
+773 572 if target != "":
+775 573 return f"Thread-{n} ({target})"
+780 574 return f"Thread-{n}"
+789 30 TIMEOUT_MAX: float = 9223372036.0
+793 400 _counter_lock = Lock()
+795 401 _counter: int = 0
+800 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
+42 41 def monotonic() -> float:
+52 78 def sleep(secs: int | float, /) -> None:
 file time.impl.cpp ../../stdlib/time.py
-38 41 def monotonic() -> float:
-48 78 def sleep(secs: int | float, /) -> None:
 file concurrent.cppm ../../stdlib/concurrent/__init__.py
 file concurrent.impl.cpp ../../stdlib/concurrent/__init__.py
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1636 34 def fspath(path: StrPath) -> str:
 1638 42 if isinstance(path, str):
 1639 43 return path
 1641 44 return path.__fspath__()
-1646 48 def check_signals() -> None:
-1655 53 def taken(n: int) -> bytes:
-1660 55 return ffi.buffer(lib.sys_data(), n)[:]
-1672 58 def _text(code: int) -> str:
-1677 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1691 62 def os_error(code: int) -> OSError:
-1695 64 if code <= -65536:
-1697 65 return OSError(0, _text(code), None, -code - 65536)
-1704 66 return OSError(-code, _text(code))
-1711 69 def path_error(code: int, path: str) -> OSError:
-1715 70 if code <= -65536:
-1717 71 return OSError(0, _text(code), path, -code - 65536)
-1724 72 return OSError(-code, _text(code), path)
-1733 81 def encode_path(path: str) -> bytes:
-1737 84 if "\0" in path:
-1740 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1748 86 if lib.sys_is_windows():
-1753 87 return path.encode("utf-8", "surrogatepass")
-1757 88 return path.encode("utf-8", "surrogateescape")
+1646 53 def taken(n: int) -> bytes:
+1651 55 return ffi.buffer(lib.sys_data(), n)[:]
+1663 58 def _text(code: int) -> str:
+1668 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1682 62 def os_error(code: int) -> OSError:
+1686 64 if code <= -65536:
+1688 65 return OSError(0, _text(code), None, -code - 65536)
+1695 66 return OSError(-code, _text(code))
+1702 69 def path_error(code: int, path: str) -> OSError:
+1706 70 if code <= -65536:
+1708 71 return OSError(0, _text(code), path, -code - 65536)
+1715 72 return OSError(-code, _text(code), path)
+1724 81 def encode_path(path: str) -> bytes:
+1728 84 if "\0" in path:
+1731 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1739 86 if lib.sys_is_windows():
+1744 87 return path.encode("utf-8", "surrogatepass")
+1748 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 505 55 class UnsupportedOperation(OSError):
 518 91 class IOBase:

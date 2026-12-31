@@ -316,6 +316,140 @@ let only_read_and_written id body =
   iter_exprs look body;
   !ok
 
+(* Integers that OCaml's 63 bits always hold: [bits e] is b where e is less than 2^b either way. What is worked out of
+   them within 61 bits is written with Python's own operators, as it wraps nowhere. A length is less than 2^57, and so is
+   what starts below that and is counted up or down by steps of less than 2^10, for no program takes as many. *)
+let small : (string, int) Hashtbl.t = Hashtbl.create 256    (* by the name of a variable, or of a ref *)
+let is_int e = match Types.get_desc e.exp_type with Types.Tconstr (p, [], _) -> Path.same p Predef.path_int | _ -> false
+let rec bits e =
+  let of_const n = let rec go b = if b > 61 then None else if abs n < 1 lsl b then Some b else go (b + 1) in go 0 in
+  let within = function Some b when b <= 61 -> Some b | _ -> None in
+  let both f a b = match bits a, bits b with Some a, Some b -> within (Some (f a b)) | _ -> None in
+  match e.exp_desc with
+  | Texp_constant (Const_int n) -> of_const n
+  | Texp_ident (Path.Pident i, _, _) when is_int e -> Hashtbl.find_opt small (Ident.unique_name i)
+  | Texp_ifthenelse (_, a, Some b) -> both max a b
+  | Texp_let (_, _, b) | Texp_sequence (_, b) -> bits b
+  | Texp_apply (f, args) when full args ->
+    (match std_ident f, the args with
+     | Some ("String.length" | "Bytes.length" | "Buffer.length" | "List.length" | "Array.length" | "Hashtbl.length"), [ _ ] -> Some 57
+     | Some ("String.index" | "String.rindex"), [ _; _ ] | Some ("String.index_from" | "String.rindex_from"), [ _; _; _ ] -> Some 57
+     | Some "Char.code", [ _ ] -> Some 8
+     | Some "!", [ { exp_desc = Texp_ident (Path.Pident i, _, _); _ } ] -> Hashtbl.find_opt small (Ident.unique_name i)
+     | Some ("+" | "-"), [ a; b ] -> both (fun a b -> max a b + 1) a b
+     | Some "*", [ a; b ] -> both ( + ) a b
+     | Some ("min" | "max"), [ a; b ] when is_int e -> both max a b
+     | Some "land", [ _; { exp_desc = Texp_constant (Const_int n); _ } ] when n >= 0 -> of_const n
+     | Some "land", [ { exp_desc = Texp_constant (Const_int n); _ }; _ ] when n >= 0 -> of_const n
+     | Some "mod", [ _; { exp_desc = Texp_constant (Const_int n); _ } ] when n > 0 -> of_const n
+     | Some ("/" | "abs" | "~-"), a :: _ -> bits a
+     | Some ("succ" | "pred"), [ a ] -> within (Option.map succ (bits a))
+     | _ -> None)
+  | _ -> None
+let wraps_nowhere e = bits e <> None
+
+(* A length, or one counted up or down *)
+let rec is_count e =
+  (match bits e with Some b -> b <= 57 | None -> false)
+  || match e.exp_desc with
+  | Texp_ifthenelse (_, a, Some b) -> is_count a && is_count b
+  | Texp_let (_, _, b) | Texp_sequence (_, b) -> is_count b
+  | Texp_apply (f, args) when full args ->
+    (match std_ident f, the args with
+     | Some ("+" | "-"), [ a; b ] -> is_count a && (match bits b with Some b -> b <= 10 | None -> false)
+     | Some ("succ" | "pred"), [ a ] -> is_count a
+     | Some ("min" | "max"), [ a; b ] -> is_int e && is_count a && is_count b
+     | _ -> false)
+  | _ -> false
+
+let rec all_params e = match e.exp_desc with
+  | Texp_function (ps, body) ->
+    List.map (fun p -> match p.fp_kind with
+        | Tparam_pat { pat_desc = Tpat_var (i, _, _); pat_type; _ } when (match Types.get_desc pat_type with Types.Tconstr (t, [], _) -> Path.same t Predef.path_int | _ -> false) -> Some i
+        | _ -> None) ps
+    @ (match body with Tfunction_body b -> all_params b | Tfunction_cases _ -> [])
+  | _ -> []
+
+let gives_position e = match e.exp_desc with
+  | Texp_apply (f, args) when full args ->
+    List.mem (std_ident f) [ Some "String.index_opt"; Some "String.rindex_opt"; Some "String.index_from_opt"; Some "String.rindex_from_opt" ]
+  | _ -> false
+let numbered = List.map Option.some [ "List.iteri"; "List.mapi"; "List.init"; "List.filteri"; "List.find_mapi"; "Array.iteri"; "Array.mapi"; "Array.init"; "String.iteri"; "String.mapi"; "String.init" ]
+
+(* Fills [small] with a module's variables: the parameters of its inner functions and its refs are taken to be counts, and
+   those that are given something else are left out, until nothing more is. *)
+let find_small (str : structure) =
+  let large = Hashtbl.create 64 and again = ref true in
+  let name = Ident.unique_name in
+  let bound = Hashtbl.create 256 in
+  let drop i = if not (Hashtbl.mem large (name i)) then (Hashtbl.replace large (name i) (); again := true) in
+  (* (a function written out where it is called twice binds its variables twice) *)
+  let set i b =
+    if Hashtbl.mem bound (name i) then drop i else Hashtbl.replace bound (name i) ();
+    if not (Hashtbl.mem large (name i)) then Hashtbl.replace small (name i) b in
+  while !again do
+    again := false;
+    Hashtbl.reset small; Hashtbl.reset bound;
+    (* (what the iterator meets first is bound before what reads it) *)
+    let funcs = Hashtbl.create 64 and refs = Hashtbl.create 64 and depth = ref 0 in
+    let binding self (vb : value_binding) =
+      (match vb.vb_pat.pat_desc, vb.vb_expr.exp_desc with
+       | Tpat_var (id, _, _), Texp_function _ when !depth > 0 ->
+         let ps = all_params vb.vb_expr in
+         Hashtbl.replace funcs (name id) ps;
+         List.iter (Option.iter (fun i -> set i 57)) ps
+       | Tpat_var (id, _, _), Texp_apply (f, [ (_, Some init) ]) when !depth > 0 && std_ident f = Some "ref" && is_int init ->
+         Hashtbl.replace refs (name id) id;
+         set id 57
+       | _ -> ());
+      incr depth;
+      Tast_iterator.default_iterator.value_binding self vb;
+      decr depth;
+      match vb.vb_pat.pat_desc with
+      | Tpat_var (id, _, _) when is_int vb.vb_expr ->
+        (match bits vb.vb_expr with
+         | Some b -> set id b
+         | None -> if is_count vb.vb_expr then set id 57 else drop id)
+      | _ -> () in
+    let expr self e =
+      (match e.exp_desc with
+       | Texp_for (id, _, a, _, _, _) -> if is_count a then set id 57 else drop id
+       (* where a character stands, and the number of an item *)
+       | Texp_match (x, cases, _, _) when gives_position x ->
+         List.iter (fun c -> match c.c_lhs.pat_desc with
+             | Tpat_value p ->
+               (match (p :> value general_pattern).pat_desc with
+                | Tpat_construct (_, { cstr_name = "Some"; _ }, [ { pat_desc = Tpat_var (i, _, _); _ } ], _) -> set i 57
+                | _ -> ())
+             | _ -> ()) cases
+       | Texp_apply (f, args) when full args && List.mem (std_ident f) numbered ->
+         List.iter (fun a -> match a.exp_desc, all_params a with Texp_function _, Some i :: _ -> set i 57 | _ -> ()) (the args)
+       | _ -> ());
+      Tast_iterator.default_iterator.expr self e in
+    let it = { Tast_iterator.default_iterator with value_binding = binding; expr } in
+    it.structure it str;
+    let ref_of e = match e.exp_desc with Texp_ident (Path.Pident i, _, _) -> Hashtbl.find_opt refs (name i) | _ -> None in
+    let func_of e = match e.exp_desc with Texp_ident (Path.Pident i, _, _) -> Hashtbl.find_opt funcs (name i) | _ -> None in
+    let expr self e =
+      match e.exp_desc with
+      | Texp_apply (f, args) when full args && func_of f <> None && List.length args >= List.length (Option.get (func_of f)) ->
+        List.iteri (fun k p -> Option.iter (fun i -> if not (is_count (List.nth (the args) k)) then drop i) p) (Option.get (func_of f));
+        List.iter (self.Tast_iterator.expr self) (the args)
+      | Texp_apply (f, (_, Some r) :: rest) when ref_of r <> None && List.mem (std_ident f) [ Some "!"; Some "incr"; Some "decr"; Some ":=" ] ->
+        List.iter (fun v -> if not (is_count v) then drop (Option.get (ref_of r)); self.Tast_iterator.expr self v) (the rest)
+      | Texp_ident _ ->
+        Option.iter drop (ref_of e);
+        Option.iter (List.iter (Option.iter drop)) (func_of e)
+      | _ -> Tast_iterator.default_iterator.expr self e in
+    let value_binding self (vb : value_binding) =
+      (match vb.vb_pat.pat_desc, vb.vb_expr.exp_desc with
+       | Tpat_var (id, _, _), Texp_apply (_, [ (_, Some init) ]) when Hashtbl.mem refs (name id) -> if not (is_count init) then drop id
+       | _ -> ());
+      Tast_iterator.default_iterator.value_binding self vb in
+    let it = { Tast_iterator.default_iterator with expr; value_binding } in
+    it.structure it str
+  done
+
 (* Functions that run what they are given before they return: a function written there keeps nothing *)
 let runs_at_once f = match std_ident f with
   | Some n -> List.exists (fun p -> String.starts_with ~prefix:p n) [ "List."; "Option."; "String."; "Array."; "Hashtbl."; "Fun.protect"; "Printf." ]
@@ -2071,8 +2205,11 @@ and stdcall ?result ~params env n f args : block * pe =
   else if List.mem n printf_names then std_printf env loc n args
   else if List.mem n collection_names then std_collections ?result env loc n f args
   else
+  let whole = { f with exp_desc = Texp_apply (f, List.map (fun a -> (Asttypes.Nolabel, Some a)) args) } in
   match n, args with
-  (* (OCaml's int is 63 bits: every operation wraps, as it does there) *)
+  (* (OCaml's int is 63 bits: every operation wraps, as it does there, but where it is known to have no need) *)
+  | ("+" | "-" | "*"), [ a; b ] when wraps_nowhere whole -> two (binary n (if n = "*" then 11 else 10))
+  | ("succ" | "pred"), [ a ] when wraps_nowhere whole -> one (fun a -> binary (if n = "succ" then "+" else "-") 10 a (atom "1"))
   | "+", _ -> two (fun a b -> call ~k:Const (rt "int_add") [ a; b ])
   | "-", _ -> two (fun a b -> call ~k:Const (rt "int_sub") [ a; b ])
   | "*", _ -> two (fun a b -> call ~k:Const (rt "int_mul") [ a; b ])
@@ -2179,12 +2316,12 @@ and stdcall ?result ~params env n f args : block * pe =
      | _ -> let pre, r = value env r in (pre, atom ~k:(worse Read r.k) (paren 14 r ^ ".v")))
   | ":=", _ -> (stmt env Drop { f with exp_desc = Texp_apply (f, List.map (fun a -> (Asttypes.Nolabel, Some a)) args); exp_type = f.exp_type }, none)
   | ("incr" | "decr"), [ r ] ->
-    let op = if n = "incr" then "+=" else "-=" in
     (match r.exp_desc with
      | Texp_ident (Path.Pident i, _, _) when (match find_var env i with Some { kind = RefVar; _ } -> true | _ -> false) ->
        let x = Option.get (find_var env i) in
        if x.owner != env.f then env.f.nonlocals <- SS.add x.py env.f.nonlocals;
-       ([ L (strf "%s = %s(%s)" x.py (rt (if n = "incr" then "int_succ" else "int_pred")) x.py) ], none)
+       if Hashtbl.mem small (Ident.unique_name i) then ([ L (x.py ^ if n = "incr" then " += 1" else " -= 1") ], none)
+       else ([ L (strf "%s = %s(%s)" x.py (rt (if n = "incr" then "int_succ" else "int_pred")) x.py) ], none)
      | _ -> let pre, r = value env r in (pre @ [ L (strf "%s.v = %s(%s.v)" (paren 14 r) (rt (if n = "incr" then "int_succ" else "int_pred")) (paren 14 r)) ], none))
   | "ref", _ -> one (fun a -> call ~k:Const (rt "Ref") [ a ])
   | ("float_of_int" | "Int64.to_float" | "float"), _ -> one (fun a -> call ~k:Const "float" [ a ])

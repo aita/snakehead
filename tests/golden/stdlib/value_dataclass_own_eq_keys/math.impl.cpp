@@ -43,16 +43,6 @@ namespace snk::math {
 
 namespace py = snakehead;
 
-// L444: def copysign(x: float, y: float, /) -> float:
-// Return a float with the magnitude (absolute value) of x but the sign of y.
-//
-// On platforms that support signed zeros, copysign(1.0, -0.0)
-// returns -1.0.
-SNK_SMALL double copysign(double x, double y)
-{
-    return py::math::copysign(x, y);
-}
-
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()
 {

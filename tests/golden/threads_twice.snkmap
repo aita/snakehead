@@ -5,21 +5,22 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-377 652 def run() -> None:
-389 653 function()
-398 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-400 652 def run() -> None:
-401 654 return run
-405 658 def run() -> None:
-418 659 function(a)
-428 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-430 658 def run() -> None:
-431 660 return run
-435 664 def run() -> None:
-449 665 function(a, b)
-460 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-462 664 def run() -> None:
-463 666 return run
+330 34 def get_ident() -> int:
+380 652 def run() -> None:
+392 653 function()
+401 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+403 652 def run() -> None:
+404 654 return run
+408 658 def run() -> None:
+421 659 function(a)
+431 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+433 658 def run() -> None:
+434 660 return run
+438 664 def run() -> None:
+452 665 function(a, b)
+463 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+465 664 def run() -> None:
+466 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -222,119 +223,118 @@ l 535 543
 638 640 return ident if ident != 0 else None
 643 642 def is_alive(self) -> bool:
 645 644 return self._started != 0 and not _thread_done(self)
-651 34 def get_ident() -> int:
-661 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-671 49 def _lock_release(lock: Lock) -> None: ...
-679 53 def _lock_locked(lock: Lock) -> bool: ...
-685 58 def _lock_restore(lock: Lock) -> None: ...
-691 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-699 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-709 70 def _thread_done(thread: Thread) -> bool: ...
-715 74 def _isnan(x: float) -> bool: ...
-721 77 def _check_range(timeout: float) -> None:
-725 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-727 79 raise ValueError("Invalid value NaN (not a number)")
-730 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-733 81 raise OverflowError("timestamp out of range for platform time_t")
-739 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-743 85 _check_range(timeout)
-744 86 if not blocking and timeout != -1.0:
-746 87 raise ValueError("can't specify a timeout for a non-blocking call")
-749 88 if timeout < 0 and timeout != -1.0:
-751 89 raise ValueError("timeout value must be a non-negative number")
-757 346 def _time() -> float: ...
-763 567 def _newname(target: str) -> str:
+653 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+663 49 def _lock_release(lock: Lock) -> None: ...
+671 53 def _lock_locked(lock: Lock) -> bool: ...
+677 58 def _lock_restore(lock: Lock) -> None: ...
+683 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+691 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+701 70 def _thread_done(thread: Thread) -> bool: ...
+707 74 def _isnan(x: float) -> bool: ...
+713 77 def _check_range(timeout: float) -> None:
+717 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+719 79 raise ValueError("Invalid value NaN (not a number)")
+722 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+725 81 raise OverflowError("timestamp out of range for platform time_t")
+731 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+735 85 _check_range(timeout)
+736 86 if not blocking and timeout != -1.0:
+738 87 raise ValueError("can't specify a timeout for a non-blocking call")
+741 88 if timeout < 0 and timeout != -1.0:
+743 89 raise ValueError("timeout value must be a non-negative number")
+749 346 def _time() -> float: ...
+755 567 def _newname(target: str) -> str:
+760 569 with _counter_lock:
+763 570 _counter += 1
+765 571 n = _counter
+l 762 766
 768 569 with _counter_lock:
-771 570 _counter += 1
-773 571 n = _counter
-l 770 774
-776 569 with _counter_lock:
-777 572 if target != "":
-779 573 return f"Thread-{n} ({target})"
-784 574 return f"Thread-{n}"
-793 30 TIMEOUT_MAX: float = 9223372036.0
-797 400 _counter_lock = Lock()
-799 401 _counter: int = 0
-804 30 TIMEOUT_MAX: float = 9223372036.0
+769 572 if target != "":
+771 573 return f"Thread-{n} ({target})"
+776 574 return f"Thread-{n}"
+785 30 TIMEOUT_MAX: float = 9223372036.0
+789 400 _counter_lock = Lock()
+791 401 _counter: int = 0
+796 30 TIMEOUT_MAX: float = 9223372036.0
 file math.cppm ../../stdlib/math.py
+57 438 def fabs(x: float, /) -> float:
+64 552 def isnan(x: float, /) -> bool:
+71 558 def isinf(x: float, /) -> bool:
+78 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-51 438 def fabs(x: float, /) -> float:
-58 552 def isnan(x: float, /) -> bool:
-65 558 def isinf(x: float, /) -> bool:
-72 564 def isfinite(x: float, /) -> bool:
-81 612 def fsum(seq: Iterable[float], /) -> float:
-85 617 partials: list[float] = []
-86 618 special_sum = 0.0
-87 619 inf_sum = 0.0
-127 620 for item in seq:
-129 621 x = item
-130 622 xsave = x
-131 623 i = 0
-132 624 for j in range(len(partials)):
-154 625 y = partials[j]
-155 626 if fabs(x) < fabs(y):
-157 627 x, y = y, x
-161 628 hi = x + y
-162 629 yr = hi - x
-163 630 lo = y - yr
-164 631 if lo != 0.0:
-165 632 partials[i] = lo
-166 633 i += 1
-168 634 x = hi
-172 625 y = partials[j]
-173 626 if fabs(x) < fabs(y):
-175 627 x, y = y, x
-179 628 hi = x + y
-180 629 yr = hi - x
-181 630 lo = y - yr
-182 631 if lo != 0.0:
-183 632 partials[i] = lo
-184 633 i += 1
-186 634 x = hi
-189 635 n = i
-190 636 if x != 0.0:
-191 637 if not isfinite(x):
-192 639 if isfinite(xsave):
-194 640 raise OverflowError("intermediate overflow in fsum")
-197 641 if isinf(xsave):
-198 642 inf_sum += xsave
-200 643 special_sum += xsave
-201 644 n = 0
-203 646 if n < len(partials):
-204 647 partials[n] = x
-206 649 partials.append(x)
-208 650 n += 1
-211 651 del partials[n:]
-213 620 for item in seq:
-214 652 if special_sum != 0.0:
-215 653 if isnan(inf_sum):
-217 654 raise ValueError("-inf + inf in fsum")
-219 655 return special_sum
-221 656 n = len(partials)
-222 657 hi = 0.0
-223 658 if n > 0:
-224 659 n -= 1
-225 660 hi = partials[n]
-226 661 lo = 0.0
-227 663 while n > 0:
-229 664 x = hi
-230 665 n -= 1
-231 666 y = partials[n]
-232 667 hi = x + y
-233 668 yr = hi - x
-234 669 lo = y - yr
-235 670 if lo != 0.0:
-236 671 break
-239 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-241 674 y = lo * 2.0
-242 675 x = hi + y
-243 676 yr = x - hi
-244 677 if y == yr:
-245 678 hi = x
-249 679 return hi
-253 46 inf: Final = float("inf")
-261 47 nan: Final = float("nan")
-267 46 inf: Final = float("inf")
+53 612 def fsum(seq: Iterable[float], /) -> float:
+57 617 partials: list[float] = []
+58 618 special_sum = 0.0
+59 619 inf_sum = 0.0
+99 620 for item in seq:
+101 621 x = item
+102 622 xsave = x
+103 623 i = 0
+104 624 for j in range(len(partials)):
+126 625 y = partials[j]
+127 626 if fabs(x) < fabs(y):
+129 627 x, y = y, x
+133 628 hi = x + y
+134 629 yr = hi - x
+135 630 lo = y - yr
+136 631 if lo != 0.0:
+137 632 partials[i] = lo
+138 633 i += 1
+140 634 x = hi
+144 625 y = partials[j]
+145 626 if fabs(x) < fabs(y):
+147 627 x, y = y, x
+151 628 hi = x + y
+152 629 yr = hi - x
+153 630 lo = y - yr
+154 631 if lo != 0.0:
+155 632 partials[i] = lo
+156 633 i += 1
+158 634 x = hi
+161 635 n = i
+162 636 if x != 0.0:
+163 637 if not isfinite(x):
+164 639 if isfinite(xsave):
+166 640 raise OverflowError("intermediate overflow in fsum")
+169 641 if isinf(xsave):
+170 642 inf_sum += xsave
+172 643 special_sum += xsave
+173 644 n = 0
+175 646 if n < len(partials):
+176 647 partials[n] = x
+178 649 partials.append(x)
+180 650 n += 1
+183 651 del partials[n:]
+185 620 for item in seq:
+186 652 if special_sum != 0.0:
+187 653 if isnan(inf_sum):
+189 654 raise ValueError("-inf + inf in fsum")
+191 655 return special_sum
+193 656 n = len(partials)
+194 657 hi = 0.0
+195 658 if n > 0:
+196 659 n -= 1
+197 660 hi = partials[n]
+198 661 lo = 0.0
+199 663 while n > 0:
+201 664 x = hi
+202 665 n -= 1
+203 666 y = partials[n]
+204 667 hi = x + y
+205 668 yr = hi - x
+206 669 lo = y - yr
+207 670 if lo != 0.0:
+208 671 break
+211 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+213 674 y = lo * 2.0
+214 675 x = hi + y
+215 676 yr = x - hi
+216 677 if y == yr:
+217 678 hi = x
+221 679 return hi
+225 46 inf: Final = float("inf")
+233 47 nan: Final = float("nan")
+239 46 inf: Final = float("inf")
 file threads_twice.cppm threads_twice.py
 0 173 main()
 36 10 class Box:

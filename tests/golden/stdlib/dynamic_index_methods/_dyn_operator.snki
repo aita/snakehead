@@ -3,4 +3,4 @@ module _dyn_operator (../../stdlib/_dyn_operator.py)
 imports _dyn_builtins
 def getitem(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
 def setitem(a: Any, b: Any, c: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b, c
-cpp-interface f52fbb40e0e0cc7907499fb44526d91b
+cpp-interface 53c30a778ea81a24e1107671c3836d0b

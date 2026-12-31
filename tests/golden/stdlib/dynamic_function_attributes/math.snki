@@ -4,4 +4,4 @@ imports
 def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
 def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface f638ef9fbeac07da1cb33bafb9c3d785
+cpp-interface d0da22bc4caf9df9011226b070630bc2

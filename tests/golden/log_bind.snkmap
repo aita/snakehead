@@ -7,6 +7,8 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 246 238 class _Std:
 265 342 class _State:
 284 469 class Logger:
+470 544 def enabled(level: int, /) -> bool:
+472 545 return _wanted("", level)
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})
@@ -167,16 +169,14 @@ l 641 642
 693 539 def log(level: int, msg: str, /) -> None:
 697 540 _untyped()
 698 541 _deliver({}, "", level, msg, "", 0, "")
-702 544 def enabled(level: int, /) -> bool:
-704 545 return _wanted("", level)
-708 548 def bind() -> Logger:
-710 549 return _logger("", {})
-714 552 def logger(name: str, /) -> Logger:
-718 553 return _logger(name, {})
-722 185 _made: Final[list[_BuiltIn]] = []
-729 348 _state: Final = _State()
-731 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-740 185 _made: Final[list[_BuiltIn]] = []
+702 548 def bind() -> Logger:
+704 549 return _logger("", {})
+708 552 def logger(name: str, /) -> Logger:
+712 553 return _logger(name, {})
+716 185 _made: Final[list[_BuiltIn]] = []
+723 348 _state: Final = _State()
+725 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+734 185 _made: Final[list[_BuiltIn]] = []
 file log_bind.cppm log_bind.py
 29 8 class Out:
 40 14 class Server:

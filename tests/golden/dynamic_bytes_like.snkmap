@@ -117,6 +117,10 @@ file zlib.cppm ../../stdlib/zlib.py
 59 131 class error(Exception):
 67 167 class _Compress:
 110 215 class _Decompress:
+274 432 def crc32(data: bytes, value: int = 0, /) -> int:
+276 440 return _crc32(data, value & 0xFFFFFFFF)
+286 443 def adler32(data: bytes, value: int = 1, /) -> int:
+288 451 return _adler32(data, value & 0xFFFFFFFF)
 file zlib.impl.cpp ../../stdlib/zlib.py
 50 168 def __init__(self, stream: Any) -> None:
 52 169 self._stream: Any = stream
@@ -229,41 +233,37 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 538 427 reply = _open_inflate(_c_int(wbits), zdict)
 540 428 _check(reply)
 542 429 return _Decompress(_made(reply), zdict)
-553 432 def crc32(data: bytes, value: int = 0, /) -> int:
-555 440 return _crc32(data, value & 0xFFFFFFFF)
-565 443 def adler32(data: bytes, value: int = 1, /) -> int:
-567 451 return _adler32(data, value & 0xFFFFFFFF)
-571 127 ZLIB_VERSION: str = _version(False)
-574 128 ZLIB_RUNTIME_VERSION: str = _version(True)
-579 127 ZLIB_VERSION: str = _version(False)
-g 646
-647 127 ZLIB_VERSION: str = _version(False)
-g 649
-650 127 ZLIB_VERSION: str = _version(False)
-g 653
-654 127 ZLIB_VERSION: str = _version(False)
-g 657
-658 127 ZLIB_VERSION: str = _version(False)
-g 660
-661 127 ZLIB_VERSION: str = _version(False)
-g 663
-664 127 ZLIB_VERSION: str = _version(False)
-g 695
-696 127 ZLIB_VERSION: str = _version(False)
-g 699
-700 127 ZLIB_VERSION: str = _version(False)
-g 705
-706 127 ZLIB_VERSION: str = _version(False)
-g 710
-711 127 ZLIB_VERSION: str = _version(False)
-g 713
-714 127 ZLIB_VERSION: str = _version(False)
-g 716
-717 127 ZLIB_VERSION: str = _version(False)
+547 127 ZLIB_VERSION: str = _version(False)
+550 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+555 127 ZLIB_VERSION: str = _version(False)
+g 622
+623 127 ZLIB_VERSION: str = _version(False)
+g 625
+626 127 ZLIB_VERSION: str = _version(False)
+g 629
+630 127 ZLIB_VERSION: str = _version(False)
+g 633
+634 127 ZLIB_VERSION: str = _version(False)
+g 636
+637 127 ZLIB_VERSION: str = _version(False)
+g 639
+640 127 ZLIB_VERSION: str = _version(False)
+g 671
+672 127 ZLIB_VERSION: str = _version(False)
+g 675
+676 127 ZLIB_VERSION: str = _version(False)
+g 681
+682 127 ZLIB_VERSION: str = _version(False)
+g 686
+687 127 ZLIB_VERSION: str = _version(False)
+g 689
+690 127 ZLIB_VERSION: str = _version(False)
+g 692
+693 127 ZLIB_VERSION: str = _version(False)
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 69 def len_(obj, /):
+36 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 69 def len_(obj, /):
-32 70 return len(obj)
 file dynamic_bytes_like.cppm dynamic_bytes_like.py
 30 9 class Other:
 file dynamic_bytes_like.impl.cpp dynamic_bytes_like.py

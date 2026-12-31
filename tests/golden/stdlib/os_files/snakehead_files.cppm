@@ -504,7 +504,12 @@ str fspath(std::variant<PathLike*, str> path);
 
 // L48: def check_signals() -> None:
 // After a call that a signal interrupted: KeyboardInterrupt if it was a Ctrl+C.
-SNK_SMALL void check_signals();
+inline SNK_SMALL void check_signals()
+{
+    SNK_LIB_FRAME(void);
+
+    py::check_signals();  SNK_CHECK(48);
+}
 
 // L53: def taken(n: int) -> bytes:
 // The n bytes the last call of the system left.

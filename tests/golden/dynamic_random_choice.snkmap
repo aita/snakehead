@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+63 54 def sqrt(x: float, /) -> float:
+76 66 def exp(x: float, /) -> float:
+133 190 def sin(x: float, /) -> float:
+146 196 def cos(x: float, /) -> float:
+161 217 def acos(x: float, /) -> float:
+177 371 def lgamma(x: float, /) -> float:
+206 399 def floor(x: int | float, /) -> int:
+210 404 if isinstance(x, int):
+211 405 return x
+214 406 return _floor(x)
+222 413 def ceil(x: int | float, /) -> int:
+226 418 if isinstance(x, int):
+227 419 return x
+230 420 return _ceil(x)
+236 438 def fabs(x: float, /) -> float:
+243 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-51 54 def sqrt(x: float, /) -> float:
-64 66 def exp(x: float, /) -> float:
-80 87 def _log(x: float, /) -> float: ...
-92 90 def _ln(x: int | float) -> float:
-96 93 if isinstance(x, int):
-98 94 return _log_int(x, 0)
-102 95 return _log(x)
-107 99 def _log2(x: float, /) -> float: ...
-117 103 def _log10(x: float, /) -> float: ...
-128 106 def _log_by(x: float, which: int) -> float:
-133 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-154 111 def _log_int(x: int, which: int) -> float:
-158 114 if x <= 0:
-160 115 raise ValueError("expected a positive input")
-162 116 e = _bit_length(x)
-163 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-165 118 return _log_by(float(x), which)
-170 119 m = x >> (e - 64)
-171 120 if m << (e - 64) != x:
-172 121 m |= 1   # (what is cut off, for the rounding of float(m))
-175 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-197 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-201 144 if base is None:
-203 145 return _ln(x)
-207 146 return _ln(x) / _ln(base)
-216 153 def log2(x: int | float, /) -> float:
-220 155 if isinstance(x, int):
-222 156 return _log_int(x, 1)
-226 157 return _log2(x)
-232 190 def sin(x: float, /) -> float:
-245 196 def cos(x: float, /) -> float:
-260 217 def acos(x: float, /) -> float:
-276 371 def lgamma(x: float, /) -> float:
-292 380 def _floor(x: float, /) -> int: ...
-302 384 def _ceil(x: float, /) -> int: ...
-319 399 def floor(x: int | float, /) -> int:
-323 404 if isinstance(x, int):
-324 405 return x
-327 406 return _floor(x)
-335 413 def ceil(x: int | float, /) -> int:
-339 418 if isinstance(x, int):
-340 419 return x
-343 420 return _ceil(x)
-349 438 def fabs(x: float, /) -> float:
-356 564 def isfinite(x: float, /) -> bool:
-367 726 def _bit_length(n: int) -> int:
-369 728 return n.bit_length()
-377 46 inf: Final = float("inf")
-385 47 nan: Final = float("nan")
-391 46 inf: Final = float("inf")
+50 87 def _log(x: float, /) -> float: ...
+62 90 def _ln(x: int | float) -> float:
+66 93 if isinstance(x, int):
+68 94 return _log_int(x, 0)
+72 95 return _log(x)
+77 99 def _log2(x: float, /) -> float: ...
+87 103 def _log10(x: float, /) -> float: ...
+98 106 def _log_by(x: float, which: int) -> float:
+103 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+124 111 def _log_int(x: int, which: int) -> float:
+128 114 if x <= 0:
+130 115 raise ValueError("expected a positive input")
+132 116 e = _bit_length(x)
+133 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+135 118 return _log_by(float(x), which)
+140 119 m = x >> (e - 64)
+141 120 if m << (e - 64) != x:
+142 121 m |= 1   # (what is cut off, for the rounding of float(m))
+145 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+167 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+171 144 if base is None:
+173 145 return _ln(x)
+177 146 return _ln(x) / _ln(base)
+186 153 def log2(x: int | float, /) -> float:
+190 155 if isinstance(x, int):
+192 156 return _log_int(x, 1)
+196 157 return _log2(x)
+205 380 def _floor(x: float, /) -> int: ...
+215 384 def _ceil(x: float, /) -> int: ...
+230 726 def _bit_length(n: int) -> int:
+232 728 return n.bit_length()
+240 46 inf: Final = float("inf")
+248 47 nan: Final = float("nan")
+254 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 184 607 class _Shared(Random):
@@ -67,6 +67,7 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 301 383 c = None if cum_weights is None else list(cum_weights)
 316 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+341 81 def random() -> float:
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -498,75 +499,74 @@ file random.impl.cpp ../../stdlib/random.py
 1596 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
 1608 604 return k
 1619 77 def _seed(n: int, /) -> None: ...
-1630 81 def random() -> float:
-1640 87 def _word() -> int: ...
-1647 91 def _entropy() -> int:
-1653 96 def _range_length(start: int, stop: int, step: int) -> int:
-1657 97 if step == 0:
-1659 98 raise ValueError("range() arg 3 must not be zero")
-1664 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1676 100 return n if n > 0 else 0
-1685 626 def seed(a: int | None = None) -> None:
-1687 628 _inst.seed(a)
-1692 641 def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
-1697 643 return _inst.randrange(start, stop, step)
-1702 57 import math as _math
-1707 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1711 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1715 623 _inst: _Shared = _Shared()
-1722 57 import math as _math
-g 1799
-1800 57 import math as _math
-g 1805
-1806 57 import math as _math
+1629 87 def _word() -> int: ...
+1636 91 def _entropy() -> int:
+1642 96 def _range_length(start: int, stop: int, step: int) -> int:
+1646 97 if step == 0:
+1648 98 raise ValueError("range() arg 3 must not be zero")
+1653 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1665 100 return n if n > 0 else 0
+1674 626 def seed(a: int | None = None) -> None:
+1676 628 _inst.seed(a)
+1681 641 def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
+1686 643 return _inst.randrange(start, stop, step)
+1691 57 import math as _math
+1696 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1700 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1704 623 _inst: _Shared = _Shared()
+1711 57 import math as _math
+g 1788
+1789 57 import math as _math
+g 1794
+1795 57 import math as _math
+g 1800
+1801 57 import math as _math
+g 1803
+1804 57 import math as _math
+g 1807
+1808 57 import math as _math
 g 1811
 1812 57 import math as _math
-g 1814
-1815 57 import math as _math
-g 1818
-1819 57 import math as _math
-g 1822
-1823 57 import math as _math
-g 1826
-1827 57 import math as _math
-g 1835
-1836 57 import math as _math
+g 1815
+1816 57 import math as _math
+g 1824
+1825 57 import math as _math
+g 1829
+1830 57 import math as _math
+g 1832
+1833 57 import math as _math
+g 1836
+1837 57 import math as _math
 g 1840
 1841 57 import math as _math
-g 1843
-1844 57 import math as _math
-g 1847
-1848 57 import math as _math
-g 1851
-1852 57 import math as _math
-g 1859
-1860 57 import math as _math
-g 1864
-1865 57 import math as _math
-g 1874
-1875 57 import math as _math
-g 1881
-1882 57 import math as _math
-g 1888
-1889 57 import math as _math
-g 1893
-1894 57 import math as _math
-g 1898
-1899 57 import math as _math
-g 1903
-1904 57 import math as _math
-g 1908
-1909 57 import math as _math
-g 1913
-1914 57 import math as _math
-g 1917
-1918 57 import math as _math
-g 1922
-1923 57 import math as _math
-g 1942
-1943 57 import math as _math
-g 1948
-1949 57 import math as _math
+g 1848
+1849 57 import math as _math
+g 1853
+1854 57 import math as _math
+g 1863
+1864 57 import math as _math
+g 1870
+1871 57 import math as _math
+g 1877
+1878 57 import math as _math
+g 1882
+1883 57 import math as _math
+g 1887
+1888 57 import math as _math
+g 1892
+1893 57 import math as _math
+g 1897
+1898 57 import math as _math
+g 1902
+1903 57 import math as _math
+g 1906
+1907 57 import math as _math
+g 1911
+1912 57 import math as _math
+g 1931
+1932 57 import math as _math
+g 1937
+1938 57 import math as _math
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
 29 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):

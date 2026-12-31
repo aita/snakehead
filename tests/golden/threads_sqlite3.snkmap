@@ -5,16 +5,17 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-377 652 def run() -> None:
-389 653 function()
-398 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-400 652 def run() -> None:
-401 654 return run
-405 658 def run() -> None:
-418 659 function(a)
-428 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-430 658 def run() -> None:
-431 660 return run
+330 34 def get_ident() -> int:
+380 652 def run() -> None:
+392 653 function()
+401 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+403 652 def run() -> None:
+404 654 return run
+408 658 def run() -> None:
+421 659 function(a)
+431 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+433 658 def run() -> None:
+434 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -217,102 +218,101 @@ l 535 543
 638 640 return ident if ident != 0 else None
 643 642 def is_alive(self) -> bool:
 645 644 return self._started != 0 and not _thread_done(self)
-651 34 def get_ident() -> int:
-661 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-671 49 def _lock_release(lock: Lock) -> None: ...
-679 53 def _lock_locked(lock: Lock) -> bool: ...
-685 58 def _lock_restore(lock: Lock) -> None: ...
-691 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-699 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-709 70 def _thread_done(thread: Thread) -> bool: ...
-715 74 def _isnan(x: float) -> bool: ...
-721 77 def _check_range(timeout: float) -> None:
-725 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-727 79 raise ValueError("Invalid value NaN (not a number)")
-730 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-733 81 raise OverflowError("timestamp out of range for platform time_t")
-739 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-743 85 _check_range(timeout)
-744 86 if not blocking and timeout != -1.0:
-746 87 raise ValueError("can't specify a timeout for a non-blocking call")
-749 88 if timeout < 0 and timeout != -1.0:
-751 89 raise ValueError("timeout value must be a non-negative number")
-757 346 def _time() -> float: ...
-763 567 def _newname(target: str) -> str:
+653 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+663 49 def _lock_release(lock: Lock) -> None: ...
+671 53 def _lock_locked(lock: Lock) -> bool: ...
+677 58 def _lock_restore(lock: Lock) -> None: ...
+683 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+691 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+701 70 def _thread_done(thread: Thread) -> bool: ...
+707 74 def _isnan(x: float) -> bool: ...
+713 77 def _check_range(timeout: float) -> None:
+717 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+719 79 raise ValueError("Invalid value NaN (not a number)")
+722 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+725 81 raise OverflowError("timestamp out of range for platform time_t")
+731 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+735 85 _check_range(timeout)
+736 86 if not blocking and timeout != -1.0:
+738 87 raise ValueError("can't specify a timeout for a non-blocking call")
+741 88 if timeout < 0 and timeout != -1.0:
+743 89 raise ValueError("timeout value must be a non-negative number")
+749 346 def _time() -> float: ...
+755 567 def _newname(target: str) -> str:
+760 569 with _counter_lock:
+763 570 _counter += 1
+765 571 n = _counter
+l 762 766
 768 569 with _counter_lock:
-771 570 _counter += 1
-773 571 n = _counter
-l 770 774
-776 569 with _counter_lock:
-777 572 if target != "":
-779 573 return f"Thread-{n} ({target})"
-784 574 return f"Thread-{n}"
-793 30 TIMEOUT_MAX: float = 9223372036.0
-797 400 _counter_lock = Lock()
-799 401 _counter: int = 0
-804 30 TIMEOUT_MAX: float = 9223372036.0
-g 890
-891 30 TIMEOUT_MAX: float = 9223372036.0
-g 893
-894 30 TIMEOUT_MAX: float = 9223372036.0
-g 900
-901 30 TIMEOUT_MAX: float = 9223372036.0
-g 903
-904 30 TIMEOUT_MAX: float = 9223372036.0
-g 906
-907 30 TIMEOUT_MAX: float = 9223372036.0
-g 909
-910 30 TIMEOUT_MAX: float = 9223372036.0
-g 926
-927 30 TIMEOUT_MAX: float = 9223372036.0
-g 929
-930 30 TIMEOUT_MAX: float = 9223372036.0
-g 936
-937 30 TIMEOUT_MAX: float = 9223372036.0
-g 939
-940 30 TIMEOUT_MAX: float = 9223372036.0
-g 942
-943 30 TIMEOUT_MAX: float = 9223372036.0
-g 945
-946 30 TIMEOUT_MAX: float = 9223372036.0
+769 572 if target != "":
+771 573 return f"Thread-{n} ({target})"
+776 574 return f"Thread-{n}"
+785 30 TIMEOUT_MAX: float = 9223372036.0
+789 400 _counter_lock = Lock()
+791 401 _counter: int = 0
+796 30 TIMEOUT_MAX: float = 9223372036.0
+g 882
+883 30 TIMEOUT_MAX: float = 9223372036.0
+g 885
+886 30 TIMEOUT_MAX: float = 9223372036.0
+g 892
+893 30 TIMEOUT_MAX: float = 9223372036.0
+g 895
+896 30 TIMEOUT_MAX: float = 9223372036.0
+g 898
+899 30 TIMEOUT_MAX: float = 9223372036.0
+g 901
+902 30 TIMEOUT_MAX: float = 9223372036.0
+g 918
+919 30 TIMEOUT_MAX: float = 9223372036.0
+g 921
+922 30 TIMEOUT_MAX: float = 9223372036.0
+g 928
+929 30 TIMEOUT_MAX: float = 9223372036.0
+g 931
+932 30 TIMEOUT_MAX: float = 9223372036.0
+g 934
+935 30 TIMEOUT_MAX: float = 9223372036.0
+g 937
+938 30 TIMEOUT_MAX: float = 9223372036.0
+g 978
+979 30 TIMEOUT_MAX: float = 9223372036.0
 g 986
 987 30 TIMEOUT_MAX: float = 9223372036.0
-g 994
-995 30 TIMEOUT_MAX: float = 9223372036.0
-g 1001
-1002 30 TIMEOUT_MAX: float = 9223372036.0
-g 1004
-1005 30 TIMEOUT_MAX: float = 9223372036.0
-g 1007
-1008 30 TIMEOUT_MAX: float = 9223372036.0
-g 1010
-1011 30 TIMEOUT_MAX: float = 9223372036.0
-g 1014
-1015 30 TIMEOUT_MAX: float = 9223372036.0
-g 1017
-1018 30 TIMEOUT_MAX: float = 9223372036.0
-g 1024
-1025 30 TIMEOUT_MAX: float = 9223372036.0
-g 1028
-1029 30 TIMEOUT_MAX: float = 9223372036.0
-g 1058
-1059 30 TIMEOUT_MAX: float = 9223372036.0
-g 1061
-1062 30 TIMEOUT_MAX: float = 9223372036.0
-g 1064
-1065 30 TIMEOUT_MAX: float = 9223372036.0
-g 1067
-1068 30 TIMEOUT_MAX: float = 9223372036.0
-g 1070
-1071 30 TIMEOUT_MAX: float = 9223372036.0
-g 1104
-1105 30 TIMEOUT_MAX: float = 9223372036.0
-g 1107
-1108 30 TIMEOUT_MAX: float = 9223372036.0
-g 1110
-1111 30 TIMEOUT_MAX: float = 9223372036.0
-g 1116
-1117 30 TIMEOUT_MAX: float = 9223372036.0
+g 993
+994 30 TIMEOUT_MAX: float = 9223372036.0
+g 996
+997 30 TIMEOUT_MAX: float = 9223372036.0
+g 999
+1000 30 TIMEOUT_MAX: float = 9223372036.0
+g 1002
+1003 30 TIMEOUT_MAX: float = 9223372036.0
+g 1006
+1007 30 TIMEOUT_MAX: float = 9223372036.0
+g 1009
+1010 30 TIMEOUT_MAX: float = 9223372036.0
+g 1016
+1017 30 TIMEOUT_MAX: float = 9223372036.0
+g 1020
+1021 30 TIMEOUT_MAX: float = 9223372036.0
+g 1050
+1051 30 TIMEOUT_MAX: float = 9223372036.0
+g 1053
+1054 30 TIMEOUT_MAX: float = 9223372036.0
+g 1056
+1057 30 TIMEOUT_MAX: float = 9223372036.0
+g 1059
+1060 30 TIMEOUT_MAX: float = 9223372036.0
+g 1062
+1063 30 TIMEOUT_MAX: float = 9223372036.0
+g 1096
+1097 30 TIMEOUT_MAX: float = 9223372036.0
+g 1099
+1100 30 TIMEOUT_MAX: float = 9223372036.0
+g 1102
+1103 30 TIMEOUT_MAX: float = 9223372036.0
+g 1108
+1109 30 TIMEOUT_MAX: float = 9223372036.0
 file sqlite3.cppm ../../stdlib/sqlite3.py
 202 385 class Warning(Exception):
 211 389 class Error(Exception):
@@ -330,6 +330,8 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 405 813 class Connection:
 548 504 def __iter__(self) -> Iterator[Any]:
 585 775 def __iter__(self) -> Iterator[Any]:
+757 1090 def complete_statement(statement: str) -> bool:
+759 1092 return _complete(statement)
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 390 def __init__(self, message: str = "") -> None:
 62 391 super().__init__(message)
@@ -876,66 +878,64 @@ l 1713 1717
 2528 810 return upper
 2546 1079 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
 2555 1086 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
-2562 1090 def complete_statement(statement: str) -> bool:
-2564 1092 return _complete(statement)
-2568 0 
-2575 346 sqlite_version: str = _version()
-2578 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2592 349 _ERROR_NAMES: dict[int, str] = {
-2703 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2706 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2712 0 
-g 3107
-g 3144
-g 3149
-g 3152
-g 3155
-g 3158
-g 3161
-g 3164
+2561 0 
+2568 346 sqlite_version: str = _version()
+2571 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2585 349 _ERROR_NAMES: dict[int, str] = {
+2696 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2699 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2705 0 
+g 3100
+g 3137
+g 3142
+g 3145
+g 3148
+g 3151
+g 3154
+g 3157
+g 3233
+g 3237
 g 3240
-g 3244
-g 3247
-g 3250
-g 3253
-g 3258
-g 3263
-g 3268
+g 3243
+g 3246
+g 3251
+g 3256
+g 3261
+g 3266
 g 3273
-g 3280
+g 3277
+g 3281
 g 3284
 g 3288
 g 3291
-g 3295
-g 3298
-g 3304
-g 3307
-g 3310
-g 3313
-g 3316
-g 3319
-g 3416
-g 3429
+g 3297
+g 3300
+g 3303
+g 3306
+g 3309
+g 3312
+g 3409
+g 3422
+g 3425
+g 3428
 g 3432
-g 3435
-g 3439
-g 3444
-g 3447
-g 3455
-g 3459
-g 3463
-g 3469
-g 3474
-g 3480
-g 3485
-g 3488
-g 3491
-g 3494
+g 3437
+g 3440
+g 3448
+g 3452
+g 3456
+g 3462
+g 3467
+g 3473
+g 3478
+g 3481
+g 3484
+g 3487
+g 3490
+g 3493
 g 3497
-g 3500
-g 3504
-g 3509
-g 3512
+g 3502
+g 3505
 file threads_sqlite3.cppm threads_sqlite3.py
 file threads_sqlite3.impl.cpp threads_sqlite3.py
 28 12 def own(seed: int) -> None:

@@ -48,6 +48,10 @@ file snakehead_memoryview.cppm ../../stdlib/snakehead_memoryview.py
 108 153 class memoryview:
 258 339 def __iter__(self) -> Iterator[int]:
 287 349 def __reversed__(self) -> Iterator[int]:
+356 121 def copied(at: i64, n: int) -> bytes:
+360 122 return _copied(at, i64(n))
+378 133 def put(at: i64, data: bytes) -> None:
+380 134 _put(at, data)
 file snakehead_memoryview.impl.cpp ../../stdlib/snakehead_memoryview.py
 55 114 def _exported(self) -> Export:
 60 115 raise TypeError("memoryview: a bytes-like object is required")
@@ -454,28 +458,24 @@ l 640 641
 1375 83 if code in "Ll":
 1376 84 return _native_long()
 1378 85 return 8 if code in "Qq" else _native_pointer()
-1386 121 def copied(at: i64, n: int) -> bytes:
-1390 122 return _copied(at, i64(n))
-1398 126 def _copied(at: i64, n: i64, /) -> bytes: ...
-1404 130 def _put(at: i64, data: bytes, /) -> None: ...
-1414 133 def put(at: i64, data: bytes) -> None:
-1416 134 _put(at, data)
-1424 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
-1430 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
-1437 149 def _last_use(live: bytearray, /) -> bool: ...
-1447 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
-1449 27 _RELEASED = "operation forbidden on released memoryview object"
-1451 28 _READ_ONLY = "cannot modify read-only memory"
-1452 29 _INDEX = "index out of bounds on dimension 1"
-1453 30 _LARGE = "cannot fit 'int' into an index-sized integer"
-1455 31 _NOT_FOUND = "memoryview.index(x): x not found"
-1457 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
-1460 37 _FIXED = i64(0)
-1461 38 _FOLLOWS = i64(1)
-1462 39 _MAPPED = i64(2)
-1464 88 _INTS = "BbHhIiLlQqNn"
-1466 635 _NOTHING = bytearray()
-1471 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+1386 126 def _copied(at: i64, n: i64, /) -> bytes: ...
+1392 130 def _put(at: i64, data: bytes, /) -> None: ...
+1402 139 def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool: ...
+1408 144 def _fill_from(data: bytearray, where: i64, at: i64, new: bytearray, n: i64, /) -> bool: ...
+1415 149 def _last_use(live: bytearray, /) -> bool: ...
+1425 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+1427 27 _RELEASED = "operation forbidden on released memoryview object"
+1429 28 _READ_ONLY = "cannot modify read-only memory"
+1430 29 _INDEX = "index out of bounds on dimension 1"
+1431 30 _LARGE = "cannot fit 'int' into an index-sized integer"
+1433 31 _NOT_FOUND = "memoryview.index(x): x not found"
+1435 33 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
+1438 37 _FIXED = i64(0)
+1439 38 _FOLLOWS = i64(1)
+1440 39 _MAPPED = i64(2)
+1442 88 _INTS = "BbHhIiLlQqNn"
+1444 635 _NOTHING = bytearray()
+1449 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
@@ -484,16 +484,16 @@ file gc.impl.cpp ../../stdlib/gc.py
 51 60 raise ValueError("invalid generation")
 53 61 _collect()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+442 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
-1576 48 def check_signals() -> None:
-1585 53 def taken(n: int) -> bytes:
-1590 55 return ffi.buffer(lib.sys_data(), n)[:]
-1602 58 def _text(code: int) -> str:
-1607 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1621 62 def os_error(code: int) -> OSError:
-1625 64 if code <= -65536:
-1627 65 return OSError(0, _text(code), None, -code - 65536)
-1634 66 return OSError(-code, _text(code))
+1576 53 def taken(n: int) -> bytes:
+1581 55 return ffi.buffer(lib.sys_data(), n)[:]
+1593 58 def _text(code: int) -> str:
+1598 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1612 62 def os_error(code: int) -> OSError:
+1616 64 if code <= -65536:
+1618 65 return OSError(0, _text(code), None, -code - 65536)
+1625 66 return OSError(-code, _text(code))
 file mmap.cppm ../../stdlib/mmap.py
 470 65 class _Views(Export):
 492 84 class mmap(Memory):

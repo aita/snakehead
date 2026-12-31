@@ -308,7 +308,10 @@ SNK_SMALL void _seed(Int n);
 
 // L81: def random() -> float:
 // random() -> x in the interval [0, 1).
-SNK_SMALL double random();
+inline SNK_SMALL double random()
+{
+    return py::random::random();
+}
 
 // L87: def _word() -> int:
 SNK_SMALL Int _word();

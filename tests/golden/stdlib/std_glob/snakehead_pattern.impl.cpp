@@ -276,16 +276,6 @@ Piece* _set(str stuff)
 
 namespace snk::snakehead_pattern {
 
-// L161: def has_magic(s: str) -> bool:
-SNK_SMALL bool has_magic(str s)
-{
-    return s.contains("*") || s.contains("?") || s.contains("[");
-}
-
-}  // namespace snk::snakehead_pattern
-
-namespace snk::snakehead_pattern {
-
 // L203: def _set_end(pat: str, i: int) -> int:
 // The place of the ] that ends the set whose text starts at i, or pat's length.
 Int _set_end(str pat, Int i)

@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file fast.cppm fast.py
+26 6 def twice(n: int) -> int:
+28 7 return n * 2
 file fast.impl.cpp fast.py
-24 6 def twice(n: int) -> int:
-26 7 return n * 2
-30 3 print("fast is loaded")
-f 31 35 1 <module>
+23 3 print("fast is loaded")
+f 24 28 1 <module>
 file pkg.slow.cppm pkg/slow.py
+26 1 def fill(n: int) -> list[int]:
+31 2 return [n] * n
+f 27 33 1 fill
+36 5 def thrice(n: int) -> int:
+38 6 return n + n + n
 file pkg.slow.impl.cpp pkg/slow.py
-22 1 def fill(n: int) -> list[int]:
-27 2 return [n] * n
-f 23 29 1 fill
-32 5 def thrice(n: int) -> int:
-34 6 return n + n + n
 file pkg.cppm pkg/__init__.py
 file pkg.impl.cpp pkg/__init__.py
 21 6 from .slow import fill as fill
 23 8 SPEED = "slow"
 28 6 from .slow import fill as fill
 file math.cppm ../../../stdlib/math.py
+55 54 def sqrt(x: float, /) -> float:
 file math.impl.cpp ../../../stdlib/math.py
-48 54 def sqrt(x: float, /) -> float:
-60 46 inf: Final = float("inf")
-68 47 nan: Final = float("nan")
-74 46 inf: Final = float("inf")
+47 46 inf: Final = float("inf")
+55 47 nan: Final = float("nan")
+61 46 inf: Final = float("inf")
 file compat.cppm compat.py
 file compat.impl.cpp compat.py
 27 4 import fast as fast

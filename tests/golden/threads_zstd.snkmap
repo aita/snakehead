@@ -2,11 +2,12 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 676 def run() -> None:
-213 677 function(a, b, c, d)
-228 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-231 676 def run() -> None:
-232 678 return run
+156 34 def get_ident() -> int:
+200 676 def run() -> None:
+216 677 function(a, b, c, d)
+231 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+234 676 def run() -> None:
+235 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -47,85 +48,84 @@ file threading.impl.cpp ../../stdlib/threading.py
 194 640 return ident if ident != 0 else None
 199 642 def is_alive(self) -> bool:
 201 644 return self._started != 0 and not _thread_done(self)
-207 34 def get_ident() -> int:
-217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-227 49 def _lock_release(lock: Lock) -> None: ...
-235 53 def _lock_locked(lock: Lock) -> bool: ...
-241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-259 70 def _thread_done(thread: Thread) -> bool: ...
-265 74 def _isnan(x: float) -> bool: ...
-271 77 def _check_range(timeout: float) -> None:
-275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-277 79 raise ValueError("Invalid value NaN (not a number)")
-280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-283 81 raise OverflowError("timestamp out of range for platform time_t")
-289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-293 85 _check_range(timeout)
-294 86 if not blocking and timeout != -1.0:
-296 87 raise ValueError("can't specify a timeout for a non-blocking call")
-299 88 if timeout < 0 and timeout != -1.0:
-301 89 raise ValueError("timeout value must be a non-negative number")
-307 567 def _newname(target: str) -> str:
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
 312 569 with _counter_lock:
-315 570 _counter += 1
-317 571 n = _counter
-l 314 318
-320 569 with _counter_lock:
-321 572 if target != "":
-323 573 return f"Thread-{n} ({target})"
-328 574 return f"Thread-{n}"
-337 30 TIMEOUT_MAX: float = 9223372036.0
-341 400 _counter_lock = Lock()
-343 401 _counter: int = 0
-348 30 TIMEOUT_MAX: float = 9223372036.0
-g 396
-397 30 TIMEOUT_MAX: float = 9223372036.0
-g 399
-400 30 TIMEOUT_MAX: float = 9223372036.0
-g 406
-407 30 TIMEOUT_MAX: float = 9223372036.0
-g 409
-410 30 TIMEOUT_MAX: float = 9223372036.0
-g 412
-413 30 TIMEOUT_MAX: float = 9223372036.0
-g 415
-416 30 TIMEOUT_MAX: float = 9223372036.0
-g 447
-448 30 TIMEOUT_MAX: float = 9223372036.0
-g 450
-451 30 TIMEOUT_MAX: float = 9223372036.0
-g 453
-454 30 TIMEOUT_MAX: float = 9223372036.0
-g 459
-460 30 TIMEOUT_MAX: float = 9223372036.0
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
+g 388
+389 30 TIMEOUT_MAX: float = 9223372036.0
+g 391
+392 30 TIMEOUT_MAX: float = 9223372036.0
+g 398
+399 30 TIMEOUT_MAX: float = 9223372036.0
+g 401
+402 30 TIMEOUT_MAX: float = 9223372036.0
+g 404
+405 30 TIMEOUT_MAX: float = 9223372036.0
+g 407
+408 30 TIMEOUT_MAX: float = 9223372036.0
+g 439
+440 30 TIMEOUT_MAX: float = 9223372036.0
+g 442
+443 30 TIMEOUT_MAX: float = 9223372036.0
+g 445
+446 30 TIMEOUT_MAX: float = 9223372036.0
+g 451
+452 30 TIMEOUT_MAX: float = 9223372036.0
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1636 34 def fspath(path: StrPath) -> str:
 1638 42 if isinstance(path, str):
 1639 43 return path
 1641 44 return path.__fspath__()
-1646 48 def check_signals() -> None:
-1655 53 def taken(n: int) -> bytes:
-1660 55 return ffi.buffer(lib.sys_data(), n)[:]
-1672 58 def _text(code: int) -> str:
-1677 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1691 62 def os_error(code: int) -> OSError:
-1695 64 if code <= -65536:
-1697 65 return OSError(0, _text(code), None, -code - 65536)
-1704 66 return OSError(-code, _text(code))
-1711 69 def path_error(code: int, path: str) -> OSError:
-1715 70 if code <= -65536:
-1717 71 return OSError(0, _text(code), path, -code - 65536)
-1724 72 return OSError(-code, _text(code), path)
-1733 81 def encode_path(path: str) -> bytes:
-1737 84 if "\0" in path:
-1740 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1748 86 if lib.sys_is_windows():
-1753 87 return path.encode("utf-8", "surrogatepass")
-1757 88 return path.encode("utf-8", "surrogateescape")
+1646 53 def taken(n: int) -> bytes:
+1651 55 return ffi.buffer(lib.sys_data(), n)[:]
+1663 58 def _text(code: int) -> str:
+1668 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1682 62 def os_error(code: int) -> OSError:
+1686 64 if code <= -65536:
+1688 65 return OSError(0, _text(code), None, -code - 65536)
+1695 66 return OSError(-code, _text(code))
+1702 69 def path_error(code: int, path: str) -> OSError:
+1706 70 if code <= -65536:
+1708 71 return OSError(0, _text(code), path, -code - 65536)
+1715 72 return OSError(-code, _text(code), path)
+1724 81 def encode_path(path: str) -> bytes:
+1728 84 if "\0" in path:
+1731 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1739 86 if lib.sys_is_windows():
+1744 87 return path.encode("utf-8", "surrogatepass")
+1748 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 508 55 class UnsupportedOperation(OSError):
 521 91 class IOBase:
@@ -1994,6 +1994,8 @@ file compression._streams.cppm ../../stdlib/compression/_streams.py
 76 80 class DecompressReader:
 130 235 class CompressedFile(io.BufferedIOBase):
 193 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+231 20 def end_of_file() -> EOFError:
+233 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 42 59 def decompress(self, data: bytes, max_length: int) -> bytes:
 47 60 raise NotImplementedError()
@@ -2230,106 +2232,104 @@ l 616 620
 852 411 self._check_not_closed()
 853 412 reader = self._snk_reader
 854 413 return self._written if reader is None else reader.tell()
-858 20 def end_of_file() -> EOFError:
-860 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
-867 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
-873 26 if isinstance(file, _BinaryBase):
-874 27 return file
-877 28 raw = io.FileIO(file, mode)
-884 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
-900 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
-905 34 if "t" in mode:
-906 35 if "b" in mode:
-908 36 raise ValueError(f"Invalid mode: {mode!r}")
-911 37 return True
-913 38 if encoding is not None:
-915 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
-919 40 if errors is not None:
-921 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
-925 42 if newline is not None:
-927 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
-931 44 return False
-937 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
-944 49 try:
-946 50 return io.TextIOWrapper(file, encoding, errors, newline)
-l 945 950
-951 52 file.close()
-953 53 raise
-l 951 954
-955 49 try:
-959 12 import io
-g 1044
-1045 12 import io
-g 1049
-1050 12 import io
-g 1052
-1053 12 import io
-g 1055
-1056 12 import io
-g 1058
-1059 12 import io
-g 1061
-1062 12 import io
-g 1096
-1097 12 import io
+860 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
+866 26 if isinstance(file, _BinaryBase):
+867 27 return file
+870 28 raw = io.FileIO(file, mode)
+877 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
+893 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
+898 34 if "t" in mode:
+899 35 if "b" in mode:
+901 36 raise ValueError(f"Invalid mode: {mode!r}")
+904 37 return True
+906 38 if encoding is not None:
+908 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
+912 40 if errors is not None:
+914 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
+918 42 if newline is not None:
+920 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
+924 44 return False
+930 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
+937 49 try:
+939 50 return io.TextIOWrapper(file, encoding, errors, newline)
+l 938 943
+944 52 file.close()
+946 53 raise
+l 944 947
+948 49 try:
+952 12 import io
+g 1037
+1038 12 import io
+g 1042
+1043 12 import io
+g 1045
+1046 12 import io
+g 1048
+1049 12 import io
+g 1051
+1052 12 import io
+g 1054
+1055 12 import io
+g 1089
+1090 12 import io
+g 1094
+1095 12 import io
+g 1098
+1099 12 import io
 g 1101
 1102 12 import io
 g 1105
 1106 12 import io
-g 1108
-1109 12 import io
+g 1109
+1110 12 import io
 g 1112
 1113 12 import io
 g 1116
 1117 12 import io
 g 1119
 1120 12 import io
-g 1123
-1124 12 import io
-g 1126
-1127 12 import io
-g 1129
-1130 12 import io
-g 1173
-1174 12 import io
-g 1178
-1179 12 import io
+g 1122
+1123 12 import io
+g 1166
+1167 12 import io
+g 1171
+1172 12 import io
+g 1174
+1175 12 import io
+g 1177
+1178 12 import io
 g 1181
 1182 12 import io
 g 1184
 1185 12 import io
-g 1188
-1189 12 import io
-g 1191
-1192 12 import io
-g 1194
-1195 12 import io
-g 1197
-1198 12 import io
-g 1200
-1201 12 import io
-g 1203
-1204 12 import io
-g 1206
-1207 12 import io
-g 1209
-1210 12 import io
-g 1212
-1213 12 import io
-g 1217
-1218 12 import io
-g 1223
-1224 12 import io
-g 1229
-1230 12 import io
+g 1187
+1188 12 import io
+g 1190
+1191 12 import io
+g 1193
+1194 12 import io
+g 1196
+1197 12 import io
+g 1199
+1200 12 import io
+g 1202
+1203 12 import io
+g 1205
+1206 12 import io
+g 1210
+1211 12 import io
+g 1216
+1217 12 import io
+g 1222
+1223 12 import io
+g 1228
+1229 12 import io
+g 1232
+1233 12 import io
 g 1235
 1236 12 import io
-g 1239
-1240 12 import io
-g 1242
-1243 12 import io
-g 1248
-1249 12 import io
+g 1241
+1242 12 import io
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):

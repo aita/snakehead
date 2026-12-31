@@ -854,13 +854,6 @@ Int CompressedFile::tell()
     return reader == none ? py::load(this->_written) : reader->tell();
 }
 
-// L20: def end_of_file() -> EOFError:
-SNK_SMALL EOFError* end_of_file()
-{
-    return py::exception_with<EOFError>(
-            py::box(str("Compressed file ended before the end-of-stream marker was reached")));
-}
-
 // L24: def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
 // The file given, or the one of that name, opened: mode is of bytes, and not known when it is
 //         compiled.

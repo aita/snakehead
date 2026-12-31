@@ -4,9 +4,9 @@ file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 44 def is_(a, b, /):
+38 46 return a is b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 44 def is_(a, b, /):
-35 46 return a is b
 file dynamic_tuple_identity.cppm dynamic_tuple_identity.py
 26 5 class P:
 file dynamic_tuple_identity.impl.cpp dynamic_tuple_identity.py

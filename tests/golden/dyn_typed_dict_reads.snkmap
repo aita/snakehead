@@ -184,9 +184,9 @@ g 551
 1187 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
 1192 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 144 def repr_(obj, /):
+36 145 return repr(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 144 def repr_(obj, /):
-32 145 return repr(obj)
 file dyn_typed_dict_reads.cppm dyn_typed_dict_reads.py
 0 150 main()
 32 12 class Item:

@@ -17,20 +17,3 @@ module;
 module _dyn_builtins;
 
 import snakehead;
-
-namespace snk::_dyn_builtins {
-
-namespace py = snakehead;
-using py::Any;
-
-// L11: def abs_(x, /):
-SNK_SMALL Any abs_(Any x)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L12: return abs(x)
-    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(12);
-    return tmp_1;
-}
-
-}  // namespace snk::_dyn_builtins

@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+70 399 def floor(x: int | float, /) -> int:
+74 404 if isinstance(x, int):
+75 405 return x
+78 406 return _floor(x)
 file math.impl.cpp ../../stdlib/math.py
 49 380 def _floor(x: float, /) -> int: ...
-66 399 def floor(x: int | float, /) -> int:
-70 404 if isinstance(x, int):
-71 405 return x
-74 406 return _floor(x)
-79 46 inf: Final = float("inf")
-87 47 nan: Final = float("nan")
-93 46 inf: Final = float("inf")
+63 46 inf: Final = float("inf")
+71 47 nan: Final = float("nan")
+77 46 inf: Final = float("inf")
 file dynamic_function_attributes.cppm dynamic_function_attributes.py
 31 61 class Has:
 40 85 class counted:

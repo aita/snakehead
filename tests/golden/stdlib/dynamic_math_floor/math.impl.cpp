@@ -79,54 +79,6 @@ SNK_SMALL Int _trunc(double x)
 
 namespace snk::math {
 
-// L399: def floor(x: int | float, /) -> int:
-// Return the floor of x as an Integral.
-//
-// This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L406: return _floor(x)
-    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
-    return tmp_1;
-}
-
-// L413: def ceil(x: int | float, /) -> int:
-// Return the ceiling of x as an Integral.
-//
-// This is the smallest integer >= x.
-SNK_SMALL Int ceil(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L420: return _ceil(x)
-    Int tmp_1 = py::math::ceil(*std::get_if<0>(&x));  SNK_CHECK(420);
-    return tmp_1;
-}
-
-// L427: def trunc(x: int | float, /) -> int:
-// Truncates the Real x to the nearest Integral toward 0.
-//
-// Uses the __trunc__ magic method.
-SNK_SMALL Int trunc(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L434: return _trunc(x)
-    Int tmp_1 = py::math::trunc(*std::get_if<0>(&x));  SNK_CHECK(434);
-    return tmp_1;
-}
-
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()
 {

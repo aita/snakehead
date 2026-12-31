@@ -3,6 +3,10 @@ file _enum.cppm ../../stdlib/_enum.py
 39 12 class Enum:
 79 83 class IntEnum(Enum):
 263 265 class StrEnum(Enum):
+477 74 def plain(v):
+483 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+494 79 def number(v) -> bool:
+496 80 return isinstance(v, (int, float))
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 31
 37 87 def __str__(self):
@@ -300,262 +304,258 @@ g 31
 2606 66 return max(values) + 1 if values else start
 2621 69 def own(x):
 2627 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
-2675 74 def plain(v):
-2681 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-2692 79 def number(v) -> bool:
-2694 80 return isinstance(v, (int, float))
-g 2760
-2761 80 return isinstance(v, (int, float))
-g 2763
-2764 80 return isinstance(v, (int, float))
-g 2766
-2767 80 return isinstance(v, (int, float))
-g 2769
-2770 80 return isinstance(v, (int, float))
-g 2772
-2773 80 return isinstance(v, (int, float))
-g 2775
-2776 80 return isinstance(v, (int, float))
-g 2778
-2779 80 return isinstance(v, (int, float))
-g 2781
-2782 80 return isinstance(v, (int, float))
-g 2839
-2840 80 return isinstance(v, (int, float))
-g 2842
-2843 80 return isinstance(v, (int, float))
+g 2736
+2737 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2739
+2740 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2742
+2743 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2745
+2746 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2748
+2749 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2751
+2752 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2754
+2755 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2757
+2758 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2815
+2816 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2818
+2819 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2822
+2823 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2825
+2826 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2828
+2829 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2831
+2832 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2834
+2835 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2837
+2838 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2840
+2841 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2843
+2844 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2846
-2847 80 return isinstance(v, (int, float))
+2847 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2849
-2850 80 return isinstance(v, (int, float))
+2850 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2852
-2853 80 return isinstance(v, (int, float))
+2853 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2855
-2856 80 return isinstance(v, (int, float))
+2856 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2858
-2859 80 return isinstance(v, (int, float))
-g 2861
-2862 80 return isinstance(v, (int, float))
-g 2864
-2865 80 return isinstance(v, (int, float))
-g 2867
-2868 80 return isinstance(v, (int, float))
-g 2870
-2871 80 return isinstance(v, (int, float))
-g 2873
-2874 80 return isinstance(v, (int, float))
-g 2876
-2877 80 return isinstance(v, (int, float))
-g 2879
-2880 80 return isinstance(v, (int, float))
-g 2882
-2883 80 return isinstance(v, (int, float))
+2859 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2863
+2864 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2866
+2867 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2869
+2870 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2872
+2873 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2875
+2876 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2878
+2879 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2881
+2882 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 2884
+2885 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2887
-2888 80 return isinstance(v, (int, float))
+2888 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2890
-2891 80 return isinstance(v, (int, float))
+2891 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2893
-2894 80 return isinstance(v, (int, float))
+2894 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2896
-2897 80 return isinstance(v, (int, float))
+2897 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2899
-2900 80 return isinstance(v, (int, float))
+2900 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2902
-2903 80 return isinstance(v, (int, float))
+2903 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2905
-2906 80 return isinstance(v, (int, float))
+2906 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2908
-2909 80 return isinstance(v, (int, float))
+2909 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2911
-2912 80 return isinstance(v, (int, float))
+2912 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2914
-2915 80 return isinstance(v, (int, float))
+2915 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2917
-2918 80 return isinstance(v, (int, float))
+2918 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2920
-2921 80 return isinstance(v, (int, float))
+2921 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2923
-2924 80 return isinstance(v, (int, float))
+2924 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2926
-2927 80 return isinstance(v, (int, float))
+2927 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2929
-2930 80 return isinstance(v, (int, float))
+2930 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2932
-2933 80 return isinstance(v, (int, float))
+2933 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2935
-2936 80 return isinstance(v, (int, float))
+2936 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2938
-2939 80 return isinstance(v, (int, float))
+2939 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2941
-2942 80 return isinstance(v, (int, float))
+2942 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2944
-2945 80 return isinstance(v, (int, float))
+2945 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2947
-2948 80 return isinstance(v, (int, float))
+2948 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2950
-2951 80 return isinstance(v, (int, float))
+2951 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2953
-2954 80 return isinstance(v, (int, float))
+2954 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2956
-2957 80 return isinstance(v, (int, float))
+2957 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2959
-2960 80 return isinstance(v, (int, float))
+2960 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2962
-2963 80 return isinstance(v, (int, float))
+2963 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2965
-2966 80 return isinstance(v, (int, float))
+2966 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2968
-2969 80 return isinstance(v, (int, float))
+2969 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2971
-2972 80 return isinstance(v, (int, float))
+2972 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 2974
-2975 80 return isinstance(v, (int, float))
-g 2977
-2978 80 return isinstance(v, (int, float))
-g 2980
-2981 80 return isinstance(v, (int, float))
-g 2983
-2984 80 return isinstance(v, (int, float))
-g 2986
-2987 80 return isinstance(v, (int, float))
-g 2989
-2990 80 return isinstance(v, (int, float))
-g 2992
-2993 80 return isinstance(v, (int, float))
-g 2995
-2996 80 return isinstance(v, (int, float))
-g 2998
-2999 80 return isinstance(v, (int, float))
-g 3132
-3133 80 return isinstance(v, (int, float))
-g 3135
-3136 80 return isinstance(v, (int, float))
-g 3138
-3139 80 return isinstance(v, (int, float))
+2975 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3108
+3109 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3111
+3112 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3114
+3115 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3118
+3119 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3121
+3122 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3124
+3125 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3127
+3128 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3130
+3131 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3133
+3134 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3136
+3137 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3139
+3140 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3142
-3143 80 return isinstance(v, (int, float))
+3143 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3145
-3146 80 return isinstance(v, (int, float))
+3146 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3148
-3149 80 return isinstance(v, (int, float))
+3149 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3151
-3152 80 return isinstance(v, (int, float))
+3152 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3154
-3155 80 return isinstance(v, (int, float))
+3155 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3157
-3158 80 return isinstance(v, (int, float))
+3158 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3160
-3161 80 return isinstance(v, (int, float))
+3161 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3163
-3164 80 return isinstance(v, (int, float))
+3164 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3166
-3167 80 return isinstance(v, (int, float))
-g 3169
-3170 80 return isinstance(v, (int, float))
-g 3172
-3173 80 return isinstance(v, (int, float))
-g 3175
-3176 80 return isinstance(v, (int, float))
+3167 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3170
+3171 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3174
+3175 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3178
-3179 80 return isinstance(v, (int, float))
-g 3181
-3182 80 return isinstance(v, (int, float))
-g 3184
-3185 80 return isinstance(v, (int, float))
-g 3187
-3188 80 return isinstance(v, (int, float))
+3179 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3182
+3183 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+g 3186
+3187 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3190
-3191 80 return isinstance(v, (int, float))
+3191 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3194
-3195 80 return isinstance(v, (int, float))
+3195 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3198
-3199 80 return isinstance(v, (int, float))
+3199 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3202
-3203 80 return isinstance(v, (int, float))
+3203 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3206
-3207 80 return isinstance(v, (int, float))
+3207 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3210
-3211 80 return isinstance(v, (int, float))
+3211 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3214
-3215 80 return isinstance(v, (int, float))
+3215 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3218
-3219 80 return isinstance(v, (int, float))
+3219 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3222
-3223 80 return isinstance(v, (int, float))
+3223 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3226
-3227 80 return isinstance(v, (int, float))
+3227 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3230
-3231 80 return isinstance(v, (int, float))
+3231 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3234
-3235 80 return isinstance(v, (int, float))
+3235 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3238
-3239 80 return isinstance(v, (int, float))
+3239 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3242
-3243 80 return isinstance(v, (int, float))
+3243 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3246
-3247 80 return isinstance(v, (int, float))
+3247 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3250
-3251 80 return isinstance(v, (int, float))
+3251 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3254
-3255 80 return isinstance(v, (int, float))
+3255 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3258
-3259 80 return isinstance(v, (int, float))
+3259 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3262
-3263 80 return isinstance(v, (int, float))
+3263 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3266
-3267 80 return isinstance(v, (int, float))
+3267 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3270
-3271 80 return isinstance(v, (int, float))
+3271 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3274
-3275 80 return isinstance(v, (int, float))
+3275 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3278
-3279 80 return isinstance(v, (int, float))
+3279 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3282
-3283 80 return isinstance(v, (int, float))
+3283 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3286
-3287 80 return isinstance(v, (int, float))
+3287 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3290
-3291 80 return isinstance(v, (int, float))
+3291 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3294
-3295 80 return isinstance(v, (int, float))
+3295 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3298
-3299 80 return isinstance(v, (int, float))
+3299 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3302
-3303 80 return isinstance(v, (int, float))
+3303 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3306
-3307 80 return isinstance(v, (int, float))
+3307 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3310
-3311 80 return isinstance(v, (int, float))
+3311 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3314
-3315 80 return isinstance(v, (int, float))
+3315 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3318
-3319 80 return isinstance(v, (int, float))
+3319 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3322
-3323 80 return isinstance(v, (int, float))
+3323 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3326
-3327 80 return isinstance(v, (int, float))
+3327 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3330
-3331 80 return isinstance(v, (int, float))
+3331 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3334
-3335 80 return isinstance(v, (int, float))
+3335 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3338
-3339 80 return isinstance(v, (int, float))
+3339 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3342
-3343 80 return isinstance(v, (int, float))
+3343 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 g 3346
-3347 80 return isinstance(v, (int, float))
-g 3350
-3351 80 return isinstance(v, (int, float))
-g 3354
-3355 80 return isinstance(v, (int, float))
-g 3358
-3359 80 return isinstance(v, (int, float))
-g 3362
-3363 80 return isinstance(v, (int, float))
-g 3366
-3367 80 return isinstance(v, (int, float))
-g 3370
-3371 80 return isinstance(v, (int, float))
+3347 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
 file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
 37 9 class slice:
 file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
@@ -617,30 +617,30 @@ g 360
 g 363
 g 366
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 48 def check_signals() -> None:
-1602 53 def taken(n: int) -> bytes:
-1607 55 return ffi.buffer(lib.sys_data(), n)[:]
-1619 58 def _text(code: int) -> str:
-1624 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1638 62 def os_error(code: int) -> OSError:
-1642 64 if code <= -65536:
-1644 65 return OSError(0, _text(code), None, -code - 65536)
-1651 66 return OSError(-code, _text(code))
-1658 69 def path_error(code: int, path: str) -> OSError:
-1662 70 if code <= -65536:
-1664 71 return OSError(0, _text(code), path, -code - 65536)
-1671 72 return OSError(-code, _text(code), path)
-1680 81 def encode_path(path: str) -> bytes:
-1684 84 if "\0" in path:
-1687 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1695 86 if lib.sys_is_windows():
-1700 87 return path.encode("utf-8", "surrogatepass")
-1704 88 return path.encode("utf-8", "surrogateescape")
+1593 53 def taken(n: int) -> bytes:
+1598 55 return ffi.buffer(lib.sys_data(), n)[:]
+1610 58 def _text(code: int) -> str:
+1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1629 62 def os_error(code: int) -> OSError:
+1633 64 if code <= -65536:
+1635 65 return OSError(0, _text(code), None, -code - 65536)
+1642 66 return OSError(-code, _text(code))
+1649 69 def path_error(code: int, path: str) -> OSError:
+1653 70 if code <= -65536:
+1655 71 return OSError(0, _text(code), path, -code - 65536)
+1662 72 return OSError(-code, _text(code), path)
+1671 81 def encode_path(path: str) -> bytes:
+1675 84 if "\0" in path:
+1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1686 86 if lib.sys_is_windows():
+1691 87 return path.encode("utf-8", "surrogatepass")
+1695 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 505 55 class UnsupportedOperation(OSError):
 518 91 class IOBase:

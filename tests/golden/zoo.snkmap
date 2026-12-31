@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file geometry.vec.cppm geometry/vec.py
 39 10 class Vec:
+54 21 def dot(a: Vec, b: Vec) -> float:
+56 22 return a.x * b.x + a.y * b.y
+60 25 def is_zero(v: Vec) -> bool:
+62 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
 file geometry.vec.impl.cpp geometry/vec.py
 22 14 def __add__(self, o: "Vec") -> "Vec":
 24 15 return Vec(self.x + o.x, self.y + o.y)
 28 17 def scaled(self, k: float) -> "Vec":
 30 18 return Vec(self.x * k, self.y * k)
-34 21 def dot(a: Vec, b: Vec) -> float:
-36 22 return a.x * b.x + a.y * b.y
-40 25 def is_zero(v: Vec) -> bool:
-42 26 return abs(v.x) < _EPSILON and abs(v.y) < _EPSILON
 file geometry.cppm geometry/__init__.py
 file geometry.impl.cpp geometry/__init__.py
 23 7 def unit_x() -> Vec:
@@ -53,6 +53,12 @@ file inventory.cppm inventory.py
 243 55 def pick[T](xs: list[T], i: int) -> T:
 248 56 return xs[i % len(xs)]
 f 244 253 55 pick
+257 60 def clamp(n: int) -> int:
+261 61 return min(n, LIMIT)
+f 258 262 60 clamp
+265 16 def label(self) -> str:
+269 17 return self.name.lower()
+f 266 270 16 Kind_label
 file inventory.impl.cpp inventory.py
 26 30 def __init__(self, kind: Kind, count: int) -> None:
 28 31 self.kind = kind
@@ -73,12 +79,6 @@ c 103 131 46 guarded
 154 52 print("guarded done")
 155 48 try:
 c 135 164 46 guarded
-201 60 def clamp(n: int) -> int:
-205 61 return min(n, LIMIT)
-f 202 206 60 clamp
-209 16 def label(self) -> str:
-213 17 return self.name.lower()
-f 210 214 16 Kind_label
 file zoo.cppm zoo.py
 0 79 main()
 37 20 class Circle(Shape):

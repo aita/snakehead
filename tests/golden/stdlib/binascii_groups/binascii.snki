@@ -15,4 +15,4 @@ def b2a_base64(data: bytes, newline: bool) -> bytes: may allocate
 def a2b_base64(data: bytes, strict_mode: bool) -> bytes: may raise binascii.Error, IndexError, ValueError; may allocate
 def _crc_table() -> list[int]: may allocate
 def $init() -> None: may allocate
-cpp-interface 47d6ba77e353c2a8b2cdde349e2fb932
+cpp-interface 038c7c210971afdb8d1d2564f81c2a15

@@ -129,8 +129,11 @@ SNK_SMALL Int getsize(std::variant<::snk::snakehead_files::PathLike*, Int, str> 
 
 // L385: def samestat(s1: stat_result, s2: stat_result) -> bool:
 // Test whether two stat buffers reference the same file
-SNK_SMALL bool samestat(::snk::snakehead_osbase::stat_result* s1,
-        ::snk::snakehead_osbase::stat_result* s2);
+inline SNK_SMALL bool samestat(::snk::snakehead_osbase::stat_result* s1,
+        ::snk::snakehead_osbase::stat_result* s2)
+{
+    return s1->st_ino == s2->st_ino && s1->st_dev == s2->st_dev;
+}
 
 // L395: def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
 // Test whether two pathnames reference the same actual file or directory

@@ -4,11 +4,12 @@ file threading.cppm ../../stdlib/threading.py
 97 126 class RLock:
 147 192 class Condition:
 224 577 class Thread:
-331 652 def run() -> None:
-343 653 function()
-352 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-354 652 def run() -> None:
-355 654 return run
+284 34 def get_ident() -> int:
+334 652 def run() -> None:
+346 653 function()
+355 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+357 652 def run() -> None:
+358 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -187,43 +188,42 @@ l 379 390
 551 640 return ident if ident != 0 else None
 556 642 def is_alive(self) -> bool:
 558 644 return self._started != 0 and not _thread_done(self)
-564 34 def get_ident() -> int:
-574 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-584 49 def _lock_release(lock: Lock) -> None: ...
-592 53 def _lock_locked(lock: Lock) -> bool: ...
-598 58 def _lock_restore(lock: Lock) -> None: ...
-604 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-612 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-622 70 def _thread_done(thread: Thread) -> bool: ...
-628 74 def _isnan(x: float) -> bool: ...
-634 77 def _check_range(timeout: float) -> None:
-638 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-640 79 raise ValueError("Invalid value NaN (not a number)")
-643 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-646 81 raise OverflowError("timestamp out of range for platform time_t")
-652 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-656 85 _check_range(timeout)
-657 86 if not blocking and timeout != -1.0:
-659 87 raise ValueError("can't specify a timeout for a non-blocking call")
-662 88 if timeout < 0 and timeout != -1.0:
-664 89 raise ValueError("timeout value must be a non-negative number")
-670 346 def _time() -> float: ...
-676 567 def _newname(target: str) -> str:
+566 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+576 49 def _lock_release(lock: Lock) -> None: ...
+584 53 def _lock_locked(lock: Lock) -> bool: ...
+590 58 def _lock_restore(lock: Lock) -> None: ...
+596 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+604 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+614 70 def _thread_done(thread: Thread) -> bool: ...
+620 74 def _isnan(x: float) -> bool: ...
+626 77 def _check_range(timeout: float) -> None:
+630 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+632 79 raise ValueError("Invalid value NaN (not a number)")
+635 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+638 81 raise OverflowError("timestamp out of range for platform time_t")
+644 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+648 85 _check_range(timeout)
+649 86 if not blocking and timeout != -1.0:
+651 87 raise ValueError("can't specify a timeout for a non-blocking call")
+654 88 if timeout < 0 and timeout != -1.0:
+656 89 raise ValueError("timeout value must be a non-negative number")
+662 346 def _time() -> float: ...
+668 567 def _newname(target: str) -> str:
+673 569 with _counter_lock:
+676 570 _counter += 1
+678 571 n = _counter
+l 675 679
 681 569 with _counter_lock:
-684 570 _counter += 1
-686 571 n = _counter
-l 683 687
-689 569 with _counter_lock:
-690 572 if target != "":
-692 573 return f"Thread-{n} ({target})"
-697 574 return f"Thread-{n}"
-706 30 TIMEOUT_MAX: float = 9223372036.0
-710 400 _counter_lock = Lock()
-712 401 _counter: int = 0
-717 30 TIMEOUT_MAX: float = 9223372036.0
+682 572 if target != "":
+684 573 return f"Thread-{n} ({target})"
+689 574 return f"Thread-{n}"
+698 30 TIMEOUT_MAX: float = 9223372036.0
+702 400 _counter_lock = Lock()
+704 401 _counter: int = 0
+709 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
+40 41 def monotonic() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 41 def monotonic() -> float:
 file collections.cppm ../../stdlib/collections.py
 73 77 class deque[T]:
 177 49 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:

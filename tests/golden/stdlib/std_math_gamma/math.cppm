@@ -52,11 +52,29 @@ inline double nan{};
 
 // L365: def gamma(x: float, /) -> float:
 // Gamma function at x.
-SNK_SMALL double gamma(double x);
+inline SNK_SMALL double gamma(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L365: def gamma(x: float, /) -> float:
+    //           """Gamma function at x."""
+    //           ...
+    double tmp_1 = py::math::gamma(x);  SNK_CHECK(365);
+    return tmp_1;
+}
 
 // L371: def lgamma(x: float, /) -> float:
 // Natural logarithm of absolute value of Gamma function at x.
-SNK_SMALL double lgamma(double x);
+inline SNK_SMALL double lgamma(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L371: def lgamma(x: float, /) -> float:
+    //           """Natural logarithm of absolute value of Gamma function at x."""
+    //           ...
+    double tmp_1 = py::math::lgamma(x);  SNK_CHECK(371);
+    return tmp_1;
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

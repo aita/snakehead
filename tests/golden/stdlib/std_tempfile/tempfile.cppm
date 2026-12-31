@@ -650,7 +650,10 @@ str gettempdir();
 
 // L111: def gettempprefix() -> str:
 // The default prefix for temporary directories as string.
-SNK_SMALL str gettempprefix();
+inline SNK_SMALL str gettempprefix()
+{
+    return "tmp";
+}
 
 }  // namespace snk::tempfile
 

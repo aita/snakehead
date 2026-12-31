@@ -59,22 +59,6 @@ SNK_SMALL Int _floor(double x)
 
 namespace snk::math {
 
-// L399: def floor(x: int | float, /) -> int:
-// Return the floor of x as an Integral.
-//
-// This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x)
-{
-    SNK_LIB_FRAME(Int);
-
-    if (x.index() == 1) {
-        return *std::get_if<1>(&x);
-    }
-    // L406: return _floor(x)
-    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
-    return tmp_1;
-}
-
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()
 {

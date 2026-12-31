@@ -21,6 +21,9 @@ using py::Int;
 export namespace snk::Up_ {
 
 // L1: def thrice(x: int) -> int:
-SNK_SMALL Int thrice(Int x);
+inline SNK_SMALL Int thrice(Int x)
+{
+    return x * 3;
+}
 
 }  // namespace snk::Up_

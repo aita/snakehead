@@ -1,6 +1,8 @@
 snakehead-sourcemap 1
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 41 29 class float_info:
+86 58 def _sys_getdefaultencoding() -> str:
+88 60 return "utf-8"
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 g 32
 38 36 def __init__(self) -> None:
@@ -21,15 +23,13 @@ g 32
 68 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
 69 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
 78 21 def _platform() -> str: ...
-89 58 def _sys_getdefaultencoding() -> str:
-91 60 return "utf-8"
-101 68 def _sys_exit(status: int | str | None = None, /) -> None:
-106 75 sys.exit(status)
-110 24 _sys_platform: str = _platform()
-113 25 _sys_byteorder: str = "little"
-114 26 _sys_maxunicode: int = 0x10FFFF
-116 55 _sys_float_info = float_info()
-122 24 _sys_platform: str = _platform()
+94 68 def _sys_exit(status: int | str | None = None, /) -> None:
+99 75 sys.exit(status)
+103 24 _sys_platform: str = _platform()
+106 25 _sys_byteorder: str = "little"
+107 26 _sys_maxunicode: int = 0x10FFFF
+109 55 _sys_float_info = float_info()
+115 24 _sys_platform: str = _platform()
 file std_sys.cppm std_sys.py
 file std_sys.impl.cpp std_sys.py
 28 7 def leave(how: Callable[[int | str | None], None]) -> None:

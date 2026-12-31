@@ -1,11 +1,9 @@
 snakehead-sourcemap 1
 file counter_b.impl.cpp counter_b.py
-24 7 def current() -> int:
-26 8 return count
-30 2 from counter_a import count
-37 4 first: int = count
-f 31 38 1 <module>
-42 2 from counter_a import count
+24 2 from counter_a import count
+31 4 first: int = count
+f 25 32 1 <module>
+36 2 from counter_a import count
 file counter_a.impl.cpp counter_a.py
 24 2 count: int = 0
 30 4 import counter_b  # noqa: E402
@@ -27,4 +25,6 @@ f 37 42 1 <module>
 60 8 def main() -> None:
 65 13 main()
 file counter_b.cycle_.cppm counter_b.py
+28 7 def current() -> int:
+30 8 return count
 file counter_b.cycle_.cppm counter_a.py

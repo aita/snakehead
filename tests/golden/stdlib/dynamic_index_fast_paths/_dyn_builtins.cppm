@@ -28,6 +28,13 @@ using py::Any;
 export namespace snk::_dyn_builtins {
 
 // L11: def abs_(x, /):
-SNK_SMALL Any abs_(Any x);
+inline SNK_SMALL Any abs_(Any x)
+{
+    SNK_LIB_FRAME(Any);
+
+    // L12: return abs(x)
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(12);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

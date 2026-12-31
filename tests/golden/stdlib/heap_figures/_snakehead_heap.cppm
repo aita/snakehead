@@ -81,6 +81,21 @@ SNK_SMALL HeapInfo heap_info();
 //         about
 // `us` microseconds at most; True when nothing was left to do as it ended. With
 // several threads it may take longer: a stop of them all waits until each comes to a safe point.
-SNK_SMALL bool collect_for(Int us);
+inline SNK_SMALL bool collect_for(Int us)
+{
+    SNK_LIB_FRAME(bool);
+
+    // L63: def collect_for(us: int) -> bool:
+    //          """Under a host that drives the program this does nothing and returns False: the
+    //         host calls
+    //          snakehead_collect_within() between frames. In a stand-alone program: the collector's
+    //         work for about
+    //          `us` microseconds at most; True when nothing was left to do as it ended. With
+    //          several threads it may take longer: a stop of them all waits until each comes to a
+    //         safe point."""
+    //          ...
+    bool tmp_1 = py::collect_for(us);  SNK_CHECK(63);
+    return tmp_1;
+}
 
 }  // namespace snk::_snakehead_heap

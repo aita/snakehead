@@ -364,6 +364,13 @@ let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SM
    one writes none: a call passes every argument, so they only tell the reader. *)
 let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
 
+(* Whether f's body stands in the module's header, for what calls it from outside ([called_from_outside]: not in a
+   program's first module) *)
+let called_from_outside = ref false
+let inline_prefix (m : module_) (f : func) =
+  if !called_from_outside && !Lctx.init_of = None && not (List.mem f.name m.private_names) && Semantic.Small.in_header f
+  then "inline " else ""
+
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
@@ -379,7 +386,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
                 ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
-            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ small_prefix (Semantic.Small.func_size f) }
+            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ inline_prefix m f ^ small_prefix (Semantic.Small.func_size f) }
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
@@ -1821,6 +1828,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
   Hashtbl.reset includes;
+  called_from_outside := hand_written_main;
   Hashtbl.reset An.quiet_calls;
   Hashtbl.reset An.asked;
   Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
@@ -1900,7 +1908,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                                   (String.concat ", " (param_decls ~by_value:(assigned_params f.fsig.params f.body) ~defaults:false f.fsig.params))))) in
                    (* the explicit specialisations of a constrained one too (lower_mono): C++ takes none
                       after the call that would instantiate it *)
-                   proto (template_prefix g) g (func_decl_cpp g)
+                   proto (template_prefix g ^ inline_prefix m g) g (func_decl_cpp g)
                    :: List.filter_map (fun (tys, (i : func)) ->
                        if i.fast.type_params <> [] then None
                        else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in

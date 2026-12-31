@@ -1,66 +1,66 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+64 54 def sqrt(x: float, /) -> float:
+77 66 def exp(x: float, /) -> float:
+134 190 def sin(x: float, /) -> float:
+147 196 def cos(x: float, /) -> float:
+162 217 def acos(x: float, /) -> float:
+178 371 def lgamma(x: float, /) -> float:
+207 399 def floor(x: int | float, /) -> int:
+211 404 if isinstance(x, int):
+212 405 return x
+215 406 return _floor(x)
+223 413 def ceil(x: int | float, /) -> int:
+227 418 if isinstance(x, int):
+228 419 return x
+231 420 return _ceil(x)
+237 438 def fabs(x: float, /) -> float:
+261 499 def frexp(x: float, /) -> tuple[float, int]:
+263 505 return (_frexp_mantissa(x), _frexp_exponent(x))
+284 516 def modf(x: float, /) -> tuple[float, float]:
+286 521 return (_modf_fraction(x), _modf_integer(x))
+291 552 def isnan(x: float, /) -> bool:
+298 558 def isinf(x: float, /) -> bool:
+305 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-52 54 def sqrt(x: float, /) -> float:
-65 66 def exp(x: float, /) -> float:
-81 87 def _log(x: float, /) -> float: ...
-93 90 def _ln(x: int | float) -> float:
-97 93 if isinstance(x, int):
-99 94 return _log_int(x, 0)
-103 95 return _log(x)
-108 99 def _log2(x: float, /) -> float: ...
-118 103 def _log10(x: float, /) -> float: ...
-129 106 def _log_by(x: float, which: int) -> float:
-134 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-155 111 def _log_int(x: int, which: int) -> float:
-159 114 if x <= 0:
-161 115 raise ValueError("expected a positive input")
-163 116 e = _bit_length(x)
-164 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-166 118 return _log_by(float(x), which)
-171 119 m = x >> (e - 64)
-172 120 if m << (e - 64) != x:
-173 121 m |= 1   # (what is cut off, for the rounding of float(m))
-176 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-198 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-202 144 if base is None:
-204 145 return _ln(x)
-208 146 return _ln(x) / _ln(base)
-217 153 def log2(x: int | float, /) -> float:
-221 155 if isinstance(x, int):
-223 156 return _log_int(x, 1)
-227 157 return _log2(x)
-233 190 def sin(x: float, /) -> float:
-246 196 def cos(x: float, /) -> float:
-261 217 def acos(x: float, /) -> float:
-277 371 def lgamma(x: float, /) -> float:
-293 380 def _floor(x: float, /) -> int: ...
-303 384 def _ceil(x: float, /) -> int: ...
-320 399 def floor(x: int | float, /) -> int:
-324 404 if isinstance(x, int):
-325 405 return x
-328 406 return _floor(x)
-336 413 def ceil(x: int | float, /) -> int:
-340 418 if isinstance(x, int):
-341 419 return x
-344 420 return _ceil(x)
-350 438 def fabs(x: float, /) -> float:
-360 492 def _frexp_mantissa(x: float, /) -> float: ...
-366 496 def _frexp_exponent(x: float, /) -> int: ...
-380 499 def frexp(x: float, /) -> tuple[float, int]:
-382 505 return (_frexp_mantissa(x), _frexp_exponent(x))
-390 509 def _modf_fraction(x: float, /) -> float: ...
-396 513 def _modf_integer(x: float, /) -> float: ...
-409 516 def modf(x: float, /) -> tuple[float, float]:
-411 521 return (_modf_fraction(x), _modf_integer(x))
-416 552 def isnan(x: float, /) -> bool:
-423 558 def isinf(x: float, /) -> bool:
-430 564 def isfinite(x: float, /) -> bool:
-441 726 def _bit_length(n: int) -> int:
-443 728 return n.bit_length()
-451 46 inf: Final = float("inf")
-459 47 nan: Final = float("nan")
-465 46 inf: Final = float("inf")
+51 87 def _log(x: float, /) -> float: ...
+63 90 def _ln(x: int | float) -> float:
+67 93 if isinstance(x, int):
+69 94 return _log_int(x, 0)
+73 95 return _log(x)
+78 99 def _log2(x: float, /) -> float: ...
+88 103 def _log10(x: float, /) -> float: ...
+99 106 def _log_by(x: float, which: int) -> float:
+104 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+125 111 def _log_int(x: int, which: int) -> float:
+129 114 if x <= 0:
+131 115 raise ValueError("expected a positive input")
+133 116 e = _bit_length(x)
+134 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+136 118 return _log_by(float(x), which)
+141 119 m = x >> (e - 64)
+142 120 if m << (e - 64) != x:
+143 121 m |= 1   # (what is cut off, for the rounding of float(m))
+146 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+168 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+172 144 if base is None:
+174 145 return _ln(x)
+178 146 return _ln(x) / _ln(base)
+187 153 def log2(x: int | float, /) -> float:
+191 155 if isinstance(x, int):
+193 156 return _log_int(x, 1)
+197 157 return _log2(x)
+206 380 def _floor(x: float, /) -> int: ...
+216 384 def _ceil(x: float, /) -> int: ...
+230 492 def _frexp_mantissa(x: float, /) -> float: ...
+236 496 def _frexp_exponent(x: float, /) -> int: ...
+246 509 def _modf_fraction(x: float, /) -> float: ...
+252 513 def _modf_integer(x: float, /) -> float: ...
+263 726 def _bit_length(n: int) -> int:
+265 728 return n.bit_length()
+273 46 inf: Final = float("inf")
+281 47 nan: Final = float("nan")
+287 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 175 607 class _Shared(Random):
@@ -77,6 +77,7 @@ file random.cppm ../../stdlib/random.py
 273 382 w = None if weights is None else list(weights)
 292 383 c = None if cum_weights is None else list(cum_weights)
 307 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+332 81 def random() -> float:
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -504,19 +505,18 @@ file random.impl.cpp ../../stdlib/random.py
 1491 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
 1503 604 return k
 1514 77 def _seed(n: int, /) -> None: ...
-1525 81 def random() -> float:
-1535 87 def _word() -> int: ...
-1542 91 def _entropy() -> int:
-1548 96 def _range_length(start: int, stop: int, step: int) -> int:
-1552 97 if step == 0:
-1554 98 raise ValueError("range() arg 3 must not be zero")
-1559 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1571 100 return n if n > 0 else 0
-1579 57 import math as _math
-1584 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1588 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1592 623 _inst: _Shared = _Shared()
-1599 57 import math as _math
+1524 87 def _word() -> int: ...
+1531 91 def _entropy() -> int:
+1537 96 def _range_length(start: int, stop: int, step: int) -> int:
+1541 97 if step == 0:
+1543 98 raise ValueError("range() arg 3 must not be zero")
+1548 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1560 100 return n if n > 0 else 0
+1568 57 import math as _math
+1573 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1577 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1581 623 _inst: _Shared = _Shared()
+1588 57 import math as _math
 file collections.cppm ../../stdlib/collections.py
 60 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
 72 769 class Counter[K]:
@@ -686,9 +686,9 @@ file collections.cppm ../../stdlib/collections.py
 940 823 items = sorted(self._d.items(), key=lambda item: item[1], reverse=True)
 file collections.impl.cpp ../../stdlib/collections.py
 file time.cppm ../../stdlib/time.py
+42 59 def time() -> float:
+51 69 def time_ns() -> int:
 file time.impl.cpp ../../stdlib/time.py
-38 59 def time() -> float:
-47 69 def time_ns() -> int:
 file datetime.cppm ../../stdlib/datetime.py
 127 726 class timedelta:
 215 952 class IsoCalendarDate(NamedTuple):

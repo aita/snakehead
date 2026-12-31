@@ -71,7 +71,15 @@ export namespace snk::_dyn_dataclasses {
 // L35: def is_dataclass(obj):
 // Returns True if obj is a dataclass or an instance of a
 // dataclass.
-SNK_SMALL Any is_dataclass(Any obj);
+inline SNK_SMALL Any is_dataclass(Any obj)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj, (Any) tmp_1);
+
+    // L38: return _dataclass_fields(obj) is not None
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dataclass_fields", {obj});
+            SNK_KEEP(tmp_1); SNK_DROP(obj); SNK_CHECK(38);
+    return py::box(!tmp_1.is_none());
+}
 
 // L41: def fields(class_or_instance):
 Any fields(Any class_or_instance);

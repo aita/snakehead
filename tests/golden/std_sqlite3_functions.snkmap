@@ -23,6 +23,8 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 405 813 class Connection:
 548 504 def __iter__(self) -> Iterator[Any]:
 585 775 def __iter__(self) -> Iterator[Any]:
+757 1090 def complete_statement(statement: str) -> bool:
+759 1092 return _complete(statement)
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 390 def __init__(self, message: str = "") -> None:
 62 391 super().__init__(message)
@@ -568,66 +570,64 @@ l 1717 1721
 2533 810 return upper
 2551 1079 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
 2560 1086 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
-2567 1090 def complete_statement(statement: str) -> bool:
-2569 1092 return _complete(statement)
-2573 0 
-2580 346 sqlite_version: str = _version()
-2583 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2594 349 _ERROR_NAMES: dict[int, str] = {
-2705 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2708 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2714 0 
-g 3109
-g 3145
-g 3150
-g 3153
-g 3156
-g 3159
-g 3162
-g 3165
+2566 0 
+2573 346 sqlite_version: str = _version()
+2576 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2587 349 _ERROR_NAMES: dict[int, str] = {
+2698 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2701 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2707 0 
+g 3102
+g 3138
+g 3143
+g 3146
+g 3149
+g 3152
+g 3155
+g 3158
+g 3228
+g 3232
 g 3235
-g 3239
-g 3242
-g 3245
-g 3248
-g 3253
-g 3258
-g 3263
+g 3238
+g 3241
+g 3246
+g 3251
+g 3256
+g 3261
 g 3268
-g 3275
+g 3272
+g 3276
 g 3279
 g 3283
 g 3286
-g 3290
-g 3293
-g 3299
-g 3302
-g 3305
-g 3308
-g 3311
-g 3314
-g 3404
-g 3417
+g 3292
+g 3295
+g 3298
+g 3301
+g 3304
+g 3307
+g 3397
+g 3410
+g 3413
+g 3416
 g 3420
-g 3423
-g 3427
-g 3432
+g 3425
+g 3428
 g 3435
-g 3442
-g 3446
-g 3450
-g 3456
-g 3461
-g 3467
-g 3472
-g 3475
-g 3478
-g 3481
+g 3439
+g 3443
+g 3449
+g 3454
+g 3460
+g 3465
+g 3468
+g 3471
+g 3474
+g 3477
+g 3480
 g 3484
-g 3487
-g 3491
-g 3496
-g 3499
+g 3489
+g 3492
 file std_sqlite3_functions.cppm std_sqlite3_functions.py
 34 38 class S:
 53 43 class I:

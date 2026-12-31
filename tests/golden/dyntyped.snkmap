@@ -184,44 +184,44 @@ g 551
 1187 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
 1192 0 
 file loose.cppm loose.py
+35 19 def show(x: Any) -> None:
+39 20 print(x)
+f 36 40 19 show
 file loose.impl.cpp loose.py
-25 7 def use(cm: Any, fail: Any) -> None:
-34 8 with cm as c:
-41 9 print("in", c.n)
-45 10 if fail:
-48 11 raise ValueError("no")
-l 39 50
-51 8 with cm as c:
-l 51 69
-l 38 70
-l 71 75
-76 12 print("after")
-f 26 77 7 use
-80 15 def make(cls: Any) -> Any:
-85 16 return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
-f 81 107 15 make
-110 19 def show(x: Any) -> None:
-114 20 print(x)
-f 111 115 19 show
-118 23 def reads(o: Any) -> None:
-143 24 xs = o.xs
-158 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
-185 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
-208 27 for x in xs:
-210 28 print(x, end=" ")
-213 29 a, *b = xs
-221 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
-249 31 ys = list(xs)
-256 32 ys.append(7)
-257 33 zs = xs.copy()
-258 34 zs.append(8)
-260 35 print(ys, zs, o.xs)
-263 36 o.xs = o.xs + [4]
-267 37 o.ys = ys
-269 38 print(o.xs, o.ys)
-272 39 t = [xs, xs]
-274 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
-f 119 280 23 reads
+23 7 def use(cm: Any, fail: Any) -> None:
+32 8 with cm as c:
+39 9 print("in", c.n)
+43 10 if fail:
+46 11 raise ValueError("no")
+l 37 48
+49 8 with cm as c:
+l 49 67
+l 36 68
+l 69 73
+74 12 print("after")
+f 24 75 7 use
+78 15 def make(cls: Any) -> Any:
+83 16 return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
+f 79 105 15 make
+108 23 def reads(o: Any) -> None:
+133 24 xs = o.xs
+148 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
+175 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
+198 27 for x in xs:
+200 28 print(x, end=" ")
+203 29 a, *b = xs
+211 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
+239 31 ys = list(xs)
+246 32 ys.append(7)
+247 33 zs = xs.copy()
+248 34 zs.append(8)
+250 35 print(ys, zs, o.xs)
+253 36 o.xs = o.xs + [4]
+257 37 o.ys = ys
+259 38 print(o.xs, o.ys)
+262 39 t = [xs, xs]
+264 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
+f 109 270 23 reads
 file dyntyped.cppm dyntyped.py
 28 13 class Guard:
 47 26 class Bag:

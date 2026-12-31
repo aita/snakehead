@@ -4,11 +4,11 @@ file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 197 def getitem(a, b, /):
+38 199 return a[b]
+44 202 def setitem(a, b, c, /):
+48 204 a[b] = c
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 197 def getitem(a, b, /):
-35 199 return a[b]
-41 202 def setitem(a, b, c, /):
-45 204 a[b] = c
 file dynamic_index_methods.cppm dynamic_index_methods.py
 34 8 class Seen:
 53 22 class ByInt:

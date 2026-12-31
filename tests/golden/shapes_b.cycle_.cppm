@@ -31,6 +31,12 @@ using py::Int, py::str;
 
 }  // namespace snk::shapes_b
 
+export namespace snk::shapes_b {
+
+inline constexpr const char* snk_file_ = "shapes_b.py";
+
+}  // namespace snk::shapes_b
+
 namespace snk::shapes_a {
 
 namespace py = snakehead;
@@ -97,7 +103,15 @@ struct Square : ::snk::shapes_a::Shape {
 };
 
 // L17: def label(s: Shape) -> str:
-SNK_SMALL str label(::snk::shapes_a::Shape* s);
+inline SNK_SMALL str label(::snk::shapes_a::Shape* s)
+{
+    SNK_DEF("label", 17, str);
+
+    // L18: return "shape #" + str(shapes_a.count)
+    str value_1 = py::format("shape #", ::snk::shapes_a::count);
+            SNK_CHECK(18); SNK_GC_WITH(value_1);
+    return value_1;
+}
 
 // shapes_b.py's top, which the initialisation runs.
 void snk_h_top();

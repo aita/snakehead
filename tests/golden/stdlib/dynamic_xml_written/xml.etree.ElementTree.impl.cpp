@@ -4271,18 +4271,6 @@ Any lambda_closure_11::operator()(Any n)
     return tmp_1;
 }
 
-// L135: def iselement(element):
-// Return True if *element* appears to be an Element.
-SNK_SMALL Any iselement(Any element)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), element);
-
-    // L137: return hasattr(element, 'tag')
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {element, py::box(str("tag"))});
-            SNK_CHECK(137);
-    return tmp_1;
-}
-
 }  // namespace snk::xml::etree::ElementTree
 
 namespace snk::xml::etree::ElementTree {

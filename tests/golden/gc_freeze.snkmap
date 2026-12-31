@@ -1,5 +1,11 @@
 snakehead-sourcemap 1
 file gc.cppm ../../stdlib/gc.py
+55 64 def freeze() -> None:
+59 67 _freeze()
+64 70 def unfreeze() -> None:
+66 72 _unfreeze()
+71 75 def get_freeze_count() -> int:
+73 77 return _frozen()
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
 40 31 def _freeze() -> None: ...
@@ -9,12 +15,6 @@ file gc.impl.cpp ../../stdlib/gc.py
 69 59 if generation < 0 or generation > 2:
 71 60 raise ValueError("invalid generation")
 73 61 _collect()
-80 64 def freeze() -> None:
-84 67 _freeze()
-89 70 def unfreeze() -> None:
-91 72 _unfreeze()
-96 75 def get_freeze_count() -> int:
-98 77 return _frozen()
 file collections.cppm ../../stdlib/collections.py
 73 77 class deque[T]:
 177 49 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:

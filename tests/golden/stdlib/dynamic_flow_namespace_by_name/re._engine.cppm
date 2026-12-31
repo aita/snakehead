@@ -634,16 +634,28 @@ inline constexpr py::TypeTable State_table_{reflect_pool_, State_members_, State
 #endif
 
 // L35: def text_of_str(s: str, /) -> Any:
-SNK_SMALL Any text_of_str(str s);
+inline SNK_SMALL Any text_of_str(str s)
+{
+    return py::re::text_of_str(s);
+}
 
 // L39: def text_of_bytes(s: bytes, /) -> Any:
-SNK_SMALL Any text_of_bytes(bytes s);
+inline SNK_SMALL Any text_of_bytes(bytes s)
+{
+    return py::re::text_of_bytes(s);
+}
 
 // L43: def str_start() -> i64:
-SNK_SMALL std::int64_t str_start();
+inline SNK_SMALL std::int64_t str_start()
+{
+    return py::re::str_start();
+}
 
 // L47: def bytes_start() -> i64:
-SNK_SMALL std::int64_t bytes_start();
+inline SNK_SMALL std::int64_t bytes_start()
+{
+    return py::re::bytes_start();
+}
 
 }  // namespace snk::re::_engine
 
@@ -696,16 +708,28 @@ SNK_SMALL void _poll();
 export namespace snk::re::_engine {
 
 // L107: def offset_of_index(s: str, index: i64, /) -> i64:
-SNK_SMALL std::int64_t offset_of_index(str s, std::int64_t index);
+inline SNK_SMALL std::int64_t offset_of_index(str s, std::int64_t index)
+{
+    return py::re::offset_of_index(s, index);
+}
 
 // L111: def index_of_offset(s: str, offset: i64, /) -> i64:
-SNK_SMALL std::int64_t index_of_offset(str s, std::int64_t offset);
+inline SNK_SMALL std::int64_t index_of_offset(str s, std::int64_t offset)
+{
+    return py::re::index_of_offset(s, offset);
+}
 
 // L115: def part_of(s: str, a: i64, b: i64, /) -> str:
-SNK_SMALL str part_of(str s, std::int64_t a, std::int64_t b);
+inline SNK_SMALL str part_of(str s, std::int64_t a, std::int64_t b)
+{
+    return py::re::part_of(s, a, b);
+}
 
 // L119: def str_size(s: str, /) -> i64:
-SNK_SMALL std::int64_t str_size(str s);
+inline SNK_SMALL std::int64_t str_size(str s)
+{
+    return py::re::str_size(s);
+}
 
 }  // namespace snk::re::_engine
 

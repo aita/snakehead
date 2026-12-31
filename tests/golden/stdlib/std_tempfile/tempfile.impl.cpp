@@ -2042,13 +2042,6 @@ str gettempdir()
             py::box(py::format("No usable temporary directory found in ", dirlist))), 108);
 }
 
-// L111: def gettempprefix() -> str:
-// The default prefix for temporary directories as string.
-SNK_SMALL str gettempprefix()
-{
-    return "tmp";
-}
-
 }  // namespace snk::tempfile
 
 namespace snk::tempfile {

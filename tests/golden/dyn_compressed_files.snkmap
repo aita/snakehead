@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 48 def check_signals() -> None:
-1602 53 def taken(n: int) -> bytes:
-1607 55 return ffi.buffer(lib.sys_data(), n)[:]
-1619 58 def _text(code: int) -> str:
-1624 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1638 62 def os_error(code: int) -> OSError:
-1642 64 if code <= -65536:
-1644 65 return OSError(0, _text(code), None, -code - 65536)
-1651 66 return OSError(-code, _text(code))
-1658 69 def path_error(code: int, path: str) -> OSError:
-1662 70 if code <= -65536:
-1664 71 return OSError(0, _text(code), path, -code - 65536)
-1671 72 return OSError(-code, _text(code), path)
-1680 81 def encode_path(path: str) -> bytes:
-1684 84 if "\0" in path:
-1687 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1695 86 if lib.sys_is_windows():
-1700 87 return path.encode("utf-8", "surrogatepass")
-1704 88 return path.encode("utf-8", "surrogateescape")
-1710 91 def decode_name(name: bytes) -> str:
-1716 93 if lib.sys_is_windows():
-1721 94 return name.decode("utf-8", "surrogatepass")
-1725 95 return name.decode("utf-8", "surrogateescape")
+1593 53 def taken(n: int) -> bytes:
+1598 55 return ffi.buffer(lib.sys_data(), n)[:]
+1610 58 def _text(code: int) -> str:
+1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1629 62 def os_error(code: int) -> OSError:
+1633 64 if code <= -65536:
+1635 65 return OSError(0, _text(code), None, -code - 65536)
+1642 66 return OSError(-code, _text(code))
+1649 69 def path_error(code: int, path: str) -> OSError:
+1653 70 if code <= -65536:
+1655 71 return OSError(0, _text(code), path, -code - 65536)
+1662 72 return OSError(-code, _text(code), path)
+1671 81 def encode_path(path: str) -> bytes:
+1675 84 if "\0" in path:
+1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1686 86 if lib.sys_is_windows():
+1691 87 return path.encode("utf-8", "surrogatepass")
+1695 88 return path.encode("utf-8", "surrogateescape")
+1701 91 def decode_name(name: bytes) -> str:
+1707 93 if lib.sys_is_windows():
+1712 94 return name.decode("utf-8", "surrogatepass")
+1716 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 508 55 class UnsupportedOperation(OSError):
 521 91 class IOBase:
@@ -1878,6 +1878,8 @@ file compression._streams.cppm ../../stdlib/compression/_streams.py
 76 80 class DecompressReader:
 130 235 class CompressedFile(io.BufferedIOBase):
 193 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+231 20 def end_of_file() -> EOFError:
+233 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 42 59 def decompress(self, data: bytes, max_length: int) -> bytes:
 47 60 raise NotImplementedError()
@@ -2114,106 +2116,104 @@ l 604 608
 838 411 self._check_not_closed()
 839 412 reader = self._snk_reader
 840 413 return self._written if reader is None else reader.tell()
-844 20 def end_of_file() -> EOFError:
-846 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
-853 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
-859 26 if isinstance(file, _BinaryBase):
-860 27 return file
-863 28 raw = io.FileIO(file, mode)
-870 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
-886 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
-891 34 if "t" in mode:
-892 35 if "b" in mode:
-894 36 raise ValueError(f"Invalid mode: {mode!r}")
-897 37 return True
-899 38 if encoding is not None:
-901 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
-905 40 if errors is not None:
-907 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
-911 42 if newline is not None:
-913 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
-917 44 return False
-923 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
-930 49 try:
-932 50 return io.TextIOWrapper(file, encoding, errors, newline)
-l 931 936
-937 52 file.close()
-939 53 raise
-l 937 940
-941 49 try:
-945 12 import io
-g 1033
-1034 12 import io
-g 1038
-1039 12 import io
-g 1041
-1042 12 import io
-g 1044
-1045 12 import io
-g 1047
-1048 12 import io
-g 1050
-1051 12 import io
-g 1083
-1084 12 import io
+846 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
+852 26 if isinstance(file, _BinaryBase):
+853 27 return file
+856 28 raw = io.FileIO(file, mode)
+863 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
+879 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
+884 34 if "t" in mode:
+885 35 if "b" in mode:
+887 36 raise ValueError(f"Invalid mode: {mode!r}")
+890 37 return True
+892 38 if encoding is not None:
+894 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
+898 40 if errors is not None:
+900 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
+904 42 if newline is not None:
+906 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
+910 44 return False
+916 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
+923 49 try:
+925 50 return io.TextIOWrapper(file, encoding, errors, newline)
+l 924 929
+930 52 file.close()
+932 53 raise
+l 930 933
+934 49 try:
+938 12 import io
+g 1026
+1027 12 import io
+g 1031
+1032 12 import io
+g 1034
+1035 12 import io
+g 1037
+1038 12 import io
+g 1040
+1041 12 import io
+g 1043
+1044 12 import io
+g 1076
+1077 12 import io
+g 1081
+1082 12 import io
+g 1085
+1086 12 import io
 g 1088
 1089 12 import io
 g 1092
 1093 12 import io
-g 1095
-1096 12 import io
+g 1096
+1097 12 import io
 g 1099
 1100 12 import io
 g 1103
 1104 12 import io
 g 1106
 1107 12 import io
-g 1110
-1111 12 import io
-g 1113
-1114 12 import io
-g 1116
-1117 12 import io
-g 1160
-1161 12 import io
-g 1165
-1166 12 import io
+g 1109
+1110 12 import io
+g 1153
+1154 12 import io
+g 1158
+1159 12 import io
+g 1161
+1162 12 import io
+g 1164
+1165 12 import io
 g 1168
 1169 12 import io
 g 1171
 1172 12 import io
-g 1175
-1176 12 import io
-g 1178
-1179 12 import io
-g 1181
-1182 12 import io
-g 1184
-1185 12 import io
-g 1187
-1188 12 import io
-g 1190
-1191 12 import io
-g 1193
-1194 12 import io
-g 1196
-1197 12 import io
-g 1199
-1200 12 import io
-g 1204
-1205 12 import io
-g 1210
-1211 12 import io
-g 1216
-1217 12 import io
+g 1174
+1175 12 import io
+g 1177
+1178 12 import io
+g 1180
+1181 12 import io
+g 1183
+1184 12 import io
+g 1186
+1187 12 import io
+g 1189
+1190 12 import io
+g 1192
+1193 12 import io
+g 1197
+1198 12 import io
+g 1203
+1204 12 import io
+g 1209
+1210 12 import io
+g 1215
+1216 12 import io
+g 1219
+1220 12 import io
 g 1222
 1223 12 import io
-g 1226
-1227 12 import io
-g 1229
-1230 12 import io
-g 1235
-1236 12 import io
+g 1228
+1229 12 import io
 file bz2.cppm ../../stdlib/bz2.py
 42 29 class _Bz2Decoder(Decoder):
 83 55 class BZ2File(CompressedFile):
@@ -3008,13 +3008,15 @@ file struct_.impl.cpp ../../stdlib/struct.py
 64 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
 71 115 _AS_INT = 0  # its __index__()
 file time.cppm ../../stdlib/time.py
+41 59 def time() -> float:
 file time.impl.cpp ../../stdlib/time.py
-37 59 def time() -> float:
 file zlib.cppm ../../stdlib/zlib.py
 74 131 class error(Exception):
 82 167 class _Compress:
 125 215 class _Decompress:
 187 297 class _ZlibDecompressor:
+331 432 def crc32(data: bytes, value: int = 0, /) -> int:
+333 440 return _crc32(data, value & 0xFFFFFFFF)
 file zlib.impl.cpp ../../stdlib/zlib.py
 50 168 def __init__(self, stream: Any) -> None:
 52 169 self._stream: Any = stream
@@ -3147,39 +3149,37 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 591 427 reply = _open_inflate(_c_int(wbits), zdict)
 594 428 _check(reply)
 596 429 return _Decompress(_made(reply), zdict)
-607 432 def crc32(data: bytes, value: int = 0, /) -> int:
-609 440 return _crc32(data, value & 0xFFFFFFFF)
-613 127 ZLIB_VERSION: str = _version(False)
-616 128 ZLIB_RUNTIME_VERSION: str = _version(True)
-621 127 ZLIB_VERSION: str = _version(False)
-g 702
-703 127 ZLIB_VERSION: str = _version(False)
-g 705
-706 127 ZLIB_VERSION: str = _version(False)
-g 709
-710 127 ZLIB_VERSION: str = _version(False)
-g 713
-714 127 ZLIB_VERSION: str = _version(False)
-g 716
-717 127 ZLIB_VERSION: str = _version(False)
-g 719
-720 127 ZLIB_VERSION: str = _version(False)
-g 751
-752 127 ZLIB_VERSION: str = _version(False)
-g 755
-756 127 ZLIB_VERSION: str = _version(False)
-g 761
-762 127 ZLIB_VERSION: str = _version(False)
-g 766
-767 127 ZLIB_VERSION: str = _version(False)
-g 769
-770 127 ZLIB_VERSION: str = _version(False)
-g 772
-773 127 ZLIB_VERSION: str = _version(False)
-g 803
-804 127 ZLIB_VERSION: str = _version(False)
-g 809
-810 127 ZLIB_VERSION: str = _version(False)
+601 127 ZLIB_VERSION: str = _version(False)
+604 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+609 127 ZLIB_VERSION: str = _version(False)
+g 690
+691 127 ZLIB_VERSION: str = _version(False)
+g 693
+694 127 ZLIB_VERSION: str = _version(False)
+g 697
+698 127 ZLIB_VERSION: str = _version(False)
+g 701
+702 127 ZLIB_VERSION: str = _version(False)
+g 704
+705 127 ZLIB_VERSION: str = _version(False)
+g 707
+708 127 ZLIB_VERSION: str = _version(False)
+g 739
+740 127 ZLIB_VERSION: str = _version(False)
+g 743
+744 127 ZLIB_VERSION: str = _version(False)
+g 749
+750 127 ZLIB_VERSION: str = _version(False)
+g 754
+755 127 ZLIB_VERSION: str = _version(False)
+g 757
+758 127 ZLIB_VERSION: str = _version(False)
+g 760
+761 127 ZLIB_VERSION: str = _version(False)
+g 791
+792 127 ZLIB_VERSION: str = _version(False)
+g 797
+798 127 ZLIB_VERSION: str = _version(False)
 file _gzip.cppm ../../stdlib/_gzip.py
 45 28 class BadGzipFile(OSError):
 file _gzip.impl.cpp ../../stdlib/_gzip.py

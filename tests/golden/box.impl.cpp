@@ -22,8 +22,6 @@ namespace snk::box {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::ValueError, py::list, py::str;
 
-constexpr const char* snk_file_ = "box.py";
-
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
@@ -74,24 +72,6 @@ SNK_SMALL void Loud::snk_h_set_level(Optional<str> value)
     this->_level = py::stored<Optional<str>>(this, value);
 }
 
-// L40: def store(o: Any, value: Any) -> None:
-SNK_SMALL void store(Any o, Any value)
-{
-    SNK_DEF("store", 40, void);
-
-    static constinit const py::dyn::Site site_level_1{"level"};
-    py::dyn::setattr(site_level_1, o, value);  SNK_CHECK(41);
-}
-
-// L44: def by_name(o: Any, name: str, value: Any) -> None:
-SNK_SMALL void by_name(Any o, str name, Any value)
-{
-    SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
-
-    py::dyn::run(py::dyn::Op(49), "setattr", {o, py::box(name), value});
-            SNK_DROP(name, o, value); SNK_CHECK_GC(45);
-}
-
 // L48: def row(n: int) -> Any:
 Any row(Int n)
 {
@@ -134,14 +114,6 @@ Any row(Int n)
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
             SNK_DROP(n, comp); SNK_CHECK(49); SNK_GC_WITH(tmp_2);
     return tmp_2;
-}
-
-// L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Int n)
-{
-    SNK_DEF("other", 52, Any);  SNK_ROOTS(n);
-
-    return n != 0 ? py::box(list<Any>{py::box(n)}) : Any();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

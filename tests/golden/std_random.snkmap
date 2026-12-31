@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+63 54 def sqrt(x: float, /) -> float:
+76 66 def exp(x: float, /) -> float:
+133 190 def sin(x: float, /) -> float:
+146 196 def cos(x: float, /) -> float:
+161 217 def acos(x: float, /) -> float:
+177 371 def lgamma(x: float, /) -> float:
+206 399 def floor(x: int | float, /) -> int:
+210 404 if isinstance(x, int):
+211 405 return x
+214 406 return _floor(x)
+222 413 def ceil(x: int | float, /) -> int:
+226 418 if isinstance(x, int):
+227 419 return x
+230 420 return _ceil(x)
+236 438 def fabs(x: float, /) -> float:
+243 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-51 54 def sqrt(x: float, /) -> float:
-64 66 def exp(x: float, /) -> float:
-80 87 def _log(x: float, /) -> float: ...
-92 90 def _ln(x: int | float) -> float:
-96 93 if isinstance(x, int):
-98 94 return _log_int(x, 0)
-102 95 return _log(x)
-107 99 def _log2(x: float, /) -> float: ...
-117 103 def _log10(x: float, /) -> float: ...
-128 106 def _log_by(x: float, which: int) -> float:
-133 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-154 111 def _log_int(x: int, which: int) -> float:
-158 114 if x <= 0:
-160 115 raise ValueError("expected a positive input")
-162 116 e = _bit_length(x)
-163 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-165 118 return _log_by(float(x), which)
-170 119 m = x >> (e - 64)
-171 120 if m << (e - 64) != x:
-172 121 m |= 1   # (what is cut off, for the rounding of float(m))
-175 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-197 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-201 144 if base is None:
-203 145 return _ln(x)
-207 146 return _ln(x) / _ln(base)
-216 153 def log2(x: int | float, /) -> float:
-220 155 if isinstance(x, int):
-222 156 return _log_int(x, 1)
-226 157 return _log2(x)
-232 190 def sin(x: float, /) -> float:
-245 196 def cos(x: float, /) -> float:
-260 217 def acos(x: float, /) -> float:
-276 371 def lgamma(x: float, /) -> float:
-292 380 def _floor(x: float, /) -> int: ...
-302 384 def _ceil(x: float, /) -> int: ...
-319 399 def floor(x: int | float, /) -> int:
-323 404 if isinstance(x, int):
-324 405 return x
-327 406 return _floor(x)
-335 413 def ceil(x: int | float, /) -> int:
-339 418 if isinstance(x, int):
-340 419 return x
-343 420 return _ceil(x)
-349 438 def fabs(x: float, /) -> float:
-356 564 def isfinite(x: float, /) -> bool:
-367 726 def _bit_length(n: int) -> int:
-369 728 return n.bit_length()
-377 46 inf: Final = float("inf")
-385 47 nan: Final = float("nan")
-391 46 inf: Final = float("inf")
+50 87 def _log(x: float, /) -> float: ...
+62 90 def _ln(x: int | float) -> float:
+66 93 if isinstance(x, int):
+68 94 return _log_int(x, 0)
+72 95 return _log(x)
+77 99 def _log2(x: float, /) -> float: ...
+87 103 def _log10(x: float, /) -> float: ...
+98 106 def _log_by(x: float, which: int) -> float:
+103 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+124 111 def _log_int(x: int, which: int) -> float:
+128 114 if x <= 0:
+130 115 raise ValueError("expected a positive input")
+132 116 e = _bit_length(x)
+133 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+135 118 return _log_by(float(x), which)
+140 119 m = x >> (e - 64)
+141 120 if m << (e - 64) != x:
+142 121 m |= 1   # (what is cut off, for the rounding of float(m))
+145 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+167 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+171 144 if base is None:
+173 145 return _ln(x)
+177 146 return _ln(x) / _ln(base)
+186 153 def log2(x: int | float, /) -> float:
+190 155 if isinstance(x, int):
+192 156 return _log_int(x, 1)
+196 157 return _log2(x)
+205 380 def _floor(x: float, /) -> int: ...
+215 384 def _ceil(x: float, /) -> int: ...
+230 726 def _bit_length(n: int) -> int:
+232 728 return n.bit_length()
+240 46 inf: Final = float("inf")
+248 47 nan: Final = float("nan")
+254 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 175 607 class _Shared(Random):
@@ -67,17 +67,20 @@ file random.cppm ../../stdlib/random.py
 273 382 w = None if weights is None else list(weights)
 292 383 c = None if cum_weights is None else list(cum_weights)
 307 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-382 661 def choice[T](seq: list[T]) -> T:
-387 663 return seq[_inst._index_below(len(seq))]
-395 666 def shuffle[T](x: list[T]) -> None:
-399 668 _inst.shuffle(x)
-404 671 def sample[T](population: Iterable[T], k: int) -> list[T]:
-409 673 pool = list(population)
-418 674 return [pool[j] for j in _inst._sample_indices(len(pool), k)]
-433 677 def choices[T](population: list[T], weights: Iterable[float] | None = None, *,
-439 680 w = None if weights is None else list(weights)
-458 681 c = None if cum_weights is None else list(cum_weights)
-473 682 return [population[j] for j in _inst._weighted(len(population), w, c, k)]
+332 81 def random() -> float:
+385 661 def choice[T](seq: list[T]) -> T:
+390 663 return seq[_inst._index_below(len(seq))]
+398 666 def shuffle[T](x: list[T]) -> None:
+402 668 _inst.shuffle(x)
+407 671 def sample[T](population: Iterable[T], k: int) -> list[T]:
+412 673 pool = list(population)
+421 674 return [pool[j] for j in _inst._sample_indices(len(pool), k)]
+436 677 def choices[T](population: list[T], weights: Iterable[float] | None = None, *,
+442 680 w = None if weights is None else list(weights)
+461 681 c = None if cum_weights is None else list(cum_weights)
+476 682 return [population[j] for j in _inst._weighted(len(population), w, c, k)]
+490 685 def uniform(a: float, b: float) -> float:
+492 687 return a + (b - a) * random()
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -505,57 +508,54 @@ file random.impl.cpp ../../stdlib/random.py
 1491 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
 1503 604 return k
 1514 77 def _seed(n: int, /) -> None: ...
-1525 81 def random() -> float:
-1535 87 def _word() -> int: ...
-1542 91 def _entropy() -> int:
-1548 96 def _range_length(start: int, stop: int, step: int) -> int:
-1552 97 if step == 0:
-1554 98 raise ValueError("range() arg 3 must not be zero")
-1559 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1571 100 return n if n > 0 else 0
-1580 626 def seed(a: int | None = None) -> None:
-1582 628 _inst.seed(a)
-1587 631 def getrandbits(k: int) -> int:
-1592 633 return _inst.getrandbits(k)
-1598 636 def randbytes(n: int) -> bytes:
-1603 638 return _inst.randbytes(n)
-1609 641 def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
-1614 643 return _inst.randrange(start, stop, step)
-1620 646 def randint(a: int, b: int) -> int:
-1625 648 return _inst.randint(a, b)
-1630 652 def _snk_choice_of_range(start: int, stop: int, step: int) -> int:
-1635 653 return _inst._choice_of_range(start, stop, step)
-1641 656 def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
-1648 658 return _inst._choices_of_range(start, stop, step, weights, cum_weights=cum_weights, k=k)
-1655 685 def uniform(a: float, b: float) -> float:
-1657 687 return a + (b - a) * random()
-1662 690 def triangular(low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-1667 692 return _inst.triangular(low, high, mode)
-1673 695 def normalvariate(mu: float = 0.0, sigma: float = 1.0) -> float:
-1678 697 return _inst.normalvariate(mu, sigma)
-1684 700 def gauss(mu: float = 0.0, sigma: float = 1.0) -> float:
-1689 702 return _inst.gauss(mu, sigma)
-1695 705 def lognormvariate(mu: float, sigma: float) -> float:
-1700 707 return _inst.lognormvariate(mu, sigma)
-1706 710 def expovariate(lambd: float = 1.0) -> float:
-1711 712 return _inst.expovariate(lambd)
-1717 715 def vonmisesvariate(mu: float, kappa: float) -> float:
-1722 717 return _inst.vonmisesvariate(mu, kappa)
-1728 720 def gammavariate(alpha: float, beta: float) -> float:
-1733 722 return _inst.gammavariate(alpha, beta)
-1739 725 def betavariate(alpha: float, beta: float) -> float:
-1744 727 return _inst.betavariate(alpha, beta)
-1750 730 def paretovariate(alpha: float) -> float:
-1755 732 return _inst.paretovariate(alpha)
-1761 735 def weibullvariate(alpha: float, beta: float) -> float:
-1766 737 return _inst.weibullvariate(alpha, beta)
-1772 740 def binomialvariate(n: int = 1, p: float = 0.5) -> int:
-1777 742 return _inst.binomialvariate(n, p)
-1782 57 import math as _math
-1787 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1791 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1795 623 _inst: _Shared = _Shared()
-1802 57 import math as _math
+1524 87 def _word() -> int: ...
+1531 91 def _entropy() -> int:
+1537 96 def _range_length(start: int, stop: int, step: int) -> int:
+1541 97 if step == 0:
+1543 98 raise ValueError("range() arg 3 must not be zero")
+1548 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1560 100 return n if n > 0 else 0
+1569 626 def seed(a: int | None = None) -> None:
+1571 628 _inst.seed(a)
+1576 631 def getrandbits(k: int) -> int:
+1581 633 return _inst.getrandbits(k)
+1587 636 def randbytes(n: int) -> bytes:
+1592 638 return _inst.randbytes(n)
+1598 641 def randrange(start: int, stop: int | None = None, step: int = 1) -> int:
+1603 643 return _inst.randrange(start, stop, step)
+1609 646 def randint(a: int, b: int) -> int:
+1614 648 return _inst.randint(a, b)
+1619 652 def _snk_choice_of_range(start: int, stop: int, step: int) -> int:
+1624 653 return _inst._choice_of_range(start, stop, step)
+1630 656 def _snk_choices_of_range(start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+1637 658 return _inst._choices_of_range(start, stop, step, weights, cum_weights=cum_weights, k=k)
+1644 690 def triangular(low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+1649 692 return _inst.triangular(low, high, mode)
+1655 695 def normalvariate(mu: float = 0.0, sigma: float = 1.0) -> float:
+1660 697 return _inst.normalvariate(mu, sigma)
+1666 700 def gauss(mu: float = 0.0, sigma: float = 1.0) -> float:
+1671 702 return _inst.gauss(mu, sigma)
+1677 705 def lognormvariate(mu: float, sigma: float) -> float:
+1682 707 return _inst.lognormvariate(mu, sigma)
+1688 710 def expovariate(lambd: float = 1.0) -> float:
+1693 712 return _inst.expovariate(lambd)
+1699 715 def vonmisesvariate(mu: float, kappa: float) -> float:
+1704 717 return _inst.vonmisesvariate(mu, kappa)
+1710 720 def gammavariate(alpha: float, beta: float) -> float:
+1715 722 return _inst.gammavariate(alpha, beta)
+1721 725 def betavariate(alpha: float, beta: float) -> float:
+1726 727 return _inst.betavariate(alpha, beta)
+1732 730 def paretovariate(alpha: float) -> float:
+1737 732 return _inst.paretovariate(alpha)
+1743 735 def weibullvariate(alpha: float, beta: float) -> float:
+1748 737 return _inst.weibullvariate(alpha, beta)
+1754 740 def binomialvariate(n: int = 1, p: float = 0.5) -> int:
+1759 742 return _inst.binomialvariate(n, p)
+1764 57 import math as _math
+1769 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1773 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1777 623 _inst: _Shared = _Shared()
+1784 57 import math as _math
 file std_random.cppm std_random.py
 26 7 class Card:
 file std_random.impl.cpp std_random.py

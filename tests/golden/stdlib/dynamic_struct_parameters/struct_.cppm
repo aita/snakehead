@@ -81,25 +81,46 @@ inline dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> _known =
         dict<str, std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>::of_object(nullptr);
 
 // L59: def _snapshot(buffer: bytearray, /) -> bytearray:
-SNK_SMALL bytearray _snapshot(bytearray buffer);
+inline SNK_SMALL bytearray _snapshot(bytearray buffer)
+{
+    return py::structs::snapshot(buffer);
+}
 
 // L63: def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL Int _read_uint(bytes buffer, Int at, Int size, bool little);
+inline SNK_SMALL Int _read_uint(bytes buffer, Int at, Int size, bool little)
+{
+    return py::structs::read_uint(buffer, at, size, little);
+}
 
 // L67: def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL Int _read_int(bytes buffer, Int at, Int size, bool little);
+inline SNK_SMALL Int _read_int(bytes buffer, Int at, Int size, bool little)
+{
+    return py::structs::read_int(buffer, at, size, little);
+}
 
 // L71: def _read_bool(buffer: bytes, at: int, /) -> bool:
-SNK_SMALL bool _read_bool(bytes buffer, Int at);
+inline SNK_SMALL bool _read_bool(bytes buffer, Int at)
+{
+    return py::structs::read_bool(buffer, at);
+}
 
 // L75: def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float:
-SNK_SMALL double _read_float(bytes buffer, Int at, Int size, bool little);
+inline SNK_SMALL double _read_float(bytes buffer, Int at, Int size, bool little)
+{
+    return py::structs::read_float(buffer, at, size, little);
+}
 
 // L79: def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL bytes _read_bytes(bytes buffer, Int at, Int n);
+inline SNK_SMALL bytes _read_bytes(bytes buffer, Int at, Int n)
+{
+    return py::structs::read_bytes(buffer, at, n);
+}
 
 // L83: def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL bytes _read_pascal(bytes buffer, Int at, Int n);
+inline SNK_SMALL bytes _read_pascal(bytes buffer, Int at, Int n)
+{
+    return py::structs::read_pascal(buffer, at, n);
+}
 
 }  // namespace snk::struct_
 

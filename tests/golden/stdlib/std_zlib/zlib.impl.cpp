@@ -608,30 +608,6 @@ SNK_SMALL Decompress_* decompressobj(Int wbits, bytes zdict)
     return py::init(py::make<Decompress_>(), tmp_1, zdict);
 }
 
-// L432: def crc32(data: bytes, value: int = 0, /) -> int:
-// Compute a CRC-32 checksum of data.
-//
-// value
-// Starting value of the checksum.
-//
-// The returned checksum is an integer.
-SNK_SMALL Int crc32(bytes data, Int value)
-{
-    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
-}
-
-// L443: def adler32(data: bytes, value: int = 1, /) -> int:
-// Compute an Adler-32 checksum of data.
-//
-// value
-// Starting value of the checksum.
-//
-// The returned checksum is an integer.
-SNK_SMALL Int adler32(bytes data, Int value)
-{
-    return py::zlib::adler32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
-}
-
 // ../../stdlib/zlib.py's top, which the initialisation runs.
 void snk_h_top()
 {

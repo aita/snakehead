@@ -461,22 +461,6 @@ void Dis_::dis(Int start, Int end)
 
 namespace snk::re::_compiler {
 
-// L34: def unicode_tolower(c: int, /) -> int:
-SNK_SMALL Int unicode_tolower(Int c)
-{
-    return py::re::lower(c);
-}
-
-// L38: def unicode_iscased(c: int, /) -> bool:
-SNK_SMALL bool unicode_iscased(Int c)
-{
-    return py::re::iscased(c);
-}
-
-}  // namespace snk::re::_compiler
-
-namespace snk::re::_compiler {
-
 // L41: def _tolower(mode: int, c: int) -> int:
 SNK_SMALL Int snk_u_Zutolower(Int mode, Int c)
 {

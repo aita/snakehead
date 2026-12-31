@@ -6955,24 +6955,6 @@ SNK_SMALL bool IS_LINE_JUNK(str line, Any pat)
     return !tmp_1.is_none();
 }
 
-// L1103: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
-// Return True for ignorable character: iff `ch` is a space or tab.
-//
-// Examples:
-//
-// >>> IS_CHARACTER_JUNK(' ')
-// True
-// >>> IS_CHARACTER_JUNK('\t')
-// True
-// >>> IS_CHARACTER_JUNK('\n')
-// False
-// >>> IS_CHARACTER_JUNK('x')
-// False
-SNK_SMALL bool IS_CHARACTER_JUNK(str ch, str ws)
-{
-    return ws.contains(ch);
-}
-
 }  // namespace snk::difflib
 
 namespace snk::difflib {

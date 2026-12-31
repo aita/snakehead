@@ -1,6 +1,7 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 57 92 class Lock:
+113 34 def get_ident() -> int:
 file threading.impl.cpp ../../stdlib/threading.py
 47 97 def __init__(self) -> None:
 49 98 self._state: int = 0
@@ -15,26 +16,25 @@ file threading.impl.cpp ../../stdlib/threading.py
 90 120 return _lock_acquire(self, True, -1.0)
 96 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
 100 123 _lock_release(self)
-107 34 def get_ident() -> int:
-117 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-127 49 def _lock_release(lock: Lock) -> None: ...
-135 53 def _lock_locked(lock: Lock) -> bool: ...
-141 74 def _isnan(x: float) -> bool: ...
-147 77 def _check_range(timeout: float) -> None:
-151 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-153 79 raise ValueError("Invalid value NaN (not a number)")
-156 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-159 81 raise OverflowError("timestamp out of range for platform time_t")
-165 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-169 85 _check_range(timeout)
-170 86 if not blocking and timeout != -1.0:
-172 87 raise ValueError("can't specify a timeout for a non-blocking call")
-175 88 if timeout < 0 and timeout != -1.0:
-177 89 raise ValueError("timeout value must be a non-negative number")
-187 30 TIMEOUT_MAX: float = 9223372036.0
-191 400 _counter_lock = Lock()
-193 401 _counter: int = 0
-198 30 TIMEOUT_MAX: float = 9223372036.0
+109 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+119 49 def _lock_release(lock: Lock) -> None: ...
+127 53 def _lock_locked(lock: Lock) -> bool: ...
+133 74 def _isnan(x: float) -> bool: ...
+139 77 def _check_range(timeout: float) -> None:
+143 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+145 79 raise ValueError("Invalid value NaN (not a number)")
+148 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+151 81 raise OverflowError("timestamp out of range for platform time_t")
+157 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+161 85 _check_range(timeout)
+162 86 if not blocking and timeout != -1.0:
+164 87 raise ValueError("can't specify a timeout for a non-blocking call")
+167 88 if timeout < 0 and timeout != -1.0:
+169 89 raise ValueError("timeout value must be a non-negative number")
+179 30 TIMEOUT_MAX: float = 9223372036.0
+183 400 _counter_lock = Lock()
+185 401 _counter: int = 0
+190 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_publish.cppm threads_publish.py
 33 7 class Box:
 file threads_publish.impl.cpp threads_publish.py

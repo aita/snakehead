@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 48 def check_signals() -> None:
-1602 53 def taken(n: int) -> bytes:
-1607 55 return ffi.buffer(lib.sys_data(), n)[:]
-1619 58 def _text(code: int) -> str:
-1624 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1638 62 def os_error(code: int) -> OSError:
-1642 64 if code <= -65536:
-1644 65 return OSError(0, _text(code), None, -code - 65536)
-1651 66 return OSError(-code, _text(code))
-1658 69 def path_error(code: int, path: str) -> OSError:
-1662 70 if code <= -65536:
-1664 71 return OSError(0, _text(code), path, -code - 65536)
-1671 72 return OSError(-code, _text(code), path)
-1680 81 def encode_path(path: str) -> bytes:
-1684 84 if "\0" in path:
-1687 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1695 86 if lib.sys_is_windows():
-1700 87 return path.encode("utf-8", "surrogatepass")
-1704 88 return path.encode("utf-8", "surrogateescape")
+1593 53 def taken(n: int) -> bytes:
+1598 55 return ffi.buffer(lib.sys_data(), n)[:]
+1610 58 def _text(code: int) -> str:
+1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1629 62 def os_error(code: int) -> OSError:
+1633 64 if code <= -65536:
+1635 65 return OSError(0, _text(code), None, -code - 65536)
+1642 66 return OSError(-code, _text(code))
+1649 69 def path_error(code: int, path: str) -> OSError:
+1653 70 if code <= -65536:
+1655 71 return OSError(0, _text(code), path, -code - 65536)
+1662 72 return OSError(-code, _text(code), path)
+1671 81 def encode_path(path: str) -> bytes:
+1675 84 if "\0" in path:
+1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1686 86 if lib.sys_is_windows():
+1691 87 return path.encode("utf-8", "surrogatepass")
+1695 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 508 55 class UnsupportedOperation(OSError):
 521 91 class IOBase:
@@ -1853,6 +1853,8 @@ file compression._streams.cppm ../../stdlib/compression/_streams.py
 76 80 class DecompressReader:
 130 235 class CompressedFile(io.BufferedIOBase):
 193 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+231 20 def end_of_file() -> EOFError:
+233 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 42 59 def decompress(self, data: bytes, max_length: int) -> bytes:
 47 60 raise NotImplementedError()
@@ -2089,106 +2091,104 @@ l 604 608
 838 411 self._check_not_closed()
 839 412 reader = self._snk_reader
 840 413 return self._written if reader is None else reader.tell()
-844 20 def end_of_file() -> EOFError:
-846 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
-853 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
-859 26 if isinstance(file, _BinaryBase):
-860 27 return file
-863 28 raw = io.FileIO(file, mode)
-870 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
-886 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
-891 34 if "t" in mode:
-892 35 if "b" in mode:
-894 36 raise ValueError(f"Invalid mode: {mode!r}")
-897 37 return True
-899 38 if encoding is not None:
-901 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
-905 40 if errors is not None:
-907 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
-911 42 if newline is not None:
-913 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
-917 44 return False
-923 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
-930 49 try:
-932 50 return io.TextIOWrapper(file, encoding, errors, newline)
-l 931 936
-937 52 file.close()
-939 53 raise
-l 937 940
-941 49 try:
-945 12 import io
-g 1033
-1034 12 import io
-g 1038
-1039 12 import io
-g 1041
-1042 12 import io
-g 1044
-1045 12 import io
-g 1047
-1048 12 import io
-g 1050
-1051 12 import io
-g 1083
-1084 12 import io
+846 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
+852 26 if isinstance(file, _BinaryBase):
+853 27 return file
+856 28 raw = io.FileIO(file, mode)
+863 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
+879 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
+884 34 if "t" in mode:
+885 35 if "b" in mode:
+887 36 raise ValueError(f"Invalid mode: {mode!r}")
+890 37 return True
+892 38 if encoding is not None:
+894 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
+898 40 if errors is not None:
+900 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
+904 42 if newline is not None:
+906 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
+910 44 return False
+916 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
+923 49 try:
+925 50 return io.TextIOWrapper(file, encoding, errors, newline)
+l 924 929
+930 52 file.close()
+932 53 raise
+l 930 933
+934 49 try:
+938 12 import io
+g 1026
+1027 12 import io
+g 1031
+1032 12 import io
+g 1034
+1035 12 import io
+g 1037
+1038 12 import io
+g 1040
+1041 12 import io
+g 1043
+1044 12 import io
+g 1076
+1077 12 import io
+g 1081
+1082 12 import io
+g 1085
+1086 12 import io
 g 1088
 1089 12 import io
 g 1092
 1093 12 import io
-g 1095
-1096 12 import io
+g 1096
+1097 12 import io
 g 1099
 1100 12 import io
 g 1103
 1104 12 import io
 g 1106
 1107 12 import io
-g 1110
-1111 12 import io
-g 1113
-1114 12 import io
-g 1116
-1117 12 import io
-g 1160
-1161 12 import io
-g 1165
-1166 12 import io
+g 1109
+1110 12 import io
+g 1153
+1154 12 import io
+g 1158
+1159 12 import io
+g 1161
+1162 12 import io
+g 1164
+1165 12 import io
 g 1168
 1169 12 import io
 g 1171
 1172 12 import io
-g 1175
-1176 12 import io
-g 1178
-1179 12 import io
-g 1181
-1182 12 import io
-g 1184
-1185 12 import io
-g 1187
-1188 12 import io
-g 1190
-1191 12 import io
-g 1193
-1194 12 import io
-g 1196
-1197 12 import io
-g 1199
-1200 12 import io
-g 1204
-1205 12 import io
-g 1210
-1211 12 import io
-g 1216
-1217 12 import io
+g 1174
+1175 12 import io
+g 1177
+1178 12 import io
+g 1180
+1181 12 import io
+g 1183
+1184 12 import io
+g 1186
+1187 12 import io
+g 1189
+1190 12 import io
+g 1192
+1193 12 import io
+g 1197
+1198 12 import io
+g 1203
+1204 12 import io
+g 1209
+1210 12 import io
+g 1215
+1216 12 import io
+g 1219
+1220 12 import io
 g 1222
 1223 12 import io
-g 1226
-1227 12 import io
-g 1229
-1230 12 import io
-g 1235
-1236 12 import io
+g 1228
+1229 12 import io
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
@@ -2279,57 +2279,57 @@ g 508
 g 512
 513 21 import io
 file math.cppm ../../stdlib/math.py
+63 54 def sqrt(x: float, /) -> float:
+76 66 def exp(x: float, /) -> float:
+133 190 def sin(x: float, /) -> float:
+146 196 def cos(x: float, /) -> float:
+161 217 def acos(x: float, /) -> float:
+177 371 def lgamma(x: float, /) -> float:
+206 399 def floor(x: int | float, /) -> int:
+210 404 if isinstance(x, int):
+211 405 return x
+214 406 return _floor(x)
+222 413 def ceil(x: int | float, /) -> int:
+226 418 if isinstance(x, int):
+227 419 return x
+230 420 return _ceil(x)
+236 438 def fabs(x: float, /) -> float:
+243 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-51 54 def sqrt(x: float, /) -> float:
-64 66 def exp(x: float, /) -> float:
-80 87 def _log(x: float, /) -> float: ...
-92 90 def _ln(x: int | float) -> float:
-96 93 if isinstance(x, int):
-98 94 return _log_int(x, 0)
-102 95 return _log(x)
-107 99 def _log2(x: float, /) -> float: ...
-117 103 def _log10(x: float, /) -> float: ...
-128 106 def _log_by(x: float, which: int) -> float:
-133 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-154 111 def _log_int(x: int, which: int) -> float:
-158 114 if x <= 0:
-160 115 raise ValueError("expected a positive input")
-162 116 e = _bit_length(x)
-163 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-165 118 return _log_by(float(x), which)
-170 119 m = x >> (e - 64)
-171 120 if m << (e - 64) != x:
-172 121 m |= 1   # (what is cut off, for the rounding of float(m))
-175 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-197 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-201 144 if base is None:
-203 145 return _ln(x)
-207 146 return _ln(x) / _ln(base)
-216 153 def log2(x: int | float, /) -> float:
-220 155 if isinstance(x, int):
-222 156 return _log_int(x, 1)
-226 157 return _log2(x)
-232 190 def sin(x: float, /) -> float:
-245 196 def cos(x: float, /) -> float:
-260 217 def acos(x: float, /) -> float:
-276 371 def lgamma(x: float, /) -> float:
-292 380 def _floor(x: float, /) -> int: ...
-302 384 def _ceil(x: float, /) -> int: ...
-319 399 def floor(x: int | float, /) -> int:
-323 404 if isinstance(x, int):
-324 405 return x
-327 406 return _floor(x)
-335 413 def ceil(x: int | float, /) -> int:
-339 418 if isinstance(x, int):
-340 419 return x
-343 420 return _ceil(x)
-349 438 def fabs(x: float, /) -> float:
-356 564 def isfinite(x: float, /) -> bool:
-367 726 def _bit_length(n: int) -> int:
-369 728 return n.bit_length()
-377 46 inf: Final = float("inf")
-385 47 nan: Final = float("nan")
-391 46 inf: Final = float("inf")
+50 87 def _log(x: float, /) -> float: ...
+62 90 def _ln(x: int | float) -> float:
+66 93 if isinstance(x, int):
+68 94 return _log_int(x, 0)
+72 95 return _log(x)
+77 99 def _log2(x: float, /) -> float: ...
+87 103 def _log10(x: float, /) -> float: ...
+98 106 def _log_by(x: float, which: int) -> float:
+103 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+124 111 def _log_int(x: int, which: int) -> float:
+128 114 if x <= 0:
+130 115 raise ValueError("expected a positive input")
+132 116 e = _bit_length(x)
+133 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+135 118 return _log_by(float(x), which)
+140 119 m = x >> (e - 64)
+141 120 if m << (e - 64) != x:
+142 121 m |= 1   # (what is cut off, for the rounding of float(m))
+145 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+167 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+171 144 if base is None:
+173 145 return _ln(x)
+177 146 return _ln(x) / _ln(base)
+186 153 def log2(x: int | float, /) -> float:
+190 155 if isinstance(x, int):
+192 156 return _log_int(x, 1)
+196 157 return _log2(x)
+205 380 def _floor(x: float, /) -> int: ...
+215 384 def _ceil(x: float, /) -> int: ...
+230 726 def _bit_length(n: int) -> int:
+232 728 return n.bit_length()
+240 46 inf: Final = float("inf")
+248 47 nan: Final = float("nan")
+254 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 184 607 class _Shared(Random):
@@ -2346,6 +2346,7 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 301 383 c = None if cum_weights is None else list(cum_weights)
 315 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+340 81 def random() -> float:
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -2777,71 +2778,70 @@ file random.impl.cpp ../../stdlib/random.py
 1595 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
 1607 604 return k
 1618 77 def _seed(n: int, /) -> None: ...
-1629 81 def random() -> float:
-1639 87 def _word() -> int: ...
-1646 91 def _entropy() -> int:
-1652 96 def _range_length(start: int, stop: int, step: int) -> int:
-1656 97 if step == 0:
-1658 98 raise ValueError("range() arg 3 must not be zero")
-1663 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1675 100 return n if n > 0 else 0
-1683 57 import math as _math
-1688 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1692 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1696 623 _inst: _Shared = _Shared()
-1703 57 import math as _math
-g 1780
-1781 57 import math as _math
-g 1786
-1787 57 import math as _math
+1628 87 def _word() -> int: ...
+1635 91 def _entropy() -> int:
+1641 96 def _range_length(start: int, stop: int, step: int) -> int:
+1645 97 if step == 0:
+1647 98 raise ValueError("range() arg 3 must not be zero")
+1652 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1664 100 return n if n > 0 else 0
+1672 57 import math as _math
+1677 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1681 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1685 623 _inst: _Shared = _Shared()
+1692 57 import math as _math
+g 1769
+1770 57 import math as _math
+g 1775
+1776 57 import math as _math
+g 1781
+1782 57 import math as _math
+g 1784
+1785 57 import math as _math
+g 1788
+1789 57 import math as _math
 g 1792
 1793 57 import math as _math
-g 1795
-1796 57 import math as _math
-g 1799
-1800 57 import math as _math
-g 1803
-1804 57 import math as _math
-g 1807
-1808 57 import math as _math
-g 1816
-1817 57 import math as _math
+g 1796
+1797 57 import math as _math
+g 1805
+1806 57 import math as _math
+g 1810
+1811 57 import math as _math
+g 1813
+1814 57 import math as _math
+g 1817
+1818 57 import math as _math
 g 1821
 1822 57 import math as _math
-g 1824
-1825 57 import math as _math
-g 1828
-1829 57 import math as _math
-g 1832
-1833 57 import math as _math
-g 1840
-1841 57 import math as _math
-g 1845
-1846 57 import math as _math
-g 1855
-1856 57 import math as _math
-g 1862
-1863 57 import math as _math
-g 1869
-1870 57 import math as _math
-g 1874
-1875 57 import math as _math
-g 1879
-1880 57 import math as _math
-g 1884
-1885 57 import math as _math
-g 1889
-1890 57 import math as _math
-g 1894
-1895 57 import math as _math
-g 1898
-1899 57 import math as _math
-g 1903
-1904 57 import math as _math
-g 1923
-1924 57 import math as _math
-g 1929
-1930 57 import math as _math
+g 1829
+1830 57 import math as _math
+g 1834
+1835 57 import math as _math
+g 1844
+1845 57 import math as _math
+g 1851
+1852 57 import math as _math
+g 1858
+1859 57 import math as _math
+g 1863
+1864 57 import math as _math
+g 1868
+1869 57 import math as _math
+g 1873
+1874 57 import math as _math
+g 1878
+1879 57 import math as _math
+g 1883
+1884 57 import math as _math
+g 1887
+1888 57 import math as _math
+g 1892
+1893 57 import math as _math
+g 1912
+1913 57 import math as _math
+g 1918
+1919 57 import math as _math
 file std_lzma.cppm std_lzma.py
 file std_lzma.impl.cpp std_lzma.py
 30 8 def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:

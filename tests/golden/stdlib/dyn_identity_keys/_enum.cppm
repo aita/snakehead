@@ -32,8 +32,8 @@ using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 export namespace snk::_enum {
 
 Any own(Any x);
-Any plain(Any v);
-bool number(Any v);
+inline Any plain(Any v);
+inline bool number(Any v);
 
 // L12: class Enum:
 struct Enum : Object {
@@ -470,9 +470,26 @@ Any own(Any x);
 
 // L74: def plain(v):
 // An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is.
-SNK_SMALL Any plain(Any v);
+inline SNK_SMALL Any plain(Any v)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_value_1{"_value_"};
+    // L76: return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), v);
+    if (py::any_is_object<IntEnum>(v) || py::any_is_object<StrEnum>(v)) {
+        Any tmp_1 = py::dyn::getattr(site_value_1, v);  SNK_CHECK(76);
+        value_1 = tmp_1;
+    } else {
+        value_1 = v;
+    }
+    return value_1;
+}
 
 // L79: def number(v) -> bool:
-SNK_SMALL bool number(Any v);
+inline SNK_SMALL bool number(Any v)
+{
+    return py::dyn::is_int(v) || py::any_is_float(v);
+}
 
 }  // namespace snk::_enum

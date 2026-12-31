@@ -1,43 +1,43 @@
 snakehead-sourcemap 1
 file box.cppm box.py
-53 7 class Box:
-77 29 class Loud(Box):
+63 7 class Box:
+87 29 class Loud(Box):
+101 40 def store(o: Any, value: Any) -> None:
+106 41 o.level = value
+f 102 107 40 store
+110 44 def by_name(o: Any, name: str, value: Any) -> None:
+114 45 setattr(o, name, value)
+f 111 116 44 by_name
+122 52 def other(n: int) -> Any:
+126 53 return [n] if n else None
+f 123 127 52 other
 file box.impl.cpp box.py
-28 8 def __init__(self) -> None:
-32 9 self._level: str | None = "a"
-33 10 self.stores: int = 0
-34 11 self.anything: Any = None
-f 29 35 8 __init__
-38 14 def level(self) -> str | None:
-40 15 return self._level
-44 18 def level(self, value: str | None) -> None:
-48 19 if value == "bad":
-50 20 raise ValueError("no such level")
-52 21 self.stores += 1
-53 22 self._level = value
-f 45 54 18 level
-57 25 def fixed(self) -> int:
-59 26 return 5
-63 31 def level(self) -> str | None:
-67 32 return "loud " + str(self._level)
-f 64 68 31 level
-71 35 def level(self, value: str | None) -> None:
-73 36 self.stores += 10
-74 37 self._level = value
-78 40 def store(o: Any, value: Any) -> None:
-83 41 o.level = value
-f 79 84 40 store
-87 44 def by_name(o: Any, name: str, value: Any) -> None:
-91 45 setattr(o, name, value)
-f 88 93 44 by_name
-96 48 def row(n: int) -> Any:
-101 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
-f 97 137 48 row
-140 52 def other(n: int) -> Any:
-144 53 return [n] if n else None
-f 141 145 52 other
-g 187
-188 53 return [n] if n else None
+26 8 def __init__(self) -> None:
+30 9 self._level: str | None = "a"
+31 10 self.stores: int = 0
+32 11 self.anything: Any = None
+f 27 33 8 __init__
+36 14 def level(self) -> str | None:
+38 15 return self._level
+42 18 def level(self, value: str | None) -> None:
+46 19 if value == "bad":
+48 20 raise ValueError("no such level")
+50 21 self.stores += 1
+51 22 self._level = value
+f 43 52 18 level
+55 25 def fixed(self) -> int:
+57 26 return 5
+61 31 def level(self) -> str | None:
+65 32 return "loud " + str(self._level)
+f 62 66 31 level
+69 35 def level(self, value: str | None) -> None:
+71 36 self.stores += 10
+72 37 self._level = value
+76 48 def row(n: int) -> Any:
+81 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
+f 77 117 48 row
+g 159
+160 49 return tuple([i * i if i % 2 else str(i) for i in range(n)])
 file dynprop.cppm dynprop.py
 0 86 main()
 68 71 b.anything = lambda x: x

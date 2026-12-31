@@ -174,13 +174,6 @@ SNK_SMALL bytes unhexlify(bytes hexstr)
     return a2b_hex_1;
 }
 
-// L112: def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
-// Base64-code line of data.
-SNK_SMALL bytes b2a_base64(bytes data, bool newline)
-{
-    return py::binascii::base64_text(data, newline);
-}
-
 // L117: def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
 // Decode a line of base64 data.
 bytes a2b_base64(bytes data, bool strict_mode)

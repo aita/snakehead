@@ -249,105 +249,6 @@ str methodcaller::repr_()
     return py::format("operator.methodcaller(", tmp_8, ")");
 }
 
-// L24: def eq(a, b, /):
-// Same as a == b.
-SNK_SMALL Any eq(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L26: return a == b
-    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(26);
-    return py::box(tmp_1);
-}
-
-// L44: def is_(a, b, /):
-// Same as a is b.
-SNK_SMALL Any is_(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L46: return a is b
-    bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK(46);
-    return py::box(tmp_1);
-}
-
-// L54: def add(a, b, /):
-// Same as a + b.
-SNK_SMALL Any add(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L56: return a + b
-    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(56);
-    return tmp_1;
-}
-
-// L59: def sub(a, b, /):
-// Same as a - b.
-SNK_SMALL Any sub(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L61: return a - b
-    Any tmp_1 = py::dyn::sub(a, b);  SNK_CHECK(61);
-    return tmp_1;
-}
-
-// L64: def mul(a, b, /):
-// Same as a * b.
-SNK_SMALL Any mul(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L66: return a * b
-    Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(66);
-    return tmp_1;
-}
-
-// L69: def truediv(a, b, /):
-// Same as a / b.
-SNK_SMALL Any truediv(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L71: return a / b
-    Any tmp_1 = py::dyn::truediv(a, b);  SNK_CHECK(71);
-    return tmp_1;
-}
-
-// L89: def or_(a, b, /):
-// Same as a | b.
-SNK_SMALL Any or_(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L91: return a | b
-    Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(91);
-    return tmp_1;
-}
-
-// L94: def xor(a, b, /):
-// Same as a ^ b.
-SNK_SMALL Any xor_(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L96: return a ^ b
-    Any tmp_1 = py::dyn::bit_xor(a, b);  SNK_CHECK(96);
-    return tmp_1;
-}
-
-// L99: def pow(a, b, /):
-// Same as a ** b.
-SNK_SMALL Any pow(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a, b);
-
-    // L101: return a ** b
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), a, b);  SNK_CHECK(101);
-    return tmp_1;
-}
-
 // L114: def concat(a, b, /):
 // Same as a + b, for a and b sequences.
 Any concat(Any a, Any b)
@@ -370,28 +271,6 @@ Any concat(Any a, Any b)
     // L118: return a + b
     Any tmp_4 = py::dyn::add(a, b);  SNK_CHECK(118);
     return tmp_4;
-}
-
-// L121: def neg(a, /):
-// Same as -a.
-SNK_SMALL Any neg(Any a)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L123: return -a
-    Any tmp_1 = py::dyn::neg(a);  SNK_CHECK(123);
-    return tmp_1;
-}
-
-// L131: def invert(a, /):
-// Same as ~a.
-SNK_SMALL Any invert(Any a)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), a);
-
-    // L133: return ~a
-    Any tmp_1 = py::dyn::run(py::dyn::Op(25), "", {a});  SNK_CHECK(133);
-    return tmp_1;
 }
 
 // L141: def index(a, /):
@@ -426,28 +305,6 @@ Any index(Any a)
     return tmp_5;
 }
 
-// L160: def not_(a, /):
-// Same as not a.
-SNK_SMALL Any not_(Any a)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L162: return not a
-    bool tmp_1 = py::dyn::truth(a);  SNK_CHECK(162);
-    return py::box(!tmp_1);
-}
-
-// L165: def truth(a, /):
-// Return True if a is true, False otherwise.
-SNK_SMALL Any truth(Any a)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L167: return True if a else False
-    bool tmp_1 = py::dyn::truth(a);  SNK_CHECK(167);
-    return py::box(tmp_1 ? true : false);
-}
-
 // L170: def abs(a, /):
 // Same as abs(a).
 SNK_SMALL Any abs(Any a)
@@ -457,17 +314,6 @@ SNK_SMALL Any abs(Any a)
     // L172: return _abs(a)
     Any abs_1 = ::snk::_dyn_builtins::abs_(a);  SNK_CHECK(172);
     return abs_1;
-}
-
-// L175: def contains(a, b, /):
-// Same as b in a (note reversed operands).
-SNK_SMALL Any contains(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L177: return b in a
-    bool tmp_1 = py::dyn::is_in(b, a);  SNK_CHECK(177);
-    return py::box(tmp_1);
 }
 
 // L180: def countOf(a, b, /):
@@ -537,45 +383,6 @@ Any indexOf(Any a, Any b)
     // L194: raise ValueError("sequence.index(x): x not in sequence")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("sequence.index(x): x not in sequence"))),
             194);
-}
-
-// L197: def getitem(a, b, /):
-// Same as a[b].
-SNK_SMALL Any getitem(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L199: return a[b]
-    Any tmp_1 = py::dyn::getitem(a, b);  SNK_CHECK(199);
-    return tmp_1;
-}
-
-// L202: def setitem(a, b, c, /):
-// Same as a[b] = c.
-SNK_SMALL void setitem(Any a, Any b, Any c)
-{
-    SNK_LIB_FRAME(void);
-
-    py::dyn::setitem(a, b, c);  SNK_CHECK(204);
-}
-
-// L207: def delitem(a, b, /):
-// Same as del a[b].
-SNK_SMALL void delitem(Any a, Any b)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), a, b);
-
-    py::dyn::run(py::dyn::Op(46), "", {a, b});  SNK_CHECK(209);
-}
-
-// L212: def iadd(a, b, /):
-// Same as a += b.
-SNK_SMALL Any iadd(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    a = py::dyn::iadd(a, b);  SNK_CHECK(214);
-    return a;
 }
 
 // L284: def iconcat(a, b, /):

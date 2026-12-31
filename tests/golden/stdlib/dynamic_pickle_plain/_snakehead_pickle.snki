@@ -6,4 +6,4 @@ def blank(cls: Any) -> Any: may allocate; escapes cls
 def facts(cls: Any) -> Any: may allocate; escapes cls
 def plain_dumps(obj: Any, protocol: int) -> Any: may allocate; escapes obj
 def plain_loads(data: bytes) -> Any: may allocate
-cpp-interface c0a0735faad84ceb8b72258a9015da8e
+cpp-interface 27993800d7832a3a814609bde4183fad

@@ -74,6 +74,7 @@ let rec module_ ?names m : string =
   Hashtbl.reset module_aliases;
   Option.iter (import_names m) names;
   let str = Inline.run (Inline.specialize m.str) in
+  find_small str;
   Hashtbl.reset vars; Hashtbl.reset comparers; comparer_list := []; functor_defs := []; functor_compares := []; Hashtbl.reset local_exns; local_exn_count := 0;
   (* (the module is translated twice: a comparison kept from the first time is made again) *)
   Hashtbl.iter (fun _ f -> f.fcmp <- None) m.functors;

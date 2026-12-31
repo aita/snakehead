@@ -28,7 +28,14 @@ using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 export namespace snk::_dyn_builtins {
 
 // L69: def len_(obj, /):
-SNK_SMALL Any len_(Any obj);
+inline SNK_SMALL Any len_(Any obj)
+{
+    SNK_LIB_FRAME(Any);
+
+    // L70: return len(obj)
+    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
+    return py::box(tmp_1);
+}
 
 // L73: def max_(*args, **kwds):
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
@@ -37,12 +44,34 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 // L144: def repr_(obj, /):
-SNK_SMALL Any snk_u_repr_(Any obj);
+inline SNK_SMALL Any snk_u_repr_(Any obj)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
+
+    // L145: return repr(obj)
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(obj));  SNK_CHECK(145);
+    return py::box(tmp_1);
+}
 
 // L156: def sorted_(iterable, /, *, key=None, reverse=False):
-SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false));
+inline SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false))
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, key, reverse);
+
+    // L157: return sorted(iterable, key=key, reverse=reverse)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {iterable, key, reverse});
+            SNK_CHECK(157);
+    return tmp_1;
+}
 
 // L160: def sum_(iterable, /, start=0):
-SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)));
+inline SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)))
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, start);
+
+    // L161: return sum(iterable, start)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(161);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

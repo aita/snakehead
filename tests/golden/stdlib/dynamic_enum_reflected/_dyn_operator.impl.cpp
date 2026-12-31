@@ -19,32 +19,3 @@ module _dyn_operator;
 
 import snakehead;
 import _dyn_builtins;
-
-namespace snk::_dyn_operator {
-
-namespace py = snakehead;
-using py::Any;
-
-// L54: def add(a, b, /):
-// Same as a + b.
-SNK_SMALL Any add(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L56: return a + b
-    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(56);
-    return tmp_1;
-}
-
-// L64: def mul(a, b, /):
-// Same as a * b.
-SNK_SMALL Any mul(Any a, Any b)
-{
-    SNK_LIB_FRAME(Any);
-
-    // L66: return a * b
-    Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(66);
-    return tmp_1;
-}
-
-}  // namespace snk::_dyn_operator

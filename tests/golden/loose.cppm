@@ -23,6 +23,8 @@ using py::Any;
 
 export namespace snk::loose {
 
+inline constexpr const char* snk_file_ = "loose.py";
+
 // L7: def use(cm: Any, fail: Any) -> None:
 void use(Any cm, Any fail);
 
@@ -30,7 +32,12 @@ void use(Any cm, Any fail);
 Any make(Any cls);
 
 // L19: def show(x: Any) -> None:
-SNK_SMALL void show(Any x);
+inline SNK_SMALL void show(Any x)
+{
+    SNK_DEF("show", 19, void);
+
+    py::print(x);  SNK_CHECK_GC(20);
+}
 
 // L23: def reads(o: Any) -> None:
 void reads(Any o);

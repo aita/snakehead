@@ -28,10 +28,24 @@ using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 export namespace snk::_dyn_builtins {
 
 // L11: def abs_(x, /):
-SNK_SMALL Any abs_(Any x);
+inline SNK_SMALL Any abs_(Any x)
+{
+    SNK_LIB_FRAME(Any);
+
+    // L12: return abs(x)
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(12);
+    return tmp_1;
+}
 
 // L69: def len_(obj, /):
-SNK_SMALL Any len_(Any obj);
+inline SNK_SMALL Any len_(Any obj)
+{
+    SNK_LIB_FRAME(Any);
+
+    // L70: return len(obj)
+    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
+    return py::box(tmp_1);
+}
 
 // L73: def max_(*args, **kwds):
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
@@ -40,6 +54,13 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 // L160: def sum_(iterable, /, start=0):
-SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)));
+inline SNK_SMALL Any sum_(Any iterable, Any start = py::box(Int(0)))
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, start);
+
+    // L161: return sum(iterable, start)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {iterable, start});  SNK_CHECK(161);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

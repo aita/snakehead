@@ -437,9 +437,9 @@ file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 54 def add(a, b, /):
+38 56 return a + b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 54 def add(a, b, /):
-35 56 return a + b
 file dynamic_itertools_of_generators.cppm dynamic_itertools_of_generators.py
 29 8 def gen(n=6):
 60 13 def endless():

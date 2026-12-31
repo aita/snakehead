@@ -1,39 +1,39 @@
 snakehead-sourcemap 1
 file creatures.cppm creatures.py
-29 7 class Animal:
-44 15 class Dog(Animal):
-59 24 class Puppy(Dog):
-72 31 class Tag:
-99 37 class Badge(Tag):
-122 41 class Spot(NamedTuple):
+31 7 class Animal:
+46 15 class Dog(Animal):
+61 24 class Puppy(Dog):
+74 31 class Tag:
+101 37 class Badge(Tag):
+124 41 class Spot(NamedTuple):
+140 46 def tricks_of(a: Animal) -> int:
+142 48 if isinstance(a, Dog):
+143 49 return a.tricks
+145 50 return -1
+149 53 def kind(a: Animal) -> str:
+153 54 return type(a).__module__ + "." + type(a).__qualname__
+f 150 155 53 kind
 file creatures.impl.cpp creatures.py
-27 8 def __init__(self, name: str) -> None:
-29 9 self.name = name
-33 11 def sound(self) -> str:
-35 12 return "..."
-39 16 def __init__(self, name: str, tricks: int) -> None:
-43 17 super().__init__(name)
-44 18 self.tricks = tricks
-f 40 45 16 __init__
-48 20 def sound(self) -> str:
-50 21 return "woof"
-54 25 def __init__(self, name: str) -> None:
-58 26 super().__init__(name, 0)
-59 27 self.age_weeks = 8
-f 55 60 25 __init__
-g 69
-g 75
-g 81
-g 94
-g 100
-g 108
-114 46 def tricks_of(a: Animal) -> int:
-116 48 if isinstance(a, Dog):
-117 49 return a.tricks
-119 50 return -1
-123 53 def kind(a: Animal) -> str:
-127 54 return type(a).__module__ + "." + type(a).__qualname__
-f 124 129 53 kind
+25 8 def __init__(self, name: str) -> None:
+27 9 self.name = name
+31 11 def sound(self) -> str:
+33 12 return "..."
+37 16 def __init__(self, name: str, tricks: int) -> None:
+41 17 super().__init__(name)
+42 18 self.tricks = tricks
+f 38 43 16 __init__
+46 20 def sound(self) -> str:
+48 21 return "woof"
+52 25 def __init__(self, name: str) -> None:
+56 26 super().__init__(name, 0)
+57 27 self.age_weeks = 8
+f 53 58 25 __init__
+g 67
+g 73
+g 79
+g 92
+g 98
+g 106
 file kinds.cppm kinds.py
 0 85 main()
 32 13 class Cat(Animal):

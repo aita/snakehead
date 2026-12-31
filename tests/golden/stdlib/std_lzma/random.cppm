@@ -337,7 +337,10 @@ export namespace snk::random {
 
 // L81: def random() -> float:
 // random() -> x in the interval [0, 1).
-SNK_SMALL double random();
+inline SNK_SMALL double random()
+{
+    return py::random::random();
+}
 
 }  // namespace snk::random
 

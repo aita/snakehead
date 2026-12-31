@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 69 def len_(obj, /):
+36 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 69 def len_(obj, /):
-32 70 return len(obj)
 file dynamic_sort_plain.cppm dynamic_sort_plain.py
 32 7 class Key:
 56 17 given.sort(key=lambda p: p[0], reverse=reverse)

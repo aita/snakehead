@@ -1382,18 +1382,6 @@ Int _size(str code)
 
 namespace snk::snakehead_memoryview {
 
-// L121: def copied(at: i64, n: int) -> bytes:
-SNK_SMALL bytes copied(std::int64_t at, Int n)
-{
-    SNK_ROOTS_IN(py::ctx(), n);
-
-    return py::views::copied(at, static_cast<std::int64_t>(n.low_bits()));
-}
-
-}  // namespace snk::snakehead_memoryview
-
-namespace snk::snakehead_memoryview {
-
 // L126: def _copied(at: i64, n: i64, /) -> bytes:
 SNK_SMALL bytes _copied(std::int64_t at, std::int64_t n)
 {
@@ -1402,16 +1390,6 @@ SNK_SMALL bytes _copied(std::int64_t at, std::int64_t n)
 
 // L130: def _put(at: i64, data: bytes, /) -> None:
 SNK_SMALL void _put(std::int64_t at, bytes data)
-{
-    py::views::put(at, data);
-}
-
-}  // namespace snk::snakehead_memoryview
-
-namespace snk::snakehead_memoryview {
-
-// L133: def put(at: i64, data: bytes) -> None:
-SNK_SMALL void put(std::int64_t at, bytes data)
 {
     py::views::put(at, data);
 }

@@ -201,14 +201,6 @@ SNK_SMALL bool Thread::is_alive()
     return py::load(this->_started) != 0 && !py::threading::thread_done(this);
 }
 
-// L34: def get_ident() -> int:
-// Return a non-zero integer that uniquely identifies the current thread
-// amongst other threads that exist simultaneously.
-SNK_SMALL Int get_ident()
-{
-    return py::threading::get_ident();
-}
-
 }  // namespace snk::threading
 
 namespace snk::threading {

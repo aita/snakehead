@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 48 def check_signals() -> None:
-1602 53 def taken(n: int) -> bytes:
-1607 55 return ffi.buffer(lib.sys_data(), n)[:]
-1619 58 def _text(code: int) -> str:
-1624 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1638 62 def os_error(code: int) -> OSError:
-1642 64 if code <= -65536:
-1644 65 return OSError(0, _text(code), None, -code - 65536)
-1651 66 return OSError(-code, _text(code))
-1658 69 def path_error(code: int, path: str) -> OSError:
-1662 70 if code <= -65536:
-1664 71 return OSError(0, _text(code), path, -code - 65536)
-1671 72 return OSError(-code, _text(code), path)
-1678 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
-1682 76 if code <= -65536:
-1684 77 return OSError(0, _text(code), path, -code - 65536, path2)
-1691 78 return OSError(-code, _text(code), path, None, path2)
-1700 81 def encode_path(path: str) -> bytes:
-1704 84 if "\0" in path:
-1707 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1715 86 if lib.sys_is_windows():
-1720 87 return path.encode("utf-8", "surrogatepass")
-1724 88 return path.encode("utf-8", "surrogateescape")
-1730 91 def decode_name(name: bytes) -> str:
-1736 93 if lib.sys_is_windows():
-1741 94 return name.decode("utf-8", "surrogatepass")
-1745 95 return name.decode("utf-8", "surrogateescape")
+1593 53 def taken(n: int) -> bytes:
+1598 55 return ffi.buffer(lib.sys_data(), n)[:]
+1610 58 def _text(code: int) -> str:
+1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1629 62 def os_error(code: int) -> OSError:
+1633 64 if code <= -65536:
+1635 65 return OSError(0, _text(code), None, -code - 65536)
+1642 66 return OSError(-code, _text(code))
+1649 69 def path_error(code: int, path: str) -> OSError:
+1653 70 if code <= -65536:
+1655 71 return OSError(0, _text(code), path, -code - 65536)
+1662 72 return OSError(-code, _text(code), path)
+1669 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
+1673 76 if code <= -65536:
+1675 77 return OSError(0, _text(code), path, -code - 65536, path2)
+1682 78 return OSError(-code, _text(code), path, None, path2)
+1691 81 def encode_path(path: str) -> bytes:
+1695 84 if "\0" in path:
+1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1706 86 if lib.sys_is_windows():
+1711 87 return path.encode("utf-8", "surrogatepass")
+1715 88 return path.encode("utf-8", "surrogateescape")
+1721 91 def decode_name(name: bytes) -> str:
+1727 93 if lib.sys_is_windows():
+1732 94 return name.decode("utf-8", "surrogatepass")
+1736 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 91 class IOBase:
@@ -2209,6 +2209,8 @@ file compression._streams.cppm ../../stdlib/compression/_streams.py
 76 80 class DecompressReader:
 130 235 class CompressedFile(io.BufferedIOBase):
 193 227 def _finishing(file: "CompressedFile") -> Iterator[None]:
+231 20 def end_of_file() -> EOFError:
+233 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
 file compression._streams.impl.cpp ../../stdlib/compression/_streams.py
 42 59 def decompress(self, data: bytes, max_length: int) -> bytes:
 47 60 raise NotImplementedError()
@@ -2445,106 +2447,104 @@ l 604 608
 838 411 self._check_not_closed()
 839 412 reader = self._snk_reader
 840 413 return self._written if reader is None else reader.tell()
-844 20 def end_of_file() -> EOFError:
-846 21 return EOFError("Compressed file ended before the end-of-stream marker was reached")
-853 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
-859 26 if isinstance(file, _BinaryBase):
-860 27 return file
-863 28 raw = io.FileIO(file, mode)
-870 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
-886 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
-891 34 if "t" in mode:
-892 35 if "b" in mode:
-894 36 raise ValueError(f"Invalid mode: {mode!r}")
-897 37 return True
-899 38 if encoding is not None:
-901 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
-905 40 if errors is not None:
-907 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
-911 42 if newline is not None:
-913 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
-917 44 return False
-923 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
-930 49 try:
-932 50 return io.TextIOWrapper(file, encoding, errors, newline)
-l 931 936
-937 52 file.close()
-939 53 raise
-l 937 940
-941 49 try:
-945 12 import io
-g 1033
-1034 12 import io
-g 1038
-1039 12 import io
-g 1041
-1042 12 import io
-g 1044
-1045 12 import io
-g 1047
-1048 12 import io
-g 1050
-1051 12 import io
-g 1083
-1084 12 import io
+846 24 def underlying(file: str | PathLike | _BinaryBase, mode: str) -> _BinaryBase:
+852 26 if isinstance(file, _BinaryBase):
+853 27 return file
+856 28 raw = io.FileIO(file, mode)
+863 29 return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
+879 32 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool:
+884 34 if "t" in mode:
+885 35 if "b" in mode:
+887 36 raise ValueError(f"Invalid mode: {mode!r}")
+890 37 return True
+892 38 if encoding is not None:
+894 39 raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
+898 40 if errors is not None:
+900 41 raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
+904 42 if newline is not None:
+906 43 raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
+910 44 return False
+916 47 def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str | None) -> io.TextIOWrapper:
+923 49 try:
+925 50 return io.TextIOWrapper(file, encoding, errors, newline)
+l 924 929
+930 52 file.close()
+932 53 raise
+l 930 933
+934 49 try:
+938 12 import io
+g 1026
+1027 12 import io
+g 1031
+1032 12 import io
+g 1034
+1035 12 import io
+g 1037
+1038 12 import io
+g 1040
+1041 12 import io
+g 1043
+1044 12 import io
+g 1076
+1077 12 import io
+g 1081
+1082 12 import io
+g 1085
+1086 12 import io
 g 1088
 1089 12 import io
 g 1092
 1093 12 import io
-g 1095
-1096 12 import io
+g 1096
+1097 12 import io
 g 1099
 1100 12 import io
 g 1103
 1104 12 import io
 g 1106
 1107 12 import io
-g 1110
-1111 12 import io
-g 1113
-1114 12 import io
-g 1116
-1117 12 import io
-g 1160
-1161 12 import io
-g 1165
-1166 12 import io
+g 1109
+1110 12 import io
+g 1153
+1154 12 import io
+g 1158
+1159 12 import io
+g 1161
+1162 12 import io
+g 1164
+1165 12 import io
 g 1168
 1169 12 import io
 g 1171
 1172 12 import io
-g 1175
-1176 12 import io
-g 1178
-1179 12 import io
-g 1181
-1182 12 import io
-g 1184
-1185 12 import io
-g 1187
-1188 12 import io
-g 1190
-1191 12 import io
-g 1193
-1194 12 import io
-g 1196
-1197 12 import io
-g 1199
-1200 12 import io
-g 1204
-1205 12 import io
-g 1210
-1211 12 import io
-g 1216
-1217 12 import io
+g 1174
+1175 12 import io
+g 1177
+1178 12 import io
+g 1180
+1181 12 import io
+g 1183
+1184 12 import io
+g 1186
+1187 12 import io
+g 1189
+1190 12 import io
+g 1192
+1193 12 import io
+g 1197
+1198 12 import io
+g 1203
+1204 12 import io
+g 1209
+1210 12 import io
+g 1215
+1216 12 import io
+g 1219
+1220 12 import io
 g 1222
 1223 12 import io
-g 1226
-1227 12 import io
-g 1229
-1230 12 import io
-g 1235
-1236 12 import io
+g 1228
+1229 12 import io
 file bz2.cppm ../../stdlib/bz2.py
 42 29 class _Bz2Decoder(Decoder):
 83 55 class BZ2File(CompressedFile):
@@ -3132,6 +3132,8 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 2118 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
 2123 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
+148 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
+151 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 43 44 def join(a: StrPath, *p: StrPath) -> str:
 47 49 path = fspath(a)
@@ -3340,21 +3342,19 @@ l 553 555
 558 362 return st.st_mode & 0o170000 == 0o120000
 563 365 def getsize(filename: StrPath | int) -> int:
 568 367 return stat(filename).st_size
-575 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
-578 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
-586 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
-593 401 return samestat(stat(f1), stat(f2))
-601 12 from errno import ELOOP, ENOENT, ENOTDIR
-606 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-608 24 curdir = "."
-609 25 pardir = ".."
-610 26 extsep = "."
-611 27 sep = "/"
-612 28 pathsep = ":"
-613 29 defpath = "/bin:/usr/bin"
-614 30 altsep: str | None = None
-615 31 devnull = "/dev/null"
-620 12 from errno import ELOOP, ENOENT, ENOTDIR
+578 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
+585 401 return samestat(stat(f1), stat(f2))
+593 12 from errno import ELOOP, ENOENT, ENOTDIR
+598 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+600 24 curdir = "."
+601 25 pardir = ".."
+602 26 extsep = "."
+603 27 sep = "/"
+604 28 pathsep = ":"
+605 29 defpath = "/bin:/usr/bin"
+606 30 altsep: str | None = None
+607 31 devnull = "/dev/null"
+612 12 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 45 55 def join(a: StrPath, *p: StrPath) -> str:
@@ -3619,13 +3619,15 @@ file struct_.impl.cpp ../../stdlib/struct.py
 64 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
 71 115 _AS_INT = 0  # its __index__()
 file time.cppm ../../stdlib/time.py
+41 59 def time() -> float:
 file time.impl.cpp ../../stdlib/time.py
-37 59 def time() -> float:
 file zlib.cppm ../../stdlib/zlib.py
 74 131 class error(Exception):
 82 167 class _Compress:
 125 215 class _Decompress:
 187 297 class _ZlibDecompressor:
+345 432 def crc32(data: bytes, value: int = 0, /) -> int:
+347 440 return _crc32(data, value & 0xFFFFFFFF)
 file zlib.impl.cpp ../../stdlib/zlib.py
 50 168 def __init__(self, stream: Any) -> None:
 52 169 self._stream: Any = stream
@@ -3763,39 +3765,37 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 621 427 reply = _open_inflate(_c_int(wbits), zdict)
 624 428 _check(reply)
 626 429 return _Decompress(_made(reply), zdict)
-637 432 def crc32(data: bytes, value: int = 0, /) -> int:
-639 440 return _crc32(data, value & 0xFFFFFFFF)
-643 127 ZLIB_VERSION: str = _version(False)
-646 128 ZLIB_RUNTIME_VERSION: str = _version(True)
-651 127 ZLIB_VERSION: str = _version(False)
-g 732
-733 127 ZLIB_VERSION: str = _version(False)
-g 735
-736 127 ZLIB_VERSION: str = _version(False)
-g 739
-740 127 ZLIB_VERSION: str = _version(False)
-g 743
-744 127 ZLIB_VERSION: str = _version(False)
-g 746
-747 127 ZLIB_VERSION: str = _version(False)
-g 749
-750 127 ZLIB_VERSION: str = _version(False)
-g 781
-782 127 ZLIB_VERSION: str = _version(False)
-g 785
-786 127 ZLIB_VERSION: str = _version(False)
-g 791
-792 127 ZLIB_VERSION: str = _version(False)
-g 796
-797 127 ZLIB_VERSION: str = _version(False)
-g 799
-800 127 ZLIB_VERSION: str = _version(False)
-g 802
-803 127 ZLIB_VERSION: str = _version(False)
-g 833
-834 127 ZLIB_VERSION: str = _version(False)
-g 839
-840 127 ZLIB_VERSION: str = _version(False)
+631 127 ZLIB_VERSION: str = _version(False)
+634 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+639 127 ZLIB_VERSION: str = _version(False)
+g 720
+721 127 ZLIB_VERSION: str = _version(False)
+g 723
+724 127 ZLIB_VERSION: str = _version(False)
+g 727
+728 127 ZLIB_VERSION: str = _version(False)
+g 731
+732 127 ZLIB_VERSION: str = _version(False)
+g 734
+735 127 ZLIB_VERSION: str = _version(False)
+g 737
+738 127 ZLIB_VERSION: str = _version(False)
+g 769
+770 127 ZLIB_VERSION: str = _version(False)
+g 773
+774 127 ZLIB_VERSION: str = _version(False)
+g 779
+780 127 ZLIB_VERSION: str = _version(False)
+g 784
+785 127 ZLIB_VERSION: str = _version(False)
+g 787
+788 127 ZLIB_VERSION: str = _version(False)
+g 790
+791 127 ZLIB_VERSION: str = _version(False)
+g 821
+822 127 ZLIB_VERSION: str = _version(False)
+g 827
+828 127 ZLIB_VERSION: str = _version(False)
 file _gzip.cppm ../../stdlib/_gzip.py
 40 28 class BadGzipFile(OSError):
 file _gzip.impl.cpp ../../stdlib/_gzip.py
@@ -4398,6 +4398,8 @@ file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 38 22 class Piece:
 58 88 class Pattern:
 77 165 class Segment:
+111 161 def has_magic(s: str) -> bool:
+113 162 return "*" in s or "?" in s or "[" in s
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 35 168 def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 39 169 self.many = recursive and part == "**"
@@ -4519,66 +4521,64 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 283 83 if not chars and not ranges:
 284 84 return Piece(ANY if negated else NEVER, "", ranges)
 287 85 return Piece(NOT if negated else SET, chars, ranges)
-296 161 def has_magic(s: str) -> bool:
-298 162 return "*" in s or "?" in s or "[" in s
-302 174 def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
-307 175 while k < len(parts):
-309 176 part = parts[k]
-312 177 if part.many:
-313 178 if k == len(parts) - 1:
-314 179 return i < len(names)
-316 180 for j in range(i, len(names)):
-327 182 if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k + 1):
-337 183 return True
-342 184 return False
-347 185 if i >= len(names) or (part.some and not names[i]) or not part.pattern.matches(names[i]):
-365 186 return False
-367 187 i += 1
-368 188 k += 1
-370 189 return i == len(names)
-375 192 def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
-383 194 return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
-397 14 ANY = 0       # ?
-400 15 STAR = 1      # *
-401 16 LITERAL = 2   # a character
-402 17 SET = 3       # [seq]
-403 18 NOT = 4       # [!seq]
-404 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-406 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-411 14 ANY = 0       # ?
-g 499
-500 14 ANY = 0       # ?
-g 510
-511 14 ANY = 0       # ?
+296 174 def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
+301 175 while k < len(parts):
+303 176 part = parts[k]
+306 177 if part.many:
+307 178 if k == len(parts) - 1:
+308 179 return i < len(names)
+310 180 for j in range(i, len(names)):
+321 182 if not (j == i + 1 and not names[i]) and match_from(names, j, parts, k + 1):
+331 183 return True
+336 184 return False
+341 185 if i >= len(names) or (part.some and not names[i]) or not part.pattern.matches(names[i]):
+359 186 return False
+361 187 i += 1
+362 188 k += 1
+364 189 return i == len(names)
+369 192 def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
+377 194 return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
+391 14 ANY = 0       # ?
+394 15 STAR = 1      # *
+395 16 LITERAL = 2   # a character
+396 17 SET = 3       # [seq]
+397 18 NOT = 4       # [!seq]
+398 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+400 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+405 14 ANY = 0       # ?
+g 493
+494 14 ANY = 0       # ?
+g 504
+505 14 ANY = 0       # ?
+g 531
+532 14 ANY = 0       # ?
 g 537
 538 14 ANY = 0       # ?
-g 543
-544 14 ANY = 0       # ?
-g 577
-578 14 ANY = 0       # ?
+g 571
+572 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 35 2 """Filename matching with shell patterns.
 39 19 from snakehead_pattern import Pattern, join_translated_parts, translate_part
 44 2 """Filename matching with shell patterns.
 file stat.cppm ../../stdlib/stat.py
+44 52 def S_IMODE(mode: int, /) -> int:
+46 56 return mode & 0o7777
+52 59 def S_IFMT(mode: int, /) -> int:
+54 63 return mode & 0o170000
+59 66 def S_ISDIR(mode: int, /) -> bool:
+61 68 return S_IFMT(mode) == S_IFDIR
+66 71 def S_ISCHR(mode: int, /) -> bool:
+68 73 return S_IFMT(mode) == S_IFCHR
+73 76 def S_ISBLK(mode: int, /) -> bool:
+75 78 return S_IFMT(mode) == S_IFBLK
+80 81 def S_ISREG(mode: int, /) -> bool:
+82 83 return S_IFMT(mode) == S_IFREG
+87 86 def S_ISFIFO(mode: int, /) -> bool:
+89 88 return S_IFMT(mode) == S_IFIFO
+94 96 def S_ISSOCK(mode: int, /) -> bool:
+96 98 return S_IFMT(mode) == S_IFSOCK
 file stat.impl.cpp ../../stdlib/stat.py
-33 52 def S_IMODE(mode: int, /) -> int:
-35 56 return mode & 0o7777
-41 59 def S_IFMT(mode: int, /) -> int:
-43 63 return mode & 0o170000
-48 66 def S_ISDIR(mode: int, /) -> bool:
-50 68 return S_IFMT(mode) == S_IFDIR
-55 71 def S_ISCHR(mode: int, /) -> bool:
-57 73 return S_IFMT(mode) == S_IFCHR
-62 76 def S_ISBLK(mode: int, /) -> bool:
-64 78 return S_IFMT(mode) == S_IFBLK
-69 81 def S_ISREG(mode: int, /) -> bool:
-71 83 return S_IFMT(mode) == S_IFREG
-76 86 def S_ISFIFO(mode: int, /) -> bool:
-78 88 return S_IFMT(mode) == S_IFIFO
-83 96 def S_ISSOCK(mode: int, /) -> bool:
-85 98 return S_IFMT(mode) == S_IFSOCK
 file shutil.cppm ../../stdlib/shutil.py
 449 29 class Error(OSError):
 458 33 class SameFileError(Error):

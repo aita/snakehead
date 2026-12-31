@@ -26,38 +26,38 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 87 55 _sys_float_info = float_info()
 93 24 _sys_platform: str = _platform()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+507 48 def check_signals() -> None:
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 48 def check_signals() -> None:
-1602 53 def taken(n: int) -> bytes:
-1607 55 return ffi.buffer(lib.sys_data(), n)[:]
-1619 58 def _text(code: int) -> str:
-1624 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1638 62 def os_error(code: int) -> OSError:
-1642 64 if code <= -65536:
-1644 65 return OSError(0, _text(code), None, -code - 65536)
-1651 66 return OSError(-code, _text(code))
-1658 69 def path_error(code: int, path: str) -> OSError:
-1662 70 if code <= -65536:
-1664 71 return OSError(0, _text(code), path, -code - 65536)
-1671 72 return OSError(-code, _text(code), path)
-1678 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
-1682 76 if code <= -65536:
-1684 77 return OSError(0, _text(code), path, -code - 65536, path2)
-1691 78 return OSError(-code, _text(code), path, None, path2)
-1700 81 def encode_path(path: str) -> bytes:
-1704 84 if "\0" in path:
-1707 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1715 86 if lib.sys_is_windows():
-1720 87 return path.encode("utf-8", "surrogatepass")
-1724 88 return path.encode("utf-8", "surrogateescape")
-1730 91 def decode_name(name: bytes) -> str:
-1736 93 if lib.sys_is_windows():
-1741 94 return name.decode("utf-8", "surrogatepass")
-1745 95 return name.decode("utf-8", "surrogateescape")
+1593 53 def taken(n: int) -> bytes:
+1598 55 return ffi.buffer(lib.sys_data(), n)[:]
+1610 58 def _text(code: int) -> str:
+1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1629 62 def os_error(code: int) -> OSError:
+1633 64 if code <= -65536:
+1635 65 return OSError(0, _text(code), None, -code - 65536)
+1642 66 return OSError(-code, _text(code))
+1649 69 def path_error(code: int, path: str) -> OSError:
+1653 70 if code <= -65536:
+1655 71 return OSError(0, _text(code), path, -code - 65536)
+1662 72 return OSError(-code, _text(code), path)
+1669 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
+1673 76 if code <= -65536:
+1675 77 return OSError(0, _text(code), path, -code - 65536, path2)
+1682 78 return OSError(-code, _text(code), path, None, path2)
+1691 81 def encode_path(path: str) -> bytes:
+1695 84 if "\0" in path:
+1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1706 86 if lib.sys_is_windows():
+1711 87 return path.encode("utf-8", "surrogatepass")
+1715 88 return path.encode("utf-8", "surrogateescape")
+1721 91 def decode_name(name: bytes) -> str:
+1727 93 if lib.sys_is_windows():
+1732 94 return name.decode("utf-8", "surrogatepass")
+1736 95 return name.decode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 91 class IOBase:
@@ -2344,6 +2344,8 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1909 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
 1914 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
+100 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
+103 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 38 34 def normcase(s: StrPath) -> str:
 40 36 return fspath(s)
@@ -2460,21 +2462,19 @@ l 314 316
 319 362 return st.st_mode & 0o170000 == 0o120000
 324 365 def getsize(filename: StrPath | int) -> int:
 329 367 return stat(filename).st_size
-336 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
-339 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
-347 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
-354 401 return samestat(stat(f1), stat(f2))
-362 12 from errno import ELOOP, ENOENT, ENOTDIR
-367 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-369 24 curdir = "."
-370 25 pardir = ".."
-371 26 extsep = "."
-372 27 sep = "/"
-373 28 pathsep = ":"
-374 29 defpath = "/bin:/usr/bin"
-375 30 altsep: str | None = None
-376 31 devnull = "/dev/null"
-381 12 from errno import ELOOP, ENOENT, ENOTDIR
+339 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
+346 401 return samestat(stat(f1), stat(f2))
+354 12 from errno import ELOOP, ENOENT, ENOTDIR
+359 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+361 24 curdir = "."
+362 25 pardir = ".."
+363 26 extsep = "."
+364 27 sep = "/"
+365 28 pathsep = ":"
+366 29 defpath = "/bin:/usr/bin"
+367 30 altsep: str | None = None
+368 31 devnull = "/dev/null"
+373 12 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 41 45 def normcase(s: StrPath) -> str:
@@ -2862,13 +2862,13 @@ file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 81 19 from snakehead_pattern import Pattern, join_translated_parts, translate_part
 86 2 """Filename matching with shell patterns.
 file stat.cppm ../../stdlib/stat.py
+39 52 def S_IMODE(mode: int, /) -> int:
+41 56 return mode & 0o7777
+47 59 def S_IFMT(mode: int, /) -> int:
+49 63 return mode & 0o170000
+54 86 def S_ISFIFO(mode: int, /) -> bool:
+56 88 return S_IFMT(mode) == S_IFIFO
 file stat.impl.cpp ../../stdlib/stat.py
-33 52 def S_IMODE(mode: int, /) -> int:
-35 56 return mode & 0o7777
-41 59 def S_IFMT(mode: int, /) -> int:
-43 63 return mode & 0o170000
-48 86 def S_ISFIFO(mode: int, /) -> bool:
-50 88 return S_IFMT(mode) == S_IFIFO
 file shutil.cppm ../../stdlib/shutil.py
 457 29 class Error(OSError):
 466 33 class SameFileError(Error):

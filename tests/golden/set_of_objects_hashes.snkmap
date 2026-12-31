@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file time.cppm ../../stdlib/time.py
+40 23 def perf_counter() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 23 def perf_counter() -> float:
 file set_of_objects_hashes.cppm set_of_objects_hashes.py
 29 8 class Known:
 46 14 class Fields:

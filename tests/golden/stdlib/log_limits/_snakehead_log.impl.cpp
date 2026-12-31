@@ -849,12 +849,6 @@ SNK_SMALL void log(Int level, str msg)
     _snakehead_log::_deliver(dict<str, Any>(), "", level, msg, "", 0, "");  SNK_CHECK(541);
 }
 
-// L544: def enabled(level: int, /) -> bool:
-SNK_SMALL bool enabled(Int level)
-{
-    return py::log::wanted("", level);
-}
-
 // L548: def bind() -> Logger:
 SNK_SMALL Logger* bind()
 {

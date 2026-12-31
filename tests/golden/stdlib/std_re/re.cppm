@@ -2115,7 +2115,11 @@ template <class AnyStr> Pattern<AnyStr>* compile(std::variant<Pattern<AnyStr>*, 
 
 // L751: def purge() -> None:
 // Clear the regular expression caches
-SNK_SMALL void purge();
+inline SNK_SMALL void purge()
+{
+    re::_strs.clear();
+    re::_bytes.clear();
+}
 
 // L757: def escape[AnyStr: (str, bytes)](pattern: AnyStr) -> AnyStr:
 // Escape special characters in a string.
@@ -2226,7 +2230,10 @@ template <class AnyStr> Pattern<AnyStr>* _make(AnyStr pattern, str text, Int fla
 export namespace snk::re {
 
 // L168: def __str__(self) -> str:
-SNK_SMALL str RegexFlag_str_(RegexFlag self);
+inline SNK_SMALL str RegexFlag_str_(RegexFlag self)
+{
+    return str(repr_text(self));
+}
 
 // L165: def __repr__(self) -> str:
 SNK_SMALL str RegexFlag_repr_(RegexFlag self);

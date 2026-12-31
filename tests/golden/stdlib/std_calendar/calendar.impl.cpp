@@ -2057,14 +2057,6 @@ str HTMLCalendar::formatyearpage(Int theyear, Int width, Optional<str> css, Opti
     return tmp_5;
 }
 
-// L137: def isleap(year: int) -> bool:
-// Return True for leap years, False for non-leap years.
-SNK_SMALL bool isleap(Int year)
-{
-    return static_cast<std::int64_t>(year.low_bits() & 3ULL) == 0 &&
-            (year % 100 != 0 || year % 400 == 0);
-}
-
 // L142: def leapdays(y1: int, y2: int) -> int:
 // Return number of leap years in range [y1, y2).
 // Assume y1 <= y2.
@@ -2312,20 +2304,6 @@ Any _nextmonth(Any year, Any month)
 
 namespace snk::calendar {
 
-// L602: def firstweekday() -> int:
-SNK_SMALL Int firstweekday()
-{
-    SNK_LIB_FRAME(Int);
-
-    static constinit const py::dyn::Site site_getfirstweekday_1{"getfirstweekday"};
-    // L603: return c.getfirstweekday()
-    Any tmp_1 = py::dyn::is_a_plainly<Calendar>(calendar::c)
-            ? py::box(py::dyn::as_a<Calendar>(calendar::c)->getfirstweekday())
-            : py::dyn::callmethod(site_getfirstweekday_1, calendar::c, {});  SNK_CHECK(603);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(603);
-    return tmp_2;
-}
-
 // L606: def setfirstweekday(firstweekday: int) -> None:
 void setfirstweekday(Int firstweekday)
 {
@@ -2342,67 +2320,6 @@ void setfirstweekday(Int firstweekday)
             ? (py::dyn::as_a<Calendar>(calendar::c)->setfirstweekday(firstweekday) , Any())
             : py::dyn::callmethod(site_setfirstweekday_1, calendar::c, {py::box(firstweekday)}));
             SNK_CHECK(609);
-}
-
-// L612: def monthcalendar(year: int, month: int) -> list[Any]:
-SNK_SMALL list<Any> monthcalendar(Int year, Int month)
-{
-    SNK_LIB_FRAME(list<Any>);
-
-    static constinit const py::dyn::Site site_monthdayscalendar_1{"monthdayscalendar"};
-            SNK_ROOTS_IN(py::ctx(), year, month);
-    // L613: return c.monthdayscalendar(year, month)
-    Any tmp_1 = py::dyn::is_a_plainly<Calendar>(calendar::c)
-            ? py::box(py::dyn::as_a<Calendar>(calendar::c)->monthdayscalendar(year, month))
-            : py::dyn::callmethod(site_monthdayscalendar_1, calendar::c,
-            {py::box(year), py::box(month)});  SNK_DROP(month, year); SNK_CHECK(613);
-    list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_CHECK(613);
-    return tmp_2;
-}
-
-// L616: def prweek(theweek: Any, width: int) -> None:
-SNK_SMALL void prweek(Any theweek, Int width)
-{
-    SNK_LIB_FRAME(void);
-
-    static constinit const py::dyn::Site site_prweek_1{"prweek"};
-            SNK_ROOTS_IN(py::ctx(), theweek, width);
-    static_cast<void>(py::dyn::is_a_plainly<TextCalendar>(calendar::c)
-            ? (py::dyn::as_a<TextCalendar>(calendar::c)->prweek(theweek, width) , Any())
-            : py::dyn::callmethod(site_prweek_1, calendar::c, {theweek, py::box(width)}));
-            SNK_CHECK(617);
-}
-
-// L620: def week(theweek: Any, width: int) -> str:
-SNK_SMALL str week(Any theweek, Int width)
-{
-    SNK_LIB_FRAME(str);
-
-    static constinit const py::dyn::Site site_formatweek_1{"formatweek"};
-            SNK_ROOTS_IN(py::ctx(), theweek, width);
-    // L621: return c.formatweek(theweek, width)
-    Any tmp_1 = py::dyn::is_a_plainly<TextCalendar>(calendar::c)
-            ? py::box(py::dyn::as_a<TextCalendar>(calendar::c)->formatweek(theweek, width))
-            : py::dyn::callmethod(site_formatweek_1, calendar::c, {theweek, py::box(width)});
-            SNK_CHECK(621);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(621);
-    return tmp_2;
-}
-
-// L624: def weekheader(width: int) -> str:
-SNK_SMALL str weekheader(Int width)
-{
-    SNK_LIB_FRAME(str);
-
-    static constinit const py::dyn::Site site_formatweekheader_1{"formatweekheader"};
-            SNK_ROOTS_IN(py::ctx(), width);
-    // L625: return c.formatweekheader(width)
-    Any tmp_1 = py::dyn::is_a_plainly<TextCalendar>(calendar::c)
-            ? py::box(py::dyn::as_a<TextCalendar>(calendar::c)->formatweekheader(width))
-            : py::dyn::callmethod(site_formatweekheader_1, calendar::c, {py::box(width)});
-            SNK_CHECK(625);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(625);
-    return tmp_2;
 }
 
 // L628: def prmonth(theyear: int, themonth: int, w: int = 0, l: int = 0) -> None:

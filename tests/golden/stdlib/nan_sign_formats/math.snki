@@ -3,4 +3,4 @@ module math (../../stdlib/math.py)
 imports 
 def copysign(x: float, y: float) -> float: noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface e8033c0292cd202cc68899cf5bfab331
+cpp-interface 9cd0765b8dd5584f8a65b75fe8d1c6a9

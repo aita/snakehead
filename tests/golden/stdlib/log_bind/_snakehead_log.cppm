@@ -467,7 +467,10 @@ SNK_SMALL void info(str msg);
 SNK_SMALL void log(Int level, str msg);
 
 // L544: def enabled(level: int, /) -> bool:
-SNK_SMALL bool enabled(Int level);
+inline SNK_SMALL bool enabled(Int level)
+{
+    return py::log::wanted("", level);
+}
 
 // L548: def bind() -> Logger:
 SNK_SMALL Logger* bind();

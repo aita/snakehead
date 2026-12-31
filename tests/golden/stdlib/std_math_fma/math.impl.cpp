@@ -43,31 +43,6 @@ namespace snk::math {
 
 namespace py = snakehead;
 
-// L474: def fma(x: float, y: float, z: float, /) -> float:
-// Fused multiply-add operation.
-//
-// Compute (x * y) + z with a single round.
-SNK_SMALL double fma(double x, double y, double z)
-{
-    SNK_LIB_FRAME(double);
-
-    // L474: def fma(x: float, y: float, z: float, /) -> float:
-    //           """Fused multiply-add operation.
-    //
-    //           Compute (x * y) + z with a single round.
-    //           """
-    //           ...
-    double tmp_1 = py::math::fma(x, y, z);  SNK_CHECK(474);
-    return tmp_1;
-}
-
-// L552: def isnan(x: float, /) -> bool:
-// Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x)
-{
-    return py::math::isnan(x);
-}
-
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()
 {

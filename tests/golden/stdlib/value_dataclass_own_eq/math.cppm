@@ -55,7 +55,10 @@ inline double nan{};
 //
 // On platforms that support signed zeros, copysign(1.0, -0.0)
 // returns -1.0.
-SNK_SMALL double copysign(double x, double y);
+inline SNK_SMALL double copysign(double x, double y)
+{
+    return py::math::copysign(x, y);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

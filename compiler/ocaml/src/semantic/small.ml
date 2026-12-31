@@ -61,6 +61,24 @@ and meth_size_ (m : meth) =
   if m.mhost <> None || m.mvirtual then None
   else body_size ~generic:(generic_meth m) (meth_key m) (Effects.is_recursive_meth m) m.mbody
 
+(* A function so small that its body stands in the module's header (or interface), where the other modules' calls take it
+   in too: about what a call and the test after it cost. It calls only such functions of its own module, so that the
+   header names no other module for it. *)
+let header_limit = 24
+let rec in_header_ (f : func) =
+  f.fast.type_params = [] && (match func_size_ f with Some n -> n <= header_limit | None -> false)
+  && List.for_all (own f.fmod) (block_exprs f.body)
+and own fmod (x : expr) =
+  (match x.e with
+   | Call (Func g, _, _) -> g.fmod = fmod && in_header_ g
+   | Call (Builtin _, _, _) -> true
+   | Call _ | CallValue _ | Operator _ | FuncRef _ | GenericRef _ | BoundMethod _ -> false
+   | _ -> true)
+  && List.for_all (own fmod) (children x)
+let in_header (f : func) =
+  let r = in_header_ f in
+  Facts.note "small" (Effects.fact_func_key f ^ " in the header") (fun () -> Effects.fact_bool r); r
+
 (* What the lowering reads: a whole-program fact, as it counts the callees *)
 let func_size (f : func) =
   let r = func_size_ f in

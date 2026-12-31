@@ -21,14 +21,21 @@ import snakehead;
 namespace snk::_dyn_builtins {
 
 namespace py = snakehead;
-using py::Any, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::_dyn_builtins
 
 export namespace snk::_dyn_builtins {
 
 // L69: def len_(obj, /):
-SNK_SMALL Any len_(Any obj);
+inline SNK_SMALL Any len_(Any obj)
+{
+    SNK_LIB_FRAME(Any);
+
+    // L70: return len(obj)
+    Int tmp_1 = py::dyn::len(obj);  SNK_CHECK(70);
+    return py::box(tmp_1);
+}
 
 // L73: def max_(*args, **kwds):
 SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
@@ -37,6 +44,14 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
 // L156: def sorted_(iterable, /, *, key=None, reverse=False):
-SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false));
+inline SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false))
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, key, reverse);
+
+    // L157: return sorted(iterable, key=key, reverse=reverse)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {iterable, key, reverse});
+            SNK_CHECK(157);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

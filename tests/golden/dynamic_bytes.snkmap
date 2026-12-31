@@ -184,11 +184,11 @@ g 551
 1187 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
 1192 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 69 def len_(obj, /):
+36 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 69 def len_(obj, /):
-32 70 return len(obj)
-37 73 def max_(*args, **kwds):
-46 74 return max(*args, **kwds)
+27 73 def max_(*args, **kwds):
+36 74 return max(*args, **kwds)
 file dynamic_bytes.cppm dynamic_bytes.py
 56 10 class Rec:
 87 17 class Free:

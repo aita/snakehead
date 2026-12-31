@@ -296,7 +296,12 @@ SNK_SMALL Decompress_* decompressobj(Int wbits = 15, bytes zdict = py::bytes_lit
 // Starting value of the checksum.
 //
 // The returned checksum is an integer.
-SNK_SMALL Int crc32(bytes data, Int value = 0);
+inline SNK_SMALL Int crc32(bytes data, Int value = 0)
+{
+    SNK_ROOTS_IN(py::ctx(), data, value);
+
+    return py::zlib::crc32(data, static_cast<std::int64_t>(value.low_bits() & 4294967295ULL));
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

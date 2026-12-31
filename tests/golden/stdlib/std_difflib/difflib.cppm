@@ -81,7 +81,7 @@ Any _keep_original_ws(Any s, Any tag_s);
 
 export namespace snk::difflib {
 
-bool IS_CHARACTER_JUNK(str ch, str ws);
+inline bool IS_CHARACTER_JUNK(str ch, str ws);
 
 }  // namespace snk::difflib
 
@@ -1747,7 +1747,10 @@ SNK_SMALL bool IS_LINE_JUNK(str line, Any pat = Any());
 // False
 // >>> IS_CHARACTER_JUNK('x')
 // False
-SNK_SMALL bool IS_CHARACTER_JUNK(str ch, str ws = " \t");
+inline SNK_SMALL bool IS_CHARACTER_JUNK(str ch, str ws = " \t")
+{
+    return ws.contains(ch);
+}
 
 }  // namespace snk::difflib
 

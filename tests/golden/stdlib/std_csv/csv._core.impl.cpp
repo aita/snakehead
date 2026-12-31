@@ -526,29 +526,6 @@ void unregister_dialect(str name)
     _core::_dialects.erase(name);  SNK_CHECK(166);
 }
 
-// L169: def list_dialects() -> list[str]:
-// Return a list of all known dialect names.
-SNK_SMALL list<str> list_dialects()
-{
-    return _core::_dialects.keys_view().list();
-}
-
-// L177: def field_size_limit(new_limit: int | None = None) -> int:
-// Sets an upper limit on parsed fields.
-SNK_SMALL Int field_size_limit(Optional<Int> new_limit)
-{
-    SNK_LIB_FRAME(Int);
-
-    // L179: old = _limit[0]
-    Int item_1{};
-    SNK_REQUIRE(_core::_limit.item(0, item_1), 179);
-    Int old = item_1;
-    if (new_limit != none) {
-        _core::_limit.set_unchecked(0, *new_limit);
-    }
-    return old;
-}
-
 // L185: def join_strs(row: list[str], d: Dialect) -> str:
 // the line of a row of strs
 str join_strs(list<str> row, Dialect* d)

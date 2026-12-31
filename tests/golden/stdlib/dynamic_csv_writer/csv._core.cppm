@@ -23,7 +23,8 @@ import snakehead;
 namespace snk::csv::_core {
 
 namespace py = snakehead;
-using py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
+using py::Exception, py::Int, py::Object, py::Optional, py::dict, py::list, py::none, py::str;
+using py::operator*;
 
 }  // namespace snk::csv::_core
 
@@ -224,7 +225,19 @@ export namespace snk::csv::_core {
 
 // L177: def field_size_limit(new_limit: int | None = None) -> int:
 // Sets an upper limit on parsed fields.
-SNK_SMALL Int field_size_limit(Optional<Int> new_limit = Optional<Int>{py::nothing});
+inline SNK_SMALL Int field_size_limit(Optional<Int> new_limit = Optional<Int>{py::nothing})
+{
+    SNK_LIB_FRAME(Int);
+
+    // L179: old = _limit[0]
+    Int item_1{};
+    SNK_REQUIRE(_core::_limit.item(0, item_1), 179);
+    Int old = item_1;
+    if (new_limit != none) {
+        _core::_limit.set_unchecked(0, *new_limit);
+    }
+    return old;
+}
 
 // L185: def join_strs(row: list[str], d: Dialect) -> str:
 // the line of a row of strs

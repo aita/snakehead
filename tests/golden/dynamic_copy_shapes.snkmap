@@ -874,9 +874,9 @@ g 551
 1187 133 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
 1192 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 69 def len_(obj, /):
+36 70 return len(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 69 def len_(obj, /):
-32 70 return len(obj)
 file dynamic_copy_shapes.cppm dynamic_copy_shapes.py
 33 10 class Data:
 49 17 class Plain:

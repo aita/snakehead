@@ -5,21 +5,22 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-377 658 def run() -> None:
-390 659 function(a)
-400 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-402 658 def run() -> None:
-403 660 return run
-407 664 def run() -> None:
-421 665 function(a, b)
-432 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-434 664 def run() -> None:
-435 666 return run
-439 670 def run() -> None:
-454 671 function(a, b, c)
-467 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-469 670 def run() -> None:
-470 672 return run
+330 34 def get_ident() -> int:
+380 658 def run() -> None:
+393 659 function(a)
+403 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+405 658 def run() -> None:
+406 660 return run
+410 664 def run() -> None:
+424 665 function(a, b)
+435 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+437 664 def run() -> None:
+438 666 return run
+442 670 def run() -> None:
+457 671 function(a, b, c)
+470 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+472 670 def run() -> None:
+473 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -222,108 +223,107 @@ l 535 543
 638 640 return ident if ident != 0 else None
 643 642 def is_alive(self) -> bool:
 645 644 return self._started != 0 and not _thread_done(self)
-651 34 def get_ident() -> int:
-661 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-671 49 def _lock_release(lock: Lock) -> None: ...
-679 53 def _lock_locked(lock: Lock) -> bool: ...
-685 58 def _lock_restore(lock: Lock) -> None: ...
-691 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-699 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-709 70 def _thread_done(thread: Thread) -> bool: ...
-715 74 def _isnan(x: float) -> bool: ...
-721 77 def _check_range(timeout: float) -> None:
-725 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-727 79 raise ValueError("Invalid value NaN (not a number)")
-730 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-733 81 raise OverflowError("timestamp out of range for platform time_t")
-739 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-743 85 _check_range(timeout)
-744 86 if not blocking and timeout != -1.0:
-746 87 raise ValueError("can't specify a timeout for a non-blocking call")
-749 88 if timeout < 0 and timeout != -1.0:
-751 89 raise ValueError("timeout value must be a non-negative number")
-757 346 def _time() -> float: ...
-763 567 def _newname(target: str) -> str:
+653 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+663 49 def _lock_release(lock: Lock) -> None: ...
+671 53 def _lock_locked(lock: Lock) -> bool: ...
+677 58 def _lock_restore(lock: Lock) -> None: ...
+683 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+691 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+701 70 def _thread_done(thread: Thread) -> bool: ...
+707 74 def _isnan(x: float) -> bool: ...
+713 77 def _check_range(timeout: float) -> None:
+717 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+719 79 raise ValueError("Invalid value NaN (not a number)")
+722 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+725 81 raise OverflowError("timestamp out of range for platform time_t")
+731 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+735 85 _check_range(timeout)
+736 86 if not blocking and timeout != -1.0:
+738 87 raise ValueError("can't specify a timeout for a non-blocking call")
+741 88 if timeout < 0 and timeout != -1.0:
+743 89 raise ValueError("timeout value must be a non-negative number")
+749 346 def _time() -> float: ...
+755 567 def _newname(target: str) -> str:
+760 569 with _counter_lock:
+763 570 _counter += 1
+765 571 n = _counter
+l 762 766
 768 569 with _counter_lock:
-771 570 _counter += 1
-773 571 n = _counter
-l 770 774
-776 569 with _counter_lock:
-777 572 if target != "":
-779 573 return f"Thread-{n} ({target})"
-784 574 return f"Thread-{n}"
-793 30 TIMEOUT_MAX: float = 9223372036.0
-797 400 _counter_lock = Lock()
-799 401 _counter: int = 0
-804 30 TIMEOUT_MAX: float = 9223372036.0
-g 890
-891 30 TIMEOUT_MAX: float = 9223372036.0
-g 893
-894 30 TIMEOUT_MAX: float = 9223372036.0
-g 900
-901 30 TIMEOUT_MAX: float = 9223372036.0
-g 903
-904 30 TIMEOUT_MAX: float = 9223372036.0
-g 906
-907 30 TIMEOUT_MAX: float = 9223372036.0
-g 909
-910 30 TIMEOUT_MAX: float = 9223372036.0
-g 926
-927 30 TIMEOUT_MAX: float = 9223372036.0
-g 929
-930 30 TIMEOUT_MAX: float = 9223372036.0
-g 936
-937 30 TIMEOUT_MAX: float = 9223372036.0
-g 939
-940 30 TIMEOUT_MAX: float = 9223372036.0
-g 942
-943 30 TIMEOUT_MAX: float = 9223372036.0
-g 945
-946 30 TIMEOUT_MAX: float = 9223372036.0
+769 572 if target != "":
+771 573 return f"Thread-{n} ({target})"
+776 574 return f"Thread-{n}"
+785 30 TIMEOUT_MAX: float = 9223372036.0
+789 400 _counter_lock = Lock()
+791 401 _counter: int = 0
+796 30 TIMEOUT_MAX: float = 9223372036.0
+g 882
+883 30 TIMEOUT_MAX: float = 9223372036.0
+g 885
+886 30 TIMEOUT_MAX: float = 9223372036.0
+g 892
+893 30 TIMEOUT_MAX: float = 9223372036.0
+g 895
+896 30 TIMEOUT_MAX: float = 9223372036.0
+g 898
+899 30 TIMEOUT_MAX: float = 9223372036.0
+g 901
+902 30 TIMEOUT_MAX: float = 9223372036.0
+g 918
+919 30 TIMEOUT_MAX: float = 9223372036.0
+g 921
+922 30 TIMEOUT_MAX: float = 9223372036.0
+g 928
+929 30 TIMEOUT_MAX: float = 9223372036.0
+g 931
+932 30 TIMEOUT_MAX: float = 9223372036.0
+g 934
+935 30 TIMEOUT_MAX: float = 9223372036.0
+g 937
+938 30 TIMEOUT_MAX: float = 9223372036.0
+g 978
+979 30 TIMEOUT_MAX: float = 9223372036.0
 g 986
 987 30 TIMEOUT_MAX: float = 9223372036.0
-g 994
-995 30 TIMEOUT_MAX: float = 9223372036.0
-g 1001
-1002 30 TIMEOUT_MAX: float = 9223372036.0
-g 1004
-1005 30 TIMEOUT_MAX: float = 9223372036.0
-g 1007
-1008 30 TIMEOUT_MAX: float = 9223372036.0
-g 1010
-1011 30 TIMEOUT_MAX: float = 9223372036.0
-g 1014
-1015 30 TIMEOUT_MAX: float = 9223372036.0
-g 1017
-1018 30 TIMEOUT_MAX: float = 9223372036.0
-g 1024
-1025 30 TIMEOUT_MAX: float = 9223372036.0
-g 1028
-1029 30 TIMEOUT_MAX: float = 9223372036.0
-g 1058
-1059 30 TIMEOUT_MAX: float = 9223372036.0
-g 1061
-1062 30 TIMEOUT_MAX: float = 9223372036.0
-g 1064
-1065 30 TIMEOUT_MAX: float = 9223372036.0
-g 1067
-1068 30 TIMEOUT_MAX: float = 9223372036.0
-g 1070
-1071 30 TIMEOUT_MAX: float = 9223372036.0
-g 1104
-1105 30 TIMEOUT_MAX: float = 9223372036.0
-g 1107
-1108 30 TIMEOUT_MAX: float = 9223372036.0
-g 1110
-1111 30 TIMEOUT_MAX: float = 9223372036.0
-g 1116
-1117 30 TIMEOUT_MAX: float = 9223372036.0
+g 993
+994 30 TIMEOUT_MAX: float = 9223372036.0
+g 996
+997 30 TIMEOUT_MAX: float = 9223372036.0
+g 999
+1000 30 TIMEOUT_MAX: float = 9223372036.0
+g 1002
+1003 30 TIMEOUT_MAX: float = 9223372036.0
+g 1006
+1007 30 TIMEOUT_MAX: float = 9223372036.0
+g 1009
+1010 30 TIMEOUT_MAX: float = 9223372036.0
+g 1016
+1017 30 TIMEOUT_MAX: float = 9223372036.0
+g 1020
+1021 30 TIMEOUT_MAX: float = 9223372036.0
+g 1050
+1051 30 TIMEOUT_MAX: float = 9223372036.0
+g 1053
+1054 30 TIMEOUT_MAX: float = 9223372036.0
+g 1056
+1057 30 TIMEOUT_MAX: float = 9223372036.0
+g 1059
+1060 30 TIMEOUT_MAX: float = 9223372036.0
+g 1062
+1063 30 TIMEOUT_MAX: float = 9223372036.0
+g 1096
+1097 30 TIMEOUT_MAX: float = 9223372036.0
+g 1099
+1100 30 TIMEOUT_MAX: float = 9223372036.0
+g 1102
+1103 30 TIMEOUT_MAX: float = 9223372036.0
+g 1108
+1109 30 TIMEOUT_MAX: float = 9223372036.0
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 144 def repr_(obj, /):
+36 145 return repr(obj)
+41 156 def sorted_(iterable, /, *, key=None, reverse=False):
+46 157 return sorted(iterable, key=key, reverse=reverse)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 144 def repr_(obj, /):
-32 145 return repr(obj)
-37 156 def sorted_(iterable, /, *, key=None, reverse=False):
-42 157 return sorted(iterable, key=key, reverse=reverse)
 file threads_dynamic_whole.cppm threads_dynamic_whole.py
 45 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
 file threads_dynamic_whole.impl.cpp threads_dynamic_whole.py

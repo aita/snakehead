@@ -37,11 +37,17 @@ inline frozenset<str> SOFT_ = frozenset<str>(nullptr);
 
 // L65: def iskeyword(s: str, /) -> bool:
 // x.__contains__(y) <==> y in x.
-SNK_SMALL bool iskeyword(str s);
+inline SNK_SMALL bool iskeyword(str s)
+{
+    return keyword::KEYWORDS_.contains(s);
+}
 
 // L70: def issoftkeyword(s: str, /) -> bool:
 // x.__contains__(y) <==> y in x.
-SNK_SMALL bool issoftkeyword(str s);
+inline SNK_SMALL bool issoftkeyword(str s)
+{
+    return keyword::SOFT_.contains(s);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

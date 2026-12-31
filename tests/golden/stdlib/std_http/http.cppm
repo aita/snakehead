@@ -229,31 +229,83 @@ inline dict<Int, str> DESCRIPTIONS_ = dict<Int, str>::of_object(nullptr);
 inline dict<str, str> METHODS_ = dict<str, str>::of_object(nullptr);
 
 // L234: def phrase(self) -> str:
-SNK_SMALL str HTTPStatus_phrase(HTTPStatus self);
+inline SNK_SMALL str HTTPStatus_phrase(HTTPStatus self)
+{
+    SNK_LIB_FRAME(str);
+
+    // L235: return _PHRASES[self.value]
+    str item_1{};
+    SNK_REQUIRE(http::PHRASES_.item(enum_value_(self), item_1), 235);
+    return item_1;
+}
 
 // L238: def description(self) -> str:
-SNK_SMALL str HTTPStatus_description(HTTPStatus self);
+inline SNK_SMALL str HTTPStatus_description(HTTPStatus self)
+{
+    SNK_LIB_FRAME(str);
+
+    // L239: return _DESCRIPTIONS[self.value]
+    str item_1{};
+    SNK_REQUIRE(http::DESCRIPTIONS_.item(enum_value_(self), item_1), 239);
+    return item_1;
+}
 
 // L242: def is_informational(self) -> bool:
-SNK_SMALL bool HTTPStatus_is_informational(HTTPStatus self);
+inline SNK_SMALL bool HTTPStatus_is_informational(HTTPStatus self)
+{
+    // L243: return 100 <= self.value <= 199
+    Int tmp_1 = enum_value_(self);
+    return 100 <= tmp_1 && tmp_1 <= 199;
+}
 
 // L246: def is_success(self) -> bool:
-SNK_SMALL bool HTTPStatus_is_success(HTTPStatus self);
+inline SNK_SMALL bool HTTPStatus_is_success(HTTPStatus self)
+{
+    // L247: return 200 <= self.value <= 299
+    Int tmp_1 = enum_value_(self);
+    return 200 <= tmp_1 && tmp_1 <= 299;
+}
 
 // L250: def is_redirection(self) -> bool:
-SNK_SMALL bool HTTPStatus_is_redirection(HTTPStatus self);
+inline SNK_SMALL bool HTTPStatus_is_redirection(HTTPStatus self)
+{
+    // L251: return 300 <= self.value <= 399
+    Int tmp_1 = enum_value_(self);
+    return 300 <= tmp_1 && tmp_1 <= 399;
+}
 
 // L254: def is_client_error(self) -> bool:
-SNK_SMALL bool HTTPStatus_is_client_error(HTTPStatus self);
+inline SNK_SMALL bool HTTPStatus_is_client_error(HTTPStatus self)
+{
+    // L255: return 400 <= self.value <= 499
+    Int tmp_1 = enum_value_(self);
+    return 400 <= tmp_1 && tmp_1 <= 499;
+}
 
 // L258: def is_server_error(self) -> bool:
-SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self);
+inline SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self)
+{
+    // L259: return 500 <= self.value <= 599
+    Int tmp_1 = enum_value_(self);
+    return 500 <= tmp_1 && tmp_1 <= 599;
+}
 
 // L279: def description(self) -> str:
-SNK_SMALL str HTTPMethod_description(HTTPMethod self);
+inline SNK_SMALL str HTTPMethod_description(HTTPMethod self)
+{
+    SNK_LIB_FRAME(str);
+
+    // L280: return _METHODS[self.value]
+    str item_1{};  SNK_ROOTS_IN(py::ctx(), item_1);
+    SNK_REQUIRE(http::METHODS_.item(enum_value_(self), item_1), 280);
+    return item_1;
+}
 
 // L275: def __repr__(self) -> str:
-SNK_SMALL str HTTPMethod_repr_(HTTPMethod self);
+inline SNK_SMALL str HTTPMethod_repr_(HTTPMethod self)
+{
+    return py::format("<HTTPMethod.", str(enum_name_(self)), ">");
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

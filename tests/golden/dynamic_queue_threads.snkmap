@@ -4,11 +4,12 @@ file threading.cppm ../../stdlib/threading.py
 97 126 class RLock:
 147 192 class Condition:
 224 577 class Thread:
-331 652 def run() -> None:
-343 653 function()
-352 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-354 652 def run() -> None:
-355 654 return run
+284 34 def get_ident() -> int:
+334 652 def run() -> None:
+346 653 function()
+355 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+357 652 def run() -> None:
+358 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -187,95 +188,94 @@ l 379 390
 551 640 return ident if ident != 0 else None
 556 642 def is_alive(self) -> bool:
 558 644 return self._started != 0 and not _thread_done(self)
-564 34 def get_ident() -> int:
-574 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-584 49 def _lock_release(lock: Lock) -> None: ...
-592 53 def _lock_locked(lock: Lock) -> bool: ...
-598 58 def _lock_restore(lock: Lock) -> None: ...
-604 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-612 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-622 70 def _thread_done(thread: Thread) -> bool: ...
-628 74 def _isnan(x: float) -> bool: ...
-634 77 def _check_range(timeout: float) -> None:
-638 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-640 79 raise ValueError("Invalid value NaN (not a number)")
-643 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-646 81 raise OverflowError("timestamp out of range for platform time_t")
-652 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-656 85 _check_range(timeout)
-657 86 if not blocking and timeout != -1.0:
-659 87 raise ValueError("can't specify a timeout for a non-blocking call")
-662 88 if timeout < 0 and timeout != -1.0:
-664 89 raise ValueError("timeout value must be a non-negative number")
-670 346 def _time() -> float: ...
-676 567 def _newname(target: str) -> str:
+566 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+576 49 def _lock_release(lock: Lock) -> None: ...
+584 53 def _lock_locked(lock: Lock) -> bool: ...
+590 58 def _lock_restore(lock: Lock) -> None: ...
+596 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+604 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+614 70 def _thread_done(thread: Thread) -> bool: ...
+620 74 def _isnan(x: float) -> bool: ...
+626 77 def _check_range(timeout: float) -> None:
+630 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+632 79 raise ValueError("Invalid value NaN (not a number)")
+635 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+638 81 raise OverflowError("timestamp out of range for platform time_t")
+644 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+648 85 _check_range(timeout)
+649 86 if not blocking and timeout != -1.0:
+651 87 raise ValueError("can't specify a timeout for a non-blocking call")
+654 88 if timeout < 0 and timeout != -1.0:
+656 89 raise ValueError("timeout value must be a non-negative number")
+662 346 def _time() -> float: ...
+668 567 def _newname(target: str) -> str:
+673 569 with _counter_lock:
+676 570 _counter += 1
+678 571 n = _counter
+l 675 679
 681 569 with _counter_lock:
-684 570 _counter += 1
-686 571 n = _counter
-l 683 687
-689 569 with _counter_lock:
-690 572 if target != "":
-692 573 return f"Thread-{n} ({target})"
-697 574 return f"Thread-{n}"
-706 30 TIMEOUT_MAX: float = 9223372036.0
-710 400 _counter_lock = Lock()
-712 401 _counter: int = 0
-717 30 TIMEOUT_MAX: float = 9223372036.0
-g 791
-792 30 TIMEOUT_MAX: float = 9223372036.0
-g 794
-795 30 TIMEOUT_MAX: float = 9223372036.0
-g 801
-802 30 TIMEOUT_MAX: float = 9223372036.0
-g 804
-805 30 TIMEOUT_MAX: float = 9223372036.0
-g 807
-808 30 TIMEOUT_MAX: float = 9223372036.0
-g 810
-811 30 TIMEOUT_MAX: float = 9223372036.0
-g 827
-828 30 TIMEOUT_MAX: float = 9223372036.0
-g 830
-831 30 TIMEOUT_MAX: float = 9223372036.0
-g 837
-838 30 TIMEOUT_MAX: float = 9223372036.0
-g 840
-841 30 TIMEOUT_MAX: float = 9223372036.0
-g 843
-844 30 TIMEOUT_MAX: float = 9223372036.0
-g 846
-847 30 TIMEOUT_MAX: float = 9223372036.0
+682 572 if target != "":
+684 573 return f"Thread-{n} ({target})"
+689 574 return f"Thread-{n}"
+698 30 TIMEOUT_MAX: float = 9223372036.0
+702 400 _counter_lock = Lock()
+704 401 _counter: int = 0
+709 30 TIMEOUT_MAX: float = 9223372036.0
+g 783
+784 30 TIMEOUT_MAX: float = 9223372036.0
+g 786
+787 30 TIMEOUT_MAX: float = 9223372036.0
+g 793
+794 30 TIMEOUT_MAX: float = 9223372036.0
+g 796
+797 30 TIMEOUT_MAX: float = 9223372036.0
+g 799
+800 30 TIMEOUT_MAX: float = 9223372036.0
+g 802
+803 30 TIMEOUT_MAX: float = 9223372036.0
+g 819
+820 30 TIMEOUT_MAX: float = 9223372036.0
+g 822
+823 30 TIMEOUT_MAX: float = 9223372036.0
+g 829
+830 30 TIMEOUT_MAX: float = 9223372036.0
+g 832
+833 30 TIMEOUT_MAX: float = 9223372036.0
+g 835
+836 30 TIMEOUT_MAX: float = 9223372036.0
+g 838
+839 30 TIMEOUT_MAX: float = 9223372036.0
+g 879
+880 30 TIMEOUT_MAX: float = 9223372036.0
 g 887
 888 30 TIMEOUT_MAX: float = 9223372036.0
-g 895
-896 30 TIMEOUT_MAX: float = 9223372036.0
-g 902
-903 30 TIMEOUT_MAX: float = 9223372036.0
-g 905
-906 30 TIMEOUT_MAX: float = 9223372036.0
-g 908
-909 30 TIMEOUT_MAX: float = 9223372036.0
-g 911
-912 30 TIMEOUT_MAX: float = 9223372036.0
-g 915
-916 30 TIMEOUT_MAX: float = 9223372036.0
-g 918
-919 30 TIMEOUT_MAX: float = 9223372036.0
-g 925
-926 30 TIMEOUT_MAX: float = 9223372036.0
-g 929
-930 30 TIMEOUT_MAX: float = 9223372036.0
-g 967
-968 30 TIMEOUT_MAX: float = 9223372036.0
-g 970
-971 30 TIMEOUT_MAX: float = 9223372036.0
-g 973
-974 30 TIMEOUT_MAX: float = 9223372036.0
-g 979
-980 30 TIMEOUT_MAX: float = 9223372036.0
+g 894
+895 30 TIMEOUT_MAX: float = 9223372036.0
+g 897
+898 30 TIMEOUT_MAX: float = 9223372036.0
+g 900
+901 30 TIMEOUT_MAX: float = 9223372036.0
+g 903
+904 30 TIMEOUT_MAX: float = 9223372036.0
+g 907
+908 30 TIMEOUT_MAX: float = 9223372036.0
+g 910
+911 30 TIMEOUT_MAX: float = 9223372036.0
+g 917
+918 30 TIMEOUT_MAX: float = 9223372036.0
+g 921
+922 30 TIMEOUT_MAX: float = 9223372036.0
+g 959
+960 30 TIMEOUT_MAX: float = 9223372036.0
+g 962
+963 30 TIMEOUT_MAX: float = 9223372036.0
+g 965
+966 30 TIMEOUT_MAX: float = 9223372036.0
+g 971
+972 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
+40 41 def monotonic() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 41 def monotonic() -> float:
 file collections.cppm ../../stdlib/collections.py
 73 77 class deque[T]:
 177 49 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
@@ -676,57 +676,57 @@ l 505 519
 file queue.impl.cpp ../../stdlib/queue.py
 37 15 import threading
 file math.cppm ../../stdlib/math.py
+63 54 def sqrt(x: float, /) -> float:
+76 66 def exp(x: float, /) -> float:
+133 190 def sin(x: float, /) -> float:
+146 196 def cos(x: float, /) -> float:
+161 217 def acos(x: float, /) -> float:
+177 371 def lgamma(x: float, /) -> float:
+206 399 def floor(x: int | float, /) -> int:
+210 404 if isinstance(x, int):
+211 405 return x
+214 406 return _floor(x)
+222 413 def ceil(x: int | float, /) -> int:
+226 418 if isinstance(x, int):
+227 419 return x
+230 420 return _ceil(x)
+236 438 def fabs(x: float, /) -> float:
+243 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
-51 54 def sqrt(x: float, /) -> float:
-64 66 def exp(x: float, /) -> float:
-80 87 def _log(x: float, /) -> float: ...
-92 90 def _ln(x: int | float) -> float:
-96 93 if isinstance(x, int):
-98 94 return _log_int(x, 0)
-102 95 return _log(x)
-107 99 def _log2(x: float, /) -> float: ...
-117 103 def _log10(x: float, /) -> float: ...
-128 106 def _log_by(x: float, which: int) -> float:
-133 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-154 111 def _log_int(x: int, which: int) -> float:
-158 114 if x <= 0:
-160 115 raise ValueError("expected a positive input")
-162 116 e = _bit_length(x)
-163 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-165 118 return _log_by(float(x), which)
-170 119 m = x >> (e - 64)
-171 120 if m << (e - 64) != x:
-172 121 m |= 1   # (what is cut off, for the rounding of float(m))
-175 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-197 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-201 144 if base is None:
-203 145 return _ln(x)
-207 146 return _ln(x) / _ln(base)
-216 153 def log2(x: int | float, /) -> float:
-220 155 if isinstance(x, int):
-222 156 return _log_int(x, 1)
-226 157 return _log2(x)
-232 190 def sin(x: float, /) -> float:
-245 196 def cos(x: float, /) -> float:
-260 217 def acos(x: float, /) -> float:
-276 371 def lgamma(x: float, /) -> float:
-292 380 def _floor(x: float, /) -> int: ...
-302 384 def _ceil(x: float, /) -> int: ...
-319 399 def floor(x: int | float, /) -> int:
-323 404 if isinstance(x, int):
-324 405 return x
-327 406 return _floor(x)
-335 413 def ceil(x: int | float, /) -> int:
-339 418 if isinstance(x, int):
-340 419 return x
-343 420 return _ceil(x)
-349 438 def fabs(x: float, /) -> float:
-356 564 def isfinite(x: float, /) -> bool:
-367 726 def _bit_length(n: int) -> int:
-369 728 return n.bit_length()
-377 46 inf: Final = float("inf")
-385 47 nan: Final = float("nan")
-391 46 inf: Final = float("inf")
+50 87 def _log(x: float, /) -> float: ...
+62 90 def _ln(x: int | float) -> float:
+66 93 if isinstance(x, int):
+68 94 return _log_int(x, 0)
+72 95 return _log(x)
+77 99 def _log2(x: float, /) -> float: ...
+87 103 def _log10(x: float, /) -> float: ...
+98 106 def _log_by(x: float, which: int) -> float:
+103 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+124 111 def _log_int(x: int, which: int) -> float:
+128 114 if x <= 0:
+130 115 raise ValueError("expected a positive input")
+132 116 e = _bit_length(x)
+133 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+135 118 return _log_by(float(x), which)
+140 119 m = x >> (e - 64)
+141 120 if m << (e - 64) != x:
+142 121 m |= 1   # (what is cut off, for the rounding of float(m))
+145 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+167 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+171 144 if base is None:
+173 145 return _ln(x)
+177 146 return _ln(x) / _ln(base)
+186 153 def log2(x: int | float, /) -> float:
+190 155 if isinstance(x, int):
+192 156 return _log_int(x, 1)
+196 157 return _log2(x)
+205 380 def _floor(x: float, /) -> int: ...
+215 384 def _ceil(x: float, /) -> int: ...
+230 726 def _bit_length(n: int) -> int:
+232 728 return n.bit_length()
+240 46 inf: Final = float("inf")
+248 47 nan: Final = float("nan")
+254 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 184 607 class _Shared(Random):
@@ -743,6 +743,7 @@ file random.cppm ../../stdlib/random.py
 282 382 w = None if weights is None else list(weights)
 301 383 c = None if cum_weights is None else list(cum_weights)
 316 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+341 81 def random() -> float:
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:
@@ -1174,71 +1175,70 @@ file random.impl.cpp ../../stdlib/random.py
 1657 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
 1669 604 return k
 1680 77 def _seed(n: int, /) -> None: ...
-1691 81 def random() -> float:
-1701 87 def _word() -> int: ...
-1708 91 def _entropy() -> int:
-1714 96 def _range_length(start: int, stop: int, step: int) -> int:
-1718 97 if step == 0:
-1720 98 raise ValueError("range() arg 3 must not be zero")
-1725 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1737 100 return n if n > 0 else 0
-1745 57 import math as _math
-1750 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1754 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1759 623 _inst: _Shared = _Shared()
-1766 57 import math as _math
-g 1840
-1841 57 import math as _math
-g 1846
-1847 57 import math as _math
+1690 87 def _word() -> int: ...
+1697 91 def _entropy() -> int:
+1703 96 def _range_length(start: int, stop: int, step: int) -> int:
+1707 97 if step == 0:
+1709 98 raise ValueError("range() arg 3 must not be zero")
+1714 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1726 100 return n if n > 0 else 0
+1734 57 import math as _math
+1739 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1743 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1748 623 _inst: _Shared = _Shared()
+1755 57 import math as _math
+g 1829
+1830 57 import math as _math
+g 1835
+1836 57 import math as _math
+g 1841
+1842 57 import math as _math
+g 1844
+1845 57 import math as _math
+g 1848
+1849 57 import math as _math
 g 1852
 1853 57 import math as _math
-g 1855
-1856 57 import math as _math
-g 1859
-1860 57 import math as _math
-g 1863
-1864 57 import math as _math
-g 1867
-1868 57 import math as _math
-g 1876
-1877 57 import math as _math
+g 1856
+1857 57 import math as _math
+g 1865
+1866 57 import math as _math
+g 1870
+1871 57 import math as _math
+g 1873
+1874 57 import math as _math
+g 1877
+1878 57 import math as _math
 g 1881
 1882 57 import math as _math
-g 1884
-1885 57 import math as _math
-g 1888
-1889 57 import math as _math
-g 1892
-1893 57 import math as _math
-g 1900
-1901 57 import math as _math
-g 1905
-1906 57 import math as _math
-g 1915
-1916 57 import math as _math
-g 1922
-1923 57 import math as _math
-g 1929
-1930 57 import math as _math
-g 1934
-1935 57 import math as _math
-g 1939
-1940 57 import math as _math
-g 1944
-1945 57 import math as _math
-g 1949
-1950 57 import math as _math
-g 1954
-1955 57 import math as _math
-g 1958
-1959 57 import math as _math
-g 1963
-1964 57 import math as _math
-g 1983
-1984 57 import math as _math
-g 1989
-1990 57 import math as _math
+g 1889
+1890 57 import math as _math
+g 1894
+1895 57 import math as _math
+g 1904
+1905 57 import math as _math
+g 1911
+1912 57 import math as _math
+g 1918
+1919 57 import math as _math
+g 1923
+1924 57 import math as _math
+g 1928
+1929 57 import math as _math
+g 1933
+1934 57 import math as _math
+g 1938
+1939 57 import math as _math
+g 1943
+1944 57 import math as _math
+g 1947
+1948 57 import math as _math
+g 1952
+1953 57 import math as _math
+g 1972
+1973 57 import math as _math
+g 1978
+1979 57 import math as _math
 file dynamic_queue_threads.cppm dynamic_queue_threads.py
 file dynamic_queue_threads.impl.cpp dynamic_queue_threads.py
 30 5 def worker():

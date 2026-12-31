@@ -246,9 +246,9 @@ l 178 181
 209 187 try:
 213 194 thrown = e
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+33 54 def add(a, b, /):
+38 56 return a + b
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-30 54 def add(a, b, /):
-35 56 return a + b
 file dynamic_flow_wider.cppm dynamic_flow_wider.py
 34 10 class Num:
 67 43 class Told(Num):

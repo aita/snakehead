@@ -18,32 +18,11 @@ namespace snk::registry {
 namespace py = snakehead;
 using py::Int, py::list, py::str, py::tuple_of;
 
-constexpr const char* snk_file_ = "registry.py";
-
 // L5: def __init__(self, name: str) -> None:
 void Player::init_(str name)
 {
     this->name = py::stored<str>(this, name);
     registry::REGISTRY.append(this);
-}
-
-// L10: def log(what: str) -> int:
-SNK_SMALL Int log(str what)
-{
-    registry::EVENTS.append(what);
-    return py::len(registry::EVENTS);
-}
-
-// L23: def bump() -> None:
-SNK_SMALL void bump()
-{
-    SNK_DEF_LEAF("bump", 23, void);
-
-    // L24: items.append(len(items) + LEVELS[2])
-    Int tmp_1 = py::len(registry::items);
-    Int item_1{};
-    SNK_REQUIRE(registry::LEVELS.item(2, item_1), 24);
-    registry::items.append(tmp_1 + item_1);
 }
 
 // registry.py's top, which the initialisation runs.
