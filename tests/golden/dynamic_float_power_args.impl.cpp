@@ -26,7 +26,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::errno_::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::errno_::snk_h_init();  SNK_CHECK(4);
 
     dynamic_float_power_args::power<double>(2.0, 0.5);  SNK_CHECK(14);
     dynamic_float_power_args::power<double>(2.0, 1e9);  SNK_CHECK(15);

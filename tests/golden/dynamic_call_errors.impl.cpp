@@ -258,7 +258,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_call_errors::main();  SNK_CHECK_GC(56);
+    dynamic_call_errors::main();  SNK_CHECK(56);
 }
 
 // The module's initialisation (dynamic_call_errors.py's top): it runs once, at the first import of

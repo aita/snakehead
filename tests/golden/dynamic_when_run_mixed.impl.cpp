@@ -26,11 +26,11 @@ constexpr const char* snk_file_ = "dynamic_when_run_mixed.py";
 // L8: def p(a, b):
 SNK_SMALL Any p(Int a, Int b)
 {
-    SNK_DEF("p", 8, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
+    SNK_DEF("p", 8, Any);  SNK_ROOTS(a, b);
 
     // L9: return a**b
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
-            SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(9);
+            SNK_DROP(a, b); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -50,13 +50,13 @@ Any code(fn<void()> f)
 
     static constinit const py::dyn::Site site_code_1{"code"};
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1);
+    bool returning = false;  SNK_ROOTS(f, result);
     SNK_TRY {
         f();  SNK_CHECK_GC(19);
     } SNK_EXCEPT(SystemExit, e) {
         // L21: return e.code
-        Any tmp_1 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::getattr(site_code_1, py::box(e));  SNK_CHECK(21); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
         returning = true;
     } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
     if (returning)
@@ -105,13 +105,13 @@ SNK_SMALL void d()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Any) m_item_1, (Any) held45, (Any) held45_2,
-            (Any) held45_3, (Any) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5, (Any) snk_u_1,
-            (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2, (Any) held46_3,
-            (Any) held46_4);
 
     dynamic_when_run_mixed::mix = py::stored_global<list<Any>>(
             list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_GC();
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) m_item_1, (Any) held45, (Any) held45_2,
+                    (Any) held45_3, (Any) held45_4, (Any) snk_u, (Int) tmp_2, (Any) held45_5,
+                    (Any) snk_u_1, (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2,
+                    (Any) held46_3, (Any) held46_4);
     {
         auto&& held = dynamic_when_run_mixed::mix;  SNK_KEEP(held);
         for (Any m_item_1 : held) {  SNK_KEEP(m_item_1); SNK_GC();

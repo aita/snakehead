@@ -25,32 +25,34 @@ file itertools.cppm ../../stdlib/itertools.py
 182 367 yield found[0]
 249 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 253 325 count = len(args)
-256 326 if count < 1:
-258 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-261 328 if count > 3:
-263 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-266 330 start: int | None = None if count == 1 else args[0]
-267 331 stop: int | None = args[0] if count == 1 else args[1]
-268 332 step: int | None = None if count < 3 else args[2]
-269 333 if stop is not None and (stop < 0 or not _fits(stop)):
-270 335 if stop == -1 or not _fits(stop):
-273 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+254 326 if count < 1:
+256 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+259 328 if count > 3:
+261 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+264 330 start: int | None = None if count == 1 else args[0]
+265 331 stop: int | None = args[0] if count == 1 else args[1]
+266 332 step: int | None = None if count < 3 else args[2]
+267 333 if stop is not None and (stop < 0 or not _fits(stop)):
+268 335 if stop == -1 or not _fits(stop):
+272 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 281 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 286 338 first = 0 if start is None else start
 287 339 by = 1 if step is None else step
 288 340 if first < 0 or not _fits(first):
-291 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-296 342 if by < 1 or not _fits(by):
-298 343 raise ValueError("Step for islice() must be a positive integer or None.")
-302 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-310 370 def _advance[T](it: Iterator[T]) -> bool:
-317 371 for _ in it:
-319 372 return True
-322 373 return False
-326 376 def _take[T](it: Iterator[T]) -> list[T]:
-333 377 for x in it:
-335 378 return [x]
-338 379 return []
+292 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+297 342 if by < 1 or not _fits(by):
+300 343 raise ValueError("Step for islice() must be a positive integer or None.")
+303 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+311 370 def _advance[T](it: Iterator[T]) -> bool:
+318 371 for _ in it:
+320 372 return True
+322 371 for _ in it:
+323 373 return False
+327 376 def _take[T](it: Iterator[T]) -> list[T]:
+334 377 for x in it:
+336 378 return [x]
+338 377 for x in it:
+339 379 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 60 70 n = start
 61 71 while True:
@@ -73,23 +75,23 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 163 62 yield n
 169 63 n += step
 196 35 def __init__(self, *iterables):
-201 36 self._snk_items = _chained(iterables)
-206 39 def from_iterable(iterable):
-211 40 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-212 41 c = chain()
-213 42 c._snk_items = _chained(iterable)
-219 43 return c
-223 45 def __iter__(self):
-225 46 return self
-229 48 def __next__(self):
-234 49 return next(self._snk_items)
-239 0 
-246 12 _missing = object()
-252 0 
-g 326
-g 330
-g 333
-g 336
+199 36 self._snk_items = _chained(iterables)
+204 39 def from_iterable(iterable):
+209 40 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+210 41 c = chain()
+211 42 c._snk_items = _chained(iterable)
+217 43 return c
+221 45 def __iter__(self):
+223 46 return self
+227 48 def __next__(self):
+232 49 return next(self._snk_items)
+237 0 
+244 12 _missing = object()
+250 0 
+g 324
+g 328
+g 331
+g 334
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 48 54 def sqrt(x: float, /) -> float:
@@ -113,36 +115,37 @@ l 57 61
 81 29 value = initial
 87 30 for element in it:
 90 31 value = function(value, element)
+92 30 for element in it:
 93 32 return value
 97 0 
 107 15 _missing = object()
 110 18 def reduce(function, iterable, initial=_missing, /):
 114 35 _kwd_mark = (object(),)
-121 0 
+120 0 
 file dynamic_library_names.cppm dynamic_library_names.py
 33 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 file dynamic_library_names.impl.cpp dynamic_library_names.py
 32 14 def first(n):
-38 15 return list(islice(icount(3), n))
-f 33 47 14 first
-49 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-f 50 56 19 <lambda>
-59 3 import functools
-68 4 import itertools
-69 5 import math
-70 10 fold = functools.reduce
-71 0 
-73 11 root = math.sqrt
-g 79
-80 11 root = math.sqrt
-85 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-l 95 101
-l 102 103
-l 113 119
-l 120 121
-124 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-g 135
-136 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-142 20 print(list(itertools.islice(itertools.count(1), 2)))
-f 60 154 1 <module>
-158 3 import functools
+37 15 return list(islice(icount(3), n))
+f 33 46 14 first
+48 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+f 49 55 19 <lambda>
+58 3 import functools
+67 4 import itertools
+68 5 import math
+69 10 fold = functools.reduce
+70 0 
+72 11 root = math.sqrt
+g 78
+79 11 root = math.sqrt
+84 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+l 94 100
+l 101 102
+l 112 118
+l 119 120
+123 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+g 134
+135 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+141 20 print(list(itertools.islice(itertools.count(1), 2)))
+f 59 152 1 <module>
+156 3 import functools

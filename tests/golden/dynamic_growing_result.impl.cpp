@@ -23,25 +23,25 @@ constexpr const char* snk_file_ = "dynamic_growing_result.py";
 // L6: def nest(n):
 Any nest(Int n)
 {
-    SNK_DEF_RECURSIVE("nest", 6, Any);  SNK_ROOTS(n, (Any) nest_1);
+    SNK_DEF_RECURSIVE("nest", 6, Any);
 
-    if (n != 0) {
+    if (n != 0) {  SNK_ROOTS(n);
         // L8: return (nest(n - 1), 1)
-        Any nest_1 = dynamic_growing_result::nest(n - 1);  SNK_KEEP(nest_1); SNK_CHECK_GC(8);
+        Any nest_1 = dynamic_growing_result::nest(n - 1);
+                SNK_DROP(n); SNK_CHECK(8); SNK_GC_WITH(nest_1);
         return py::box(std::pair<Any, Any>{nest_1, py::box(Int(1))});
     }
-            SNK_DROP(n);
     return Any();
 }
 
 // L12: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 12, void);  SNK_ROOTS((Any) nest_1);
+    SNK_DEF("main", 12, void);
 
     // L13: print(nest(3))
-    Any nest_1 = dynamic_growing_result::nest(3);  SNK_KEEP(nest_1); SNK_CHECK_GC(13);
-    py::print(nest_1);  SNK_DROP(nest_1); SNK_CHECK_GC(13);
+    Any nest_1 = dynamic_growing_result::nest(3);  SNK_CHECK(13);
+    py::print(nest_1);  SNK_CHECK_GC(13);
 }
 
 // dynamic_growing_result.py's top, which the initialisation runs.
@@ -49,7 +49,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_growing_result::main();  SNK_CHECK_GC(16);
+    dynamic_growing_result::main();  SNK_CHECK(16);
 }
 
 // The module's initialisation (dynamic_growing_result.py's top): it runs once, at the first import

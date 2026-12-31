@@ -61,10 +61,8 @@ namespace snk::math {
 Int isqrt(Int n)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), n, (Int) c, (Int) a, (Int) d, (Int) prev, (Int) s_from_1, (Int) s_to_1,
-            (Int) s_by_1, (py::RangeLoop<false>) s_range_1, (Int) s_big_1);
 
-    if (n < 0) {
+    if (n < 0) {  SNK_ROOTS_IN(py::ctx(), n);
         // L734: raise ValueError("isqrt() argument must be nonnegative")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("isqrt() argument must be nonnegative"))), 734);
@@ -72,27 +70,27 @@ Int isqrt(Int n)
     if (n == 0) {
         return 0;
     }
-    Int c = py::own::floordiv<1>(math::_bit_length(n) - 1, Int(2));  SNK_KEEP(c);
-    Int a = 1;  SNK_KEEP(a);
-    Int d = 0;  SNK_KEEP(d);
-    Int prev;  SNK_KEEP(prev);
+    Int c = py::own::floordiv<1>(math::_bit_length(n) - 1, Int(2));
+    Int a = 1;
+    Int d = 0;
+    Int prev;
     // L740: for s in reversed(range(_bit_length(c))):
     //           prev = d
     //           d = c >> s
     //           a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-    Int s_from_1 = Int(0);  SNK_KEEP(s_from_1);
-    Int s_to_1 = math::_bit_length(c);  SNK_KEEP(s_to_1);
-    Int s_by_1 = Int(1);  SNK_KEEP(s_by_1);
+    Int s_from_1 = Int(0);
+    Int s_to_1 = math::_bit_length(c);
+    Int s_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), n, c, a, d, prev, s_from_1, s_to_1, s_by_1);
     const bool s_past_1 = py::range_past(s_from_1, s_to_1, s_by_1);
     if (s_past_1) {
         py::RangeLoop<false> s_range_1 =
                 py::RangeLoop<false>(py::range_last(s_from_1, s_to_1, s_by_1), s_from_1 - s_by_1,
-                -1);  SNK_KEEP(s_range_1);
-        Int s_big_1;  SNK_KEEP(s_big_1);
-        for (; s_range_1.next(s_big_1); ) {  SNK_KEEP(s_big_1); SNK_KEEP_MOVED(s_range_1);
-            py::replace(prev, d);  SNK_KEEP(d, prev);
-            d = Int();  SNK_KEEP(d);
-            py::replace(d, py::rshift(c, s_big_1));  SNK_KEEP(d, s_big_1);
+                -1);
+        Int s_big_1;
+        for (; s_range_1.next(s_big_1); ) {
+            py::replace(prev, d);
+            d = Int();
+            py::replace(d, py::rshift(c, s_big_1));
             // L743: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_1{};
             SNK_REQUIRE(py::lshift(a, py::own::sub<1>(d - prev, Int(1)), lshift_1), 743);
@@ -102,14 +100,14 @@ Int isqrt(Int n)
                     Int(1)), rshift_1), 743);
             Int floordiv_1{};
             SNK_REQUIRE(py::own::floordiv<1>(rshift_1, a, floordiv_1), 743);
-            a = py::own::add<3>(lshift_1, floordiv_1);  SNK_KEEP(a);
+            a = py::own::add<3>(lshift_1, floordiv_1);
         }
     } else {
         std::uint64_t s_left_1 = py::range_count(s_from_1, s_to_1, s_by_1);
         for (std::int64_t s = py::range_last(s_from_1, s_to_1, s_by_1).value(); s_left_1-- != 0;
                 s = py::range_next(s, -1)) {
-            py::replace(prev, d);  SNK_KEEP(d, prev);
-            d = Int();  SNK_KEEP(d);
+            py::replace(prev, d);  SNK_KEEP(prev);
+            d = Int();
             py::replace(d, py::rshift(c, Int(s)));  SNK_KEEP(d);
             // L743: a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
             Int lshift_2{};

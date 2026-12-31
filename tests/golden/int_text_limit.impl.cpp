@@ -188,15 +188,15 @@ str direct(Int n)
 {
     SNK_DEF("direct", 27, str);
 
-    str result = {};  SNK_ROOTS(n, result, (str) s);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
-        str s = py::to_str(n);  SNK_KEEP(s); SNK_CHECK_GC(29);
-        result = s;  SNK_KEEP(result); SNK_DROP(s);
+        str s = py::to_str(n);  SNK_CHECK(29); SNK_GC_WITH(s);
+        result = s;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError) {
         result = "caught";  SNK_KEEP(result);
     } SNK_FINALLY {
         int_text_limit::log.append("fin");
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -204,20 +204,19 @@ str direct(Int n)
 str through(Int n)
 {
     SNK_DEF("through", 37, str);
-    SNK_ROOTS(n, (py::stack<W>) w_obj, (str) result, (py::shadow::ErasedWide) held, (str) note_1,
-            (Int) tmp_1, (str) value_1);
+    SNK_ROOTS(n, (py::stack<W>) w_obj, (str) result, (str) note_1, (Int) tmp_1);
 
     py::stack<W> w_obj;  SNK_KEEP(w_obj);
     str result = {};  SNK_KEEP(result);
     {
-        auto&& held = w_obj.make();  SNK_KEEP(held); SNK_GC();
+        auto&& held = w_obj.make();  SNK_GC();
         SNK_WITH(held, 38, Int) {
             // L39: return f"{note('a')} {n} {note('b')}"
             str note_1 = int_text_limit::note("a");  SNK_KEEP(note_1);
             Int tmp_1 = py::int_text(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
             str note_2 = int_text_limit::note("b");
             str value_1 = py::format(note_1, " ", tmp_1, " ", note_2);
-                    SNK_KEEP(value_1); SNK_DROP(note_1); SNK_CHECK_GC(39);
+                    SNK_DROP(note_1); SNK_CHECK(39); SNK_GC_WITH(value_1);
             result = value_1;  SNK_KEEP(result);
         } SNK_END_WITH
     }
@@ -231,7 +230,7 @@ SNK_SMALL void order(Int n)
     SNK_DEF("order", 42, void);  SNK_ROOTS(n, (str) note_1, (str) value_1);
 
     // L43: print(note("p1"), f"{n}", note("p2"))
-    str note_1 = int_text_limit::note("p1");  SNK_KEEP(note_1); SNK_GC();
+    str note_1 = int_text_limit::note("p1");  SNK_KEEP(note_1);
     str value_1 = py::format(n);  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(43);
     str note_2 = int_text_limit::note("p2");
     py::print(note_1, value_1, note_2);  SNK_DROP(note_1, value_1); SNK_CHECK_GC(43);
@@ -261,9 +260,8 @@ Int lambda_closure_0::operator()(str x)
 void run(Int k, Int n)
 {
     SNK_DEF("run", 59, void);
-    SNK_ROOTS(k, n, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (str) value_1, (str) s,
-            (str) _format_1, (str) tmp_1, (str) value_2, (str) g, (int_text_limit::gen*) gen_1,
-            (str) value_3, (str) tmp_2, (str) tmp_3);
+    SNK_ROOTS(n, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (str) s, (str) _format_1, (str) g,
+            (int_text_limit::gen*) gen_1);
 
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
@@ -271,12 +269,12 @@ void run(Int k, Int n)
         py::print(n);  SNK_CHECK_GC(61);
     } else if (k == 1) {
         // L63: print(f"<{n}>{n + 1}")
-        str value_1 = py::format("<", n, ">", n + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(63);
-        py::print(value_1);  SNK_DROP(value_1); SNK_GC();
+        str value_1 = py::format("<", n, ">", n + 1);  SNK_CHECK(63); SNK_GC_WITH(value_1);
+        py::print(value_1);  SNK_GC();
     } else {
-        str s;  SNK_KEEP(s);
+        str s;
         if (k == 2) {
-            s = int_text_limit::joined(list<Int>{1, n, 2});  SNK_KEEP(s); SNK_CHECK_GC(65);
+            s = int_text_limit::joined(list<Int>{1, n, 2});  SNK_KEEP(s); SNK_CHECK(65);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 3) {
             s = str(repr_text(list<Int>{1, n}));  SNK_KEEP(s); SNK_CHECK_GC(68);
@@ -290,17 +288,17 @@ void run(Int k, Int n)
             str _format_1 = py::init_fresh(d_obj_1.make(), 1, list<Int>{n})->format_("");
                     SNK_KEEP(_format_1); SNK_CHECK_GC(74);
             str tmp_1 = str(py::repr_text(std::pair<Int, Int>{n, 1}));
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
+                    SNK_CHECK(74); SNK_GC_WITH(tmp_1);
             str value_2 = py::format(_format_1, " ", tmp_1, " ",
                     list<dict<str, Int>>{dict<str, Int>{{"a", n}}});
-                    SNK_KEEP(value_2); SNK_DROP(_format_1, tmp_1); SNK_CHECK_GC(74);
-            s = value_2;  SNK_KEEP(s); SNK_DROP(value_2);
+                    SNK_DROP(_format_1); SNK_CHECK(74); SNK_GC_WITH(value_2);
+            s = value_2;  SNK_KEEP(s);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 6) {
-            s = int_text_limit::through(n);  SNK_KEEP(s); SNK_CHECK_GC(77);
+            s = int_text_limit::through(n);  SNK_KEEP(s); SNK_CHECK(77);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 7) {
-            int_text_limit::order(n);  SNK_CHECK_GC(80);
+            int_text_limit::order(n);  SNK_CHECK(80);
             py::print("after");  SNK_GC();
         } else if (k == 8) {
             str g;  SNK_KEEP(g);
@@ -309,27 +307,27 @@ void run(Int k, Int n)
                 while (gen_1->snk_h_next(g)) {  SNK_KEEP(g); SNK_GC_POLL(83);
                     int_text_limit::log.append(g);
                 }
-                        SNK_KEEP(g); SNK_CHECK_GC(83);
+                        SNK_CHECK(83);
             } SNK_FINALLY {
                 py::close_generator(gen_1);  SNK_GC();
             } SNK_END_GUARD  SNK_DROP(g, gen_1); SNK_PASS();
             py::print("after");  SNK_GC();
         } else if (k == 9) {
             // L87: s = "{}".format(n)
-            str value_3 = py::format(n);  SNK_KEEP(value_3); SNK_CHECK_GC(87);
-            s = value_3;  SNK_KEEP(s); SNK_DROP(value_3);
+            str value_3 = py::format(n);  SNK_CHECK(87); SNK_GC_WITH(value_3);
+            s = value_3;  SNK_KEEP(s);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 10) {
             // L90: s = max([str(n), "a"], key=lambda x: len(x))
-            str tmp_2 = py::to_str(n);  SNK_KEEP(tmp_2); SNK_CHECK_GC(90);
-            list<str> snk_u = list<str>{tmp_2, "a"};  SNK_DROP(tmp_2);
+            str tmp_2 = py::to_str(n);  SNK_CHECK(90); SNK_GC_WITH(tmp_2);
+            list<str> snk_u = list<str>{tmp_2, "a"};
             fn<Int(str)> snk_u_1 = lambda_closure_0{};
             s = py::list_max_by(snk_u, snk_u_1);  SNK_KEEP(s); SNK_CHECK_GC(90);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 11) {
             // L93: s = f"{n:d}"
-            str tmp_3 = py::format_int(n, "d");  SNK_KEEP(tmp_3); SNK_CHECK_GC(93);
-            s = py::format(tmp_3);  SNK_KEEP(s); SNK_DROP(tmp_3); SNK_GC();
+            str tmp_3 = py::format_int(n, "d");  SNK_CHECK(93); SNK_GC_WITH(tmp_3);
+            s = py::format(tmp_3);  SNK_KEEP(s); SNK_GC();
             py::print("after", py::len(s));  SNK_GC();
         }
     }
@@ -407,10 +405,10 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()));
-            SNK_ROOTS((str) direct_1, (Int) k_2, (str) tmp_1);
     int_text_limit::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
-
+            SNK_ROOTS((str) direct_1, (Int) k_2, (str) tmp_1);
     // L97: print(direct(BIG), direct(5), log)
+
     str direct_1 = int_text_limit::direct(int_text_limit::BIG);  SNK_KEEP(direct_1); SNK_CHECK(97);
     str direct_2 = int_text_limit::direct(5);  SNK_CHECK(97);
     py::print(direct_1, direct_2, int_text_limit::log);  SNK_DROP(direct_1); SNK_CHECK_GC(97);

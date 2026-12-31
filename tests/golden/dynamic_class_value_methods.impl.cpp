@@ -33,12 +33,12 @@ SNK_SMALL Any Shape::register_(Any kind)
     SNK_DEF("register", 11, Any);
 
     static constinit const py::dyn::Site site_kinds_1{"kinds"};
-            SNK_ROOTS(this, kind, (Any) snk_u, (Any) tmp_1);
     // L12: cls.kinds[kind] = cls
-    Any snk_u = py::box(py::type_of(this));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(py::type_of(this));  SNK_GC_WITH(this, kind, snk_u);
+            SNK_ROOTS(this, kind, snk_u);
     Any tmp_1 = py::dyn::getattr(site_kinds_1, py::box(py::type_of(this)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    py::dyn::setitem(tmp_1, kind, snk_u);  SNK_DROP(kind, snk_u, tmp_1); SNK_CHECK(12);
+            SNK_CHECK(12); SNK_GC_WITH(tmp_1);
+    py::dyn::setitem(tmp_1, kind, snk_u);  SNK_CHECK(12);
     return py::box(py::type_of(this));
 }
 
@@ -46,20 +46,17 @@ SNK_SMALL Any Shape::register_(Any kind)
 Any Shape::create(tuple_of<Any> _dyn_sizes, Any scale)
 {
     SNK_DEF("create", 16, Any);
-    SNK_ROOTS(this, scale, (Any) sizes, (list<Any>) comp, (Any) s, (py::dyn::Loop) loop_1,
-            (Shape*) new_0_Shape);
 
-    Any sizes = py::box(_dyn_sizes);  SNK_KEEP(sizes); SNK_GC();
-    list<Any> comp;  SNK_KEEP(comp);
-    Any s;  SNK_KEEP(s);
+    Any sizes = py::box(_dyn_sizes);  SNK_GC_WITH(this, _dyn_sizes, scale, sizes);
+    list<Any> comp;
+    Any s;  SNK_ROOTS(this, scale, comp, s, (py::dyn::Loop) loop_1);
     // L17: [cls(s * scale) for s in sizes]
-    py::dyn::Loop loop_1 = py::dyn::loop(sizes);
-            SNK_KEEP(loop_1); SNK_DROP(sizes); SNK_CHECK_GC(17);
+    py::dyn::Loop loop_1 = py::dyn::loop(sizes);  SNK_KEEP(loop_1); SNK_CHECK_GC(17);
     while (loop_1.next(s)) {  SNK_KEEP(s); SNK_GC_POLL(17);
         // L17: [cls(s * scale) for s in sizes]
         Any tmp_1 = py::dyn::mul(s, scale);  SNK_CHECK(17);
-        Shape* new_0_Shape = snk_h_new_0_Shape_1(tmp_1);  SNK_KEEP(new_0_Shape); SNK_CHECK(17);
-        comp.append(py::box(new_0_Shape));  SNK_DROP(new_0_Shape); SNK_CHECK(17);
+        Shape* new_0_Shape = snk_h_new_0_Shape_1(tmp_1);  SNK_CHECK(17);
+        comp.append(py::box(new_0_Shape));  SNK_CHECK(17);
     }
             SNK_DROP(loop_1, scale, s); SNK_CHECK_GC(17);
     return py::box(comp);
@@ -92,11 +89,11 @@ Shape* Shape::snk_h_new_0_Shape_1(Any maker_arg0)
 // L28: def area(self):
 Any Square::area()
 {
-    SNK_DEF("area", 28, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("area", 28, Any);  SNK_ROOTS(this);
 
     // L29: return self.size ** 2
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->size, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -114,18 +111,21 @@ Any Cube::create(tuple_of<Any> _dyn_sizes, Any scale)
     SNK_DEF("create", 34, Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(this, _dyn_sizes, scale, (Any) sizes, (Any) made, (Any) name, (Any) names,
-                    (Any) kinds, (Any) given, (Any) defaults, (Any) tmp_1, (Any) tmp_2,
-                    (Any) keywords, (Any) _super_args_35_15, (list<Any>) held35, (Any) tmp_3,
-                    (Any) tmp_4, (Any) held35_2, (Any) part_none, (Any) held36, (Int) held36_2);
-    Any sizes = py::box(_dyn_sizes);  SNK_KEEP(sizes); SNK_GC();
-    Any made = py::dyn::unbound();  SNK_KEEP(made);
+    Any sizes = py::box(_dyn_sizes);  SNK_GC_WITH(this, _dyn_sizes, scale, sizes);
+    Any made = py::dyn::unbound();
     // L35: made = super().create(*sizes, scale=scale)
-    Any name = py::box(str("Shape.create"));  SNK_KEEP(name); SNK_GC();
+    Any name = py::box(str("Shape.create"));
+            SNK_GC_WITH(this, _dyn_sizes, scale, sizes, made, name);
     Any names = py::box(list<Any>{py::box(str("_dyn_sizes")), py::box(str("scale"))});
-            SNK_KEEP(names); SNK_GC();
-    Any kinds = py::box(str("*k"));  SNK_KEEP(kinds); SNK_GC();
-    Any given = py::box(str("01"));  SNK_KEEP(given); SNK_GC();
+            SNK_GC_WITH(this, _dyn_sizes, scale, sizes, made, name, names);
+    Any kinds = py::box(str("*k"));
+            SNK_GC_WITH(this, _dyn_sizes, scale, sizes, made, name, names, kinds);
+    Any given = py::box(str("01"));
+            SNK_GC_WITH(this, _dyn_sizes, scale, sizes, made, name, names, kinds, given);
+            SNK_ROOTS(this, _dyn_sizes, scale, sizes, made, name, names, kinds, given,
+                    (Any) defaults, (Any) tmp_1, (Any) tmp_2, (Any) keywords,
+                    (Any) _super_args_35_15, (list<Any>) held35, (Any) tmp_3, (Any) held35_2,
+                    (Any) held36, (Int) held36_2);
     Any defaults = py::box(list<Any>{Any(), py::box(Int(1))});  SNK_KEEP(defaults); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {sizes});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
@@ -138,15 +138,14 @@ Any Cube::create(tuple_of<Any> _dyn_sizes, Any scale)
     Any tmp_3 = py::dyn::getitem(_super_args_35_15, py::box(Int(0)));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list*1", {tmp_3});
-            SNK_KEEP(tmp_4);
             SNK_DROP(_dyn_sizes, defaults, given, keywords, kinds, name, names, scale);
-            SNK_DROP(sizes, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(35);
-    held35 = py::dyn::to_list(tmp_4);  SNK_KEEP(held35); SNK_DROP(tmp_4); SNK_CHECK_GC(35);
+            SNK_DROP(sizes, tmp_1, tmp_2, tmp_3); SNK_CHECK(35); SNK_GC_WITH(tmp_4);
+    held35 = py::dyn::to_list(tmp_4);  SNK_KEEP(held35); SNK_CHECK_GC(35);
     Any held35_2 = py::dyn::getitem(_super_args_35_15, py::box(Int(1)));
             SNK_KEEP(held35_2); SNK_DROP(_super_args_35_15); SNK_CHECK_GC(35);
     Any part_none = Shape::create(tuple_of<Any>::of(py::spread(held35)), held35_2);
-            SNK_KEEP(part_none); SNK_DROP(held35, held35_2); SNK_CHECK_GC(35);
-    made = part_none;  SNK_KEEP(made); SNK_DROP(part_none);
+            SNK_DROP(held35, held35_2); SNK_CHECK(35); SNK_GC_WITH(part_none);
+    made = part_none;  SNK_KEEP(made);
     // L36: print("cubes", cls.__name__, len(made))
     Any held36 = py::dyn::getattr(site_name_1, py::box(py::type_of(this)));
             SNK_KEEP(held36); SNK_CHECK_GC(36);
@@ -158,11 +157,11 @@ Any Cube::create(tuple_of<Any> _dyn_sizes, Any scale)
 // L39: def area(self):
 SNK_SMALL Any Cube::area()
 {
-    SNK_DEF("area", 39, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("area", 39, Any);  SNK_ROOTS(this);
 
     // L40: return self.size ** 3
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->size, py::box(Int(3)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+            SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -182,7 +181,7 @@ SNK_SMALL Any first(Any k)
     static constinit const py::dyn::Site site_create_1{"create"};
     static constinit const py::dyn::Site site_area_1{"area"};
             SNK_ROOTS((Any) make, (Any) tmp_1, (Any) tmp_2);
-    Any make = py::dyn::getattr(site_create_1, k);  SNK_KEEP(make); SNK_CHECK_GC(50);
+    Any make = py::dyn::getattr(site_create_1, k);  SNK_KEEP(make); SNK_CHECK(50);
     // L51: return make(5)[0].area()
     Any tmp_1 = py::dyn::call(make, {py::box(Int(5))});
             SNK_KEEP(tmp_1); SNK_DROP(make); SNK_CHECK_GC(51);
@@ -214,10 +213,9 @@ void snk_h_top()
                     (Any) held44, (Any) shape_2, (Any) held44_2, (Any) shape_3, (Any) held44_3,
                     (Any) tmp_3, (py::dyn::Loop) loop_1, (Any) kind_2, (Any) held46,
                     (list<Any>) comp, (Any) s, (Any) kind_3, (Any) tmp_4, (Any) tmp_5,
-                    (py::dyn::Loop) loop_2, (str) tmp_6, (Any) tmp_7, (str) tmp_8, (Any) held46_2,
-                    (Any) held54, (Any) held54_2, (list<Any>) comp_2, (Any) tmp_9, (Any) tmp_10,
-                    (py::shadow::ErasedWide) held_2, (Any) f, (Any) held54_3, (Any) tmp_12,
-                    (str) tmp_13);
+                    (py::dyn::Loop) loop_2, (str) tmp_6, (Any) tmp_7, (Any) held46_2, (Any) held54,
+                    (Any) held54_2, (list<Any>) comp_2, (Any) tmp_9, (Any) tmp_10,
+                    (py::shadow::ErasedWide) held_2, (Any) f, (Any) held54_3);
     // L4: kinds = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
     dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds = py::stored_global<Any>(tmp_1);
@@ -289,9 +287,8 @@ void snk_h_top()
                     SNK_KEEP(tmp_6); SNK_CHECK(46);
             Any tmp_7 = py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->area()
                     : py::dyn::callmethod(site_area_1, s, {});  SNK_KEEP(tmp_7); SNK_CHECK(46);
-            str tmp_8 = py::dyn::as_str(py::dyn::str_text(tmp_7));
-                    SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(46);
-            comp.append(py::box(tmp_6 + tmp_8));  SNK_DROP(tmp_6, tmp_8); SNK_CHECK(46);
+            str tmp_8 = py::dyn::as_str(py::dyn::str_text(tmp_7));  SNK_DROP(tmp_7); SNK_CHECK(46);
+            comp.append(py::box(tmp_6 + tmp_8));  SNK_DROP(tmp_6); SNK_CHECK(46);
         }
                 SNK_DROP(kind_2, kind_3, loop_2, s, tmp_4, tmp_5); SNK_CHECK(46);
         Any held46_2 = py::box(comp);  SNK_KEEP(held46_2); SNK_DROP(comp);
@@ -330,12 +327,12 @@ void snk_h_top()
     SNK_TRY {
         // L56: Shape.kinds["cube"].check()
         Any tmp_12 = py::dyn::getitem(dynamic_class_value_methods::snk_u_Zudyncls_ShapeZd_kinds,
-                py::box(str("cube")));  SNK_KEEP(tmp_12); SNK_CHECK_GC(56);
+                py::box(str("cube")));  SNK_CHECK(56); SNK_GC_WITH(tmp_12);
         py::dyn::callmethod(site_check_4, tmp_12, {});  SNK_CHECK(56);
     } SNK_EXCEPT(TypeError, e) {
         // L58: print(e)
-        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(58);
-        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(58);
+        str tmp_13 = py::exception_str(e);  SNK_CHECK(58); SNK_GC_WITH(tmp_13);
+        py::print(tmp_13);  SNK_CHECK_GC(58);
     } SNK_END_TRY
 }
 

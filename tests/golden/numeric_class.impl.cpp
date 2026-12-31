@@ -440,10 +440,10 @@ template <> str Vec<Int>::repr_()
 {
     SNK_DEF("__repr__", 41, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L42: return f"Vec({self.x}, {self.y})"
     str value_1 = py::format("Vec(", this->x, ", ", this->y, ")");
-            SNK_KEEP(value_1); SNK_CHECK_GC(42);
+            SNK_CHECK(42); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -501,21 +501,21 @@ template <> void Body<std::int32_t>::step()
 // L54: def push(self) -> Vec[T]:
 template <> Vec<double>* Body<double>::push()
 {
-    SNK_DEF("push", 54, Vec<double>*);  SNK_ROOTS(this, (Vec<double>*) scale_1);
+    SNK_DEF("push", 54, Vec<double>*);  SNK_ROOTS(this);
 
     // L55: return self.speed.scale(self.mass)
-    Vec<double>* scale_1 = this->speed->scale(this->mass);  SNK_KEEP(scale_1); SNK_CHECK_GC(55);
+    Vec<double>* scale_1 = this->speed->scale(this->mass);  SNK_CHECK(55); SNK_GC_WITH(scale_1);
     return scale_1;
 }
 
 // L54: def push(self) -> Vec[T]:
 template <> Vec<std::int32_t>* Body<std::int32_t>::push()
 {
-    SNK_DEF("push", 54, Vec<std::int32_t>*);  SNK_ROOTS(this, (Vec<std::int32_t>*) scale_1);
+    SNK_DEF("push", 54, Vec<std::int32_t>*);  SNK_ROOTS(this);
 
     // L55: return self.speed.scale(self.mass)
     Vec<std::int32_t>* scale_1 = this->speed->scale(this->mass);
-            SNK_KEEP(scale_1); SNK_CHECK_GC(55);
+            SNK_CHECK(55); SNK_GC_WITH(scale_1);
     return scale_1;
 }
 
@@ -529,7 +529,7 @@ void snk_h_top()
             (Int) print_arg8, (Vec<std::int8_t>*) print_arg0_2, (Vec<std::int8_t>*) print_arg1_2,
             (Vec<std::int8_t>*) print_arg3_2, (Vec<double>*) print_arg0_3,
             (Vec<double>*) print_arg1_3, (Body<double>*) print_arg2_3,
-            (Vec<std::int32_t>*) print_arg0_4, (Grid*) grid_1, (Vec<std::uint8_t>*) item_1,
+            (Vec<std::int32_t>*) print_arg0_4, (Vec<std::uint8_t>*) item_1,
             (Vec<std::uint8_t>*) print_arg2_4, (Vec<Int>*) twice_2, (Vec<Int>*) print_arg0_5,
             (Vec<double>*) print_arg1_5, (Vec<Int>*) print_arg2_5);
 
@@ -559,7 +559,7 @@ void snk_h_top()
     //          b.longer(b.twice()),
     //      )
     Vec<Int>* print_arg0 = numeric_class::a->operator+(numeric_class::a);
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(73);
+            SNK_KEEP(print_arg0); SNK_CHECK(73);
     Vec<double>* print_arg1 = numeric_class::b->operator-(numeric_class::b);
             SNK_KEEP(print_arg1); SNK_CHECK(74);
     Vec<Int>* print_arg2 = numeric_class::a->snk_u_ZuZuneg_Zu();
@@ -609,9 +609,9 @@ void snk_h_top()
     Vec<std::int32_t>* print_arg0_4 = numeric_class::q->at;  SNK_KEEP(print_arg0_4);
     Vec<std::int32_t>* push_1 = numeric_class::q->push();  SNK_CHECK(91);
     std::int64_t print_arg1_4 = static_cast<std::int64_t>(push_1->dot(numeric_class::q->at));
-    Grid* grid_1 = py::init_rooted(grid_obj.make());  SNK_KEEP(grid_1); SNK_CHECK_GC(91);
+    Grid* grid_1 = py::init_rooted(grid_obj.make());  SNK_CHECK_GC(91);
     Vec<std::uint8_t>* item_1 = nullptr;
-    SNK_REQUIRE(grid_1->cells.item(0, item_1), 91);  SNK_KEEP(item_1); SNK_DROP(grid_1);
+    SNK_REQUIRE(grid_1->cells.item(0, item_1), 91);  SNK_KEEP(item_1);
     Vec<std::uint8_t>* print_arg2_4 = item_1->twice();
             SNK_KEEP(print_arg2_4); SNK_DROP(item_1); SNK_CHECK(91);
     py::print(py::text_of(print_arg0_4), print_arg1_4, py::text_of(print_arg2_4));

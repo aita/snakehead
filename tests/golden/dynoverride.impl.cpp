@@ -29,15 +29,14 @@ constexpr const char* snk_file_ = "dynoverride.py";
 // L10: def ident(self, x):
 SNK_SMALL ::snk::bases::Item* A::ident(::snk::bases::Item* x)
 {
-    SNK_LIB_DEF(::snk::bases::Item*);
-    SNK_ROOTS(this, x, (Any) own_5_ident_A_1, (::snk::bases::Item*) tmp_1);
+    SNK_LIB_DEF(::snk::bases::Item*);  SNK_ROOTS(this, x);
 
     // L10: def ident(self, x):
     //          return bases.Item(x.n + 1)
     Any own_5_ident_A_1 = snk_h_own_5_ident_A(py::box(x));
-            SNK_KEEP(own_5_ident_A_1); SNK_DROP(x); SNK_CHECK_GC(10);
+            SNK_DROP(x); SNK_CHECK(10); SNK_GC_WITH(own_5_ident_A_1);
     ::snk::bases::Item* tmp_1 = py::dyn::to_object<::snk::bases::Item>(own_5_ident_A_1, false);
-            SNK_KEEP(tmp_1); SNK_DROP(own_5_ident_A_1); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -46,29 +45,28 @@ SNK_SMALL Any A::snk_h_own_5_ident_A(Any x)
 {
     SNK_DEF("ident", 10, Any);
 
-    static constinit const py::dyn::Site site_n_1{"n"};
-            SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(x, (Any) tmp_1);
     // L11: return bases.Item(x.n + 1)
     Any tmp_1 = py::dyn::is_exactly<::snk::bases::Item>(x)
             ? py::box(py::dyn::as_a<::snk::bases::Item>(x)->n) : py::dyn::is_exactly<V>(x)
             ? py::dyn::as_a<V>(x)->n : py::dyn::getattr(site_n_1, x);
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(11);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
-    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(11);
+            SNK_DROP(tmp_1); SNK_CHECK(11); SNK_GC_WITH(tmp_2);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(11);
     return py::box(py::init(py::make<::snk::bases::Item>(), tmp_3));
 }
 
 // L13: def count(self, n, step=1, more=0):
 SNK_SMALL Int A::count(Int n, Int step)
 {
-    SNK_LIB_DEF(Int);  SNK_ROOTS(this, n, step, (Any) own_5_count_A_1);
+    SNK_LIB_DEF(Int);  SNK_ROOTS(this, n, step);
 
     // L13: def count(self, n, step=1, more=0):
     //          return n * step + more
 
     Any own_5_count_A_1 = snk_h_own_5_count_A(py::box(n), py::box(step), py::box(Int(0)));
-            SNK_KEEP(own_5_count_A_1); SNK_DROP(n, step); SNK_CHECK_GC(13);
+            SNK_DROP(n, step); SNK_CHECK(13); SNK_GC_WITH(own_5_count_A_1);
     Int tmp_1 = py::dyn::to_int(own_5_count_A_1);  SNK_CHECK(13);
     return tmp_1;
 }
@@ -76,10 +74,10 @@ SNK_SMALL Int A::count(Int n, Int step)
 // L13: def count(self, n, step=1, more=0):
 Any A::snk_h_own_5_count_A(Any n, Any step, Any more)
 {
-    SNK_DEF("count", 13, Any);  SNK_ROOTS(more, (Any) tmp_1);
+    SNK_DEF("count", 13, Any);  SNK_ROOTS(more);
 
     // L14: return n * step + more
-    Any tmp_1 = py::dyn::mul(n, step);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::mul(n, step);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(tmp_1, more);  SNK_CHECK(14);
     return tmp_2;
 }
@@ -87,13 +85,13 @@ Any A::snk_h_own_5_count_A(Any n, Any step, Any more)
 // L16: def name(self, x):
 SNK_SMALL str A::name(::snk::bases::Item* x)
 {
-    SNK_LIB_DEF(str);  SNK_ROOTS(this, x, (Any) own_4_name_A_1);
+    SNK_LIB_DEF(str);  SNK_ROOTS(this, x);
 
     // L16: def name(self, x):
     //          return "A" + str(x)
 
     Any own_4_name_A_1 = snk_h_own_4_name_A(py::box(x));
-            SNK_KEEP(own_4_name_A_1); SNK_DROP(x); SNK_CHECK_GC(16);
+            SNK_DROP(x); SNK_CHECK(16); SNK_GC_WITH(own_4_name_A_1);
     str tmp_1 = py::dyn::to_str(own_4_name_A_1);  SNK_CHECK(16);
     return tmp_1;
 }
@@ -101,11 +99,11 @@ SNK_SMALL str A::name(::snk::bases::Item* x)
 // L16: def name(self, x):
 Any A::snk_h_own_4_name_A(Any x)
 {
-    SNK_DEF("name", 16, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("name", 16, Any);  SNK_ROOTS(x);
 
     // L17: return "A" + str(x)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(17);
+            SNK_DROP(x); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return py::box("A" + tmp_1);
 }
 
@@ -129,8 +127,7 @@ Any A::snk_h_own_4_note_A(Any text)
 // L23: def maybe(self, x):
 Optional<Int> A::maybe(double x)
 {
-    SNK_LIB_DEF(Optional<Int>);
-    SNK_ROOTS(this, (Any) own_5_maybe_A_1, (Any) tmp_1, (Optional<Int>) tmp_2);
+    SNK_LIB_DEF(Optional<Int>);  SNK_ROOTS(this, (Any) own_5_maybe_A_1);
 
     // L23: def maybe(self, x):
     //          return int(x * 2) if x > 1 else None
@@ -140,23 +137,23 @@ Optional<Int> A::maybe(double x)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {own_5_maybe_A_1, py::box(str("int | None")), py::box(&py::int_type),
             py::box(&py::none_type)});
-            SNK_KEEP(tmp_1); SNK_DROP(own_5_maybe_A_1); SNK_CHECK_GC(23);
+            SNK_DROP(own_5_maybe_A_1); SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L23: def maybe(self, x):
 SNK_SMALL Any A::snk_h_own_5_maybe_A(Any x)
 {
-    SNK_DEF("maybe", 23, Any);  SNK_ROOTS(x, (Any) value_1, (Any) tmp_2);
+    SNK_DEF("maybe", 23, Any);  SNK_ROOTS(x, (Any) value_1);
 
     // L24: return int(x * 2) if x > 1 else None
     bool tmp_1 = py::dyn::gt(x, py::box(Int(1)));  SNK_CHECK_GC(24);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1) {
-        Any tmp_2 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-        Int tmp_3 = py::dyn::whole_of(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(24);
+        Any tmp_2 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
+        Int tmp_3 = py::dyn::whole_of(tmp_2);  SNK_CHECK(24);
         value_1 = py::box(tmp_3);  SNK_KEEP(value_1); SNK_GC();
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
@@ -187,13 +184,13 @@ SNK_SMALL Any A::snk_h_own_4_size_A()
 // L32: def count(self, n, step=1, more=0):
 SNK_SMALL Any B::snk_h_own_5_count_A(Any n, Any step, Any more)
 {
-    SNK_DEF("count", 32, Any);  SNK_ROOTS(this, (Any) own_5_count_A_1, (Any) tmp_1);
+    SNK_DEF("count", 32, Any);  SNK_ROOTS(this, (Any) own_5_count_A_1);
 
     // L33: return super().count(n, step, more) + 100
     Any own_5_count_A_1 = A::snk_h_own_5_count_A(n, step, more);
             SNK_KEEP(own_5_count_A_1); SNK_CHECK_GC(33);
     Any tmp_1 = py::dyn::add(own_5_count_A_1, py::box(Int(100)));
-            SNK_KEEP(tmp_1); SNK_DROP(own_5_count_A_1); SNK_CHECK_GC(33);
+            SNK_DROP(own_5_count_A_1); SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -286,13 +283,13 @@ bool V::eq_(::snk::bases::U* o)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;
+
     // L77: def __eq__(self, o):
     //          if self.n == 13:
     //              raise bases.Bad("eq")
     //          return isinstance(o, V) and self.n == o.n
-
-    Any tmp_1 = py::box(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
+    Any tmp_1 = py::box(o);  SNK_CHECK(77); SNK_GC_WITH(this, o, tmp_1);  SNK_ROOTS(this);
     bool own_6_ZuZueq_ZuZuV_1 = snk_h_own_6_ZuZueq_ZuZuV(tmp_1);  SNK_CHECK(77);
     return own_6_ZuZueq_ZuZuV_1;
 }
@@ -302,8 +299,7 @@ bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
 {
     SNK_DEF("__eq__", 77, bool);
 
-    static constinit const py::dyn::Site site_n_1{"n"};
-            SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
+    static constinit const py::dyn::Site site_n_1{"n"};  SNK_ROOTS(this, o, (Any) snk_u);
     // L78: if self.n == 13:
     //          raise bases.Bad("eq")
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(13)));  SNK_CHECK_GC(78);
@@ -318,7 +314,7 @@ bool V::snk_h_own_6_ZuZueq_ZuZuV(Any o)
         Any tmp_2 = py::dyn::is_exactly<::snk::bases::Item>(o)
                 ? py::box(py::dyn::as_a<::snk::bases::Item>(o)->n) : py::dyn::is_exactly<V>(o)
                 ? py::dyn::as_a<V>(o)->n : py::dyn::getattr(site_n_1, o);
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
+                SNK_CHECK(80); SNK_GC_WITH(tmp_2);
         bool tmp_3 = py::dyn::eq(snk_u, tmp_2);  SNK_CHECK(80);
         and_1 = tmp_3;
     }
@@ -340,9 +336,9 @@ SNK_SMALL str V::repr_()
 {
     SNK_DEF("__repr__", 85, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L86: return "V%d" % self.n
-    Any tmp_1 = py::dyn::mod(py::box(str("V%d")), this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
+    Any tmp_1 = py::dyn::mod(py::box(str("V%d")), this->n);  SNK_CHECK(86); SNK_GC_WITH(tmp_1);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(86);
     return tmp_2;
 }
@@ -352,11 +348,11 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(::snk::bases::U* o)
 {
     SNK_LIB_DEF(bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;
+
     // L88: def __lt__(self, o):
     //          return self.n > o.n
-
-    Any tmp_1 = py::box(o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
+    Any tmp_1 = py::box(o);  SNK_CHECK(88); SNK_GC_WITH(this, o, tmp_1);  SNK_ROOTS(this);
     bool own_6_ZuZult_ZuZuV_1 = snk_h_own_6_ZuZult_ZuZuV(tmp_1);  SNK_CHECK(88);
     return own_6_ZuZult_ZuZuV_1;
 }
@@ -368,11 +364,11 @@ SNK_SMALL bool V::snk_h_own_6_ZuZult_ZuZuV(Any o)
 
     static constinit const py::dyn::Site site_n_1{"n"};
     // L89: return self.n > o.n
-    Any snk_u = this->n;  SNK_ROOTS(o, snk_u, (Any) tmp_1);
+    Any snk_u = this->n;  SNK_ROOTS(o, snk_u);
     Any tmp_1 = py::dyn::is_exactly<::snk::bases::Item>(o)
             ? py::box(py::dyn::as_a<::snk::bases::Item>(o)->n) : py::dyn::is_exactly<V>(o)
             ? py::dyn::as_a<V>(o)->n : py::dyn::getattr(site_n_1, o);
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(89);
+            SNK_DROP(o); SNK_CHECK(89); SNK_GC_WITH(tmp_1);
     bool tmp_2 = py::dyn::gt(snk_u, tmp_1);  SNK_CHECK(89);
     return tmp_2;
 }
@@ -382,12 +378,12 @@ SNK_SMALL Int V::operator+(Int n)
 {
     SNK_LIB_DEF(Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, n, (Any) own_7_ZuZuadd_ZuZuV_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, n);
     // L91: def __add__(self, n):
     //          return self.n * n
 
     Any own_7_ZuZuadd_ZuZuV_1 = snk_h_own_7_ZuZuadd_ZuZuV(py::box(n));
-            SNK_KEEP(own_7_ZuZuadd_ZuZuV_1); SNK_DROP(n); SNK_CHECK_GC(91);
+            SNK_DROP(n); SNK_CHECK(91); SNK_GC_WITH(own_7_ZuZuadd_ZuZuV_1);
     Int tmp_1 = py::dyn::to_int(own_7_ZuZuadd_ZuZuV_1);  SNK_CHECK(91);
     return tmp_1;
 }
@@ -395,18 +391,17 @@ SNK_SMALL Int V::operator+(Int n)
 // L91: def __add__(self, n):
 SNK_SMALL Any V::snk_h_own_7_ZuZuadd_ZuZuV(Any n)
 {
-    SNK_DEF("__add__", 91, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__add__", 91, Any);  SNK_ROOTS(this);
 
     // L92: return self.n * n
-    Any tmp_1 = py::dyn::mul(this->n, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
+    Any tmp_1 = py::dyn::mul(this->n, n);  SNK_CHECK(92); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L96: def pair(self, n):
 SNK_SMALL std::pair<Int, str> X::pair(Int n)
 {
-    SNK_LIB_DEF(std::pair<Int, str>);
-    SNK_ROOTS(this, n, (Any) own_4_pair_X_1, (std::pair<Int, str>) tmp_1);
+    SNK_LIB_DEF(std::pair<Int, str>);  SNK_ROOTS(this, n, (Any) own_4_pair_X_1);
 
     // L96: def pair(self, n):
     //          return n, "x"
@@ -416,7 +411,7 @@ SNK_SMALL std::pair<Int, str> X::pair(Int n)
              return [](const Any& t) { return std::pair<Int, str>{
             py::dyn::to_int(py::dyn::item(t, 0)), py::dyn::to_str(py::dyn::item(t, 1))};
             }(py::dyn::tuple_sized(v, 2, "tuple[int, str]")); }(own_4_pair_X_1);
-            SNK_KEEP(tmp_1); SNK_DROP(n, own_4_pair_X_1); SNK_CHECK_GC(96);
+            SNK_DROP(n, own_4_pair_X_1); SNK_CHECK(96); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -431,7 +426,7 @@ SNK_SMALL Any X::snk_h_own_4_pair_X(Any n)
 // L99: def names(self):
 SNK_SMALL list<str> X::names()
 {
-    SNK_LIB_DEF(list<str>);  SNK_ROOTS(this, (Any) own_5_names_X_1, (list<str>) tmp_1);
+    SNK_LIB_DEF(list<str>);  SNK_ROOTS(this, (Any) own_5_names_X_1);
 
     // L99: def names(self):
     //          return ["x", "y"]
@@ -439,7 +434,7 @@ SNK_SMALL list<str> X::names()
     Any own_5_names_X_1 = snk_h_own_5_names_X();  SNK_KEEP(own_5_names_X_1); SNK_CHECK_GC(99);
     list<str> tmp_1 = py::dyn::given<py::dyn::Given::Keep>(own_5_names_X_1,
             [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-            SNK_KEEP(tmp_1); SNK_DROP(own_5_names_X_1); SNK_CHECK_GC(99);
+            SNK_DROP(own_5_names_X_1); SNK_CHECK(99); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -458,13 +453,12 @@ SNK_SMALL Optional<Int> X::off()
 
     // L102: def off(self):
     //           return None
-    Any own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);
-            SNK_ROOTS(this, own_3_off_X_1, (Any) tmp_1, (Optional<Int>) tmp_2);
+    Any own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);  SNK_ROOTS(this, own_3_off_X_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {own_3_off_X_1, py::box(str("int | None")), py::box(&py::int_type),
-            py::box(&py::none_type)});  SNK_KEEP(tmp_1); SNK_DROP(own_3_off_X_1); SNK_CHECK_GC(102);
+            py::box(&py::none_type)});  SNK_DROP(own_3_off_X_1); SNK_CHECK(102); SNK_GC_WITH(tmp_1);
     Optional<Int> tmp_2 = py::dyn::to_union<Optional<Int>>(tmp_1, "int | None");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
+            SNK_CHECK(102); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -503,10 +497,9 @@ void snk_h_top()
                     (Any) o_2, (Any) held62_2, (Any) tmp_4, (Any) held63, (Any) held63_2,
                     (Any) tmp_5, (Any) tmp_6, (Int) count_1, (Any) own_5_ident_C_1, (Any) held67_2,
                     (Any) tmp_7, (Any) held107, (Any) held107_2, (Any) held107_3,
-                    (::snk::bases::T*) tmp_8, (::snk::bases::U*) tmp_9, (Any) tmp_10,
-                    (Any) held113_3, (Any) held113_4, (Any) tmp_11, (Any) held113_5, (V*) self_1,
-                    (Any) tmp_12, (str) tmp_13, (Any) tmp_14, (str) tmp_15, (Any) x_1,
-                    (Any) held123, (Any) held123_2, (Any) held123_3, (::snk::bases::T*) tmp_16);
+                    (::snk::bases::U*) tmp_9, (Any) tmp_10, (Any) held113_3, (Any) held113_4,
+                    (Any) tmp_11, (Any) held113_5, (Any) tmp_14, (Any) x_1, (Any) held123,
+                    (Any) held123_2, (Any) held123_3);
     py::stack<::snk::bases::Base> base_obj;  SNK_KEEP(base_obj);
     py::stack<::snk::bases::Item> item_obj;  SNK_KEEP(item_obj);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
@@ -530,7 +523,7 @@ void snk_h_top()
     dynoverride::x = py::stored_global<Any>(py::dyn::unbound());
     dynoverride::snk_h_set_x = false;
 
-    ::snk::bases::run(py::make<A>());  SNK_CHECK_GC(47);
+    ::snk::bases::run(py::make<A>());  SNK_CHECK(47);
     dynoverride::a = py::stored_global<Any>(py::box(py::make<A>()));  SNK_GC();
     // L49: print(
     //          a.count(2),
@@ -642,8 +635,8 @@ void snk_h_top()
             SNK_DROP(held107_2, held107_3, held107); SNK_CHECK_GC(107);
     // L108: bases.show(u)
     ::snk::bases::T* tmp_8 = py::dyn::to_object<::snk::bases::T>(dynoverride::u, false);
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(108);
-    ::snk::bases::show(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(108);
+            SNK_CHECK(108); SNK_GC_WITH(tmp_8);
+    ::snk::bases::show(tmp_8);  SNK_CHECK(108);
     ::snk::bases::show(py::init(v_obj.make(), py::box(Int(4))));  SNK_CHECK_GC(109);
     ::snk::bases::same(py::init(py::make<V>(), py::box(Int(1))),
             py::init(py::make<V>(), py::box(Int(2))));  SNK_CHECK_GC(110);
@@ -669,11 +662,10 @@ void snk_h_top()
             SNK_KEEP(tmp_11); SNK_CHECK_GC(113);
     Any held113_5 = py::dyn::add(tmp_11, py::box(Int(5)));
             SNK_KEEP(held113_5); SNK_DROP(tmp_11); SNK_CHECK_GC(113);
-    V* self_1 = py::init(v_obj_3.make(), py::box(Int(1)));  SNK_KEEP(self_1); SNK_GC();
+    V* self_1 = py::init(v_obj_3.make(), py::box(Int(1)));  SNK_GC();
     Any tmp_12 = py::box(py::init(py::make<V>(), py::box(Int(2))));
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(113);
-    bool held113_6 = self_1->snk_h_own_6_ZuZult_ZuZuV(tmp_12);
-            SNK_DROP(self_1, tmp_12); SNK_CHECK(113);
+            SNK_CHECK(113); SNK_GC_WITH(tmp_12);
+    bool held113_6 = self_1->snk_h_own_6_ZuZult_ZuZuV(tmp_12);  SNK_CHECK(113);
     py::print_in_turn(held113, held113_2, held113_3, held113_4, held113_5, held113_6);
             SNK_DROP(held113_3, held113_4, held113_5); SNK_CHECK_GC(113);
     SNK_TRY {
@@ -681,8 +673,8 @@ void snk_h_top()
                 {py::box(Int(1)), py::box(Int(2))});  SNK_CHECK_GC(115);
     } SNK_EXCEPT(TypeError, e) {
         // L117: print(e)
-        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(117);
-        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(117);
+        str tmp_13 = py::exception_str(e);  SNK_CHECK(117); SNK_GC_WITH(tmp_13);
+        py::print(tmp_13);  SNK_CHECK_GC(117);
     } SNK_END_TRY
     SNK_TRY {
         // L119: [V(1)][0].off(1, 2, 3)
@@ -693,8 +685,8 @@ void snk_h_top()
                 SNK_DROP(tmp_14); SNK_CHECK_GC(119);
     } SNK_EXCEPT(TypeError, e) {
         // L121: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(121);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(121);
+        str tmp_15 = py::exception_str(e);  SNK_CHECK(121); SNK_GC_WITH(tmp_15);
+        py::print(tmp_15);  SNK_CHECK_GC(121);
     } SNK_END_TRY
     dynoverride::x = py::stored_global<Any>(py::box(py::make<X>()));  SNK_GC();
     dynoverride::snk_h_set_x = true;
@@ -712,7 +704,7 @@ void snk_h_top()
     // L124: bases.show(x)
     Any x_4 = dynoverride::x;
     ::snk::bases::T* tmp_16 = py::dyn::to_object<::snk::bases::T>(x_4, false);
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(124);
+            SNK_CHECK(124); SNK_GC_WITH(tmp_16);
     ::snk::bases::show(tmp_16);  SNK_CHECK(124);
 }
 

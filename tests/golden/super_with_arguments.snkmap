@@ -19,4 +19,4 @@ f 47 51 16 name
 59 22 return super(U, self).name() + "U"
 f 55 61 21 name
 64 25 print(U(1, 2).name(), U(1, 2).a)
-f 65 77 1 <module>
+f 65 76 1 <module>

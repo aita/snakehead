@@ -126,8 +126,7 @@ void main()
     SNK_DEF("main", 57, void);
     SNK_ROOTS((py::stack<Sub>) sub_obj, (py::stack<Base>) base_obj, (py::stack<Plain>) plain_obj,
             (py::stack<Base>) base_obj_1, (py::stack<AnyBase>) anybase_obj,
-            (py::stack<AnyBase>) anybase_obj_1, (Base*) a, (Base*) b, (Base*) p,
-            (list<AnyBase*>) xs, (AnyBase*) x);
+            (py::stack<AnyBase>) anybase_obj_1, (list<AnyBase*>) xs, (AnyBase*) x);
 
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     py::stack<Base> base_obj;  SNK_KEEP(base_obj);
@@ -135,9 +134,9 @@ void main()
     py::stack<Base> base_obj_1;  SNK_KEEP(base_obj_1);
     py::stack<AnyBase> anybase_obj;  SNK_KEEP(anybase_obj);
     py::stack<AnyBase> anybase_obj_1;  SNK_KEEP(anybase_obj_1);
-    Base* a = py::init(sub_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
-    Base* b = py::init(base_obj.make(), 1);  SNK_KEEP(b); SNK_GC();
-    Base* p = py::init(plain_obj.make(), 2);  SNK_KEEP(p); SNK_GC();
+    Base* a = py::init(sub_obj.make(), 1);  SNK_GC();
+    Base* b = py::init(base_obj.make(), 1);  SNK_GC();
+    Base* p = py::init(plain_obj.make(), 2);  SNK_GC();
     // L61: print(a != b, a == b, b != p, p != b, b != Base(1))
     bool ne_1 =
             py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r));
@@ -176,7 +175,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ne_default_virtual::main();  SNK_CHECK_GC(68);
+    ne_default_virtual::main();  SNK_CHECK(68);
 }
 
 // The module's initialisation (ne_default_virtual.py's top): it runs once, at the first import of

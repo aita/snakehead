@@ -191,7 +191,7 @@ void kept()
             SNK_ROOTS(t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (list<Int>) xs, (dict<Int, Int>) d, (Int) tmp_7, (Int) tmp_8, (Int) snk_u_2,
                     (Int) snk_u_3, (Int) item_1, (set<Int>) s, (Int) snk_u_7, (Int) snk_u_8,
-                    (dict<Int, Int>) dd, (Int) item_2, (Int) item_3, (str) snk_u_9, (str) tmp_9,
+                    (dict<Int, Int>) dd, (Int) item_2, (Int) item_3, (str) snk_u_9,
                     (str) formatted);
             SNK_KEEP(held, held_2);
     py::print(static_cast<std::int64_t>(
@@ -286,8 +286,8 @@ void kept()
     std::uint8_t arg2 = static_cast<std::uint8_t>(7);
     str tmp_9 = py::format_int(static_cast<std::int64_t>(arg2),
             py::format(py::percent_spec("", "d", "d", static_cast<std::int64_t>(arg1), false, 0)));
-            SNK_KEEP(tmp_9); SNK_DROP(d); SNK_CHECK_GC(110);
-    str formatted = py::format(tmp_9, "|");  SNK_KEEP(formatted); SNK_DROP(tmp_9); SNK_GC();
+            SNK_DROP(d); SNK_CHECK(110); SNK_GC_WITH(tmp_9);
+    str formatted = py::format(tmp_9, "|");  SNK_KEEP(formatted); SNK_GC();
     py::print(r + 10, Int::from_u64(py::fixed_rshift<std::uint64_t>(m, 2)) + 1, snk_u_9, formatted);
             SNK_DROP(formatted, snk_u_9); SNK_CHECK_GC(110);
 }

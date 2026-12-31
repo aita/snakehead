@@ -75,15 +75,15 @@ void Pattern::init_(str pattern, bool fold, str sep)
 
     this->_sep = py::stored<str>(this, sep);
     this->_fold = fold;
-            SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (py::shadow::ErasedWide) held,
-                    (list<std::pair<str, str>>) none, (str) c, (list<Piece*>) snk_u);
     this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>());
+            SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (list<std::pair<str, str>>) none,
+                    (list<Piece*>) snk_u);
     if (fold) {
         pattern = pattern.lower();  SNK_KEEP(pattern);
     }
     this->_ends = sep == "" && pattern.count("*") == 1 && !pattern.contains("?") &&
             !pattern.contains("[");  SNK_DROP(sep);
-    auto held = pattern.partition("*");  SNK_KEEP(held);
+    auto held = pattern.partition("*");
     auto& [before, _, after] = held;  SNK_CHECK(99);
     this->_before = py::stored<str>(this, before);
     this->_after = py::stored<str>(this, after);
@@ -91,7 +91,7 @@ void Pattern::init_(str pattern, bool fold, str sep)
     std::int64_t i = 0;
     std::int64_t n = py::len(pattern).value();
     while (i < n) {
-        str c = pattern.unchecked(i);  SNK_KEEP(c);
+        str c = pattern.unchecked(i);
         i += 1;
         if (c == "*") {
             while (i < n && pattern.code_unchecked(i) == U'*') {
@@ -124,17 +124,16 @@ void Pattern::init_(str pattern, bool fold, str sep)
         } else {
             this->_pieces.append(py::init(py::make<Piece>(), snakehead_pattern::LITERAL, c, none));
         }
-                SNK_DROP(c);
     }
 }
 
 // L130: def matches(self, name: str) -> bool:
 bool Pattern::matches(str name)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, name);
+    SNK_LIB_FRAME(bool);
 
-    if (this->_fold) {
-        name = name.lower();  SNK_KEEP(name);
+    if (this->_fold) {  SNK_ROOTS_IN(py::ctx(), this, name);
+        name = name.lower();
     }
     if (this->_ends) {
         return py::len(name) >= py::small(py::len(this->_before).value() +
@@ -198,19 +197,17 @@ Piece* _set(str stuff)
     SNK_LIB_FRAME(Piece*);
 
     std::uint64_t chars_room = 0;
-            SNK_ROOTS_IN(py::ctx(), stuff, (str) chars, (list<std::pair<str, str>>) ranges,
-                    (list<str>) chunks, (Int) i, (Int) k, (str) item_1, (str) item_2, (str) item_3,
-                    (py::RangeLoop<true>) k_range_1, (str) chunk);
     bool negated = stuff.slice(0, 1) == "!";
     if (negated) {
-        stuff = stuff.slice(1, py::len(stuff));  SNK_KEEP(stuff);
+        stuff = stuff.slice(1, py::len(stuff));
     }
     chars_room = 0;
-    str chars = "";  SNK_KEEP(chars);
-    list<std::pair<str, str>> ranges;  SNK_KEEP(ranges);
+    str chars = "";
+    list<std::pair<str, str>> ranges;
+            SNK_ROOTS_IN(py::ctx(), stuff, chars, ranges, (list<str>) chunks, (Int) i, (Int) k);
     if (!stuff.contains("-")) {
         chars_room = 0;
-        chars = stuff;  SNK_KEEP(chars);
+        chars = stuff;
     } else {
         list<str> chunks;  SNK_KEEP(chunks);
         Int i = 0;  SNK_KEEP(i);
@@ -226,8 +223,8 @@ Piece* _set(str stuff)
         } else {
             // L69: chunks[-1] += "-"
             str item_1{};
-            SNK_REQUIRE(chunks.item(-1, item_1), 69);  SNK_KEEP(item_1);
-            SNK_REQUIRE(chunks.put(-1, item_1 + "-"), 69);  SNK_DROP(item_1);
+            SNK_REQUIRE(chunks.item(-1, item_1), 69);
+            SNK_REQUIRE(chunks.put(-1, item_1 + "-"), 69);
         }
         for (std::int64_t k_i_1 = py::len(chunks).value() - 1; k_i_1 > 0; k_i_1--) {
             k = k_i_1;  SNK_KEEP(k);
@@ -235,9 +232,9 @@ Piece* _set(str stuff)
             //          chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
             //          del chunks[k]
             str item_2{};
-            SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_2), 72);  SNK_KEEP(item_2);
+            SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_2), 72);
             str item_3{};
-            SNK_REQUIRE(chunks.unchecked(k.value()).item(0, item_3), 72);  SNK_KEEP(item_3);
+            SNK_REQUIRE(chunks.unchecked(k.value()).item(0, item_3), 72);
             if (item_2 > item_3) {
                 chunks.set_unchecked(k.value() - 1,
                         chunks.unchecked(k.value() - 1).slice(0, -1) +
@@ -245,20 +242,17 @@ Piece* _set(str stuff)
                         py::int_constant<std::int64_t{9223372036854775807}>()));
                 chunks.erase(k);  SNK_CHECK(74);
             }
-                    SNK_DROP(item_2, item_3);
         }
         Int k_from_1 = Int(0);
         Int k_to_1 = py::len(chunks);
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1);
-        for (; k_range_1.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_1);
-            str chunk = chunks.unchecked(k.value());  SNK_KEEP(chunk);
+        for (; k_range_1.next(k); ) {
+            str chunk = chunks.unchecked(k.value());
             std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
             std::int64_t end = k < py::small(py::len(chunks).value() - 1)
                     ? py::len(chunk).value() - 1 : py::len(chunk).value();
             if (start < end) {
                 chars = py::own::append(chars, chars_room, chunk.slice(start, end));
-                        SNK_KEEP(chars);
             }
             if (k > 0) {
                 // L82: ranges.append((chunks[k - 1][-1], chunk[0]))
@@ -268,7 +262,6 @@ Piece* _set(str stuff)
                 SNK_REQUIRE(chunk.item(0, item_5), 82);
                 ranges.append(std::pair<str, str>{item_4, item_5});
             }
-                    SNK_DROP(chunk);
         }
     }
     if (py::len(chars) == 0 && py::len(ranges) == 0) {
@@ -340,9 +333,7 @@ Int _set_end(str pat, Int i)
 // last character of a chunk to the first of the next.
 list<str> _chunks(str pat, Int i, Int j)
 {
-    SNK_LIB_FRAME(list<str>);
-    SNK_ROOTS_IN(py::ctx(), pat, i, j, (list<str>) chunks, (Int) k, (str) chunk, (str) item_1,
-            (str) item_2, (str) item_3);
+    SNK_LIB_FRAME(list<str>);  SNK_ROOTS_IN(py::ctx(), pat, i, j, (list<str>) chunks, (Int) k);
 
     if (!pat.slice(i, j).contains("-")) {
         return list<str>{pat.slice(i, j)};
@@ -358,28 +349,27 @@ list<str> _chunks(str pat, Int i, Int j)
             break;
         }
         chunks.append(pat.slice(i, k));
-        i = py::small(k.value() + 1);  SNK_KEEP(i);
+        i = py::small(k.value() + 1);
         k = py::small(k.value() + 3);  SNK_KEEP(k);
     }
-    str chunk = pat.slice(i, j);  SNK_KEEP(chunk); SNK_DROP(i, j, pat);
+    str chunk = pat.slice(i, j);  SNK_DROP(i, j, pat);
     if (py::len(chunk) != 0) {
         chunks.append(chunk);
     } else {
         // L234: chunks[-1] += "-"
         str item_1{};
-        SNK_REQUIRE(chunks.item(-1, item_1), 234);  SNK_KEEP(item_1);
-        SNK_REQUIRE(chunks.put(-1, item_1 + "-"), 234);  SNK_DROP(item_1);
+        SNK_REQUIRE(chunks.item(-1, item_1), 234);
+        SNK_REQUIRE(chunks.put(-1, item_1 + "-"), 234);
     }
-            SNK_DROP(chunk);
     for (std::int64_t k_i_1 = py::len(chunks).value() - 1; k_i_1 > 0; k_i_1--) {
         k = k_i_1;  SNK_KEEP(k);
         // L237: if chunks[k - 1][-1] > chunks[k][0]:
         //           chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
         //           del chunks[k]
         str item_2{};
-        SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_2), 237);  SNK_KEEP(item_2);
+        SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_2), 237);
         str item_3{};
-        SNK_REQUIRE(chunks.unchecked(k.value()).item(0, item_3), 237);  SNK_KEEP(item_3);
+        SNK_REQUIRE(chunks.unchecked(k.value()).item(0, item_3), 237);
         if (item_2 > item_3) {
             chunks.set_unchecked(k.value() - 1,
                     chunks.unchecked(k.value() - 1).slice(0, -1) +
@@ -387,7 +377,6 @@ list<str> _chunks(str pat, Int i, Int j)
                     py::int_constant<std::int64_t{9223372036854775807}>()));
             chunks.erase(k);  SNK_CHECK(239);
         }
-                SNK_DROP(item_2, item_3);
     }
     return chunks;
 }
@@ -408,8 +397,7 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
     std::int64_t n = py::len(pat).value();
             SNK_ROOTS_IN(py::ctx(), pat, star, question_mark, res, star_indices, i, (str) item_1,
                     (str) c, (Int) j, (list<str>) chunks, (str) stuff, (list<str>) comp, (str) s,
-                    (list<str>) comp_2, (py::shadow::ErasedWide) held, (str) s_2,
-                    (char32_t) code_1);
+                    (list<str>) comp_2);
     while (i < py::small(n)) {
         // L250: c = pat[i]
         str item_1{};
@@ -452,8 +440,8 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                     // L282: stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
                     list<str> comp_2;  SNK_KEEP(comp_2);
                     {
-                        auto&& held = stuff.chars();  SNK_KEEP(held);
-                        for (str s_2 : held) {  SNK_KEEP(s_2);
+                        auto&& held = stuff.chars();
+                        for (str s_2 : held) {
                             comp_2.append(py::text_has("&~|", s_2) ? "\\" + s_2 : s_2);
                         }
                     }
@@ -462,14 +450,13 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                     //           stuff = "^" + stuff[1:]
                     //       elif stuff[0] == "^" or stuff[0] == "[":
                     //           stuff = "\\" + stuff
-                    char32_t code_1{};  SNK_KEEP(code_1);
+                    char32_t code_1{};
                     SNK_REQUIRE(stuff.code(0, code_1), 283);
                     if (code_1 == U'!') {
                         stuff = "^" + stuff.slice(1, py::len(stuff));  SNK_KEEP(stuff);
                     } else if (stuff.code_unchecked(0) == U'^' || stuff.code_unchecked(0) == U'[') {
                         stuff = "\\" + stuff;  SNK_KEEP(stuff);
                     }
-                            SNK_DROP(code_1);
                     res.append(py::format("[", stuff, "]"));
                 }
                         SNK_DROP(chunks);
@@ -485,15 +472,14 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
 // L293: def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
 str join_translated_parts(list<str> parts, list<Int> star_indices)
 {
-    SNK_ROOTS_IN(py::ctx(), parts, star_indices, (Int) j, (list<str>) buffer, (Int) i,
-            (py::shadow::ErasedWide) held, (Int) j_item_1);
-
-    if (py::len(star_indices) == 0) {
+    if (py::len(star_indices) == 0) {  SNK_ROOTS_IN(py::ctx(), parts, star_indices);
         return py::format("(?s:", str("").join(parts), ")\\z");
     }
-    Int j = star_indices.unchecked(0);  SNK_KEEP(j);
-    list<str> buffer = parts.slice(0, j);  SNK_KEEP(buffer);
-    Int i = j + 1;  SNK_KEEP(i);
+    Int j = star_indices.unchecked(0);
+    list<str> buffer = parts.slice(0, j);
+    Int i = j + 1;
+            SNK_ROOTS_IN(py::ctx(), parts, star_indices, j, buffer, i,
+                    (py::shadow::ErasedWide) held, (Int) j_item_1);
     {
         auto&& held = star_indices.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held);

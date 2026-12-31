@@ -49,6 +49,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_hex_1{"hex"};
     dynamic_bytes_basics::name = py::stored_global<Any>(py::dyn::unbound());
     dynamic_bytes_basics::ba = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_bytes_basics::name = py::stored_global<Any>(py::box(py::bytes_literal<"POSS">()));
+            SNK_GC();
             SNK_ROOTS((Any) held6, (Any) held6_2, (Int) held6_3, (Any) held6_4, (Any) held6_5,
                     (Any) tmp_1, (Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_5,
                     (Any) tmp_2, (Any) held14, (Int) held14_2, (Any) held14_3, (Any) held14_4,
@@ -58,8 +60,6 @@ void snk_h_top()
                     (Any) tmp_18, (bytes) held35, (Any) held35_6, (Any) held35_7, (bytes) held36,
                     (bytes) held36_2, (Any) held36_3, (Any) held36_4, (Any) held36_5,
                     (Any) held36_6);
-    dynamic_bytes_basics::name = py::stored_global<Any>(py::box(py::bytes_literal<"POSS">()));
-            SNK_GC();
     py::print(dynamic_bytes_basics::name);  SNK_CHECK_GC(5);
     // L6: print(name[0], name[1:3], len(name), name[-1], name[::-1])
     Any held6 = py::dyn::getitem(dynamic_bytes_basics::name, py::box(Int(0)));
@@ -184,12 +184,12 @@ void snk_h_top()
             SNK_KEEP(tmp_18); SNK_CHECK_GC(33);
     bool tmp_19 = py::dyn::eq(tmp_17, tmp_18);  SNK_CHECK(33);
     py::print(tmp_16, tmp_19);  SNK_GC();
-    dynamic_bytes_basics::e = py::stored_global<bytes>(py::bytes_literal<"">());  SNK_GC();
+    dynamic_bytes_basics::e = py::stored_global<bytes>(py::bytes_literal<"">());
     // L35: print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
     bytes held35 = dynamic_bytes_basics::e;  SNK_KEEP(held35);
     std::int64_t held35_2 = py::len(dynamic_bytes_basics::e).value();
     bool held35_3 = py::len(dynamic_bytes_basics::e) != 0;
-    bool held35_4 = dynamic_bytes_basics::e == py::bytes_literal<"">();  SNK_GC();
+    bool held35_4 = dynamic_bytes_basics::e == py::bytes_literal<"">();
     bool held35_5 = py::box(dynamic_bytes_basics::e).is_none();  SNK_GC();
     Any held35_6 =
             py::box(list<Any>{py::box(dynamic_bytes_basics::e), py::box(dynamic_bytes_basics::e)});

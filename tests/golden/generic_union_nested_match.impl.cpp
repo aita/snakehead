@@ -30,68 +30,53 @@ str one(std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil> l)
 
     bool matched = false;
     str s;
-            SNK_ROOTS(l, s, (std::variant<Part<Int>*, Text<str>*>) part_head,
-                    (std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>) part_tail,
-                    (std::variant<Part<Int>*, Text<str>*>) part_head_2,
-                    (std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>) part_tail_2,
-                    (std::variant<Part<Int>*, Text<str>*>) part_head_3, (Int) n, (str) value_1,
-                    (std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>) rest,
-                    (str) one_1);
     if (l.index() == 0) {
         std::variant<Part<Int>*, Text<str>*> part_head = (*std::get_if<0>(&l))->head;
-                SNK_KEEP(part_head); SNK_GC();
         if (part_head.index() == 1) {
             std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil> part_tail =
-                    (*std::get_if<0>(&l))->tail;  SNK_KEEP(part_tail); SNK_GC();
+                    (*std::get_if<0>(&l))->tail;
             if (part_tail.index() == 1) {
-                s = (*std::get_if<1>(&part_head))->a;  SNK_KEEP(s); SNK_GC();
+                s = (*std::get_if<1>(&part_head))->a;
                 matched = true;
                 return "one text " + s;
             }
-                    SNK_DROP(part_tail);
         }
-                SNK_DROP(part_head);
     }
-    if (!matched) {
+    if (!matched) {  SNK_ROOTS((Int) n);
         if (l.index() == 0) {
             std::variant<Part<Int>*, Text<str>*> part_head_2 = (*std::get_if<0>(&l))->head;
-                    SNK_KEEP(part_head_2); SNK_GC();
             if (part_head_2.index() == 0) {
                 std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil> part_tail_2 =
-                        (*std::get_if<0>(&l))->tail;  SNK_KEEP(part_tail_2); SNK_GC();
+                        (*std::get_if<0>(&l))->tail;
                 if (part_tail_2.index() == 0) {
                     std::variant<Part<Int>*, Text<str>*> part_head_3 =
-                            (*std::get_if<0>(&part_tail_2))->head;  SNK_KEEP(part_head_3); SNK_GC();
+                            (*std::get_if<0>(&part_tail_2))->head;
                     if (part_head_3.index() == 1) {
-                        Int n = (*std::get_if<0>(&part_head_2))->a;  SNK_KEEP(n); SNK_GC();
-                        s = (*std::get_if<1>(&part_head_3))->a;  SNK_KEEP(s); SNK_GC();
+                        Int n = (*std::get_if<0>(&part_head_2))->a;  SNK_KEEP(n);
+                        s = (*std::get_if<1>(&part_head_3))->a;
                         matched = true;
                         // L32: return f"part {n + 1} then {s}"
                         str value_1 = py::format("part ", n + 1, " then ", s);
-                                SNK_KEEP(value_1); SNK_CHECK_GC(32);
+                                SNK_CHECK(32); SNK_GC_WITH(value_1);
                         return value_1;
                     }
-                            SNK_DROP(part_head_3);
                 }
-                        SNK_DROP(part_tail_2);
             }
-                    SNK_DROP(part_head_2);
         }
         if (!matched) {
             if (l.index() == 0) {
                 std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil> rest =
-                        (*std::get_if<0>(&l))->tail;  SNK_KEEP(rest); SNK_GC();
+                        (*std::get_if<0>(&l))->tail;
                 // L34: return "more, " + one(rest)
                 str one_1 = generic_union_nested_match::one(rest);
-                        SNK_KEEP(one_1); SNK_DROP(rest); SNK_CHECK(34);
+                        SNK_CHECK(34); SNK_GC_WITH(one_1);
                 return "more, " + one_1;
             } else {
                 return "none";
             }
         }
     }
-            SNK_DROP(l, s);
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // generic_union_nested_match.py's top, which the initialisation runs.
@@ -120,7 +105,7 @@ void snk_h_top()
             generic_union_nested_match::b}));
             SNK_ROOTS((py::shadow::ErasedWide) held,
                     (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_item_1,
-                    (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_1, (str) one_2);
+                    (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_1);
     {
         auto&& held = list<Cons<std::variant<Part<Int>*, Text<str>*>>*>{
                 generic_union_nested_match::a, generic_union_nested_match::b,
@@ -146,8 +131,8 @@ void snk_h_top()
     // L57: print(one(empty))
     str one_2 = generic_union_nested_match::one(
             std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<1>,
-            generic_union_nested_match::empty});  SNK_KEEP(one_2); SNK_CHECK_GC(57);
-    py::print(one_2);  SNK_DROP(one_2); SNK_CHECK_GC(57);
+            generic_union_nested_match::empty});  SNK_CHECK(57);
+    py::print(one_2);  SNK_CHECK_GC(57);
     // L58: print(in_generic(Cons[Text[str] | Part[str]](Part("p"), empty), "q"))
     std::pair<str, str> in_generic_2 =
             generic_union_nested_match::in_generic<str>(

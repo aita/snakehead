@@ -224,7 +224,7 @@ Any _entry_less(Any a, Any b, Any reverse)
     // L340: return a[1] < b[1]
     Any tmp_8 = py::dyn::getitem(a, py::box(Int(1)));  SNK_KEEP(tmp_8); SNK_DROP(a); SNK_CHECK(340);
     Any tmp_9 = py::dyn::getitem(b, py::box(Int(1)));  SNK_DROP(b); SNK_CHECK(340);
-    bool tmp_10 = py::dyn::lt(tmp_8, tmp_9);  SNK_DROP(tmp_8); SNK_CHECK(340);
+    bool tmp_10 = py::dyn::lt(tmp_8, tmp_9);  SNK_CHECK(340);
     return py::box(tmp_10);
 }
 

@@ -50,41 +50,41 @@ f 96 101 50 __eq__
 115 63 return len(self.name)
 g 126
 132 83 def main() -> None:
-149 84 k = K()
-150 85 other = K()
-151 86 seen: list[S] = [k, other, k]
-154 87 print(seen.count(k), k in seen, K() in seen, seen.index(other))
-159 88 seen.remove(other)
-161 89 print(len(seen))
-163 90 vs: list[S] = [V(1), V(2), k]
-166 91 print(vs.count(V(2)), V(1) in vs, V(3) in vs, vs.index(V(2)))
-175 92 vs2: list[S] = [V(1), V(2), k]
-178 93 print(vs == vs2, seen == [k, k], vs != vs2)
-183 94 ks: S = k
-184 95 v1: S = V(1)
-185 96 v2: S = V(1)
-186 97 t = (ks, v1)
-187 98 t2 = (ks, v2)
-189 99 print(t == t2)
-191 100 d: dict[str, S] = {"a": k, "b": V(3)}
-193 101 d2: dict[str, S] = {"a": k, "b": V(3)}
-196 102 print(d == d2)
-200 103 print(Box(k, 1) == Box(k, 1), Box(V(1), 1) == Box(V(1), 1), Box(V(1), 1) == Box(V(2), 1))
-209 104 tt: tuple[S, ...] = (k, V(1))
-212 105 print(k in tt, V(1) in tt, V(2) in tt, tt.count(k))
-220 107 ones: list[S] = [V(1), Low(1), AnyOther()]
-223 108 search(ones, V(1))
-224 109 search(ones, Low(1))
-225 110 search(ones, k)
-226 111 search([Raising()], Raising())
-228 113 tag = Tag("a")
-229 114 named: list[Named] = [tag, Tag("a")]
-231 115 plain: list[S] = [n for n in named]
-238 116 print(below(plain, tag), below(plain, Tag("a")), tag in plain, plain.count(tag))
-245 117 some: list[S | None] = [None, k, V(2)]
-247 118 same: list[S | None] = [None, k, V(2)]
-249 119 other_order: list[S | None] = [k, None, V(2)]
-252 120 print(None in some, some == same, some == other_order)
-f 133 256 83 main
-259 123 main()
-f 260 264 1 <module>
+147 84 k = K()
+148 85 other = K()
+149 86 seen: list[S] = [k, other, k]
+152 87 print(seen.count(k), k in seen, K() in seen, seen.index(other))
+157 88 seen.remove(other)
+159 89 print(len(seen))
+161 90 vs: list[S] = [V(1), V(2), k]
+164 91 print(vs.count(V(2)), V(1) in vs, V(3) in vs, vs.index(V(2)))
+173 92 vs2: list[S] = [V(1), V(2), k]
+176 93 print(vs == vs2, seen == [k, k], vs != vs2)
+181 94 ks: S = k
+182 95 v1: S = V(1)
+183 96 v2: S = V(1)
+184 97 t = (ks, v1)
+185 98 t2 = (ks, v2)
+187 99 print(t == t2)
+189 100 d: dict[str, S] = {"a": k, "b": V(3)}
+191 101 d2: dict[str, S] = {"a": k, "b": V(3)}
+194 102 print(d == d2)
+198 103 print(Box(k, 1) == Box(k, 1), Box(V(1), 1) == Box(V(1), 1), Box(V(1), 1) == Box(V(2), 1))
+207 104 tt: tuple[S, ...] = (k, V(1))
+210 105 print(k in tt, V(1) in tt, V(2) in tt, tt.count(k))
+218 107 ones: list[S] = [V(1), Low(1), AnyOther()]
+221 108 search(ones, V(1))
+222 109 search(ones, Low(1))
+223 110 search(ones, k)
+224 111 search([Raising()], Raising())
+226 113 tag = Tag("a")
+227 114 named: list[Named] = [tag, Tag("a")]
+229 115 plain: list[S] = [n for n in named]
+235 116 print(below(plain, tag), below(plain, Tag("a")), tag in plain, plain.count(tag))
+242 117 some: list[S | None] = [None, k, V(2)]
+244 118 same: list[S | None] = [None, k, V(2)]
+246 119 other_order: list[S | None] = [k, None, V(2)]
+249 120 print(None in some, some == same, some == other_order)
+f 133 253 83 main
+256 123 main()
+f 257 261 1 <module>

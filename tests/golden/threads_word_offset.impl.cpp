@@ -54,17 +54,15 @@ void main()
 
     py::Cell<Int>* o = py::make<py::Cell<Int>>();
     py::Cell<bool>* going = py::make<py::Cell<bool>>();
-            SNK_ROOTS(o, going, (list<Int>) comp, (bytes) b, (fn<void()>) change,
-                    (fn<void()>) change_top, (fn<void()>) _call0_1,
-                    (::snk::threading::Thread*) thread_1, (fn<void()>) _call0_2,
-                    (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) threads,
+            SNK_ROOTS(o, going, (bytes) b, (fn<void()>) change, (fn<void()>) change_top,
+                    (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
+                    (fn<void()>) _call0_2, (list<::snk::threading::Thread*>) threads,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (set<Int>) seen, (Int) part_struct_at, (Int) part_struct_at_2,
-                    (::snk::threading::Thread*) t_item_2, (Int) whole, (list<Int>) comp_2,
-                    (py::shadow::ErasedWide) held, (Int) x);
+                    (::snk::threading::Thread*) t_item_2, (Int) whole, (list<Int>) comp_2);
     // L9: b = bytes(range(16))
-    list<Int> comp = py::range_list(0, 16, 1);  SNK_KEEP(comp); SNK_GC();
-    bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_DROP(comp); SNK_CHECK_GC(9);
+    list<Int> comp = py::range_list(0, 16, 1);  SNK_GC_WITH(comp);
+    bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_CHECK_GC(9);
     py::store(o->value, 0);
     py::store(going->value, true);
 
@@ -77,14 +75,14 @@ void main()
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
             Optional<str>{py::nothing}, "change");
-            SNK_KEEP(thread_1); SNK_DROP(_call0_1, change); SNK_CHECK_GC(25);
+            SNK_KEEP(thread_1); SNK_DROP(_call0_1, change); SNK_CHECK(25);
     fn<void()> _call0_2 = ::snk::threading::_call0<bool>(change_top, false);  SNK_KEEP(_call0_2);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_2,
             Optional<str>{py::nothing}, "change_top");
-            SNK_KEEP(thread_2); SNK_DROP(_call0_2, change_top); SNK_CHECK_GC(25);
+            SNK_DROP(_call0_2, change_top); SNK_CHECK(25);
     list<::snk::threading::Thread*> threads{thread_1, thread_2};
-            SNK_KEEP(threads); SNK_DROP(thread_1, thread_2);
+            SNK_KEEP(threads); SNK_DROP(thread_1);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(26);
@@ -159,8 +157,9 @@ void main()
     list<Int> comp_2;  SNK_KEEP(comp_2);
     const bool comp_own_1 = comp_2.unshared();
     {
-        auto held = seen.sorted();  SNK_KEEP(held); SNK_GC();
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(42);
+        auto held = seen.sorted();  SNK_GC_WITH(held);
+        for (Int x : held) {  SNK_GC_WITH(held, x);
+            SNK_REQUIRE(SNK_POLLED_WITH(held, x), 42);
             if (x != 0 && x != 50462976 && x != whole) {
                 comp_2.append(x, py::Asked{comp_own_1});
             }
@@ -175,7 +174,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::struct_::snk_h_init();
 
     py::store_global(threads_word_offset::at_top, 0);

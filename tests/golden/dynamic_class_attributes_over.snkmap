@@ -161,11 +161,11 @@ l 536 537
 542 63 s = S(); s.a = 2; print(s.a)
 551 64 if sys.platform == "aix": S.a = 4
 555 65 print(hasattr(S(), "a"))
-f 222 563 1 <module>
-567 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 728
-729 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 827
-828 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
-g 849
-850 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+f 222 564 1 <module>
+568 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 729
+730 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 828
+829 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""
+g 850
+851 3 """C.n = v over a property, and a method, of the class above; a special name and an attribute given where the program does not run."""

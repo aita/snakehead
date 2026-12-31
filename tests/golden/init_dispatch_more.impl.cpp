@@ -28,15 +28,14 @@ using py::Int, py::fn, py::str;
 void Lam::init_(Int n)
 {
     SNK_DEF("__init__", 11, void);
-    SNK_ROOTS(this, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>>) lambda_frame,
-            (fn<Int(Int)>) f, (Int) result_1);
+    SNK_ROOTS(this, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>>) lambda_frame);
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
     this->n = py::stored<Int>(this, n);
     this->out_ = 0;
-    fn<Int(Int)> f = py::in_frame(lambda_frame.make(lambda_closure_0{this}));  SNK_KEEP(f);
+    fn<Int(Int)> f = py::in_frame(lambda_frame.make(lambda_closure_0{this}));
     // L15: self.out = f(n)
-    Int result_1 = f(n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(15);
+    Int result_1 = f(n);  SNK_CHECK(15); SNK_GC_WITH(result_1);
     this->out_ = py::stored<Int>(this, result_1);
 }
 
@@ -97,9 +96,9 @@ SNK_SMALL void Labelled::init_()
 {
     SNK_DEF("__init__", 55, void);
 
-    this->label = py::stored<str>(this, "");  SNK_ROOTS(this, (str) show_1);
+    this->label = py::stored<str>(this, "");  SNK_ROOTS(this);
     // L57: self.label = self.show()
-    str show_1 = show();  SNK_KEEP(show_1); SNK_CHECK_GC(57);
+    str show_1 = show();  SNK_CHECK(57); SNK_GC_WITH(show_1);
     this->label = py::stored<str>(this, show_1);
 }
 
@@ -184,12 +183,8 @@ void main()
             (py::stack<GBox<Int>>) gbox_obj, (py::stack<GBox<str>>) gbox_obj_1,
             (py::stack<Labelled>) labelled_obj, (py::stack<Tip>) tip_obj, (py::stack<Mid>) mid_obj,
             (py::stack<Root>) root_obj, (py::stack<EqA>) eqa_obj, (py::stack<EqB>) eqb_obj,
-            (BigLam*) biglam_1, (Int) snk_u, (Lam*) lam_1, (Shown*) shown_1, (str) snk_u_2,
-            (Shown*) shown_2, (str) snk_u_3, (Shown*) shown_3, (Shown2*) shown2_1, (str) snk_u_5,
-            (Shown2*) shown2_2, (str) snk_u_6, (Shown2*) shown2_3, (str) snk_u_8, (str) snk_u_9,
-            (GBox<Int>*) gbox_1, (str) snk_u_10, (GBox<str>*) gbox_2, (str) snk_u_11,
-            (Labelled*) labelled_1, (Tip*) t, (str) snk_u_13, (str) snk_u_14, (Mid*) mid_1,
-            (str) snk_u_15, (Root*) root_1, (EqA*) eqa_1, (EqB*) eqb_1);
+            (Int) snk_u, (str) snk_u_2, (str) snk_u_3, (str) snk_u_5, (str) snk_u_6, (str) snk_u_8,
+            (str) snk_u_9, (str) snk_u_10, (str) snk_u_11);
 
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
     py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
@@ -208,57 +203,54 @@ void main()
     py::stack<EqA> eqa_obj;  SNK_KEEP(eqa_obj);
     py::stack<EqB> eqb_obj;  SNK_KEEP(eqb_obj);
     // L107: print(BigLam(2).out, Lam(2).out)
-    BigLam* biglam_1 = py::init_rooted(py::make<BigLam>(), 2);
-            SNK_KEEP(biglam_1); SNK_CHECK_GC(107);
-    Int snk_u = biglam_1->out_;  SNK_KEEP(snk_u); SNK_DROP(biglam_1);
-    Lam* lam_1 = py::init_rooted(py::make<Lam>(), 2);  SNK_KEEP(lam_1); SNK_CHECK_GC(107);
-    Int snk_u_1 = lam_1->out_;  SNK_DROP(lam_1);
+    BigLam* biglam_1 = py::init_rooted(py::make<BigLam>(), 2);  SNK_CHECK(107);
+    Int snk_u = biglam_1->out_;  SNK_KEEP(snk_u);
+    Lam* lam_1 = py::init_rooted(py::make<Lam>(), 2);  SNK_CHECK(107);
+    Int snk_u_1 = lam_1->out_;
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(107);
     // L108: print(Shown().r, Shown().f, Shown().s)
-    Shown* shown_1 = py::init_rooted(shown_obj.make());  SNK_KEEP(shown_1); SNK_CHECK_GC(108);
-    str snk_u_2 = shown_1->r;  SNK_KEEP(snk_u_2); SNK_DROP(shown_1);
-    Shown* shown_2 = py::init_rooted(shown_obj_1.make());  SNK_KEEP(shown_2); SNK_CHECK_GC(108);
-    str snk_u_3 = shown_2->f;  SNK_KEEP(snk_u_3); SNK_DROP(shown_2);
-    Shown* shown_3 = py::init_rooted(shown_obj_2.make());  SNK_KEEP(shown_3); SNK_CHECK_GC(108);
-    str snk_u_4 = shown_3->s;  SNK_DROP(shown_3);
+    Shown* shown_1 = py::init_rooted(shown_obj.make());  SNK_CHECK_GC(108);
+    str snk_u_2 = shown_1->r;  SNK_KEEP(snk_u_2);
+    Shown* shown_2 = py::init_rooted(shown_obj_1.make());  SNK_CHECK_GC(108);
+    str snk_u_3 = shown_2->f;  SNK_KEEP(snk_u_3);
+    Shown* shown_3 = py::init_rooted(shown_obj_2.make());  SNK_CHECK_GC(108);
+    str snk_u_4 = shown_3->s;
     py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(108);
     // L109: print(Shown2().r, Shown2().f, Shown2().s)
-    Shown2* shown2_1 = py::init_rooted(shown2_obj.make());  SNK_KEEP(shown2_1); SNK_CHECK_GC(109);
-    str snk_u_5 = shown2_1->r;  SNK_KEEP(snk_u_5); SNK_DROP(shown2_1);
-    Shown2* shown2_2 = py::init_rooted(shown2_obj_1.make());  SNK_KEEP(shown2_2); SNK_CHECK_GC(109);
-    str snk_u_6 = shown2_2->f;  SNK_KEEP(snk_u_6); SNK_DROP(shown2_2);
-    Shown2* shown2_3 = py::init_rooted(shown2_obj_2.make());  SNK_KEEP(shown2_3); SNK_CHECK_GC(109);
-    str snk_u_7 = shown2_3->s;  SNK_DROP(shown2_3);
+    Shown2* shown2_1 = py::init_rooted(shown2_obj.make());  SNK_CHECK_GC(109);
+    str snk_u_5 = shown2_1->r;  SNK_KEEP(snk_u_5);
+    Shown2* shown2_2 = py::init_rooted(shown2_obj_1.make());  SNK_CHECK_GC(109);
+    str snk_u_6 = shown2_2->f;  SNK_KEEP(snk_u_6);
+    Shown2* shown2_3 = py::init_rooted(shown2_obj_2.make());  SNK_CHECK_GC(109);
+    str snk_u_7 = shown2_3->s;
     py::print(snk_u_5, snk_u_6, snk_u_7);  SNK_DROP(snk_u_5, snk_u_6); SNK_CHECK_GC(109);
     // L110: print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label,
     //         Labelled().label)
     str snk_u_8 = py::init(box_obj.make(), "s")->text;  SNK_KEEP(snk_u_8); SNK_GC();
     str snk_u_9 = py::init(box_obj_1.make(), 3)->text;  SNK_KEEP(snk_u_9); SNK_GC();
-    GBox<Int>* gbox_1 = py::init_rooted(gbox_obj.make(), 4);  SNK_KEEP(gbox_1); SNK_CHECK_GC(110);
-    str snk_u_10 = gbox_1->label;  SNK_KEEP(snk_u_10); SNK_DROP(gbox_1);
-    GBox<str>* gbox_2 = py::init_rooted(gbox_obj_1.make(), "x");
-            SNK_KEEP(gbox_2); SNK_CHECK_GC(110);
-    str snk_u_11 = gbox_2->label;  SNK_KEEP(snk_u_11); SNK_DROP(gbox_2);
-    Labelled* labelled_1 = py::init_rooted(labelled_obj.make());
-            SNK_KEEP(labelled_1); SNK_CHECK_GC(110);
-    str snk_u_12 = labelled_1->label;  SNK_DROP(labelled_1);
+    GBox<Int>* gbox_1 = py::init_rooted(gbox_obj.make(), 4);  SNK_CHECK_GC(110);
+    str snk_u_10 = gbox_1->label;  SNK_KEEP(snk_u_10);
+    GBox<str>* gbox_2 = py::init_rooted(gbox_obj_1.make(), "x");  SNK_CHECK_GC(110);
+    str snk_u_11 = gbox_2->label;  SNK_KEEP(snk_u_11);
+    Labelled* labelled_1 = py::init_rooted(labelled_obj.make());  SNK_CHECK_GC(110);
+    str snk_u_12 = labelled_1->label;
     py::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, snk_u_12);
             SNK_DROP(snk_u_10, snk_u_11, snk_u_8, snk_u_9); SNK_CHECK_GC(110);
-    Tip* t = py::init(tip_obj.make(), "t");  SNK_KEEP(t); SNK_CHECK_GC(111);
+    Tip* t = py::init(tip_obj.make(), "t");  SNK_CHECK_GC(111);
     // L112: print(t.tag, t.k, Mid().tag, Root().tag)
-    str snk_u_13 = t->tag;  SNK_KEEP(snk_u_13);
-    str snk_u_14 = t->k;  SNK_KEEP(snk_u_14); SNK_DROP(t);
-    Mid* mid_1 = py::init(mid_obj.make());  SNK_KEEP(mid_1); SNK_CHECK_GC(112);
-    str snk_u_15 = mid_1->tag;  SNK_KEEP(snk_u_15); SNK_DROP(mid_1);
-    Root* root_1 = py::init(root_obj.make());  SNK_KEEP(root_1); SNK_CHECK_GC(112);
-    str snk_u_16 = root_1->tag;  SNK_DROP(root_1);
-    py::print(snk_u_13, snk_u_14, snk_u_15, snk_u_16);
-            SNK_DROP(snk_u_13, snk_u_14, snk_u_15); SNK_CHECK_GC(112);
+    str snk_u_13 = t->tag;
+    str snk_u_14 = t->k;
+    Mid* mid_1 = py::init(mid_obj.make());  SNK_CHECK(112); SNK_GC_WITH(snk_u_13, snk_u_14);
+    str snk_u_15 = mid_1->tag;
+    Root* root_1 = py::init(root_obj.make());
+            SNK_CHECK(112); SNK_GC_WITH(snk_u_13, snk_u_14, snk_u_15);
+    str snk_u_16 = root_1->tag;
+    py::print(snk_u_13, snk_u_14, snk_u_15, snk_u_16);  SNK_CHECK_GC(112);
     // L113: print(EqA().same, EqB().same)
-    EqA* eqa_1 = py::init(eqa_obj.make());  SNK_KEEP(eqa_1); SNK_CHECK_GC(113);
-    bool snk_u_17 = eqa_1->same;  SNK_DROP(eqa_1);
-    EqB* eqb_1 = py::init(eqb_obj.make());  SNK_KEEP(eqb_1); SNK_CHECK_GC(113);
-    bool snk_u_18 = eqb_1->same;  SNK_DROP(eqb_1);
+    EqA* eqa_1 = py::init(eqa_obj.make());  SNK_CHECK_GC(113);
+    bool snk_u_17 = eqa_1->same;
+    EqB* eqb_1 = py::init(eqb_obj.make());  SNK_CHECK_GC(113);
+    bool snk_u_18 = eqb_1->same;
     py::print(snk_u_17, snk_u_18);  SNK_GC();
 }
 

@@ -27,12 +27,12 @@ constexpr const char* snk_file_ = "json_scanstring.py";
 // L8: def at(s, n):
 void at(str s, Int n)
 {
-    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) print_arg1);
+    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (str) print_arg1);
 
     SNK_TRY {
         Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), py::box(n)});
-                SNK_KEEP(r); SNK_CHECK_GC(10);
-        py::print(n, r);  SNK_DROP(r); SNK_CHECK_GC(11);
+                SNK_CHECK(10); SNK_GC_WITH(r);
+        py::print(n, r);  SNK_CHECK_GC(11);
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L13: print(n, type(e).__name__, e)
         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
@@ -95,7 +95,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::json::snk_h_init();  SNK_CHECK(4);
     ::snk::json::decoder::snk_h_init();  SNK_CHECK(5);
 }
 

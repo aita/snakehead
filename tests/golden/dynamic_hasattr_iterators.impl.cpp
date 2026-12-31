@@ -244,7 +244,7 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (fn<Iterator<Any>*(Any)>) _genexpr_22_12, (Any) tmp_6,
                     (Iterator<Any>*) result_1, (Any) genexpr_22_12, (Any) shorter_value,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11);
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
 
     dynamic_hasattr_iterators::f("gen",
             py::dyn::from_iterator(py::make<dynamic_hasattr_iterators::gen>()));  SNK_CHECK_GC(17);
@@ -296,10 +296,10 @@ void snk_h_top()
     dynamic_hasattr_iterators::f("int", py::box(Int(1)));  SNK_CHECK_GC(29);
     // L30: f("keys", {1: 2}.keys())
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_11);
             SNK_DROP(_genexpr_22_12, genexpr_22_12, result_1, shorter_value, tmp_1, tmp_10, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(30);
-    Any tmp_12 = py::dyn::callmethod(site_keys_1, tmp_11, {});  SNK_DROP(tmp_11); SNK_CHECK(30);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(30);
+            SNK_GC_WITH(tmp_11);
+    Any tmp_12 = py::dyn::callmethod(site_keys_1, tmp_11, {});  SNK_CHECK(30);
     dynamic_hasattr_iterators::f("keys", tmp_12);  SNK_CHECK(30);
     dynamic_hasattr_iterators::f("tuple", py::box(std::tuple<Any>{py::box(Int(1))}));
             SNK_CHECK_GC(31);

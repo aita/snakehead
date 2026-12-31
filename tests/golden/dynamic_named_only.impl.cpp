@@ -63,11 +63,11 @@ SNK_SMALL void Tool::snk_h_set_size(Any v)
 // L28: def key(self, x):
 SNK_SMALL Any Tool::key(Any x)
 {
-    SNK_DEF("key", 28, Any);  SNK_ROOTS(this, x, (str) tmp_1);
+    SNK_DEF("key", 28, Any);  SNK_ROOTS(this, x);
 
     // L29: self.n = str(x)
-    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-    this->n = py::stored<Any>(this, py::box(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
+    this->n = py::stored<Any>(this, py::box(tmp_1));  SNK_GC();
     // L30: return -x
     Any tmp_2 = py::dyn::neg(x);  SNK_CHECK(30);
     return tmp_2;
@@ -119,9 +119,9 @@ SNK_SMALL void Tool::never(Any x)
 // L50: def nor_this(self, x):
 SNK_SMALL void Tool::nor_this(Any x)
 {
-    SNK_DEF("nor_this", 50, void);  SNK_ROOTS(this, x);
+    SNK_DEF("nor_this", 50, void);
 
-    this->n = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_GC();
+    this->n = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_GC_WITH(this, x);  SNK_ROOTS(this);
     nor_that(x);  SNK_CHECK(52);
 }
 
@@ -131,12 +131,12 @@ SNK_SMALL void Tool::nor_that(Any x)
     SNK_DEF("nor_that", 54, void);
 
     static constinit const py::dyn::Site site_nor_this_1{"nor_this"};
-            SNK_ROOTS(this, x, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, x, (Any) tmp_1);
     // L55: self.log = {x: self.nor_this}
     Any tmp_1 = py::dyn::getattr(site_nor_this_1, py::box(this));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(55);
+            SNK_DROP(tmp_1, x); SNK_CHECK(55); SNK_GC_WITH(tmp_2);
     this->log = py::stored<Any>(this, tmp_2);
 }
 
@@ -160,11 +160,11 @@ SNK_SMALL void unused(Any x)
 // L69: def handler(x):
 SNK_SMALL Any handler(Any x)
 {
-    SNK_DEF("handler", 69, Any);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("handler", 69, Any);  SNK_ROOTS(x);
 
     // L71: count = str(x)
-    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-    dynamic_named_only::count = py::stored_global<Any>(py::box(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
+    dynamic_named_only::count = py::stored_global<Any>(py::box(tmp_1));  SNK_GC();
     return x;
 }
 
@@ -185,9 +185,9 @@ void snk_h_top()
                     (::snk::_dyn_operator::methodcaller*) methodcaller_1, (Any) snk_u, (Any) held86,
                     (Any) held86_2, (Any) held86_3, (Any) held88, (Any) snk_u_1, (Any) tmp_2,
                     (Any) held88_2, (Any) held88_3, (Int) held89, (Any) held89_2, (Any) held89_4,
-                    (Sub*) sub_1, (str) run_hook_1, (str) run_hook_2, (Any) snk_u_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) held92, (Any) held92_2, (Any) held92_3,
-                    (Any) held92_4, (Any) part_object, (Any) tmp_6);
+                    (str) run_hook_1, (str) run_hook_2, (Any) snk_u_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) held92, (Any) held92_2, (Any) held92_3, (Any) held92_4,
+                    (Any) part_object);
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     static constinit const py::dyn::Site site_hook_1{"hook"};
     dynamic_named_only::count = py::stored_global<Any>(py::dyn::unbound());
@@ -245,8 +245,7 @@ void snk_h_top()
     Any held89_4 = dynamic_named_only::t->log;  SNK_KEEP(held89_4);
     py::print_in_turn(held89, held89_2, held89_3, held89_4);  SNK_CHECK_GC(89);
     // L90: print(Sub(1).run_hook(), t.run_hook())
-    Sub* sub_1 = py::init_rooted(sub_obj.make(), py::box(Int(1)));
-            SNK_KEEP(sub_1); SNK_CHECK_GC(90);
+    Sub* sub_1 = py::init_rooted(sub_obj.make(), py::box(Int(1)));  SNK_CHECK_GC(90);
     str run_hook_1 = sub_1->run_hook();  SNK_KEEP(run_hook_1); SNK_CHECK(90);
     str run_hook_2 = dynamic_named_only::t->run_hook();  SNK_KEEP(run_hook_2); SNK_CHECK(90);
     py::print(run_hook_1, run_hook_2);  SNK_CHECK_GC(90);
@@ -278,12 +277,11 @@ void snk_h_top()
     Any part_object = py::box(dynamic_named_only::t);  SNK_KEEP(part_object); SNK_GC();
     // L94: Tool(hook=h)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("hook"))});
-            SNK_KEEP(tmp_6);
             SNK_DROP(methodcaller_1, run_hook_1, run_hook_2, held84_2, held84_3, held84, held85_2);
             SNK_DROP(held85, held86_2, held86_3, held86, held88_2, held88_3, held88, held89_2);
             SNK_DROP(held89_4, held92_2, held92_3, held92_4, held92, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(sub_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tool_1); SNK_CHECK_GC(94);
-    bool tmp_7 = py::dyn::truth(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(94);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tool_1); SNK_CHECK(94); SNK_GC_WITH(tmp_6);
+    bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(94);
     if (tmp_7) {
         Any tmp_8 = py::dyn::getattr(site_hook_1, part_object);  SNK_CHECK(94);
         dynamic_named_only::h = py::stored_global<Any>(tmp_8);  SNK_CHECK(94);

@@ -123,7 +123,6 @@ bytes a2b_qp(bytes data, bool header)
             at += 1;
         }
     }
-            SNK_DROP(data);
     return bytes::of_view(out_);
 }
 
@@ -269,14 +268,13 @@ bytes b2a_qp(bytes data, bool quotetabs, bool istext, bool header)
         } else {
             if (at + 1 != n && data.unchecked(at + 1) != 10 && linelen + 1 >= MAXLINE_) {
                 binascii::_soft_break(out_, crlf);  SNK_CHECK(292);
-                linelen = 0;  SNK_KEEP(linelen);
+                linelen = 0;
             }
             linelen += 1;  SNK_KEEP(linelen);
             out_.append(header && c == 32 ? Int(95) : c);  SNK_CHECK(295);
             at += 1;
         }
     }
-            SNK_DROP(data);
     return bytes::of_view(out_);
 }
 

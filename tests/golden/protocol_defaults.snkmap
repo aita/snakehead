@@ -18,7 +18,7 @@ file protocol_defaults.impl.cpp protocol_defaults.py
 57 21 return x - 2 * y
 61 20 def go(self, x: int, y: int = 7) -> int:
 78 32 ac: A = C()
-90 33 xs: list[Pr] = [ac, A()]
-95 34 print(run(ac), run(A()), bound(ac), bound(A()), [x.go(3, 1) for x in xs], ac.go(1), A().go(1))
-f 79 114 1 <module>
-118 32 ac: A = C()
+88 33 xs: list[Pr] = [ac, A()]
+93 34 print(run(ac), run(A()), bound(ac), bound(A()), [x.go(3, 1) for x in xs], ac.go(1), A().go(1))
+f 79 111 1 <module>
+115 32 ac: A = C()

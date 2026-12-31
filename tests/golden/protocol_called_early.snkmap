@@ -28,12 +28,12 @@ f 57 63 14 twice
 66 17 def name(self) -> str:
 68 18 return "bag"
 72 26 def go(self) -> str:
-80 27 return both(Bag([1, 2]), Bag([3]))
-f 73 83 26 go
-86 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
-f 87 95 40 <lambda>
-98 44 def early() -> str:
-106 45 return both(Bag([]), Bag([7, 7]))
-f 99 109 44 early
-112 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
-f 113 132 1 <module>
+79 27 return both(Bag([1, 2]), Bag([3]))
+f 73 82 26 go
+85 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+f 86 94 40 <lambda>
+97 44 def early() -> str:
+104 45 return both(Bag([]), Bag([7, 7]))
+f 98 107 44 early
+110 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
+f 111 130 1 <module>

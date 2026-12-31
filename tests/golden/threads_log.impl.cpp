@@ -31,9 +31,9 @@ constexpr const char* snk_file_ = "threads_log.py";
 // L9: def __init__(self) -> None:
 SNK_SMALL void Lines::init_()
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 9, void);
 
-    py::store(this, this->lines, py::stored<list<str>>(this, list<str>()));  SNK_GC();
+    py::store(this, this->lines, py::stored<list<str>>(this, list<str>()));  SNK_GC_WITH(this);
 }
 
 // L12: def write(self, s: str, /) -> int:
@@ -55,8 +55,8 @@ void work(Int k, Int n)
             SNK_KEEP(mine); SNK_GC();
     // L19: for i in range(n):
     //          mine.info("step", i=i, xs=[k, i])
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -119,7 +119,7 @@ void apart(Int k, list<Int> out_)
                 "apart", k);  SNK_KEEP(made_25_35_); SNK_GC();
         if (made_25_35_ != none) {
             ::snk::_snakehead_log::_deliver(*made_25_35_, "threads_log", 20, "to the process",
-                    "threads_log.py", 25, "apart");  SNK_CHECK_GC(25);
+                    "threads_log.py", 25, "apart");  SNK_CHECK(25);
         }
                 SNK_DROP(made_25_35_);
     }
@@ -204,7 +204,6 @@ void main()
     SNK_DEF("main", 39, void);
     SNK_ROOTS((Lines*) lines, (list<::snk::_snakehead_log::Record*>) kept,
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
-            (fn<void(::snk::_snakehead_log::Record*)>) result_1,
             (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_2,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1,
             (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
@@ -223,7 +222,7 @@ void main()
             (::snk::threading::Event*) done, (Lines*) lines_1, (fn<void()>) _call1_1,
             (::snk::threading::Thread*) turning);
 
-    Lines* lines = py::init_rooted(py::make<Lines>());  SNK_KEEP(lines); SNK_CHECK_GC(40);
+    Lines* lines = py::init_rooted(py::make<Lines>());  SNK_KEEP(lines); SNK_CHECK(40);
     list<::snk::_snakehead_log::Record*> kept;  SNK_KEEP(kept);
     // L42: log.configure(sink=log.tee((0, log.Json(lines)), (0, kept.append)))
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
@@ -232,10 +231,9 @@ void main()
     std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_1 =
             std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, Json_1};  SNK_KEEP(tmp_1);
     fn<void(::snk::_snakehead_log::Record*)> result_1 = lambda_closure_1{}(kept);
-            SNK_KEEP(result_1); SNK_CHECK_GC(42);
+            SNK_CHECK(42); SNK_GC_WITH(result_1);
     std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>> tmp_2 =
-            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, result_1};
-            SNK_KEEP(tmp_2); SNK_DROP(result_1);
+            std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>{0, result_1};  SNK_KEEP(tmp_2);
     fn<void(::snk::_snakehead_log::Record*)> tee_1 =
             ::snk::_snakehead_log::tee(
             tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2});
@@ -365,7 +363,7 @@ void main()
     bool snk_u_5 = comp_10.contains(snk_u_4);  SNK_DROP(comp_10); SNK_GC();
     py::print(snk_u_3, snk_u_5);  SNK_GC();
 
-    Lines* text = py::init_rooted(py::make<Lines>());  SNK_KEEP(text); SNK_CHECK_GC(55);
+    Lines* text = py::init_rooted(py::make<Lines>());  SNK_KEEP(text); SNK_CHECK(55);
     // L56: log.configure(sink=log.Text(text, time=False))
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Lines*>>(
@@ -410,7 +408,7 @@ void main()
                         64, "main");  SNK_KEEP(made_64_37_); SNK_GC();
                 if (made_64_37_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_64_37_, "threads_log", 20,
-                            "the main thread's", "threads_log.py", 64, "main");  SNK_CHECK_GC(64);
+                            "the main thread's", "threads_log.py", 64, "main");  SNK_CHECK(64);
                 }
                         SNK_DROP(made_64_37_);
             }
@@ -424,9 +422,9 @@ void main()
             SNK_DROP(counts, messages_1, text); SNK_CHECK_GC(65);
 
     ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(done); SNK_GC();
+            SNK_KEEP(done);
     // L68: log.configure(sink=log.Text(Lines(), time=False))
-    Lines* lines_1 = py::init_rooted(py::make<Lines>());  SNK_KEEP(lines_1); SNK_CHECK_GC(68);
+    Lines* lines_1 = py::init_rooted(py::make<Lines>());  SNK_KEEP(lines_1); SNK_CHECK(68);
     fn<void(::snk::_snakehead_log::Record*)> Text_2 =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Lines*>>(
             lines_1), false, false);  SNK_DROP(lines_1); SNK_CHECK(68);
@@ -439,7 +437,7 @@ void main()
     ::snk::threading::Thread* turning =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "changes");
-            SNK_KEEP(turning); SNK_DROP(_call1_1); SNK_CHECK_GC(69);
+            SNK_KEEP(turning); SNK_DROP(_call1_1); SNK_CHECK(69);
     turning->start();  SNK_CHECK(70);
     threads_log::work(9, 300);  SNK_CHECK(71);
     done->set();  SNK_CHECK(72);
@@ -452,7 +450,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(5);
 }

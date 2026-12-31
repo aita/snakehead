@@ -65,10 +65,10 @@ str Only::read()
 // L42: def read(self) -> str:
 SNK_SMALL str Below::read()
 {
-    SNK_DEF("read", 42, str);  SNK_ROOTS(this, (str) read_1);
+    SNK_DEF("read", 42, str);  SNK_ROOTS(this);
 
     // L43: return super().read() + "."
-    str read_1 = Only::read();  SNK_KEEP(read_1); SNK_CHECK_GC(43);
+    str read_1 = Only::read();  SNK_CHECK(43); SNK_GC_WITH(read_1);
     return read_1 + ".";
 }
 
@@ -126,7 +126,7 @@ void main()
     File* f = py::init(py::make<File>());  SNK_KEEP(f);
     // L76: print(read(f), number(f), f.shown(), read(Only("o")), read(Below("b")), word(Data("q")),
     //         read(Data("r")), Data("s"))
-    str print_arg0 = protocol_among_bases::read<File*>(f);  SNK_KEEP(print_arg0); SNK_CHECK_GC(76);
+    str print_arg0 = protocol_among_bases::read<File*>(f);  SNK_KEEP(print_arg0); SNK_CHECK(76);
     Int print_arg1 = protocol_among_bases::number<File*>(f);  SNK_KEEP(print_arg1); SNK_CHECK(76);
     str print_arg2 = f->shown();  SNK_KEEP(print_arg2); SNK_CHECK(76);
     str print_arg3 = protocol_among_bases::read<Only*>(py::init(only_obj.make(), "o"));
@@ -161,7 +161,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_among_bases::main();  SNK_CHECK_GC(81);
+    protocol_among_bases::main();  SNK_CHECK(81);
 }
 
 // The module's initialisation (protocol_among_bases.py's top): it runs once, at the first import of

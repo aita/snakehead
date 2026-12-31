@@ -28,7 +28,7 @@ constexpr const char* snk_file_ = "bytes_codec_handlers.py";
 // L7: def decoded(b: bytes, enc: str, errors: str) -> None:
 void decoded(bytes b, str enc, str errors)
 {
-    SNK_DEF("decoded", 7, void);  SNK_ROOTS(b, enc, errors, (str) tmp_1, (Int) tmp_2, (Int) tmp_3);
+    SNK_DEF("decoded", 7, void);  SNK_ROOTS(b, enc, errors, (str) tmp_1, (Int) tmp_2);
 
     SNK_TRY {
         // L9: print("decode", enc, errors, repr(b.decode(enc, errors)))
@@ -37,7 +37,7 @@ void decoded(bytes b, str enc, str errors)
     } SNK_EXCEPT(UnicodeDecodeError, e) {
         // L11: print("decode", enc, errors, e.start, e.end)
         Int tmp_2 = py::unicode_error_start(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        Int tmp_3 = py::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+        Int tmp_3 = py::unicode_error_end(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_3);
         py::print("decode", enc, errors, tmp_2, tmp_3);  SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
@@ -45,8 +45,7 @@ void decoded(bytes b, str enc, str errors)
 // L14: def encoded(s: str, enc: str, errors: str) -> None:
 void encoded(str s, str enc, str errors)
 {
-    SNK_DEF("encoded", 14, void);
-    SNK_ROOTS(s, enc, errors, (bytes) tmp_1, (Int) tmp_2, (Int) tmp_3);
+    SNK_DEF("encoded", 14, void);  SNK_ROOTS(enc, errors, (bytes) tmp_1, (Int) tmp_2);
 
     SNK_TRY {
         // L16: print("encode", enc, errors, repr(s.encode(enc, errors)))
@@ -55,7 +54,7 @@ void encoded(str s, str enc, str errors)
     } SNK_EXCEPT(UnicodeEncodeError, e) {
         // L18: print("encode", enc, errors, e.start, e.end)
         Int tmp_2 = py::unicode_error_start(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        Int tmp_3 = py::unicode_error_end(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+        Int tmp_3 = py::unicode_error_end(e);  SNK_CHECK(18); SNK_GC_WITH(tmp_3);
         py::print("encode", enc, errors, tmp_2, tmp_3);  SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
@@ -64,21 +63,20 @@ void encoded(str s, str enc, str errors)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((list<bytes>) broken, (str) enc, (str) errors, (bytes) b,
-            (py::shadow::ErasedWide) held, (str) enc_item_1, (py::shadow::ErasedWide) held_2,
-            (str) errors_item_1, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (str) tmp_5,
-            (str) tmp_6, (str) tmp_7, (py::shadow::ErasedWide) held_3, (str) s,
-            (py::shadow::ErasedWide) held_4, (str) enc_item_2, (py::shadow::ErasedWide) held_5,
-            (str) errors_item_2, (str) bogus, (str) tmp_8, (bytes) tmp_9, (bytes) tmp_10,
-            (bytes) tmp_11, (str) tmp_12, (str) tmp_13, (str) tmp_14, (str) tmp_15, (str) tmp_16,
-            (py::shadow::ErasedWide) held_6, (str) errors_item_3);
 
     list<bytes> broken{py::bytes_literal<"a\377b">(), py::bytes_literal<"\342\202">(),
             py::bytes_literal<"\342(\241">(), py::bytes_literal<"\355\240\200">(),
             py::bytes_literal<"\377\377">(), py::bytes_literal<"a\355\262\200b\355\260">()};
-            SNK_KEEP(broken); SNK_GC();
-    str enc;  SNK_KEEP(enc);
-    str errors;  SNK_KEEP(errors);
+    str enc;
+    str errors;
+            SNK_ROOTS(broken, enc, errors, (bytes) b, (py::shadow::ErasedWide) held,
+                    (str) enc_item_1, (py::shadow::ErasedWide) held_2, (str) errors_item_1,
+                    (str) tmp_2, (str) tmp_6, (str) tmp_7, (py::shadow::ErasedWide) held_3, (str) s,
+                    (py::shadow::ErasedWide) held_4, (str) enc_item_2,
+                    (py::shadow::ErasedWide) held_5, (str) errors_item_2, (str) bogus, (str) tmp_8,
+                    (bytes) tmp_9, (bytes) tmp_10, (bytes) tmp_11, (str) tmp_12, (str) tmp_13,
+                    (str) tmp_14, (str) tmp_15, (str) tmp_16, (py::shadow::ErasedWide) held_6,
+                    (str) errors_item_3);
     for (bytes b : broken) {  SNK_KEEP(b); SNK_GC_POLL(23);
         {
             auto&& held = list<str>{"utf-8", "ascii"};  SNK_KEEP(held);
@@ -102,14 +100,13 @@ void main()
     //              for errors in ["ignore", "replace", "backslashreplace", "surrogateescape",
     //         "surrogatepass", "strict"]:
     //                  encoded(s, enc, errors)
-    str tmp_1 = py::chr(55296);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-    str tmp_2 = py::format("a", tmp_1, "b");  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_GC();
-    str tmp_3 = py::chr(56448);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
-    str tmp_4 = py::chr(56575);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    str tmp_5 = py::chr(56385);  SNK_KEEP(tmp_5); SNK_CHECK_GC(27);
-    str tmp_6 = py::format(tmp_3, "x", tmp_4, tmp_5);
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_GC();
-    str tmp_7 = py::chr(56553);  SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
+    str tmp_1 = py::chr(55296);  SNK_CHECK(27);
+    str tmp_2 = py::format("a", tmp_1, "b");  SNK_KEEP(tmp_2); SNK_GC();
+    str tmp_3 = py::chr(56448);  SNK_CHECK(27);
+    str tmp_4 = py::chr(56575);  SNK_CHECK(27);
+    str tmp_5 = py::chr(56385);  SNK_CHECK(27);
+    str tmp_6 = py::format(tmp_3, "x", tmp_4, tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
+    str tmp_7 = py::chr(56553);  SNK_KEEP(tmp_7); SNK_CHECK(27);
     {
         auto&& held_3 = list<str>{"café", tmp_2, "caf€", tmp_6,
                 "long enough to be ascii " + tmp_7};  SNK_KEEP(held_3); SNK_GC();

@@ -70,7 +70,7 @@ template <class T> T prod(Iterator<T>* iterable, T start = 1)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         start = start * x;  SNK_KEEP(start);
     }
-            SNK_KEEP(x); SNK_CHECK(607);
+            SNK_CHECK(607);
     return start;
 }
 

@@ -88,10 +88,10 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
-    static constinit const py::dyn::Site site_g_1{"g"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_g_1{"g"};
     // L31: b.g(1)
     Any tmp_1 = py::dyn::callmethod(site_g_1, dynamic_method_qualnames::b, {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+            SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -99,42 +99,42 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 31, Any);
 
-    static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS((Any) outer_1);
+    static constinit const py::dyn::Site site_m_1{"m"};
     // L31: outer().m()
-    Any outer_1 = dynamic_method_qualnames::outer();  SNK_KEEP(outer_1); SNK_CHECK_GC(31);
+    Any outer_1 = dynamic_method_qualnames::outer();  SNK_CHECK(31); SNK_GC_WITH(outer_1);
     Any tmp_1 = py::dyn::callmethod(site_m_1, outer_1, {});  SNK_CHECK(31);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 31, Any);
 
     // L31: b()
-    Any tmp_1 = py::dyn::call(dynamic_method_qualnames::b, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::call(dynamic_method_qualnames::b, {});  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((py::stack<A>) a_obj, (Any) mk_1, (Any) tmp_1);
+    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((py::stack<A>) a_obj, (Any) mk_1);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     static constinit const py::dyn::Site site_q_1{"q"};
     // L31: A().mk().q(4)
     Any mk_1 = a_obj.make()->mk();  SNK_KEEP(mk_1); SNK_CHECK_GC(31);
     Any tmp_1 = py::dyn::callmethod(site_q_1, mk_1, {py::box(Int(4))});
-            SNK_KEEP(tmp_1); SNK_DROP(mk_1); SNK_CHECK_GC(31);
+            SNK_DROP(mk_1); SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 31, Any);
 
     // L31: b.g(z=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "g/z",
-            {dynamic_method_qualnames::b, py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+            {dynamic_method_qualnames::b, py::box(Int(1))});  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -172,8 +172,7 @@ void snk_h_top()
                     (Any) held30_2, (Any) mk_1, (Any) tmp_12, (Any) held30_3, (Any) tmp_13,
                     (Any) held30_4, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (py::shadow::ErasedWide) held, (Any) _dyn_bad_31_0_item_1,
-                    (Any) tmp_20, (str) tmp_21, (str) snk_u, (Any) tmp_22, (str) tmp_23,
-                    (str) snk_u_1, (Any) tmp_24, (str) tmp_25, (str) snk_u_2);
+                    (Any) tmp_20, (str) snk_u, (Any) tmp_22, (str) snk_u_1, (Any) tmp_24);
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     static constinit const py::dyn::Site site_q_1{"q"};
     static constinit const py::dyn::Site site_qualname_11{"__qualname__"};
@@ -295,20 +294,17 @@ void snk_h_top()
     // L34: print(repr(B.g)[:26], repr(b.g)[:36], repr(A.In.k)[:20])
     Any tmp_20 = py::dyn::getattr(site_g_5, dynamic_method_qualnames::B);
             SNK_KEEP(tmp_20); SNK_CHECK(34);
-    str tmp_21 = py::dyn::as_str(py::dyn::repr_text(tmp_20));
-            SNK_KEEP(tmp_21); SNK_DROP(tmp_20); SNK_CHECK(34);
-    str snk_u = tmp_21.slice(0, 26);  SNK_KEEP(snk_u); SNK_DROP(tmp_21); SNK_GC();
+    str tmp_21 = py::dyn::as_str(py::dyn::repr_text(tmp_20));  SNK_DROP(tmp_20); SNK_CHECK(34);
+    str snk_u = tmp_21.slice(0, 26);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_22 = py::dyn::getattr(site_g_6, dynamic_method_qualnames::b);
             SNK_KEEP(tmp_22); SNK_CHECK(34);
-    str tmp_23 = py::dyn::as_str(py::dyn::repr_text(tmp_22));
-            SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK(34);
-    str snk_u_1 = tmp_23.slice(0, 36);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_23); SNK_GC();
+    str tmp_23 = py::dyn::as_str(py::dyn::repr_text(tmp_22));  SNK_DROP(tmp_22); SNK_CHECK(34);
+    str snk_u_1 = tmp_23.slice(0, 36);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_24 = py::dyn::getattr(site_k_3, py::box(&snk_u_AZpIn::descriptor));
             SNK_KEEP(tmp_24); SNK_CHECK_GC(34);
-    str tmp_25 = py::dyn::as_str(py::dyn::repr_text(tmp_24));
-            SNK_KEEP(tmp_25); SNK_DROP(tmp_24); SNK_CHECK(34);
-    str snk_u_2 = tmp_25.slice(0, 20);  SNK_KEEP(snk_u_2); SNK_DROP(tmp_25); SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(34);
+    str tmp_25 = py::dyn::as_str(py::dyn::repr_text(tmp_24));  SNK_DROP(tmp_24); SNK_CHECK(34);
+    str snk_u_2 = tmp_25.slice(0, 20);  SNK_GC_WITH(snk_u_2);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(34);
 }
 
 // The module's initialisation (dynamic_method_qualnames.py's top): it runs once, at the first

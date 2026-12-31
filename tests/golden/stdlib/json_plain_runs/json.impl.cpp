@@ -145,7 +145,7 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
             indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys &&
             py::len(kw) == 0) {
         iterable = py::dyn::callmethod(site_iterencode_1, json::_default_encoder, {obj});
-                SNK_KEEP(iterable); SNK_CHECK(178);
+                SNK_CHECK(178);
     } else {
         if (cls.is_none()) {
             cls = py::box(&json::encoder::JSONEncoder::descriptor);  SNK_KEEP(cls);
@@ -164,8 +164,7 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
                 SNK_KEEP(tmp_2); SNK_CHECK(182);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_1, tmp_2});
                 SNK_DROP(tmp_1, tmp_2); SNK_CHECK(182);
-        iterable = py::dyn::callmethod(site_iterencode_2, tmp_3, {obj});
-                SNK_KEEP(iterable); SNK_CHECK(182);
+        iterable = py::dyn::callmethod(site_iterencode_2, tmp_3, {obj});  SNK_CHECK(182);
     }
             SNK_DROP(cls, default_, indent, kw, obj, separators);
     Any _dyn_chunk_188_4;  SNK_KEEP(_dyn_chunk_188_4);
@@ -177,7 +176,7 @@ void dump(Any obj, Any fp, bool skipkeys, bool ensure_ascii, bool check_circular
         chunk = _dyn_chunk_188_4;  SNK_KEEP(chunk);
         py::dyn::callmethod(site_write_1, fp, {chunk});  SNK_CHECK(189);
     }
-            SNK_KEEP(_dyn_chunk_188_4); SNK_CHECK(188);
+            SNK_CHECK(188);
 }
 
 // L192: def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular:
@@ -239,7 +238,7 @@ str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool a
         Any tmp_1 = py::dyn::is_exactly_plainly<json::encoder::JSONEncoder>(json::_default_encoder)
                 ? py::box(py::dyn::as_a<json::encoder::JSONEncoder>(json::_default_encoder)->encode(
                 obj)) : py::dyn::callmethod(site_encode_1, json::_default_encoder, {obj});
-                SNK_KEEP(obj); SNK_CHECK(242);
+                SNK_CHECK(242);
         str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(242);
         return tmp_2;
     }
@@ -264,7 +263,7 @@ str dumps(Any obj, bool skipkeys, bool ensure_ascii, bool check_circular, bool a
             SNK_CHECK(245);
     Any tmp_6 = py::dyn::is_exactly_plainly<json::encoder::JSONEncoder>(tmp_5)
             ? py::box(py::dyn::as_a<json::encoder::JSONEncoder>(tmp_5)->encode(obj))
-            : py::dyn::callmethod(site_encode_2, tmp_5, {obj});  SNK_KEEP(obj); SNK_CHECK(245);
+            : py::dyn::callmethod(site_encode_2, tmp_5, {obj});  SNK_CHECK(245);
     str text = py::dyn::to_str(tmp_6);  SNK_CHECK(245);
     return text;
 }
@@ -375,9 +374,9 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
     static constinit const py::dyn::Site site_decode_2{"decode"};
-            SNK_ROOTS_IN(py::ctx(), s, cls, object_hook, parse_float, parse_int, parse_constant,
-                    object_pairs_hook, kw, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     if (s.startswith("﻿")) {
+                SNK_ROOTS_IN(py::ctx(), s, cls, object_hook, parse_float, parse_int, parse_constant,
+                        object_pairs_hook, kw);
         // L315: raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
         //                             s, 0)
         json::decoder::JSONDecodeError* jsondecodeerror_1 =
@@ -385,6 +384,8 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
                 "Unexpected UTF-8 BOM (decode using utf-8-sig)", s, 0);  SNK_CHECK(315);
         SNK_RAISE(jsondecodeerror_1, 315);
     }
+            SNK_ROOTS_IN(py::ctx(), s, cls, object_hook, parse_float, parse_int, parse_constant,
+                    object_pairs_hook, kw, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() &&
             parse_constant.is_none() && object_pairs_hook.is_none() && py::len(kw) == 0) {
@@ -392,7 +393,7 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
         Any tmp_1 = py::dyn::is_exactly_plainly<json::decoder::JSONDecoder>(json::_default_decoder)
                 ? py::dyn::as_a<json::decoder::JSONDecoder>(json::_default_decoder)->decode(s)
                 : py::dyn::callmethod(site_decode_1, json::_default_decoder, {py::box(s)});
-                SNK_KEEP(s); SNK_CHECK(321);
+                SNK_CHECK(321);
         return tmp_1;
     }
     if (cls.is_none()) {
@@ -423,7 +424,7 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
             SNK_DROP(parse_int, tmp_2, tmp_3); SNK_CHECK(334);
     Any tmp_5 = py::dyn::is_exactly_plainly<json::decoder::JSONDecoder>(tmp_4)
             ? py::dyn::as_a<json::decoder::JSONDecoder>(tmp_4)->decode(s)
-            : py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_KEEP(s); SNK_CHECK(334);
+            : py::dyn::callmethod(site_decode_2, tmp_4, {py::box(s)});  SNK_CHECK(334);
     return tmp_5;
 }
 
@@ -431,8 +432,6 @@ Any loads(str s, Any cls, Any object_hook, Any parse_float, Any parse_int, Any p
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), (json::encoder::JSONEncoder*) jsonencoder_1,
-            (json::decoder::JSONDecoder*) jsondecoder_1);
 
     json::decoder::snk_h_init();  SNK_CHECK(112);
     json::encoder::snk_h_init();
@@ -451,13 +450,12 @@ void snk_h_top()
     // L123: _default_encoder = JSONEncoder()
     json::encoder::JSONEncoder* jsonencoder_1 =
             py::init_rooted(py::make<json::encoder::JSONEncoder>(), false, true, true, true, false,
-            Any(), Any(), Any());  SNK_KEEP(jsonencoder_1); SNK_CHECK(123);
+            Any(), Any(), Any());  SNK_CHECK(123);
     json::_default_encoder = py::stored_global<Any>(py::box(jsonencoder_1));
-            SNK_DROP(jsonencoder_1);
     // L124: _default_decoder = JSONDecoder()
     json::decoder::JSONDecoder* jsondecoder_1 =
             py::init_rooted(py::make<json::decoder::JSONDecoder>(), Any(), Any(), Any(), Any(),
-            true, Any());  SNK_KEEP(jsondecoder_1); SNK_CHECK(124);
+            true, Any());  SNK_CHECK(124);
     json::_default_decoder = py::stored_global<Any>(py::box(jsondecoder_1));
 }
 

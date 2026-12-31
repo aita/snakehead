@@ -70,7 +70,7 @@ str find(dict<Int, User*> us, Int u)
     SNK_DEF("find", 35, str);
 
     // L36: return us[u].name if u in us else Name("?")
-    str value_1;  SNK_ROOTS(us, u, value_1);
+    str value_1;  SNK_ROOTS(us, u, (str) value_1);
     if (us.contains(u)) {
         User* item_1 = nullptr;
         SNK_REQUIRE(us.item(u, item_1), 36);
@@ -86,10 +86,10 @@ str find(dict<Int, User*> us, Int u)
 // L39: def apply(f: Callable[[UserId], UserId], u: UserId) -> UserId:
 SNK_SMALL Int apply(fn<Int(Int)> f, Int u)
 {
-    SNK_DEF("apply", 39, Int);  SNK_ROOTS(f, (Int) result_1);
+    SNK_DEF("apply", 39, Int);  SNK_ROOTS(f);
 
     // L40: return f(u)
-    Int result_1 = f(u);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(40);
+    Int result_1 = f(u);  SNK_DROP(f); SNK_CHECK(40); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -101,12 +101,10 @@ void main()
     Int a = 4;
             SNK_ROOTS(a, (Int) b, (Int) print_arg0, (Int) print_arg1, (Int) print_arg2,
                     (const py::Descriptor*) print_arg6, (str) print_arg7, (str) print_arg8,
-                    (str) print_arg9, (str) print_text6, (dict<Int, User*>) us, (str) find_1,
-                    (str) find_2, (User*) item_1, (list<Int>) ids, (Int) first_1, (Int) tmp_1,
-                    (str) label_1, (str) label_2, (str) taken54_60, (str) snk_u_2, (str) taken54_79,
-                    (str) snk_u_3, (bytes) taken54_96, (bytes) tmp_2, (bytes) snk_u_4,
-                    (Int) apply_1, (list<Int>) comp, (Int) big);
-    Int b = new_types::next_id(a);  SNK_KEEP(b); SNK_CHECK_GC(45);
+                    (str) print_arg9, (dict<Int, User*>) us, (str) find_1, (str) find_2,
+                    (User*) item_1, (list<Int>) ids, (Int) first_1, (Int) tmp_1, (str) label_1,
+                    (str) label_2, (str) taken54_60, (Int) big);
+    Int b = new_types::next_id(a);  SNK_KEEP(b); SNK_CHECK(45);
     // L46: print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
     Int print_arg0 = a;  SNK_KEEP(print_arg0);
     Int print_arg1 = b;  SNK_KEEP(print_arg1);
@@ -120,10 +118,9 @@ void main()
     str print_arg9 = py::format(py::format_int(b, "03d"));  SNK_KEEP(print_arg9); SNK_GC();
     py::print_with(" ", " ", print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
             print_arg5);  SNK_CHECK_GC(46);
-    str print_text6 = py::type_repr(print_arg6);
-            SNK_KEEP(print_text6); SNK_DROP(print_arg6); SNK_GC();
+    str print_text6 = py::type_repr(print_arg6);  SNK_DROP(print_arg6); SNK_GC_WITH(print_text6);
     py::print(print_text6, print_arg7, print_arg8, print_arg9);
-            SNK_DROP(print_arg7, print_arg8, print_arg9, print_text6); SNK_CHECK_GC(46);
+            SNK_DROP(print_arg7, print_arg8, print_arg9); SNK_CHECK_GC(46);
     if (a == 4) {
         py::print(a);  SNK_GC();
     }
@@ -153,23 +150,23 @@ void main()
     str label_2 = new_types::label(Optional<Int>{py::some, 3});  SNK_KEEP(label_2); SNK_CHECK(54);
     double far_1 = new_types::far_(1.5);  SNK_CHECK(54);
     str taken54_60 = "x";  SNK_KEEP(taken54_60);
-    str snk_u_2 = taken54_60.upper();  SNK_KEEP(snk_u_2); SNK_DROP(taken54_60); SNK_GC();
-    str taken54_79 = "x";  SNK_KEEP(taken54_79);
-    str snk_u_3 = taken54_79 + "y";  SNK_KEEP(snk_u_3); SNK_DROP(taken54_79); SNK_GC();
-    bytes taken54_96 = py::bytes_literal<"k">();  SNK_KEEP(taken54_96); SNK_GC();
-    bytes tmp_2 = taken54_96;  SNK_KEEP(tmp_2); SNK_DROP(taken54_96);
-    bytes snk_u_4 = tmp_2 + py::bytes_literal<"z">();  SNK_KEEP(snk_u_4); SNK_DROP(tmp_2); SNK_GC();
+    str snk_u_2 = taken54_60.upper();  SNK_DROP(taken54_60); SNK_GC_WITH(snk_u_2);
+    str taken54_79 = "x";
+    str snk_u_3 = taken54_79 + "y";  SNK_GC_WITH(snk_u_2, snk_u_3);
+    bytes taken54_96 = py::bytes_literal<"k">();
+    bytes tmp_2 = taken54_96;
+    bytes snk_u_4 = tmp_2 + py::bytes_literal<"z">();  SNK_GC_WITH(snk_u_2, snk_u_3, snk_u_4);
     py::print(label_1, label_2, far_1, snk_u_2, snk_u_3, snk_u_4);
-            SNK_DROP(label_1, label_2, snk_u_2, snk_u_3, snk_u_4); SNK_CHECK_GC(54);
+            SNK_DROP(label_1, label_2); SNK_CHECK_GC(54);
     // L55: print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in
     //         range(3)], int(a) * 2)
-    Int apply_1 = new_types::apply(new_types::next_id, a);  SNK_KEEP(apply_1); SNK_CHECK(55);
+    Int apply_1 = new_types::apply(new_types::next_id, a);  SNK_CHECK(55);
     bool snk_u_5 = py::hash_int(a) == py::hash_int(4);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
+    list<Int> comp;
+    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(apply_1, comp);
         comp.append(i);
     }
-    py::print(apply_1, true, snk_u_5, comp, a * 2);  SNK_DROP(comp); SNK_CHECK_GC(55);
+    py::print(apply_1, true, snk_u_5, comp, a * 2);  SNK_CHECK_GC(55);
     // L56: big = UserId(10**20)
     Int taken56_10 =
             (
@@ -188,7 +185,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    new_types::main();  SNK_CHECK_GC(62);
+    new_types::main();  SNK_CHECK(62);
 }
 
 // The module's initialisation (new_types.py's top): it runs once, at the first import of the module

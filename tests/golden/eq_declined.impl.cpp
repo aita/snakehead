@@ -282,7 +282,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_declined::main();  SNK_CHECK_GC(95);
+    eq_declined::main();  SNK_CHECK(95);
 }
 
 // The module's initialisation (eq_declined.py's top): it runs once, at the first import of the

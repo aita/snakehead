@@ -32,15 +32,15 @@ void never()
 {
     SNK_DEF("never", 12, void);
 
-    Any a = py::dyn::unbound();  SNK_ROOTS(a, (str) tmp_2);
+    Any a = py::dyn::unbound();
     SNK_TRY {
         // L15: print(a)
         Any tmp_1 = py::dyn::bound(a, "a");  SNK_CHECK(15);
         py::print(tmp_1);  SNK_CHECK_GC(15);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L17: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(17); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 
@@ -106,13 +106,13 @@ void sometimes(bool c)
     Any n = py::dyn::unbound();
     Any s = py::dyn::unbound();
     Any l = py::dyn::unbound();
-            SNK_ROOTS(n, s, l, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
-                    (Any) read, (str) tmp_8);
     if (c) {
-        n = py::box(Int(1));  SNK_KEEP(n); SNK_GC();
-        s = py::box(str("a"));  SNK_KEEP(s); SNK_GC();
-        l = py::box(list<Any>{n});  SNK_KEEP(l); SNK_GC();
+        n = py::box(Int(1));  SNK_GC_WITH(n, s, l);
+        s = py::box(str("a"));  SNK_GC_WITH(n, s, l);
+        l = py::box(list<Any>{n});  SNK_GC_WITH(n, s, l);
     }
+            SNK_ROOTS(n, s, l, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
+                    (Any) read);
     // L28: for read in [lambda: n, lambda: s, lambda: l]:
     //          try:
     //              print(read())
@@ -156,8 +156,8 @@ void sometimes(bool c)
         py::print(tmp_5, tmp_6, tmp_7);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L36: print(e)
-        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(36);
-        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(36);
+        str tmp_8 = py::exception_str(e);  SNK_CHECK(36); SNK_GC_WITH(tmp_8);
+        py::print(tmp_8);  SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 

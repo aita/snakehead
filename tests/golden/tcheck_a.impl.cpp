@@ -26,20 +26,20 @@ constexpr const char* snk_file_ = "tcheck_a.py";
 // L13: def describe(s: Shape) -> str:
 SNK_SMALL str describe(::snk::tcheck_shapes::Shape* s)
 {
-    SNK_DEF("describe", 13, str);  SNK_ROOTS(s, (str) label_1);
+    SNK_DEF("describe", 13, str);  SNK_ROOTS(s);
 
     // L14: return "a " + s.label()
-    str label_1 = s->label();  SNK_KEEP(label_1); SNK_DROP(s); SNK_CHECK_GC(14);
+    str label_1 = s->label();  SNK_CHECK(14);
     return "a " + label_1;
 }
 
 // L17: def named(x: B) -> str:
 SNK_SMALL str named(::snk::tcheck_b::B* x)
 {
-    SNK_DEF("named", 17, str);  SNK_ROOTS(x, (str) text_1);
+    SNK_DEF("named", 17, str);  SNK_ROOTS(x);
 
     // L18: return "named " + x.text()
-    str text_1 = x->text();  SNK_KEEP(text_1); SNK_DROP(x); SNK_CHECK_GC(18);
+    str text_1 = x->text();  SNK_CHECK(18);
     return "named " + text_1;
 }
 

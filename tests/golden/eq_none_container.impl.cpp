@@ -67,8 +67,7 @@ void main()
     SNK_DEF("main", 23, void);
     SNK_ROOTS((py::stack<H>) h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2,
             (py::stack<H>) h_obj_3, (py::stack<H>) h_obj_4, (py::stack<H>) h_obj_5, (K*) k,
-            (list<K*>) xs, (Int) tmp_2, (Int) tmp_3, (list<K*>) ys, (list<K*>) ks, (list<K*>) zs,
-            (K*) item_1);
+            (list<K*>) xs, (Int) tmp_2, (list<K*>) ys, (list<K*>) ks, (list<K*>) zs, (K*) item_1);
 
     py::stack<H> h_obj;  SNK_KEEP(h_obj);
     py::stack<H> h_obj_1;  SNK_KEEP(h_obj_1);
@@ -81,7 +80,7 @@ void main()
     // L26: print(None in xs, xs.count(None), xs.index(None))
     bool tmp_1 = py::py_contains(xs, nullptr);  SNK_CHECK_GC(26);
     Int tmp_2 = py::py_count(xs, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
-    Int tmp_3 = py::py_index(xs, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(xs); SNK_CHECK_GC(26);
+    Int tmp_3 = py::py_index(xs, nullptr);  SNK_DROP(xs); SNK_CHECK(26); SNK_GC_WITH(tmp_3);
     py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(26);
     list<K*> ys{nullptr};  SNK_KEEP(ys);
     list<K*> ks{k};  SNK_KEEP(ks);
@@ -112,7 +111,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_none_container::main();  SNK_CHECK_GC(36);
+    eq_none_container::main();  SNK_CHECK(36);
 }
 
 // The module's initialisation (eq_none_container.py's top): it runs once, at the first import of

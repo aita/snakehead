@@ -131,21 +131,21 @@ bool evens::next(Int& out)
 // L10: def power(base, exp=2, *, scale=1):
 SNK_SMALL Any power(Any base, Any exp, Any scale)
 {
-    SNK_DEF("power", 10, Any);  SNK_ROOTS(base, exp, scale, (Any) tmp_1);
+    SNK_DEF("power", 10, Any);  SNK_ROOTS(base, exp, scale);
 
     // L11: return scale * base**exp
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), base, exp);
-            SNK_KEEP(tmp_1); SNK_DROP(base, exp); SNK_CHECK_GC(11);
+            SNK_DROP(base, exp); SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::mul(scale, tmp_1);  SNK_CHECK(11);
     return tmp_2;
 }
 
 Any both_closure_0::operator()(Any x)
 {
-    SNK_DEF("both", 15, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("both", 15, Any);
 
     // L16: return f(g(x))
-    Any tmp_1 = py::dyn::call(g, {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::call(g, {x});  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::call(f, {tmp_1});  SNK_CHECK(16);
     return tmp_2;
 }
@@ -155,7 +155,7 @@ Any compose(Any f, Any g)
 {
     SNK_DEF("compose", 14, Any);
 
-    fn<Any(Any)> both = both_closure_0{f, g};  SNK_ROOTS(f, g, both, (Any) tmp_1);
+    fn<Any(Any)> both = both_closure_0{f, g};  SNK_ROOTS(f, g, both);
     // L18: return both
 
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(both),
@@ -163,7 +163,7 @@ Any compose(Any f, Any g)
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"compose.<locals>.both", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_DROP(both, f, g); SNK_CHECK_GC(18);
+            });  SNK_DROP(both, f, g); SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -183,76 +183,76 @@ list<Any> apply_all(list<Any> fs, Any v)
 
 Any lambda_closure_1::operator()(Any v, Any by)
 {
-    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 45, Any);
 
     // L45: v + by
-    Any tmp_1 = py::dyn::add(v, by);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    Any tmp_1 = py::dyn::add(v, by);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: -v
-    Any tmp_1 = py::dyn::neg(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+    Any tmp_1 = py::dyn::neg(v);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 48, Any);
 
     // L48: -v
-    Any tmp_1 = py::dyn::neg(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+    Any tmp_1 = py::dyn::neg(v);  SNK_CHECK(48); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p()
-    Any tmp_1 = py::dyn::call(p, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+    Any tmp_1 = py::dyn::call(p, {});  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p(1, 2, 3)
     Any tmp_1 = py::dyn::call(p, {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+            SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p(1, sides=2)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/sides", {p, py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+            SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: p(2, base=1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/base", {p, py::box(Int(2)), py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+            SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 52, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 52, Any);
 
     // L52: inc()
-    Any tmp_1 = py::dyn::call(inc, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+    Any tmp_1 = py::dyn::call(inc, {});  SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -396,29 +396,29 @@ void values()
 
 Any lambda_closure_9::operator()(Any w)
 {
-    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS(w, (Any) tmp_1);
+    SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS(w);
 
     // L61: w[-1]
     Any tmp_1 = py::dyn::getitem(w, py::box(Int(-1)));
-            SNK_KEEP(tmp_1); SNK_DROP(w); SNK_CHECK_GC(61);
+            SNK_DROP(w); SNK_CHECK(61); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_10::operator()(Any w)
 {
-    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS(w, (Int) tmp_1);
+    SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS(w);
 
     // L62: (len(w), w)
-    Int tmp_1 = py::dyn::len(w);  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
+    Int tmp_1 = py::dyn::len(w);  SNK_CHECK(62); SNK_GC_WITH(tmp_1);
     return py::box(std::pair<Any, Any>{py::box(tmp_1), w});
 }
 
 Any lambda_closure_11::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 66, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 66, Any);
 
     // L66: -v
-    Any tmp_1 = py::dyn::neg(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
+    Any tmp_1 = py::dyn::neg(v);  SNK_CHECK(66); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -429,12 +429,12 @@ void keys()
 
     Any words = py::dyn::unbound();
     Any nums = py::dyn::unbound();
+    words =
+            py::box(list<Any>{py::box(str("pear")), py::box(str("fig")), py::box(str("banana")),
+            py::box(str("kiwi"))});  SNK_GC_WITH(words, nums);
             SNK_ROOTS(words, nums, (Any) tmp_1, (Any) held61, (Any) tmp_2, (Any) held61_2,
                     (Any) tmp_3, (Any) held62, (Any) tmp_4, (Any) held62_2, (Any) tmp_5,
                     (Any) tmp_6);
-    words =
-            py::box(list<Any>{py::box(str("pear")), py::box(str("fig")), py::box(str("banana")),
-            py::box(str("kiwi"))});  SNK_KEEP(words); SNK_GC();
     // L61: print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
@@ -513,9 +513,9 @@ void generators()
                     (Any) tmp_4, (list<Int>) comp, (Int) elt,
                     (dynamic_cpp_functions::evens*) evens_1, (Int) sum_of_comp, (Int) elt_2,
                     (dynamic_cpp_functions::evens*) evens_2, (Iterator<Int>*) g,
-                    (std::tuple<Any, Any, Any>) held, (py::shadow::ErasedWide) held_2,
-                    (Iterator<Int>*) it, (Int) tmp_5, (Int) tmp_6, (std::variant<Int, str>) tmp_7,
-                    (Any) held88_3, (list<Int>) seen, (dynamic_cpp_functions::counter*) counter_1);
+                    (std::tuple<Any, Any, Any>) held, (Iterator<Int>*) it, (Int) tmp_5, (Int) tmp_6,
+                    (std::variant<Int, str>) tmp_7, (Any) held88_3, (list<Int>) seen,
+                    (dynamic_cpp_functions::counter*) counter_1);
     // L72: print(next(c), next(c))
     Int tmp_1 = py::next_or_stop(c);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
     Int tmp_2 = py::next_or_stop(c);  SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
@@ -573,7 +573,7 @@ void generators()
     SNK_TRY {
         auto held_2 = py::dyn::as_pair(
                 py::dyn::unpacked(py::dyn::from_iterator(py::make<dynamic_cpp_functions::evens>(8)),
-                2));  SNK_KEEP(held_2); SNK_GC();
+                2));  SNK_GC_WITH(held_2);
         auto& [x, y] = held_2;  SNK_CHECK(82);
     } SNK_EXCEPT(ValueError, e) {
         py::print("VE", py::text_of_exception(e));  SNK_CHECK_GC(84);
@@ -612,7 +612,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_cpp_functions::values();  SNK_CHECK_GC(98);
+    dynamic_cpp_functions::values();  SNK_CHECK(98);
     dynamic_cpp_functions::keys();  SNK_CHECK(99);
     dynamic_cpp_functions::generators();  SNK_CHECK(100);
 }

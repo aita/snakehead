@@ -46,11 +46,11 @@ SNK_SMALL Record* Record::as_object()
 // L28: def other(self):
 SNK_SMALL Record* Record::other()
 {
-    SNK_DEF("other", 28, Record*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("other", 28, Record*);  SNK_ROOTS(this);
 
     // L29: return Record({"other": self})
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("other")), py::box(this)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_1);
     Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(29);
     return record_1;
 }
@@ -58,11 +58,11 @@ SNK_SMALL Record* Record::other()
 // L31: def names(self):
 SNK_SMALL Any Record::names()
 {
-    SNK_DEF("names", 31, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("names", 31, Any);  SNK_ROOTS(this);
 
     // L32: return sorted(self.items)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {this->items});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+            SNK_CHECK(32); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -86,10 +86,10 @@ Record* Value::as_object()
 // L10: def other(self):
 Record* Value::other()
 {
-    SNK_DEF("other", 10, Record*);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("other", 10, Record*);  SNK_ROOTS(this);
 
     // L11: return Record({})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
     Record* record_1 = py::init(py::make<Record>(), tmp_1);  SNK_CHECK(11);
     return record_1;
 }
@@ -102,15 +102,15 @@ void show(Any kept, str k)
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_as_object_1{"as_object"};
     static constinit const py::dyn::Site site_other_1{"other"};
-            SNK_ROOTS(kept, k, (Any) o, (Any) tmp_1, (Record*) tmp_2, (Any) tmp_3, (Record*) tmp_4);
+            SNK_ROOTS(kept, k, (Any) o, (Record*) tmp_2, (Record*) tmp_4);
     Any o = py::dyn::callmethod(site_get_1, kept, {py::box(k)});
             SNK_KEEP(o); SNK_DROP(k, kept); SNK_CHECK_GC(36);
     SNK_TRY {
         // L38: print(o.as_object().names())
         Any tmp_1 = py::dyn::is_a_plainly<Value>(o) ? py::box(py::dyn::as_a<Value>(o)->as_object())
-                : py::dyn::callmethod(site_as_object_1, o, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
+                : py::dyn::callmethod(site_as_object_1, o, {});  SNK_CHECK(38); SNK_GC_WITH(tmp_1);
         Record* tmp_2 = py::dyn::to_object<Record>(tmp_1, false);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
         Any names_1 = tmp_2->names();  SNK_DROP(tmp_2); SNK_CHECK(38);
         py::print(names_1);  SNK_CHECK_GC(38);
     } SNK_EXCEPT(ValueError, e) {
@@ -119,9 +119,8 @@ void show(Any kept, str k)
     // L41: print(o.other().names())
     Any tmp_3 = py::dyn::is_a_plainly<Value>(o) ? py::box(py::dyn::as_a<Value>(o)->other())
             : py::dyn::callmethod(site_other_1, o, {});
-            SNK_KEEP(tmp_3); SNK_DROP(o); SNK_CHECK_GC(41);
-    Record* tmp_4 = py::dyn::to_object<Record>(tmp_3, false);
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(41);
+            SNK_DROP(o); SNK_CHECK(41); SNK_GC_WITH(tmp_3);
+    Record* tmp_4 = py::dyn::to_object<Record>(tmp_3, false);  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
     Any names_2 = tmp_4->names();  SNK_DROP(tmp_4); SNK_CHECK(41);
     py::print(names_2);  SNK_CHECK_GC(41);
 }
@@ -130,18 +129,17 @@ void show(Any kept, str k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) snk_u_1, (Text*) text_1, (Any) snk_u_2, (Any) snk_u_3, (Any) snk_u,
-            (Text*) text_2, (Any) tmp_1, (Record*) record_1, (Any) snk_u_4, (Any) tmp_2,
-            (py::shadow::ErasedWide) held, (str) k_item_1);
 
     // L44: found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-
-    Any snk_u_1 = py::box(str("t"));  SNK_KEEP(snk_u_1); SNK_GC();
-    Text* text_1 = py::init(py::make<Text>(), "a");  SNK_KEEP(text_1); SNK_CHECK(44);
-    Any snk_u_2 = py::box(text_1);  SNK_KEEP(snk_u_2); SNK_GC();
-    Any snk_u_3 = py::box(str("r"));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any snk_u = py::box(str("b"));  SNK_KEEP(snk_u); SNK_GC();
-    Text* text_2 = py::init(py::make<Text>(), "c");  SNK_KEEP(text_2); SNK_CHECK(44);
+    Any snk_u_1 = py::box(str("t"));  SNK_GC_WITH(snk_u_1);
+    Text* text_1 = py::init(py::make<Text>(), "a");  SNK_CHECK(44);
+    Any snk_u_2 = py::box(text_1);  SNK_GC_WITH(snk_u_1, text_1, snk_u_2);
+    Any snk_u_3 = py::box(str("r"));  SNK_GC_WITH(snk_u_1, text_1, snk_u_2, snk_u_3);
+    Any snk_u = py::box(str("b"));  SNK_GC_WITH(snk_u_1, text_1, snk_u_2, snk_u_3, snk_u);
+    Text* text_2 = py::init(py::make<Text>(), "c");  SNK_CHECK(44);
+            SNK_ROOTS(snk_u_1, text_1, snk_u_2, snk_u_3, snk_u, text_2, (Any) tmp_1,
+                    (Record*) record_1, (Any) snk_u_4, (py::shadow::ErasedWide) held,
+                    (str) k_item_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {snk_u, py::box(text_2), py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
@@ -149,11 +147,9 @@ void snk_h_top()
     Any snk_u_4 = py::box(record_1);  SNK_KEEP(snk_u_4); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {snk_u_1, snk_u_2, snk_u_3, snk_u_4, py::box(str("n")), py::box(Int(5))});
-            SNK_KEEP(tmp_2);
             SNK_DROP(record_1, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, text_1, text_2);
-            SNK_DROP(tmp_1); SNK_CHECK_GC(44);
-    dynamic_methods_give_family::found = py::stored_global<Any>(tmp_2);
-            SNK_DROP(tmp_2); SNK_CHECK(44);
+            SNK_DROP(tmp_1); SNK_CHECK(44); SNK_GC_WITH(tmp_2);
+    dynamic_methods_give_family::found = py::stored_global<Any>(tmp_2);  SNK_CHECK(44);
     {
         auto&& held = list<str>{"t", "r"};  SNK_KEEP(held);
         for (str k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();

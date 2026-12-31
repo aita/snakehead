@@ -234,10 +234,11 @@ template <class T> SNK_SMALL T Queue<T>::_get()
 template <class T> void Queue<T>::task_done()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) unfinished);
 
     {
-        auto held = py::load(this->all_tasks_done);  SNK_KEEP(held);
+        auto held = py::load(this->all_tasks_done);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) unfinished);
+                SNK_KEEP(held);
         SNK_WITH(held, 70, bool) {
             Int unfinished = py::load(this->unfinished_tasks) - 1;  SNK_KEEP(unfinished);
             if (unfinished <= 0) {
@@ -258,10 +259,11 @@ template <class T> void Queue<T>::task_done()
 // Blocks until all items in the Queue have been gotten and processed.
 template <class T> void Queue<T>::join()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->all_tasks_done);  SNK_KEEP(held);
+        auto held = py::load(this->all_tasks_done);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 80, bool) {
             while (py::load(this->unfinished_tasks) != 0) {
                 py::load(this->all_tasks_done)->wait(Optional<double>{py::nothing});  SNK_CHECK(82);
@@ -277,9 +279,11 @@ template <class T> Int Queue<T>::qsize()
 {
     SNK_LIB_FRAME(Int);
 
-    Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+    Int result = 0;
     {
-        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        auto held = py::load(this->mutex);
+                SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+                SNK_KEEP(held);
         SNK_WITH(held, 86, bool) {
             result = _qsize();  SNK_KEEP(result);
         } SNK_END_WITH
@@ -294,9 +298,10 @@ template <class T> bool Queue<T>::empty()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    bool result = false;
     {
-        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        auto held = py::load(this->mutex);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 91, bool) {
             result = !(_qsize() != 0);
         } SNK_END_WITH
@@ -311,9 +316,10 @@ template <class T> bool Queue<T>::full()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    bool result = false;
     {
-        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        auto held = py::load(this->mutex);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 96, bool) {
             // L97: return 0 < self.maxsize <= self._qsize()
             Int tmp_1 = py::load(this->maxsize);
@@ -338,10 +344,11 @@ template <class T> bool Queue<T>::full()
 // Raises ShutDown if the queue has been shut down.
 template <class T> void Queue<T>::put(T item, bool block, Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, item, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->not_full);  SNK_KEEP(held);
+        auto held = py::load(this->not_full);
+                SNK_ROOTS_IN(py::ctx(), this, item, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 112, bool) {
             if (py::load(this->is_shutdown)) {
                 // L114: raise ShutDown
@@ -409,9 +416,11 @@ template <class T> T Queue<T>::get(bool block, Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
-    T result = {};  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held, (T) item);
+    T result = {};
     {
-        auto held = py::load(this->not_empty);  SNK_KEEP(held);
+        auto held = py::load(this->not_empty);
+                SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held, (T) item);
+                SNK_KEEP(held);
         SNK_WITH(held, 153, bool) {
             if (py::load(this->is_shutdown) && !(_qsize() != 0)) {
                 // L155: raise ShutDown
@@ -488,10 +497,11 @@ template <class T> SNK_SMALL T Queue<T>::get_nowait()
 // All blocked callers of put() and get() will be unblocked.
 template <class T> void Queue<T>::shutdown(bool immediate)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->mutex);  SNK_KEEP(held);
+        auto held = py::load(this->mutex);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 195, bool) {
             py::store(this->is_shutdown, true);
             if (immediate) {

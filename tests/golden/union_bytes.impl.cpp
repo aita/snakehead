@@ -51,31 +51,31 @@ SNK_SMALL str show(Optional<bytes> x)
     if (x == none) {
         return "none";
     }
-            SNK_ROOTS(x, (Int) tmp_1, (Int) item_1, (str) value_1);
     // L6: return f"{x!r} {len(x)} {x[0]}"
-    Int tmp_1 = py::len(*x);  SNK_KEEP(tmp_1); SNK_GC();
+    Int tmp_1 = py::len(*x);
     Int item_1{};
-    SNK_REQUIRE((*x).item(0, item_1), 6);  SNK_KEEP(item_1); SNK_GC();
+    SNK_REQUIRE((*x).item(0, item_1), 6);  SNK_ROOTS(x, tmp_1, item_1);
     str value_1 = py::format(*x, " ", tmp_1, " ", item_1);
-            SNK_KEEP(value_1); SNK_DROP(x); SNK_CHECK_GC(6);
+            SNK_DROP(x); SNK_CHECK(6); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L9: def many(x: bytes | str | int | None) -> str:
 SNK_SMALL str many(std::variant<bytes, Int, str, std::monostate> x)
 {
-    SNK_DEF("many", 9, str);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("many", 9, str);
 
-    if (x.index() == 0) {
+    if (x.index() == 0) {  SNK_ROOTS(x);
         // L11: return "b" + x.decode()
-        str tmp_1 = (*std::get_if<0>(&x)).decode_utf8();  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+        str tmp_1 = (*std::get_if<0>(&x)).decode_utf8();  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
         return "b" + tmp_1;
     }
     if (x.index() == 2) {
         return "s" + *std::get_if<2>(&x);
     }
+            SNK_ROOTS(x);
     // L14: return str(x)
-    str tmp_2 = str(union_bytes::union_text_(x));  SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK_GC(14);
+    str tmp_2 = str(union_bytes::union_text_(x));  SNK_DROP(x); SNK_CHECK(14); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -83,13 +83,13 @@ SNK_SMALL str many(std::variant<bytes, Int, str, std::monostate> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) item_1, (bytes) snk_u, (str) show_1, (str) show_2, (str) many_1, (str) many_2,
-            (str) many_3, (str) many_4, (str) many_5, (list<str>) comp,
-            (py::shadow::ErasedWide) held, (Optional<bytes>) x_2);
 
     union_bytes::d = py::stored_global<dict<bytes, bytes>>(
             dict<bytes, bytes>{{py::bytes_literal<"a">(), py::bytes_literal<"x">()},
-            {py::bytes_literal<"e">(), py::bytes_literal<"">()}});  SNK_GC();
+            {py::bytes_literal<"e">(), py::bytes_literal<"">()}});
+            SNK_ROOTS((Int) item_1, (bytes) snk_u, (str) show_1, (str) show_2, (str) many_1,
+                    (str) many_2, (str) many_3, (str) many_4, (str) many_5, (list<str>) comp,
+                    (py::shadow::ErasedWide) held, (Optional<bytes>) x_2);
     py::print(union_bytes::union_text_(union_bytes::d.get_or_none(py::bytes_literal<"a">())),
             union_bytes::union_text_(union_bytes::d.get_or_none(py::bytes_literal<"z">())),
             union_bytes::union_text_(union_bytes::d.get_or_none(py::bytes_literal<"e">())));
@@ -99,7 +99,7 @@ void snk_h_top()
     if (union_bytes::v != none) {
         // L31: print(v[0], len(v))
         Int item_1{};
-        SNK_REQUIRE((*union_bytes::v).item(0, item_1), 31);  SNK_KEEP(item_1); SNK_GC();
+        SNK_REQUIRE((*union_bytes::v).item(0, item_1), 31);  SNK_KEEP(item_1);
         py::print(item_1, py::len(*union_bytes::v));  SNK_CHECK_GC(31);
     }
     // L32: print(d.get(b"q", b"dflt"), show(d.get(b"a")), show(d.get(b"zz")))
@@ -113,7 +113,7 @@ void snk_h_top()
     // L33: print(many(b"q"), many("q"), many(1), many(None), many(d.pop(b"a", None)), len(d))
     str many_1 =
             union_bytes::many(std::variant<bytes, Int, str, std::monostate>{std::in_place_index<0>,
-            py::bytes_literal<"q">()});  SNK_KEEP(many_1); SNK_CHECK_GC(33);
+            py::bytes_literal<"q">()});  SNK_KEEP(many_1); SNK_CHECK(33);
     str many_2 =
             union_bytes::many(std::variant<bytes, Int, str, std::monostate>{std::in_place_index<2>,
             "q"});  SNK_KEEP(many_2); SNK_CHECK(33);
@@ -135,7 +135,7 @@ void snk_h_top()
     union_bytes::h = py::stored_global<H*>(py::init(py::make<H>()));
     py::print(union_bytes::union_text_(union_bytes::h->data),
             union_bytes::union_text_(union_bytes::h->buf));  SNK_CHECK_GC(35);
-    union_bytes::h->put(py::bytes_literal<"xy">());  SNK_CHECK_GC(36);
+    union_bytes::h->put(py::bytes_literal<"xy">());  SNK_CHECK(36);
     py::print(union_bytes::union_text_(union_bytes::h->data),
             union_bytes::union_text_(union_bytes::h->buf),
             py::py_eq(union_bytes::h->data, Optional<bytes>{py::some, py::bytes_literal<"xy">()}),
@@ -143,7 +143,6 @@ void snk_h_top()
     union_bytes::xs = py::stored_global<list<Optional<bytes>>>(
             list<Optional<bytes>>{Optional<bytes>{py::some, py::bytes_literal<"1">()},
             Optional<bytes>{py::nothing}, Optional<bytes>{py::some, py::bytes_literal<"">()}});
-            SNK_GC();
     // L39: print(xs, [repr(x) if x is not None else "-" for x in xs])
     list<str> comp;  SNK_KEEP(comp);
     {
@@ -158,7 +157,7 @@ void snk_h_top()
     union_bytes::w = py::stored_global<Optional<bytearray>>(union_bytes::e.get_or_none(1));
             SNK_GC();
     if (union_bytes::w != none) {
-        (*union_bytes::w).append(33);  SNK_CHECK_GC(43);
+        (*union_bytes::w).append(33);  SNK_CHECK(43);
     }
     py::print(union_bytes::e, union_bytes::union_text_(union_bytes::e.get_or_none(2)),
             py::py_eq(union_bytes::d.get_or_none(py::bytes_literal<"e">()),

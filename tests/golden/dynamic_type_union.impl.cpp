@@ -27,27 +27,28 @@ constexpr const char* snk_file_ = "dynamic_type_union.py";
 // L13: def either(a, b):
 SNK_SMALL Any either(Any a, Any b)
 {
-    SNK_DEF("either", 13, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("either", 13, Any);
 
     // L14: return a | b
-    Any tmp_1 = py::dyn::bit_or(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+    Any tmp_1 = py::dyn::bit_or(a, b);  SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L17: def of(t, *args):
 SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
 {
-    SNK_DEF("of", 17, Any);  SNK_ROOTS(t, (Any) args, (Int) tmp_1, (Any) value_1, (Any) tmp_2);
+    SNK_DEF("of", 17, Any);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(t, _dyn_args, args);
+            SNK_ROOTS(t, args, (Int) tmp_1);
     // L18: return t[args if len(args) != 1 else args[0]]
     Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(18);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1 != 1) {
-        value_1 = args;  SNK_KEEP(value_1);
+        value_1 = args;
     } else {
-        Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+        Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(18); SNK_GC_WITH(tmp_2);
+        value_1 = tmp_2;
     }
             SNK_DROP(args);
     Any tmp_3 = py::dyn::getitem(t, value_1);  SNK_CHECK(18);
@@ -58,9 +59,9 @@ SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
 void says(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("says", 21, void);
-    SNK_ROOTS(f, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
+            SNK_ROOTS(f, _dyn_args, args, (Any) tmp_1, (Any) tmp_2);
     SNK_TRY {
         // L23: print(f(*args))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
@@ -68,8 +69,8 @@ void says(Any f, tuple_of<Any> _dyn_args)
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(23);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(23);
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(23); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(25);
     } SNK_END_TRY

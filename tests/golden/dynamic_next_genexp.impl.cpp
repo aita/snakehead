@@ -34,13 +34,13 @@ Any T::first()
     // L6: return next(x * 2 for x in self.xs)
     fn<Iterator<Any>*(Any)> _genexpr_6_32 = _genexpr_6_32_closure_8{};
             SNK_ROOTS(this, _genexpr_6_32, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_6_32, (Any) tmp_2);
+                    (Any) genexpr_6_32);
     Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     Iterator<Any>* result_1 = _genexpr_6_32(tmp_1);  SNK_KEEP(result_1); SNK_CHECK_GC(6);
     Any genexpr_6_32 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_6_32); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {genexpr_6_32});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_6_32, genexpr_6_32, result_1, tmp_1);
-            SNK_CHECK_GC(6);
+            SNK_DROP(_genexpr_6_32, genexpr_6_32, result_1, tmp_1); SNK_CHECK(6);
+            SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -1106,7 +1106,7 @@ Any f(Any xs, Int k)
     // L17: it = (x for x in xs if x > k)
     fn<Iterator<Any>*(Any, Any)> _genexpr_17_9 = _genexpr_17_9_closure_5{};
             SNK_ROOTS(xs, k, _genexpr_17_9, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_17_9, (Any) it, (Any) tmp_2);
+                    (Any) genexpr_17_9, (Any) it);
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     Iterator<Any>* result_1 = _genexpr_17_9(tmp_1, py::box(k));
             SNK_KEEP(result_1); SNK_CHECK_GC(17);
@@ -1114,8 +1114,8 @@ Any f(Any xs, Int k)
     Any it = genexpr_17_9;  SNK_KEEP(it);
     // L18: return next(it, None)
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, Any()});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_17_9, genexpr_17_9, it, k, result_1, tmp_1, xs);
-            SNK_CHECK_GC(18);
+            SNK_DROP(_genexpr_17_9, genexpr_17_9, it, k, result_1, tmp_1, xs); SNK_CHECK(18);
+            SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -1160,11 +1160,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<T>) t_obj, (Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_4,
             (fn<Iterator<Any>*(Any)>) _genexpr_8_63, (Any) tmp_1, (Any) tmp_2,
-            (Iterator<Any>*) result_1, (Any) genexpr_8_63, (Any) held8_5, (str) tmp_3,
-            (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) x,
-            (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_11_12, (Any) tmp_4, (Iterator<Any>*) result_2,
-            (Any) genexpr_11_12, (Any) tmp_6, (fn<Iterator<Any>*(Any)>) _genexpr_13_11, (Any) d_1,
-            (Any) tmp_7, (Any) tmp_8, (Iterator<Any>*) result_3, (Any) genexpr_13_11, (Any) held13,
+            (Iterator<Any>*) result_1, (Any) genexpr_8_63, (Any) held8_5, (list<Any>) comp,
+            (py::shadow::ErasedWide) held, (Any) x, (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_11_12,
+            (Any) tmp_4, (Iterator<Any>*) result_2, (Any) genexpr_11_12, (Any) tmp_6,
+            (fn<Iterator<Any>*(Any)>) _genexpr_13_11, (Any) d_1, (Any) tmp_7, (Any) tmp_8,
+            (Iterator<Any>*) result_3, (Any) genexpr_13_11, (Any) held13,
             (fn<Iterator<Any>*(Any)>) _genexpr_13_62, (Any) d_2, (Any) tmp_9,
             (Iterator<Any>*) result_4, (Any) genexpr_13_62, (Any) held13_2, (Any) d_3, (Any) tmp_10,
             (Any) held13_3, (fn<Iterator<Any>*(Any)>) _genexpr_13_114, (Any) tmp_11,
@@ -1200,8 +1200,8 @@ void snk_h_top()
         py::init(t_obj.make(), list<Any>())->first();  SNK_CHECK_GC(9);
     } SNK_EXCEPT(StopIteration, e) {
         // L10: print("stop", repr(e))
-        str tmp_3 = py::exception_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
-        py::print("stop", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(10);
+        str tmp_3 = py::exception_repr(e);  SNK_CHECK(10); SNK_GC_WITH(tmp_3);
+        py::print("stop", tmp_3);  SNK_CHECK_GC(10);
     } SNK_END_TRY
     // L11: print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0,
     //         None]])

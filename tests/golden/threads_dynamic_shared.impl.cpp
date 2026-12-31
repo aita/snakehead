@@ -42,12 +42,10 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, total, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(total, i_range_1, i_big_1, (str) tmp_1, (str) tmp_2);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: xs = [str(i), str(i + 1), str(i + 2)]
@@ -58,7 +56,7 @@ Int churn(Int n)
             total = py::own::add<1>(total, py::len(xs.unchecked(1)));  SNK_KEEP(total);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(total);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -80,8 +78,8 @@ void one_thread()
     static constinit const py::dyn::Site site_b_2{"b"};
     Any i = py::dyn::unbound();
     std::int64_t bad = 0;
-            SNK_ROOTS(i, (Any) attribute_of_3, (str) tmp_1, (str) tmp_2, (str) tmp_3, (Any) snk_u,
-                    (Any) tmp_4, (str) tmp_5, (Any) tmp_7, (str) tmp_8, (Int) held34, (Any) tmp_10,
+            SNK_ROOTS(i, (Any) attribute_of_3, (str) tmp_1, (str) tmp_2, (Any) snk_u, (Any) tmp_4,
+                    (str) tmp_5, (Any) tmp_7, (str) tmp_8, (Int) held34, (Any) tmp_10,
                     (Any) held34_2, (Int) held34_3);
     for (std::int64_t _dyn_i_27_4 = 0; _dyn_i_27_4 < 60; ) {  SNK_GC_POLL(27);
         const std::int64_t _dyn_i_27_4_end_1 = py::range_block_end(_dyn_i_27_4, 60, 1);
@@ -100,8 +98,8 @@ void one_thread()
             py::dyn::setattr(site_b_1, py::box(py::load_global(threads_dynamic_shared::OBJ)),
                     py::box("val-" + tmp_2));  SNK_DROP(tmp_2); SNK_CHECK(29);
             // L30: KEYED[(i, "k")] = ["v" + str(i)]
-            str tmp_3 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_3); SNK_CHECK(30);
-            Any snk_u = py::box(list<Any>{py::box("v" + tmp_3)});  SNK_KEEP(snk_u); SNK_DROP(tmp_3);
+            str tmp_3 = py::dyn::as_str(py::dyn::str_text(i));  SNK_CHECK(30);
+            Any snk_u = py::box(list<Any>{py::box("v" + tmp_3)});  SNK_KEEP(snk_u);
             py::dyn::setitem(py::load_global(threads_dynamic_shared::KEYED),
                     py::box(std::pair<Any, Any>{i, py::box(str("k"))}), snk_u);
                     SNK_DROP(snk_u); SNK_CHECK(30);
@@ -131,7 +129,7 @@ void one_thread()
     }
     // L34: print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
     Int held34 = py::dyn::len(py::load_global(threads_dynamic_shared::SEEN));
-            SNK_KEEP(held34); SNK_CHECK_GC(34);
+            SNK_KEEP(held34); SNK_CHECK(34);
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted",
             {py::load_global(threads_dynamic_shared::SEEN)});
             SNK_KEEP(tmp_10); SNK_DROP(i); SNK_CHECK_GC(34);
@@ -159,7 +157,7 @@ void change(Any who)
             SNK_ROOTS(who, key, (Int) i_2, (Int) who_2, (str) value_1, (str) tmp_1, (Any) snk_u,
                     (str) value_2, (Any) attribute_of_4, (str) tmp_2, (Any) snk_u_1, (Any) tmp_3,
                     (Any) snk_u_2, (Any) snk_u_3, (str) tmp_4, (Any) snk_u_4, (Any) attribute_of_7,
-                    (Any) tmp_5, (Any) snk_u_5);
+                    (Any) snk_u_5);
     if (py::dyn::is_just_int(who)) {
         Int i_2 = 0;  SNK_KEEP(i_2);
         Int who_2 = py::unbox_int(who, nullptr);  SNK_KEEP(who_2); SNK_CHECK_GC(38);
@@ -242,10 +240,9 @@ void change(Any who)
                             py::load_global(threads_dynamic_shared::KEYED));
                             SNK_KEEP(attribute_of_7); SNK_CHECK(47);
                     // L47: KEYED.pop((who + 100, i % 40), None)
-                    Any tmp_5 = py::dyn::add(who, py::box(Int(100)));
-                            SNK_KEEP(tmp_5); SNK_CHECK(47);
+                    Any tmp_5 = py::dyn::add(who, py::box(Int(100)));  SNK_CHECK(47);
                     Any snk_u_5 = py::box(std::pair<Any, Int>{tmp_5, py::mod64(i, 40)});
-                            SNK_KEEP(snk_u_5); SNK_DROP(tmp_5);
+                            SNK_KEEP(snk_u_5);
                     Any attribute_value_7 = py::dyn::call(attribute_of_7, {snk_u_5, Any()});
                             SNK_DROP(attribute_of_7, snk_u_5); SNK_CHECK(47);
                 }
@@ -424,21 +421,17 @@ void snk_h_top()
     static constinit const py::dyn::Site site_a1_1{"a1"};
     static constinit const py::dyn::Site site_a2_1{"a2"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (list<Any>) comp, (Any) tmp_4,
-                    (list<Any>) comp_2, (Any) snk_u, (Any) tmp_5, (fn<void()>) _call1_1,
+                    (list<Any>) comp_2, (Any) snk_u, (fn<void()>) _call1_1,
                     (::snk::threading::Thread*) thread_1, (fn<void()>) _call1_2,
-                    (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) old_1,
-                    (fn<void(Any)>) function, (list<Any>) bad_1, (fn<void()>) _call1_3,
-                    (::snk::threading::Thread*) thread_3, (fn<void(Any)>) function_1,
-                    (list<Any>) bad_2, (fn<void()>) _call1_4, (::snk::threading::Thread*) thread_4,
+                    (list<::snk::threading::Thread*>) old_1, (fn<void(Any)>) function,
+                    (list<Any>) bad_1, (fn<void()>) _call1_3, (::snk::threading::Thread*) thread_3,
+                    (fn<void(Any)>) function_1, (list<Any>) bad_2, (fn<void()>) _call1_4,
                     (list<::snk::threading::Thread*>) old_2, (fn<void()>) _call1_5,
                     (::snk::threading::Thread*) thread_5, (fn<void()>) _call1_6,
-                    (::snk::threading::Thread*) thread_6, (py::shadow::ErasedWide) held,
-                    (::snk::threading::Thread*) _dyn_t_87_0_value,
-                    (::snk::threading::Thread*) _dyn_t_87_0_1, (py::shadow::ErasedWide) held_2,
-                    (::snk::threading::Thread*) _dyn_t_89_0_value,
-                    (::snk::threading::Thread*) _dyn_t_89_0_1, (Any) held91, (Any) held91_2,
-                    (Any) held91_4, (Any) held91_5);
-    ::snk::threading::snk_h_init();  SNK_GC();
+                    (py::shadow::ErasedWide) held, (::snk::threading::Thread*) _dyn_t_87_0_value,
+                    (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) _dyn_t_89_0_value,
+                    (Any) held91, (Any) held91_2, (Any) held91_4, (Any) held91_5);
+    ::snk::threading::snk_h_init();
     py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_shared::TABLE, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_shared::KEYED, py::stored_global<Any>(py::dyn::unbound()));
@@ -481,10 +474,10 @@ void snk_h_top()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()))});
-            SNK_KEEP(tmp_5); SNK_DROP(comp, comp_2, snk_u, tmp_1, tmp_2, tmp_3, tmp_4);
-            SNK_CHECK_GC(69);
+            SNK_DROP(comp, comp_2, snk_u, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(69);
+            SNK_GC_WITH(tmp_5);
     py::store_global(threads_dynamic_shared::COUNTED, py::stored_global<Any>(tmp_5));
-            SNK_DROP(tmp_5); SNK_CHECK(69);
+            SNK_CHECK(69);
 
     threads_dynamic_shared::one_thread();  SNK_CHECK(81);
     py::store_global(threads_dynamic_shared::bad, py::stored_global<list<Any>>(list<Any>()));
@@ -499,16 +492,15 @@ void snk_h_top()
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "change");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(84);
+            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK(84);
     fn<void()> _call1_2 = ::snk::threading::_call1<Any>(threads_dynamic_shared::change,
             py::box(Int(2)));  SNK_KEEP(_call1_2); SNK_GC();
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
-            Optional<str>{py::nothing}, "change");
-            SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(84);
+            Optional<str>{py::nothing}, "change");  SNK_DROP(_call1_2); SNK_CHECK(84);
     py::store_global(threads_dynamic_shared::ts,
             py::stored_global<list<::snk::threading::Thread*>>(
-            list<::snk::threading::Thread*>{thread_1, thread_2}));  SNK_DROP(thread_1, thread_2);
+            list<::snk::threading::Thread*>{thread_1, thread_2}));  SNK_DROP(thread_1);
     py::dyn::own_list(py::load_global(threads_dynamic_shared::ts));  SNK_CHECK_GC(85);
     // L85: ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look,
     //         args=(bad,))]
@@ -521,17 +513,16 @@ void snk_h_top()
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_3,
             Optional<str>{py::nothing}, "look");
-            SNK_KEEP(thread_3); SNK_DROP(_call1_3); SNK_CHECK_GC(85);
+            SNK_KEEP(thread_3); SNK_DROP(_call1_3); SNK_CHECK(85);
     fn<void(Any)> function_1 = threads_dynamic_shared::look;  SNK_KEEP(function_1);
     list<Any> bad_2 = py::load_global(threads_dynamic_shared::bad);  SNK_KEEP(bad_2);
     fn<void()> _call1_4 = ::snk::threading::_call1<Any>(function_1, py::box(bad_2));
             SNK_KEEP(_call1_4); SNK_DROP(bad_2, function_1); SNK_GC();
     ::snk::threading::Thread* thread_4 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_4,
-            Optional<str>{py::nothing}, "look");
-            SNK_KEEP(thread_4); SNK_DROP(_call1_4); SNK_CHECK_GC(85);
+            Optional<str>{py::nothing}, "look");  SNK_DROP(_call1_4); SNK_CHECK(85);
     old_1 += list<::snk::threading::Thread*>{thread_3, thread_4};
-            SNK_KEEP(old_1); SNK_DROP(thread_3, thread_4); SNK_GC();
+            SNK_KEEP(old_1); SNK_DROP(thread_3); SNK_GC();
     py::store_global(threads_dynamic_shared::ts,
             py::stored_global<list<::snk::threading::Thread*>>(old_1));  SNK_DROP(old_1);
     py::dyn::own_list(py::load_global(threads_dynamic_shared::ts));  SNK_CHECK_GC(86);
@@ -544,15 +535,14 @@ void snk_h_top()
     ::snk::threading::Thread* thread_5 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_5,
             Optional<str>{py::nothing}, "step");
-            SNK_KEEP(thread_5); SNK_DROP(_call1_5); SNK_CHECK_GC(86);
+            SNK_KEEP(thread_5); SNK_DROP(_call1_5); SNK_CHECK(86);
     fn<void()> _call1_6 = ::snk::threading::_call1<Any>(threads_dynamic_shared::step,
             py::box(py::load_global(threads_dynamic_shared::out_)));  SNK_KEEP(_call1_6); SNK_GC();
     ::snk::threading::Thread* thread_6 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_6,
-            Optional<str>{py::nothing}, "step");
-            SNK_KEEP(thread_6); SNK_DROP(_call1_6); SNK_CHECK_GC(86);
+            Optional<str>{py::nothing}, "step");  SNK_DROP(_call1_6); SNK_CHECK(86);
     old_2 += list<::snk::threading::Thread*>{thread_5, thread_6};
-            SNK_KEEP(old_2); SNK_DROP(thread_5, thread_6); SNK_GC();
+            SNK_KEEP(old_2); SNK_DROP(thread_5); SNK_GC();
     py::store_global(threads_dynamic_shared::ts,
             py::stored_global<list<::snk::threading::Thread*>>(old_2));  SNK_DROP(old_2);
     {
@@ -564,9 +554,9 @@ void snk_h_top()
             py::store_global(threads_dynamic_shared::snk_h_set_Zudyn_t_87_0, true);
             // L87: t
             ::snk::threading::Thread* _dyn_t_87_0_1 =
-                    py::load_global(threads_dynamic_shared::_dyn_t_87_0);  SNK_KEEP(_dyn_t_87_0_1);
+                    py::load_global(threads_dynamic_shared::_dyn_t_87_0);
             py::store_global(threads_dynamic_shared::t,
-                    py::stored_global<Any>(py::box(_dyn_t_87_0_1)));  SNK_DROP(_dyn_t_87_0_1);
+                    py::stored_global<Any>(py::box(_dyn_t_87_0_1)));
             py::store_global(threads_dynamic_shared::snk_h_set_t, true);
             // L88: t.start()
             Any t_1 = py::load_global(threads_dynamic_shared::t);
@@ -582,9 +572,9 @@ void snk_h_top()
             py::store_global(threads_dynamic_shared::snk_h_set_Zudyn_t_89_0, true);
             // L89: t
             ::snk::threading::Thread* _dyn_t_89_0_1 =
-                    py::load_global(threads_dynamic_shared::_dyn_t_89_0);  SNK_KEEP(_dyn_t_89_0_1);
+                    py::load_global(threads_dynamic_shared::_dyn_t_89_0);
             py::store_global(threads_dynamic_shared::t,
-                    py::stored_global<Any>(py::box(_dyn_t_89_0_1)));  SNK_DROP(_dyn_t_89_0_1);
+                    py::stored_global<Any>(py::box(_dyn_t_89_0_1)));
             py::store_global(threads_dynamic_shared::snk_h_set_t, true);
             // L90: t.join()
             Any t_2 = py::load_global(threads_dynamic_shared::t);

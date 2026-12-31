@@ -44,17 +44,17 @@ void Parser::fail(str why)
 // L24: def number(self) -> int:
 SNK_SMALL Int Parser::number()
 {
-    SNK_DEF("number", 24, Int);  SNK_ROOTS(this, (Int) tmp_1);
+    SNK_DEF("number", 24, Int);  SNK_ROOTS(this);
 
     if (this->text.isdigit_()) {
         // L26: return int(self.text)
-        Int tmp_1 = py::parse_int(this->text);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+        Int tmp_1 = py::parse_int(this->text);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
             SNK_GC();
     fail(py::format("no number: ", this->text));  SNK_CHECK_GC(27);
     py::raise_assertion(str("a function that never returns came back"));  SNK_CHECK_GC(27);
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -221,9 +221,9 @@ void main()
 {
     SNK_DEF("main", 69, void);
     SNK_ROOTS((py::stack<Parser>) parser_obj, (py::stack<Parser>) parser_obj_1,
-            (py::stack<Row>) row_obj, (Int) positive_1, (Int) number_1,
-            (py::shadow::ErasedWide) held, (Optional<Int>) x, (list<str>) old_1, (list<Int>) comp,
-            (Int) elt, (typing_names::numbers*) numbers_1, (Row*) row);
+            (py::stack<Row>) row_obj, (Int) positive_1, (py::shadow::ErasedWide) held,
+            (Optional<Int>) x, (list<str>) old_1, (list<Int>) comp, (Int) elt,
+            (typing_names::numbers*) numbers_1);
 
     py::stack<Parser> parser_obj;  SNK_KEEP(parser_obj);
     py::stack<Parser> parser_obj_1;  SNK_KEEP(parser_obj_1);
@@ -232,7 +232,7 @@ void main()
     Int positive_1 = typing_names::positive(Optional<Int>{py::some, 3});
             SNK_KEEP(positive_1); SNK_CHECK(70);
     Int number_1 = py::init(parser_obj.make(), "12")->number();
-            SNK_KEEP(number_1); SNK_CHECK_GC(70);
+            SNK_CHECK(70); SNK_GC_WITH(number_1);
     py::print(positive_1, number_1);  SNK_CHECK_GC(70);
     {
         auto&& held = list<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, -1}};
@@ -280,8 +280,8 @@ void main()
     }
             SNK_KEEP(elt); SNK_DROP(numbers_1); SNK_CHECK(83);
     py::print(n, comp);  SNK_DROP(comp); SNK_CHECK_GC(83);
-    Row* row = row_obj.make(py::KeyOrder<2>{0, 1}, 1, "x");  SNK_KEEP(row); SNK_GC();
-    py::print(row->a);  SNK_DROP(row); SNK_CHECK_GC(85);
+    Row* row = row_obj.make(py::KeyOrder<2>{0, 1}, 1, "x");  SNK_GC();
+    py::print(row->a);  SNK_CHECK_GC(85);
 }
 
 // typing_names.py's top, which the initialisation runs.
@@ -289,7 +289,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    typing_names::main();  SNK_CHECK_GC(88);
+    typing_names::main();  SNK_CHECK(88);
 }
 
 // The module's initialisation (typing_names.py's top): it runs once, at the first import of the

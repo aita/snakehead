@@ -21,7 +21,7 @@ f 29 37 11 __eq__
 48 17 return 6
 f 41 49 14 __truediv__
 52 19 def __add__(self, o) -> bool:
-59 20 me: Any = self
+58 20 me: Any = self
 61 21 print(me == o, me.__eq__(o) is NotImplemented)
 68 22 return False
 f 53 69 19 __add__
@@ -44,14 +44,14 @@ f 105 121 59 __eq__
 130 65 return NotImplemented if o is None else self.n < 3
 f 125 140 64 __lt__
 143 67 def __ne__(self, o):
-149 68 me: Any = self
+148 68 me: Any = self
 150 69 r = me.__eq__(o)
 153 70 if r is NotImplemented:
 158 71 return NotImplemented
 164 72 return not r
 f 144 166 67 __ne__
 169 74 def __le__(self, o) -> bool:
-175 75 me: Any = self
+174 75 me: Any = self
 176 76 r = me.__eq__(o)
 179 77 if r is NotImplemented:
 183 78 return False
@@ -65,42 +65,42 @@ f 190 199 39 add
 f 203 210 43 less
 213 82 def eq(a, b):
 221 83 return a == b, a != b, a.__eq__(b), a.__ne__(b)
-f 214 229 82 eq
-232 90 def le(a, b):
-238 91 return a.__le__(b)
-f 233 240 90 le
-243 94 def lt(a, b):
-249 95 try:
-251 96 return a < b
-l 250 256
-259 98 return str(e)
-l 257 262
-263 95 try:
-f 244 266 94 lt
-269 104 def taken(o):
-275 105 return o.__eq__
-f 270 277 104 taken
-280 0 
-293 47 for a in [A(1), A(2)]:
-303 48 print(div(a, 1), div(a, a), add(a, 1))
-316 51 print(less(T(), T()))
-319 52 print(A(1) / 2)
-326 86 for x in [M(1), M(2), 5]:
-337 87 print(eq(M(1), x))
-345 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
-362 108 for o in [M(1)]:
-371 109 f = taken(o)
-377 110 print(f(3), f(M(1)))
-f 281 387 1 <module>
-391 0 
-g 459
+f 214 228 82 eq
+231 90 def le(a, b):
+237 91 return a.__le__(b)
+f 232 239 90 le
+242 94 def lt(a, b):
+248 95 try:
+250 96 return a < b
+l 249 255
+258 98 return str(e)
+l 256 261
+262 95 try:
+f 243 265 94 lt
+268 104 def taken(o):
+274 105 return o.__eq__
+f 269 276 104 taken
+279 0 
+291 47 for a in [A(1), A(2)]:
+301 48 print(div(a, 1), div(a, a), add(a, 1))
+314 51 print(less(T(), T()))
+317 52 print(A(1) / 2)
+324 86 for x in [M(1), M(2), 5]:
+335 87 print(eq(M(1), x))
+343 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
+360 108 for o in [M(1)]:
+369 109 f = taken(o)
+375 110 print(f(3), f(M(1)))
+f 280 384 1 <module>
+388 0 
+g 456
+g 460
 g 463
 g 466
-g 469
+g 484
 g 487
-g 490
-g 512
+g 509
+g 513
 g 516
 g 519
 g 522
-g 525

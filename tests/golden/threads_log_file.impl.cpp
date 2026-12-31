@@ -49,12 +49,12 @@ void work(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) pad_16_51_, (Optional<dict<str, Any>>) made_16_51_);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(k, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS(k, i_range_1, i_big_1, (str) pad_16_51_,
+                        (Optional<dict<str, Any>>) made_16_51_);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
             // L16: log.info("m", k=k, i=i, pad="x" * (i % 40))
@@ -72,8 +72,8 @@ void work(Int k)
             }
                     SNK_DROP(pad_16_51_);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(k); SNK_GC();
+    } else {  SNK_ROOTS(k, (str) pad_16_51_, (Optional<dict<str, Any>>) made_16_51_);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(15);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -101,9 +101,8 @@ void work(Int k)
 void main()
 {
     SNK_DEF("main", 19, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d, (str) path,
-            (fn<void(::snk::_snakehead_log::Record*)>) File_1,
+    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj, (str) d,
+            (str) path, (fn<void(::snk::_snakehead_log::Record*)>) File_1,
             (list<::snk::threading::Thread*>) comp, (Int) k_from_1, (Int) k_to_1,
             (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (fn<void()>) _call1_1,
             (fn<void()>) _call1_2, (list<::snk::threading::Thread*>) threads,
@@ -116,8 +115,7 @@ void main()
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) line,
             (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2, (Int) tmp_3,
-            (str) values, (list<str>) unpacked39_20, (str) k, (str) i, (Int) tmp_4, (Int) tmp_5,
-            (Int) snk_u_1);
+            (str) values, (list<str>) unpacked39_20, (Int) tmp_4, (Int) tmp_5, (Int) snk_u_1);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
@@ -148,7 +146,7 @@ void main()
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, py::load_global(::snk::snakehead_sys::_sys_platform) ==
-            "win32", true);  SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(21);
+            "win32", true);  SNK_CHECK_GC(21);
     SNK_WITH(temporarydirectory_1, 21, str d) {
                 SNK_KEEP(d);
         str path = ::snk::os::path::join(
@@ -296,18 +294,17 @@ void main()
                     // L39: k, i = values.split(',"i":')
                     str item_1{};
                     SNK_REQUIRE(unpacked39_20.item(0, item_1), 39);
-                    str k = item_1;  SNK_KEEP(k);
+                    str k = item_1;
                     // L39: k, i = values.split(',"i":')
                     str item_2{};
                     SNK_REQUIRE(unpacked39_20.item(1, item_2), 39);  SNK_DROP(unpacked39_20);
-                    str i = item_2;  SNK_KEEP(i);
+                    str i = item_2;
                     if (line.startswith("{\"time\":") && line.endswith("\"func\":\"work\"}\n")) {
                         // L41: seen.add((int(k), int(i)))
                         Int tmp_4 = py::parse_int(k);  SNK_KEEP(tmp_4); SNK_CHECK(41);
                         Int tmp_5 = py::parse_int(i);  SNK_KEEP(tmp_5); SNK_CHECK(41);
                         seen.add(std::pair<Int, Int>{tmp_4, tmp_5});
                     }
-                            SNK_DROP(i, k);
                 }
                         SNK_DROP(TextIOWrapper_iter_1, line); SNK_CHECK(36);
             } SNK_END_WITH  SNK_DROP(open_1); SNK_PASS();
@@ -328,7 +325,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::snakehead_sys::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(3);

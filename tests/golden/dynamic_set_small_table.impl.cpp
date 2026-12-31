@@ -32,9 +32,9 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 7, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L8: return f"K{self.x}"
-    str value_1 = py::format("K", this->x);  SNK_KEEP(value_1); SNK_CHECK_GC(8);
+    str value_1 = py::format("K", this->x);  SNK_CHECK(8); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -96,10 +96,10 @@ SNK_SMALL void show(Any a, Any b)
 
 void cut_closure_0::operator()()
 {
-    SNK_DEF("cut", 34, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("cut", 34, void);
 
     // L36: s &= t
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(60), s->value, t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_1 = py::dyn::arith(py::dyn::Op(60), s->value, t);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(36);
 }
 
@@ -115,14 +115,15 @@ void main()
     s->value = py::stored<Any>(s, py::dyn::unbound());
     Any t = py::dyn::unbound();
     Any d = py::dyn::unbound();
-            SNK_ROOTS(s, t, d, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (fn<void()>) cut, (Any) tmp_7, (Any) a, (Any) tmp_9, (Any) tmp_10,
-                    (Any) snk_u, (Any) tmp_11, (Any) snk_u_1, (Any) tmp_12, (Any) a_1, (Any) b,
-                    (Any) tmp_15, (Any) tmp_16);
     // L31: s = {K(1), K(2), K(3)}
-    Any tmp_1 = py::box(py::init(py::make<K>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    Any tmp_2 = py::box(py::init(py::make<K>(), 2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    Any tmp_3 = py::box(py::init(py::make<K>(), 3));  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+    Any tmp_1 = py::box(py::init(py::make<K>(), 1));  SNK_CHECK(31); SNK_GC_WITH(s, t, d, tmp_1);
+    Any tmp_2 = py::box(py::init(py::make<K>(), 2));
+            SNK_CHECK(31); SNK_GC_WITH(s, t, d, tmp_1, tmp_2);
+    Any tmp_3 = py::box(py::init(py::make<K>(), 3));
+            SNK_CHECK(31); SNK_GC_WITH(s, t, d, tmp_1, tmp_2, tmp_3);
+            SNK_ROOTS(s, t, d, tmp_1, tmp_2, tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (fn<void()>) cut, (Any) tmp_7, (Any) a, (Any) tmp_9, (Any) tmp_10, (Any) snk_u,
+                    (Any) tmp_11, (Any) snk_u_1, (Any) tmp_12, (Any) a_1, (Any) b, (Any) tmp_15);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_1, tmp_2, tmp_3});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
     s->value = py::stored<Any>(s, tmp_4);  SNK_CHECK(31);
@@ -165,9 +166,9 @@ void main()
     // L47: show(set(d), frozenset(d))
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "set", {d});  SNK_KEEP(tmp_15); SNK_CHECK_GC(47);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "frozenset", {d});
-            SNK_KEEP(tmp_16); SNK_DROP(a, a_1, b, cut, d, s, snk_u, snk_u_1);
+            SNK_DROP(a, a_1, b, cut, d, s, snk_u, snk_u_1);
             SNK_DROP(t, tmp_1, tmp_10, tmp_11, tmp_12, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_9); SNK_CHECK_GC(47);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_9); SNK_CHECK(47); SNK_GC_WITH(tmp_16);
     dynamic_set_small_table::show(tmp_15, tmp_16);  SNK_CHECK(47);
 }
 

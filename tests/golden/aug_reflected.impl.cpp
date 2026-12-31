@@ -218,10 +218,10 @@ void main()
             (py::stack<More>) more_obj_2, (py::stack<Tail>) tail_obj, (py::stack<Tail>) tail_obj_1,
             (py::stack<Plain>) plain_obj, (py::stack<Adds>) adds_obj, (py::stack<Adds>) adds_obj_1,
             (py::stack<Tail>) tail_obj_2, (py::stack<Tail>) tail_obj_3, (str) s, (Holder*) h,
-            (Holder*) object67_4, (Int) aug_item67_4, (list<Int>) object68_4, (Int) aug_item68_4,
-            (list<Int>) kept, (list<Int>) aug_item70_4, (list<Int>) ys, (list<Int>) zs, (Plain*) p,
-            (Plain*) aug_item78_4, (dict<str, list<Int>>) grid, (list<Int>) aug_item81_4,
-            (list<Int>) comp, (Int) elt, (aug_reflected::Many_ZuZuiter_Zu*) Many_iter_1);
+            (Int) aug_item67_4, (Int) aug_item68_4, (list<Int>) kept, (list<Int>) aug_item70_4,
+            (list<Int>) ys, (list<Int>) zs, (Plain*) p, (Plain*) aug_item78_4,
+            (dict<str, list<Int>>) grid, (list<Int>) aug_item81_4, (list<Int>) comp, (Int) elt,
+            (aug_reflected::Many_ZuZuiter_Zu*) Many_iter_1);
 
     py::stack<More> more_obj;  SNK_KEEP(more_obj);
     py::stack<More> more_obj_1;  SNK_KEEP(more_obj_1);
@@ -236,23 +236,23 @@ void main()
     str s = "ab";  SNK_KEEP(s);
     s = py::init(more_obj.make(), 3)->snk_u_ZuZurmul_Zu(s);  SNK_KEEP(s); SNK_CHECK_GC(64);
     py::print(s);  SNK_DROP(s); SNK_CHECK_GC(65);
-    Holder* h = py::init_rooted(py::make<Holder>());  SNK_KEEP(h); SNK_CHECK_GC(66);
-    Holder* object67_4 = aug_reflected::noisy("h", h);  SNK_KEEP(object67_4); SNK_CHECK(67);
-    Int aug_item67_4 = object67_4->n;  SNK_KEEP(aug_item67_4);
+    Holder* h = py::init_rooted(py::make<Holder>());  SNK_KEEP(h); SNK_CHECK(66);
+    Holder* object67_4 = aug_reflected::noisy("h", h);  SNK_CHECK(67);
+    Int aug_item67_4 = object67_4->n;
     aug_item67_4 = py::init(more_obj_1.make(), 5)->snk_u_ZuZuradd_Zu(aug_item67_4);
-            SNK_KEEP(aug_item67_4); SNK_GC();
-    object67_4->n = py::stored<Int>(object67_4, aug_item67_4);  SNK_DROP(object67_4);
+            SNK_KEEP(aug_item67_4); SNK_GC_WITH(object67_4);
+    object67_4->n = py::stored<Int>(object67_4, aug_item67_4);
     // L68: noisy("xs", h).xs[len(h.xs) - 1] += More(6)
     Holder* noisy_1 = aug_reflected::noisy("xs", h);  SNK_CHECK(68);
-    list<Int> object68_4 = noisy_1->xs;  SNK_KEEP(object68_4);
+    list<Int> object68_4 = noisy_1->xs;
     std::int64_t key68_22 = py::len(h->xs).value() - 1;
     // L68: noisy("xs", h).xs[len(h.xs) - 1] += More(6)
     Int item_1{};
     SNK_REQUIRE(object68_4.item(key68_22, item_1), 68);
-    Int aug_item68_4 = item_1;  SNK_KEEP(aug_item68_4);
+    Int aug_item68_4 = item_1;
     aug_item68_4 = py::init(more_obj_2.make(), 6)->snk_u_ZuZuradd_Zu(aug_item68_4);
-            SNK_KEEP(aug_item68_4); SNK_GC();
-    object68_4.set(key68_22, aug_item68_4);  SNK_DROP(object68_4);
+            SNK_KEEP(aug_item68_4); SNK_GC_WITH(object68_4);
+    object68_4.set(key68_22, aug_item68_4);
     list<Int> kept = h->xs;  SNK_KEEP(kept);
     list<Int> aug_item70_4 = h->xs;  SNK_KEEP(aug_item70_4);
     aug_item70_4 = py::init(tail_obj.make(), list<Int>{7})->snk_u_ZuZuradd_Zu(aug_item70_4);

@@ -114,11 +114,11 @@ template <class T> void lambda_closure_0<T>::trace_fields(py::Tracer&) const {}
 // L35: def middle[T: Ordered](xs: list[T]) -> T:
 template <class T> T middle(list<T> xs)
 {
-    SNK_DEF("middle", 35, T);  SNK_ROOTS(xs, (list<T>) tmp_1);
+    SNK_DEF("middle", 35, T);  SNK_ROOTS(xs);
 
     // L36: return sorted(xs)[len(xs) // 2]
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(tmp_1.item(py::floordiv64(py::len(xs).value(), 2), item_1), 36);
     return item_1;
@@ -127,20 +127,20 @@ template <class T> T middle(list<T> xs)
 // L39: def of_list[T: (int, D, V)](xs: list[T]) -> T:
 template <class T> SNK_SMALL T of_list(list<T> xs)
 {
-    SNK_DEF("of_list", 39, T);  SNK_ROOTS((T) middle_1);
+    SNK_DEF("of_list", 39, T);
 
     // L40: return middle(xs)
-    T middle_1 = ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(40);
+    T middle_1 = ordered_listed::middle<T>(xs);  SNK_CHECK(40);
     return middle_1;
 }
 
 // L43: def of_bound[T: V](xs: list[T]) -> T:
 template <class T> SNK_SMALL T of_bound(list<T> xs)
 {
-    SNK_DEF("of_bound", 43, T);  SNK_ROOTS((T) middle_1);
+    SNK_DEF("of_bound", 43, T);
 
     // L44: return middle(xs)
-    T middle_1 = ordered_listed::middle<T>(xs);  SNK_KEEP(middle_1); SNK_CHECK_GC(44);
+    T middle_1 = ordered_listed::middle<T>(xs);  SNK_CHECK(44);
     return middle_1;
 }
 

@@ -127,7 +127,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    min_max_empty::main();  SNK_CHECK_GC(34);
+    min_max_empty::main();  SNK_CHECK(34);
 }
 
 // The module's initialisation (min_max_empty.py's top): it runs once, at the first import of the

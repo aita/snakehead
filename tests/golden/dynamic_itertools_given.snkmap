@@ -32,32 +32,34 @@ file itertools.cppm ../../stdlib/itertools.py
 329 392 for b in it:
 408 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 412 325 count = len(args)
-415 326 if count < 1:
-417 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-420 328 if count > 3:
-422 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-425 330 start: int | None = None if count == 1 else args[0]
-426 331 stop: int | None = args[0] if count == 1 else args[1]
-427 332 step: int | None = None if count < 3 else args[2]
-428 333 if stop is not None and (stop < 0 or not _fits(stop)):
-429 335 if stop == -1 or not _fits(stop):
-432 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+413 326 if count < 1:
+415 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+418 328 if count > 3:
+420 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+423 330 start: int | None = None if count == 1 else args[0]
+424 331 stop: int | None = args[0] if count == 1 else args[1]
+425 332 step: int | None = None if count < 3 else args[2]
+426 333 if stop is not None and (stop < 0 or not _fits(stop)):
+427 335 if stop == -1 or not _fits(stop):
+431 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 440 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 445 338 first = 0 if start is None else start
 446 339 by = 1 if step is None else step
 447 340 if first < 0 or not _fits(first):
-450 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-455 342 if by < 1 or not _fits(by):
-457 343 raise ValueError("Step for islice() must be a positive integer or None.")
-461 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-469 370 def _advance[T](it: Iterator[T]) -> bool:
-476 371 for _ in it:
-478 372 return True
-481 373 return False
-485 376 def _take[T](it: Iterator[T]) -> list[T]:
-492 377 for x in it:
-494 378 return [x]
-497 379 return []
+451 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+456 342 if by < 1 or not _fits(by):
+459 343 raise ValueError("Step for islice() must be a positive integer or None.")
+462 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+470 370 def _advance[T](it: Iterator[T]) -> bool:
+477 371 for _ in it:
+479 372 return True
+481 371 for _ in it:
+482 373 return False
+486 376 def _take[T](it: Iterator[T]) -> list[T]:
+493 377 for x in it:
+495 378 return [x]
+497 377 for x in it:
+498 379 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 61 70 n = start
 62 71 while True:
@@ -111,35 +113,35 @@ f 119 142 20 take
 171 36 out.append(x)
 174 37 if len(xs) < 5:
 177 38 xs.append(x * 10)
-l 170 184
-l 185 186
-187 39 print(out)
-f 146 188 31 changed
-190 52 for x in itertools.takewhile(lambda x: True, g):
-f 191 195 52 <lambda>
-198 50 def raising(g):
-203 51 try:
-207 52 for x in itertools.takewhile(lambda x: True, g):
-g 212
-213 52 for x in itertools.takewhile(lambda x: True, g):
-219 53 print(x)
-l 218 222
-l 223 224
-l 204 225
-226 55 print("ValueError", e)
-l 226 227
-f 199 228 50 raising
-231 2 import itertools
-242 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
-264 28 take(v, 2)
-269 42 changed()
-271 58 raising(bad())
-273 59 raising(bad() if len("a") else None)
-f 232 276 1 <module>
-280 2 import itertools
-g 339
-340 2 import itertools
-g 342
-343 2 import itertools
-g 357
-358 2 import itertools
+l 170 183
+l 184 185
+186 39 print(out)
+f 146 187 31 changed
+189 52 for x in itertools.takewhile(lambda x: True, g):
+f 190 194 52 <lambda>
+197 50 def raising(g):
+202 51 try:
+206 52 for x in itertools.takewhile(lambda x: True, g):
+g 211
+212 52 for x in itertools.takewhile(lambda x: True, g):
+217 53 print(x)
+l 216 220
+l 221 222
+l 203 223
+224 55 print("ValueError", e)
+l 224 225
+f 198 226 50 raising
+229 2 import itertools
+240 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
+262 28 take(v, 2)
+267 42 changed()
+269 58 raising(bad())
+271 59 raising(bad() if len("a") else None)
+f 230 274 1 <module>
+278 2 import itertools
+g 337
+338 2 import itertools
+g 340
+341 2 import itertools
+g 355
+356 2 import itertools

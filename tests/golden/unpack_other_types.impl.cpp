@@ -31,24 +31,21 @@ constexpr const char* snk_file_ = "unpack_other_types.py";
 void f(Optional<Int> a, Optional<Int> b)
 {
     SNK_DEF("f", 6, void);
-    SNK_ROOTS(a, b, (std::pair<Optional<Int>, Int>) values_1, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (Int) c);
 
     if (a != none) {
         // L8: a, b = b, a
         std::pair<Optional<Int>, Int> values_1 = std::pair<Optional<Int>, Int>{b, *a};
-                SNK_KEEP(values_1); SNK_GC();
-        a = values_1.first;  SNK_KEEP(a);
-        Int unpacked8 = values_1.second;  SNK_DROP(values_1);
-        b = Optional<Int>{py::some, unpacked8};  SNK_KEEP(b);
+        a = values_1.first;
+        Int unpacked8 = values_1.second;
+        b = Optional<Int>{py::some, unpacked8};
     }
+            SNK_ROOTS(a, b, (Int) c);
     py::print(unpack_other_types::union_text_(a), unpack_other_types::union_text_(b));
             SNK_CHECK_GC(9);
     if (a != none && b != none) {
         auto held = std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{*b, *a}, *a};
-                SNK_KEEP(held); SNK_GC();
         auto& [unpacked11, unpacked11_2] = held;
-        auto held_2 = unpacked11;  SNK_KEEP(held_2);
+        auto held_2 = unpacked11;
         auto& [unpacked11_3, unpacked11_4] = held_2;
         a = Optional<Int>{py::some, unpacked11_3};  SNK_KEEP(a);
         b = Optional<Int>{py::some, unpacked11_4};  SNK_KEEP(b);
@@ -60,13 +57,13 @@ void f(Optional<Int> a, Optional<Int> b)
 // L23: def g(p: A) -> A:
 SNK_SMALL A* g(A* p)
 {
-    SNK_DEF("g", 23, A*);  SNK_ROOTS(p, (B*) q);
+    SNK_DEF("g", 23, A*);
 
     if (py::is<B>(p)) {
         // L25: p, q = A(), p
         std::pair<A*, B*> values_1 = std::pair<A*, B*>{py::make<A>(), static_cast<B*>(p)};
-        p = values_1.first;  SNK_KEEP(p);
-        B* q = values_1.second;  SNK_KEEP(q);
+        p = values_1.first;
+        B* q = values_1.second;  SNK_ROOTS(p, q);
         py::print(py::type_attr_name(py::type_of(q)));  SNK_DROP(q); SNK_CHECK_GC(26);
     }
     return p;
@@ -126,20 +123,17 @@ void h(std::variant<Int, str> s, double x, list<std::pair<Int, str>> xs)
 // unpack_other_types.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((A*) g_1, (str) snk_u, (A*) g_2, (str) snk_u_1,
-            (std::pair<Int, Optional<Int>>) values_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((A*) g_1, (str) snk_u, (A*) g_2);
 
-    unpack_other_types::f(Optional<Int>{py::some, 1}, Optional<Int>{py::nothing});
-            SNK_CHECK_GC(30);
+    unpack_other_types::f(Optional<Int>{py::some, 1}, Optional<Int>{py::nothing});  SNK_CHECK(30);
     unpack_other_types::f(Optional<Int>{py::nothing}, Optional<Int>{py::some, 2});  SNK_CHECK(31);
     unpack_other_types::f(Optional<Int>{py::some, 1}, Optional<Int>{py::some, 2});  SNK_CHECK(32);
     // L33: print(type(g(A())).__name__, type(g(B())).__name__)
     A* g_1 = unpack_other_types::g(py::make<A>());  SNK_KEEP(g_1); SNK_CHECK(33);
     str snk_u = py::type_attr_name(py::type_of(g_1));  SNK_KEEP(snk_u); SNK_DROP(g_1); SNK_GC();
     A* g_2 = unpack_other_types::g(py::make<B>());  SNK_KEEP(g_2); SNK_CHECK(33);
-    str snk_u_1 = py::type_attr_name(py::type_of(g_2));  SNK_KEEP(snk_u_1); SNK_DROP(g_2); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(33);
+    str snk_u_1 = py::type_attr_name(py::type_of(g_2));  SNK_DROP(g_2); SNK_GC_WITH(snk_u_1);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(33);
 
     unpack_other_types::h(std::variant<Int, str>{std::in_place_index<0>, 3}, 1.5,
             list<std::pair<Int, str>>{std::pair<Int, str>{8, "e"}});  SNK_CHECK(52);
@@ -151,10 +145,8 @@ void snk_h_top()
         // L57: o, w = w, o
         std::pair<Int, Optional<Int>> values_1 =
                 std::pair<Int, Optional<Int>>{*unpack_other_types::w, unpack_other_types::o};
-                SNK_KEEP(values_1); SNK_GC();
         Int unpacked57 = values_1.first;
         unpack_other_types::w = py::stored_global<Optional<Int>>(values_1.second);
-                SNK_DROP(values_1);
         unpack_other_types::o = py::stored_global<Optional<Int>>(
                 Optional<Int>{py::some, unpacked57});
     }

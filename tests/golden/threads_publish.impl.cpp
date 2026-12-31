@@ -31,8 +31,8 @@ SNK_SMALL void Box::init_()
     SNK_DEF("__init__", 8, void);
 
     py::store(this, this->n, 0);
-    py::store(this, this->s, py::stored<str>(this, ""));  SNK_ROOTS(this);
-    py::store(this, this->xs, py::stored<list<str>>(this, list<str>()));  SNK_GC();
+    py::store(this, this->s, py::stored<str>(this, ""));
+    py::store(this, this->xs, py::stored<list<str>>(this, list<str>()));  SNK_GC_WITH(this);
 }
 
 // L17: def churn(n: int) -> int:
@@ -50,12 +50,10 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, total, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(total, i_range_1, i_big_1, (str) tmp_1, (str) tmp_2);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             // L20: xs = [str(i), str(i + 1), str(i + 2)]
@@ -73,7 +71,7 @@ Int churn(Int n)
                     SNK_KEEP(total);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(total);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(19);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -131,14 +129,13 @@ void main(str number, str text)
 // threads_publish.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Box*) box_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     // L14: BOX = Box()
-    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(14);
-    py::store_global(threads_publish::BOX, py::stored_own_global<Box*>(box_1));
-            SNK_DROP(box_1); SNK_CHECK(14);
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_CHECK(14);
+    py::store_global(threads_publish::BOX, py::stored_own_global<Box*>(box_1));  SNK_CHECK(14);
 
     threads_publish::main("n", "s");  SNK_CHECK(37);
 }

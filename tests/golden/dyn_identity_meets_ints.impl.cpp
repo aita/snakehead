@@ -62,17 +62,11 @@ void snk_h_top()
     dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
 
     list<Any> comp;
-            SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_2, (Any) tmp_3, (Int) sum_of_comp, (Any) x_3,
-                    (py::dyn::Loop) loop_1, (Int) sum_of_comp_2, (Any) x_4, (py::dyn::Loop) loop_2,
-                    (Int) tmp_6, (py::dyn::Loop) loop_3, (Int) tmp_7, (Int) tmp_8, (Any) tmp_9,
-                    (Any) x_5, (py::dyn::Loop) loop_4, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
-                    (Any) comp_4, (Any) x_6, (py::dyn::Loop) loop_5, (Int) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19);
 
-    for (std::int64_t ZuZu17_8 = 0; ZuZu17_8 < 50; ) {  SNK_GC_POLL(17);
+    for (std::int64_t ZuZu17_8 = 0; ZuZu17_8 < 50; ) {  SNK_GC_WITH(comp); SNK_POLL(17);
 
         const std::int64_t ZuZu17_8_end_1 = py::range_block_end(ZuZu17_8, 50, 1);
-        for (; ZuZu17_8 < ZuZu17_8_end_1; ZuZu17_8++) {  SNK_GC();
+        for (; ZuZu17_8 < ZuZu17_8_end_1; ZuZu17_8++) {  SNK_GC_WITH(comp);
 
             // L17: [Node(1) for _ in range(50)]
             Any tmp_1 = py::box(py::init(py::make<Node>(), 1));  SNK_CHECK(17);
@@ -80,7 +74,13 @@ void snk_h_top()
         }
     }
 
-    dyn_identity_meets_ints::nodes = py::stored_global<Any>(py::box(comp));  SNK_GC();
+    dyn_identity_meets_ints::nodes = py::stored_global<Any>(py::box(comp));  SNK_GC_WITH(comp);
+            SNK_ROOTS(comp, (Any) comp_2, (Any) tmp_2, (Any) tmp_3, (Int) sum_of_comp, (Any) x_3,
+                    (py::dyn::Loop) loop_1, (Int) sum_of_comp_2, (Any) x_4, (py::dyn::Loop) loop_2,
+                    (Int) tmp_6, (py::dyn::Loop) loop_3, (Int) tmp_7, (Int) tmp_8, (Any) tmp_9,
+                    (Any) x_5, (py::dyn::Loop) loop_4, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
+                    (Any) comp_4, (Any) x_6, (py::dyn::Loop) loop_5, (Int) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (Any) tmp_19);
     Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(18);
     for (std::int64_t i = 0; i < 60; ) {  SNK_GC_POLL(18);
         const std::int64_t i_end_1 = py::range_block_end(i, 60, 1);

@@ -114,9 +114,9 @@ str Shape::shown()
     SNK_DEF("shown", 89, str);
 
     // L90: return f"{self.label} {self.sides}"
-    Int get0_sides_1 = snk_h_get0_sides();  SNK_ROOTS((str) value_1);
+    Int get0_sides_1 = snk_h_get0_sides();
     str value_1 = py::format(class_declared_fields::snk_h_class_ShapeZd_label, " ", get0_sides_1);
-            SNK_KEEP(value_1); SNK_CHECK_GC(90);
+            SNK_CHECK(90); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -141,16 +141,16 @@ str try_where(Expr* e)
 {
     SNK_DEF("try_where", 101, str);
 
-    str result = {};  SNK_ROOTS(e, result, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L103: return str(where(e))
         Int where_1 = class_declared_fields::where(e);  SNK_CHECK(103);
-        str tmp_1 = py::to_str(where_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(103);
+        str tmp_1 = py::to_str(where_1);  SNK_CHECK(103); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(AttributeError, x) {
         // L105: return str(x)
-        str tmp_2 = py::exception_str(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
-        result = tmp_2;  SNK_KEEP(result);
+        str tmp_2 = py::exception_str(x);  SNK_CHECK(105); SNK_GC_WITH(tmp_2);
+        result = tmp_2;
     } SNK_END_TRY
     return result;
 }
@@ -187,9 +187,8 @@ void main()
     SNK_ROOTS((py::stack<Shape>) shape_obj, (py::stack<Square>) square_obj,
             (py::stack<Bare>) bare_obj, (py::stack<Bare>) bare_obj_1, (py::stack<Box<str>>) box_obj,
             (py::stack<Counted>) counted_obj, (py::stack<Named>) named_obj, (Add*) a,
-            (py::shadow::ErasedWide) held, (Expr*) e, (str) shown_1, (str) shown_2, (Bare*) b,
-            (Bare*) d, (Int) print_arg1, (Point*) p, (str) tmp_1, (str) snk_u, (Box<str>*) b2,
-            (Counted*) c, (str) tmp_2, (Named*) n, (Failure*) failure_1, (Int) print_arg1_2);
+            (py::shadow::ErasedWide) held, (Expr*) e, (str) shown_1, (Bare*) b, (Int) print_arg1,
+            (Point*) p, (str) snk_u, (Int) print_arg1_2);
 
     py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
@@ -215,14 +214,14 @@ void main()
     }
     // L120: print(Shape().shown(), Square().shown(), Square.sides)
     str shown_1 = shape_obj.make()->shown();  SNK_KEEP(shown_1); SNK_CHECK_GC(120);
-    str shown_2 = square_obj.make()->shown();  SNK_KEEP(shown_2); SNK_CHECK_GC(120);
-    py::print(shown_1, shown_2, Square::sides);  SNK_DROP(shown_1, shown_2); SNK_CHECK_GC(120);
+    str shown_2 = square_obj.make()->shown();  SNK_CHECK(120); SNK_GC_WITH(shown_2);
+    py::print(shown_1, shown_2, Square::sides);  SNK_DROP(shown_1); SNK_CHECK_GC(120);
     Bare* b = py::init_fresh(bare_obj.make(), "c");  SNK_KEEP(b); SNK_GC();
-    Bare* d = py::init_fresh(bare_obj_1.make(), "d");  SNK_KEEP(d); SNK_GC();
+    Bare* d = py::init_fresh(bare_obj_1.make(), "d");  SNK_GC_WITH(d);
     py::set_field(b, &Expr::loc, &Expr::fields_set_, 0, &Expr::fields_order_, 0) = 7;
     // L124: print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
     Int print_arg1 = class_declared_fields::where(b);  SNK_KEEP(print_arg1); SNK_CHECK(124);
-    bool print_arg2 = py::field_is_set(d, &Expr::fields_set_, 0);  SNK_DROP(d);
+    bool print_arg2 = py::field_is_set(d, &Expr::fields_set_, 0);
     bool print_arg3 = py::field_is_set(b, &Expr::fields_set_, 0);
     py::print(py::text_of(b), print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(124);
     Point* p = py::init(py::make<Point>(), 3, 4);  SNK_KEEP(p);
@@ -234,8 +233,8 @@ void main()
                 SNK_CHECK_GC(128);
     } SNK_EXCEPT(AttributeError, x) {
         // L130: print(x)
-        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(130);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(130);
+        str tmp_1 = py::exception_str(x);  SNK_CHECK(130); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(130);
     } SNK_END_TRY
     // L131: print(listed(p))
     str listed_1 = class_declared_fields::listed(p);  SNK_CHECK(131);
@@ -247,36 +246,35 @@ void main()
     str snk_u = py::get_field(p, &Point::name, &Point::fields_set_, 0, "name");  SNK_KEEP(snk_u);
     str listed_2 = class_declared_fields::listed(p);  SNK_DROP(p); SNK_CHECK(133);
     py::print(snk_u, listed_2);  SNK_DROP(snk_u); SNK_CHECK_GC(133);
-    Box<str>* b2 = py::init(box_obj.make(), "s");  SNK_KEEP(b2); SNK_GC();
+    Box<str>* b2 = py::init(box_obj.make(), "s");  SNK_GC();
     py::print(b2->item, py::field_is_set(b2, &Box<str>::fields_set_, 0));  SNK_CHECK_GC(135);
     py::set_field(b2, &Box<str>::size, &Box<str>::fields_set_, 0, &Box<str>::fields_order_, 1) =
             py::stored<Int>(b2, py::len(b2->item));
     // L137: print(b2.size)
     SNK_REQUIRE(py::field_set_ok(b2, &Box<str>::fields_set_, 0, "size"), 137);
     py::print(py::get_field(b2, &Box<str>::size, &Box<str>::fields_set_, 0, "size"));
-            SNK_DROP(b2); SNK_CHECK_GC(137);
-    Counted* c = py::init(counted_obj.make(), 5, 6);  SNK_KEEP(c); SNK_GC();
+            SNK_CHECK_GC(137);
+    Counted* c = py::init(counted_obj.make(), 5, 6);  SNK_GC();
     SNK_TRY {
         // L140: c.count += 1
         SNK_REQUIRE(py::field_set_ok(c, &Counted::fields_set_, 0, "count"), 140);
         py::get_field(c, &Counted::count, &Counted::fields_set_, 0, "count") += 1;
     } SNK_EXCEPT(AttributeError, x) {
         // L142: print(x)
-        str tmp_2 = py::exception_str(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(142);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(142);
+        str tmp_2 = py::exception_str(x);  SNK_CHECK(142); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(142);
     } SNK_END_TRY
     py::set_field(c, &Counted::count, &Counted::fields_set_, 0, &Counted::fields_order_, 3) =
             py::stored<Int>(c, c->total());
     // L144: print(c.count)
     SNK_REQUIRE(py::field_set_ok(c, &Counted::fields_set_, 0, "count"), 144);
     py::print(py::get_field(c, &Counted::count, &Counted::fields_set_, 0, "count"));
-            SNK_DROP(c); SNK_CHECK_GC(144);
-    Named* n = py::init_rooted(named_obj.make());  SNK_KEEP(n); SNK_CHECK_GC(145);
-    py::print(n->total(), n->extra);  SNK_DROP(n); SNK_CHECK_GC(146);
+            SNK_CHECK_GC(144);
+    Named* n = py::init_rooted(named_obj.make());  SNK_CHECK_GC(145);
+    py::print(n->total(), n->extra);  SNK_CHECK_GC(146);
     SNK_TRY {
         // L148: raise Failure(4)
-        Failure* failure_1 = py::init_rooted(py::make<Failure>(), 4);
-                SNK_KEEP(failure_1); SNK_CHECK_GC(148);
+        Failure* failure_1 = py::init_rooted(py::make<Failure>(), 4);  SNK_CHECK(148);
         SNK_RAISE(failure_1, 148);
     } SNK_EXCEPT(Failure, f) {
         // L150: print(f, f.code)

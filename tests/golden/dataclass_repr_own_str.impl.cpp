@@ -99,7 +99,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dataclass_repr_own_str::main();  SNK_CHECK_GC(36);
+    dataclass_repr_own_str::main();  SNK_CHECK(36);
 }
 
 // The module's initialisation (dataclass_repr_own_str.py's top): it runs once, at the first import

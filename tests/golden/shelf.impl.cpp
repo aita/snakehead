@@ -89,15 +89,14 @@ Int inner_closure_0::operator()(Int k)
 Int nested(Int n)
 {
     SNK_DEF("nested", 46, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>>) inner_frame,
-            (fn<Int(Int)>) inner, (Int) result_1);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>>) inner_frame);
 
     py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
 
-    fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));  SNK_KEEP(inner);
+    fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
 
     // L52: return inner(1)
-    Int result_1 = inner(Int(1));  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(52);
+    Int result_1 = inner(Int(1));  SNK_CHECK(52); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -107,7 +106,7 @@ void main()
     SNK_DEF("main", 55, void);
     SNK_ROOTS((py::stack<::snk::tools::Counter>) counter_obj, (Int) snk_u, (Int) snk_u_1,
             (Int) bump_1, (Int) count_items_1, (Int) shadowed_1, (Int) snk_u_3, (list<Int>) comp,
-            (list<str>) comp_2, (py::shadow::ErasedWide) held, (str) measures);
+            (list<str>) comp_2);
 
     py::stack<::snk::tools::Counter> counter_obj;  SNK_KEEP(counter_obj);
     py::print(::snk::colors::RED, ::snk::colors::GREEN,
@@ -137,8 +136,8 @@ void main()
     }
     list<str> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& held = str("ab").chars();  SNK_KEEP(held); SNK_GC();
-        for (str measures : held) {  SNK_KEEP(measures); SNK_GC_POLL(59);
+        auto held = str("ab").chars();  SNK_GC_WITH(held);
+        for (str measures : held) {  SNK_GC_WITH(held, measures); SNK_POLL(59);
             comp_2.append(measures);
         }
     }

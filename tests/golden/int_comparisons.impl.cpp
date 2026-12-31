@@ -201,7 +201,7 @@ void main()
     bool snk_u = int_comparisons::same(py::small(n));
     bool snk_u_1 = int_comparisons::same(py::small(n + 1));  SNK_ROOTS((Int) count_below_1);
     Int count_below_1 = int_comparisons::count_below(py::small(n - 2), py::small(n + 4),
-            py::small(n + 1));  SNK_KEEP(count_below_1); SNK_CHECK_GC(82);
+            py::small(n + 1));  SNK_KEEP(count_below_1); SNK_CHECK(82);
     Int count_range_1 = int_comparisons::count_range(py::small(n + 2));  SNK_CHECK(82);
     py::print(snk_u, snk_u_1, count_below_1, count_range_1);  SNK_CHECK_GC(82);
     int_comparisons::literals(py::small(n));  SNK_CHECK(83);

@@ -88,11 +88,12 @@ SNK_SMALL str shade(Color c)
 // L46: def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
 SNK_SMALL str dice(Int d)
 {
-    SNK_DEF("dice", 46, str);  SNK_ROOTS(d);
+    SNK_DEF("dice", 46, str);
 
     if (d == 1 || d == 2 || d == 3) {
         return py::format("low ", d);
     }
+            SNK_ROOTS(d);
     return py::format("high ", d.value() + 0);
 }
 
@@ -128,10 +129,9 @@ void main()
     Int speed_1 = literals::speed(m);  SNK_CHECK(75);
     Int speed_2 = literals::speed("slow");  SNK_CHECK(75);
             SNK_ROOTS((str) x, (py::shadow::ErasedWide) held, (Color) c,
-                    (py::shadow::ErasedWide) held_2, (Int) d, (str) value_1, (Job*) j,
-                    (list<str>) modes, (list<Int>) comp, (str) k, (Int) level, (str) choice);
+                    (py::shadow::ErasedWide) held_2, (Int) d, (Job*) j, (Int) level);
     py::print(m, speed_1, speed_2);  SNK_CHECK_GC(75);
-    str x = literals::pick(5);  SNK_KEEP(x);
+    str x = literals::pick(5);
     // L77: print(x, speed(x))
     Int speed_3 = literals::speed(x);  SNK_CHECK(77);
     py::print(x, speed_3);  SNK_CHECK_GC(77);
@@ -149,15 +149,15 @@ void main()
         auto&& held_2 = list<Int>{1, 4};  SNK_KEEP(held_2);
         for (Int d : held_2) {  SNK_KEEP(d); SNK_GC_POLL(82);
             // L83: print(dice(1) if d == 1 else dice(6))
-            str value_1;  SNK_KEEP(value_1);
+            str value_1;
             if (d == 1) {
                 str dice_1 = literals::dice(1);  SNK_CHECK(83);
-                value_1 = dice_1;  SNK_KEEP(value_1);
+                value_1 = dice_1;
             } else {
                 str dice_2 = literals::dice(6);  SNK_CHECK(83);
-                value_1 = dice_2;  SNK_KEEP(value_1);
+                value_1 = dice_2;
             }
-            py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(83);
+            py::print(value_1);  SNK_CHECK(83);
         }
     }
     py::print(literals::warm(Color::RED), literals::warm(Color::GREEN), literals::flag(true));
@@ -170,22 +170,22 @@ void main()
     str snk_u = j->mode;
     Int speed_4 = literals::speed(j->mode);  SNK_DROP(j); SNK_CHECK(89);
     py::print(snk_u, speed_4);  SNK_CHECK_GC(89);
-    list<str> modes{"fast", "slow"};  SNK_KEEP(modes);
+    list<str> modes{"fast", "slow"};
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
-    list<Int> comp;  SNK_KEEP(comp);
-    for (str k : modes) {  SNK_KEEP(k); SNK_GC_POLL(92);
+    list<Int> comp;
+    for (str k : modes) {  SNK_GC_WITH(modes, comp, k); SNK_POLL(92);
         Int speed_5 = literals::speed(k);  SNK_CHECK(92);
         comp.append(speed_5);
     }
-    py::print(modes, comp);  SNK_DROP(modes, comp); SNK_CHECK_GC(92);
+    py::print(modes, comp);  SNK_CHECK_GC(92);
     dict<str, Int> counts = dict<str, Int>{{"fast", 0}};
     counts.set("slow", LIMIT);
     py::print(counts);  SNK_CHECK_GC(95);
     Int level = 2;  SNK_KEEP(level);
     py::print(level.value() * 10, level == 2);  SNK_GC();
-    str choice = level > 1 ? str("slow") : str("fast");  SNK_KEEP(choice); SNK_GC();
-    py::print(choice);  SNK_DROP(choice); SNK_CHECK_GC(99);
+    str choice = level > 1 ? str("slow") : str("fast");  SNK_GC_WITH(choice);
+    py::print(choice);  SNK_CHECK_GC(99);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

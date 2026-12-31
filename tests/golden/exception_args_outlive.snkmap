@@ -14,41 +14,41 @@ file exception_args_outlive.impl.cpp exception_args_outlive.py
 41 18 super().__init__(k, 1)
 f 38 42 17 __init__
 45 29 def f(i: int, how: int) -> None:
-50 30 if how == 0: raise ValueError(K(i))
-54 31 if how == 1: raise ValueError("x", K(i))
-59 32 if how == 2: raise Own(K(i), 2)
-65 33 if how == 3: raise Sup(K(i))
-71 34 if how == 4: raise Bare(K(i))
-75 35 if how == 5: raise Sub(K(i), 3)
-81 36 if how == 6: raise KeyError([K(i)])
-86 37 if how == 7:
-87 38 k = K(i)
-89 39 raise RuntimeError(k)
-91 40 if how == 8: raise StopIteration(K(i))
-95 41 if how == 9: raise Bare(1, {"a": K(i)})
-100 42 if how == 10:
-101 43 e = IndexError(K(i))
-104 44 raise e
-f 46 106 29 f
-109 47 def g(i: int) -> int:
-114 48 k = K(i)
-116 49 return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
-f 110 124 47 g
-127 52 def show(a: object) -> str:
-131 53 if isinstance(a, K): return f"K{a.n}"
-139 54 if isinstance(a, list): return "list"
-143 55 if isinstance(a, dict): return "dict"
-147 56 return "other"
-f 128 148 52 show
-151 59 def main() -> None:
-156 60 for how in range(11):
-159 61 for i in range(2):
-162 62 try:
-163 63 f(i, how)
-l 163 164
-165 65 s = g(30)
-167 66 print(how, s, [show(a) for a in e.args])
-l 165 176
-f 152 181 59 main
-184 69 main()
-f 185 189 1 <module>
+49 30 if how == 0: raise ValueError(K(i))
+53 31 if how == 1: raise ValueError("x", K(i))
+58 32 if how == 2: raise Own(K(i), 2)
+64 33 if how == 3: raise Sup(K(i))
+69 34 if how == 4: raise Bare(K(i))
+73 35 if how == 5: raise Sub(K(i), 3)
+79 36 if how == 6: raise KeyError([K(i)])
+84 37 if how == 7:
+85 38 k = K(i)
+87 39 raise RuntimeError(k)
+89 40 if how == 8: raise StopIteration(K(i))
+93 41 if how == 9: raise Bare(1, {"a": K(i)})
+98 42 if how == 10:
+99 43 e = IndexError(K(i))
+102 44 raise e
+f 46 104 29 f
+107 47 def g(i: int) -> int:
+112 48 k = K(i)
+114 49 return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
+f 108 122 47 g
+125 52 def show(a: object) -> str:
+129 53 if isinstance(a, K): return f"K{a.n}"
+137 54 if isinstance(a, list): return "list"
+141 55 if isinstance(a, dict): return "dict"
+145 56 return "other"
+f 126 146 52 show
+149 59 def main() -> None:
+154 60 for how in range(11):
+157 61 for i in range(2):
+160 62 try:
+161 63 f(i, how)
+l 161 162
+163 65 s = g(30)
+165 66 print(how, s, [show(a) for a in e.args])
+l 163 174
+f 150 179 59 main
+182 69 main()
+f 183 187 1 <module>

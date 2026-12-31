@@ -39,10 +39,10 @@ SNK_SMALL void N::init_(Int n)
 // L18: def set_cur() -> None:
 SNK_SMALL void set_cur()
 {
-    SNK_DEF("set_cur", 18, void);  SNK_ROOTS((N*) n_1);
+    SNK_DEF("set_cur", 18, void);
 
     // L20: cur = N(3)
-    N* n_1 = py::init_rooted(py::make<N>(), 3);  SNK_KEEP(n_1); SNK_CHECK_GC(20);
+    N* n_1 = py::init_rooted(py::make<N>(), 3);  SNK_CHECK(20);
     global_narrowed_silent::cur = py::stored_global<N*>(n_1);  SNK_CHECK(20);
 }
 
@@ -50,7 +50,7 @@ SNK_SMALL void set_cur()
 // L24: def f1(a: N) -> int:
 Int f1(N* a)
 {
-    SNK_DEF("f1", 24, Int);  SNK_ROOTS(a, (list<Int>) ys, (std::pair<Int, Int>) p, (str) s);
+    SNK_DEF("f1", 24, Int);
 
     if (global_narrowed_silent::cur != none) {
         a->hits = py::counted(a->hits, 1, "N.hits");
@@ -59,9 +59,10 @@ Int f1(N* a)
         if (py::len(a->xs) != 0) {
             t += 1;
         }
-        list<Int> ys{1, k};  SNK_KEEP(ys);
-        std::pair<Int, Int> p = std::pair<Int, Int>{k, t};  SNK_KEEP(p);
-        str s = py::format(k, a->name, "-", py::format_int(k, "3"));  SNK_KEEP(s); SNK_GC();
+        list<Int> ys{1, k};
+        std::pair<Int, Int> p = std::pair<Int, Int>{k, t};  SNK_ROOTS(a, ys, p, (str) s);
+        str s = py::format(k, a->name, "-", py::format_int(k, "3"));
+                SNK_KEEP(s); SNK_DROP(a); SNK_GC();
         std::int64_t m = py::min_of<Int>(k, t).value() +
                 py::max_of<Int>(py::max_of<Int>(1, k), 3).value();
         if (0 < k && k < 10) {
@@ -104,12 +105,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    global_narrowed_silent::cur = py::stored_global<N*>(nullptr);  SNK_ROOTS((N*) n_1, (Int) f1_1);
+    global_narrowed_silent::cur = py::stored_global<N*>(nullptr);  SNK_ROOTS((Int) f1_1);
 
-    global_narrowed_silent::set_cur();  SNK_CHECK_GC(59);
+    global_narrowed_silent::set_cur();  SNK_CHECK(59);
     // L60: a = N(1)
-    N* n_1 = py::init_rooted(py::make<N>(), 1);  SNK_KEEP(n_1); SNK_CHECK_GC(60);
-    global_narrowed_silent::a = py::stored_global<N*>(n_1);  SNK_DROP(n_1); SNK_CHECK(60);
+    N* n_1 = py::init_rooted(py::make<N>(), 1);  SNK_CHECK(60);
+    global_narrowed_silent::a = py::stored_global<N*>(n_1);  SNK_CHECK(60);
     // L61: print(f1(a), f2(a), a.hits)
     Int f1_1 = global_narrowed_silent::f1(global_narrowed_silent::a);
             SNK_KEEP(f1_1); SNK_CHECK(61);

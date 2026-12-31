@@ -31,20 +31,18 @@ str tried(bytes data, Int format, Optional<Int> memlimit)
 {
     SNK_DEF("tried", 8, str);
 
-    str result = {};
-            SNK_ROOTS(data, format, memlimit, result, (bytes) decompress_1, (str) tmp_1,
-                    (str) tmp_2);
+    str result = {};  SNK_ROOTS(format, result, (bytes) decompress_1, (str) tmp_1);
     SNK_TRY {
         // L10: return f"{len(lzma.decompress(data, format, memlimit))} bytes"
         bytes decompress_1 = ::snk::_lzma::decompress(data, format, memlimit,
-                Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(10);
+                Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK(10);
         result = py::format(py::len(decompress_1), " bytes");
                 SNK_KEEP(result); SNK_DROP(decompress_1); SNK_GC();
     } SNK_EXCEPT_OF(Exception, (::snk::_lzma::LZMAError, ValueError, OverflowError), e) {
         // L12: return f"{type(e).__name__} {e}"
         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-        result = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(12); SNK_GC_WITH(tmp_2);
+        result = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -54,22 +52,20 @@ str chain(Optional<list<Any>> filters, Int format)
 {
     SNK_DEF("chain", 15, str);
     SNK_ROOTS(filters, format, (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
-            (str) result, (::snk::_lzma::LZMACompressor*) c, (bytes) compress_1, (bytes) flush_1,
-            (bytes) packed, (bytes) back, (str) tmp_1, (str) tmp_2);
+            (str) result, (bytes) compress_1, (bytes) packed, (bytes) back, (str) tmp_1);
 
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
     str result = {};  SNK_KEEP(result);
     SNK_TRY {
         ::snk::_lzma::LZMACompressor* c =
                 py::init_rooted(lzmacompressor_obj.make(), format, -1, Optional<Int>{py::nothing},
-                filters);  SNK_KEEP(c); SNK_CHECK_GC(17);
+                filters);  SNK_CHECK_GC(17);
         // L18: packed = c.compress(b"0123456789" * 90) + c.flush()
         bytes compress_1 = c->compress(py::bytes_literal<"0123456789">() * 90);
                 SNK_KEEP(compress_1); SNK_CHECK_GC(18);
-        bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(18);
-        bytes packed = compress_1 + flush_1;
-                SNK_KEEP(packed); SNK_DROP(compress_1, flush_1); SNK_GC();
-        bytes back;  SNK_KEEP(back);
+        bytes flush_1 = c->flush();  SNK_CHECK(18);
+        bytes packed = compress_1 + flush_1;  SNK_KEEP(packed); SNK_DROP(compress_1); SNK_GC();
+        bytes back;
         if (format == ::snk::_lzma::FORMAT_RAW) {
             // L20: back = lzma.decompress(packed, format, filters=filters)
             bytes decompress_1 = ::snk::_lzma::decompress(packed, format,
@@ -89,8 +85,8 @@ str chain(Optional<list<Any>> filters, Int format)
     } SNK_EXCEPT_OF(Exception, (::snk::_lzma::LZMAError, ValueError, OverflowError, TypeError), e) {
         // L25: return f"{type(e).__name__} {e}"
         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-        result = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
+        result = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -100,29 +96,27 @@ void main()
 {
     SNK_LARGE_FRAME(278720, void);
     SNK_DEF("main", 28, void);
-    SNK_ROOTS_GROUPS(((py::stack<::snk::random::Random>) random_obj,
+    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
             (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_2,
             (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj_1,
-            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_3,
-            (::snk::random::Random*) rng, (bytes) text, (list<Int>) comp, (bytes) noise,
-            (::snk::_lzma::LZMACompressor*) c, (bytes) packed, (::snk::_lzma::LZMADecompressor*) d,
-            (bytes) got, (Int) at, (py::shadow::ErasedWide) held, (bytes) data,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (bytes) snk_u,
-            (list<bytes>) comp_2, (Int) at_from_1_2, (Int) at_to_1_2,
-            (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1, (bytes) flush_1,
+            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_3, (bytes) text,
+            (list<Int>) comp, (bytes) noise, (::snk::_lzma::LZMACompressor*) c, (bytes) packed,
+            (::snk::_lzma::LZMADecompressor*) d, (bytes) got, (Int) at,
+            (py::shadow::ErasedWide) held, (bytes) data, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3, (bytes) snk_u, (list<bytes>) comp_2, (Int) at_from_1_2,
+            (Int) at_to_1_2, (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1,
             (Int) first, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
             (Int) preset, (bytes) decompress_2, (list<str>) steps, (bytes) decompress_4,
-            (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7, (bytes) value_1,
-            (bytes) decompress_8, (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4,
-            (str) tried_5, (str) tried_6, (str) tried_7, (str) tried_8, (str) tried_9,
-            (str) tried_10, (py::shadow::ErasedWide) held_5, (Int) at_item_1, (bytes) tmp_2,
-            (Int) item_1, (bytes) tmp_3, (bytes) tmp_4, (bytes) decompress_9, (bytes) tmp_5,
-            (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1, (list<Any>) spec,
-            (str) chain_3, (str) chain_4),
-            ((list<Int>) comp_3, (Int) print_arg3, (str) snk_u_3, (str) value_2));
+            (bytes) decompress_5, (bytes) decompress_7, (bytes) value_1, (bytes) decompress_8,
+            (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4, (str) tried_6,
+            (str) tried_7, (str) tried_8, (str) tried_9, (str) tried_10,
+            (py::shadow::ErasedWide) held_5, (Int) at_item_1, (bytes) tmp_2, (bytes) tmp_3,
+            (bytes) decompress_9, (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1,
+            (list<Any>) spec, (str) chain_3, (str) chain_4, (list<Int>) comp_3, (Int) print_arg3,
+            (str) snk_u_3);
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
@@ -135,7 +129,7 @@ void main()
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_3;
             SNK_KEEP(lzmadecompressor_obj_3);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 12});
-            SNK_KEEP(rng); SNK_CHECK_GC(29);
+            SNK_CHECK_GC(29);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L31: noise = bytes([rng.randrange(256) for _ in range(6000)])
@@ -175,8 +169,8 @@ void main()
                     //         len(data), 7001)]) + c.flush()
                     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
                     list<bytes> comp_2;  SNK_KEEP(comp_2);
-                    Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
-                    Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
+                    Int at_from_1_2 = Int(0);
+                    Int at_to_1_2 = py::len(data);
                     std::int64_t at_a_1 = 0;
                     std::int64_t at_b_1 = 0;
                     bool at_cut_1 = false;
@@ -205,8 +199,8 @@ void main()
                         }
                     }
                     bytes tmp_1 = snk_u.join(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2, snk_u);
-                    bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(36);
-                    packed = tmp_1 + flush_1;  SNK_KEEP(packed); SNK_DROP(flush_1, tmp_1);
+                    bytes flush_1 = c->flush();  SNK_CHECK(36);
+                    packed = tmp_1 + flush_1;  SNK_KEEP(packed); SNK_DROP(tmp_1);
                     d = py::init_rooted(lzmadecompressor_obj.make(),
                             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
                             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
@@ -282,9 +276,8 @@ void main()
             packed.slice(20, py::int_constant<std::int64_t{9223372036854775807}>()), 0);
             SNK_KEEP(decompress_5); SNK_CHECK_GC(56);
     bool snk_u_1 = d->needs_input;
-    bytes decompress_6 = d->decompress(py::bytes_literal<"">(), -1);
-            SNK_KEEP(decompress_6); SNK_CHECK_GC(56);
-    bool snk_u_2 = decompress_6 == text;  SNK_DROP(decompress_6);
+    bytes decompress_6 = d->decompress(py::bytes_literal<"">(), -1);  SNK_CHECK(56);
+    bool snk_u_2 = decompress_6 == text;
     py::print(decompress_4, decompress_5, snk_u_1, snk_u_2, d->eof);
             SNK_DROP(decompress_4, decompress_5); SNK_GC();
     // L57: print(lzma.decompress(packed + packed) == text * 2, lzma.decompress(packed + b"no stream
@@ -301,18 +294,18 @@ void main()
     // L58: print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:30]),
     //         tried(b"\xfd7zXZ"), sep="\n")
     str tried_1 = std_lzma::tried(py::bytes_literal<"">(), ::snk::_lzma::FORMAT_AUTO,
-            Optional<Int>{py::nothing});  SNK_KEEP(tried_1); SNK_CHECK_GC(58);
+            Optional<Int>{py::nothing});  SNK_KEEP(tried_1); SNK_CHECK(58);
     str tried_2 = std_lzma::tried(py::bytes_literal<"no stream at all">(),
             ::snk::_lzma::FORMAT_AUTO, Optional<Int>{py::nothing});
-            SNK_KEEP(tried_2); SNK_CHECK_GC(58);
+            SNK_KEEP(tried_2); SNK_CHECK(58);
     str tried_3 = std_lzma::tried(packed.slice(0, -1), ::snk::_lzma::FORMAT_AUTO,
             Optional<Int>{py::nothing});  SNK_KEEP(tried_3); SNK_CHECK_GC(58);
     str tried_4 = std_lzma::tried(packed.slice(0, 30), ::snk::_lzma::FORMAT_AUTO,
             Optional<Int>{py::nothing});  SNK_KEEP(tried_4); SNK_CHECK_GC(58);
     str tried_5 = std_lzma::tried(py::bytes_literal<"\3757zXZ">(), ::snk::_lzma::FORMAT_AUTO,
-            Optional<Int>{py::nothing});  SNK_KEEP(tried_5); SNK_CHECK_GC(58);
+            Optional<Int>{py::nothing});  SNK_CHECK(58);
     py::print_with("\n", "\n", tried_1, tried_2, tried_3, tried_4, tried_5);
-            SNK_DROP(tried_1, tried_2, tried_3, tried_4, tried_5); SNK_CHECK_GC(58);
+            SNK_DROP(tried_1, tried_2, tried_3, tried_4); SNK_CHECK_GC(58);
     // L59: print(tried(packed, lzma.FORMAT_ALONE), tried(packed, lzma.FORMAT_XZ, 1000),
     //         tried(packed, 9), tried(packed, lzma.FORMAT_RAW),
     //            tried(packed, lzma.FORMAT_XZ, -1), tried(packed, lzma.FORMAT_RAW, 9), sep="\n")
@@ -338,7 +331,7 @@ void main()
             // L62: print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
             bytes tmp_2 = packed.slice(0, at);  SNK_KEEP(tmp_2);
             Int item_1{};
-            SNK_REQUIRE(packed.item(at, item_1), 62);  SNK_KEEP(item_1);
+            SNK_REQUIRE(packed.item(at, item_1), 62);
             bytes tmp_3 = bytes::of_ints(list<Int>{item_1.value() ^ 64});
                     SNK_KEEP(tmp_3); SNK_CHECK(62);
             str tried_12 = std_lzma::tried(tmp_2 + tmp_3 +
@@ -351,15 +344,14 @@ void main()
     }
     // L64: print(lzma.decompress(bytes.fromhex(HELLO_XZ)),
     //         lzma.decompress(bytes.fromhex(HELLO_ALONE)))
-    bytes tmp_4 = bytes::fromhex(std_lzma::HELLO_XZ);  SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
+    bytes tmp_4 = bytes::fromhex(std_lzma::HELLO_XZ);  SNK_CHECK(64); SNK_GC_WITH(tmp_4);
     bytes decompress_9 = ::snk::_lzma::decompress(tmp_4,
             ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
-            Optional<list<Any>>{py::nothing});
-            SNK_KEEP(decompress_9); SNK_DROP(tmp_4); SNK_CHECK(64);
-    bytes tmp_5 = bytes::fromhex(std_lzma::HELLO_ALONE);  SNK_KEEP(tmp_5); SNK_CHECK_GC(64);
+            Optional<list<Any>>{py::nothing});  SNK_KEEP(decompress_9); SNK_CHECK(64);
+    bytes tmp_5 = bytes::fromhex(std_lzma::HELLO_ALONE);  SNK_CHECK(64); SNK_GC_WITH(tmp_5);
     bytes decompress_10 = ::snk::_lzma::decompress(tmp_5,
             ::snk::_lzma::snk_h_default_decompressZd_format, Optional<Int>{py::nothing},
-            Optional<list<Any>>{py::nothing});  SNK_DROP(tmp_5); SNK_CHECK(64);
+            Optional<list<Any>>{py::nothing});  SNK_CHECK(64);
     py::print(decompress_9, decompress_10);  SNK_DROP(decompress_9); SNK_GC();
 
     dict<str, Any> lzma2 = dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_LZMA2))},
@@ -523,14 +515,14 @@ void main()
                 // L120: print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else
                 //         str(e))
                 str snk_u_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_3);
-                str value_2;  SNK_KEEP(value_2);
+                str value_2;
                 if (py::is<OverflowError>(e)) {
-                    value_2 = "";  SNK_KEEP(value_2);
+                    value_2 = "";
                 } else {
                     str tmp_6 = py::exception_str(e);  SNK_CHECK(120);
-                    value_2 = tmp_6;  SNK_KEEP(value_2);
+                    value_2 = tmp_6;
                 }
-                py::print(turn, snk_u_3, value_2);  SNK_DROP(snk_u_3, value_2); SNK_CHECK(120);
+                py::print(turn, snk_u_3, value_2);  SNK_DROP(snk_u_3); SNK_CHECK(120);
             } SNK_END_TRY
         }
     }
@@ -542,7 +534,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::lzma::snk_h_init();  SNK_GC();
+    ::snk::lzma::snk_h_init();
     ::snk::random::snk_h_init();  SNK_CHECK(4);
 
     std_lzma::HELLO_XZ = py::stored_global<str>(

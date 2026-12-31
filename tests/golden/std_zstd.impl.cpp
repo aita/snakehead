@@ -33,7 +33,7 @@ str tried(bytes data)
 {
     SNK_DEF("tried", 10, str);
 
-    str result = {};  SNK_ROOTS(data, result, (bytes) decompress_1, (str) tmp_1, (str) tmp_2);
+    str result = {};  SNK_ROOTS(data, result, (bytes) decompress_1, (str) tmp_1);
     SNK_TRY {
         // L12: return f"{len(zstd.decompress(data))} bytes"
         bytes decompress_1 = ::snk::_zstd::decompress(data, Any(),
@@ -43,8 +43,8 @@ str tried(bytes data)
     } SNK_EXCEPT(::snk::_zstd::ZstdError, e) {
         // L14: return f"{type(e).__name__} {e}"
         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
-        result = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(14); SNK_GC_WITH(tmp_2);
+        result = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -55,14 +55,13 @@ void options(dict<Int, Int> given)
     SNK_DEF("options", 17, void);
 
     list<std::pair<Int, Int>> comp;
-            SNK_ROOTS(given, comp, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (list<std::pair<Int, Int>>) numbers, (bytes) packed,
-                    (::snk::_zstd::FrameInfo*) info, (bytes) decompress_1, (str) print_arg1_2);
+            SNK_ROOTS(given, comp, (list<std::pair<Int, Int>>) numbers, (bytes) packed,
+                    (::snk::_zstd::FrameInfo*) info, (str) print_arg1_2);
     // L18: [(k + 0, v + 0) for k, v in given.items()]   # (not the Enum's members, which CPython's
     //         dict keeps)
     {
-        auto&& held = given.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = given.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(18);
             comp.append(std::pair<Int, Int>{k + 0, v + 0});
         }
@@ -77,8 +76,8 @@ void options(dict<Int, Int> given)
         // L22: print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) ==
         //         len(packed))
         bytes decompress_1 = ::snk::_zstd::decompress(packed, Any(),
-                Optional<dict<Int, Int>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(22);
-        std::int64_t print_arg1 = py::len(decompress_1).value();  SNK_DROP(decompress_1);
+                Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK(22); SNK_GC_WITH(decompress_1);
+        std::int64_t print_arg1 = py::len(decompress_1).value();
         Int get_frame_size_1 = ::snk::_zstd::get_frame_size(packed);  SNK_CHECK(22);
         bool print_arg3 = get_frame_size_1 == py::len(packed);  SNK_DROP(packed);
         py::print(numbers, print_arg1, py::text_of(info), print_arg3);
@@ -98,13 +97,11 @@ void dictionaries(::snk::random::Random* rng)
     SNK_ROOTS(rng, (py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj,
             (py::stack<::snk::_zstd::ZstdDict>) zstddict_obj,
             (py::stack<::snk::_zstd::ZstdDict>) zstddict_obj_1, (list<bytes>) words,
-            (list<bytes>) comp, (bytes) snk_u, (list<bytes>) comp_2, (bytes) tmp_1, (bytes) tmp_2,
+            (list<bytes>) comp, (bytes) snk_u, (list<bytes>) comp_2, (bytes) tmp_1,
             (list<bytes>) samples, (::snk::_zstd::ZstdDict*) trained, (Int) tmp_3, (str) tmp_4,
-            (bytes) data, (bytes) compress_1, (bytes) packed, (bytes) back,
-            (::snk::_zstd::ZstdDict*) raw, (str) tmp_5, (bytes) decompress_1,
-            (::snk::_zstd::ZstdDict*) final, (bytes) compress_2, (bytes) decompress_2,
-            (::snk::_zstd::ZstdCompressor*) c, (bytes) decompress_3, (bytes) item_3,
-            (str) print_arg1);
+            (bytes) data, (bytes) packed, (bytes) back, (::snk::_zstd::ZstdDict*) raw, (str) tmp_5,
+            (::snk::_zstd::ZstdDict*) final, (bytes) compress_2, (bytes) decompress_3,
+            (bytes) item_3, (str) print_arg1);
 
     py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
     py::stack<::snk::_zstd::ZstdDict> zstddict_obj;  SNK_KEEP(zstddict_obj);
@@ -112,7 +109,7 @@ void dictionaries(::snk::random::Random* rng)
     list<bytes> words{py::bytes_literal<"alpha">(), py::bytes_literal<"beta">(),
             py::bytes_literal<"gamma">(), py::bytes_literal<"delta">(),
             py::bytes_literal<"epsilon">(), py::bytes_literal<"zeta">(), py::bytes_literal<"eta">(),
-            py::bytes_literal<"theta">()};  SNK_KEEP(words); SNK_GC();
+            py::bytes_literal<"theta">()};  SNK_KEEP(words);
     list<bytes> comp;  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 400; ) {  SNK_GC_POLL(29);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 400, 1);
@@ -129,8 +126,8 @@ void dictionaries(::snk::random::Random* rng)
                 }
             }
             bytes tmp_1 = snk_u.join(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2, snk_u);
-            bytes tmp_2 = py::encode_utf8(py::to_str(Int(i_2)));  SNK_KEEP(tmp_2); SNK_CHECK(29);
-            comp.append(tmp_1 + tmp_2);  SNK_DROP(tmp_1, tmp_2);
+            bytes tmp_2 = py::encode_utf8(py::to_str(Int(i_2)));  SNK_CHECK(29);
+            comp.append(tmp_1 + tmp_2);  SNK_DROP(tmp_1);
         }
     }
             SNK_DROP(words);
@@ -151,14 +148,14 @@ void dictionaries(::snk::random::Random* rng)
     bytes data = item_1;  SNK_KEEP(data);
     // L33: plain = len(zstd.compress(data))
     bytes compress_1 = ::snk::_zstd::compress(data, Optional<Int>{py::nothing},
-            Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_KEEP(compress_1); SNK_CHECK_GC(33);
-    std::int64_t plain = py::len(compress_1).value();  SNK_DROP(compress_1);
+            Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_CHECK(33); SNK_GC_WITH(compress_1);
+    std::int64_t plain = py::len(compress_1).value();
     std::int64_t turn;
     bytes packed;  SNK_KEEP(packed);
     for (std::int64_t turn = 0; turn < 3; ) {  SNK_GC_POLL(34);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
-            bytes back;  SNK_KEEP(back);
+            bytes back;
             if (turn == 0) {
                 packed = ::snk::_zstd::compress(data, Optional<Int>{py::nothing},
                         Optional<dict<Int, Int>>{py::nothing}, py::box(trained));
@@ -192,7 +189,7 @@ void dictionaries(::snk::random::Random* rng)
         }
     }
     ::snk::_zstd::ZstdDict* raw = py::init_rooted(py::make<::snk::_zstd::ZstdDict>(), data, true);
-            SNK_KEEP(raw); SNK_CHECK_GC(46);
+            SNK_KEEP(raw); SNK_CHECK(46);
     // L47: print(repr(raw), len(raw), raw.dict_id, raw.dict_content == data)
     str tmp_5 = str(repr_text(raw));  SNK_KEEP(tmp_5); SNK_CHECK_GC(47);
     py::print(tmp_5, raw->snk_u_ZuZulen_Zu(), raw->dict_id, raw->dict_content == data);
@@ -203,8 +200,8 @@ void dictionaries(::snk::random::Random* rng)
     // L49: print(len(packed) < plain, zstd.decompress(packed, raw.as_prefix) == data)
     bool snk_u_5 = py::len(packed) < py::small(plain);
     bytes decompress_1 = ::snk::_zstd::decompress(packed, py::box(raw->as_prefix()),
-            Optional<dict<Int, Int>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(49);
-    bool snk_u_6 = decompress_1 == data;  SNK_DROP(decompress_1);
+            Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK(49); SNK_GC_WITH(decompress_1);
+    bool snk_u_6 = decompress_1 == data;
     py::print(snk_u_5, snk_u_6);  SNK_GC();
     ::snk::_zstd::ZstdDict* final = ::snk::_zstd::finalize_dict(raw, py::iter_list(samples), 1000,
             3);  SNK_KEEP(final); SNK_CHECK_GC(50);
@@ -216,13 +213,12 @@ void dictionaries(::snk::random::Random* rng)
             SNK_KEEP(compress_2); SNK_CHECK_GC(51);
     bytes decompress_2 = ::snk::_zstd::decompress(compress_2, py::box(final),
             Optional<dict<Int, Int>>{py::nothing});
-            SNK_KEEP(decompress_2); SNK_DROP(compress_2); SNK_CHECK_GC(51);
-    bool snk_u_8 = decompress_2 == data;  SNK_DROP(data, decompress_2);
+            SNK_DROP(compress_2); SNK_CHECK(51); SNK_GC_WITH(decompress_2);
+    bool snk_u_8 = decompress_2 == data;  SNK_DROP(data);
     py::print(snk_u_7, snk_u_8);  SNK_GC();
     ::snk::_zstd::ZstdCompressor* c =
             py::init_rooted(zstdcompressor_obj.make(), Optional<Int>{py::nothing},
-            Optional<dict<Int, Int>>{py::nothing}, py::box(trained));
-            SNK_KEEP(c); SNK_CHECK_GC(52);
+            Optional<dict<Int, Int>>{py::nothing}, py::box(trained));  SNK_CHECK_GC(52);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(53);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -285,26 +281,23 @@ void main()
             (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj_2,
             (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj_3,
             (py::stack<::snk::_zstd::ZstdCompressor>) zstdcompressor_obj_1,
-            (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj_4,
-            (::snk::random::Random*) rng, (bytes) text, (list<Int>) comp, (bytes) noise,
-            (Int) tmp_1, (Int) tmp_2, (str) value_1, (bytes) packed,
-            (::snk::_zstd::ZstdCompressor*) c, (::snk::_zstd::ZstdDecompressor*) d, (bytes) got,
-            (Int) at, (py::shadow::ErasedWide) held, (bytes) data, (py::shadow::ErasedWide) held_2,
-            (Int) level, (bytes) print_arg2, (::snk::_zstd::FrameInfo*) print_arg4, (bytes) snk_u,
-            (list<bytes>) comp_2, (Int) at_from_1_2, (Int) at_to_1_2,
-            (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (Int) first,
-            (py::RangeLoop<true>) at_range_1, (bytes) print_arg3_2, (Int) print_arg4_2,
+            (py::stack<::snk::_zstd::ZstdDecompressor>) zstddecompressor_obj_4, (bytes) text,
+            (list<Int>) comp, (bytes) noise, (Int) tmp_1, (Int) tmp_2, (str) value_1,
+            (bytes) packed, (::snk::_zstd::ZstdCompressor*) c, (::snk::_zstd::ZstdDecompressor*) d,
+            (bytes) got, (Int) at, (py::shadow::ErasedWide) held, (bytes) data,
+            (py::shadow::ErasedWide) held_2, (Int) level, (bytes) print_arg2,
+            (::snk::_zstd::FrameInfo*) print_arg4, (bytes) snk_u, (list<bytes>) comp_2,
+            (Int) at_from_1_2, (Int) at_to_1_2, (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1,
+            (Int) first, (py::RangeLoop<true>) at_range_1, (bytes) print_arg3_2, (Int) print_arg4_2,
             (::snk::_zstd::FrameInfo*) print_arg5_2, (list<str>) steps, (bytes) decompress_4,
-            (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7, (bytes) value_2,
-            (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4, (str) tried_5,
-            (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_3, (Int) item_1,
-            (bytes) tmp_4, (bytes) tmp_5, (bytes) decompress_8, (py::shadow::ErasedWide) held_4,
-            (dict<Int, Int>) given, (py::shadow::ErasedWide) held_5,
-            (::snk::_zstd::CompressionParameter) p, (str) snk_u_3, (Int) snk_u_4, (Int) snk_u_5,
-            (list<str>) comp_3, (py::shadow::ErasedWide) held_6),
-            ((::snk::_zstd::Strategy) s, (dict<Int, Int>) small, (bytes) big, (Any) wrong,
-            (bytes) decompress_9, (bytes) compress_3, (bytes) flush_5, (str) print_arg1_3,
-            (str) tmp_6));
+            (bytes) decompress_5, (bytes) decompress_7, (bytes) value_2, (str) tried_1,
+            (str) tried_2, (str) tried_3, (str) tried_4, (py::shadow::ErasedWide) held_3,
+            (Int) at_item_1, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5,
+            (py::shadow::ErasedWide) held_4, (dict<Int, Int>) given,
+            (py::shadow::ErasedWide) held_5, (::snk::_zstd::CompressionParameter) p, (str) snk_u_3,
+            (Int) snk_u_4, (Int) snk_u_5, (list<str>) comp_3, (py::shadow::ErasedWide) held_6,
+            (::snk::_zstd::Strategy) s, (dict<Int, Int>) small, (bytes) big, (Any) wrong,
+            (bytes) decompress_9), ((bytes) compress_3, (bytes) flush_5, (str) print_arg1_3));
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
@@ -319,7 +312,7 @@ void main()
     py::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj_4;
             SNK_KEEP(zstddecompressor_obj_4);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 13});
-            SNK_KEEP(rng); SNK_CHECK_GC(76);
+            SNK_CHECK_GC(76);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
     // L78: noise = bytes([rng.randrange(256) for _ in range(6000)])
@@ -379,8 +372,8 @@ void main()
             //         7001)])
             bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
             list<bytes> comp_2;  SNK_KEEP(comp_2);
-            Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
-            Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
+            Int at_from_1_2 = Int(0);
+            Int at_to_1_2 = py::len(data);
             std::int64_t at_a_1 = 0;
             std::int64_t at_b_1 = 0;
             bool at_cut_1 = false;
@@ -471,9 +464,8 @@ void main()
             packed.slice(20, py::int_constant<std::int64_t{9223372036854775807}>()), 0);
             SNK_KEEP(decompress_5); SNK_CHECK_GC(106);
     bool snk_u_1 = d->needs_input;
-    bytes decompress_6 = d->decompress(py::bytes_literal<"">(), -1);
-            SNK_KEEP(decompress_6); SNK_CHECK_GC(106);
-    bool snk_u_2 = decompress_6 == text;  SNK_DROP(decompress_6);
+    bytes decompress_6 = d->decompress(py::bytes_literal<"">(), -1);  SNK_CHECK(106);
+    bool snk_u_2 = decompress_6 == text;
     py::print(decompress_4, decompress_5, snk_u_1, snk_u_2, d->eof);
             SNK_DROP(decompress_4, decompress_5); SNK_GC();
     // L107: print(zstd.decompress(packed + packed) == text * 2)
@@ -483,15 +475,15 @@ void main()
     py::print(decompress_7 == value_2);  SNK_DROP(decompress_7, value_2); SNK_GC();
     // L108: print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]),
     //         tried(packed + b"no stream"), sep="\n")
-    str tried_1 = std_zstd::tried(py::bytes_literal<"">());  SNK_KEEP(tried_1); SNK_CHECK_GC(108);
+    str tried_1 = std_zstd::tried(py::bytes_literal<"">());  SNK_KEEP(tried_1); SNK_CHECK(108);
     str tried_2 = std_zstd::tried(py::bytes_literal<"no stream at all">());
-            SNK_KEEP(tried_2); SNK_CHECK_GC(108);
+            SNK_KEEP(tried_2); SNK_CHECK(108);
     str tried_3 = std_zstd::tried(packed.slice(0, -1));  SNK_KEEP(tried_3); SNK_CHECK_GC(108);
     str tried_4 = std_zstd::tried(packed.slice(0, 3));  SNK_KEEP(tried_4); SNK_CHECK_GC(108);
     str tried_5 = std_zstd::tried(packed + py::bytes_literal<"no stream">());
-            SNK_KEEP(tried_5); SNK_CHECK_GC(108);
+            SNK_CHECK(108); SNK_GC_WITH(tried_5);
     py::print_with("\n", "\n", tried_1, tried_2, tried_3, tried_4, tried_5);
-            SNK_DROP(tried_1, tried_2, tried_3, tried_4, tried_5); SNK_CHECK_GC(108);
+            SNK_DROP(tried_1, tried_2, tried_3, tried_4); SNK_CHECK_GC(108);
     {
         auto&& held_3 = list<Int>{0, 3};  SNK_KEEP(held_3);
         for (Int at_item_1 : held_3) {  SNK_KEEP(at_item_1); SNK_GC();
@@ -499,7 +491,7 @@ void main()
             // L110: print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
             bytes tmp_3 = packed.slice(0, at);  SNK_KEEP(tmp_3);
             Int item_1{};
-            SNK_REQUIRE(packed.item(at, item_1), 110);  SNK_KEEP(item_1);
+            SNK_REQUIRE(packed.item(at, item_1), 110);
             bytes tmp_4 = bytes::of_ints(list<Int>{item_1.value() ^ 64});
                     SNK_KEEP(tmp_4); SNK_CHECK(110);
             str tried_6 = std_zstd::tried(tmp_3 + tmp_4 +
@@ -514,8 +506,8 @@ void main()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
     bytes decompress_8 = ::snk::_zstd::decompress(tmp_5, Any(),
             Optional<dict<Int, Int>>{py::nothing});
-            SNK_KEEP(decompress_8); SNK_DROP(tmp_5); SNK_CHECK_GC(112);
-    py::print(decompress_8);  SNK_DROP(decompress_8); SNK_GC();
+            SNK_DROP(tmp_5); SNK_CHECK(112); SNK_GC_WITH(decompress_8);
+    py::print(decompress_8);  SNK_GC();
 
     {
         auto&& held_4 = list<dict<Int, Int>>{dict<Int, Int>{{100, 5}, {201, 1}},
@@ -554,7 +546,7 @@ void main()
     std::pair<Int, Int> DecompressionParameter_bounds_1 =
             ::snk::_zstd::DecompressionParameter_bounds(
             ::snk::_zstd::DecompressionParameter::window_log_max);  SNK_CHECK(119);
-    Int snk_u_5 = std::get<0>(DecompressionParameter_bounds_1);  SNK_KEEP(snk_u_5); SNK_GC();
+    Int snk_u_5 = std::get<0>(DecompressionParameter_bounds_1);  SNK_KEEP(snk_u_5);
     list<str> comp_3;  SNK_KEEP(comp_3);
     {
         auto&& held_6 = enum_members_(::snk::_zstd::Strategy{});  SNK_KEEP(held_6); SNK_GC();
@@ -663,11 +655,11 @@ void main()
     }
             SNK_DROP(big, packed, small);
     SNK_TRY {
-        ::snk::_zstd::get_frame_info(py::bytes_literal<"no">());  SNK_CHECK_GC(170);
+        ::snk::_zstd::get_frame_info(py::bytes_literal<"no">());  SNK_CHECK(170);
     } SNK_EXCEPT(::snk::_zstd::ZstdError, e) {
         // L172: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(172);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(172);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(172); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(172);
     } SNK_END_TRY
 }
 
@@ -676,7 +668,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::random::snk_h_init();  SNK_CHECK(3);
 
     ::snk::compression::zstd::snk_h_init();
 

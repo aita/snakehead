@@ -1669,7 +1669,7 @@ SNK_SMALL void Pipes_::init_()
     this->c2pwrite = py::stored<Int>(this, -1);
     this->errread = py::stored<Int>(this, -1);
     this->errwrite = py::stored<Int>(this, -1);
-    this->devnull = py::stored<Int>(this, -1);  SNK_ROOTS_IN(py::ctx(), this);
+    this->devnull = py::stored<Int>(this, -1);
     this->pipes = py::stored<list<Int>>(this, list<Int>());
 }
 
@@ -1677,11 +1677,11 @@ SNK_SMALL void Pipes_::init_()
 // The parent's end of the child's input as a file, which closes it from here on.
 SNK_SMALL ::snk::io::FileIO* Pipes_::take_input()
 {
-    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this, (::snk::io::FileIO*) raw);
+    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this);
 
     ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<1>,
-            this->p2cwrite}, "wb", true);  SNK_KEEP(raw); SNK_CHECK(298);
+            this->p2cwrite}, "wb", true);  SNK_CHECK(298);
     this->p2cwrite = py::stored<Int>(this, -1);
     return raw;
 }
@@ -1689,11 +1689,11 @@ SNK_SMALL ::snk::io::FileIO* Pipes_::take_input()
 // L302: def take_output(self) -> io.FileIO:
 SNK_SMALL ::snk::io::FileIO* Pipes_::take_output()
 {
-    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this, (::snk::io::FileIO*) raw);
+    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this);
 
     ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<1>,
-            this->c2pread}, "rb", true);  SNK_KEEP(raw); SNK_CHECK(303);
+            this->c2pread}, "rb", true);  SNK_CHECK(303);
     this->c2pread = py::stored<Int>(this, -1);
     return raw;
 }
@@ -1701,11 +1701,11 @@ SNK_SMALL ::snk::io::FileIO* Pipes_::take_output()
 // L307: def take_errors(self) -> io.FileIO:
 SNK_SMALL ::snk::io::FileIO* Pipes_::take_errors()
 {
-    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this, (::snk::io::FileIO*) raw);
+    SNK_LIB_FRAME(::snk::io::FileIO*);  SNK_ROOTS_IN(py::ctx(), this);
 
     ::snk::io::FileIO* raw = py::init_rooted(py::make<::snk::io::FileIO>(),
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<1>,
-            this->errread}, "rb", true);  SNK_KEEP(raw); SNK_CHECK(308);
+            this->errread}, "rb", true);  SNK_CHECK(308);
     this->errread = py::stored<Int>(this, -1);
     return raw;
 }
@@ -1713,9 +1713,9 @@ SNK_SMALL ::snk::io::FileIO* Pipes_::take_errors()
 // L312: def null(self) -> int:
 SNK_SMALL Int Pipes_::null()
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(Int);
 
-    if (this->devnull == -1) {
+    if (this->devnull == -1) {  SNK_ROOTS_IN(py::ctx(), this);
         // L314: self.devnull = os.open(os.devnull, os.O_RDWR)
         Int open_1 =
                 ::snk::os::open(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -1731,14 +1731,12 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
         std::variant<::snk::io::IOBase*, Int, std::monostate> stdout_,
         std::variant<::snk::io::IOBase*, Int, std::monostate> stderr_)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, stdin_, stdout_, stderr_, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, stdin_, stdout_, stderr_);
 
     if (stdin_ == none) {
     } else if (stdin_.index() == 1) {
         if (*std::get_if<1>(&stdin_) == PIPE) {
-            auto held = ::snk::os::pipe();  SNK_KEEP(held);
+            auto held = ::snk::os::pipe();
             auto& [unpacked322, unpacked322_2] = held;  SNK_CHECK(322);
             this->p2cread = py::stored<Int>(this, unpacked322);
             this->p2cwrite = py::stored<Int>(this, unpacked322_2);
@@ -1758,7 +1756,7 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
     if (stdout_ == none) {
     } else if (stdout_.index() == 1) {
         if (*std::get_if<1>(&stdout_) == PIPE) {
-            auto held_2 = ::snk::os::pipe();  SNK_KEEP(held_2);
+            auto held_2 = ::snk::os::pipe();
             auto& [unpacked334, unpacked334_2] = held_2;  SNK_CHECK(334);
             this->c2pread = py::stored<Int>(this, unpacked334);
             this->c2pwrite = py::stored<Int>(this, unpacked334_2);
@@ -1778,7 +1776,7 @@ void Pipes_::open(std::variant<::snk::io::IOBase*, Int, std::monostate> stdin_,
     if (stderr_ == none) {
     } else if (stderr_.index() == 1) {
         if (*std::get_if<1>(&stderr_) == PIPE) {
-            auto held_3 = ::snk::os::pipe();  SNK_KEEP(held_3);
+            auto held_3 = ::snk::os::pipe();
             auto& [unpacked346, unpacked346_2] = held_3;  SNK_CHECK(346);
             this->errread = py::stored<Int>(this, unpacked346);
             this->errwrite = py::stored<Int>(this, unpacked346_2);
@@ -1805,7 +1803,7 @@ void Pipes_::close_childs()
 {
     SNK_LIB_FRAME(void);
 
-    list<Int> ends = this->pipes;  SNK_ROOTS_IN(py::ctx(), this, ends);
+    list<Int> ends = this->pipes;
     this->pipes = py::stored<list<Int>>(this, list<Int>());
     if (this->devnull != -1) {
         ends.append(this->devnull);
@@ -1820,11 +1818,11 @@ void Pipes_::close_childs()
 // There is no child: every end that no file has.
 void Pipes_::close()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     close_childs();  SNK_CHECK(369);
     {
-        auto&& held = list<Int>{this->p2cwrite, this->c2pread, this->errread};  SNK_KEEP(held);
+        auto&& held = list<Int>{this->p2cwrite, this->c2pread, this->errread};
         for (Int fd : held) {
             if (fd != -1) {
                 subprocess::_close(fd);  SNK_CHECK(372);
@@ -1853,7 +1851,7 @@ void _snk_class_Popen_bytes::init_(
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
-            pass_fds, umask, process_group, (py::stack<Pipes_>) _pipes_obj, (Pipes_*) pipes,
+            pass_fds, umask, process_group, (py::stack<Pipes_>) _pipes_obj,
             (::snk::io::FileIO*) raw, (::snk::io::BufferedWriter*) into,
             (::snk::io::BufferedReader*) outof);
 
@@ -1864,7 +1862,7 @@ void _snk_class_Popen_bytes::init_(
     this->stdin_ = nullptr;
     this->stdout_ = nullptr;
     this->stderr_ = nullptr;
-    Pipes_* pipes = py::init_rooted(_pipes_obj.make());  SNK_KEEP(pipes);
+    Pipes_* pipes = py::init_rooted(_pipes_obj.make());
     SNK_TRY {
         pipes->open(stdin_, stdout_, stderr_);  SNK_CHECK(726);
         ::snk::io::FileIO* raw;
@@ -1984,7 +1982,6 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
 
     Optional<bytes> out_ = Optional<bytes>{py::nothing};
     Optional<bytes> err = Optional<bytes>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, input, timeout, out_, err);
     // L796: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
@@ -2005,7 +2002,7 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
     //           out = b"".join(self._outs)
     //           err = b"".join(self._errs)
     bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);  SNK_CHECK(796);
-    if (_simple_1) {
+    if (_simple_1) {  SNK_ROOTS_IN(py::ctx(), this, input, out_, err);
         if (this->stdin_ != none) {
             if (input != none && py::len(*input) > 0) {
                 SNK_TRY {
@@ -2017,6 +2014,7 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
             }
             _close_in();  SNK_CHECK(803);
         }
+                SNK_DROP(input);
         if (this->stdout_ != none) {
             // L805: out = self.stdout.read()
             SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "read"), 805);
@@ -2038,13 +2036,13 @@ std::pair<bytes, bytes> _snk_class_Popen_bytes::communicate(Optional<bytes> inpu
             py::not_none(this->stderr_)->close();  SNK_CHECK(809);
         }
         wait(std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(810);
-    } else {
-        _exchange(input == none ? py::bytes_literal<"">() : *input, timeout);  SNK_CHECK(812);
+    } else {  SNK_ROOTS_IN(py::ctx(), this, input, timeout, (Optional<bytes>) out_);
+        _exchange(input == none ? py::bytes_literal<"">() : *input, timeout);
+                SNK_DROP(input, timeout); SNK_CHECK(812);
         out_ = Optional<bytes>{py::some, py::bytes_literal<"">().join(this->_outs)};
                 SNK_KEEP(out_);
-        err = Optional<bytes>{py::some, py::bytes_literal<"">().join(this->_errs)};  SNK_KEEP(err);
+        err = Optional<bytes>{py::some, py::bytes_literal<"">().join(this->_errs)};
     }
-            SNK_DROP(input, timeout);
     return {out_ == none ? py::bytes_literal<"">() : *out_,
             err == none ? py::bytes_literal<"">() : *err};
 }
@@ -2068,9 +2066,8 @@ void _snk_class_Popen_str::init_(
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
             pass_fds, umask, process_group, encoding, errors, (py::stack<Pipes_>) _pipes_obj,
-            (std::variant<list<str>, str>) _command_1, (Pipes_*) pipes,
-            (::snk::io::BufferedWriter*) raw, (::snk::io::TextIOWrapper*) into,
-            (::snk::io::TextIOWrapper*) outof);
+            (std::variant<list<str>, str>) _command_1, (::snk::io::BufferedWriter*) raw,
+            (::snk::io::TextIOWrapper*) into, (::snk::io::TextIOWrapper*) outof);
 
     py::stack<Pipes_> _pipes_obj;  SNK_KEEP(_pipes_obj);
     // L823: super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
@@ -2082,7 +2079,7 @@ void _snk_class_Popen_str::init_(
     this->stdin_ = nullptr;
     this->stdout_ = nullptr;
     this->stderr_ = nullptr;
-    Pipes_* pipes = py::init_rooted(_pipes_obj.make());  SNK_KEEP(pipes);
+    Pipes_* pipes = py::init_rooted(_pipes_obj.make());
     SNK_TRY {
         pipes->open(stdin_, stdout_, stderr_);  SNK_CHECK(829);
         if (pipes->p2cwrite != -1) {
@@ -2226,7 +2223,6 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
 
     Optional<str> out_ = Optional<str>{py::nothing};
     Optional<str> err = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, input, timeout, out_, err, (bytes) value_1);
     // L895: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
@@ -2249,7 +2245,7 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
     //           out = self._text(self._outs)
     //           err = self._text(self._errs)
     bool _simple_1 = _simple(input != none && py::len(*input) > 0, timeout);  SNK_CHECK(895);
-    if (_simple_1) {
+    if (_simple_1) {  SNK_ROOTS_IN(py::ctx(), this, input, out_, err);
         if (this->stdin_ != none) {
             if (input != none && py::len(*input) > 0) {
                 SNK_TRY {
@@ -2261,6 +2257,7 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
             }
             _close_in();  SNK_CHECK(902);
         }
+                SNK_DROP(input);
         if (this->stdout_ != none) {
             // L904: out = self.stdout.read()
             SNK_REQUIRE(py::not_none_attr_ok(this->stdout_, "read"), 904);
@@ -2285,23 +2282,23 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
     } else {
         // L911: data = b"" if input is None else input.encode(self.encoding, self.errors)  #
         //         snakehead: ignore[cpython-may-diff]
-        bytes value_1;  SNK_KEEP(value_1);
+        bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, input, timeout, (Optional<str>) out_);
         if (input == none) {
-            value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+            value_1 = py::bytes_literal<"">();
         } else {
             bytes tmp_1 = py::encode_named(*input, this->encoding, this->errors);  SNK_CHECK(911);
-            value_1 = tmp_1;  SNK_KEEP(value_1);
+            value_1 = tmp_1;
         }
-        bytes data = value_1;  SNK_DROP(value_1);
-        _exchange(data, timeout);  SNK_CHECK(912);
+                SNK_DROP(input);
+        bytes data = value_1;
+        _exchange(data, timeout);  SNK_DROP(timeout); SNK_CHECK(912);
         // L913: out = self._text(self._outs)
         str _text_1 = _text(this->_outs);  SNK_CHECK(913);
         out_ = Optional<str>{py::some, _text_1};  SNK_KEEP(out_);
         // L914: err = self._text(self._errs)
         str _text_2 = _text(this->_errs);  SNK_CHECK(914);
-        err = Optional<str>{py::some, _text_2};  SNK_KEEP(err);
+        err = Optional<str>{py::some, _text_2};
     }
-            SNK_DROP(input, timeout);
     return {out_ == none ? "" : *out_, err == none ? "" : *err};
 }
 
@@ -2347,20 +2344,14 @@ SNK_SMALL double _float(std::variant<double, Int> seconds)
 // The command as an exception's args hold it.
 Any _argument(std::variant<list<str>, str> cmd)
 {
-    SNK_ROOTS_IN(py::ctx(), cmd, (list<Any>) comp, (py::shadow::ErasedWide) held, (str) word,
-            (list<Any>) words);
-
     if (cmd.index() == 1) {
         return py::box(*std::get_if<1>(&cmd));
     }
-    list<Any> comp;  SNK_KEEP(comp);
-    {
-        auto&& held = *std::get_if<0>(&cmd);  SNK_KEEP(held);
-        for (str word : held) {  SNK_KEEP(word);
-            comp.append(py::box(word));
-        }
+    list<Any> comp;
+    for (str word : *std::get_if<0>(&cmd)) {
+        comp.append(py::box(word));
     }
-    list<Any> words = comp;  SNK_KEEP(words); SNK_DROP(comp);
+    list<Any> words = comp;
     return py::box(words);
 }
 
@@ -2406,7 +2397,7 @@ str list2cmdline(list<str> seq)
     list<str> result;
     bool needquote = false;
             SNK_ROOTS_IN(py::ctx(), seq, result, (str) arg, (list<str>) bs_buf,
-                    (py::shadow::ErasedWide) held, (str) c, (str) value_1);
+                    (py::shadow::ErasedWide) held, (str) c);
     for (str arg : seq) {  SNK_KEEP(arg);
         list<str> bs_buf;  SNK_KEEP(bs_buf);
 
@@ -2427,8 +2418,8 @@ str list2cmdline(list<str> seq)
                     bs_buf.append(c);
                 } else if (c == "\"") {
                     // L258: result.append('\\' * len(bs_buf)*2)
-                    str value_1 = str("\\") * py::len(bs_buf);  SNK_KEEP(value_1); SNK_CHECK(258);
-                    str value_2 = value_1 * 2;  SNK_DROP(value_1); SNK_CHECK(258);
+                    str value_1 = str("\\") * py::len(bs_buf);  SNK_CHECK(258);
+                    str value_2 = value_1 * 2;  SNK_CHECK(258);
                     result.append(value_2);
                     bs_buf = list<str>();  SNK_KEEP(bs_buf);
                     result.append("\\\"");
@@ -2619,9 +2610,9 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
     //         process_group, encoding, errors)
     bool _text_mode_1 = subprocess::_text_mode(encoding, errors, text, universal_newlines);
             SNK_CHECK(993);
-            SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
-                    pass_fds, encoding, errors, umask, process_group);
     if (_text_mode_1) {
+                SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd,
+                        env, pass_fds, encoding, errors, umask, process_group);
         // L994: return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr,
         //         close_fds, shell, cwd, env, restore_signals,
         //                                   start_new_session, pass_fds or [], umask,
@@ -2634,7 +2625,8 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
         return std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*>{std::in_place_index<1>,
                 _snk_class_popen_str_1};
     }
-            SNK_DROP(encoding, errors);
+            SNK_ROOTS_IN(py::ctx(), args, bufsize, executable, stdin_, stdout_, stderr_, cwd, env,
+                    pass_fds, umask, process_group);
     // L996: return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr,
     //         close_fds, shell, cwd, env, restore_signals,
     //                                     start_new_session, pass_fds or [], umask, process_group)

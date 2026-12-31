@@ -131,10 +131,9 @@ str Shown::repr_()
             py::stored_global<Shown*>(py::init(py::make<Shown>(), py::load(this->x) + 1)));
     py::store_global(threads_text_order::count,
             py::stored_global<Int>(py::load_global(threads_text_order::count) + 1));
-    py::store(this->n, py::counted(py::load(this->n), 1, "Shown.n"));
-            SNK_ROOTS(this, (str) value_1);
+    py::store(this->n, py::counted(py::load(this->n), 1, "Shown.n"));  SNK_ROOTS(this);
     // L17: return f"S{self.x}"
-    str value_1 = py::format("S", py::load(this->x));  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    str value_1 = py::format("S", py::load(this->x));  SNK_CHECK(17); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -145,12 +144,13 @@ str Shown::text()
 
     // L20: return f"{self} {self.n} {self.n + 1} {self}"
     str _format_1 = format_("");  SNK_CHECK(20);
-            SNK_ROOTS(this, _format_1, (Int) tmp_1, (Int) tmp_2, (str) value_1);
-    Int tmp_1 = py::int_text(py::load(this->n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Int tmp_2 = py::int_text(py::load(this->n) + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Int tmp_1 = py::int_text(py::load(this->n));
+            SNK_CHECK(20); SNK_GC_WITH(this, _format_1, tmp_1);
+    Int tmp_2 = py::int_text(py::load(this->n) + 1);
+            SNK_CHECK(20); SNK_GC_WITH(_format_1, tmp_1, tmp_2);
     str _format_2 = format_("");  SNK_CHECK(20);
     str value_1 = py::format(_format_1, " ", tmp_1, " ", tmp_2, " ", _format_2);
-            SNK_KEEP(value_1); SNK_DROP(_format_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -176,20 +176,15 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, (str) _format_1,
-            (str) _format_2, (str) value_1, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
-            (str) _str_3, (str) _str_4, (str) tmp_3, (str) formatted, (str) value_2,
-            (Shown*) print_arg1, (Shown*) print_arg2, (str) value_3, (str) print_text0,
-            (Holder*) holder_1, (str) _format_7, (str) _format_8, (str) value_4, (str) value_5,
-            (str) _format_9, (Int) tmp_6, (str) value_6, (Holder*) holder_2, (str) value_7,
-            (str) tmp_7, (str) _format_12, (str) value_8, (str) value_9, (str) value_10,
-            (str) tmp_8, (str) _format_13, (str) value_11, (str) value_12, (str) _format_14,
-            (Int) tmp_9, (str) _format_15, (str) value_13, (str) value_14, (str) _format_18,
-            (Int) tmp_10, (Int) tmp_11, (str) tmp_12, (str) _format_19, (str) tmp_13,
-            (str) value_15, (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1);
+            (str) _format_2, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
+            (Shown*) print_arg1, (Shown*) print_arg2, (str) print_text0, (str) _format_7,
+            (str) _format_8, (str) value_4, (str) value_7, (str) tmp_7, (str) _format_12,
+            (str) value_8, (str) value_10, (str) tmp_8, (str) _format_13, (str) _format_18,
+            (Int) tmp_10, (Int) tmp_11, (str) tmp_12, (str) _format_19, (fn<void()>) _call0_1);
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_text_order::shown,
             py::stored_global<Shown*>(py::init(py::make<Shown>(), 1)));
@@ -205,8 +200,8 @@ void snk_h_top()
     str _format_3 = py::load_global(threads_text_order::shown)->format_("");  SNK_CHECK(52);
     str value_1 = py::format(_format_3, " ", py::load_global(threads_text_order::count), " ",
             py::load_global(threads_text_order::count) + 1, " ",
-            py::load_global(threads_text_order::count));  SNK_KEEP(value_1); SNK_CHECK_GC(52);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(52);
+            py::load_global(threads_text_order::count));  SNK_CHECK(52); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(52);
     // L53: print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
     str _str_1 = py::load_global(threads_text_order::shown)->str_();
             SNK_KEEP(_str_1); SNK_CHECK(53);
@@ -222,12 +217,11 @@ void snk_h_top()
     Shown* arg1 = py::load_global(threads_text_order::shown);
     Shown* arg2 = py::load_global(threads_text_order::shown);
     Int arg3 = py::load_global(threads_text_order::count);
-    str _str_3 = arg1->str_();  SNK_KEEP(_str_3); SNK_CHECK(54);
-    str _str_4 = arg2->str_();  SNK_KEEP(_str_4); SNK_CHECK(54);
-    str tmp_3 = py::format_int(arg3, "d");  SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
-    str formatted = py::format(_str_3, " ", _str_4, " ", tmp_3);
-            SNK_KEEP(formatted); SNK_DROP(_str_3, _str_4, tmp_3); SNK_GC();
-    py::print(formatted);  SNK_DROP(formatted); SNK_CHECK_GC(54);
+    str _str_3 = arg1->str_();  SNK_CHECK(54);
+    str _str_4 = arg2->str_();  SNK_CHECK(54);
+    str tmp_3 = py::format_int(arg3, "d");  SNK_CHECK(54); SNK_GC_WITH(_str_3, _str_4, tmp_3);
+    str formatted = py::format(_str_3, " ", _str_4, " ", tmp_3);  SNK_GC_WITH(formatted);
+    py::print(formatted);  SNK_CHECK_GC(54);
     // L55: print("{} {} {}".format(shown, shown, count))
     Shown* arg0 = py::load_global(threads_text_order::shown);
     Shown* arg1_2 = py::load_global(threads_text_order::shown);
@@ -235,8 +229,8 @@ void snk_h_top()
     str _format_5 = arg0->format_("");  SNK_CHECK(55);
     str _format_6 = arg1_2->format_("");  SNK_CHECK(55);
     str value_2 = py::format(_format_5, " ", _format_6, " ", arg2_2);
-            SNK_KEEP(value_2); SNK_CHECK_GC(55);
-    str formatted_2 = value_2;  SNK_DROP(value_2);
+            SNK_CHECK(55); SNK_GC_WITH(value_2);
+    str formatted_2 = value_2;
     py::print(formatted_2);  SNK_CHECK_GC(55);
     // L56: print([shown, shown], shown, shown)
     list<Shown*> print_arg0{py::load_global(threads_text_order::shown),
@@ -244,14 +238,14 @@ void snk_h_top()
     Shown* print_arg1 = py::load_global(threads_text_order::shown);  SNK_KEEP(print_arg1);
     Shown* print_arg2 = py::load_global(threads_text_order::shown);  SNK_KEEP(print_arg2);
     // L56: print([shown, shown], shown, shown)
-    str value_3 = py::format(print_arg0);  SNK_KEEP(value_3); SNK_CHECK_GC(56);
-    str print_text0 = value_3;  SNK_KEEP(print_text0); SNK_DROP(value_3);
+    str value_3 = py::format(print_arg0);  SNK_CHECK(56); SNK_GC_WITH(value_3);
+    str print_text0 = value_3;  SNK_KEEP(print_text0);
     py::print(print_text0, py::text_of(print_arg1), py::text_of(print_arg2));
             SNK_DROP(print_arg1, print_arg2, print_text0); SNK_CHECK_GC(56);
     // L57: h = Holder()
-    Holder* holder_1 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_1); SNK_CHECK_GC(57);
+    Holder* holder_1 = py::init_rooted(py::make<Holder>());  SNK_CHECK(57);
     py::store_global(threads_text_order::h, py::stored_own_global<Holder*>(holder_1));
-            SNK_DROP(holder_1); SNK_CHECK(57);
+            SNK_CHECK(57);
     py::store_global(threads_text_order::w,
             py::stored_own_global<Swap*>(py::init(py::make<Swap>(),
             py::load_own_global(threads_text_order::h))));
@@ -267,25 +261,25 @@ void snk_h_top()
     str value_5 = py::format(_format_7, " ", _format_8, " ", tmp_4, " ", tmp_5, " ", value_4, " ",
             threads_text_order::union_text_(
             py::load(py::load_own_global(threads_text_order::h)->u)));
-            SNK_KEEP(value_5); SNK_DROP(_format_7, _format_8, value_4); SNK_CHECK_GC(59);
-    py::print(value_5);  SNK_DROP(value_5); SNK_CHECK_GC(59);
+            SNK_DROP(_format_7, _format_8, value_4); SNK_CHECK(59); SNK_GC_WITH(value_5);
+    py::print(value_5);  SNK_CHECK_GC(59);
     // L60: print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}")
     str _format_9 = py::load(py::load_own_global(threads_text_order::h)->s)->format_("");
-            SNK_KEEP(_format_9); SNK_CHECK(60);
+            SNK_CHECK(60);
     Int tmp_6 = py::int_text(py::load(py::load_own_global(threads_text_order::h)->n));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(_format_9, tmp_6);
     str _format_10 = py::load_own_global(threads_text_order::w)->format_("");  SNK_CHECK(60);
     str _format_11 = py::load(py::load_own_global(threads_text_order::h)->s)->format_("");
             SNK_CHECK(60);
     str value_6 = py::format(_format_9, " ", tmp_6, " ", _format_10, " ", _format_11, " ",
             py::load(py::load_own_global(threads_text_order::h)->n), " ",
             py::load(py::load_own_global(threads_text_order::h)->n) * 2);
-            SNK_KEEP(value_6); SNK_DROP(_format_9); SNK_CHECK_GC(60);
-    py::print(value_6);  SNK_DROP(value_6); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(value_6);
+    py::print(value_6);  SNK_CHECK_GC(60);
     // L61: h = Holder()
-    Holder* holder_2 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_2); SNK_CHECK_GC(61);
+    Holder* holder_2 = py::init_rooted(py::make<Holder>());  SNK_CHECK(61);
     py::store_global(threads_text_order::h, py::stored_own_global<Holder*>(holder_2));
-            SNK_DROP(holder_2); SNK_CHECK(61);
+            SNK_CHECK(61);
     py::store_global(threads_text_order::w,
             py::stored_own_global<Swap*>(py::init(py::make<Swap>(),
             py::load_own_global(threads_text_order::h))));
@@ -303,8 +297,8 @@ void snk_h_top()
     str value_9 = py::format(value_7, " ", tmp_7, " ", _format_12, " ", value_8, " ",
             threads_text_order::union_text_(
             py::load(py::load_own_global(threads_text_order::h)->u)));
-            SNK_KEEP(value_9); SNK_DROP(_format_12, tmp_7, value_7, value_8); SNK_CHECK_GC(63);
-    py::print(value_9);  SNK_DROP(value_9); SNK_CHECK_GC(63);
+            SNK_DROP(_format_12, tmp_7, value_7, value_8); SNK_CHECK(63); SNK_GC_WITH(value_9);
+    py::print(value_9);  SNK_CHECK_GC(63);
     // L64: print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
     str value_10 = py::format(list<Shown*>{py::load_global(threads_text_order::shown)});
             SNK_KEEP(value_10); SNK_CHECK_GC(64);
@@ -317,23 +311,23 @@ void snk_h_top()
     str value_11 =
             py::format(list<dict<Int, Shown*>>{
             dict<Int, Shown*>{{1, py::load_global(threads_text_order::shown)}}});
-            SNK_KEEP(value_11); SNK_CHECK_GC(64);
+            SNK_CHECK(64); SNK_GC_WITH(value_11);
     str value_12 = py::format(value_10, " ", tmp_8, " ", _format_13, " ", value_11, " ",
             py::load_global(threads_text_order::count));
-            SNK_KEEP(value_12); SNK_DROP(_format_13, tmp_8, value_10, value_11); SNK_CHECK_GC(64);
-    py::print(value_12);  SNK_DROP(value_12); SNK_CHECK_GC(64);
+            SNK_DROP(_format_13, tmp_8, value_10); SNK_CHECK(64); SNK_GC_WITH(value_12);
+    py::print(value_12);  SNK_CHECK_GC(64);
     // L65: print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
     str _format_14 = py::init_fresh(pair_obj.make(), py::load_global(threads_text_order::shown),
             py::load_global(threads_text_order::count))->format_("");
-            SNK_KEEP(_format_14); SNK_CHECK_GC(65);
+            SNK_CHECK(65); SNK_GC_WITH(_format_14);
     Int tmp_9 = py::int_text(py::load_global(threads_text_order::count));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(65);
+            SNK_CHECK(65); SNK_GC_WITH(_format_14, tmp_9);
     str _format_15 = py::init_fresh(pair_obj_1.make(), py::load_global(threads_text_order::shown),
             py::load_global(threads_text_order::count))->format_("");
-            SNK_KEEP(_format_15); SNK_CHECK_GC(65);
+            SNK_CHECK(65); SNK_GC_WITH(_format_14, tmp_9, _format_15);
     str value_13 = py::format(_format_14, " ", tmp_9, " ", _format_15);
-            SNK_KEEP(value_13); SNK_DROP(_format_14, _format_15); SNK_CHECK_GC(65);
-    py::print(value_13);  SNK_DROP(value_13); SNK_CHECK_GC(65);
+            SNK_CHECK(65); SNK_GC_WITH(value_13);
+    py::print(value_13);  SNK_CHECK_GC(65);
     // L66: print(shown.text())
     str text_1 = py::load_global(threads_text_order::shown)->text();  SNK_CHECK(66);
     py::print(text_1);  SNK_CHECK_GC(66);
@@ -341,8 +335,8 @@ void snk_h_top()
     str _format_16 = py::load_global(threads_text_order::shown)->format_("");  SNK_CHECK(67);
     str _format_17 = py::load_global(threads_text_order::shown)->format_("");  SNK_CHECK(67);
     str value_14 = py::format(_format_16, _format_17, " ",
-            py::load_global(threads_text_order::count));  SNK_KEEP(value_14); SNK_CHECK_GC(67);
-    py::print(value_14);  SNK_DROP(value_14); SNK_CHECK_GC(67);
+            py::load_global(threads_text_order::count));  SNK_CHECK(67); SNK_GC_WITH(value_14);
+    py::print(value_14);  SNK_CHECK_GC(67);
     py::store_global(threads_text_order::xs, py::stored_global<list<Int>>(list<Int>{1, 2}));
 
     py::store_global(threads_text_order::p, py::stored_own_global<Pop*>(py::make<Pop>()));
@@ -356,25 +350,23 @@ void snk_h_top()
             SNK_KEEP(tmp_12); SNK_CHECK_GC(78);
     str _format_19 = py::load_own_global(threads_text_order::p)->format_("");  SNK_KEEP(_format_19);
     str tmp_13 = str(repr_text(py::load_global(threads_text_order::xs)));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(78);
+            SNK_CHECK(78); SNK_GC_WITH(tmp_13);
     Int item_2{};
     SNK_REQUIRE(py::load_global(threads_text_order::xs).item(
             py::len(py::load_global(threads_text_order::xs)).value() - 1, item_2), 78);
     str value_15 = py::format(_format_18, " ", tmp_10, " ", tmp_11, " ", tmp_12, " ", _format_19,
             " ", tmp_13, " ", item_2);
-            SNK_KEEP(value_15); SNK_DROP(_format_18, _format_19, tmp_12, tmp_13); SNK_CHECK_GC(78);
-    py::print(value_15);  SNK_DROP(value_15); SNK_CHECK_GC(78);
+            SNK_DROP(_format_18, _format_19, tmp_12); SNK_CHECK(78); SNK_GC_WITH(value_15);
+    py::print(value_15);  SNK_CHECK_GC(78);
 
     // L84: t = threading.Thread(target=go)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_text_order::go, false);
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "go");
-            SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(84);
+            Optional<str>{py::nothing}, "go");  SNK_DROP(_call0_1); SNK_CHECK(84);
     py::store_global(threads_text_order::t,
-            py::stored_own_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(84);
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(84);
     py::load_own_global(threads_text_order::t)->start();  SNK_CHECK(85);
     py::load_own_global(threads_text_order::t)->join(Optional<double>{py::nothing});  SNK_CHECK(85);
 }

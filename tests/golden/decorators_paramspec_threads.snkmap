@@ -36,49 +36,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 36 23 def perf_counter() -> float:

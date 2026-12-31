@@ -42,12 +42,12 @@ Any Box::step(Any k)
 
     py::store(this, this->v, py::stored<Any>(this, k));
             SNK_ROOTS(this, k, (Any) tmp_1, (Any) value_1, (list<Any>) tmp_4, (Any) part_index,
-                    (Int) value_2, (Any) tmp_6, (Int) part_index_result, (list<Any>) tmp_8,
-                    (Any) tmp_9, (Any) part_index_2, (Int) value_3, (Any) tmp_11);
+                    (Int) value_2, (Int) part_index_result, (list<Any>) tmp_8, (Any) tmp_9,
+                    (Any) part_index_2, (Int) value_3);
     // L16: self.items[k % 4] = k if k % 2 else float(k)
     Any tmp_1 = py::dyn::mod(k, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(16);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_2) {
         value_1 = k;  SNK_KEEP(value_1);
     } else {
@@ -62,11 +62,10 @@ Any Box::step(Any k)
         value_2 = tmp_5;  SNK_KEEP(value_2);
     } else {
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "seq_index", {part_index, py::box(str("list"))});
-                SNK_KEEP(tmp_6); SNK_CHECK_GC(16);
-        Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(16);
+                SNK_CHECK(16); SNK_GC_WITH(tmp_6);
+        Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_CHECK(16);
         value_2 = tmp_7;  SNK_KEEP(value_2);
     }
-            SNK_GC();
     Int part_index_result = value_2;  SNK_KEEP(part_index_result);
     SNK_REQUIRE(tmp_4.put(part_index_result, value_1), 16);  SNK_CHECK(0);
     // L17: return self.items[(k + 1) % 4]
@@ -77,14 +76,13 @@ Any Box::step(Any k)
     Int value_3;  SNK_KEEP(value_3);
     if (py::any_is_int(part_index_2)) {
         Int tmp_10 = py::dyn::to_int(part_index_2);  SNK_CHECK(17);
-        value_3 = tmp_10;  SNK_KEEP(value_3);
+        value_3 = tmp_10;
     } else {
         Any tmp_11 = py::dyn::run(py::dyn::Op(49), "seq_index",
-                {part_index_2, py::box(str("list"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(17);
-        Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(17);
-        value_3 = tmp_12;  SNK_KEEP(value_3);
+                {part_index_2, py::box(str("list"))});  SNK_CHECK(17); SNK_GC_WITH(tmp_11);
+        Int tmp_12 = py::dyn::to_int(tmp_11);  SNK_CHECK(17);
+        value_3 = tmp_12;
     }
-            SNK_DROP(k, part_index, part_index_2, tmp_1, tmp_4, tmp_9, value_1); SNK_GC();
     Int part_index_result_2 = value_3;
     Any item_1{};
     SNK_REQUIRE(tmp_8.item(part_index_result_2, item_1), 17);
@@ -106,16 +104,16 @@ SNK_SMALL str Named::repr_()
 // L25: def pick(table, key, other=None):
 SNK_SMALL Any pick(Any table, Any key, Any other)
 {
-    SNK_DEF("pick", 25, Any);  SNK_ROOTS(table, key, other, (Any) value_1);
+    SNK_DEF("pick", 25, Any);  SNK_ROOTS(table, key, other);
 
     // L26: return table[key] if key in table else other
-    bool tmp_1 = py::dyn::is_in(key, table);  SNK_CHECK_GC(26);
-    Any value_1;  SNK_KEEP(value_1);
+    bool tmp_1 = py::dyn::is_in(key, table);  SNK_CHECK(26);
+    Any value_1;
     if (tmp_1) {
         Any tmp_2 = py::dyn::getitem(table, key);  SNK_CHECK(26);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
     return value_1;
 }
@@ -135,18 +133,18 @@ Any work(Any n)
     Any y = py::dyn::unbound();
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
-            SNK_ROOTS(n, seen, y, a, b, (Any) x, (Any) z, (Int) i_2, (Int) n_2, (Any) tmp_1,
-                    (Any) tmp_2, (Any) pick_1, (Any) pick_2, (Any) tmp_5, (str) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (str) tmp_13, (Any) tmp_14, (Any) item_1, (list<Int>) unpacked52_900000008,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_19, (Any) tmp_22, (Any) tmp_25,
-                    (Any) tmp_26, (Any) pick_3, (Any) pick_4, (Any) tmp_29, (str) tmp_30,
-                    (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (str) tmp_34, (Any) tmp_35,
-                    (Any) tmp_36, (str) tmp_37, (Any) tmp_38, (Any) tmp_40, (Any) tmp_41,
-                    (Any) tmp_43, (Any) tmp_46, (py::shadow::ErasedWide) held);
-    seen = py::box(Int(0));  SNK_KEEP(seen); SNK_GC();
-    Any x;  SNK_KEEP(x);
-    Any z;  SNK_KEEP(z);
+    seen = py::box(Int(0));  SNK_GC_WITH(n, seen, y, a, b);
+    Any x;
+    Any z;
+            SNK_ROOTS(n, seen, y, a, b, x, z, (Int) i_2, (Int) n_2, (Any) tmp_1, (Any) tmp_2,
+                    (Any) pick_1, (Any) pick_2, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (Any) tmp_12, (str) tmp_13,
+                    (Any) tmp_14, (Any) item_1, (list<Int>) unpacked52_900000008, (Any) tmp_16,
+                    (Any) tmp_17, (Any) tmp_19, (Any) tmp_22, (Any) tmp_25, (Any) tmp_26,
+                    (Any) pick_3, (Any) pick_4, (Any) tmp_29, (str) tmp_30, (Any) tmp_31,
+                    (Any) tmp_32, (Any) tmp_33, (str) tmp_34, (Any) tmp_35, (Any) tmp_36,
+                    (str) tmp_37, (Any) tmp_38, (Any) tmp_40, (Any) tmp_41, (Any) tmp_43,
+                    (Any) tmp_46, (py::shadow::ErasedWide) held);
     if (py::dyn::is_just_int(n)) {
         Int i_2 = 0;  SNK_KEEP(i_2);
         Int n_2 = py::unbox_int(n, nullptr);  SNK_KEEP(n_2); SNK_CHECK_GC(40);
@@ -386,9 +384,9 @@ void snk_h_top()
                     (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
                     (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
                     (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-                    (::snk::threading::Thread*) t_2, (Any) tmp_4, (Any) tmp_5, (Int) tmp_7,
-                    (Int) snk_u, (Int) tmp_8, (Int) tmp_9, (Any) tmp_10);
-    ::snk::threading::snk_h_init();  SNK_GC();
+                    (::snk::threading::Thread*) t_2, (Any) tmp_4, (Int) tmp_7, (Int) snk_u,
+                    (Int) tmp_8, (Int) tmp_9, (Any) tmp_10);
+    ::snk::threading::snk_h_init();
     py::store_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_untyped::box, py::stored_global<Any>(py::dyn::unbound()));
@@ -475,8 +473,8 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_DROP(box_1, named_1, comp, t_value, tmp_1, tmp_2, tmp_3);
             SNK_CHECK_GC(64);
     Any tmp_5 = py::dyn::getitem(py::load_global(threads_untyped::box), py::box(Int(0)));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(64);
-    Any tmp_6 = py::dyn::getattr(site_items_1, tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(64);
+            SNK_CHECK(64); SNK_GC_WITH(tmp_5);
+    Any tmp_6 = py::dyn::getattr(site_items_1, tmp_5);  SNK_CHECK(64);
     Int tmp_7 = py::dyn::len(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(64);
     Int snk_u = py::len(py::load_global(threads_untyped::shared));  SNK_KEEP(snk_u);
     Any item_1{};

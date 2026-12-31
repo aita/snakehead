@@ -27,8 +27,8 @@ SNK_SMALL void C::init_()
 {
     SNK_DEF("__init__", 9, void);
 
-    this->x = 1.0;  SNK_ROOTS(this);
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->x = 1.0;
+    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
 }
 
 // L13: def __enter__(self) -> "C":
@@ -388,14 +388,14 @@ str zero(Int n, Int d)
 {
     SNK_DEF("zero", 64, str);
 
-    str result = {};  SNK_ROOTS(n, d, result);
+    str result = {};  SNK_ROOTS((str) result);
     SNK_TRY {
         // L66: return str(n / d)
         double truediv_1{};
         SNK_REQUIRE(py::truediv(n, d, truediv_1), 66);
         result = py::to_str(truediv_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ZeroDivisionError) {
-        result = "zero";  SNK_KEEP(result);
+        result = "zero";
     } SNK_END_TRY
     return result;
 }
@@ -405,7 +405,7 @@ SNK_SMALL str outer(Int n, Int d)
 {
     SNK_DEF("outer", 71, str);  SNK_ROOTS((str) s);
 
-    str s = int_float_overflow::zero(n, d);  SNK_KEEP(s); SNK_CHECK_GC(72);
+    str s = int_float_overflow::zero(n, d);  SNK_KEEP(s); SNK_CHECK(72);
     py::print("outer goes on");  SNK_GC();
     return s;
 }
@@ -435,9 +435,8 @@ void main()
             22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
             991945829u, 436u}}; return py::bigint::constant_int(k); }());
             SNK_ROOTS(big, (C*) c, (list<str>) print_arg2, (int_float_overflow::gen*) gen_1,
-                    (str) tmp_1, (int_float_overflow::gen2*) gen2_1, (str) tmp_2,
-                    (list<double>) comp, (fn<double(Int)>) f, (str) tmp_3);
-    C* c = py::init_rooted(py::make<C>());  SNK_KEEP(c); SNK_CHECK_GC(79);
+                    (int_float_overflow::gen2*) gen2_1, (list<double>) comp, (fn<double(Int)>) f);
+    C* c = py::init_rooted(py::make<C>());  SNK_KEEP(c); SNK_CHECK(79);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(80);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -472,8 +471,8 @@ void main()
         } SNK_END_GUARD  SNK_DROP(gen_1); SNK_PASS();
     } SNK_EXCEPT(OverflowError, e) {
         // L93: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(93);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(93); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(93);
     } SNK_END_TRY
     double y;
     int_float_overflow::gen2* gen2_1 = py::make<int_float_overflow::gen2>(big);  SNK_KEEP(gen2_1);
@@ -494,8 +493,8 @@ void main()
         py::print(outer_2);  SNK_CHECK_GC(98);
     } SNK_EXCEPT(OverflowError, e) {
         // L100: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(100);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(100); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(100);
     } SNK_END_TRY
     // L101: print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
     list<double> comp;  SNK_KEEP(comp);
@@ -512,8 +511,8 @@ void main()
         py::print(result_1);  SNK_GC();
     } SNK_EXCEPT(OverflowError, e) {
         // L106: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(106);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(106);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(106); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(106);
     } SNK_END_TRY
 }
 
@@ -565,7 +564,7 @@ void k(Int n)
     SNK_DEF("k", 130, void);
 
     bool returning = false;
-    double x;  SNK_ROOTS(n);
+    double x;
     SNK_TRY {
         // L132: x = n / 2
         double truediv_1{};
@@ -574,7 +573,7 @@ void k(Int n)
     } SNK_EXCEPT(OverflowError) {
         py::print("caught");  SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left();
+    } SNK_END_GUARD  py::expect_none_left();
     if (returning)
         return;  SNK_GC();
     py::print("not caught", x);  SNK_GC();
@@ -656,7 +655,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
 
-    int_float_overflow::main();  SNK_CHECK_GC(109);
+    int_float_overflow::main();  SNK_CHECK(109);
 
     int_float_overflow::more();  SNK_CHECK(151);
 }

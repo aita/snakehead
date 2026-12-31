@@ -40,9 +40,9 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 16, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L17: return f"K{self.x}"
-    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(this->x));  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return py::format("K", tmp_1);
 }
 
@@ -53,14 +53,13 @@ Int K::hash_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_append_2{"append"};  SNK_ROOTS(this);
     // L20: LOG.append(self.x)
     Any tmp_1 = py::dyn::method_there(site_append_1, dynamic_dict_or::LOG);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    py::dyn::callmethod(site_append_2, tmp_1, {this->x});  SNK_DROP(tmp_1); SNK_CHECK(20);
+            SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+    py::dyn::callmethod(site_append_2, tmp_1, {this->x});  SNK_CHECK(20);
     // L21: return self.x % 4
-    Any tmp_2 = py::dyn::mod(this->x, py::box(Int(4)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+    Any tmp_2 = py::dyn::mod(this->x, py::box(Int(4)));  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
     Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(21);
     return tmp_3;
 }
@@ -124,16 +123,15 @@ void main()
     Any s = py::dyn::unbound();
     Any t = py::dyn::unbound();
             SNK_ROOTS(b, d, e, s, t, (Any) a, (Any) held39, (Any) held39_2, (Any) held39_3,
-                    (Any) held39_4, (Any) tmp_1, (str) tmp_2, (K*) k_1, (Any) tmp_3, (Any) snk_u,
-                    (K*) k_2, (Any) tmp_4, (Any) snk_u_1, (K*) k_3, (Any) tmp_5, (K*) k_4,
-                    (Any) tmp_6, (Any) snk_u_2, (K*) k_5, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (K*) k_6, (Any) tmp_10, (Any) tmp_11, (K*) k_7, (Any) tmp_12, (Any) tmp_13,
-                    (K*) k_8, (Any) tmp_14, (K*) k_9, (Any) tmp_15, (Any) snk_u_3, (K*) k_10,
-                    (Any) tmp_16, (Any) snk_u_4, (K*) k_11, (Any) tmp_17, (Any) tmp_18, (K*) k_12,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (K*) k_13, (Any) tmp_23, (str) tmp_24,
-                    (K*) k_14, (Any) tmp_25, (K*) k_15, (Any) tmp_26, (K*) k_16, (Any) tmp_27,
-                    (K*) k_17, (Any) tmp_28, (K*) k_18, (Any) tmp_29, (K*) k_19, (Any) tmp_30,
-                    (Any) comp);
+                    (Any) held39_4, (K*) k_1, (Any) tmp_3, (Any) snk_u, (K*) k_2, (Any) tmp_4,
+                    (Any) snk_u_1, (K*) k_3, (Any) tmp_5, (K*) k_4, (Any) tmp_6, (Any) snk_u_2,
+                    (K*) k_5, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (K*) k_6, (Any) tmp_10,
+                    (Any) tmp_11, (K*) k_7, (Any) tmp_12, (Any) tmp_13, (K*) k_8, (Any) tmp_14,
+                    (K*) k_9, (Any) tmp_15, (Any) snk_u_3, (K*) k_10, (Any) tmp_16, (Any) snk_u_4,
+                    (K*) k_11, (Any) tmp_17, (Any) tmp_18, (K*) k_12, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_22, (K*) k_13, (Any) tmp_23, (str) tmp_24, (K*) k_14, (Any) tmp_25,
+                    (K*) k_15, (Any) tmp_26, (K*) k_16, (Any) tmp_27, (K*) k_17, (Any) tmp_28,
+                    (K*) k_18, (Any) tmp_29, (K*) k_19, (Any) tmp_30, (Any) comp);
     Any a = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(Int(2)), py::box(str("x")), py::box(Int(3))});
             SNK_KEEP(a); SNK_CHECK_GC(37);
@@ -148,12 +146,12 @@ void main()
     py::print_in_turn(held39, held39_2, held39_3, b, held39_4);  SNK_CHECK_GC(39);
     SNK_TRY {
         // L41: print(a | 3)
-        Any tmp_1 = py::dyn::bit_or(a, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(41);
+        Any tmp_1 = py::dyn::bit_or(a, py::box(Int(3)));  SNK_CHECK(41); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(41);
     } SNK_EXCEPT(TypeError, err) {
         // L43: print(err)
-        str tmp_2 = py::exception_str(err);  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(43);
+        str tmp_2 = py::exception_str(err);  SNK_CHECK(43); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: d = {K(1): 1, K(5): 5, K(2): 2}
     K* k_1 = py::init(py::make<K>(), 1);  SNK_KEEP(k_1); SNK_CHECK(44);

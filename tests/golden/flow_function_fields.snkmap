@@ -30,45 +30,45 @@ f 42 50 18 run
 53 21 def fn_of(self):
 55 22 return self.fn
 58 26 def add(record, step):
-67 27 record.count = record.count + step
-72 28 return record.count
-f 59 76 26 add
-78 30 def double(record, step):
-87 31 record.count = record.count * 2 + step
-94 32 return record.count
-f 79 98 30 double
-101 25 def chain():
-105 26 def add(record, step):
-108 30 def double(record, step):
-111 34 t = Task(None, Record(), add)
-g 118
-119 34 t = Task(None, Record(), add)
-122 35 t = Task(t, Record(), double)
-g 129
-130 35 t = Task(t, Record(), double)
-134 36 return t
-f 102 135 25 chain
-137 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 138 144 55 <lambda>
-f 147 153 55 <lambda>
-156 46 def main():
-166 47 t = chain()
-171 48 total = 0
-172 49 while t is not None:
-173 50 for i in range(3):
-175 51 total += t.run(i + 1)
-183 52 print(t.record.count, t.fn_of() is t.fn)
-194 53 t = t.link
-200 54 print(total)
-202 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 157 211 46 main
-214 58 main()
-f 215 219 1 <module>
-g 280
-281 58 main()
-g 306
-307 58 main()
-g 311
-312 58 main()
-g 315
-316 58 main()
+66 27 record.count = record.count + step
+71 28 return record.count
+f 59 75 26 add
+77 30 def double(record, step):
+86 31 record.count = record.count * 2 + step
+93 32 return record.count
+f 78 97 30 double
+100 25 def chain():
+104 26 def add(record, step):
+107 30 def double(record, step):
+110 34 t = Task(None, Record(), add)
+g 116
+117 34 t = Task(None, Record(), add)
+120 35 t = Task(t, Record(), double)
+g 127
+128 35 t = Task(t, Record(), double)
+132 36 return t
+f 101 133 25 chain
+135 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 136 142 55 <lambda>
+f 145 151 55 <lambda>
+154 46 def main():
+164 47 t = chain()
+169 48 total = 0
+170 49 while t is not None:
+171 50 for i in range(3):
+173 51 total += t.run(i + 1)
+181 52 print(t.record.count, t.fn_of() is t.fn)
+192 53 t = t.link
+198 54 print(total)
+200 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 155 209 46 main
+212 58 main()
+f 213 217 1 <module>
+g 278
+279 58 main()
+g 304
+305 58 main()
+g 309
+310 58 main()
+g 313
+314 58 main()

@@ -130,36 +130,38 @@ l 1488 1489
 1552 140 return _batched(iter(iterable), n, strict)
 1565 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 1569 325 count = len(args)
-1572 326 if count < 1:
-1574 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-1577 328 if count > 3:
-1579 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-1582 330 start: int | None = None if count == 1 else args[0]
-1583 331 stop: int | None = args[0] if count == 1 else args[1]
-1584 332 step: int | None = None if count < 3 else args[2]
-1585 333 if stop is not None and (stop < 0 or not _fits(stop)):
-1586 335 if stop == -1 or not _fits(stop):
-1589 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1570 326 if count < 1:
+1572 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+1575 328 if count > 3:
+1577 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+1580 330 start: int | None = None if count == 1 else args[0]
+1581 331 stop: int | None = args[0] if count == 1 else args[1]
+1582 332 step: int | None = None if count < 3 else args[2]
+1583 333 if stop is not None and (stop < 0 or not _fits(stop)):
+1584 335 if stop == -1 or not _fits(stop):
+1588 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 1597 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 1602 338 first = 0 if start is None else start
 1603 339 by = 1 if step is None else step
 1604 340 if first < 0 or not _fits(first):
-1607 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1612 342 if by < 1 or not _fits(by):
-1614 343 raise ValueError("Step for islice() must be a positive integer or None.")
-1618 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1626 370 def _advance[T](it: Iterator[T]) -> bool:
-1633 371 for _ in it:
-1635 372 return True
-1638 373 return False
-1642 376 def _take[T](it: Iterator[T]) -> list[T]:
-1649 377 for x in it:
-1651 378 return [x]
-1654 379 return []
-1663 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-1670 408 if n < 0:
-1672 409 raise ValueError("n must be >= 0")
-1674 410 its: list[Iterator[T]] = []
+1608 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1613 342 if by < 1 or not _fits(by):
+1616 343 raise ValueError("Step for islice() must be a positive integer or None.")
+1619 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1627 370 def _advance[T](it: Iterator[T]) -> bool:
+1634 371 for _ in it:
+1636 372 return True
+1638 371 for _ in it:
+1639 373 return False
+1643 376 def _take[T](it: Iterator[T]) -> list[T]:
+1650 377 for x in it:
+1652 378 return [x]
+1654 377 for x in it:
+1655 379 return []
+1664 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+1668 408 if n < 0:
+1670 409 raise ValueError("n must be >= 0")
+1672 410 its: list[Iterator[T]] = []
 1675 411 if n > 0:
 1676 412 it = iter(iterable)
 1677 413 reader = _TeeData(it).reader()
@@ -177,20 +179,20 @@ l 1488 1489
 1731 427 return None
 1752 465 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
 1758 480 if _size(repeat) < 0:
-1763 481 raise ValueError("repeat argument cannot be negative")
-1766 482 pools: list[list[T]] = []
+1761 481 raise ValueError("repeat argument cannot be negative")
+1764 482 pools: list[list[T]] = []
 1767 483 for it in iterables:
 1769 484 pools.append([x for x in it])
 1778 485 return _product(pools, repeat)
 1786 504 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1793 509 if r is not None:
-1794 510 _size(r)
-1796 511 pool = [x for x in iterable]
-1805 512 n = len(pool)
-1806 513 k = n if r is None else r
-1807 514 if k < 0:
-1809 515 raise ValueError("r must be non-negative")
-1811 516 return _permutations(pool, k)
+1791 509 if r is not None:
+1792 510 _size(r)
+1794 511 pool = [x for x in iterable]
+1803 512 n = len(pool)
+1804 513 k = n if r is None else r
+1805 514 if k < 0:
+1807 515 raise ValueError("r must be non-negative")
+1809 516 return _permutations(pool, k)
 file itertools.impl.cpp ../../stdlib/itertools.py
 61 70 n = start
 62 71 while True:

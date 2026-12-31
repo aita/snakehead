@@ -97,17 +97,16 @@ template <class T> list<T> same(list<T> xs)
 {
     SNK_DEF("same", 46, list<T>);
 
-    list<T> unpacked47_4 = xs;  SNK_ROOTS(xs, unpacked47_4, (list<T>) t);
-    if (py::len(unpacked47_4) < 1) {
+    list<T> unpacked47_4 = xs;
+    if (py::len(unpacked47_4) < 1) {  SNK_ROOTS(xs, unpacked47_4);
         // L47: head, *t = xs
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("not enough values to unpack (expected at least 1, got ",
                 py::len(unpacked47_4), ")"))), 47);
     }
-            SNK_DROP(xs);
     T head = unpacked47_4.unchecked(0);
     list<T> t = unpacked47_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(t); SNK_DROP(unpacked47_4); SNK_GC();
+            SNK_GC_WITH(t);
     return t;
 }
 

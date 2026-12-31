@@ -27,52 +27,52 @@ file dynamic_typed_list_changes.cppm dynamic_typed_list_changes.py
 249 46 l.extend((n, n))
 252 47 l.extend(x for x in [n])
 260 48 l.extend({n: 1})
-267 49 l += l
-268 50 l += (n,)
-270 51 print(l)
-272 52 tries(l.pop, 99)
-276 53 tries(l.pop, -99)
-280 54 tries(l.pop, "a")
-284 55 tries(l.insert, None, 1)
-287 56 l.clear()
-288 57 print(l)
-290 58 tries(l.pop)
-f 169 292 25 change
-294 25 def change(l, n):
-326 26 l[1:3] = [n]
-328 27 print(l)
-330 28 l[::2] = [n] * len(l[::2])
-337 29 print(l)
-339 30 l[len(l) :] = l
-342 31 print(l)
-343 32 l[0:0] = (n, n)
-346 33 l[-1:] = iter([n, n + 1])
-349 34 print(l)
-350 35 del l[::2]
-351 36 print(l)
-352 37 del l[1:2]
-354 38 del l[-1]
-355 39 print(l)
-356 40 l.insert(-100, n)
-357 41 l.insert(100, n)
-358 42 l.insert(-1, n)
-360 43 l.insert(I(), n)
-364 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
-374 45 l.extend(l)
-375 46 l.extend((n, n))
-378 47 l.extend(x for x in [n])
-386 48 l.extend({n: 1})
-393 49 l += l
-394 50 l += (n,)
-395 51 print(l)
-397 52 tries(l.pop, 99)
-401 53 tries(l.pop, -99)
-405 54 tries(l.pop, "a")
-409 55 tries(l.insert, None, 1)
-412 56 l.clear()
-413 57 print(l)
-415 58 tries(l.pop)
-f 295 417 25 change
+266 49 l += l
+267 50 l += (n,)
+269 51 print(l)
+271 52 tries(l.pop, 99)
+275 53 tries(l.pop, -99)
+279 54 tries(l.pop, "a")
+283 55 tries(l.insert, None, 1)
+286 56 l.clear()
+287 57 print(l)
+289 58 tries(l.pop)
+f 169 291 25 change
+293 25 def change(l, n):
+325 26 l[1:3] = [n]
+327 27 print(l)
+329 28 l[::2] = [n] * len(l[::2])
+336 29 print(l)
+338 30 l[len(l) :] = l
+341 31 print(l)
+342 32 l[0:0] = (n, n)
+345 33 l[-1:] = iter([n, n + 1])
+348 34 print(l)
+349 35 del l[::2]
+350 36 print(l)
+351 37 del l[1:2]
+353 38 del l[-1]
+354 39 print(l)
+355 40 l.insert(-100, n)
+356 41 l.insert(100, n)
+357 42 l.insert(-1, n)
+359 43 l.insert(I(), n)
+363 44 print(l, l.pop(), l.pop(0), l.pop(-1), l.pop(I()), l)
+373 45 l.extend(l)
+374 46 l.extend((n, n))
+377 47 l.extend(x for x in [n])
+385 48 l.extend({n: 1})
+391 49 l += l
+392 50 l += (n,)
+393 51 print(l)
+395 52 tries(l.pop, 99)
+399 53 tries(l.pop, -99)
+403 54 tries(l.pop, "a")
+407 55 tries(l.insert, None, 1)
+410 56 l.clear()
+411 57 print(l)
+413 58 tries(l.pop)
+f 294 415 25 change
 file dynamic_typed_list_changes.impl.cpp dynamic_typed_list_changes.py
 26 7 def __init__(self):
 30 8 self.xs: list[int] = [1, 2, 3, 4, 5, 6]

@@ -119,7 +119,7 @@ SNK_SMALL double half(double x)
     SNK_DEF("half", 22, double);
 
     // L22: lru_cache(maxsize=2)
-    double cached_half_1 = nan_containers::snk_h_cached_half(2, x);  SNK_CHECK_GC(22);
+    double cached_half_1 = nan_containers::snk_h_cached_half(2, x);  SNK_CHECK(22);
     return cached_half_1;
 }
 
@@ -197,12 +197,10 @@ Int snk_h_value_pair(double x, Int n)
 // L28: def pair(x: float, n: int) -> int:
 SNK_SMALL Int pair(double x, Int n)
 {
-    SNK_DEF("pair", 28, Int);  SNK_ROOTS((Int) cached_pair_1);
+    SNK_DEF("pair", 28, Int);
 
     // L28: cache
-
-    Int cached_pair_1 = nan_containers::snk_h_cached_pair(3, x, n);
-            SNK_KEEP(cached_pair_1); SNK_CHECK_GC(28);
+    Int cached_pair_1 = nan_containers::snk_h_cached_pair(3, x, n);  SNK_CHECK(28);
     return cached_pair_1;
 }
 
@@ -301,8 +299,7 @@ void lists(double n)
             (py::stack<::snk::collections::Counter<double>>) counter_obj, (list<double>) xs,
             (Int) tmp_1, (list<std::pair<double, Int>>) ts, (Int) tmp_2, (tuple_of<double>) v,
             (Int) tmp_3, (list<Optional<double>>) os, (list<std::variant<double, str>>) us,
-            (::snk::collections::deque<double>*) q, (Int) count_1,
-            (::snk::collections::Counter<double>*) counter_1);
+            (Int) count_1);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -357,15 +354,14 @@ void lists(double n)
             n)->eq_(py::init_fresh(box_obj_1.make(), n)));  SNK_GC();
     ::snk::collections::deque<double>* q =
             py::init_rooted(deque_obj.make(), py::iter_list(list<double>{n, 1.0}),
-            Optional<Int>{py::nothing});  SNK_KEEP(q); SNK_CHECK_GC(86);
+            Optional<Int>{py::nothing});  SNK_CHECK_GC(86);
     // L87: print(n in q, q.count(n), Counter([n, n, 1.0])[n])
     bool _contains_1 = q->snk_u_ZuZucontains_Zu(n);  SNK_CHECK(87);
-    Int count_1 = q->count(n);  SNK_KEEP(count_1); SNK_DROP(q); SNK_CHECK(87);
+    Int count_1 = q->count(n);  SNK_KEEP(count_1); SNK_CHECK(87);
     ::snk::collections::Counter<double>* counter_1 =
             py::init_rooted(counter_obj.make(), py::iter_list(list<double>{n, n, 1.0}),
-            Optional<dict<double, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(87);
-    py::print(_contains_1, count_1, counter_1->snk_u_ZuZugetitem_Zu(n));
-            SNK_DROP(counter_1); SNK_CHECK_GC(87);
+            Optional<dict<double, Int>>{py::nothing});  SNK_CHECK_GC(87);
+    py::print(_contains_1, count_1, counter_1->snk_u_ZuZugetitem_Zu(n));  SNK_CHECK_GC(87);
 }
 
 // L90: def main() -> None:
@@ -373,8 +369,7 @@ void main()
 {
     SNK_DEF("main", 90, void);
     SNK_ROOTS((py::stack<::snk::collections::deque<Odd*>>) deque_obj,
-            (py::stack<::snk::collections::deque<Odd*>>) deque_obj_1, (Odd*) o,
-            (::snk::collections::deque<Odd*>*) deque_1, (::snk::collections::deque<Odd*>*) deque_2);
+            (py::stack<::snk::collections::deque<Odd*>>) deque_obj_1, (Odd*) o);
 
     py::stack<::snk::collections::deque<Odd*>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Odd*>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -393,12 +388,12 @@ void main()
     // L102: print(o in deque([o]), o in deque([Odd()]), o in [o], o == o)
     ::snk::collections::deque<Odd*>* deque_1 =
             py::init_rooted(deque_obj.make(), py::iter_list(list<Odd*>{o}),
-            Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(102);
-    bool _contains_1 = deque_1->snk_u_ZuZucontains_Zu(o);  SNK_DROP(deque_1); SNK_CHECK(102);
+            Optional<Int>{py::nothing});  SNK_CHECK_GC(102);
+    bool _contains_1 = deque_1->snk_u_ZuZucontains_Zu(o);  SNK_CHECK(102);
     ::snk::collections::deque<Odd*>* deque_2 =
             py::init_rooted(deque_obj_1.make(), py::iter_list(list<Odd*>{py::make<Odd>()}),
-            Optional<Int>{py::nothing});  SNK_KEEP(deque_2); SNK_CHECK_GC(102);
-    bool _contains_2 = deque_2->snk_u_ZuZucontains_Zu(o);  SNK_DROP(deque_2); SNK_CHECK(102);
+            Optional<Int>{py::nothing});  SNK_CHECK_GC(102);
+    bool _contains_2 = deque_2->snk_u_ZuZucontains_Zu(o);  SNK_CHECK(102);
     py::print(_contains_1, _contains_2, py::py_contains(list<Odd*>{o}, o), o->eq_(o));
             SNK_DROP(o); SNK_GC();
     py::print(py::hash_float(n) == py::hash_float(n),

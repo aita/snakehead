@@ -34,8 +34,8 @@ SNK_SMALL void InList::init_(Int n)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this);
-    this->items = py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+    this->n = py::stored<Int>(this, n);
+    this->items = py::stored<list<Any>>(this, list<Any>());  SNK_GC_WITH(this);
 }
 
 // L11: def __repr__(self):
@@ -43,13 +43,14 @@ SNK_SMALL str InList::repr_()
 {
     SNK_DEF("__repr__", 11, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Int) tmp_1, (str) tmp_2, (str) value_1);
+    py::Unrooted unrooted_;
     // L12: return f"L{self.n}({self.items!r})"
-    Int tmp_1 = py::int_text(this->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
+    Int tmp_1 = py::int_text(this->n);  SNK_CHECK(12); SNK_GC_WITH(this, tmp_1);
+            SNK_ROOTS(this, tmp_1, (str) tmp_2);
     str tmp_2 = py::dyn::as_str(py::dyn::repr_text(py::box(this->items)));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     str value_1 = py::format("L", tmp_1, "(", tmp_2, ")");
-            SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK_GC(12);
+            SNK_DROP(tmp_2); SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -87,14 +88,14 @@ str InSet::str_()
 // L24: def __init__(self):
 SNK_SMALL void InSet::init_()
 {
-    SNK_DEF("__init__", 24, void);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("__init__", 24, void);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L25: self.all = set()
     Any tmp_1 = py::dyn::empty_set();  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     this->all = py::stored<Any>(this, tmp_1);
     // L26: self.kept = frozenset()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "frozenset", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+            SNK_DROP(tmp_1); SNK_CHECK(26); SNK_GC_WITH(tmp_2);
     this->kept = py::stored<Any>(this, tmp_2);
 }
 
@@ -119,10 +120,10 @@ str Nested::str_()
 // L33: def __init__(self):
 SNK_SMALL void Nested::init_()
 {
-    SNK_DEF("__init__", 33, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 33, void);
 
     this->rows = py::stored<list<list<Nested*>>>(this, list<list<Nested*>>{list<Nested*>()});
-            SNK_GC();
+            SNK_GC_WITH(this);
 }
 
 // L36: def __repr__(self):
@@ -130,9 +131,9 @@ str Nested::repr_()
 {
     SNK_DEF_RECURSIVE("__repr__", 36, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L37: return f"N({self.rows})"
-    str value_1 = py::format("N(", this->rows, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(37);
+    str value_1 = py::format("N(", this->rows, ")");  SNK_CHECK(37); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -179,19 +180,16 @@ void main()
             SNK_ROOTS((py::stack<InList>) inlist_obj, (Any) a, (InList*) inlist_1,
                     (InList*) inlist_2, (std::pair<Any, Any>) values_1, (Any) b, (Any) tmp_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) held53, (Any) held53_2, (Any) tmp_4,
-                    (Any) tmp_5, (Any) print_arg0, (InList*) print_arg1, (InDict*) d,
-                    (InDict*) indict_1, (dict<str, InDict*>) print_arg1_2, (InSet*) s,
-                    (Any) print_arg1_3, (Any) tmp_6, (Nested*) n, (list<Nested*>) own66,
-                    (list<list<Nested*>>) print_arg1_4, (InTuple*) t, (Any) tmp_7,
-                    (InTuple*) intuple_1, (Any) print_arg1_5);
+                    (Any) tmp_5, (Any) print_arg0, (InDict*) d, (InDict*) indict_1,
+                    (dict<str, InDict*>) print_arg1_2, (InSet*) s, (Any) print_arg1_3, (Nested*) n,
+                    (list<Nested*>) own66, (list<list<Nested*>>) print_arg1_4, (InTuple*) t,
+                    (Any) tmp_7, (Any) print_arg1_5);
     py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
     static constinit const py::dyn::Site site_add_1{"add"};
-    Any a = py::dyn::unbound();  SNK_KEEP(a);
+    Any a = py::dyn::unbound();
     // L49: a, b = InList(1), InList(2)
-    InList* inlist_1 = py::init_rooted(py::make<InList>(), 1);
-            SNK_KEEP(inlist_1); SNK_CHECK_GC(49);
-    InList* inlist_2 = py::init_rooted(py::make<InList>(), 2);
-            SNK_KEEP(inlist_2); SNK_CHECK_GC(49);
+    InList* inlist_1 = py::init_rooted(py::make<InList>(), 1);  SNK_KEEP(inlist_1); SNK_CHECK(49);
+    InList* inlist_2 = py::init_rooted(py::make<InList>(), 2);  SNK_KEEP(inlist_2); SNK_CHECK(49);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(
             py::dyn::unpacked(py::box(std::pair<InList*, InList*>{inlist_1, inlist_2}), 2));
             SNK_KEEP(values_1); SNK_CHECK_GC(49);
@@ -221,30 +219,29 @@ void main()
     Any tmp_5 = py::dyn::is_exactly<InList>(a) ? py::box(py::dyn::as_a<InList>(a)->items)
             : py::dyn::getattr(site_items_6, a);  SNK_KEEP(tmp_5); SNK_CHECK_GC(55);
     Any print_arg0 = py::box(list<Any>{tmp_4, tmp_5});  SNK_KEEP(print_arg0); SNK_GC();
-    InList* print_arg1 = py::init_rooted(inlist_obj.make(), 3);
-            SNK_KEEP(print_arg1); SNK_CHECK_GC(55);
+    InList* print_arg1 = py::init_rooted(inlist_obj.make(), 3);  SNK_CHECK_GC(55);
     py::print(print_arg0, py::text_of(print_arg1));  SNK_CHECK_GC(55);
-    InDict* d = py::init_rooted(py::make<InDict>());  SNK_KEEP(d); SNK_CHECK_GC(56);
+    InDict* d = py::init_rooted(py::make<InDict>());  SNK_KEEP(d); SNK_CHECK(56);
     d->by_name.set("self", d);
     // L58: d.by_name["other"] = InDict()
-    InDict* indict_1 = py::init_rooted(py::make<InDict>());  SNK_KEEP(indict_1); SNK_CHECK_GC(58);
+    InDict* indict_1 = py::init_rooted(py::make<InDict>());  SNK_KEEP(indict_1); SNK_CHECK(58);
     d->by_name.set("other", indict_1);
     // L59: print(d, d.by_name)
     dict<str, InDict*> print_arg1_2 = d->by_name;  SNK_KEEP(print_arg1_2);
     py::print_in_turn(py::text_of(d), print_arg1_2);  SNK_CHECK_GC(59);
-    InSet* s = py::init_rooted(py::make<InSet>());  SNK_KEEP(s); SNK_CHECK_GC(60);
+    InSet* s = py::init_rooted(py::make<InSet>());  SNK_KEEP(s); SNK_CHECK(60);
     py::dyn::callmethod(site_add_1, s->all, {py::box(s)});  SNK_CHECK_GC(61);
     // L62: print(s, s.all)
     Any print_arg1_3 = s->all;  SNK_KEEP(print_arg1_3);
     py::print_in_turn(py::text_of(s), print_arg1_3);  SNK_CHECK_GC(62);
     // L63: s.kept = frozenset([s])
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(s)})});
-            SNK_KEEP(tmp_6); SNK_DROP(a, b, d, indict_1, inlist_1, inlist_2, held53, held53_2);
-            SNK_DROP(print_arg0, print_arg1, print_arg1_2, print_arg1_3, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, values_1); SNK_CHECK_GC(63);
-    s->kept = py::stored<Any>(s, tmp_6);  SNK_DROP(tmp_6);
+            SNK_DROP(a, b, d, indict_1, inlist_1, inlist_2, held53, held53_2);
+            SNK_DROP(print_arg0, print_arg1_2, print_arg1_3, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(values_1); SNK_CHECK(63); SNK_GC_WITH(tmp_6);
+    s->kept = py::stored<Any>(s, tmp_6);
     py::print(s->kept);  SNK_DROP(s); SNK_CHECK_GC(64);
-    Nested* n = py::init_rooted(py::make<Nested>());  SNK_KEEP(n); SNK_CHECK_GC(65);
+    Nested* n = py::init_rooted(py::make<Nested>());  SNK_KEEP(n); SNK_CHECK(65);
     // L66: n.rows[0].append(n)
     list<Nested*> item_1 = py::unfilled<list<Nested*>>();
     SNK_REQUIRE(n->rows.item(0, item_1), 66);
@@ -259,13 +256,12 @@ void main()
     // L68: print(n, n.rows)
     list<list<Nested*>> print_arg1_4 = n->rows;  SNK_KEEP(print_arg1_4);
     py::print_in_turn(py::text_of(n), print_arg1_4);  SNK_DROP(n, print_arg1_4); SNK_CHECK_GC(68);
-    InTuple* t = py::init_rooted(py::make<InTuple>());  SNK_KEEP(t); SNK_CHECK_GC(69);
+    InTuple* t = py::init_rooted(py::make<InTuple>());  SNK_KEEP(t); SNK_CHECK(69);
     // L70: t.args = (t, InTuple())
     Any tmp_7 = py::box(t);  SNK_KEEP(tmp_7); SNK_GC();
-    InTuple* intuple_1 = py::init_rooted(py::make<InTuple>());
-            SNK_KEEP(intuple_1); SNK_CHECK_GC(70);
+    InTuple* intuple_1 = py::init_rooted(py::make<InTuple>());  SNK_CHECK(70);
     t->args = py::stored<Any>(t, py::box(std::pair<Any, Any>{tmp_7, py::box(intuple_1)}));
-            SNK_DROP(intuple_1, tmp_7); SNK_GC();
+            SNK_DROP(tmp_7); SNK_GC();
     // L71: print(t, t.args)
     Any print_arg1_5 = t->args;  SNK_KEEP(print_arg1_5);
     py::print_in_turn(py::text_of(t), print_arg1_5);  SNK_DROP(print_arg1_5, t); SNK_CHECK_GC(71);
@@ -276,7 +272,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_repr_holds_itself::main();  SNK_CHECK_GC(74);
+    dynamic_repr_holds_itself::main();  SNK_CHECK(74);
 }
 
 // The module's initialisation (dynamic_repr_holds_itself.py's top): it runs once, at the first

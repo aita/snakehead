@@ -38,9 +38,8 @@ void snk_h_top()
                     (str) unquote_plus_1, (str) s_9, (str) s_10, (str) quote_5, (str) unquote_2,
                     (str) snk_u, (str) quote_6, (str) urlencode_1, (str) urlencode_2,
                     (dict<str, list<str>>) parse_qs_1, (list<std::pair<str, str>>) parse_qsl_1,
-                    (py::shadow::ErasedWide) held_2, (str) bad_item_1, (str) tmp_4,
-                    (Optional<str>) username_1, (Optional<str>) password_1,
-                    (Optional<str>) hostname_1, (Optional<Int>) port_1,
+                    (py::shadow::ErasedWide) held_2, (str) bad_item_1, (Optional<str>) username_1,
+                    (Optional<str>) password_1, (Optional<str>) hostname_1, (Optional<Int>) port_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_2,
                     (py::shadow::ErasedWide) held_3, (str) ref_item_1, (str) snk_u_1,
@@ -119,7 +118,7 @@ void snk_h_top()
     // L8: print(unquote("%e3%81%82%zz%4 %FF"), repr(unquote("%FF", errors="ignore")),
     //         unquote("%e9", encoding="latin-1"))
     str unquote_2 = ::snk::urllib::parse::unquote("%e3%81%82%zz%4 %FF", "utf-8", "replace");
-            SNK_KEEP(unquote_2); SNK_CHECK_GC(8);
+            SNK_KEEP(unquote_2); SNK_CHECK(8);
     str unquote_3 = ::snk::urllib::parse::unquote("%FF", "utf-8", "ignore");  SNK_CHECK(8);
     str snk_u = py::repr(unquote_3);  SNK_KEEP(snk_u); SNK_GC();
     str unquote_4 = ::snk::urllib::parse::unquote("%e9", "latin-1", "replace");  SNK_CHECK(8);
@@ -184,8 +183,8 @@ void snk_h_top()
                 Optional<Int>{py::some, 2}, "&");  SNK_CHECK(19);
     } SNK_EXCEPT(ValueError, e) {
         // L21: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(21);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(21); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(21);
     } SNK_END_TRY
 
     std_urllib_parse::URL = py::stored_global<str>(

@@ -31,7 +31,7 @@ void snk_h_top()
             SNK_ROOTS((py::shadow::ErasedWide) held, (Int) width_item_1,
                     (py::shadow::ErasedWide) held_2, (Int) lines_item_1, (Int) lines_1,
                     (str) fill_1, (str) shorten_1, (str) shorten_2, (str) shorten_3,
-                    (list<str>) wrap_7, (str) fill_3, (str) snk_u, (str) tmp_2);
+                    (list<str>) wrap_7, (str) fill_3, (str) snk_u);
     {
         auto&& held = list<Int>{3, 7, 10, 16, 30, 70};  SNK_KEEP(held);
         for (Int width_item_1 : held) {  SNK_KEEP(width_item_1); SNK_GC();
@@ -86,7 +86,7 @@ void snk_h_top()
     // L17: print(fill(TEXT, 40, initial_indent="* ", subsequent_indent="  "))
     str fill_1 = ::snk::textwrap::fill(std_textwrap_wrap::TEXT_, 40, "* ", "  ", true, true, false,
             true, true, true, 8, Optional<Int>{py::nothing}, " [...]");
-            SNK_KEEP(fill_1); SNK_CHECK_GC(17);
+            SNK_KEEP(fill_1); SNK_CHECK(17);
     py::print(fill_1);  SNK_CHECK_GC(17);
     // L18: print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!",
     //         width=11, placeholder="..."))
@@ -127,8 +127,8 @@ void snk_h_top()
                 true, 8, Optional<Int>{py::nothing}, " [...]");  SNK_CHECK(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(28);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(28); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 

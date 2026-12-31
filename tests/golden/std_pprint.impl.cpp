@@ -30,13 +30,13 @@ void main()
     SNK_DEF("main", 8, void);
 
     list<Any> comp;
-            SNK_ROOTS(comp, (list<Any>) numbers, (dict<str, Any>) data, (str) pformat_1,
-                    (str) pformat_2, (::snk::pprint::PrettyPrinter*) printer, (str) pformat_3,
-                    (str) pformat_4, (py::shadow::ErasedWide) held, (str) word);
-    for (std::int64_t x = 0; x < 20; x++) {  SNK_GC();
+    for (std::int64_t x = 0; x < 20; x++) {  SNK_GC_WITH(comp);
         comp.append(py::box(Int(x * 1111)));  SNK_CHECK(9);
     }
-    list<Any> numbers = comp;  SNK_KEEP(numbers); SNK_DROP(comp);
+    list<Any> numbers = comp;
+            SNK_ROOTS(numbers, (dict<str, Any>) data, (str) pformat_1, (str) pformat_2,
+                    (::snk::pprint::PrettyPrinter*) printer, (str) pformat_3, (str) pformat_4,
+                    (py::shadow::ErasedWide) held, (str) word);
     dict<str, Any> data = dict<str, Any>{{"numbers", py::box(numbers)},
             {"text", py::box(str("the quick brown fox jumped over the lazy dog ") * 4)},
             {"a",
@@ -90,7 +90,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::pprint::snk_h_init();  SNK_GC();
+    ::snk::pprint::snk_h_init();
 }
 
 // The module's initialisation (std_pprint.py's top): it runs once, at the first import of the

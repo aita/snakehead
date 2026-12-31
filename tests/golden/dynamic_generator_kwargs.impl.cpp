@@ -26,8 +26,7 @@ constexpr const char* snk_file_ = "dynamic_generator_kwargs.py";
 Generator<Any, Any, Any>* S::g(Any a, tuple_of<Any> _dyn_xs, Any b, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("g", 6, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, a, _dyn_xs, b, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Generator<Any, Any, Any>*) tmp_5);
+    SNK_ROOTS(this, a, _dyn_xs, b, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L6: def g(self, a, *xs, b=1, **kw):
     //         yield a, xs, b, kw
@@ -56,9 +55,9 @@ Generator<Any, Any, Any>* S::g(Any a, tuple_of<Any> _dyn_xs, Any b, dict<str, An
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*01",
             {py::box(str("b")), b, py::box(_dyn_kw)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_kw, _dyn_xs, a, b, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(6);
+            SNK_DROP(_dyn_kw, _dyn_xs, a, b, tmp_1, tmp_2, tmp_3); SNK_CHECK(6); SNK_GC_WITH(tmp_4);
     Generator<Any, Any, Any>* tmp_5 = py::dyn::to_generator(tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(6);
+            SNK_CHECK(6); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -66,8 +65,7 @@ Generator<Any, Any, Any>* S::g(Any a, tuple_of<Any> _dyn_xs, Any b, dict<str, An
 SNK_SMALL Generator<Any, Any, Any>* S::h(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("h", 9, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Generator<Any, Any, Any>*) tmp_5);
+    SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L9: def h(self, **kw):
     //         kw["z"] = 1
@@ -92,9 +90,9 @@ SNK_SMALL Generator<Any, Any, Any>* S::h(dict<str, Any> _dyn_kw)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(_dyn_kw)});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(9);
+            SNK_DROP(_dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK(9); SNK_GC_WITH(tmp_4);
     Generator<Any, Any, Any>* tmp_5 = py::dyn::to_generator(tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -102,8 +100,7 @@ SNK_SMALL Generator<Any, Any, Any>* S::h(dict<str, Any> _dyn_kw)
 SNK_SMALL Generator<Any, Any, Any>* S::where(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("where", 13, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Generator<Any, Any, Any>*) tmp_5);
+    SNK_ROOTS(this, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L13: def where(self, **kw):
     //          for it in [1, 2, 3]:
@@ -129,9 +126,9 @@ SNK_SMALL Generator<Any, Any, Any>* S::where(dict<str, Any> _dyn_kw)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(_dyn_kw)});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(13);
+            SNK_DROP(_dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK(13); SNK_GC_WITH(tmp_4);
     Generator<Any, Any, Any>* tmp_5 = py::dyn::to_generator(tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(13);
+            SNK_CHECK(13); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -139,8 +136,7 @@ SNK_SMALL Generator<Any, Any, Any>* S::where(dict<str, Any> _dyn_kw)
 SNK_SMALL Generator<Any, Any, Any>* S::s(dict<str, Any> _dyn_kw)
 {
     SNK_DEF("s", 19, Generator<Any, Any, Any>*);
-    SNK_ROOTS(_dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Generator<Any, Any, Any>*) tmp_5);
+    SNK_ROOTS(_dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L19: def s(**kw):
     //          yield kw
@@ -161,9 +157,9 @@ SNK_SMALL Generator<Any, Any, Any>* S::s(dict<str, Any> _dyn_kw)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(_dyn_kw)});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(19);
+            SNK_DROP(_dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK(19); SNK_GC_WITH(tmp_4);
     Generator<Any, Any, Any>* tmp_5 = py::dyn::to_generator(tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(19);
+            SNK_CHECK(19); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -171,8 +167,7 @@ SNK_SMALL Generator<Any, Any, Any>* S::s(dict<str, Any> _dyn_kw)
 SNK_SMALL Generator<Any, Any, Any>* S::c(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("c", 23, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, _dyn_a, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Generator<Any, Any, Any>*) tmp_5);
+    SNK_ROOTS(this, _dyn_a, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L23: def c(cls, *a, **kw):
     //          yield cls.__name__, a, kw
@@ -197,9 +192,9 @@ SNK_SMALL Generator<Any, Any, Any>* S::c(tuple_of<Any> _dyn_a, dict<str, Any> _d
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(_dyn_kw)});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(23);
+            SNK_DROP(_dyn_a, _dyn_kw, tmp_1, tmp_2, tmp_3); SNK_CHECK(23); SNK_GC_WITH(tmp_4);
     Generator<Any, Any, Any>* tmp_5 = py::dyn::to_generator(tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -207,8 +202,7 @@ SNK_SMALL Generator<Any, Any, Any>* S::c(tuple_of<Any> _dyn_a, dict<str, Any> _d
 SNK_SMALL Generator<Any, Any, Any>* T::g(Any a, tuple_of<Any> _dyn_xs, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("g", 28, Generator<Any, Any, Any>*);
-    SNK_ROOTS(this, a, _dyn_xs, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-            (Generator<Any, Any, Any>*) tmp_5);
+    SNK_ROOTS(this, a, _dyn_xs, _dyn_kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L28: def g(self, a, *xs, **kw):
     //          yield a
@@ -235,9 +229,9 @@ SNK_SMALL Generator<Any, Any, Any>* T::g(Any a, tuple_of<Any> _dyn_xs, dict<str,
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(_dyn_kw)});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_kw, _dyn_xs, a, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(28);
+            SNK_DROP(_dyn_kw, _dyn_xs, a, tmp_1, tmp_2, tmp_3); SNK_CHECK(28); SNK_GC_WITH(tmp_4);
     Generator<Any, Any, Any>* tmp_5 = py::dyn::to_generator(tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -866,13 +860,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_generator_kwargs::s = py::stored_global<Any>(py::dyn::unbound());
+
+    dynamic_generator_kwargs::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
             SNK_ROOTS((Any) tmp_1, (Any) held38, (Any) tmp_2, (Any) held38_2, (Any) tmp_3,
                     (Any) held38_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) held38_4,
                     (Generator<Any, Any, Any>*) s_1, (Any) held41, (Generator<Any, Any, Any>*) c_1,
                     (Any) held41_2, (Generator<Any, Any, Any>*) c_2, (Any) held41_3, (Any) tmp_7,
                     (Any) held41_4);
-
-    dynamic_generator_kwargs::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
     // L38: print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)),
     //         list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "g/b,c",

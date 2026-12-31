@@ -141,7 +141,7 @@ Int outer(list<Int> xs)
 {
     SNK_DEF("outer", 27, Int);
     SNK_ROOTS(xs, (py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame,
-            (list<Int>) unpacked28_4, (Int) n, (list<Int>) more, (fn<Int()>) inner);
+            (list<Int>) unpacked28_4);
 
     py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
     list<Int> unpacked28_4 = xs;  SNK_KEEP(unpacked28_4);
@@ -152,12 +152,11 @@ Int outer(list<Int> xs)
                 py::len(unpacked28_4), ")"))), 28);
     }
             SNK_DROP(xs);
-    Int n = unpacked28_4.unchecked(0);  SNK_KEEP(n);
+    Int n = unpacked28_4.unchecked(0);
     list<Int> more = unpacked28_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(more); SNK_DROP(unpacked28_4); SNK_GC();
+            SNK_DROP(unpacked28_4); SNK_GC_WITH(n, more);
 
     fn<Int()> inner = py::in_frame(inner_frame.make(inner_closure_0{more, n}));
-            SNK_KEEP(inner); SNK_DROP(more);
 
     return inner();
 }
@@ -171,8 +170,7 @@ Int summed(tuple_of<Int> args)
         return 0;
     }
     tuple_of<Int> unpacked39_4 = args;
-            SNK_ROOTS(args, unpacked39_4, (list<Int>) items39_4, (Int) x, (list<Int>) others,
-                    (Int) summed_1);
+            SNK_ROOTS(args, unpacked39_4, (list<Int>) items39_4, (Int) x, (list<Int>) others);
     list<Int> items39_4 = unpacked39_4.copy();  SNK_KEEP(items39_4); SNK_GC();
     if (py::len(items39_4) < 1) {
         // L39: x, *others = args
@@ -186,7 +184,7 @@ Int summed(tuple_of<Int> args)
             SNK_KEEP(others); SNK_DROP(items39_4); SNK_GC();
     // L40: return x + summed(*others)
     Int summed_1 = star_targets_module::summed(tuple_of<Int>::of(py::spread(others)));
-            SNK_KEEP(summed_1); SNK_DROP(others); SNK_CHECK_GC(40);
+            SNK_DROP(others); SNK_CHECK(40); SNK_GC_WITH(summed_1);
     return x + summed_1;
 }
 
@@ -196,8 +194,8 @@ Int rebound()
     SNK_DEF("rebound", 54, Int);
 
     std::int64_t n = py::len(star_targets_module::rest).value();
-    list<Int> unpacked57_4{n, 7, 8, 9};  SNK_ROOTS(unpacked57_4);
-    if (py::len(unpacked57_4) < 1) {
+    list<Int> unpacked57_4{n, 7, 8, 9};
+    if (py::len(unpacked57_4) < 1) {  SNK_ROOTS(unpacked57_4);
         // L57: first, *rest = [n, 7, 8, 9]
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("not enough values to unpack (expected at least 1, got ",
@@ -206,7 +204,7 @@ Int rebound()
     star_targets_module::first = py::stored_global<Int>(unpacked57_4.unchecked(0));
     star_targets_module::rest = py::stored_global<list<Int>>(
             unpacked57_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
-            SNK_DROP(unpacked57_4); SNK_GC();
+            SNK_GC();
     return py::small(n);
 }
 
@@ -222,8 +220,7 @@ list<Int> shared()
 
     py::Cell<list<Int>>* rest = py::make<py::Cell<list<Int>>>();
             SNK_ROOTS(rest, (py::stack<py::fn_object<fn<list<Int>()>, read_closure_1>>) read_frame,
-                    (list<Int>) unpacked62_4, (Int) a, (fn<list<Int>()>) read,
-                    (list<Int>) unpacked67_4);
+                    (list<Int>) unpacked62_4, (Int) a, (list<Int>) unpacked67_4);
     py::stack<py::fn_object<fn<list<Int>()>, read_closure_1>> read_frame;  SNK_KEEP(read_frame);
     list<Int> unpacked62_4{5, 6};  SNK_KEEP(unpacked62_4);
     if (py::len(unpacked62_4) < 1) {
@@ -237,7 +234,7 @@ list<Int> shared()
             unpacked62_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
             SNK_GC();
 
-    fn<list<Int>()> read = py::in_frame(read_frame.make(read_closure_1{rest}));  SNK_KEEP(read);
+    fn<list<Int>()> read = py::in_frame(read_frame.make(read_closure_1{rest}));
 
     list<Int> unpacked67_4{6, 7};  SNK_KEEP(unpacked67_4);
 
@@ -263,15 +260,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     list<Int> unpacked6_0{1, 2, 3};
-            SNK_ROOTS(unpacked6_0, (std::tuple<str, str, str>) unpacked8_0,
-                    (py::shadow::ErasedWide) held, (list<Int>) item10_4, (list<Int>) unpacked10_4,
-                    (std::pair<list<Int>, Int>) values_1, (list<Int>) unpacked13_0,
-                    (Int) unpacked13, (list<Int>) unpacked13_2, (list<Int>) comp, (Int) elt,
-                    (star_targets_module::g*) g_1, (Int) outer_1, (list<Int>) same_1,
-                    (Int) rebound_1, (Int) snk_u, (list<Int>) snk_u_1);
 
-    if (py::len(unpacked6_0) < 1) {
+    if (py::len(unpacked6_0) < 1) {  SNK_ROOTS(unpacked6_0);
         // L6: first, *rest = [1, 2, 3]
+
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("not enough values to unpack (expected at least 1, got ",
                 py::len(unpacked6_0), ")"))), 6);
@@ -280,13 +272,19 @@ void snk_h_top()
     star_targets_module::first = py::stored_global<Int>(unpacked6_0.unchecked(0));
 
     star_targets_module::rest = py::stored_global<list<Int>>(
-            unpacked6_0.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_GC();
+            unpacked6_0.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
+            SNK_GC_WITH(unpacked6_0);
+            SNK_ROOTS(unpacked6_0, (std::tuple<str, str, str>) unpacked8_0,
+                    (py::shadow::ErasedWide) held, (list<Int>) item10_4, (list<Int>) unpacked10_4,
+                    (std::pair<list<Int>, Int>) values_1, (list<Int>) unpacked13_0,
+                    (list<Int>) comp, (Int) elt, (star_targets_module::g*) g_1, (Int) outer_1,
+                    (list<Int>) same_1, (Int) rebound_1, (Int) snk_u, (list<Int>) snk_u_1);
     py::print(star_targets_module::first, star_targets_module::rest);  SNK_CHECK_GC(7);
     std::tuple<str, str, str> unpacked8_0 = std::tuple<str, str, str>{"a", "b", "c"};
             SNK_KEEP(unpacked8_0);
     star_targets_module::lead = py::stored_global<list<str>>(
-            list<str>{std::get<0>(unpacked8_0), std::get<1>(unpacked8_0)});  SNK_GC();
-    star_targets_module::tail = py::stored_global<str>(std::get<2>(unpacked8_0));  SNK_GC();
+            list<str>{std::get<0>(unpacked8_0), std::get<1>(unpacked8_0)});
+    star_targets_module::tail = py::stored_global<str>(std::get<2>(unpacked8_0));
     py::print(star_targets_module::lead, star_targets_module::tail);  SNK_CHECK_GC(9);
     {
         auto&& held = list<list<Int>>{list<Int>{1, 2}, list<Int>{3}};  SNK_KEEP(held);
@@ -323,13 +321,12 @@ void snk_h_top()
                 py::len(unpacked13_0), ")"))), 13);
     }
             SNK_DROP(unpacked6_0, unpacked8_0, values_1);
-    Int unpacked13 = unpacked13_0.unchecked(0);  SNK_KEEP(unpacked13);
+    Int unpacked13 = unpacked13_0.unchecked(0);
     list<Int> unpacked13_2 = unpacked13_0.slice(1,
             py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(unpacked13_2); SNK_DROP(unpacked13_0); SNK_GC();
+            SNK_DROP(unpacked13_0); SNK_GC_WITH(unpacked13, unpacked13_2);
     star_targets_module::i = py::stored_global<Int>(unpacked13);
-    star_targets_module::xs.set_slice(1, nullptr, unpacked13_2);
-            SNK_DROP(unpacked13_2); SNK_CHECK_GC(13);
+    star_targets_module::xs.set_slice(1, nullptr, unpacked13_2);  SNK_CHECK_GC(13);
     py::print(star_targets_module::xs, star_targets_module::i);  SNK_CHECK_GC(14);
 
     // L43: print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)

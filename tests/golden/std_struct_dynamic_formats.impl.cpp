@@ -26,17 +26,16 @@ constexpr const char* snk_file_ = "std_struct_dynamic_formats.py";
 // L7: def into(f):
 Any into(Any f)
 {
-    SNK_DEF("into", 7, Any);
-    SNK_ROOTS(f, (bytearray) b, (Any) tmp_1, (std::variant<bytes, str>) tmp_2);
+    SNK_DEF("into", 7, Any);  SNK_ROOTS(f, (bytearray) b, (std::variant<bytes, str>) tmp_2);
 
     bytearray b = bytearray::of_count(9);  SNK_KEEP(b); SNK_CHECK_GC(8);
     // L9: struct.pack_into(f, b, 1, 7)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(9);
+            py::box(&py::StrObject::descriptor)});  SNK_DROP(f); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     ::snk::struct_::pack_into(tmp_2, b, py::box(Int(1)), tuple_of<Any>{py::box(Int(7))});
             SNK_DROP(tmp_2); SNK_CHECK_GC(9);
     return py::box(b);
@@ -44,55 +43,52 @@ Any into(Any f)
 
 Any lambda_closure_0::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);
-    SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_1);
+    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS(f, (std::variant<bytes, str>) tmp_2);
 
     // L15: struct.unpack(f, b"1234")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
+            py::box(&py::StrObject::descriptor)});  SNK_DROP(f); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     tuple_of<Any> unpack_1 = ::snk::struct_::unpack(tmp_2,
             std::variant<bytearray, bytes>{std::in_place_index<1>, py::bytes_literal<"1234">()});
-            SNK_KEEP(unpack_1); SNK_DROP(tmp_2); SNK_CHECK_GC(15);
+            SNK_CHECK(15);
     return py::box(unpack_1);
 }
 
 Any lambda_closure_1::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);
-    SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1);
+    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS(f, (std::variant<bytes, str>) tmp_2);
 
     // L15: struct.pack(f, 5)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
+            py::box(&py::StrObject::descriptor)});  SNK_DROP(f); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     bytes pack_1 = ::snk::struct_::pack(tmp_2, tuple_of<Any>{py::box(Int(5))});
-            SNK_KEEP(pack_1); SNK_DROP(tmp_2); SNK_CHECK_GC(15);
+            SNK_DROP(tmp_2); SNK_CHECK(15); SNK_GC_WITH(pack_1);
     return py::box(pack_1);
 }
 
 Any lambda_closure_2::operator()(Any f)
 {
-    SNK_DEF("<lambda>", 15, Any);
-    SNK_ROOTS(f, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (tuple_of<Any>) unpack_from_1);
+    SNK_DEF("<lambda>", 15, Any);  SNK_ROOTS(f, (std::variant<bytes, str>) tmp_2);
 
     // L15: struct.unpack_from(f, bytearray(b"12345678"), 1)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(15);
+            py::box(&py::StrObject::descriptor)});  SNK_DROP(f); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(tmp_2,
             std::variant<bytearray, bytes>{std::in_place_index<0>,
             bytearray::of_view(py::bytes_literal<"12345678">())}, py::box(Int(1)));
-            SNK_KEEP(unpack_from_1); SNK_DROP(tmp_2); SNK_CHECK_GC(15);
+            SNK_DROP(tmp_2); SNK_CHECK(15); SNK_GC_WITH(unpack_from_1);
     return py::box(unpack_from_1);
 }
 
@@ -103,54 +99,48 @@ Any lambda_closure_3::operator()(Any f)
     // L16: list(struct.iter_unpack(f, b"12345678"))
     list<tuple_of<Any>> comp;
     tuple_of<Any> elt = py::unset<tuple_of<Any>>();
-            SNK_ROOTS(f, comp, elt, (Any) tmp_1, (std::variant<bytes, str>) tmp_2,
-                    (Iterator<tuple_of<Any>>*) iter_unpack_1,
-                    (Iterator<tuple_of<Any>>*) generator_1, (Any) tmp_3);
+            SNK_ROOTS(f, comp, elt, (std::variant<bytes, str>) tmp_2,
+                    (Iterator<tuple_of<Any>>*) generator_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(16);
+            py::box(&py::StrObject::descriptor)});  SNK_DROP(f); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
     Iterator<tuple_of<Any>>* iter_unpack_1 =
             ::snk::struct_::iter_unpack(tmp_2,
             std::variant<bytearray, bytes>{std::in_place_index<1>,
-            py::bytes_literal<"12345678">()});
-            SNK_KEEP(iter_unpack_1); SNK_DROP(tmp_2); SNK_CHECK_GC(16);
-    Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;
-            SNK_KEEP(generator_1); SNK_DROP(iter_unpack_1);
+            py::bytes_literal<"12345678">()});  SNK_DROP(tmp_2); SNK_CHECK(16);
+    Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(16);
             comp.append(elt);
         }
-                SNK_KEEP(elt);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(16);
-    Any tmp_3 = py::dyn::box_copy(comp);  SNK_KEEP(tmp_3); SNK_DROP(comp); SNK_CHECK_GC(16);
+    Any tmp_3 = py::dyn::box_copy(comp);  SNK_DROP(comp); SNK_CHECK(16); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
 Any lambda_closure_4::operator()(Any f)
 {
     SNK_DEF("<lambda>", 16, Any);
-    SNK_ROOTS(f, (py::stack<::snk::struct_::Struct>) struct_obj, (Any) tmp_1,
-            (std::variant<bytes, str>) tmp_2, (::snk::struct_::Struct*) struct_1,
-            (tuple_of<Any>) unpack_1);
+    SNK_ROOTS(f, (py::stack<::snk::struct_::Struct>) struct_obj, (std::variant<bytes, str>) tmp_2);
 
     py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
     // L16: struct.Struct(f).unpack(b"abcd")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
-            py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(16);
+            py::box(&py::StrObject::descriptor)});  SNK_DROP(f); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
     ::snk::struct_::Struct* struct_1 = py::init_rooted(struct_obj.make(), tmp_2);
-            SNK_KEEP(struct_1); SNK_DROP(tmp_2); SNK_CHECK_GC(16);
+            SNK_DROP(tmp_2); SNK_CHECK_GC(16);
     tuple_of<Any> unpack_1 = struct_1->unpack(
             std::variant<bytearray, bytes>{std::in_place_index<1>, py::bytes_literal<"abcd">()});
-            SNK_KEEP(unpack_1); SNK_DROP(struct_1); SNK_CHECK_GC(16);
+            SNK_CHECK(16);
     return py::box(unpack_1);
 }
 
@@ -160,11 +150,11 @@ void main()
     SNK_DEF("main", 13, void);
 
     Any g = py::dyn::unbound();
-            SNK_ROOTS(g, (py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_g_15_8, (str) tmp_9, (Any) tmp_10,
-                    (str) print_arg0, (str) print_arg1);
     {
+                SNK_ROOTS(g, (py::shadow::ErasedWide) held, (Any) f, (Any) tmp_1, (Any) tmp_2,
+                        (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                        (Any) tmp_8, (py::shadow::ErasedWide) held_2, (Any) _dyn_g_15_8,
+                        (str) tmp_9, (Any) tmp_10, (str) print_arg0, (str) print_arg1);
         auto&& held = list<Any>{py::box(py::bytes_literal<"<i">()),
                 py::box(str(std::string_view("<i\000", 3))),
                 py::box(str(std::string_view("\000", 1))), py::box(str("é")),
@@ -275,7 +265,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();  SNK_GC();
+    ::snk::struct_::snk_h_init();
 
     std_struct_dynamic_formats::main();  SNK_CHECK(25);
 }

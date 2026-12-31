@@ -56,7 +56,7 @@ void snk_h_top()
     assert_empty_text::SNK_OUT_ = 3;
     assert_empty_text::SNK_ROOTS_ = 4;  SNK_ROOTS((str) tmp_1);
 
-    assert_empty_text::check(false, "");  SNK_CHECK_GC(20);
+    assert_empty_text::check(false, "");  SNK_CHECK(20);
     assert_empty_text::check(false, "text");  SNK_CHECK(21);
     assert_empty_text::check(true, "");  SNK_CHECK(22);
     SNK_TRY {

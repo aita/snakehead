@@ -45,6 +45,7 @@ file itertools.cppm ../../stdlib/itertools.py
 411 376 def _take[T](it: Iterator[T]) -> list[T]:
 418 377 for x in it:
 420 378 return [x]
+422 377 for x in it:
 423 379 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file groupby_nan.cppm groupby_nan.py
@@ -52,21 +53,21 @@ file groupby_nan.cppm groupby_nan.py
 file groupby_nan.impl.cpp groupby_nan.py
 26 7 def sizes(xs: list[float]) -> list[int]:
 30 8 return [len(list(g)) for _, g in itertools.groupby(xs)]
-l 44 58
-l 59 60
-f 27 62 7 sizes
-64 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
-70 3 import itertools
-95 10 nan = float("nan")
-98 11 print(sizes([nan, nan]), sizes([1.0, nan, nan, 1.0, 1.0, nan]), sizes([nan]))
-106 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
-l 116 129
-l 130 131
-134 13 print([len(list(g)) for _, g in itertools.groupby([(nan, 1), (nan, 1), (nan, 2)])])
-l 145 158
-l 159 160
-163 14 print([k for k, _ in itertools.groupby([nan, nan, 2.0])])
-l 172 178
-l 179 180
-f 71 182 1 <module>
-186 3 import itertools
+l 41 54
+l 55 56
+f 27 58 7 sizes
+60 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
+66 3 import itertools
+85 10 nan = float("nan")
+88 11 print(sizes([nan, nan]), sizes([1.0, nan, nan, 1.0, 1.0, nan]), sizes([nan]))
+96 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
+l 105 117
+l 118 119
+122 13 print([len(list(g)) for _, g in itertools.groupby([(nan, 1), (nan, 1), (nan, 2)])])
+l 133 145
+l 146 147
+150 14 print([k for k, _ in itertools.groupby([nan, nan, 2.0])])
+l 158 163
+l 164 165
+f 67 167 1 <module>
+171 3 import itertools

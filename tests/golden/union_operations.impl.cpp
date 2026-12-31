@@ -155,9 +155,8 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "b"});  SNK_CHECK(66);
     bool same_5 = union_operations::same(std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<0>, 3});  SNK_CHECK(66);
-            SNK_ROOTS((list<std::variant<Int, str, std::monostate>>) keys, (list<str>) comp,
-                    (std::variant<Int, str, std::monostate>) k, (std::variant<Color, Int>) shade,
-                    (std::variant<bool, str>) flag, (Counter*) c, (Tagged*) a);
+            SNK_ROOTS((std::variant<Color, Int>) shade, (std::variant<bool, str>) flag,
+                    (Counter*) c, (Tagged*) a);
     py::print(same_1, same_2, same_3, same_4, same_5);  SNK_GC();
     list<std::variant<Int, str, std::monostate>> keys{
             std::variant<Int, str, std::monostate>{std::in_place_index<2>},
@@ -165,15 +164,15 @@ void main()
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "zero"},
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "1"},
-            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5}};  SNK_KEEP(keys);
+            std::variant<Int, str, std::monostate>{std::in_place_index<0>, 5}};
     // L68: print([describe(k) for k in keys])
-    list<str> comp;  SNK_KEEP(comp);
-    for (std::variant<Int, str, std::monostate> k : keys) {  SNK_KEEP(k); SNK_GC_POLL(68);
+    list<str> comp;
+    for (std::variant<Int, str, std::monostate> k : keys) {
+                SNK_GC_WITH(keys, comp, k); SNK_POLL(68);
         str describe_1 = union_operations::describe(k);  SNK_CHECK(68);
         comp.append(describe_1);
     }
-            SNK_DROP(keys);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(68);
+    py::print(comp);  SNK_CHECK_GC(68);
     std::variant<Color, Int> shade = std::variant<Color, Int>{std::in_place_index<0>, Color::RED};
             SNK_KEEP(shade);
     py::print(shade == std::variant<Color, Int>{std::in_place_index<0>, Color::RED},

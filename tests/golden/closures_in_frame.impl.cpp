@@ -42,14 +42,13 @@ void Holder::init_(Int base)
 list<Int> Holder::sums(list<Int> xs)
 {
     SNK_DEF("sums", 156, list<Int>);
-    SNK_ROOTS(this, xs, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_17>>) lambda_frame,
-            (list<Int>) mapped_1);
+    SNK_ROOTS(this, xs, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_17>>) lambda_frame);
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_17>> lambda_frame;  SNK_KEEP(lambda_frame);
     // L157: return mapped(xs, lambda x: x + self.base)
     list<Int> mapped_1 = closures_in_frame::mapped<Int, Int>(xs,
             py::in_frame(lambda_frame.make(lambda_closure_17{this})));
-            SNK_KEEP(mapped_1); SNK_DROP(xs); SNK_CHECK_GC(157);
+            SNK_DROP(xs); SNK_CHECK(157); SNK_GC_WITH(mapped_1);
     return mapped_1;
 }
 
@@ -200,22 +199,22 @@ void keep_far(fn<Int(Int)> f, Int deep)
 {
     SNK_DEF_RECURSIVE("keep_far", 46, void);
 
-    fn<Int(Int)> g = f;  SNK_ROOTS(deep, g);
+    fn<Int(Int)> g = f;
     if (deep == 0) {
         closures_in_frame::keep(g);  SNK_CHECK_GC(49);
-    } else {
-        closures_in_frame::keep_far(g, deep - 1);  SNK_CHECK_GC(51);
+    } else {  SNK_ROOTS(deep);
+        closures_in_frame::keep_far(g, deep - 1);  SNK_DROP(deep); SNK_CHECK_GC(51);
     }
 }
 
 // L54: def twice(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("twice", 54, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
+    SNK_DEF("twice", 54, Int);  SNK_ROOTS(f);
 
     // L55: return f(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(55);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(55);
+    Int result_1 = f(x);  SNK_CHECK(55); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_DROP(f); SNK_CHECK(55); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -244,18 +243,17 @@ Int lent(Int n)
 {
     SNK_DEF("lent", 59, Int);
     SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>>) add_frame,
-            (py::stack<py::fn_object<fn<Int(Int)>, more_closure_2>>) more_frame, (Node*) node,
-            (fn<Int(Int)>) more, (Int) tmp_1);
+            (py::stack<py::fn_object<fn<Int(Int)>, more_closure_2>>) more_frame, (Int) tmp_1);
 
     py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>> add_frame;  SNK_KEEP(add_frame);
     py::stack<py::fn_object<fn<Int(Int)>, more_closure_2>> more_frame;  SNK_KEEP(more_frame);
-    Node* node = closures_in_frame::chain(n);  SNK_KEEP(node); SNK_CHECK_GC(60);
+    Node* node = closures_in_frame::chain(n);  SNK_CHECK(60);
 
-    fn<Int(Int)> add = py::in_frame(add_frame.make(add_closure_1{node}));  SNK_DROP(node);
+    fn<Int(Int)> add = py::in_frame(add_frame.make(add_closure_1{node}));
 
     fn<Int(Int)> both = add;
 
-    fn<Int(Int)> more = py::in_frame(more_frame.make(more_closure_2{add, both}));  SNK_KEEP(more);
+    fn<Int(Int)> more = py::in_frame(more_frame.make(more_closure_2{add, both}));
 
     // L71: return sum(mapped([1, 2, 3], more)) + twice(more, 1)
     list<Int> mapped_1 = closures_in_frame::mapped<Int, Int>(list<Int>{1, 2, 3}, more);
@@ -267,33 +265,32 @@ Int lent(Int n)
 
 Int lambda_closure_3::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 76, Int);  SNK_ROOTS(x, (Int) total_1);
+    SNK_DEF("<lambda>", 76, Int);  SNK_ROOTS(x);
 
     // L76: x + total(node)
-    Int total_1 = closures_in_frame::total(node);  SNK_KEEP(total_1); SNK_CHECK_GC(76);
+    Int total_1 = closures_in_frame::total(node);  SNK_CHECK(76); SNK_GC_WITH(total_1);
     return x + total_1;
 }
 
 // L74: def returned(n: int) -> Callable[[int], int]:
 fn<Int(Int)> returned(Int n)
 {
-    SNK_DEF("returned", 74, fn<Int(Int)>);
-    SNK_ROOTS((Node*) node, (fn<Int(Int)>) f, (Int) result_1);
+    SNK_DEF("returned", 74, fn<Int(Int)>);  SNK_ROOTS((fn<Int(Int)>) f);
 
-    Node* node = closures_in_frame::chain(n);  SNK_KEEP(node); SNK_CHECK_GC(75);
-    fn<Int(Int)> f = lambda_closure_3{node};  SNK_KEEP(f); SNK_DROP(node);
+    Node* node = closures_in_frame::chain(n);  SNK_CHECK(75);
+    fn<Int(Int)> f = lambda_closure_3{node};  SNK_KEEP(f);
     // L77: print(f(0))
-    Int result_1 = f(Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(77);
+    Int result_1 = f(Int(0));  SNK_CHECK(77); SNK_GC_WITH(result_1);
     py::print(result_1);  SNK_CHECK_GC(77);
     return f;
 }
 
 Int lambda_closure_4::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 83, Int);  SNK_ROOTS(x, (Int) total_1);
+    SNK_DEF("<lambda>", 83, Int);  SNK_ROOTS(x);
 
     // L83: x * total(node)
-    Int total_1 = closures_in_frame::total(node);  SNK_KEEP(total_1); SNK_CHECK_GC(83);
+    Int total_1 = closures_in_frame::total(node);  SNK_CHECK(83); SNK_GC_WITH(total_1);
     return x * total_1;
 }
 
@@ -302,26 +299,26 @@ void given_far(Int n)
 {
     SNK_DEF("given_far", 81, void);  SNK_ROOTS((Node*) node);
 
-    Node* node = closures_in_frame::chain(n);  SNK_KEEP(node); SNK_CHECK_GC(82);
+    Node* node = closures_in_frame::chain(n);  SNK_KEEP(node); SNK_CHECK(82);
     closures_in_frame::keep_far(lambda_closure_4{node}, 3);  SNK_CHECK(83);
 }
 
 Int f_closure_5::operator()(Int x, Node* node)
 {
-    SNK_DEF("f", 92, Int);  SNK_ROOTS(x, (Int) total_1);
+    SNK_DEF("f", 92, Int);  SNK_ROOTS(x);
 
     // L93: return x + total(node)
-    Int total_1 = closures_in_frame::total(node);  SNK_KEEP(total_1); SNK_CHECK_GC(93);
+    Int total_1 = closures_in_frame::total(node);  SNK_CHECK(93); SNK_GC_WITH(total_1);
     return x + total_1;
 }
 
 Int lambda_closure_6::operator()(Int shorter_arg0)
 {
-    SNK_DEF("<lambda>", 98, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 98, Int);
 
     // L98: f
     Int result_1 = snk_h_shorter_fn_98_15(shorter_arg0, f_node_default);
-            SNK_KEEP(result_1); SNK_CHECK_GC(98);
+            SNK_CHECK(98); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -358,8 +355,8 @@ list<Int> in_a_loop(Int n)
     //          last = f
     //          k = i * 10
     //          out.extend(mapped([1, 2], lambda x: x + k))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -486,8 +483,7 @@ Int grown(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(f, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) result_1);
+            SNK_ROOTS(f, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -506,16 +502,16 @@ Int grown(Int n)
         }
     }
     // L120: return f(0)
-    Int result_1 = f(Int(0));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(120);
+    Int result_1 = f(Int(0));  SNK_DROP(f); SNK_CHECK(120); SNK_GC_WITH(result_1);
     return result_1;
 }
 
 Int lambda_closure_11::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 124, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("<lambda>", 124, Int);
 
     // L124: f(x) + i
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(124);
+    Int result_1 = f(x);  SNK_CHECK(124); SNK_GC_WITH(result_1);
     return result_1 + i;
 }
 
@@ -544,7 +540,7 @@ Int counted(list<Int> xs)
 
     fn<void(Int)> see = py::in_frame(see_frame.make(see_closure_12{n}));
 
-    closures_in_frame::each<Int>(xs, see);  SNK_CHECK_GC(134);
+    closures_in_frame::each<Int>(xs, see);  SNK_CHECK(134);
     return n->value;
 }
 
@@ -563,12 +559,12 @@ Int nested(Int n, fn<Int(Int)> f)
 {
     SNK_DEF_RECURSIVE("nested", 144, Int);
     SNK_ROOTS(n, f, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_14>>) lambda_frame,
-            (Int) result_1, (Node*) node);
+            (Node*) node);
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_14>> lambda_frame;  SNK_KEEP(lambda_frame);
     if (n == 0) {
         // L146: return f(1)
-        Int result_1 = f(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(146);
+        Int result_1 = f(Int(1));  SNK_CHECK(146); SNK_GC_WITH(result_1);
         return result_1;
     }
     Node* node = closures_in_frame::chain(n);  SNK_KEEP(node); SNK_CHECK_GC(147);
@@ -653,7 +649,7 @@ void test_all()
             SNK_KEEP(elt); SNK_DROP(yielding_1); SNK_CHECK(171);
     Int nested_1 = closures_in_frame::nested(30, lambda_closure_15{});  SNK_CHECK(171);
     py::print(counted_1, comp_5, nested_1);  SNK_DROP(comp_5); SNK_CHECK_GC(171);
-    Holder* h = py::init_rooted(py::make<Holder>(), 5);  SNK_KEEP(h); SNK_CHECK_GC(172);
+    Holder* h = py::init_rooted(py::make<Holder>(), 5);  SNK_KEEP(h); SNK_CHECK(172);
     h->hold(2);  SNK_CHECK(173);
     // L174: print(h.sums([1, 2]), h.f(1))
     list<Int> sums_1 = h->sums(list<Int>{1, 2});  SNK_KEEP(sums_1); SNK_CHECK(174);

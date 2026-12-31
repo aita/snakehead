@@ -59,24 +59,24 @@ f 46 70 18 groups
 72 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 f 73 79 24 <lambda>
 82 4 import itertools
-97 22 nan = float("nan")
-100 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
-111 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 121
-122 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-126 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
-139 26 one = Never()
-142 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
-160 28 old = list(itertools.groupby([1, 1, 2]))
-167 29 print([(k, list(g)) for k, g in old])
-179 30 both = itertools.groupby([1, 1, 2, 2])
-184 31 k, g = next(both)
-192 32 print(k, next(g), next(both)[0], list(g))
-f 83 206 1 <module>
-210 4 import itertools
-g 254
-255 4 import itertools
-g 257
-258 4 import itertools
-g 260
-261 4 import itertools
+96 22 nan = float("nan")
+99 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
+110 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 120
+121 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+125 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
+138 26 one = Never()
+141 27 print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]), groups([(nan, "a"), (nan, "a")]))
+159 28 old = list(itertools.groupby([1, 1, 2]))
+166 29 print([(k, list(g)) for k, g in old])
+178 30 both = itertools.groupby([1, 1, 2, 2])
+183 31 k, g = next(both)
+191 32 print(k, next(g), next(both)[0], list(g))
+f 83 205 1 <module>
+209 4 import itertools
+g 253
+254 4 import itertools
+g 256
+257 4 import itertools
+g 259
+260 4 import itertools

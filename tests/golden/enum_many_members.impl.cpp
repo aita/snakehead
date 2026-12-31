@@ -233,7 +233,7 @@ bool wide::snk_h_step(Int& out)
                 py::init(py::make<P>(), 37), py::init(py::make<P>(), 38),
                 py::init(py::make<P>(), 39)};
         // L119: yield ps[0].n
-        out = std::get<0>(ps)->n;  SNK_KEEP(out); SNK_GC();
+        out = std::get<0>(ps)->n;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -244,7 +244,7 @@ bool wide::snk_h_step(Int& out)
         }
         a = ps;
         // L121: yield a[39].n
-        out = std::get<39>(a)->n;  SNK_KEEP(out); SNK_GC();
+        out = std::get<39>(a)->n;  SNK_KEEP(out);
         state = 2;
         return true;
     case 2:;
@@ -352,11 +352,9 @@ void snk_h_top()
             (E) e_2, (enum_many_members::walk*) walk_1, (list<str>) comp_4, (str) elt,
             (enum_many_members::texts*) texts_1, (str) snk_u_2, (Int) objs_1, (Int) sum_of_comp_2,
             (Int) elt_2, (enum_many_members::wide*) wide_1, (list<E>) comp_5,
-            (py::shadow::ErasedWide) held_6, (E) e_3, (Iterator<E>*) generator_1, (E) x_1,
-            (py::shadow::ErasedWide) held_7, (E) e_4, (list<str>) comp_7,
-            (std::pair<E, S>) item142_51, (list<E>) comp_8, (py::shadow::ErasedWide) held_8,
-            (E) e_5, (Iterator<E>*) snk_u_3, (list<S>) comp_9, (py::shadow::ErasedWide) held_9,
-            (S) s_4, (Iterator<S>*) snk_u_4, (Iterator<std::pair<E, S>>*) generator_2,
+            (Iterator<E>*) generator_1, (E) x_1, (py::shadow::ErasedWide) held_7, (E) e_4,
+            (list<str>) comp_7, (std::pair<E, S>) item142_51, (list<E>) comp_8,
+            (Iterator<E>*) snk_u_3, (list<S>) comp_9, (Iterator<std::pair<E, S>>*) generator_2,
             (py::shadow::ErasedWide) held_10);
 
     {
@@ -457,13 +455,12 @@ void snk_h_top()
     //           print(int(x), end=",")
     list<E> comp_5;  SNK_KEEP(comp_5);
     {
-        auto&& held_6 = enum_members_(E{});  SNK_KEEP(held_6); SNK_GC();
-        for (E e_3 : held_6) {  SNK_KEEP(e_3); SNK_GC_POLL(140);
+        auto held_6 = enum_members_(E{});  SNK_GC_WITH(held_6);
+        for (E e_3 : held_6) {  SNK_GC_WITH(held_6, e_3); SNK_POLL(140);
             comp_5.append(e_3);
         }
     }
-    Iterator<E>* generator_1 = py::reversed_list(comp_5);
-            SNK_KEEP(generator_1); SNK_DROP(comp_5); SNK_GC();
+    Iterator<E>* generator_1 = py::reversed_list(comp_5);  SNK_KEEP(generator_1); SNK_DROP(comp_5);
     while (generator_1->next(x)) {  SNK_GC_POLL(140);
         enum_many_members::snk_h_set_x = true;
         // L141: print(int(x), end=",")
@@ -487,22 +484,22 @@ void snk_h_top()
     std::pair<E, S> item142_51;  SNK_KEEP(item142_51);
     list<E> comp_8;  SNK_KEEP(comp_8);
     {
-        auto&& held_8 = enum_members_(E{});  SNK_KEEP(held_8); SNK_GC();
-        for (E e_5 : held_8) {  SNK_KEEP(e_5); SNK_GC_POLL(142);
+        auto held_8 = enum_members_(E{});  SNK_GC_WITH(held_8);
+        for (E e_5 : held_8) {  SNK_GC_WITH(held_8, e_5); SNK_POLL(142);
             comp_8.append(e_5);
         }
     }
     Iterator<E>* snk_u_3 = py::iter_list(comp_8);  SNK_KEEP(snk_u_3); SNK_DROP(comp_8); SNK_GC();
     list<S> comp_9;  SNK_KEEP(comp_9);
     {
-        auto&& held_9 = enum_members_(S{});  SNK_KEEP(held_9); SNK_GC();
-        for (S s_4 : held_9) {  SNK_KEEP(s_4); SNK_GC_POLL(142);
+        auto held_9 = enum_members_(S{});  SNK_GC_WITH(held_9);
+        for (S s_4 : held_9) {  SNK_GC_WITH(held_9, s_4); SNK_POLL(142);
             comp_9.append(s_4);
         }
     }
-    Iterator<S>* snk_u_4 = py::iter_list(comp_9);  SNK_KEEP(snk_u_4); SNK_DROP(comp_9); SNK_GC();
+    Iterator<S>* snk_u_4 = py::iter_list(comp_9);  SNK_DROP(comp_9); SNK_GC_WITH(snk_u_4);
     Iterator<std::pair<E, S>>* generator_2 = py::zip_iter(snk_u_3, snk_u_4);
-            SNK_KEEP(generator_2); SNK_DROP(snk_u_3, snk_u_4); SNK_GC();
+            SNK_KEEP(generator_2); SNK_DROP(snk_u_3); SNK_GC();
     while (generator_2->next(item142_51)) {  SNK_KEEP(item142_51); SNK_GC_POLL(142);
         auto held_10 = item142_51;  SNK_KEEP(held_10);
         auto& [a, b] = held_10;

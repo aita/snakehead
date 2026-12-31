@@ -93,9 +93,7 @@ void main()
     SNK_DEF("main", 51, void);
 
     list<N*> got;
-    Int total = 0;
-            SNK_ROOTS(got, total, (Int) handed_1, (list<Any>) comp, (py::shadow::ErasedWide) held,
-                    (N*) o, (Any) held58, (list<Any>) comp_2, (N*) o_2, (Any) held58_2);
+    Int total = 0;  SNK_ROOTS(got, total, (Int) handed_1, (Any) held58, (Any) held58_2);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -113,20 +111,20 @@ void main()
         }
     }
     // L58: print(total, [o.n for o in KEPT], [o.n for o in got])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp;
     {
-        auto&& held = dynamic_typed_place_keeps::KEPT;  SNK_KEEP(held);
-        for (N* o : held) {  SNK_KEEP(o); SNK_GC_POLL(58);
+        auto held = dynamic_typed_place_keeps::KEPT;
+        for (N* o : held) {  SNK_GC_WITH(comp, held, o); SNK_POLL(58);
             comp.append(py::box(o->n));  SNK_CHECK(58);
         }
     }
-    Any held58 = py::box(comp);  SNK_KEEP(held58); SNK_DROP(comp); SNK_GC();
-    list<Any> comp_2;  SNK_KEEP(comp_2);
-    for (N* o_2 : got) {  SNK_KEEP(o_2); SNK_GC_POLL(58);
+    Any held58 = py::box(comp);  SNK_KEEP(held58); SNK_GC();
+    list<Any> comp_2;
+    for (N* o_2 : got) {  SNK_GC_WITH(comp_2, o_2); SNK_POLL(58);
         comp_2.append(py::box(o_2->n));  SNK_CHECK(58);
     }
             SNK_DROP(got);
-    Any held58_2 = py::box(comp_2);  SNK_KEEP(held58_2); SNK_DROP(comp_2); SNK_GC();
+    Any held58_2 = py::box(comp_2);  SNK_KEEP(held58_2); SNK_GC();
     py::print_in_turn(total, held58, held58_2);  SNK_DROP(held58, held58_2); SNK_CHECK_GC(58);
 }
 

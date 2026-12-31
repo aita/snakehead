@@ -1633,7 +1633,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, str> name, Int mod
         std::pair<str, str> values_1 = os::path::split(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, head});
                 SNK_CHECK(111);
-        head = values_1.first;  SNK_KEEP(held);
+        head = values_1.first;
         tail = values_1.second;  SNK_KEEP(held);
     }
     // L112: if head and tail and not path.exists(head):

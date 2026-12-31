@@ -52,12 +52,12 @@ SNK_SMALL str show(C* c)
     SNK_DEF("show", 28, str);
 
     // L29: return "none" if c is None else str(c.k)
-    str value_1;  SNK_ROOTS(c, value_1, (str) tmp_1);
+    str value_1;
     if (c == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
-    } else {
-        str tmp_1 = py::to_str(c->k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = "none";
+    } else {  SNK_ROOTS(c);
+        str tmp_1 = py::to_str(c->k);  SNK_DROP(c); SNK_CHECK(29); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -82,7 +82,7 @@ void f()
     //      )
     bool snk_u = py::is<D>(narrowed_by_assignment_shared::last);  SNK_ROOTS((str) show_1);
     str show_1 = narrowed_by_assignment_shared::show(narrowed_by_assignment_shared::last);
-            SNK_KEEP(show_1); SNK_CHECK_GC(39);
+            SNK_KEEP(show_1); SNK_CHECK(39);
     bool and_1 = narrowed_by_assignment_shared::last != none;
     if (and_1) {
         SNK_REQUIRE(py::not_none_ok(narrowed_by_assignment_shared::last, nullptr, "C"), 39);
@@ -113,14 +113,14 @@ void g(C* x_arg, std::variant<Int, str> y_arg)
     py::Cell<std::variant<Int, str>>* y = py::make<py::Cell<std::variant<Int, str>>>();
     y->value = py::shaded(y_arg);
             SNK_ROOTS(x, y, (py::stack<py::fn_object<fn<void()>, reset_closure_0>>) reset_frame,
-                    (fn<void()>) reset, (str) show_1);
+                    (str) show_1);
     py::stack<py::fn_object<fn<void()>, reset_closure_0>> reset_frame;  SNK_KEEP(reset_frame);
-    fn<void()> reset = py::in_frame(reset_frame.make(reset_closure_0{x, y}));  SNK_KEEP(reset);
+    fn<void()> reset = py::in_frame(reset_frame.make(reset_closure_0{x, y}));
 
     x->value = py::stored<C*>(x, py::init(py::make<D>(), 5));
     y->value = py::stored<std::variant<Int, str>>(y,
             std::variant<Int, str>{std::in_place_index<0>, 8});
-    reset();  SNK_DROP(reset); SNK_GC();
+    reset();  SNK_GC();
     // L56: print(
     //          isinstance(x, D),
     //          show(x),
@@ -160,7 +160,7 @@ void snk_h_top()
             py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<0>, 1});  SNK_ROOTS((str) show_1);
 
-    narrowed_by_assignment_shared::f();  SNK_CHECK_GC(66);
+    narrowed_by_assignment_shared::f();  SNK_CHECK(66);
     narrowed_by_assignment_shared::g(nullptr, std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_CHECK(67);
     narrowed_by_assignment_shared::last = py::stored_global<C*>(py::init(py::make<C>(), 3));

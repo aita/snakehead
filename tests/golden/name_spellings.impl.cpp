@@ -176,17 +176,15 @@ Int inner_closure_0::operator()()
 void nested()
 {
     SNK_DEF("nested", 44, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame,
-            (fn<Int()>) inner);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame);
 
     py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
     std::int64_t snk_u_ZuZun = 1;
     std::int64_t snk_u_n_Zu = 2;
 
     fn<Int()> inner = py::in_frame(inner_frame.make(inner_closure_0{snk_u_n_Zu, snk_u_ZuZun}));
-            SNK_KEEP(inner);
 
-    py::print(inner());  SNK_DROP(inner); SNK_CHECK_GC(52);
+    py::print(inner());  SNK_CHECK_GC(52);
 }
 
 // L55: def params(__a: int, a__: int) -> int:
@@ -252,7 +250,7 @@ void classes()
     while (Shape_corners_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(102);
         comp.append(k);
     }
-            SNK_KEEP(k); SNK_DROP(Shape_corners_1); SNK_CHECK_GC(102);
+            SNK_KEEP(k); SNK_DROP(Shape_corners_1); SNK_CHECK(102);
     list<Int> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     str print_arg3 = py::type_attr_name(py::type_of(s));  SNK_KEEP(print_arg3); SNK_GC();
     py::print(py::text_of(s), print_arg1, print_arg2, print_arg3);
@@ -281,7 +279,7 @@ void main()
     SNK_DEF("main", 106, void);
 
     name_spellings::pairs();  SNK_CHECK(107);
-    name_spellings::nested();  SNK_CHECK_GC(108);
+    name_spellings::nested();  SNK_CHECK(108);
     py::print(name_spellings::params(1, 2), OFFSET_, snk_u_OFFSET_, name_spellings::Foo_(),
             name_spellings::snk_u_Foo_());  SNK_CHECK_GC(109);
     name_spellings::escapes();  SNK_CHECK(110);

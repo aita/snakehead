@@ -130,9 +130,9 @@ template <class T> str Bag<T>::repr_()
 {
     SNK_DEF("__repr__", 31, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L32: return f"Bag({self.xs!r})"
-    str value_1 = py::format("Bag(", this->xs, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(32);
+    str value_1 = py::format("Bag(", this->xs, ")");  SNK_CHECK(32); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -214,9 +214,9 @@ template <class T> SNK_SMALL str Box<T>::repr_()
 {
     SNK_DEF("__repr__", 53, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L54: return f"Box({[self.x]!r})"
-    str value_1 = py::format("Box(", list<T>{this->x}, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(54);
+    str value_1 = py::format("Box(", list<T>{this->x}, ")");  SNK_CHECK(54); SNK_GC_WITH(value_1);
     return value_1;
 }
 

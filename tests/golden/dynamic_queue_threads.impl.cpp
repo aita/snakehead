@@ -54,15 +54,14 @@ void snk_h_top()
             (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_value_item_1,
             (::snk::threading::Thread*) t_1, (Int) i_1, (py::shadow::ErasedWide) held_2,
             (::snk::threading::Thread*) snk_u_ZuZuvalue, (py::shadow::ErasedWide) held_3,
-            (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2,
-            (Any) tmp_1);
+            (::snk::threading::Thread*) t_value_item_2, (::snk::threading::Thread*) t_2);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::queue::snk_h_init();
     ::snk::random::snk_h_init();  SNK_CHECK(3);
     // L4: q = queue.Queue(); results = []
     ::snk::queue::Queue<Any>* queue_1 = py::init_rooted(py::make<::snk::queue::Queue<Any>>(), 0);
-            SNK_KEEP(queue_1); SNK_CHECK_GC(4);
+            SNK_KEEP(queue_1); SNK_CHECK(4);
     py::store_global(dynamic_queue_threads::q,
             py::stored_global<::snk::queue::Queue<Any>*>(queue_1));  SNK_CHECK(4);
     py::store_global(dynamic_queue_threads::results, py::stored_global<list<Any>>(list<Any>()));
@@ -136,8 +135,8 @@ void snk_h_top()
     // L16: print(sorted(results))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted",
             {py::box(py::load_global(dynamic_queue_threads::results))});
-            SNK_KEEP(tmp_1); SNK_DROP(queue_1, comp, t_value); SNK_CHECK_GC(16);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+            SNK_DROP(queue_1, comp, t_value); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(16);
 }
 
 // The module's initialisation (dynamic_queue_threads.py's top): it runs once, at the first import

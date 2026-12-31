@@ -186,9 +186,9 @@ str conditions(Int n)
     if (said_5) {
         n += 80;
     }
-    str word = "yes";  SNK_ROOTS((str) value_1);
+    str word = "yes";
     // L31: return f"{word} {n}"
-    str value_1 = py::format(word, " ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(31);
+    str value_1 = py::format(word, " ", n);  SNK_CHECK(31); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -200,8 +200,8 @@ Int jumps(list<Int> xs)
     Int result = 0;
     bool returning = false;
     Int total = 0;
-    bool broke36_4 = false;  SNK_ROOTS(xs, result, total, (Int) x, (str) tmp_1);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(36);
+    bool broke36_4 = false;
+    for (Int x : xs) {  SNK_GC_WITH(xs, result, total, x); SNK_POLL(36);
         if (x == 2) {
             continue;
         }
@@ -209,12 +209,12 @@ Int jumps(list<Int> xs)
             broke36_4 = true;
             break;
         }
-        total = py::own::add<1>(total, x);  SNK_KEEP(total);
+        total = py::own::add<1>(total, x);
     }
-            SNK_DROP(xs);
     if (!broke36_4) {
         return -total;
     }
+            SNK_ROOTS(result, total);
     SNK_TRY {
         if (total > 3) {
             // L48: raise ValueError("large")
@@ -222,8 +222,8 @@ Int jumps(list<Int> xs)
         }
     } SNK_EXCEPT(ValueError, e) {
         // L51: return len(str(e))
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-        result = py::len(tmp_1);  SNK_KEEP(result);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
+        result = py::len(tmp_1);
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -259,7 +259,7 @@ void instances()
             SNK_CHECK(95);
     double scaled_2 = opt_simplify::scaled<double>(1.5, 3);  SNK_CHECK(95);
             SNK_ROOTS(scaled_1, (Int) filled_1, (py::shadow::ErasedWide) held, (Int) n);
-    Int filled_1 = opt_simplify::filled<Int>(2, 3);  SNK_KEEP(filled_1); SNK_CHECK_GC(95);
+    Int filled_1 = opt_simplify::filled<Int>(2, 3);  SNK_KEEP(filled_1); SNK_CHECK(95);
     double filled_2 = opt_simplify::filled<double>(0.5, 3);  SNK_CHECK(95);
     py::print(scaled_1, scaled_2, filled_1, filled_2);  SNK_CHECK_GC(95);
     {
@@ -292,10 +292,9 @@ void main()
     SNK_DEF("main", 103, void);
     SNK_ROOTS((str) conditions_1, (Int) jumps_1, (Int) jumps_2, (list<Int>) comp, (Int) elt,
             (opt_simplify::nothing*) nothing_1, (list<Int>) comp_2, (Int) elt_2,
-            (opt_simplify::one*) one_1, (fn<Int(Int)>) nested_1, (list<Int>) comp_3,
-            (list<Int>) comp_4);
+            (opt_simplify::one*) one_1, (fn<Int(Int)>) nested_1);
 
-    opt_simplify::instances();  SNK_CHECK_GC(104);
+    opt_simplify::instances();  SNK_CHECK(104);
     // L105: print(conditions(1), "/", conditions(3))
     str conditions_1 = opt_simplify::conditions(1);  SNK_KEEP(conditions_1); SNK_CHECK(105);
     str conditions_2 = opt_simplify::conditions(3);  SNK_CHECK(105);
@@ -326,14 +325,14 @@ void main()
         py::print("debug");  SNK_GC();
     }
     // L110: print([x for x in range(5) if True], [x for x in range(5) if x > 2 or False])
-    list<Int> comp_3 = py::range_list(0, 5, 1);  SNK_KEEP(comp_3); SNK_GC();
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_3 = py::range_list(0, 5, 1);  SNK_GC_WITH(comp_3);
+    list<Int> comp_4;
     for (std::int64_t x = 0; x < 5; x++) {
-        if (x > 2) {  SNK_GC();
+        if (x > 2) {  SNK_GC_WITH(comp_3, comp_4);
             comp_4.append(py::small(x));
         }
     }
-    py::print(comp_3, comp_4);  SNK_DROP(comp_3, comp_4); SNK_CHECK_GC(110);
+    py::print(comp_3, comp_4);  SNK_CHECK_GC(110);
 }
 
 // opt_simplify.py's top, which the initialisation runs.

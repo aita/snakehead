@@ -34,7 +34,7 @@ SNK_SMALL double area(Int w, double h)
 // L11: def describe(v):
 SNK_SMALL str describe(Any v)
 {
-    SNK_DEF("describe", 11, str);  SNK_ROOTS(v, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("describe", 11, str);  SNK_ROOTS(v);
 
     if (v.is_none()) {
         return "nothing";
@@ -42,12 +42,12 @@ SNK_SMALL str describe(Any v)
             SNK_GC();
     if (py::any_is_str(v)) {
         // L15: return "text " + v
-        str tmp_1 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::unbox_str(v, nullptr);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
         return "text " + tmp_1;
     }
             SNK_GC();
     // L16: return "value " + str(v)
-    str tmp_2 = py::dyn::as_str(py::dyn::str_text(v));  SNK_KEEP(tmp_2); SNK_DROP(v); SNK_CHECK(16);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(v));  SNK_CHECK(16);
     return "value " + tmp_2;
 }
 
@@ -119,24 +119,23 @@ void main()
     std::int64_t y = 2;
     // L40: print(x / y, x // y, x % y, -x, x ** 2, x ** -1, area(3, 4.5), abs(-2.5))
     double fpow_1{};
-            SNK_ROOTS_GROUPS((s, zs, ys, d, (Any) held43, (Int) held43_2, (Any) held43_3,
-                    (Any) held43_4, (Any) held43_5, (str) tmp_1, (str) tmp_2, (str) held43_6,
-                    (Any) held44, (str) tmp_3, (str) held44_2, (Any) held44_3, (Any) held44_4,
-                    (list<str>) held44_5, (Any) held45, (Any) tmp_4, (Any) held45_2, (Any) held45_3,
-                    (str) snk_u, (Int) tmp_6, (Int) tmp_7, (Any) v, (Int) snk_u_1, (str) describe_1,
-                    (str) describe_2, (str) describe_3, (list<Int>) xs, (Int) snk_u_2,
-                    (Int) snk_u_3, (Int) total_1, (Int) tmp_11, (Int) snk_u_4, (Int) snk_u_5,
-                    (list<Int>) held58, (list<Int>) held58_2, (list<Int>) held58_3, (Any) held58_4,
-                    (Any) held58_5, (Any) held58_6, (Any) tmp_12, (py::shadow::ErasedWide) held,
-                    (str) ch, (Any) held74, (Int) held74_2, (Any) held74_3, (Any) held74_5,
-                    (Any) held74_6, (Any) k, (py::dyn::Loop) loop_1, (Any) tmp_16, (Any) held77,
-                    (Any) held77_2, (Any) held80, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) held80_5, (Any) held80_6, (list<Int>) vals),
-                    ((list<Int>) held82, (Any) held82_2, (Any) held82_3, (Int) held82_4,
-                    (Any) held82_5, (Int) held82_6, (Int) held82_7, (Any) held83,
+            SNK_ROOTS_GROUPS(((Any) s, (Any) zs, ys, d, (Any) held43, (Int) held43_2,
+                    (Any) held43_3, (Any) held43_4, (Any) held43_5, (str) tmp_1, (str) tmp_2,
+                    (str) held43_6, (Any) held44, (str) tmp_3, (str) held44_2, (Any) held44_3,
+                    (Any) held44_4, (list<str>) held44_5, (Any) held45, (Any) tmp_4, (Any) held45_2,
+                    (Any) held45_3, (str) snk_u, (Int) tmp_6, (Int) tmp_7, (Any) v, (Int) snk_u_1,
+                    (str) describe_1, (str) describe_2, (str) describe_3, (list<Int>) xs,
+                    (Int) snk_u_2, (Int) snk_u_3, (Int) total_1, (Int) tmp_11, (Int) snk_u_4,
+                    (Int) snk_u_5, (list<Int>) held58, (list<Int>) held58_2, (list<Int>) held58_3,
+                    (Any) held58_4, (Any) held58_5, (Any) held58_6, (Any) tmp_12,
+                    (py::shadow::ErasedWide) held, (str) ch, (Any) held74, (Int) held74_2,
+                    (Any) held74_3, (Any) held74_5, (Any) held74_6, (Any) k, (py::dyn::Loop) loop_1,
+                    (Any) tmp_16, (Any) held77, (Any) held77_2, (Any) held80, (Any) tmp_18,
+                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) held80_5, (Any) held80_6,
+                    (list<Int>) vals), ((list<Int>) held82, (Any) held82_2, (Any) held82_3,
+                    (Int) held82_4, (Any) held82_5, (Int) held82_6, (Int) held82_7, (Any) held83,
                     (py::shadow::ErasedWide) held_2, (Any) elt, (list<str>) held83_5,
-                    (Any) held83_6, (Any) tmp_23, (Any) tmp_24, (str) tmp_25, (Int) tmp_26,
-                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_31, (Any) tmp_32, (Int) tmp_33));
+                    (Any) held83_6, (Any) tmp_23, (Any) tmp_24, (str) tmp_25, (Int) tmp_26));
     SNK_REQUIRE(py::fpow(static_cast<double>(x), static_cast<double>(-1), fpow_1), 40);  SNK_GC();
     double area_1 = dynamic_cpp::area(3, 4.5);  SNK_CHECK(40);
     py::print(py::truediv(x, y), py::floordiv64(x, y), py::mod64(x, y), -x, py::pow64(x, 2), fpow_1,
@@ -380,7 +379,7 @@ void main()
     py::print_in_turn(held83, held83_2, held83_3, held83_4, true, held83_5, held83_6, held83_7);
             SNK_CHECK_GC(83);
     // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
-    str tmp_25 = py::chr(65 + y);  SNK_KEEP(tmp_25); SNK_CHECK_GC(84);
+    str tmp_25 = py::chr(65 + y);  SNK_KEEP(tmp_25); SNK_CHECK(84);
     Int tmp_26 = py::ord("a");  SNK_KEEP(tmp_26); SNK_CHECK(84);
     py::print(tmp_25, tmp_26.value() + x, py::format(py::format_int(x * 40, "#x")),
             py::format(py::format_int(x, "#o")), py::format(py::format_int(-x, "#b")));
@@ -388,8 +387,8 @@ void main()
 
     SNK_TRY {
         // L87: print(x + s)
-        Any tmp_27 = py::dyn::add(py::box(Int(x)), s);  SNK_KEEP(tmp_27); SNK_CHECK_GC(87);
-        py::print(tmp_27);  SNK_DROP(tmp_27); SNK_CHECK_GC(87);
+        Any tmp_27 = py::dyn::add(py::box(Int(x)), s);  SNK_CHECK(87); SNK_GC_WITH(tmp_27);
+        py::print(tmp_27);  SNK_CHECK_GC(87);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(89);
     } SNK_END_TRY
@@ -403,8 +402,8 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L95: print(d["dog"])
-        Any tmp_28 = py::dyn::getitem(d, py::box(str("dog")));  SNK_KEEP(tmp_28); SNK_CHECK_GC(95);
-        py::print(tmp_28);  SNK_DROP(tmp_28); SNK_CHECK_GC(95);
+        Any tmp_28 = py::dyn::getitem(d, py::box(str("dog")));  SNK_CHECK(95); SNK_GC_WITH(tmp_28);
+        py::print(tmp_28);  SNK_CHECK_GC(95);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError:", py::text_of_exception(e));  SNK_CHECK_GC(97);
     } SNK_END_TRY
@@ -434,16 +433,16 @@ void main()
         // L111: print(sorted([1, "a"]))
         Any tmp_31 = py::dyn::run(py::dyn::Op(49), "sorted",
                 {py::box(list<Any>{py::box(Int(1)), py::box(str("a"))})});
-                SNK_KEEP(tmp_31); SNK_CHECK_GC(111);
-        py::print(tmp_31);  SNK_DROP(tmp_31); SNK_CHECK_GC(111);
+                SNK_CHECK(111); SNK_GC_WITH(tmp_31);
+        py::print(tmp_31);  SNK_CHECK_GC(111);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(113);
     } SNK_END_TRY
     SNK_TRY {
         // L115: print(max([]))
         Any tmp_32 = py::dyn::run(py::dyn::Op(49), "max", {py::box(list<Any>())});
-                SNK_KEEP(tmp_32); SNK_CHECK_GC(115);
-        py::print(tmp_32);  SNK_DROP(tmp_32); SNK_CHECK_GC(115);
+                SNK_CHECK(115); SNK_GC_WITH(tmp_32);
+        py::print(tmp_32);  SNK_CHECK_GC(115);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(117);
     } SNK_END_GUARD
@@ -456,7 +455,7 @@ void main()
             SNK_DROP(tmp_24, tmp_25, tmp_3, tmp_4, v, vals, xs, ys); SNK_DROP(zs); SNK_PASS();
     SNK_TRY {
         // L119: print(int("x1"))
-        Int tmp_33 = py::parse_int("x1");  SNK_KEEP(tmp_33); SNK_CHECK_GC(119);
+        Int tmp_33 = py::parse_int("x1");  SNK_CHECK(119); SNK_GC_WITH(tmp_33);
         py::print(tmp_33);  SNK_CHECK_GC(119);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(121);
@@ -468,7 +467,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_cpp::main();  SNK_CHECK_GC(124);
+    dynamic_cpp::main();  SNK_CHECK(124);
 }
 
 // The module's initialisation (dynamic_cpp.py's top): it runs once, at the first import of the

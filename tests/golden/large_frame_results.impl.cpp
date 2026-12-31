@@ -869,14 +869,13 @@ Box* inner_closure_0::operator()(Int n)
 Box* outer(Int k)
 {
     SNK_DEF("outer", 107, Box*);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Box*(Int)>, inner_closure_0>>) inner_frame,
-            (fn<Box*(Int)>) inner, (Box*) result_1);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Box*(Int)>, inner_closure_0>>) inner_frame);
 
     py::stack<py::fn_object<fn<Box*(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
-    fn<Box*(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));  SNK_KEEP(inner);
+    fn<Box*(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));
 
     // L139: return inner(k)
-    Box* result_1 = inner(k);  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(139);
+    Box* result_1 = inner(k);  SNK_CHECK(139); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -884,13 +883,12 @@ Box* outer(Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Box*) make_1, (std::variant<Box*, Int, str>) print_arg0,
-            (std::variant<Box*, Int, str>) print_arg1, (str) value_1, (str) value_2);
+    SNK_ROOTS((std::variant<Box*, Int, str>) print_arg0, (std::variant<Box*, Int, str>) print_arg1);
 
     // L142: print(make(5))
 
-    Box* make_1 = large_frame_results::make(5);  SNK_KEEP(make_1); SNK_CHECK_GC(142);
-    str _str_1 = make_1->str_();  SNK_DROP(make_1); SNK_CHECK(142);
+    Box* make_1 = large_frame_results::make(5);  SNK_CHECK(142);
+    str _str_1 = make_1->str_();  SNK_CHECK(142);
     py::print(_str_1);  SNK_CHECK_GC(142);
     // L143: print(either(5, True), either(6, False))
     std::variant<Box*, Int, str> print_arg0 = large_frame_results::either(5, true);
@@ -899,13 +897,13 @@ void snk_h_top()
             SNK_KEEP(print_arg1); SNK_CHECK(143);
     // L143: print(either(5, True), either(6, False))
     str value_1 = py::format(large_frame_results::union_text_(print_arg0));
-            SNK_KEEP(value_1); SNK_DROP(print_arg0); SNK_CHECK_GC(143);
-    str print_text0 = value_1;  SNK_DROP(value_1);
+            SNK_DROP(print_arg0); SNK_CHECK(143); SNK_GC_WITH(value_1);
+    str print_text0 = value_1;
     py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(143);
     // L143: print(either(5, True), either(6, False))
     str value_2 = py::format(large_frame_results::union_text_(print_arg1));
-            SNK_KEEP(value_2); SNK_DROP(print_arg1); SNK_CHECK_GC(143);
-    str print_text1 = value_2;  SNK_DROP(value_2);
+            SNK_DROP(print_arg1); SNK_CHECK(143); SNK_GC_WITH(value_2);
+    str print_text1 = value_2;
     py::print(print_text1);  SNK_CHECK_GC(143);
     large_frame_results::nothing(7);  SNK_CHECK(144);
     // L145: print(outer(8))

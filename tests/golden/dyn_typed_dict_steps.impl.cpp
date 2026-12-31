@@ -47,9 +47,8 @@ void show(Any it)
     static constinit const py::dyn::Site site_append_3{"append"};
     Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS(it, out_, x, (Any) _dyn_x_17_8, (py::dyn::Loop) loop_1, (Any) tmp_1,
-                    (str) tmp_2);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    out_ = py::box(list<Any>());  SNK_GC_WITH(it, out_, x);
+            SNK_ROOTS(out_, x, (Any) _dyn_x_17_8, (py::dyn::Loop) loop_1, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         Any _dyn_x_17_8;  SNK_KEEP(_dyn_x_17_8);
         // L17: for x in it:
@@ -66,7 +65,7 @@ void show(Any it)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
         py::dyn::callmethod(site_append_3, tmp_1, {py::box(tmp_2)});
                 SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
-    } SNK_END_GUARD  SNK_DROP(it, x); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(21);
 }
 
@@ -85,7 +84,7 @@ void main()
             SNK_ROOTS(d, e, s, t, (Any) it, (Any) tmp_1, (dict<str, Int>) tmp_2,
                     (dict<str, Int>) tmp_3, (Any) tmp_4, (set<Int>) tmp_5, (set<Int>) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) k,
-                    (Any) tmp_12, (py::dyn::Loop) loop_1);
+                    (py::dyn::Loop) loop_1);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2))});
             SNK_KEEP(d); SNK_CHECK_GC(25);
@@ -164,10 +163,10 @@ void main()
     //          print(k)
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("p")), py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(tmp_12); SNK_DROP(d, e, it, s, t, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(56);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_12);
-            SNK_KEEP(loop_1); SNK_DROP(tmp_12); SNK_CHECK_GC(56);
+            SNK_DROP(d, e, it, s, t, tmp_1, tmp_10, tmp_11);
+            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(56);
+            SNK_GC_WITH(tmp_12);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_12);  SNK_KEEP(loop_1); SNK_CHECK_GC(56);
     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(56);
         py::print(k);  SNK_CHECK(57);
     }
@@ -179,7 +178,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dyn_typed_dict_steps::main();  SNK_CHECK_GC(60);
+    dyn_typed_dict_steps::main();  SNK_CHECK(60);
 }
 
 // The module's initialisation (dyn_typed_dict_steps.py's top): it runs once, at the first import of

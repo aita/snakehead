@@ -467,7 +467,7 @@ template <> inline Num* chosen<Num*>(Num* a, Num* b)
     SNK_DEF("chosen", 254, Num*);  SNK_ROOTS(a, b);
 
     // L255: return a if a > b else b
-    bool _gt_1 = a->snk_u_ZuZugt_Zu(b);  SNK_CHECK_GC(255);
+    bool _gt_1 = a->snk_u_ZuZugt_Zu(b);  SNK_CHECK(255);
     return _gt_1 ? a : b;
 }
 

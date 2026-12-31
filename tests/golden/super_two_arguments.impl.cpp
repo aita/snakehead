@@ -28,10 +28,10 @@ SNK_SMALL void A::init_(Int n)
 // L8: def m(self) -> str:
 str A::m()
 {
-    SNK_DEF("m", 8, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("m", 8, str);  SNK_ROOTS(this);
 
     // L9: return "A" + str(self.n)
-    str value_1 = py::format("A", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
+    str value_1 = py::format("A", this->n);  SNK_CHECK(9); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -46,10 +46,10 @@ SNK_SMALL void B::init_(Int n)
 // L16: def m(self) -> str:
 str B::m()
 {
-    SNK_DEF("m", 16, str);  SNK_ROOTS(this, (str) m_1);
+    SNK_DEF("m", 16, str);  SNK_ROOTS(this);
 
     // L17: return "B" + super(B, self).m()
-    str m_1 = A::m();  SNK_KEEP(m_1); SNK_CHECK_GC(17);
+    str m_1 = A::m();  SNK_CHECK(17); SNK_GC_WITH(m_1);
     return "B" + m_1;
 }
 
@@ -64,10 +64,10 @@ SNK_SMALL void C::init_(Int n)
 // L24: def m(self) -> str:
 SNK_SMALL str C::m()
 {
-    SNK_DEF("m", 24, str);  SNK_ROOTS(this, (str) m_1);
+    SNK_DEF("m", 24, str);  SNK_ROOTS(this);
 
     // L25: return "C" + super(C, self).m()
-    str m_1 = B::m();  SNK_KEEP(m_1); SNK_CHECK_GC(25);
+    str m_1 = B::m();  SNK_CHECK(25); SNK_GC_WITH(m_1);
     return "C" + m_1;
 }
 
@@ -75,8 +75,8 @@ SNK_SMALL str C::m()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj, (str) m_1, (B*) b_1,
-            (str) m_2, (C*) c_1);
+    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj, (str) m_1,
+            (str) m_2);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
@@ -84,10 +84,10 @@ void snk_h_top()
 
     // L28: print(A(1).m(), B(1).m(), C(1).m())
     str m_1 = py::init(a_obj.make(), 1)->m();  SNK_KEEP(m_1); SNK_CHECK_GC(28);
-    B* b_1 = py::init(b_obj.make(), 1);  SNK_KEEP(b_1); SNK_CHECK_GC(28);
-    str m_2 = b_1->m();  SNK_KEEP(m_2); SNK_DROP(b_1); SNK_CHECK(28);
-    C* c_1 = py::init(c_obj.make(), 1);  SNK_KEEP(c_1); SNK_CHECK_GC(28);
-    str m_3 = c_1->m();  SNK_DROP(c_1); SNK_CHECK(28);
+    B* b_1 = py::init(b_obj.make(), 1);  SNK_CHECK_GC(28);
+    str m_2 = b_1->m();  SNK_KEEP(m_2); SNK_CHECK(28);
+    C* c_1 = py::init(c_obj.make(), 1);  SNK_CHECK_GC(28);
+    str m_3 = c_1->m();  SNK_CHECK(28);
     py::print(m_1, m_2, m_3);  SNK_DROP(m_1, m_2); SNK_CHECK_GC(28);
 }
 

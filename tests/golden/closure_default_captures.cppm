@@ -169,14 +169,14 @@ template <class T> list<T> Box<T>::get(Int n)
 {
     SNK_DEF("get", 43, list<T>);
     SNK_ROOTS((py::stack<py::fn_object<fn<list<T>(Int)>, rep_closure_5<T>>>) rep_frame,
-            (fn<list<T>(Int)>) rep, (list<T>) result_1, (list<T>) result_2);
+            (list<T>) result_1);
 
     py::stack<py::fn_object<fn<list<T>(Int)>, rep_closure_5<T>>> rep_frame;  SNK_KEEP(rep_frame);
-    fn<list<T>(Int)> rep = py::in_frame(rep_frame.make(rep_closure_5<T>{this, n}));  SNK_KEEP(rep);
+    fn<list<T>(Int)> rep = py::in_frame(rep_frame.make(rep_closure_5<T>{this, n}));
 
     // L47: return rep() + rep(1)
     list<T> result_1 = rep(Int(2));  SNK_KEEP(result_1); SNK_CHECK_GC(47);
-    list<T> result_2 = rep(Int(1));  SNK_KEEP(result_2); SNK_DROP(rep); SNK_CHECK_GC(47);
+    list<T> result_2 = rep(Int(1));  SNK_CHECK(47); SNK_GC_WITH(result_2);
     return result_1 + result_2;
 }
 

@@ -41,14 +41,14 @@ Any grow(Any xs)
 {
     SNK_DEF_RECURSIVE("grow", 3, Any);
 
-    fn<Any(Any)> key = key_closure_0{xs};  SNK_ROOTS(xs, key, (Any) tmp_1);
+    fn<Any(Any)> key = key_closure_0{xs};  SNK_ROOTS(xs, key);
     // L8: return key
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(key),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"grow.<locals>.key", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(8);
+            SNK_DROP(key, xs); SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -68,14 +68,14 @@ Any clear(Any xs)
 {
     SNK_DEF_RECURSIVE("clear", 11, Any);
 
-    fn<Any(Any)> key = key_closure_1{xs};  SNK_ROOTS(xs, key, (Any) tmp_1);
+    fn<Any(Any)> key = key_closure_1{xs};  SNK_ROOTS(xs, key);
     // L15: return key
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(key),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"clear.<locals>.key", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(15);
+            SNK_DROP(key, xs); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -100,9 +100,9 @@ void main()
     Any make = py::dyn::unbound();
     Any xs = py::dyn::unbound();
             SNK_ROOTS(make, xs, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_make_25_4, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (str) tmp_7,
-                    (Any) held38, (Any) held38_2, (Any) tmp_8, (Any) held38_3, (Any) snk_u,
-                    (Any) tmp_9, (Any) held38_4);
+                    (Any) _dyn_make_25_4, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) held38,
+                    (Any) held38_2, (Any) tmp_8, (Any) held38_3, (Any) snk_u, (Any) tmp_9,
+                    (Any) held38_4);
     // L25: for make in [grow, clear]:
     //          xs = [3, 1, 2]
     //          try:
@@ -162,8 +162,8 @@ void main()
         py::dyn::run(py::dyn::Op(36), "sort/key", {xs, tmp_6});  SNK_DROP(tmp_6); SNK_CHECK_GC(34);
     } SNK_EXCEPT(KeyError, e) {
         // L36: print(repr(e), xs)
-        str tmp_7 = py::exception_repr(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
-        py::print(tmp_7, xs);  SNK_DROP(tmp_7); SNK_CHECK_GC(36);
+        str tmp_7 = py::exception_repr(e);  SNK_CHECK(36); SNK_GC_WITH(tmp_7);
+        py::print(tmp_7, xs);  SNK_CHECK_GC(36);
     } SNK_END_TRY
     py::dyn::run(py::dyn::Op(36), "sort/reverse", {xs, py::box(true)});  SNK_CHECK_GC(37);
     // L38: print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
@@ -196,7 +196,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_sort_changed::main();  SNK_CHECK_GC(41);
+    dynamic_sort_changed::main();  SNK_CHECK(41);
 }
 
 // The module's initialisation (dynamic_sort_changed.py's top): it runs once, at the first import of

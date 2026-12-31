@@ -91,10 +91,9 @@ namespace snk::binascii {
 // Hexadecimal representation of binary data.
 bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
 {
-    SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), data, sep, bytes_per_sep, (bytearray) out_, (Int) group);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), data, sep, bytes_per_sep, (Int) group);
 
-    bytearray out_ = bytearray();  SNK_KEEP(out_);
+    bytearray out_ = bytearray();
     std::int64_t n = py::len(data).value();
     Int group = 0;  SNK_KEEP(group);
     std::int64_t mark = 0;
@@ -131,7 +130,6 @@ bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
         SNK_REQUIRE(binascii::HEX_.item(b.value() & 15, item_2), 88);
         out_.append(item_2);  SNK_CHECK(88);
     }
-            SNK_DROP(bytes_per_sep, data);
     return bytes::of_view(out_);
 }
 
@@ -150,13 +148,14 @@ SNK_SMALL bytes hexlify(bytes data, str sep, Int bytes_per_sep)
 // Binary data of hexadecimal representation.
 bytes a2b_hex(bytes hexstr)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), hexstr, (bytes) out_);
+    SNK_LIB_FRAME(bytes);
 
     if (py::mod64(py::len(hexstr).value(), 2) != 0) {
         // L100: raise Error("Odd-length string")
         SNK_RAISE(py::exception_with<Error>(py::box(str("Odd-length string"))), 100);
     }
-    bytes out_ = py::binascii::hex_data(hexstr);  SNK_KEEP(out_);
+            SNK_ROOTS_IN(py::ctx(), hexstr);
+    bytes out_ = py::binascii::hex_data(hexstr);
     if (py::small(py::len(out_).value() * 2) < py::len(hexstr)) {
         // L103: raise Error("Non-hexadecimal digit found")
         SNK_RAISE(py::exception_with<Error>(py::box(str("Non-hexadecimal digit found"))), 103);
@@ -188,7 +187,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), data, (bytes) whole, (bytearray) out_, (Int) left, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) c, (Int) v);
+            (Int) i_to_1);
 
     bytes whole = py::binascii::base64_data(data);  SNK_KEEP(whole);
     std::int64_t done = py::floordiv64(py::len(whole).value(), 3) * 4;
@@ -234,8 +233,8 @@ bytes a2b_base64(bytes data, bool strict_mode)
     //               quad = 0
     //               out.append((left << 6 | v) & 255)
     //               left = 0
-    Int i_from_1 = Int(done);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(done);
+    Int i_to_1 = py::len(data);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -243,10 +242,9 @@ bytes a2b_base64(bytes data, bool strict_mode)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            Int c = data.unchecked(i_big_1.value());  SNK_KEEP(c);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {
+            Int c = data.unchecked(i_big_1.value());
             if (c == 61) {
                 pads += 1;
                 if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
@@ -264,7 +262,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
             // L137: v = _BASE64_VALUES[c]
             Int item_1{};
             SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_1), 137);
-            Int v = item_1;  SNK_KEEP(v);
+            Int v = item_1;
             if (v >= 64) {
                 if (strict_mode) {
                     // L140: raise Error("Only base64 data is allowed")
@@ -311,7 +309,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            Int c = data.unchecked(i);  SNK_KEEP(c);
+            Int c = data.unchecked(i);
             if (c == 61) {
                 pads += 1;
                 if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
@@ -329,7 +327,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
             // L137: v = _BASE64_VALUES[c]
             Int item_2{};
             SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_2), 137);
-            Int v = item_2;  SNK_KEEP(v);
+            Int v = item_2;
             if (v >= 64) {
                 if (strict_mode) {
                     // L140: raise Error("Only base64 data is allowed")
@@ -383,7 +381,6 @@ bytes a2b_base64(bytes data, bool strict_mode)
                 py::floordiv64(py::len(out_).value(), 3) * 4 + 1,
                 ") cannot be 1 more than a multiple of 4"))), 163);
     }
-            SNK_DROP(data, whole);
     if (quad != 0 && quad + pads < 4) {
         // L166: raise Error("Incorrect padding")
         SNK_RAISE(py::exception_with<Error>(py::box(str("Incorrect padding"))), 166);

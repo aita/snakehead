@@ -46,13 +46,13 @@ void work(Any xs, Any k, Any rounds)
     //              if i % 4 == k:
     //                  xs[i] = Cell(r)
     Int r_from_1 = Int(0);
-            SNK_ROOTS(xs, k, rounds, r_from_1, (Any) tmp_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Cell*) cell_1, (Cell*) cell_2);
+            SNK_ROOTS(xs, k, rounds, r_from_1, (Int) r_to_1, (py::RangeLoop<true>) r_range_1,
+                    (Int) r_big_1, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Cell*) cell_1, (Cell*) cell_2);
     Any tmp_1 = py::box(py::dyn::index_value(rounds));
-            SNK_KEEP(tmp_1); SNK_DROP(rounds); SNK_CHECK_GC(15);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(15);
-    Int r_to_1 = tmp_2;  SNK_KEEP(r_to_1);
+            SNK_DROP(rounds); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(15);
+    Int r_to_1 = tmp_2;
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
@@ -69,7 +69,7 @@ void work(Any xs, Any k, Any rounds)
             //              xs[i] = Cell(r)
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int tmp_3 = py::dyn::len(xs);  SNK_CHECK(16);
-            Int i_to_1 = tmp_3;  SNK_KEEP(i_to_1);
+            Int i_to_1 = tmp_3;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
@@ -191,7 +191,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_dynamic_list_store::main();  SNK_CHECK(31);
 }

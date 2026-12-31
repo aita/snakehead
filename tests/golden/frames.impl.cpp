@@ -105,7 +105,7 @@ void main()
     SNK_DEF("main", 53, void);
     SNK_ROOTS((py::stack<Vec>) vec_obj, (py::stack<Vec>) vec_obj_1, (py::stack<Shape>) shape_obj,
             (py::stack<Circle>) circle_obj, (py::stack<Vec>) vec_obj_2, (Vec*) a, (Vec*) b,
-            (Shape*) s, (list<Int>) xs, (Vec*) w);
+            (list<Int>) xs, (Vec*) w);
 
     py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
     py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
@@ -130,15 +130,15 @@ void main()
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(65);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            Shape* s = py::init(shape_obj.make(), static_cast<double>(k));  SNK_KEEP(s);
+            Shape* s = py::init(shape_obj.make(), static_cast<double>(k));
             if (py::mod64(k, 2) == 0) {
-                s = py::init(circle_obj.make(), static_cast<double>(k));  SNK_KEEP(s);
+                s = py::init(circle_obj.make(), static_cast<double>(k));
             }
             // L69: shapes += total_area(s)
             double total_area_1 = frames::total_area(s);  SNK_CHECK(69);
             shapes += total_area_1;
             // L70: print(k, s.area())
-            double area_1 = s->area();  SNK_DROP(s);
+            double area_1 = s->area();
             py::print(k, area_1);
         }
     }

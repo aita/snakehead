@@ -27,13 +27,13 @@ constexpr const char* snk_file_ = "std_bisect.py";
 // L7: def grade(score: int) -> str:
 SNK_SMALL str grade(Int score)
 {
-    SNK_DEF("grade", 7, str);  SNK_ROOTS((Int) i, (str) item_1);
+    SNK_DEF("grade", 7, str);
 
     Int i = ::snk::bisect::bisect<Int>(list<Int>{60, 70, 80, 90}, score, 0,
-            Optional<Int>{py::nothing});  SNK_KEEP(i); SNK_CHECK_GC(9);
+            Optional<Int>{py::nothing});  SNK_CHECK(9);
     // L10: return "FDCBA"[i]
     str item_1{};
-    SNK_REQUIRE(str("FDCBA").item(i, item_1), 10);  SNK_KEEP(item_1); SNK_GC();
+    SNK_REQUIRE(str("FDCBA").item(i, item_1), 10);  SNK_GC_WITH(item_1);
     return item_1;
 }
 
@@ -66,7 +66,7 @@ void main()
     // L17: print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4),
     //         bisect_right(xs, 9, lo=7))
     Int bisect_left_2 = ::snk::bisect::bisect_left<Int>(xs, 2, 2, Optional<Int>{py::nothing});
-            SNK_KEEP(bisect_left_2); SNK_CHECK_GC(17);
+            SNK_KEEP(bisect_left_2); SNK_CHECK(17);
     Int bisect_right_2 = ::snk::bisect::bisect_right<Int>(xs, 2, 0, Optional<Int>{py::some, 3});
             SNK_KEEP(bisect_right_2); SNK_CHECK(17);
     Int bisect_left_3 = ::snk::bisect::bisect_left<Int>(xs, 5, 0, Optional<Int>{py::some, 4});

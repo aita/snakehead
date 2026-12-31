@@ -26,12 +26,12 @@ constexpr const char* snk_file_ = "std_array.py";
 // L25: def __init__(self) -> None:
 SNK_SMALL void Mesh::init_()
 {
-    SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, (py::array<Int>) tmp_1);
+    SNK_DEF("__init__", 25, void);  SNK_ROOTS(this);
 
     this->points = py::stored<py::array<double>>(this, py::array_new<double, 'f'>());  SNK_GC();
     // L27: self.index: arr[int] = arr("I", [0, 1, 2])
     py::array<Int> tmp_1 = py::array_of_list<Int, 'I'>(list<Int>{0, 1, 2});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+            SNK_CHECK(27); SNK_GC_WITH(tmp_1);
     this->index = py::stored<py::array<Int>>(this, tmp_1);
 }
 
@@ -108,14 +108,12 @@ void attempt(str what, fn<void()> f)
 void items()
 {
     SNK_DEF("items", 38, void);
-    SNK_ROOTS((py::stack<Mesh>) mesh_obj, (py::array<Int>) a, (py::array<Int>) tmp_1, (Int) snk_u,
-            (Int) total_1, (Int) item_1, (Int) item_2, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4,
-            (py::array<Int>) b, (py::array<double>) f, (list<double>) comp, (py::array<double>) d,
-            (Mesh*) m, (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x_2,
-            (list<Int>) comp_3, (py::array<Int>) tmp_5, (py::array<Int>) c, (Int) snk_u_2,
-            (py::array<Int>) tmp_6, (Int) tmp_7, (py::array<double>) tmp_8, (list<double>) snk_u_3,
-            (py::array<Int>) tmp_9, (Int) n, (py::array<Int>) xs, (py::shadow::ErasedWide) held_2,
-            (Int) x);
+    SNK_ROOTS((py::stack<Mesh>) mesh_obj, (py::array<Int>) a, (Int) snk_u, (Int) total_1,
+            (Int) item_1, (Int) item_2, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (py::array<Int>) b,
+            (py::array<double>) f, (py::array<double>) d, (list<Int>) comp_2,
+            (py::array<Int>) tmp_5, (py::array<Int>) c, (Int) snk_u_2, (py::array<Int>) tmp_6,
+            (Int) tmp_7, (py::array<double>) tmp_8, (list<double>) snk_u_3, (py::array<Int>) tmp_9,
+            (Int) n, (py::array<Int>) xs, (py::shadow::ErasedWide) held_2, (Int) x);
 
     py::stack<Mesh> mesh_obj;  SNK_KEEP(mesh_obj);
     py::array<Int> a = py::array_of_list<Int, 'I'>(list<Int>{1, 2, 3});
@@ -124,8 +122,8 @@ void items()
     py::array_extend(a, list<Int>{5, 6});  SNK_CHECK_GC(41);
     // L42: a.extend(arr("I", (7, 8)))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'I'>(list<Int>{7, 8});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-    py::array_extend_array(a, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(42);
+            SNK_CHECK(42); SNK_GC_WITH(tmp_1);
+    py::array_extend_array(a, tmp_1);  SNK_CHECK_GC(42);
     py::array_insert(a, 1, 99);  SNK_CHECK_GC(43);
     // L44: print(len(a), total(a), a[0], a[-1], a.pop(), a.pop(0), list(a), a.tolist())
     Int snk_u = py::len(a);  SNK_KEEP(snk_u);
@@ -155,15 +153,14 @@ void items()
     std_array::fill(f, 1.5);  SNK_CHECK(54);
     py::print(py::array_tolist(f), py::array_typecode(f));  SNK_CHECK_GC(55);
     // L56: d = arr("d", range(0))
-    list<double> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 0; elt++) {  SNK_GC();
+    list<double> comp;
+    for (std::int64_t elt = 0; elt < 0; elt++) {  SNK_GC_WITH(comp);
         comp.append(static_cast<double>(elt));
     }
-    py::array<double> d = py::array_of_list<double, 'd'>(comp);
-            SNK_KEEP(d); SNK_DROP(comp); SNK_CHECK_GC(56);
+    py::array<double> d = py::array_of_list<double, 'd'>(comp);  SNK_KEEP(d); SNK_CHECK_GC(56);
     py::print(py::len(d), py::len(d) != 0, py::len(f) != 0, py::len(d) == 0);
             SNK_DROP(f); SNK_GC();
-    Mesh* m = py::init_rooted(mesh_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(58);
+    Mesh* m = py::init_rooted(mesh_obj.make());  SNK_CHECK_GC(58);
     py::array_append(m->points, 1.25);  SNK_CHECK_GC(59);
     py::array_append(m->index, 7);  SNK_CHECK_GC(60);
     // L61: m.index[0] += 5
@@ -176,17 +173,16 @@ void items()
     // L63: print([x * 2 for x in m.index], arr("q", (i * i for i in range(4))).tolist())
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& held = m->index;  SNK_KEEP(held);
-        for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(63);
+        auto held = m->index;
+        for (Int x_2 : held) {  SNK_GC_WITH(held, x_2); SNK_POLL(63);
             comp_2.append(x_2 * 2);
         }
     }
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();
+    list<Int> comp_3;
+    for (std::int64_t i = 0; i < 4; i++) {  SNK_GC_WITH(comp_3);
         comp_3.append(py::small(i * i));
     }
-    py::array<Int> tmp_5 = py::array_of_list<Int, 'q'>(comp_3);
-            SNK_KEEP(tmp_5); SNK_DROP(comp_3); SNK_CHECK_GC(63);
+    py::array<Int> tmp_5 = py::array_of_list<Int, 'q'>(comp_3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(63);
     py::print(comp_2, py::array_tolist(tmp_5));  SNK_DROP(comp_2, tmp_5); SNK_CHECK_GC(63);
     py::array<Int> c = a;  SNK_KEEP(c);
     py::array_append(c, 1);  SNK_CHECK_GC(65);
@@ -227,8 +223,7 @@ void slices()
     SNK_DEF("slices", 76, void);
     SNK_ROOTS((py::array<Int>) a, (str) snk_u, (py::array<double>) snk_u_1,
             (py::array<double>) tmp_1, (py::array<Int>) snk_u_2, (py::array<Int>) tmp_2,
-            (py::array<Int>) snk_u_3, (py::array<Int>) snk_u_4, (py::array<Int>) tmp_3,
-            (py::array<Int>) tmp_4, (py::array<Int>) tmp_5);
+            (py::array<Int>) snk_u_3, (py::array<Int>) snk_u_4);
 
     py::array<Int> a = py::array_of_list<Int, 'i'>(list<Int>{5, 1, 4, 2, 3});
             SNK_KEEP(a); SNK_CHECK_GC(77);
@@ -246,18 +241,18 @@ void slices()
     py::array<Int> snk_u_3 = py::array_slice(a, -2, nullptr);  SNK_KEEP(snk_u_3); SNK_GC();
     py::array<Int> snk_u_4 = py::array_slice(a, 10, nullptr);  SNK_KEEP(snk_u_4); SNK_GC();
     py::array<Int> tmp_3 = py::array_slice(a, nullptr, nullptr, 2);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(79);
+            SNK_CHECK(79); SNK_GC_WITH(tmp_3);
     py::print(snk_u_2, tmp_2, snk_u_3, snk_u_4, tmp_3);
-            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, tmp_2, tmp_3); SNK_CHECK_GC(79);
+            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, tmp_2); SNK_CHECK_GC(79);
     // L80: a[1:2] = arr("i", [7, 8, 9])
     py::array<Int> tmp_4 = py::array_of_list<Int, 'i'>(list<Int>{7, 8, 9});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
-    py::array_set_slice(a, 1, 2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(80);
+            SNK_CHECK(80); SNK_GC_WITH(tmp_4);
+    py::array_set_slice(a, 1, 2, tmp_4);  SNK_CHECK_GC(80);
     py::print(a);  SNK_CHECK_GC(81);
     // L82: a[::2] = arr("i", [0, 0, 0, 0])
     py::array<Int> tmp_5 = py::array_of_list<Int, 'i'>(list<Int>{0, 0, 0, 0});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(82);
-    py::array_set_slice(a, nullptr, nullptr, 2, tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(82);
+            SNK_CHECK(82); SNK_GC_WITH(tmp_5);
+    py::array_set_slice(a, nullptr, nullptr, 2, tmp_5);  SNK_CHECK_GC(82);
     py::print(a);  SNK_CHECK_GC(83);
     py::array_set_slice(a, 2, 6, a);  SNK_CHECK_GC(84);
     py::print(a);  SNK_CHECK_GC(85);
@@ -274,25 +269,23 @@ void slices()
 void operators()
 {
     SNK_DEF("operators", 95, void);
-    SNK_ROOTS((py::array<Int>) a, (py::array<Int>) tmp_1, (py::array<Int>) value_1,
-            (py::array<Int>) b, (py::array<Int>) value_2, (py::array<Int>) value_3,
-            (py::array<Int>) value_4, (py::array<Int>) c, (py::array<Int>) tmp_2,
-            (py::array<Int>) tmp_3, (py::array<Int>) tmp_4, (Int) tmp_5, (py::array<Int>) tmp_6,
-            (Int) tmp_7, (py::array<Int>) tmp_8, (py::array<double>) nan,
-            (py::array<double>) tmp_10, (py::array<double>) tmp_11);
+    SNK_ROOTS((py::array<Int>) a, (py::array<Int>) tmp_1, (py::array<Int>) b,
+            (py::array<Int>) value_2, (py::array<Int>) value_3, (py::array<Int>) c,
+            (py::array<Int>) tmp_2, (py::array<Int>) tmp_3, (Int) tmp_5, (Int) tmp_7,
+            (py::array<double>) nan, (py::array<double>) tmp_10, (py::array<double>) tmp_11);
 
     py::array<Int> a = py::array_of_list<Int, 'i'>(list<Int>{0, 0});  SNK_KEEP(a); SNK_CHECK_GC(96);
     // L97: b = a + arr("i", [1])
     py::array<Int> tmp_1 = py::array_of_list<Int, 'i'>(list<Int>{1});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(97);
-    py::array<Int> value_1 = a + tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(97);
-    py::array<Int> b = value_1;  SNK_KEEP(b); SNK_DROP(value_1);
+    py::array<Int> value_1 = a + tmp_1;  SNK_DROP(tmp_1); SNK_CHECK(97); SNK_GC_WITH(value_1);
+    py::array<Int> b = value_1;  SNK_KEEP(b);
     // L98: print(b, b * 2, 2 * b, b * -1, b == a, b != a, a < b, a <= a, b > a, a >= b)
     py::array<Int> value_2 = b * 2;  SNK_KEEP(value_2); SNK_CHECK_GC(98);
     py::array<Int> value_3 = 2 * b;  SNK_KEEP(value_3); SNK_CHECK_GC(98);
-    py::array<Int> value_4 = b * -1;  SNK_KEEP(value_4); SNK_CHECK_GC(98);
+    py::array<Int> value_4 = b * -1;  SNK_CHECK(98); SNK_GC_WITH(value_4);
     py::print(b, value_2, value_3, value_4, b == a, b != a, a < b, a <= a, b > a, a >= b);
-            SNK_DROP(value_2, value_3, value_4); SNK_CHECK_GC(98);
+            SNK_DROP(value_2, value_3); SNK_CHECK_GC(98);
     py::array<Int> c = b;  SNK_KEEP(c);
     // L100: b += arr("i", [6])
     py::array<Int> tmp_2 = py::array_of_list<Int, 'i'>(list<Int>{6});
@@ -309,18 +302,18 @@ void operators()
     // L107: print(arr("i", [1, 2, 1]).index(1, 1), arr("i", [1, 2, 1]).index(1, -1),
     //         array.array("Q", [2**64 - 1]))
     py::array<Int> tmp_4 = py::array_of_list<Int, 'i'>(list<Int>{1, 2, 1});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(107);
-    Int tmp_5 = py::array_index(tmp_4, 1, 1);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(107);
+            SNK_CHECK(107); SNK_GC_WITH(tmp_4);
+    Int tmp_5 = py::array_index(tmp_4, 1, 1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(107);
     py::array<Int> tmp_6 = py::array_of_list<Int, 'i'>(list<Int>{1, 2, 1});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(107);
-    Int tmp_7 = py::array_index(tmp_6, 1, -1);  SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(107);
+            SNK_CHECK(107); SNK_GC_WITH(tmp_6);
+    Int tmp_7 = py::array_index(tmp_6, 1, -1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(107);
     py::array<Int> tmp_8 = py::array_of_list<Int, 'Q'>(
             list<Int>{
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {1073741823u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }())});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(107);
-    py::print(tmp_5, tmp_7, tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(107);
+            SNK_CHECK(107); SNK_GC_WITH(tmp_8);
+    py::print(tmp_5, tmp_7, tmp_8);  SNK_CHECK_GC(107);
     // L108: nan = arr("d", [float("nan")])
     double tmp_9 = py::parse_float("nan");  SNK_CHECK_GC(108);
     py::array<double> nan = py::array_of_list<double, 'd'>(list<double>{tmp_9});
@@ -351,22 +344,22 @@ void delete_far_closure_1::operator()()
 
 void stepped_closure_2::operator()()
 {
-    SNK_DEF("stepped", 123, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("stepped", 123, void);
 
     // L124: a[::2] = arr("i", [1, 2, 3, 4])
     py::array<Int> tmp_1 = py::array_of_list<Int, 'i'>(list<Int>{1, 2, 3, 4});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(124);
-    py::array_set_slice(a, nullptr, nullptr, 2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(124);
+            SNK_CHECK(124); SNK_GC_WITH(tmp_1);
+    py::array_set_slice(a, nullptr, nullptr, 2, tmp_1);  SNK_CHECK_GC(124);
 }
 
 void other_kind_closure_3::operator()()
 {
-    SNK_DEF("other_kind", 126, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("other_kind", 126, void);
 
     // L127: a[0:1] = arr("h", [1])
     py::array<Int> tmp_1 = py::array_of_list<Int, 'h'>(list<Int>{1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(127);
-    py::array_set_slice(a, 0, 1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(127);
+            SNK_CHECK(127); SNK_GC_WITH(tmp_1);
+    py::array_set_slice(a, 0, 1, tmp_1);  SNK_CHECK_GC(127);
 }
 
 void lambda_closure_4::operator()()
@@ -415,23 +408,23 @@ void lambda_closure_8::operator()()
 
 void lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 139, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 139, void);
 
     // L139: a.extend(arr("h", [1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'h'>(list<Int>{1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
-    py::array_extend_array(a, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(139);
+            SNK_CHECK(139); SNK_GC_WITH(tmp_1);
+    py::array_extend_array(a, tmp_1);  SNK_CHECK_GC(139);
 }
 
 void lambda_closure_10::operator()()
 {
-    SNK_DEF("<lambda>", 140, void);  SNK_ROOTS((py::array<Int>) tmp_1, (py::array<Int>) value_1);
+    SNK_DEF("<lambda>", 140, void);  SNK_ROOTS((py::array<Int>) tmp_1);
 
     // L140: print(a + arr("h", [1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'h'>(list<Int>{1});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(140);
-    py::array<Int> value_1 = a + tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(140);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(140);
+    py::array<Int> value_1 = a + tmp_1;  SNK_DROP(tmp_1); SNK_CHECK(140); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(140);
 }
 
 void lambda_closure_11::operator()()
@@ -477,57 +470,57 @@ void lambda_closure_15::operator()()
 
 void lambda_closure_16::operator()()
 {
-    SNK_DEF("<lambda>", 146, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 146, void);
 
     // L146: print(arr("b", [128]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'b'>(list<Int>{128});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(146);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(146);
+            SNK_CHECK(146); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(146);
 }
 
 void lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 147, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 147, void);
 
     // L147: print(arr("b", [-40000]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'b'>(list<Int>{-40000});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(147);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(147);
+            SNK_CHECK(147); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(147);
 }
 
 void lambda_closure_18::operator()()
 {
-    SNK_DEF("<lambda>", 148, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 148, void);
 
     // L148: print(arr("B", [-1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'B'>(list<Int>{-1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(148);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(148);
+            SNK_CHECK(148); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(148);
 }
 
 void lambda_closure_19::operator()()
 {
-    SNK_DEF("<lambda>", 149, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 149, void);
 
     // L149: print(arr("h", [2**15]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'h'>(list<Int>{32768});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(149);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(149);
+            SNK_CHECK(149); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(149);
 }
 
 void lambda_closure_20::operator()()
 {
-    SNK_DEF("<lambda>", 150, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 150, void);
 
     // L150: print(arr("H", [2**16]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'H'>(list<Int>{65536});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(150);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(150);
+            SNK_CHECK(150); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(150);
 }
 
 void lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 155, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 155, void);
 
     // L155: print(arr("l", [2**63]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'l'>(
@@ -535,13 +528,13 @@ void lambda_closure_21::operator()()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(155);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(155);
+            SNK_CHECK(155); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(155);
 }
 
 void lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 156, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 156, void);
 
     // L156: print(arr("q", [2**63]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'q'>(
@@ -549,23 +542,23 @@ void lambda_closure_22::operator()()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(156);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(156);
+            SNK_CHECK(156); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(156);
 }
 
 void lambda_closure_23::operator()()
 {
-    SNK_DEF("<lambda>", 157, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 157, void);
 
     // L157: print(arr("Q", [-1]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'Q'>(list<Int>{-1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(157);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(157);
+            SNK_CHECK(157); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(157);
 }
 
 void lambda_closure_24::operator()()
 {
-    SNK_DEF("<lambda>", 158, void);  SNK_ROOTS((py::array<Int>) tmp_1);
+    SNK_DEF("<lambda>", 158, void);
 
     // L158: print(arr("Q", [2**64]))
     py::array<Int> tmp_1 = py::array_of_list<Int, 'Q'>(
@@ -573,8 +566,8 @@ void lambda_closure_24::operator()()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }())});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(158);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(158);
+            SNK_CHECK(158); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(158);
 }
 
 // L112: def errors() -> None:
@@ -597,9 +590,7 @@ void errors()
             (py::stack<py::fn_object<fn<void()>, lambda_closure_13>>) lambda_frame_9,
             (py::stack<py::fn_object<fn<void()>, lambda_closure_14>>) lambda_frame_10,
             (py::stack<py::fn_object<fn<void()>, lambda_closure_15>>) lambda_frame_11,
-            (py::array<Int>) a, (py::array<Int>) u, (py::array<double>) empty, (fn<void()>) set_far,
-            (fn<void()>) delete_far, (fn<void()>) stepped, (fn<void()>) other_kind,
-            (py::array<Int>) tmp_1);
+            (py::array<Int>) a, (py::array<Int>) u, (py::array<double>) empty);
 
     py::stack<py::fn_object<fn<void()>, set_far_closure_0>> set_far_frame;  SNK_KEEP(set_far_frame);
     py::stack<py::fn_object<fn<void()>, delete_far_closure_1>> delete_far_frame;
@@ -635,15 +626,13 @@ void errors()
     py::array<Int> u = py::array_new<Int, 'I'>();  SNK_KEEP(u); SNK_GC();
     py::array<double> empty = py::array_new<double, 'd'>();  SNK_KEEP(empty); SNK_GC();
 
-    fn<void()> set_far = py::in_frame(set_far_frame.make(set_far_closure_0{a}));  SNK_KEEP(set_far);
+    fn<void()> set_far = py::in_frame(set_far_frame.make(set_far_closure_0{a}));
 
     fn<void()> delete_far = py::in_frame(delete_far_frame.make(delete_far_closure_1{a}));
-            SNK_KEEP(delete_far);
 
-    fn<void()> stepped = py::in_frame(stepped_frame.make(stepped_closure_2{a}));  SNK_KEEP(stepped);
+    fn<void()> stepped = py::in_frame(stepped_frame.make(stepped_closure_2{a}));
 
     fn<void()> other_kind = py::in_frame(other_kind_frame.make(other_kind_closure_3{a}));
-            SNK_KEEP(other_kind);
 
     std_array::attempt("negative", py::in_frame(lambda_frame.make(lambda_closure_4{u})));
             SNK_CHECK(129);
@@ -656,10 +645,10 @@ void errors()
     py::print(u);  SNK_DROP(u); SNK_CHECK_GC(133);
     std_array::attempt("get", py::in_frame(lambda_frame_4.make(lambda_closure_8{a})));
             SNK_CHECK(134);
-    std_array::attempt("set", set_far);  SNK_DROP(set_far); SNK_CHECK(135);
-    std_array::attempt("del", delete_far);  SNK_DROP(delete_far); SNK_CHECK(136);
-    std_array::attempt("stepped", stepped);  SNK_DROP(stepped); SNK_CHECK(137);
-    std_array::attempt("other kind", other_kind);  SNK_DROP(other_kind); SNK_CHECK(138);
+    std_array::attempt("set", set_far);  SNK_CHECK(135);
+    std_array::attempt("del", delete_far);  SNK_CHECK(136);
+    std_array::attempt("stepped", stepped);  SNK_CHECK(137);
+    std_array::attempt("other kind", other_kind);  SNK_CHECK(138);
     std_array::attempt("extend by another", py::in_frame(lambda_frame_5.make(lambda_closure_9{a})));
             SNK_CHECK(139);
     std_array::attempt("add another", py::in_frame(lambda_frame_6.make(lambda_closure_10{a})));
@@ -682,8 +671,8 @@ void errors()
     SNK_TRY {
         // L152: print(arr("i", [2**31]))
         py::array<Int> tmp_1 = py::array_of_list<Int, 'i'>(list<Int>{std::int64_t{2147483648}});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(152);
+                SNK_CHECK(152); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(152);
     } SNK_EXCEPT(OverflowError) {
         py::print("make i");  SNK_GC();
     } SNK_END_TRY
@@ -699,7 +688,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 162, void);
 
-    std_array::items();  SNK_CHECK_GC(163);
+    std_array::items();  SNK_CHECK(163);
     std_array::slices();  SNK_CHECK(164);
     std_array::operators();  SNK_CHECK(165);
     std_array::errors();  SNK_CHECK(166);

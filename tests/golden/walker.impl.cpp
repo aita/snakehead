@@ -42,10 +42,10 @@ Int walk(Node* node, Int depth)
     if (depth > 3) {
         return depth;
     }
-            SNK_ROOTS(node, depth, (Int) visit_1);
+            SNK_ROOTS(node, depth);
     // L21: return node.visit(depth + 1)
     Int visit_1 = node->visit(depth + 1);
-            SNK_KEEP(visit_1); SNK_DROP(depth, node); SNK_CHECK_GC(21);
+            SNK_DROP(depth, node); SNK_CHECK(21); SNK_GC_WITH(visit_1);
     return visit_1;
 }
 
@@ -61,10 +61,10 @@ Int countdown(Int n)
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(n, (Int) countdown_1);
+            SNK_ROOTS(n);
     // L29: return countdown(n - 1)
     Int countdown_1 = walker::countdown(n - 1);
-            SNK_KEEP(countdown_1); SNK_DROP(n); SNK_CHECK_GC(29);
+            SNK_DROP(n); SNK_CHECK(29); SNK_GC_WITH(countdown_1);
     return countdown_1;
 }
 

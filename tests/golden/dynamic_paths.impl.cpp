@@ -45,8 +45,7 @@ std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1
             (Any) tmp_4, (std::variant<Int, str>) tmp_5, (Any) tmp_6, (Any) tmp_7,
             (std::variant<::snk::pathlib::PurePath*, str>) tmp_8, (::snk::pathlib::Path*) path_1,
             (Any) tmp_9, (Any) tmp_10, (std::variant<::snk::pathlib::PurePath*, str>) tmp_11,
-            (::snk::pathlib::Path*) path_2, (Any) tmp_12, (str) tmp_13, (str) basename_1,
-            (Any) tmp_14);
+            (::snk::pathlib::Path*) path_2, (Any) tmp_12, (str) tmp_13, (str) basename_1);
 
     // L7: return os.path.join(a, b), os.path.exists(a), pathlib.Path(a), pathlib.Path(a, b),
     //         os.path.basename(a), os.fspath(a)
@@ -104,8 +103,9 @@ std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_13});
             SNK_KEEP(basename_1);
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "fspath", {a});
-            SNK_KEEP(tmp_14); SNK_DROP(a_1, b, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(7);
+            SNK_DROP(a_1, b, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(7);
+            SNK_GC_WITH(tmp_14);
     str tmp_15 = py::dyn::to_str(tmp_14);  SNK_CHECK(7);
     str fspath_1 = ::snk::snakehead_files::fspath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_15});
@@ -116,8 +116,8 @@ std::tuple<str, bool, ::snk::pathlib::Path*, ::snk::pathlib::Path*, str, str> f1
 Any f3(Any a)
 {
     SNK_DEF("f3", 12, Any);
-    SNK_ROOTS(a, (Any) tmp_1, (str) tmp_2, (str) basename_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6,
-            (::snk::pathlib::Path*) path_1, (Any) tmp_7);
+    SNK_ROOTS(a, (Any) tmp_1, (str) tmp_2, (str) basename_1, (Any) tmp_3, (Any) tmp_6,
+            (::snk::pathlib::Path*) path_1);
 
     // L12: return os.path.basename(a), os.path.join(a, "q"), pathlib.Path("b") / a
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
@@ -127,8 +127,8 @@ Any f3(Any a)
             SNK_KEEP(basename_1);
     Any tmp_3 = py::box(basename_1);  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "fspath", {a});
-            SNK_KEEP(tmp_4); SNK_DROP(basename_1, tmp_1, tmp_2); SNK_CHECK_GC(12);
-    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(12);
+            SNK_DROP(basename_1, tmp_1, tmp_2); SNK_CHECK(12); SNK_GC_WITH(tmp_4);
+    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(12);
     std::variant<::snk::snakehead_files::PathLike*, str> a_1 =
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_5};
     str join_1 = ::snk::os::path::join(a_1,
@@ -138,9 +138,9 @@ Any f3(Any a)
     ::snk::pathlib::Path* path_1 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, "b"}});  SNK_KEEP(path_1); SNK_CHECK_GC(12);
+            std::in_place_index<2>, "b"}});  SNK_KEEP(path_1); SNK_CHECK(12);
     Any tmp_7 = py::dyn::truediv(py::box(path_1), a);
-            SNK_KEEP(tmp_7); SNK_DROP(path_1); SNK_CHECK_GC(12);
+            SNK_DROP(path_1); SNK_CHECK(12); SNK_GC_WITH(tmp_7);
     return py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_6, tmp_7});
 }
 
@@ -148,13 +148,11 @@ Any f3(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held5, (::snk::pathlib::Path*) path_1, (Any) held5_2,
-            (::snk::pathlib::Path*) path_2, (::snk::pathlib::Path*) path_3, (Any) held5_3,
-            (::snk::pathlib::Path*) path_4, (Any) held5_4, (Any) tmp_1,
-            (::snk::pathlib::Path*) path_5, (Any) tmp_2, (py::shadow::ErasedWide) held,
+    SNK_ROOTS((Any) held5, (Any) held5_2, (::snk::pathlib::Path*) path_2, (Any) held5_3,
+            (Any) held5_4, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
             (Any) _dyn_x_8_0_item_1, (Any) held14, (Any) held14_2);
 
-    ::snk::pathlib::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::pathlib::snk_h_init();  SNK_CHECK(3);
     dynamic_paths::x = py::stored_global<Any>(py::dyn::unbound());
     // L5: print(f(4, 2), f(pathlib.Path("a"), "x"), f(pathlib.Path("a"), pathlib.Path("q")), f("z",
     //         pathlib.Path("q")))
@@ -162,25 +160,25 @@ void snk_h_top()
     ::snk::pathlib::Path* path_1 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, "a"}});  SNK_KEEP(path_1); SNK_CHECK_GC(5);
+            std::in_place_index<2>, "a"}});  SNK_CHECK(5);
     Any held5_2 = dynamic_paths::f<::snk::pathlib::Path*, str>(path_1, "x");
-            SNK_KEEP(held5_2); SNK_DROP(path_1); SNK_CHECK(5);
+            SNK_KEEP(held5_2); SNK_CHECK(5);
     ::snk::pathlib::Path* path_2 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, "a"}});  SNK_KEEP(path_2); SNK_CHECK_GC(5);
+            std::in_place_index<2>, "a"}});  SNK_KEEP(path_2); SNK_CHECK(5);
     ::snk::pathlib::Path* path_3 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, "q"}});  SNK_KEEP(path_3); SNK_CHECK_GC(5);
+            std::in_place_index<2>, "q"}});  SNK_CHECK(5);
     Any held5_3 = dynamic_paths::f<::snk::pathlib::Path*, ::snk::pathlib::Path*>(path_2, path_3);
-            SNK_KEEP(held5_3); SNK_DROP(path_2, path_3); SNK_CHECK(5);
+            SNK_KEEP(held5_3); SNK_DROP(path_2); SNK_CHECK(5);
     ::snk::pathlib::Path* path_4 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, "q"}});  SNK_KEEP(path_4); SNK_CHECK_GC(5);
+            std::in_place_index<2>, "q"}});  SNK_CHECK(5);
     Any held5_4 = dynamic_paths::f<str, ::snk::pathlib::Path*>("z", path_4);
-            SNK_KEEP(held5_4); SNK_DROP(path_4); SNK_CHECK(5);
+            SNK_KEEP(held5_4); SNK_CHECK(5);
     py::print_in_turn(held5, held5_2, held5_3, held5_4);
             SNK_DROP(held5_2, held5_3, held5, held5_4); SNK_CHECK_GC(5);
     ::snk::os::snk_h_init();  SNK_CHECK(6);
@@ -189,8 +187,8 @@ void snk_h_top()
     ::snk::pathlib::Path* path_5 = py::init_rooted(py::make<::snk::pathlib::Path>(),
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-            std::in_place_index<2>, "/tmp"}});  SNK_KEEP(path_5); SNK_CHECK_GC(8);
-    Any tmp_2 = py::box(path_5);  SNK_KEEP(tmp_2); SNK_DROP(path_5); SNK_GC();
+            std::in_place_index<2>, "/tmp"}});  SNK_CHECK(8);
+    Any tmp_2 = py::box(path_5);  SNK_KEEP(tmp_2); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
         for (Any _dyn_x_8_0_item_1 : held) {  SNK_KEEP(_dyn_x_8_0_item_1); SNK_GC();

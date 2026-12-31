@@ -60,8 +60,7 @@ SNK_SMALL void Probe::init_(str name)
 // L43: def shifted(self, by: Vec) -> Vec:
 SNK_SMALL vectors::Vec* Probe::shifted(vectors::Vec* by)
 {
-    SNK_DEF("shifted", 43, vectors::Vec*);
-    SNK_ROOTS(this, by, (vectors::Vec*) _mul_1, (vectors::Vec*) _add_1);
+    SNK_DEF("shifted", 43, vectors::Vec*);  SNK_ROOTS(this, by, (vectors::Vec*) _mul_1);
 
     // L44: return self + by * 2.0
     vectors::Vec* _mul_1 = py::host_call_allocating(
@@ -69,7 +68,7 @@ SNK_SMALL vectors::Vec* Probe::shifted(vectors::Vec* by)
             SNK_KEEP(_mul_1); SNK_CHECK_GC(44);
     vectors::Vec* _add_1 = py::host_call_allocating(
             [](vectors::Vec* o, auto... a) { return o->add(a...); }, this, _mul_1);
-            SNK_KEEP(_add_1); SNK_DROP(_mul_1, by); SNK_CHECK_GC(44);
+            SNK_DROP(_mul_1, by); SNK_CHECK(44); SNK_GC_WITH(_add_1);
     return _add_1;
 }
 
@@ -89,15 +88,14 @@ SNK_SMALL void Lap::init_(Int laps)
 // L56: def twice(self) -> Vec:
 SNK_SMALL vectors::Vec* Loop::twice()
 {
-    SNK_DEF("twice", 56, vectors::Vec*);
-    SNK_ROOTS(this, (vectors::Vec*) end_1, (vectors::Vec*) _mul_1);
+    SNK_DEF("twice", 56, vectors::Vec*);  SNK_ROOTS(this, (vectors::Vec*) end_1);
 
     // L57: return self.end() * 2.0
     vectors::Vec* end_1 = py::host_call([](const auto& o, auto... a) { return o->end(a...); },
             this);  SNK_KEEP(end_1); SNK_CHECK_GC(57);
     vectors::Vec* _mul_1 = py::host_call_allocating(
             [](vectors::Vec* o, auto... a) { return o->mul(a...); }, end_1, 2.0);
-            SNK_KEEP(_mul_1); SNK_DROP(end_1); SNK_CHECK_GC(57);
+            SNK_DROP(end_1); SNK_CHECK(57); SNK_GC_WITH(_mul_1);
     return _mul_1;
 }
 
@@ -162,19 +160,17 @@ double garbage(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(len_of_comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, len_of_comp, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(len_of_comp, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
             str item_of_comp = py::to_str(i_big_1);  SNK_CHECK(15);
             len_of_comp += 1;  SNK_KEEP(len_of_comp);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(len_of_comp);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(15);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -193,7 +189,7 @@ SNK_SMALL vectors::Vec* made(double x)
 {
     SNK_DEF("made", 18, vectors::Vec*);
 
-    motion::garbage(10);  SNK_CHECK_GC(19);
+    motion::garbage(10);  SNK_CHECK(19);
     return py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), x, x + 1.0);
 }
@@ -229,7 +225,7 @@ void tracks()
         }
     }
     list<Lap*> laps = comp;  SNK_KEEP(laps);
-    motion::garbage(5);  SNK_CHECK_GC(62);
+    motion::garbage(5);  SNK_CHECK(62);
     // L63: print([text(t.end()) for t in laps], laps[-1].laps, text(Track().end()),
     //         text(Loop(3.0).twice()))
     list<str> comp_2;  SNK_KEEP(comp_2);
@@ -264,7 +260,7 @@ void heading()
             (vectors::Vec*) made_1, (vectors::Vec*) _add_1, (vectors::Vec*) goal_2,
             (Optional<double>) cap_2, (py::shadow::ErasedWide) held, (vectors::Vec*) pos_1,
             (vectors::Vec*) step, (vectors::Vec*) aug_item84_8, (vectors::Vec*) pos_2, (str) text_1,
-            (Optional<double>) cap_3, (vectors::Vec*) goal_3, (Optional<double>) cap_4);
+            (Optional<double>) cap_3, (vectors::Vec*) goal_3);
 
     vectors::Body* body = py::host_call_allocating(
             [](auto... a) { return py::make<vectors::Body>(a...); },
@@ -355,9 +351,9 @@ void heading()
     bool snk_u_1 = goal_3 == none;
     Optional<double> cap_4 = py::host_unoptional<Optional<double>>(
             py::host_call([](const auto& o, auto... a) { return o->cap(a...); }, body));
-            SNK_KEEP(cap_4); SNK_DROP(_add_1, body, cap_1, goal_1, goal_3, made_1);
-            SNK_CHECK_GC(87);
-    bool snk_u_2 = cap_4 == none;  SNK_DROP(cap_4);
+            SNK_DROP(_add_1, body, cap_1, goal_1, goal_3, made_1); SNK_CHECK(87);
+            SNK_GC_WITH(cap_4);
+    bool snk_u_2 = cap_4 == none;
     py::print(snk_u_1, snk_u_2);  SNK_GC();
 }
 
@@ -365,17 +361,17 @@ void heading()
 void mixed()
 {
     SNK_DEF("mixed", 107, void);
-    SNK_ROOTS((py::stack<Matrix>) matrix_obj, (py::stack<Matrix>) matrix_obj_1, (Matrix*) m,
-            (vectors::Vec*) v, (vectors::Vec*) _rmul_1, (str) text_1, (Matrix*) _mul_1,
-            (vectors::Vec*) _rmul_2, (str) text_2, (vectors::Vec*) _rtruediv_1, (str) text_3,
-            (vectors::Vec*) _neg_1, (vectors::Vec*) _rmul_3, (vectors::Vec*) self_1,
-            (vectors::Vec*) _mul_2, (vectors::Vec*) _add_1, (str) text_4, (vectors::Vec*) _rmul_4,
-            (vectors::Vec*) _rmul_5, (str) text_5, (vectors::Vec*) made_1, (vectors::Vec*) _rmul_6,
-            (str) text_6, (vectors::Vec*) _rmul_7, (vectors::Vec*) _rsub_1, (Matrix*) _mul_3);
+    SNK_ROOTS((py::stack<Matrix>) matrix_obj, (py::stack<Matrix>) matrix_obj_1, (vectors::Vec*) v,
+            (vectors::Vec*) _rmul_1, (str) text_1, (Matrix*) _mul_1, (vectors::Vec*) _rmul_2,
+            (str) text_2, (vectors::Vec*) _rtruediv_1, (str) text_3, (vectors::Vec*) _neg_1,
+            (vectors::Vec*) _rmul_3, (vectors::Vec*) self_1, (vectors::Vec*) _mul_2,
+            (vectors::Vec*) _add_1, (str) text_4, (vectors::Vec*) _rmul_4, (vectors::Vec*) _rmul_5,
+            (str) text_5, (vectors::Vec*) made_1, (vectors::Vec*) _rmul_6, (str) text_6,
+            (vectors::Vec*) _rmul_7, (Matrix*) _mul_3);
 
     py::stack<Matrix> matrix_obj;  SNK_KEEP(matrix_obj);
     py::stack<Matrix> matrix_obj_1;  SNK_KEEP(matrix_obj_1);
-    Matrix* m = py::init(matrix_obj.make(), 2.0, 4.0);  SNK_KEEP(m); SNK_GC();
+    Matrix* m = py::init(matrix_obj.make(), 2.0, 4.0);  SNK_GC();
     vectors::Vec* v = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 1.0, 2.0);
             SNK_KEEP(v); SNK_GC();
@@ -415,22 +411,21 @@ void mixed()
     vectors::Vec* _rmul_7 = m->snk_u_ZuZurmul_Zu(v);  SNK_KEEP(_rmul_7); SNK_CHECK(111);
     vectors::Vec* _rsub_1 = py::host_call_allocating(
             [](vectors::Vec* o, auto... a) { return o->rsub(a...); }, _rmul_7, 10.0);
-            SNK_KEEP(_rsub_1);
             SNK_DROP(_add_1, _mul_1, _mul_2, _neg_1, _rmul_1, _rmul_2, _rmul_3, _rmul_4);
             SNK_DROP(_rmul_5, _rmul_6, _rmul_7, _rtruediv_1, made_1, self_1, text_1, text_2);
-            SNK_DROP(text_3, text_4, text_5); SNK_CHECK_GC(111);
-    str text_7 = motion::text(_rsub_1);  SNK_DROP(_rsub_1); SNK_CHECK(111);
+            SNK_DROP(text_3, text_4, text_5); SNK_CHECK(111); SNK_GC_WITH(_rsub_1);
+    str text_7 = motion::text(_rsub_1);  SNK_CHECK(111);
     py::print(text_6, text_7);  SNK_DROP(text_6); SNK_CHECK_GC(111);
     v = m->snk_u_ZuZurmul_Zu(v);  SNK_KEEP(v); SNK_CHECK(112);
     // L113: v /= m * 2.0
     Matrix* _mul_3 = m->operator*(2.0);  SNK_KEEP(_mul_3); SNK_CHECK(113);
-    v = _mul_3->snk_u_ZuZurtruediv_Zu(v);  SNK_KEEP(v); SNK_DROP(_mul_3); SNK_CHECK(113);
+    v = _mul_3->snk_u_ZuZurtruediv_Zu(v);  SNK_DROP(_mul_3); SNK_CHECK(113);
     // L114: print(text(v))
     str text_8 = motion::text(v);  SNK_DROP(v); SNK_CHECK(114);
     py::print(text_8);  SNK_CHECK_GC(114);
     // L115: print(text(Probe("q") * m))
     Probe* probe_1 = py::init(py::make<Probe>(), "q");  SNK_CHECK(115);
-    vectors::Vec* _rmul_8 = m->snk_u_ZuZurmul_Zu(probe_1);  SNK_DROP(m); SNK_CHECK(115);
+    vectors::Vec* _rmul_8 = m->snk_u_ZuZurmul_Zu(probe_1);  SNK_CHECK(115);
     str text_9 = motion::text(_rmul_8);  SNK_CHECK(115);
     py::print(text_9);  SNK_CHECK_GC(115);
 }
@@ -447,16 +442,16 @@ void arithmetic()
             (vectors::Vec*) vec_3, (vectors::Vec*) vec_4, (py::shadow::ErasedWide) held_3,
             (vectors::Vec*) _mul_3, (vectors::Vec*) _add_2, (vectors::Vec*) _mul_4,
             (vectors::Vec*) _add_3, (vectors::Vec*) made_1, (vectors::Vec*) _mul_5,
-            (vectors::Vec*) _add_4, (vectors::Vec*) _mul_6, (vectors::Vec*) _add_5,
-            (vectors::Vec*) made_2, (vectors::Vec*) self_1, (vectors::Vec*) _mul_7,
-            (vectors::Vec*) _add_6, (vectors::Vec*) made_3, (vectors::Vec*) self_2,
-            (vectors::Vec*) made_4, (vectors::Vec*) self_3, (vectors::Vec*) _mul_8,
-            (vectors::Vec*) _add_7, (vectors::Vec*) self_4, (vectors::Vec*) made_5,
-            (vectors::Vec*) _neg_2, (vectors::Vec*) _sub_2, (str) text_9, (list<str>) comp,
-            (vectors::Vec*) _mul_9, (vectors::Vec*) _add_8, (vectors::Vec*) _mul_10,
-            (vectors::Vec*) made_6, (vectors::Vec*) self_5, (vectors::Vec*) _mul_11,
-            (py::shadow::ErasedWide) held_4, (vectors::Vec*) _rmul_2, (vectors::Vec*) total,
-            (vectors::Vec*) made_7, (vectors::Vec*) _mul_12, (vectors::Vec*) _mul_13);
+            (vectors::Vec*) _mul_6, (vectors::Vec*) _add_5, (vectors::Vec*) made_2,
+            (vectors::Vec*) self_1, (vectors::Vec*) _mul_7, (vectors::Vec*) _add_6,
+            (vectors::Vec*) made_3, (vectors::Vec*) self_2, (vectors::Vec*) made_4,
+            (vectors::Vec*) self_3, (vectors::Vec*) _mul_8, (vectors::Vec*) _add_7,
+            (vectors::Vec*) self_4, (vectors::Vec*) made_5, (vectors::Vec*) _neg_2,
+            (vectors::Vec*) _sub_2, (str) text_9, (list<str>) comp, (vectors::Vec*) _mul_9,
+            (vectors::Vec*) _add_8, (vectors::Vec*) _mul_10, (vectors::Vec*) made_6,
+            (vectors::Vec*) self_5, (vectors::Vec*) _mul_11, (py::shadow::ErasedWide) held_4,
+            (vectors::Vec*) _rmul_2, (vectors::Vec*) total, (vectors::Vec*) made_7,
+            (vectors::Vec*) _mul_12, (vectors::Vec*) _mul_13);
 
     // L119: pos, stick = Vec(1.0, 2.0), Vec(0.5, -1.0)
     vectors::Vec* vec_1 = py::host_call_allocating(
@@ -539,8 +534,8 @@ void arithmetic()
                     SNK_KEEP(_mul_5); SNK_CHECK_GC(126);
             vectors::Vec* _add_4 = py::host_call_allocating(
                     [](vectors::Vec* o, auto... a) { return o->add(a...); }, a, _mul_5);
-                    SNK_KEEP(_add_4); SNK_DROP(_mul_5); SNK_CHECK_GC(126);
-            str text_8 = motion::text(_add_4);  SNK_DROP(_add_4); SNK_CHECK(126);
+                    SNK_DROP(_mul_5); SNK_CHECK(126); SNK_GC_WITH(_add_4);
+            str text_8 = motion::text(_add_4);  SNK_CHECK(126);
             py::print("longer", text_8);  SNK_CHECK_GC(126);
         }
                 SNK_DROP(_add_3, _mul_4, made_1);
@@ -704,7 +699,7 @@ void in_place()
 {
     SNK_DEF("in_place", 138, void);
     SNK_ROOTS((py::stack<Ship>) ship_obj, (vectors::Vec*) v, (vectors::Vec*) same, (str) text_1,
-            (str) text_2, (Ship*) ship, (vectors::Vec*) aug_item148_4, (str) text_3, (str) text_4,
+            (str) text_2, (vectors::Vec*) aug_item148_4, (str) text_3, (str) text_4,
             (vectors::Body*) body, (vectors::Vec*) aug_item152_8, (vectors::Vec*) _mul_1,
             (vectors::Vec*) pos_1, (str) text_5, (Int) sets_1, (vectors::Vec*) vec_1,
             (vectors::Vec*) vec_2, (list<vectors::Vec*>) path, (vectors::Vec*) aug_item156_4,
@@ -729,7 +724,7 @@ void in_place()
     str text_1 = motion::text(v);  SNK_KEEP(text_1); SNK_CHECK(144);
     str text_2 = motion::text(same);  SNK_KEEP(text_2); SNK_CHECK(144);
     py::print(text_1, text_2);  SNK_CHECK_GC(144);
-    Ship* ship = py::init_rooted(ship_obj.make());  SNK_KEEP(ship); SNK_CHECK_GC(145);
+    Ship* ship = py::init_rooted(ship_obj.make());  SNK_CHECK_GC(145);
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(146);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -792,8 +787,8 @@ void in_place()
     aug_item157_4 = py::host_call_allocating(
             [](vectors::Vec* o, auto... a) { return o->mul(a...); }, aug_item157_4, 4.0);
             SNK_KEEP(aug_item157_4);
-            SNK_DROP(body, pos_1, same, ship, aug_item148_4, aug_item156_4, text_1, text_2);
-            SNK_DROP(text_3, text_4, text_5, v, vec_1, vec_2); SNK_CHECK_GC(157);
+            SNK_DROP(body, pos_1, same, aug_item148_4, aug_item156_4, text_1, text_2, text_3);
+            SNK_DROP(text_4, text_5, v, vec_1, vec_2); SNK_CHECK_GC(157);
     path.set(-2, aug_item157_4);  SNK_DROP(aug_item157_4);
     // L158: print([text(p) for p in path])
     list<str> comp;  SNK_KEEP(comp);
@@ -980,29 +975,28 @@ void numbers()
 void unpacking()
 {
     SNK_DEF("unpacking", 186, void);
-    SNK_ROOTS_GROUPS(((vectors::Vec*) container187_11, (Int) index187_11, (str) value_1,
-            (vectors::Body*) body, (vectors::Vec*) pos_1, (vectors::Vec*) container190_13,
-            (Int) index190_13, (str) value_2, (vectors::Vec*) container192_11, (Int) index192_11,
-            (str) value_3, (vectors::Vec*) vec_1, (vectors::Vec*) vec_2,
-            (py::shadow::ErasedWide) held, (vectors::Vec*) item194_8,
-            (vectors::Vec*) container194_8, (Int) index194_8, (str) value_4, (list<double>) comp,
+    SNK_ROOTS((vectors::Vec*) container187_11, (Int) index187_11, (vectors::Body*) body,
+            (vectors::Vec*) pos_1, (vectors::Vec*) container190_13, (Int) index190_13,
+            (vectors::Vec*) container192_11, (Int) index192_11, (vectors::Vec*) vec_1,
+            (vectors::Vec*) vec_2, (py::shadow::ErasedWide) held, (vectors::Vec*) item194_8,
+            (vectors::Vec*) container194_8, (Int) index194_8, (list<double>) comp,
             (vectors::Vec*) vec_3, (vectors::Vec*) vec_4, (py::shadow::ErasedWide) held_2,
             (vectors::Vec*) item196_18, (vectors::Vec*) container196_18, (Int) index196_18,
-            (str) value_5, (vectors::Row*) row, (vectors::Row*) container198_14, (Int) index198_14,
-            (str) value_6, (vectors::Cell*) unpacked198, (vectors::Cell*) unpacked198_2,
+            (vectors::Row*) row, (vectors::Row*) container198_14, (Int) index198_14,
+            (vectors::Cell*) unpacked198, (vectors::Cell*) unpacked198_2,
             (vectors::Cell*) unpacked198_3, (vectors::Cell*) a, (vectors::Cell*) b,
             (vectors::Cell*) c, (vectors::Row*) unpacked200_4, (list<vectors::Cell*>) comp_2,
             (vectors::Row*) container200_19, (Int) index200_19_from_1, (Int) index200_19_to_1,
             (py::RangeLoop<true>) index200_19_range_1, (Int) index200_19_big_1,
             (list<vectors::Cell*>) items200_4, (vectors::Cell*) first, (list<vectors::Cell*>) rest,
             (Int) snk_u, (Int) snk_u_1, (py::shadow::ErasedWide) held_3, (Int) n,
-            (vectors::Row*) container205_22, (Int) index205_22, (str) value_7,
-            (vectors::Cell*) unpacked205, (vectors::Cell*) unpacked205_2, (Int) snk_u_2,
-            (list<double>) comp_3, (vectors::Vec*) container208_22, (Int) index208_22_from_1,
-            (Int) index208_22_to_1, (py::RangeLoop<true>) index208_22_range_1,
-            (Int) index208_22_big_1, (Int) tmp_1, (vectors::Vec*) taken208_50),
-            ((vectors::Vec*) container208_50, (Int) index208_50_from_1, (Int) index208_50_to_1,
-            (py::RangeLoop<true>) index208_50_range_1, (Int) index208_50_big_1));
+            (vectors::Row*) container205_22, (Int) index205_22, (vectors::Cell*) unpacked205,
+            (vectors::Cell*) unpacked205_2, (Int) snk_u_2, (list<double>) comp_3,
+            (vectors::Vec*) container208_22, (Int) index208_22_from_1, (Int) index208_22_to_1,
+            (py::RangeLoop<true>) index208_22_range_1, (Int) index208_22_big_1, (Int) tmp_1,
+            (vectors::Vec*) taken208_50, (vectors::Vec*) container208_50, (Int) index208_50_from_1,
+            (Int) index208_50_to_1, (py::RangeLoop<true>) index208_50_range_1,
+            (Int) index208_50_big_1);
 
     vectors::Vec* container187_11 = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 1.5, 2.5);
@@ -1012,7 +1006,7 @@ void unpacking()
     if (index187_11 < 2) {
         // L187: x, y = Vec(1.5, 2.5)
         str value_1 = py::format("not enough values to unpack (expected 2, got ", index187_11, ")");
-                SNK_KEEP(value_1); SNK_CHECK_GC(187);
+                SNK_CHECK(187); SNK_GC_WITH(value_1);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 187);
     }
     if (index187_11 > 2) {
@@ -1043,7 +1037,7 @@ void unpacking()
     if (index190_13 < 2) {
         // L190: bx, by = body.pos * 2.0
         str value_2 = py::format("not enough values to unpack (expected 2, got ", index190_13, ")");
-                SNK_KEEP(value_2); SNK_CHECK_GC(190);
+                SNK_CHECK(190); SNK_GC_WITH(value_2);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 190);
     }
     if (index190_13 > 2) {
@@ -1066,7 +1060,7 @@ void unpacking()
     if (index192_11 < 2) {
         // L192: x, y = Vec(y, x)
         str value_3 = py::format("not enough values to unpack (expected 2, got ", index192_11, ")");
-                SNK_KEEP(value_3); SNK_CHECK_GC(192);
+                SNK_CHECK(192); SNK_GC_WITH(value_3);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 192);
     }
     if (index192_11 > 2) {
@@ -1098,7 +1092,7 @@ void unpacking()
             if (index194_8 < 2) {
                 // L194: for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
                 str value_4 = py::format("not enough values to unpack (expected 2, got ",
-                        index194_8, ")");  SNK_KEEP(value_4); SNK_CHECK(194);
+                        index194_8, ")");  SNK_CHECK(194);
                 SNK_RAISE(py::exception_with<ValueError>(py::box(value_4)), 194);
             }
             if (index194_8 > 2) {
@@ -1133,7 +1127,7 @@ void unpacking()
                     container196_18);  SNK_KEEP(index196_18); SNK_CHECK(196);
             if (index196_18 < 2) {
                 str value_5 = py::format("not enough values to unpack (expected 2, got ",
-                        index196_18, ")");  SNK_KEEP(value_5); SNK_CHECK(196);
+                        index196_18, ")");  SNK_CHECK(196);
                 SNK_RAISE(py::exception_with<ValueError>(py::box(value_5)), 196);
             }
             if (index196_18 > 2) {
@@ -1159,7 +1153,7 @@ void unpacking()
     if (index198_14 < 3) {
         // L198: a, b, c = row
         str value_6 = py::format("not enough values to unpack (expected 3, got ", index198_14, ")");
-                SNK_KEEP(value_6); SNK_CHECK_GC(198);
+                SNK_CHECK(198); SNK_GC_WITH(value_6);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_6)), 198);
     }
     if (index198_14 > 3) {
@@ -1184,9 +1178,8 @@ void unpacking()
     list<vectors::Cell*> comp_2;  SNK_KEEP(comp_2);
     vectors::Row* container200_19 = unpacked200_4;  SNK_KEEP(container200_19);
     // L200: row
-    Int index200_19_from_1 = Int(0);  SNK_KEEP(index200_19_from_1);
+    Int index200_19_from_1 = Int(0);
     Int index200_19_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
-            SNK_KEEP(index200_19_to_1);
     std::int64_t index200_19_a_1 = 0;
     std::int64_t index200_19_b_1 = 0;
     bool index200_19_cut_1 = false;
@@ -1256,7 +1249,7 @@ void unpacking()
                 if (index205_22 < 3) {
                     // L205: a, b, c = row
                     str value_7 = py::format("not enough values to unpack (expected 3, got ",
-                            index205_22, ")");  SNK_KEEP(value_7); SNK_CHECK(205);
+                            index205_22, ")");  SNK_CHECK(205);
                     SNK_RAISE(py::exception_with<ValueError>(py::box(value_7)), 205);
                 }
                 if (index205_22 > 3) {
@@ -1290,9 +1283,8 @@ void unpacking()
     vectors::Vec* container208_22 = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 5.0, 6.0);
             SNK_KEEP(container208_22); SNK_GC();
-    Int index208_22_from_1 = Int(0);  SNK_KEEP(index208_22_from_1);
+    Int index208_22_from_1 = Int(0);
     Int index208_22_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
-            SNK_KEEP(index208_22_to_1);
     std::int64_t index208_22_a_1 = 0;
     std::int64_t index208_22_b_1 = 0;
     bool index208_22_cut_1 = false;
@@ -1341,9 +1333,8 @@ void unpacking()
             SNK_KEEP(taken208_50); SNK_GC();
     bool comp_4 = false;
     vectors::Vec* container208_50 = taken208_50;  SNK_KEEP(container208_50);
-    Int index208_50_from_1 = Int(0);  SNK_KEEP(index208_50_from_1);
+    Int index208_50_from_1 = Int(0);
     Int index208_50_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
-            SNK_KEEP(index208_50_to_1);
     std::int64_t index208_50_a_1 = 0;
     std::int64_t index208_50_b_1 = 0;
     bool index208_50_cut_1 = false;
@@ -1401,7 +1392,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 211, void);
 
-    motion::arithmetic();  SNK_CHECK_GC(212);
+    motion::arithmetic();  SNK_CHECK(212);
     motion::in_place();  SNK_CHECK(213);
     motion::equality();  SNK_CHECK(214);
     motion::numbers();  SNK_CHECK(215);

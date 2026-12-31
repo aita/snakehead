@@ -29,68 +29,68 @@ f 70 75 26 __init__
 83 31 return self.side * self.side
 f 79 85 30 area
 88 33 def describe(self, prefix):
-94 34 return super().describe(prefix) + " of " + str(self.side)
-f 89 101 33 describe
-104 38 def __init__(self, r):
-108 39 Shape.__init__(self, "circle")
-109 40 self.r = r
-f 105 110 38 __init__
-113 42 def area(self):
-123 43 return 3 * self.r * self.r
-127 45 def describe(self, prefix):
-132 46 return prefix + "round"
-f 128 135 45 describe
-138 50 def __init__(self):
-142 51 Circle.__init__(self, 0)
-f 139 143 50 __init__
-146 55 def area(self):
-148 56 return -1
-152 58 def describe(self, prefix):
-157 59 return prefix + "other"
-f 153 160 58 describe
-163 62 def total(items):
-168 63 n = 0
-170 64 for it in items:
-172 65 n += it.area()
-177 66 return n
-f 164 178 62 total
-181 69 def names(items):
-186 70 return [it.describe("a ") for it in items]
-f 182 197 69 names
-200 73 def main():
-206 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
-219 75 print(total(items), names(items))
-224 76 print([s.twice() for s in items[:4]])
-235 77 mixed = [Square(1), 5]
-238 78 try:
-240 79 print(total(mixed))
-l 239 242
-243 81 print("AttributeError:", e)
-l 243 244
-f 201 245 73 main
-248 9 class Shape(ABC):
-259 84 main()
-f 249 260 1 <module>
-264 9 class Shape(ABC):
-g 351
-352 9 class Shape(ABC):
-g 357
-358 9 class Shape(ABC):
-g 377
-378 9 class Shape(ABC):
+93 34 return super().describe(prefix) + " of " + str(self.side)
+f 89 100 33 describe
+103 38 def __init__(self, r):
+107 39 Shape.__init__(self, "circle")
+108 40 self.r = r
+f 104 109 38 __init__
+112 42 def area(self):
+122 43 return 3 * self.r * self.r
+126 45 def describe(self, prefix):
+131 46 return prefix + "round"
+f 127 134 45 describe
+137 50 def __init__(self):
+141 51 Circle.__init__(self, 0)
+f 138 142 50 __init__
+145 55 def area(self):
+147 56 return -1
+151 58 def describe(self, prefix):
+156 59 return prefix + "other"
+f 152 159 58 describe
+162 62 def total(items):
+167 63 n = 0
+169 64 for it in items:
+171 65 n += it.area()
+176 66 return n
+f 163 177 62 total
+180 69 def names(items):
+185 70 return [it.describe("a ") for it in items]
+f 181 196 69 names
+199 73 def main():
+205 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
+217 75 print(total(items), names(items))
+222 76 print([s.twice() for s in items[:4]])
+233 77 mixed = [Square(1), 5]
+235 78 try:
+237 79 print(total(mixed))
+l 236 239
+240 81 print("AttributeError:", e)
+l 240 241
+f 200 242 73 main
+245 9 class Shape(ABC):
+256 84 main()
+f 246 257 1 <module>
+261 9 class Shape(ABC):
+g 348
+349 9 class Shape(ABC):
+g 354
+355 9 class Shape(ABC):
+g 374
+375 9 class Shape(ABC):
+g 378
+379 9 class Shape(ABC):
 g 381
 382 9 class Shape(ABC):
-g 384
-385 9 class Shape(ABC):
-g 405
-406 9 class Shape(ABC):
+g 402
+403 9 class Shape(ABC):
+g 406
+407 9 class Shape(ABC):
 g 409
 410 9 class Shape(ABC):
-g 412
-413 9 class Shape(ABC):
-g 426
-427 9 class Shape(ABC):
+g 423
+424 9 class Shape(ABC):
+g 436
+437 9 class Shape(ABC):
 g 439
 440 9 class Shape(ABC):
-g 442
-443 9 class Shape(ABC):

@@ -91,7 +91,7 @@ template <class T> T GeneratorContextManager_<T>::enter_()
     SNK_TRY {
         // L51: return next(self.gen)
         T tmp_1 = py::next_or_stop(py::load(this->gen));  SNK_CHECK(51);
-        result = tmp_1;  SNK_KEEP(result);
+        result = tmp_1;
     } SNK_EXCEPT(StopIteration) {
         // L53: raise RuntimeError("generator didn't yield") from None
         SNK_RAISE(
@@ -110,12 +110,13 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const py::Descriptor*
 
     py::Unrooted unrooted_;
     bool result = false;
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this);
-    if (value == none) {
+    bool returning = false;
+    if (value == none) {  SNK_ROOTS_IN(py::ctx(), this);
         // L58: return self._finish()
         bool _finish_1 = _finish();  SNK_CHECK(58);
         return _finish_1;
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     SNK_TRY {
         py::throw_into(py::load(this->gen), value);  SNK_CHECK(60);
     } SNK_EXCEPT(StopIteration, exc) {

@@ -102,10 +102,11 @@ double mixed(Int n)
 // L30: def floors() -> None:
 void floors()
 {
-    SNK_DEF("floors", 30, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a);
+    SNK_DEF("floors", 30, void);
 
     {
-        auto&& held = list<Int>{-7, -1, 0, 1, 7};  SNK_KEEP(held);
+        auto&& held = list<Int>{-7, -1, 0, 1, 7};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a); SNK_KEEP(held);
         for (Int a : held) {  SNK_KEEP(a); SNK_GC_POLL(31);
             py::print(py::floordiv(a, Int(2)), a % 3, py::own::floordiv<1>(-a, Int(3)), a % -4);
                     SNK_CHECK(32);
@@ -208,7 +209,7 @@ void main()
     SNK_DEF("main", 57, void);  SNK_ROOTS((Int) triangle_1, (Int) last_index_1);
 
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-    Int triangle_1 = ints::triangle(LIMIT);  SNK_KEEP(triangle_1); SNK_CHECK_GC(58);
+    Int triangle_1 = ints::triangle(LIMIT);  SNK_KEEP(triangle_1); SNK_CHECK(58);
     double mixed_1 = ints::mixed(5);  SNK_CHECK(58);
     Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});  SNK_CHECK(58);
     py::print(triangle_1, mixed_1, weighted_1);  SNK_CHECK_GC(58);

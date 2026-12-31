@@ -59,7 +59,7 @@ SNK_SMALL bool Reader::is_int(Any x)
 // L65: def shown(self) -> str:
 str Reader::shown()
 {
-    SNK_DEF("shown", 65, str);  SNK_ROOTS(this, (str) tmp_1);
+    SNK_DEF("shown", 65, str);  SNK_ROOTS(this);
 
     // L66: if self.is_text(self.v):
     //          return self.v.upper()
@@ -82,7 +82,7 @@ str Reader::shown()
     }
     // L68: return str(self.v + 1)
     SNK_REQUIRE(py::holds_member<0>(this->v, "field 'v' of 'Reader'", "int", "int|str"), 68);
-    str tmp_1 = py::to_str(*std::get_if<0>(&this->v) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
+    str tmp_1 = py::to_str(*std::get_if<0>(&this->v) + 1);  SNK_CHECK(68); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -155,17 +155,18 @@ SNK_SMALL bool is_color(std::variant<Color, str> x)
 // L71: def union(x: int | str | None) -> str:
 SNK_SMALL str union_(std::variant<Int, str, std::monostate> x)
 {
-    SNK_DEF("union", 71, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("union", 71, str);
 
-    if (x.index() == 1) {
+    if (x.index() == 1) {  SNK_ROOTS(x);
         return (*std::get_if<1>(&x)).upper();
     }
     if (x == none) {
         return "nothing";
     }
+            SNK_ROOTS(x);
     // L76: return str(x + 1)
     str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(76);
+            SNK_DROP(x); SNK_CHECK(76); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -209,18 +210,19 @@ str animal(Animal* a)
     // L90: if not is_dog(a):
     //          return "no dog"
     bool part_said = type_is::is_dog(a);  SNK_CHECK(90);
-    bool part_is = py::is<Dog>(a);  SNK_ROOTS(a);
-    if (part_said && !part_is) {
+    bool part_is = py::is<Dog>(a);
+    if (part_said && !part_is) {  SNK_ROOTS(a);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("is_dog() gave True for a value that is not of its TypeIs[Dog]"))), 90);
     }
-    if (part_is && !part_said) {
+    if (part_is && !part_said) {  SNK_ROOTS(a);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("is_dog() gave False for a value of its TypeIs[Dog]"))), 90);
     }
     if (!part_is) {
         return "no dog";
     }
+            SNK_ROOTS(a);
     return static_cast<Dog*>(a)->bark();
 }
 
@@ -268,11 +270,11 @@ SNK_SMALL bool big(std::variant<V, W*> x)
 // L121: def of_values(x: V | W) -> str:
 SNK_SMALL str of_values(std::variant<V, W*> x)
 {
-    SNK_DEF("of_values", 121, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("of_values", 121, str);
 
-    if (x.index() == 0) {
+    if (x.index() == 0) {  SNK_ROOTS(x);
         // L123: return str(x.n)
-        str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(123);
+        str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);  SNK_CHECK(123); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
     return (*std::get_if<1>(&x))->s;
@@ -285,21 +287,22 @@ str of_big(std::variant<V, W*> x)
 
     // L128: return str(x.n) if big(x) else "w"
     bool part_said = type_is::big(x);
-    bool part_is = x.index() == 0;  SNK_ROOTS(x, (str) value_1, (str) tmp_1);
-    if (part_said && !part_is) {
+    bool part_is = x.index() == 0;
+    if (part_said && !part_is) {  SNK_ROOTS(x);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("big() gave True for a value that is not of its TypeIs[V]"))), 128);
     }
-    if (part_is && !part_said) {
+    if (part_is && !part_said) {  SNK_ROOTS(x);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("big() gave False for a value of its TypeIs[V]"))), 128);
     }
-    str value_1;  SNK_KEEP(value_1);
-    if (part_is) {
-        str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+    str value_1;
+    if (part_is) {  SNK_ROOTS(x);
+        str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);
+                SNK_DROP(x); SNK_CHECK(128); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = "w";  SNK_KEEP(value_1);
+        value_1 = "w";
     }
     return value_1;
 }
@@ -314,9 +317,8 @@ void main()
             (str) object_2, (str) object_3, (str) object_4, (str) object_5, (str) object_6,
             (str) animal_1, (str) animal_2, (str) animal_3, (str) color_1, (str) color_2,
             (str) shown_1, (str) shown_2, (list<std::variant<Int, str>>) xs, (list<str>) comp,
-            (std::variant<Int, str>) x, (list<Int>) comp_2, (std::variant<Int, str>) x_2,
-            (list<Int>) comp_3, (std::variant<Int, str>) x_3, (std::variant<Int, str>) y,
-            (str) short_1, (Int) i, (std::variant<Int, str>) v);
+            (list<Int>) comp_2, (list<Int>) comp_3, (std::variant<Int, str>) x_3,
+            (std::variant<Int, str>) y, (str) short_1, (std::variant<Int, str>) v);
 
     py::stack<W> w_obj;  SNK_KEEP(w_obj);
     py::stack<W> w_obj_1;  SNK_KEEP(w_obj_1);
@@ -324,7 +326,7 @@ void main()
     py::stack<Animal> animal_obj;  SNK_KEEP(animal_obj);
     // L132: print(of_values(V(1)), of_values(W("a")), of_big(V(2)), of_big(W("b")), is_v(V(3)))
     str of_values_1 = type_is::of_values(std::variant<V, W*>{std::in_place_index<0>, V{1}});
-            SNK_KEEP(of_values_1); SNK_CHECK_GC(132);
+            SNK_KEEP(of_values_1); SNK_CHECK(132);
     str of_values_2 = type_is::of_values(
             std::variant<V, W*>{std::in_place_index<1>, py::init_fresh(w_obj.make(), "a")});
             SNK_KEEP(of_values_2); SNK_CHECK_GC(132);
@@ -383,14 +385,14 @@ void main()
     // L139: print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for
     //         x in xs if Reader.is_int(x)])
     list<str> comp;  SNK_KEEP(comp);
-    for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(139);
-        if (x.index() == 1) {  SNK_GC();
+    for (std::variant<Int, str> x : xs) {  SNK_POLL(139);
+        if (x.index() == 1) {  SNK_GC_WITH(x);
             comp.append(*std::get_if<1>(&x) + ".");
         }
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::variant<Int, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_POLL(139);
-        if (!(x_2.index() == 1)) {  SNK_GC();
+    for (std::variant<Int, str> x_2 : xs) {  SNK_POLL(139);
+        if (!(x_2.index() == 1)) {  SNK_GC_WITH(x_2);
             comp_2.append(*std::get_if<0>(&x_2) + 1);
         }
     }
@@ -416,7 +418,7 @@ void main()
     }
     py::print(comp, comp_2, comp_3);  SNK_CHECK_GC(139);
     std::variant<Int, str> y = xs.unchecked(1);  SNK_KEEP(y);
-    bool b = y.index() == 1 && *std::get_if<1>(&y) == "a";  SNK_GC();
+    bool b = y.index() == 1 && *std::get_if<1>(&y) == "a";
     // L142: print(b, is_str(y), short("abc"), short(1))
     bool is_str_1 = type_is::is_str(std::visit([](const auto& v) { return py::box(v); }, y));
             SNK_DROP(animal_1, animal_2, animal_3, color_1, color_2, object_1, object_2, object_3);
@@ -428,10 +430,10 @@ void main()
     str short_2 = type_is::short_(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_CHECK(142);
     py::print(b, is_str_1, short_1, short_2);  SNK_DROP(short_1); SNK_CHECK_GC(142);
-    Int i = 0;  SNK_KEEP(i);
+    Int i = 0;
     std::variant<Int, str> v = std::variant<Int, str>{std::in_place_index<1>, "x"};  SNK_KEEP(v);
-    while (v.index() == 1) {  SNK_GC_POLL(145);
-        i += 1;  SNK_KEEP(i);
+    while (v.index() == 1) {  SNK_GC_WITH(i); SNK_POLL(145);
+        i += 1;
         v = i < 4 ? std::variant<Int, str>{std::in_place_index<1>, *std::get_if<1>(&v) + "x"}
                 : std::variant<Int, str>{std::in_place_index<0>, i};  SNK_KEEP(v);
     }
@@ -446,7 +448,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    type_is::main();  SNK_CHECK_GC(153);
+    type_is::main();  SNK_CHECK(153);
 }
 
 // The module's initialisation (type_is.py's top): it runs once, at the first import of the module

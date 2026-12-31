@@ -11,36 +11,36 @@ f 31 42 21 __hash__
 55 26 return isinstance(other, set)
 f 46 59 24 __eq__
 62 5 def attempt(f, *args):
-72 6 try:
-74 7 return f(*args)
-l 73 81
-84 9 return type(e).__name__, str(e)
-l 82 89
-90 6 try:
-f 63 93 5 attempt
-95 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-f 96 105 15 <lambda>
-f 108 115 15 <lambda>
-f 118 125 15 <lambda>
-f 128 138 15 <lambda>
-141 0 
-170 12 s = {frozenset([1]), frozenset([2, "a"]), frozenset(), 3}
-181 13 print({1} in s, {"a", 2} in s, set() in s, {3} in s, {1, 2} not in s, {1} in frozenset(s), {1} in [{1}], {1} in ({1},))
-213 14 print(s.discard({9}), len(s), s.discard({1}), len(s), s.remove(set()), len(s), attempt(s.remove, {1}), attempt(frozenset(s).__contains__, {2, "a"}))
-250 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 259
-260 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 266
-267 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 273
-274 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-g 284
-285 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
-290 16 t = {1, 2}
-294 17 print(t in {t.__class__, frozenset(t)}, t, frozenset([1, 2]) in s)
-307 29 print({5} in {Same()})
-321 30 print(s)
-f 142 322 1 <module>
-326 0 
-g 377
-g 380
+71 6 try:
+73 7 return f(*args)
+l 72 80
+83 9 return type(e).__name__, str(e)
+l 81 88
+89 6 try:
+f 63 92 5 attempt
+94 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+f 95 104 15 <lambda>
+f 107 114 15 <lambda>
+f 117 124 15 <lambda>
+f 127 137 15 <lambda>
+140 0 
+169 12 s = {frozenset([1]), frozenset([2, "a"]), frozenset(), 3}
+180 13 print({1} in s, {"a", 2} in s, set() in s, {3} in s, {1, 2} not in s, {1} in frozenset(s), {1} in [{1}], {1} in ({1},))
+212 14 print(s.discard({9}), len(s), s.discard({1}), len(s), s.remove(set()), len(s), attempt(s.remove, {1}), attempt(frozenset(s).__contains__, {2, "a"}))
+249 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 258
+259 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 265
+266 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 272
+273 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+g 283
+284 15 print(attempt(s.add, {1}), attempt(lambda: {{1}}), attempt(lambda: [1] in s), attempt(lambda: {} in s), attempt(s.discard, []), attempt(lambda: {1: 2}[{1}]))
+289 16 t = {1, 2}
+293 17 print(t in {t.__class__, frozenset(t)}, t, frozenset([1, 2]) in s)
+306 29 print({5} in {Same()})
+319 30 print(s)
+f 141 320 1 <module>
+324 0 
+g 375
+g 378

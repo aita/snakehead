@@ -41,7 +41,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<J>) j_obj, (py::stack<J>) j_obj_1, (py::stack<K>) k_obj, (str) tmp_1,
             (str) snk_u, (str) tmp_2, (str) tmp_3, (Any) held13, (Any) held13_2, (Any) held13_3,
-            (Any) held13_4, (str) tmp_4, (str) held13_5);
+            (Any) held13_4, (str) held13_5);
 
     py::stack<J> j_obj;  SNK_KEEP(j_obj);
     py::stack<J> j_obj_1;  SNK_KEEP(j_obj_1);
@@ -80,8 +80,8 @@ void snk_h_top()
     str tmp_4 =
             py::dyn::as_str(py::dyn::plain_text(
             py::box(list<Any>{py::box(py::init_fresh(py::make<J>(), py::box(Int(1))))})));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
-    str held13_5 = py::format(tmp_4);  SNK_KEEP(held13_5); SNK_DROP(tmp_4); SNK_GC();
+            SNK_CHECK(13); SNK_GC_WITH(tmp_4);
+    str held13_5 = py::format(tmp_4);  SNK_KEEP(held13_5); SNK_GC();
     py::print_in_turn(held13, held13_2, held13_3, held13_4, held13_5);
             SNK_DROP(held13_2, held13_3, held13_4, held13_5, held13); SNK_CHECK_GC(13);
 }

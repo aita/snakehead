@@ -45,12 +45,12 @@ SNK_SMALL Any same(Any x)
 void main()
 {
     SNK_DEF("main", 37, void);
-    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (Any) a_40_98_, (Any) b_40_98_,
-            (Any) c_40_98_, (Any) d_40_98_, (Any) e_40_98_, (Optional<dict<str, Any>>) made_40_98_,
-            (list<Any>) xs_41_89_, (Any) snk_u, (Any) d_41_89_, (list<Any>) t_41_89_,
-            (Optional<dict<str, Any>>) made_41_89_);
 
     dynamic_log_enums::same(py::box(Int(1)));  SNK_GC();
+            SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (Any) a_40_98_,
+                    (Any) b_40_98_, (Any) c_40_98_, (Any) d_40_98_, (Any) e_40_98_,
+                    (Optional<dict<str, Any>>) made_40_98_, (list<Any>) xs_41_89_, (Any) snk_u,
+                    (Any) d_41_89_, (list<Any>) t_41_89_, (Optional<dict<str, Any>>) made_41_89_);
     // L39: log.configure(sink=log.Text(sys.stdout, time=False))
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(
@@ -95,7 +95,7 @@ void main()
                 SNK_KEEP(made_40_98_); SNK_CHECK_GC(40);
         if (made_40_98_ != none) {
             ::snk::_snakehead_log::_deliver(*made_40_98_, "dynamic_log_enums", 20, "enums",
-                    "dynamic_log_enums.py", 40, "main");  SNK_GC();
+                    "dynamic_log_enums.py", 40, "main");
         }
                 SNK_DROP(made_40_98_);
     }
@@ -126,7 +126,7 @@ void main()
                 "main", xs_41_89_, d_41_89_, t_41_89_);  SNK_KEEP(made_41_89_); SNK_CHECK_GC(41);
         if (made_41_89_ != none) {
             ::snk::_snakehead_log::_deliver(*made_41_89_, "dynamic_log_enums", 20, "held",
-                    "dynamic_log_enums.py", 41, "main");  SNK_GC();
+                    "dynamic_log_enums.py", 41, "main");
         }
                 SNK_DROP(made_41_89_);
     }
@@ -142,9 +142,9 @@ void snk_h_top()
             (Color*) color_2, (Any) tmp_3, (Any) _add_2, (Any) tmp_4, (Level*) self_3,
             (Any) _dyncls_Level_members_1, (Level*) level_1, (Any) tmp_5, (Any) _add_3, (Any) tmp_6,
             (Kind*) self_4, (Any) _dyncls_Kind_members_1, (Kind*) kind_1, (Any) tmp_7, (Any) _add_4,
-            (Any) tmp_8, (Any) _dyncls_Own_members_1, (Own*) own_1, (Any) tmp_9);
+            (Any) _dyncls_Own_members_1);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(7);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(7);
     dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
@@ -242,12 +242,13 @@ void snk_h_top()
     //          def __str__(self):
     //              return "text"
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_8); SNK_DROP(_add_1, _add_2, _add_3, _add_4, _dyncls_Color_members_1);
+            SNK_DROP(_add_1, _add_2, _add_3, _add_4, _dyncls_Color_members_1);
             SNK_DROP(_dyncls_Color_members_2, _dyncls_Kind_members_1, _dyncls_Level_members_1);
             SNK_DROP(color_1, color_2, kind_1, level_1, self_1, self_2, self_3, self_4);
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK_GC(23);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK(23);
+            SNK_GC_WITH(tmp_8);
     dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_8);
-            SNK_DROP(tmp_8); SNK_CHECK(23);
+            SNK_CHECK(23);
 
     dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_ZuZumembers_Zu = true;
     // L24: X = 1
@@ -255,10 +256,10 @@ void snk_h_top()
     Any _dyncls_Own_members_1 = dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_Own_members_1);
     Own* own_1 = py::init_rooted(py::make<Own>(), py::box(str("X")), py::box(Int(1)));
-            SNK_KEEP(own_1); SNK_CHECK_GC(24);
-    Any tmp_9 = py::box(own_1);  SNK_KEEP(tmp_9); SNK_DROP(own_1); SNK_CHECK_GC(24);
+            SNK_CHECK(24); SNK_GC_WITH(own_1);
+    Any tmp_9 = py::box(own_1);  SNK_CHECK(24); SNK_GC_WITH(tmp_9);
     Any _add_5 = Own::_add_(_dyncls_Own_members_1, tmp_9);
-            SNK_DROP(_dyncls_Own_members_1, tmp_9); SNK_CHECK(24);
+            SNK_DROP(_dyncls_Own_members_1); SNK_CHECK(24);
     dynamic_log_enums::snk_u_Zudyncls_OwnZd_X = py::stored_global<Any>(_add_5);  SNK_CHECK(24);
     dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_X = true;
 

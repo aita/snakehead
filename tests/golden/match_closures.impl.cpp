@@ -24,10 +24,10 @@ constexpr const char* snk_file_ = "match_closures.py";
 
 str lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 11, str);  SNK_ROOTS((str) value_1);
+    SNK_DEF("<lambda>", 11, str);
 
     // L11: f"int {n}"
-    str value_1 = py::format("int ", n->value);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
+    str value_1 = py::format("int ", n->value);  SNK_CHECK(11); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -43,17 +43,17 @@ void describe_all(list<std::variant<Int, str>> xs)
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::Cell<str>* s = py::make<py::Cell<str>>();
-    list<fn<str()>> fs;  SNK_ROOTS(xs, n, s, fs, (std::variant<Int, str>) x, (fn<str()>) g);
-    for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(8);
-        if (x.index() == 0) {  SNK_GC();
+    list<fn<str()>> fs;
+    for (std::variant<Int, str> x : xs) {  SNK_POLL(8);
+        if (x.index() == 0) {  SNK_GC_WITH(xs, n, s, fs, x);
             n->value = py::stored<Int>(n, *std::get_if<0>(&x));
             fs.append(lambda_closure_0{n});  SNK_CHECK(11);
-        } else {  SNK_GC();
+        } else {  SNK_GC_WITH(xs, n, s, fs, x);
             s->value = py::stored<str>(s, *std::get_if<1>(&x));
             fs.append(lambda_closure_1{s});  SNK_CHECK(13);
         }
     }
-            SNK_DROP(n, s, xs);
+            SNK_ROOTS(fs, (fn<str()>) g);
     for (fn<str()> g : fs) {  SNK_KEEP(g); SNK_GC_POLL(14);
         // L15: print(g())
         str result_1 = g();  SNK_CHECK(15);
@@ -70,7 +70,7 @@ SNK_SMALL void main()
             std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "a"},
             std::variant<Int, str>{std::in_place_index<0>, 2},
-            std::variant<Int, str>{std::in_place_index<1>, "b"}});  SNK_CHECK_GC(19);
+            std::variant<Int, str>{std::in_place_index<1>, "b"}});  SNK_CHECK(19);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

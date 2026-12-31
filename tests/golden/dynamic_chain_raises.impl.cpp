@@ -80,7 +80,6 @@ SNK_SMALL Any h(Any n)
         bool tmp_2 = py::dyn::lt(n, py::box(Int(5)));  SNK_CHECK_GC(10);
         and_1 = tmp_2;
     }
-            SNK_DROP(n);
     return py::box(and_1);
 }
 
@@ -96,7 +95,6 @@ SNK_SMALL Any k(Any a, Any b, Any c)
         bool tmp_2 = py::dyn::le(b, c);  SNK_CHECK(12);
         and_1 = tmp_2;
     }
-            SNK_DROP(b, c);
     bool r = and_1;
     return py::box(r);
 }
@@ -122,7 +120,6 @@ Any w(Any n)
             break;  SNK_POLL(16);
         i += 1;  SNK_KEEP(i);
     }
-            SNK_DROP(n);
     return py::box(i);
 }
 
@@ -130,9 +127,9 @@ Any w(Any n)
 void t(Any g, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("t", 18, void);
-    SNK_ROOTS(g, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(g, _dyn_a, a);
+            SNK_ROOTS(g, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
     SNK_TRY {
         // L19: print(g(*a))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
@@ -140,8 +137,8 @@ void t(Any g, tuple_of<Any> _dyn_a)
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {g, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(19);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(19);
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(19); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(19);
     } SNK_EXCEPT(Exception, e) {
         // L20: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -161,9 +158,7 @@ SNK_SMALL Any z(Any x)
 // L26: def y(a, b):
 Any y(Any a, Any b)
 {
-    SNK_DEF("y", 26, Any);
-    SNK_ROOTS(a, b, (Any) value_1, (list<Any>) comp, (Any) part_chained_1, (Any) tmp_8,
-            (Any) tmp_11);
+    SNK_DEF("y", 26, Any);  SNK_ROOTS(a, b, (list<Any>) comp, (Any) part_chained_1, (Any) tmp_8);
 
     // L27: while z(a) < b <= z(10): a += 1; b = b + 1 if b < 9 else 0
     while (true) {  SNK_GC();
@@ -180,14 +175,14 @@ Any y(Any a, Any b)
             break;  SNK_POLL(27);
         a = py::dyn::iadd(a, py::box(Int(1)));  SNK_KEEP(a); SNK_CHECK(27);
         bool tmp_3 = py::dyn::lt(b, py::box(Int(9)));  SNK_CHECK(27);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (tmp_3) {
             Any tmp_4 = py::dyn::add(b, py::box(Int(1)));  SNK_CHECK(27);
-            value_1 = tmp_4;  SNK_KEEP(value_1);
+            value_1 = tmp_4;
         } else {
-            value_1 = py::box(Int(0));  SNK_KEEP(value_1);
+            value_1 = py::box(Int(0));
         }
-        b = value_1;  SNK_KEEP(b); SNK_DROP(value_1);
+        b = value_1;  SNK_KEEP(b);
     }
     // L28: return [i for i in range(9) if a < i <= b + 6], a if 0 < a < 100 else b
     list<Any> comp;  SNK_KEEP(comp);
@@ -216,13 +211,13 @@ Any y(Any a, Any b)
         bool tmp_10 = py::dyn::lt(a, py::box(Int(100)));  SNK_CHECK_GC(28);
         and_3 = tmp_10;
     }
-    Any tmp_11 = and_3 ? a : b;  SNK_KEEP(tmp_11); SNK_DROP(a, b);
+    Any tmp_11 = and_3 ? a : b;
     return py::box(std::pair<Any, Any>{tmp_8, tmp_11});
 }
 
 Any lambda_closure_0::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) part_chained_0, (Any) part_chained_1, (Any) z_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) part_chained_0, (Any) part_chained_1);
 
     // L24: z(a) < z(2) < z(3)
     Any part_chained_0 = dynamic_chain_raises::z(a);  SNK_KEEP(part_chained_0); SNK_CHECK_GC(24);
@@ -234,11 +229,10 @@ Any lambda_closure_0::operator()(Any a)
             SNK_DROP(part_chained_0); SNK_CHECK(24);
     bool and_1 = tmp_1;
     if (and_1) {
-        Any z_1 = dynamic_chain_raises::z(py::box(Int(3)));  SNK_KEEP(z_1); SNK_CHECK_GC(24);
-        bool tmp_2 = py::dyn::lt(part_chained_1, z_1);  SNK_DROP(z_1); SNK_CHECK(24);
+        Any z_1 = dynamic_chain_raises::z(py::box(Int(3)));  SNK_CHECK(24); SNK_GC_WITH(z_1);
+        bool tmp_2 = py::dyn::lt(part_chained_1, z_1);  SNK_CHECK(24);
         and_1 = tmp_2;
     }
-            SNK_DROP(part_chained_1);
     bool part_chained_1_result = and_1;
     bool part_chained_0_result = part_chained_1_result;
     return py::box(part_chained_0_result);
@@ -246,7 +240,7 @@ Any lambda_closure_0::operator()(Any a)
 
 Any lambda_closure_1::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) part_chained_0, (Any) part_chained_1, (Any) z_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((Any) part_chained_0, (Any) part_chained_1);
 
     // L24: z(a) < z(2) < z(3)
     Any part_chained_0 = dynamic_chain_raises::z(a);  SNK_KEEP(part_chained_0); SNK_CHECK_GC(24);
@@ -258,11 +252,10 @@ Any lambda_closure_1::operator()(Any a)
             SNK_DROP(part_chained_0); SNK_CHECK(24);
     bool and_1 = tmp_1;
     if (and_1) {
-        Any z_1 = dynamic_chain_raises::z(py::box(Int(3)));  SNK_KEEP(z_1); SNK_CHECK_GC(24);
-        bool tmp_2 = py::dyn::lt(part_chained_1, z_1);  SNK_DROP(z_1); SNK_CHECK(24);
+        Any z_1 = dynamic_chain_raises::z(py::box(Int(3)));  SNK_CHECK(24); SNK_GC_WITH(z_1);
+        bool tmp_2 = py::dyn::lt(part_chained_1, z_1);  SNK_CHECK(24);
         and_1 = tmp_2;
     }
-            SNK_DROP(part_chained_1);
     bool part_chained_1_result = and_1;
     bool part_chained_0_result = part_chained_1_result;
     return py::box(part_chained_0_result);
@@ -270,8 +263,7 @@ Any lambda_closure_1::operator()(Any a)
 
 Any lambda_closure_2::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 24, Any);
-    SNK_ROOTS(a, (Any) part_chained_1, (Any) part_chained_2, (Any) z_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(a, (Any) part_chained_1, (Any) part_chained_2);
 
     // L24: a < z(2) < 3 < z(4)
     Any part_chained_1 = dynamic_chain_raises::z(py::box(Int(2)));
@@ -285,22 +277,20 @@ Any lambda_closure_2::operator()(Any a)
         bool tmp_2 = py::dyn::lt(part_chained_1, part_chained_2);  SNK_CHECK(24);
         bool and_2 = tmp_2;
         if (and_2) {
-            Any z_1 = dynamic_chain_raises::z(py::box(Int(4)));  SNK_KEEP(z_1); SNK_CHECK_GC(24);
-            bool tmp_3 = py::dyn::lt(part_chained_2, z_1);  SNK_DROP(z_1); SNK_CHECK(24);
+            Any z_1 = dynamic_chain_raises::z(py::box(Int(4)));  SNK_CHECK(24); SNK_GC_WITH(z_1);
+            bool tmp_3 = py::dyn::lt(part_chained_2, z_1);  SNK_CHECK(24);
             and_2 = tmp_3;
         }
-                SNK_DROP(part_chained_2);
         bool part_chained_2_result = and_2;
         and_1 = part_chained_2_result;
     }
-            SNK_DROP(part_chained_1);
     bool part_chained_1_result = and_1;
     return py::box(part_chained_1_result);
 }
 
 Any lambda_closure_3::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(a, (Any) part_chained_1, (Any) z_1);
+    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS(a, (Any) part_chained_1);
 
     // L24: a == z("q") != z(4)
     Any part_chained_1 = dynamic_chain_raises::z(py::box(str("q")));
@@ -309,33 +299,31 @@ Any lambda_closure_3::operator()(Any a)
     bool tmp_1 = py::dyn::eq(a, part_chained_1);  SNK_DROP(a); SNK_CHECK(24);
     bool and_1 = tmp_1;
     if (and_1) {
-        Any z_1 = dynamic_chain_raises::z(py::box(Int(4)));  SNK_KEEP(z_1); SNK_CHECK_GC(24);
-        bool tmp_2 = py::dyn::ne(part_chained_1, z_1);  SNK_DROP(z_1); SNK_CHECK(24);
+        Any z_1 = dynamic_chain_raises::z(py::box(Int(4)));  SNK_CHECK(24); SNK_GC_WITH(z_1);
+        bool tmp_2 = py::dyn::ne(part_chained_1, z_1);  SNK_CHECK(24);
         and_1 = tmp_2;
     }
-            SNK_DROP(part_chained_1);
     bool part_chained_1_result = and_1;
     return py::box(part_chained_1_result);
 }
 
 Any lambda_closure_4::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS(a, (Any) part_chained_0, (Any) part_chained_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: [a] < [2] < [3]
-    Any part_chained_0 = py::box(list<Any>{a});  SNK_KEEP(part_chained_0); SNK_DROP(a); SNK_GC();
+    Any part_chained_0 = py::box(list<Any>{a});  SNK_GC_WITH(a, part_chained_0);
     // L25: [a] < [2] < [3]
-    Any part_chained_1 = py::box(list<Any>{py::box(Int(2))});  SNK_KEEP(part_chained_1); SNK_GC();
+    Any part_chained_1 = py::box(list<Any>{py::box(Int(2))});
+            SNK_GC_WITH(a, part_chained_0, part_chained_1);  SNK_ROOTS(part_chained_1);
     // L25: [a] < [2] < [3]
-    bool tmp_1 = py::dyn::lt(part_chained_0, part_chained_1);
-            SNK_DROP(part_chained_0); SNK_CHECK(25);
+    bool tmp_1 = py::dyn::lt(part_chained_0, part_chained_1);  SNK_CHECK(25);
     bool and_1 = tmp_1;
     if (and_1) {
         bool tmp_2 = py::dyn::lt(part_chained_1, py::box(list<Any>{py::box(Int(3))}));
                 SNK_CHECK_GC(25);
         and_1 = tmp_2;
     }
-            SNK_DROP(part_chained_1);
     bool part_chained_1_result = and_1;
     bool part_chained_0_result = part_chained_1_result;
     return py::box(part_chained_0_result);
@@ -354,25 +342,24 @@ Any lambda_closure_5::operator()(Any a)
         bool tmp_2 = py::dyn::is_not_same(part_chained_1, a);  SNK_CHECK_GC(25);
         and_1 = tmp_2;
     }
-            SNK_DROP(a, part_chained_1);
     bool part_chained_1_result = and_1;
     return py::box(part_chained_1_result);
 }
 
 Any lambda_closure_6::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS(a, (Any) part_chained_1);
+    SNK_DEF("<lambda>", 25, Any);
 
     // L25: a < 5 == True
-    Any part_chained_1 = py::box(Int(5));  SNK_KEEP(part_chained_1); SNK_GC();
+    Any part_chained_1 = py::box(Int(5));  SNK_GC_WITH(a, part_chained_1);
+            SNK_ROOTS(part_chained_1);
     // L25: a < 5 == True
-    bool tmp_1 = py::dyn::lt(a, part_chained_1);  SNK_DROP(a); SNK_CHECK(25);
+    bool tmp_1 = py::dyn::lt(a, part_chained_1);  SNK_CHECK(25);
     bool and_1 = tmp_1;
     if (and_1) {
         bool tmp_2 = py::dyn::eq(part_chained_1, py::box(true));  SNK_CHECK_GC(25);
         and_1 = tmp_2;
     }
-            SNK_DROP(part_chained_1);
     bool part_chained_1_result = and_1;
     return py::box(part_chained_1_result);
 }

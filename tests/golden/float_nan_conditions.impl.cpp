@@ -28,9 +28,9 @@ void u0()
 
     auto held = std::pair<double, double>{1e300, 3.5};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L9: l2 = [1e22, float('nan'), f3, f4, -float('nan'), float('inf')]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(9);
@@ -53,14 +53,14 @@ void u0()
         }
     }
     // L22: print([f1 for f1 in l2 if f4 < f1])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(22);
-        if (f4 < f1_2) {  SNK_GC();
+        if (f4 < f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{-0.0, 1e15};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L24: l6 = [123456789.125, float('nan'), f7, f8, -float('nan'), -1e308]
@@ -75,14 +75,14 @@ void u0()
         }
     }
     // L30: print([f5 for f5 in l6 if f5 == f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(30);
-        if (f5_2 == f5_2) {  SNK_GC();
+        if (f5_2 == f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L31: f11, f12 = float('inf'), 1.0
     double tmp_6 = py::parse_float("inf");  SNK_CHECK_GC(31);
     auto held_3 = std::pair<double, double>{tmp_6, 1.0};  SNK_KEEP(held_3);
@@ -105,14 +105,14 @@ void u0()
         }
     }
     // L43: print([f9 for f9 in l10 if not f9 <= f12])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(43);
-        if (!(f9_2 <= f12)) {  SNK_GC();
+        if (!(f9_2 <= f12)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L46: def u1() -> None:
@@ -120,8 +120,8 @@ void u1()
 {
     SNK_DEF("u1", 46, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-            (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-            (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            (py::shadow::ErasedWide) held_2, (list<double>) l6, (py::shadow::ErasedWide) held_3,
+            (list<double>) l10);
 
     // L47: f3, f4 = 0.0001, float('-inf')
     double tmp_1 = py::parse_float("-inf");  SNK_CHECK_GC(47);
@@ -166,14 +166,14 @@ void u1()
         }
     }
     // L62: print([f5 for f5 in l6 if 0.0 >= f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(62);
-        if (0.0 >= f5_2) {  SNK_GC();
+        if (0.0 >= f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{2.675, 1e15};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L64: l10 = [0.0, float('nan'), f11, f12, -float('nan'), 0.5]
@@ -197,14 +197,14 @@ void u1()
         }
     }
     // L77: print([f9 for f9 in l10 if f9 != f9])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(77);
-        if (f9_2 != f9_2) {  SNK_GC();
+        if (f9_2 != f9_2) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L80: def u2() -> None:
@@ -214,9 +214,9 @@ void u2()
 
     auto held = std::pair<double, double>{0.0001, 0.0};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L82: l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 0.0]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(82);
@@ -230,14 +230,14 @@ void u2()
         }
     }
     // L88: print([f1 for f1 in l2 if not f1 <= -1.5 and not f1 != f4])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(88);
-        if (!(f1_2 <= -1.5) && !(f1_2 != f4)) {  SNK_GC();
+        if (!(f1_2 <= -1.5) && !(f1_2 != f4)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{1e-5, -1e308};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L90: l6 = [0.0001, float('nan'), f7, f8, -float('nan'), -1.5]
@@ -254,14 +254,14 @@ void u2()
         }
     }
     // L98: print([f5 for f5 in l6 if f5 != 0.0])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(98);
-        if (f5_2 != 0.0) {  SNK_GC();
+        if (f5_2 != 0.0) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L99: f11, f12 = -1.5, float('nan')
     double tmp_5 = py::parse_float("nan");  SNK_CHECK_GC(99);
     auto held_3 = std::pair<double, double>{-1.5, tmp_5};  SNK_KEEP(held_3);
@@ -284,14 +284,14 @@ void u2()
         }
     }
     // L111: print([f9 for f9 in l10 if f9 >= 1e308 or f9 == -1.5])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(111);
-        if (f9_2 >= 1e308 || f9_2 == -1.5) {  SNK_GC();
+        if (f9_2 >= 1e308 || f9_2 == -1.5) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L114: def u3() -> None:
@@ -301,8 +301,8 @@ void u3()
 
     auto held = std::pair<double, double>{-1.5, 2.675};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
                     (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
             SNK_KEEP(held);
     // L116: l2 = [1.0, float('nan'), f3, f4, -float('nan'), 3.5]
@@ -321,14 +321,14 @@ void u3()
         }
     }
     // L124: print([f1 for f1 in l2 if 0.0 <= f1 and f1 < 1e308])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(124);
-        if (0.0 <= f1_2 && f1_2 < 1e308) {  SNK_GC();
+        if (0.0 <= f1_2 && f1_2 < 1e308) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{123456789.125, 0.5};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L126: l6 = [1e15, float('nan'), f7, f8, -float('nan'), 5e-324]
@@ -347,14 +347,14 @@ void u3()
         }
     }
     // L135: print([f5 for f5 in l6 if f8 < f5 and f8 <= f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(135);
-        if (f8 < f5_2 && f8 <= f5_2) {  SNK_GC();
+        if (f8 < f5_2 && f8 <= f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L136: f11, f12 = 2.675, float('inf')
     double tmp_6 = py::parse_float("inf");  SNK_CHECK_GC(136);
     auto held_3 = std::pair<double, double>{2.675, tmp_6};  SNK_KEEP(held_3);
@@ -387,9 +387,9 @@ void u3()
 void u4()
 {
     SNK_DEF("u4", 146, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-            (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-            (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (py::shadow::ErasedWide) held_2,
+            (list<double>) l6, (py::shadow::ErasedWide) held_3, (list<double>) l10,
+            (list<double>) comp_3);
 
     // L147: f3, f4 = 0.0001, float('nan')
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(147);
@@ -407,14 +407,14 @@ void u4()
         }
     }
     // L154: print([f1 for f1 in l2 if f3 <= f1 <= f4])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(154);
-        if (f3 <= f1_2 && f1_2 <= f4) {  SNK_GC();
+        if (f3 <= f1_2 && f1_2 <= f4) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{9007199254740993.0, 5e-324};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L156: l6 = [0.0001, float('nan'), f7, f8, -float('nan'), float('nan')]
@@ -447,14 +447,14 @@ void u4()
         }
     }
     // L166: print([f5 for f5 in l6 if f5 * 0.0 <= f5 - f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(166);
-        if (f5_2 * 0.0 <= f5_2 - f5_2) {  SNK_GC();
+        if (f5_2 * 0.0 <= f5_2 - f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{1e15, 0.5};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L168: l10 = [0.1, float('nan'), f11, f12, -float('nan'), 123456789.125]
@@ -495,9 +495,9 @@ void u5()
 
     auto held = std::pair<double, double>{0.5, 9007199254740993.0};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L181: l2 = [float('nan'), float('nan'), f3, f4, -float('nan'), float('inf')]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(181);
@@ -528,14 +528,14 @@ void u5()
         }
     }
     // L189: print([f1 for f1 in l2 if f1 == f1])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(189);
-        if (f1_2 == f1_2) {  SNK_GC();
+        if (f1_2 == f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{1e-5, 0.5};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L191: l6 = [float('nan'), float('nan'), f7, f8, -float('nan'), 123456789.125]
@@ -561,14 +561,14 @@ void u5()
         }
     }
     // L200: print([f5 for f5 in l6 if f5 == f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(200);
-        if (f5_2 == f5_2) {  SNK_GC();
+        if (f5_2 == f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L201: f11, f12 = 1e15, float('inf')
     double tmp_11 = py::parse_float("inf");  SNK_CHECK_GC(201);
     auto held_3 = std::pair<double, double>{1e15, tmp_11};  SNK_KEEP(held_3);
@@ -594,14 +594,14 @@ void u5()
         }
     }
     // L215: print([f9 for f9 in l10 if f9 * 0.0 > f9 - f9 or f11 <= f9 < f12])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(215);
-        if (f9_2 * 0.0 > f9_2 - f9_2 || f11 <= f9_2 && f9_2 < f12) {  SNK_GC();
+        if (f9_2 * 0.0 > f9_2 - f9_2 || f11 <= f9_2 && f9_2 < f12) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L218: def u6() -> None:
@@ -611,8 +611,8 @@ void u6()
 
     auto held = std::pair<double, double>{5e-324, 0.5};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
                     (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
             SNK_KEEP(held);
     // L220: l2 = [2.675, float('nan'), f3, f4, -float('nan'), 3.5]
@@ -630,14 +630,14 @@ void u6()
         }
     }
     // L228: print([f1 for f1 in l2 if f1 * 0.0 != f1 - f1 and not f1 <= -1.5])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(228);
-        if (f1_2 * 0.0 != f1_2 - f1_2 && !(f1_2 <= -1.5)) {  SNK_GC();
+        if (f1_2 * 0.0 != f1_2 - f1_2 && !(f1_2 <= -1.5)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{0.5, 1e22};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L230: l6 = [0.5, float('nan'), f7, f8, -float('nan'), 1e300]
@@ -658,14 +658,14 @@ void u6()
         }
     }
     // L239: print([f5 for f5 in l6 if f7 <= f5 < f8])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(239);
-        if (f7 <= f5_2 && f5_2 < f8) {  SNK_GC();
+        if (f7 <= f5_2 && f5_2 < f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{123456789.125, 1.0};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L241: l10 = [float('inf'), float('nan'), f11, f12, -float('nan'), 0.0]
@@ -823,8 +823,8 @@ void u8()
 {
     SNK_DEF("u8", 297, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-            (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-            (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            (py::shadow::ErasedWide) held_2, (list<double>) l6, (py::shadow::ErasedWide) held_3,
+            (list<double>) l10);
 
     // L298: f3, f4 = float('nan'), 9.223372036854775e18
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(298);
@@ -878,14 +878,14 @@ void u8()
         }
     }
     // L319: print([f5 for f5 in l6 if f7 < f5 <= f8])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(319);
-        if (f7 < f5_2 && f5_2 <= f8) {  SNK_GC();
+        if (f7 < f5_2 && f5_2 <= f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L320: f11, f12 = float('nan'), 1e16
     double tmp_8 = py::parse_float("nan");  SNK_CHECK_GC(320);
     auto held_3 = std::pair<double, double>{tmp_8, 1e16};  SNK_KEEP(held_3);
@@ -917,14 +917,14 @@ void u8()
         }
     }
     // L330: print([f9 for f9 in l10 if f9 >= f11])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(330);
-        if (f9_2 >= f11) {  SNK_GC();
+        if (f9_2 >= f11) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L333: def u9() -> None:
@@ -934,7 +934,7 @@ void u9()
 
     auto held = std::pair<double, double>{2.5, 2.5};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
                     (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
                     (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
             SNK_KEEP(held);
@@ -955,14 +955,14 @@ void u9()
         }
     }
     // L344: print([f1 for f1 in l2 if f3 < f1 < f4 and f3 < f1 <= f4])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(344);
-        if (f3 < f1_2 && f1_2 < f4 && (f3 < f1_2 && f1_2 <= f4)) {  SNK_GC();
+        if (f3 < f1_2 && f1_2 < f4 && (f3 < f1_2 && f1_2 <= f4)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{-1.5, 0.1};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L346: l6 = [1e16, float('nan'), f7, f8, -float('nan'), 3.5]
@@ -1037,9 +1037,9 @@ void u10()
 
     auto held = std::pair<double, double>{5e-324, 1e-5};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L369: l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), -1.5]
     double tmp_1 = py::parse_float("-inf");  SNK_CHECK_GC(369);
@@ -1058,14 +1058,14 @@ void u10()
         }
     }
     // L379: print([f1 for f1 in l2 if f1 != f1])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(379);
-        if (f1_2 != f1_2) {  SNK_GC();
+        if (f1_2 != f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{1e16, 1e16};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L381: l6 = [-0.0, float('nan'), f7, f8, -float('nan'), 1e300]
@@ -1080,14 +1080,14 @@ void u10()
         }
     }
     // L387: print([f5 for f5 in l6 if f5 > 1e308 and f7 < f5 < f8])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(387);
-        if (f5_2 > 1e308 && (f7 < f5_2 && f5_2 < f8)) {  SNK_GC();
+        if (f5_2 > 1e308 && (f7 < f5_2 && f5_2 < f8)) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{9.223372036854775e18, 1e300};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L389: l10 = [-1e308, float('nan'), f11, f12, -float('nan'), float('-inf')]
@@ -1116,14 +1116,14 @@ void u10()
         }
     }
     // L399: print([f9 for f9 in l10 if not f9 >= 0.0])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(399);
-        if (!(f9_2 >= 0.0)) {  SNK_GC();
+        if (!(f9_2 >= 0.0)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L402: def u11() -> None:
@@ -1133,9 +1133,9 @@ void u11()
 
     auto held = std::pair<double, double>{2.5, 1.0};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L404: l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 2.5]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(404);
@@ -1152,14 +1152,14 @@ void u11()
         }
     }
     // L412: print([f1 for f1 in l2 if f1 >= f3])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(412);
-        if (f1_2 >= f3) {  SNK_GC();
+        if (f1_2 >= f3) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     // L413: f7, f8 = float('-inf'), 9007199254740993.0
     double tmp_3 = py::parse_float("-inf");  SNK_CHECK_GC(413);
     auto held_2 = std::pair<double, double>{tmp_3, 9007199254740993.0};  SNK_KEEP(held_2);
@@ -1180,14 +1180,14 @@ void u11()
         }
     }
     // L424: print([f5 for f5 in l6 if 0.0 >= f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(424);
-        if (0.0 >= f5_2) {  SNK_GC();
+        if (0.0 >= f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{0.5, -1e308};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L426: l10 = [0.0001, float('nan'), f11, f12, -float('nan'), 0.0]
@@ -1213,14 +1213,14 @@ void u11()
         }
     }
     // L435: print([f9 for f9 in l10 if f11 < f9 <= f12 or not f9 != -1.5])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(435);
-        if (f11 < f9_2 && f9_2 <= f12 || !(f9_2 != -1.5)) {  SNK_GC();
+        if (f11 < f9_2 && f9_2 <= f12 || !(f9_2 != -1.5)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L438: def u12() -> None:
@@ -1231,8 +1231,8 @@ void u12()
     auto held = std::pair<double, double>{1e16, 1e16};
     auto& [f3, f4] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L440: l2 = [0.0, float('nan'), f3, f4, -float('nan'), 0.0001]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(440);
@@ -1284,14 +1284,14 @@ void u12()
         }
     }
     // L461: print([f5 for f5 in l6 if f5 == -1.5 or f7 <= f5 <= f8])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(461);
-        if (f5_2 == -1.5 || f7 <= f5_2 && f5_2 <= f8) {  SNK_GC();
+        if (f5_2 == -1.5 || f7 <= f5_2 && f5_2 <= f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{0.0001, 9007199254740993.0};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L463: l10 = [1e15, float('nan'), f11, f12, -float('nan'), 3.5]
@@ -1307,14 +1307,14 @@ void u12()
         }
     }
     // L469: print([f9 for f9 in l10 if f9 < 1e308])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(469);
-        if (f9_2 < 1e308) {  SNK_GC();
+        if (f9_2 < 1e308) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L472: def u13() -> None:
@@ -1324,9 +1324,9 @@ void u13()
 
     auto held = std::pair<double, double>{123456789.125, 1e300};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L474: l2 = [-0.0, float('nan'), f3, f4, -float('nan'), 123456789.125]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(474);
@@ -1344,14 +1344,14 @@ void u13()
         }
     }
     // L484: print([f1 for f1 in l2 if f1 * 0.0 > f1 - f1])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(484);
-        if (f1_2 * 0.0 > f1_2 - f1_2) {  SNK_GC();
+        if (f1_2 * 0.0 > f1_2 - f1_2) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{1e16, -1e308};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L486: l6 = [123456789.125, float('nan'), f7, f8, -float('nan'), 1e-5]
@@ -1374,14 +1374,14 @@ void u13()
         }
     }
     // L499: print([f5 for f5 in l6 if f7 > f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(499);
-        if (f7 > f5_2) {  SNK_GC();
+        if (f7 > f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{-1.5, 0.0};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L501: l10 = [float('nan'), float('nan'), f11, f12, -float('nan'), float('inf')]
@@ -1404,14 +1404,14 @@ void u13()
         }
     }
     // L510: print([f9 for f9 in l10 if f11 < f9 < f12])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(510);
-        if (f11 < f9_2 && f9_2 < f12) {  SNK_GC();
+        if (f11 < f9_2 && f9_2 < f12) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L513: def u14() -> None:
@@ -1422,7 +1422,7 @@ void u14()
     auto held = std::pair<double, double>{1e15, 0.1};
     auto& [f3, f4] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
                     (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
             SNK_KEEP(held);
     // L515: l2 = [3.5, float('nan'), f3, f4, -float('nan'), 1e-5]
@@ -1482,14 +1482,14 @@ void u14()
         }
     }
     // L543: print([f5 for f5 in l6 if f5 < 1e308 or f7 <= f5 < f8])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(543);
-        if (f5_2 < 1e308 || f7 <= f5_2 && f5_2 < f8) {  SNK_GC();
+        if (f5_2 < 1e308 || f7 <= f5_2 && f5_2 < f8) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L544: f11, f12 = float('nan'), -0.0
     double tmp_7 = py::parse_float("nan");  SNK_CHECK_GC(544);
     auto held_3 = std::pair<double, double>{tmp_7, -0.0};  SNK_KEEP(held_3);
@@ -1528,9 +1528,9 @@ void u15()
 
     auto held = std::pair<double, double>{-1e308, 1e300};
     auto& [f3, f4] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2,
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L556: l2 = [9007199254740993.0, float('nan'), f3, f4, -float('nan'), float('nan')]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(556);
@@ -1551,14 +1551,14 @@ void u15()
         }
     }
     // L567: print([f1 for f1 in l2 if f3 < f1 <= f4])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(567);
-        if (f3 < f1_2 && f1_2 <= f4) {  SNK_GC();
+        if (f3 < f1_2 && f1_2 <= f4) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{2.5, 9007199254740993.0};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L569: l6 = [2.5, float('nan'), f7, f8, -float('nan'), 2.5]
@@ -1581,14 +1581,14 @@ void u15()
         }
     }
     // L580: print([f5 for f5 in l6 if not f5 != -1.5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(580);
-        if (!(f5_2 != -1.5)) {  SNK_GC();
+        if (!(f5_2 != -1.5)) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{5e-324, 2.5};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L582: l10 = [9.223372036854775e18, float('nan'), f11, f12, -float('nan'), 0.5]
@@ -1603,14 +1603,14 @@ void u15()
         }
     }
     // L588: print([f9 for f9 in l10 if f9 < 1e308 or f9 >= 1e308])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(588);
-        if (f9_2 < 1e308 || f9_2 >= 1e308) {  SNK_GC();
+        if (f9_2 < 1e308 || f9_2 >= 1e308) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L591: def u16() -> None:
@@ -1621,8 +1621,8 @@ void u16()
     auto held = std::pair<double, double>{1e15, -0.0};
     auto& [f3, f4] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L593: l2 = [float('-inf'), float('nan'), f3, f4, -float('nan'), 5e-324]
     double tmp_1 = py::parse_float("-inf");  SNK_CHECK_GC(593);
@@ -1678,14 +1678,14 @@ void u16()
         }
     }
     // L615: print([f5 for f5 in l6 if f8 <= f5 or f8 == f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(615);
-        if (f8 <= f5_2 || f8 == f5_2) {  SNK_GC();
+        if (f8 <= f5_2 || f8 == f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L616: f11, f12 = 9.223372036854775e18, float('nan')
     double tmp_9 = py::parse_float("nan");  SNK_CHECK_GC(616);
     auto held_3 = std::pair<double, double>{9.223372036854775e18, tmp_9};  SNK_KEEP(held_3);
@@ -1704,23 +1704,22 @@ void u16()
         }
     }
     // L625: print([f9 for f9 in l10 if not f9 < 1e308 and not f9 < 0.0])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(625);
-        if (!(f9_2 < 1e308) && !(f9_2 < 0.0)) {  SNK_GC();
+        if (!(f9_2 < 1e308) && !(f9_2 < 0.0)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L628: def u17() -> None:
 void u17()
 {
     SNK_DEF("u17", 628, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-            (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-            (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (py::shadow::ErasedWide) held_2,
+            (list<double>) l6, (py::shadow::ErasedWide) held_3, (list<double>) l10);
 
     // L629: f3, f4 = float('inf'), 2.5
     double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(629);
@@ -1744,14 +1743,14 @@ void u17()
         }
     }
     // L641: print([f1 for f1 in l2 if f1 > 0.0 and f1 <= 1e308])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(641);
-        if (f1_2 > 0.0 && f1_2 <= 1e308) {  SNK_GC();
+        if (f1_2 > 0.0 && f1_2 <= 1e308) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     auto held_2 = std::pair<double, double>{0.5, 1e16};  SNK_KEEP(held_2);
     auto& [f7, f8] = held_2;
     // L643: l6 = [0.0, float('nan'), f7, f8, -float('nan'), -1e308]
@@ -1770,14 +1769,14 @@ void u17()
         }
     }
     // L652: print([f5 for f5 in l6 if f5 != f5])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(652);
-        if (f5_2 != f5_2) {  SNK_GC();
+        if (f5_2 != f5_2) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     // L653: f11, f12 = 0.0, float('-inf')
     double tmp_6 = py::parse_float("-inf");  SNK_CHECK_GC(653);
     auto held_3 = std::pair<double, double>{0.0, tmp_6};  SNK_KEEP(held_3);
@@ -1814,23 +1813,22 @@ void u17()
         }
     }
     // L667: print([f9 for f9 in l10 if not f9 >= f12 or f9 != f9])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(667);
-        if (!(f9_2 >= f12) || f9_2 != f9_2) {  SNK_GC();
+        if (!(f9_2 >= f12) || f9_2 != f9_2) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L670: def u18() -> None:
 void u18()
 {
     SNK_DEF("u18", 670, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-            (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-            (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (py::shadow::ErasedWide) held_2,
+            (list<double>) l6, (py::shadow::ErasedWide) held_3, (list<double>) l10);
 
     // L671: f3, f4 = 1e-5, float('inf')
     double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(671);
@@ -1848,14 +1846,14 @@ void u18()
         }
     }
     // L678: print([f1 for f1 in l2 if not f1 != f3])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     for (double f1_2 : l2) {  SNK_POLL(678);
-        if (!(f1_2 != f3)) {  SNK_GC();
+        if (!(f1_2 != f3)) {  SNK_GC_WITH(comp);
             comp.append(f1_2);
         }
     }
             SNK_DROP(l2);
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
     // L679: f7, f8 = 0.1, float('inf')
     double tmp_4 = py::parse_float("inf");  SNK_CHECK_GC(679);
     auto held_2 = std::pair<double, double>{0.1, tmp_4};  SNK_KEEP(held_2);
@@ -1879,14 +1877,14 @@ void u18()
         }
     }
     // L691: print([f5 for f5 in l6 if not f5 != f7])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(691);
-        if (!(f5_2 != f7)) {  SNK_GC();
+        if (!(f5_2 != f7)) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{3.5, 0.0001};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L693: l10 = [1.0, float('nan'), f11, f12, -float('nan'), 0.0]
@@ -1901,14 +1899,14 @@ void u18()
         }
     }
     // L699: print([f9 for f9 in l10 if f9 >= 1e308 or -1.5 <= f9])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(699);
-        if (f9_2 >= 1e308 || -1.5 <= f9_2) {  SNK_GC();
+        if (f9_2 >= 1e308 || -1.5 <= f9_2) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // L702: def u19() -> None:
@@ -1919,8 +1917,8 @@ void u19()
     auto held = std::pair<double, double>{-0.0, 123456789.125};
     auto& [f3, f4] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (list<double>) l2, (list<double>) comp,
-                    (py::shadow::ErasedWide) held_2, (list<double>) l6, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (list<double>) l10, (list<double>) comp_3);
+                    (py::shadow::ErasedWide) held_2, (list<double>) l6,
+                    (py::shadow::ErasedWide) held_3, (list<double>) l10);
             SNK_KEEP(held);
     // L704: l2 = [9.223372036854775e18, float('nan'), f3, f4, -float('nan'), 0.5]
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(704);
@@ -1971,14 +1969,14 @@ void u19()
         }
     }
     // L730: print([f5 for f5 in l6 if f5 == 0.0])
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2;
     for (double f5_2 : l6) {  SNK_POLL(730);
-        if (f5_2 == 0.0) {  SNK_GC();
+        if (f5_2 == 0.0) {  SNK_GC_WITH(comp_2);
             comp_2.append(f5_2);
         }
     }
             SNK_DROP(l6);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_GC();
+    py::print(comp_2);  SNK_GC();
     auto held_3 = std::pair<double, double>{0.0001, 0.5};  SNK_KEEP(held_3);
     auto& [f11, f12] = held_3;
     // L732: l10 = [1e22, float('nan'), f11, f12, -float('nan'), 9007199254740993.0]
@@ -1996,14 +1994,14 @@ void u19()
         }
     }
     // L740: print([f9 for f9 in l10 if 0.0 != f9 or not f9 > 0.0])
-    list<double> comp_3;  SNK_KEEP(comp_3);
+    list<double> comp_3;
     for (double f9_2 : l10) {  SNK_POLL(740);
-        if (0.0 != f9_2 || !(f9_2 > 0.0)) {  SNK_GC();
+        if (0.0 != f9_2 || !(f9_2 > 0.0)) {  SNK_GC_WITH(comp_3);
             comp_3.append(f9_2);
         }
     }
             SNK_DROP(l10);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(comp_3);  SNK_GC();
 }
 
 // float_nan_conditions.py's top, which the initialisation runs.
@@ -2013,7 +2011,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
 
-    float_nan_conditions::u0();  SNK_CHECK_GC(743);
+    float_nan_conditions::u0();  SNK_CHECK(743);
     float_nan_conditions::u1();  SNK_CHECK(744);
     float_nan_conditions::u2();  SNK_CHECK(745);
     float_nan_conditions::u3();  SNK_CHECK(746);

@@ -37,13 +37,13 @@ void shrink(list<Int> xs)
 {
     SNK_DEF("shrink", 4, void);
 
-    fn<Int(Int)> key = key_closure_0{xs};  SNK_ROOTS(xs, key, (Int) tmp_1, (Int) tmp_2);
+    fn<Int(Int)> key = key_closure_0{xs};  SNK_ROOTS(xs, key);
     // L10: print(max(xs, key=key), xs)
 
-    Int tmp_1 = py::list_max_by(xs, key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Int tmp_1 = py::list_max_by(xs, key);  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     py::print(tmp_1, xs);  SNK_CHECK_GC(10);
     // L11: print(min(xs, key=key, default=7), xs)
-    Int tmp_2 = py::list_min_by(xs, key, 7);  SNK_KEEP(tmp_2); SNK_DROP(key); SNK_CHECK_GC(11);
+    Int tmp_2 = py::list_min_by(xs, key, 7);  SNK_DROP(key); SNK_CHECK(11); SNK_GC_WITH(tmp_2);
     py::print(tmp_2, xs);  SNK_DROP(xs); SNK_CHECK_GC(11);
 }
 
@@ -65,14 +65,14 @@ void texts(list<str> ws)
 {
     SNK_DEF("texts", 14, void);
 
-    fn<str(str)> key = key_closure_1{ws};  SNK_ROOTS(ws, (str) tmp_1, (str) tmp_2);
+    fn<str(str)> key = key_closure_1{ws};  SNK_ROOTS(ws);
     // L20: print(max(ws, key=key), ws)
 
-    str tmp_1 = py::list_max_by(ws, key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    py::print(tmp_1, ws);  SNK_DROP(tmp_1); SNK_CHECK_GC(20);
+    str tmp_1 = py::list_max_by(ws, key);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1, ws);  SNK_CHECK_GC(20);
     // L21: print(min(ws, key=lambda w: len(w)), ws)
-    str tmp_2 = py::list_min_by(ws, lambda_closure_2{});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-    py::print(tmp_2, ws);  SNK_DROP(tmp_2, ws); SNK_CHECK_GC(21);
+    str tmp_2 = py::list_min_by(ws, lambda_closure_2{});  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2, ws);  SNK_DROP(ws); SNK_CHECK_GC(21);
 }
 
 Int lambda_closure_3::operator()(Int x)
@@ -90,18 +90,18 @@ void empty()
 {
     SNK_DEF("empty", 24, void);
 
-    list<Int> xs;  SNK_ROOTS(xs, (Int) tmp_1, (Int) tmp_2, (str) tmp_3);
+    list<Int> xs;  SNK_ROOTS(xs);
     // L26: print(max(xs, key=lambda x: -x, default=3))
-    Int tmp_1 = py::list_max_by(xs, lambda_closure_3{}, 3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    Int tmp_1 = py::list_max_by(xs, lambda_closure_3{}, 3);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(26);
     SNK_TRY {
         // L28: print(min(xs, key=lambda x: -x))
-        Int tmp_2 = py::list_min_by(xs, lambda_closure_4{});  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
+        Int tmp_2 = py::list_min_by(xs, lambda_closure_4{});  SNK_CHECK(28); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(ValueError, e) {
         // L30: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(30);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(30); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(30);
     } SNK_END_TRY
 }
 
@@ -122,14 +122,14 @@ void fails(list<Int> xs)
 {
     SNK_DEF("fails", 33, void);
 
-    fn<Int(Int)> key = key_closure_5{xs};  SNK_ROOTS(xs, key, (str) tmp_1);
+    fn<Int(Int)> key = key_closure_5{xs};  SNK_ROOTS(xs);
 
     SNK_TRY {
         py::list_max_by(xs, key);  SNK_CHECK_GC(41);
     } SNK_EXCEPT(KeyError, e) {
         // L43: print(e, xs)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-        py::print(tmp_1, xs);  SNK_DROP(tmp_1); SNK_CHECK_GC(43);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1, xs);  SNK_CHECK_GC(43);
     } SNK_END_TRY
 }
 
@@ -138,7 +138,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    min_max_key_changes_list::shrink(list<Int>{5, 1, 4, 0, 9});  SNK_CHECK_GC(46);
+    min_max_key_changes_list::shrink(list<Int>{5, 1, 4, 0, 9});  SNK_CHECK(46);
     min_max_key_changes_list::texts(list<str>{"b", "a"});  SNK_CHECK(47);
     min_max_key_changes_list::empty();  SNK_CHECK(48);
     min_max_key_changes_list::fails(list<Int>{1, 2, 3});  SNK_CHECK(49);

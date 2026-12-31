@@ -101,10 +101,10 @@ SNK_SMALL Any B3::go()
 {
     SNK_DEF("go", 22, Any);
 
-    Any aug_item22_18 = this->xs;  SNK_ROOTS(this, aug_item22_18, (Any) swap_1);
+    Any aug_item22_18 = this->xs;  SNK_ROOTS(this, aug_item22_18);
     // L22: self.xs += self.swap(); return self.xs
-    Any swap_1 = swap();  SNK_KEEP(swap_1); SNK_CHECK_GC(22);
-    aug_item22_18 = py::dyn::iadd(aug_item22_18, swap_1);  SNK_KEEP(aug_item22_18); SNK_CHECK(22);
+    Any swap_1 = swap();  SNK_CHECK(22); SNK_GC_WITH(swap_1);
+    aug_item22_18 = py::dyn::iadd(aug_item22_18, swap_1);  SNK_CHECK(22);
     this->xs = py::stored<Any>(this, aug_item22_18);
     return this->xs;
 }
@@ -124,10 +124,10 @@ void snk_h_top()
     dynamic_none_updates::b = py::stored_global<Any>(py::dyn::unbound());
     // L8: b = B(); b.fill()
     B* b_1 = py::init(py::make<B>());  SNK_CHECK(8);
+    dynamic_none_updates::b = py::stored_global<Any>(py::box(b_1));  SNK_GC_WITH(b_1);
             SNK_ROOTS(b_1, (Any) object9_0, (Any) aug_item9_0, (Any) tmp_1, (Any) tmp_2, (B2*) b2_1,
                     (B2*) object16_0, (Any) aug_item16_0, (Int) swap_1, (B3*) b3_1,
                     (Any) aug_item26_5, (Any) print_arg1);
-    dynamic_none_updates::b = py::stored_global<Any>(py::box(b_1));  SNK_GC();
     static_cast<void>(py::dyn::is_exactly_plainly<B>(dynamic_none_updates::b)
             ? (py::dyn::as_a<B>(dynamic_none_updates::b)->fill() , Any())
             : py::dyn::is_exactly_plainly<B2>(dynamic_none_updates::b)
@@ -206,7 +206,7 @@ void snk_h_top()
         // L26: c.xs += c.swap()
         Any swap_2 = dynamic_none_updates::c->swap();  SNK_CHECK(26);
         Any tmp_4 = py::dyn::iadd(aug_item26_5, swap_2);  SNK_CHECK(26);
-        aug_item26_5 = tmp_4;  SNK_KEEP(aug_item26_5);
+        aug_item26_5 = tmp_4;
         dynamic_none_updates::c->xs = py::stored<Any>(dynamic_none_updates::c, aug_item26_5);
     } SNK_EXCEPT(TypeError, e) {
         // L27: print(e, c.xs)

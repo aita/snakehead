@@ -91,10 +91,10 @@ Any tried(str s)
     SNK_DEF("tried", 18, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(s, result, (Int) tmp_1);
+    bool returning = false;  SNK_ROOTS(s, result);
     SNK_TRY {
         // L20: return int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
         result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(ValueError) {
@@ -121,14 +121,14 @@ list<Any> outer(Int n)
 {
     SNK_DEF("outer", 34, list<Any>);
     SNK_ROOTS((py::stack<py::fn_object<fn<Any(Int)>, inner_closure_0>>) inner_frame,
-            (fn<Any(Int)>) inner, (Any) result_1, (Any) result_2);
+            (Any) result_1);
 
     py::stack<py::fn_object<fn<Any(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
-    fn<Any(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));  SNK_KEEP(inner);
+    fn<Any(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
 
     // L39: return [inner(0), inner(1)]
     Any result_1 = inner(Int(0));  SNK_KEEP(result_1); SNK_CHECK_GC(39);
-    Any result_2 = inner(Int(1));  SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(39);
+    Any result_2 = inner(Int(1));  SNK_CHECK(39); SNK_GC_WITH(result_2);
     return list<Any>{result_1, result_2};
 }
 

@@ -74,7 +74,7 @@ void snk_h_top()
                     (list<Int>) values_3);
     // L37: print(values(ring), ring.next is ring)
     list<Int> values_1 = init_self_link::values(init_self_link::ring);
-            SNK_KEEP(values_1); SNK_CHECK_GC(37);
+            SNK_KEEP(values_1); SNK_CHECK(37);
     py::print(values_1, py::same_object(init_self_link::ring->next, init_self_link::ring));
             SNK_DROP(values_1); SNK_CHECK_GC(37);
     for (std::int64_t i_i_1 = 0; i_i_1 < 5; ) {  SNK_GC_POLL(38);

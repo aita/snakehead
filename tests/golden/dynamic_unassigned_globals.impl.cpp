@@ -36,9 +36,9 @@ str A::str_()
 {
     SNK_DEF("__str__", 70, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((Any) snk_u);
+    py::Unrooted unrooted_;
     // L70: return "A" + tag
-    Any snk_u = py::box(str("A"));  SNK_KEEP(snk_u);
+    Any snk_u = py::box(str("A"));  SNK_ROOTS(snk_u);
     SNK_REQUIRE(py::var_is_set(dynamic_unassigned_globals::snk_h_set_tag, py::FaultKind::NameError,
             "name 'tag' is not defined"), 70);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::add(snk_u, dynamic_unassigned_globals::tag);  SNK_CHECK(70);
@@ -71,13 +71,13 @@ SNK_SMALL Any later()
 // L15: def bump():
 SNK_SMALL void bump()
 {
-    SNK_DEF("bump", 15, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("bump", 15, void);
 
     // L17: count += 1
     SNK_REQUIRE(py::var_is_set(dynamic_unassigned_globals::snk_h_set_count,
             py::FaultKind::NameError, "name 'count' is not defined"), 17);  SNK_GC();
     Any tmp_1 = py::dyn::iadd(dynamic_unassigned_globals::count, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+            SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     dynamic_unassigned_globals::count = py::stored_global<Any>(tmp_1);  SNK_CHECK(17);
     dynamic_unassigned_globals::snk_h_set_count = true;
 }
@@ -88,19 +88,19 @@ Any tried(Any f)
     SNK_DEF("tried", 20, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1, (str) tmp_2);
+    bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
         // L22: return f()
-        Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::call(f, {});  SNK_CHECK(22);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(NameError, e) {
         returning = false;
         // L24: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -112,17 +112,17 @@ Any t(Any f)
     SNK_DEF("t", 71, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1);
+    bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
         // L72: return f()
-        Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::call(f, {});  SNK_CHECK(72);
+        result = tmp_1;
         returning = true;
     } SNK_EXCEPT(NameError, e) {
         returning = false;
         result = py::box(e);  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -189,15 +189,12 @@ void snk_h_top()
     dynamic_unassigned_globals::snk_h_set_tag = false;
     dynamic_unassigned_globals::sign = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unassigned_globals::snk_h_set_sign = false;
-            SNK_ROOTS((Any) tmp_1, (Any) tried_1, (Any) tmp_2, (Any) tried_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tried_3, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_item_33_0_item_1, (str) tmp_6, (Any) tmp_8, (Any) unicode2_3,
-                    (Any) tmp_9, (Any) unicode2_4, (Any) tmp_10, (Int) tmp_11, (Any) w_2,
-                    (Any) tmp_13, (str) tmp_14, (Any) tmp_15, (Any) tried_4, (Any) count_1,
-                    (Any) held59, (list<Any>) comp, (Any) held59_2, (Any) result_1,
-                    (list<Any>) comp_2, (str) tmp_17, (Any) held65, (Any) tmp_18, (Any) held65_2,
-                    (Any) tmp_19, (Any) held75, (Any) tmp_20, (Any) held75_2, (str) tmp_21,
-                    (Any) snk_u, (Any) tmp_22, (Any) tmp_23, (str) tmp_24, (Any) held81,
+            SNK_ROOTS((Any) tmp_1, (Any) tried_1, (Any) tmp_2, (Any) tried_2, (Any) tmp_4,
+                    (Any) tried_3, (Any) unicode2_3, (Any) tmp_9, (Any) unicode2_4, (Any) tmp_10,
+                    (Any) w_2, (Any) tmp_15, (Any) tried_4, (Any) count_1, (Any) held59,
+                    (list<Any>) comp, (Any) held59_2, (Any) result_1, (list<Any>) comp_2,
+                    (Any) held65, (Any) tmp_18, (Any) held65_2, (Any) tmp_19, (Any) held75,
+                    (Any) tmp_20, (Any) held75_2, (Any) snk_u, (Any) tmp_22, (Any) held81,
                     (Any) held81_2, (Any) snk_u_1, (Any) tmp_25, (Any) held81_3);
     // L27: print(tried(early))
 
@@ -225,9 +222,8 @@ void snk_h_top()
     if (py::len(py::sys::argv) > 9) {
         // L31: cfg = {}
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
-        dynamic_unassigned_globals::cfg = py::stored_global<Any>(tmp_3);
-                SNK_DROP(tmp_3); SNK_CHECK(31);
+                SNK_CHECK(31); SNK_GC_WITH(tmp_3);
+        dynamic_unassigned_globals::cfg = py::stored_global<Any>(tmp_3);  SNK_CHECK(31);
         dynamic_unassigned_globals::snk_h_set_cfg = true;
     }
     // L32: print(tried(later))
@@ -241,8 +237,8 @@ void snk_h_top()
     Any tried_3 = dynamic_unassigned_globals::tried(tmp_4);  SNK_KEEP(tried_3); SNK_CHECK(32);
     py::print(tried_3);  SNK_CHECK_GC(32);
     {
-        auto&& held = list<Any>();  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_item_33_0_item_1 : held) {  SNK_KEEP(_dyn_item_33_0_item_1); SNK_GC();
+        auto held = list<Any>();  SNK_GC_WITH(held);
+        for (Any _dyn_item_33_0_item_1 : held) {  SNK_GC_WITH(held, _dyn_item_33_0_item_1);
             dynamic_unassigned_globals::_dyn_item_33_0 = _dyn_item_33_0_item_1;  SNK_POLL(33);
             dynamic_unassigned_globals::snk_h_set_Zudyn_item_33_0 = true;
             // L33: item
@@ -259,8 +255,8 @@ void snk_h_top()
         py::print(item_2);  SNK_CHECK_GC(36);
     } SNK_EXCEPT(NameError, e) {
         // L38: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(38);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(38); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(38);
     } SNK_END_TRY
     SNK_TRY {
         // L40: text = unicode2
@@ -272,9 +268,8 @@ void snk_h_top()
     } SNK_EXCEPT(NameError) {
         // L42: unicode2 = str
         Any tmp_8 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(42);
-        dynamic_unassigned_globals::unicode2 = py::stored_global<Any>(tmp_8);
-                SNK_DROP(tmp_8); SNK_CHECK(42);
+                SNK_CHECK(42); SNK_GC_WITH(tmp_8);
+        dynamic_unassigned_globals::unicode2 = py::stored_global<Any>(tmp_8);  SNK_CHECK(42);
         dynamic_unassigned_globals::snk_h_set_unicode2 = true;
     } SNK_END_TRY
     // L43: print(unicode2(5))
@@ -285,7 +280,7 @@ void snk_h_top()
     py::print(tmp_10);  SNK_CHECK_GC(43);
     SNK_TRY {
         // L45: w = int("x")
-        Int tmp_11 = py::parse_int("x");  SNK_KEEP(tmp_11); SNK_CHECK_GC(45);
+        Int tmp_11 = py::parse_int("x");  SNK_CHECK(45); SNK_GC_WITH(tmp_11);
         dynamic_unassigned_globals::w = py::stored_global<Any>(py::box(tmp_11));  SNK_GC();
         dynamic_unassigned_globals::snk_h_set_w = true;
     } SNK_EXCEPT(ValueError) {
@@ -296,12 +291,12 @@ void snk_h_top()
         Any tmp_12 = py::dyn::defined(w_1, "w");  SNK_CHECK(49);
         Any w_2 = tmp_12;  SNK_KEEP(w_2);
         Any tmp_13 = py::dyn::add(w_2, py::box(Int(1)));
-                SNK_KEEP(tmp_13); SNK_DROP(w_2); SNK_CHECK_GC(49);
-        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(49);
+                SNK_DROP(w_2); SNK_CHECK(49); SNK_GC_WITH(tmp_13);
+        py::print(tmp_13);  SNK_CHECK_GC(49);
     } SNK_EXCEPT(NameError, e) {
         // L51: print(e)
-        str tmp_14 = py::exception_str(e);  SNK_KEEP(tmp_14); SNK_CHECK_GC(51);
-        py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(51);
+        str tmp_14 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_14);
+        py::print(tmp_14);  SNK_CHECK_GC(51);
     } SNK_END_TRY
     // L52: print(tried(bump))
     Any tmp_15 =
@@ -342,8 +337,8 @@ void snk_h_top()
         py::print(py::box(comp_2));  SNK_DROP(comp_2); SNK_CHECK_GC(61);
     } SNK_EXCEPT(NameError, e) {
         // L63: print(e)
-        str tmp_17 = py::exception_str(e);  SNK_KEEP(tmp_17); SNK_CHECK_GC(63);
-        py::print(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(63);
+        str tmp_17 = py::exception_str(e);  SNK_CHECK(63); SNK_GC_WITH(tmp_17);
+        py::print(tmp_17);  SNK_CHECK_GC(63);
     } SNK_END_TRY
     dynamic_unassigned_globals::zz = py::stored_global<Any>(Any());  SNK_GC();
     // L65: print(zz, tried(lambda: zz))
@@ -368,8 +363,8 @@ void snk_h_top()
         py::print(dynamic_unassigned_globals::a);  SNK_CHECK_GC(76);
     } SNK_EXCEPT(NameError, e) {
         // L77: print(e)
-        str tmp_21 = py::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(77);
-        py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(77);
+        str tmp_21 = py::exception_str(e);  SNK_CHECK(77); SNK_GC_WITH(tmp_21);
+        py::print(tmp_21);  SNK_CHECK_GC(77);
     } SNK_END_TRY
     SNK_TRY {
         // L78: print(sorted([3, 1], key=lambda x: x * sign))
@@ -382,12 +377,12 @@ void snk_h_top()
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
                 });  SNK_KEEP(tmp_22); SNK_CHECK_GC(78);
         Any tmp_23 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_22});
-                SNK_KEEP(tmp_23); SNK_DROP(snk_u, tmp_22); SNK_CHECK_GC(78);
-        py::print(tmp_23);  SNK_DROP(tmp_23); SNK_CHECK_GC(78);
+                SNK_DROP(snk_u, tmp_22); SNK_CHECK(78); SNK_GC_WITH(tmp_23);
+        py::print(tmp_23);  SNK_CHECK_GC(78);
     } SNK_EXCEPT(NameError, e) {
         // L79: print(e)
-        str tmp_24 = py::exception_str(e);  SNK_KEEP(tmp_24); SNK_CHECK_GC(79);
-        py::print(tmp_24);  SNK_DROP(tmp_24); SNK_CHECK_GC(79);
+        str tmp_24 = py::exception_str(e);  SNK_CHECK(79); SNK_GC_WITH(tmp_24);
+        py::print(tmp_24);  SNK_CHECK_GC(79);
     } SNK_END_TRY
     dynamic_unassigned_globals::tag = py::stored_global<Any>(py::box(str("!")));  SNK_GC();
     dynamic_unassigned_globals::snk_h_set_tag = true;

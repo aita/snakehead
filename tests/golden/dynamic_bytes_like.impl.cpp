@@ -30,9 +30,9 @@ constexpr const char* snk_file_ = "dynamic_bytes_like.py";
 // L10: def __init__(self):
 SNK_SMALL void Other::init_()
 {
-    SNK_DEF("__init__", 10, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 10, void);
 
-    this->got = py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+    this->got = py::stored<list<Any>>(this, list<Any>());  SNK_GC_WITH(this);
 }
 
 // L13: def compress(self, data):
@@ -63,12 +63,10 @@ SNK_SMALL Int fed(Any o, Any data)
 {
     SNK_DEF("fed", 25, Int);
 
-    static constinit const py::dyn::Site site_compress_1{"compress"};
-            SNK_ROOTS(o, data, (Any) tmp_1);
+    static constinit const py::dyn::Site site_compress_1{"compress"};  SNK_ROOTS(o, data);
     // L26: return len(o.compress(data))
     Any tmp_1 = py::dyn::is_exactly_plainly<Other>(o) ? py::dyn::as_a<Other>(o)->compress(data)
-            : py::dyn::callmethod(site_compress_1, o, {data});
-            SNK_KEEP(tmp_1); SNK_DROP(data, o); SNK_CHECK_GC(26);
+            : py::dyn::callmethod(site_compress_1, o, {data});  SNK_DROP(data, o); SNK_CHECK(26);
     Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(26);
     return tmp_2;
 }
@@ -106,7 +104,7 @@ void snk_h_top()
                     ((Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (py::shadow::ErasedWide) held_7,
                     (Any) bad_item_1, (Any) o_3, (Any) tmp_30, (Any) value_2, (Any) o_4,
                     (Any) bad_1, (Any) o_5, (Any) bad_2));
-    ::snk::hashlib::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::hashlib::snk_h_init();  SNK_CHECK(4);
     ::snk::zlib::snk_h_init();
 
     // L29: for d in (b"abc" * 40, bytearray(b"abc" * 40), array("B", [1, 2, 3, 4] * 9)):
@@ -317,10 +315,10 @@ void snk_h_top()
     //                  print(type(e).__name__)
     ::snk::zlib::Compress_* compressobj_3 =
             ::snk::zlib::compressobj(-1, 8, 15, 8, 0, py::bytes_literal<"">());
-            SNK_KEEP(compressobj_3); SNK_CHECK_GC(43);
+            SNK_KEEP(compressobj_3); SNK_CHECK(43);
     Any tmp_24 = py::box(compressobj_3);  SNK_KEEP(tmp_24); SNK_GC();
     ::snk::hashlib::Hash_* sha256_2 = ::snk::hashlib::sha256(py::bytes_literal<"">(), true);
-            SNK_KEEP(sha256_2); SNK_CHECK_GC(43);
+            SNK_KEEP(sha256_2); SNK_CHECK(43);
     Any tmp_25 = py::box(sha256_2);  SNK_KEEP(tmp_25); SNK_GC();
     {
         auto&& held_6 = list<Any>{tmp_24, tmp_25};  SNK_KEEP(held_6);
@@ -355,7 +353,7 @@ void snk_h_top()
                                     ? py::dyn::as_a<Other>(o_4)->compress(bad_1)
                                     : py::dyn::callmethod(site_compress_1, o_4, {bad_1});
                                     SNK_DROP(bad_1, o_4); SNK_CHECK(46);
-                            value_2 = tmp_32;  SNK_KEEP(value_2);
+                            value_2 = tmp_32;
                         } else {
                             Any o_5 = dynamic_bytes_like::o;  SNK_KEEP(o_5);
                             Any bad_2 = dynamic_bytes_like::bad;  SNK_KEEP(bad_2);
@@ -363,7 +361,7 @@ void snk_h_top()
                                     ? (py::dyn::as_a<Other>(o_5)->update(bad_2) , Any())
                                     : py::dyn::callmethod(site_update_2, o_5, {bad_2});
                                     SNK_DROP(bad_2, o_5); SNK_CHECK(46);
-                            value_2 = tmp_33;  SNK_KEEP(value_2);
+                            value_2 = tmp_33;
                         }
                                 SNK_DROP(o_3, tmp_30, value_2);
                     } SNK_EXCEPT(TypeError, e) {

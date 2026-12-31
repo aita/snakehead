@@ -50,7 +50,7 @@ void act_closure_0::operator()()
     set<K*> item_1 = py::unfilled<set<K*>>();
     SNK_REQUIRE(closures_assign_set_fields::G.item(0, item_1), 27);
     set<K*> old_1 = item_1;  SNK_ROOTS(old_1);
-    old_1 ^= o;  SNK_KEEP(old_1);
+    old_1 ^= o;
     SNK_REQUIRE(closures_assign_set_fields::G.put(0, old_1), 27);  SNK_DROP(old_1); SNK_GC();
 }
 
@@ -59,15 +59,15 @@ void f(Int op)
 {
     SNK_DEF("f", 21, void);
     SNK_ROOTS(op, (py::stack<py::fn_object<fn<void()>, act_closure_0>>) act_frame, (H*) h,
-            (fn<void()>) act, (Int) snk_u, (set<K*>) item_1);
+            (Int) snk_u, (set<K*>) item_1);
 
     py::stack<py::fn_object<fn<void()>, act_closure_0>> act_frame;  SNK_KEEP(act_frame);
-    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(22);
+    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK(22);
     set<K*> o = set<K*>{py::init(py::make<K>(), 3), py::init(py::make<K>(), 4)};
 
-    fn<void()> act = py::in_frame(act_frame.make(act_closure_0{h, o}));  SNK_KEEP(act);
+    fn<void()> act = py::in_frame(act_frame.make(act_closure_0{h, o}));
 
-    act();  SNK_DROP(act); SNK_CHECK_GC(29);
+    act();  SNK_CHECK_GC(29);
     // L30: print(op, len(h.s), len(G[0]))
     Int snk_u = py::len(h->s);  SNK_KEEP(snk_u); SNK_DROP(h);
     set<K*> item_1 = py::unfilled<set<K*>>();
@@ -86,15 +86,14 @@ void act_closure_1::operator()()
 void j()
 {
     SNK_DEF("j", 33, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, act_closure_1>>) act_frame, (H*) h,
-            (fn<void()>) act);
+    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, act_closure_1>>) act_frame, (H*) h);
 
     py::stack<py::fn_object<fn<void()>, act_closure_1>> act_frame;  SNK_KEEP(act_frame);
-    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(34);
+    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK(34);
 
-    fn<void()> act = py::in_frame(act_frame.make(act_closure_1{h}));  SNK_KEEP(act);
+    fn<void()> act = py::in_frame(act_frame.make(act_closure_1{h}));
 
-    act();  SNK_DROP(act); SNK_CHECK_GC(39);
+    act();  SNK_CHECK_GC(39);
     py::print(py::len(h->d));  SNK_DROP(h); SNK_GC();
 }
 

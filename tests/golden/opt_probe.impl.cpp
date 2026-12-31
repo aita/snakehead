@@ -139,13 +139,12 @@ void stepped()
 {
     SNK_DEF("stepped", 59, void);
     SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, turn_closure_0>>) turn_frame,
-            (dict<Int, Int>) d, (fn<Int(Int)>) turn, (Int) k, (Int) tmp_1, (Int) snk_u,
-            (Int) k_item_1, (Int) k_item_2, (str) tmp_2);
+            (dict<Int, Int>) d, (Int) k, (Int) tmp_1, (Int) snk_u, (Int) k_item_1, (Int) k_item_2);
 
     py::stack<py::fn_object<fn<Int(Int)>, turn_closure_0>> turn_frame;  SNK_KEEP(turn_frame);
     dict<Int, Int> d;  SNK_KEEP(d);
 
-    fn<Int(Int)> turn = py::in_frame(turn_frame.make(turn_closure_0{d}));  SNK_KEEP(turn);
+    fn<Int(Int)> turn = py::in_frame(turn_frame.make(turn_closure_0{d}));
     Int k;  SNK_KEEP(k);
 
     for (std::int64_t k_i_1 = 0; k_i_1 < 3; ) {  SNK_GC_POLL(66);
@@ -163,7 +162,6 @@ void stepped()
             d.set(result_2, snk_u);
         }
     }
-            SNK_DROP(turn);
     py::print(d);  SNK_CHECK_GC(69);
     for (Int k_item_1 : d) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(70);
@@ -179,8 +177,8 @@ void stepped()
                 SNK_CHECK(74);
     } SNK_EXCEPT(RuntimeError, e) {
         // L77: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(77);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(77); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(77);
     } SNK_END_TRY
 }
 
@@ -192,25 +190,24 @@ dict<Int, Int> named(Int k)
 
     dict<Int, Int> d = dict<Int, Int>{{1, 10}, {2, 20}};
     // L83: d[k] = d.get(k, 0) + (k := 2)
-    Int held_read83_17 = k;
-            SNK_ROOTS(k, d, (Int) tmp_1, (Int) held_value84_11, (Int) held_value85_18, (Int) tmp_2);
-    Int tmp_1 = d.get(held_read83_17, 0);  SNK_KEEP(tmp_1); SNK_GC();
-    k = 2;  SNK_KEEP(k);
+    Int held_read83_17 = k;  SNK_ROOTS((decltype(k)) k, d);
+    Int tmp_1 = d.get(held_read83_17, 0);  SNK_GC_WITH(tmp_1);
+    k = 2;
     Int held_value83_11 = tmp_1 + k;
     d.set(k, held_value83_11);
     // L84: d[k] = (k := 1) + d.get(k, 0)
     k = 1;  SNK_KEEP(k);
-    Int held_value84_11 = k + d.get(k, 0);  SNK_KEEP(held_value84_11); SNK_GC();
+    Int held_value84_11 = k + d.get(k, 0);  SNK_GC_WITH(held_value84_11);
     d.set(k, held_value84_11);
     // L85: d[(k := 2)] = d.get(k, 0) + 5
     Int held_read85_24 = k;
-    Int held_value85_18 = d.get(held_read85_24, 0) + 5;  SNK_KEEP(held_value85_18); SNK_GC();
+    Int held_value85_18 = d.get(held_read85_24, 0) + 5;  SNK_GC_WITH(held_value85_18);
     // L85: d[(k := 2)] = d.get(k, 0) + 5
     k = 2;  SNK_KEEP(k);
     d.set(k, held_value85_18);
     std::int64_t n = 0;
     // L87: d[k] = d.get(k, 0) + (n := 7)
-    Int tmp_2 = d.get(k, 0);  SNK_KEEP(tmp_2); SNK_GC();
+    Int tmp_2 = d.get(k, 0);  SNK_GC_WITH(tmp_2);
     n = 7;
     d.set(k, tmp_2 + n);  SNK_DROP(k);
     d.add_or(n, 1, n);  SNK_GC();
@@ -222,17 +219,17 @@ void main()
 {
     SNK_DEF("main", 92, void);
     SNK_ROOTS((py::stack<Tally>) tally_obj, (dict<Int, Int>) named_1, (dict<Int, Int>) named_2,
-            (Tally*) tally, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     py::stack<Tally> tally_obj;  SNK_KEEP(tally_obj);
     // L93: print(named(1), named(2), named(3))
-    dict<Int, Int> named_1 = opt_probe::named(1);  SNK_KEEP(named_1); SNK_CHECK_GC(93);
+    dict<Int, Int> named_1 = opt_probe::named(1);  SNK_KEEP(named_1); SNK_CHECK(93);
     dict<Int, Int> named_2 = opt_probe::named(2);  SNK_KEEP(named_2); SNK_CHECK(93);
     dict<Int, Int> named_3 = opt_probe::named(3);  SNK_CHECK(93);
     py::print(named_1, named_2, named_3);  SNK_DROP(named_1, named_2); SNK_CHECK_GC(93);
     opt_probe::counted(list<str>{"fig", "pear", "fig", "apple", "pear", "fig"});  SNK_CHECK(94);
     Tally* tally = py::init(tally_obj.make(), dict<str, Int>(),
-            dict<std::pair<Int, bool>, double>());  SNK_KEEP(tally); SNK_GC();
+            dict<std::pair<Int, bool>, double>());  SNK_GC();
     // L96: for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
     {
         auto&& held = list<std::pair<str, double>>{std::pair<str, double>{"a", 0.5},
@@ -244,7 +241,7 @@ void main()
         }
     }
     // L98: print(tally)
-    str _str_1 = tally->str_();  SNK_DROP(tally); SNK_CHECK(98);
+    str _str_1 = tally->str_();  SNK_CHECK(98);
     py::print(_str_1);  SNK_CHECK_GC(98);
     opt_probe::paired(list<str>{"a", "b", "a", "a", "b"});  SNK_CHECK(99);
     opt_probe::stepped();  SNK_CHECK(100);

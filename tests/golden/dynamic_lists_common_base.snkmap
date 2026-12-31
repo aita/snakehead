@@ -27,38 +27,38 @@ f 80 87 31 poke
 90 35 def base_first(n):
 94 36 items = []
 100 37 for i in range(n):
-114 38 if i % 2 == 0:
-115 39 items.append(Item(i))
-117 41 items.append(Special(i))
-125 38 if i % 2 == 0:
-126 39 items.append(Item(i))
-128 41 items.append(Special(i))
-134 42 poke(items[0], "n" if n else "m")
+112 38 if i % 2 == 0:
+113 39 items.append(Item(i))
+115 41 items.append(Special(i))
+124 38 if i % 2 == 0:
+125 39 items.append(Item(i))
+127 41 items.append(Special(i))
+133 42 poke(items[0], "n" if n else "m")
 138 43 return [x.step(1) for x in items]
 f 91 145 35 base_first
 148 46 def base_last(n):
 152 47 items = []
 153 48 items.append(Special(n))
 154 49 items.append(Item(n))
-155 50 poke(items[0], "n" if n else "m")
-157 51 return [x.step(1) for x in items]
-f 149 164 46 base_last
-167 54 def siblings(n):
-171 55 items = []
-172 56 items.append(Special(n))
-173 57 items.append(Other(n))
-174 58 poke(items[1], "n" if n else "m")
-176 59 return [x.step(1) for x in items]
-f 168 183 54 siblings
-186 62 def unrelated(n):
-195 63 items = []
-200 64 items.append(Special(n))
-204 65 items.append(Apart(n))
-208 66 poke(items[1], "n" if n else "m")
-212 67 return [x.step(1) for x in items]
-f 187 227 62 unrelated
-230 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
-f 231 254 1 <module>
+156 50 poke(items[0], "n" if n else "m")
+158 51 return [x.step(1) for x in items]
+f 149 165 46 base_last
+168 54 def siblings(n):
+172 55 items = []
+173 56 items.append(Special(n))
+174 57 items.append(Other(n))
+176 58 poke(items[1], "n" if n else "m")
+178 59 return [x.step(1) for x in items]
+f 169 185 54 siblings
+188 62 def unrelated(n):
+197 63 items = []
+202 64 items.append(Special(n))
+206 65 items.append(Apart(n))
+210 66 poke(items[1], "n" if n else "m")
+214 67 return [x.step(1) for x in items]
+f 189 229 62 unrelated
+232 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
+f 233 254 1 <module>
 g 326
 327 70 print(base_first(5), base_last(2), siblings(3), unrelated(4))
 g 329

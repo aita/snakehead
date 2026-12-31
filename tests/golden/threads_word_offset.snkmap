@@ -36,49 +36,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file struct_.cppm ../../stdlib/struct.py
 69 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
@@ -97,136 +97,136 @@ file struct_.impl.cpp ../../stdlib/struct.py
 138 167 return name if isinstance(name, str) else "object"
 149 170 def _index(offset: Any) -> int:
 153 171 value = _number(offset, _AS_INT)
-155 172 if isinstance(value, bool):
-157 173 return 1 if value else 0
-160 174 if isinstance(value, int):
-162 175 return value
-167 176 raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
-179 179 def _start(length: int, offset: int, size: int) -> int:
-183 181 if offset < 0:
-184 182 if offset + size > 0:
-186 183 raise error(f"not enough data to unpack {size} bytes at offset {offset}")
-190 184 if offset + length < 0:
-192 185 raise error(f"offset {offset} out of range for {length}-byte buffer")
-196 186 offset += length
-198 187 if length - offset < size:
-202 188 raise error(f"unpack_from requires a buffer of at least {size + offset} bytes for unpacking "
-207 190 return offset
-216 221 def _item_size(code: str, native: bool) -> int:
-218 223 if code in "xcbB?sp":
-219 224 return 1
-221 225 if code in "hHe":
-222 226 return 2
-224 227 if code in "iIf":
-225 228 return 4
-227 229 if code in "qQd":
-228 230 return 8
-230 231 if code in "lL":
-231 232 return _native_long() if native else 4
-233 233 if native and code in "nNP":
-234 234 return _native_pointer()
-236 235 return 0
-242 242 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-248 244 known = _known.get(format)
-250 245 if known is None:
-252 246 known = _read_groups(format)
-256 247 if len(_known) >= 100:
-257 248 _known.clear()
-259 249 _known[format] = known
-262 250 return known
-266 253 def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
-270 254 groups: list[tuple[str, int, int, int]] = []
-271 255 native = True
-272 256 i = 0
-273 257 n = len(format)
-274 258 if n and format[0] in "@=<>!":
-275 259 native = format[0] == "@"
-276 260 i = 1
-278 261 size = 0
-281 262 while i < n:
-282 263 c = format[i]
-283 264 i += 1
-284 265 if c in " \t\n\r\f\v":
-285 266 continue
-287 267 count = 1
-288 268 if c in "0123456789":
-290 269 count = ord(c) - ord("0")
-293 270 while i < n and format[i] in "0123456789":
-295 271 digit = ord(format[i]) - ord("0")
-298 272 if count > (_MAX - digit) // 10:
-302 273 raise error("total struct size too long")
-305 274 count = count * 10 + digit
-306 275 i += 1
-308 276 if i >= n:
-310 277 raise error("repeat count given without format specifier")
-313 278 c = format[i]
-314 279 i += 1
-316 280 item = _item_size(c, native)
-317 281 if item == 0:
-319 282 raise error("bad char in struct format")
-321 283 if native and item > 1:
-322 284 size = (size + item - 1) // item * item
-327 285 if count > (_MAX - size) // item:
-332 286 raise error("total struct size too long")
-334 287 groups.append((c, count, size, item))
-335 288 size += count * item
-337 289 return groups, size
-342 292 def _text(format: str | bytes) -> str:
-347 294 if isinstance(format, bytes):
-348 295 text = format.decode("latin-1")
-349 296 elif format in _known:
-350 297 return format
-352 299 format.encode("ascii")
-353 300 text = format
-356 301 if "\0" in text:
-358 302 raise error("embedded null character")
-360 303 return text
-364 314 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
-372 315 little = not format.startswith((">", "!"))
-373 316 out: list[Any] = []
-392 317 for code, count, offset, size in _groups(format)[0]:
-398 318 at = start + offset
-399 319 if code == "s":
-400 320 out.append(_read_bytes(buffer, at, count))
-401 321 elif code == "p":
-402 322 out.append(_read_pascal(buffer, at, count))
-403 323 elif code != "x":
-415 324 for k in range(count):
-428 325 if code == "c":
-429 326 out.append(_read_bytes(buffer, at + k, 1))
-430 327 elif code == "?":
-431 328 out.append(_read_bool(buffer, at + k))
-432 329 elif code in "efd":
-433 330 out.append(_read_float(buffer, at + k * size, size, little))
-436 331 elif code in "bhilqn":
-437 332 out.append(_read_int(buffer, at + k * size, size, little))
-441 334 out.append(_read_uint(buffer, at + k * size, size, little))
-448 325 if code == "c":
-449 326 out.append(_read_bytes(buffer, at + k, 1))
-450 327 elif code == "?":
-451 328 out.append(_read_bool(buffer, at + k))
-452 329 elif code in "efd":
-453 330 out.append(_read_float(buffer, at + k * size, size, little))
-456 331 elif code in "bhilqn":
-457 332 out.append(_read_int(buffer, at + k * size, size, little))
-461 334 out.append(_read_uint(buffer, at + k * size, size, little))
-470 335 return out
-474 450 def _held(buffer: bytes | bytearray) -> bytes:
-478 451 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
-489 462 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
-496 464 text = _text(format)
-498 465 size = _groups(text)[1]
-501 466 at = _index(offset)
-502 467 if not -sys.maxsize - 1 <= at <= sys.maxsize:
-505 468 raise OverflowError("Python int too large to convert to C ssize_t")
-509 469 b = _held(buffer)
-511 470 return tuple(_items(text, b, _start(len(b), at, size)))
-517 115 _AS_INT = 0  # its __index__()
-520 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-521 117 _AS_BOOL = 2  # bool() of it, and of any value
-522 118 _TYPE_NAME = 3  # the name of any value's type
-524 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-531 115 _AS_INT = 0  # its __index__()
+154 172 if isinstance(value, bool):
+156 173 return 1 if value else 0
+159 174 if isinstance(value, int):
+161 175 return value
+165 176 raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
+177 179 def _start(length: int, offset: int, size: int) -> int:
+181 181 if offset < 0:
+182 182 if offset + size > 0:
+184 183 raise error(f"not enough data to unpack {size} bytes at offset {offset}")
+188 184 if offset + length < 0:
+190 185 raise error(f"offset {offset} out of range for {length}-byte buffer")
+194 186 offset += length
+196 187 if length - offset < size:
+200 188 raise error(f"unpack_from requires a buffer of at least {size + offset} bytes for unpacking "
+205 190 return offset
+214 221 def _item_size(code: str, native: bool) -> int:
+216 223 if code in "xcbB?sp":
+217 224 return 1
+219 225 if code in "hHe":
+220 226 return 2
+222 227 if code in "iIf":
+223 228 return 4
+225 229 if code in "qQd":
+226 230 return 8
+228 231 if code in "lL":
+229 232 return _native_long() if native else 4
+231 233 if native and code in "nNP":
+232 234 return _native_pointer()
+234 235 return 0
+240 242 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+246 244 known = _known.get(format)
+248 245 if known is None:
+250 246 known = _read_groups(format)
+254 247 if len(_known) >= 100:
+255 248 _known.clear()
+257 249 _known[format] = known
+259 250 return known
+263 253 def _read_groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+267 254 groups: list[tuple[str, int, int, int]] = []
+268 255 native = True
+269 256 i = 0
+270 257 n = len(format)
+271 258 if n and format[0] in "@=<>!":
+272 259 native = format[0] == "@"
+273 260 i = 1
+275 261 size = 0
+276 262 while i < n:
+277 263 c = format[i]
+278 264 i += 1
+279 265 if c in " \t\n\r\f\v":
+280 266 continue
+282 267 count = 1
+283 268 if c in "0123456789":
+285 269 count = ord(c) - ord("0")
+288 270 while i < n and format[i] in "0123456789":
+290 271 digit = ord(format[i]) - ord("0")
+293 272 if count > (_MAX - digit) // 10:
+297 273 raise error("total struct size too long")
+300 274 count = count * 10 + digit
+301 275 i += 1
+303 276 if i >= n:
+305 277 raise error("repeat count given without format specifier")
+308 278 c = format[i]
+309 279 i += 1
+311 280 item = _item_size(c, native)
+312 281 if item == 0:
+314 282 raise error("bad char in struct format")
+316 283 if native and item > 1:
+317 284 size = (size + item - 1) // item * item
+322 285 if count > (_MAX - size) // item:
+326 286 raise error("total struct size too long")
+328 287 groups.append((c, count, size, item))
+329 288 size += count * item
+331 289 return groups, size
+336 292 def _text(format: str | bytes) -> str:
+341 294 if isinstance(format, bytes):
+342 295 text = format.decode("latin-1")
+343 296 elif format in _known:
+344 297 return format
+346 299 format.encode("ascii")
+347 300 text = format
+350 301 if "\0" in text:
+352 302 raise error("embedded null character")
+354 303 return text
+358 314 def _items(format: str, buffer: bytes, start: int) -> list[Any]:
+365 315 little = not format.startswith((">", "!"))
+366 316 out: list[Any] = []
+385 317 for code, count, offset, size in _groups(format)[0]:
+391 318 at = start + offset
+392 319 if code == "s":
+393 320 out.append(_read_bytes(buffer, at, count))
+394 321 elif code == "p":
+395 322 out.append(_read_pascal(buffer, at, count))
+396 323 elif code != "x":
+408 324 for k in range(count):
+421 325 if code == "c":
+422 326 out.append(_read_bytes(buffer, at + k, 1))
+423 327 elif code == "?":
+424 328 out.append(_read_bool(buffer, at + k))
+425 329 elif code in "efd":
+426 330 out.append(_read_float(buffer, at + k * size, size, little))
+429 331 elif code in "bhilqn":
+430 332 out.append(_read_int(buffer, at + k * size, size, little))
+434 334 out.append(_read_uint(buffer, at + k * size, size, little))
+441 325 if code == "c":
+442 326 out.append(_read_bytes(buffer, at + k, 1))
+443 327 elif code == "?":
+444 328 out.append(_read_bool(buffer, at + k))
+445 329 elif code in "efd":
+446 330 out.append(_read_float(buffer, at + k * size, size, little))
+449 331 elif code in "bhilqn":
+450 332 out.append(_read_int(buffer, at + k * size, size, little))
+454 334 out.append(_read_uint(buffer, at + k * size, size, little))
+463 335 return out
+467 450 def _held(buffer: bytes | bytearray) -> bytes:
+471 451 return buffer if isinstance(buffer, bytes) else bytes(_snapshot(buffer))
+482 462 def unpack_from(format: str | bytes, buffer: bytes | bytearray, offset: Any = 0) -> tuple[Any, ...]:
+489 464 text = _text(format)
+491 465 size = _groups(text)[1]
+494 466 at = _index(offset)
+495 467 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+498 468 raise OverflowError("Python int too large to convert to C ssize_t")
+502 469 b = _held(buffer)
+504 470 return tuple(_items(text, b, _start(len(b), at, size)))
+510 115 _AS_INT = 0  # its __index__()
+513 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+514 117 _AS_BOOL = 2  # bool() of it, and of any value
+515 118 _TYPE_NAME = 3  # the name of any value's type
+517 239 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+524 115 _AS_INT = 0  # its __index__()
 file threads_word_offset.cppm threads_word_offset.py
 31 13 def change() -> None:
 40 19 def change_top() -> None:
@@ -242,32 +242,32 @@ f 30 37 13 change
 45 23 at_top = 1 << 45
 f 40 48 19 change_top
 51 8 def main() -> None:
-66 9 b = bytes(range(16))
-68 10 o = 0
-69 11 going = True
-71 13 def change() -> None:
-73 19 def change_top() -> None:
-76 25 threads = [threading.Thread(target=change), threading.Thread(target=change_top)]
-89 26 for t in threads:
-91 27 t.start()
-93 28 seen: set[int] = set()
-94 29 for _ in range(200_000):
-98 30 seen.add(int.from_bytes(b[o : o + 4], "little"))
-102 31 seen.add(int.from_bytes(b[at_top : at_top + 4], "little"))
-107 32 try:
-109 33 seen.add(struct.unpack_from("<I", b, o)[0])
-127 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
-l 108 145
-l 146 146
-150 37 going = False
-151 38 for t in threads:
-153 39 t.join()
-156 41 whole = int.from_bytes(b, "little")
-159 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
-f 52 171 8 main
-174 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
-179 2 import struct
-181 5 at_top = 0
-183 45 main()
-f 175 184 1 <module>
-188 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+64 9 b = bytes(range(16))
+66 10 o = 0
+67 11 going = True
+69 13 def change() -> None:
+71 19 def change_top() -> None:
+74 25 threads = [threading.Thread(target=change), threading.Thread(target=change_top)]
+87 26 for t in threads:
+89 27 t.start()
+91 28 seen: set[int] = set()
+92 29 for _ in range(200_000):
+96 30 seen.add(int.from_bytes(b[o : o + 4], "little"))
+100 31 seen.add(int.from_bytes(b[at_top : at_top + 4], "little"))
+105 32 try:
+107 33 seen.add(struct.unpack_from("<I", b, o)[0])
+125 34 seen.add(struct.unpack_from("<I", b, at_top)[0])
+l 106 143
+l 144 144
+148 37 going = False
+149 38 for t in threads:
+151 39 t.join()
+154 41 whole = int.from_bytes(b, "little")
+157 42 print([x for x in sorted(seen) if x not in (0, 0x03020100) and x != whole])
+f 52 170 8 main
+173 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""
+178 2 import struct
+180 5 at_top = 0
+182 45 main()
+f 174 183 1 <module>
+187 1 """An offset (a captured one, a global one) that another thread changes between the test of a word's bytes and their read."""

@@ -26,12 +26,10 @@ SNK_SMALL str Named::str_()
     SNK_DEF("__str__", 4, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2);
+    static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(this, (Any) tmp_1);
     // L5: return "named " + str(self.args)
     Any tmp_1 = py::dyn::getattr(site_args_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(5);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_CHECK(5);
     return "named " + tmp_2;
 }
 
@@ -47,16 +45,15 @@ ValueError* fails(Any cause)
     SNK_DEF("fails", 13, ValueError*);
 
     ValueError* result = nullptr;
-            SNK_ROOTS(cause, result, (Any) tmp_1, (BaseException*) tmp_2,
-                    (BaseException*) print_arg2, (str) print_arg4, (str) print_arg6, (str) tmp_3,
-                    (str) tmp_4, (str) print_arg8, (str) print_text2);
+            SNK_ROOTS(cause, result, (BaseException*) print_arg2, (str) print_arg4,
+                    (str) print_arg6, (str) tmp_3, (str) print_arg8);
     SNK_TRY {
         SNK_TRY {
             // L16: raise cause
             Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {cause});
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+                    SNK_CHECK(16); SNK_GC_WITH(tmp_1);
             BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);
-                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+                    SNK_CHECK(16); SNK_GC_WITH(tmp_2);
             SNK_RAISE(tmp_2, 16);
         } SNK_EXCEPT(Exception, first) {
             // L18: raise ValueError("outer") from first
@@ -74,15 +71,15 @@ ValueError* fails(Any cause)
         str tmp_3 = py::dyn::as_str(py::dyn::str_text(py::box(py::exception_cause(e))));
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
         str tmp_4 = py::dyn::as_str(py::dyn::repr_text(py::box(py::exception_cause(e))));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+                SNK_CHECK(20); SNK_GC_WITH(tmp_4);
         str print_arg8 = py::format(tmp_3, " ", tmp_4);
-                SNK_KEEP(print_arg8); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+                SNK_KEEP(print_arg8); SNK_DROP(tmp_3); SNK_GC();
         py::print_with(" ", " ", py::text_of_exception(e), "|");  SNK_CHECK_GC(20);
         str print_text2 = py::dyn::as_str(py::dyn::str_text(py::box(print_arg2)));
-                SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK_GC(20);
+                SNK_DROP(print_arg2); SNK_CHECK(20); SNK_GC_WITH(print_text2);
         py::print(print_text2, "|", print_arg4, "|", print_arg6, "|", print_arg8);
-                SNK_DROP(print_arg4, print_arg6, print_arg8, print_text2); SNK_CHECK_GC(20);
-        result = e;  SNK_KEEP(result);
+                SNK_DROP(print_arg4, print_arg6, print_arg8); SNK_CHECK_GC(20);
+        result = e;
     } SNK_END_TRY
     return result;
 }
@@ -90,11 +87,11 @@ ValueError* fails(Any cause)
 // L32: def last(errors):
 SNK_SMALL Any last(Any errors)
 {
-    SNK_DEF("last", 32, Any);  SNK_ROOTS(errors, (Any) tmp_1);
+    SNK_DEF("last", 32, Any);  SNK_ROOTS(errors);
 
     // L33: return errors[-1]
     Any tmp_1 = py::dyn::getitem(errors, py::box(Int(-1)));
-            SNK_KEEP(tmp_1); SNK_DROP(errors); SNK_CHECK_GC(33);
+            SNK_DROP(errors); SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -102,22 +99,21 @@ SNK_SMALL Any last(Any errors)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
-            (Any) cause_item_1, (BaseException*) print_arg1, (str) print_arg2, (Any) print_arg3,
-            (str) tmp_5, (str) print_arg4, (str) print_text1, (Any) last_1, (Any) last_2,
-            (str) tmp_6, (Any) last_3);
 
     // L24: for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
     //          fails(cause)
-
     Any tmp_1 = py::box(py::exception_with<Named>(py::box(Int(1)), py::box(Int(2))));
-            SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(py::exception_with<Shown>(py::box(str("s"))));  SNK_KEEP(tmp_2); SNK_GC();
+            SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(py::exception_with<Shown>(py::box(str("s"))));  SNK_GC_WITH(tmp_1, tmp_2);
     Any tmp_3 = py::box(py::exception_with<KeyError>(py::box(str("k"))));
-            SNK_KEEP(tmp_3); SNK_GC();
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
     Any tmp_4 =
             py::box(py::exception_with<OSError>(py::box(Int(2)), py::box(str("gone")),
-            py::box(str("a.txt"))));  SNK_KEEP(tmp_4); SNK_GC();
+            py::box(str("a.txt"))));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, tmp_4);
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, tmp_4, (py::shadow::ErasedWide) held, (Any) cause_item_1,
+                    (BaseException*) print_arg1, (str) print_arg2, (Any) print_arg3,
+                    (str) print_arg4, (str) print_text1, (Any) last_1, (Any) last_2, (str) tmp_6,
+                    (Any) last_3);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4};  SNK_KEEP(held);
 
@@ -142,8 +138,8 @@ void snk_h_top()
         Any print_arg3 = py::box(list<Any>{py::box(py::exception_cause(e))});
                 SNK_KEEP(print_arg3); SNK_GC();
         str tmp_5 = py::dyn::as_str(py::dyn::str_text(py::box(py::exception_context(e))));
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-        str print_arg4 = py::format(tmp_5);  SNK_KEEP(print_arg4); SNK_DROP(tmp_5); SNK_GC();
+                SNK_CHECK(29); SNK_GC_WITH(tmp_5);
+        str print_arg4 = py::format(tmp_5);  SNK_KEEP(print_arg4); SNK_GC();
         py::print_with(" ", " ", py::text_of(e));  SNK_CHECK_GC(29);
         str print_text1 = py::dyn::as_str(py::dyn::str_text(py::box(print_arg1)));
                 SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(29);

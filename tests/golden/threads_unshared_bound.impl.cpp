@@ -57,25 +57,26 @@ SNK_SMALL void Own::init_(Int n)
 void main()
 {
     SNK_DEF("main", 24, void);
-    SNK_ROOTS((Bound*) b, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (list<Own*>) comp,
-            (list<Own*>) own, (Int) sum_of_comp, (Own*) o);
+    SNK_ROOTS((Bound*) b, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (list<Own*>) own,
+            (Int) sum_of_comp, (Own*) o);
 
-    Bound* b = py::init_rooted(py::make<Bound>());  SNK_KEEP(b); SNK_CHECK_GC(25);
+    Bound* b = py::init_rooted(py::make<Bound>());  SNK_KEEP(b); SNK_CHECK(25);
     // L26: t = Thread(target=b.go)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(py::bind_method(b, &Bound::go), false);
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
+            Optional<str>{py::nothing}, "go");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(26);
     t->start();  SNK_CHECK(27);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(28);
-    list<Own*> comp;  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(29);
+    list<Own*> comp;
+    for (std::int64_t i = 0; i < 10; ) {  SNK_GC_WITH(comp);
+        SNK_REQUIRE(SNK_POLLED_WITH(comp), 29);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             comp.append(py::init(py::make<Own>(), py::small(i)));
         }
     }
-    list<Own*> own = comp;  SNK_KEEP(own); SNK_DROP(comp);
+    list<Own*> own = comp;  SNK_KEEP(own);
     // L30: print(b.held.n, sum(o.n for o in own))
     std::int64_t snk_u = py::load(py::load(b->held)->n);  SNK_DROP(b);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
@@ -92,7 +93,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     threads_unshared_bound::main();  SNK_CHECK(33);
 }

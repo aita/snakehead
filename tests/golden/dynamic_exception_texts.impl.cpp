@@ -55,12 +55,10 @@ SNK_SMALL str MyOs2::str_()
     SNK_DEF("__str__", 59, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_args_1{"args"};
-            SNK_ROOTS(this, (Any) tmp_1, (str) tmp_2);
+    static constinit const py::dyn::Site site_args_1{"args"};  SNK_ROOTS(this, (Any) tmp_1);
     // L59: return "own " + str(self.args)
     Any tmp_1 = py::dyn::getattr(site_args_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
-    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(59);
+    str tmp_2 = py::dyn::as_str(py::dyn::str_text(tmp_1));  SNK_CHECK(59);
     return "own " + tmp_2;
 }
 
@@ -72,18 +70,18 @@ void t(fn<Any()> f)
     SNK_TRY {
         f();  SNK_CHECK_GC(34);
     } SNK_EXCEPT(Exception, e) {
-        dynamic_exception_texts::show<Exception*>(e);  SNK_CHECK_GC(35);
+        dynamic_exception_texts::show<Exception*>(e);  SNK_CHECK(35);
     } SNK_END_TRY
 }
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 36, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 36, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L36: {}["z"]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("z")));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+            SNK_DROP(tmp_1); SNK_CHECK(36); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -101,8 +99,8 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 38, Any);
 
     // L38: [][1]
-    Any item_1{};  SNK_ROOTS(item_1);
-    SNK_REQUIRE(list<Any>().item(1, item_1), 38);  SNK_KEEP(item_1); SNK_GC();
+    Any item_1{};
+    SNK_REQUIRE(list<Any>().item(1, item_1), 38);  SNK_GC_WITH(item_1);
     return item_1;
 }
 
@@ -119,7 +117,7 @@ Any lambda_closure_3::operator()()
 // dynamic_exception_texts.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Two*) two_1);
+    SNK_DEF("<module>", 1, void);
 
     dynamic_exception_texts::show<OSError*>(
             py::exception_with<OSError>(py::box(Int(2)), py::box(str("No such file")),
@@ -144,8 +142,8 @@ void snk_h_top()
     dynamic_exception_texts::show<Mine*>(py::exception_with<Mine>(py::box(str("m"))));
             SNK_CHECK_GC(28);
     // L29: show(Two(1, 2))
-    Two* two_1 = py::init_rooted(py::make<Two>(), 1, 2);  SNK_KEEP(two_1); SNK_CHECK_GC(29);
-    dynamic_exception_texts::show<Two*>(two_1);  SNK_DROP(two_1); SNK_CHECK(29);
+    Two* two_1 = py::init_rooted(py::make<Two>(), 1, 2);  SNK_CHECK(29);
+    dynamic_exception_texts::show<Two*>(two_1);  SNK_CHECK(29);
     dynamic_exception_texts::show<R*>(py::exception_with<R>(py::box(str("q"))));  SNK_CHECK_GC(30);
     dynamic_exception_texts::show<StopIteration*>(
             py::exception_with<StopIteration>(py::box(Int(3))));  SNK_CHECK_GC(31);

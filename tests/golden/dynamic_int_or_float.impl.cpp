@@ -50,47 +50,47 @@ str Box::str_()
 // L15: def show(x: int | float) -> str:
 SNK_SMALL str show(std::variant<double, Int> x)
 {
-    SNK_DEF("show", 15, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("show", 15, str);  SNK_ROOTS(x);
 
     // L16: return repr(x)
     str tmp_1 = str(dynamic_int_or_float::union_repr_(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(16);
+            SNK_DROP(x); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L19: def show_none(x: int | float | None) -> str:
 SNK_SMALL str show_none(std::variant<double, Int, std::monostate> x)
 {
-    SNK_DEF("show_none", 19, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("show_none", 19, str);  SNK_ROOTS(x);
 
     // L20: return repr(x)
     str tmp_1 = str(dynamic_int_or_float::union_repr_(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(20);
+            SNK_DROP(x); SNK_CHECK(20); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L23: def show_str(x: str | float | int) -> str:
 SNK_SMALL str show_str(std::variant<double, Int, str> x)
 {
-    SNK_DEF("show_str", 23, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("show_str", 23, str);  SNK_ROOTS(x);
 
     // L24: return repr(x)
     str tmp_1 = str(dynamic_int_or_float::union_repr_(x));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(24);
+            SNK_DROP(x); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L27: def show_default(x: int | float = 9007199254740993, y: float | int = 2) -> str:
 SNK_SMALL str show_default(std::variant<double, Int> x, std::variant<double, Int> y)
 {
-    SNK_DEF("show_default", 27, str);  SNK_ROOTS(x, y, (str) tmp_1);
+    SNK_DEF("show_default", 27, str);  SNK_ROOTS(x, y);
 
     // L28: return repr((x, y))
     str tmp_1 =
             py::dyn::as_str(py::dyn::repr_text(
             py::box(std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, x),
             std::visit([](const auto& v) { return py::box(v); }, y)})));
-            SNK_KEEP(tmp_1); SNK_DROP(x, y); SNK_CHECK_GC(28);
+            SNK_DROP(x, y); SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -103,36 +103,35 @@ SNK_SMALL std::variant<double, Int> back(std::variant<double, Int> x)
 // L35: def result(x) -> int | float:
 SNK_SMALL std::variant<double, Int> result(Any x)
 {
-    SNK_DEF("result", 35, std::variant<double, Int>);
-    SNK_ROOTS(x, (Any) tmp_1, (std::variant<double, Int>) tmp_2);
+    SNK_DEF("result", 35, std::variant<double, Int>);  SNK_ROOTS(x);
 
     // L36: return x
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {x, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(36);
+            SNK_DROP(x); SNK_CHECK(36); SNK_GC_WITH(tmp_1);
     std::variant<double, Int> tmp_2 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_1, "float | int");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L39: def pair(x: tuple[int | float, str]) -> str:
 SNK_SMALL str pair(std::pair<std::variant<double, Int>, str> x)
 {
-    SNK_DEF("pair", 39, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("pair", 39, str);  SNK_ROOTS(x);
 
     // L40: return repr(x)
-    str tmp_1 = str(py::repr_text(x));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(40);
+    str tmp_1 = str(py::repr_text(x));  SNK_DROP(x); SNK_CHECK(40); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L43: def rest(*xs: int | float) -> str:
 SNK_SMALL str rest(tuple_of<std::variant<double, Int>> xs)
 {
-    SNK_DEF("rest", 43, str);  SNK_ROOTS(xs, (str) tmp_1);
+    SNK_DEF("rest", 43, str);  SNK_ROOTS(xs);
 
     // L44: return repr(xs)
-    str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(44);
+    str tmp_1 = str(repr_text(xs));  SNK_DROP(xs); SNK_CHECK(44); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -150,7 +149,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((str) show_none_1, (str) show_str_1, (str) show_default_1, (str) float_or_str_1);
 
-    dynamic_int_or_float::one<Int>(std::int64_t{9007199254740993});  SNK_CHECK_GC(66);
+    dynamic_int_or_float::one<Int>(std::int64_t{9007199254740993});  SNK_CHECK(66);
     dynamic_int_or_float::one<Int>(std::int64_t{-9007199254740993});  SNK_CHECK(67);
     dynamic_int_or_float::one<Int>(3);  SNK_CHECK(68);
     dynamic_int_or_float::one<double>(2.5);  SNK_CHECK(69);

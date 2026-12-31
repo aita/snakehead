@@ -45,20 +45,18 @@ str Node::leave()
 
     this->holder->node = nullptr;
     list<list<Int>> comp;
-            SNK_ROOTS(this, comp, (list<list<Int>>) junk, (list<str>) comp_2, (list<str>) more,
-                    (str) value_1);
-    for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
+    for (std::int64_t i = 0; i < 50; i++) {  SNK_GC_WITH(this, comp);
         comp.append(list<Int>{i});
     }
-    list<list<Int>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<list<Int>> junk = comp;
+    list<str> comp_2;  SNK_ROOTS(this, junk, comp_2, (list<str>) more);
     for (std::int64_t i_2 = 0; i_2 < 3; i_2++) {  SNK_GC();
         comp_2.append(py::format(i_2, this->name));
     }
     list<str> more = comp_2;  SNK_KEEP(more); SNK_DROP(comp_2);
     // L19: return f"{len(junk)} {more} {self.items}"
     str value_1 = py::format(py::len(junk), " ", more, " ", this->items);
-            SNK_KEEP(value_1); SNK_DROP(junk, more); SNK_CHECK_GC(19);
+            SNK_DROP(junk, more); SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -86,28 +84,26 @@ void main()
 {
     SNK_DEF("main", 31, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1,
-            (py::stack<Node>) node_obj_2, (Holder*) h, (Node*) node_1, (Node*) node_2,
-            (str) leave_2, (Node*) node_3, (Int) twice_1, (Node*) node_4);
+            (py::stack<Node>) node_obj_2, (Holder*) h, (str) leave_2, (Int) twice_1);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
     py::stack<Node> node_obj_2;  SNK_KEEP(node_obj_2);
     Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
     // L33: h.node = Node(h, "a")
-    Node* node_1 = py::init_rooted(py::make<Node>(), h, "a");  SNK_KEEP(node_1); SNK_CHECK_GC(33);
-    h->node = node_1;  SNK_DROP(node_1);
+    Node* node_1 = py::init_rooted(py::make<Node>(), h, "a");  SNK_CHECK(33);
+    h->node = node_1;
     // L34: print(h.node.leave())
     SNK_REQUIRE(py::not_none_attr_ok(h->node, "leave"), 34);
     str leave_1 = py::not_none(h->node)->leave();  SNK_CHECK(34);
     py::print(leave_1);  SNK_CHECK_GC(34);
     // L35: print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-    Node* node_2 = py::init_rooted(node_obj.make(), h, "b");  SNK_KEEP(node_2); SNK_CHECK_GC(35);
-    str leave_2 = node_2->leave();  SNK_KEEP(leave_2); SNK_DROP(node_2); SNK_CHECK(35);
-    Node* node_3 = py::init_rooted(node_obj_1.make(), h, "c");  SNK_KEEP(node_3); SNK_CHECK_GC(35);
-    Int twice_1 = node_3->twice();  SNK_KEEP(twice_1); SNK_DROP(node_3); SNK_CHECK(35);
-    Node* node_4 = py::init_rooted(node_obj_2.make(), h, "d");
-            SNK_KEEP(node_4); SNK_DROP(h); SNK_CHECK_GC(35);
-    Int twice_2 = node_4->twice();  SNK_DROP(node_4); SNK_CHECK(35);
+    Node* node_2 = py::init_rooted(node_obj.make(), h, "b");  SNK_CHECK_GC(35);
+    str leave_2 = node_2->leave();  SNK_KEEP(leave_2); SNK_CHECK(35);
+    Node* node_3 = py::init_rooted(node_obj_1.make(), h, "c");  SNK_CHECK_GC(35);
+    Int twice_1 = node_3->twice();  SNK_KEEP(twice_1); SNK_CHECK(35);
+    Node* node_4 = py::init_rooted(node_obj_2.make(), h, "d");  SNK_DROP(h); SNK_CHECK_GC(35);
+    Int twice_2 = node_4->twice();  SNK_CHECK(35);
     py::print(leave_2, twice_1, twice_2);  SNK_DROP(leave_2); SNK_CHECK_GC(35);
 }
 
@@ -116,7 +112,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    method_object_dropped::main();  SNK_CHECK_GC(38);
+    method_object_dropped::main();  SNK_CHECK(38);
 }
 
 // The module's initialisation (method_object_dropped.py's top): it runs once, at the first import

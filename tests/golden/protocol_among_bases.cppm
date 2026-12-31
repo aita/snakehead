@@ -332,8 +332,8 @@ template <Reader_protocol Reader_r> SNK_SMALL str read(Reader_r r)
     SNK_DEF("read", 62, str);
 
     // L63: return r.name + r.read()
-    str tmp_1 = r->name;  SNK_ROOTS(r, tmp_1, (str) read_1);
-    str read_1 = r->read();  SNK_KEEP(read_1); SNK_DROP(r); SNK_CHECK_GC(63);
+    str tmp_1 = r->name;  SNK_ROOTS(r, tmp_1);
+    str read_1 = r->read();  SNK_CHECK(63);
     return tmp_1 + read_1;
 }
 

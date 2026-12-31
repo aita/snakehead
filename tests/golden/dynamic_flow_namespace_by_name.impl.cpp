@@ -34,13 +34,13 @@ SNK_SMALL void NS::init_()
 // L7: def show(x):
 SNK_SMALL void show(Any x)
 {
-    SNK_DEF("show", 7, void);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("show", 7, void);  SNK_ROOTS(x, (str) tmp_1);
 
     // L8: print(repr(x), type(x).__name__)
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(8);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(8);
 }
 
 // L17: def parser():
@@ -63,9 +63,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((NS*) ns_1, (::snk::argparse::ArgumentParser*) parser_1, (Any) snk_u, (Any) tmp_1,
-            (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3);
+            (Any) snk_u_1);
 
-    ::snk::argparse::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::argparse::snk_h_init();  SNK_CHECK(4);
 
     // L23: ns = NS()
     NS* ns_1 = py::init(py::make<NS>());  SNK_KEEP(ns_1); SNK_CHECK(23);
@@ -76,11 +76,11 @@ void snk_h_top()
     Any snk_u = py::box(parser_1);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {snk_u, py::box(str("parse_args"))});
             SNK_KEEP(tmp_1); SNK_DROP(ns_1, parser_1, snk_u); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::box_copy(list<str>{"--n", "ab"});  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    Any snk_u_1 = py::dyn::hand(tmp_2, 100);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2); SNK_GC();
+    Any tmp_2 = py::dyn::box_copy(list<str>{"--n", "ab"});  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
+    Any snk_u_1 = py::dyn::hand(tmp_2, 100);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_3 = py::dyn::call(tmp_1, {snk_u_1, py::box(dynamic_flow_namespace_by_name::ns)});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u_1, tmp_1); SNK_CHECK_GC(24);
-    py::dyn::handed_over(tmp_3);  SNK_DROP(tmp_3); SNK_GC();
+            SNK_DROP(snk_u_1, tmp_1); SNK_CHECK(24); SNK_GC_WITH(tmp_3);
+    py::dyn::handed_over(tmp_3);  SNK_GC();
     dynamic_flow_namespace_by_name::show(dynamic_flow_namespace_by_name::ns->n);  SNK_CHECK(25);
 }
 

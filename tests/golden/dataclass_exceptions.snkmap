@@ -10,12 +10,12 @@ g 45
 59 20 return f"<{self.code} {self.text}>"
 f 54 62 19 __repr__
 65 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
-81 24 print(
-91 27 print(repr(More(3)))
-94 28 try:
-96 29 raise Below(7)
-l 95 97
-99 31 print(e.code, str(e), e == Below(7), e == Below(8))
-l 98 105
-f 66 106 1 <module>
-110 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
+80 24 print(
+90 27 print(repr(More(3)))
+93 28 try:
+95 29 raise Below(7)
+l 94 96
+98 31 print(e.code, str(e), e == Below(7), e == Below(8))
+l 97 104
+f 66 105 1 <module>
+109 23 print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))

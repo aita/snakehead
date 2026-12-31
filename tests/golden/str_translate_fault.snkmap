@@ -8,5 +8,5 @@ file str_translate_fault.impl.cpp str_translate_fault.py
 f 27 35 5 table
 38 9 def main() -> None:
 43 10 print("abc".translate(table(0x110000)))
-49 11 print("xyz".translate(table(0x110000)))
-f 39 52 9 main
+47 11 print("xyz".translate(table(0x110000)))
+f 39 50 9 main

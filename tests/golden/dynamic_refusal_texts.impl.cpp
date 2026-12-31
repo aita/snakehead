@@ -27,9 +27,9 @@ constexpr const char* snk_file_ = "dynamic_refusal_texts.py";
 void tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 8, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
+            SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
     SNK_TRY {
         // L10: print(f(*a))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
@@ -37,8 +37,8 @@ void tried(Any f, tuple_of<Any> _dyn_a)
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(10);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(10);
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(10); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(10);
     } SNK_EXCEPT(Exception, e) {
         // L12: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -85,9 +85,8 @@ void snk_h_top()
                     (::snk::_dyn_collections::OrderedDict*) o_3,
                     (::snk::_dyn_collections::OrderedDict*) print_arg0,
                     (::snk::_dyn_collections::OrderedDict*) o_4, (Any) keys_1, (Any) print_arg1,
-                    (::snk::_dyn_collections::deque*) deque_1, (Any) print_arg1_2,
-                    (::snk::_dyn_collections::deque*) print_arg2);
-    ::snk::datetime::snk_h_init();  SNK_CHECK_GC(4);
+                    (Any) print_arg1_2, (::snk::_dyn_collections::deque*) print_arg2);
+    ::snk::datetime::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_collections::snk_h_init();
 
     // L23: tried(isin, datetime.date(2020, 1, 1), "abc")
@@ -181,7 +180,7 @@ void snk_h_top()
             SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
     ::snk::_dyn_collections::ChainMap* chainmap_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::ChainMap>(),
-            tuple_of<Any>{tmp_10, tmp_11});  SNK_KEEP(chainmap_1); SNK_CHECK_GC(30);
+            tuple_of<Any>{tmp_10, tmp_11});  SNK_KEEP(chainmap_1); SNK_CHECK(30);
     dynamic_refusal_texts::c = py::stored_global<::snk::_dyn_collections::ChainMap*>(chainmap_1);
             SNK_CHECK(30);
     // L31: tried(c.pop, "a")
@@ -229,9 +228,9 @@ void snk_h_top()
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(1.0), py::box(str("a"))}), Any());
-            SNK_KEEP(deque_1); SNK_CHECK_GC(38);
+            SNK_CHECK(38); SNK_GC_WITH(deque_1);
     dynamic_refusal_texts::q = py::stored_global<::snk::_dyn_collections::deque*>(deque_1);
-            SNK_DROP(deque_1); SNK_CHECK(38);
+            SNK_CHECK(38);
     // L39: print(1.0 in q, q.count("a"), q)
     bool print_arg0_2 = dynamic_refusal_texts::q->snk_u_ZuZucontains_Zu(py::box(1.0));
             SNK_CHECK_GC(39);

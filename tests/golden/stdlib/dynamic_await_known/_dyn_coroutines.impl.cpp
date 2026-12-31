@@ -99,8 +99,7 @@ Any coroutine::send(Any value)
         // L34: return self._snk_gen.send(value)
         Any tmp_2 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
                 ? py::dyn::as_a<coroutine>(this->_snk_gen)->send(value)
-                : py::dyn::callmethod(site_send_1, this->_snk_gen, {value});
-                SNK_KEEP(value); SNK_CHECK(34);
+                : py::dyn::callmethod(site_send_1, this->_snk_gen, {value});  SNK_CHECK(34);
         result = tmp_2;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(BaseException) {
@@ -128,8 +127,7 @@ Any coroutine::throw_(Any value)
         // L43: return self._snk_gen.throw(value)
         Any tmp_1 = py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
                 ? py::dyn::as_a<coroutine>(this->_snk_gen)->throw_(value)
-                : py::dyn::callmethod(site_throw_1, this->_snk_gen, {value});
-                SNK_KEEP(value); SNK_CHECK(43);
+                : py::dyn::callmethod(site_throw_1, this->_snk_gen, {value});  SNK_CHECK(43);
         result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(BaseException) {
@@ -148,8 +146,8 @@ SNK_SMALL void coroutine::close()
 {
     SNK_LIB_FRAME(void);
 
-    static constinit const py::dyn::Site site_close_1{"close"};  SNK_ROOTS_IN(py::ctx(), this);
-    this->_snk_state = py::stored<Any>(this, py::box(Int(2)));
+    static constinit const py::dyn::Site site_close_1{"close"};
+    this->_snk_state = py::stored<Any>(this, py::box(Int(2)));  SNK_ROOTS_IN(py::ctx(), this);
     static_cast<void>(py::dyn::is_exactly_plainly<coroutine>(this->_snk_gen)
             ? (py::dyn::as_a<coroutine>(this->_snk_gen)->close() , Any())
             : py::dyn::callmethod(site_close_1, this->_snk_gen, {}));  SNK_CHECK(50);
@@ -190,7 +188,7 @@ Any awaited(Any x)
             //          raise RuntimeError("cannot reuse already awaited coroutine")
             Any tmp_5 = py::dyn::is_exactly<coroutine>(x) ? py::dyn::as_a<coroutine>(x)->_snk_state
                     : py::dyn::getattr(site_snk_state_2, x);  SNK_KEEP(tmp_5); SNK_CHECK(57);
-            bool tmp_6 = py::dyn::eq(tmp_5, py::box(Int(2)));  SNK_DROP(tmp_5); SNK_CHECK(57);
+            bool tmp_6 = py::dyn::eq(tmp_5, py::box(Int(2)));  SNK_CHECK(57);
             if (tmp_6) {
                 // L58: raise RuntimeError("cannot reuse already awaited coroutine")
                 SNK_RAISE(py::exception_with<RuntimeError>(

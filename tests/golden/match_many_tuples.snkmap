@@ -33,74 +33,74 @@ file match_many_tuples.impl.cpp match_many_tuples.py
 122 36 return "8"
 125 35 case (Num(x), Num(y)) if x == 8 and y == 64:
 126 37 case (Num(x), Text(s)) if x == 9:
-133 38 return s + "9"
-136 37 case (Num(x), Text(s)) if x == 9:
-137 39 case (Num(x), Num(y)) if x == 10 and y == 100:
-144 40 return "10"
-147 39 case (Num(x), Num(y)) if x == 10 and y == 100:
-148 41 case (Num(x), Text(s)) if x == 11:
-155 42 return s + "11"
-158 41 case (Num(x), Text(s)) if x == 11:
-159 43 case (Num(x), Num(y)) if x == 12 and y == 144:
-166 44 return "12"
-169 43 case (Num(x), Num(y)) if x == 12 and y == 144:
+131 38 return s + "9"
+134 37 case (Num(x), Text(s)) if x == 9:
+135 39 case (Num(x), Num(y)) if x == 10 and y == 100:
+140 40 return "10"
+143 39 case (Num(x), Num(y)) if x == 10 and y == 100:
+144 41 case (Num(x), Text(s)) if x == 11:
+149 42 return s + "11"
+152 41 case (Num(x), Text(s)) if x == 11:
+153 43 case (Num(x), Num(y)) if x == 12 and y == 144:
+158 44 return "12"
+161 43 case (Num(x), Num(y)) if x == 12 and y == 144:
+162 45 case (Num(x), Text(s)) if x == 13:
+167 46 return s + "13"
 170 45 case (Num(x), Text(s)) if x == 13:
-177 46 return s + "13"
-180 45 case (Num(x), Text(s)) if x == 13:
-181 47 case (Num(x), Num(y)) if x == 14 and y == 196:
-188 48 return "14"
-191 47 case (Num(x), Num(y)) if x == 14 and y == 196:
-192 49 case (Num(x), Text(s)) if x == 15:
-200 50 return s + "15"
-203 49 case (Num(x), Text(s)) if x == 15:
-204 51 case (Num(x), Num(y)) if x == 16 and y == 256:
-212 52 return "16"
-215 51 case (Num(x), Num(y)) if x == 16 and y == 256:
-216 53 case (Num(x), Text(s)) if x == 17:
-224 54 return s + "17"
-227 53 case (Num(x), Text(s)) if x == 17:
-228 55 case (Num(x), Num(y)) if x == 18 and y == 324:
-236 56 return "18"
-239 55 case (Num(x), Num(y)) if x == 18 and y == 324:
-240 57 case (Num(x), Text(s)) if x == 19:
-248 58 return s + "19"
-251 57 case (Num(x), Text(s)) if x == 19:
-252 59 case (Num(x), Num(y)) if x == 20 and y == 400:
-260 60 return "20"
-263 59 case (Num(x), Num(y)) if x == 20 and y == 400:
-264 61 case (Num(x), Text(s)) if x == 21:
-272 62 return s + "21"
-275 61 case (Num(x), Text(s)) if x == 21:
-276 63 case (Num(x), Num(y)) if x == 22 and y == 484:
-284 64 return "22"
-287 63 case (Num(x), Num(y)) if x == 22 and y == 484:
-288 65 case (Num(x), Text(s)) if x == 23:
-296 66 return s + "23"
-299 65 case (Num(x), Text(s)) if x == 23:
-300 67 case (Num(x), Num(y)) if x == 24 and y == 576:
-308 68 return "24"
-311 67 case (Num(x), Num(y)) if x == 24 and y == 576:
-312 69 case (Num(x), Text(s)) if x == 25:
-320 70 return s + "25"
-323 69 case (Num(x), Text(s)) if x == 25:
-324 71 case (Num(x), Num(y)) if x == 26 and y == 676:
-332 72 return "26"
-335 71 case (Num(x), Num(y)) if x == 26 and y == 676:
-336 73 case (Num(x), Text(s)) if x == 27:
-344 74 return s + "27"
-347 73 case (Num(x), Text(s)) if x == 27:
-348 75 case (Num(x), Num(y)) if x == 28 and y == 784:
-356 76 return "28"
-359 75 case (Num(x), Num(y)) if x == 28 and y == 784:
-360 77 case (Num(x), Text(s)) if x == 29:
-368 78 return s + "29"
-371 77 case (Num(x), Text(s)) if x == 29:
-372 79 case (Text(s), Text(t)):
-379 80 return s + t
-381 82 return "none"
-413 18 match (a, b):
-f 38 414 17 which
-417 85 for k in range(-1, 31):
-445 86 print(which(Num(k), Num(k * k)), which(Num(k), Text("t")), which(Text("a"), Text(str(k))), which(Text("a"), Num(k)))
-f 418 480 1 <module>
-484 85 for k in range(-1, 31):
+171 47 case (Num(x), Num(y)) if x == 14 and y == 196:
+176 48 return "14"
+179 47 case (Num(x), Num(y)) if x == 14 and y == 196:
+180 49 case (Num(x), Text(s)) if x == 15:
+186 50 return s + "15"
+189 49 case (Num(x), Text(s)) if x == 15:
+190 51 case (Num(x), Num(y)) if x == 16 and y == 256:
+196 52 return "16"
+199 51 case (Num(x), Num(y)) if x == 16 and y == 256:
+200 53 case (Num(x), Text(s)) if x == 17:
+206 54 return s + "17"
+209 53 case (Num(x), Text(s)) if x == 17:
+210 55 case (Num(x), Num(y)) if x == 18 and y == 324:
+216 56 return "18"
+219 55 case (Num(x), Num(y)) if x == 18 and y == 324:
+220 57 case (Num(x), Text(s)) if x == 19:
+226 58 return s + "19"
+229 57 case (Num(x), Text(s)) if x == 19:
+230 59 case (Num(x), Num(y)) if x == 20 and y == 400:
+236 60 return "20"
+239 59 case (Num(x), Num(y)) if x == 20 and y == 400:
+240 61 case (Num(x), Text(s)) if x == 21:
+246 62 return s + "21"
+249 61 case (Num(x), Text(s)) if x == 21:
+250 63 case (Num(x), Num(y)) if x == 22 and y == 484:
+256 64 return "22"
+259 63 case (Num(x), Num(y)) if x == 22 and y == 484:
+260 65 case (Num(x), Text(s)) if x == 23:
+266 66 return s + "23"
+269 65 case (Num(x), Text(s)) if x == 23:
+270 67 case (Num(x), Num(y)) if x == 24 and y == 576:
+276 68 return "24"
+279 67 case (Num(x), Num(y)) if x == 24 and y == 576:
+280 69 case (Num(x), Text(s)) if x == 25:
+286 70 return s + "25"
+289 69 case (Num(x), Text(s)) if x == 25:
+290 71 case (Num(x), Num(y)) if x == 26 and y == 676:
+296 72 return "26"
+299 71 case (Num(x), Num(y)) if x == 26 and y == 676:
+300 73 case (Num(x), Text(s)) if x == 27:
+306 74 return s + "27"
+309 73 case (Num(x), Text(s)) if x == 27:
+310 75 case (Num(x), Num(y)) if x == 28 and y == 784:
+316 76 return "28"
+319 75 case (Num(x), Num(y)) if x == 28 and y == 784:
+320 77 case (Num(x), Text(s)) if x == 29:
+326 78 return s + "29"
+329 77 case (Num(x), Text(s)) if x == 29:
+330 79 case (Text(s), Text(t)):
+335 80 return s + t
+337 82 return "none"
+369 18 match (a, b):
+f 38 370 17 which
+373 85 for k in range(-1, 31):
+401 86 print(which(Num(k), Num(k * k)), which(Num(k), Text("t")), which(Text("a"), Text(str(k))), which(Text("a"), Num(k)))
+f 374 436 1 <module>
+440 85 for k in range(-1, 31):

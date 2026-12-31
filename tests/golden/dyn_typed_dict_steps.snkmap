@@ -9,48 +9,48 @@ f 26 30 6 keep
 f 34 38 10 grow
 41 14 def show(it):
 48 15 out = []
-53 16 try:
-57 17 for x in it:
-60 18 out.append(x)
-l 54 63
-65 20 out.append(str(e))
-l 64 69
-70 21 print(out)
-f 42 71 14 show
-74 24 def main():
-81 25 d = {"a": 1, "b": 2}
-92 26 it = iter(d)
-94 27 print(next(it))
-97 28 keep(d)
-103 29 show(it)
-104 30 e = {}
-105 31 it = iter(e)
-107 32 keep(e)
-113 33 show(it)
-114 34 s = {1, 2, 3}
-116 35 it = iter(s)
-118 36 print(next(it))
-121 37 grow(s)
-126 38 show(it)
-127 39 t = set()
-128 40 it = iter(t)
-130 41 grow(t)
-135 42 show(it)
-136 43 d = {1: 2, 3: 4}
-140 44 show(d.items())
-143 45 show(d.values())
-146 46 show(reversed(d))
-148 47 it = iter(d)
-149 48 next(it)
-150 49 del d[1]
-151 50 d[5] = 6
-152 51 show(it)
-153 52 it = iter(d)
-154 53 d.clear()
-155 54 show(it)
-157 55 show(frozenset({4}))
-165 56 for k in {"p": 1, 2: 3}:
-172 57 print(k)
-f 75 175 24 main
-178 60 main()
-f 179 183 1 <module>
+52 16 try:
+56 17 for x in it:
+59 18 out.append(x)
+l 53 62
+64 20 out.append(str(e))
+l 63 68
+69 21 print(out)
+f 42 70 14 show
+73 24 def main():
+80 25 d = {"a": 1, "b": 2}
+91 26 it = iter(d)
+93 27 print(next(it))
+96 28 keep(d)
+102 29 show(it)
+103 30 e = {}
+104 31 it = iter(e)
+106 32 keep(e)
+112 33 show(it)
+113 34 s = {1, 2, 3}
+115 35 it = iter(s)
+117 36 print(next(it))
+120 37 grow(s)
+125 38 show(it)
+126 39 t = set()
+127 40 it = iter(t)
+129 41 grow(t)
+134 42 show(it)
+135 43 d = {1: 2, 3: 4}
+139 44 show(d.items())
+142 45 show(d.values())
+145 46 show(reversed(d))
+147 47 it = iter(d)
+148 48 next(it)
+149 49 del d[1]
+150 50 d[5] = 6
+151 51 show(it)
+152 52 it = iter(d)
+153 53 d.clear()
+154 54 show(it)
+156 55 show(frozenset({4}))
+164 56 for k in {"p": 1, 2: 3}:
+171 57 print(k)
+f 74 174 24 main
+177 60 main()
+f 178 182 1 <module>

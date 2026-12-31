@@ -154,10 +154,10 @@ struct lambda_closure_0 {
 
 template <class A, class B> void lambda_closure_0<A, B>::operator()(A x)
 {
-    SNK_DEF("<lambda>", 35, void);  SNK_ROOTS((B) result_1);
+    SNK_DEF("<lambda>", 35, void);
 
     // L35: out.append(f(x))
-    B result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(35);
+    B result_1 = f(x);  SNK_CHECK(35); SNK_GC_WITH(result_1);
     out_.append(result_1);
 }
 
@@ -178,8 +178,7 @@ template <class A, class B> list<B> mapped(list<A> xs, fn<B(A)> f)
             SNK_KEEP(lambda_frame);
     list<B> out_;  SNK_KEEP(out_);
     closures_in_frame::each<A>(xs,
-            py::in_frame(lambda_frame.make(lambda_closure_0<A, B>{out_, f})));
-            SNK_DROP(f, xs); SNK_CHECK_GC(35);
+            py::in_frame(lambda_frame.make(lambda_closure_0<A, B>{out_, f})));  SNK_CHECK(35);
     return out_;
 }
 

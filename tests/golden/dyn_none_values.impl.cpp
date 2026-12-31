@@ -53,11 +53,10 @@ bool B::loop(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(this, n, _from_1, _to_1, _range_1);
+        Int _big_1;  SNK_ROOTS(this, _range_1, _big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(12);
             // L13: if not self.verify(self.bench()):
@@ -72,7 +71,7 @@ bool B::loop(Int n)
             }
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(this);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(12);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -118,8 +117,7 @@ Any T::go(Any xs)
                     (Any) part_none_3, (Any) shorter_value_5, (Any) name, (Any) names, (Any) kinds,
                     (Any) given, (Any) defaults, (Any) tmp_3, (Any) _super_args_31_76, (Any) tmp_4,
                     (Any) part_none_4, (Any) name_1, (Any) names_1, (Any) kinds_1, (Any) given_1,
-                    (Any) defaults_1, (Any) tmp_5, (Any) _super_args_31_97, (Any) tmp_6,
-                    (Any) part_none_5);
+                    (Any) defaults_1, (Any) tmp_5, (Any) _super_args_31_97);
     // L28: for x in xs:
     //          if self.verify(super().bench()) or self.verify(self.bench()):
     //              return 1
@@ -183,9 +181,9 @@ Any T::go(Any xs)
             SNK_KEEP(_super_args_31_97);
             SNK_DROP(defaults_1, given_1, kinds_1, name_1, names_1, tmp_5); SNK_CHECK_GC(31);
     Any tmp_6 = py::dyn::getitem(_super_args_31_97, py::box(Int(0)));
-            SNK_KEEP(tmp_6); SNK_DROP(_super_args_31_97); SNK_CHECK_GC(31);
-    S::verify(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(31);
-    Any part_none_5 = Any();  SNK_KEEP(part_none_5); SNK_GC();
+            SNK_DROP(_super_args_31_97); SNK_CHECK(31); SNK_GC_WITH(tmp_6);
+    S::verify(tmp_6);  SNK_CHECK(31);
+    Any part_none_5 = Any();  SNK_GC_WITH(part_none_5);
     return py::box(std::tuple<Any, Any, Any>{shorter_value_4, shorter_value_5,
             py::box(list<Any>{part_none_4, part_none_5})});
 }
@@ -199,29 +197,27 @@ Any U::many(Int k)
     Any b = py::dyn::unbound();
     // L43: a = super().bench()
     S::bench();  SNK_CHECK(43);
-            SNK_ROOTS(this, k, a, b, (Any) part_none, (Any) part_none_2, (Any) part_none_3,
-                    (Any) part_none_4, (list<Any>) comp, (Int) i_from_1, (Int) i_to_1,
+            SNK_ROOTS(this, k, (Any) a, (Any) b, (list<Any>) comp, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) part_none_6,
-                    (Any) part_none_7, (Any) boolop, (Any) shorter_value_3, (Any) shorter_value_4,
-                    (Any) part_none_8, (Any) shorter_value_5);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-    a = part_none;  SNK_KEEP(a); SNK_DROP(part_none);
+                    (Any) boolop);
+    Any part_none = Any();  SNK_GC_WITH(part_none);
+    a = part_none;  SNK_KEEP(a);
     // L44: b = super().bench()
     S::bench();  SNK_CHECK(44);
-    Any part_none_2 = Any();  SNK_KEEP(part_none_2); SNK_GC();
-    b = part_none_2;  SNK_KEEP(b); SNK_DROP(part_none_2);
+    Any part_none_2 = Any();  SNK_GC_WITH(part_none_2);
+    b = part_none_2;  SNK_KEEP(b);
     // L45: if k and not super().verify(super().bench()):
     //          a = [super().verify(i) for i in range(k)]
     if (k != 0) {
         S::bench();  SNK_CHECK(45);
-        Any part_none_3 = Any();  SNK_KEEP(part_none_3); SNK_GC();
-        S::verify(part_none_3);  SNK_DROP(part_none_3); SNK_CHECK(45);
-        Any part_none_4 = Any();  SNK_KEEP(part_none_4); SNK_GC();
-        bool tmp_1 = py::dyn::truth(part_none_4);  SNK_DROP(part_none_4); SNK_CHECK(45);
+        Any part_none_3 = Any();  SNK_GC_WITH(part_none_3);
+        S::verify(part_none_3);  SNK_CHECK(45);
+        Any part_none_4 = Any();  SNK_GC_WITH(part_none_4);
+        bool tmp_1 = py::dyn::truth(part_none_4);  SNK_CHECK(45);
         if (!tmp_1) {
             list<Any> comp;  SNK_KEEP(comp);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = k;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = k;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
@@ -271,22 +267,22 @@ Any U::many(Int k)
             SNK_DROP(k);
     // L49: return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
     S::bench();  SNK_CHECK(49);
-    Any part_none_7 = Any();  SNK_KEEP(part_none_7); SNK_GC();
-    Any boolop = part_none_7;  SNK_KEEP(boolop); SNK_DROP(part_none_7);
+    Any part_none_7 = Any();  SNK_GC_WITH(part_none_7);
+    Any boolop = part_none_7;  SNK_KEEP(boolop);
     bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(49);
     if (!tmp_2) {
         dyn_none_values::show(py::box(Int(1)));  SNK_CHECK_GC(49);
-        Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3); SNK_GC();
-        dyn_none_values::show(shorter_value_3);  SNK_DROP(shorter_value_3); SNK_CHECK(49);
-        Any shorter_value_4 = Any();  SNK_KEEP(shorter_value_4); SNK_GC();
-        boolop = shorter_value_4;  SNK_KEEP(boolop); SNK_DROP(shorter_value_4);
+        Any shorter_value_3 = Any();  SNK_GC_WITH(shorter_value_3);
+        dyn_none_values::show(shorter_value_3);  SNK_CHECK(49);
+        Any shorter_value_4 = Any();  SNK_GC_WITH(shorter_value_4);
+        boolop = shorter_value_4;  SNK_KEEP(boolop);
         bool tmp_3 = py::dyn::truth(boolop);  SNK_CHECK(49);
         if (!tmp_3) {
             S::bench();  SNK_CHECK(49);
-            Any part_none_8 = Any();  SNK_KEEP(part_none_8); SNK_GC();
-            verify(part_none_8);  SNK_DROP(part_none_8); SNK_CHECK(49);
-            Any shorter_value_5 = Any();  SNK_KEEP(shorter_value_5); SNK_GC();
-            boolop = shorter_value_5;  SNK_KEEP(boolop); SNK_DROP(shorter_value_5);
+            Any part_none_8 = Any();  SNK_GC_WITH(part_none_8);
+            verify(part_none_8);  SNK_CHECK(49);
+            Any shorter_value_5 = Any();  SNK_GC_WITH(shorter_value_5);
+            boolop = shorter_value_5;
         }
     }
     return py::box(std::tuple<Any, Any, Any>{a, b, boolop});

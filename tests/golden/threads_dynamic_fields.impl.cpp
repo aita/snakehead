@@ -29,8 +29,9 @@ SNK_SMALL void Node::init_(Any v)
 {
     SNK_DEF("__init__", 11, void);
 
-    py::store(this, this->v, py::stored<Any>(this, v));  SNK_ROOTS(this);
-    py::store(this, this->name, py::stored<Any>(this, py::box(str("n"))));  SNK_GC();
+    py::store(this, this->v, py::stored<Any>(this, v));
+    py::store(this, this->name, py::stored<Any>(this, py::box(str("n"))));  SNK_GC_WITH(this, v);
+            SNK_ROOTS(this);
     py::store(this, this->next, py::stored<Any>(this, Any()));  SNK_GC();
     py::store(this, this->n, 0);
     py::store(this->f, 0.0);
@@ -91,7 +92,7 @@ void work(Any o, Any k, Any bad)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }())), k);
             SNK_KEEP(tmp_8); SNK_CHECK_GC(22);
-    Node* node_1 = py::init_rooted(py::make<Node>(), k);  SNK_KEEP(node_1); SNK_CHECK_GC(22);
+    Node* node_1 = py::init_rooted(py::make<Node>(), k);  SNK_KEEP(node_1); SNK_CHECK(22);
     Any tmp_9 = py::box(node_1);  SNK_KEEP(tmp_9); SNK_GC();
     list<Any> values{k, tmp_2, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9};  SNK_KEEP(values);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
@@ -280,7 +281,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,

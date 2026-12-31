@@ -46,8 +46,7 @@ Any sample(Any population, Any k)
     Any j = py::dyn::unbound();
     Any selected = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), population, k, n, result, setsize, pool, i, j, selected,
-                    (Int) tmp_6, (Any) overload_arg0, (Int) ceil_1, (Int) ipow_1,
-                    (Int) _dyn_i_39_8_from_1, (Int) _dyn_i_39_8_to_1,
+                    (Int) tmp_6, (Int) ipow_1, (Int) _dyn_i_39_8_from_1, (Int) _dyn_i_39_8_to_1,
                     (py::RangeLoop<true>) _dyn_i_39_8_range_1, (Int) _dyn_i_39_8_big_1,
                     (Any) tmp_18, (Int) _dyn_i_45_8_from_1, (Int) _dyn_i_45_8_to_1,
                     (py::RangeLoop<true>) _dyn_i_45_8_range_1, (Int) _dyn_i_45_8_big_1);
@@ -110,8 +109,7 @@ Any sample(Any population, Any k)
     bool tmp_9 = py::dyn::gt(k, py::box(Int(5)));  SNK_CHECK(33);
     if (tmp_9) {
         // L34: setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
-        Any overload_arg0 = py::dyn::mul(k, py::box(Int(3)));
-                SNK_KEEP(overload_arg0); SNK_CHECK(34);
+        Any overload_arg0 = py::dyn::mul(k, py::box(Int(3)));  SNK_CHECK(34);
         double value_1;
         if (py::any_is_int(overload_arg0)) {
             Int tmp_10 = py::dyn::to_int(overload_arg0);  SNK_CHECK(34);
@@ -128,11 +126,10 @@ Any sample(Any population, Any k)
                     SNK_CHECK(34);
             value_1 = log_2;
         }
-                SNK_DROP(overload_arg0);
         double overload_result0 = value_1;
         Int ceil_1 = ::snk::math::ceil(
                 std::variant<double, Int>{std::in_place_index<0>, overload_result0});
-                SNK_KEEP(ceil_1); SNK_CHECK(34);
+                SNK_CHECK(34);
         Int ipow_1{};
         SNK_REQUIRE(py::ipow(Int(4), ceil_1, ipow_1), 34);  SNK_KEEP(ipow_1);
         setsize = py::dyn::iadd(setsize, py::box(ipow_1));  SNK_KEEP(setsize); SNK_CHECK(34);
@@ -163,7 +160,7 @@ Any sample(Any population, Any k)
         Int _dyn_i_39_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_39_8_from_1);
         Any tmp_13 = py::box(py::dyn::index_value(k));  SNK_CHECK(39);
         Int tmp_14 = py::dyn::to_int(tmp_13);  SNK_CHECK(39);
-        Int _dyn_i_39_8_to_1 = tmp_14;  SNK_KEEP(_dyn_i_39_8_to_1);
+        Int _dyn_i_39_8_to_1 = tmp_14;
         std::int64_t _dyn_i_39_8_a_1 = 0;
         std::int64_t _dyn_i_39_8_b_1 = 0;
         bool _dyn_i_39_8_cut_1 = false;
@@ -205,7 +202,7 @@ Any sample(Any population, Any k)
         Int _dyn_i_45_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_45_8_from_1);
         Any tmp_21 = py::box(py::dyn::index_value(k));  SNK_CHECK(45);
         Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_CHECK(45);
-        Int _dyn_i_45_8_to_1 = tmp_22;  SNK_KEEP(_dyn_i_45_8_to_1);
+        Int _dyn_i_45_8_to_1 = tmp_22;
         std::int64_t _dyn_i_45_8_a_1 = 0;
         std::int64_t _dyn_i_45_8_b_1 = 0;
         bool _dyn_i_45_8_cut_1 = false;

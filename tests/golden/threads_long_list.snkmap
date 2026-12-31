@@ -36,49 +36,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_long_list.cppm threads_long_list.py
 34 9 class Node:
 68 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
@@ -113,23 +113,23 @@ f 61 72 33 churn
 97 51 elif op == 4:
 98 52 MIDDLE.reverse()
 100 54 for x in held:
-102 55 whole(x)
-104 56 while held:
-106 57 MIDDLE.insert((i * 13) % 90, held.pop())
-111 58 churn(i)
-115 59 MIDDLE.extend(held)
-f 77 116 40 moves
-118 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
-f 119 123 88 <lambda>
-127 62 def slices(k: int) -> None:
-132 64 mine = OWN[k]
-136 65 pairs = PAIRS[k]
-139 66 total = 0
-146 67 for i in range(60):
-149 68 cut = mine[10:40]
-150 69 del mine[10:40]
-151 70 churn(i)
-153 71 total += sum([whole(x) for x in cut])
+103 55 whole(x)
+105 56 while held:
+107 57 MIDDLE.insert((i * 13) % 90, held.pop())
+112 58 churn(i)
+116 59 MIDDLE.extend(held)
+f 77 117 40 moves
+119 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
+f 120 124 88 <lambda>
+128 62 def slices(k: int) -> None:
+133 64 mine = OWN[k]
+137 65 pairs = PAIRS[k]
+140 66 total = 0
+145 67 for i in range(60):
+148 68 cut = mine[10:40]
+149 69 del mine[10:40]
+150 70 churn(i)
+152 71 total += sum([whole(x) for x in cut])
 160 72 mine[5:5] = cut
 162 73 mine[20:22] = [mine[21], mine[20], fresh(i)]
 171 75 gone = mine[580]
@@ -147,44 +147,44 @@ f 119 123 88 <lambda>
 231 88 pairs.sort(reverse=i % 2 == 0, key=lambda p: p[0])
 233 89 pairs.append((i, fresh(i)))
 236 90 total += whole(pairs.pop(3)[1])
-240 91 if i % 4 == 3:
-242 92 kept = mine[-1]
-245 93 again = mine[:]
-247 94 mine.clear()
-248 95 churn(i)
-250 96 total += whole(kept)
-252 97 mine.extend(again)
-256 98 for x in mine:
+239 91 if i % 4 == 3:
+241 92 kept = mine[-1]
+244 93 again = mine[:]
+246 94 mine.clear()
+247 95 churn(i)
+249 96 total += whole(kept)
+251 97 mine.extend(again)
+255 98 for x in mine:
 259 99 total += whole(x)
 263 100 for p in pairs:
-265 101 total += whole(p[1])
-269 102 with LOCK:
-272 103 TOTAL.append(total)
-l 271 273
-275 102 with LOCK:
-f 128 276 62 slices
-279 106 def main() -> None:
-285 107 for i in range(SIZE):
-309 108 MIDDLE.append(fresh(i))
-323 109 for k in range(3):
-327 110 OWN.append([fresh(i) for i in range(SIZE)])
-355 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
-366 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
-381 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
-395 114 for t in threads:
-397 115 t.start()
-399 116 for t in threads:
-401 117 t.join()
-405 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
+266 101 total += whole(p[1])
+270 102 with LOCK:
+273 103 TOTAL.append(total)
+l 272 274
+276 102 with LOCK:
+f 129 277 62 slices
+280 106 def main() -> None:
+286 107 for i in range(SIZE):
+308 108 MIDDLE.append(fresh(i))
+322 109 for k in range(3):
+326 110 OWN.append([fresh(i) for i in range(SIZE)])
+354 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
+365 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
+380 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
+394 114 for t in threads:
+396 115 t.start()
+398 116 for t in threads:
+400 117 t.join()
+404 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
 421 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
-f 280 436 106 main
-439 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
-445 15 SIZE = 600
-446 16 MIDDLE: list[Node] = []
-448 17 OWN: list[list[Node]] = []
-450 18 PAIRS: list[list[tuple[int, Node]]] = []
-453 19 TOTAL: list[int] = []
-455 20 LOCK = Lock()
-459 122 main()
-f 440 460 1 <module>
-464 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+f 281 437 106 main
+440 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+446 15 SIZE = 600
+447 16 MIDDLE: list[Node] = []
+449 17 OWN: list[list[Node]] = []
+451 18 PAIRS: list[list[tuple[int, Node]]] = []
+454 19 TOTAL: list[int] = []
+456 20 LOCK = Lock()
+460 122 main()
+f 441 461 1 <module>
+465 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through

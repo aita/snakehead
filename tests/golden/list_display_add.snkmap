@@ -10,14 +10,14 @@ g 46
 g 52
 58 36 def __init__(self) -> None:
 62 37 self.xs: list[A | B] = []
-f 59 63 36 __init__
-66 17 def f(xs: list[A | B]) -> list[A | B]:
-70 18 return xs + [A(1)]
-f 67 71 17 f
-74 21 def g(xs: list[A | B]) -> list[A | B]:
-78 22 return [B("0")] + xs + [A(1), B("2")]
-f 75 82 21 g
-85 25 xs: list[A | B] = [A(0)]
+f 59 64 36 __init__
+67 17 def f(xs: list[A | B]) -> list[A | B]:
+71 18 return xs + [A(1)]
+f 68 72 17 f
+75 21 def g(xs: list[A | B]) -> list[A | B]:
+79 22 return [B("0")] + xs + [A(1), B("2")]
+f 76 83 21 g
+86 25 xs: list[A | B] = [A(0)]
 95 26 print(f(xs), g(xs))
 99 27 xs += [B("z")]
 103 28 xs.extend([A(4)])
@@ -35,5 +35,5 @@ f 75 82 21 g
 149 47 zs = zs + [("b", 1)]
 152 48 fl: list[float] = [1.5] + [2.5]
 154 49 print(h.xs, d, zs, fl)
-f 86 156 1 <module>
+f 87 156 1 <module>
 160 25 xs: list[A | B] = [A(0)]

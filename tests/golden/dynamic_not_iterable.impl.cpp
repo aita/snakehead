@@ -25,16 +25,16 @@ constexpr const char* snk_file_ = "dynamic_not_iterable.py";
 // L3: def t(g):
 void t(Any g)
 {
-    SNK_DEF("t", 3, void);  SNK_ROOTS(g, (Any) tmp_1, (str) tmp_2);
+    SNK_DEF("t", 3, void);
 
     SNK_TRY {
         // L4: print(g())
-        Any tmp_1 = py::dyn::call(g, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(4);
+        Any tmp_1 = py::dyn::call(g, {});  SNK_CHECK(4);
+        py::print(tmp_1);  SNK_CHECK_GC(4);
     } SNK_EXCEPT(TypeError, e) {
         // L5: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(5);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(5); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(5);
     } SNK_END_TRY
 }
 
@@ -49,34 +49,34 @@ SNK_SMALL Any f(tuple_of<Any> _dyn_a)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 8, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 8, Any);
 
     // L8: [*x]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {x});  SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 9, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 9, Any);
 
     // L9: (*x,)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple*1", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "tuple*1", {x});  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 10, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 10, Any);
 
     // L10: {*x}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set*1", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set*1", {x});  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("<lambda>", 11, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L11: f(1, *x)
     Any tmp_1 =
@@ -92,7 +92,7 @@ Any lambda_closure_3::operator()()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(11);
+            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(11); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 
@@ -112,9 +112,9 @@ void s2_closure_5::operator()()
 
 void u_closure_6::operator()()
 {
-    SNK_DEF("u", 16, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("u", 16, void);
 
-    auto held = py::dyn::as_pair(py::dyn::unpacked(x, 2));  SNK_KEEP(held); SNK_GC();
+    auto held = py::dyn::as_pair(py::dyn::unpacked(x, 2));  SNK_GC_WITH(held);
     auto& [a, b] = held;  SNK_CHECK(17);
 }
 
@@ -122,29 +122,29 @@ void u2_closure_7::operator()()
 {
     SNK_DEF("u2", 19, void);
 
-    Any unpacked20_8 = x;  SNK_ROOTS(unpacked20_8, (std::pair<Any, Any>) items20_8);
+    Any unpacked20_8 = x;  SNK_ROOTS(unpacked20_8);
     std::pair<Any, Any> items20_8 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked20_8}));
-            SNK_KEEP(items20_8); SNK_DROP(unpacked20_8); SNK_CHECK_GC(20);
-    Any a = std::get<0>(items20_8);  SNK_GC();
-    Any b = std::get<1>(items20_8);  SNK_DROP(items20_8); SNK_GC();
+            SNK_DROP(unpacked20_8); SNK_CHECK(20); SNK_GC_WITH(items20_8);
+    Any a = std::get<0>(items20_8);
+    Any b = std::get<1>(items20_8);
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 22, Any);
 
     // L22: list(x)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {x});  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 23, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 23, Any);
 
     // L23: xs + x
-    Any tmp_1 = py::dyn::add(xs->value, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::add(xs->value, x);  SNK_CHECK(23); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -158,10 +158,10 @@ void e_closure_10::operator()()
 
 void e2_closure_11::operator()()
 {
-    SNK_DEF("e2", 26, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("e2", 26, void);
 
     // L28: xs += x
-    Any tmp_1 = py::dyn::iadd(xs->value, x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Any tmp_1 = py::dyn::iadd(xs->value, x);  SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     xs->value = py::stored<Any>(xs, tmp_1);  SNK_CHECK(28);
 }
 
@@ -175,7 +175,7 @@ void h(Any x, Any xs_arg)
             SNK_ROOTS(x, xs, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (fn<void()>) s,
                     (Any) tmp_5, (fn<void()>) s2, (Any) tmp_6, (fn<void()>) u, (Any) tmp_7,
                     (fn<void()>) u2, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (fn<void()>) e,
-                    (Any) tmp_11, (fn<void()>) e2, (Any) tmp_12);
+                    (Any) tmp_11, (fn<void()>) e2);
     // L8: t(lambda: [*x])
     Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{x}),
             []() -> const py::dyn::FuncInfo* {
@@ -271,9 +271,9 @@ void h(Any x, Any xs_arg)
              static constexpr py::dyn::FuncInfo info{"h.<locals>.e2", nullptr, 0}; return &info;
             }(), [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any();
             });
-            SNK_KEEP(tmp_12); SNK_DROP(e, e2, s, s2, tmp_1, tmp_10, tmp_11, tmp_2);
+            SNK_DROP(e, e2, s, s2, tmp_1, tmp_10, tmp_11, tmp_2);
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, u); SNK_DROP(u2, x, xs);
-            SNK_CHECK_GC(29);
+            SNK_CHECK(29); SNK_GC_WITH(tmp_12);
     dynamic_not_iterable::t(tmp_12);  SNK_CHECK(29);
 }
 

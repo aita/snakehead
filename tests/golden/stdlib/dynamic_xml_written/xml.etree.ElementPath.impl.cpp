@@ -54,8 +54,7 @@ Any Tokens_::next()
         return Any();
     }
     Any aug_item262_8 = this->at;  SNK_KEEP(aug_item262_8);
-    aug_item262_8 = py::dyn::iadd(aug_item262_8, py::box(Int(1)));
-            SNK_KEEP(aug_item262_8); SNK_CHECK(262);
+    aug_item262_8 = py::dyn::iadd(aug_item262_8, py::box(Int(1)));  SNK_CHECK(262);
     this->at = py::stored<Any>(this, aug_item262_8);  SNK_DROP(aug_item262_8);
     // L263: return self.tokens[self.at - 1]
     Any snk_u_2 = this->tokens;  SNK_KEEP(snk_u_2);
@@ -2314,7 +2313,7 @@ Any get_parent_map(Any context)
             }
                     SNK_KEEP(_dyn_e_114_12); SNK_DROP(loop_2); SNK_CHECK(114);
         }
-                SNK_KEEP(_dyn_p_113_8); SNK_CHECK(113);
+                SNK_CHECK(113);
     }
     return parent_map;
 }
@@ -2336,7 +2335,7 @@ Any _is_wildcard_tag(Any tag)
     if (!or_1) {
         Any tmp_3 = py::dyn::getslice(tag, py::box(Int(-2)), Any(), Any());
                 SNK_KEEP(tmp_3); SNK_CHECK(120);
-        bool tmp_4 = py::dyn::eq(tmp_3, py::box(str("}*")));  SNK_DROP(tmp_3); SNK_CHECK(120);
+        bool tmp_4 = py::dyn::eq(tmp_3, py::box(str("}*")));  SNK_CHECK(120);
         or_1 = tmp_4;
     }
     return py::box(or_1);
@@ -2403,8 +2402,7 @@ Any prepare_child(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(270);
         py::dyn::callmethod(site_append_2, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_3, tag, Any()})});
-                SNK_DROP(tmp_3); SNK_CHECK(270);
+                {py::box(std::tuple<Any, Any, Any>{tmp_3, tag, Any()})});  SNK_CHECK(270);
     } else {
         // L272: if tag[:2] == '{}':
         //           tag = tag[2:]  # '{}tag' == 'tag'
@@ -2431,10 +2429,8 @@ Any prepare_child(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_6); SNK_DROP(tmp_4); SNK_CHECK(274);
         py::dyn::callmethod(site_append_3, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_6, tag, Any()})});
-                SNK_DROP(tmp_6); SNK_CHECK(274);
+                {py::box(std::tuple<Any, Any, Any>{tmp_6, tag, Any()})});  SNK_CHECK(274);
     }
-            SNK_DROP(_is_wildcard_tag_1);
     return py::box(true);
 }
 
@@ -2524,8 +2520,7 @@ Any prepare_descendant(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(290);
         py::dyn::callmethod(site_append_2, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_7, tag, Any()})});
-                SNK_DROP(tmp_7); SNK_CHECK(290);
+                {py::box(std::tuple<Any, Any, Any>{tmp_7, tag, Any()})});  SNK_CHECK(290);
     } else {
         // L292: if tag[:2] == '{}':
         //           tag = tag[2:]  # '{}tag' == 'tag'
@@ -2553,10 +2548,8 @@ Any prepare_descendant(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_10); SNK_DROP(tmp_8); SNK_CHECK(294);
         py::dyn::callmethod(site_append_3, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_10, tag, Any()})});
-                SNK_DROP(tmp_10); SNK_CHECK(294);
+                {py::box(std::tuple<Any, Any, Any>{tmp_10, tag, Any()})});  SNK_CHECK(294);
     }
-            SNK_DROP(_is_wildcard_tag_1, tmp_1);
     return py::box(true);
 }
 
@@ -2584,11 +2577,10 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
     list<str> signs;
     list<str> predicate;
             SNK_ROOTS_IN(py::ctx(), tokens, token, steps, kind, value, signature, index, signs,
-                    predicate, (str) tmp_6, (str) value_1, (Any) tmp_11, (Any) tmp_12, (str) item_1,
-                    (Any) tmp_14, (Any) tmp_15, (str) item_2, (Any) tmp_17, (Any) tmp_18,
-                    (str) item_3, (str) item_4, (::snk::re::Match<str>*) match_1, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_26, (Any) tmp_28, (str) item_6, (Int) tmp_33,
-                    (str) item_8, (Int) tmp_36, (Any) tmp_38);
+                    predicate, (str) tmp_6, (Any) tmp_11, (Any) tmp_12, (str) item_1, (Any) tmp_14,
+                    (Any) tmp_15, (str) item_2, (Any) tmp_17, (Any) tmp_18, (str) item_3,
+                    (str) item_4, (::snk::re::Match<str>*) match_1, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_26, (Any) tmp_28, (str) item_6, (str) item_8, (Any) tmp_38);
     while (1 != 0) {
         token = py::dyn::is_exactly_plainly<Tokens_>(tokens)
                 ? py::dyn::as_a<Tokens_>(tokens)->next()
@@ -2630,14 +2622,14 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         }
         // L317: signs.append(str(kind) if kind else "-")
         bool tmp_7 = py::dyn::truth(kind);  SNK_CHECK(317);
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (tmp_7) {
             str tmp_8 = py::dyn::as_str(py::dyn::str_text(kind));  SNK_CHECK(317);
-            value_1 = tmp_8;  SNK_KEEP(value_1);
+            value_1 = tmp_8;
         } else {
-            value_1 = "-";  SNK_KEEP(value_1);
+            value_1 = "-";
         }
-        signs.append(value_1);  SNK_DROP(value_1);
+        signs.append(value_1);
         // L318: predicate.append(str(value))
         str tmp_9 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(318);
         predicate.append(tmp_9);
@@ -2670,7 +2662,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         SNK_REQUIRE(predicate.item(1, item_1), 323);  SNK_KEEP(item_1);
         py::dyn::callmethod(site_append_2, tmp_11,
                 {py::box(std::tuple<Any, Any, Any>{tmp_12, py::box(item_1), Any()})});
-                SNK_DROP(item_1, tmp_11, tmp_12); SNK_CHECK(323);
+                SNK_CHECK(323);
         return py::box(true);
     }
     // L325: if signature == "@-='":
@@ -2701,7 +2693,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         py::dyn::callmethod(site_append_4, tmp_14,
                 {
                 py::box(std::tuple<Any, Any, Any>{tmp_15, py::box(item_2),
-                py::box(predicate[-1])})});  SNK_DROP(item_2, tmp_14, tmp_15); SNK_CHECK(327);
+                py::box(predicate[-1])})});  SNK_CHECK(327);
         return py::box(true);
     }
     // L329: if signature == "@-!='":
@@ -2733,7 +2725,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         py::dyn::callmethod(site_append_6, tmp_17,
                 {
                 py::box(std::tuple<Any, Any, Any>{tmp_18, py::box(item_3),
-                py::box(predicate[-1])})});  SNK_DROP(item_3, tmp_17, tmp_18); SNK_CHECK(331);
+                py::box(predicate[-1])})});  SNK_CHECK(331);
         return py::box(true);
     }
     // L333: if signature == "-" and not re.match(r"\-?\d+$", predicate[0]):
@@ -2771,7 +2763,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
             py::dyn::callmethod(site_append_8, tmp_20,
                     {
                     py::box(std::tuple<Any, Any, Any>{tmp_21, py::box(predicate.unchecked(0)),
-                    Any()})});  SNK_DROP(tmp_20, tmp_21); SNK_CHECK(335);
+                    Any()})});  SNK_CHECK(335);
             return py::box(true);
         }
                 SNK_DROP(item_4, match_1);
@@ -2836,7 +2828,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         py::dyn::callmethod(site_append_10, tmp_26,
                 {
                 py::box(std::tuple<Any, Any, Any>{tmp_28, py::box(item_6),
-                py::box(predicate[-1])})});  SNK_DROP(item_6, tmp_26, tmp_28); SNK_CHECK(341);
+                py::box(predicate[-1])})});  SNK_CHECK(341);
         return py::box(true);
     }
     // L343: if signature == "-" or signature == "-()" or signature == "-()-":
@@ -2893,7 +2885,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
             // L347: index = int(predicate[0]) - 1
             str item_7{};
             SNK_REQUIRE(predicate.item(0, item_7), 347);
-            Int tmp_33 = py::parse_int(item_7);  SNK_KEEP(tmp_33); SNK_CHECK(347);
+            Int tmp_33 = py::parse_int(item_7);  SNK_CHECK(347);
             index = py::box(tmp_33 - 1);  SNK_KEEP(index);
             // L348: if index < 0:
             //           raise SyntaxError("XPath position >= 1 expected")
@@ -2928,7 +2920,7 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
                     // L355: index = int(predicate[2]) - 1
                     str item_9{};
                     SNK_REQUIRE(predicate.item(2, item_9), 355);
-                    Int tmp_36 = py::parse_int(item_9);  SNK_KEEP(tmp_36); SNK_CHECK(355);
+                    Int tmp_36 = py::parse_int(item_9);  SNK_CHECK(355);
                     index = py::box(tmp_36 - 1);  SNK_KEEP(index);
                 } SNK_EXCEPT(ValueError) {
                     // L357: raise SyntaxError("unsupported expression")
@@ -2964,11 +2956,9 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_38); SNK_CHECK(362);
         py::dyn::callmethod(site_append_11, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_38, index, Any()})});
-                SNK_DROP(tmp_38); SNK_CHECK(362);
+                {py::box(std::tuple<Any, Any, Any>{tmp_38, index, Any()})});  SNK_CHECK(362);
         return py::box(true);
     }
-            SNK_DROP(signs);
     // L364: raise SyntaxError("invalid predicate")
     SNK_RAISE(py::exception_with<py::SyntaxError>(py::box(str("invalid predicate"))), 364);
 }
@@ -3015,8 +3005,7 @@ Any prepare(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_3); SNK_CHECK(373);
         py::dyn::callmethod(site_append_1, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_3, Any(), Any()})});
-                SNK_DROP(tmp_3); SNK_CHECK(373);
+                {py::box(std::tuple<Any, Any, Any>{tmp_3, Any(), Any()})});  SNK_CHECK(373);
         return py::box(true);
     }
     // L375: if kind == ".":
@@ -3040,8 +3029,7 @@ Any prepare(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_5); SNK_CHECK(376);
         py::dyn::callmethod(site_append_2, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_5, Any(), Any()})});
-                SNK_DROP(tmp_5); SNK_CHECK(376);
+                {py::box(std::tuple<Any, Any, Any>{tmp_5, Any(), Any()})});  SNK_CHECK(376);
         return py::box(true);
     }
     // L378: if kind == "..":
@@ -3065,8 +3053,7 @@ Any prepare(Any tokens, Any token, Any steps)
                  return py::dyn::from_generator(f(a[0], a[1], a[2], a[3])); });
                 SNK_KEEP(tmp_7); SNK_CHECK(379);
         py::dyn::callmethod(site_append_3, steps,
-                {py::box(std::tuple<Any, Any, Any>{tmp_7, Any(), Any()})});
-                SNK_DROP(tmp_7); SNK_CHECK(379);
+                {py::box(std::tuple<Any, Any, Any>{tmp_7, Any(), Any()})});  SNK_CHECK(379);
         return py::box(true);
     }
     // L381: if kind == "//":
@@ -3103,7 +3090,7 @@ Any compiled(Any path, Any namespaces)
     Any steps = py::dyn::unbound();
     Any token = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), path, namespaces, tokens, steps, token, (Any) tmp_1,
-                    (Any) tmp_3, (Any) tmp_5);
+                    (Any) tmp_5);
     // L389: if path[:1] == "/":
     //           raise SyntaxError("cannot use absolute path on element")
     Any tmp_1 = py::dyn::getslice(path, Any(), py::box(Int(1)), Any());
@@ -3117,8 +3104,8 @@ Any compiled(Any path, Any namespaces)
     // L391: tokens = _Tokens(list(xpath_tokenizer(path, namespaces)))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list",
             {py::dyn::from_generator(py::make<ElementPath::xpath_tokenizer>(path, namespaces))});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK(391);
-    tokens = py::box(py::init(py::make<Tokens_>(), tmp_3));  SNK_KEEP(tokens); SNK_DROP(tmp_3);
+            SNK_DROP(tmp_1); SNK_CHECK(391);
+    tokens = py::box(py::init(py::make<Tokens_>(), tmp_3));  SNK_KEEP(tokens);
     steps = py::box(list<Any>());  SNK_KEEP(steps);
     token = py::dyn::is_exactly_plainly<Tokens_>(tokens) ? py::dyn::as_a<Tokens_>(tokens)->next()
             : py::dyn::callmethod(site_next_1, tokens, {});  SNK_KEEP(token); SNK_CHECK(393);
@@ -3170,7 +3157,7 @@ Any iterfind(Any elem, Any path, Any namespaces)
     Any b = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), elem, path, namespaces, cache_key, steps, result, context,
                     select, a, b, (Any) tmp_1, (Any) tmp_4, (Any) tmp_5, (Int) tmp_7,
-                    (Any) item437_8, (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held);
+                    (Any) item437_8, (py::dyn::Loop) loop_1);
     // L419: if path[-1:] == "/":
     //           path = path + "*" # implicit all (FIXME: keep this?)
     Any tmp_1 = py::dyn::getslice(path, py::box(Int(-1)), Any(), Any());
@@ -3222,14 +3209,13 @@ Any iterfind(Any elem, Any path, Any namespaces)
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item437_8, 3));
-                SNK_KEEP(held);
         auto& [_dyn_select_437_4, _dyn_a_437_4, _dyn_b_437_4] = held;  SNK_CHECK(437);
         select = _dyn_select_437_4;  SNK_KEEP(select);
         a = _dyn_a_437_4;  SNK_KEEP(a);
         b = _dyn_b_437_4;  SNK_KEEP(b);
         result = py::dyn::call(select, {context, result, a, b});  SNK_KEEP(result); SNK_CHECK(438);
     }
-            SNK_KEEP(item437_8); SNK_CHECK(437);
+            SNK_CHECK(437);
     return result;
 }
 
@@ -3279,18 +3265,18 @@ Any findtext(Any elem, Any path, Any default_, Any namespaces)
         //           return ""
         Any tmp_2 = py::dyn::getattr(site_text_1, elem);  SNK_KEEP(tmp_2); SNK_CHECK(459);
         if (tmp_2.is_none()) {
-            result = py::box(str(""));  SNK_KEEP(result);
+            result = py::box(str(""));
             returning = true;
             return;
         }
                 SNK_DROP(tmp_2);
         // L461: return elem.text
         Any tmp_3 = py::dyn::getattr(site_text_2, elem);  SNK_CHECK(461);
-        result = tmp_3;  SNK_KEEP(result);
+        result = tmp_3;
         returning = true;
     } SNK_EXCEPT(StopIteration) {
         returning = false;
-        result = default_;  SNK_KEEP(result);
+        result = default_;
         returning = true;
     } SNK_END_TRY
     if (returning)

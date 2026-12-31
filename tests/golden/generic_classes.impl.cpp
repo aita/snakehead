@@ -58,12 +58,10 @@ void main()
     SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
             (py::stack<Box<Unit*>>) box_obj_2, (py::stack<Stack<double>>) stack_obj,
             (py::stack<Pair<str, Int>>) pair_obj, (py::stack<Pair<str, list<Int>>>) pair_obj_1,
-            (py::stack<Tagged<Int>>) tagged_obj, (py::stack<Stack<str>>) stack_obj_1, (Box<Int>*) b,
-            (Box<str>*) s, (Box<Int>*) c, (Box<Unit*>*) u, (str) print_arg0, (Unit*) print_arg1,
-            (Stack<double>*) st, (Int) snk_u, (Stack<Int>*) stack_1, (Stack<Int>*) ints,
+            (py::stack<Tagged<Int>>) tagged_obj, (py::stack<Stack<str>>) stack_obj_1, (Box<Int>*) c,
+            (str) print_arg0, (Unit*) print_arg1, (Int) snk_u, (Stack<Int>*) ints,
             (Pair<str, Int>*) p, (Pair<str, list<Int>>*) q, (str) print_arg2,
-            (list<Int>) print_arg3, (Int) print_arg4, (Tagged<Int>*) tagged_1, (Mark<str>) mark,
-            (Stack<str>*) empty);
+            (list<Int>) print_arg3, (Int) print_arg4, (Mark<str>) mark);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -73,36 +71,35 @@ void main()
     py::stack<Pair<str, list<Int>>> pair_obj_1;  SNK_KEEP(pair_obj_1);
     py::stack<Tagged<Int>> tagged_obj;  SNK_KEEP(tagged_obj);
     py::stack<Stack<str>> stack_obj_1;  SNK_KEEP(stack_obj_1);
-    Box<Int>* b = py::init_rooted(box_obj.make(), 3);  SNK_KEEP(b); SNK_CHECK_GC(68);
+    Box<Int>* b = py::init_rooted(box_obj.make(), 3);  SNK_CHECK_GC(68);
     b->put(4);
     b->apply(lambda_closure_0{});  SNK_CHECK(70);
     py::print(b->get(), b->history, generic_classes::unbox<Int>(b));  SNK_CHECK_GC(71);
-    Box<str>* s = py::init_rooted(box_obj_1.make(), "hi");  SNK_KEEP(s); SNK_CHECK_GC(72);
+    Box<str>* s = py::init_rooted(box_obj_1.make(), "hi");  SNK_CHECK_GC(72);
     s->put(s->get() + "!");  SNK_GC();
     py::print(s->get(), s->history, s->pair_with<double>(2.5), b->pair_with<str>("z"));
-            SNK_DROP(s); SNK_CHECK_GC(74);
+            SNK_CHECK_GC(74);
     Box<Int>* c = b->copy();  SNK_KEEP(c); SNK_CHECK(75);
     c->put(1);
-    py::print(b->get(), c->get());  SNK_DROP(b, c); SNK_CHECK_GC(77);
+    py::print(b->get(), c->get());  SNK_DROP(c); SNK_CHECK_GC(77);
     Box<Unit*>* u = py::init_rooted(box_obj_2.make(), py::init_fresh(py::make<Unit>(), "orc"));
-            SNK_KEEP(u); SNK_CHECK_GC(78);
+            SNK_CHECK_GC(78);
     // L79: print(u.get().name, u.get())
     str print_arg0 = u->get()->name;  SNK_KEEP(print_arg0);
-    Unit* print_arg1 = u->get();  SNK_KEEP(print_arg1); SNK_DROP(u);
+    Unit* print_arg1 = u->get();  SNK_KEEP(print_arg1);
     py::print(print_arg0, py::text_of(print_arg1));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(79);
-    Stack<double>* st = py::init_rooted(stack_obj.make());  SNK_KEEP(st); SNK_CHECK_GC(80);
+    Stack<double>* st = py::init_rooted(stack_obj.make());  SNK_CHECK_GC(80);
     st->push(1.5);
     st->push(2.5);
     // L83: print(st.size(), st.pop(), st.size())
     Int snk_u = st->size();  SNK_KEEP(snk_u);
     double pop_1 = st->pop();  SNK_CHECK(83);
-    py::print(snk_u, pop_1, st->size());  SNK_DROP(st); SNK_CHECK_GC(83);
+    py::print(snk_u, pop_1, st->size());  SNK_CHECK_GC(83);
     // L84: ints = fill(Stack[int](), [1, 2, 3])
-    Stack<Int>* stack_1 = py::init_rooted(py::make<Stack<Int>>());
-            SNK_KEEP(stack_1); SNK_CHECK_GC(84);
+    Stack<Int>* stack_1 = py::init_rooted(py::make<Stack<Int>>());  SNK_CHECK(84);
     Stack<Int>* ints = generic_classes::fill<Int>(stack_1, list<Int>{1, 2, 3});
-            SNK_KEEP(ints); SNK_DROP(stack_1); SNK_CHECK(84);
+            SNK_KEEP(ints); SNK_CHECK(84);
     // L85: print(ints.pop(), ints.items)
     Int pop_2 = ints->pop();  SNK_CHECK(85);
     py::print(pop_2, ints->items);  SNK_DROP(ints); SNK_CHECK_GC(85);
@@ -117,14 +114,13 @@ void main()
     py::print(py::text_of(p), py::text_of(q), print_arg2, print_arg3, print_arg4);
             SNK_DROP(p, q, print_arg2, print_arg3); SNK_CHECK_GC(89);
     // L90: print(Tagged[int](3).tag.s)
-    Tagged<Int>* tagged_1 = py::init_rooted(tagged_obj.make(), 3);
-            SNK_KEEP(tagged_1); SNK_CHECK_GC(90);
-    py::print(tagged_1->tag->s);  SNK_DROP(tagged_1); SNK_CHECK_GC(90);
+    Tagged<Int>* tagged_1 = py::init_rooted(tagged_obj.make(), 3);  SNK_CHECK_GC(90);
+    py::print(tagged_1->tag->s);  SNK_CHECK_GC(90);
     Mark<str> mark{3};  SNK_KEEP(mark);
     py::print(mark, mark.same("a"), Mark<double>{4}.same(1.5));  SNK_DROP(mark); SNK_CHECK_GC(92);
-    Stack<str>* empty = py::init_rooted(stack_obj_1.make());  SNK_KEEP(empty); SNK_CHECK_GC(93);
+    Stack<str>* empty = py::init_rooted(stack_obj_1.make());  SNK_CHECK_GC(93);
     // L94: print(empty.pop())
-    str pop_3 = empty->pop();  SNK_DROP(empty); SNK_CHECK(94);
+    str pop_3 = empty->pop();  SNK_CHECK(94);
     py::print(pop_3);  SNK_CHECK_GC(94);
 }
 

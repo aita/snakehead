@@ -32,7 +32,7 @@ void snk_h_top()
             (fn<Int(Int)>) f, (Int) cached_ShapeZd_area_1, (Int) cached_ShapeZd_area_2,
             (Int) cached_ShapeZd_area_3);
 
-    ::snk::cachelib::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::cachelib::snk_h_init();  SNK_CHECK(3);
 
     // L7: print(square(2), cachelib.square(2), sq(2), square(x=2), square(2, "n"))
     Int cached_square_1 = ::snk::cachelib::snk_h_cached_square(2, 2, "n");

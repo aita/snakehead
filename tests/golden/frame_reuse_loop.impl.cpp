@@ -201,15 +201,15 @@ void raised()
 // L99: def fresh_each() -> None:
 void fresh_each()
 {
-    SNK_DEF("fresh_each", 99, void);  SNK_ROOTS((py::stack<Acc>) acc_obj, (Int) total);
+    SNK_DEF("fresh_each", 99, void);  SNK_ROOTS((py::stack<Acc>) acc_obj);
 
     py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
-    Int total = 0;  SNK_KEEP(total);
-    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(101);
+    Int total = 0;
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(total); SNK_POLL(101);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
             Acc* a = py::init(acc_obj.make(), py::small(i), "t");
-            total += a->n;  SNK_KEEP(total);
+            total += a->n;
         }
     }
     py::print(total);  SNK_CHECK_GC(104);
@@ -237,7 +237,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    frame_reuse_loop::plain();  SNK_CHECK_GC(114);
+    frame_reuse_loop::plain();  SNK_CHECK(114);
     frame_reuse_loop::fresh();  SNK_CHECK(115);
     frame_reuse_loop::swap();  SNK_CHECK(116);
     frame_reuse_loop::raised();  SNK_CHECK(117);

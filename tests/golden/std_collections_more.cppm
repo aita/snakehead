@@ -112,11 +112,11 @@ template <class T> str Tree<T>::repr_()
 {
     SNK_DEF_RECURSIVE("__repr__", 34, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1);
     // L35: return f"Tree({self.v!r}, {self.kids!r})"
     str tmp_1 = py::repr_of(this->v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     str value_1 = py::format("Tree(", tmp_1, ", ", this->kids, ")");
-            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+            SNK_DROP(tmp_1); SNK_CHECK(35); SNK_GC_WITH(value_1);
     return value_1;
 }
 

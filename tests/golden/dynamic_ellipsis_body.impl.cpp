@@ -41,7 +41,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (Any) shorter_value,
-            (Any) shorter_value_2, (Any) shorter_value_3, (Any) shorter_value_4, (str) tmp_1);
+            (Any) shorter_value_2, (Any) shorter_value_3, (Any) shorter_value_4);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
@@ -62,8 +62,8 @@ void snk_h_top()
                 SNK_DROP(shorter_value_3, shorter_value_4); SNK_CHECK_GC(13);
     } SNK_EXCEPT(Exception, e) {
         // L15: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 

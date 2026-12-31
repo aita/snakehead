@@ -165,16 +165,15 @@ void go(L* l, P* b, P* ob)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<P>) p_obj_1, (L*) l_1,
-            (str) has_2);
+    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<P>) p_obj_1, (str) has_2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
     py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
 
     // L71: l = L()
-    L* l_1 = py::init_rooted(py::make<L>());  SNK_KEEP(l_1); SNK_CHECK_GC(71);
-    eq_of_fields::l = py::stored_global<L*>(l_1);  SNK_DROP(l_1); SNK_CHECK(71);
+    L* l_1 = py::init_rooted(py::make<L>());  SNK_CHECK(71);
+    eq_of_fields::l = py::stored_global<L*>(l_1);  SNK_CHECK(71);
     eq_of_fields::n = py::stored_global<Node*>(
             py::init_fresh(py::make<Node>(), 1,
             py::init_fresh(py::make<Node>(), 2, py::init_fresh(py::make<Node>(), 1, nullptr))));

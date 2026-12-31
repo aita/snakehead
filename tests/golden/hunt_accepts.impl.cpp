@@ -75,21 +75,21 @@ Int parse(str s)
 
     Int result = 0;
     bool returning = false;
-    Int v;  SNK_ROOTS(s, result, v, (Int) tmp_1);
+    Int v;
     SNK_TRY {
         // L51: v = int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-        v = tmp_1;  SNK_KEEP(v);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(51); SNK_GC_WITH(s, result, v, tmp_1);
+        v = tmp_1;
     } SNK_EXCEPT(ValueError) {
-        result = -1;  SNK_KEEP(result);
+        result = -1;
         returning = true;
     } SNK_ELSE {
-        result = v;  SNK_KEEP(result);
+        result = v;
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(s); py::expect_none_left();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left();
     if (returning)
         return result;  SNK_GC();
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 Int get_closure_3::operator()(Int i)
@@ -99,10 +99,10 @@ Int get_closure_3::operator()(Int i)
 
 Int lambda_closure_4::operator()()
 {
-    SNK_DEF("<lambda>", 63, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 63, Int);
 
     // L63: get
-    Int result_1 = snk_h_shorter_fn_63_18(get_i_default);  SNK_KEEP(result_1); SNK_CHECK_GC(63);
+    Int result_1 = snk_h_shorter_fn_63_18(get_i_default);  SNK_CHECK(63); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -138,10 +138,10 @@ Int lambda_closure_0::operator()()
 
 Int lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 80, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 80, Int);
 
     // L80: scaled
-    Int result_1 = snk_h_shorter_fn_80_23(Int(3));  SNK_KEEP(result_1); SNK_CHECK_GC(80);
+    Int result_1 = snk_h_shorter_fn_80_23(Int(3));  SNK_CHECK(80); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -156,10 +156,6 @@ Int lambda_closure_2::operator()(Int shorter_arg0)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<double>) comp, (py::shadow::ErasedWide) held, (Shape*) s, (Int) result_1,
-            (Int) result_2, (list<Int>) comp_2, (list<fn<Int()>>) makers_1, (fn<Int()>) f,
-            (list<Int>) comp_3, (py::shadow::ErasedWide) held_2, (fn<Int()>) f_2, (Int) tmp_1,
-            (Int) parse_1);
 
     hunt_accepts::late = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>());  SNK_GC();
     for (std::int64_t n_value = 0; n_value < 3; n_value++) {  SNK_GC();
@@ -171,14 +167,17 @@ void snk_h_top()
     hunt_accepts::shapes = py::stored_global<list<Shape*>>(
             list<Shape*>{py::make<Square>(), py::make<Circle>(), py::make<Square>()});
     // L73: print([s.area() for s in shapes])
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp;
     {
-        auto&& held = hunt_accepts::shapes;  SNK_KEEP(held);
-        for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(73);
+        auto held = hunt_accepts::shapes;
+        for (Shape* s : held) {  SNK_GC_WITH(comp, held, s); SNK_POLL(73);
             double area_1 = s->area();
             comp.append(area_1);
         }
     }
+            SNK_ROOTS(comp, (Int) result_1, (Int) result_2, (list<Int>) comp_2,
+                    (list<fn<Int()>>) makers_1, (fn<Int()>) f, (list<Int>) comp_3,
+                    (py::shadow::ErasedWide) held_2, (fn<Int()>) f_2, (Int) parse_1);
     py::print(comp);  SNK_GC();
     hunt_accepts::maybe = py::stored_global<list<Shape*>>(
             list<Shape*>{py::make<Square>(), nullptr, py::make<Circle>()});
@@ -228,7 +227,7 @@ void snk_h_top()
             "int|NoneType");  SNK_CHECK_GC(89);
     // L90: print(bump(3))
     Int tmp_1 = py::overload_member<0>(hunt_accepts::bump(Optional<Int>{py::some, 3}), "bump",
-            "int", "int|NoneType");  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
+            "int", "int|NoneType");  SNK_CHECK(90); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(90);
     // L91: print(parse("3"), parse("x"))
     Int parse_1 = hunt_accepts::parse("3");  SNK_KEEP(parse_1); SNK_CHECK(91);

@@ -24,9 +24,9 @@ constexpr const char* snk_file_ = "eq_changes_container.py";
 // L4: def __init__(self) -> None:
 void World::init_()
 {
-    SNK_DEF("__init__", 4, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 4, void);
 
-    this->xs = py::stored<list<Item*>>(this, list<Item*>());  SNK_GC();
+    this->xs = py::stored<list<Item*>>(this, list<Item*>());  SNK_GC_WITH(this);  SNK_ROOTS(this);
     this->d = py::stored<dict<Int, Item*>>(this, dict<Int, Item*>());  SNK_GC();
     this->how = 0;
     this->calls = 0;
@@ -45,23 +45,22 @@ bool Item::eq_(Item* other)
 
     py::Unrooted unrooted_;
     eq_changes_container::W->calls = py::counted(eq_changes_container::W->calls, 1, "World.calls");
-            SNK_ROOTS(this, other, (list<Item*>) snk_u, (list<Item*>) comp, (list<Item*>) comp_2,
-                    (Int) tmp_1);
     if (eq_changes_container::W->calls == 2) {
+                SNK_ROOTS(this, other, (list<Item*>) snk_u, (Int) tmp_1);
         if (eq_changes_container::W->how == 1) {
             eq_changes_container::W->xs.clear();  SNK_GC();
             eq_changes_container::W->d.clear();  SNK_GC();
         } else if (eq_changes_container::W->how == 2) {
             // L25: W.xs.extend([Item(50 + i) for i in range(100)])
             list<Item*> snk_u = eq_changes_container::W->xs;  SNK_KEEP(snk_u);
-            list<Item*> comp;  SNK_KEEP(comp);
-            for (std::int64_t i_2 = 0; i_2 < 100; ) {  SNK_GC_POLL(25);
+            list<Item*> comp;
+            for (std::int64_t i_2 = 0; i_2 < 100; ) {  SNK_GC_WITH(comp); SNK_POLL(25);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 100, 1);
-                for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+                for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp);
                     comp.append(py::init(py::make<Item>(), py::small(50 + i_2)));  SNK_CHECK(25);
                 }
             }
-            snk_u.extend(comp);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(25);
+            snk_u.extend(comp);  SNK_DROP(snk_u); SNK_CHECK_GC(25);
             for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(26);
                 const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
@@ -76,14 +75,14 @@ bool Item::eq_(Item* other)
             // L31: raise ValueError("eq")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("eq"))), 31);
         }
-        list<Item*> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t i_3 = 0; i_3 < 200; ) {  SNK_GC_POLL(32);
+        list<Item*> comp_2;
+        for (std::int64_t i_3 = 0; i_3 < 200; ) {  SNK_GC_WITH(comp_2); SNK_POLL(32);
             const std::int64_t i_end_1_3 = py::range_block_end(i_3, 200, 1);
-            for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
+            for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_2);
                 comp_2.append(py::init(py::make<Item>(), py::small(i_3)));  SNK_CHECK(32);
             }
         }
-        list<Item*> junk = comp_2;  SNK_DROP(comp_2);
+        list<Item*> junk = comp_2;
         // L33: assert len(junk) == 200
         Int tmp_1 = py::len(junk);  SNK_KEEP(tmp_1); SNK_CHECK(33);
         if (!(tmp_1 == 200)) {
@@ -104,9 +103,9 @@ str Item::repr_()
 {
     SNK_DEF("__repr__", 39, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L40: return f"I{self.n}"
-    str value_1 = py::format("I", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(40);
+    str value_1 = py::format("I", this->n);  SNK_CHECK(40); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -117,79 +116,78 @@ str attempt(Int k)
 
     list<Item*> xs = eq_changes_container::W->xs;
     list<Item*> comp;
-            SNK_ROOTS(k, xs, comp, (list<Item*>) ys, (Int) tmp_2, (str) tmp_3, (Int) tmp_4,
-                    (str) tmp_5, (dict<Int, Item*>) comp_2);
-    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(45);
+    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_WITH(k, xs, comp); SNK_POLL(45);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(k, xs, comp);
             comp.append(py::init(py::make<Item>(), py::small(i)));  SNK_CHECK(45);
         }
     }
-    list<Item*> ys = comp;  SNK_KEEP(ys); SNK_DROP(comp);
-    if (k == 0) {
+    list<Item*> ys = comp;
+    if (k == 0) {  SNK_ROOTS(xs);
         // L47: return str(Item(4) in xs)
-        bool tmp_1 = py::py_contains(xs, py::init(py::make<Item>(), 4));  SNK_CHECK_GC(47);
+        bool tmp_1 = py::py_contains(xs, py::init(py::make<Item>(), 4));
+                SNK_CHECK(47); SNK_GC_WITH(comp);
         return py::to_str(tmp_1);
     }
-    if (k == 1) {
+    if (k == 1) {  SNK_ROOTS(xs);
         // L49: return str(xs.index(Item(4)))
         Int tmp_2 = py::py_index(xs, py::init(py::make<Item>(), 4));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
-        str tmp_3 = py::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(49);
+                SNK_CHECK(49); SNK_GC_WITH(comp, tmp_2);
+        str tmp_3 = py::to_str(tmp_2);  SNK_CHECK(49); SNK_GC_WITH(comp, tmp_3);
         return tmp_3;
     }
-    if (k == 2) {
+    if (k == 2) {  SNK_ROOTS(xs);
         // L51: return str(xs.count(Item(4)))
         Int tmp_4 = py::py_count(xs, py::init(py::make<Item>(), 4));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
-        str tmp_5 = py::to_str(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK_GC(51);
+                SNK_CHECK(51); SNK_GC_WITH(comp, tmp_4);
+        str tmp_5 = py::to_str(tmp_4);  SNK_CHECK(51); SNK_GC_WITH(comp, tmp_5);
         return tmp_5;
     }
-    if (k == 3) {
-        py::py_remove(xs, py::init(py::make<Item>(), 4));  SNK_CHECK_GC(53);
+    if (k == 3) {  SNK_ROOTS(xs);
+        py::py_remove(xs, py::init(py::make<Item>(), 4));  SNK_CHECK(53); SNK_GC_WITH(comp);
         return "removed";
     }
     if (k == 4) {
         // L56: return str(xs == ys)
-        bool value_1 = py::py_eq(xs, ys);  SNK_CHECK_GC(56);
+        bool value_1 = py::py_eq(xs, ys);  SNK_CHECK(56); SNK_GC_WITH(comp);
         return py::to_str(value_1);
     }
     if (k == 5) {
         // L58: return str(ys != xs)
-        bool value_2 = !py::py_eq(ys, xs);  SNK_CHECK_GC(58);
+        bool value_2 = !py::py_eq(ys, xs);  SNK_CHECK(58); SNK_GC_WITH(comp);
         return py::to_str(value_2);
     }
     if (k == 6) {
-        dict<Int, Item*> comp_2;  SNK_KEEP(comp_2);
-        for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(60);
+        dict<Int, Item*> comp_2;
+        for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_WITH(k, xs, comp, ys, comp_2); SNK_POLL(60);
             const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
-            for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+            for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(k, xs, comp, ys, comp_2);
                 comp_2.set(i_2, py::init(py::make<Item>(), py::small(i_2)));  SNK_CHECK(60);
             }
         }
-        dict<Int, Item*> e = comp_2;  SNK_DROP(comp_2);
+        dict<Int, Item*> e = comp_2;
         // L61: return str(W.d == e)
-        bool value_3 = py::py_eq(eq_changes_container::W->d, e);  SNK_CHECK_GC(61);
+        bool value_3 = py::py_eq(eq_changes_container::W->d, e);  SNK_CHECK(61); SNK_GC_WITH(comp);
         return py::to_str(value_3);
     }
-    if (k == 7) {
+    if (k == 7) {  SNK_ROOTS(xs, ys);
         // L63: return str([xs, xs] == [ys, ys])
         bool value_4 = py::py_eq(list<list<Item*>>{xs, xs}, list<list<Item*>>{ys, ys});
-                SNK_CHECK_GC(63);
+                SNK_CHECK(63); SNK_GC_WITH(comp);
         return py::to_str(value_4);
     }
-    if (k == 8) {
+    if (k == 8) {  SNK_ROOTS(xs, ys);
         // L65: return str((1, xs) == (1, ys))
         bool value_5 = py::py_eq(std::pair<Int, list<Item*>>{1, xs},
-                std::pair<Int, list<Item*>>{1, ys});  SNK_CHECK_GC(65);
+                std::pair<Int, list<Item*>>{1, ys});
+                SNK_DROP(ys); SNK_CHECK(65); SNK_GC_WITH(comp);
         return py::to_str(value_5);
     }
-            SNK_DROP(ys);
-    if (k == 9) {
+    if (k == 9) {  SNK_ROOTS(xs);
         // L67: return str(W.d == W.d) + str(xs == xs)
         bool value_6 = py::py_eq(eq_changes_container::W->d, eq_changes_container::W->d);
                 SNK_CHECK_GC(67);
-        bool value_7 = py::py_eq(xs, xs);  SNK_CHECK_GC(67);
+        bool value_7 = py::py_eq(xs, xs);  SNK_DROP(xs); SNK_CHECK_GC(67);
         return py::format(value_6, value_7);
     }
     return "?";
@@ -198,8 +196,7 @@ str attempt(Int k)
 // L71: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 71, void);
-    SNK_ROOTS((list<Item*>) comp, (dict<Int, Item*>) comp_2, (str) r, (list<Item*>) held82_2);
+    SNK_DEF("main", 71, void);  SNK_ROOTS((str) r, (list<Item*>) held82_2);
 
     for (std::int64_t how = 0; how < 5; ) {  SNK_GC_POLL(72);
         const std::int64_t how_end_1 = py::range_block_end(how, 5, 1);
@@ -207,26 +204,25 @@ void main()
             for (std::int64_t k = 0; k < 10; ) {  SNK_GC_POLL(73);
                 const std::int64_t k_end_1 = py::range_block_end(k, 10, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();
-                    list<Item*> comp;  SNK_KEEP(comp);
-                    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(74);
+                    list<Item*> comp;
+                    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_WITH(comp); SNK_POLL(74);
                         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
-                        for (; i < i_end_1; i++) {  SNK_GC();
+                        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
                             comp.append(py::init(py::make<Item>(), py::small(i)));  SNK_CHECK(74);
                         }
                     }
                     eq_changes_container::W->xs =
-                            py::stored<list<Item*>>(eq_changes_container::W, comp);  SNK_DROP(comp);
-                    dict<Int, Item*> comp_2;  SNK_KEEP(comp_2);
-                    for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(75);
+                            py::stored<list<Item*>>(eq_changes_container::W, comp);
+                    dict<Int, Item*> comp_2;
+                    for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_WITH(comp_2); SNK_POLL(75);
                         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
-                        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
+                        for (; i_2 < i_end_1_2; i_2++) {  SNK_GC_WITH(comp_2);
                             comp_2.set(i_2, py::init(py::make<Item>(), py::small(i_2)));
                                     SNK_CHECK(75);
                         }
                     }
                     eq_changes_container::W->d =
                             py::stored<dict<Int, Item*>>(eq_changes_container::W, comp_2);
-                            SNK_DROP(comp_2);
                     eq_changes_container::W->how = how;
                     eq_changes_container::W->calls = 0;
                     str r;  SNK_KEEP(r);
@@ -258,12 +254,11 @@ void main()
 // eq_changes_container.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((World*) world_1);
+    SNK_DEF("<module>", 1, void);
 
     // L11: W = World()
-
-    World* world_1 = py::init_rooted(py::make<World>());  SNK_KEEP(world_1); SNK_CHECK_GC(11);
-    eq_changes_container::W = py::stored_global<World*>(world_1);  SNK_DROP(world_1); SNK_CHECK(11);
+    World* world_1 = py::init_rooted(py::make<World>());  SNK_CHECK(11);
+    eq_changes_container::W = py::stored_global<World*>(world_1);  SNK_CHECK(11);
 
     eq_changes_container::main();  SNK_CHECK(85);
 }

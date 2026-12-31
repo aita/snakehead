@@ -30,21 +30,21 @@ Any attempt(Any f)
     SNK_DEF("attempt", 7, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1, (Any) tmp_2, (str) tmp_3);
+    bool returning = false;  SNK_ROOTS(result, (Any) tmp_2);
     SNK_TRY {
         // L9: return f()
-        Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::call(f, {});  SNK_CHECK(9);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(Exception, e) {
         returning = false;
         // L11: return type(e).__name__, str(e)
         Any tmp_2 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_2); SNK_GC();
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(11); SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_2, py::box(tmp_3)});
-                SNK_KEEP(result); SNK_DROP(tmp_2, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -79,11 +79,11 @@ SNK_SMALL Any f(dict<str, Any> _dyn_k)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: g['q']
     Any tmp_1 = py::dyn::getitem(dynamic_groupindex::g, py::box(str("q")));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -91,10 +91,10 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
-    static constinit const py::dyn::Site site_pop_1{"pop"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_pop_1{"pop"};
     // L14: g.pop('a')
     Any tmp_1 = py::dyn::callmethod(site_pop_1, dynamic_groupindex::g, {py::box(str("a"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -102,20 +102,20 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 14, Any);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_clear_1{"clear"};
     // L14: g.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, dynamic_groupindex::g, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 14, Any);
 
     // L14: hash(g)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_groupindex::g});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -153,7 +153,7 @@ void snk_h_top()
                     (Any) held20_4, (Any) tmp_24, (Any) held20_5, (Any) tmp_25, (Any) finditer_1,
                     (py::dyn::Loop) loop_2, (Any) comp_2, (Any) item23_29, (Any) m_1, (Any) tmp_28,
                     (py::dyn::Loop) loop_3), ((py::shadow::ErasedWide) held));
-    ::snk::re::snk_h_init();  SNK_GC();
+    ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_groupindex::g = py::stored_global<Any>(py::dyn::unbound());
     // L4: p = re.compile(r'(?P<a>x)(?P<b>y)(z)')

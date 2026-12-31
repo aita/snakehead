@@ -35,10 +35,10 @@ void D::init_(Any x, Int y)
 // L17: def __init__(self):
 SNK_SMALL void A::init_()
 {
-    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 17, void);
 
-    this->p2 = py::stored<Any>(this, py::box(Int(1)));  SNK_GC();
-    this->p1 = py::stored<Any>(this, py::box(Int(2)));  SNK_GC();
+    this->p2 = py::stored<Any>(this, py::box(Int(1)));  SNK_GC_WITH(this);
+    this->p1 = py::stored<Any>(this, py::box(Int(2)));  SNK_GC_WITH(this);  SNK_ROOTS(this);
     setup();  SNK_CHECK(17);
 }
 
@@ -93,8 +93,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_a_1{"a"};
             SNK_ROOTS((Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_4, (Any) held14,
-                    (Any) held14_2, (A*) a_1, (Any) held23, (B*) b_1, (Any) held23_2, (SL*) sl_1);
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+                    (Any) held14_2, (Any) held23, (Any) held23_2, (SL*) sl_1);
+    ::snk::_dyn_vars::snk_h_init();
     dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict_kinds::snk_h_set_Zudyncls_AZd_k = false;
     dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu =
@@ -125,12 +125,10 @@ void snk_h_top()
             SNK_GC();
     dynamic_object_dict_kinds::snk_h_set_Zudyncls_AZd_k = true;
     // L23: print(f(A()), f(B()))
-    A* a_1 = py::init_rooted(py::make<A>());  SNK_KEEP(a_1); SNK_CHECK_GC(23);
-    Any held23 = dynamic_object_dict_kinds::f<A*>(a_1);
-            SNK_KEEP(held23); SNK_DROP(a_1); SNK_CHECK(23);
-    B* b_1 = py::init_rooted(py::make<B>());  SNK_KEEP(b_1); SNK_CHECK_GC(23);
-    Any held23_2 = dynamic_object_dict_kinds::f<B*>(b_1);
-            SNK_KEEP(held23_2); SNK_DROP(b_1); SNK_CHECK(23);
+    A* a_1 = py::init_rooted(py::make<A>());  SNK_CHECK(23);
+    Any held23 = dynamic_object_dict_kinds::f<A*>(a_1);  SNK_KEEP(held23); SNK_CHECK(23);
+    B* b_1 = py::init_rooted(py::make<B>());  SNK_CHECK(23);
+    Any held23_2 = dynamic_object_dict_kinds::f<B*>(b_1);  SNK_KEEP(held23_2); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2);  SNK_DROP(held23_2, held23); SNK_CHECK_GC(23);
     dynamic_object_dict_kinds::snk_u_Zudyncls_SLZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("a"))}));  SNK_GC();

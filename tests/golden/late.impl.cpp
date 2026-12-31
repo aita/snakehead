@@ -43,8 +43,7 @@ Int longest()
             }
         }
     }
-            SNK_ROOTS(max_of_comp, (py::shadow::ErasedWide) slot_1);
-    if (!seen_of_comp) {
+    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
         max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(9);
     }
     return max_of_comp + ::snk::sizes::SIZE;
@@ -56,8 +55,8 @@ SNK_SMALL Int count()
     SNK_DEF("count", 12, Int);
 
     // L13: return len(WORDS) + longest()
-    Int tmp_1 = py::len(late::WORDS);  SNK_ROOTS(tmp_1, (Int) longest_1);
-    Int longest_1 = late::longest();  SNK_KEEP(longest_1); SNK_CHECK_GC(13);
+    Int tmp_1 = py::len(late::WORDS);  SNK_ROOTS(tmp_1);
+    Int longest_1 = late::longest();  SNK_CHECK(13);
     return tmp_1 + longest_1;
 }
 

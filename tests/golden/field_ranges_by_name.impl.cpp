@@ -75,9 +75,9 @@ void snk_h_top()
                     (Any) item_1, (py::shadow::ErasedWide) held_2, (Any) o_item_2, (Any) o_2,
                     (Any) o_3, (Box*) tmp_2, (Any) o_4, (Box*) tmp_3, (Int) held34_2, (Any) o_5,
                     (Box*) tmp_4, (Int) held34_3, (Any) o_6, (Any) held34_4, (Int) held34_5,
-                    (Int) held34_6, (Any) o_9, (Box*) tmp_8, (Any) item_3, (Int) tmp_9,
-                    (Any) item_4, (Any) deepcopy_1);
-    ::snk::copy::snk_h_init();  SNK_GC();
+                    (Int) held34_6, (Any) o_9, (Any) item_3, (Int) tmp_9, (Any) item_4,
+                    (Any) deepcopy_1);
+    ::snk::copy::snk_h_init();
 
     // L28: boxes = [Box(), Other(), Box()]
     Any tmp_1 = py::box(py::init(py::make<Box>()));  SNK_KEEP(tmp_1); SNK_GC();
@@ -162,8 +162,8 @@ void snk_h_top()
     Any item_2{};
     SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_2), 37);
     Any copy_1 = ::snk::copy::copy(item_2);  SNK_CHECK(37);
-    Box* tmp_8 = py::dyn::to_object<Box>(copy_1, false);  SNK_KEEP(tmp_8); SNK_CHECK_GC(37);
-    field_ranges_by_name::c = py::stored_global<Box*>(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(37);
+    Box* tmp_8 = py::dyn::to_object<Box>(copy_1, false);  SNK_CHECK(37); SNK_GC_WITH(tmp_8);
+    field_ranges_by_name::c = py::stored_global<Box*>(tmp_8);  SNK_CHECK(37);
     field_ranges_by_name::c->plain = 12;
     // L39: print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
     std::int64_t snk_u = field_ranges_by_name::c->plain;

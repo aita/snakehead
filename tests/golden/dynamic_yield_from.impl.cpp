@@ -63,12 +63,12 @@ SNK_SMALL Any It2::send(Any v)
 // L60: def throw(self, e):
 SNK_SMALL Any It2::throw_(Any e)
 {
-    SNK_DEF("throw", 60, Any);  SNK_ROOTS(e, (Any) tmp_1, (Any) tmp_3);
+    SNK_DEF("throw", 60, Any);
 
     // L61: return ["thrown", repr(e)]
-    Any tmp_1 = py::box(str("thrown"));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(str("thrown"));  SNK_GC_WITH(this, e, tmp_1);  SNK_ROOTS(e, tmp_1);
     str tmp_2 = py::dyn::as_str(py::dyn::repr_text(e));  SNK_DROP(e); SNK_CHECK(61);
-    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
     return py::box(list<Any>{tmp_1, tmp_3});
 }
 
@@ -946,18 +946,17 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
     static constinit const py::dyn::Site site_append_7{"append"};
     static constinit const py::dyn::Site site_append_8{"append"};
     static constinit const py::dyn::Site site_close_1{"close"};
-            SNK_ROOTS(g, _dyn_vs, (Any) vs, (Any) out_, (Any) tmp_1, (Any) tmp_2, (Any) v,
-                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) value_1, (Any) tmp_6, (Any) tmp_7,
-                    (str) tmp_8);
 
-    Any vs = py::box(_dyn_vs);  SNK_KEEP(vs); SNK_GC();
-    Any out_ = py::dyn::unbound();  SNK_KEEP(out_);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    Any vs = py::box(_dyn_vs);  SNK_GC_WITH(g, _dyn_vs, vs);
+    Any out_ = py::dyn::unbound();
+    out_ = py::box(list<Any>());  SNK_GC_WITH(g, _dyn_vs, vs, out_);
+            SNK_ROOTS(g, _dyn_vs, vs, out_, (Any) tmp_1, (Any) v, (py::dyn::Loop) loop_1,
+                    (Any) tmp_3, (Any) value_1, (Any) tmp_6, (Any) tmp_7, (str) tmp_8);
     SNK_TRY {
         // L32: out.append(next(g))
         Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(32);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-        py::dyn::callmethod(site_append_2, tmp_1, {tmp_2});  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(32);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_CHECK(32); SNK_GC_WITH(tmp_2);
+        py::dyn::callmethod(site_append_2, tmp_1, {tmp_2});  SNK_DROP(tmp_1); SNK_CHECK(32);
         Any v;  SNK_KEEP(v);
         // L33: for v in vs:
         //          out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
@@ -1023,7 +1022,7 @@ void snk_h_top()
                     (Any) tmp_24, (Any) tmp_25, (tuple_of<Any>) _dyn_vs, (Any) use_9,
                     (It*) tcall_value_3, (const py::Descriptor*) c_3,
                     (const py::Descriptor*) tcall_type_3, (Any) g_5, (Any) g_6, (Any) tmp_26),
-                    ((Any) tmp_27, (Any) tmp_28));
+                    ((Any) tmp_27));
     // L67: for f in (outer, drop):
     //          print(use(f(gen()), "a", None, KeyError("k"), 3, 4, 5, 6))
     //          print(use(f(gen()), "a", ValueError("k"), 3))
@@ -1260,8 +1259,8 @@ void snk_h_top()
             {
             py::dyn::from_generator(py::make<dynamic_yield_from::catches>(
             py::dyn::from_iterator(py::make<dynamic_yield_from::bad>())))});
-            SNK_KEEP(tmp_28); SNK_DROP(tmp_26, tmp_27); SNK_CHECK_GC(124);
-    py::print(tmp_28);  SNK_DROP(tmp_28); SNK_CHECK_GC(124);
+            SNK_DROP(tmp_26, tmp_27); SNK_CHECK(124); SNK_GC_WITH(tmp_28);
+    py::print(tmp_28);  SNK_CHECK_GC(124);
 }
 
 // The module's initialisation (dynamic_yield_from.py's top): it runs once, at the first import of

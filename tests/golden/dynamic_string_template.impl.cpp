@@ -33,18 +33,18 @@ Any e(fn<Any()> f)
 {
     SNK_DEF("e", 5, Any);
 
-    Any result = {};  SNK_ROOTS(f, result, (Any) result_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    Any result = {};  SNK_ROOTS(f, result, (Any) tmp_1);
     SNK_TRY {
         // L6: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(6);
+        Any result_1 = f();  SNK_CHECK(6); SNK_GC_WITH(result_1);
         result = result_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (KeyError, ValueError, TypeError), x) {
         // L7: return type(x).__name__, str(x)
         Any tmp_1 = py::box(py::type_attr_name(py::type_of(x)));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_own_str(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-        Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_own_str(x);  SNK_CHECK(7); SNK_GC_WITH(tmp_2);
+        Any tmp_3 = py::box(tmp_2);  SNK_GC_WITH(tmp_3);
         result = py::box(std::pair<Any, Any>{tmp_1, tmp_3});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -56,12 +56,12 @@ Any lambda_closure_0::operator()()
     // L8: Template(t).substitute(m, **k)
     ::snk::_dyn_string::Template* template_1 =
             py::init(py::make<::snk::_dyn_string::Template>(), t);  SNK_CHECK(8);
-            SNK_ROOTS(template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    Any snk_u = py::box(template_1);  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(template_1);  SNK_GC_WITH(template_1, snk_u);
+            SNK_ROOTS(template_1, snk_u, (Any) tmp_1, (Any) tmp_2);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*0", {m});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "substitute/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u, template_1, tmp_1, tmp_2); SNK_CHECK_GC(8);
+            SNK_DROP(snk_u, template_1, tmp_1, tmp_2); SNK_CHECK(8); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -72,12 +72,12 @@ Any lambda_closure_1::operator()()
     // L8: Template(t).safe_substitute(m, **k)
     ::snk::_dyn_string::Template* template_1 =
             py::init(py::make<::snk::_dyn_string::Template>(), t);  SNK_CHECK(8);
-            SNK_ROOTS(template_1, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    Any snk_u = py::box(template_1);  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(template_1);  SNK_GC_WITH(template_1, snk_u);
+            SNK_ROOTS(template_1, snk_u, (Any) tmp_1, (Any) tmp_2);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*0", {m});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "safe_substitute/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u, template_1, tmp_1, tmp_2); SNK_CHECK_GC(8);
+            SNK_DROP(snk_u, template_1, tmp_1, tmp_2); SNK_CHECK(8); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -88,7 +88,7 @@ Any s(Any t, Any m, dict<str, Any> _dyn_k)
     SNK_ROOTS(t, m, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
             (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, (Any) k,
             (Any) e_1, (Any) e_2, (::snk::_dyn_string::Template*) template_1, (Any) is_valid_1,
-            (::snk::_dyn_string::Template*) template_2, (Any) get_identifiers_1);
+            (::snk::_dyn_string::Template*) template_2);
 
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
@@ -110,8 +110,7 @@ Any s(Any t, Any m, dict<str, Any> _dyn_k)
     ::snk::_dyn_string::Template* template_2 =
             py::init(py::make<::snk::_dyn_string::Template>(), t);
             SNK_KEEP(template_2); SNK_DROP(t); SNK_CHECK(8);
-    Any get_identifiers_1 = template_2->get_identifiers();
-            SNK_KEEP(get_identifiers_1); SNK_DROP(template_2); SNK_CHECK(8);
+    Any get_identifiers_1 = template_2->get_identifiers();  SNK_CHECK(8);
     return py::box(std::tuple<Any, Any, Any, Any>{e_1, e_2, is_valid_1, get_identifiers_1});
 }
 
@@ -124,11 +123,10 @@ void snk_h_top()
             (Any) tmp_1, (Any) held9_2, (py::shadow::ErasedWide) held, (str) t_item_1, (str) t_1,
             (str) held10, (str) t_2, (Any) t, (Any) tmp_2, (Any) held10_2, (str) t_3, (Any) t_4,
             (Any) tmp_3, (Any) held10_3, (::snk::_dyn_string::Template*) template_3,
-            (::snk::_dyn_string::Template*) self_2, (Any) tmp_4,
-            (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_5, (Any) held11,
+            (::snk::_dyn_string::Template*) self_2, (Any) tmp_4, (Any) tmp_5, (Any) held11,
             (::snk::_dyn_string::Template*) template_4, (Any) held11_2);
 
-    ::snk::_dyn_string::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_string::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
     // L9: print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"),
     //         string.Template("$x").substitute({"x": [1]}, y=2))
@@ -200,8 +198,8 @@ void snk_h_top()
             SNK_CHECK_GC(11);
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_4, Any(),
-            dict<str, Any>());  SNK_KEEP(defaultdict_1); SNK_DROP(tmp_4); SNK_CHECK_GC(11);
-    Any tmp_5 = py::box(defaultdict_1);  SNK_KEEP(tmp_5); SNK_DROP(defaultdict_1); SNK_CHECK_GC(11);
+            dict<str, Any>());  SNK_DROP(tmp_4); SNK_CHECK(11); SNK_GC_WITH(defaultdict_1);
+    Any tmp_5 = py::box(defaultdict_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(11);
     Any held11 = self_2->substitute(tmp_5, dict<str, Any>());
             SNK_KEEP(held11); SNK_DROP(self_2, tmp_5); SNK_CHECK_GC(11);
     ::snk::_dyn_string::Template* template_4 =

@@ -32,10 +32,10 @@ SNK_SMALL Int Same::hash_()
 {
     SNK_DEF("__hash__", 21, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L22: return hash(self.text)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(this->text)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(22);
     return tmp_2;
 }
@@ -73,12 +73,10 @@ str grown(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) tmp_1, (Any) tmp_4);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, s, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(n, s, i_from_1, i_to_1, i_range_1, i_big_1, (Any) tmp_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(8);
             s = py::own::append(s, s_room, py::to_str(i_big_1 % 10));  SNK_KEEP(s);
@@ -93,8 +91,8 @@ str grown(Int n)
                 py::print("wrong", i_big_1);  SNK_CHECK(11);
             }
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(n); SNK_GC();
+    } else {  SNK_ROOTS(n, s, i_from_1, i_to_1, (Any) tmp_4);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(8);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -131,7 +129,7 @@ void main()
                     (py::shadow::ErasedWide) held_2, (str) counted39_16,
                     (py::shadow::ErasedWide) held_3, (Any) tmp_20, (Any) tmp_21, (Any) snk_u_8,
                     (Any) tmp_22, (Any) held43, (Any) tmp_23, (Any) held43_2, (Int) held43_3,
-                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_28, (Any) tmp_29,
+                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_28,
                     (::snk::io::TextIOWrapper*) _sys_stdout_1);
     // L30: first = hash(s)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(s)});
@@ -242,11 +240,11 @@ void main()
             SNK_KEEP(tmp_28); SNK_CHECK_GC(44);
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "frozenset",
             {py::box(list<Any>{py::box(str("cd")), py::box(str("a") + str("b"))})});
-            SNK_KEEP(tmp_29);
             SNK_DROP(grown_1, item_1, s, held43, held43_2, snk_u, snk_u_1, snk_u_8);
             SNK_DROP(tmp_1, tmp_10, tmp_12, tmp_13, tmp_2, tmp_22, tmp_23, tmp_24);
-            SNK_DROP(tmp_25, tmp_26, tmp_4, tmp_6, tmp_7, tmp_9); SNK_CHECK_GC(44);
-    bool tmp_30 = py::dyn::eq(tmp_28, tmp_29);  SNK_DROP(tmp_28, tmp_29); SNK_CHECK(44);
+            SNK_DROP(tmp_25, tmp_26, tmp_4, tmp_6, tmp_7, tmp_9); SNK_CHECK(44);
+            SNK_GC_WITH(tmp_29);
+    bool tmp_30 = py::dyn::eq(tmp_28, tmp_29);  SNK_DROP(tmp_28); SNK_CHECK(44);
     py::print(tmp_27, tmp_30);  SNK_GC();
     // L45: sys.stdout.flush()
     ::snk::io::TextIOWrapper* _sys_stdout_1 = ::snk::io::_sys_stdout();
@@ -261,7 +259,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
 
-    str_hash_kept::main();  SNK_CHECK_GC(48);
+    str_hash_kept::main();  SNK_CHECK(48);
 }
 
 // The module's initialisation (str_hash_kept.py's top): it runs once, at the first import of the

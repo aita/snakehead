@@ -106,8 +106,7 @@ namespace snk::threads_globals {
 // L24: def swap() -> None:
 void swap()
 {
-    SNK_DEF("swap", 24, void);
-    SNK_ROOTS((Box*) tmp_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    SNK_DEF("swap", 24, void);  SNK_ROOTS((Box*) tmp_1);
 
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(26);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
@@ -115,12 +114,12 @@ void swap()
             // L27: a, b = b, Box(i)
             Box* tmp_1 = py::load_global(threads_globals::b);  SNK_KEEP(tmp_1);
             Box* box_1 = py::init_rooted(py::make<Box>(), py::small(i));  SNK_CHECK(27);
-            auto held = std::pair<Box*, Box*>{tmp_1, box_1};  SNK_KEEP(held); SNK_DROP(tmp_1);
+            auto held = std::pair<Box*, Box*>{tmp_1, box_1};  SNK_DROP(tmp_1);
             auto& [a_value, b_value] = held;
             py::store_global(threads_globals::a, py::stored_global<Box*>(a_value));
             py::store_global(threads_globals::b, py::stored_global<Box*>(b_value));
             auto held_2 = std::pair<list<str>, list<str>>{py::load_global(threads_globals::w),
-                    list<str>{py::format("n", i)}};  SNK_KEEP(held_2);
+                    list<str>{py::format("n", i)}};
             auto& [u_value, w_value] = held_2;
             py::store_global(threads_globals::u, py::stored_global<list<str>>(u_value));
             py::store_global(threads_globals::w, py::stored_global<list<str>>(w_value));
@@ -132,9 +131,7 @@ void swap()
 void loops()
 {
     SNK_DEF("loops", 31, void);
-    SNK_ROOTS((list<std::pair<Box*, str>>) comp, (Box*) box_1, (list<std::pair<Box*, str>>) items,
-            (std::pair<Box*, str>) pair_value, (list<Box*>) comp_2, (list<Box*>) mine,
-            (Box*) cur_value);
+    SNK_ROOTS((list<std::pair<Box*, str>>) comp, (Box*) box_1, (list<Box*>) comp_2);
 
     for (std::int64_t _ = 0; _ < 40; ) {  SNK_GC_POLL(33);
         const std::int64_t _end_1 = py::range_block_end(_, 40, 1);
@@ -149,14 +146,13 @@ void loops()
                     comp.append(std::pair<Box*, str>{box_1, py::format("t", i)});  SNK_DROP(box_1);
                 }
             }
-            list<std::pair<Box*, str>> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
+            list<std::pair<Box*, str>> items = comp;  SNK_DROP(comp);
             const bool items_own_1 = items.unshared();
             for (std::pair<Box*, str> pair_value : items.each_asked(items_own_1)) {
-                        SNK_KEEP(pair_value); SNK_POLL(35);
+                SNK_REQUIRE(SNK_POLLED_WITH(items, pair_value), 35);
                 py::store_global(threads_globals::pair,
                         py::stored_global<std::pair<Box*, str>>(pair_value));
             }
-                    SNK_DROP(items);
             list<Box*> comp_2;  SNK_KEEP(comp_2);
             for (std::int64_t i_2 = 0; i_2 < 200; ) {  SNK_GC_POLL(37);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 200, 1);
@@ -166,12 +162,12 @@ void loops()
                     comp_2.append(box_2);
                 }
             }
-            list<Box*> mine = comp_2;  SNK_KEEP(mine); SNK_DROP(comp_2);
+            list<Box*> mine = comp_2;  SNK_DROP(comp_2);
             const bool mine_own_1 = mine.unshared();
-            for (Box* cur_value : mine.each_asked(mine_own_1)) {  SNK_KEEP(cur_value); SNK_POLL(38);
+            for (Box* cur_value : mine.each_asked(mine_own_1)) {
+                SNK_REQUIRE(SNK_POLLED_WITH(mine, cur_value), 38);
                 py::store_global(threads_globals::cur, py::stored_global<Box*>(cur_value));
             }
-                    SNK_DROP(mine);
             for (std::int64_t count_value = 0; count_value < 300; count_value++) {
                 py::store_global(threads_globals::count, py::stored_global<Int>(count_value));
             }
@@ -244,13 +240,12 @@ void main()
             (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) readers, (fn<void()>) _call0_1,
             (::snk::threading::Thread*) thread_2, (fn<void()>) _call0_2,
             (::snk::threading::Thread*) thread_3, (fn<void()>) _call0_3,
-            (::snk::threading::Thread*) thread_4, (list<::snk::threading::Thread*>) writers,
-            (::snk::threading::Thread*) t, (py::shadow::ErasedWide) held,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (::snk::threading::Thread*) t_item_3);
+            (list<::snk::threading::Thread*>) writers, (::snk::threading::Thread*) t,
+            (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t_item_1,
+            (::snk::threading::Thread*) t_item_2, (::snk::threading::Thread*) t_item_3);
 
     ::snk::threading::Event* stop = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(stop); SNK_GC();
+            SNK_KEEP(stop);
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu67_14 = 0; ZuZu67_14 < 2; ) {  SNK_GC_POLL(67);
         const std::int64_t ZuZu67_14_end_1 = py::range_block_end(ZuZu67_14, 2, 1);
@@ -271,21 +266,20 @@ void main()
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
             Optional<str>{py::nothing}, "swap");
-            SNK_KEEP(thread_2); SNK_DROP(_call0_1); SNK_CHECK_GC(68);
+            SNK_KEEP(thread_2); SNK_DROP(_call0_1); SNK_CHECK(68);
     fn<void()> _call0_2 = ::snk::threading::_call0<bool>(threads_globals::loops, false);
             SNK_KEEP(_call0_2);
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_2,
             Optional<str>{py::nothing}, "loops");
-            SNK_KEEP(thread_3); SNK_DROP(_call0_2); SNK_CHECK_GC(68);
+            SNK_KEEP(thread_3); SNK_DROP(_call0_2); SNK_CHECK(68);
     fn<void()> _call0_3 = ::snk::threading::_call0<bool>(threads_globals::withs, false);
             SNK_KEEP(_call0_3);
     ::snk::threading::Thread* thread_4 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_3,
-            Optional<str>{py::nothing}, "withs");
-            SNK_KEEP(thread_4); SNK_DROP(_call0_3); SNK_CHECK_GC(68);
+            Optional<str>{py::nothing}, "withs");  SNK_DROP(_call0_3); SNK_CHECK(68);
     list<::snk::threading::Thread*> writers{thread_2, thread_3, thread_4};
-            SNK_KEEP(writers); SNK_DROP(thread_2, thread_3, thread_4);
+            SNK_KEEP(writers); SNK_DROP(thread_2, thread_3);
     ::snk::threading::Thread* t;
     {
         auto held = readers + writers;  SNK_KEEP(held); SNK_GC();
@@ -319,33 +313,27 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Box*) box_1, (Box*) box_2, (Box*) box_3, (Box*) box_4, (Box*) box_5);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     // L13: a = Box(1)
-    Box* box_1 = py::init_rooted(py::make<Box>(), 1);  SNK_KEEP(box_1); SNK_CHECK_GC(13);
-    py::store_global(threads_globals::a, py::stored_global<Box*>(box_1));
-            SNK_DROP(box_1); SNK_CHECK(13);
+    Box* box_1 = py::init_rooted(py::make<Box>(), 1);  SNK_CHECK(13);
+    py::store_global(threads_globals::a, py::stored_global<Box*>(box_1));  SNK_CHECK(13);
     // L14: b = Box(2)
-    Box* box_2 = py::init_rooted(py::make<Box>(), 2);  SNK_KEEP(box_2); SNK_CHECK_GC(14);
-    py::store_global(threads_globals::b, py::stored_global<Box*>(box_2));
-            SNK_DROP(box_2); SNK_CHECK(14);
+    Box* box_2 = py::init_rooted(py::make<Box>(), 2);  SNK_CHECK(14);
+    py::store_global(threads_globals::b, py::stored_global<Box*>(box_2));  SNK_CHECK(14);
     py::store_global(threads_globals::u, py::stored_global<list<str>>(list<str>{"one"}));
     py::store_global(threads_globals::w, py::stored_global<list<str>>(list<str>{"two"}));
     // L17: pair = (Box(3), "three")
-    Box* box_3 = py::init_rooted(py::make<Box>(), 3);  SNK_KEEP(box_3); SNK_CHECK_GC(17);
+    Box* box_3 = py::init_rooted(py::make<Box>(), 3);  SNK_CHECK(17);
     py::store_global(threads_globals::pair,
             py::stored_global<std::pair<Box*, str>>(std::pair<Box*, str>{box_3, "three"}));
-            SNK_DROP(box_3);
     // L18: cur = Box(4)
-    Box* box_4 = py::init_rooted(py::make<Box>(), 4);  SNK_KEEP(box_4); SNK_CHECK_GC(18);
-    py::store_global(threads_globals::cur, py::stored_global<Box*>(box_4));
-            SNK_DROP(box_4); SNK_CHECK(18);
+    Box* box_4 = py::init_rooted(py::make<Box>(), 4);  SNK_CHECK(18);
+    py::store_global(threads_globals::cur, py::stored_global<Box*>(box_4));  SNK_CHECK(18);
     // L19: held = Box(5)
-    Box* box_5 = py::init_rooted(py::make<Box>(), 5);  SNK_KEEP(box_5); SNK_CHECK_GC(19);
-    py::store_global(threads_globals::held, py::stored_global<Box*>(box_5));
-            SNK_DROP(box_5); SNK_CHECK(19);
+    Box* box_5 = py::init_rooted(py::make<Box>(), 5);  SNK_CHECK(19);
+    py::store_global(threads_globals::held, py::stored_global<Box*>(box_5));  SNK_CHECK(19);
     py::store_global(threads_globals::count, 0);
     py::store_global(threads_globals::bad, py::stored_global<list<str>>(list<str>()));  SNK_GC();
 }

@@ -42,7 +42,7 @@ void write(str path)
     // L16: os.makedirs(os.path.dirname(path), exist_ok=True)
     str dirname_1 = ::snk::os::path::dirname(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, path});
-            SNK_KEEP(dirname_1); SNK_CHECK_GC(16);
+            SNK_KEEP(dirname_1); SNK_CHECK(16);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             dirname_1}, 511, true);  SNK_DROP(dirname_1); SNK_CHECK(16);
     // L17: with open(path, "w") as f:
@@ -118,7 +118,7 @@ void clean()
                     d}})});  SNK_CHECK(31);
         }
     }
-            SNK_DROP(item27_8, walk_1); SNK_CHECK_GC(27);
+            SNK_DROP(item27_8, walk_1); SNK_CHECK(27);
     // L32: if os.path.isdir(ROOT):
     //          os.rmdir(ROOT)
     bool isdir_1 = ::snk::posixpath::isdir(
@@ -140,11 +140,11 @@ void main()
                     (list<str>) comp, (py::shadow::ErasedWide) held_2, (str) n,
                     (list<str>) filter_1, (list<str>) filterfalse_1,
                     (py::shadow::ErasedWide) held_3, (str) name, (py::shadow::ErasedWide) held_4,
-                    (str) pattern, (py::shadow::ErasedWide) held_5, (str) escape_1,
+                    (str) pattern, (py::shadow::ErasedWide) held_5,
                     (std::variant<::snk::snakehead_files::PathLike*, str>) a,
                     (py::shadow::ErasedWide) held_6, (str) pat_item_2, (str) translate_1,
                     (str) translate_2, (str) translate_3, (str) translate_4, (str) escape_2,
-                    (Iterator<str>*) it, (str) tmp_1, (str) tmp_2);
+                    (Iterator<str>*) it, (str) tmp_1);
     {
         auto&& held = std_glob::PATTERNS;  SNK_KEEP(held);
         for (str pat_item_1 : held) {  SNK_KEEP(pat_item_1); SNK_GC();
@@ -243,10 +243,10 @@ void main()
     std_glob::show(std_glob::ROOT + "/**/*.txt", true, false, Optional<str>{py::nothing});
             SNK_CHECK_GC(50);
     // L51: show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
-    str escape_1 = ::snk::glob::escape(std_glob::ROOT + "/[x]");  SNK_KEEP(escape_1); SNK_GC();
+    str escape_1 = ::snk::glob::escape(std_glob::ROOT + "/[x]");  SNK_GC_WITH(escape_1);
     std::variant<::snk::snakehead_files::PathLike*, str> a =
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, escape_1};
-            SNK_KEEP(a); SNK_DROP(escape_1);
+            SNK_KEEP(a);
     std_glob::show(::snk::os::path::join(a,
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "*"}}),
@@ -295,8 +295,8 @@ void main()
             std::in_place_index<1>, std_glob::ROOT}, false, false);  SNK_KEEP(it);
     // L57: print(next(it), next(it, "end"))
     str tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
-    str tmp_2 = py::next_or(it, "end");  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(57);
+    str tmp_2 = py::next_or(it, "end");  SNK_CHECK(57); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(57);
     std_glob::clean();  SNK_CHECK(58);
 }
 
@@ -307,7 +307,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
 
-    ::snk::fnmatch::snk_h_init();  SNK_GC();
+    ::snk::fnmatch::snk_h_init();
     ::snk::glob::snk_h_init();  SNK_CHECK(4);
     ::snk::os::snk_h_init();  SNK_CHECK(5);
 

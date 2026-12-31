@@ -157,10 +157,10 @@ template <class S> SNK_SMALL S twice(S a, S b)
 // L61: def shown[N: Node](n: N) -> str:
 template <class N> SNK_SMALL str shown(N n)
 {
-    SNK_DEF("shown", 61, str);  SNK_ROOTS(n, (str) shout_1);
+    SNK_DEF("shown", 61, str);  SNK_ROOTS(n);
 
     // L62: return n.shout()
-    str shout_1 = n->shout();  SNK_KEEP(shout_1); SNK_DROP(n); SNK_CHECK_GC(62);
+    str shout_1 = n->shout();  SNK_CHECK(62);
     return shout_1;
 }
 

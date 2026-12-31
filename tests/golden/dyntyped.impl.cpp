@@ -72,10 +72,10 @@ SNK_SMALL void Node::init_(str name, Node* first)
     SNK_DEF("__init__", 42, void);
 
     this->name = py::stored<str>(this, name);
-    this->first = first;  SNK_ROOTS(this);
-    this->peers = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
+    this->first = first;
+    this->peers = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC_WITH(this);
     this->same = py::stored<list<Node*>>(this, this->peers);
-    this->other = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
+    this->other = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC_WITH(this);
 }
 
 // (the __init__ @dataclass generates)
@@ -124,8 +124,7 @@ void main()
             (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n, (Node*) m,
             (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1, (Int) snk_u_1,
             (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2, (Int) snk_u_5,
-            (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_1, (Any) deepcopy_3,
-            (list<D*>) es, (Holder*) h, (Node*) node_2);
+            (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_1, (Any) deepcopy_3);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
@@ -140,7 +139,7 @@ void main()
     // L84: loose.show(loose.make(Bag))
     Any make_1 = ::snk::loose::make(py::box(&Bag::descriptor));  SNK_KEEP(make_1); SNK_CHECK_GC(84);
     ::snk::loose::show(make_1);  SNK_CHECK(84);
-    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK_GC(85);
+    Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK(85);
     // L86: c = copy.deepcopy(b)
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(b), Any());
             SNK_KEEP(deepcopy_1); SNK_CHECK_GC(86);
@@ -154,8 +153,8 @@ void main()
     py::print(b->xs, s->ys);  SNK_CHECK_GC(91);
     b->xs.pop();  SNK_CHECK_GC(92);
     ::snk::loose::reads(py::box(b));  SNK_CHECK_GC(93);
-    Node* n = py::init_rooted(py::make<Node>(), "n", nullptr);  SNK_KEEP(n); SNK_CHECK_GC(94);
-    Node* m = py::init_rooted(py::make<Node>(), "m", nullptr);  SNK_KEEP(m); SNK_CHECK_GC(95);
+    Node* n = py::init_rooted(py::make<Node>(), "n", nullptr);  SNK_KEEP(n); SNK_CHECK(94);
+    Node* m = py::init_rooted(py::make<Node>(), "m", nullptr);  SNK_KEEP(m); SNK_CHECK(95);
     n->peers.append(m);
     n->peers.append(n);
     m->other = py::stored<list<Node*>>(m, n->peers);
@@ -167,7 +166,7 @@ void main()
     // L101: k.peers.append(Node("new"))
     list<Node*> snk_u = k->peers;  SNK_KEEP(snk_u);
     Node* node_1 = py::init_rooted(py::make<Node>(), "new", nullptr);
-            SNK_KEEP(node_1); SNK_CHECK_GC(101);
+            SNK_KEEP(node_1); SNK_CHECK(101);
     snk_u.append(node_1);
     // L102: print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k,
     //         len(n.peers), k.peers[0].name)
@@ -193,22 +192,21 @@ void main()
             [](const Any& v) -> list<D*> {
              return py::dyn::to_list_by<D*>(v, "list[D]",
             [](const Any& x) -> D* { return py::dyn::to_object<D>(x, false); }); });
-            SNK_KEEP(es);
             SNK_DROP(b, c, copy_1, deepcopy_1, deepcopy_2, deepcopy_3, item_1, item_2);
             SNK_DROP(item_3, k, m, make_1, node_1, s, shared, snk_u); SNK_DROP(tmp_1);
-            SNK_CHECK_GC(105);
+            SNK_CHECK(105); SNK_GC_WITH(es);
     // L106: es[0].a.append(3)
     D* item_4 = nullptr;
     SNK_REQUIRE(es.item(0, item_4), 106);
     item_4->a.append(3);
-    py::print(es, ds);  SNK_DROP(ds, es); SNK_CHECK_GC(107);
+    py::print(es, ds);  SNK_DROP(ds); SNK_CHECK_GC(107);
     Holder* h = py::init(holder_obj.make(),
-            py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)));  SNK_KEEP(h); SNK_GC();
+            py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)));  SNK_GC();
     h->swap(py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 3.0)));
     // L110: print(h.shape.area(), Node("a", n).first is n)
-    double area_1 = h->shape->area();  SNK_DROP(h); SNK_CHECK(110);
-    Node* node_2 = py::init_rooted(node_obj.make(), "a", n);  SNK_KEEP(node_2); SNK_CHECK_GC(110);
-    py::print(area_1, py::same_object(node_2->first, n));  SNK_DROP(n, node_2); SNK_GC();
+    double area_1 = h->shape->area();  SNK_CHECK(110);
+    Node* node_2 = py::init_rooted(node_obj.make(), "a", n);  SNK_CHECK_GC(110);
+    py::print(area_1, py::same_object(node_2->first, n));  SNK_DROP(n); SNK_GC();
 }
 
 // dyntyped.py's top, which the initialisation runs.
@@ -216,7 +214,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
 
     dyntyped::main();  SNK_CHECK(113);
 }

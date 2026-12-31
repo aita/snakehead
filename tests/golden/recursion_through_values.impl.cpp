@@ -40,7 +40,7 @@ SNK_SMALL void twice(list<Int> xs, fn<void(Int)> f)
 {
     SNK_DEF("twice", 12, void);  SNK_ROOTS(xs, f);
 
-    recursion_through_values::each(xs, f);  SNK_CHECK_GC(13);
+    recursion_through_values::each(xs, f);  SNK_CHECK(13);
     recursion_through_values::each(xs, f);  SNK_CHECK(14);
 }
 
@@ -121,10 +121,10 @@ void lambda_closure_2::operator()(Int k)
 // L48: def choose(n: int, f: Callable[[int], None] | None) -> None:
 void choose(Int n, fn<void(Int)> f)
 {
-    SNK_DEF_RECURSIVE("choose", 48, void);  SNK_ROOTS(n, f);
+    SNK_DEF_RECURSIVE("choose", 48, void);
 
-    if (f != py::none) {
-        f(n);  SNK_CHECK_GC(50);
+    if (f != py::none) {  SNK_ROOTS(f);
+        f(n);  SNK_DROP(f); SNK_CHECK_GC(50);
     } else {
         recursion_through_values::choose(n, lambda_closure_2{});  SNK_CHECK_GC(52);
     }
@@ -164,7 +164,7 @@ void wrap(fn<void(Int)> f, Int n)
 
     py::stack<py::fn_object<fn<void(Int)>, go_closure_4>> go_frame;  SNK_KEEP(go_frame);
     fn<void(Int)> go = py::in_frame(go_frame.make(go_closure_4{f}));
-    recursion_through_values::apply(go, n);  SNK_CHECK_GC(65);
+    recursion_through_values::apply(go, n);  SNK_CHECK(65);
 }
 
 void lambda_closure_5::operator()(Int k)
@@ -224,7 +224,7 @@ void run()
 {
     SNK_DEF("run", 84, void);  SNK_ROOTS((Box*) box);
 
-    recursion_through_values::deep("a", recursion_through_values::a);  SNK_CHECK_GC(85);
+    recursion_through_values::deep("a", recursion_through_values::a);  SNK_CHECK(85);
     recursion_through_values::deep("named", recursion_through_values::named);  SNK_CHECK(86);
     recursion_through_values::deep("b", recursion_through_values::b);  SNK_CHECK(87);
     Box* box = py::init_fresh(py::make<Box>(), recursion_through_values::none);  SNK_KEEP(box);
@@ -240,7 +240,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    recursion_through_values::run();  SNK_CHECK_GC(96);
+    recursion_through_values::run();  SNK_CHECK(96);
 }
 
 // The module's initialisation (recursion_through_values.py's top): it runs once, at the first

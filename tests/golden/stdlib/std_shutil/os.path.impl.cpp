@@ -68,12 +68,12 @@ SNK_SMALL std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLik
     SNK_LIB_FRAME(std::pair<str, str>);
 
     // L66: return ntpath.split(p) if on_windows else posixpath.split(p)
-    std::pair<str, str> value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        value_1 = ::snk::ntpath::split(p);  SNK_KEEP(value_1);
-    } else {
+    std::pair<str, str> value_1;
+    if (::snk::snakehead_osbase::on_windows) {  SNK_ROOTS_IN(py::ctx(), p);
+        value_1 = ::snk::ntpath::split(p);
+    } else {  SNK_ROOTS_IN(py::ctx(), p);
         std::pair<str, str> split_1 = ::snk::posixpath::split(p);  SNK_CHECK(66);
-        value_1 = split_1;  SNK_KEEP(value_1);
+        value_1 = split_1;
     }
     return value_1;
 }
@@ -95,12 +95,12 @@ SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
     SNK_LIB_FRAME(str);
 
     // L97: return ntpath.dirname(p) if on_windows else posixpath.dirname(p)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
-    if (::snk::snakehead_osbase::on_windows) {
-        value_1 = ::snk::ntpath::dirname(p);  SNK_KEEP(value_1);
-    } else {
+    str value_1;
+    if (::snk::snakehead_osbase::on_windows) {  SNK_ROOTS_IN(py::ctx(), p);
+        value_1 = ::snk::ntpath::dirname(p);
+    } else {  SNK_ROOTS_IN(py::ctx(), p);
         str dirname_1 = ::snk::posixpath::dirname(p);  SNK_CHECK(97);
-        value_1 = dirname_1;  SNK_KEEP(value_1);
+        value_1 = dirname_1;
     }
     return value_1;
 }
@@ -111,9 +111,10 @@ SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
 SNK_SMALL str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
         std::variant<::snk::snakehead_osbase::AllowMissing*, bool> strict)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), filename, strict);
+    SNK_LIB_FRAME(str);
 
     if (::snk::snakehead_sys::_sys_platform == "win32") {
+                SNK_ROOTS_IN(py::ctx(), filename, strict);
         // L131: return ntpath.realpath(filename, strict=strict if isinstance(strict, bool) else
         //         ntpath.ALLOW_MISSING)
         str realpath_1 = ::snk::ntpath::realpath(filename,
@@ -121,7 +122,7 @@ SNK_SMALL str realpath(std::variant<::snk::snakehead_files::PathLike*, str> file
                 : std::variant<::snk::snakehead_osbase::AllowMissing*, bool>{std::in_place_index<0>,
                 ::snk::snakehead_osbase::ALLOW_MISSING});  SNK_CHECK(131);
         return realpath_1;
-    } else {
+    } else {  SNK_ROOTS_IN(py::ctx(), filename, strict);
         // L133: return posixpath.realpath(filename, strict=strict if isinstance(strict, bool) else
         //         posixpath.ALLOW_MISSING)
         str realpath_2 = ::snk::posixpath::realpath(filename,

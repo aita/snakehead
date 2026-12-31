@@ -37,15 +37,15 @@ SNK_SMALL Any P::_make(Any iterable)
     SNK_DEF("_make", 9, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L9: NamedTuple
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
+    // L9: NamedTuple
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1, (Any) tmp_2);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(9);
+            SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK(9); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -54,8 +54,7 @@ SNK_SMALL str P::repr_()
 {
     SNK_DEF("__repr__", 9, str);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4);
     // L9: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
@@ -64,7 +63,7 @@ SNK_SMALL str P::repr_()
     str tmp_4 = py::dyn::as_str(py::dyn::repr_text(this->any));  SNK_KEEP(tmp_4); SNK_CHECK(9);
     str value_1 = py::format(tmp_1, "(x=", tmp_2, ", ys=", tmp_3, ", any=", tmp_4, ", z=",
             py::repr(this->z), ")");
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(9);
+            SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK(9); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -102,7 +101,9 @@ void main()
     static constinit const py::dyn::Site site_v_3{"v"};
     static constinit const py::dyn::Site site_v_4{"v"};
     Any held = py::dyn::unbound();
-            SNK_ROOTS(held, (P*) p, (Any) copy_1, (Any) deepcopy_1, (py::shadow::ErasedWide) held_2,
+    held = py::box(list<Any>{py::box(Int(1))});  SNK_GC_WITH(held);
+    P* p = py::init_fresh(py::make<P>(), 1, list<Int>{2, 3}, held, "z");
+            SNK_ROOTS(held, p, (Any) copy_1, (Any) deepcopy_1, (py::shadow::ErasedWide) held_2,
                     (str) tmp_3, (str) tmp_4, (Any) tmp_5, (Any) tmp_7, (Any) tmp_9, (F*) f,
                     (Any) copy_2, (Any) deepcopy_2, (py::shadow::ErasedWide) held_3, (Any) held39,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) e, (Any) tmp_17,
@@ -111,8 +112,6 @@ void main()
                     (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
                     (py::shadow::ErasedWide) held_4, (Any) item44_8,
                     (py::shadow::ErasedWide) held_5, (str) print_arg0);
-    held = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(held); SNK_GC();
-    P* p = py::init_fresh(py::make<P>(), 1, list<Int>{2, 3}, held, "z");  SNK_KEEP(p);
     // L32: a, b = copy.copy(p), copy.deepcopy(p)
     Any copy_1 = ::snk::copy::copy(py::box(p));  SNK_KEEP(copy_1); SNK_CHECK_GC(32);
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(p), Any());
@@ -220,7 +219,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
     dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_copy_frozen::snk_u_Zudyncls_PZd_Zufields =

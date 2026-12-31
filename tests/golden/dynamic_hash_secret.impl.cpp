@@ -39,7 +39,7 @@ void snk_h_top()
             (Any) held10_3, (Any) held10_4, (Any) held10_5, (Any) held10_6, (Any) held10_7,
             (Int) i_1, (Int) tmp_11, (Int) i_2, (Int) i_3, (dict<str, Int>) held14, (Any) comp,
             (py::shadow::ErasedWide) held_2, (str) k, (Any) held14_2, (Any) tmp_12, (Any) tmp_13,
-            (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
+            (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
 
     // L4: table = {"one": 1, b"two": 2, 3: "three", None: 4}
 
@@ -184,11 +184,10 @@ void snk_h_top()
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(str("ba"))});
             SNK_KEEP(tmp_17); SNK_CHECK_GC(15);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_17});
-            SNK_KEEP(tmp_18);
             SNK_DROP(comp, held10_2, held10_3, held10_4, held10_5, held10, held10_6, held10_7);
             SNK_DROP(held14, held14_2, held9_2, held9_3, held9_4, held9_5, held9, tmp_1);
-            SNK_DROP(tmp_12, tmp_13, tmp_15, tmp_17); SNK_CHECK_GC(15);
-    bool tmp_19 = py::dyn::eq(tmp_16, tmp_18);  SNK_DROP(tmp_16, tmp_18); SNK_CHECK(15);
+            SNK_DROP(tmp_12, tmp_13, tmp_15, tmp_17); SNK_CHECK(15); SNK_GC_WITH(tmp_18);
+    bool tmp_19 = py::dyn::eq(tmp_16, tmp_18);  SNK_DROP(tmp_16); SNK_CHECK(15);
     py::print(tmp_14, tmp_19);  SNK_GC();
 }
 

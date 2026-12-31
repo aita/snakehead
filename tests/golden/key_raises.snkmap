@@ -58,14 +58,14 @@ f 85 128 21 sorts
 135 52 print("note", s)
 f 132 136 51 note
 139 64 def exits() -> None:
-145 65 with Quiet():
-148 66 print("in")
-l 147 149
-151 65 with Quiet():
-f 140 152 64 exits
-155 69 def main() -> None:
-159 70 sorts()
-160 71 exits()
-f 156 161 69 main
-164 74 main()
-f 165 169 1 <module>
+144 65 with Quiet():
+147 66 print("in")
+l 146 148
+150 65 with Quiet():
+f 140 151 64 exits
+154 69 def main() -> None:
+158 70 sorts()
+159 71 exits()
+f 155 160 69 main
+163 74 main()
+f 164 168 1 <module>

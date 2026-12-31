@@ -58,8 +58,7 @@ SNK_SMALL str Token::repr_()
 // L17: def __init__(self, s):
 SNK_SMALL void Parser::init_(str s)
 {
-    SNK_DEF("__init__", 17, void);
-    SNK_ROOTS(this, s, (::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1);
+    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, s, (::snk::_dyn_collections::deque*) deque_1);
 
     // L17: self.toks = collections.deque(Lexer(s)); self.env = {}
     ::snk::_dyn_collections::deque* deque_1 =
@@ -67,22 +66,22 @@ SNK_SMALL void Parser::init_(str s)
             py::box(py::init(py::make<Lexer>(), s)), Any());  SNK_KEEP(deque_1); SNK_CHECK_GC(17);
     this->toks = deque_1;
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_1); SNK_DROP(deque_1, s); SNK_CHECK_GC(17);
+            SNK_DROP(deque_1, s); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     this->env = py::stored<Any>(this, tmp_1);
 }
 
 // L18: def peek(self):
 SNK_SMALL Any Parser::peek()
 {
-    SNK_DEF("peek", 18, Any);  SNK_ROOTS(this, (Int) _len_1, (Any) value_1, (Any) _getitem_1);
+    SNK_DEF("peek", 18, Any);  SNK_ROOTS(this, (Int) _len_1, (Any) value_1);
 
     // L18: return self.toks[0] if self.toks else None
     Int _len_1 = this->toks->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK_GC(18);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (_len_1 != 0) {
         Any _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-                SNK_KEEP(_getitem_1); SNK_CHECK_GC(18);
-        value_1 = _getitem_1;  SNK_KEEP(value_1);
+                SNK_CHECK(18); SNK_GC_WITH(_getitem_1);
+        value_1 = _getitem_1;
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
@@ -113,7 +112,7 @@ Any Parser::expr(Any p)
     static constinit const py::dyn::Site site_PREC_2{"PREC"};
     static constinit const py::dyn::Site site_val_9{"val"};
     Any t = py::dyn::unbound();
-            SNK_ROOTS(this, p, t, (Any) left, (Any) tmp_1, (Any) tmp_3, (Any) expr_1, (Any) tmp_5,
+            SNK_ROOTS(this, p, (Any) t, (Any) left, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) snk_u, (Any) value_1, (Any) tmp_13, (Any) tmp_14, (Any) n, (Any) tmp_16,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_23, (Any) tmp_25, (Any) tmp_26);
     t = this->toks->popleft();  SNK_KEEP(t); SNK_CHECK_GC(20);
@@ -136,8 +135,8 @@ Any Parser::expr(Any p)
                 : py::dyn::getattr(site_val_2, t);  SNK_KEEP(tmp_3); SNK_CHECK(22);
         bool tmp_4 = py::dyn::eq(tmp_3, py::box(str("-")));  SNK_DROP(tmp_3); SNK_CHECK_GC(22);
         if (tmp_4) {
-            Any expr_1 = expr(py::box(Int(3)));  SNK_KEEP(expr_1); SNK_CHECK_GC(22);
-            left = py::dyn::neg(expr_1);  SNK_KEEP(left); SNK_DROP(expr_1); SNK_CHECK(22);
+            Any expr_1 = expr(py::box(Int(3)));  SNK_CHECK(22); SNK_GC_WITH(expr_1);
+            left = py::dyn::neg(expr_1);  SNK_KEEP(left); SNK_CHECK(22);
         } else {
             // L23: elif t.kind == "NUM": left = float(t.val) if "." in t.val else int(t.val)
             //      else: left = self.env.get(t.val, 0)
@@ -150,7 +149,7 @@ Any Parser::expr(Any p)
                 Any tmp_7 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
                         : py::dyn::getattr(site_val_3, t);  SNK_CHECK(23);
                 bool tmp_8 = py::dyn::is_in(snk_u, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(23);
-                Any value_1;  SNK_KEEP(value_1);
+                Any value_1;
                 if (tmp_8) {
                     Any tmp_9 = py::dyn::is_exactly<Token>(t) ? py::dyn::as_a<Token>(t)->val
                             : py::dyn::getattr(site_val_4, t);  SNK_CHECK(23);
@@ -395,37 +394,37 @@ Iterator<Token*>* Lexer::snk_u_ZuZuiter_Zu()
 
 Any lambda_closure_0::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a + b
-    Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a - b
-    Any tmp_1 = py::dyn::sub(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::sub(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a * b
-    Any tmp_1 = py::dyn::mul(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 16, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 16, Any);
 
     // L16: a / b
-    Any tmp_1 = py::dyn::truediv(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::truediv(a, b);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -437,10 +436,10 @@ void snk_h_top()
             (py::shadow::ErasedWide) held, (str) tmp_1, (str) tmp_2, (Any) compile_1, (Any) tmp_3,
             (Any) snk_u, (Any) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) snk_u_2, (Any) tmp_6,
             (Any) snk_u_3, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held_2,
-            (str) s_item_1, (str) held28, (str) s_2, (Parser*) parser_1, (Any) held28_2,
+            (str) s_item_1, (str) s_1, (str) held28, (str) s_2, (Parser*) parser_1, (Any) held28_2,
             (Any) tmp_9);
 
-    ::snk::re::snk_h_init();  SNK_GC();
+    ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_collections::snk_h_init();
     dynamic_program_parser::snk_u_Zudyncls_LexerZd_SPEC =
@@ -534,7 +533,7 @@ void snk_h_top()
             dynamic_program_parser::s = s_item_1;  SNK_POLL(28);
             dynamic_program_parser::snk_h_set_s = true;
             // L28: print(s, "=", Parser(s).expr())
-            str s_1 = dynamic_program_parser::s;
+            str s_1 = dynamic_program_parser::s;  SNK_KEEP(s_1);
             str held28 = s_1;  SNK_KEEP(held28);
             str s_2 = dynamic_program_parser::s;  SNK_KEEP(s_2);
             Parser* parser_1 = py::init_rooted(py::make<Parser>(), s_2);

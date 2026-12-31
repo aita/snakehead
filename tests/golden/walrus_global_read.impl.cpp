@@ -60,13 +60,11 @@ void snk_h_top()
 
     // L14: print([(k := v) for v in range(3)])
     list<Int> comp;
-            SNK_ROOTS(comp, (Int) bound_value19, (str) tmp_1, (list<list<Int>>) comp_2,
-                    (list<Int>) comp_3);
 
-    for (std::int64_t v = 0; v < 3; ) {  SNK_GC_POLL(14);
+    for (std::int64_t v = 0; v < 3; ) {  SNK_GC_WITH(comp); SNK_POLL(14);
 
         const std::int64_t v_end_1 = py::range_block_end(v, 3, 1);
-        for (; v < v_end_1; v++) {  SNK_GC();
+        for (; v < v_end_1; v++) {  SNK_GC_WITH(comp);
 
             walrus_global_read::k = py::stored_global<Int>(v);
 
@@ -78,8 +76,9 @@ void snk_h_top()
             comp.append(bound_value14);
         }
     }
+            SNK_ROOTS((Int) bound_value19);
 
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(14);
+    py::print(comp);  SNK_CHECK_GC(14);
     // L15: print(get())
     Int get_1 = walrus_global_read::get();  SNK_CHECK(15);
     py::print(get_1);  SNK_CHECK_GC(15);
@@ -117,18 +116,18 @@ void snk_h_top()
         py::print(three_1);  SNK_CHECK_GC(28);
     } SNK_EXCEPT(NameError, e) {
         // L30: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(30);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(30);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(30); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(30);
     } SNK_END_TRY
     // L31: print([[(late := a + b) for a in range(2)] for b in range(2)], three())
-    list<list<Int>> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t b = 0; b < 2; ) {  SNK_GC_POLL(31);
+    list<list<Int>> comp_2;
+    for (std::int64_t b = 0; b < 2; ) {  SNK_GC_WITH(comp_2); SNK_POLL(31);
         const std::int64_t b_end_1 = py::range_block_end(b, 2, 1);
-        for (; b < b_end_1; b++) {  SNK_GC();
-            list<Int> comp_3;  SNK_KEEP(comp_3);
-            for (std::int64_t a = 0; a < 2; ) {  SNK_GC_POLL(31);
+        for (; b < b_end_1; b++) {  SNK_GC_WITH(comp_2);
+            list<Int> comp_3;
+            for (std::int64_t a = 0; a < 2; ) {  SNK_GC_WITH(comp_2, comp_3); SNK_POLL(31);
                 const std::int64_t a_end_1 = py::range_block_end(a, 2, 1);
-                for (; a < a_end_1; a++) {  SNK_GC();
+                for (; a < a_end_1; a++) {  SNK_GC_WITH(comp_2, comp_3);
                     walrus_global_read::late = py::stored_global<Int>(a + b);
                     walrus_global_read::snk_h_set_late = true;
                     Int late_2 = walrus_global_read::late;
@@ -136,11 +135,11 @@ void snk_h_top()
                     comp_3.append(bound_value31);
                 }
             }
-            comp_2.append(comp_3);  SNK_DROP(comp_3);
+            comp_2.append(comp_3);
         }
     }
     Int three_2 = walrus_global_read::three();  SNK_CHECK(31);
-    py::print(comp_2, three_2);  SNK_DROP(comp_2); SNK_CHECK_GC(31);
+    py::print(comp_2, three_2);  SNK_CHECK_GC(31);
 }
 
 // The module's initialisation (walrus_global_read.py's top): it runs once, at the first import of

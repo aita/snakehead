@@ -163,7 +163,7 @@ void snk_h_top()
     // L70: print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])
 
     Optional<list<std::pair<Int, str>>> a_1 = union_containers_typed::a(3);
-            SNK_KEEP(a_1); SNK_CHECK_GC(70);
+            SNK_KEEP(a_1); SNK_CHECK(70);
     Optional<list<std::pair<Int, str>>> a_2 = union_containers_typed::a(0);
             SNK_KEEP(a_2); SNK_CHECK(70);
     Optional<list<std::pair<Int, str>>> a_3 = union_containers_typed::a(3);
@@ -282,7 +282,7 @@ void snk_h_top()
     if (union_containers_typed::bb != none) {
         // L88: print(bb[0], bb[0] is E.B)
         E item_1{};
-        SNK_REQUIRE((*union_containers_typed::bb).item(0, item_1), 88);  SNK_KEEP(item_1); SNK_GC();
+        SNK_REQUIRE((*union_containers_typed::bb).item(0, item_1), 88);  SNK_KEEP(item_1);
         py::print(item_1, (*union_containers_typed::bb).unchecked(0) == E::B);
                 SNK_DROP(item_1); SNK_GC();
     }

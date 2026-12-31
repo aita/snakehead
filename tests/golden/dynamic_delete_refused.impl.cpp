@@ -57,6 +57,9 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_delete_refused::v = py::stored_global<Any>(py::dyn::unbound());
     dynamic_delete_refused::snk_h_set_v = false;
+
+    dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields =
+            py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("x"))}));  SNK_GC();
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (py::shadow::ErasedWide) held, (Any) _dyn_v_19_0_item_1,
@@ -65,16 +68,13 @@ void snk_h_top()
                     (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_3,
                     (Any) _dyn_v_31_0_item_1, (Any) _dyn_v_31_0_1, (Any) v_2, (Any) v_3,
                     (str) held34, (Any) held34_2);
-
-    dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields =
-            py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("x"))}));  SNK_GC();
-
     // L19: for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
     //          for k in (0, "k", True):
     //              try:
     //                  drop(v, k)
     //              except TypeError as e:
     //                  print(e)
+
     Any tmp_1 = Any();  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::box(Int(5));  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(str("a"));  SNK_KEEP(tmp_3); SNK_GC();

@@ -102,13 +102,9 @@ SNK_SMALL Int twice(Int x)
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((list<Node*>) slots, (list<list<Node*>>) comp, (list<Node*>) comp_2,
-            (dict<str, Node*>) comp_3, (py::shadow::ErasedWide) held, (str) name,
-            (list<Sized*>) comp_4, (list<Sized*>) boxes, (list<Int>) comp_5, (Sized*) b,
-            (list<fn<Int(Int)>>) comp_6, (list<fn<Int(Int)>>) calls, (fn<Int(Int)>) f,
-            (list<Node*>) comp_7, (list<Node*>) comp_8);
+    SNK_ROOTS((list<Node*>) slots, (list<fn<Int(Int)>>) calls, (fn<Int(Int)>) f);
 
-    list<Node*> slots = comprehension_none::make(3);  SNK_KEEP(slots); SNK_CHECK_GC(37);
+    list<Node*> slots = comprehension_none::make(3);  SNK_KEEP(slots); SNK_CHECK(37);
     // L38: print(slots, count(slots))
     Int count_1 = comprehension_none::count(slots);  SNK_CHECK(38);
     py::print(slots, count_1);  SNK_CHECK(38);
@@ -117,56 +113,57 @@ void main()
     Int count_2 = comprehension_none::count(slots);  SNK_CHECK(40);
     py::print(slots, count_2);  SNK_DROP(slots); SNK_CHECK_GC(40);
 
-    list<list<Node*>> comp;  SNK_KEEP(comp);
+    list<list<Node*>> comp;
 
-    for (std::int64_t ZuZu42_36 = 0; ZuZu42_36 < 2; ) {  SNK_GC_POLL(42);
+    for (std::int64_t ZuZu42_36 = 0; ZuZu42_36 < 2; ) {  SNK_GC_WITH(comp); SNK_POLL(42);
 
         const std::int64_t ZuZu42_36_end_1 = py::range_block_end(ZuZu42_36, 2, 1);
-        for (; ZuZu42_36 < ZuZu42_36_end_1; ZuZu42_36++) {  SNK_GC();
+        for (; ZuZu42_36 < ZuZu42_36_end_1; ZuZu42_36++) {  SNK_GC_WITH(comp);
 
-            list<Node*> comp_2;  SNK_KEEP(comp_2);
+            list<Node*> comp_2;
 
-            for (std::int64_t ZuZu42_37 = 0; ZuZu42_37 < 2; ZuZu42_37++) {  SNK_GC();
+            for (std::int64_t ZuZu42_37 = 0; ZuZu42_37 < 2; ZuZu42_37++) {
+                        SNK_GC_WITH(comp, comp_2);
 
                 comp_2.append(none);
             }
 
-            comp.append(comp_2);  SNK_DROP(comp_2);
+            comp.append(comp_2);
         }
     }
 
-    list<list<Node*>> grid = comp;  SNK_DROP(comp);
+    list<list<Node*>> grid = comp;
     SNK_REQUIRE(grid.unchecked(1).put(0, py::init_fresh(py::make<Node>(), 1)), 43);
     py::print(grid);  SNK_CHECK_GC(44);
 
-    dict<str, Node*> comp_3;  SNK_KEEP(comp_3);
+    dict<str, Node*> comp_3;
 
     {
-        auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
+        auto held = list<str>{"a", "b"};
 
-        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(46);
+        for (str name : held) {  SNK_GC_WITH(comp_3, held, name); SNK_POLL(46);
 
 
             comp_3.set(name, none);
         }
     }
 
-    dict<str, Node*> by_name = comp_3;  SNK_DROP(comp_3);
+    dict<str, Node*> by_name = comp_3;
     by_name.set("b", py::init_fresh(py::make<Node>(), 2));
     py::print(by_name);  SNK_CHECK_GC(48);
 
-    list<Sized*> comp_4;  SNK_KEEP(comp_4);
+    list<Sized*> comp_4;
 
-    for (std::int64_t ZuZu50_32 = 0; ZuZu50_32 < 2; ZuZu50_32++) {  SNK_GC();
+    for (std::int64_t ZuZu50_32 = 0; ZuZu50_32 < 2; ZuZu50_32++) {  SNK_GC_WITH(comp_4);
 
         comp_4.append(none);
     }
 
-    list<Sized*> boxes = comp_4;  SNK_KEEP(boxes); SNK_DROP(comp_4);
+    list<Sized*> boxes = comp_4;
     boxes.set_unchecked(0, py::make<Sized_of<Box*>>(py::make<Box>()));
     // L52: print([0 if b is None else b.size() for b in boxes])
-    list<Int> comp_5;  SNK_KEEP(comp_5);
-    for (Sized* b : boxes) {  SNK_KEEP(b); SNK_GC_POLL(52);
+    list<Int> comp_5;
+    for (Sized* b : boxes) {  SNK_GC_WITH(boxes, comp_5, b); SNK_POLL(52);
         Int value_1;
         if (b == none) {
             value_1 = Int(0);
@@ -176,43 +173,42 @@ void main()
         }
         comp_5.append(value_1);
     }
-            SNK_DROP(boxes);
-    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(52);
+    py::print(comp_5);  SNK_CHECK_GC(52);
 
-    list<fn<Int(Int)>> comp_6;  SNK_KEEP(comp_6);
+    list<fn<Int(Int)>> comp_6;
 
-    for (std::int64_t ZuZu54_47 = 0; ZuZu54_47 < 2; ZuZu54_47++) {  SNK_GC();
+    for (std::int64_t ZuZu54_47 = 0; ZuZu54_47 < 2; ZuZu54_47++) {  SNK_GC_WITH(comp_6);
 
         comp_6.append(nullptr);
     }
 
-    list<fn<Int(Int)>> calls = comp_6;  SNK_KEEP(calls); SNK_DROP(comp_6);
+    list<fn<Int(Int)>> calls = comp_6;  SNK_KEEP(calls);
     calls.set_unchecked(1, comprehension_none::twice);
     for (fn<Int(Int)> f : calls) {  SNK_KEEP(f); SNK_GC_POLL(56);
         py::print(f == none ? Int(-1) : f(Int(4)));  SNK_CHECK(57);
     }
             SNK_DROP(calls);
 
-    list<Node*> comp_7;  SNK_KEEP(comp_7);
+    list<Node*> comp_7;
 
-    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(59);
+    for (std::int64_t i = 0; i < 4; ) {  SNK_GC_WITH(comp_7); SNK_POLL(59);
 
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp_7);
 
             comp_7.append(py::mod64(i, 2) != 0 ? nullptr
                     : py::init_fresh(py::make<Node>(), py::small(i)));
         }
     }
 
-    list<Node*> mixed = comp_7;  SNK_DROP(comp_7);
+    list<Node*> mixed = comp_7;
     py::print(mixed);  SNK_CHECK_GC(60);
     // L61: print(count([None for _ in range(4)]))
-    list<Node*> comp_8;  SNK_KEEP(comp_8);
-    for (std::int64_t ZuZu61_16 = 0; ZuZu61_16 < 4; ZuZu61_16++) {  SNK_GC();
+    list<Node*> comp_8;
+    for (std::int64_t ZuZu61_16 = 0; ZuZu61_16 < 4; ZuZu61_16++) {  SNK_GC_WITH(comp_8);
         comp_8.append(none);
     }
-    Int count_3 = comprehension_none::count(comp_8);  SNK_DROP(comp_8); SNK_CHECK(61);
+    Int count_3 = comprehension_none::count(comp_8);  SNK_CHECK(61);
     py::print(count_3);  SNK_CHECK_GC(61);
 }
 
@@ -221,7 +217,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    comprehension_none::main();  SNK_CHECK_GC(64);
+    comprehension_none::main();  SNK_CHECK(64);
 }
 
 // The module's initialisation (comprehension_none.py's top): it runs once, at the first import of

@@ -97,12 +97,9 @@ void main()
             }
         }
     }
-            SNK_ROOTS(a, (py::shadow::ErasedWide) slot_1, (py::shadow::ErasedWide) slot_2,
-                    (py::shadow::ErasedWide) slot_3, (py::shadow::ErasedWide) slot_4,
-                    (py::shadow::ErasedWide) held_5, (Int) a_item_2,
-                    (py::shadow::ErasedWide) held_6);
     {
-        auto&& held_5 = number_sweeps::INTS;  SNK_KEEP(held_5);
+        auto&& held_5 = number_sweeps::INTS;
+                SNK_ROOTS(a, (py::shadow::ErasedWide) held_5, (Int) a_item_2); SNK_KEEP(held_5);
         for (Int a_item_2 : held_5) {  SNK_KEEP(a_item_2); SNK_GC();
             a = a_item_2;  SNK_KEEP(a); SNK_POLL(42);
             // L43: f = float(a)
@@ -121,10 +118,10 @@ void main()
             double fpow_4{};
             SNK_REQUIRE(py::fpow(2.0, 63.0, fpow_4), 44);
             {
-                auto&& held_6 = list<double>{f, f * (1.0 + fpow_1), f * (1.0 - fpow_2), f + 0.5,
+                auto held_6 = list<double>{f, f * (1.0 + fpow_1), f * (1.0 - fpow_2), f + 0.5,
                         number_sweeps::INF, -number_sweeps::INF, number_sweeps::NAN_, fpow_3,
-                        -fpow_4, 0.0, -0.0};  SNK_KEEP(held_6);
-                for (double x_item_2 : held_6) {  SNK_GC();
+                        -fpow_4, 0.0, -0.0};
+                for (double x_item_2 : held_6) {  SNK_GC_WITH(held_6);
                     x = x_item_2;  SNK_POLL(44);
                     number_sweeps::compare(a, x);  SNK_CHECK(46);
                 }

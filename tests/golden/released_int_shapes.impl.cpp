@@ -145,7 +145,7 @@ Int boom(Int a)
 {
     SNK_DEF("boom", 12, Int);  SNK_ROOTS(a);
 
-    ::snk::gc::collect(2);  SNK_CHECK_GC(13);
+    ::snk::gc::collect(2);  SNK_CHECK(13);
     if (a != 0) {
         // L15: raise ValueError("x")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("x"))), 15);
@@ -158,7 +158,7 @@ SNK_SMALL str fs(str a)
 {
     SNK_DEF("fs", 19, str);  SNK_ROOTS(a);
 
-    ::snk::gc::collect(2);  SNK_CHECK_GC(20);
+    ::snk::gc::collect(2);  SNK_CHECK(20);
     return a + "1";
 }
 
@@ -167,7 +167,7 @@ SNK_SMALL std::variant<Int, str, std::monostate> anyf(Int a)
 {
     SNK_DEF("anyf", 24, std::variant<Int, str, std::monostate>);  SNK_ROOTS(a);
 
-    ::snk::gc::collect(2);  SNK_CHECK_GC(25);
+    ::snk::gc::collect(2);  SNK_CHECK(25);
     return static_cast<std::int64_t>(a.low_bits() & 1ULL) == 0
             ? std::variant<Int, str, std::monostate>{std::in_place_index<0>, a}
             : std::variant<Int, str, std::monostate>{std::in_place_index<2>};
@@ -176,10 +176,10 @@ SNK_SMALL std::variant<Int, str, std::monostate> anyf(Int a)
 // L37: def cmp(a: int) -> bool:
 SNK_SMALL bool cmp(Int a)
 {
-    SNK_DEF("cmp", 37, bool);  SNK_ROOTS(a, (Int) f_1, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3);
+    SNK_DEF("cmp", 37, bool);  SNK_ROOTS(a, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3);
 
     // L38: return (a * a * f(a)) * f(a) > f(a) and a * a * f(a) != f(a)
-    Int f_1 = released_int_shapes::f(a);  SNK_KEEP(f_1); SNK_CHECK_GC(38);
+    Int f_1 = released_int_shapes::f(a);  SNK_CHECK(38);
     Int tmp_1 = py::own::mul<1>(a * a, f_1);  SNK_KEEP(tmp_1);
     Int f_2 = released_int_shapes::f(a);  SNK_CHECK(38);
     Int tmp_2 = py::own::mul<1>(tmp_1, f_2);  SNK_KEEP(tmp_2);
@@ -214,13 +214,11 @@ Int excl(Int a, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(v, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (std::variant<Int, str, std::monostate>) tmp_1,
-                    (std::variant<Int, str, std::monostate>) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(a, n, v, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS(v, i_range_1, i_big_1, (std::variant<Int, str, std::monostate>) tmp_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(43);
             // L44: if v > f(i):
@@ -253,7 +251,7 @@ Int excl(Int a, Int n)
             v += f_3;  SNK_KEEP(v);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(v, (std::variant<Int, str, std::monostate>) tmp_2);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(43);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -296,10 +294,10 @@ Int handler(Int a)
 {
     SNK_DEF("handler", 54, Int);
 
-    Int result = 0;  SNK_ROOTS(a, result, (Int) f_1, (Int) tmp_1, (Int) f_2, (Int) tmp_2);
+    Int result = 0;  SNK_ROOTS(a, result, (Int) tmp_1, (Int) tmp_2);
     SNK_TRY {
         // L56: return a * a * f(a) // boom(0)
-        Int f_1 = released_int_shapes::f(a);  SNK_KEEP(f_1); SNK_CHECK_GC(56);
+        Int f_1 = released_int_shapes::f(a);  SNK_CHECK(56);
         Int tmp_1 = py::own::mul<1>(a * a, f_1);  SNK_KEEP(tmp_1);
         Int boom_1 = released_int_shapes::boom(0);  SNK_CHECK(56);
         Int floordiv_1{};
@@ -307,10 +305,10 @@ Int handler(Int a)
         result = floordiv_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ZeroDivisionError) {
         // L58: return f(a) * a * a * f(a)
-        Int f_2 = released_int_shapes::f(a);  SNK_KEEP(f_2); SNK_CHECK_GC(58);
+        Int f_2 = released_int_shapes::f(a);  SNK_CHECK(58);
         Int tmp_2 = py::own::mul<1>(f_2 * a, a);  SNK_KEEP(tmp_2);
         Int f_3 = released_int_shapes::f(a);  SNK_CHECK(58);
-        result = py::own::mul<1>(tmp_2, f_3);  SNK_KEEP(result);
+        result = py::own::mul<1>(tmp_2, f_3);
     } SNK_END_TRY
     return result;
 }
@@ -318,10 +316,10 @@ Int handler(Int a)
 // L61: def mixed(a: int) -> int:
 SNK_SMALL Int mixed(Int a)
 {
-    SNK_DEF("mixed", 61, Int);  SNK_ROOTS(a, (Int) f_1, (Int) tmp_1, (Int) f_2, (Int) tmp_2);
+    SNK_DEF("mixed", 61, Int);  SNK_ROOTS(a, (Int) tmp_1, (Int) f_2, (Int) tmp_2);
 
     // L62: return (a * a * f(a) > 3) + f(a) + (a * a * f(a) & 0xFFFF) + f(a)
-    Int f_1 = released_int_shapes::f(a);  SNK_KEEP(f_1); SNK_CHECK_GC(62);
+    Int f_1 = released_int_shapes::f(a);  SNK_CHECK(62);
     Int tmp_1 = Int(py::own::mul<1>(a * a, f_1) > 3);  SNK_KEEP(tmp_1);
     Int f_2 = released_int_shapes::f(a);  SNK_KEEP(f_2); SNK_CHECK(62);
     Int f_3 = released_int_shapes::f(a);  SNK_CHECK(62);
@@ -335,10 +333,10 @@ SNK_SMALL Int mixed(Int a)
 // L65: def low(a: int) -> int:
 SNK_SMALL Int low(Int a)
 {
-    SNK_DEF("low", 65, Int);  SNK_ROOTS(a, (Int) f_1, (Int) tmp_1, (Int) tmp_2);
+    SNK_DEF("low", 65, Int);  SNK_ROOTS(a, (Int) tmp_1, (Int) tmp_2);
 
     // L66: return -(a * a * f(a)) * f(a) * f(a)
-    Int f_1 = released_int_shapes::f(a);  SNK_KEEP(f_1); SNK_CHECK_GC(66);
+    Int f_1 = released_int_shapes::f(a);  SNK_CHECK(66);
     Int tmp_1 = py::own::neg(py::own::mul<1>(a * a, f_1));  SNK_KEEP(tmp_1);
     Int f_2 = released_int_shapes::f(a);  SNK_CHECK(66);
     Int tmp_2 = py::own::mul<1>(tmp_1, f_2);  SNK_KEEP(tmp_2);
@@ -349,10 +347,10 @@ SNK_SMALL Int low(Int a)
 // L69: def fl(a: int) -> float:
 SNK_SMALL double fl(Int a)
 {
-    SNK_DEF("fl", 69, double);  SNK_ROOTS(a, (Int) f_1, (Int) tmp_1);
+    SNK_DEF("fl", 69, double);  SNK_ROOTS(a, (Int) tmp_1);
 
     // L70: return (a * a * f(a)) / f(a)
-    Int f_1 = released_int_shapes::f(a);  SNK_KEEP(f_1); SNK_CHECK_GC(70);
+    Int f_1 = released_int_shapes::f(a);  SNK_CHECK(70);
     Int tmp_1 = py::own::mul<1>(a * a, f_1);  SNK_KEEP(tmp_1);
     Int f_2 = released_int_shapes::f(a);  SNK_CHECK(70);
     double truediv_1{};
@@ -380,10 +378,10 @@ Int loop(Int a)
         Int f_2 = released_int_shapes::f(n);  SNK_CHECK(76);
         if (!(tmp_1 > f_2))
             break;  SNK_POLL(76);
-        py::replace(v, py::floordiv(v, Int(7)));  SNK_KEEP(v);
+        py::replace(v, py::floordiv(v, Int(7)));
         n += 1;  SNK_KEEP(n);
-        py::replace(w, v * 2);  SNK_KEEP(w);
-        py::replace(v, w);  SNK_KEEP(v, w);
+        py::replace(w, v * 2);
+        py::replace(v, w);  SNK_KEEP(v);
         w = Int();  SNK_KEEP(w);
         released_int_shapes::f(n);  SNK_CHECK(81);
     }
@@ -410,25 +408,22 @@ str grow(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) fs_1, (str) tmp_1, (str) fs_2, (str) fs_5, (str) tmp_3, (str) fs_6);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, s, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(s, i_range_1, i_big_1, (str) tmp_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
             s = py::own::append(s, s_room, "abc");  SNK_KEEP(s);
             // L89: if s + fs("x") == fs(s):
             //          s += "d"
-            str fs_1 = released_int_shapes::fs("x");  SNK_KEEP(fs_1); SNK_CHECK(89);
-            str tmp_1 = s + fs_1;  SNK_KEEP(tmp_1); SNK_DROP(fs_1);
-            str fs_2 = released_int_shapes::fs(py::own::share(s, s_room));
-                    SNK_KEEP(fs_2); SNK_CHECK(89);
+            str fs_1 = released_int_shapes::fs("x");  SNK_CHECK(89);
+            str tmp_1 = s + fs_1;  SNK_KEEP(tmp_1);
+            str fs_2 = released_int_shapes::fs(py::own::share(s, s_room));  SNK_CHECK(89);
             if (tmp_1 == fs_2) {
                 s = py::own::append(s, s_room, "d");  SNK_KEEP(s);
             }
-                    SNK_DROP(fs_2, tmp_1);
+                    SNK_DROP(tmp_1);
             // L91: if s.find(fs("c")) > 3 or fs("abc") in s:
             //          s += str(f(i))
             str fs_3 = released_int_shapes::fs("c");  SNK_CHECK(91);
@@ -445,21 +440,20 @@ str grow(Int n)
             }
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(s, (str) tmp_3);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(87);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 s = py::own::append(s, s_room, "abc");  SNK_KEEP(s);
                 // L89: if s + fs("x") == fs(s):
                 //          s += "d"
-                str fs_5 = released_int_shapes::fs("x");  SNK_KEEP(fs_5); SNK_CHECK(89);
-                str tmp_3 = s + fs_5;  SNK_KEEP(tmp_3); SNK_DROP(fs_5);
-                str fs_6 = released_int_shapes::fs(py::own::share(s, s_room));
-                        SNK_KEEP(fs_6); SNK_CHECK(89);
+                str fs_5 = released_int_shapes::fs("x");  SNK_CHECK(89);
+                str tmp_3 = s + fs_5;  SNK_KEEP(tmp_3);
+                str fs_6 = released_int_shapes::fs(py::own::share(s, s_room));  SNK_CHECK(89);
                 if (tmp_3 == fs_6) {
                     s = py::own::append(s, s_room, "d");  SNK_KEEP(s);
                 }
-                        SNK_DROP(fs_6, tmp_3);
+                        SNK_DROP(tmp_3);
                 // L91: if s.find(fs("c")) > 3 or fs("abc") in s:
                 //          s += str(f(i))
                 str fs_7 = released_int_shapes::fs("c");  SNK_CHECK(91);
@@ -501,10 +495,10 @@ list<Int> pairs(Int a)
 
 Int lambda_closure_0::operator()(Int x)
 {
-    SNK_DEF("<lambda>", 101, Int);  SNK_ROOTS(x, (Int) f_1, (Int) tmp_1);
+    SNK_DEF("<lambda>", 101, Int);  SNK_ROOTS(x, (Int) tmp_1);
 
     // L101: x * a * f(x) * f(a)
-    Int f_1 = released_int_shapes::f(x);  SNK_KEEP(f_1); SNK_CHECK_GC(101);
+    Int f_1 = released_int_shapes::f(x);  SNK_CHECK(101); SNK_GC_WITH(f_1);
     Int tmp_1 = py::own::mul<1>(x * a, f_1);  SNK_KEEP(tmp_1); SNK_DROP(x);
     Int f_2 = released_int_shapes::f(a);  SNK_CHECK(101);
     return py::own::mul<1>(tmp_1, f_2);
@@ -515,12 +509,12 @@ Int lam(Int a)
 {
     SNK_DEF("lam", 100, Int);
     SNK_ROOTS(a, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>>) lambda_frame,
-            (fn<Int(Int)>) g, (Int) result_1, (Int) tmp_1);
+            (Int) result_1, (Int) tmp_1);
 
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_0{a}));  SNK_KEEP(g);
+    fn<Int(Int)> g = py::in_frame(lambda_frame.make(lambda_closure_0{a}));
     // L102: return g(a) + a * f(a) * f(a)
-    Int result_1 = g(a);  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(102);
+    Int result_1 = g(a);  SNK_KEEP(result_1); SNK_CHECK_GC(102);
     Int f_1 = released_int_shapes::f(a);  SNK_CHECK(102);
     Int tmp_1 = a * f_1;  SNK_KEEP(tmp_1);
     Int f_2 = released_int_shapes::f(a);  SNK_CHECK(102);
@@ -542,14 +536,13 @@ Int par(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (const Int) item_3, (Int) tmp_1,
-                    (const Int) item_1, (Int) tmp_3);
-            SNK_KEEP(held, i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, held, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS((py::shadow::ErasedWide) held, (py::RangeLoop<true>) i_range_1,
+                        (Int) i_big_1, (const Int) item_3, (Int) tmp_1);
+                SNK_KEEP(held, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(107);
             // L108: a, b = b * f(1), a * f(1) + b * f(2)
@@ -560,11 +553,13 @@ Int par(Int n)
             Int f_3 = released_int_shapes::f(2);  SNK_CHECK(108);
             Int tmp_2 = b * f_3;
             const Int item_4 = py::own::add<3>(tmp_1, tmp_2);
-            py::replace(a, item_3);  SNK_KEEP(held); SNK_DROP(item_3);
+            py::replace(a, item_3);  SNK_DROP(item_3);
             py::replace(b, item_4);  SNK_KEEP(held);
         }
                 SNK_GC();
     } else {
+                SNK_ROOTS((py::shadow::ErasedWide) held, (const Int) item_1, (Int) tmp_3);
+                SNK_KEEP(held);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(107);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -576,7 +571,7 @@ Int par(Int n)
                 Int f_6 = released_int_shapes::f(2);  SNK_CHECK(108);
                 Int tmp_4 = b * f_6;
                 const Int item_2 = py::own::add<3>(tmp_3, tmp_4);
-                py::replace(a, item_1);  SNK_KEEP(held); SNK_DROP(item_1);
+                py::replace(a, item_1);  SNK_DROP(item_1);
                 py::replace(b, item_2);  SNK_KEEP(held);
             }
         }
@@ -599,14 +594,13 @@ Int pair(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) _from_1, (Int) _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1, (const Int) item_3, (Int) tmp_1,
-                    (const Int) item_1, (Int) tmp_3);
-            SNK_KEEP(held, _from_1, _to_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(n, held, _from_1, _to_1, _range_1);
+        Int _big_1;
+                SNK_ROOTS((py::shadow::ErasedWide) held, (py::RangeLoop<true>) _range_1,
+                        (Int) _big_1, (const Int) item_3, (Int) tmp_1);
+                SNK_KEEP(held, _range_1, _big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(114);
             // L115: a, b = b * f(1), a * f(1) + b * f(2)
@@ -617,11 +611,13 @@ Int pair(Int n)
             Int f_3 = released_int_shapes::f(2);  SNK_CHECK(115);
             Int tmp_2 = b * f_3;
             const Int item_4 = py::own::add<3>(tmp_1, tmp_2);
-            py::replace(a, item_3);  SNK_KEEP(held); SNK_DROP(item_3);
+            py::replace(a, item_3);  SNK_DROP(item_3);
             py::replace(b, item_4);  SNK_KEEP(held);
         }
                 SNK_GC();
     } else {
+                SNK_ROOTS((py::shadow::ErasedWide) held, (const Int) item_1, (Int) tmp_3);
+                SNK_KEEP(held);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(114);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -633,7 +629,7 @@ Int pair(Int n)
                 Int f_6 = released_int_shapes::f(2);  SNK_CHECK(115);
                 Int tmp_4 = b * f_6;
                 const Int item_2 = py::own::add<3>(tmp_3, tmp_4);
-                py::replace(a, item_1);  SNK_KEEP(held); SNK_DROP(item_1);
+                py::replace(a, item_1);  SNK_DROP(item_1);
                 py::replace(b, item_2);  SNK_KEEP(held);
             }
         }
@@ -666,38 +662,38 @@ Int alone(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-            SNK_KEEP(held, i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, held, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS((py::shadow::ErasedWide) held, (py::RangeLoop<true>) i_range_1,
+                        (Int) i_big_1);
+                SNK_KEEP(held, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(121);
             py::replace(a, py::own::add<1>(a * 3, b));  SNK_KEEP(held);
             // L123: b = b * f(i) + a
             Int f_1 = released_int_shapes::f(i_big_1);  SNK_CHECK(123);
-            py::replace(b, py::own::add<1>(b * f_1, a));  SNK_KEEP(held);
+            py::replace(b, py::own::add<1>(b * f_1, a));
             // L124: a //= 7
             const Int old_2 = a;
-            a = py::floordiv(a, Int(7));  SNK_KEEP(held);
+            a = py::floordiv(a, Int(7));
             py::drop(old_2, a);
             b = py::own::sub<1>(b, a);  SNK_KEEP(held);
             released_int_shapes::f(i_big_1);  SNK_CHECK(126);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(121);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 py::replace(a, py::own::add<1>(a * 3, b));  SNK_KEEP(held);
                 // L123: b = b * f(i) + a
                 Int f_2 = released_int_shapes::f(i);  SNK_CHECK(123);
-                py::replace(b, py::own::add<1>(b * f_2, a));  SNK_KEEP(held);
+                py::replace(b, py::own::add<1>(b * f_2, a));
                 // L124: a //= 7
                 const Int old_1 = a;
-                a = py::floordiv(a, Int(7));  SNK_KEEP(held);
+                a = py::floordiv(a, Int(7));
                 py::drop(old_1, a);
                 b = py::own::sub<1>(b, a);  SNK_KEEP(held);
                 released_int_shapes::f(i);  SNK_CHECK(126);
@@ -732,20 +728,20 @@ Int halves(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
-            SNK_KEEP(held, held_2, i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, held, held_2, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                        (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                SNK_KEEP(held, held_2, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(133);
             // L134: q, r = divmod(a * b, i * 2**40)
             std::pair<Int, Int> values_2 =
                     py::divmod_int(a * b, i_big_1 * Int(std::int64_t{1099511627776}));
                     SNK_CHECK(134);
-            q = values_2.first;  SNK_KEEP(held_2);
+            q = values_2.first;
             r = values_2.second;  SNK_KEEP(held_2);
             // L135: a = q // f(i) + r
             Int f_1 = released_int_shapes::f(i_big_1);  SNK_CHECK(135);
@@ -756,6 +752,8 @@ Int halves(Int n)
         }
                 SNK_GC();
     } else {
+                SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+                SNK_KEEP(held, held_2);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(133);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -763,7 +761,7 @@ Int halves(Int n)
                 std::pair<Int, Int> values_1 =
                         py::divmod_int(a * b, Int(i) * Int(std::int64_t{1099511627776}));
                         SNK_CHECK(134);
-                q = values_1.first;  SNK_KEEP(held_2);
+                q = values_1.first;
                 r = values_1.second;  SNK_KEEP(held_2);
                 // L135: a = q // f(i) + r
                 Int f_2 = released_int_shapes::f(i);  SNK_CHECK(135);
@@ -802,14 +800,13 @@ Int raised(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) floordiv_1,
-                    (Int) floordiv_2);
-            SNK_KEEP(held, i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, held, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS((py::shadow::ErasedWide) held, (py::RangeLoop<true>) i_range_1,
+                        (Int) i_big_1, (Int) floordiv_1);
+                SNK_KEEP(held, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(142);
             SNK_TRY {
@@ -827,7 +824,7 @@ Int raised(Int n)
             released_int_shapes::f(i_big_1);  SNK_CHECK(147);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) floordiv_2); SNK_KEEP(held);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(142);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -860,14 +857,14 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
     Generator<Int, Int, py::NoneType>* g = py::make<released_int_shapes::gen>(a);
-            SNK_ROOTS(a, g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) excl_1,
-                    (Int) handler_1, (Int) mixed_1, (Int) low_1, (Int) loop_1, (Int) snk_u,
-                    (list<Int>) pairs_1, (Int) lam_1, (Int) pair_1, (Int) alone_1, (Int) halves_1);
+            SNK_ROOTS(a, g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) excl_1, (Int) handler_1,
+                    (Int) mixed_1, (Int) low_1, (Int) loop_1, (Int) snk_u, (list<Int>) pairs_1,
+                    (Int) lam_1, (Int) pair_1, (Int) alone_1, (Int) halves_1);
     // L154: print(next(g), g.send(a), g.send(a + 1), next(g))
     Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(154);
     Int tmp_2 = py::send(g, a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(154);
     Int tmp_3 = py::send(g, a + 1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(154);
-    Int tmp_4 = py::next_or_stop(g);  SNK_KEEP(tmp_4); SNK_DROP(g); SNK_CHECK_GC(154);
+    Int tmp_4 = py::next_or_stop(g);  SNK_DROP(g); SNK_CHECK(154); SNK_GC_WITH(tmp_4);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4);  SNK_CHECK_GC(154);
     // L155: print(cmp(a), excl(a, 9), handler(a), mixed(a), low(a), fl(a), loop(a), len(grow(200)),
     //         pairs(a), lam(a), par(200))

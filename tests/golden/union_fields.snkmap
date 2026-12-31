@@ -15,30 +15,30 @@ f 51 57 35 __init__
 66 24 def f(r: A | B | C) -> int:
 68 25 return r.line + 1
 73 43 def many(r: A | B | None, d: A | D, p: A | Plain | None) -> None:
-85 44 if r is not None:
-86 45 print(r.line)
-90 46 print(d.line)
-94 47 if p is None or p.line == 3:
-96 48 return
-99 49 both: list[A | Plain] = [p, p]
-102 50 print(p.line, [q.line for q in both])
-110 51 if not isinstance(p, A):
-111 52 for k in p.kids:
-114 53 print(k.line, end=" ")
-119 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-f 75 138 43 many
-141 57 def pick(n: int) -> A | B:
-145 58 print("pick", n)
-146 59 return A(n, "") if n % 2 == 0 else B(n, n)
-f 142 149 57 pick
-152 62 def deep(d: D) -> str:
-157 63 return f"{d.next.line}" if d.next is not None else "end"
-f 153 175 62 deep
-178 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-218 67 pl = Plain(9)
-221 68 pl.kids += [A(4, "x"), Plain(8)]
-228 69 many(A(7, ""), D("dd", None), pl)
-236 70 many(None, A(1, ""), Plain(3))
-243 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 179 257 1 <module>
-261 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+80 44 if r is not None:
+81 45 print(r.line)
+85 46 print(d.line)
+89 47 if p is None or p.line == 3:
+91 48 return
+93 49 both: list[A | Plain] = [p, p]
+96 50 print(p.line, [q.line for q in both])
+102 51 if not isinstance(p, A):
+103 52 for k in p.kids:
+106 53 print(k.line, end=" ")
+111 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 75 126 43 many
+129 57 def pick(n: int) -> A | B:
+133 58 print("pick", n)
+134 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 130 137 57 pick
+140 62 def deep(d: D) -> str:
+145 63 return f"{d.next.line}" if d.next is not None else "end"
+f 141 160 62 deep
+163 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+198 67 pl = Plain(9)
+201 68 pl.kids += [A(4, "x"), Plain(8)]
+207 69 many(A(7, ""), D("dd", None), pl)
+215 70 many(None, A(1, ""), Plain(3))
+222 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 164 236 1 <module>
+240 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

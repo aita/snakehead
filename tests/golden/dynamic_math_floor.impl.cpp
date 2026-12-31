@@ -62,12 +62,12 @@ SNK_SMALL str Own::snk_u_ZuZutrunc_Zu()
 // L35: def show(f, v):
 void show(Any f, Any v)
 {
-    SNK_DEF("show", 35, void);  SNK_ROOTS(f, v, (Any) tmp_1, (str) print_arg0);
+    SNK_DEF("show", 35, void);  SNK_ROOTS((str) print_arg0);
 
     SNK_TRY {
         // L37: print(f(v))
-        Any tmp_1 = py::dyn::call(f, {v});  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(37);
+        Any tmp_1 = py::dyn::call(f, {v});  SNK_CHECK(37);
+        py::print(tmp_1);  SNK_CHECK_GC(37);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, OverflowError), e) {
         // L39: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -77,61 +77,61 @@ void show(Any f, Any v)
 
 Any lambda_closure_0::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
 
     // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
-            SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
+            SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
 
     // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
-            SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
+            SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
 
     // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});
-            SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
+            SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_3::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
 
     // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
-            SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
+            SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_4::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
 
     // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
-            SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
+            SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_5::operator()(Any v)
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v);
 
     // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});
-            SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
+            SNK_DROP(v); SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -298,7 +298,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
 
-    dynamic_math_floor::main();  SNK_CHECK_GC(53);
+    dynamic_math_floor::main();  SNK_CHECK(53);
 }
 
 // The module's initialisation (dynamic_math_floor.py's top): it runs once, at the first import of

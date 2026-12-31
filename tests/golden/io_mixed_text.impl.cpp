@@ -36,16 +36,15 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
 {
     SNK_DEF("mixed", 12, void);
     SNK_ROOTS(size, newline, encoding, seed, (py::stack<::snk::random::Random>) random_obj,
-            (::snk::random::Random*) rng, (::snk::io::TextIOWrapper*) tmp_1,
-            (::snk::io::TextIOWrapper*) w, (list<str>) seen, (list<Int>) places,
-            (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f, (Int) op, (Int) n,
-            (str) got, (Int) tmp_3, (bytes) data, (::snk::io::BufferedReader*) tmp_4,
-            (::snk::io::BufferedReader*) b, (str) snk_u, (bytes) tmp_5, (Int) crc32_1,
-            (Int) snk_u_1);
+            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) w, (list<str>) seen,
+            (list<Int>) places, (::snk::io::TextIOWrapper*) tmp_2, (::snk::io::TextIOWrapper*) f,
+            (Int) op, (Int) n, (str) got, (Int) tmp_3, (bytes) data,
+            (::snk::io::BufferedReader*) tmp_4, (::snk::io::BufferedReader*) b, (str) snk_u,
+            (Int) crc32_1, (Int) snk_u_1);
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
-            SNK_KEEP(rng); SNK_CHECK_GC(13);
+            SNK_CHECK_GC(13);
     // L14: with open(PATH, "w", encoding=encoding, newline="") as w:
     //          for _ in range(40):
     //              w.write(rng.choice(TEXT))
@@ -116,29 +115,29 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
                         SNK_KEEP(op); SNK_CHECK(21);
                 Int n = rng->choice<Int>(list<Int>{0, 1, 2, 5, 17, 40, 200});
                         SNK_KEEP(n); SNK_CHECK(22);
-                str got;  SNK_KEEP(got);
+                str got;
                 if (op <= 1) {
                     // L24: got = repr(f.readline())
                     str readline_1 = f->readline(-1);  SNK_CHECK(24);
-                    got = py::repr(readline_1);  SNK_KEEP(got);
+                    got = py::repr(readline_1);
                 } else if (op == 2) {
                     // L26: got = repr(f.readline(max(n, 1)))
                     str readline_2 = f->readline(py::max_of<Int>(n, 1));  SNK_CHECK(26);
-                    got = py::repr(readline_2);  SNK_KEEP(got);
+                    got = py::repr(readline_2);
                 } else if (op <= 4) {
                     // L28: got = repr(f.read(n))
                     str read_1 = f->read(Optional<Int>{py::some, n});  SNK_CHECK(28);
-                    got = py::repr(read_1);  SNK_KEEP(got);
+                    got = py::repr(read_1);
                 } else if (op == 5) {
                     // L30: places.append(f.tell())
                     Int tell_1 = f->tell();  SNK_CHECK(30);
                     places.append(tell_1);
-                    got = "a place";  SNK_KEEP(got);
+                    got = "a place";
                 } else if (op <= 7) {
                     // L33: f.seek(rng.choice(places))
                     Int choice_2 = rng->choice<Int>(places);  SNK_CHECK(33);
                     f->seek(choice_2, 0);  SNK_CHECK(33);
-                    got = "there";  SNK_KEEP(got);
+                    got = "there";
                 } else if (op == 8) {
                     // L36: got = f"{f.seek(0, 2)} {f.write(rng.choice(TEXT))}"
                     Int seek_1 = f->seek(0, 2);  SNK_CHECK(36);
@@ -153,7 +152,7 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
                 } else {
                     // L40: got = repr(f.buffer.closed)
                     bool closed_1 = f->buffer->closed();  SNK_CHECK(40);
-                    got = py::to_str(closed_1);  SNK_KEEP(got);
+                    got = py::to_str(closed_1);
                 }
                 seen.append(got);  SNK_DROP(got);
             }
@@ -186,9 +185,8 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
     str snk_u = str(io_mixed_text::union_repr_(newline));
             SNK_KEEP(snk_u); SNK_DROP(newline); SNK_GC();
     bytes tmp_5 = py::encode_utf8(str("\n").join(seen));
-            SNK_KEEP(tmp_5); SNK_DROP(seen); SNK_CHECK_GC(46);
-    Int crc32_1 = ::snk::binascii::crc32(tmp_5, 0);
-            SNK_KEEP(crc32_1); SNK_DROP(tmp_5); SNK_CHECK(46);
+            SNK_DROP(seen); SNK_CHECK(46); SNK_GC_WITH(tmp_5);
+    Int crc32_1 = ::snk::binascii::crc32(tmp_5, 0);  SNK_KEEP(crc32_1); SNK_CHECK(46);
     Int snk_u_1 = py::len(data);  SNK_KEEP(snk_u_1);
     Int crc32_2 = ::snk::binascii::crc32(data, 0);  SNK_DROP(data); SNK_CHECK(46);
     py::print(size, snk_u, encoding, seed, crc32_1, snk_u_1, crc32_2);
@@ -228,7 +226,7 @@ void main()
         }
     }
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-            io_mixed_text::PATH});  SNK_CHECK_GC(55);
+            io_mixed_text::PATH});  SNK_CHECK(55);
 }
 
 // io_mixed_text.py's top, which the initialisation runs.
@@ -237,7 +235,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::io::snk_h_init();
-    ::snk::binascii::snk_h_init();  SNK_GC();
+    ::snk::binascii::snk_h_init();
     ::snk::os::snk_h_init();  SNK_CHECK(4);
     ::snk::random::snk_h_init();  SNK_CHECK(5);
 

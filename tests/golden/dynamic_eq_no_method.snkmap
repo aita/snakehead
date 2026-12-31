@@ -32,24 +32,24 @@ f 94 100 54 ne
 108 59 p, q, r = Plain(1), Plain(1), Below(1)
 111 60 w, x, y = WithEq(1), WithEq(1), BelowEq(1)
 114 61 loud = Loud()
-123 62 things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"), Failed("a"), None, 1, "a"]
-137 63 for a in things:
-138 64 row = ""
-140 65 for b in things:
-142 66 row += ("1" if eq(a, b) else "0") + ("1" if ne(a, b) else "0") + " "
-149 67 print(row)
-154 68 print(eq(p, p), eq(p, q), ne(p, q), eq(p, r), eq(p, loud), eq(loud, p), [p, q].index(q), q in [p, r], p in [q, p])
-168 69 print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] == [x], [p] == [q])
-f 104 184 58 main
-187 72 main()
-f 188 192 1 <module>
-g 311
-312 72 main()
-g 343
-344 72 main()
-g 347
-348 72 main()
-g 373
-374 72 main()
-g 387
-388 72 main()
+117 62 things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"), Failed("a"), None, 1, "a"]
+142 63 for a in things:
+143 64 row = ""
+145 65 for b in things:
+147 66 row += ("1" if eq(a, b) else "0") + ("1" if ne(a, b) else "0") + " "
+154 67 print(row)
+159 68 print(eq(p, p), eq(p, q), ne(p, q), eq(p, r), eq(p, loud), eq(loud, p), [p, q].index(q), q in [p, r], p in [q, p])
+173 69 print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] == [x], [p] == [q])
+f 104 189 58 main
+192 72 main()
+f 193 197 1 <module>
+g 316
+317 72 main()
+g 348
+349 72 main()
+g 352
+353 72 main()
+g 378
+379 72 main()
+g 392
+393 72 main()

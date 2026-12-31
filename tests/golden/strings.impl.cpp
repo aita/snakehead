@@ -56,10 +56,9 @@ void main()
     std::uint64_t acc_room = 0;
             SNK_ROOTS((py::stack<Named>) named_obj, (str) s, (Int) snk_u, (str) item_1,
                     (str) item_2, (list<str>) parts, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3,
-                    (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) _format_1, (str) t, (str) acc,
-                    (py::shadow::ErasedWide) held, (str) part, (str) r_1, (dict<str, str>) tags,
-                    (str) snk_u_4, (str) tmp_5, (str) snk_u_5, (str) snk_u_6, (str) tmp_6,
-                    (list<str>) tmp_7);
+                    (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) _format_1, (str) acc,
+                    (dict<str, str>) tags, (str) snk_u_4, (str) tmp_5, (str) snk_u_5,
+                    (str) snk_u_6);
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     str s = "héllo, world";  SNK_KEEP(s);
     // L14: print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
@@ -86,7 +85,7 @@ void main()
     str snk_u_3 = py::to_str(true);  SNK_KEEP(snk_u_3); SNK_GC();
     double tmp_1 = py::parse_float("1.25");  SNK_CHECK_GC(20);
     Int tmp_2 = py::ord("A");  SNK_KEEP(tmp_2); SNK_CHECK(20);
-    str tmp_3 = py::chr(66);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    str tmp_3 = py::chr(66);  SNK_KEEP(tmp_3); SNK_CHECK(20);
     py::print(snk_u_1, snk_u_2, snk_u_3, tmp_1 * 2.0, tmp_2, tmp_3, py::repr("it's"));
             SNK_DROP(snk_u_1, snk_u_2, snk_u_3, tmp_3); SNK_CHECK_GC(20);
     // L21: print(f"{s!r} {s!s} {Named('box', 3)}")
@@ -95,22 +94,21 @@ void main()
             SNK_KEEP(_format_1); SNK_CHECK_GC(21);
     py::print(py::format(tmp_4, " ", s, " ", _format_1));
             SNK_DROP(_format_1, s, tmp_4); SNK_CHECK_GC(21);
-    str t = "";  SNK_KEEP(t);
+    str t = "";
     if (py::len(t) == 0) {
         py::print("empty");  SNK_GC();
     }
-            SNK_DROP(t);
     acc_room = 0;
     str acc = "";  SNK_KEEP(acc);
     {
-        auto&& held = list<str>{"a", "b", "c"};  SNK_KEEP(held);
-        for (str part : held) {  SNK_KEEP(part); SNK_GC_POLL(26);
+        auto held = list<str>{"a", "b", "c"};
+        for (str part : held) {  SNK_GC_WITH(held, part); SNK_POLL(26);
             acc = py::own::append(acc, acc_room, part);  SNK_KEEP(acc);
         }
     }
     acc_room = 0;
-    str r_1 = acc * 2;  SNK_KEEP(r_1); SNK_CHECK_GC(28);
-    acc = r_1;  SNK_KEEP(acc); SNK_DROP(r_1);
+    str r_1 = acc * 2;  SNK_CHECK(28); SNK_GC_WITH(r_1);
+    acc = r_1;  SNK_KEEP(acc);
     dict<str, str> tags = dict<str, str>{{"k", "x"}};  SNK_KEEP(tags);
     SNK_REQUIRE(tags.update("k", py::aug_add{}, "y"), 30);  SNK_GC();
     py::print(py::own::share(acc, acc_room), tags);  SNK_DROP(acc, tags); SNK_CHECK_GC(31);
@@ -121,12 +119,12 @@ void main()
     str snk_u_5 = str(repr_text(list<str>{"a"}));  SNK_KEEP(snk_u_5); SNK_GC();
     str snk_u_6 = str(repr_text(dict<str, list<double>>{{"k", list<double>{1.5}}}));
             SNK_KEEP(snk_u_6); SNK_GC();
-    str tmp_6 = str(py::repr_text(std::pair<Int, str>{1, "b"}));  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
+    str tmp_6 = str(py::repr_text(std::pair<Int, str>{1, "b"}));  SNK_CHECK(32); SNK_GC_WITH(tmp_6);
     py::print(nullptr, "None", "None", snk_u_4, tmp_5, snk_u_5, snk_u_6, tmp_6);
-            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_5, tmp_6); SNK_CHECK_GC(32);
+            SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_5); SNK_CHECK_GC(32);
     // L33: print("x".split(""))
-    list<str> tmp_7 = str("x").split("");  SNK_KEEP(tmp_7); SNK_CHECK_GC(33);
-    py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(33);
+    list<str> tmp_7 = str("x").split("");  SNK_CHECK(33); SNK_GC_WITH(tmp_7);
+    py::print(tmp_7);  SNK_CHECK_GC(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

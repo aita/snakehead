@@ -31,8 +31,8 @@ Money* Money::operator+(Money* other)
 {
     SNK_DEF("__add__", 13, Money*);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    if (this->unit != other->unit) {
+    py::Unrooted unrooted_;
+    if (this->unit != other->unit) {  SNK_ROOTS(this, other);
         // L15: raise Mismatch(f"{self.unit} + {other.unit}")
         SNK_RAISE(py::exception_with<Mismatch>(py::box(py::format(this->unit, " + ", other->unit))),
                 15);
@@ -45,8 +45,8 @@ Money* Money::operator-(Money* other)
 {
     SNK_DEF("__sub__", 18, Money*);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    if (this->unit != other->unit) {
+    py::Unrooted unrooted_;
+    if (this->unit != other->unit) {  SNK_ROOTS(this, other);
         // L20: raise Mismatch(f"{self.unit} - {other.unit}")
         SNK_RAISE(py::exception_with<Mismatch>(py::box(py::format(this->unit, " - ", other->unit))),
                 20);
@@ -87,10 +87,11 @@ Money* total(list<Money*> parts)
     // L37: out = parts[0]
     Money* item_1 = nullptr;
     SNK_REQUIRE(parts.item(0, item_1), 37);
-    Money* out_ = item_1;  SNK_ROOTS(parts, out_, (py::shadow::ErasedWide) held, (Money*) p);
+    Money* out_ = item_1;
     {
-        auto&& held = parts.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(held); SNK_GC();
+        auto held = parts.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_GC_WITH(parts, item_1, out_, held);
+                SNK_ROOTS(parts, out_, (py::shadow::ErasedWide) held, (Money*) p); SNK_KEEP(held);
         for (Money* p : held) {  SNK_KEEP(p); SNK_GC_POLL(38);
             out_ = out_->operator+(p);  SNK_KEEP(out_); SNK_CHECK(39);
         }
@@ -104,7 +105,7 @@ void show(list<Money*> parts)
     SNK_DEF("show", 43, void);  SNK_ROOTS(parts, (Money*) t, (Int) snk_u, (str) snk_u_1);
 
     SNK_TRY {
-        Money* t = operator_raises::total(parts);  SNK_KEEP(t); SNK_CHECK_GC(45);
+        Money* t = operator_raises::total(parts);  SNK_KEEP(t); SNK_CHECK(45);
         // L46: print(t.amount, t.unit, (t - parts[0]).amount)
         Int snk_u = t->amount;  SNK_KEEP(snk_u);
         str snk_u_1 = t->unit;  SNK_KEEP(snk_u_1);
@@ -126,9 +127,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     operator_raises::yen = py::stored_global<Money*>(py::init(py::make<Money>(), 100, "JPY"));
-            SNK_ROOTS((str) tmp_1);
     operator_raises::show(list<Money*>{operator_raises::yen, py::init(py::make<Money>(), 5, "JPY"),
-            py::init(py::make<Money>(), 7, "JPY")});  SNK_CHECK_GC(54);
+            py::init(py::make<Money>(), 7, "JPY")});  SNK_CHECK(54);
     operator_raises::show(list<Money*>{operator_raises::yen, py::init(py::make<Money>(), 5, "USD"),
             py::init(py::make<Money>(), 7, "JPY")});  SNK_CHECK(55);
     operator_raises::show(list<Money*>{py::init(py::make<Tagged>(), 1, "JPY"),
@@ -141,8 +141,8 @@ void snk_h_top()
         py::print(_mul_1);  SNK_CHECK_GC(59);
     } SNK_EXCEPT(Mismatch, e) {
         // L61: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(61); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(61);
     } SNK_END_TRY
 }
 

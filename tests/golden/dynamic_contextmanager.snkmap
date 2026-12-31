@@ -57,25 +57,25 @@ l 154 157
 l 158 159
 160 68 try:
 164 22 def inner(*args, **kwds):
-180 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-185 24 return func(*args, **kwds)
-l 183 191
-195 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-200 77 def helper(*args, **kwds):
-208 78 return GeneratorContextManager(func, args, kwds)
-216 74 def contextmanager(func):
-220 77 def helper(*args, **kwds):
-224 80 return helper
-g 231
-232 80 return helper
-238 0 
-244 84 _snk_which = 1
-247 116 _snk_which = 2
-253 0 
-g 319
-g 322
-g 325
-g 328
+179 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+184 24 return func(*args, **kwds)
+l 182 190
+194 23 with GeneratorContextManager(self.func, self.args, self.kwds):
+199 77 def helper(*args, **kwds):
+207 78 return GeneratorContextManager(func, args, kwds)
+214 74 def contextmanager(func):
+218 77 def helper(*args, **kwds):
+222 80 return helper
+g 229
+230 80 return helper
+236 0 
+242 84 _snk_which = 1
+245 116 _snk_which = 2
+251 0 
+g 317
+g 320
+g 323
+g 326
 file contextlib.cppm ../../stdlib/contextlib.py
 61 276 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
@@ -119,55 +119,55 @@ f 300 304 17 __init__
 307 18 @contextlib.contextmanager
 f 308 312 18 _contextmanager_hold
 315 19 def hold(self): self.n += 1; yield self; self.n -= 1
-f 316 332 19 hold
-335 2 """@contextmanager functions and methods without hints."""
-372 0 
-379 4 @contextlib.contextmanager
-g 389
-390 4 @contextlib.contextmanager
-394 9 l = []
-395 10 with cd(3, l) as y: print(y)
-l 403 408
-l 409 421
-l 402 422
-l 423 427
-428 11 with cd("a", l) as y: print(y)
-l 436 441
-l 442 454
-l 435 455
-l 456 460
-461 12 try:
-462 13 with cd([1], l): raise KeyError("k")
-l 469 471
-l 472 484
-l 468 485
-l 486 490
-l 462 491
-492 14 except KeyError as e: print("caught", e)
-l 492 493
-494 15 print(l)
-496 20 r = R()
-498 21 with r.hold() as q: print(q.n, r is q)
-l 505 515
-l 516 528
-l 504 529
-l 530 534
-536 22 print(r.n)
-542 23 @contextlib.contextmanager
-g 549
-550 23 @contextlib.contextmanager
-554 27 with sup(): raise ValueError
-l 560 562
-l 563 575
-l 559 576
-l 577 581
-582 28 with contextlib.suppress(KeyError): {}["a"]
-l 585 590
-f 336 593 1 <module>
-597 2 """@contextmanager functions and methods without hints."""
+f 316 330 19 hold
+333 2 """@contextmanager functions and methods without hints."""
+369 0 
+376 4 @contextlib.contextmanager
+g 386
+387 4 @contextlib.contextmanager
+391 9 l = []
+392 10 with cd(3, l) as y: print(y)
+l 400 405
+l 406 418
+l 399 419
+l 420 424
+425 11 with cd("a", l) as y: print(y)
+l 433 438
+l 439 451
+l 432 452
+l 453 457
+458 12 try:
+459 13 with cd([1], l): raise KeyError("k")
+l 466 468
+l 469 481
+l 465 482
+l 483 487
+l 459 488
+489 14 except KeyError as e: print("caught", e)
+l 489 490
+491 15 print(l)
+493 20 r = R()
+495 21 with r.hold() as q: print(q.n, r is q)
+l 502 512
+l 513 525
+l 501 526
+l 527 531
+533 22 print(r.n)
+539 23 @contextlib.contextmanager
+g 546
+547 23 @contextlib.contextmanager
+551 27 with sup(): raise ValueError
+l 557 559
+l 560 572
+l 556 573
+l 574 578
+579 28 with contextlib.suppress(KeyError): {}["a"]
+l 582 587
+f 334 590 1 <module>
+594 2 """@contextmanager functions and methods without hints."""
+g 677
+678 2 """@contextmanager functions and methods without hints."""
 g 680
 681 2 """@contextmanager functions and methods without hints."""
 g 683
 684 2 """@contextmanager functions and methods without hints."""
-g 686
-687 2 """@contextmanager functions and methods without hints."""

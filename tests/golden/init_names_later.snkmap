@@ -24,10 +24,10 @@ f 98 103 7 __init__
 111 12 return next(self.items)
 f 107 113 11 take
 116 31 def main() -> None:
-123 32 b = Bag(3)
-125 33 print(b.take(), b.take(), b.tag.name)
-128 34 c = Bag(2, step=7)
-130 35 print(c.take(), c.take())
-133 36 s = Shelf()
-135 37 print(s.bag.take(), s.count)
-f 117 137 31 main
+122 32 b = Bag(3)
+124 33 print(b.take(), b.take(), b.tag.name)
+127 34 c = Bag(2, step=7)
+129 35 print(c.take(), c.take())
+132 36 s = Shelf()
+134 37 print(s.bag.take(), s.count)
+f 117 136 31 main

@@ -39,11 +39,11 @@ g 69
 f 88 97 61 show
 100 65 def main() -> None:
 112 66 print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
-118 67 show(More([Rank(3)]))
-120 68 show(Quiet([Low(4)]))
-122 69 show(Plain())
-124 70 ts: list[Top] = [LowBox(Low(5)), Top(6)]
-128 71 print(ts, ts[0])
-f 101 134 65 main
-137 74 main()
-f 138 142 1 <module>
+117 67 show(More([Rank(3)]))
+119 68 show(Quiet([Low(4)]))
+121 69 show(Plain())
+123 70 ts: list[Top] = [LowBox(Low(5)), Top(6)]
+127 71 print(ts, ts[0])
+f 101 133 65 main
+136 74 main()
+f 137 141 1 <module>

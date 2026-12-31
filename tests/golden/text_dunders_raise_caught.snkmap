@@ -24,48 +24,48 @@ f 70 78 21 __hash__
 g 88
 g 97
 103 33 def show(k: int) -> None:
-113 35 case 0:
-115 36 print("x", [Bad()], 2)
-117 37 case 1:
-119 38 print("x", {1: Bad()})
-121 39 case 2:
-123 40 print(str((1, Bad())))
-126 41 case 3:
-128 42 print(f"a{Bad()}b{k}")
-132 43 case 4:
-134 44 print(Box(Bad(), 1))
-137 45 case 5:
-139 46 print([Odd(3)] == [Odd(3)])
-142 47 case 6:
-144 48 print(Odd(1) in [Odd(3)])
-147 49 case 7:
-149 50 print({Odd(3): 1}[Odd(1)])
-155 51 case 8:
-157 52 print(len({Odd(4): 1}))
-160 53 case 9:
-162 54 print([Odd(3)].index(Odd(2)))
-165 55 case 10:
-166 56 [Odd(3)].remove(Odd(2))
-168 57 case 11:
-170 58 print([Odd(2), Odd(3)].count(Odd(1)))
-174 59 case 12:
-175 60 print("a\ud800", "b")
-176 61 case 13:
-178 62 print("b", chr(0xD801))
-180 63 case 14:
-182 64 print(len({Odd(1), Odd(4)}))
-186 65 case 15:
-188 66 print(repr([[Bad()]]), "after")
-192 68 print("end")
-f 104 194 33 show
-197 71 def main() -> None:
-201 72 for k in range(19):
-204 73 try:
-205 74 show(k)
-l 205 206
-207 76 print()
-209 77 print(k, type(e).__name__, e)
-l 207 212
-f 198 215 71 main
-218 80 main()
-f 219 223 1 <module>
+111 35 case 0:
+113 36 print("x", [Bad()], 2)
+115 37 case 1:
+117 38 print("x", {1: Bad()})
+119 39 case 2:
+121 40 print(str((1, Bad())))
+124 41 case 3:
+126 42 print(f"a{Bad()}b{k}")
+129 43 case 4:
+131 44 print(Box(Bad(), 1))
+134 45 case 5:
+136 46 print([Odd(3)] == [Odd(3)])
+139 47 case 6:
+141 48 print(Odd(1) in [Odd(3)])
+144 49 case 7:
+146 50 print({Odd(3): 1}[Odd(1)])
+152 51 case 8:
+154 52 print(len({Odd(4): 1}))
+157 53 case 9:
+159 54 print([Odd(3)].index(Odd(2)))
+162 55 case 10:
+163 56 [Odd(3)].remove(Odd(2))
+165 57 case 11:
+167 58 print([Odd(2), Odd(3)].count(Odd(1)))
+171 59 case 12:
+172 60 print("a\ud800", "b")
+173 61 case 13:
+175 62 print("b", chr(0xD801))
+177 63 case 14:
+179 64 print(len({Odd(1), Odd(4)}))
+183 65 case 15:
+185 66 print(repr([[Bad()]]), "after")
+189 68 print("end")
+f 104 191 33 show
+194 71 def main() -> None:
+198 72 for k in range(19):
+201 73 try:
+202 74 show(k)
+l 202 203
+204 76 print()
+206 77 print(k, type(e).__name__, e)
+l 204 209
+f 195 212 71 main
+215 80 main()
+f 216 220 1 <module>

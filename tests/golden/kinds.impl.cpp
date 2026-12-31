@@ -78,33 +78,32 @@ bool Medal::eq_(const ::snk::creatures::Tag* other_) const
 SNK_SMALL str describe(::snk::creatures::Animal* a)
 {
     SNK_DEF("describe", 28, str);
-    SNK_ROOTS(a, (str) value_1, (str) value_2, (str) value_3, (str) value_4);
 
-    if (py::is<Lion>(a)) {
+    if (py::is<Lion>(a)) {  SNK_ROOTS(a);
         // L30: return f"{a.name} the lion, mane {a.mane}, {a.lives} lives"
         str value_1 = py::format(static_cast<Lion*>(a)->name, " the lion, mane ",
                 static_cast<Lion*>(a)->mane, ", ", static_cast<Lion*>(a)->lives, " lives");
-                SNK_KEEP(value_1); SNK_CHECK_GC(30);
+                SNK_CHECK(30); SNK_GC_WITH(value_1);
         return value_1;
     }
-    if (py::is<::snk::creatures::Puppy>(a)) {
+    if (py::is<::snk::creatures::Puppy>(a)) {  SNK_ROOTS(a);
         // L32: return f"{a.name} the puppy, {a.age_weeks} weeks"
         str value_2 = py::format(static_cast<::snk::creatures::Puppy*>(a)->name, " the puppy, ",
                 static_cast<::snk::creatures::Puppy*>(a)->age_weeks, " weeks");
-                SNK_KEEP(value_2); SNK_CHECK_GC(32);
+                SNK_CHECK(32); SNK_GC_WITH(value_2);
         return value_2;
     }
-    if (py::type_of(a) == &::snk::creatures::Dog::descriptor) {
+    if (py::type_of(a) == &::snk::creatures::Dog::descriptor) {  SNK_ROOTS(a);
         // L34: return f"{a.name} the dog, {a.tricks} tricks"
         str value_3 = py::format(static_cast<::snk::creatures::Dog*>(a)->name, " the dog, ",
                 static_cast<::snk::creatures::Dog*>(a)->tricks, " tricks");
-                SNK_KEEP(value_3); SNK_CHECK_GC(34);
+                SNK_CHECK(34); SNK_GC_WITH(value_3);
         return value_3;
     }
-    if (py::is<Cat>(a)) {
+    if (py::is<Cat>(a)) {  SNK_ROOTS(a);
         // L36: return f"{a.name} the cat, {a.lives} lives"
         str value_4 = py::format(static_cast<Cat*>(a)->name, " the cat, ",
-                static_cast<Cat*>(a)->lives, " lives");  SNK_KEEP(value_4); SNK_CHECK_GC(36);
+                static_cast<Cat*>(a)->lives, " lives");  SNK_CHECK(36); SNK_GC_WITH(value_4);
         return value_4;
     }
     return a->name;
@@ -146,7 +145,7 @@ void tags()
     SNK_ROOTS((py::stack<::snk::creatures::Badge>) badge_obj,
             (list<::snk::creatures::Tag*>) all_tags, (::snk::creatures::Tag*) t,
             (const py::Descriptor*) print_arg1, (Int) value_1, (const py::Descriptor*) print_arg1_2,
-            (Int) print_arg4, (str) value_2, (str) print_text1_2);
+            (Int) print_arg4);
 
     py::stack<::snk::creatures::Badge> badge_obj;  SNK_KEEP(badge_obj);
     list<::snk::creatures::Tag*> all_tags{py::init_fresh(py::make<::snk::creatures::Tag>(), "a"),
@@ -186,13 +185,12 @@ void tags()
     bool print_arg3 = true;
     Int print_arg4 = s.x;  SNK_KEEP(print_arg4);
     // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
-    str value_2 = py::format(s);  SNK_KEEP(value_2); SNK_CHECK_GC(68);
-    str print_text0 = value_2;  SNK_DROP(value_2);
+    str value_2 = py::format(s);  SNK_CHECK(68); SNK_GC_WITH(value_2);
+    str print_text0 = value_2;
     py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(68);
     str print_text1_2 = py::type_repr(print_arg1_2);
-            SNK_KEEP(print_text1_2); SNK_DROP(print_arg1_2); SNK_GC();
-    py::print(print_text1_2, print_arg2_2, print_arg3, print_arg4, "creatures");
-            SNK_DROP(print_text1_2); SNK_CHECK_GC(68);
+            SNK_DROP(print_arg1_2); SNK_GC_WITH(print_text1_2);
+    py::print(print_text1_2, print_arg2_2, print_arg3, print_arg4, "creatures");  SNK_CHECK_GC(68);
 }
 
 // L71: def main() -> None:

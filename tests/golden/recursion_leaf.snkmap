@@ -274,29 +274,29 @@ f 1333 1370 196 deepest
 1402 226 return total
 f 1374 1403 222 many_leaves
 1407 229 def at_the_limit(depth: int, p: Point) -> str:
-1413 231 try:
-1415 232 return at_the_limit(depth + 1, p)
-l 1414 1418
-1420 234 return str(e).split(" in ")[0]
-l 1419 1423
-1424 231 try:
-f 1408 1425 229 at_the_limit
-1428 237 def main() -> None:
-1443 238 p = Point(3, 4)
-1444 239 base = deepest(0, p, 0)
-1446 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-1456 242 print(many_leaves(5000), at_the_limit(0, p))
-1459 244 try:
-1460 245 p.put([], 2)
-l 1460 1461
-1462 247 print("IndexError", e)
-l 1462 1463
-1465 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-1470 249 print(str(Text()), repr(Shown()), str(Shown()))
-1474 250 sys.setrecursionlimit(200)
-1476 251 print(base - deepest(0, p, 0))
-1478 252 sys.setrecursionlimit(1000)
-1480 253 print(deepest(0, p, 0) == base, bottom())
-1484 254 sys.setrecursionlimit(100_000)
-1486 255 print(bottom(), ended(0))
-f 1429 1489 237 main
+1412 231 try:
+1414 232 return at_the_limit(depth + 1, p)
+l 1413 1417
+1419 234 return str(e).split(" in ")[0]
+l 1418 1422
+1423 231 try:
+f 1408 1424 229 at_the_limit
+1427 237 def main() -> None:
+1442 238 p = Point(3, 4)
+1443 239 base = deepest(0, p, 0)
+1445 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+1455 242 print(many_leaves(5000), at_the_limit(0, p))
+1458 244 try:
+1459 245 p.put([], 2)
+l 1459 1460
+1461 247 print("IndexError", e)
+l 1461 1462
+1464 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+1469 249 print(str(Text()), repr(Shown()), str(Shown()))
+1473 250 sys.setrecursionlimit(200)
+1475 251 print(base - deepest(0, p, 0))
+1477 252 sys.setrecursionlimit(1000)
+1479 253 print(deepest(0, p, 0) == base, bottom())
+1483 254 sys.setrecursionlimit(100_000)
+1485 255 print(bottom(), ended(0))
+f 1428 1488 237 main

@@ -44,11 +44,10 @@ SNK_SMALL void Canvas::clear(std::tuple<Int, Int, Int> color)
 
     auto held = color;
     auto& [r, g, b] = held;
-            SNK_ROOTS(this, (py::shadow::ErasedWide) held, (list<Int>) value_1); SNK_KEEP(held);
     // L14: self.buf[:] = [r, g, b] * (self.w * self.h)
     list<Int> value_1 = list<Int>{r, g, b} * (this->w * this->h);
-            SNK_KEEP(value_1); SNK_CHECK_GC(14);
-    this->buf.set_slice(nullptr, nullptr, value_1);  SNK_DROP(value_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(this, color, held, value_1);  SNK_ROOTS(this);
+    this->buf.set_slice(nullptr, nullptr, value_1);  SNK_CHECK_GC(14);
 }
 
 // L16: def row(self, x, n, color):
@@ -58,21 +57,17 @@ void Canvas::row(Int x, Int n, std::tuple<Int, Int, Int> color)
 
     auto held = color;
     auto& [r, g, b] = held;
-            SNK_ROOTS(this, x, n, color, (py::shadow::ErasedWide) held, (list<Int>) value_1,
-                    (list<Int>) row, (Int) base, (std::tuple<Int, Int, Int>) taken21_41,
-                    (list<Int>) taken_items21_41);
-            SNK_KEEP(held);
     // L18: row = [r, g, b] * n
-    list<Int> value_1 = list<Int>{r, g, b} * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(18);
-    list<Int> row = value_1;  SNK_KEEP(row); SNK_DROP(value_1);
+    list<Int> value_1 = list<Int>{r, g, b} * n;
+            SNK_CHECK(18); SNK_GC_WITH(this, x, n, color, held, value_1);
+    list<Int> row = value_1;  SNK_ROOTS(this, x, color, row);
     this->buf.set_slice(x, x + py::len(row), row);  SNK_DROP(row); SNK_CHECK_GC(19);
-    Int base = x * 3;  SNK_KEEP(base); SNK_DROP(x);
+    Int base = x * 3;  SNK_DROP(x);
     // L21: self.buf[base : base + 3] = list(color)
-    std::tuple<Int, Int, Int> taken21_41 = color;  SNK_KEEP(taken21_41); SNK_DROP(color);
+    std::tuple<Int, Int, Int> taken21_41 = color;  SNK_DROP(color);
     list<Int> taken_items21_41{std::get<0>(taken21_41), std::get<1>(taken21_41),
-            std::get<2>(taken21_41)};  SNK_KEEP(taken_items21_41); SNK_DROP(taken21_41); SNK_GC();
-    this->buf.set_slice(base, base + 3, taken_items21_41);
-            SNK_DROP(taken_items21_41); SNK_CHECK_GC(21);
+            std::get<2>(taken21_41)};
+    this->buf.set_slice(base, base + 3, taken_items21_41);  SNK_CHECK_GC(21);
 }
 
 // L23: def col(self, y0, n):
@@ -142,7 +137,7 @@ void local(Int at, Int v)
 
     list<Int> xs{1, 2, 3, 4};
             SNK_ROOTS(at, v, xs, (list<Int>) ys, (list<Int>) zs, (Int) snk_u, (Int) tmp_1,
-                    (Int) tmp_2, (list<Int>) snk_u_2, (list<Int>) value_1);
+                    (Int) tmp_2);
     xs.set_slice(at, nullptr, list<Int>{v, v});  SNK_CHECK_GC(48);
     list<Int> ys = xs.slice(at, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(ys); SNK_GC();
@@ -161,19 +156,19 @@ void local(Int at, Int v)
     xs.remove(v);  SNK_CHECK_GC(57);
     // L58: print(xs, xs == [1, v], xs + [v], xs * at)
     bool snk_u_1 = py::py_eq(xs, list<Int>{1, v});  SNK_GC();
-    list<Int> snk_u_2 = xs + list<Int>{v};  SNK_KEEP(snk_u_2); SNK_DROP(v); SNK_GC();
-    list<Int> value_1 = xs * at;  SNK_KEEP(value_1); SNK_DROP(at); SNK_CHECK_GC(58);
-    py::print(xs, snk_u_1, snk_u_2, value_1);  SNK_DROP(snk_u_2, value_1, xs); SNK_CHECK_GC(58);
+    list<Int> snk_u_2 = xs + list<Int>{v};  SNK_DROP(v); SNK_GC_WITH(snk_u_2);
+    list<Int> value_1 = xs * at;  SNK_DROP(at); SNK_CHECK(58); SNK_GC_WITH(snk_u_2, value_1);
+    py::print(xs, snk_u_1, snk_u_2, value_1);  SNK_DROP(xs); SNK_CHECK_GC(58);
 }
 
 // dynamic_typed_list_places.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Canvas*) canvas_1, (py::shadow::ErasedWide) held, (Canvas*) c_item_1, (Canvas*) c_1,
-            (Canvas*) c_2, (Canvas*) c_3, (Canvas*) c_4, (Canvas*) c_5, (Canvas*) c_6,
-            (list<Int>) col_2, (Canvas*) c_7, (B*) b_1, (py::shadow::ErasedWide) held_2,
-            (Int) x_item_1, (py::shadow::ErasedWide) held_3, (Int) v_item_1);
+    SNK_ROOTS((Canvas*) canvas_1, (py::shadow::ErasedWide) held, (Canvas*) c_item_1, (Canvas*) c_2,
+            (Canvas*) c_3, (Canvas*) c_4, (Canvas*) c_5, (Canvas*) c_6, (list<Int>) col_2,
+            (Canvas*) c_7, (py::shadow::ErasedWide) held_2, (Int) x_item_1,
+            (py::shadow::ErasedWide) held_3, (Int) v_item_1);
 
     // L61: for c in (Canvas(), None):
     //          if c:
@@ -183,7 +178,7 @@ void snk_h_top()
     //              print(c.col(0, 5) is c.buf)
 
     Canvas* canvas_1 = py::init_rooted(py::make<Canvas>(), 4, 2);
-            SNK_KEEP(canvas_1); SNK_CHECK_GC(61);
+            SNK_KEEP(canvas_1); SNK_CHECK(61);
     {
         auto&& held = list<Canvas*>{canvas_1, nullptr};  SNK_KEEP(held);
 
@@ -197,7 +192,7 @@ void snk_h_top()
             //          c.row(1, 2, (7, 8, 9))
             //          print(c.col(0, 5), c.buf)
             //          print(c.col(0, 5) is c.buf)
-            Canvas* c_1 = dynamic_typed_list_places::c;  SNK_KEEP(c_1);
+            Canvas* c_1 = dynamic_typed_list_places::c;
             if (c_1 != none) {
                 // L63: c.clear((1, 2, 3))
                 Canvas* c_2 = dynamic_typed_list_places::c;  SNK_KEEP(c_2);
@@ -216,12 +211,11 @@ void snk_h_top()
                 Canvas* c_7 = dynamic_typed_list_places::c;  SNK_KEEP(c_7);
                 py::print(py::same_object(col_2, c_7->buf));  SNK_DROP(c_7, col_2);
             }
-                    SNK_DROP(c_1);
         }
     }
     // L67: b = B()
-    B* b_1 = py::init_rooted(py::make<B>());  SNK_KEEP(b_1); SNK_CHECK_GC(67);
-    dynamic_typed_list_places::b = py::stored_global<B*>(b_1);  SNK_DROP(b_1); SNK_CHECK(67);
+    B* b_1 = py::init_rooted(py::make<B>());  SNK_CHECK(67);
+    dynamic_typed_list_places::b = py::stored_global<B*>(b_1);  SNK_CHECK(67);
     dynamic_typed_list_places::fill(dynamic_typed_list_places::b, 1, list<Int>{7, 8});
             SNK_CHECK(68);
     {

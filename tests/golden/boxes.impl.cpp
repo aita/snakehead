@@ -134,20 +134,20 @@ template <> double Point<double>::scaled(double x) const
 void local_use()
 {
     SNK_DEF("local_use", 49, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Grid<Int, double>>) grid_obj, (Box<Int>*) b,
-            (Int) snk_u, (Int) bump_1, (Grid<Int, double>*) g, (Point<Int>) p, (Int) scaled_1);
+    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Grid<Int, double>>) grid_obj, (Int) snk_u,
+            (Int) bump_1, (Point<Int>) p, (Int) scaled_1);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Grid<Int, double>> grid_obj;  SNK_KEEP(grid_obj);
-    Box<Int>* b = py::init(box_obj.make(), 1);  SNK_KEEP(b); SNK_GC();
+    Box<Int>* b = py::init(box_obj.make(), 1);  SNK_GC();
     // L51: print(b.twice(), b.bump("s"), b.label())
     Int snk_u = b->twice();  SNK_KEEP(snk_u);
     Int bump_1 = b->bump<py::str>("s");  SNK_KEEP(bump_1); SNK_CHECK(51);
-    py::print(snk_u, bump_1, b->label());  SNK_DROP(b); SNK_CHECK_GC(51);
-    Grid<Int, double>* g = py::init(grid_obj.make(), 1, 2.5);  SNK_KEEP(g); SNK_GC();
+    py::print(snk_u, bump_1, b->label());  SNK_CHECK_GC(51);
+    Grid<Int, double>* g = py::init(grid_obj.make(), 1, 2.5);  SNK_GC();
     // L53: print(g.scale("v"), g.total())
     Int scale_1 = g->scale<py::str>("v");  SNK_CHECK(53);
-    double total_1 = g->total();  SNK_DROP(g); SNK_CHECK(53);
+    double total_1 = g->total();  SNK_CHECK(53);
     py::print(scale_1, total_1);  SNK_CHECK_GC(53);
     Point<Int> p{1};  SNK_KEEP(p);
     // L55: print(p.scaled(2), p.tagged(0.5, 3))

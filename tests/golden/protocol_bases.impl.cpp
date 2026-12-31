@@ -37,9 +37,9 @@ SNK_SMALL void Text::init_(str text)
 // L41: def read(self, n: int) -> str:
 str Text::read(Int n)
 {
-    SNK_DEF("read", 41, str);  SNK_ROOTS(this, n, (str) out_);
+    SNK_DEF("read", 41, str);
 
-    str out_ = this->text.slice(this->pos, this->pos + n);  SNK_KEEP(out_); SNK_DROP(n); SNK_GC();
+    str out_ = this->text.slice(this->pos, this->pos + n);  SNK_GC_WITH(this, out_);
     this->pos += py::len(out_);
     return out_;
 }
@@ -88,26 +88,24 @@ SNK_SMALL str Loud::read(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Loud>) loud_obj, (str) twice_1, (str) twice_2,
-            (py::shadow::ErasedWide) held, (File*) f_item_1, (str) twice_3,
-            (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS((py::stack<Loud>) loud_obj, (py::shadow::ErasedWide) held, (File*) f_item_1,
+            (str) twice_3);
 
     py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
 
     protocol_bases::t = py::stored_global<Text*>(py::init(py::make<Text>(), "abcdef"));
     // L93: print(twice(t), same(t).size, same(t).tell(), finish(t))
-    str twice_1 = protocol_bases::twice<Text*>(protocol_bases::t);
-            SNK_KEEP(twice_1); SNK_CHECK_GC(93);
+    str twice_1 = protocol_bases::twice<Text*>(protocol_bases::t);  SNK_CHECK(93);
     Text* same_1 = protocol_bases::same<Text*>(protocol_bases::t);  SNK_CHECK(93);
     Int snk_u = same_1->size;
     Text* same_2 = protocol_bases::same<Text*>(protocol_bases::t);  SNK_CHECK(93);
     Int snk_u_1 = same_2->tell();
     Int finish_1 = protocol_bases::finish<Text*>(protocol_bases::t);  SNK_CHECK(93);
-    py::print(twice_1, snk_u, snk_u_1, finish_1);  SNK_DROP(twice_1); SNK_CHECK_GC(93);
+    py::print(twice_1, snk_u, snk_u_1, finish_1);  SNK_CHECK_GC(93);
     // L94: print(twice(Loud("xyzw")))
     str twice_2 = protocol_bases::twice<Loud*>(py::init(loud_obj.make(), "xyzw"));
-            SNK_KEEP(twice_2); SNK_CHECK_GC(94);
-    py::print(twice_2);  SNK_DROP(twice_2); SNK_CHECK_GC(94);
+            SNK_CHECK(94); SNK_GC_WITH(twice_2);
+    py::print(twice_2);  SNK_CHECK_GC(94);
     protocol_bases::files = py::stored_global<list<File*>>(
             list<File*>{py::make<File_of<Text*>>(py::init(py::make<Text>(), "12345")),
             py::make<File_of<Loud*>>(py::init(py::make<Loud>(), "6789"))});
@@ -135,7 +133,7 @@ void snk_h_top()
             py::make<Closable_of<File*>>(protocol_bases::files.unchecked(0)),
             py::make<Closable_of<File*>>(protocol_bases::files.unchecked(1))});
     {
-        auto&& held_2 = protocol_bases::closers;  SNK_KEEP(held_2);
+        auto&& held_2 = protocol_bases::closers;
         for (Closable* c_item_1 : held_2) {
             protocol_bases::c = c_item_1;  SNK_POLL(102);
             protocol_bases::snk_h_set_c = true;

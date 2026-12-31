@@ -122,8 +122,7 @@ void snk_h_top()
     bool eq_2 = py::init_fresh(py::make<A>(), 1, Optional<V>{py::some, V{2}},
             py::init_fresh(py::make<A>(), 3, Optional<V>{py::nothing}, nullptr))->eq_(
             py::init_fresh(py::make<A>(), 1, Optional<V>{py::some, V{2}},
-            py::init_fresh(py::make<A>(), 3, Optional<V>{py::nothing}, nullptr)));
-            SNK_CHECK_GC(34);
+            py::init_fresh(py::make<A>(), 3, Optional<V>{py::nothing}, nullptr)));  SNK_CHECK(34);
     bool eq_3 = py::init_fresh(py::make<A>(), 1, Optional<V>{py::some, V{2}},
             nullptr)->eq_(py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr));
             SNK_CHECK(34);

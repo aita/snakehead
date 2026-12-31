@@ -32,26 +32,25 @@ constexpr const char* snk_file_ = "dynamic_library_names.py";
 SNK_SMALL Any first(Int n)
 {
     SNK_DEF("first", 14, Any);
-    SNK_ROOTS(n, (Generator<Any, Any, Any>*) iterable, (Iterator<Any>*) islice_1, (Any) tmp_1);
 
     // L15: return list(islice(icount(3), n))
     Generator<Any, Any, Any>* iterable =
             py::make<::snk::_dyn_itertools::count>(py::box(Int(3)), py::box(Int(1)));
-            SNK_KEEP(iterable); SNK_GC();
+            SNK_GC_WITH(n, iterable);  SNK_ROOTS(n, iterable, (Iterator<Any>*) islice_1);
     Iterator<Any>* islice_1 = ::snk::itertools::islice<Any>(iterable,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});
             SNK_KEEP(islice_1); SNK_CHECK(15);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_1)});
-            SNK_KEEP(tmp_1); SNK_DROP(islice_1, iterable, n); SNK_CHECK_GC(15);
+            SNK_DROP(islice_1, iterable, n); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_0::operator()(Any a, Any b)
 {
-    SNK_DEF("<lambda>", 19, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 19, Any);
 
     // L19: a + b
-    Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(19); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -63,9 +62,9 @@ void snk_h_top()
             (Iterator<Int>*) generator_1, (list<str>) comp_2, (str) elt_2,
             (Iterator<str>*) islice_2, (Iterator<str>*) generator_2, (Any) held19, (Any) held19_2,
             (Any) tmp_2, (Any) held19_3, (Generator<Any, Any, Any>*) iterable,
-            (Iterator<Any>*) islice_3, (Any) tmp_3);
+            (Iterator<Any>*) islice_3);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(10);
     dynamic_library_names::root = py::stored_global<Any>(py::dyn::unbound());
@@ -146,11 +145,10 @@ void snk_h_top()
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
             SNK_KEEP(islice_3); SNK_CHECK(20);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_3)});
-            SNK_KEEP(tmp_3);
             SNK_DROP(first_1, generator_1, generator_2, islice_1, islice_2, islice_3, iterable);
-            SNK_DROP(comp, comp_2, elt_2, held19_2, held19_3, held19, tmp_1, tmp_2);
-            SNK_CHECK_GC(20);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(20);
+            SNK_DROP(comp, comp_2, elt_2, held19_2, held19_3, held19, tmp_1, tmp_2); SNK_CHECK(20);
+            SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (dynamic_library_names.py's top): it runs once, at the first import

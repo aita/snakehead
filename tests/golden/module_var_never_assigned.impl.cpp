@@ -116,16 +116,16 @@ SNK_SMALL void put()
 // L71: def attempt(f: Callable[[], int]) -> None:
 void attempt(fn<Int()> f)
 {
-    SNK_DEF("attempt", 71, void);  SNK_ROOTS(f, (Int) result_1, (str) tmp_1);
+    SNK_DEF("attempt", 71, void);  SNK_ROOTS(f);
 
     SNK_TRY {
         // L73: print(f())
-        Int result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(73);
+        Int result_1 = f();  SNK_CHECK(73); SNK_GC_WITH(result_1);
         py::print(result_1);  SNK_CHECK_GC(73);
     } SNK_EXCEPT(NameError, e) {
         // L75: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(75); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(75);
     } SNK_END_TRY
 }
 
@@ -138,7 +138,6 @@ void snk_h_top()
         module_var_never_assigned::number = 3;
         module_var_never_assigned::snk_h_set_number = true;
     }
-            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_item_1);
     while (false) {  SNK_GC_POLL(10);
         module_var_never_assigned::names = py::stored_global<list<str>>(list<str>());
         module_var_never_assigned::snk_h_set_names = true;
@@ -162,6 +161,7 @@ void snk_h_top()
         module_var_never_assigned::snk_h_set_after = true;
     }
     module_var_never_assigned::chosen = 2;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_item_1);
 
     {
         auto&& held = list<fn<Int()>>{module_var_never_assigned::read_number,
@@ -181,7 +181,7 @@ void snk_h_top()
         }
     }
     module_var_never_assigned::put();
-    module_var_never_assigned::attempt(module_var_never_assigned::add);  SNK_CHECK_GC(89);
+    module_var_never_assigned::attempt(module_var_never_assigned::add);  SNK_CHECK(89);
     module_var_never_assigned::attempt(module_var_never_assigned::read_number);  SNK_CHECK(90);
 }
 

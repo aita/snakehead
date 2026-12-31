@@ -39,15 +39,15 @@ void main()
             (std::pair<str, str>) splitext_1, (std::tuple<str, str, str>) snk_u_1, (str) normpath_1,
             (str) snk_u_3, (str) dirname_1, (std::pair<str, str>) snk_u_4,
             (std::pair<str, str>) splitext_2, (std::tuple<str, str, str>) snk_u_5, (str) normpath_2,
-            (str) commonpath_1, (str) commonpath_2, (str) commonprefix_1, (str) commonpath_3,
-            (str) relpath_1, (str) relpath_2, (list<str>) comp, (py::shadow::ErasedWide) held_2,
-            (str) p_2, (set<str>) names, (str) commonpath_4, (str) commonpath_5,
-            (str) commonprefix_2, (::snk::snakehead_osbase::AllowMissing*) print_arg0,
-            (list<str>) none, (py::shadow::ErasedWide) held_3, (list<str>) paths, (str) tmp_2,
-            (py::shadow::ErasedWide) held_4, (str) text, (str) expandvars_1, (str) abspath_1,
-            (str) realpath_1, (str) getcwd_1, (str) realpath_2);
+            (str) commonpath_1, (str) commonpath_2, (str) commonpath_3, (str) relpath_1,
+            (str) relpath_2, (list<str>) comp, (py::shadow::ErasedWide) held_2, (str) p_2,
+            (set<str>) names, (str) commonpath_4, (str) commonpath_5, (str) commonprefix_2,
+            (::snk::snakehead_osbase::AllowMissing*) print_arg0, (list<str>) none,
+            (py::shadow::ErasedWide) held_3, (list<str>) paths, (py::shadow::ErasedWide) held_4,
+            (str) text, (str) expandvars_1, (str) abspath_1, (str) realpath_1, (str) getcwd_1,
+            (str) realpath_2);
 
-    ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("HOME", "/home/me/");  SNK_CHECK_GC(13);
+    ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("HOME", "/home/me/");  SNK_CHECK(13);
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("USERPROFILE", "C:\\Users\\me");
             SNK_CHECK(14);
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("USERNAME", "me");  SNK_CHECK(15);
@@ -157,9 +157,9 @@ void main()
             SNK_KEEP(commonpath_2); SNK_CHECK_GC(21);
     str commonprefix_1 = ::snk::posixpath::commonprefix(
             py::iter_list(list<str>{"abc", "abd", "ab"}));
-            SNK_KEEP(commonprefix_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(commonprefix_1);
     py::print(commonpath_1, commonpath_2 == "", commonprefix_1);
-            SNK_DROP(commonpath_1, commonpath_2, commonprefix_1); SNK_CHECK_GC(21);
+            SNK_DROP(commonpath_1, commonpath_2); SNK_CHECK_GC(21);
     // L22: print(ntpath.commonpath(["C:\\a\\b", "c:/A/b/c"]), posixpath.relpath("/a/b/c", "/a/d"),
     //         posixpath.relpath("/a", "/a"), ntpath.relpath("C:\\a\\b", "c:\\A\\c"))
     str commonpath_3 = ::snk::ntpath::commonpath(py::iter_list(list<str>{"C:\\a\\b", "c:/A/b/c"}));
@@ -265,8 +265,8 @@ void main()
                 std::in_place_index<2>});  SNK_CHECK(37);
     } SNK_EXCEPT(ValueError, e) {
         // L39: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(39);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(39); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(39);
     } SNK_END_TRY
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("V", "val");  SNK_CHECK(40);
     {
@@ -347,7 +347,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::ntpath::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::ntpath::snk_h_init();  SNK_CHECK(3);
     ::snk::os::snk_h_init();  SNK_CHECK(4);
     ::snk::posixpath::snk_h_init();  SNK_CHECK(5);
 

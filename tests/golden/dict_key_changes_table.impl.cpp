@@ -41,9 +41,9 @@ bool Key::eq_(Key* other)
 {
     SNK_DEF_RECURSIVE("__eq__", 17, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
+    py::Unrooted unrooted_;
     if (dict_key_changes_table::BOX->armed) {
-        dict_key_changes_table::BOX->armed = false;
+        dict_key_changes_table::BOX->armed = false;  SNK_ROOTS(this, other);
         for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(20);
             const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -101,9 +101,7 @@ void main()
     SNK_DEF("main", 51, void);
 
     dict<Key*, Int> d = dict_key_changes_table::BOX->d;
-    std::int64_t i;
-            SNK_ROOTS(d, (Int) tmp_1, (Int) tmp_3, (Int) item_1, (dict<Key2*, Int>) e, (Int) tmp_4,
-                    (Int) tmp_6, (list<Int>) comp, (Key2*) k);
+    std::int64_t i;  SNK_ROOTS(d, (Int) tmp_3, (Int) item_1, (dict<Key2*, Int>) e);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(53);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -113,7 +111,7 @@ void main()
     }
     dict_key_changes_table::BOX->armed = true;
     // L56: print(d.get(Key(32, "k4"), -1), len(d))
-    Int tmp_1 = d.get(py::init(py::make<Key>(), 32, "k4"), -1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+    Int tmp_1 = d.get(py::init(py::make<Key>(), 32, "k4"), -1);  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::len(d);  SNK_CHECK(56);
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(56);
     dict_key_changes_table::BOX->armed = true;
@@ -133,7 +131,7 @@ void main()
     }
     dict_key_changes_table::CLEAR->armed = true;
     // L64: print(e.get(Key2(4), -1), len(e))
-    Int tmp_4 = e.get(py::init(py::make<Key2>(), 4), -1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(64);
+    Int tmp_4 = e.get(py::init(py::make<Key2>(), 4), -1);  SNK_CHECK(64); SNK_GC_WITH(tmp_4);
     Int tmp_5 = py::len(e);  SNK_CHECK(64);
     py::print(tmp_4, tmp_5);  SNK_CHECK_GC(64);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(65);
@@ -145,13 +143,13 @@ void main()
     dict_key_changes_table::CLEAR->armed = true;
     e.set(py::init(py::make<Key2>(), 3), 9);  SNK_CHECK(68);
     // L69: print(len(e), [k.n for k in e])
-    Int tmp_6 = py::len(e);  SNK_KEEP(tmp_6); SNK_CHECK(69);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (Key2* k : e) {  SNK_KEEP(k); SNK_GC_POLL(69);
+    Int tmp_6 = py::len(e);  SNK_CHECK(69);
+    list<Int> comp;
+    for (Key2* k : e) {  SNK_GC_WITH(tmp_6, comp, k); SNK_POLL(69);
         comp.append(k->n);
     }
             SNK_DROP(e);
-    py::print(tmp_6, comp);  SNK_DROP(comp); SNK_CHECK_GC(69);
+    py::print(tmp_6, comp);  SNK_CHECK_GC(69);
 }
 
 // L76: def signs(s: set[float]) -> list[float]:
@@ -166,19 +164,17 @@ SNK_SMALL list<double> signs(set<double> s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Box*) box_1, (Clear*) clear_1, (list<double>) signs_1, (list<double>) signs_2,
-            (list<double>) signs_3, (list<double>) signs_4, (list<double>) signs_5,
-            (list<double>) signs_6, (list<double>) signs_7);
+    SNK_ROOTS((list<double>) signs_1, (list<double>) signs_2, (list<double>) signs_3,
+            (list<double>) signs_4, (list<double>) signs_5, (list<double>) signs_6);
 
     // L9: BOX = Box()
 
-    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(9);
-    dict_key_changes_table::BOX = py::stored_global<Box*>(box_1);  SNK_DROP(box_1); SNK_CHECK(9);
+    Box* box_1 = py::init_rooted(py::make<Box>());  SNK_CHECK(9);
+    dict_key_changes_table::BOX = py::stored_global<Box*>(box_1);  SNK_CHECK(9);
 
     // L34: CLEAR = Clear()
-    Clear* clear_1 = py::init_rooted(py::make<Clear>());  SNK_KEEP(clear_1); SNK_CHECK_GC(34);
-    dict_key_changes_table::CLEAR = py::stored_global<Clear*>(clear_1);
-            SNK_DROP(clear_1); SNK_CHECK(34);
+    Clear* clear_1 = py::init_rooted(py::make<Clear>());  SNK_CHECK(34);
+    dict_key_changes_table::CLEAR = py::stored_global<Clear*>(clear_1);  SNK_CHECK(34);
 
     dict_key_changes_table::main();  SNK_CHECK(72);
 
@@ -206,9 +202,9 @@ void snk_h_top()
             dict_key_changes_table::c | dict_key_changes_table::a);
             SNK_KEEP(signs_6); SNK_CHECK_GC(83);
     list<double> signs_7 = dict_key_changes_table::signs(dict_key_changes_table::a -
-            set<double>{1.0});  SNK_KEEP(signs_7); SNK_CHECK_GC(83);
+            set<double>{1.0});  SNK_CHECK(83); SNK_GC_WITH(signs_7);
     py::print(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6, signs_7);
-            SNK_DROP(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6, signs_7); SNK_GC();
+            SNK_DROP(signs_1, signs_2, signs_3, signs_4, signs_5, signs_6); SNK_GC();
     dict_key_changes_table::a &= dict_key_changes_table::c;  SNK_GC();
     dict_key_changes_table::a = py::stored_global<set<double>>(dict_key_changes_table::a);
     // L85: print(signs(a))

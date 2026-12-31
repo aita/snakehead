@@ -23,13 +23,13 @@ constexpr const char* snk_file_ = "dyn_slice_texts.py";
 // L7: def each(x):
 void each(Any x)
 {
-    SNK_DEF("each", 7, void);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("each", 7, void);  SNK_ROOTS(x);
 
     SNK_TRY {
         // L9: print(x[1:2])
         Any tmp_1 = py::dyn::getslice(x, py::box(Int(1)), py::box(Int(2)), Any());
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+                SNK_CHECK(9); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(9);
     } SNK_EXCEPT(TypeError, e) {
         py::print("read:", py::text_of_exception(e));  SNK_CHECK_GC(11);
     } SNK_END_TRY
@@ -51,16 +51,15 @@ void each(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-            (py::shadow::ErasedWide) held, (Any) v_item_1);
 
     // L22: for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True,
     //         frozenset({1})]:
     //          each(v)
-
-    Any tmp_1 = py::box(Int(5));  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(1.5);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_1 = py::box(Int(5));  SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::box(1.5);  SNK_GC_WITH(tmp_1, tmp_2);
+            SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (py::shadow::ErasedWide) held, (Any) v_item_1);
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(str("abc"));  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});

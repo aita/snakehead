@@ -248,9 +248,9 @@ struct Holder : Object {
     {
         SNK_DEF("apply", 36, T);
 
-        fn<T()> same = same_closure_0<T>{x};  SNK_ROOTS(same, (T) result_1);
+        fn<T()> same = same_closure_0<T>{x};  SNK_ROOTS(same);
         // L39: return same()
-        T result_1 = same();  SNK_KEEP(result_1); SNK_DROP(same); SNK_CHECK_GC(39);
+        T result_1 = same();  SNK_DROP(same); SNK_CHECK(39); SNK_GC_WITH(result_1);
         return result_1;
     }
 
@@ -266,13 +266,11 @@ struct Holder : Object {
     template <class T> Int counted(list<T> xs)
     {
         SNK_DEF("counted", 44, Int);
-        SNK_ROOTS(this, (py::stack<py::fn_object<fn<void()>, bump_closure_2<T>>>) bump_frame,
-                (fn<void()>) bump);
+        SNK_ROOTS(this, (py::stack<py::fn_object<fn<void()>, bump_closure_2<T>>>) bump_frame);
 
         py::stack<py::fn_object<fn<void()>, bump_closure_2<T>>> bump_frame;  SNK_KEEP(bump_frame);
         fn<void()> bump = py::in_frame(bump_frame.make(bump_closure_2<T>{this, xs}));
-                SNK_KEEP(bump);
-        bump();  SNK_DROP(bump); SNK_CHECK_GC(47);
+        bump();  SNK_CHECK_GC(47);
         return this->n;
     }
 

@@ -10,7 +10,7 @@ f 35 39 15 drop
 47 28 o.zz = v
 f 43 48 27 store
 51 0 
-69 7 class P(NamedTuple):
+61 7 class P(NamedTuple):
 78 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
 g 92
 93 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):

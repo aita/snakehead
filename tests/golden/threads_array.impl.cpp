@@ -34,8 +34,8 @@ void add(Int n, Int k)
     //          if i % 10 == 9:
     //              shared.extend([k] * 3)
     //              shared.extend(array("I", [k]))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -101,8 +101,8 @@ void shuffle(Int n)
     //          part = shared[-4:]
     //          if len(part) > 4 or len(shared.tolist()) == 0 or len(repr(shared)) < 5:
     //              print("torn")
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -175,11 +175,10 @@ void main()
     list<Int> out_;
     list<::snk::threading::Thread*> comp;
             SNK_ROOTS(out_, comp, (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
-                    (fn<void()>) _call2_2, (::snk::threading::Thread*) thread_2,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2, (list<Int>) rest, (Int) snk_u,
-                    (list<Int>) comp_2, (fn<void()>) _call1_1, (fn<void()>) _call1_2,
-                    (::snk::threading::Thread*) u, (Int) snk_u_1, (Int) tmp_1);
+                    (fn<void()>) _call2_2, (::snk::threading::Thread*) t,
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+                    (list<Int>) rest, (Int) snk_u, (list<Int>) comp_2, (fn<void()>) _call1_1,
+                    (fn<void()>) _call1_2, (::snk::threading::Thread*) u, (Int) snk_u_1);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(44);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -195,12 +194,11 @@ void main()
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     // L45: ts.append(Thread(target=take, args=(1000, out)))
     fn<void()> _call2_2 = ::snk::threading::_call2<Int, list<Int>>(threads_array::take, 1000, out_);
-            SNK_KEEP(_call2_2); SNK_GC();
+            SNK_KEEP(_call2_2);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call2_2,
-            Optional<str>{py::nothing}, "take");
-            SNK_KEEP(thread_2); SNK_DROP(_call2_2); SNK_CHECK_GC(45);
-    ts.append(thread_2);  SNK_DROP(thread_2);
+            Optional<str>{py::nothing}, "take");  SNK_DROP(_call2_2); SNK_CHECK(45);
+    ts.append(thread_2);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(46);
@@ -230,13 +228,12 @@ void main()
     fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_array::shuffle, 300);
             SNK_KEEP(_call1_1);
     t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1, Optional<str>{py::nothing},
-            "shuffle");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(54);
+            "shuffle");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK(54);
     // L55: u = Thread(target=shuffle, args=(300,))
     fn<void()> _call1_2 = ::snk::threading::_call1<Int>(threads_array::shuffle, 300);
             SNK_KEEP(_call1_2);
     ::snk::threading::Thread* u = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
-            Optional<str>{py::nothing}, "shuffle");
-            SNK_KEEP(u); SNK_DROP(_call1_2); SNK_CHECK_GC(55);
+            Optional<str>{py::nothing}, "shuffle");  SNK_KEEP(u); SNK_DROP(_call1_2); SNK_CHECK(55);
     t->start();  SNK_CHECK(56);
     u->start();  SNK_CHECK(57);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(58);
@@ -244,27 +241,27 @@ void main()
     // L60: print(len(shared), min(shared))
     Int snk_u_1 = py::len(py::load_global(threads_array::shared));  SNK_KEEP(snk_u_1);
     Int tmp_1 = py::list_min(py::array_tolist(py::load_global(threads_array::shared)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+            SNK_CHECK(60); SNK_GC_WITH(tmp_1);
     py::print(snk_u_1, tmp_1);  SNK_CHECK_GC(60);
 }
 
 // threads_array.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::array<double>) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_array::shared,
             py::stored_global<py::array<Int>>(py::array_new<Int, 'I'>()));  SNK_GC();
     // L5: floats = array("d", [0.0] * 8)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>::filled(8, 0.0));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+            SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     py::store_global(threads_array::floats, py::stored_global<py::array<double>>(tmp_1));
-            SNK_DROP(tmp_1); SNK_CHECK(5);
+            SNK_CHECK(5);
     py::store_global(threads_array::ready,
             py::stored_global<::snk::threading::Event*>(
-            py::init_rooted(py::make<::snk::threading::Event>())));  SNK_GC();
+            py::init_rooted(py::make<::snk::threading::Event>())));
 }
 
 // The module's initialisation (threads_array.py's top): it runs once, at the first import of the

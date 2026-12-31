@@ -60,16 +60,15 @@ SNK_SMALL void Account::init_(str owner)
     py::store(this, this->balance, 0);
     py::store(this, this->note, py::stored<Optional<str>>(this, Optional<str>{py::nothing}));
     py::store(this, this->last, nullptr);
-    py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));  SNK_ROOTS(this);
+    py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
     py::store(this, this->history, py::stored<list<std::pair<Int, str>>>(this,
-            list<std::pair<Int, str>>()));  SNK_GC();
+            list<std::pair<Int, str>>()));  SNK_GC_WITH(this);
 }
 
 // L23: def pay(self, n: int, who: str) -> None:
 void Account::pay(Int n, str who)
 {
-    SNK_DEF("pay", 23, void);
-    SNK_ROOTS(this, n, who, (py::shadow::ErasedWide) held, (Optional<str>) note);
+    SNK_DEF("pay", 23, void);  SNK_ROOTS(this, n, who, (py::shadow::ErasedWide) held);
 
     {
         auto held = py::load(this->lock);  SNK_KEEP(held);
@@ -85,12 +84,11 @@ void Account::pay(Int n, str who)
         } SNK_END_WITH  SNK_GC();
     }
             SNK_DROP(n, who); SNK_PASS();
-    Optional<str> note = py::load(this->note);  SNK_KEEP(note);
+    Optional<str> note = py::load(this->note);
     if (note != none) {
         if (!(py::len(*note) > 0)) {
             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(31);
         }
-                SNK_GC();
     }
 }
 
@@ -125,30 +123,32 @@ void Worker::run()
 // L48: def __init__(self, size: int) -> None:
 SNK_SMALL void Queue::init_(Int size)
 {
-    SNK_DEF("__init__", 48, void);  SNK_ROOTS(this, size);
+    SNK_DEF("__init__", 48, void);
 
-    py::store(this, this->items, py::stored<list<str>>(this, list<str>()));  SNK_GC();
-    py::store(this, this->size, py::stored<Int>(this, size));  SNK_DROP(size);
+    py::store(this, this->items, py::stored<list<str>>(this, list<str>()));
+            SNK_GC_WITH(this, size);
+    py::store(this, this->size, py::stored<Int>(this, size));  SNK_ROOTS(this);
     py::store(this, this->cond, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
-            std::in_place_index<2>}));  SNK_GC();
+            std::in_place_index<2>}));
     py::store(this->closed, false);
 }
 
 // L54: def put(self, s: str) -> None:
 void Queue::put(str s)
 {
-    SNK_DEF("put", 54, void);  SNK_ROOTS(this, s, (py::shadow::ErasedWide) held);
+    SNK_DEF("put", 54, void);
 
     {
-        auto held = py::load(this->cond);  SNK_KEEP(held);
+        auto held = py::load(this->cond);
+                SNK_ROOTS(this, s, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 55, bool) {
             while (py::len(py::load(this->items)) >= py::load(this->size)) {  SNK_GC_POLL(56);
                 py::load(this->cond)->wait(Optional<double>{py::nothing});  SNK_CHECK(57);
             }
             py::load(this->items).append(s);
             py::load(this->cond)->notify_all();  SNK_CHECK_GC(59);
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH  SNK_DROP(s); SNK_GC();
     }
             SNK_PASS();
 }
@@ -158,9 +158,10 @@ Optional<str> Queue::get()
 {
     SNK_DEF("get", 61, Optional<str>);
 
-    Optional<str> result = {};  SNK_ROOTS(this, result, (py::shadow::ErasedWide) held, (str) s);
+    Optional<str> result = {};
     {
-        auto held = py::load(this->cond);  SNK_KEEP(held);
+        auto held = py::load(this->cond);
+                SNK_ROOTS(this, result, (py::shadow::ErasedWide) held, (str) s); SNK_KEEP(held);
         SNK_WITH(held, 62, bool) {
             while (py::len(py::load(this->items)) == 0) {  SNK_GC_POLL(63);
                 if (py::load(this->closed)) {
@@ -181,10 +182,11 @@ Optional<str> Queue::get()
 // L71: def close(self) -> None:
 void Queue::close()
 {
-    SNK_DEF("close", 71, void);  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
+    SNK_DEF("close", 71, void);
 
     {
-        auto held = py::load(this->cond);  SNK_KEEP(held);
+        auto held = py::load(this->cond);
+                SNK_ROOTS(this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 72, bool) {
             py::store(this->closed, true);
             py::load(this->cond)->notify_all();  SNK_CHECK_GC(74);
@@ -275,16 +277,15 @@ void main()
             (py::stack<::snk::threading::Event>) event_obj, (py::stack<Point>) point_obj,
             (Account*) a, (list<Worker*>) comp, (list<Worker*>) ws, (Worker*) w, (Worker*) w_item_1,
             (Worker*) w_item_2, (Int) snk_u, (Int) snk_u_1, (Int) sum_of_comp,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (list<Int>) comp_2,
-            (Worker*) w_2, (fn<void()>) _call0_1, (::snk::threading::Thread*) spinner, (Queue*) q,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (fn<void()>) _call0_1,
+            (::snk::threading::Thread*) spinner, (Queue*) q,
             (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call2_1,
             (list<::snk::threading::Thread*>) ps, (list<::snk::threading::Thread*>) comp_4,
             (fn<void()>) _call2_2, (list<::snk::threading::Thread*>) cs,
             (::snk::threading::Thread*) t, (py::shadow::ErasedWide) held_3,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
             (::snk::threading::Thread*) t_item_3, (str) snk_u_2, (str) snk_u_3,
-            (fn<void()>) _call0_2, (::snk::threading::Thread*) thread_3,
-            (::snk::threading::Lock*) lock, (Worker*) item_3, (fn<void()>) _call1_1, (Point*) last,
+            (fn<void()>) _call0_2, (Worker*) item_3, (fn<void()>) _call1_1, (Point*) last,
             (str) tmp_1);
 
     py::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
@@ -325,22 +326,23 @@ void main()
             sum_of_comp += n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2;
     const bool ws_own_1 = ws.unshared();
     const bool comp_own_1 = comp_2.unshared();
-    for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(120);
+    for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_GC_WITH(comp_2, w_2);
+        SNK_REQUIRE(SNK_POLLED_WITH(comp_2, w_2), 120);
         comp_2.append(py::len(py::load(w_2->seen)), py::Asked{comp_own_1});
     }
-    py::print(snk_u, snk_u_1, sum_of_comp, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(120);
+    py::print(snk_u, snk_u_1, sum_of_comp, comp_2);  SNK_CHECK_GC(120);
     // L121: spinner = Thread(target=spin)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_objects::spin, false);
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* spinner =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
             Optional<str>{py::nothing}, "spin");
-            SNK_KEEP(spinner); SNK_DROP(_call0_1); SNK_CHECK_GC(121);
+            SNK_KEEP(spinner); SNK_DROP(_call0_1); SNK_CHECK(121);
     spinner->start();  SNK_CHECK(122);
-    Queue* q = py::init_rooted(py::make<Queue>(), 5);  SNK_KEEP(q); SNK_CHECK_GC(123);
+    Queue* q = py::init_rooted(py::make<Queue>(), 5);  SNK_KEEP(q); SNK_CHECK(123);
     list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(124);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
@@ -406,10 +408,10 @@ void main()
             SNK_KEEP(_call0_2);
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(thread_obj.make(), _call0_2, Optional<str>{py::nothing}, "main");
-            SNK_KEEP(thread_3); SNK_DROP(_call0_2); SNK_CHECK_GC(138);
-    str snk_u_4 = py::load(thread_3->name);  SNK_DROP(thread_3);
+            SNK_DROP(_call0_2); SNK_CHECK_GC(138);
+    str snk_u_4 = py::load(thread_3->name);
     py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(138);
-    ::snk::threading::Lock* lock = py::init(lock_obj.make());  SNK_KEEP(lock); SNK_GC();
+    ::snk::threading::Lock* lock = py::init(lock_obj.make());  SNK_GC();
     // L140: print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
     bool acquire_1 = lock->acquire(true, -1.0);  SNK_CHECK(140);
     bool acquire_2 = lock->acquire(false, -1.0);  SNK_CHECK(140);
@@ -420,7 +422,7 @@ void main()
         lock->release();  SNK_CHECK(143);
     } SNK_EXCEPT(RuntimeError, e) {
         py::print("RuntimeError:", py::text_of_exception(e));  SNK_CHECK_GC(145);
-    } SNK_END_GUARD  SNK_DROP(lock); SNK_PASS();
+    } SNK_END_TRY
     SNK_TRY {
         // L147: ws[0].start()
         Worker* item_3 = nullptr;
@@ -439,7 +441,7 @@ void main()
     fn<void()> _call1_1 = ::snk::threading::_call1<Int>(threads_objects::fail, 3);
             SNK_KEEP(_call1_1);
     t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1, Optional<str>{py::nothing},
-            "fail");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(151);
+            "fail");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK(151);
     t->start();  SNK_CHECK(152);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(153);
     Point* last = py::load(a->last);  SNK_KEEP(last);
@@ -458,16 +460,16 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_objects::results, py::stored_global<dict<str, Int>>(dict<str, Int>()));
             SNK_GC();
     py::store_global(threads_objects::results_lock,
             py::stored_global<::snk::threading::RLock*>(
-            py::init_rooted(py::make<::snk::threading::RLock>())));  SNK_GC();
+            py::init_rooted(py::make<::snk::threading::RLock>())));
     py::store_global(threads_objects::go,
             py::stored_global<::snk::threading::Event*>(
-            py::init_rooted(py::make<::snk::threading::Event>())));  SNK_GC();
+            py::init_rooted(py::make<::snk::threading::Event>())));
     py::store_global(threads_objects::spinning, true);
     py::store_global(threads_objects::turns, 0);
 }

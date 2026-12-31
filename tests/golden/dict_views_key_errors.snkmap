@@ -14,25 +14,25 @@ f 35 39 8 __hash__
 f 43 51 11 __eq__
 54 17 def f(m: dict[K1, int]) -> int:
 58 18 t = 0
-62 19 for k, v in m.items():
-69 20 t += k.n + v
-72 19 for k, v in m.items():
-73 21 for k in m:
-75 22 t += k.n
-78 23 for w in m.values():
-81 24 t += w
-84 25 return t
-f 55 85 17 f
-88 28 print(f({K1(1): 2, K1(3): 4}))
-101 30 d = {K1(1): 2}
-103 31 try:
-105 32 print(K1(9) in d, d[K1(1)])
-111 33 d[K1(17)] = 1
-112 34 for i in range(20):
-118 35 d[K1(i)] = i
-124 36 print(f(d))
-l 104 126
-128 38 print(e, len(d))
-l 127 131
-f 89 132 1 <module>
-136 28 print(f({K1(1): 2, K1(3): 4}))
+60 19 for k, v in m.items():
+67 20 t += k.n + v
+70 19 for k, v in m.items():
+71 21 for k in m:
+73 22 t += k.n
+76 23 for w in m.values():
+79 24 t += w
+82 25 return t
+f 55 83 17 f
+86 28 print(f({K1(1): 2, K1(3): 4}))
+99 30 d = {K1(1): 2}
+101 31 try:
+103 32 print(K1(9) in d, d[K1(1)])
+109 33 d[K1(17)] = 1
+110 34 for i in range(20):
+116 35 d[K1(i)] = i
+122 36 print(f(d))
+l 102 124
+126 38 print(e, len(d))
+l 125 129
+f 87 130 1 <module>
+134 28 print(f({K1(1): 2, K1(3): 4}))

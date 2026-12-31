@@ -36,12 +36,10 @@ void Grid::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-                SNK_KEEP(y_range_1); SNK_GC();
-        Int y_big_1;  SNK_KEEP(y_big_1);
+                SNK_GC_WITH(this, w, h, comp, y_from_1, y_to_1, y_range_1);
+        Int y_big_1;  SNK_ROOTS(this, w, comp, y_range_1, y_big_1, (py::array<double>) tmp_1);
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(11);
             // L11: [array("d", [0]) * w for y in range(h)]
@@ -50,8 +48,8 @@ void Grid::init_(Int w, Int h)
             py::array<double> value_1 = tmp_1 * w;  SNK_DROP(tmp_1); SNK_CHECK(11);
             comp.append(value_1);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(w); SNK_GC();
+    } else {  SNK_ROOTS(this, w, comp, (py::array<double>) tmp_2);
         for (std::int64_t y = y_a_1; y < y_b_1; ) {  SNK_GC_POLL(11);
             const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {  SNK_GC();
@@ -111,35 +109,32 @@ void Grid::copy_from(Grid* other)
         auto& [a, b] = held;
         py::array_set_slice(a, nullptr, nullptr, b);  SNK_CHECK(23);
     }
-            SNK_KEEP(item22_12); SNK_CHECK(22);
+            SNK_CHECK(22);
 }
 
 // L26: def run(n, scale):
 double run(Int n, double scale)
 {
     SNK_DEF("run", 26, double);
-    SNK_ROOTS(n, (py::stack<Grid>) grid_obj, (py::stack<Grid>) grid_obj_1, (Grid*) g, (Grid*) h,
-            (Int) x_from_1, (Int) x_to_1, (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
+    SNK_ROOTS(n, (py::stack<Grid>) grid_obj, (py::stack<Grid>) grid_obj_1);
 
     py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
     py::stack<Grid> grid_obj_1;  SNK_KEEP(grid_obj_1);
-    Grid* g = py::init_rooted(grid_obj.make(), n, 2);  SNK_KEEP(g); SNK_CHECK_GC(27);
-    Grid* h = py::init_rooted(grid_obj_1.make(), n, 2);  SNK_KEEP(h); SNK_CHECK_GC(28);
+    Grid* g = py::init_rooted(grid_obj.make(), n, 2);  SNK_CHECK_GC(27);
+    Grid* h = py::init_rooted(grid_obj_1.make(), n, 2);  SNK_CHECK_GC(28);
     // L29: for x in range(n):
     //          g[x, 1] = x * scale
-    Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
-    Int x_to_1 = n;  SNK_KEEP(x_to_1);
+    Int x_from_1 = Int(0);
+    Int x_to_1 = n;
     std::int64_t x_a_1 = 0;
     std::int64_t x_b_1 = 0;
     bool x_cut_1 = false;
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-            SNK_KEEP(x_from_1, x_to_1);
     if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
-                SNK_KEEP(x_range_1); SNK_GC();
-        Int x_big_1;  SNK_KEEP(x_big_1);
-        for (; x_range_1.next(x_big_1); ) {
-                    SNK_KEEP(x_big_1); SNK_KEEP_MOVED(x_range_1); SNK_GC_POLL(29);
+                SNK_GC_WITH(x_range_1);
+        Int x_big_1;
+        for (; x_range_1.next(x_big_1); ) {  SNK_GC_WITH(x_range_1, x_big_1); SNK_POLL(29);
             // L30: g[x, 1] = x * scale
             double value_1{};
             SNK_REQUIRE(py::to_float(x_big_1, value_1), 30);
@@ -170,30 +165,28 @@ Int pairs(list<Int> xs, list<str> ys)
 
     Int n = 0;
     std::pair<Int, str> item37_8;
-            SNK_ROOTS(xs, ys, n, item37_8, (Iterator<std::pair<Int, str>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
+            SNK_ROOTS(xs, ys, n, item37_8, (Iterator<std::pair<Int, str>>*) generator_1);
     // L37: for x, y in zip(xs, ys):
     //          n += x * len(y)
     //          xs[-1] = 10
     Iterator<std::pair<Int, str>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
             SNK_KEEP(generator_1); SNK_DROP(ys); SNK_GC();
     while (generator_1->next(item37_8)) {  SNK_KEEP(item37_8); SNK_GC_POLL(37);
-        auto held = item37_8;  SNK_KEEP(held);
+        auto held = item37_8;
         auto& [x, y] = held;
         n = py::own::add<3>(n, x * py::len(y));  SNK_KEEP(n);
         SNK_REQUIRE(xs.put(-1, 10), 39);
     }
-            SNK_KEEP(item37_8); SNK_CHECK(37);
+            SNK_CHECK(37);
     return n;
 }
 
 // dynamic_typed_values.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (std::tuple<Any, Any, Any>) snk_u);
+    SNK_DEF("<module>", 1, void);
 
     // L43: TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_values::run>,
             fn<double(Int, double)>>(dynamic_typed_values::run,
@@ -203,14 +196,13 @@ void snk_h_top()
             [](const fn<double(Int, double)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     std::tuple<Any, Any, Any> snk_u =
-            std::tuple<Any, Any, Any>{tmp_1, py::box(Int(3)), py::box(0.5)};
-            SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
+            std::tuple<Any, Any, Any>{tmp_1, py::box(Int(3)), py::box(0.5)};  SNK_GC_WITH(snk_u);
     dynamic_typed_values::TABLE = py::stored_global<dict<str, std::tuple<Any, Any, Any>>>(
             dict<str, std::tuple<Any, Any, Any>>{{"run", snk_u},
             {"grid", std::tuple<Any, Any, Any>{py::box(&Grid::descriptor), py::box(Int(2)),
-            py::box(Int(2))}}});  SNK_DROP(snk_u); SNK_GC();
+            py::box(Int(2))}}});  SNK_GC();
     // L44: print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
     double run_1 = dynamic_typed_values::run(3, 0.5);  SNK_CHECK(44);
     double run_2 = dynamic_typed_values::run(4, 1.5);  SNK_CHECK(44);

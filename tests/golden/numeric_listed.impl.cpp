@@ -51,7 +51,7 @@ void snk_h_top()
     double both_2 = numeric_listed::both<double>(1.5);  SNK_CHECK(26);
     std::int32_t poly_1 = numeric_listed::poly<std::int32_t>(static_cast<std::int32_t>(4));
             SNK_CHECK(26);  SNK_ROOTS(both_1, (Int) made_1);
-    Int made_1 = numeric_listed::made<Int>(4);  SNK_KEEP(made_1); SNK_CHECK_GC(26);
+    Int made_1 = numeric_listed::made<Int>(4);  SNK_KEEP(made_1); SNK_CHECK(26);
     double made_2 = numeric_listed::made<double>(2.5);  SNK_CHECK(26);
     py::print(both_1, both_2, static_cast<std::int64_t>(poly_1), made_1, made_2);  SNK_CHECK_GC(26);
 }

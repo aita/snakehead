@@ -83,7 +83,7 @@ void snk_h_top()
     py::stack<Opts> opts_obj;  SNK_KEEP(opts_obj);
 
     // L42: c = Cell()
-    Cell* cell_1 = py::init_rooted(py::make<Cell>());  SNK_KEEP(cell_1); SNK_CHECK_GC(42);
+    Cell* cell_1 = py::init_rooted(py::make<Cell>());  SNK_KEEP(cell_1); SNK_CHECK(42);
     callable_module_function::c = py::stored_global<Cell*>(cell_1);  SNK_CHECK(42);
     py::print(callable_module_function::c->f());  SNK_GC();
     callable_module_function::c->f =

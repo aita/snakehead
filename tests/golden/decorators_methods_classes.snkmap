@@ -89,9 +89,9 @@ f 184 195 36 inner
 204 41 return inner
 f 199 205 35 swap
 208 102 def main() -> None:
-222 103 b = Box(3)
-223 104 b.put(4)
-225 105 print(b.get(), b.val, Box("s").get())
+221 103 b = Box(3)
+222 104 b.put(4)
+224 105 print(b.get(), b.val, Box("s").get())
 229 106 p, q = P2(1), P2(5)
 233 107 print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
 239 108 h: HasDist = p

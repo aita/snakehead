@@ -31,10 +31,10 @@ using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str, 
 // L14: def __init__(self, /, *args, **kwds):
 SNK_SMALL void DictObject::init_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, _dyn_kwds, (Any) args, (Any) kwds);
+    SNK_LIB_FRAME(void);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
+    Any args = py::box(_dyn_args);
+    Any kwds = py::box(_dyn_kwds);  SNK_ROOTS_IN(py::ctx(), this, args, kwds);
     // L16: self._snk_d: dict = self._snk_own()
     Any _snk_own_1 = _snk_own();  SNK_CHECK(16);
     py::set_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
@@ -54,15 +54,15 @@ SNK_SMALL Any DictObject::_snk_own()
     SNK_LIB_FRAME(Any);
 
     // L21: return self._snk_d if hasattr(self, "_snk_d") else {}
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    Any value_1;
     if (py::field_is_set(this, &::snk::_dyn_collections::DictBase::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &::snk::_dyn_collections::DictBase::fields_set_, 0,
                 "_snk_d"), 21);
         value_1 = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
-                &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");  SNK_KEEP(value_1);
-    } else {
+                &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
+    } else {  SNK_ROOTS_IN(py::ctx(), this, value_1);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(21);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -141,7 +141,7 @@ Any DictObject::fromkeys(Any iterable, Any value)
 
     Any made = py::dyn::unbound();
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, iterable, value, made, key, (Any) _dyn_key_44_8,
+            SNK_ROOTS_IN(py::ctx(), this, iterable, value, (Any) made, key, (Any) _dyn_key_44_8,
                     (py::dyn::Loop) loop_1);
     // L43: made = cls()
     DictObject* new_1_DictObject = snk_h_new_1_DictObject_0();  SNK_CHECK(43);
@@ -155,7 +155,7 @@ Any DictObject::fromkeys(Any iterable, Any value)
         key = _dyn_key_44_8;  SNK_KEEP(key);
         py::dyn::setitem(made, key, value);  SNK_CHECK(45);
     }
-            SNK_KEEP(_dyn_key_44_8); SNK_CHECK(44);
+            SNK_CHECK(44);
     return made;
 }
 
@@ -235,11 +235,11 @@ SNK_SMALL Any DictObject::snk_u_ZuZuior_Zu(Any other)
             "_snk_d"), 63);
     Any d = py::get_field(this, &::snk::_dyn_collections::DictBase::_snk_d,
             &::snk::_dyn_collections::DictBase::fields_set_, 0, "_snk_d");
-            SNK_ROOTS_IN(py::ctx(), this, other, d, (Any) what, (Any) args);
-    Any what = py::box(str("update"));  SNK_KEEP(what);
-    Any args = py::box(std::tuple<Any>{other});  SNK_KEEP(args);
+    Any what = py::box(str("update"));
+    Any args = py::box(std::tuple<Any>{other});
+            SNK_ROOTS_IN(py::ctx(), this, other, d, what, args);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_DROP(other); SNK_CHECK(63);
-    _snk_merge(d, what, args, tmp_1);  SNK_DROP(args, d, what); SNK_CHECK(63);
+    _snk_merge(d, what, args, tmp_1);  SNK_CHECK(63);
     // L64: return self
     Any tmp_2 = py::box(this);  SNK_CHECK(64);
     return tmp_2;
@@ -259,7 +259,7 @@ bool DictObject::ne_(Any other)
         ::snk::_dyn_collections::DictBase* tmp_1 =
                 py::unbox_object<::snk::_dyn_collections::DictBase>(other, nullptr);  SNK_CHECK(68);
         Any _snk_held_1 = tmp_1->_snk_held();  SNK_CHECK(68);
-        bool tmp_2 = py::dyn::ne(snk_u, _snk_held_1);  SNK_DROP(snk_u); SNK_CHECK(68);
+        bool tmp_2 = py::dyn::ne(snk_u, _snk_held_1);  SNK_CHECK(68);
         return tmp_2;
     }
     // L69: if isinstance(other, dict):
@@ -351,13 +351,12 @@ list<Any> ListObject::_snk_own()
     SNK_LIB_FRAME(list<Any>);
 
     // L103: return self._snk_l if hasattr(self, "_snk_l") else []
-    list<Any> value_1 = py::unset<list<Any>>();  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    list<Any> value_1 = py::unset<list<Any>>();
     if (py::field_is_set(this, &ListObject::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 103);
         value_1 = py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0, "_snk_l");
-                SNK_KEEP(value_1);
     } else {
-        value_1 = list<Any>();  SNK_KEEP(value_1);
+        value_1 = list<Any>();
     }
     return value_1;
 }
@@ -463,15 +462,15 @@ Any ListObject::snk_u_ZuZugetitem_Zu(Any i)
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 127);
     list<Any> tmp_1 = py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
             "_snk_l");
-    Int value_1;  SNK_ROOTS_IN(py::ctx(), this, i, tmp_1, value_1);
+    Int value_1;
     if (py::any_is_int(i)) {
         Int tmp_2 = py::dyn::to_int(i);  SNK_CHECK(127);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_2;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, i, tmp_1, value_1);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "seq_index", {i, py::box(str("list"))});
                 SNK_CHECK(127);
         Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(127);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+        value_1 = tmp_4;
     }
     Any item_1{};
     SNK_REQUIRE(tmp_1.item(value_1, item_1), 127);
@@ -487,15 +486,15 @@ void ListObject::snk_u_ZuZusetitem_Zu(Any i, Any value)
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 130);
     list<Any> tmp_1 = py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
             "_snk_l");
-    Int value_1;  SNK_ROOTS_IN(py::ctx(), this, i, value, tmp_1, value_1);
+    Int value_1;
     if (py::any_is_int(i)) {
         Int tmp_2 = py::dyn::to_int(i);  SNK_CHECK(130);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
-    } else {
+        value_1 = tmp_2;
+    } else {  SNK_ROOTS_IN(py::ctx(), this, i, value, tmp_1, value_1);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "seq_index", {i, py::box(str("list"))});
                 SNK_CHECK(130);
         Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(130);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+        value_1 = tmp_4;
     }
     SNK_REQUIRE(tmp_1.put(value_1, value), 130);  SNK_CHECK(0);
 }
@@ -529,7 +528,7 @@ bool ListObject::eq_(Any other)
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, (Any) items);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(136);
     // L137: return NotImplemented if items is None else self._snk_l == items
     bool value_1;
@@ -553,7 +552,7 @@ bool ListObject::ne_(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, (Any) items);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(140);
     // L141: return NotImplemented if items is None else self._snk_l != items
     bool value_1;
@@ -578,7 +577,7 @@ bool ListObject::snk_u_ZuZult_Zu(Any other)
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, (Any) items);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(144);
     // L145: return NotImplemented if items is None else self._snk_l < items
     bool value_1;
@@ -602,7 +601,7 @@ bool ListObject::snk_u_ZuZule_Zu(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, (Any) items);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(148);
     // L149: return NotImplemented if items is None else self._snk_l <= items
     bool value_1;
@@ -626,7 +625,7 @@ bool ListObject::snk_u_ZuZugt_Zu(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, (Any) items);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(152);
     // L153: return NotImplemented if items is None else self._snk_l > items
     bool value_1;
@@ -650,7 +649,7 @@ bool ListObject::snk_u_ZuZuge_Zu(Any other)
 {
     SNK_LIB_FRAME(bool);
 
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, (Any) items);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(156);
     // L157: return NotImplemented if items is None else self._snk_l >= items
     bool value_1;
@@ -675,7 +674,7 @@ Any ListObject::operator+(Any other)
     SNK_LIB_FRAME(Any);
 
     py::Unrooted unrooted_;
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items, (str) tmp_1);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, (Any) items, (str) tmp_1);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(160);
     if (items.is_none()) {
         // L162: raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to
@@ -701,19 +700,20 @@ Any ListObject::snk_u_ZuZuradd_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
 
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, other, items, (Any) value_1);
+    Any items = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, other, (Any) items, (Any) value_1);
     items = _dyn_bases::_items(other);  SNK_KEEP(items); SNK_CHECK(166);
     // L167: return NotImplemented if items is None else items + self._snk_l
     Any value_1;  SNK_KEEP(value_1);
     if (items.is_none()) {
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(167);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
         SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 167);
         Any tmp_2 = py::dyn::add(items,
                 py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
                 "_snk_l")));  SNK_CHECK(167);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -728,7 +728,7 @@ Any ListObject::snk_u_ZuZuiadd_Zu(Any other)
             SNK_ROOTS_IN(py::ctx(), this, other);
     _dyn_bases::_extend(
             py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l")), other);  SNK_DROP(other); SNK_CHECK(170);
+            "_snk_l")), other);  SNK_CHECK(170);
     // L171: return self
     Any tmp_1 = py::box(this);  SNK_CHECK(171);
     return tmp_1;
@@ -780,7 +780,7 @@ Any ListObject::snk_u_ZuZuimul_Zu(Any n)
     list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(180);
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 180);
     py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l").set_slice(nullptr, nullptr, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(180);
+            "_snk_l").set_slice(nullptr, nullptr, tmp_2);  SNK_CHECK(180);
     // L181: return self
     Any tmp_3 = py::box(this);  SNK_CHECK(181);
     return tmp_3;
@@ -821,14 +821,12 @@ void ListObject::insert(Any index, Any value)
     static constinit const py::dyn::Site site_insert_1{"insert"};
     // L193: items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 193);
-            SNK_ROOTS_IN(py::ctx(), this, index, value, (Any) items);
     Any items =
             py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l"));  SNK_KEEP(items);
+            "_snk_l"));  SNK_ROOTS_IN(py::ctx(), this, index, value, items);
     static_cast<void>(py::dyn::is_a_plainly<ListObject>(items)
             ? (py::dyn::as_a<ListObject>(items)->insert(index, value) , Any())
-            : py::dyn::callmethod(site_insert_1, items, {index, value}));
-            SNK_KEEP(index, value); SNK_CHECK(194);
+            : py::dyn::callmethod(site_insert_1, items, {index, value}));  SNK_CHECK(194);
 }
 
 // L196: def pop(self, index=-1, /):
@@ -842,14 +840,13 @@ Any ListObject::pop(Any index)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     // L201: items: Any = self._snk_l
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 201);
-            SNK_ROOTS_IN(py::ctx(), this, index, (Any) items);
     Any items =
             py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l"));  SNK_KEEP(items);
+            "_snk_l"));  SNK_ROOTS_IN(py::ctx(), this, index, items);
     // L202: return items.pop(index)
     Any tmp_1 = py::dyn::is_a_plainly<ListObject>(items)
             ? py::dyn::as_a<ListObject>(items)->pop(index)
-            : py::dyn::callmethod(site_pop_1, items, {index});  SNK_KEEP(index); SNK_CHECK(202);
+            : py::dyn::callmethod(site_pop_1, items, {index});  SNK_CHECK(202);
     return tmp_1;
 }
 
@@ -888,15 +885,15 @@ Any ListObject::index(Any value, tuple_of<Any> _dyn_where)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_index_1{"index"};
-            SNK_ROOTS_IN(py::ctx(), this, value, _dyn_where, (Any) where, (Any) items, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3);
 
-    Any where = py::box(_dyn_where);  SNK_KEEP(where);
+    Any where = py::box(_dyn_where);
     // L220: items: Any = self._snk_l
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 220);
     Any items =
             py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l"));  SNK_KEEP(items);
+            "_snk_l"));
+            SNK_ROOTS_IN(py::ctx(), this, value, _dyn_where, where, items, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     // L221: return items.index(value, *where)
     Any tmp_1 = py::dyn::method_there(site_index_1, items);  SNK_KEEP(tmp_1); SNK_CHECK(221);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {value, where});
@@ -930,10 +927,9 @@ void ListObject::sort(Any key, Any reverse)
 
     // L229: items: Any = self._snk_l
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 229);
-            SNK_ROOTS_IN(py::ctx(), this, key, reverse, (Any) items);
     Any items =
             py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
-            "_snk_l"));  SNK_KEEP(items);
+            "_snk_l"));  SNK_ROOTS_IN(py::ctx(), this, key, reverse, items);
     py::dyn::run(py::dyn::Op(36), "sort/key,reverse", {items, key, reverse});  SNK_CHECK(230);
 }
 
@@ -957,7 +953,6 @@ Any ListObject::copy()
 
     // L238: return self._snk_l[:]
     SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 238);
-            SNK_ROOTS_IN(py::ctx(), this);
     return py::box(py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0,
             "_snk_l").slice(0, py::int_constant<std::int64_t{9223372036854775807}>()));
 }
@@ -970,12 +965,11 @@ namespace snk::_dyn_bases {
 // The list that x is or holds, or None
 SNK_SMALL Any _items(Any x)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x, (ListObject*) tmp_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
 
     if (py::any_is_object<ListObject>(x)) {
         // L77: return x._snk_l
-        ListObject* tmp_1 = py::unbox_object<ListObject>(x, nullptr);
-                SNK_KEEP(tmp_1); SNK_CHECK(77);
+        ListObject* tmp_1 = py::unbox_object<ListObject>(x, nullptr);  SNK_CHECK(77);
         SNK_REQUIRE(py::field_set_ok(tmp_1, &ListObject::fields_set_, 0, "_snk_l"), 77);
         return py::box(py::get_field(tmp_1, &ListObject::_snk_l, &ListObject::fields_set_, 0,
                 "_snk_l"));
@@ -1000,8 +994,7 @@ SNK_SMALL void _extend(Any items, Any iterable)
     Any _given_1 = _dyn_bases::_given(iterable);  SNK_KEEP(_given_1); SNK_CHECK(85);
     static_cast<void>(py::dyn::is_a_plainly<ListObject>(tmp_1)
             ? (py::dyn::as_a<ListObject>(tmp_1)->extend(_given_1) , Any())
-            : py::dyn::callmethod(site_extend_2, tmp_1, {_given_1}));
-            SNK_KEEP(_given_1); SNK_CHECK(85);
+            : py::dyn::callmethod(site_extend_2, tmp_1, {_given_1}));  SNK_CHECK(85);
 }
 
 // L88: def _given(x):
@@ -1009,7 +1002,7 @@ Any _given(Any x)
 {
     SNK_LIB_FRAME(Any);
 
-    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), x, items);
+    Any items = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), x, (Any) items);
     items = _dyn_bases::_items(x);  SNK_KEEP(items); SNK_CHECK(90);
     return items.is_none() ? x : items;
 }

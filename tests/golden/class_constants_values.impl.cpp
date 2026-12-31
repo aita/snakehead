@@ -124,7 +124,7 @@ void snk_h_top()
             class_constants_values::snk_h_class_ValuesZd_RATIO * 2.0;
     class_constants_values::snk_h_class_ValuesZd_legs = py::stored_global<Int>(Dog::legs);
     class_constants_values::snk_h_class_ValuesZd_data =
-            py::stored_global<bytes>(py::bytes_literal<"x">());  SNK_GC();
+            py::stored_global<bytes>(py::bytes_literal<"x">());
     class_constants_values::snk_h_class_ValuesZd_a = py::truediv(1, 4);
     class_constants_values::snk_h_class_ValuesZd_b = py::floordiv(SCALE, 2.0);
     class_constants_values::snk_h_class_ValuesZd_c = py::stored_global<Int>(Int(ON).value() + 1);

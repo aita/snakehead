@@ -195,7 +195,7 @@ void main()
             (Int) length_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) x,
             (Int) v, (mixed::evens*) evens_1, (list<Item*>) items, (Item*) print_arg3);
 
-    Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a); SNK_GC();
+    Item* a = mixed::make(3, 2.5, 7);  SNK_KEEP(a);
     Item* b = mixed::make(4, 2.5, 9);  SNK_KEEP(b);
     Item* c = mixed::make(5, 0.25, 7);  SNK_KEEP(c);
     py::print(py::text_of(a), py::text_of(b), py::text_of(c));  SNK_DROP(a, b, c); SNK_CHECK_GC(76);
@@ -263,7 +263,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::random::snk_h_init();  SNK_CHECK(4);
 }
 
 // The module's initialisation (mixed.py's top): it runs once, at the first import of the module

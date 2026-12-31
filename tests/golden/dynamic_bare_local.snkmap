@@ -21,10 +21,10 @@ f 84 90 28 <lambda>
 f 93 99 28 <lambda>
 102 20 def sometimes(c):
 106 21 n: int
-111 24 if c:
-112 25 n = 1
-113 26 s = "a"
-114 27 l = [n]
+109 24 if c:
+110 25 n = 1
+111 26 s = "a"
+112 27 l = [n]
 121 28 for read in [lambda: n, lambda: s, lambda: l]:
 g 125
 126 28 for read in [lambda: n, lambda: s, lambda: l]:

@@ -122,12 +122,12 @@ SNK_SMALL std::int64_t big(Int n)
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Pixel>) pixel_obj, (Unit*) u, (Pixel*) p,
-            (Cell) c, (list<std::int32_t>) xs, (Int) total_1, (list<float>) floats);
+    SNK_ROOTS((py::stack<Unit>) unit_obj, (py::stack<Pixel>) pixel_obj, (Pixel*) p, (Cell) c,
+            (list<std::int32_t>) xs, (Int) total_1, (list<float>) floats);
 
     py::stack<Unit> unit_obj;  SNK_KEEP(unit_obj);
     py::stack<Pixel> pixel_obj;  SNK_KEEP(pixel_obj);
-    Unit* u = py::init(unit_obj.make(), 10);  SNK_KEEP(u); SNK_CHECK_GC(65);
+    Unit* u = py::init(unit_obj.make(), 10);  SNK_CHECK_GC(65);
     u->hit(3);  SNK_CHECK(66);
     py::print(static_cast<std::int64_t>(u->hp), static_cast<double>(u->speed), u->mass,
             static_cast<std::int64_t>(py::fixed_add<std::int32_t>(
@@ -165,7 +165,7 @@ void main()
             static_cast<std::int64_t>(static_cast<std::int8_t>(-56)),
             static_cast<std::int64_t>(static_cast<std::int32_t>(-2147483648)),
             static_cast<std::int64_t>(static_cast<std::uint16_t>(65535)));  SNK_GC();
-    std::int32_t h = u->hp;  SNK_DROP(u);
+    std::int32_t h = u->hp;
     h = py::fixed_add<std::int32_t>(h, static_cast<std::int32_t>(1));
     py::print(static_cast<std::int64_t>(h), static_cast<double>(static_cast<float>(1e-50)),
             static_cast<double>(static_cast<float>(3.4e38)) * 10.0,

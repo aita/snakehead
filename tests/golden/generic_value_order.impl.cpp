@@ -105,8 +105,8 @@ void main()
     fn<V*(list<V*>)> c = generic_value_order::least<V*>;
     V* p = py::init(py::make<V>(), 2);
     V* q = py::init(py::make<V>(), 1);
-            SNK_ROOTS(a, b, c, p, q, (list<Int>) comp, (list<V*>) result_4, (V*) v, (V*) result_5,
-                    (fn<bool(Bad*, Bad*)>) d, (fn<bool(list<P*>, P*)>) h);
+            SNK_ROOTS(a, b, c, p, q, (list<Int>) comp, (V*) result_5, (fn<bool(Bad*, Bad*)>) d,
+                    (fn<bool(list<P*>, P*)>) h);
     // L68: print(a(p, q), a(q, p), a(p, p))
     bool result_1 = a(p, q);  SNK_CHECK_GC(68);
     bool result_2 = a(q, p);  SNK_DROP(q); SNK_CHECK_GC(68);
@@ -116,11 +116,10 @@ void main()
     list<Int> comp;  SNK_KEEP(comp);
     list<V*> result_4 =
             b(list<V*>{py::init(py::make<V>(), 3), py::init(py::make<V>(), 1),
-            py::init(py::make<V>(), 2)});  SNK_KEEP(result_4); SNK_DROP(b); SNK_CHECK_GC(69);
-    for (V* v : result_4) {  SNK_KEEP(v); SNK_GC_POLL(69);
+            py::init(py::make<V>(), 2)});  SNK_DROP(b); SNK_CHECK(69); SNK_GC_WITH(result_4);
+    for (V* v : result_4) {  SNK_GC_WITH(result_4, v); SNK_POLL(69);
         comp.append(v->n);
     }
-            SNK_DROP(result_4);
     V* result_5 =
             c(list<V*>{py::init(py::make<V>(), 3), py::init(py::make<V>(), 1),
             py::init(py::make<V>(), 2)});  SNK_KEEP(result_5); SNK_DROP(c); SNK_CHECK_GC(69);
@@ -147,7 +146,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generic_value_order::main();  SNK_CHECK_GC(79);
+    generic_value_order::main();  SNK_CHECK(79);
 }
 
 // The module's initialisation (generic_value_order.py's top): it runs once, at the first import of

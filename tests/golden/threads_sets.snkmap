@@ -46,49 +46,49 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sets.cppm threads_sets.py
 0 114 main()
 31 7 class Key:
@@ -115,121 +115,121 @@ f 42 48 12 __eq__
 67 29 self.marks: set[Key] = set()
 f 58 68 23 __init__
 71 32 def adds(s: Shared, who: int, rounds: int, lost: list[int]) -> None:
-110 33 for i in range(rounds):
-123 34 mine = who * 10000 + i % 50
-124 35 s.ints.add(mine)
-126 36 s.words.add(f"w{mine}")
-130 37 s.keys.add(Key(mine))
-134 38 s.pairs.add((mine, f"p{mine}"))
-143 39 ok = (
-144 40 mine in s.ints
-145 39 ok = (
-148 41 and f"w{mine}" in s.words
-150 39 ok = (
-151 42 and Key(mine) in s.keys
-156 39 ok = (
-159 43 and (mine, f"p{mine}") in s.pairs
-162 39 ok = (
-163 45 if i % 3 == 0:
-164 46 s.ints.remove(mine)
-166 47 s.words.discard(f"w{mine}")
-170 48 s.keys.remove(Key(mine))
-174 49 s.pairs.discard((mine, f"p{mine}"))
-178 50 ok = ok and mine not in s.ints and Key(mine) not in s.keys
-189 51 if not ok:
-190 52 lost.append(mine)
-193 53 s.updated |= {mine, mine + 5000}
-197 54 s.updated -= {mine + 5000}
-201 55 s.marks |= {Key(mine)}
-212 34 mine = who * 10000 + i % 50
-213 35 s.ints.add(mine)
-215 36 s.words.add(f"w{mine}")
-219 37 s.keys.add(Key(mine))
-223 38 s.pairs.add((mine, f"p{mine}"))
-232 39 ok = (
-233 40 mine in s.ints
-234 39 ok = (
-237 41 and f"w{mine}" in s.words
-239 39 ok = (
-240 42 and Key(mine) in s.keys
-246 39 ok = (
-249 43 and (mine, f"p{mine}") in s.pairs
-252 39 ok = (
-253 45 if i % 3 == 0:
-254 46 s.ints.remove(mine)
-256 47 s.words.discard(f"w{mine}")
-260 48 s.keys.remove(Key(mine))
-264 49 s.pairs.discard((mine, f"p{mine}"))
-269 50 ok = ok and mine not in s.ints and Key(mine) not in s.keys
-280 51 if not ok:
-281 52 lost.append(mine)
-284 53 s.updated |= {mine, mine + 5000}
-288 54 s.updated -= {mine + 5000}
-292 55 s.marks |= {Key(mine)}
-f 72 300 32 adds
-303 58 def reads(s: Shared, rounds: int, lost: list[int]) -> None:
-307 59 for _ in range(rounds):
-332 60 both = s.ints | s.updated
-333 61 some = s.ints & both
-334 62 if len(some - both) != 0:
-335 63 lost.append(-1)
-338 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
-340 65 lost.append(-2)
-343 66 k = s.keys | s.marks
-347 67 if len(k) > 200 or len(str(s.ints)) < 2:
-354 68 lost.append(-3)
-362 60 both = s.ints | s.updated
-363 61 some = s.ints & both
-364 62 if len(some - both) != 0:
-365 63 lost.append(-1)
-368 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
-370 65 lost.append(-2)
-373 66 k = s.keys | s.marks
-377 67 if len(k) > 200 or len(str(s.ints)) < 2:
-384 68 lost.append(-3)
-f 304 389 58 reads
-391 98 def changes() -> None:
-397 99 for i in range(0, 101, 3):
-398 100 box.ints.discard(i)
-401 101 box.ints |= {200 + i for i in range(20)}
-409 102 box.ints -= {5, 7, 11, 210}
-413 103 box.ints ^= {1, 2, 3, 500}
-417 104 box.ints &= {i for i in range(600) if i % 5 != 0}
-f 392 426 98 changes
-429 71 def main() -> None:
-440 72 s = Shared()
-441 73 lost: list[int] = []
-445 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
+109 33 for i in range(rounds):
+122 34 mine = who * 10000 + i % 50
+123 35 s.ints.add(mine)
+125 36 s.words.add(f"w{mine}")
+129 37 s.keys.add(Key(mine))
+133 38 s.pairs.add((mine, f"p{mine}"))
+142 39 ok = (
+143 40 mine in s.ints
+144 39 ok = (
+147 41 and f"w{mine}" in s.words
+149 39 ok = (
+150 42 and Key(mine) in s.keys
+155 39 ok = (
+158 43 and (mine, f"p{mine}") in s.pairs
+161 39 ok = (
+162 45 if i % 3 == 0:
+163 46 s.ints.remove(mine)
+165 47 s.words.discard(f"w{mine}")
+169 48 s.keys.remove(Key(mine))
+173 49 s.pairs.discard((mine, f"p{mine}"))
+177 50 ok = ok and mine not in s.ints and Key(mine) not in s.keys
+188 51 if not ok:
+189 52 lost.append(mine)
+192 53 s.updated |= {mine, mine + 5000}
+196 54 s.updated -= {mine + 5000}
+200 55 s.marks |= {Key(mine)}
+211 34 mine = who * 10000 + i % 50
+212 35 s.ints.add(mine)
+214 36 s.words.add(f"w{mine}")
+218 37 s.keys.add(Key(mine))
+222 38 s.pairs.add((mine, f"p{mine}"))
+231 39 ok = (
+232 40 mine in s.ints
+233 39 ok = (
+236 41 and f"w{mine}" in s.words
+238 39 ok = (
+239 42 and Key(mine) in s.keys
+244 39 ok = (
+247 43 and (mine, f"p{mine}") in s.pairs
+250 39 ok = (
+251 45 if i % 3 == 0:
+252 46 s.ints.remove(mine)
+254 47 s.words.discard(f"w{mine}")
+258 48 s.keys.remove(Key(mine))
+262 49 s.pairs.discard((mine, f"p{mine}"))
+267 50 ok = ok and mine not in s.ints and Key(mine) not in s.keys
+278 51 if not ok:
+279 52 lost.append(mine)
+282 53 s.updated |= {mine, mine + 5000}
+286 54 s.updated -= {mine + 5000}
+290 55 s.marks |= {Key(mine)}
+f 72 298 32 adds
+301 58 def reads(s: Shared, rounds: int, lost: list[int]) -> None:
+305 59 for _ in range(rounds):
+328 60 both = s.ints | s.updated
+329 61 some = s.ints & both
+330 62 if len(some - both) != 0:
+331 63 lost.append(-1)
+334 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
+336 65 lost.append(-2)
+339 66 k = s.keys | s.marks
+343 67 if len(k) > 200 or len(str(s.ints)) < 2:
+350 68 lost.append(-3)
+358 60 both = s.ints | s.updated
+359 61 some = s.ints & both
+360 62 if len(some - both) != 0:
+361 63 lost.append(-1)
+364 64 if len(sorted(s.words)) > 200 or len(s.ints ^ s.ints) != 0:
+366 65 lost.append(-2)
+369 66 k = s.keys | s.marks
+373 67 if len(k) > 200 or len(str(s.ints)) < 2:
+380 68 lost.append(-3)
+f 302 385 58 reads
+387 98 def changes() -> None:
+393 99 for i in range(0, 101, 3):
+394 100 box.ints.discard(i)
+397 101 box.ints |= {200 + i for i in range(20)}
+405 102 box.ints -= {5, 7, 11, 210}
+409 103 box.ints ^= {1, 2, 3, 500}
+413 104 box.ints &= {i for i in range(600) if i % 5 != 0}
+f 388 422 98 changes
+425 71 def main() -> None:
+434 72 s = Shared()
+435 73 lost: list[int] = []
+439 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
+451 75 Thread(target=reads, args=(s, 60, lost))
+456 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
 457 75 Thread(target=reads, args=(s, 60, lost))
-463 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
-464 75 Thread(target=reads, args=(s, 60, lost))
-466 77 for t in ts:
-468 78 t.start()
-470 79 for t in ts:
-472 80 t.join()
-475 82 left = [k * 10000 + i for k in range(3) for i in range(50) if (250 + i) % 3 != 0]
-494 83 print(
-495 85 sorted(s.ints) == left,
-496 83 print(
-497 86 len(s.keys) == len(left),
-498 83 print(
-499 87 len(s.pairs) == len(left),
-505 89 print(
-506 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
-517 89 print(
-519 91 len(s.marks),
-520 89 print(
-522 94 order = {i * 37 % 101 for i in range(40)}
-530 95 box = Shared()
-531 96 box.ints = order
-533 98 def changes() -> None:
-536 106 t = Thread(target=changes)
-539 107 t.start()
-540 108 t.join()
-541 109 print(box.ints)
-542 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
-f 430 544 71 main
-547 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
-f 548 552 1 <module>
-567 71 def main() -> None:
-572 114 main()
+459 77 for t in ts:
+461 78 t.start()
+463 79 for t in ts:
+465 80 t.join()
+468 82 left = [k * 10000 + i for k in range(3) for i in range(50) if (250 + i) % 3 != 0]
+488 83 print(
+489 85 sorted(s.ints) == left,
+490 83 print(
+491 86 len(s.keys) == len(left),
+492 83 print(
+493 87 len(s.pairs) == len(left),
+499 89 print(
+500 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
+512 89 print(
+514 91 len(s.marks),
+515 89 print(
+517 94 order = {i * 37 % 101 for i in range(40)}
+525 95 box = Shared()
+526 96 box.ints = order
+528 98 def changes() -> None:
+531 106 t = Thread(target=changes)
+534 107 t.start()
+535 108 t.join()
+536 109 print(box.ints)
+537 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
+f 426 539 71 main
+542 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
+f 543 547 1 <module>
+562 71 def main() -> None:
+567 114 main()

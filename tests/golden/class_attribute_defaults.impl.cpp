@@ -104,13 +104,12 @@ void Base::add(Int n)
 str Base::show()
 {
     SNK_DEF("show", 22, str);
-    SNK_ROOTS(this, (str) tmp_1, (Int) attribute_value_0, (Int) tmp_2, (str) attribute_value_1,
-            (Int) attribute_value_3, (Int) tmp_3, (Base*) attribute_value_4, (str) value_1);
+    SNK_ROOTS(this, (Int) attribute_value_0, (str) attribute_value_1, (Int) attribute_value_3);
 
     // L23: return f"{type(self).__name__} {self.count} {self.label} {self.scale} {self.sides}
     //         {self.owner is None}"
-    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
-    Int attribute_value_0;  SNK_KEEP(attribute_value_0);
+    str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_GC_WITH(tmp_1);
+    Int attribute_value_0;
     if (py::field_is_set(this, &Base::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 0, "count"), 23);
         attribute_value_0 = py::get_field(this, &Base::count, &Base::fields_set_, 0, "count");
@@ -118,8 +117,8 @@ str Base::show()
     } else {
         attribute_value_0 = snk_h_get0_count();  SNK_KEEP(attribute_value_0);
     }
-    Int tmp_2 = py::int_text(attribute_value_0);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
-    str attribute_value_1;  SNK_KEEP(attribute_value_1);
+    Int tmp_2 = py::int_text(attribute_value_0);  SNK_CHECK(23); SNK_GC_WITH(tmp_1, tmp_2);
+    str attribute_value_1;
     if (py::field_is_set(this, &Base::fields_set_, 1)) {
         SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 1, "label"), 23);
         attribute_value_1 = py::get_field(this, &Base::label, &Base::fields_set_, 1, "label");
@@ -134,7 +133,7 @@ str Base::show()
     } else {
         attribute_value_2 = class_attribute_defaults::snk_h_class_BaseZd_scale;
     }
-    Int attribute_value_3;  SNK_KEEP(attribute_value_3);
+    Int attribute_value_3;
     if (py::field_is_set(this, &Base::fields_set_, 4)) {
         SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 4, "sides"), 23);
         attribute_value_3 = py::get_field(this, &Base::sides, &Base::fields_set_, 4, "sides");
@@ -142,20 +141,17 @@ str Base::show()
     } else {
         attribute_value_3 = snk_h_get0_sides();  SNK_KEEP(attribute_value_3);
     }
-    Int tmp_3 = py::int_text(attribute_value_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+    Int tmp_3 = py::int_text(attribute_value_3);  SNK_CHECK(23); SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
     Base* attribute_value_4;
     if (py::field_is_set(this, &Base::fields_set_, 3)) {
         SNK_REQUIRE(py::field_set_ok(this, &Base::fields_set_, 3, "owner"), 23);
         attribute_value_4 = py::get_field(this, &Base::owner, &Base::fields_set_, 3, "owner");
-                SNK_KEEP(attribute_value_4);
     } else {
         attribute_value_4 = class_attribute_defaults::snk_h_class_BaseZd_owner;
-                SNK_KEEP(attribute_value_4);
     }
-    bool tmp_4 = attribute_value_4 == none;  SNK_DROP(attribute_value_4);
+    bool tmp_4 = attribute_value_4 == none;
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", attribute_value_1, " ", attribute_value_2, " ",
-            tmp_3, " ", tmp_4);
-            SNK_KEEP(value_1); SNK_DROP(attribute_value_1, tmp_1); SNK_CHECK_GC(23);
+            tmp_3, " ", tmp_4);  SNK_DROP(attribute_value_1); SNK_CHECK(23); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -182,11 +178,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Low>) low_obj, (py::stack<Quiet>) quiet_obj, (Base*) base_1, (Low*) low_1,
-            (Quiet*) quiet_1, (std::tuple<Base*, Low*, Quiet*>) values_1, (str) show_1,
-            (str) show_2, (str) show_4, (Low*) low_2, (str) show_6, (Base*) attribute_value_8,
-            (str) attribute_value_9, (str) attribute_value_11, (Int) attribute_value_12,
-            (Quiet*) attribute_of_13, (Int) attribute_value_13, (list<Int>) comp,
-            (py::shadow::ErasedWide) held, (Base*) x);
+            (str) show_1, (str) show_2, (str) show_4, (str) show_6, (Base*) attribute_value_8,
+            (Int) attribute_value_12, (Int) attribute_value_13);
 
     py::stack<Low> low_obj;  SNK_KEEP(low_obj);
     py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
@@ -194,16 +187,14 @@ void snk_h_top()
     class_attribute_defaults::snk_h_class_BaseZd_owner = py::stored_global<Base*>(nullptr);
 
     // L38: a, b, q = Base(), Low(), Quiet()
-    Base* base_1 = py::init_rooted(py::make<Base>());  SNK_KEEP(base_1); SNK_CHECK_GC(38);
-    Low* low_1 = py::init_rooted(py::make<Low>());  SNK_KEEP(low_1); SNK_CHECK_GC(38);
-    Quiet* quiet_1 = py::init_rooted(py::make<Quiet>());  SNK_KEEP(quiet_1); SNK_CHECK_GC(38);
+    Base* base_1 = py::init_rooted(py::make<Base>());  SNK_KEEP(base_1); SNK_CHECK(38);
+    Low* low_1 = py::init_rooted(py::make<Low>());  SNK_KEEP(low_1); SNK_CHECK(38);
+    Quiet* quiet_1 = py::init_rooted(py::make<Quiet>());  SNK_CHECK(38);
     std::tuple<Base*, Low*, Quiet*> values_1 =
-            std::tuple<Base*, Low*, Quiet*>{base_1, low_1, quiet_1};
-            SNK_KEEP(values_1); SNK_DROP(base_1, low_1, quiet_1);
-    class_attribute_defaults::a = py::stored_global<Base*>(std::get<0>(values_1));  SNK_GC();
-    class_attribute_defaults::b = py::stored_global<Low*>(std::get<1>(values_1));  SNK_GC();
+            std::tuple<Base*, Low*, Quiet*>{base_1, low_1, quiet_1};  SNK_DROP(base_1, low_1);
+    class_attribute_defaults::a = py::stored_global<Base*>(std::get<0>(values_1));
+    class_attribute_defaults::b = py::stored_global<Low*>(std::get<1>(values_1));
     class_attribute_defaults::q = py::stored_global<Quiet*>(std::get<2>(values_1));
-            SNK_DROP(values_1); SNK_GC();
     // L39: print(a.show(), b.show(), q.show(), q.seen, b.seen)
     str show_1 = class_attribute_defaults::a->show();  SNK_KEEP(show_1); SNK_CHECK(39);
     str show_2 = class_attribute_defaults::b->show();  SNK_KEEP(show_2); SNK_CHECK(39);
@@ -222,8 +213,8 @@ void snk_h_top()
     py::print(show_4, show_5, snk_h_class_BaseZd_count, Low::snk_h_value_count, "base", "low");
             SNK_DROP(show_4); SNK_CHECK_GC(45);
     // L46: print(Low().show(), type(b).label)
-    Low* low_2 = py::init_rooted(low_obj.make());  SNK_KEEP(low_2); SNK_CHECK_GC(46);
-    str show_6 = low_2->show();  SNK_KEEP(show_6); SNK_DROP(low_2); SNK_CHECK(46);
+    Low* low_2 = py::init_rooted(low_obj.make());  SNK_CHECK_GC(46);
+    str show_6 = low_2->show();  SNK_KEEP(show_6); SNK_CHECK(46);
     py::print(show_6, class_attribute_defaults::b->snk_h_get0_label());
             SNK_DROP(show_6); SNK_CHECK_GC(46);
     // L47: b.owner.label = "through"
@@ -248,15 +239,14 @@ void snk_h_top()
     //          getattr(q, "scale"),
     //          getattr(b, "label", "none"),
     //      )
-    str attribute_value_9;  SNK_KEEP(attribute_value_9);
+    str attribute_value_9;
     if (py::field_is_set(class_attribute_defaults::a, &Base::fields_set_, 1)) {
         SNK_REQUIRE(py::field_set_ok(class_attribute_defaults::a, &Base::fields_set_, 1, "label"),
                 49);
         attribute_value_9 = py::get_field(class_attribute_defaults::a, &Base::label,
-                &Base::fields_set_, 1, "label");  SNK_KEEP(attribute_value_9);
+                &Base::fields_set_, 1, "label");
     } else {
         attribute_value_9 = class_attribute_defaults::a->snk_h_get0_label();
-                SNK_KEEP(attribute_value_9);
     }
     double attribute_value_10;
     if (py::field_is_set(class_attribute_defaults::q, &Base::fields_set_, 2)) {
@@ -267,21 +257,20 @@ void snk_h_top()
     } else {
         attribute_value_10 = class_attribute_defaults::snk_h_class_BaseZd_scale;
     }
-    str attribute_value_11;  SNK_KEEP(attribute_value_11);
+    str attribute_value_11;
     if (py::field_is_set(class_attribute_defaults::b, &Base::fields_set_, 1)) {
         SNK_REQUIRE(py::field_set_ok(class_attribute_defaults::b, &Base::fields_set_, 1, "label"),
                 53);
         attribute_value_11 = py::get_field(class_attribute_defaults::b, &Base::label,
-                &Base::fields_set_, 1, "label");  SNK_KEEP(attribute_value_11);
+                &Base::fields_set_, 1, "label");
     } else {
         attribute_value_11 = class_attribute_defaults::b->snk_h_get0_label();
-                SNK_KEEP(attribute_value_11);
     }
     py::print(attribute_value_9, true, true, attribute_value_10, attribute_value_11);
-            SNK_DROP(attribute_value_11, attribute_value_9); SNK_CHECK_GC(48);
+            SNK_CHECK_GC(48);
     py::set_field(class_attribute_defaults::q, &Base::sides, &Base::fields_set_, 4) = 9;
     // L56: print(q.sides, Quiet.sides, Quiet().sides)
-    Int attribute_value_12;  SNK_KEEP(attribute_value_12);
+    Int attribute_value_12;
     if (py::field_is_set(class_attribute_defaults::q, &Base::fields_set_, 4)) {
         SNK_REQUIRE(py::field_set_ok(class_attribute_defaults::q, &Base::fields_set_, 4, "sides"),
                 56);
@@ -291,9 +280,8 @@ void snk_h_top()
         attribute_value_12 = class_attribute_defaults::q->snk_h_get0_sides();
                 SNK_KEEP(attribute_value_12);
     }
-    Quiet* attribute_of_13 = py::init_rooted(quiet_obj.make());
-            SNK_KEEP(attribute_of_13); SNK_CHECK_GC(56);
-    Int attribute_value_13;  SNK_KEEP(attribute_value_13);
+    Quiet* attribute_of_13 = py::init_rooted(quiet_obj.make());  SNK_CHECK_GC(56);
+    Int attribute_value_13;
     if (py::field_is_set(attribute_of_13, &Base::fields_set_, 4)) {
         SNK_REQUIRE(py::field_set_ok(attribute_of_13, &Base::fields_set_, 4, "sides"), 56);
         attribute_value_13 = py::get_field(attribute_of_13, &Base::sides, &Base::fields_set_, 4,
@@ -301,17 +289,16 @@ void snk_h_top()
     } else {
         attribute_value_13 = attribute_of_13->snk_h_get0_sides();  SNK_KEEP(attribute_value_13);
     }
-            SNK_DROP(attribute_of_13);
     py::print(attribute_value_12, snk_h_class_BaseZd_sides, attribute_value_13);  SNK_CHECK_GC(56);
     class_attribute_defaults::xs = py::stored_global<list<Base*>>(
             list<Base*>{class_attribute_defaults::a, class_attribute_defaults::b});
     py::set_field(class_attribute_defaults::xs.unchecked(1), &Base::sides, &Base::fields_set_, 4) =
             77;
     // L59: print([x.sides for x in xs])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp;
     {
-        auto&& held = class_attribute_defaults::xs;  SNK_KEEP(held);
-        for (Base* x : held) {  SNK_KEEP(x); SNK_GC_POLL(59);
+        auto held = class_attribute_defaults::xs;
+        for (Base* x : held) {  SNK_GC_WITH(comp, held, x); SNK_POLL(59);
             Int attribute_value_16;
             if (py::field_is_set(x, &Base::fields_set_, 4)) {
                 SNK_REQUIRE(py::field_set_ok(x, &Base::fields_set_, 4, "sides"), 59);
@@ -322,7 +309,7 @@ void snk_h_top()
             comp.append(attribute_value_16);
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(59);
+    py::print(comp);  SNK_CHECK_GC(59);
 }
 
 // The module's initialisation (class_attribute_defaults.py's top): it runs once, at the first

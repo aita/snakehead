@@ -36,69 +36,69 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
-g 395
-396 30 TIMEOUT_MAX: float = 9223372036.0
-g 398
-399 30 TIMEOUT_MAX: float = 9223372036.0
-g 405
-406 30 TIMEOUT_MAX: float = 9223372036.0
-g 408
-409 30 TIMEOUT_MAX: float = 9223372036.0
-g 411
-412 30 TIMEOUT_MAX: float = 9223372036.0
-g 414
-415 30 TIMEOUT_MAX: float = 9223372036.0
-g 446
-447 30 TIMEOUT_MAX: float = 9223372036.0
-g 449
-450 30 TIMEOUT_MAX: float = 9223372036.0
-g 452
-453 30 TIMEOUT_MAX: float = 9223372036.0
-g 458
-459 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
+g 396
+397 30 TIMEOUT_MAX: float = 9223372036.0
+g 399
+400 30 TIMEOUT_MAX: float = 9223372036.0
+g 406
+407 30 TIMEOUT_MAX: float = 9223372036.0
+g 409
+410 30 TIMEOUT_MAX: float = 9223372036.0
+g 412
+413 30 TIMEOUT_MAX: float = 9223372036.0
+g 415
+416 30 TIMEOUT_MAX: float = 9223372036.0
+g 447
+448 30 TIMEOUT_MAX: float = 9223372036.0
+g 450
+451 30 TIMEOUT_MAX: float = 9223372036.0
+g 453
+454 30 TIMEOUT_MAX: float = 9223372036.0
+g 459
+460 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_untyped.cppm threads_untyped.py
 30 7 class Box:
 47 20 class Named(Box):
@@ -110,71 +110,71 @@ f 30 36 10 __init__
 39 14 def step(self, k):
 43 15 self.v = k
 48 16 self.items[k % 4] = k if k % 2 else float(k)
-73 17 return self.items[(k + 1) % 4]
-f 40 92 14 step
-95 21 def __repr__(self):
-101 22 return "Named(" + str(self.v) + ")"
-f 96 104 21 __repr__
-107 25 def pick(table, key, other=None):
-112 26 return table[key] if key in table else other
-f 108 121 25 pick
-124 38 def work(n):
-134 39 seen = 0
-150 40 for i in range(2000):
-158 41 x = box[0].step(i)
-163 42 y = box[0].v
-166 43 table[i % 5] = [n]
-171 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
-183 45 seen = seen - 100
-185 46 if i % 500 == 0:
-188 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
-213 48 shared[i % 3] = [i, n]
-216 49 z = shared[(i + 1) % 3]
-222 50 if x == y or z is None:
-224 51 seen = seen + 1
-226 52 a, b = [i, n]
-244 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
-265 40 for i in range(2000):
-269 41 x = box[0].step(i)
-274 42 y = box[0].v
-277 43 table[i % 5] = [n]
-281 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
-294 45 seen = seen - 100
-296 46 if i % 500 == 0:
-299 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
-325 48 shared[i % 3] = [i, n]
-328 49 z = shared[(i + 1) % 3]
-334 50 if x == y or z is None:
-336 51 seen = seen + 1
-339 52 a, b = [i, n]
-345 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
-367 54 with lock:
-370 55 done.append(n)
-l 369 371
-373 54 with lock:
-374 56 return seen
-f 125 375 38 work
-378 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-392 0 
-395 8 kind = 1
-398 29 lock = Lock()
-401 30 done = []
-403 31 box = Box(1)
-406 32 box.v = "text"
-408 33 shared = [1, "two", 3.0]
-412 34 table = {"a": 1, 2: "b", None: 0.5}
-417 35 box = [box, Named("n"), {"k": [1, None]}]
-427 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
-446 60 for t in ts:
-454 61 t.start()
-458 62 for t in ts:
-467 63 t.join()
-473 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
-f 379 491 1 <module>
-495 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 551
-552 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 554
-555 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-g 575
-576 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+72 17 return self.items[(k + 1) % 4]
+f 40 90 14 step
+93 21 def __repr__(self):
+99 22 return "Named(" + str(self.v) + ")"
+f 94 102 21 __repr__
+105 25 def pick(table, key, other=None):
+110 26 return table[key] if key in table else other
+f 106 119 25 pick
+122 38 def work(n):
+132 39 seen = 0
+148 40 for i in range(2000):
+156 41 x = box[0].step(i)
+161 42 y = box[0].v
+164 43 table[i % 5] = [n]
+169 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
+181 45 seen = seen - 100
+183 46 if i % 500 == 0:
+186 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
+211 48 shared[i % 3] = [i, n]
+214 49 z = shared[(i + 1) % 3]
+220 50 if x == y or z is None:
+222 51 seen = seen + 1
+224 52 a, b = [i, n]
+242 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
+263 40 for i in range(2000):
+267 41 x = box[0].step(i)
+272 42 y = box[0].v
+275 43 table[i % 5] = [n]
+279 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
+292 45 seen = seen - 100
+294 46 if i % 500 == 0:
+297 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
+323 48 shared[i % 3] = [i, n]
+326 49 z = shared[(i + 1) % 3]
+332 50 if x == y or z is None:
+334 51 seen = seen + 1
+337 52 a, b = [i, n]
+343 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
+365 54 with lock:
+368 55 done.append(n)
+l 367 369
+371 54 with lock:
+372 56 return seen
+f 123 373 38 work
+376 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+390 0 
+393 8 kind = 1
+396 29 lock = Lock()
+399 30 done = []
+401 31 box = Box(1)
+404 32 box.v = "text"
+406 33 shared = [1, "two", 3.0]
+410 34 table = {"a": 1, 2: "b", None: 0.5}
+415 35 box = [box, Named("n"), {"k": [1, None]}]
+425 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
+444 60 for t in ts:
+452 61 t.start()
+456 62 for t in ts:
+465 63 t.join()
+471 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
+f 377 489 1 <module>
+493 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 549
+550 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 552
+553 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 573
+574 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

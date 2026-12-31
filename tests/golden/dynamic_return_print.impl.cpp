@@ -41,11 +41,11 @@ SNK_SMALL void S::snk_u_ZuZudelitem_Zu(Any k)
 // L8: def say(self, k):
 Any S::say(Any k)
 {
-    SNK_DEF("say", 8, Any);  SNK_ROOTS((Any) part_none);
+    SNK_DEF("say", 8, Any);
 
     // L8: return print("say", k, sep=": ")
     py::print_with(": ", "\n", "say", k);  SNK_CHECK_GC(8);
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
     return part_none;
 }
 
@@ -64,13 +64,12 @@ SNK_SMALL str T::repr_()
 // L16: def f(k):
 Any f(Any k)
 {
-    SNK_DEF("f", 16, Any);  SNK_ROOTS((Any) part_none);
+    SNK_DEF("f", 16, Any);
 
     // L16: return print("f", k)
-
     py::print("f", k);  SNK_CHECK_GC(16);
 
-    Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
+    Any part_none = Any();  SNK_GC_WITH(part_none);
 
     return part_none;
 }
@@ -85,11 +84,11 @@ void snk_h_top()
     dynamic_return_print::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_return_print::k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_return_print::snk_h_set_k = false;
+
+    dynamic_return_print::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_k_26_0_item_1, (Any) _dyn_k_26_0_1,
                     (Any) k_1, (Any) k_2, (Any) k_3, (Any) k_4, (Any) held29, (Any) held29_2,
                     (Any) held29_3, (Any) held30, (Any) held30_2, (Any) held30_3);
-
-    dynamic_return_print::s = py::stored_global<Any>(py::box(py::make<S>()));  SNK_GC();
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), py::box(py::make<T>()),
                 py::box(list<Any>{py::box(py::make<T>()), py::box(Int(2))})};

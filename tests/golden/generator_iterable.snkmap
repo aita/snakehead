@@ -51,10 +51,11 @@ f 359 367 36 total
 374 37 n = 0
 378 38 for x in xs:
 380 39 n += x
+382 38 for x in xs:
 383 40 return n
 f 371 384 36 total
 387 48 tree = Tree(1, [Tree(2, []), Odd(3, [Tree(4, []), Tree(5, [])])])
-407 49 print(list(tree.walk()), sum(tree.walk()), total(tree.walk()), max(tree.walk()))
+396 49 print(list(tree.walk()), sum(tree.walk()), total(tree.walk()), max(tree.walk()))
 l 412 416
 l 417 418
 l 424 428

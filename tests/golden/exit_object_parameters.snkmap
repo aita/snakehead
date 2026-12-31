@@ -24,78 +24,78 @@ f 37 48 24 __exit__
 f 55 67 49 __exit__
 70 57 def __enter__(self) -> None:
 73 60 def __exit__(self, a: object, b: BaseException | None, c: object) -> None:
-86 61 f: Callable[[], bool] = lambda: b is None
-87 62 print(f(), a is None)
-88 63 b = None
-89 64 print(f(), c is None)
-f 74 91 60 __exit__
-94 32 def __exit__(self, a: object, b: object, c: object) -> bool:
-108 33 show(a)
-109 34 f: Callable[[], object] = lambda: b
-110 35 show(f())
-111 36 a = "changed"
-112 37 b = "b" + str(len(kept))
-114 38 junk = [str(i) for i in range(3000)]
-119 39 show(a)
-120 40 print(len(junk), isinstance(b, str), isinstance(c, str))
-123 41 print(super().__exit__(None, None, c))
-125 42 return True
-f 95 126 32 __exit__
-129 34 f: Callable[[], object] = lambda: b
-135 61 f: Callable[[], bool] = lambda: b is None
-150 69 yield 1
-160 70 raise ValueError("in gen")
-c 144 167 67 use
-181 68 with m:
-c 171 202 67 use
-236 9 def show(x: object) -> None:
-240 10 if x is None:
-241 11 print("none")
-243 12 elif isinstance(x, BaseException):
-245 13 print("exception", x)
-250 14 elif isinstance(x, str):
-252 15 print("str", x)
-255 17 print("other")
-f 237 262 9 show
-265 6 kept: list[object] = []
-283 73 for x in use(Below()):
-291 74 print(x)
-l 286 295
-l 296 297
-298 75 try:
-299 76 for x in use(Base()):
-305 77 print(x)
-l 302 309
+85 61 f: Callable[[], bool] = lambda: b is None
+86 62 print(f(), a is None)
+87 63 b = None
+88 64 print(f(), c is None)
+f 74 90 60 __exit__
+93 32 def __exit__(self, a: object, b: object, c: object) -> bool:
+107 33 show(a)
+108 34 f: Callable[[], object] = lambda: b
+109 35 show(f())
+110 36 a = "changed"
+111 37 b = "b" + str(len(kept))
+113 38 junk = [str(i) for i in range(3000)]
+118 39 show(a)
+119 40 print(len(junk), isinstance(b, str), isinstance(c, str))
+122 41 print(super().__exit__(None, None, c))
+124 42 return True
+f 94 125 32 __exit__
+128 34 f: Callable[[], object] = lambda: b
+134 61 f: Callable[[], bool] = lambda: b is None
+149 69 yield 1
+159 70 raise ValueError("in gen")
+c 143 166 67 use
+180 68 with m:
+c 170 201 67 use
+235 9 def show(x: object) -> None:
+239 10 if x is None:
+240 11 print("none")
+242 12 elif isinstance(x, BaseException):
+244 13 print("exception", x)
+249 14 elif isinstance(x, str):
+251 15 print("str", x)
+254 17 print("other")
+f 236 261 9 show
+264 6 kept: list[object] = []
+280 73 for x in use(Below()):
+288 74 print(x)
+l 283 292
+l 293 294
+295 75 try:
+296 76 for x in use(Base()):
+302 77 print(x)
+l 299 306
+l 307 308
+l 296 309
+310 79 print("got", e)
 l 310 311
-l 299 312
-313 79 print("got", e)
-l 313 314
-315 80 with First():
-l 317 318
-321 82 try:
-322 83 with First():
-326 84 raise ValueError(3)
-l 324 327
-329 83 with First():
-l 322 330
-l 331 331
-332 87 try:
-333 88 with First(), Below():
-340 89 raise KeyError("k")
-l 338 341
-343 88 with First(), Below():
-l 335 344
-347 90 print("on")
-l 333 348
-349 92 print("end")
-l 349 350
-351 93 try:
-352 94 with Assigned():
-356 95 raise ValueError(4)
-l 354 357
-359 94 with Assigned():
-l 352 360
-362 97 print(e)
-l 361 364
-f 266 365 1 <module>
-369 6 kept: list[object] = []
+312 80 with First():
+l 314 315
+318 82 try:
+319 83 with First():
+323 84 raise ValueError(3)
+l 321 324
+326 83 with First():
+l 319 327
+l 328 328
+329 87 try:
+330 88 with First(), Below():
+337 89 raise KeyError("k")
+l 335 338
+340 88 with First(), Below():
+l 332 341
+344 90 print("on")
+l 330 345
+346 92 print("end")
+l 346 347
+348 93 try:
+349 94 with Assigned():
+353 95 raise ValueError(4)
+l 351 354
+356 94 with Assigned():
+l 349 357
+359 97 print(e)
+l 358 361
+f 265 362 1 <module>
+366 6 kept: list[object] = []

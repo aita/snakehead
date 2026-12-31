@@ -97,18 +97,18 @@ SNK_SMALL Int Grow::snk_u_ZuZuindex_Zu()
 void t(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("t", 31, void);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(f, _dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(f, _dyn_a, _dyn_k, a, k, (Any) tmp_1, (str) print_arg0);
     SNK_TRY {
         // L33: print(f(*a, **k))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
         Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(33);
+                SNK_DROP(tmp_1); SNK_CHECK(33); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(33);
     } SNK_EXCEPT(Exception, e) {
         // L35: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -125,8 +125,7 @@ Any native(Any c, Any v)
     Any result = {};
     bool returning = false;
             SNK_ROOTS(c, v, result, (Any) tmp_1, (std::variant<bytes, str>) tmp_2, (bytes) pack_1,
-                    (Int) tmp_3, (Any) tmp_4, (std::variant<bytes, str>) tmp_5, (str) tmp_6,
-                    (std::tuple<str, str, str>) tmp_7);
+                    (Int) tmp_3, (str) tmp_6);
     SNK_TRY {
         // L41: return len(struct.pack(c, v)) // struct.calcsize(c)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
@@ -141,11 +140,11 @@ Any native(Any c, Any v)
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
                 {c, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
                 py::box(&py::StrObject::descriptor)});
-                SNK_KEEP(tmp_4); SNK_DROP(pack_1, tmp_1, tmp_2); SNK_CHECK_GC(41);
+                SNK_DROP(pack_1, tmp_1, tmp_2); SNK_CHECK(41); SNK_GC_WITH(tmp_4);
         std::variant<bytes, str> tmp_5 =
                 py::dyn::to_union<std::variant<bytes, str>>(tmp_4, "bytes | str");
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(41);
-        Int calcsize_1 = ::snk::struct_::calcsize(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(41);
+                SNK_CHECK(41); SNK_GC_WITH(tmp_5);
+        Int calcsize_1 = ::snk::struct_::calcsize(tmp_5);  SNK_CHECK(41);
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(tmp_3, calcsize_1, floordiv_1), 41);
         result = py::box(floordiv_1);  SNK_KEEP(result); SNK_GC();
@@ -155,7 +154,7 @@ Any native(Any c, Any v)
         // L43: raise struct.error(str(e).partition(" requires ")[0]) from None
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
         std::tuple<str, str, str> tmp_7 = tmp_6.partition(" requires ");
-                SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(43);
+                SNK_DROP(tmp_6); SNK_CHECK(43); SNK_GC_WITH(tmp_7);
         SNK_RAISE(
                 py::with_cause(py::exception_with<::snk::struct_::error>(
                 py::box(std::get<0>(tmp_7))), nullptr), 43);
@@ -503,10 +502,11 @@ void resized()
     SNK_DEF("resized", 87, void);
 
     Any vals = py::dyn::unbound();
-            SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3);
     {
-        auto&& held = list<bool>{true, false};  SNK_KEEP(held);
+        auto&& held = list<bool>{true, false};
+                SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1,
+                        (Any) tmp_2, (Any) tmp_3);
+                SNK_KEEP(held);
         for (bool grow : held) {  SNK_GC_POLL(88);
             for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(89);
                 const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
@@ -564,14 +564,13 @@ void made_again()
     static constinit const py::dyn::Site site_size_1{"size"};
     static constinit const py::dyn::Site site_pack_1{"pack"};
     Any s = py::dyn::unbound();
-            SNK_ROOTS(s, (::snk::struct_::Struct*) struct_1, (py::shadow::ErasedWide) held,
-                    (str) bad, (Any) held110, (Any) held110_2, (Any) held110_3);
+            SNK_ROOTS((Any) s, (py::shadow::ErasedWide) held, (str) bad, (Any) held110,
+                    (Any) held110_2, (Any) held110_3);
     // L103: s = struct.Struct(">h")
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
-            std::variant<bytes, str>{std::in_place_index<1>, ">h"});
-            SNK_KEEP(struct_1); SNK_CHECK_GC(103);
-    s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
+            std::variant<bytes, str>{std::in_place_index<1>, ">h"});  SNK_CHECK(103);
+    s = py::box(struct_1);  SNK_KEEP(s); SNK_GC();
     py::dyn::callmethod(site_init_1, s, {py::box(str(">hh"))});  SNK_CHECK_GC(104);
     {
         auto&& held = list<str>{"$", str(std::string_view("h\000", 2)), "\355\260\200"};
@@ -600,7 +599,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();  SNK_GC();
+    ::snk::struct_::snk_h_init();
 
     std_struct_objects::main();  SNK_CHECK(71);
 

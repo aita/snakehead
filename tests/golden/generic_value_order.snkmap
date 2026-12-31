@@ -51,14 +51,14 @@ g 93
 107 67 q = V(1)
 111 68 print(a(p, q), a(q, p), a(p, p))
 116 69 print([v.n for v in b([V(3), V(1), V(2)])], c([V(3), V(1), V(2)]).n)
-128 70 d: Callable[[Bad, Bad], bool] = less
-129 71 try:
-131 72 print(d(Bad(), Bad()))
-l 130 133
-134 74 print("caught", e)
-l 134 135
-136 75 h: Callable[[list[P], P], bool] = holds
-138 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
-f 100 143 62 main
-146 79 main()
-f 147 151 1 <module>
+127 70 d: Callable[[Bad, Bad], bool] = less
+128 71 try:
+130 72 print(d(Bad(), Bad()))
+l 129 132
+133 74 print("caught", e)
+l 133 134
+135 75 h: Callable[[list[P], P], bool] = holds
+137 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
+f 100 142 62 main
+145 79 main()
+f 146 150 1 <module>

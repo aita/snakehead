@@ -36,12 +36,12 @@ void f()
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
             SNK_ROOTS(s, (py::stack<py::fn_object<fn<Any()>, rd_closure_0>>) rd_frame,
-                    (fn<Any()>) rd, (Any) result_1, (Any) result_2, (str) tmp_1);
+                    (Any) result_1);
     py::stack<py::fn_object<fn<Any()>, rd_closure_0>> rd_frame;  SNK_KEEP(rd_frame);
     s->value = py::stored<Any>(s, py::dyn::unbound());
     s->value = py::stored<Any>(s, py::box(Int(5)));  SNK_GC();
 
-    fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_0{s}));  SNK_KEEP(rd);
+    fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_0{s}));
 
     SNK_TRY {
         // L9: raise ValueError("s")
@@ -59,12 +59,12 @@ void f()
     } SNK_END_GUARD  SNK_DROP(s); SNK_PASS();
     SNK_TRY {
         // L13: print(rd())
-        Any result_2 = rd();  SNK_KEEP(result_2); SNK_CHECK_GC(13);
-        py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(13);
+        Any result_2 = rd();  SNK_CHECK(13); SNK_GC_WITH(result_2);
+        py::print(result_2);  SNK_CHECK_GC(13);
     } SNK_EXCEPT(NameError, e) {
         // L15: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 
@@ -81,13 +81,12 @@ void k()
     SNK_DEF("k", 18, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-            SNK_ROOTS(s, (py::stack<py::fn_object<fn<void()>, up_closure_1>>) up_frame,
-                    (fn<void()>) up, (str) tmp_2);
+            SNK_ROOTS(s, (py::stack<py::fn_object<fn<void()>, up_closure_1>>) up_frame);
     py::stack<py::fn_object<fn<void()>, up_closure_1>> up_frame;  SNK_KEEP(up_frame);
     s->value = py::stored<Any>(s, py::dyn::unbound());
     s->value = py::stored<Any>(s, py::box(Int(1)));  SNK_GC();
 
-    fn<void()> up = py::in_frame(up_frame.make(up_closure_1{s}));  SNK_KEEP(up);
+    fn<void()> up = py::in_frame(up_frame.make(up_closure_1{s}));
 
     SNK_TRY {
         // L26: raise ValueError("s")
@@ -100,15 +99,15 @@ void k()
         } SNK_FINALLY {
             s->value = py::stored<Any>(s, py::dyn::unbound());
         } SNK_END_TRY
-    } SNK_END_GUARD  SNK_DROP(up); SNK_PASS();
+    } SNK_END_TRY
     SNK_TRY {
         // L31: print(s)
         Any tmp_1 = py::dyn::bound(s->value, "s");  SNK_CHECK(31);
         py::print(tmp_1);  SNK_CHECK_GC(31);
     } SNK_EXCEPT(NameError, x) {
         // L33: print(x)
-        str tmp_2 = py::exception_str(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(33);
+        str tmp_2 = py::exception_str(x);  SNK_CHECK(33); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(33);
     } SNK_END_TRY
 }
 
@@ -117,9 +116,9 @@ str rd_closure_2::operator()()
     SNK_DEF("rd", 43, str);
 
     // L44: return repr(s)
-    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(44);  SNK_ROOTS(tmp_1, (str) tmp_2);
+    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(44);  SNK_ROOTS(tmp_1);
     str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(44);
+            SNK_DROP(tmp_1); SNK_CHECK(44); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -129,13 +128,12 @@ void m()
     SNK_DEF("m", 40, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-            SNK_ROOTS(s, (py::stack<py::fn_object<fn<str()>, rd_closure_2>>) rd_frame,
-                    (fn<str()>) rd);
+            SNK_ROOTS(s, (py::stack<py::fn_object<fn<str()>, rd_closure_2>>) rd_frame);
     py::stack<py::fn_object<fn<str()>, rd_closure_2>> rd_frame;  SNK_KEEP(rd_frame);
     s->value = py::stored<Any>(s, py::dyn::unbound());
     s->value = py::stored<Any>(s, py::box(Int(0)));  SNK_GC();
 
-    fn<str()> rd = py::in_frame(rd_frame.make(rd_closure_2{s}));  SNK_KEEP(rd);
+    fn<str()> rd = py::in_frame(rd_frame.make(rd_closure_2{s}));
 
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(46);
 
@@ -167,7 +165,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_except_as_closures::f();  SNK_CHECK_GC(36);
+    dynamic_except_as_closures::f();  SNK_CHECK(36);
     dynamic_except_as_closures::k();  SNK_CHECK(37);
 
     dynamic_except_as_closures::m();  SNK_CHECK(55);

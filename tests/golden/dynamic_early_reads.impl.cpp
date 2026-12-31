@@ -42,25 +42,26 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 21, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
+    py::Unrooted unrooted_;
     // L22: return "K" + str(SHOWN)
     SNK_REQUIRE(py::var_is_set(dynamic_early_reads::snk_h_set_SHOWN, py::FaultKind::NameError,
             "name 'SHOWN' is not defined"), 22);  SNK_GC();
-    str value_1 = py::format("K", dynamic_early_reads::SHOWN);  SNK_KEEP(value_1); SNK_CHECK_GC(22);
+    str value_1 = py::format("K", dynamic_early_reads::SHOWN);  SNK_CHECK(22); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L6: def apply(f, *a):
 SNK_SMALL Any apply(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("apply", 6, Any);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("apply", 6, Any);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
+            SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (Any) tmp_2);
     // L7: return f(*a)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a, f, tmp_1, tmp_2); SNK_CHECK_GC(7);
+            SNK_DROP(_dyn_a, a, f, tmp_1, tmp_2); SNK_CHECK(7); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -79,9 +80,9 @@ SNK_SMALL Int g()
 void tried(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tried", 25, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
+            SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     SNK_TRY {
         // L27: print(apply(f, *a))
         Any tmp_1 =
@@ -98,8 +99,8 @@ void tried(Any f, tuple_of<Any> _dyn_a)
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
         Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(27);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+                SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(27); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(27);
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError", py::text_of_exception(e));  SNK_CHECK_GC(29);
     } SNK_END_TRY
@@ -117,19 +118,19 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 35, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 35, Any);
 
     // L35: a + a
-    Any tmp_1 = py::dyn::add(a, a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+    Any tmp_1 = py::dyn::add(a, a);  SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_2::operator()(Any a)
 {
-    SNK_DEF("<lambda>", 45, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 45, Any);
 
     // L45: a + a
-    Any tmp_1 = py::dyn::add(a, a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    Any tmp_1 = py::dyn::add(a, a);  SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

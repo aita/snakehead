@@ -42,13 +42,13 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 287 71 def pop(self, key, *default):
 299 72 if default:
 302 73 return self._snk_d.pop(key, default[0])
-313 74 return self._snk_d.pop(key)
-321 76 def popitem(self):
-327 77 return self._snk_d.popitem()
-336 79 def clear(self):
-342 80 self._snk_d.clear()
-350 82 def update(self, /, *args, **kwds):
-358 83 self._snk_merge(self._snk_d, "update", args, kwds)
+312 74 return self._snk_d.pop(key)
+320 76 def popitem(self):
+326 77 return self._snk_d.popitem()
+335 79 def clear(self):
+341 80 self._snk_d.clear()
+349 82 def update(self, /, *args, **kwds):
+357 83 self._snk_merge(self._snk_d, "update", args, kwds)
 364 85 def _snk_merge(self, d, what, args, kwds):
 368 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
 375 87 if len(args) > 1:
@@ -57,8 +57,9 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 391 90 _fill(d, other)
 397 91 for key in kwds:
 401 92 d[key] = kwds[key]
+404 91 for key in kwds:
 408 118 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-415 119 if default_factory is not None and not callable(default_factory):
+413 119 if default_factory is not None and not callable(default_factory):
 423 120 raise TypeError("first argument must be callable or None")
 428 121 self._snk_d = {}
 431 122 self.default_factory = default_factory
@@ -67,14 +68,15 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 435 125 _fill(self._snk_d, iterable)
 443 126 for key in kwds:
 447 127 self._snk_d[key] = kwds[key]
+452 126 for key in kwds:
 456 129 def __getitem__(self, key):
 461 130 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 484 132 def __missing__(self, key):
 491 133 if self.default_factory is None:
 493 134 raise KeyError(key)
 496 136 return self._snk_d.setdefault(key, self.default_factory())
-509 138 def update(self, other=None, /, **kwds):
-515 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+508 138 def update(self, other=None, /, **kwds):
+514 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
 522 141 def __repr__(self):
 532 142 if self._snk_in_repr:   # it holds itself
 535 143 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
@@ -152,21 +154,21 @@ file dynamic_default_factories.impl.cpp dynamic_default_factories.py
 57 9 c: object = field(default_factory=lambda: {"k": [1]})
 f 53 61 6 <lambda>
 64 6 class T:
-70 10 d: object = field(default_factory=lambda: defaultdict(int))
-f 65 77 6 <lambda>
-84 21 def make(cls, **k): return cls(**k)
-f 85 96 21 make
-99 4 from collections import defaultdict
-130 0 
-135 13 d = {"a": 1}
-139 14 x, y = T(**d), T(**d)
-155 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
-182 16 print(x, y, x.f, y.f)
-195 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
-237 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
-256 23 try: T(**{})
-l 257 267
-269 24 except TypeError as e: print(e)
-l 268 271
-f 100 272 1 <module>
-276 4 from collections import defaultdict
+69 10 d: object = field(default_factory=lambda: defaultdict(int))
+f 65 76 6 <lambda>
+83 21 def make(cls, **k): return cls(**k)
+f 84 95 21 make
+98 4 from collections import defaultdict
+129 0 
+134 13 d = {"a": 1}
+138 14 x, y = T(**d), T(**d)
+154 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
+181 16 print(x, y, x.f, y.f)
+194 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
+236 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
+255 23 try: T(**{})
+l 256 266
+268 24 except TypeError as e: print(e)
+l 267 270
+f 99 271 1 <module>
+275 4 from collections import defaultdict

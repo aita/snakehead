@@ -33,11 +33,11 @@ SNK_SMALL Int U::hash_()
 {
     SNK_DEF("__hash__", 8, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L9: return hash((self.a, self.b))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(this->a), py::box(this->b)})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(9);
     return tmp_2;
 }
@@ -84,11 +84,11 @@ SNK_SMALL Int W::hash_()
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((Any) tmp_1, (Any) held24, (Any) tmp_2, (Any) held24_2, (py::shadow::ErasedWide) held,
-            (Int) h, (Any) held26, (Any) held26_2);
 
     // L24: print(hash(U(1, 2)), hash((U(1, 2), 3)))
-    Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    Any tmp_1 = py::box(py::init(py::make<U>(), 1, 2));  SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+            SNK_ROOTS(tmp_1, (Any) held24, (Any) tmp_2, (Any) held24_2,
+                    (py::shadow::ErasedWide) held, (Int) h, (Any) held26, (Any) held26_2);
     Any held24 = py::dyn::run(py::dyn::Op(49), "hash", {tmp_1});
             SNK_KEEP(held24); SNK_CHECK_GC(24);
     Any tmp_2 = py::box(py::init(py::make<U>(), 1, 2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
@@ -131,7 +131,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_hash_of_large::main();  SNK_CHECK_GC(29);
+    dynamic_hash_of_large::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (dynamic_hash_of_large.py's top): it runs once, at the first import

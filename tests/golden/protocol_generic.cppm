@@ -398,7 +398,7 @@ template <Source_int_Zuprotocol Source_s> SNK_SMALL Int total(Source_s s, Int n)
 {
     SNK_DEF("total", 70, Int);  SNK_ROOTS(s, (Int) get_1);
 
-    s->put(n, 2);  SNK_CHECK_GC(71);
+    s->put(n, 2);  SNK_CHECK(71);
     // L72: return s.get() + s.put(5)
     Int get_1 = s->get();  SNK_KEEP(get_1); SNK_CHECK(72);
     Int put_1 = s->put(5, 1);  SNK_CHECK(72);

@@ -86,894 +86,894 @@ f 193 201 79 __getitem__
 204 84 def __iter__(self) -> Iterator[int]:
 208 85 if self.x > 1:
 210 86 raise ValueError("__iter__")
-212 87 return iter([self.x])
-f 205 213 84 __iter__
-216 89 def __int__(self) -> int:
-220 90 if self.x > 1:
-222 91 raise ValueError("__int__")
-224 92 return self.x
-f 217 225 89 __int__
-228 94 def __float__(self) -> float:
-232 95 if self.x > 1:
-234 96 raise ValueError("__float__")
-236 97 return 1.0
-f 229 237 94 __float__
-240 99 def __call__(self, i: int) -> int:
-244 100 if self.x > 1:
-246 101 raise ValueError("__call__")
-248 102 return i
-f 241 249 99 __call__
-252 104 def __format__(self, spec: str) -> str:
-256 105 if self.x > 1:
-258 106 raise ValueError("__format__")
-260 107 return spec
-f 253 261 104 __format__
-270 114 def __eq__(self, o: object) -> bool:
-274 115 if self.x > 1:
-276 116 raise ValueError("__eq__")
-278 117 return isinstance(o, Frozen) and self.x == o.x
-f 271 279 114 __eq__
-282 119 def __hash__(self) -> int:
-286 120 if self.x > 1:
-288 121 raise ValueError("__hash__")
-290 122 return self.x
-f 283 291 119 __hash__
-294 124 def __str__(self) -> str:
-298 125 if self.x > 1:
-300 126 raise ValueError("__str__")
-302 127 return "Frozen"
-f 295 303 124 __str__
-306 129 def __repr__(self) -> str:
-310 130 if self.x > 1:
-312 131 raise ValueError("__repr__")
-314 132 return "Frozen()"
-f 307 315 129 __repr__
-318 134 def __lt__(self, o: "Frozen") -> bool:
-322 135 if self.x > 1:
-324 136 raise ValueError("__lt__")
-326 137 return self.x < o.x
-f 319 327 134 __lt__
-330 139 def __neg__(self) -> int:
-334 140 if self.x > 1:
-336 141 raise ValueError("__neg__")
-338 142 return -self.x
-f 331 339 139 __neg__
-342 144 def __abs__(self) -> int:
-346 145 if self.x > 1:
-348 146 raise ValueError("__abs__")
-350 147 return self.x
-f 343 351 144 __abs__
-354 149 def __invert__(self) -> int:
-358 150 if self.x > 1:
-360 151 raise ValueError("__invert__")
-362 152 return ~self.x
-f 355 363 149 __invert__
-366 154 def __radd__(self, o: int) -> int:
-370 155 if self.x > 1:
-372 156 raise ValueError("__radd__")
-374 157 return o + self.x
-f 367 375 154 __radd__
-378 159 def __mul__(self, o: "Frozen") -> "Frozen":
-382 160 if self.x > 1:
-384 161 raise ValueError("__mul__")
-386 162 return o
-f 379 387 159 __mul__
-390 164 def __bool__(self) -> bool:
-394 165 if self.x > 1:
-396 166 raise ValueError("__bool__")
-398 167 return True
-f 391 399 164 __bool__
-402 169 def __len__(self) -> int:
-406 170 if self.x > 1:
-408 171 raise ValueError("__len__")
-410 172 return 1
-f 403 411 169 __len__
-414 174 def __contains__(self, i: int) -> bool:
-418 175 if self.x > 1:
-420 176 raise ValueError("__contains__")
-422 177 return i == self.x
-f 415 423 174 __contains__
-426 179 def __getitem__(self, i: int) -> int:
-430 180 if self.x > 1:
-432 181 raise ValueError("__getitem__")
-434 182 return i
-f 427 435 179 __getitem__
-438 184 def __iter__(self) -> Iterator[int]:
-442 185 if self.x > 1:
-444 186 raise ValueError("__iter__")
-446 187 return iter([self.x])
-f 439 447 184 __iter__
-450 189 def __int__(self) -> int:
-454 190 if self.x > 1:
-456 191 raise ValueError("__int__")
-458 192 return self.x
-f 451 459 189 __int__
-462 194 def __float__(self) -> float:
-466 195 if self.x > 1:
-468 196 raise ValueError("__float__")
-470 197 return 1.0
-f 463 471 194 __float__
-474 199 def __call__(self, i: int) -> int:
-478 200 if self.x > 1:
-480 201 raise ValueError("__call__")
-482 202 return i
-f 475 483 199 __call__
-486 204 def __format__(self, spec: str) -> str:
-490 205 if self.x > 1:
-492 206 raise ValueError("__format__")
-494 207 return spec
-f 487 495 204 __format__
-504 213 def __eq__(self, o: object) -> bool:
-508 214 if self.x > 1:
-510 215 raise ValueError("__eq__")
-512 216 return isinstance(o, Named) and self.x == o.x
-f 505 513 213 __eq__
-516 218 def __hash__(self) -> int:
-520 219 if self.x > 1:
-522 220 raise ValueError("__hash__")
-524 221 return self.x
-f 517 525 218 __hash__
-528 223 def __str__(self) -> str:
-532 224 if self.x > 1:
-534 225 raise ValueError("__str__")
-536 226 return "Named"
-f 529 537 223 __str__
-540 228 def __repr__(self) -> str:
-544 229 if self.x > 1:
-546 230 raise ValueError("__repr__")
-548 231 return "Named()"
-f 541 549 228 __repr__
-g 559
-g 571
-g 577
-g 583
-g 595
-601 265 def __ne__(self, o: object) -> bool:
-605 266 if self.x > 1:
-607 267 raise ValueError("__ne__")
-609 268 return False
-f 602 610 265 __ne__
-613 270 def __enter__(self) -> int:
-617 271 if self.x > 2:
-619 272 raise ValueError("__enter__")
-621 273 return self.x
-f 614 622 270 __enter__
-625 275 def __exit__(self, a: object, b: object, c: object) -> None:
-629 276 if self.x > 1:
-631 277 raise ValueError("__exit__")
-f 626 634 275 __exit__
-636 372 sorted([w, v])
-f 637 643 372 <lambda>
-645 442 min(w, v)
-f 646 652 442 <lambda>
-655 280 def plain(v: Plain, w: Plain, seen: list[str]) -> None:
-671 281 try:
-673 282 v == w
-674 283 seen.append("after v == w")
-l 672 675
-677 285 print(e)
+213 87 return iter([self.x])
+f 205 214 84 __iter__
+217 89 def __int__(self) -> int:
+221 90 if self.x > 1:
+223 91 raise ValueError("__int__")
+225 92 return self.x
+f 218 226 89 __int__
+229 94 def __float__(self) -> float:
+233 95 if self.x > 1:
+235 96 raise ValueError("__float__")
+237 97 return 1.0
+f 230 238 94 __float__
+241 99 def __call__(self, i: int) -> int:
+245 100 if self.x > 1:
+247 101 raise ValueError("__call__")
+249 102 return i
+f 242 250 99 __call__
+253 104 def __format__(self, spec: str) -> str:
+257 105 if self.x > 1:
+259 106 raise ValueError("__format__")
+261 107 return spec
+f 254 262 104 __format__
+271 114 def __eq__(self, o: object) -> bool:
+275 115 if self.x > 1:
+277 116 raise ValueError("__eq__")
+279 117 return isinstance(o, Frozen) and self.x == o.x
+f 272 280 114 __eq__
+283 119 def __hash__(self) -> int:
+287 120 if self.x > 1:
+289 121 raise ValueError("__hash__")
+291 122 return self.x
+f 284 292 119 __hash__
+295 124 def __str__(self) -> str:
+299 125 if self.x > 1:
+301 126 raise ValueError("__str__")
+303 127 return "Frozen"
+f 296 304 124 __str__
+307 129 def __repr__(self) -> str:
+311 130 if self.x > 1:
+313 131 raise ValueError("__repr__")
+315 132 return "Frozen()"
+f 308 316 129 __repr__
+319 134 def __lt__(self, o: "Frozen") -> bool:
+323 135 if self.x > 1:
+325 136 raise ValueError("__lt__")
+327 137 return self.x < o.x
+f 320 328 134 __lt__
+331 139 def __neg__(self) -> int:
+335 140 if self.x > 1:
+337 141 raise ValueError("__neg__")
+339 142 return -self.x
+f 332 340 139 __neg__
+343 144 def __abs__(self) -> int:
+347 145 if self.x > 1:
+349 146 raise ValueError("__abs__")
+351 147 return self.x
+f 344 352 144 __abs__
+355 149 def __invert__(self) -> int:
+359 150 if self.x > 1:
+361 151 raise ValueError("__invert__")
+363 152 return ~self.x
+f 356 364 149 __invert__
+367 154 def __radd__(self, o: int) -> int:
+371 155 if self.x > 1:
+373 156 raise ValueError("__radd__")
+375 157 return o + self.x
+f 368 376 154 __radd__
+379 159 def __mul__(self, o: "Frozen") -> "Frozen":
+383 160 if self.x > 1:
+385 161 raise ValueError("__mul__")
+387 162 return o
+f 380 388 159 __mul__
+391 164 def __bool__(self) -> bool:
+395 165 if self.x > 1:
+397 166 raise ValueError("__bool__")
+399 167 return True
+f 392 400 164 __bool__
+403 169 def __len__(self) -> int:
+407 170 if self.x > 1:
+409 171 raise ValueError("__len__")
+411 172 return 1
+f 404 412 169 __len__
+415 174 def __contains__(self, i: int) -> bool:
+419 175 if self.x > 1:
+421 176 raise ValueError("__contains__")
+423 177 return i == self.x
+f 416 424 174 __contains__
+427 179 def __getitem__(self, i: int) -> int:
+431 180 if self.x > 1:
+433 181 raise ValueError("__getitem__")
+435 182 return i
+f 428 436 179 __getitem__
+439 184 def __iter__(self) -> Iterator[int]:
+443 185 if self.x > 1:
+445 186 raise ValueError("__iter__")
+448 187 return iter([self.x])
+f 440 449 184 __iter__
+452 189 def __int__(self) -> int:
+456 190 if self.x > 1:
+458 191 raise ValueError("__int__")
+460 192 return self.x
+f 453 461 189 __int__
+464 194 def __float__(self) -> float:
+468 195 if self.x > 1:
+470 196 raise ValueError("__float__")
+472 197 return 1.0
+f 465 473 194 __float__
+476 199 def __call__(self, i: int) -> int:
+480 200 if self.x > 1:
+482 201 raise ValueError("__call__")
+484 202 return i
+f 477 485 199 __call__
+488 204 def __format__(self, spec: str) -> str:
+492 205 if self.x > 1:
+494 206 raise ValueError("__format__")
+496 207 return spec
+f 489 497 204 __format__
+506 213 def __eq__(self, o: object) -> bool:
+510 214 if self.x > 1:
+512 215 raise ValueError("__eq__")
+514 216 return isinstance(o, Named) and self.x == o.x
+f 507 515 213 __eq__
+518 218 def __hash__(self) -> int:
+522 219 if self.x > 1:
+524 220 raise ValueError("__hash__")
+526 221 return self.x
+f 519 527 218 __hash__
+530 223 def __str__(self) -> str:
+534 224 if self.x > 1:
+536 225 raise ValueError("__str__")
+538 226 return "Named"
+f 531 539 223 __str__
+542 228 def __repr__(self) -> str:
+546 229 if self.x > 1:
+548 230 raise ValueError("__repr__")
+550 231 return "Named()"
+f 543 551 228 __repr__
+g 561
+g 573
+g 579
+g 585
+g 597
+603 265 def __ne__(self, o: object) -> bool:
+607 266 if self.x > 1:
+609 267 raise ValueError("__ne__")
+611 268 return False
+f 604 612 265 __ne__
+615 270 def __enter__(self) -> int:
+619 271 if self.x > 2:
+621 272 raise ValueError("__enter__")
+623 273 return self.x
+f 616 624 270 __enter__
+627 275 def __exit__(self, a: object, b: object, c: object) -> None:
+631 276 if self.x > 1:
+633 277 raise ValueError("__exit__")
+f 628 636 275 __exit__
+638 372 sorted([w, v])
+f 639 645 372 <lambda>
+647 442 min(w, v)
+f 648 654 442 <lambda>
+657 280 def plain(v: Plain, w: Plain, seen: list[str]) -> None:
+666 281 try:
+668 282 v == w
+669 283 seen.append("after v == w")
+l 667 670
+672 285 print(e)
+l 671 674
+675 286 try:
+677 287 v != w
+678 288 seen.append("after v != w")
 l 676 679
-680 286 try:
-682 287 v != w
-683 288 seen.append("after v != w")
-l 681 684
-686 290 print(e)
-l 685 688
-689 291 try:
-690 292 w in [v]
-691 293 seen.append("after w in [v]")
-l 690 692
-694 295 print(e)
+681 290 print(e)
+l 680 683
+684 291 try:
+685 292 w in [v]
+686 293 seen.append("after w in [v]")
+l 685 687
+689 295 print(e)
+l 688 691
+692 296 try:
+694 297 [v] == [w]
+695 298 seen.append("after [v] == [w]")
 l 693 696
-697 296 try:
-699 297 [v] == [w]
-700 298 seen.append("after [v] == [w]")
-l 698 701
-703 300 print(e)
-l 702 705
-706 301 try:
-707 302 {v: 1}
-708 303 seen.append("after {v: 1}")
-l 707 709
-711 305 print(e)
-l 710 713
-714 306 try:
-715 307 {v}
-716 308 seen.append("after {v}")
-l 715 717
-719 310 print(e)
-l 718 721
-722 311 try:
-724 312 hash(v)
-726 313 seen.append("after hash(v)")
-l 723 727
-729 315 print(e)
-l 728 731
-732 316 try:
-733 317 str(v)
-734 318 seen.append("after str(v)")
-l 733 735
-737 320 print(e)
-l 736 739
-740 321 try:
-741 322 repr(v)
-742 323 seen.append("after repr(v)")
-l 741 743
-745 325 print(e)
-l 744 747
-748 326 try:
-750 327 f"{v}"
-752 328 seen.append("after f'{v}'")
-l 749 753
-755 330 print(e)
-l 754 757
-758 331 try:
-760 332 f"{v!r}"
-762 333 seen.append("after f'{v!r}'")
-l 759 763
-765 335 print(e)
-l 764 767
-768 336 try:
-769 337 str([v])
-770 338 seen.append("after str([v])")
-l 769 771
-773 340 print(e)
-l 772 775
-776 341 try:
-778 342 str({1: v})
-780 343 seen.append("after str({1: v})")
-l 777 781
-783 345 print(e)
-l 782 785
-786 346 try:
-788 347 "%s" % (v,)
-790 348 seen.append("after '%s' % (v,)")
-l 787 791
-793 350 print(e)
-l 792 795
-796 351 try:
-798 352 "{}".format(v)
-800 353 seen.append("after '{}'.format(v)")
-l 797 801
-803 355 print(e)
-l 802 805
-806 356 try:
-808 357 print(v)
-810 358 seen.append("after print(v)")
-l 807 811
-813 360 print(e)
-l 812 815
-816 361 try:
-817 362 print([v])
-818 363 seen.append("after print([v])")
-l 817 819
-821 365 print(e)
-l 820 823
-824 366 try:
-825 367 v < w
-826 368 seen.append("after v < w")
-l 825 827
-829 370 print(e)
-l 828 831
-832 371 try:
-834 372 sorted([w, v])
-837 373 seen.append("after sorted([w, v])")
-l 833 838
-840 375 print(e)
-l 839 842
-843 376 try:
-844 377 -v
-845 378 seen.append("after -v")
-l 844 846
-848 380 print(e)
-l 847 850
-851 381 try:
-852 382 abs(v)
-853 383 seen.append("after abs(v)")
-l 852 854
-856 385 print(e)
-l 855 858
-859 386 try:
-860 387 ~v
-861 388 seen.append("after ~v")
-l 860 862
-864 390 print(e)
-l 863 866
-867 391 try:
-868 392 1 + v
-869 393 seen.append("after 1 + v")
-l 868 870
-872 395 print(e)
-l 871 874
-875 396 try:
-876 397 v * w
-877 398 seen.append("after v * w")
-l 876 878
-880 400 print(e)
-l 879 882
-883 401 try:
-885 402 not v
-887 403 seen.append("after not v")
-l 884 888
-890 405 print(e)
-l 889 892
-893 406 try:
-895 407 len(v)
-897 408 seen.append("after len(v)")
-l 894 898
-900 410 print(e)
-l 899 902
-903 411 try:
-904 412 1 in v
-905 413 seen.append("after 1 in v")
-l 904 906
-908 415 print(e)
-l 907 910
-911 416 try:
-912 417 v[0]
-913 418 seen.append("after v[0]")
-l 912 914
-916 420 print(e)
-l 915 918
-919 421 try:
-921 422 list(v)
-933 423 seen.append("after list(v)")
-l 920 935
-937 425 print(e)
-l 936 939
-940 426 try:
-941 427 int(v)
-942 428 seen.append("after int(v)")
-l 941 943
-945 430 print(e)
-l 944 947
-948 431 try:
-949 432 float(v)
-950 433 seen.append("after float(v)")
-l 949 951
-953 435 print(e)
-l 952 955
-956 436 try:
-957 437 v(1)
-958 438 seen.append("after v(1)")
-l 957 959
-961 440 print(e)
-l 960 963
-964 441 try:
-966 442 min(w, v)
-969 443 seen.append("after min(w, v)")
-l 965 970
-972 445 print(e)
-l 971 974
-975 446 try:
-978 447 if v:
-980 448 seen.append("in the if")
-982 449 seen.append("after if v")
-l 976 983
-985 451 print(e)
-l 984 987
-988 452 try:
-992 453 for _ in v:
-996 454 seen.append("a round")
-l 995 999
-l 1000 1001
-1002 455 seen.append("after for _ in v")
-l 989 1003
-1005 457 print(e)
-l 1004 1007
-1008 458 try:
-1012 459 while v:
-1016 460 seen.append("in the while")
-1017 461 break
-1019 462 seen.append("after while v")
-l 1009 1020
-1022 464 print(e)
-l 1021 1024
-1025 465 try:
-1027 466 f"{v:3}"
-1029 467 seen.append("after f'{v:3}'")
-l 1026 1030
-1032 469 print(e)
-l 1031 1034
-f 656 1035 280 plain
-1037 564 sorted([w, v])
-f 1038 1044 564 <lambda>
-1046 634 min(w, v)
-f 1047 1053 634 <lambda>
-1056 472 def frozen(v: Frozen, w: Frozen, seen: list[str]) -> None:
-1072 473 try:
-1074 474 v == w
-1075 475 seen.append("after v == w")
-l 1073 1076
-1078 477 print(e)
-l 1077 1080
-1081 478 try:
-1083 479 v != w
-1084 480 seen.append("after v != w")
+698 300 print(e)
+l 697 700
+701 301 try:
+702 302 {v: 1}
+703 303 seen.append("after {v: 1}")
+l 702 704
+706 305 print(e)
+l 705 708
+709 306 try:
+710 307 {v}
+711 308 seen.append("after {v}")
+l 710 712
+714 310 print(e)
+l 713 716
+717 311 try:
+719 312 hash(v)
+721 313 seen.append("after hash(v)")
+l 718 722
+724 315 print(e)
+l 723 726
+727 316 try:
+728 317 str(v)
+729 318 seen.append("after str(v)")
+l 728 730
+732 320 print(e)
+l 731 734
+735 321 try:
+736 322 repr(v)
+737 323 seen.append("after repr(v)")
+l 736 738
+740 325 print(e)
+l 739 742
+743 326 try:
+745 327 f"{v}"
+747 328 seen.append("after f'{v}'")
+l 744 748
+750 330 print(e)
+l 749 752
+753 331 try:
+755 332 f"{v!r}"
+757 333 seen.append("after f'{v!r}'")
+l 754 758
+760 335 print(e)
+l 759 762
+763 336 try:
+764 337 str([v])
+765 338 seen.append("after str([v])")
+l 764 766
+768 340 print(e)
+l 767 770
+771 341 try:
+773 342 str({1: v})
+775 343 seen.append("after str({1: v})")
+l 772 776
+778 345 print(e)
+l 777 780
+781 346 try:
+783 347 "%s" % (v,)
+785 348 seen.append("after '%s' % (v,)")
+l 782 786
+788 350 print(e)
+l 787 790
+791 351 try:
+793 352 "{}".format(v)
+795 353 seen.append("after '{}'.format(v)")
+l 792 796
+798 355 print(e)
+l 797 800
+801 356 try:
+803 357 print(v)
+805 358 seen.append("after print(v)")
+l 802 806
+808 360 print(e)
+l 807 810
+811 361 try:
+812 362 print([v])
+813 363 seen.append("after print([v])")
+l 812 814
+816 365 print(e)
+l 815 818
+819 366 try:
+820 367 v < w
+821 368 seen.append("after v < w")
+l 820 822
+824 370 print(e)
+l 823 826
+827 371 try:
+829 372 sorted([w, v])
+832 373 seen.append("after sorted([w, v])")
+l 828 833
+835 375 print(e)
+l 834 837
+838 376 try:
+839 377 -v
+840 378 seen.append("after -v")
+l 839 841
+843 380 print(e)
+l 842 845
+846 381 try:
+847 382 abs(v)
+848 383 seen.append("after abs(v)")
+l 847 849
+851 385 print(e)
+l 850 853
+854 386 try:
+855 387 ~v
+856 388 seen.append("after ~v")
+l 855 857
+859 390 print(e)
+l 858 861
+862 391 try:
+863 392 1 + v
+864 393 seen.append("after 1 + v")
+l 863 865
+867 395 print(e)
+l 866 869
+870 396 try:
+871 397 v * w
+872 398 seen.append("after v * w")
+l 871 873
+875 400 print(e)
+l 874 877
+878 401 try:
+880 402 not v
+882 403 seen.append("after not v")
+l 879 883
+885 405 print(e)
+l 884 887
+888 406 try:
+890 407 len(v)
+892 408 seen.append("after len(v)")
+l 889 893
+895 410 print(e)
+l 894 897
+898 411 try:
+899 412 1 in v
+900 413 seen.append("after 1 in v")
+l 899 901
+903 415 print(e)
+l 902 905
+906 416 try:
+907 417 v[0]
+908 418 seen.append("after v[0]")
+l 907 909
+911 420 print(e)
+l 910 913
+914 421 try:
+916 422 list(v)
+928 423 seen.append("after list(v)")
+l 915 930
+932 425 print(e)
+l 931 934
+935 426 try:
+936 427 int(v)
+937 428 seen.append("after int(v)")
+l 936 938
+940 430 print(e)
+l 939 942
+943 431 try:
+944 432 float(v)
+945 433 seen.append("after float(v)")
+l 944 946
+948 435 print(e)
+l 947 950
+951 436 try:
+952 437 v(1)
+953 438 seen.append("after v(1)")
+l 952 954
+956 440 print(e)
+l 955 958
+959 441 try:
+961 442 min(w, v)
+964 443 seen.append("after min(w, v)")
+l 960 965
+967 445 print(e)
+l 966 969
+970 446 try:
+973 447 if v:
+975 448 seen.append("in the if")
+977 449 seen.append("after if v")
+l 971 978
+980 451 print(e)
+l 979 982
+983 452 try:
+987 453 for _ in v:
+991 454 seen.append("a round")
+l 990 994
+l 995 996
+997 455 seen.append("after for _ in v")
+l 984 998
+1000 457 print(e)
+l 999 1002
+1003 458 try:
+1007 459 while v:
+1011 460 seen.append("in the while")
+1012 461 break
+1014 462 seen.append("after while v")
+l 1004 1015
+1017 464 print(e)
+l 1016 1019
+1020 465 try:
+1022 466 f"{v:3}"
+1024 467 seen.append("after f'{v:3}'")
+l 1021 1025
+1027 469 print(e)
+l 1026 1029
+f 658 1030 280 plain
+1032 564 sorted([w, v])
+f 1033 1039 564 <lambda>
+1041 634 min(w, v)
+f 1042 1048 634 <lambda>
+1051 472 def frozen(v: Frozen, w: Frozen, seen: list[str]) -> None:
+1060 473 try:
+1062 474 v == w
+1063 475 seen.append("after v == w")
+l 1061 1064
+1066 477 print(e)
+l 1065 1068
+1069 478 try:
+1071 479 v != w
+1072 480 seen.append("after v != w")
+l 1070 1073
+1075 482 print(e)
+l 1074 1077
+1078 483 try:
+1079 484 w in [v]
+1080 485 seen.append("after w in [v]")
+l 1079 1081
+1083 487 print(e)
 l 1082 1085
-1087 482 print(e)
-l 1086 1089
-1090 483 try:
-1091 484 w in [v]
-1092 485 seen.append("after w in [v]")
-l 1091 1093
-1095 487 print(e)
-l 1094 1097
-1098 488 try:
-1100 489 [v] == [w]
-1101 490 seen.append("after [v] == [w]")
+1086 488 try:
+1088 489 [v] == [w]
+1089 490 seen.append("after [v] == [w]")
+l 1087 1090
+1092 492 print(e)
+l 1091 1094
+1095 493 try:
+1096 494 {v: 1}
+1097 495 seen.append("after {v: 1}")
+l 1096 1098
+1100 497 print(e)
 l 1099 1102
-1104 492 print(e)
-l 1103 1106
-1107 493 try:
-1108 494 {v: 1}
-1109 495 seen.append("after {v: 1}")
-l 1108 1110
-1112 497 print(e)
-l 1111 1114
-1115 498 try:
-1116 499 {v}
-1117 500 seen.append("after {v}")
-l 1116 1118
-1120 502 print(e)
-l 1119 1122
-1123 503 try:
-1125 504 hash(v)
-1127 505 seen.append("after hash(v)")
-l 1124 1128
-1130 507 print(e)
-l 1129 1132
-1133 508 try:
-1134 509 str(v)
-1135 510 seen.append("after str(v)")
-l 1134 1136
-1138 512 print(e)
-l 1137 1140
-1141 513 try:
-1142 514 repr(v)
-1143 515 seen.append("after repr(v)")
-l 1142 1144
-1146 517 print(e)
-l 1145 1148
-1149 518 try:
-1151 519 f"{v}"
-1153 520 seen.append("after f'{v}'")
-l 1150 1154
-1156 522 print(e)
-l 1155 1158
-1159 523 try:
-1161 524 f"{v!r}"
-1163 525 seen.append("after f'{v!r}'")
-l 1160 1164
-1166 527 print(e)
-l 1165 1168
-1169 528 try:
-1170 529 str([v])
-1171 530 seen.append("after str([v])")
-l 1170 1172
-1174 532 print(e)
-l 1173 1176
-1177 533 try:
-1179 534 str({1: v})
-1181 535 seen.append("after str({1: v})")
-l 1178 1182
-1184 537 print(e)
-l 1183 1186
-1187 538 try:
-1189 539 "%s" % (v,)
-1191 540 seen.append("after '%s' % (v,)")
-l 1188 1192
-1194 542 print(e)
-l 1193 1196
-1197 543 try:
-1199 544 "{}".format(v)
-1201 545 seen.append("after '{}'.format(v)")
-l 1198 1202
-1204 547 print(e)
-l 1203 1206
-1207 548 try:
-1209 549 print(v)
-1211 550 seen.append("after print(v)")
-l 1208 1212
-1214 552 print(e)
-l 1213 1216
-1217 553 try:
-1218 554 print([v])
-1219 555 seen.append("after print([v])")
-l 1218 1220
-1222 557 print(e)
-l 1221 1224
-1225 558 try:
-1226 559 v < w
-1227 560 seen.append("after v < w")
-l 1226 1228
-1230 562 print(e)
-l 1229 1232
-1233 563 try:
-1235 564 sorted([w, v])
-1238 565 seen.append("after sorted([w, v])")
-l 1234 1239
-1241 567 print(e)
-l 1240 1243
-1244 568 try:
-1245 569 -v
-1246 570 seen.append("after -v")
-l 1245 1247
-1249 572 print(e)
-l 1248 1251
-1252 573 try:
-1253 574 abs(v)
-1254 575 seen.append("after abs(v)")
-l 1253 1255
-1257 577 print(e)
-l 1256 1259
-1260 578 try:
-1261 579 ~v
-1262 580 seen.append("after ~v")
-l 1261 1263
-1265 582 print(e)
-l 1264 1267
-1268 583 try:
-1269 584 1 + v
-1270 585 seen.append("after 1 + v")
-l 1269 1271
-1273 587 print(e)
-l 1272 1275
-1276 588 try:
-1277 589 v * w
-1278 590 seen.append("after v * w")
-l 1277 1279
-1281 592 print(e)
-l 1280 1283
-1284 593 try:
-1286 594 not v
-1288 595 seen.append("after not v")
-l 1285 1289
-1291 597 print(e)
-l 1290 1293
-1294 598 try:
-1296 599 len(v)
-1298 600 seen.append("after len(v)")
-l 1295 1299
-1301 602 print(e)
-l 1300 1303
-1304 603 try:
-1305 604 1 in v
-1306 605 seen.append("after 1 in v")
-l 1305 1307
-1309 607 print(e)
-l 1308 1311
-1312 608 try:
-1313 609 v[0]
-1314 610 seen.append("after v[0]")
-l 1313 1315
-1317 612 print(e)
-l 1316 1319
-1320 613 try:
-1322 614 list(v)
-1334 615 seen.append("after list(v)")
-l 1321 1336
-1338 617 print(e)
-l 1337 1340
-1341 618 try:
-1342 619 int(v)
-1343 620 seen.append("after int(v)")
-l 1342 1344
-1346 622 print(e)
-l 1345 1348
-1349 623 try:
-1350 624 float(v)
-1351 625 seen.append("after float(v)")
-l 1350 1352
-1354 627 print(e)
-l 1353 1356
-1357 628 try:
-1358 629 v(1)
-1359 630 seen.append("after v(1)")
-l 1358 1360
-1362 632 print(e)
-l 1361 1364
-1365 633 try:
-1367 634 min(w, v)
-1370 635 seen.append("after min(w, v)")
-l 1366 1371
-1373 637 print(e)
-l 1372 1375
-1376 638 try:
-1379 639 if v:
-1381 640 seen.append("in the if")
-1383 641 seen.append("after if v")
-l 1377 1384
-1386 643 print(e)
-l 1385 1388
-1389 644 try:
-1393 645 for _ in v:
-1397 646 seen.append("a round")
-l 1396 1400
-l 1401 1402
-1403 647 seen.append("after for _ in v")
-l 1390 1404
-1406 649 print(e)
-l 1405 1408
-1409 650 try:
-1413 651 while v:
-1417 652 seen.append("in the while")
-1418 653 break
-1420 654 seen.append("after while v")
-l 1410 1421
-1423 656 print(e)
-l 1422 1425
-1426 657 try:
-1428 658 f"{v:3}"
-1430 659 seen.append("after f'{v:3}'")
-l 1427 1431
-1433 661 print(e)
-l 1432 1435
-f 1057 1436 472 frozen
-1439 664 def named(v: Named, w: Named, seen: list[str]) -> None:
-1447 665 try:
-1449 666 v == w
-1450 667 seen.append("after v == w")
-l 1448 1451
-1453 669 print(e)
-l 1452 1455
-1456 670 try:
-1457 671 w in [v]
-1458 672 seen.append("after w in [v]")
-l 1457 1459
-1461 674 print(e)
-l 1460 1463
-1464 675 try:
-1466 676 [v] == [w]
-1467 677 seen.append("after [v] == [w]")
-l 1465 1468
-1470 679 print(e)
-l 1469 1472
-1473 680 try:
-1474 681 {v: 1}
-1475 682 seen.append("after {v: 1}")
-l 1474 1476
-1478 684 print(e)
-l 1477 1480
-1481 685 try:
-1482 686 {v}
-1483 687 seen.append("after {v}")
-l 1482 1484
-1486 689 print(e)
-l 1485 1488
-1489 690 try:
-1491 691 hash(v)
-1493 692 seen.append("after hash(v)")
-l 1490 1494
-1496 694 print(e)
-l 1495 1498
-1499 695 try:
-1500 696 str(v)
-1501 697 seen.append("after str(v)")
-l 1500 1502
-1504 699 print(e)
-l 1503 1506
-1507 700 try:
-1508 701 repr(v)
-1509 702 seen.append("after repr(v)")
-l 1508 1510
-1512 704 print(e)
-l 1511 1514
-1515 705 try:
-1517 706 f"{v}"
-1519 707 seen.append("after f'{v}'")
-l 1516 1520
-1522 709 print(e)
-l 1521 1524
-1525 710 try:
-1527 711 f"{v!r}"
-1529 712 seen.append("after f'{v!r}'")
-l 1526 1530
-1532 714 print(e)
-l 1531 1534
-1535 715 try:
-1536 716 str([v])
-1537 717 seen.append("after str([v])")
-l 1536 1538
-1540 719 print(e)
-l 1539 1542
-1543 720 try:
-1545 721 str({1: v})
-1547 722 seen.append("after str({1: v})")
-l 1544 1548
-1550 724 print(e)
-l 1549 1552
-1553 725 try:
-1555 726 "%s" % (v,)
-1557 727 seen.append("after '%s' % (v,)")
-l 1554 1558
-1560 729 print(e)
-l 1559 1562
-1563 730 try:
-1565 731 "{}".format(v)
-1567 732 seen.append("after '{}'.format(v)")
-l 1564 1568
-1570 734 print(e)
-l 1569 1572
-1573 735 try:
-1575 736 print(v)
-1577 737 seen.append("after print(v)")
-l 1574 1578
-1580 739 print(e)
-l 1579 1582
-1583 740 try:
-1584 741 print([v])
-1585 742 seen.append("after print([v])")
-l 1584 1586
-1588 744 print(e)
-l 1587 1590
-f 1440 1591 664 named
-1594 747 def enum(v: Color, w: Color, seen: list[str]) -> None:
-1601 748 try:
-1602 749 str(v)
-1603 750 seen.append("after str(v)")
-l 1602 1604
-1606 752 print(e)
-l 1605 1608
-1609 753 try:
-1610 754 repr(v)
-1611 755 seen.append("after repr(v)")
-l 1610 1612
-1614 757 print(e)
-l 1613 1616
-1617 758 try:
-1619 759 f"{v}"
-1621 760 seen.append("after f'{v}'")
-l 1618 1622
-1624 762 print(e)
-l 1623 1626
-1627 763 try:
-1629 764 f"{v!r}"
-1631 765 seen.append("after f'{v!r}'")
-l 1628 1632
-1634 767 print(e)
-l 1633 1636
-1637 768 try:
-1638 769 str([v])
-1639 770 seen.append("after str([v])")
-l 1638 1640
-1642 772 print(e)
-l 1641 1644
-1645 773 try:
-1646 774 str({1: v})
-1647 775 seen.append("after str({1: v})")
-l 1646 1648
-1650 777 print(e)
-l 1649 1652
-1653 778 try:
-1655 779 "%s" % (v,)
-1657 780 seen.append("after '%s' % (v,)")
-l 1654 1658
-1660 782 print(e)
-l 1659 1662
-1663 783 try:
-1665 784 "{}".format(v)
-1668 785 seen.append("after '{}'.format(v)")
-l 1664 1669
-1671 787 print(e)
-l 1670 1673
-1674 788 try:
-1676 789 print(v)
-1679 790 seen.append("after print(v)")
-l 1675 1680
-1682 792 print(e)
-l 1681 1684
-1685 793 try:
-1686 794 print([v])
-1687 795 seen.append("after print([v])")
-l 1686 1688
-1690 797 print(e)
-l 1689 1692
-1693 798 try:
-1694 799 str([v, None])
-1697 800 seen.append("after str([v, None])")
-l 1694 1698
-1700 802 print(e)
-l 1699 1702
-1703 803 try:
-1704 804 str((1, v))
-1705 805 seen.append("after str((1, v))")
-l 1704 1706
-1708 807 print(e)
-l 1707 1710
-f 1595 1711 747 enum
-1714 810 def held(p: Plain, q: Plain, c: Color, seen: list[str]) -> None:
-1735 811 try:
-1737 812 Holder(p) == Holder(q)
-1740 813 seen.append("after Holder(p) == Holder(q)")
-l 1736 1741
-1743 815 print(e)
-l 1742 1745
-1746 816 try:
-1748 817 Holder(p) != Holder(q)
-1751 818 seen.append("after Holder(p) != Holder(q)")
-l 1747 1752
-1754 820 print(e)
-l 1753 1756
-1757 821 try:
-1759 822 Below(p) == Below(q)
-1762 823 seen.append("after Below(p) == Below(q)")
-l 1758 1763
-1765 825 print(e)
-l 1764 1767
-1768 826 try:
-1769 827 Holder(q) in [Holder(p)]
-1771 828 seen.append("after Holder(q) in [Holder(p)]")
-l 1769 1772
-1774 830 print(e)
-l 1773 1776
-1777 831 try:
-1778 832 str(Holder(p))
-1779 833 seen.append("after str(Holder(p))")
-l 1778 1780
-1782 835 print(e)
-l 1781 1784
-1785 836 try:
-1786 837 str(Below(p))
-1787 838 seen.append("after str(Below(p))")
-l 1786 1788
-1790 840 print(e)
+1103 498 try:
+1104 499 {v}
+1105 500 seen.append("after {v}")
+l 1104 1106
+1108 502 print(e)
+l 1107 1110
+1111 503 try:
+1113 504 hash(v)
+1115 505 seen.append("after hash(v)")
+l 1112 1116
+1118 507 print(e)
+l 1117 1120
+1121 508 try:
+1122 509 str(v)
+1123 510 seen.append("after str(v)")
+l 1122 1124
+1126 512 print(e)
+l 1125 1128
+1129 513 try:
+1130 514 repr(v)
+1131 515 seen.append("after repr(v)")
+l 1130 1132
+1134 517 print(e)
+l 1133 1136
+1137 518 try:
+1139 519 f"{v}"
+1141 520 seen.append("after f'{v}'")
+l 1138 1142
+1144 522 print(e)
+l 1143 1146
+1147 523 try:
+1149 524 f"{v!r}"
+1151 525 seen.append("after f'{v!r}'")
+l 1148 1152
+1154 527 print(e)
+l 1153 1156
+1157 528 try:
+1158 529 str([v])
+1159 530 seen.append("after str([v])")
+l 1158 1160
+1162 532 print(e)
+l 1161 1164
+1165 533 try:
+1167 534 str({1: v})
+1169 535 seen.append("after str({1: v})")
+l 1166 1170
+1172 537 print(e)
+l 1171 1174
+1175 538 try:
+1177 539 "%s" % (v,)
+1179 540 seen.append("after '%s' % (v,)")
+l 1176 1180
+1182 542 print(e)
+l 1181 1184
+1185 543 try:
+1187 544 "{}".format(v)
+1189 545 seen.append("after '{}'.format(v)")
+l 1186 1190
+1192 547 print(e)
+l 1191 1194
+1195 548 try:
+1197 549 print(v)
+1199 550 seen.append("after print(v)")
+l 1196 1200
+1202 552 print(e)
+l 1201 1204
+1205 553 try:
+1206 554 print([v])
+1207 555 seen.append("after print([v])")
+l 1206 1208
+1210 557 print(e)
+l 1209 1212
+1213 558 try:
+1214 559 v < w
+1215 560 seen.append("after v < w")
+l 1214 1216
+1218 562 print(e)
+l 1217 1220
+1221 563 try:
+1223 564 sorted([w, v])
+1226 565 seen.append("after sorted([w, v])")
+l 1222 1227
+1229 567 print(e)
+l 1228 1231
+1232 568 try:
+1233 569 -v
+1234 570 seen.append("after -v")
+l 1233 1235
+1237 572 print(e)
+l 1236 1239
+1240 573 try:
+1241 574 abs(v)
+1242 575 seen.append("after abs(v)")
+l 1241 1243
+1245 577 print(e)
+l 1244 1247
+1248 578 try:
+1249 579 ~v
+1250 580 seen.append("after ~v")
+l 1249 1251
+1253 582 print(e)
+l 1252 1255
+1256 583 try:
+1257 584 1 + v
+1258 585 seen.append("after 1 + v")
+l 1257 1259
+1261 587 print(e)
+l 1260 1263
+1264 588 try:
+1265 589 v * w
+1266 590 seen.append("after v * w")
+l 1265 1267
+1269 592 print(e)
+l 1268 1271
+1272 593 try:
+1274 594 not v
+1276 595 seen.append("after not v")
+l 1273 1277
+1279 597 print(e)
+l 1278 1281
+1282 598 try:
+1284 599 len(v)
+1286 600 seen.append("after len(v)")
+l 1283 1287
+1289 602 print(e)
+l 1288 1291
+1292 603 try:
+1293 604 1 in v
+1294 605 seen.append("after 1 in v")
+l 1293 1295
+1297 607 print(e)
+l 1296 1299
+1300 608 try:
+1301 609 v[0]
+1302 610 seen.append("after v[0]")
+l 1301 1303
+1305 612 print(e)
+l 1304 1307
+1308 613 try:
+1310 614 list(v)
+1322 615 seen.append("after list(v)")
+l 1309 1324
+1326 617 print(e)
+l 1325 1328
+1329 618 try:
+1330 619 int(v)
+1331 620 seen.append("after int(v)")
+l 1330 1332
+1334 622 print(e)
+l 1333 1336
+1337 623 try:
+1338 624 float(v)
+1339 625 seen.append("after float(v)")
+l 1338 1340
+1342 627 print(e)
+l 1341 1344
+1345 628 try:
+1346 629 v(1)
+1347 630 seen.append("after v(1)")
+l 1346 1348
+1350 632 print(e)
+l 1349 1352
+1353 633 try:
+1355 634 min(w, v)
+1358 635 seen.append("after min(w, v)")
+l 1354 1359
+1361 637 print(e)
+l 1360 1363
+1364 638 try:
+1367 639 if v:
+1369 640 seen.append("in the if")
+1371 641 seen.append("after if v")
+l 1365 1372
+1374 643 print(e)
+l 1373 1376
+1377 644 try:
+1381 645 for _ in v:
+1385 646 seen.append("a round")
+l 1384 1388
+l 1389 1390
+1391 647 seen.append("after for _ in v")
+l 1378 1392
+1394 649 print(e)
+l 1393 1396
+1397 650 try:
+1401 651 while v:
+1405 652 seen.append("in the while")
+1406 653 break
+1408 654 seen.append("after while v")
+l 1398 1409
+1411 656 print(e)
+l 1410 1413
+1414 657 try:
+1416 658 f"{v:3}"
+1418 659 seen.append("after f'{v:3}'")
+l 1415 1419
+1421 661 print(e)
+l 1420 1423
+f 1052 1424 472 frozen
+1427 664 def named(v: Named, w: Named, seen: list[str]) -> None:
+1433 665 try:
+1435 666 v == w
+1436 667 seen.append("after v == w")
+l 1434 1437
+1439 669 print(e)
+l 1438 1441
+1442 670 try:
+1443 671 w in [v]
+1444 672 seen.append("after w in [v]")
+l 1443 1445
+1447 674 print(e)
+l 1446 1449
+1450 675 try:
+1452 676 [v] == [w]
+1453 677 seen.append("after [v] == [w]")
+l 1451 1454
+1456 679 print(e)
+l 1455 1458
+1459 680 try:
+1460 681 {v: 1}
+1461 682 seen.append("after {v: 1}")
+l 1460 1462
+1464 684 print(e)
+l 1463 1466
+1467 685 try:
+1468 686 {v}
+1469 687 seen.append("after {v}")
+l 1468 1470
+1472 689 print(e)
+l 1471 1474
+1475 690 try:
+1477 691 hash(v)
+1479 692 seen.append("after hash(v)")
+l 1476 1480
+1482 694 print(e)
+l 1481 1484
+1485 695 try:
+1486 696 str(v)
+1487 697 seen.append("after str(v)")
+l 1486 1488
+1490 699 print(e)
+l 1489 1492
+1493 700 try:
+1494 701 repr(v)
+1495 702 seen.append("after repr(v)")
+l 1494 1496
+1498 704 print(e)
+l 1497 1500
+1501 705 try:
+1503 706 f"{v}"
+1505 707 seen.append("after f'{v}'")
+l 1502 1506
+1508 709 print(e)
+l 1507 1510
+1511 710 try:
+1513 711 f"{v!r}"
+1515 712 seen.append("after f'{v!r}'")
+l 1512 1516
+1518 714 print(e)
+l 1517 1520
+1521 715 try:
+1522 716 str([v])
+1523 717 seen.append("after str([v])")
+l 1522 1524
+1526 719 print(e)
+l 1525 1528
+1529 720 try:
+1531 721 str({1: v})
+1533 722 seen.append("after str({1: v})")
+l 1530 1534
+1536 724 print(e)
+l 1535 1538
+1539 725 try:
+1541 726 "%s" % (v,)
+1543 727 seen.append("after '%s' % (v,)")
+l 1540 1544
+1546 729 print(e)
+l 1545 1548
+1549 730 try:
+1551 731 "{}".format(v)
+1553 732 seen.append("after '{}'.format(v)")
+l 1550 1554
+1556 734 print(e)
+l 1555 1558
+1559 735 try:
+1561 736 print(v)
+1563 737 seen.append("after print(v)")
+l 1560 1564
+1566 739 print(e)
+l 1565 1568
+1569 740 try:
+1570 741 print([v])
+1571 742 seen.append("after print([v])")
+l 1570 1572
+1574 744 print(e)
+l 1573 1576
+f 1428 1577 664 named
+1580 747 def enum(v: Color, w: Color, seen: list[str]) -> None:
+1584 748 try:
+1585 749 str(v)
+1586 750 seen.append("after str(v)")
+l 1585 1587
+1589 752 print(e)
+l 1588 1591
+1592 753 try:
+1593 754 repr(v)
+1594 755 seen.append("after repr(v)")
+l 1593 1595
+1597 757 print(e)
+l 1596 1599
+1600 758 try:
+1602 759 f"{v}"
+1604 760 seen.append("after f'{v}'")
+l 1601 1605
+1607 762 print(e)
+l 1606 1609
+1610 763 try:
+1612 764 f"{v!r}"
+1614 765 seen.append("after f'{v!r}'")
+l 1611 1615
+1617 767 print(e)
+l 1616 1619
+1620 768 try:
+1621 769 str([v])
+1622 770 seen.append("after str([v])")
+l 1621 1623
+1625 772 print(e)
+l 1624 1627
+1628 773 try:
+1629 774 str({1: v})
+1630 775 seen.append("after str({1: v})")
+l 1629 1631
+1633 777 print(e)
+l 1632 1635
+1636 778 try:
+1638 779 "%s" % (v,)
+1640 780 seen.append("after '%s' % (v,)")
+l 1637 1641
+1643 782 print(e)
+l 1642 1645
+1646 783 try:
+1648 784 "{}".format(v)
+1651 785 seen.append("after '{}'.format(v)")
+l 1647 1652
+1654 787 print(e)
+l 1653 1656
+1657 788 try:
+1659 789 print(v)
+1662 790 seen.append("after print(v)")
+l 1658 1663
+1665 792 print(e)
+l 1664 1667
+1668 793 try:
+1669 794 print([v])
+1670 795 seen.append("after print([v])")
+l 1669 1671
+1673 797 print(e)
+l 1672 1675
+1676 798 try:
+1677 799 str([v, None])
+1680 800 seen.append("after str([v, None])")
+l 1677 1681
+1683 802 print(e)
+l 1682 1685
+1686 803 try:
+1687 804 str((1, v))
+1688 805 seen.append("after str((1, v))")
+l 1687 1689
+1691 807 print(e)
+l 1690 1693
+f 1581 1694 747 enum
+1697 810 def held(p: Plain, q: Plain, c: Color, seen: list[str]) -> None:
+1716 811 try:
+1718 812 Holder(p) == Holder(q)
+1721 813 seen.append("after Holder(p) == Holder(q)")
+l 1717 1722
+1724 815 print(e)
+l 1723 1726
+1727 816 try:
+1729 817 Holder(p) != Holder(q)
+1732 818 seen.append("after Holder(p) != Holder(q)")
+l 1728 1733
+1735 820 print(e)
+l 1734 1737
+1738 821 try:
+1740 822 Below(p) == Below(q)
+1743 823 seen.append("after Below(p) == Below(q)")
+l 1739 1744
+1746 825 print(e)
+l 1745 1748
+1749 826 try:
+1750 827 Holder(q) in [Holder(p)]
+1752 828 seen.append("after Holder(q) in [Holder(p)]")
+l 1750 1753
+1755 830 print(e)
+l 1754 1757
+1758 831 try:
+1759 832 str(Holder(p))
+1760 833 seen.append("after str(Holder(p))")
+l 1759 1761
+1763 835 print(e)
+l 1762 1765
+1766 836 try:
+1767 837 str(Below(p))
+1768 838 seen.append("after str(Below(p))")
+l 1767 1769
+1771 840 print(e)
+l 1770 1773
+1774 841 try:
+1775 842 str(Holder(q, c))
+1776 843 seen.append("after str(Holder(q, c))")
+l 1775 1777
+1779 845 print(e)
+l 1778 1781
+1782 846 try:
+1784 847 f"{Below(q, c)}"
+1787 848 seen.append("after f'{Below(q, c)}'")
+l 1783 1788
+1790 850 print(e)
 l 1789 1792
-1793 841 try:
-1794 842 str(Holder(q, c))
-1795 843 seen.append("after str(Holder(q, c))")
+1793 851 try:
+1794 852 str([Holder(q, c)])
+1795 853 seen.append("after str([Holder(q, c)])")
 l 1794 1796
-1798 845 print(e)
+1798 855 print(e)
 l 1797 1800
-1801 846 try:
-1803 847 f"{Below(q, c)}"
-1806 848 seen.append("after f'{Below(q, c)}'")
-l 1802 1807
-1809 850 print(e)
-l 1808 1811
-1812 851 try:
-1813 852 str([Holder(q, c)])
-1814 853 seen.append("after str([Holder(q, c)])")
-l 1813 1815
-1817 855 print(e)
-l 1816 1819
-f 1715 1820 810 held
-1823 858 def differs(v: Differs, seen: list[str]) -> None:
-1828 859 try:
-1830 860 v != v
-1831 861 seen.append("after !=")
-l 1829 1832
-1834 863 print(e)
-l 1833 1836
-1837 864 try:
-1838 865 with v as x:
-1841 866 seen.append(f"in the with of {x}")
-l 1838 1843
-1844 867 seen.append("after the with")
-l 1838 1845
-1847 869 print(e)
-l 1846 1849
-f 1824 1850 858 differs
-1853 872 def main() -> None:
-1858 873 seen: list[str] = []
-1859 874 plain(Plain(2), Plain(1), seen)
-1861 875 frozen(Frozen(2), Frozen(1), seen)
-1863 876 named(Named(2), Named(1), seen)
-1865 877 enum(Color.BLUE, Color.RED, seen)
-1866 878 held(Plain(2), Plain(1), Color.BLUE, seen)
-1868 879 for i in range(1, 4):
-1871 880 differs(Differs(i), seen)
-1875 881 print(seen)
-f 1854 1876 872 main
-1879 238 def __str__(self) -> str:
-1883 239 if self is Color.BLUE:
-1885 240 raise ValueError("Color.__str__")
-1887 241 return "red"
-f 1880 1888 238 Color_str_
-1891 243 def __repr__(self) -> str:
-1895 244 if self is Color.BLUE:
-1897 245 raise ValueError("Color.__repr__")
-1899 246 return "Red"
-f 1892 1900 243 Color_repr_
-1903 884 main()
-f 1904 1908 1 <module>
+f 1698 1801 810 held
+1804 858 def differs(v: Differs, seen: list[str]) -> None:
+1808 859 try:
+1810 860 v != v
+1811 861 seen.append("after !=")
+l 1809 1812
+1814 863 print(e)
+l 1813 1816
+1817 864 try:
+1818 865 with v as x:
+1821 866 seen.append(f"in the with of {x}")
+l 1818 1823
+1824 867 seen.append("after the with")
+l 1818 1825
+1827 869 print(e)
+l 1826 1829
+f 1805 1830 858 differs
+1833 872 def main() -> None:
+1838 873 seen: list[str] = []
+1839 874 plain(Plain(2), Plain(1), seen)
+1841 875 frozen(Frozen(2), Frozen(1), seen)
+1843 876 named(Named(2), Named(1), seen)
+1845 877 enum(Color.BLUE, Color.RED, seen)
+1846 878 held(Plain(2), Plain(1), Color.BLUE, seen)
+1848 879 for i in range(1, 4):
+1851 880 differs(Differs(i), seen)
+1855 881 print(seen)
+f 1834 1856 872 main
+1859 238 def __str__(self) -> str:
+1863 239 if self is Color.BLUE:
+1865 240 raise ValueError("Color.__str__")
+1867 241 return "red"
+f 1860 1868 238 Color_str_
+1871 243 def __repr__(self) -> str:
+1875 244 if self is Color.BLUE:
+1877 245 raise ValueError("Color.__repr__")
+1879 246 return "Red"
+f 1872 1880 243 Color_repr_
+1883 884 main()
+f 1884 1888 1 <module>

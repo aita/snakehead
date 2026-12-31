@@ -24,44 +24,44 @@ l 109 114
 f 100 116 5 attempt
 119 12 def walk(it):
 126 13 got = []
-131 14 try:
-135 15 for x in it:
-138 16 got.append(x)
-l 132 141
-143 18 got.append(str(e))
-l 142 147
-148 19 return got
-f 120 149 12 walk
-152 22 def total(*a):
-158 23 return sum(a)
-f 153 161 22 total
-164 26 def count(*a):
-170 27 return len(a)
-f 165 172 26 count
-174 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
-f 175 182 50 <lambda>
-f 185 192 50 <lambda>
-194 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
-f 195 217 56 <lambda>
-220 0 
-244 43 for sizes in [(), (2,), (2, 2), (2, 1), (1, 2), (2, 2, 1), (2, 2, 3), (1, 2, 2), (1, 1, 2), (0, 0, 0), (0, 0, 1), (3, 4, 4, 2)]:
-278 44 print(sizes, walk(zip(*[range(n) for n in sizes], strict=True)), walk(zip(*[[7] * n for n in sizes])))
-316 45 if sizes:
-321 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
-g 327
-328 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
-g 352
-353 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
-383 47 print(walk(zip(numbers(3), [1, 2, 3], strict=True)), walk(zip([1, 2, 3], numbers(3), strict=True)), walk(zip([], numbers(3), strict=True)))
-405 48 print(walk(zip([1], [2], strict=Yes())), walk(zip([1], [2, 3], strict=0)), dict(zip("ab", (1, 2), strict=True)))
-421 49 z = zip([1, 2], [3], strict=True)
-427 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
-435 51 first = iter([1, 2, 3, 4])
-440 52 z = zip(first, [10])
-444 53 print(list(z), list(z), list(first))
-454 54 for a, b in zip([1, 2], "xy", strict=True):
-467 55 print(a, b)
-474 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
-f 221 497 1 <module>
-501 0 
-g 558
+130 14 try:
+134 15 for x in it:
+137 16 got.append(x)
+l 131 140
+142 18 got.append(str(e))
+l 141 146
+147 19 return got
+f 120 148 12 walk
+151 22 def total(*a):
+157 23 return sum(a)
+f 152 160 22 total
+163 26 def count(*a):
+169 27 return len(a)
+f 164 171 26 count
+173 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
+f 174 181 50 <lambda>
+f 184 191 50 <lambda>
+193 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
+f 194 213 56 <lambda>
+216 0 
+240 43 for sizes in [(), (2,), (2, 2), (2, 1), (1, 2), (2, 2, 1), (2, 2, 3), (1, 2, 2), (1, 1, 2), (0, 0, 0), (0, 0, 1), (3, 4, 4, 2)]:
+274 44 print(sizes, walk(zip(*[range(n) for n in sizes], strict=True)), walk(zip(*[[7] * n for n in sizes])))
+312 45 if sizes:
+317 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
+g 323
+324 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
+g 348
+349 46 print("   ", walk(map(total, *[range(n) for n in sizes], strict=True)), walk(map(count, *["ab" * n for n in sizes], strict=False)))
+379 47 print(walk(zip(numbers(3), [1, 2, 3], strict=True)), walk(zip([1, 2, 3], numbers(3), strict=True)), walk(zip([], numbers(3), strict=True)))
+401 48 print(walk(zip([1], [2], strict=Yes())), walk(zip([1], [2, 3], strict=0)), dict(zip("ab", (1, 2), strict=True)))
+417 49 z = zip([1, 2], [3], strict=True)
+423 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
+431 51 first = iter([1, 2, 3, 4])
+436 52 z = zip(first, [10])
+440 53 print(list(z), list(z), list(first))
+450 54 for a, b in zip([1, 2], "xy", strict=True):
+463 55 print(a, b)
+470 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
+f 217 491 1 <module>
+495 0 
+g 552

@@ -44,9 +44,9 @@ Int wrapper_closure_1::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("wrapper", 22, Int);
 
-    calls->value += 1;  SNK_ROOTS((Int) result_1);
+    calls->value += 1;
     // L25: return f(x) * 100 + calls
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(25);
+    Int result_1 = f(x);  SNK_CHECK(25); SNK_GC_WITH(result_1);
     return py::own::add<1>(result_1 * 100, calls->value);
 }
 
@@ -85,10 +85,10 @@ namespace snk::decorators_state {
 
 Int wrapper_closure_2::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("wrapper", 43, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF_RECURSIVE("wrapper", 43, Int);
 
     // L44: return f(x) * k
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
+    Int result_1 = f(x);  SNK_CHECK(44); SNK_GC_WITH(result_1);
     return result_1 * k;
 }
 
@@ -113,27 +113,24 @@ Int outer(Int k)
     SNK_ROOTS(
             (
             py::stack<py::fn_object<fn<fn<Int(Int)>(fn<Int(Int)>)>,
-            scaled_closure_3>>) scaled_frame, (fn<fn<Int(Int)>(fn<Int(Int)>)>) scaled,
-            (fn<Int(Int)>) snk_u_Zudecorated_innerZd_2, (fn<Int(Int)>) result_1,
-            (fn<Int(Int)>) inner, (Int) result_2, (Int) result_3);
+            scaled_closure_3>>) scaled_frame, (fn<Int(Int)>) inner, (Int) result_2);
 
     py::stack<py::fn_object<fn<fn<Int(Int)>(fn<Int(Int)>)>, scaled_closure_3>> scaled_frame;
             SNK_KEEP(scaled_frame);
     fn<fn<Int(Int)>(fn<Int(Int)>)> scaled = py::in_frame(scaled_frame.make(scaled_closure_3{k}));
-            SNK_KEEP(scaled);
 
     fn<Int(Int)> _decorated_inner = _decorated_inner_closure_4{k};
     fn<Int(Int)> snk_u_Zudecorated_innerZd_2 = decorators_state::counted(_decorated_inner);
-            SNK_KEEP(snk_u_Zudecorated_innerZd_2); SNK_CHECK_GC(49);
+            SNK_CHECK(49);
 
     // L48: scaled
     fn<Int(Int)> result_1 = scaled(snk_u_Zudecorated_innerZd_2);
-            SNK_KEEP(result_1); SNK_DROP(scaled, snk_u_Zudecorated_innerZd_2); SNK_CHECK_GC(48);
-    fn<Int(Int)> inner = result_1;  SNK_KEEP(inner); SNK_DROP(result_1);
+            SNK_CHECK(48); SNK_GC_WITH(result_1);
+    fn<Int(Int)> inner = result_1;  SNK_KEEP(inner);
 
     // L53: return inner(1) + inner(2)
     Int result_2 = inner(Int(1));  SNK_KEEP(result_2); SNK_CHECK_GC(53);
-    Int result_3 = inner(Int(2));  SNK_KEEP(result_3); SNK_DROP(inner); SNK_CHECK_GC(53);
+    Int result_3 = inner(Int(2));  SNK_DROP(inner); SNK_CHECK(53); SNK_GC_WITH(result_3);
     return result_2 + result_3;
 }
 
@@ -143,7 +140,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 56, void);  SNK_ROOTS((Int) result_1, (Int) result_2, (Int) result_3);
 
     // L57: print(seen, one(3), two(1), two(1), outer(3))
-    Int result_1 = decorators_state::one(Int(3));  SNK_KEEP(result_1); SNK_CHECK_GC(57);
+    Int result_1 = decorators_state::one(Int(3));  SNK_KEEP(result_1); SNK_CHECK(57);
     Int result_2 = decorators_state::two(Int(1));  SNK_KEEP(result_2); SNK_CHECK(57);
     Int result_3 = decorators_state::two(Int(1));  SNK_KEEP(result_3); SNK_CHECK(57);
     Int outer_1 = decorators_state::outer(3);  SNK_CHECK(57);
@@ -154,12 +151,13 @@ SNK_SMALL void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<fn<Int(Int)>(fn<Int(Int)>)>) note_1, (fn<fn<Int(Int)>(fn<Int(Int)>)>) note_2,
-            (fn<Int(Int)>) result_1, (fn<Int(Int)>) result_2);
 
     decorators_state::seen = py::stored_global<list<str>>(list<str>());  SNK_GC();
-
+            SNK_ROOTS((fn<fn<Int(Int)>(fn<Int(Int)>)>) note_1,
+                    (fn<fn<Int(Int)>(fn<Int(Int)>)>) note_2, (fn<Int(Int)>) result_1,
+                    (fn<Int(Int)>) result_2);
     // L30: note("a")
+
     fn<fn<Int(Int)>(fn<Int(Int)>)> note_1 = decorators_state::note("a");
             SNK_KEEP(note_1); SNK_CHECK(30);
     decorators_state::snk_u_Zudecorated_oneZd_2 =

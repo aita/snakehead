@@ -27,9 +27,9 @@ SNK_SMALL void snk_h_type_V::init_(Int n)
 {
     SNK_DEF("__init__", 24, void);
 
-    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this, (str) value_1);
+    this->n = py::stored<Int>(this, n);  SNK_ROOTS(this);
     // L26: self.name = f"v{n}"
-    str value_1 = py::format("v", n);  SNK_KEEP(value_1); SNK_CHECK_GC(26);
+    str value_1 = py::format("v", n);  SNK_CHECK(26); SNK_GC_WITH(value_1);
     this->name = py::stored<str>(this, value_1);
 }
 
@@ -103,15 +103,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<snk_h_type_V>) v_obj, (list<Int>) unique_1, (list<str>) unique_2,
             (list<Int>) comp, (snk_h_type_V*) v_1, (snk_h_type_V*) v_2, (snk_h_type_V*) v_3,
-            (list<snk_h_type_V*>) unique_3, (snk_h_type_V*) v, (list<std::pair<Int, str>>) unique_4,
-            (list<P*>) unique_5, (dict<str, Int>) ranks_1, (dict<Int, Int>) comp_2,
-            (snk_h_type_V*) v_4, (snk_h_type_V*) v_5, (dict<snk_h_type_V*, Int>) ranks_2,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) top_1,
-            (snk_h_type_V*) v_6, (snk_h_type_V*) v_7, (snk_h_type_V*) top_2, (list<Int>) buckets_1,
-            (snk_h_type_V*) v_8, (snk_h_type_V*) v_9, (snk_h_type_V*) v_10, (list<Int>) buckets_2,
-            (list<Int>) buckets_3, (list<Int>) buckets_4, (snk_h_type_V*) v_11,
-            (snk_h_type_V*) v_12, (snk_h_type_V*) v_13, (snk_h_type_V*) v_14, (snk_h_type_V*) v_15,
-            (snk_h_type_V*) v_16, (Memo<std::pair<Int, str>, Int>*) memo_1, (str) tmp_1);
+            (list<std::pair<Int, str>>) unique_4, (list<P*>) unique_5, (dict<str, Int>) ranks_1,
+            (dict<Int, Int>) comp_2, (snk_h_type_V*) v_4, (snk_h_type_V*) v_5,
+            (dict<snk_h_type_V*, Int>) ranks_2, (Int) top_1, (snk_h_type_V*) v_6,
+            (snk_h_type_V*) v_7, (snk_h_type_V*) top_2, (list<Int>) buckets_1, (snk_h_type_V*) v_8,
+            (snk_h_type_V*) v_9, (snk_h_type_V*) v_10, (list<Int>) buckets_2, (list<Int>) buckets_3,
+            (list<Int>) buckets_4, (snk_h_type_V*) v_11, (snk_h_type_V*) v_14, (snk_h_type_V*) v_15,
+            (snk_h_type_V*) v_16);
 
     py::stack<snk_h_type_V> v_obj;  SNK_KEEP(v_obj);
     // L101: print(
@@ -121,23 +119,21 @@ void snk_h_top()
     //           unique([(1, "a"), (1, "a")]),
     //       )
     list<Int> unique_1 = hashable_bound::unique<Int>(list<Int>{1, 2, 1});
-            SNK_KEEP(unique_1); SNK_CHECK_GC(102);
+            SNK_KEEP(unique_1); SNK_CHECK(102);
     list<str> unique_2 = hashable_bound::unique<str>(list<str>{"a", "b", "a"});
             SNK_KEEP(unique_2); SNK_CHECK(103);
     list<Int> comp;  SNK_KEEP(comp);
     snk_h_type_V* v_1 = py::init_rooted(py::make<snk_h_type_V>(), 1);
-            SNK_KEEP(v_1); SNK_CHECK_GC(104);
+            SNK_KEEP(v_1); SNK_CHECK(104);
     snk_h_type_V* v_2 = py::init_rooted(py::make<snk_h_type_V>(), 2);
-            SNK_KEEP(v_2); SNK_CHECK_GC(104);
+            SNK_KEEP(v_2); SNK_CHECK(104);
     snk_h_type_V* v_3 = py::init_rooted(py::make<snk_h_type_V>(), 1);
-            SNK_KEEP(v_3); SNK_CHECK_GC(104);
+            SNK_KEEP(v_3); SNK_CHECK(104);
     list<snk_h_type_V*> unique_3 = hashable_bound::unique<snk_h_type_V*>(
-            list<snk_h_type_V*>{v_1, v_2, v_3});
-            SNK_KEEP(unique_3); SNK_DROP(v_1, v_2, v_3); SNK_CHECK(104);
-    for (snk_h_type_V* v : unique_3) {  SNK_KEEP(v); SNK_GC_POLL(104);
+            list<snk_h_type_V*>{v_1, v_2, v_3});  SNK_DROP(v_1, v_2, v_3); SNK_CHECK(104);
+    for (snk_h_type_V* v : unique_3) {  SNK_GC_WITH(unique_3, v); SNK_POLL(104);
         comp.append(v->n);
     }
-            SNK_DROP(unique_3);
     list<std::pair<Int, str>> unique_4 =
             hashable_bound::unique<std::pair<Int, str>>(
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "a"}, std::pair<Int, str>{1, "a"}});
@@ -160,15 +156,15 @@ void snk_h_top()
             SNK_KEEP(ranks_1); SNK_CHECK(109);
     dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
     snk_h_type_V* v_4 = py::init_rooted(py::make<snk_h_type_V>(), 5);
-            SNK_KEEP(v_4); SNK_CHECK_GC(110);
+            SNK_KEEP(v_4); SNK_CHECK(110);
     snk_h_type_V* v_5 = py::init_rooted(py::make<snk_h_type_V>(), 3);
-            SNK_KEEP(v_5); SNK_CHECK_GC(110);
+            SNK_KEEP(v_5); SNK_CHECK(110);
     dict<snk_h_type_V*, Int> ranks_2 =
             hashable_bound::ranks<snk_h_type_V*>(list<snk_h_type_V*>{v_4, v_5});
             SNK_KEEP(ranks_2); SNK_DROP(v_4, v_5); SNK_CHECK(110);
     {
-        auto&& held = ranks_2.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = ranks_2.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [v_17, r] = held_2;  SNK_POLL(110);
             comp_2.set(v_17->n, r);
         }
@@ -180,9 +176,9 @@ void snk_h_top()
     // L112: print(top([3, 1, 2]), top([V(1), V(9)]).n)
     Int top_1 = hashable_bound::top<Int>(list<Int>{3, 1, 2});  SNK_KEEP(top_1); SNK_CHECK(112);
     snk_h_type_V* v_6 = py::init_rooted(py::make<snk_h_type_V>(), 1);
-            SNK_KEEP(v_6); SNK_CHECK_GC(112);
+            SNK_KEEP(v_6); SNK_CHECK(112);
     snk_h_type_V* v_7 = py::init_rooted(py::make<snk_h_type_V>(), 9);
-            SNK_KEEP(v_7); SNK_CHECK_GC(112);
+            SNK_KEEP(v_7); SNK_CHECK(112);
     snk_h_type_V* top_2 = hashable_bound::top<snk_h_type_V*>(list<snk_h_type_V*>{v_6, v_7});
             SNK_KEEP(top_2); SNK_DROP(v_6, v_7); SNK_CHECK(112);
     py::print(top_1, top_2->n);  SNK_DROP(top_2); SNK_CHECK_GC(112);
@@ -195,11 +191,11 @@ void snk_h_top()
     list<Int> buckets_1 = hashable_bound::buckets<Int>(list<Int>{1, 2, 3, 8}, 4);
             SNK_KEEP(buckets_1); SNK_CHECK(114);
     snk_h_type_V* v_8 = py::init_rooted(py::make<snk_h_type_V>(), 0);
-            SNK_KEEP(v_8); SNK_CHECK_GC(115);
+            SNK_KEEP(v_8); SNK_CHECK(115);
     snk_h_type_V* v_9 = py::init_rooted(py::make<snk_h_type_V>(), 1);
-            SNK_KEEP(v_9); SNK_CHECK_GC(115);
+            SNK_KEEP(v_9); SNK_CHECK(115);
     snk_h_type_V* v_10 = py::init_rooted(py::make<snk_h_type_V>(), 6);
-            SNK_KEEP(v_10); SNK_CHECK_GC(115);
+            SNK_KEEP(v_10); SNK_CHECK(115);
     list<Int> buckets_2 = hashable_bound::buckets<snk_h_type_V*>(
             list<snk_h_type_V*>{v_8, v_9, v_10}, 3);
             SNK_KEEP(buckets_2); SNK_DROP(v_10, v_8, v_9); SNK_CHECK(115);
@@ -225,34 +221,31 @@ void snk_h_top()
     bool same_hash_3 = hashable_bound::same_hash<std::pair<Int, double>>(
             std::pair<Int, double>{1, 2.5}, std::pair<Int, double>{1, 2.5});  SNK_CHECK(122);
     snk_h_type_V* v_11 = py::init_rooted(py::make<snk_h_type_V>(), 0);
-            SNK_KEEP(v_11); SNK_CHECK_GC(123);
-    snk_h_type_V* v_12 = py::init_rooted(py::make<snk_h_type_V>(), 0);
-            SNK_KEEP(v_12); SNK_CHECK_GC(123);
+            SNK_KEEP(v_11); SNK_CHECK(123);
+    snk_h_type_V* v_12 = py::init_rooted(py::make<snk_h_type_V>(), 0);  SNK_CHECK(123);
     bool same_hash_4 = hashable_bound::same_hash<snk_h_type_V*>(v_11, v_12);
-            SNK_DROP(v_11, v_12); SNK_CHECK(123);
-    snk_h_type_V* v_13 = py::init_rooted(v_obj.make(), 0);  SNK_KEEP(v_13); SNK_CHECK_GC(124);
+            SNK_DROP(v_11); SNK_CHECK(123);
+    snk_h_type_V* v_13 = py::init_rooted(v_obj.make(), 0);  SNK_CHECK_GC(124);
     py::print(
             py::line_arg(same_hash_1),
             py::line_arg(same_hash_2),
             py::line_arg(same_hash_3),
             py::line_arg(same_hash_4), py::hash_result(
-            v_13->hash_()));  SNK_DROP(v_13); SNK_CHECK_GC(124);
+            v_13->hash_()));  SNK_CHECK_GC(124);
     // L126: print(names([V(2), V(1), V(2)]))
     snk_h_type_V* v_14 = py::init_rooted(py::make<snk_h_type_V>(), 2);
-            SNK_KEEP(v_14); SNK_CHECK_GC(126);
+            SNK_KEEP(v_14); SNK_CHECK(126);
     snk_h_type_V* v_15 = py::init_rooted(py::make<snk_h_type_V>(), 1);
-            SNK_KEEP(v_15); SNK_CHECK_GC(126);
+            SNK_KEEP(v_15); SNK_CHECK(126);
     snk_h_type_V* v_16 = py::init_rooted(py::make<snk_h_type_V>(), 2);
-            SNK_KEEP(v_16); SNK_CHECK_GC(126);
+            SNK_KEEP(v_16); SNK_CHECK(126);
     list<str> names_1 = hashable_bound::names<snk_h_type_V*>(list<snk_h_type_V*>{v_14, v_15, v_16});
             SNK_DROP(v_14, v_15, v_16); SNK_CHECK(126);
     py::print(names_1);  SNK_CHECK_GC(126);
     // L127: m = Memo[tuple[int, str], int]()
     Memo<std::pair<Int, str>, Int>* memo_1 =
-            py::init_rooted(py::make<Memo<std::pair<Int, str>, Int>>());
-            SNK_KEEP(memo_1); SNK_CHECK_GC(127);
-    hashable_bound::m = py::stored_global<Memo<std::pair<Int, str>, Int>*>(memo_1);
-            SNK_DROP(memo_1); SNK_CHECK(127);
+            py::init_rooted(py::make<Memo<std::pair<Int, str>, Int>>());  SNK_CHECK(127);
+    hashable_bound::m = py::stored_global<Memo<std::pair<Int, str>, Int>*>(memo_1);  SNK_CHECK(127);
     // L128: print(m.put((1, "a"), 5), m.known)
     Int put_1 = hashable_bound::m->put(std::pair<Int, str>{1, "a"}, 5);  SNK_CHECK(128);
     py::print(put_1, hashable_bound::m->known);  SNK_CHECK_GC(128);
@@ -263,8 +256,8 @@ void snk_h_top()
         py::print(same_hash_5);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L132: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(132);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(132);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(132); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(132);
     } SNK_END_TRY
 }
 

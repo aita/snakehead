@@ -83,12 +83,12 @@ Int World::big()
 {
     SNK_DEF("big", 22, Int);
 
-    Int t = 1;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Node*) e);
+    Int t = 1;
     {
-        auto&& held = this->events;  SNK_KEEP(held);
-        for (Node* e : held) {  SNK_KEEP(e); SNK_GC_POLL(24);
+        auto held = this->events;
+        for (Node* e : held) {  SNK_GC_WITH(this, t, held, e); SNK_POLL(24);
             this->events = py::stored<list<Node*>>(this, list<Node*>());
-            py::replace(t, py::own::add<1>(t * 1000000000, e->v));  SNK_KEEP(t);
+            py::replace(t, py::own::add<1>(t * 1000000000, e->v));
         }
     }
     return t;
@@ -152,8 +152,7 @@ str keys()
     SNK_DEF("keys", 60, str);
 
     std::uint64_t t_room = 0;
-    dict<str, Node*> comp;
-            SNK_ROOTS(comp, (dict<str, Node*>) d, (str) t, (py::shadow::ErasedWide) held, (str) k);
+    dict<str, Node*> comp;  SNK_ROOTS(comp, (dict<str, Node*>) d, (str) t);
     for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(61);
         const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -164,8 +163,8 @@ str keys()
     t_room = 0;
     str t = "";  SNK_KEEP(t);
     {
-        auto&& held = d;  SNK_KEEP(held);
-        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(63);
+        auto held = d;
+        for (str k : held) {  SNK_GC_WITH(held, k); SNK_POLL(63);
             d = dict<str, Node*>{{k + "a", py::init(py::make<Node>(), 1)}};  SNK_KEEP(d);
             t = py::own::append(t, t_room, k);  SNK_KEEP(t);
         }
@@ -196,17 +195,17 @@ void main()
 {
     SNK_DEF("main", 81, void);
     SNK_ROOTS((py::stack<World>) world_obj, (py::stack<World>) world_obj_1,
-            (py::stack<Pile<str>>) pile_obj, (World*) world_1, (Int) run_1, (World*) world_2,
-            (list<str>) comp, (list<str>) walk_1, (Int) local_1, (Int) numbered_1, (str) keys_1);
+            (py::stack<Pile<str>>) pile_obj, (Int) run_1, (list<str>) comp, (Int) local_1,
+            (Int) numbered_1, (str) keys_1);
 
     py::stack<World> world_obj;  SNK_KEEP(world_obj);
     py::stack<World> world_obj_1;  SNK_KEEP(world_obj_1);
     py::stack<Pile<str>> pile_obj;  SNK_KEEP(pile_obj);
     // L82: print(World(3000).run(), World(8).big())
-    World* world_1 = py::init_rooted(world_obj.make(), 3000);  SNK_KEEP(world_1); SNK_CHECK_GC(82);
-    Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_DROP(world_1); SNK_CHECK(82);
-    World* world_2 = py::init_rooted(world_obj_1.make(), 8);  SNK_KEEP(world_2); SNK_CHECK_GC(82);
-    Int big_1 = world_2->big();  SNK_DROP(world_2); SNK_CHECK(82);
+    World* world_1 = py::init_rooted(world_obj.make(), 3000);  SNK_CHECK_GC(82);
+    Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_CHECK(82);
+    World* world_2 = py::init_rooted(world_obj_1.make(), 8);  SNK_CHECK_GC(82);
+    Int big_1 = world_2->big();  SNK_CHECK(82);
     py::print(run_1, big_1);  SNK_CHECK_GC(82);
     // L83: print(Pile([str(i) * 3 for i in range(9)]).walk())
     list<str> comp;  SNK_KEEP(comp);
@@ -215,8 +214,8 @@ void main()
         comp.append(value_1);
     }
     list<str> walk_1 = py::init(pile_obj.make(), comp)->walk();
-            SNK_KEEP(walk_1); SNK_DROP(comp); SNK_CHECK_GC(83);
-    py::print(walk_1);  SNK_DROP(walk_1); SNK_CHECK_GC(83);
+            SNK_DROP(comp); SNK_CHECK(83); SNK_GC_WITH(walk_1);
+    py::print(walk_1);  SNK_CHECK_GC(83);
     // L84: print(local(), numbered(), keys(), of_module())
     Int local_1 = for_place_bound_again::local();  SNK_KEEP(local_1); SNK_CHECK(84);
     Int numbered_1 = for_place_bound_again::numbered();  SNK_KEEP(numbered_1); SNK_CHECK(84);

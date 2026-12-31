@@ -47,10 +47,10 @@ SNK_SMALL void Given::init_(Any send)
 // L81: def send(self, n):
 SNK_SMALL Any Own::send(Any n)
 {
-    SNK_DEF("send", 81, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("send", 81, Any);  SNK_ROOTS(n);
 
     // L82: return n * 2
-    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(82);
+    Any tmp_1 = py::dyn::mul(n, py::box(Int(2)));  SNK_DROP(n); SNK_CHECK(82); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -87,10 +87,10 @@ SNK_SMALL Any go(Own* o, str w)
 {
     SNK_DEF("go", 89, Any);
 
-    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS(o, w, (Any) tmp_1);
+    static constinit const py::dyn::Site site_send_1{"send"};  SNK_ROOTS(o, w);
     // L90: return o.send(w)
     Any tmp_1 = py::dyn::callmethod(site_send_1, py::box(o), {py::box(w)});
-            SNK_KEEP(tmp_1); SNK_DROP(o, w); SNK_CHECK_GC(90);
+            SNK_DROP(o, w); SNK_CHECK(90); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -108,16 +108,16 @@ void snk_h_top()
     dynamic_hint_fits::s = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hint_fits::snk_u_Zudyncls_TextZd_send = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hint_fits::snk_h_set_Zudyncls_TextZd_send = false;
-            SNK_ROOTS((Int) tmp_1, (py::shadow::ErasedWide) held, (Any) w_item_1, (Any) w_1,
-                    (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) add_1,
-                    (py::shadow::ErasedWide) held_2, (P*) o_item_1, (Any) tmp_7, (Any) tmp_8,
-                    (Any) snk_u, (Any) snk_u_1, (Any) tmp_9, (Any) held98, (Any) held98_2,
-                    (Any) tmp_10, (Any) held98_3, (Any) held98_4, (Any) held98_5);
 
     dynamic_hint_fits::v = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
     dynamic_hint_fits::v = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
     // L40: print(f(v))
-    Int tmp_1 = py::dyn::to_int(dynamic_hint_fits::v);  SNK_KEEP(tmp_1); SNK_CHECK(40);
+    Int tmp_1 = py::dyn::to_int(dynamic_hint_fits::v);  SNK_CHECK(40);
+            SNK_ROOTS(tmp_1, (py::shadow::ErasedWide) held, (Any) w_item_1, (Any) w_1, (Int) tmp_2,
+                    (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) add_1,
+                    (py::shadow::ErasedWide) held_2, (P*) o_item_1, (Any) tmp_7, (Any) tmp_8,
+                    (Any) snk_u, (Any) snk_u_1, (Any) tmp_9, (Any) held98, (Any) held98_2,
+                    (Any) tmp_10, (Any) held98_3, (Any) held98_4, (Any) held98_5);
     py::print(dynamic_hint_fits::f(tmp_1));  SNK_CHECK_GC(40);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("b")), Any(), py::box(Int(2))};
@@ -145,7 +145,6 @@ void snk_h_top()
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(48);
         py::print(dynamic_hint_fits::f(tmp_3));  SNK_CHECK_GC(48);
     }
-            SNK_GC();
 
     dynamic_hint_fits::a = py::stored_global<Any>(py::box(Int(3)));  SNK_GC();
     // L52: print(f(a))

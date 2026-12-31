@@ -97,13 +97,13 @@ bool gen::next(Int& out)
 // L11: def f(name, xs):
 void f(str name, Any xs)
 {
-    SNK_DEF("f", 11, void);  SNK_ROOTS(name, xs, (Any) sample_1, (str) print_arg1);
+    SNK_DEF("f", 11, void);  SNK_ROOTS(name, xs, (str) print_arg1);
 
     SNK_TRY {
         // L13: print(name, len(random.sample(xs, 2)))
         Any sample_1 = ::snk::_dyn_random::sample(xs, py::box(Int(2)));
-                SNK_KEEP(sample_1); SNK_CHECK_GC(13);
-        Int tmp_1 = py::dyn::len(sample_1);  SNK_DROP(sample_1); SNK_CHECK(13);
+                SNK_CHECK(13); SNK_GC_WITH(sample_1);
+        Int tmp_1 = py::dyn::len(sample_1);  SNK_CHECK(13);
         py::print(name, tmp_1);  SNK_CHECK_GC(13);
     } SNK_EXCEPT(Exception, e) {
         // L15: print(name, type(e).__name__, e)
@@ -116,15 +116,15 @@ void f(str name, Any xs)
 // L30: def g():
 void g()
 {
-    SNK_DEF("g", 30, void);  SNK_ROOTS((Any) population, (Any) sample_1);
+    SNK_DEF("g", 30, void);  SNK_ROOTS((Any) population);
 
     SNK_TRY {
         // L32: print(random.sample(gen(), 2))
         Any population = py::dyn::from_iterator(py::make<dynamic_random_sample_given::gen>());
                 SNK_KEEP(population); SNK_GC();
         Any sample_1 = ::snk::_dyn_random::sample(population, py::box(Int(2)));
-                SNK_KEEP(sample_1); SNK_DROP(population); SNK_CHECK_GC(32);
-        py::print(sample_1);  SNK_DROP(sample_1); SNK_CHECK_GC(32);
+                SNK_DROP(population); SNK_CHECK(32); SNK_GC_WITH(sample_1);
+        py::print(sample_1);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError", py::text_of_exception(e));  SNK_CHECK_GC(34);
     } SNK_END_TRY
@@ -134,9 +134,9 @@ void g()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
-    ::snk::random::snk_h_init();  SNK_CHECK_GC(2);
+    ::snk::random::snk_h_init();  SNK_CHECK(2);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(2);
 
     dynamic_random_sample_given::f("gen",
@@ -172,8 +172,8 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(26);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_5, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(26);
-    dynamic_random_sample_given::f("map", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(26);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK(26); SNK_GC_WITH(tmp_6);
+    dynamic_random_sample_given::f("map", tmp_6);  SNK_CHECK(26);
     dynamic_random_sample_given::f("int", py::box(Int(5)));  SNK_CHECK_GC(27);
 
     dynamic_random_sample_given::g();  SNK_CHECK(37);

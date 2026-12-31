@@ -52,4 +52,4 @@ class _Shared(Random): heap
   def random() -> float: noalloc
 def seed(a: int | None) -> None: may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 37a93521f3470ab531efbb0d38061c7c
+cpp-interface 81877c4fd4363c6ae611040b61a08254

@@ -471,7 +471,7 @@ template <class T> str handed_on(T y)
     while (outer_1->snk_h_next(a)) {  SNK_KEEP(a); SNK_GC_POLL(79);
         comp.append(a == none);
     }
-            SNK_DROP(outer_1, a); SNK_CHECK_GC(79);
+            SNK_DROP(outer_1, a); SNK_CHECK(79);
     return str(repr_text(comp));
 }
 

@@ -44,11 +44,11 @@ SNK_SMALL Int Shape::scaled(Int k)
 // L18: def describe(self, prefix: str, n: int) -> str:
 SNK_SMALL str Shape::describe(str prefix, Int n)
 {
-    SNK_DEF("describe", 18, str);  SNK_ROOTS(this, n, (str) value_1);
+    SNK_DEF("describe", 18, str);  SNK_ROOTS(this, n);
 
     // L19: return prefix + str(n * self.size)
     str value_1 = py::format(prefix, n * this->size);
-            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(19);
+            SNK_DROP(n); SNK_CHECK(19); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -520,7 +520,6 @@ void main()
             str rmeth_name_8 = n;  SNK_KEEP(rmeth_name_8);
             if (rmeth_name_8 == "area") {
                 rmeth_value_8 = py::bind_method(rmeth_obj_8, &Shape::area);
-                        SNK_KEEP(rmeth_value_8);
             } else if (rmeth_name_8 == "describe") {
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(py::format("method 'describe' of '",

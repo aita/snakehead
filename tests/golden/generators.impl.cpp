@@ -1138,7 +1138,7 @@ void main()
     while (squares_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(156);
         total += s;  SNK_KEEP(total);
     }
-            SNK_KEEP(s); SNK_DROP(squares_1); SNK_CHECK_GC(156);
+            SNK_KEEP(s); SNK_DROP(squares_1); SNK_CHECK(156);
     py::print("squares", total);  SNK_CHECK_GC(158);
     Int c;  SNK_KEEP(c);
     generators::collatz* collatz_1 = py::make<generators::collatz>(6);  SNK_KEEP(collatz_1);

@@ -97,7 +97,7 @@ str failing(double x, Int how)
 {
     SNK_DEF("failing", 31, str);
 
-    str result = {};  SNK_ROOTS(how, result, (str) tmp_6, (str) tmp_7);
+    str result = {};  SNK_ROOTS(result, (str) tmp_6);
     SNK_TRY {
         if (how == 0) {
             // L34: return str(i32(math.floor(x)))
@@ -138,9 +138,8 @@ str failing(double x, Int how)
     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
         // L43: return type(e).__name__ + ": " + str(e)
         str tmp_6 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_6); SNK_GC();
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(43);
-        result = py::format(tmp_6, ": ", tmp_7);
-                SNK_KEEP(result); SNK_DROP(tmp_6, tmp_7); SNK_GC();
+        str tmp_7 = py::exception_str(e);  SNK_CHECK(43); SNK_GC_WITH(tmp_7);
+        result = py::format(tmp_6, ": ", tmp_7);  SNK_KEEP(result); SNK_DROP(tmp_6); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -168,7 +167,7 @@ list<double> values()
             65535.9,
         };
         return py::of_rows<list<double>>(snk_rows_);
-    }();  SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (Int) power, (list<double>) comp);
+    }();
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -184,7 +183,7 @@ list<double> values()
                 1000,
             };
             return py::of_rows<list<Int>>(snk_rows_);
-        }();  SNK_KEEP(held);
+        }();  SNK_ROOTS(out_, (py::shadow::ErasedWide) held, (Int) power); SNK_KEEP(held);
         for (Int power : held) {  SNK_KEEP(power); SNK_GC_POLL(48);
             // L49: p = 2.0**power
             double value_1{};
@@ -202,10 +201,10 @@ list<double> values()
         }
     }
     out_ += list<double>{1e19, 1e300, 1.7976931348623157e308, 18446744073709549568.0 * 3.0};
-            SNK_KEEP(out_); SNK_GC();
+            SNK_GC_WITH(out_);
     // L52: return out + [-x for x in out]
-    list<double> comp;  SNK_KEEP(comp);
-    for (double x : out_) {  SNK_GC_POLL(52);
+    list<double> comp;
+    for (double x : out_) {  SNK_GC_WITH(out_, comp); SNK_POLL(52);
         comp.append(-x);
     }
     return out_ + comp;

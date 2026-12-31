@@ -146,8 +146,8 @@ template <class T> SNK_SMALL void Holder<T>::init_(T item, bool ready)
 {
     SNK_DEF("__init__", 79, void);
 
-    this->items = py::stored<list<T>>(this, list<T>{item});  SNK_ROOTS(this);
-    if (ready) {
+    this->items = py::stored<list<T>>(this, list<T>{item});
+    if (ready) {  SNK_ROOTS(this);
         Base::init_(py::len(this->items));  SNK_CHECK_GC(82);
     }
 }

@@ -60,12 +60,12 @@ void go(Any p)
     static constinit const py::dyn::Site site_strerror_1{"strerror"};
     Any f = py::dyn::unbound();
             SNK_ROOTS(p, f, (Any) _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) tmp_1,
-                    (Any) tmp_2, (Any) _dyn_with_mgr_10_9, (Any) _dyn_with_got_10_9,
-                    (list<Any>) comp, (Any) line_2, (py::dyn::Loop) loop_1, (Any) tmp_4,
-                    (Any) tmp_5, (Any) line, (py::dyn::Loop) loop_2, (Any) _dyn_with_mgr_16_9,
-                    (Any) _dyn_with_got_16_9, (Any) tmp_8, (Any) tmp_9,
-                    (py::shadow::ErasedWide) held, (str) mode, (Any) _dyn_with_mgr_19_13,
-                    (Any) _dyn_with_got_19_13, (Any) tmp_12, (Any) held25, (Any) held25_2);
+                    (Any) _dyn_with_mgr_10_9, (Any) _dyn_with_got_10_9, (list<Any>) comp,
+                    (Any) line_2, (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) line,
+                    (py::dyn::Loop) loop_2, (Any) _dyn_with_mgr_16_9, (Any) _dyn_with_got_16_9,
+                    (Any) tmp_8, (py::shadow::ErasedWide) held, (str) mode,
+                    (Any) _dyn_with_mgr_19_13, (Any) _dyn_with_got_19_13, (Any) tmp_12,
+                    (Any) held25, (Any) held25_2);
     Any _dyn_with_mgr_8_9 = py::dyn::callmethod(site_open_1, p, {py::box(str("w"))});
             SNK_KEEP(_dyn_with_mgr_8_9); SNK_CHECK_GC(8);
     Any _dyn_with_got_8_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_8_9, {});
@@ -83,8 +83,8 @@ void go(Any p)
                     SNK_KEEP(tmp_1); SNK_CHECK(8);
             Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_8_9)), py::box(_dyn_with_e_8_9), Any()});
-                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
-            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(8);
+                    SNK_DROP(tmp_1); SNK_CHECK(8); SNK_GC_WITH(tmp_2);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(8);
             if (!tmp_3) {
                 // L8: with p.open("w") as f:
                 //         f.write("ab\nc")
@@ -122,8 +122,8 @@ void go(Any p)
                     SNK_KEEP(tmp_4); SNK_CHECK(10);
             Any tmp_5 = py::dyn::callmethod(site_exit_5, tmp_4,
                     {py::box(py::type_of(_dyn_with_e_10_9)), py::box(_dyn_with_e_10_9), Any()});
-                    SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(10);
-            bool tmp_6 = py::dyn::truth(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(10);
+                    SNK_DROP(tmp_4); SNK_CHECK(10); SNK_GC_WITH(tmp_5);
+            bool tmp_6 = py::dyn::truth(tmp_5);  SNK_CHECK(10);
             if (!tmp_6) {
                 // L10: with p.open() as f:
                 //          print([line for line in f])
@@ -167,8 +167,8 @@ void go(Any p)
                     SNK_KEEP(tmp_8); SNK_CHECK(16);
             Any tmp_9 = py::dyn::callmethod(site_exit_8, tmp_8,
                     {py::box(py::type_of(_dyn_with_e_16_9)), py::box(_dyn_with_e_16_9), Any()});
-                    SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK_GC(16);
-            bool tmp_10 = py::dyn::truth(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK(16);
+                    SNK_DROP(tmp_8); SNK_CHECK(16); SNK_GC_WITH(tmp_9);
+            bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(16);
             if (!tmp_10) {
                 // L16: with p.open("ab") as f:
                 //          f.write(b"zz")
@@ -237,12 +237,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) _dyn_as_28_38,
-            (::snk::pathlib::Path*) path_1, (Any) snk_u, (Any) tmp_1);
+            (str) _dyn_as_28_38, (Any) snk_u);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
-    ::snk::pathlib::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::pathlib::snk_h_init();  SNK_CHECK(3);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(4);
 
     // L28: with tempfile.TemporaryDirectory() as d:
@@ -251,8 +250,7 @@ void snk_h_top()
             py::init_rooted(temporarydirectory_obj.make(), Optional<str>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>}, false, true);
-            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(28);
+            std::in_place_index<2>}, false, true);  SNK_CHECK_GC(28);
     SNK_WITH(temporarydirectory_1, 28, str _dyn_as_28_38) {
                 SNK_KEEP(_dyn_as_28_38);
 
@@ -262,11 +260,10 @@ void snk_h_top()
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,
                 str>>{
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
-                std::in_place_index<2>, dynamic_path_open::d}});
-                SNK_KEEP(path_1); SNK_CHECK_GC(29);
-        Any snk_u = py::box(path_1);  SNK_KEEP(snk_u); SNK_DROP(path_1); SNK_GC();
+                std::in_place_index<2>, dynamic_path_open::d}});  SNK_CHECK(29);
+        Any snk_u = py::box(path_1);  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_1 = py::dyn::truediv(snk_u, py::box(str("x.txt")));
-                SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(29);
+                SNK_DROP(snk_u); SNK_CHECK(29); SNK_GC_WITH(tmp_1);
         dynamic_path_open::go(tmp_1);  SNK_CHECK(29);
     } SNK_END_WITH  SNK_PASS();
 }

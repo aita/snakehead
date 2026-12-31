@@ -30,22 +30,22 @@ SNK_SMALL Int IntBox::twice()
 // L19: def f(b: Box[int] | None) -> str:
 SNK_SMALL str f(Box<Int>* b)
 {
-    SNK_DEF("f", 19, str);  SNK_ROOTS(b, (IntBox*) i, (str) value_1, (str) value_2);
+    SNK_DEF("f", 19, str);
 
     if (py::is<Big>(b)) {
         return "big";
     } else if (py::is<IntBox>(b) && static_cast<IntBox*>(b)->x == 3) {
         return "three";
     } else if (py::is<IntBox>(b)) {
-        IntBox* i = static_cast<IntBox*>(b);  SNK_KEEP(i);
+        IntBox* i = static_cast<IntBox*>(b);  SNK_ROOTS(i);
         // L26: return "int " + str(i.twice())
         str value_1 = py::format("int ", i->twice());
-                SNK_KEEP(value_1); SNK_DROP(i); SNK_CHECK_GC(26);
+                SNK_DROP(i); SNK_CHECK(26); SNK_GC_WITH(value_1);
         return value_1;
     } else if (b != none) {
         Int x = b->x;
         // L28: return "box " + str(x)
-        str value_2 = py::format("box ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(28);
+        str value_2 = py::format("box ", x);  SNK_CHECK(28); SNK_GC_WITH(value_2);
         return value_2;
     } else {
         return "none";

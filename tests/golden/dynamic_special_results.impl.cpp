@@ -41,11 +41,11 @@ SNK_SMALL Int A::snk_u_ZuZulen_Zu()
 // L20: def __float__(self):
 SNK_SMALL double A::snk_u_ZuZufloat_Zu()
 {
-    SNK_DEF("__float__", 20, double);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__float__", 20, double);  SNK_ROOTS(this);
 
     // L21: return self.i
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "float_result", {py::box(this), this->i});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(tmp_1);
     double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(21);
     return tmp_2;
 }
@@ -71,12 +71,12 @@ SNK_SMALL Int pick(Int x)
 // L32: def attempt(f):
 void attempt(fn<Any()> f)
 {
-    SNK_DEF("attempt", 32, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
+    SNK_DEF("attempt", 32, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L34: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(34);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(34);
+        Any result_1 = f();  SNK_CHECK(34); SNK_GC_WITH(result_1);
+        py::print(result_1);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(Exception, e) {
         // L36: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -86,20 +86,21 @@ void attempt(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("<lambda>", 41, Any);
 
     // L41: len(a)
-    Int tmp_1 = py::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
+    Int tmp_1 = py::dyn::len(a);  SNK_CHECK(41); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((A*) a_1, (Int) tmp_1);
+    SNK_DEF("<lambda>", 42, Any);
 
     // L42: len(A(True))
-    A* a_1 = py::init(py::make<A>(), py::box(true));  SNK_KEEP(a_1); SNK_CHECK_GC(42);
-    Int tmp_1 = py::dyn::len(py::box(a_1));  SNK_KEEP(tmp_1); SNK_DROP(a_1); SNK_CHECK_GC(42);
+    A* a_1 = py::init(py::make<A>(), py::box(true));  SNK_CHECK(42); SNK_GC_WITH(a_1);
+            SNK_ROOTS(a_1);
+    Int tmp_1 = py::dyn::len(py::box(a_1));  SNK_DROP(a_1); SNK_CHECK(42); SNK_GC_WITH(tmp_1);
     return py::box(tmp_1);
 }
 
@@ -145,14 +146,13 @@ void main()
 {
     SNK_DEF("main", 39, void);
     SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_1, (A*) a_1,
-            (Any) a);
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_1, (Any) a);
 
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
     py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
     // L40: a: Any = A(-1)
-    A* a_1 = py::init(py::make<A>(), py::box(Int(-1)));  SNK_KEEP(a_1); SNK_CHECK_GC(40);
-    Any a = py::box(a_1);  SNK_KEEP(a); SNK_DROP(a_1); SNK_GC();
+    A* a_1 = py::init(py::make<A>(), py::box(Int(-1)));  SNK_CHECK(40); SNK_GC_WITH(a_1);
+    Any a = py::box(a_1);  SNK_KEEP(a); SNK_GC();
     dynamic_special_results::attempt(py::in_frame(lambda_frame.make(lambda_closure_0{a})));
             SNK_CHECK(41);
     dynamic_special_results::attempt(lambda_closure_1{});  SNK_CHECK(42);
@@ -168,7 +168,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_special_results::main();  SNK_CHECK_GC(49);
+    dynamic_special_results::main();  SNK_CHECK(49);
 }
 
 // The module's initialisation (dynamic_special_results.py's top): it runs once, at the first import

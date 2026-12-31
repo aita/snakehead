@@ -136,7 +136,7 @@ SNK_SMALL str kind(Int k)
     if (subject == none) {
         return "none";
     } else {
-        str s = *subject;  SNK_GC_WITH(s);
+        str s = *subject;
         return "str " + s;
     }
     return "other";
@@ -160,11 +160,11 @@ Int many(tuple_of<Optional<str>> xs)
 // L68: def kwargs(a: str | Any = None, b: int | Any = 3) -> str:
 SNK_SMALL str kwargs(Optional<str> a, Optional<Int> b)
 {
-    SNK_DEF("kwargs", 68, str);  SNK_ROOTS(a, b, (str) value_1);
+    SNK_DEF("kwargs", 68, str);  SNK_ROOTS(a, b);
 
     // L69: return f"{a} {b}"
     str value_1 = py::format(maybe_none_kinds::union_text_(a), " ",
-            maybe_none_kinds::union_text_(b));  SNK_KEEP(value_1); SNK_DROP(a, b); SNK_CHECK_GC(69);
+            maybe_none_kinds::union_text_(b));  SNK_DROP(a, b); SNK_CHECK(69); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -200,21 +200,17 @@ void run(Int k)
     py::Cell<Optional<str>>* t = py::make<py::Cell<Optional<str>>>();
             SNK_ROOTS(k, t, (py::stack<py::fn_object<py::fn<str()>, inner_closure_1>>) inner_frame,
                     (Optional<Color>) color_1, (Optional<Color>) color_3, (Optional<Color>) color_4,
-                    (str) snk_u_1, (Optional<Color>) color_5, (str) tmp_1, (Optional<V>) val_1,
-                    (Int) snk_u_2, (Optional<V>) val_3, (str) tmp_2,
-                    (Optional<std::pair<Int, str>>) pair_1, (py::shadow::ErasedWide) held,
-                    (Optional<std::pair<Int, str>>) pair_2, (str) tmp_3, (Optional<double>) fl_1,
-                    (Optional<double>) fl_2, (Optional<double>) fl_3, (str) tmp_5,
-                    (py::fn<Int(Int)>) f, (str) tmp_6, (Optional<bool>) tested96_7,
-                    (py::fn<str()>) inner, (str) result_1, (str) kind_1, (Int) many_1,
-                    (str) kwargs_1, (str) kwargs_2, (P*) print_arg0, (Optional<str>) part_operand,
-                    (str) part_chosen, (list<str>) print_arg2, (py::fn<Optional<str>(Int)>) g,
+                    (str) snk_u_1, (Optional<Color>) color_5, (Optional<V>) val_1, (Int) snk_u_2,
+                    (Optional<V>) val_3, (Optional<std::pair<Int, str>>) pair_1,
+                    (py::shadow::ErasedWide) held, (Optional<std::pair<Int, str>>) pair_2,
+                    (Optional<double>) fl_1, (Optional<double>) fl_2, (Optional<double>) fl_3,
+                    (py::fn<Int(Int)>) f, (str) result_1, (str) kind_1, (Int) many_1,
+                    (str) kwargs_1, (str) kwargs_2, (P*) print_arg0, (str) part_chosen,
+                    (list<str>) print_arg2, (py::fn<Optional<str>(Int)>) g,
                     (Optional<str>) result_2, (list<Optional<str>>) comp, (Optional<str>) y,
-                    (Iterator<Optional<str>>*) tmp_7, (Iterator<Optional<str>>*) generator_1,
-                    (list<Optional<str>>) xs, (Optional<str>) value_1, (str) snk_u_5, (Int) tmp_8,
-                    (std::pair<Optional<str>, Int>) tup, (set<Optional<str>>) s,
-                    (list<Optional<str>>) comp_2, (py::shadow::ErasedWide) held_2, (Int) i,
-                    (list<Optional<str>>) q, (Optional<str>) item);
+                    (Iterator<Optional<str>>*) generator_1, (list<Optional<str>>) xs,
+                    (Optional<str>) value_1, (str) snk_u_5, (std::pair<Optional<str>, Int>) tup,
+                    (set<Optional<str>>) s, (list<Optional<str>>) q, (Optional<str>) item);
     py::stack<py::fn_object<py::fn<str()>, inner_closure_1>> inner_frame;  SNK_KEEP(inner_frame);
     SNK_TRY {
         // L74: print(color(k), color(k) == Color.RED, color(k) is None)
@@ -235,8 +231,8 @@ void run(Int k)
                 SNK_DROP(color_5, snk_u_1); SNK_CHECK_GC(75);
     } SNK_EXCEPT(AttributeError, e) {
         // L77: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(77);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(77); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(77);
     } SNK_END_TRY
     SNK_TRY {
         // L79: print(val(k), val(k).a, val(k).b)
@@ -250,8 +246,8 @@ void run(Int k)
                 SNK_DROP(val_1, val_3); SNK_CHECK_GC(79);
     } SNK_EXCEPT(AttributeError, e) {
         // L81: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(81);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(81); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(81);
     } SNK_END_TRY
     SNK_TRY {
         // L83: a, b = pair(k)
@@ -269,8 +265,8 @@ void run(Int k)
         py::print(a, b, std::get<1>(py::not_none(pair_2)));  SNK_DROP(pair_2); SNK_CHECK_GC(84);
     } SNK_EXCEPT(TypeError, e) {
         // L86: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(86);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(86);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(86); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(86);
     } SNK_END_TRY
     SNK_TRY {
         // L88: print(fl(k) * 2, fl(k) + 1, int(fl(k)))
@@ -290,24 +286,24 @@ void run(Int k)
         py::print(snk_u_3, snk_u_4, tmp_4);  SNK_CHECK_GC(88);
     } SNK_EXCEPT(TypeError, e) {
         // L90: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(90);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(90);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(90); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(90);
     } SNK_END_TRY
     SNK_TRY {
-        py::fn<Int(Int)> f = maybe_none_kinds::fn(k);  SNK_KEEP(f); SNK_CHECK_GC(92);
+        py::fn<Int(Int)> f = maybe_none_kinds::fn(k);  SNK_KEEP(f); SNK_CHECK(92);
         // L93: print(f(3))
         SNK_REQUIRE(py::not_none_or(f, "'NoneType' object is not callable"), 93);  SNK_GC();
         py::print(py::not_none(f)(Int(3)));  SNK_DROP(f); SNK_CHECK_GC(93);
     } SNK_EXCEPT(TypeError, e) {
         // L95: print(e)
-        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(95);
-        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(95);
+        str tmp_6 = py::exception_str(e);  SNK_CHECK(95); SNK_GC_WITH(tmp_6);
+        py::print(tmp_6);  SNK_CHECK_GC(95);
     } SNK_END_TRY
     // L96: if boolean(k):
     //          print("true")
     Optional<bool> boolean_1 = maybe_none_kinds::boolean(k);  SNK_CHECK(96);
-    Optional<bool> tested96_7 = boolean_1;  SNK_KEEP(tested96_7);
-    bool test_answer96_7 = py::truthy(tested96_7);  SNK_DROP(tested96_7); SNK_GC();
+    Optional<bool> tested96_7 = boolean_1;
+    bool test_answer96_7 = py::truthy(tested96_7);
     if (test_answer96_7) {
         py::print("true");  SNK_GC();
     }
@@ -315,10 +311,10 @@ void run(Int k)
     Optional<str> text_1 = maybe_none_kinds::text(k);  SNK_CHECK(98);
     t->value = py::stored<Optional<str>>(t, text_1);  SNK_CHECK(98);
 
-    py::fn<str()> inner = py::in_frame(inner_frame.make(inner_closure_1{t}));  SNK_KEEP(inner);
+    py::fn<str()> inner = py::in_frame(inner_frame.make(inner_closure_1{t}));
 
     // L103: print(inner(), kind(k), many(t, "a", t), kwargs(), kwargs(t, None), kwargs(b=k))
-    str result_1 = inner();  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(103);
+    str result_1 = inner();  SNK_KEEP(result_1); SNK_CHECK_GC(103);
     str kind_1 = maybe_none_kinds::kind(k);  SNK_KEEP(kind_1); SNK_CHECK(103);
     Int many_1 = maybe_none_kinds::many(
             tuple_of<Optional<str>>{t->value, Optional<str>{py::some, "a"}, t->value});
@@ -335,9 +331,8 @@ void run(Int k)
     P* print_arg0 = py::init_fresh(py::make<P>(), 1, t->value);  SNK_KEEP(print_arg0);
     bool print_arg1 = py::init_fresh(py::make<P>(), 1,
             t->value)->eq_(py::init_fresh(py::make<P>(), 1, Optional<str>{py::some, "t"}));
-    Optional<str> part_operand = t->value;  SNK_KEEP(part_operand);
-    str part_chosen = py::truthy(part_operand) ? *part_operand : "a";
-            SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();
+    Optional<str> part_operand = t->value;
+    str part_chosen = py::truthy(part_operand) ? *part_operand : "a";  SNK_KEEP(part_chosen);
     list<str> print_arg2 = py::sorted(list<str>{"b", part_chosen}, false);
             SNK_KEEP(print_arg2); SNK_DROP(part_chosen); SNK_GC();
     py::print(py::text_of(print_arg0), print_arg1, print_arg2);
@@ -349,8 +344,8 @@ void run(Int k)
     Optional<str> y;  SNK_KEEP(y);
     Iterator<Optional<str>>* tmp_7 =
             py::map_iter(maybe_none_kinds::text, py::iter_list(list<Int>{0, 1, k}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(106);
-    Iterator<Optional<str>>* generator_1 = tmp_7;  SNK_KEEP(generator_1); SNK_DROP(tmp_7);
+            SNK_CHECK(106); SNK_GC_WITH(tmp_7);
+    Iterator<Optional<str>>* generator_1 = tmp_7;  SNK_KEEP(generator_1);
     while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(106);
         comp.append(y);
     }
@@ -380,7 +375,7 @@ void run(Int k)
     str snk_u_5 = py::not_none(value_1).upper();  SNK_KEEP(snk_u_5); SNK_DROP(value_1); SNK_GC();
     bool snk_u_6 = xs.contains(Optional<str>{py::some, "z"});  SNK_GC();
     bool snk_u_7 = xs.contains(Optional<str>{py::nothing});  SNK_GC();
-    Int tmp_8 = xs.index(Optional<str>{py::some, "z"});  SNK_KEEP(tmp_8); SNK_CHECK_GC(114);
+    Int tmp_8 = xs.index(Optional<str>{py::some, "z"});  SNK_CHECK(114); SNK_GC_WITH(tmp_8);
     py::print(xs, snk_u_5, snk_u_6, snk_u_7, tmp_8);  SNK_DROP(snk_u_5, xs); SNK_CHECK_GC(114);
     std::pair<Optional<str>, Int> tup = std::pair<Optional<str>, Int>{t->value, 1};
             SNK_KEEP(tup); SNK_DROP(t);
@@ -389,16 +384,16 @@ void run(Int k)
     Optional<str> text_2 = maybe_none_kinds::text(k);  SNK_DROP(k); SNK_CHECK(117);
     set<Optional<str>> s = set<Optional<str>>{text_2, Optional<str>{py::some, "u"}};  SNK_KEEP(s);
     py::print(py::len(s));  SNK_DROP(s); SNK_GC();
-    list<Optional<str>> comp_2;  SNK_KEEP(comp_2);
+    list<Optional<str>> comp_2;
     {
-        auto&& held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
-        for (Int i : held_2) {  SNK_KEEP(i); SNK_GC_POLL(119);
+        auto held_2 = list<Int>{0, 1};
+        for (Int i : held_2) {  SNK_GC_WITH(comp_2, held_2, i); SNK_POLL(119);
             // L119: [text(i) for i in (0, 1)]
             Optional<str> text_3 = maybe_none_kinds::text(i);  SNK_CHECK(119);
             comp_2.append(text_3);
         }
     }
-    list<Optional<str>> q = comp_2;  SNK_KEEP(q); SNK_DROP(comp_2);
+    list<Optional<str>> q = comp_2;  SNK_KEEP(q);
     for (Optional<str> item : q) {  SNK_KEEP(item); SNK_GC_POLL(120);
         if (item == none) {
             continue;
@@ -412,7 +407,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 126, void);
 
-    maybe_none_kinds::run(1);  SNK_CHECK_GC(127);
+    maybe_none_kinds::run(1);  SNK_CHECK(127);
     maybe_none_kinds::run(0);  SNK_CHECK(128);
 }
 

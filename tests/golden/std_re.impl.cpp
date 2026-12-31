@@ -175,7 +175,7 @@ void functions()
             SNK_DROP(shown_5, comp, comp_2, m, m_2, split_1, sub_1, sub_2); SNK_DROP(sub_3, subn_1);
             SNK_CHECK_GC(18);
     bytes escape_2 = ::snk::re::escape<bytes>(py::bytes_literal<"1.5\377">());
-            SNK_KEEP(escape_2); SNK_CHECK_GC(18);
+            SNK_KEEP(escape_2); SNK_CHECK(18);
     str escape_3 = ::snk::re::escape<str>("");  SNK_CHECK(18);
     py::print(escape_1, escape_2, escape_3);  SNK_DROP(escape_1, escape_2); SNK_CHECK_GC(18);
 }
@@ -189,7 +189,7 @@ void the_match()
             (Int) print_arg6, (Int) print_arg7, (tuple_of<Optional<str>>) groups_1,
             (tuple_of<Optional<str>>) groups_2, (dict<str, Optional<str>>) groupdict_1, (str) snk_u,
             (Int) snk_u_1, (dict<str, Int>) snk_u_2, (str) snk_u_3, (str) expand_1,
-            (py::shadow::ErasedWide) held, (Int) bad, (str) tmp_2);
+            (py::shadow::ErasedWide) held, (Int) bad);
 
     ::snk::re::Match<str>* m = ::snk::re::search<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
@@ -254,8 +254,8 @@ void the_match()
         m->end(std::variant<Int, str>{std::in_place_index<1>, "hour"});  SNK_CHECK(34);
     } SNK_EXCEPT(IndexError, e) {
         // L36: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(36); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -266,8 +266,7 @@ str double_closure_0::operator()(::snk::re::Match<str>* m)
     // L41: return m.re.pattern + str(m.end())
     str tmp_1 = m->re->pattern;
     Int end_1 = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(41);
-            SNK_ROOTS((str) value_1);
-    str value_1 = py::format(tmp_1, end_1);  SNK_KEEP(value_1); SNK_CHECK_GC(41);
+    str value_1 = py::format(tmp_1, end_1);  SNK_CHECK(41); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -277,8 +276,8 @@ str lambda_closure_1::operator()(::snk::re::Match<str>* m)
 
     // L43: str(m.end() * n)
     Int end_1 = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(43);
-            SNK_ROOTS(end_1, (str) tmp_1);
-    str tmp_1 = py::to_str(end_1 * n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+            SNK_ROOTS(end_1);
+    str tmp_1 = py::to_str(end_1 * n);  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -294,7 +293,7 @@ void callbacks()
     str sub_1 = ::snk::re::sub<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a"},
             std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<0>, double_},
-            "banana", 0, 0);  SNK_KEEP(sub_1); SNK_DROP(double_); SNK_CHECK_GC(43);
+            "banana", 0, 0);  SNK_KEEP(sub_1); SNK_DROP(double_); SNK_CHECK(43);
     str sub_2 = ::snk::re::sub<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\d+"},
             std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<0>,
@@ -324,21 +323,19 @@ void wide()
     str text = "naïve café – 日本語 テキスト 😀 end";
     // L49: print([m.span() for m in re.finditer(r"\w+", text)])
     list<std::pair<Int, Int>> comp;
-            SNK_ROOTS(text, comp, (::snk::re::Match<str>*) m,
-                    (Iterator<::snk::re::Match<str>*>*) finditer_1,
+    ::snk::re::Match<str>* m = nullptr;
+            SNK_ROOTS(text, comp, m, (Iterator<::snk::re::Match<str>*>*) finditer_1,
                     (Iterator<::snk::re::Match<str>*>*) generator_1, (list<str>) comp_2,
                     (::snk::re::Match<str>*) m_2, (Iterator<::snk::re::Match<str>*>*) finditer_2,
                     (Iterator<::snk::re::Match<str>*>*) generator_2,
-                    (::snk::re::Match<str>*) search_1, (str) shown_1,
-                    (::snk::re::Match<str>*) search_2, (str) shown_2, (str) sub_1,
+                    (::snk::re::Match<str>*) search_1, (str) shown_1, (str) shown_2, (str) sub_1,
                     (::snk::re::Pattern<str>*) compile_1, (::snk::re::Pattern<str>*) p,
                     (str) shown_3, (str) shown_4, (str) shown_5, (str) shown_7,
                     (::snk::re::Pattern<str>*) compile_2, (str) shown_8,
                     (::snk::re::Pattern<str>*) compile_3, (str) long_, (str) shown_10);
-    ::snk::re::Match<str>* m = nullptr;
     Iterator<::snk::re::Match<str>*>* finditer_1 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
-            std::in_place_index<1>, "\\w+"}, text, 0);  SNK_KEEP(finditer_1); SNK_CHECK_GC(49);
+            std::in_place_index<1>, "\\w+"}, text, 0);  SNK_KEEP(finditer_1); SNK_CHECK(49);
     Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(49);
@@ -378,10 +375,9 @@ void wide()
     ::snk::re::Match<str>* search_2 =
             ::snk::re::search<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?i)CAFÉ"}, text, 0);
-            SNK_KEEP(search_2);
             SNK_DROP(finditer_1, finditer_2, generator_1, generator_2, search_1, shown_1, comp);
-            SNK_DROP(comp_2, m, m_2); SNK_CHECK_GC(51);
-    str shown_2 = std_re::shown(search_2);  SNK_KEEP(shown_2); SNK_DROP(search_2); SNK_CHECK(51);
+            SNK_DROP(comp_2, m, m_2); SNK_CHECK(51); SNK_GC_WITH(search_2);
+    str shown_2 = std_re::shown(search_2);  SNK_KEEP(shown_2); SNK_CHECK(51);
     str sub_1 = ::snk::re::sub<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
             str(std::string_view("[^\000-\177]", 6))},
@@ -445,10 +441,10 @@ void wide()
 
 bytes lambda_closure_2::operator()(::snk::re::Match<bytes>* m)
 {
-    SNK_DEF("<lambda>", 65, bytes);  SNK_ROOTS(m, (bytes) value_1);
+    SNK_DEF("<lambda>", 65, bytes);
 
     // L65: m.string[:1] * 2
-    bytes value_1 = m->string.slice(0, 1) * 2;  SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(65);
+    bytes value_1 = m->string.slice(0, 1) * 2;  SNK_CHECK(65); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -459,27 +455,26 @@ void of_bytes()
     SNK_ROOTS((::snk::re::Pattern<bytes>*) p, (bytes) print_arg1,
             (list<tuple_of<Optional<bytes>>>) comp, (::snk::re::Match<bytes>*) m_2,
             (::snk::re::Pattern_finditer<bytes>*) Pattern_finditer_1,
-            (list<tuple_of<Optional<bytes>>>) print_arg2, (::snk::re::Match<bytes>*) m,
-            (std::pair<Int, Int>) print_arg1_2, (bytes) print_arg2_2, (Optional<Int>) print_arg4,
-            (str) print_text0, (::snk::re::Pattern<bytes>*) compile_1, (list<bytes>) _split_texts_1,
+            (list<tuple_of<Optional<bytes>>>) print_arg2, (std::pair<Int, Int>) print_arg1_2,
+            (bytes) print_arg2_2, (Optional<Int>) print_arg4, (str) print_text0,
+            (::snk::re::Pattern<bytes>*) compile_1, (list<bytes>) _split_texts_1,
             (std::variant<::snk::re::Pattern<bytes>*, bytes>) pattern,
-            (std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>) repl, (bytes) sub_1,
-            (std::pair<bytes, Int>) subn_1);
+            (std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>) repl, (bytes) sub_1);
 
     ::snk::re::Pattern<bytes>* p = ::snk::re::compile<bytes>(
             std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
-            py::bytes_literal<"(\\w+)=(\\d*)">()}, 0);  SNK_KEEP(p); SNK_CHECK_GC(60);
+            py::bytes_literal<"(\\w+)=(\\d*)">()}, 0);  SNK_KEEP(p); SNK_CHECK(60);
     // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b=
     //         \xff=3")])
     bytes print_arg1 =
             p->sub(std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
             py::bytes_literal<"\\2=\\1">()}, py::bytes_literal<"a=1 b=22">(), 0);
-            SNK_KEEP(print_arg1); SNK_CHECK_GC(61);
+            SNK_KEEP(print_arg1); SNK_CHECK(61);
     list<tuple_of<Optional<bytes>>> comp;  SNK_KEEP(comp);
     ::snk::re::Match<bytes>* m_2 = nullptr;
     ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_1 =
             py::make<::snk::re::Pattern_finditer<bytes>>(p, py::bytes_literal<"a=1 b= \377=3">(), 0,
-            std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1); SNK_GC();
+            std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1);
     while (Pattern_finditer_1->snk_h_next(m_2)) {  SNK_KEEP(m_2); SNK_GC_POLL(61);
         tuple_of<Optional<bytes>> groups_1 = m_2->groups(Optional<bytes>{py::nothing});
                 SNK_CHECK(61);
@@ -490,7 +485,7 @@ void of_bytes()
     py::print(py::text_of(p), print_arg1, print_arg2);
             SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(61);
     ::snk::re::Match<bytes>* m = p->search(py::bytes_literal<"  key=7">(), 0,
-            std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK_GC(62);
+            std::int64_t{4611686018427387903});  SNK_CHECK(62);
     if (m != none) {
         // L64: print(m, m.span(1), m.string, m.re is p, m.lastindex)
         std::pair<Int, Int> print_arg1_2 =
@@ -504,31 +499,29 @@ void of_bytes()
                 std_re::union_text_(print_arg4));
                 SNK_DROP(print_arg1_2, print_arg2_2, print_arg4, print_text0); SNK_CHECK_GC(64);
     }
-            SNK_DROP(m, p);
+            SNK_DROP(p);
     // L65: print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"),
     //         re.subn(b"", b".", b"ab"))
     ::snk::re::Pattern<bytes>* compile_1 =
             ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
             std::in_place_index<1>, py::bytes_literal<"\\W">()}, 0);
-            SNK_KEEP(compile_1); SNK_CHECK_GC(65);
+            SNK_KEEP(compile_1); SNK_CHECK(65);
     list<bytes> _split_texts_1 = compile_1->_split_texts(py::bytes_literal<"a-b c">(), 0);
-            SNK_KEEP(_split_texts_1); SNK_DROP(compile_1); SNK_CHECK_GC(65);
+            SNK_KEEP(_split_texts_1); SNK_DROP(compile_1); SNK_CHECK(65);
     std::variant<::snk::re::Pattern<bytes>*, bytes> pattern =
             std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
-            py::bytes_literal<"a">()};  SNK_KEEP(pattern); SNK_GC();
+            py::bytes_literal<"a">()};  SNK_KEEP(pattern);
     std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes> repl =
             std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<0>,
             lambda_closure_2{}};  SNK_KEEP(repl);
     bytes sub_1 = ::snk::re::sub<bytes>(pattern, repl, py::bytes_literal<"cat">(), 0, 0);
-            SNK_KEEP(sub_1); SNK_DROP(pattern, repl); SNK_CHECK_GC(65);
+            SNK_KEEP(sub_1); SNK_DROP(pattern, repl); SNK_CHECK(65);
     std::pair<bytes, Int> subn_1 = ::snk::re::subn<bytes>(
             std::variant<::snk::re::Pattern<bytes>*, bytes>{std::in_place_index<1>,
             py::bytes_literal<"">()},
             std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
-            py::bytes_literal<".">()}, py::bytes_literal<"ab">(), 0, 0);
-            SNK_KEEP(subn_1); SNK_CHECK_GC(65);
-    py::print(_split_texts_1, sub_1, subn_1);
-            SNK_DROP(_split_texts_1, sub_1, subn_1); SNK_CHECK_GC(65);
+            py::bytes_literal<".">()}, py::bytes_literal<"ab">(), 0, 0);  SNK_CHECK(65);
+    py::print(_split_texts_1, sub_1, subn_1);  SNK_DROP(_split_texts_1, sub_1); SNK_CHECK_GC(65);
 }
 
 // L68: def patterns() -> None:
@@ -541,7 +534,7 @@ void patterns()
             (::snk::re::Pattern<bytes>*) print_arg4_2, (::snk::re::Pattern<str>*) compile_3,
             (Int) print_arg5_2, (str) print_text1, (str) print_text2,
             (dict<::snk::re::Pattern<str>*, Int>) d, (Int) snk_u, (Int) item_1,
-            (::snk::re::Pattern<str>*) compile_4, (str) tmp_1);
+            (::snk::re::Pattern<str>*) compile_4);
 
     ::snk::re::Pattern<str>* p = ::snk::re::compile<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "a b # c"},
@@ -577,7 +570,7 @@ void patterns()
     ::snk::re::Pattern<bytes>* print_arg4_2 =
             ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
             std::in_place_index<1>, py::bytes_literal<"x">()}, 0);
-            SNK_KEEP(print_arg4_2); SNK_CHECK_GC(72);
+            SNK_KEEP(print_arg4_2); SNK_CHECK(72);
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?m)x"}, 0);  SNK_KEEP(compile_3); SNK_CHECK_GC(72);
@@ -611,8 +604,8 @@ void patterns()
                 p}, enum_value_(::snk::re::I));  SNK_CHECK_GC(79);
     } SNK_EXCEPT(ValueError, e) {
         // L81: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(81);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(81); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(81);
     } SNK_END_TRY
 }
 
@@ -624,8 +617,7 @@ void errors()
             (Optional<Int>) print_arg4, (Optional<Int>) print_arg5, (Optional<Int>) print_arg6,
             (str) print_text1, (std::variant<bytes, str, std::monostate>) print_arg1,
             (Optional<Int>) print_arg2, (Optional<Int>) print_arg3_2, (str) print_text0,
-            (std::variant<bytes, str, std::monostate>) print_arg1_2, (str) print_text0_2,
-            (str) tmp_1, (str) tmp_2, (str) tmp_3);
+            (std::variant<bytes, str, std::monostate>) print_arg1_2, (str) print_text0_2);
 
     {
         auto&& held = [] {
@@ -667,7 +659,7 @@ void errors()
     }
     SNK_TRY {
         ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
-                std::in_place_index<1>, py::bytes_literal<"a\012\377(">()}, 0);  SNK_CHECK_GC(91);
+                std::in_place_index<1>, py::bytes_literal<"a\012\377(">()}, 0);  SNK_CHECK(91);
     } SNK_EXCEPT(::snk::re::_constants::PatternError, e) {
         // L93: print(e, e.pattern, e.lineno, e.colno)
         std::variant<bytes, str, std::monostate> print_arg1 = e->pattern;  SNK_KEEP(print_arg1);
@@ -682,7 +674,7 @@ void errors()
         ::snk::re::sub<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
                 std::in_place_index<1>, py::bytes_literal<"a">()},
                 std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
-                py::bytes_literal<"\\q">()}, py::bytes_literal<"a">(), 0, 0);  SNK_CHECK_GC(95);
+                py::bytes_literal<"\\q">()}, py::bytes_literal<"a">(), 0, 0);  SNK_CHECK(95);
     } SNK_EXCEPT(::snk::re::_constants::PatternError, e) {
         // L97: print(e, e.pattern)
         std::variant<bytes, str, std::monostate> print_arg1_2 = e->pattern;  SNK_KEEP(print_arg1_2);
@@ -693,28 +685,28 @@ void errors()
     SNK_TRY {
         ::snk::re::sub<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
                 "a"}, std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
-                "\\2"}, "a", 0, 0);  SNK_CHECK_GC(99);
+                "\\2"}, "a", 0, 0);  SNK_CHECK(99);
     } SNK_EXCEPT(::snk::re::_constants::PatternError, e) {
         // L101: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(101);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(101); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(101);
     } SNK_END_TRY
     SNK_TRY {
         ::snk::re::sub<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
                 "a"}, std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
-                "\\g<x>"}, "a", 0, 0);  SNK_CHECK_GC(103);
+                "\\g<x>"}, "a", 0, 0);  SNK_CHECK(103);
     } SNK_EXCEPT(IndexError, e) {
         // L105: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(105);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(105);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(105); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(105);
     } SNK_END_TRY
     SNK_TRY {
         ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>,
                 "a"}, enum_value_(::snk::re::L));  SNK_CHECK_GC(107);
     } SNK_EXCEPT(ValueError, e) {
         // L109: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(109);
+        str tmp_3 = py::exception_str(e);  SNK_CHECK(109); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(109);
     } SNK_END_TRY
 }
 
@@ -723,7 +715,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::re::snk_h_init();  SNK_GC();
+    ::snk::re::snk_h_init();
 
     std_re::functions();  SNK_CHECK(112);
     std_re::the_match();  SNK_CHECK(113);

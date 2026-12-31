@@ -319,21 +319,17 @@ void ranges()
     SNK_DEF("ranges", 75, void);
     SNK_ROOTS((list<Int>) first_1, (list<Int>) first_2, (list<Int>) first_4, (list<Int>) first_5,
             (list<Int>) comp, (Int) elt, (int_big::counted*) counted_1, (list<Int>) comp_2,
-            (Int) elt_2, (int_big::counted*) counted_2, (Int) total, (Int) _,
-            (py::RangeLoop<false>) _range_1, (py::RangeLoop<true>) _range_2, (Int) i,
-            (Int) i_from_1, (Int) i_to_1, (Int) i_by_1, (list<Int>) seen,
-            (py::RangeLoop<true>) i_range_1, (py::RangeLoop<false>) i_range_2,
-            (py::RangeLoop<true>) i_range_3, (list<Int>) comp_3, (Int) elt_3,
-            (int_big::wide*) wide_1, (list<Int>) comp_4, (Int) elt_4, (int_big::wide*) wide_2,
-            (list<Int>) comp_5, (Int) elt_5, (int_big::wide*) wide_3, (list<Int>) down_1,
-            (list<Int>) down_2);
+            (Int) elt_2, (int_big::counted*) counted_2, (Int) total, (Int) i, (Int) i_from_1,
+            (Int) i_to_1, (Int) i_by_1, (list<Int>) comp_3, (Int) elt_3, (int_big::wide*) wide_1,
+            (list<Int>) comp_4, (Int) elt_4, (int_big::wide*) wide_2, (list<Int>) comp_5,
+            (Int) elt_5, (int_big::wide*) wide_3, (list<Int>) down_1, (list<Int>) down_2);
 
     // L76: print(first(0, 2**70, 1), first(2**64, 2**64 + 2, 1), first(-(2**70), -(2**70) + 2, 1))
     list<Int> first_1 = int_big::first(0,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), 1);
-            SNK_KEEP(first_1); SNK_CHECK_GC(76);
+            SNK_KEEP(first_1); SNK_CHECK(76);
     list<Int> first_2 = int_big::first(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -385,7 +381,7 @@ void ranges()
             SNK_KEEP(elt_2); SNK_DROP(counted_2); SNK_CHECK(78);
     py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(78);
     Int total = 0;  SNK_KEEP(total);
-    Int _;  SNK_KEEP(_);
+    Int _;
     Int _from_1 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -395,19 +391,19 @@ void ranges()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {1073741819u, 1073741823u, 15u}}; return py::bigint::constant_int(k); }());
     py::RangeLoop<false> _range_1 = py::RangeLoop<false>(_from_1, _to_1, -1);
-            SNK_KEEP(_range_1); SNK_GC();
-    for (; _range_1.next(_); ) {  SNK_KEEP(_); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(80);
+            SNK_GC_WITH(_, _range_1);
+    for (; _range_1.next(_); ) {  SNK_GC_WITH(_, _range_1); SNK_POLL(80);
         total += 1;  SNK_KEEP(total);
     }
-            SNK_GC();
+            SNK_GC_WITH(_);
     Int _from_2 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }());
     Int _to_2 = Int(0);
     py::RangeLoop<true> _range_2 = py::RangeLoop<true>(_from_2, _to_2, 1);
-            SNK_KEEP(_range_2); SNK_GC();
-    for (; _range_2.next(_); ) {  SNK_KEEP(_); SNK_KEEP_MOVED(_range_2); SNK_GC_POLL(82);
+            SNK_GC_WITH(_, _range_2);
+    for (; _range_2.next(_); ) {  SNK_GC_WITH(_, _range_2); SNK_POLL(82);
         total += 1;  SNK_KEEP(total);
     }
             SNK_GC();
@@ -432,49 +428,49 @@ void ranges()
     }
             SNK_GC();
     py::print(total);  SNK_CHECK_GC(86);
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen;
     Int i_from_2 = py::int_constant<std::int64_t{9223372036854775806}>();
     Int i_to_2 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {2u, 0u, 8u}}; return py::bigint::constant_int(k); }());
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-            SNK_KEEP(i_range_1); SNK_GC();
-    for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(90);
+            SNK_GC_WITH(seen, i_range_1);
+    for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_GC_WITH(seen, i_range_1); SNK_POLL(90);
         seen.append(i -
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }()));
     }
-            SNK_GC();
+            SNK_GC_WITH(seen);
     Int i_from_3 = py::int_constant<std::int64_t{-9223372036854775807}>();
     Int i_to_3 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {2u, 0u, 8u}}; return py::bigint::constant_int(k); }());
     py::RangeLoop<false> i_range_2 = py::RangeLoop<false>(i_from_3, i_to_3, -1);
-            SNK_KEEP(i_range_2); SNK_GC();
-    for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(92);
+            SNK_GC_WITH(seen, i_range_2);
+    for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_GC_WITH(seen, i_range_2); SNK_POLL(92);
         seen.append(i +
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
                 }()));
     }
-            SNK_GC();
+            SNK_GC_WITH(seen);
     Int i_from_4 = Int(0);
     Int i_to_4 =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }());
     py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_4, i_to_4,
-            std::int64_t{4611686018427387904});  SNK_KEEP(i_range_3); SNK_GC();
-    for (; i_range_3.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_3); SNK_GC_POLL(94);
+            std::int64_t{4611686018427387904});  SNK_GC_WITH(seen, i_range_3);
+    for (; i_range_3.next(i); ) {  SNK_KEEP(i); SNK_GC_WITH(seen, i_range_3); SNK_POLL(94);
         seen.append(py::rshift(i, Int(62)));
     }
-            SNK_GC();
-    py::print(seen);  SNK_DROP(seen); SNK_CHECK_GC(96);
+            SNK_GC_WITH(seen);
+    py::print(seen);  SNK_CHECK_GC(96);
     // L97: print(list(wide(0, 2**65)), list(wide(-(2**64), 2**63)), list(wide(5, 3)))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
@@ -531,11 +527,11 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {239012562u, 231703481u, 781254508u, 99u}}; return py::bigint::constant_int(k); }());
             SNK_ROOTS(x, (Int) y, (Int) factorial_1, (Int) fib_1, (Int) factorial_2, (str) tmp_1,
-                    (str) tmp_2, (str) snk_u, (str) tmp_3, (str) snk_u_1, (str) tmp_4, (Int) tmp_5,
-                    (Int) tmp_6, (Int) tmp_7, (Int) snk_u_2, (std::pair<Int, Int>) tmp_8,
-                    (Int) tmp_9, (Int) total, (list<Int>) keep, (Int) snk_u_3, (str) item_2,
-                    (Int) factorial_4, (Int) comb_1, (Int) ipow_1, (Int) ipow_2, (Int) snk_u_4,
-                    (Int) ipow_3, (Int) ipow_4, (Int) lcm_1, (Int) ipow_5);
+                    (str) tmp_2, (str) snk_u, (str) snk_u_1, (str) tmp_4, (Int) tmp_5, (Int) tmp_6,
+                    (Int) tmp_7, (Int) snk_u_2, (std::pair<Int, Int>) tmp_8, (Int) total,
+                    (list<Int>) keep, (Int) snk_u_3, (str) item_2, (Int) factorial_4, (Int) comb_1,
+                    (Int) ipow_1, (Int) ipow_2, (Int) snk_u_4, (Int) ipow_3, (Int) ipow_4,
+                    (Int) lcm_1);
     py::print(x,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -575,7 +571,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 12u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK_GC(105);
-    Int y = py::int_constant<TOP>();  SNK_KEEP(y);
+    Int y = py::int_constant<TOP>();
     y += (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }());  SNK_KEEP(y);
@@ -632,8 +628,8 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), ",");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
-    str snk_u_1 = py::format(tmp_3);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_GC();
+            SNK_CHECK(111); SNK_GC_WITH(tmp_3);
+    str snk_u_1 = py::format(tmp_3);  SNK_KEEP(snk_u_1); SNK_GC();
     str tmp_4 =
             py::format_int(
             (
@@ -706,7 +702,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
             5, {0u, 668304384u, 172751547u, 175927511u, 7523u}}; return py::bigint::constant_int(k);
-            }()));  SNK_KEEP(tmp_9); SNK_CHECK_GC(114);
+            }()));  SNK_CHECK(114); SNK_GC_WITH(tmp_9);
     py::print(snk_u_2, tmp_8, tmp_9,
             (
             []() noexcept { static constexpr py::bigint::Constant<7> k{&py::bigint::Big::gc_type, 7,
@@ -832,7 +828,7 @@ void main()
     SNK_REQUIRE(py::ipow(Int(2), py::small(n), ipow_4), 126);  SNK_KEEP(ipow_4); SNK_GC();
     Int lcm_1 = ::snk::math::lcm(tuple_of<Int>{ipow_3, ipow_4});  SNK_KEEP(lcm_1); SNK_CHECK(126);
     Int ipow_5{};
-    SNK_REQUIRE(py::ipow(Int(3), py::small(n), ipow_5), 126);  SNK_KEEP(ipow_5); SNK_GC();
+    SNK_REQUIRE(py::ipow(Int(3), py::small(n), ipow_5), 126);  SNK_GC_WITH(ipow_5);
     Int isqrt_1 = ::snk::math::isqrt(ipow_5);  SNK_CHECK(126);
     py::print(factorial_4, comb_1, snk_u_4, lcm_1, isqrt_1);  SNK_CHECK_GC(126);
     int_big::ranges();  SNK_CHECK(127);
@@ -928,12 +924,10 @@ void edges()
     SNK_DEF("edges", 165, void);
 
     list<Int> keep;
-            SNK_ROOTS(keep, (Int) walk_1, (Int) walk_3, (Int) walk_4, (Int) walk_down_2,
-                    (list<Int>) leap_1);
+            SNK_ROOTS(keep, (Int) walk_3, (Int) walk_4, (Int) walk_down_2, (list<Int>) leap_1);
     // L167: print(walk(2**62 - 3, 2**62 + 3, keep), keep)
     Int walk_1 = int_big::walk(std::int64_t{4611686018427387901},
-            py::int_constant<std::int64_t{4611686018427387907}>(), keep);
-            SNK_KEEP(walk_1); SNK_CHECK_GC(167);
+            py::int_constant<std::int64_t{4611686018427387907}>(), keep);  SNK_CHECK(167);
     py::print(walk_1, keep);  SNK_CHECK_GC(167);
     keep.clear();  SNK_GC();
     // L169: print(walk(2**63 - 2, 2**63 + 2, keep), keep)

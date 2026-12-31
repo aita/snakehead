@@ -30,11 +30,11 @@ str A::name()
 // L38: def kind(a: A) -> str:
 SNK_SMALL str kind(A* a)
 {
-    SNK_DEF("kind", 38, str);  SNK_ROOTS(a, (str) name_1);
+    SNK_DEF("kind", 38, str);  SNK_ROOTS(a);
 
     if (py::is_of_generic(a, py::type_id("__main__", "Box"))) {
         // L40: return "box " + a.name()
-        str name_1 = a->name();  SNK_KEEP(name_1);
+        str name_1 = a->name();
         return "box " + name_1;
     }
             SNK_GC();
@@ -57,14 +57,15 @@ SNK_SMALL Int opt(Box<Int>* b)
 // L52: def member(x: Box[int] | str) -> str:
 SNK_SMALL str member(std::variant<Box<Int>*, str> x)
 {
-    SNK_DEF("member", 52, str);  SNK_ROOTS(x, (str) value_1);
+    SNK_DEF("member", 52, str);
 
-    if (x.index() == 0) {
+    if (x.index() == 0) {  SNK_ROOTS(x);
         // L54: return f"box of {x.v + 1}"
         str value_1 = py::format("box of ", (*std::get_if<0>(&x))->v + 1);
-                SNK_KEEP(value_1); SNK_CHECK_GC(54);
+                SNK_CHECK(54); SNK_GC_WITH(value_1);
         return value_1;
     }
+            SNK_ROOTS(x);
     return (*std::get_if<1>(&x)).upper();
 }
 
@@ -80,11 +81,11 @@ SNK_SMALL str either(std::variant<Pair<Int, str>*, Pair<str, Int>*, std::monosta
 // L64: def three(x: Pair[int, str] | Pair[str, int] | int) -> str:
 SNK_SMALL str three(std::variant<Pair<Int, str>*, Pair<str, Int>*, Int> x)
 {
-    SNK_DEF("three", 64, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("three", 64, str);
 
-    if (x.index() == 2) {
+    if (x.index() == 2) {  SNK_ROOTS(x);
         // L66: return str(x + 1)
-        str tmp_1 = py::to_str(*std::get_if<2>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
+        str tmp_1 = py::to_str(*std::get_if<2>(&x) + 1);  SNK_CHECK(66); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
     if (x.index() == 0 || x.index() == 1) {
@@ -102,16 +103,16 @@ SNK_SMALL bool not_box(A* a)
 // L87: def total(t: Leaf[int] | Node[int]) -> int:
 Int total(std::variant<Leaf<Int>*, Node<Int>*> t)
 {
-    SNK_DEF_RECURSIVE("total", 87, Int);  SNK_ROOTS(t, (Int) total_1, (Int) total_2);
+    SNK_DEF_RECURSIVE("total", 87, Int);
 
     if (t.index() == 0) {
         return (*std::get_if<0>(&t))->v;
     }
+            SNK_ROOTS(t, (Int) total_1);
     // L90: return total(t.left) + total(t.right)
     Int total_1 = isinstance_generic::total((*std::get_if<1>(&t))->left);
             SNK_KEEP(total_1); SNK_CHECK_GC(90);
-    Int total_2 = isinstance_generic::total((*std::get_if<1>(&t))->right);
-            SNK_KEEP(total_2); SNK_DROP(t); SNK_CHECK_GC(90);
+    Int total_2 = isinstance_generic::total((*std::get_if<1>(&t))->right);  SNK_CHECK(90);
     return total_1 + total_2;
 }
 
@@ -127,7 +128,7 @@ void main()
             (py::stack<Num<double>>) num_obj_2, (py::stack<Num<double>>) num_obj_3,
             (list<A*>) things, (list<str>) comp, (A*) a, (list<bool>) comp_2, (A*) a_2, (Int) snk_u,
             (Int) snk_u_1, (str) member_1, (str) snk_u_2, (str) snk_u_3, (str) snk_u_4,
-            (str) three_1, (str) three_2, (Box<Int>*) b, (std::variant<Leaf<Int>*, Node<Int>*>) l1,
+            (str) three_1, (str) three_2, (std::variant<Leaf<Int>*, Node<Int>*>) l1,
             (std::variant<Leaf<Int>*, Node<Int>*>) n, (Int) total_1, (Int) total_2, (Int) total_3);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
@@ -196,12 +197,12 @@ void main()
     py::print(isinstance_generic::not_box(nullptr),
             isinstance_generic::not_box(py::init(box_obj_2.make(), 2.5)),
             isinstance_generic::not_box(other_obj.make()));  SNK_GC();
-    Box<Int>* b = py::init(box_obj_3.make(), 1);  SNK_KEEP(b); SNK_GC();
+    Box<Int>* b = py::init(box_obj_3.make(), 1);  SNK_GC();
     // L106: print(isinstance(b, Box), isinstance(b, A), Num(1) == Num(1), Num(1.5) == Num(2.5))
     bool eq_1 = py::init(num_obj.make(), 1)->eq_(py::init(num_obj_1.make(), 1));  SNK_CHECK_GC(106);
     bool eq_2 = py::init(num_obj_2.make(), 1.5)->eq_(py::init(num_obj_3.make(), 2.5));
             SNK_CHECK_GC(106);
-    py::print(b != none, true, eq_1, eq_2);  SNK_DROP(b); SNK_GC();
+    py::print(b != none, true, eq_1, eq_2);  SNK_GC();
     std::variant<Leaf<Int>*, Node<Int>*> l1 =
             std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<0>,
             py::init_fresh(py::make<Leaf<Int>>(), 1)};  SNK_KEEP(l1);
@@ -229,7 +230,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    isinstance_generic::main();  SNK_CHECK_GC(115);
+    isinstance_generic::main();  SNK_CHECK(115);
 }
 
 // The module's initialisation (isinstance_generic.py's top): it runs once, at the first import of

@@ -80,8 +80,7 @@ str A::go(Color c, V* v)
 {
     SNK_DEF("go", 42, str);
     SNK_ROOTS(this, v, (py::stack<V>) v_obj, (list<Color>) fs, (Int) tmp_1, (str) tmp_2,
-            (str) tmp_4, (str) tmp_5, (Int) tmp_6, (str) _format_1, (str) tmp_7, (Int) tmp_8,
-            (str) value_1);
+            (str) tmp_4, (str) tmp_5, (Int) tmp_6, (str) _format_1, (str) tmp_7, (Int) tmp_8);
 
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     list<Color> fs{c, Color::RED};  SNK_KEEP(fs);
@@ -101,8 +100,8 @@ str A::go(Color c, V* v)
             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ", tmp_8, " ",
             v->eq_(py::init_fresh(v_obj.make(), 1)), " ", py::mod(7.5, 2.0), " ",
             py::floordiv(7.5, 2.0));
-            SNK_KEEP(value_1); SNK_DROP(_format_1, fs, tmp_2, tmp_4, tmp_5, tmp_7, v);
-            SNK_CHECK_GC(44);
+            SNK_DROP(_format_1, fs, tmp_2, tmp_4, tmp_5, tmp_7, v); SNK_CHECK(44);
+            SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -121,8 +120,8 @@ list<Int> A::lam()
 
     // L51: return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
     list<Int> snk_u = list<Int>{3, 20, 1};
-    fn<Int(Int)> snk_u_1 = lambda_closure_0{};  SNK_ROOTS((list<Int>) tmp_1);
-    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+    fn<Int(Int)> snk_u_1 = lambda_closure_0{};
+    list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -143,7 +142,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<V>) v_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
-            (py::stack<A>) a_obj_2, (str) go_1, (Int) snk_u, (list<Int>) lam_1);
+            (py::stack<A>) a_obj_2, (Int) snk_u);
 
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
@@ -152,12 +151,12 @@ void snk_h_top()
 
     // L54: print(A().go(Color.RED, V(1)))
     str go_1 = py::init(a_obj.make())->go(Color::RED, py::init_fresh(v_obj.make(), 1));
-            SNK_KEEP(go_1); SNK_CHECK_GC(54);
-    py::print(go_1);  SNK_DROP(go_1); SNK_CHECK_GC(54);
+            SNK_CHECK(54); SNK_GC_WITH(go_1);
+    py::print(go_1);  SNK_CHECK_GC(54);
     // L55: print(A().total(), A().lam())
     Int snk_u = py::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC();
-    list<Int> lam_1 = py::init(a_obj_2.make())->lam();  SNK_KEEP(lam_1); SNK_CHECK_GC(55);
-    py::print(snk_u, lam_1);  SNK_DROP(lam_1); SNK_CHECK_GC(55);
+    list<Int> lam_1 = py::init(a_obj_2.make())->lam();  SNK_CHECK(55); SNK_GC_WITH(lam_1);
+    py::print(snk_u, lam_1);  SNK_CHECK_GC(55);
 }
 
 // The module's initialisation (names_hidden_by_members.py's top): it runs once, at the first import

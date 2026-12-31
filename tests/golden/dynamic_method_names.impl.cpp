@@ -24,11 +24,10 @@ constexpr const char* snk_file_ = "dynamic_method_names.py";
 // L5: def cut(x):
 SNK_SMALL str cut(Any x)
 {
-    SNK_DEF("cut", 5, str);  SNK_ROOTS(x, (str) text, (Int) at);
+    SNK_DEF("cut", 5, str);  SNK_ROOTS(x, (str) text);
 
-    str text = py::dyn::as_str(py::dyn::repr_text(x));
-            SNK_KEEP(text); SNK_DROP(x); SNK_CHECK_GC(6);
-    Int at = text.find(" at 0x");  SNK_KEEP(at); SNK_GC();
+    str text = py::dyn::as_str(py::dyn::repr_text(x));  SNK_KEEP(text); SNK_DROP(x); SNK_CHECK(6);
+    Int at = text.find(" at 0x");  SNK_GC_WITH(at);
     return at < 0 ? text : text.slice(0, at) + " at 0x";
 }
 
@@ -61,19 +60,17 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_6{"append"};
     static constinit const py::dyn::Site site_name_3{"__name__"};
     static constinit const py::dyn::Site site_append_7{"append"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held11, (Any) tmp_3, (Any) tmp_4,
-                    (Any) held11_2, (Any) tmp_5, (Any) held11_3, (Any) tmp_6, (Any) held11_4,
-                    (Any) tmp_7, (Any) tmp_8, (Any) held11_5, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-                    (py::shadow::ErasedWide) held, (Any) method_item_1, (str) held13,
-                    (Any) held13_2, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
-                    (str) cut_1);
+
     // L11: print(list.append.__qualname__, str.join.__qualname__, [].append.__qualname__,
     //         "a".join.__name__, list.append.__name__)
-
-    Any tmp_1 = py::box(&py::list_type);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+    Any tmp_1 = py::box(&py::list_type);  SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+            SNK_ROOTS(tmp_1, (Any) tmp_2, (Any) held11, (Any) tmp_3, (Any) tmp_4, (Any) held11_2,
+                    (Any) tmp_5, (Any) held11_3, (Any) tmp_6, (Any) held11_4, (Any) tmp_7,
+                    (Any) tmp_8, (Any) held11_5, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22,
+                    (Any) tmp_24, (Any) tmp_25, (py::shadow::ErasedWide) held, (Any) method_item_1,
+                    (str) held13, (Any) held13_2, (Any) tmp_27, (Any) tmp_29);
     Any tmp_2 = py::dyn::getattr(site_append_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(11);
     Any held11 = py::dyn::getattr(site_qualname_1, tmp_2);  SNK_KEEP(held11); SNK_CHECK(11);
 
@@ -115,15 +112,12 @@ void snk_h_top()
     Any tmp_19 = py::box(&py::dict_type);  SNK_KEEP(tmp_19); SNK_CHECK_GC(12);
     Any tmp_20 = py::dyn::getattr(site_items_1, tmp_19);  SNK_KEEP(tmp_20); SNK_CHECK(12);
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
-            SNK_KEEP(tmp_21);
             SNK_DROP(held11_2, held11_3, held11, held11_4, held11_5, tmp_1, tmp_11, tmp_13);
             SNK_DROP(tmp_15, tmp_17, tmp_19, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(12);
-    Any tmp_22 = py::dyn::getattr(site_from_number_1, tmp_21);
-            SNK_KEEP(tmp_22); SNK_DROP(tmp_21); SNK_CHECK(12);
-    Any tmp_23 = py::box(&py::dict_type);  SNK_KEEP(tmp_23); SNK_CHECK_GC(12);
-    Any tmp_24 = py::dyn::getattr(site_fromkeys_1, tmp_23);
-            SNK_KEEP(tmp_24); SNK_DROP(tmp_23); SNK_CHECK(12);
+            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(12); SNK_GC_WITH(tmp_21);
+    Any tmp_22 = py::dyn::getattr(site_from_number_1, tmp_21);  SNK_KEEP(tmp_22); SNK_CHECK(12);
+    Any tmp_23 = py::box(&py::dict_type);  SNK_CHECK(12); SNK_GC_WITH(tmp_23);
+    Any tmp_24 = py::dyn::getattr(site_fromkeys_1, tmp_23);  SNK_KEEP(tmp_24); SNK_CHECK(12);
     Any tmp_25 = py::dyn::getattr(site_len_1, py::box(str("a")));
             SNK_KEEP(tmp_25); SNK_CHECK_GC(12);
     {
@@ -143,16 +137,15 @@ void snk_h_top()
     }
     // L14: print({"f": [].append}["f"].__name__, cut([list.append]))
     Any tmp_26 = py::dyn::getattr(site_append_6, py::box(list<Any>()));
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(tmp_26);
     Any item_1{};
-    SNK_REQUIRE((dict<str, Any>{{"f", tmp_26}}.item("f", item_1)), 14);  SNK_DROP(tmp_26);
+    SNK_REQUIRE((dict<str, Any>{{"f", tmp_26}}.item("f", item_1)), 14);
     Any tmp_27 = py::dyn::getattr(site_name_3, item_1);  SNK_KEEP(tmp_27); SNK_CHECK(14);
-    Any tmp_28 = py::box(&py::list_type);  SNK_KEEP(tmp_28); SNK_CHECK_GC(14);
-    Any tmp_29 = py::dyn::getattr(site_append_7, tmp_28);
-            SNK_KEEP(tmp_29); SNK_DROP(tmp_28); SNK_CHECK(14);
+    Any tmp_28 = py::box(&py::list_type);  SNK_CHECK(14); SNK_GC_WITH(tmp_28);
+    Any tmp_29 = py::dyn::getattr(site_append_7, tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(14);
     str cut_1 = dynamic_method_names::cut(py::box(list<Any>{tmp_29}));
-            SNK_KEEP(cut_1); SNK_DROP(tmp_29); SNK_CHECK_GC(14);
-    py::print(tmp_27, cut_1);  SNK_DROP(cut_1, tmp_27); SNK_CHECK_GC(14);
+            SNK_DROP(tmp_29); SNK_CHECK(14); SNK_GC_WITH(cut_1);
+    py::print(tmp_27, cut_1);  SNK_DROP(tmp_27); SNK_CHECK_GC(14);
 }
 
 // The module's initialisation (dynamic_method_names.py's top): it runs once, at the first import of

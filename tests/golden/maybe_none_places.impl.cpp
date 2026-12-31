@@ -127,8 +127,8 @@ void main()
     SNK_DEF("main", 45, void);
     SNK_ROOTS((py::stack<Sub>) sub_obj, (py::stack<Base>) base_obj, (dict<K*, str>) d, (str) item_1,
             (str) item_2, (N*) n, (Optional<str>) snk_u, (Optional<str>) value_1, (D*) t,
-            (str) give_1, (str) give_2, (Int) give_3, (str) snk_u_2, (Base*) b,
-            (Optional<str>) get_1, (Optional<str>) get_2, (str) tmp_1, (Optional<str>) x);
+            (str) give_1, (str) give_2, (Int) give_3, (str) snk_u_2, (Optional<str>) get_1,
+            (Optional<str>) get_2, (Optional<str>) x);
 
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     py::stack<Base> base_obj;  SNK_KEEP(base_obj);
@@ -178,9 +178,9 @@ void main()
             SNK_GC();
     py::print(snk_u_2, py::len(py::not_none(maybe_none_places::NAME)));
             SNK_DROP(snk_u_2); SNK_CHECK_GC(55);
-    Base* b = sub_obj.make();  SNK_KEEP(b); SNK_GC();
+    Base* b = sub_obj.make();  SNK_GC();
     // L57: print(b.get().upper())
-    Optional<str> get_1 = b->get();  SNK_KEEP(get_1); SNK_DROP(b); SNK_CHECK(57);
+    Optional<str> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
     SNK_REQUIRE(py::not_none_attr_ok(get_1, "upper"), 57);
     py::print(py::not_none(get_1).upper());  SNK_DROP(get_1); SNK_CHECK_GC(57);
     SNK_TRY {
@@ -190,8 +190,8 @@ void main()
         py::print(py::not_none(get_2).upper());  SNK_DROP(get_2); SNK_CHECK_GC(59);
     } SNK_EXCEPT(AttributeError, e) {
         // L61: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(61);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(61); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(61);
     } SNK_END_TRY
     if (maybe_none_places::NAME != none) {
         // L63: print(NAME + "!")
@@ -199,7 +199,7 @@ void main()
                 63);
         py::print(*maybe_none_places::NAME + "!");  SNK_CHECK_GC(63);
     }
-    Optional<str> x = Optional<str>{py::some, "q"};  SNK_KEEP(x);
+    Optional<str> x = Optional<str>{py::some, "q"};
     x = Optional<str>{py::nothing};  SNK_KEEP(x);
     if (x == none) {
         x = Optional<str>{py::some, "w"};  SNK_KEEP(x);

@@ -57,9 +57,10 @@ bool B::eq_(const B* other) const
 // L36: def __init__(self) -> None:
 SNK_SMALL void H::init_()
 {
-    SNK_DEF("__init__", 36, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 36, void);
 
-    this->xs = py::stored<list<std::variant<A, B*>>>(this, list<std::variant<A, B*>>());  SNK_GC();
+    this->xs = py::stored<list<std::variant<A, B*>>>(this, list<std::variant<A, B*>>());
+            SNK_GC_WITH(this);
 }
 
 // L17: def f(xs: list[A | B]) -> list[A | B]:
@@ -89,11 +90,10 @@ void snk_h_top()
     list_display_add::xs = py::stored_global<list<std::variant<A, B*>>>(
             list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{0}}});
             SNK_ROOTS((list<std::variant<A, B*>>) f_1, (list<Int>) snk_u,
-                    (list<Optional<Int>>) snk_u_1, (list<std::variant<A, B*>>) g_2, (H*) h_1,
-                    (list<std::variant<A, B*>>) old_1);
+                    (list<Optional<Int>>) snk_u_1, (list<std::variant<A, B*>>) g_2);
     // L26: print(f(xs), g(xs))
     list<std::variant<A, B*>> f_1 = list_display_add::f(list_display_add::xs);
-            SNK_KEEP(f_1); SNK_CHECK_GC(26);
+            SNK_KEEP(f_1); SNK_CHECK(26);
     list<std::variant<A, B*>> g_1 = list_display_add::g(list_display_add::xs);  SNK_CHECK(26);
     py::print(f_1, g_1);  SNK_DROP(f_1); SNK_CHECK_GC(26);
     list_display_add::xs += list<std::variant<A, B*>>{
@@ -123,8 +123,8 @@ void snk_h_top()
             SNK_DROP(g_2, snk_u, snk_u_1); SNK_CHECK_GC(32);
 
     // L40: h = H()
-    H* h_1 = py::init_rooted(py::make<H>());  SNK_KEEP(h_1); SNK_CHECK_GC(40);
-    list_display_add::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(40);
+    H* h_1 = py::init_rooted(py::make<H>());  SNK_CHECK(40);
+    list_display_add::h = py::stored_global<H*>(h_1);  SNK_CHECK(40);
     list_display_add::h->xs += list<std::variant<A, B*>>{
             std::variant<A, B*>{std::in_place_index<0>, A{1}}};  SNK_GC();
     list_display_add::h->xs = py::stored<list<std::variant<A, B*>>>(list_display_add::h,
@@ -135,11 +135,11 @@ void snk_h_top()
     // L44: d["k"] += [B("v")]
     list<std::variant<A, B*>> item_1 = py::unfilled<list<std::variant<A, B*>>>();
     SNK_REQUIRE(list_display_add::d.item("k", item_1), 44);
-    list<std::variant<A, B*>> old_1 = item_1;  SNK_KEEP(old_1);
+    list<std::variant<A, B*>> old_1 = item_1;
     old_1 += list<std::variant<A, B*>>{
             std::variant<A, B*>{std::in_place_index<1>, py::init_fresh(py::make<B>(), "v")}};
-            SNK_KEEP(old_1); SNK_GC();
-    list_display_add::d.set("k", old_1);  SNK_DROP(old_1);
+            SNK_GC_WITH(old_1);
+    list_display_add::d.set("k", old_1);
     list_display_add::zs = py::stored_global<list<std::pair<str, Optional<Int>>>>(
             list<std::pair<str, Optional<Int>>>());  SNK_GC();
     list_display_add::zs += list<std::pair<str, Optional<Int>>>{

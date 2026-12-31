@@ -369,22 +369,20 @@ list<Int> scaled(list<Int> xs, Int k)
 {
     SNK_DEF("scaled", 8, list<Int>);
     SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, each_closure_0>>) each_frame,
-            (fn<Iterator<Int>*(Int)>) each, (list<Int>) comp, (Int) y, (Iterator<Int>*) result_1,
-            (Iterator<Int>*) generator_1);
+            (list<Int>) comp, (Int) y, (Iterator<Int>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, each_closure_0>> each_frame;
             SNK_KEEP(each_frame);
     Int offset = k * 100;
 
     fn<Iterator<Int>*(Int)> each = py::in_frame(each_frame.make(each_closure_0{xs, offset, k}));
-            SNK_KEEP(each);
 
     list<Int> comp;  SNK_KEEP(comp);
     Int y;  SNK_KEEP(y);
 
     // L15: [y for y in each(1)]
-    Iterator<Int>* result_1 = each(Int(1));  SNK_KEEP(result_1); SNK_DROP(each); SNK_CHECK_GC(15);
-    Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
+    Iterator<Int>* result_1 = each(Int(1));  SNK_CHECK(15); SNK_GC_WITH(result_1);
+    Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(15);
 
@@ -410,16 +408,14 @@ Iterator<str>* walk_closure_1::operator()()
 void first_two(list<str> xs)
 {
     SNK_DEF("first_two", 18, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<str>*()>, walk_closure_1>>) walk_frame,
-            (fn<Iterator<str>*()>) walk, (Int) n, (str) s, (Iterator<str>*) result_1,
-            (Iterator<str>*) generator_1);
+    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<str>*()>, walk_closure_1>>) walk_frame, (Int) n,
+            (str) s, (Iterator<str>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<str>*()>, walk_closure_1>> walk_frame;
             SNK_KEEP(walk_frame);
     str label = "item";
 
     fn<Iterator<str>*()> walk = py::in_frame(walk_frame.make(walk_closure_1{xs, label}));
-            SNK_KEEP(walk);
 
     Int n = 0;  SNK_KEEP(n);
     str s;  SNK_KEEP(s);
@@ -428,8 +424,8 @@ void first_two(list<str> xs)
     //          n += 1
     //          if n == 2:
     //              break
-    Iterator<str>* result_1 = walk();  SNK_KEEP(result_1); SNK_DROP(walk); SNK_CHECK_GC(29);
-    Iterator<str>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
+    Iterator<str>* result_1 = walk();  SNK_CHECK(29); SNK_GC_WITH(result_1);
+    Iterator<str>* generator_1 = result_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(s)) {  SNK_KEEP(s); SNK_GC_POLL(29);
             py::print(s);  SNK_CHECK(30);
@@ -438,7 +434,6 @@ void first_two(list<str> xs)
                 break;
             }
         }
-                SNK_KEEP(s);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(29);
@@ -472,25 +467,22 @@ void middle_closure_4::operator()()
 {
     SNK_DEF("middle", 47, void);
     SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<str>*()>, inner_closure_3>>) inner_frame,
-            (fn<Iterator<str>*()>) inner, (str) s, (Iterator<str>*) result_1,
-            (Iterator<str>*) generator_1);
+            (str) s, (Iterator<str>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<str>*()>, inner_closure_3>> inner_frame;
             SNK_KEEP(inner_frame);
     fn<Iterator<str>*()> inner = py::in_frame(inner_frame.make(inner_closure_3{names, prefix}));
-            SNK_KEEP(inner);
     str s;  SNK_KEEP(s);
 
     // L52: for s in inner():
     //          print(s)
-    Iterator<str>* result_1 = inner();  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(52);
-    Iterator<str>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
+    Iterator<str>* result_1 = inner();  SNK_CHECK(52); SNK_GC_WITH(result_1);
+    Iterator<str>* generator_1 = result_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(s)) {  SNK_KEEP(s); SNK_GC_POLL(52);
 
             py::print(s);  SNK_CHECK(53);
         }
-                SNK_KEEP(s);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(52);
@@ -500,16 +492,14 @@ void middle_closure_4::operator()()
 void outer(list<str> names)
 {
     SNK_DEF("outer", 44, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, middle_closure_4>>) middle_frame,
-            (fn<void()>) middle);
+    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, middle_closure_4>>) middle_frame);
 
     py::stack<py::fn_object<fn<void()>, middle_closure_4>> middle_frame;  SNK_KEEP(middle_frame);
     str prefix = ">";
 
     fn<void()> middle = py::in_frame(middle_frame.make(middle_closure_4{names, prefix}));
-            SNK_KEEP(middle);
 
-    middle();  SNK_DROP(middle); SNK_CHECK_GC(55);
+    middle();  SNK_CHECK_GC(55);
 }
 
 Generator<double, double, py::NoneType>* avg_closure_5::operator()()
@@ -526,21 +516,19 @@ void averages()
     SNK_ROOTS(
             (
             py::stack<py::fn_object<fn<Generator<double, double, py::NoneType>*()>,
-            avg_closure_5>>) avg_frame, (fn<Generator<double, double, py::NoneType>*()>) avg,
-            (Generator<double, double, py::NoneType>*) result_1,
-            (Generator<double, double, py::NoneType>*) g);
+            avg_closure_5>>) avg_frame, (Generator<double, double, py::NoneType>*) g);
 
     py::stack<py::fn_object<fn<Generator<double, double, py::NoneType>*()>,
             avg_closure_5>> avg_frame;  SNK_KEEP(avg_frame);
     double scale = 2.0;
 
     fn<Generator<double, double, py::NoneType>*()> avg =
-            py::in_frame(avg_frame.make(avg_closure_5{scale}));  SNK_KEEP(avg);
+            py::in_frame(avg_frame.make(avg_closure_5{scale}));
 
     // L69: g = avg()
     Generator<double, double, py::NoneType>* result_1 = avg();
-            SNK_KEEP(result_1); SNK_DROP(avg); SNK_CHECK_GC(69);
-    Generator<double, double, py::NoneType>* g = result_1;  SNK_KEEP(g); SNK_DROP(result_1);
+            SNK_CHECK(69); SNK_GC_WITH(result_1);
+    Generator<double, double, py::NoneType>* g = result_1;  SNK_KEEP(g);
     // L70: print(next(g))
     double tmp_1 = py::next_or_stop(g);  SNK_CHECK_GC(70);
     py::print(tmp_1);  SNK_GC();
@@ -556,20 +544,18 @@ void averages()
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((list<Int>) scaled_1, (fn<Iterator<Int>*(Int)>) c, (Int) v, (Iterator<Int>*) result_1,
-            (Iterator<Int>*) generator_1);
+    SNK_ROOTS((fn<Iterator<Int>*(Int)>) c, (Int) v, (Iterator<Int>*) generator_1);
 
     // L76: print(scaled([1, 2, 3], 2))
-    list<Int> scaled_1 = generator_nested::scaled(list<Int>{1, 2, 3}, 2);
-            SNK_KEEP(scaled_1); SNK_CHECK_GC(76);
-    py::print(scaled_1);  SNK_DROP(scaled_1); SNK_CHECK_GC(76);
+    list<Int> scaled_1 = generator_nested::scaled(list<Int>{1, 2, 3}, 2);  SNK_CHECK(76);
+    py::print(scaled_1);  SNK_CHECK_GC(76);
     generator_nested::first_two(list<str>{"a", "b", "c"});  SNK_CHECK(77);
     fn<Iterator<Int>*(Int)> c = generator_nested::make_counter(10);  SNK_KEEP(c); SNK_CHECK(78);
     Int v;  SNK_KEEP(v);
     // L79: for v in c(3):
     //          print("count", v)
-    Iterator<Int>* result_1 = c(Int(3));  SNK_KEEP(result_1); SNK_DROP(c); SNK_CHECK_GC(79);
-    Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
+    Iterator<Int>* result_1 = c(Int(3));  SNK_DROP(c); SNK_CHECK(79); SNK_GC_WITH(result_1);
+    Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1);
     while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(79);
         py::print("count", v);  SNK_CHECK(80);
     }

@@ -35,11 +35,11 @@ SNK_SMALL void Shape::init_(str name, Int sides)
 // L14: def describe(self) -> str:
 SNK_SMALL str Shape::describe()
 {
-    SNK_DEF("describe", 14, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("describe", 14, str);  SNK_ROOTS(this);
 
     // L15: return self.name + " with " + str(self.sides) + " sides"
     str value_1 = py::format(this->name, " with ", this->sides, " sides");
-            SNK_KEEP(value_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -147,10 +147,10 @@ SNK_SMALL str Segment::str_()
 {
     SNK_DEF("__str__", 51, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L52: return f"{self.a.x},{self.a.y}->{self.b.x},{self.b.y}"
     str value_1 = py::format(this->a->x, ",", this->a->y, "->", this->b->x, ",", this->b->y);
-            SNK_KEEP(value_1); SNK_CHECK_GC(52);
+            SNK_CHECK(52); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -191,13 +191,13 @@ void main()
     SNK_DEF("main", 67, void);
     SNK_ROOTS((py::stack<Square>) square_obj, (py::stack<Point>) point_obj,
             (py::stack<Segment>) segment_obj, (py::stack<Segment>) segment_obj_1,
-            (py::stack<Segment>) segment_obj_2, (py::stack<Segment>) segment_obj_3, (Square*) s,
+            (py::stack<Segment>) segment_obj_2, (py::stack<Segment>) segment_obj_3,
             (str) describe_1, (Labelled*) lab, (str) print_arg0, (str) print_arg3, (str) print_arg4,
-            (str) _format_1, (str) tmp_1, (str) print_arg5, (list<Labelled*>) print_arg6,
-            (py::shadow::ErasedWide) held, (Segment*) seg, (Segment*) other, (str) print_arg3_2,
+            (str) _format_1, (str) print_arg5, (list<Labelled*>) print_arg6,
+            (py::shadow::ErasedWide) held, (Segment*) seg, (str) print_arg3_2,
             (list<Segment*>) print_arg4_2, (Segment*) nan_seg, (std::tuple<Int, str, double>) t,
             (std::pair<str, Point*>) pair, (std::tuple<Int>) snk_u,
-            (list<std::pair<Int, Int>>) snk_u_1, (str) tmp_4, (str) tmp_5, (Vec) v);
+            (list<std::pair<Int, Int>>) snk_u_1, (str) tmp_4, (Vec) v);
 
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
@@ -205,10 +205,10 @@ void main()
     py::stack<Segment> segment_obj_1;  SNK_KEEP(segment_obj_1);
     py::stack<Segment> segment_obj_2;  SNK_KEEP(segment_obj_2);
     py::stack<Segment> segment_obj_3;  SNK_KEEP(segment_obj_3);
-    Square* s = py::init(square_obj.make(), 3.0);  SNK_KEEP(s); SNK_CHECK_GC(68);
+    Square* s = py::init(square_obj.make(), 3.0);  SNK_CHECK_GC(68);
     // L69: print(s.describe(), s.area())
     str describe_1 = s->describe();  SNK_KEEP(describe_1); SNK_CHECK(69);
-    py::print(describe_1, s->area());  SNK_DROP(describe_1, s); SNK_CHECK_GC(69);
+    py::print(describe_1, s->area());  SNK_DROP(describe_1); SNK_CHECK_GC(69);
     Labelled* lab = py::init(py::make<Labelled>(), 2.0, "box");  SNK_KEEP(lab); SNK_CHECK(70);
     // L71: print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
     str print_arg0 = lab->describe();  SNK_KEEP(print_arg0); SNK_CHECK(71);
@@ -216,9 +216,9 @@ void main()
     str print_arg3 = lab->str_();  SNK_KEEP(print_arg3); SNK_CHECK(71);
     str print_arg4 = str(repr_text(lab));  SNK_KEEP(print_arg4); SNK_CHECK_GC(71);
     str _format_1 = lab->format_("");  SNK_KEEP(_format_1); SNK_CHECK(71);
-    str tmp_1 = str(repr_text(lab));  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+    str tmp_1 = str(repr_text(lab));  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     str print_arg5 = py::format("[", _format_1, "] ", tmp_1);
-            SNK_KEEP(print_arg5); SNK_DROP(_format_1, tmp_1); SNK_GC();
+            SNK_KEEP(print_arg5); SNK_DROP(_format_1); SNK_GC();
     list<Labelled*> print_arg6{lab};  SNK_KEEP(print_arg6);
     py::print_in_turn(print_arg0, print_arg1, py::text_of(lab), print_arg3, print_arg4, print_arg5,
             print_arg6);
@@ -235,9 +235,9 @@ void main()
     Segment* seg = py::init_fresh(py::make<Segment>(), p, py::init_fresh(py::make<Point>(), 3, 4),
             1.0);  SNK_KEEP(seg);
     Segment* other = py::init_fresh(segment_obj.make(), py::init_fresh(py::make<Point>(), 1, 2),
-            py::init_fresh(py::make<Point>(), 3, 4), 1.0);  SNK_KEEP(other); SNK_GC();
+            py::init_fresh(py::make<Point>(), 3, 4), 1.0);  SNK_GC_WITH(other);
     // L76: print(seg == other, seg != Segment(p, p), seg, repr(seg), [seg])
-    bool print_arg0_3 = seg->eq_(other);  SNK_DROP(other);
+    bool print_arg0_3 = seg->eq_(other);
     bool print_arg1_3 = !seg->eq_(py::init_fresh(segment_obj_1.make(), p, p, 1.0));  SNK_GC();
     str print_arg3_2 = str(repr_text(seg));  SNK_KEEP(print_arg3_2); SNK_CHECK_GC(76);
     list<Segment*> print_arg4_2{seg};  SNK_KEEP(print_arg4_2);
@@ -261,9 +261,9 @@ void main()
             list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}, std::pair<Int, Int>{3, 4}};
             SNK_KEEP(snk_u_1);
     str tmp_4 = str(py::repr_text(t));  SNK_KEEP(tmp_4); SNK_CHECK_GC(81);
-    str tmp_5 = str(py::repr_text(pair));  SNK_KEEP(tmp_5); SNK_CHECK_GC(81);
+    str tmp_5 = str(py::repr_text(pair));  SNK_CHECK(81); SNK_GC_WITH(tmp_5);
     py::print(t, pair, snk_u, snk_u_1, tmp_4, tmp_5);
-            SNK_DROP(pair, snk_u, snk_u_1, t, tmp_4, tmp_5); SNK_CHECK_GC(81);
+            SNK_DROP(pair, snk_u, snk_u_1, t, tmp_4); SNK_CHECK_GC(81);
     Vec v{0.5, -1.0};  SNK_KEEP(v);
     py::print(v, list<Vec>{v}, Vec{1.0, 2.0}.eq_(Vec{1.0, 2.0}), v.eq_(Vec{0.5, 1.0}));
             SNK_DROP(v); SNK_CHECK_GC(83);

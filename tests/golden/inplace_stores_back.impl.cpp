@@ -50,8 +50,8 @@ bool K::eq_(K* o)
 {
     SNK_DEF_RECURSIVE("__eq__", 12, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o);
-    if (py::len(inplace_stores_back::ACT) != 0) {
+    py::Unrooted unrooted_;
+    if (py::len(inplace_stores_back::ACT) != 0) {  SNK_ROOTS(this, o);
         inplace_stores_back::ACT.pop()();  SNK_CHECK_GC(14);
     }
     return this->x == o->x;
@@ -88,7 +88,7 @@ void main()
             (dict<K*, Int>) snk_u, (set<K*>) old_5, (set<K*>) tmp_12, (set<K*>) old_6,
             (set<K*>) tmp_14);
 
-    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK_GC(35);
+    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK(35);
 
     fn<void()> field = field_closure_0{h};  SNK_KEEP(field);
 

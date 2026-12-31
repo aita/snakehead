@@ -52,10 +52,9 @@ void main()
     str s;
             SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) s_item_1, (str) snk_u,
                     (py::shadow::ErasedWide) held_2, (str) s_item_2, (str) snk_u_1, (Int) tmp_3,
-                    (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
-                    (py::shadow::ErasedWide) held_3, (str) s_item_3, (Int) tmp_8, (Int) tmp_9,
-                    (Int) tmp_10, (Int) tmp_11, (Int) tmp_12, (Int) tmp_13, (Int) tmp_14,
-                    (Int) tmp_15, (py::shadow::ErasedWide) held_4, (str) s_item_4, (Int) value_1);
+                    (Int) tmp_4, (Int) tmp_5, (py::shadow::ErasedWide) held_3, (str) s_item_3,
+                    (Int) tmp_8, (Int) tmp_9, (Int) tmp_10, (Int) tmp_12, (Int) tmp_14,
+                    (py::shadow::ErasedWide) held_4, (str) s_item_4, (Int) value_1);
     {
         auto&& held = list<str>{"ff", "FF", "0xff", "0X_1", "1_0", " f "};  SNK_KEEP(held);
         for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
@@ -80,10 +79,10 @@ void main()
     Int tmp_3 = py::parse_int_base("777", 8);  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
     Int tmp_4 = py::parse_int_base("0o777", 8);  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
     Int tmp_5 = py::parse_int_base("z", 36);  SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
-    Int tmp_6 = py::parse_int_base("Z", 36);  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
+    Int tmp_6 = py::parse_int_base("Z", 36);  SNK_CHECK(23); SNK_GC_WITH(tmp_6);
     py::print(tmp_3, tmp_4, tmp_5, tmp_6);  SNK_CHECK_GC(23);
     // L24: print(int("0b1", 16))   # b is a hex digit, not a prefix
-    Int tmp_7 = py::parse_int_base("0b1", 16);  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
+    Int tmp_7 = py::parse_int_base("0b1", 16);  SNK_CHECK(24); SNK_GC_WITH(tmp_7);
     py::print(tmp_7);  SNK_CHECK_GC(24);
     {
         auto&& held_3 = [] {
@@ -111,15 +110,15 @@ void main()
     Int tmp_8 = py::parse_int_base(" 0xFF ", 16);  SNK_KEEP(tmp_8); SNK_CHECK_GC(27);
     Int tmp_9 = py::parse_int_base("-ff", 16);  SNK_KEEP(tmp_9); SNK_CHECK_GC(27);
     Int tmp_10 = py::parse_int_base("+0x1f", 0);  SNK_KEEP(tmp_10); SNK_CHECK_GC(27);
-    Int tmp_11 = py::parse_int_base("-0b101", 0);  SNK_KEEP(tmp_11); SNK_CHECK_GC(27);
+    Int tmp_11 = py::parse_int_base("-0b101", 0);  SNK_CHECK(27); SNK_GC_WITH(tmp_11);
     py::print(tmp_8, tmp_9, tmp_10, tmp_11);  SNK_CHECK_GC(27);
     // L28: print(int("0x7fffffffffffffff", 16), int("-0x8000000000000000", 0))
     Int tmp_12 = py::parse_int_base("0x7fffffffffffffff", 16);  SNK_KEEP(tmp_12); SNK_CHECK_GC(28);
-    Int tmp_13 = py::parse_int_base("-0x8000000000000000", 0);  SNK_KEEP(tmp_13); SNK_CHECK_GC(28);
+    Int tmp_13 = py::parse_int_base("-0x8000000000000000", 0);  SNK_CHECK(28); SNK_GC_WITH(tmp_13);
     py::print(tmp_12, tmp_13);  SNK_CHECK_GC(28);
     // L29: print(int("ff", base=BASE), int("0x10", base=0))
     Int tmp_14 = py::parse_int_base("ff", BASE);  SNK_KEEP(tmp_14); SNK_CHECK_GC(29);
-    Int tmp_15 = py::parse_int_base("0x10", 0);  SNK_KEEP(tmp_15); SNK_CHECK_GC(29);
+    Int tmp_15 = py::parse_int_base("0x10", 0);  SNK_CHECK(29); SNK_GC_WITH(tmp_15);
     py::print(tmp_14, tmp_15);  SNK_CHECK_GC(29);
     // L30: print(parse("ff", 16), parse("0x10", 0))
     Int parse_1 = int_base::parse("ff", 16);  SNK_CHECK(30);

@@ -134,7 +134,7 @@ template <> inline void one<Int>(Int v)
     // L52: print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v),
     //         result(v))
     str show_1 = dynamic_int_or_float::show(std::variant<double, Int>{std::in_place_index<1>, v});
-            SNK_KEEP(show_1); SNK_CHECK_GC(52);
+            SNK_KEEP(show_1); SNK_CHECK(52);
     str show_none_1 = dynamic_int_or_float::show_none(
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, v});
             SNK_KEEP(show_none_1); SNK_CHECK(52);
@@ -169,7 +169,7 @@ template <> inline void one<Int>(Int v)
             std::variant<double, Int>{std::in_place_index<1>, v});
     // L56: print(b, b.w, isinstance(back(v), int))
     SNK_REQUIRE(py::holds_member<1>(b->w, "field 'w' of 'Box'", "int", "float|int"), 56);
-    Int print_arg1_2 = *std::get_if<1>(&b->w);  SNK_KEEP(print_arg1_2); SNK_GC();
+    Int print_arg1_2 = *std::get_if<1>(&b->w);  SNK_KEEP(print_arg1_2);
     bool print_arg2_2 = dynamic_int_or_float::back(
             std::variant<double, Int>{std::in_place_index<1>, v}).index() == 1;
     py::print(py::text_of(b), print_arg1_2, print_arg2_2);  SNK_CHECK_GC(56);
@@ -294,7 +294,7 @@ template <> inline void one<double>(double v)
     // L52: print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v),
     //         result(v))
     str show_1 = dynamic_int_or_float::show(std::variant<double, Int>{std::in_place_index<0>, v});
-            SNK_KEEP(show_1); SNK_CHECK_GC(52);
+            SNK_KEEP(show_1); SNK_CHECK(52);
     str show_none_1 = dynamic_int_or_float::show_none(
             std::variant<double, Int, std::monostate>{std::in_place_index<0>, v});
             SNK_KEEP(show_none_1); SNK_CHECK(52);
@@ -329,7 +329,7 @@ template <> inline void one<double>(double v)
             std::variant<double, Int>{std::in_place_index<0>, v});
     // L56: print(b, b.w, isinstance(back(v), int))
     SNK_REQUIRE(py::holds_member<0>(b->w, "field 'w' of 'Box'", "float", "float|int"), 56);
-    double print_arg1_2 = *std::get_if<0>(&b->w);  SNK_GC();
+    double print_arg1_2 = *std::get_if<0>(&b->w);
     bool print_arg2_2 = dynamic_int_or_float::back(
             std::variant<double, Int>{std::in_place_index<0>, v}).index() == 1;
     py::print(py::text_of(b), print_arg1_2, print_arg2_2);  SNK_CHECK_GC(56);

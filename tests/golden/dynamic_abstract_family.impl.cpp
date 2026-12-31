@@ -45,23 +45,23 @@ Any Shape::area()
 // L18: def describe(self, prefix):
 Any Shape::describe(Any prefix)
 {
-    SNK_DEF("describe", 18, Any);  SNK_ROOTS(this, prefix, (Any) tmp_1);
+    SNK_DEF("describe", 18, Any);  SNK_ROOTS(this, prefix);
 
     // L19: return prefix + self.name
     Any tmp_1 = py::dyn::add(prefix, py::box(this->name));
-            SNK_KEEP(tmp_1); SNK_DROP(prefix); SNK_CHECK_GC(19);
+            SNK_DROP(prefix); SNK_CHECK(19); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L21: def twice(self):
 SNK_SMALL Any Shape::twice()
 {
-    SNK_DEF("twice", 21, Any);  SNK_ROOTS(this, (Any) area_1, (Any) tmp_1);
+    SNK_DEF("twice", 21, Any);  SNK_ROOTS(this, (Any) area_1);
 
     // L22: return self.area() * 2
     Any area_1 = area();  SNK_KEEP(area_1); SNK_CHECK_GC(22);
     Any tmp_1 = py::dyn::mul(area_1, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_DROP(area_1); SNK_CHECK_GC(22);
+            SNK_DROP(area_1); SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -77,18 +77,17 @@ SNK_SMALL void Square::init_(Int side)
 // L30: def area(self):
 SNK_SMALL Any Square::area()
 {
-    SNK_DEF("area", 30, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("area", 30, Any);  SNK_ROOTS(this);
 
     // L31: return self.side * self.side
-    Any tmp_1 = py::dyn::mul(this->side, this->side);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::mul(this->side, this->side);  SNK_CHECK(31); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L33: def describe(self, prefix):
 SNK_SMALL Any Square::describe(Any prefix)
 {
-    SNK_DEF("describe", 33, Any);
-    SNK_ROOTS(this, (Any) describe_1, (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
+    SNK_DEF("describe", 33, Any);  SNK_ROOTS(this, (Any) describe_1, (Any) tmp_1, (str) tmp_2);
 
     // L34: return super().describe(prefix) + " of " + str(self.side)
     Any describe_1 = Shape::describe(prefix);  SNK_KEEP(describe_1); SNK_CHECK_GC(34);
@@ -96,7 +95,7 @@ SNK_SMALL Any Square::describe(Any prefix)
             SNK_KEEP(tmp_1); SNK_DROP(describe_1); SNK_CHECK_GC(34);
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(this->side));  SNK_KEEP(tmp_2); SNK_CHECK(34);
     Any tmp_3 = py::dyn::add(tmp_1, py::box(tmp_2));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(34);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(34); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -126,11 +125,11 @@ SNK_SMALL Int Circle::snk_h_own_4_area_Circle()
 // L45: def describe(self, prefix):
 SNK_SMALL Any Circle::describe(Any prefix)
 {
-    SNK_DEF("describe", 45, Any);  SNK_ROOTS(prefix, (Any) tmp_1);
+    SNK_DEF("describe", 45, Any);  SNK_ROOTS(prefix);
 
     // L46: return prefix + "round"
     Any tmp_1 = py::dyn::add(prefix, py::box(str("round")));
-            SNK_KEEP(tmp_1); SNK_DROP(prefix); SNK_CHECK_GC(46);
+            SNK_DROP(prefix); SNK_CHECK(46); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -151,11 +150,11 @@ SNK_SMALL Int Other::area()
 // L58: def describe(self, prefix):
 SNK_SMALL Any Other::describe(Any prefix)
 {
-    SNK_DEF("describe", 58, Any);  SNK_ROOTS(prefix, (Any) tmp_1);
+    SNK_DEF("describe", 58, Any);  SNK_ROOTS(prefix);
 
     // L59: return prefix + "other"
     Any tmp_1 = py::dyn::add(prefix, py::box(str("other")));
-            SNK_KEEP(tmp_1); SNK_DROP(prefix); SNK_CHECK_GC(59);
+            SNK_DROP(prefix); SNK_CHECK(59); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -165,8 +164,8 @@ Any total(list<Any> items)
     SNK_DEF("total", 62, Any);
 
     static constinit const py::dyn::Site site_area_1{"area"};
-    Any n = py::dyn::unbound();  SNK_ROOTS(items, n, (Any) it);
-    n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
+    Any n = py::dyn::unbound();
+    n = py::box(Int(0));  SNK_GC_WITH(items, n);  SNK_ROOTS(items, n, (Any) it);
     for (Any it : items) {  SNK_KEEP(it); SNK_GC_POLL(64);
         // L65: n += it.area()
         Any tmp_1 = py::dyn::is_exactly_plainly<Other>(it)
@@ -204,17 +203,16 @@ void main()
     static constinit const py::dyn::Site site_twice_1{"twice"};
     // L74: items = [Square(2), Circle(1), Dot(), Square(3), Other()]
     Square* square_1 = py::init(py::make<Square>(), 2);  SNK_CHECK(74);
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Square*) square_2, (list<Any>) items,
-                    (Any) held75, (Any) held75_2, (list<Any>) comp, (py::shadow::ErasedWide) held,
-                    (Any) s, (Square*) square_3, (list<Any>) mixed);
-    Any tmp_1 = py::box(square_1);  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_1 = py::box(square_1);  SNK_GC_WITH(square_1, tmp_1);
     Circle* circle_1 = py::init(py::make<Circle>(), 1);  SNK_CHECK(74);
-    Any tmp_2 = py::box(circle_1);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_2 = py::box(circle_1);  SNK_GC_WITH(square_1, tmp_1, circle_1, tmp_2);
     Dot* dot_1 = py::init(py::make<Dot>());  SNK_CHECK(74);
-    Any tmp_3 = py::box(dot_1);  SNK_KEEP(tmp_3); SNK_GC();
-    Square* square_2 = py::init(py::make<Square>(), 3);  SNK_KEEP(square_2); SNK_CHECK(74);
+    Any tmp_3 = py::box(dot_1);  SNK_GC_WITH(square_1, tmp_1, circle_1, tmp_2, dot_1, tmp_3);
+    Square* square_2 = py::init(py::make<Square>(), 3);  SNK_CHECK(74);
     list<Any> items{tmp_1, tmp_2, tmp_3, py::box(square_2), py::box(py::make<Other>())};
-            SNK_KEEP(items); SNK_DROP(square_2, tmp_1, tmp_2, tmp_3); SNK_GC();
+            SNK_GC_WITH(square_1, tmp_1, circle_1, tmp_2, dot_1, tmp_3, square_2, items);
+            SNK_ROOTS(items, (Any) held75, (Any) held75_2, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Any) s, (list<Any>) mixed);
     // L75: print(total(items), names(items))
     Any held75 = dynamic_abstract_family::total(items);  SNK_KEEP(held75); SNK_CHECK(75);
     list<Any> names_1 = dynamic_abstract_family::names(items);  SNK_CHECK(75);
@@ -232,9 +230,8 @@ void main()
     }
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(76);
     // L77: mixed = [Square(1), 5]
-    Square* square_3 = py::init(py::make<Square>(), 1);  SNK_KEEP(square_3); SNK_CHECK(77);
-    list<Any> mixed{py::box(square_3), py::box(Int(5))};
-            SNK_KEEP(mixed); SNK_DROP(square_3); SNK_GC();
+    Square* square_3 = py::init(py::make<Square>(), 1);  SNK_CHECK(77);
+    list<Any> mixed{py::box(square_3), py::box(Int(5))};  SNK_KEEP(mixed); SNK_GC();
     SNK_TRY {
         // L79: print(total(mixed))
         Any total_1 = dynamic_abstract_family::total(mixed);  SNK_CHECK(79);

@@ -158,8 +158,8 @@ Int take_all(list<::snk::inventory::Stock*> stocks, Int n)
 {
     SNK_DEF("take_all", 36, Int);
 
-    std::int64_t failures = 0;  SNK_ROOTS(stocks, n, (::snk::inventory::Stock*) s);
-    for (::snk::inventory::Stock* s : stocks) {  SNK_KEEP(s); SNK_GC_POLL(38);
+    std::int64_t failures = 0;
+    for (::snk::inventory::Stock* s : stocks) {  SNK_GC_WITH(stocks, n, s); SNK_POLL(38);
         SNK_TRY {
             s->take(n);  SNK_CHECK(40);
         } SNK_EXCEPT(::snk::inventory::StockError) {

@@ -402,14 +402,13 @@ void Wider::init_(Wide* v, Int n)
 SNK_SMALL void use1()
 {
     SNK_DEF("use1", 26, void);
-    SNK_ROOTS((py::stack<B1>) b1_obj, (py::stack<B1>) b1_obj_1, (V1*) v, (B1*) b, (B1*) same);
+    SNK_ROOTS((py::stack<B1>) b1_obj, (py::stack<B1>) b1_obj_1, (B1*) b, (B1*) same);
 
     py::stack<B1> b1_obj;  SNK_KEEP(b1_obj);
     py::stack<B1> b1_obj_1;  SNK_KEEP(b1_obj_1);
-    V1* v = py::init(py::make<V1>(), 1);  SNK_KEEP(v);
-    B1* b = py::init_fresh(b1_obj.make(), list<V1*>{v}, 1);  SNK_KEEP(b); SNK_GC();
-    B1* same = py::init_fresh(b1_obj_1.make(), list<V1*>{v}, 1);
-            SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    V1* v = py::init(py::make<V1>(), 1);
+    B1* b = py::init_fresh(b1_obj.make(), list<V1*>{v}, 1);  SNK_KEEP(b); SNK_GC_WITH(v);
+    B1* same = py::init_fresh(b1_obj_1.make(), list<V1*>{v}, 1);  SNK_KEEP(same); SNK_GC();
     py::print(b->eq_(same));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -428,14 +427,15 @@ SNK_SMALL void use2()
 SNK_SMALL void use3()
 {
     SNK_DEF("use3", 74, void);
-    SNK_ROOTS((py::stack<B3>) b3_obj, (py::stack<B3>) b3_obj_1, (V3*) v, (B3*) b, (B3*) same);
+    SNK_ROOTS((py::stack<B3>) b3_obj, (py::stack<B3>) b3_obj_1, (B3*) b, (B3*) same);
 
     py::stack<B3> b3_obj;  SNK_KEEP(b3_obj);
     py::stack<B3> b3_obj_1;  SNK_KEEP(b3_obj_1);
-    V3* v = py::init(py::make<V3>(), 1);  SNK_KEEP(v);
-    B3* b = py::init_fresh(b3_obj.make(), dict<str, V3*>{{"a", v}}, 1);  SNK_KEEP(b); SNK_GC();
+    V3* v = py::init(py::make<V3>(), 1);
+    B3* b = py::init_fresh(b3_obj.make(), dict<str, V3*>{{"a", v}}, 1);
+            SNK_KEEP(b); SNK_GC_WITH(v);
     B3* same = py::init_fresh(b3_obj_1.make(), dict<str, V3*>{{"a", v}}, 1);
-            SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+            SNK_KEEP(same); SNK_GC();
     py::print(b->eq_(same));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -443,14 +443,13 @@ SNK_SMALL void use3()
 SNK_SMALL void use4()
 {
     SNK_DEF("use4", 97, void);
-    SNK_ROOTS((py::stack<B4>) b4_obj, (py::stack<B4>) b4_obj_1, (V4*) v, (B4*) b, (B4*) same);
+    SNK_ROOTS((py::stack<B4>) b4_obj, (py::stack<B4>) b4_obj_1, (B4*) b, (B4*) same);
 
     py::stack<B4> b4_obj;  SNK_KEEP(b4_obj);
     py::stack<B4> b4_obj_1;  SNK_KEEP(b4_obj_1);
-    V4* v = py::init(py::make<V4>(), 1);  SNK_KEEP(v);
-    B4* b = py::init_fresh(b4_obj.make(), list<V4*>{v}, 1);  SNK_KEEP(b); SNK_GC();
-    B4* same = py::init_fresh(b4_obj_1.make(), list<V4*>{v}, 1);
-            SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    V4* v = py::init(py::make<V4>(), 1);
+    B4* b = py::init_fresh(b4_obj.make(), list<V4*>{v}, 1);  SNK_KEEP(b); SNK_GC_WITH(v);
+    B4* same = py::init_fresh(b4_obj_1.make(), list<V4*>{v}, 1);  SNK_KEEP(same); SNK_GC();
     py::print(b->eq_(same), b->eq_(b));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -474,12 +473,12 @@ void use5()
 // L145: def use6() -> None:
 void use6()
 {
-    SNK_DEF("use6", 145, void);  SNK_ROOTS((py::stack<B6>) b6_obj, (V6*) v, (B6*) b, (B6*) same);
+    SNK_DEF("use6", 145, void);  SNK_ROOTS((py::stack<B6>) b6_obj, (B6*) b, (B6*) same);
 
     py::stack<B6> b6_obj;  SNK_KEEP(b6_obj);
-    V6* v = py::init(py::make<V6>(), 1);  SNK_KEEP(v);
+    V6* v = py::init(py::make<V6>(), 1);
     B6* b = py::init_fresh(py::make<B6>(), v, 1);  SNK_KEEP(b);
-    B6* same = py::init_fresh(b6_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    B6* same = py::init_fresh(b6_obj.make(), v, 1);  SNK_KEEP(same); SNK_GC();
     py::print(py::len(set<B6*>{b, b}),
             value_classes_held::union_text_(dict<B6*, Int>{{b, 1}}.get_or_none(b)), same->n);
             SNK_DROP(b, same); SNK_CHECK_GC(149);
@@ -488,12 +487,12 @@ void use6()
 // L169: def use7() -> None:
 SNK_SMALL void use7()
 {
-    SNK_DEF("use7", 169, void);  SNK_ROOTS((py::stack<B7>) b7_obj, (V7*) v, (B7*) b, (B7*) same);
+    SNK_DEF("use7", 169, void);  SNK_ROOTS((py::stack<B7>) b7_obj, (B7*) b, (B7*) same);
 
     py::stack<B7> b7_obj;  SNK_KEEP(b7_obj);
-    V7* v = py::init(py::make<V7>(), 1);  SNK_KEEP(v);
+    V7* v = py::init(py::make<V7>(), 1);
     B7* b = py::init_fresh(py::make<B7>(), v, 1);  SNK_KEEP(b);
-    B7* same = py::init_fresh(b7_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    B7* same = py::init_fresh(b7_obj.make(), v, 1);  SNK_KEEP(same); SNK_GC();
     py::print(py::py_eq(std::pair<B7*, Int>{b, 1}, std::pair<B7*, Int>{b, 1}),
             py::py_eq(list<B7*>{b}, list<B7*>{b}), same->n);  SNK_DROP(b, same); SNK_CHECK_GC(173);
 }
@@ -502,13 +501,13 @@ SNK_SMALL void use7()
 SNK_SMALL void use8()
 {
     SNK_DEF("use8", 193, void);
-    SNK_ROOTS((py::stack<B8>) b8_obj, (py::stack<B8>) b8_obj_1, (V8*) v, (B8*) b, (B8*) same);
+    SNK_ROOTS((py::stack<B8>) b8_obj, (py::stack<B8>) b8_obj_1, (B8*) b, (B8*) same);
 
     py::stack<B8> b8_obj;  SNK_KEEP(b8_obj);
     py::stack<B8> b8_obj_1;  SNK_KEEP(b8_obj_1);
-    V8* v = py::init(py::make<V8>(), 1);  SNK_KEEP(v);
-    B8* b = py::init_fresh(b8_obj.make(), v, 1);  SNK_KEEP(b); SNK_GC();
-    B8* same = py::init_fresh(b8_obj_1.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    V8* v = py::init(py::make<V8>(), 1);
+    B8* b = py::init_fresh(b8_obj.make(), v, 1);  SNK_KEEP(b); SNK_GC_WITH(v);
+    B8* same = py::init_fresh(b8_obj_1.make(), v, 1);  SNK_KEEP(same); SNK_GC();
     py::print(b->eq_(b), b->eq_(same));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -518,8 +517,8 @@ void others()
     SNK_DEF("others", 296, void);
     SNK_ROOTS((py::stack<Is>) is_obj, (py::stack<Is>) is_obj_1, (py::stack<NotEqual>) notequal_obj,
             (py::stack<OwnKey>) ownkey_obj, (py::stack<Setter>) setter_obj, (Is*) p, (Is*) q,
-            (NotEqual*) v, (Int) item_1, (OwnKey*) o, (Int) item_2, (Setter*) s,
-            (list<Wider*>) comp, (list<Wider*>) ws, (Turned) t, (list<Turned>) ts);
+            (Int) item_1, (OwnKey*) o, (Int) item_2, (list<Wider*>) ws, (Turned) t,
+            (list<Turned>) ts);
 
     py::stack<Is> is_obj;  SNK_KEEP(is_obj);
     py::stack<Is> is_obj_1;  SNK_KEEP(is_obj_1);
@@ -532,8 +531,8 @@ void others()
     py::print(py::same_object(p, q),
             py::same_object(p, py::init_fresh(is_obj_1.make(), py::init(py::make<Plain>(), 1), 2)),
             p->v->get());  SNK_DROP(p, q); SNK_CHECK_GC(299);
-    NotEqual* v = py::init(notequal_obj.make(), 1);  SNK_KEEP(v); SNK_GC();
-    py::print(v->ne_(py::box(v)));  SNK_DROP(v); SNK_GC();
+    NotEqual* v = py::init(notequal_obj.make(), 1);  SNK_GC();
+    py::print(v->ne_(py::box(v)));  SNK_GC();
     Hashed* h = py::init(py::make<Hashed>(), 3);
     Key* k = py::init_fresh(py::make<Key>(), h);
     // L304: print({k: 1}[k])
@@ -548,18 +547,18 @@ void others()
             dict<OwnKey*, Int>{{o, 2}}.contains(
             py::init_fresh(ownkey_obj.make(), py::init(py::make<Hashed2>(), 3))));
             SNK_DROP(o); SNK_CHECK_GC(306);
-    Setter* s = py::init(setter_obj.make(), 1);  SNK_KEEP(s); SNK_GC();
+    Setter* s = py::init(setter_obj.make(), 1);  SNK_GC();
     s->snk_h_set_y(5);  SNK_CHECK(308);
-    py::print(s->y());  SNK_DROP(s); SNK_CHECK_GC(309);
-    list<Wider*> comp;  SNK_KEEP(comp);
-    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(310);
+    py::print(s->y());  SNK_CHECK_GC(309);
+    list<Wider*> comp;
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(comp); SNK_POLL(310);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             comp.append(py::init_fresh(py::make<Wider>(),
                     py::init(py::make<Wide>(), 1.0, 2.0, 3.0, 4.0), py::small(i)));
         }
     }
-    list<Wider*> ws = comp;  SNK_KEEP(ws); SNK_DROP(comp);
+    list<Wider*> ws = comp;  SNK_KEEP(ws);
     py::print(ws.unchecked(1)->v->d, ws.unchecked(2)->n);  SNK_DROP(ws); SNK_CHECK_GC(311);
     Turned t{Good{4}, 5};  SNK_KEEP(t);
     list<Turned> ts{t, Turned{Good{6}, 7}};  SNK_KEEP(ts);
@@ -571,7 +570,7 @@ void main()
 {
     SNK_DEF("main", 317, void);
 
-    value_classes_held::use1();  SNK_CHECK_GC(318);
+    value_classes_held::use1();  SNK_CHECK(318);
     value_classes_held::use2();  SNK_CHECK(319);
     value_classes_held::use3();  SNK_CHECK(320);
     value_classes_held::use4();  SNK_CHECK(321);
@@ -587,7 +586,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    value_classes_held::main();  SNK_CHECK_GC(329);
+    value_classes_held::main();  SNK_CHECK(329);
 }
 
 // The module's initialisation (value_classes_held.py's top): it runs once, at the first import of

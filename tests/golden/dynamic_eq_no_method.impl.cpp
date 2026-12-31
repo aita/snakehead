@@ -85,7 +85,7 @@ SNK_SMALL bool eq(Any a, Any b)
     SNK_DEF("eq", 50, bool);
 
     // L51: return a == b
-    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK_GC(51);
+    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(51);
     return tmp_1;
 }
 
@@ -95,7 +95,7 @@ SNK_SMALL bool ne(Any a, Any b)
     SNK_DEF("ne", 54, bool);
 
     // L55: return a != b
-    bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK_GC(55);
+    bool tmp_1 = py::dyn::ne(a, b);  SNK_CHECK(55);
     return tmp_1;
 }
 
@@ -112,21 +112,26 @@ void main()
             py::init(py::make<WithEq>(), 1), py::init(py::make<BelowEq>(), 1)};
     auto& [w, x, y] = held_2;
     Loud* loud = py::make<Loud>();
+    // L62: things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"),
+    //         Failed("a"), None, 1, "a"]
+    Any tmp_1 = py::box(p);  SNK_GC_WITH(held, held_2, loud, tmp_1);
+    Any tmp_2 = py::box(q);  SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2);
+    Any tmp_3 = py::box(r);  SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3);
+    Any tmp_4 = py::box(w);
+            SNK_CHECK(62); SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4);
+    Any tmp_5 = py::box(x);
+            SNK_CHECK(62); SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+    Any tmp_6 = py::box(y);
+            SNK_CHECK(62);
+            SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+    Any tmp_7 = py::box(loud);
+            SNK_CHECK(62);
+            SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Loud*) loud,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (list<Any>) things, (Any) a, (str) row, (Any) b, (str) tmp_8,
-                    (Any) a_1, (Any) tmp_10, (Any) tmp_11, (Int) tmp_12, (Int) snk_u_1,
-                    (Plain*) item_1, (Any) tmp_16, (Any) snk_u, (Any) tmp_17, (Any) snk_u_2);
-            SNK_KEEP(held, held_2, loud);
-    // L62: things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"),
-    //         Failed("a"), None, 1, "a"]
-    Any tmp_1 = py::box(p);  SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(q);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::box(r);  SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(w);  SNK_KEEP(tmp_4); SNK_CHECK_GC(62);
-    Any tmp_5 = py::box(x);  SNK_KEEP(tmp_5); SNK_CHECK_GC(62);
-    Any tmp_6 = py::box(y);  SNK_KEEP(tmp_6); SNK_CHECK_GC(62);
-    Any tmp_7 = py::box(loud);  SNK_KEEP(tmp_7); SNK_CHECK_GC(62);
+                    (Any) tmp_11, (Int) tmp_12, (Int) snk_u_1, (Plain*) item_1);
+            SNK_KEEP(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_KEEP(tmp_6, tmp_7);
     list<Any> things{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, py::box(py::make<OnlyNe>()),
             py::box(py::init_fresh(py::make<Point>(), 1, 2)),
             py::box(py::init_fresh(py::make<Point>(), 1, 2)),
@@ -155,9 +160,9 @@ void main()
     bool eq_3 = dynamic_eq_no_method::eq(py::box(p), py::box(q));  SNK_CHECK_GC(68);
     bool ne_2 = dynamic_eq_no_method::ne(py::box(p), py::box(q));  SNK_CHECK_GC(68);
     bool eq_4 = dynamic_eq_no_method::eq(py::box(p), py::box(r));  SNK_CHECK_GC(68);
-    Any a_1 = py::box(p);  SNK_KEEP(a_1); SNK_GC();
-    Any tmp_10 = py::box(loud);  SNK_KEEP(tmp_10); SNK_CHECK_GC(68);
-    bool eq_5 = dynamic_eq_no_method::eq(a_1, tmp_10);  SNK_DROP(a_1, tmp_10); SNK_CHECK(68);
+    Any a_1 = py::box(p);  SNK_GC_WITH(a_1);
+    Any tmp_10 = py::box(loud);  SNK_CHECK(68); SNK_GC_WITH(a_1, tmp_10);
+    bool eq_5 = dynamic_eq_no_method::eq(a_1, tmp_10);  SNK_CHECK(68);
     Any tmp_11 = py::box(loud);  SNK_KEEP(tmp_11); SNK_DROP(loud); SNK_CHECK_GC(68);
     bool eq_6 = dynamic_eq_no_method::eq(tmp_11, py::box(p));  SNK_DROP(tmp_11); SNK_CHECK_GC(68);
     Int tmp_12 = list<Plain*>{p, q}.index(q);  SNK_KEEP(tmp_12); SNK_CHECK_GC(68);
@@ -173,11 +178,11 @@ void main()
             py::box(std::pair<Any, Any>{py::box(p), py::box(q)}));  SNK_CHECK_GC(69);
     bool tmp_15 = py::dyn::eq_pair(py::box(p), py::box(q),
             py::box(std::pair<Any, Any>{py::box(q), py::box(p)}));  SNK_CHECK_GC(69);
-    Any tmp_16 = py::box(w);  SNK_KEEP(tmp_16); SNK_CHECK_GC(69);
-    Any snk_u = py::box(list<Any>{tmp_16});  SNK_KEEP(snk_u); SNK_DROP(tmp_16); SNK_GC();
-    Any tmp_17 = py::box(x);  SNK_KEEP(tmp_17); SNK_CHECK_GC(69);
-    Any snk_u_2 = py::box(list<Any>{tmp_17});  SNK_KEEP(snk_u_2); SNK_DROP(tmp_17); SNK_GC();
-    bool tmp_18 = py::dyn::eq(snk_u, snk_u_2);  SNK_DROP(snk_u, snk_u_2); SNK_CHECK(69);
+    Any tmp_16 = py::box(w);  SNK_CHECK(69); SNK_GC_WITH(tmp_16);
+    Any snk_u = py::box(list<Any>{tmp_16});  SNK_GC_WITH(snk_u);
+    Any tmp_17 = py::box(x);  SNK_CHECK(69); SNK_GC_WITH(snk_u, tmp_17);
+    Any snk_u_2 = py::box(list<Any>{tmp_17});  SNK_GC_WITH(snk_u, snk_u_2);
+    bool tmp_18 = py::dyn::eq(snk_u, snk_u_2);  SNK_CHECK(69);
     bool tmp_19 = py::dyn::eq(py::box(list<Any>{py::box(p)}), py::box(list<Any>{py::box(q)}));
             SNK_CHECK_GC(69);
     py::print(snk_u_1, tmp_13, tmp_14, tmp_15, tmp_18, tmp_19);  SNK_CHECK_GC(69);
@@ -188,7 +193,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_eq_no_method::main();  SNK_CHECK_GC(72);
+    dynamic_eq_no_method::main();  SNK_CHECK(72);
 }
 
 // The module's initialisation (dynamic_eq_no_method.py's top): it runs once, at the first import of

@@ -32,13 +32,12 @@ Any parts(str s)
     static constinit const py::dyn::Site site_append_1{"append"};
     Any out_ = py::dyn::unbound();
     Any n = py::dyn::unbound();
-            SNK_ROOTS(s, out_, n, (Any) piece, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1,
-                    (Any) tmp_3, (Any) unpacked11_8, (std::pair<Any, Any>) items11_8, (Any) word,
-                    (Any) rest);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
-    n = py::box(Int(1));  SNK_KEEP(n); SNK_GC();
-    n = py::box(str("|"));  SNK_KEEP(n); SNK_GC();
-    Any piece;  SNK_KEEP(piece);
+    out_ = py::box(list<Any>());  SNK_GC_WITH(s, out_, n);
+    n = py::box(Int(1));  SNK_GC_WITH(s, out_, n);
+    n = py::box(str("|"));  SNK_GC_WITH(s, out_, n);
+    Any piece;
+            SNK_ROOTS(s, out_, n, piece, (Any) tmp_1, (Any) tmp_2, (py::dyn::Loop) loop_1,
+                    (Any) tmp_3, (Any) unpacked11_8, (Any) word, (Any) rest);
     // L10: for piece in s.split(n) + [n]:
     //          word, *rest = piece[1:-1].split()
     //          out.append([word, rest])
@@ -56,9 +55,9 @@ Any parts(str s)
                 SNK_KEEP(unpacked11_8); SNK_CHECK(11);
         std::pair<Any, Any> items11_8 =
                 py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0", {unpacked11_8}));
-                SNK_KEEP(items11_8); SNK_DROP(unpacked11_8, tmp_3); SNK_CHECK(11);
+                SNK_DROP(unpacked11_8, tmp_3); SNK_CHECK(11);
         Any word = std::get<0>(items11_8);  SNK_KEEP(word);
-        Any rest = std::get<1>(items11_8);  SNK_KEEP(rest); SNK_DROP(items11_8);
+        Any rest = std::get<1>(items11_8);  SNK_KEEP(rest);
         py::dyn::callmethod(site_append_1, out_, {py::box(list<Any>{word, rest})});
                 SNK_DROP(rest, word); SNK_CHECK(12);
         // L13: if len(out) == 2:
@@ -75,13 +74,11 @@ Any parts(str s)
 // dynamic_star_of_failed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) parts_1);
+    SNK_DEF("<module>", 1, void);
 
     // L18: print(parts("{a b c}|{d}|"))
-
-    Any parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");
-            SNK_KEEP(parts_1); SNK_CHECK_GC(18);
-    py::print(parts_1);  SNK_DROP(parts_1); SNK_CHECK_GC(18);
+    Any parts_1 = dynamic_star_of_failed::parts("{a b c}|{d}|");  SNK_CHECK(18);
+    py::print(parts_1);  SNK_CHECK_GC(18);
 }
 
 // The module's initialisation (dynamic_star_of_failed.py's top): it runs once, at the first import

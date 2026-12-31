@@ -88,7 +88,6 @@ void snk_h_top()
     dynamic_hasattr_every::snk_u_Zudyncls_BelowZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_hasattr_every::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) o, (Any) o_1);
     dynamic_hasattr_every::snk_u_Zudyncls_BelowZd_x = py::stored_global<Any>(py::box(Int(3)));
             SNK_GC();
     dynamic_hasattr_every::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
@@ -119,28 +118,27 @@ void snk_h_top()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"numbers", nullptr, 0}; return &info; }(),
             [](const fn<Iterator<Int>*()>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::dyn::from_iterator(f()); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+             return py::dyn::from_iterator(f()); });  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str, str, str>>(tmp_1,
             std::tuple<str, str, str, str, str, str, str>{"__name__", "__call__", "__code__",
-            "__defaults__", "__closure__", "__iter__", "name"});  SNK_DROP(tmp_1); SNK_CHECK(33);
+            "__defaults__", "__closure__", "__iter__", "name"});  SNK_CHECK(33);
     // L34: shown(Plain().m, ("__self__", "__func__", "__name__", "__call__", "__len__"))
     Any tmp_2 = py::dyn::getattr(site_m_1, py::box(py::make<Plain>()));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
+            SNK_CHECK(34); SNK_GC_WITH(tmp_2);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str>>(tmp_2,
             std::tuple<str, str, str, str, str>{"__self__", "__func__", "__name__", "__call__",
-            "__len__"});  SNK_DROP(tmp_2); SNK_CHECK(34);
+            "__len__"});  SNK_CHECK(34);
     // L35: shown(numbers(), ("send", "__next__", "__iter__", "__name__", "__len__"))
-    Any o = py::dyn::from_iterator(py::make<dynamic_hasattr_every::numbers>());
-            SNK_KEEP(o); SNK_GC();
+    Any o = py::dyn::from_iterator(py::make<dynamic_hasattr_every::numbers>());  SNK_GC_WITH(o);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str>>(o,
             std::tuple<str, str, str, str, str>{"send", "__next__", "__iter__", "__name__",
-            "__len__"});  SNK_DROP(o); SNK_CHECK(35);
+            "__len__"});  SNK_CHECK(35);
     // L36: shown(ValueError("a"), ("args", "__cause__", "__context__", "__traceback__",
     //         "__class__", "code"))
-    Any o_1 = py::box(py::exception_with<ValueError>(py::box(str("a"))));  SNK_KEEP(o_1); SNK_GC();
+    Any o_1 = py::box(py::exception_with<ValueError>(py::box(str("a"))));  SNK_GC_WITH(o_1);
     dynamic_hasattr_every::shown<std::tuple<str, str, str, str, str, str>>(o_1,
             std::tuple<str, str, str, str, str, str>{"args", "__cause__", "__context__",
-            "__traceback__", "__class__", "code"});  SNK_DROP(o_1); SNK_CHECK(36);
+            "__traceback__", "__class__", "code"});  SNK_CHECK(36);
     dynamic_hasattr_every::shown<std::tuple<str, str, str>>(Any(),
             std::tuple<str, str, str>{"__class__", "__bool__", "x"});  SNK_CHECK_GC(37);
 }

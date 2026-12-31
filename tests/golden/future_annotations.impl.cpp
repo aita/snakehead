@@ -90,10 +90,10 @@ bool Node_walk::next(Node*& out)
 // L18: def add(self, value: int) -> Node:
 Node* Node::add(Int value)
 {
-    SNK_DEF("add", 18, Node*);  SNK_ROOTS(this, value, (Node*) child);
+    SNK_DEF("add", 18, Node*);
 
     Node* child = py::init(py::make<Node>(), value, this->tree, list<Node*>());
-            SNK_KEEP(child); SNK_DROP(value); SNK_GC();
+            SNK_GC_WITH(this, child);
     this->children.append(child);  SNK_CHECK(20);
     if (this->tree != none) {
         // L22: self.tree.grew()
@@ -116,9 +116,8 @@ void Tree::init_(Int root_value)
 {
     SNK_DEF("__init__", 34, void);
 
-    this->count = 1;  SNK_ROOTS(this, root_value);
-    this->root = py::init(py::make<Node>(), root_value, nullptr, list<Node*>());
-            SNK_DROP(root_value); SNK_GC();
+    this->count = 1;
+    this->root = py::init(py::make<Node>(), root_value, nullptr, list<Node*>());  SNK_GC_WITH(this);
     this->root->tree = this;
 }
 
@@ -134,10 +133,9 @@ Node* Tree::deepest()
     SNK_DEF("deepest", 42, Node*);
 
     Node* best = this->root;
-            SNK_ROOTS(best, (Node*) n, (future_annotations::Node_walk*) Node_walk_1);
     Node* n = nullptr;
     future_annotations::Node_walk* Node_walk_1 =
-            py::make<future_annotations::Node_walk>(this->root);  SNK_KEEP(Node_walk_1);
+            py::make<future_annotations::Node_walk>(this->root);  SNK_ROOTS(best, n, Node_walk_1);
     while (Node_walk_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(44);
         if (n->value > best->value) {
             best = n;  SNK_KEEP(best);
@@ -150,22 +148,21 @@ Node* Tree::deepest()
 // L50: def build(values: list[int]) -> Tree:
 Tree* build(list<Int> values)
 {
-    SNK_DEF("build", 50, Tree*);
-    SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v, (Node*) value_1);
+    SNK_DEF("build", 50, Tree*);  SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v);
 
-    Tree* tree = py::init_rooted(py::make<Tree>(), 0);  SNK_KEEP(tree); SNK_CHECK_GC(51);
+    Tree* tree = py::init_rooted(py::make<Tree>(), 0);  SNK_KEEP(tree); SNK_CHECK(51);
     Node* node = tree->root;  SNK_KEEP(node);
     for (Int v : values) {  SNK_KEEP(v); SNK_GC_POLL(53);
         // L54: node = node.add(v) if v % 2 == 0 else tree.root.add(v)
         Node* value_1;
         if (static_cast<std::int64_t>(v.low_bits() & 1ULL) == 0) {
             Node* add_1 = node->add(v);  SNK_CHECK(54);
-            value_1 = add_1;  SNK_KEEP(value_1);
+            value_1 = add_1;
         } else {
             Node* add_2 = tree->root->add(v);  SNK_CHECK(54);
-            value_1 = add_2;  SNK_KEEP(value_1);
+            value_1 = add_2;
         }
-        node = value_1;  SNK_KEEP(node); SNK_DROP(value_1);
+        node = value_1;  SNK_KEEP(node);
     }
     return tree;
 }
@@ -177,14 +174,14 @@ Int total(Tree* tree)
 
     // L59: return sum(n.value for n in tree.root.walk())
     Int sum_of_comp = 0;
-            SNK_ROOTS(sum_of_comp, (Node*) n, (future_annotations::Node_walk*) Node_walk_1);
     Node* n = nullptr;
     future_annotations::Node_walk* Node_walk_1 =
-            py::make<future_annotations::Node_walk>(tree->root);  SNK_KEEP(Node_walk_1);
+            py::make<future_annotations::Node_walk>(tree->root);
+            SNK_ROOTS(sum_of_comp, n, Node_walk_1);
     while (Node_walk_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(59);
         sum_of_comp += n->value;  SNK_KEEP(sum_of_comp);
     }
-            SNK_DROP(Node_walk_1, n); SNK_CHECK_GC(59);
+            SNK_CHECK(59);
     return sum_of_comp;
 }
 
@@ -193,9 +190,10 @@ Int depth(Node* node)
 {
     SNK_DEF_RECURSIVE("depth", 62, Int);
 
-    Int d = 1;  SNK_ROOTS(node, d, (py::shadow::ErasedWide) held, (Node*) c);
+    Int d = 1;
     {
-        auto&& held = node->children;  SNK_KEEP(held);
+        auto&& held = node->children;
+                SNK_ROOTS(node, d, (py::shadow::ErasedWide) held, (Node*) c); SNK_KEEP(held);
         for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(64);
             // L65: d = max(d, 1 + depth(c))
             Int depth_1 = future_annotations::depth(c);  SNK_CHECK(65);
@@ -213,7 +211,7 @@ void main()
             (future_annotations::Node_walk*) Node_walk_1);
 
     Tree* tree = future_annotations::build(list<Int>{4, 1, 6, 3, 8});
-            SNK_KEEP(tree); SNK_CHECK_GC(70);
+            SNK_KEEP(tree); SNK_CHECK(70);
     // L71: print(tree.count, total(tree))
     std::int64_t snk_u = tree->count;
     Int total_1 = future_annotations::total(tree);  SNK_CHECK(71);

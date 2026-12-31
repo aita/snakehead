@@ -25,12 +25,10 @@ Int lambda_closure_0::operator()(Int a, Int b)
 // generic_recursion_inner.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) fold_1);
+    SNK_DEF("<module>", 1, void);
 
     // L14: print(fold(lambda a, b: a + b, 0, 4))
-
-    Int fold_1 = generic_recursion_inner::fold<Int>(lambda_closure_0{}, 0, 4);
-            SNK_KEEP(fold_1); SNK_CHECK_GC(14);
+    Int fold_1 = generic_recursion_inner::fold<Int>(lambda_closure_0{}, 0, 4);  SNK_CHECK(14);
     py::print(fold_1);  SNK_CHECK_GC(14);
 }
 

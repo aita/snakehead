@@ -116,10 +116,11 @@ template <class S> str Gallery<S>::names()
     SNK_DEF("names", 36, str);
 
     // L37: return ", ".join([s.name for s in self.items])
-    list<str> comp;  SNK_ROOTS(this, comp, (S) s);
-    for (S s : this->items) {  SNK_KEEP(s); SNK_GC_POLL(37);
+    list<str> comp;
+    for (S s : this->items) {  SNK_GC_WITH(this, comp, s); SNK_POLL(37);
         comp.append(s->name);
     }
+            SNK_ROOTS(comp);
     return str(", ").join(comp);
 }
 

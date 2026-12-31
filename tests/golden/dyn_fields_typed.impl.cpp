@@ -81,26 +81,23 @@ bool Base::loop(Int n)
 // L30: def loop(self, n):
 bool NB::loop(Int n)
 {
-    SNK_DEF("loop", 30, bool);
-    SNK_ROOTS(this, n, (py::stack<Sys>) sys_obj, (Sys*) s, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1);
+    SNK_DEF("loop", 30, bool);  SNK_ROOTS(this, n, (py::stack<Sys>) sys_obj);
 
     py::stack<Sys> sys_obj;  SNK_KEEP(sys_obj);
-    Sys* s = py::init_rooted(sys_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(31);
+    Sys* s = py::init_rooted(sys_obj.make());  SNK_CHECK_GC(31);
     // L32: for _ in range(n):
     //          s.adv(0.5)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = n;  SNK_KEEP(_to_1);
+    Int _from_1 = Int(0);
+    Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(32);
+                SNK_GC_WITH(_range_1);
+        Int _big_1;
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(_range_1, _big_1); SNK_POLL(32);
             s->adv(0.5);  SNK_CHECK(33);
         }
                 SNK_GC();

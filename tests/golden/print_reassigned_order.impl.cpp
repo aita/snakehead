@@ -35,9 +35,9 @@ SNK_SMALL str P::str_()
 {
     SNK_DEF("__str__", 11, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L12: return "P" + str(self.n)
-    str value_1 = py::format("P", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("P", this->n);  SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -61,8 +61,8 @@ void main()
     P* print_arg0 = print_reassigned_order::p;
             SNK_ROOTS(print_arg0, (P*) print_arg1, (P*) print_arg0_2, (P*) print_arg1_2,
                     (Int) print_arg0_3, (P*) print_arg1_3, (Int) print_arg2, (Int) print_arg0_4,
-                    (P*) print_arg1_4, (P*) bump_1, (str) _str_1, (str) print_end);
-    P* print_arg1 = print_reassigned_order::bump();  SNK_KEEP(print_arg1); SNK_CHECK_GC(27);
+                    (P*) print_arg1_4, (P*) bump_1, (str) print_end);
+    P* print_arg1 = print_reassigned_order::bump();  SNK_KEEP(print_arg1); SNK_CHECK(27);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(27);
     // L28: print(p, bump(), sep="-")
@@ -80,8 +80,8 @@ void main()
     Int print_arg0_4 = print_reassigned_order::n;  SNK_KEEP(print_arg0_4);
     P* print_arg1_4 = print_reassigned_order::p;  SNK_KEEP(print_arg1_4);
     P* bump_1 = print_reassigned_order::bump();  SNK_KEEP(bump_1); SNK_CHECK(30);
-    str _str_1 = bump_1->str_();  SNK_KEEP(_str_1); SNK_DROP(bump_1); SNK_CHECK(30);
-    str print_end = _str_1 + "\n";  SNK_KEEP(print_end); SNK_DROP(_str_1); SNK_GC();
+    str _str_1 = bump_1->str_();  SNK_DROP(bump_1); SNK_CHECK(30);
+    str print_end = _str_1 + "\n";  SNK_KEEP(print_end); SNK_GC();
     py::print_with(" ", print_end, print_arg0_4, py::text_of(print_arg1_4));
             SNK_DROP(print_arg1_4, print_end); SNK_CHECK_GC(30);
 }

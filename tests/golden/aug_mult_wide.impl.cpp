@@ -55,11 +55,11 @@ void main()
 
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
             SNK_ROOTS(k, (py::stack<C>) c_obj,
-                    (py::stack<py::fn_object<fn<void()>, inner_closure_0>>) inner_frame, (C*) c,
-                    (list<Int>) xs, (dict<Int, Int>) d, (fn<void()>) inner, (list<Int>) acc);
+                    (py::stack<py::fn_object<fn<void()>, inner_closure_0>>) inner_frame,
+                    (list<Int>) xs, (dict<Int, Int>) d, (list<Int>) acc);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     py::stack<py::fn_object<fn<void()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
-    C* c = py::init_rooted(c_obj.make());  SNK_KEEP(c); SNK_CHECK_GC(21);
+    C* c = py::init_rooted(c_obj.make());  SNK_CHECK_GC(21);
     c->v *= std::int64_t{1099511627776};
     list<Int> xs{3, -1};  SNK_KEEP(xs);
     xs.set_unchecked(0, xs.unchecked(0) * std::int64_t{1099511627776});
@@ -78,9 +78,9 @@ void main()
     n *= std::int64_t{1099511627776};
     k->value = 0;
 
-    fn<void()> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));  SNK_KEEP(inner);
+    fn<void()> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));
 
-    inner();  SNK_DROP(inner); SNK_GC();
+    inner();  SNK_GC();
     aug_mult_wide::g();
     py::print(c->v, xs, d, c->d, n, k->value, aug_mult_wide::G);  SNK_DROP(k); SNK_CHECK_GC(40);
     std::int64_t big = std::int64_t{1099511627776};
@@ -100,7 +100,7 @@ void main()
     Int old_1 = c->v;
     Int wide_1 = c->wide();
     c->v = old_1 * wide_1;
-    py::print(c->v, xs, d);  SNK_DROP(c, d, xs); SNK_CHECK_GC(47);
+    py::print(c->v, xs, d);  SNK_DROP(d, xs); SNK_CHECK_GC(47);
     for (std::int64_t i = std::int64_t{1099511627776}; i < std::int64_t{1099511627778}; i++) {
                 SNK_GC();
         list<Int> ys{3};
@@ -127,7 +127,7 @@ void snk_h_top()
 
     aug_mult_wide::G = 3;
 
-    aug_mult_wide::main();  SNK_CHECK_GC(64);
+    aug_mult_wide::main();  SNK_CHECK(64);
 }
 
 // The module's initialisation (aug_mult_wide.py's top): it runs once, at the first import of the

@@ -95,10 +95,10 @@ void Hash_::update(bytes data)
 // Return the digest value as a bytes object. (length: a shake's alone, which needs it.)
 bytes Hash_::digest(Optional<Int> length)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, length);
+    SNK_LIB_FRAME(bytes);
 
     if (this->_algorithm == SHAKE_128_ || this->_algorithm == SHAKE_256_) {
-        if (length == none) {
+        if (length == none) {  SNK_ROOTS_IN(py::ctx(), this, length);
             // L109: raise TypeError("digest() missing required argument 'length' (pos 1)")
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(str("digest() missing required argument 'length' (pos 1)"))), 109);
@@ -112,16 +112,16 @@ bytes Hash_::digest(Optional<Int> length)
             // L113: raise OverflowError("length is too large")
             SNK_RAISE(py::exception_with<OverflowError>(py::box(str("length is too large"))), 113);
         }
+                SNK_ROOTS_IN(py::ctx(), this, length);
         // L114: return _digest(self._state, length)
         bytes tmp_1 = py::hashlib::digest(this->_state, *length);  SNK_CHECK(114);
         return tmp_1;
     }
-    if (length != none) {
+    if (length != none) {  SNK_ROOTS_IN(py::ctx(), this, length);
         // L116: raise TypeError("digest() takes no arguments (1 given)")
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("digest() takes no arguments (1 given)"))), 116);
     }
-            SNK_DROP(length);
     // L117: return _digest(self._state, 0)
     bytes tmp_2 = py::hashlib::digest(this->_state, 0);  SNK_CHECK(117);
     return tmp_2;
@@ -400,23 +400,21 @@ Hash_* _blake2(Int algorithm, bytes data, Int digest_size, bytes key, bytes salt
 
     bool big = algorithm == BLAKE2B_;
     std::int64_t most = (big ? Int(64) : Int(32)).value();
-            SNK_ROOTS_IN(py::ctx(), algorithm, data, digest_size, key, salt, person, fanout, depth,
-                    leaf_size, node_offset, node_depth, inner_size, (str) value_1, (Any) state_);
     if (digest_size <= 0 || digest_size > py::small(most)) {
         // L207: raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be
         //         between 1 and {most} bytes, here it is {digest_size}")
         str value_1 = py::format("digest_size for ", big ? "Blake2b" : "Blake2s",
                 " must be between 1 and ", most, " bytes, here it is ", digest_size);
-                SNK_KEEP(value_1); SNK_CHECK(207);
+                SNK_CHECK(207);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 207);
     }
-    if (py::len(salt) > py::small(py::floordiv64(most, 4))) {
+    if (py::len(salt) > py::small(py::floordiv64(most, 4))) {  SNK_ROOTS_IN(py::ctx(), salt);
         // L209: raise ValueError(f"maximum salt length is {most // 4} bytes")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("maximum salt length is ", py::floordiv64(most, 4), " bytes"))),
                 209);
     }
-    if (py::len(person) > py::small(py::floordiv64(most, 4))) {
+    if (py::len(person) > py::small(py::floordiv64(most, 4))) {  SNK_ROOTS_IN(py::ctx(), person);
         // L211: raise ValueError(f"maximum person length is {most // 4} bytes")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("maximum person length is ", py::floordiv64(most, 4),
@@ -449,16 +447,18 @@ Hash_* _blake2(Int algorithm, bytes data, Int digest_size, bytes key, bytes salt
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("node_depth must be between 0 and 255"))), 223);
     }
-    if (inner_size < 0 || inner_size > py::small(most)) {
+    if (inner_size < 0 || inner_size > py::small(most)) {  SNK_ROOTS_IN(py::ctx(), inner_size);
         // L225: raise ValueError(f"inner_size must be between 0 and is {most}")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("inner_size must be between 0 and is ", most))), 225);
     }
-    if (py::len(key) > py::small(most)) {
+    if (py::len(key) > py::small(most)) {  SNK_ROOTS_IN(py::ctx(), key);
         // L227: raise ValueError(f"maximum key length is {most} bytes")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("maximum key length is ", most, " bytes"))), 227);
     }
+            SNK_ROOTS_IN(py::ctx(), algorithm, data, digest_size, key, salt, person, fanout, depth,
+                    leaf_size, node_offset, node_depth, inner_size, (Any) state_);
     Any state_ = py::hashlib::open_blake2(big, digest_size, key, salt, person, fanout, depth,
             leaf_size, py::rshift(node_offset, Int(32)),
             static_cast<std::int64_t>(node_offset.low_bits() & 4294967295ULL), node_depth,
@@ -559,10 +559,9 @@ SNK_SMALL Hash_* new_(str name, bytes data, bool usedforsecurity)
 bytes pbkdf2_hmac(str hash_name, bytes password, bytes salt, Int iterations, Optional<Int> dklen)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), hash_name, password, salt, iterations, dklen, (Int) algorithm,
-            (Int) value_1, (Int) length);
+    SNK_ROOTS_IN(py::ctx(), hash_name, password, salt, iterations, dklen, (Int) value_1);
 
-    Int algorithm = hashlib::_number_of(hash_name);  SNK_KEEP(algorithm); SNK_CHECK(294);
+    Int algorithm = hashlib::_number_of(hash_name);  SNK_CHECK(294);
     if (algorithm >= SHAKE_128_) {
         // L296: raise ValueError("unsupported hash type " + hash_name)
         SNK_RAISE(py::exception_with<ValueError>(py::box("unsupported hash type " + hash_name)),
@@ -580,7 +579,7 @@ bytes pbkdf2_hmac(str hash_name, bytes password, bytes salt, Int iterations, Opt
                 py::box(str("iteration value must be greater than 0."))), 300);
     }
     // L301: length = _DIGEST_SIZES[algorithm] if dklen is None else dklen
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (dklen == none) {
         Int item_1{};
         SNK_REQUIRE(hashlib::DIGEST_SIZES_.item(algorithm, item_1), 301);
@@ -589,7 +588,7 @@ bytes pbkdf2_hmac(str hash_name, bytes password, bytes salt, Int iterations, Opt
         value_1 = *dklen;  SNK_KEEP(value_1);
     }
             SNK_DROP(dklen);
-    Int length = value_1;  SNK_KEEP(length);
+    Int length = value_1;
     if (length < 1) {
         // L303: raise ValueError("key length must be greater than 0.")
         SNK_RAISE(py::exception_with<ValueError>(

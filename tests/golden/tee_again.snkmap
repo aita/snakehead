@@ -31,26 +31,27 @@ l 222 223
 247 376 def _take[T](it: Iterator[T]) -> list[T]:
 254 377 for x in it:
 256 378 return [x]
+258 377 for x in it:
 259 379 return []
 268 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-275 408 if n < 0:
-277 409 raise ValueError("n must be >= 0")
-279 410 its: list[Iterator[T]] = []
-280 411 if n > 0:
-281 412 it = iter(iterable)
-282 413 reader = _TeeData(it).reader()
-284 415 copy = _copied(it, reader)
-285 416 its.append(reader if copy is None else copy)
-290 417 for _ in range(n - 1):
-303 418 more = _copied(its[0], reader)
-306 419 if more is not None:
-307 420 its.append(more)
-313 418 more = _copied(its[0], reader)
-316 419 if more is not None:
-317 420 its.append(more)
-324 421 return _as_tuple(*its)
-334 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-336 427 return None
+272 408 if n < 0:
+274 409 raise ValueError("n must be >= 0")
+276 410 its: list[Iterator[T]] = []
+279 411 if n > 0:
+280 412 it = iter(iterable)
+281 413 reader = _TeeData(it).reader()
+283 415 copy = _copied(it, reader)
+284 416 its.append(reader if copy is None else copy)
+289 417 for _ in range(n - 1):
+302 418 more = _copied(its[0], reader)
+305 419 if more is not None:
+306 420 its.append(more)
+312 418 more = _copied(its[0], reader)
+315 419 if more is not None:
+316 420 its.append(more)
+323 421 return _as_tuple(*its)
+333 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+335 427 return None
 file itertools.impl.cpp ../../stdlib/itertools.py
 file tee_again.cppm tee_again.py
 29 7 def counted(log: list[int]) -> Iterator[int]:
@@ -69,27 +70,27 @@ l 121 137
 139 19 yield 2
 c 80 151 13 again
 178 22 def main() -> None:
-200 23 a = tee("xyz", 1)[0]
-206 24 t = tee(a)
-208 25 b, c = t[0], t[1]
-215 26 print(next(a), next(b), next(c))
-220 27 d = tee(b, 1)[0]
-225 28 print(list(d), next(b), list(a), list(b), list(c), list(d))
-263 29 log: list[int] = []
-264 30 u = tee(counted(log), 3)
-267 31 print(next(u[0]), next(u[0]), next(u[1]), log)
-275 32 v = tee(u[1])
-277 33 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
-319 34 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
-327 35 held: list[Iterator[int]] = []
-328 36 w = tee(again(held))
-331 37 held.append(w[1])
-335 38 print(list(w[0]), list(w[1]))
-353 39 for x in tee([1.5, 2.5])[0]:
-360 40 print(x)
-362 39 for x in tee([1.5, 2.5])[0]:
-f 179 363 22 main
-366 4 from itertools import tee
-370 43 main()
-f 367 371 1 <module>
-375 4 from itertools import tee
+198 23 a = tee("xyz", 1)[0]
+204 24 t = tee(a)
+206 25 b, c = t[0], t[1]
+213 26 print(next(a), next(b), next(c))
+218 27 d = tee(b, 1)[0]
+223 28 print(list(d), next(b), list(a), list(b), list(c), list(d))
+261 29 log: list[int] = []
+262 30 u = tee(counted(log), 3)
+265 31 print(next(u[0]), next(u[0]), next(u[1]), log)
+273 32 v = tee(u[1])
+275 33 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
+317 34 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
+325 35 held: list[Iterator[int]] = []
+326 36 w = tee(again(held))
+329 37 held.append(w[1])
+333 38 print(list(w[0]), list(w[1]))
+351 39 for x in tee([1.5, 2.5])[0]:
+358 40 print(x)
+360 39 for x in tee([1.5, 2.5])[0]:
+f 179 361 22 main
+364 4 from itertools import tee
+368 43 main()
+f 365 369 1 <module>
+373 4 from itertools import tee

@@ -77,15 +77,15 @@ template <> inline Any T::find<str>(str k, Optional<str> d)
     // L5: return next((x for x in self.xs if x == k), d)
     fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_6{};
             SNK_ROOTS(this, k, d, _genexpr_5_43, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_5_43, (Any) tmp_2);
+                    (Any) genexpr_5_43);
     Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     Iterator<Any>* result_1 = _genexpr_5_43(tmp_1, py::box(k));
             SNK_KEEP(result_1); SNK_CHECK_GC(5);
     Any genexpr_5_43 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_5_43); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "",
             {genexpr_5_43, std::visit([](const auto& v) { return py::box(v); }, d)});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_5_43, d, genexpr_5_43, k, result_1, tmp_1);
-            SNK_CHECK_GC(5);
+            SNK_DROP(_genexpr_5_43, d, genexpr_5_43, k, result_1, tmp_1); SNK_CHECK(5);
+            SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 // L5: def find(self, k, d=None):
@@ -96,15 +96,15 @@ template <> inline Any T::find<Int>(Int k, Optional<str> d)
     // L5: return next((x for x in self.xs if x == k), d)
     fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_7{};
             SNK_ROOTS(this, k, d, _genexpr_5_43, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_5_43, (Any) tmp_2);
+                    (Any) genexpr_5_43);
     Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     Iterator<Any>* result_1 = _genexpr_5_43(tmp_1, py::box(k));
             SNK_KEEP(result_1); SNK_CHECK_GC(5);
     Any genexpr_5_43 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_5_43); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "",
             {genexpr_5_43, std::visit([](const auto& v) { return py::box(v); }, d)});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_5_43, d, genexpr_5_43, k, result_1, tmp_1);
-            SNK_CHECK_GC(5);
+            SNK_DROP(_genexpr_5_43, d, genexpr_5_43, k, result_1, tmp_1); SNK_CHECK(5);
+            SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 

@@ -57,13 +57,14 @@ export namespace snk::bisect {
 template <class T> Int bisect_right(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, (Int) end, (Int) mid, (T) item_1);
+    SNK_LIB_FRAME(Int);
 
     if (lo < 0) {
         // L39: raise ValueError("lo must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 39);
     }
-    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, end, (Int) mid, (T) item_1);
     while (lo < end) {
         Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L43: if x < a[mid]:
@@ -98,13 +99,14 @@ template <class T> Int bisect_right(list<T> a, T x, Int lo = 0,
 template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
         Optional<Int> hi = Optional<Int>{py::nothing})
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, (Int) end, (Int) mid, (T) item_1);
+    SNK_LIB_FRAME(Int);
 
     if (lo < 0) {
         // L65: raise ValueError("lo must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 65);
     }
-    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, end, (Int) mid, (T) item_1);
     while (lo < end) {
         Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L69: if a[mid] < x:
@@ -212,13 +214,14 @@ template <class T> SNK_SMALL void insort(list<T> a, T x, Int lo = 0,
 template <class T> Int _bisect_right_objects(list<T> a, T x, Int lo, Optional<Int> hi,
         fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid);
+    SNK_LIB_FRAME(Int);
 
     if (lo < 0) {
         // L140: raise ValueError("lo must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 140);
     }
-    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, less, end, (Int) mid);
     while (lo < end) {
         Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L144: if less(x, a[mid]):
@@ -242,13 +245,14 @@ template <class T> Int _bisect_right_objects(list<T> a, T x, Int lo, Optional<In
 template <class T> Int _bisect_left_objects(list<T> a, T x, Int lo, Optional<Int> hi,
         fn<bool(T, T)> less)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, less, (Int) end, (Int) mid);
+    SNK_LIB_FRAME(Int);
 
     if (lo < 0) {
         // L153: raise ValueError("lo must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("lo must be non-negative"))), 153);
     }
-    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;  SNK_KEEP(end); SNK_DROP(hi);
+    Int end = hi == none || *hi == -1 ? py::len(a) : *hi;
+            SNK_ROOTS_IN(py::ctx(), a, x, lo, less, end, (Int) mid);
     while (lo < end) {
         Int mid = py::own::floordiv<1>(lo + end, Int(2));  SNK_KEEP(mid);
         // L157: if less(a[mid], x):

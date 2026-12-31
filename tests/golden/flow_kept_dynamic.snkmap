@@ -37,29 +37,29 @@ g 121
 122 35 return key
 f 111 124 31 plain
 127 38 def main():
-137 39 t = Sheets({"A": "a", "B": "b"})
-142 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
-151 41 try:
-152 42 Sheets({"A": "a", "B": "b"}, True)
-l 152 154
-156 44 print(e)
-l 155 158
-166 45 for make in [grow, plain]:
-g 172
-173 45 for make in [grow, plain]:
-g 180
-181 45 for make in [grow, plain]:
-186 46 xs = [3, 1, 2]
-188 47 try:
-190 48 xs.sort(key=make(xs))
-194 49 print("sorted", xs)
-l 189 195
-197 51 print(e, xs)
-l 196 199
-f 128 202 38 main
-205 54 main()
-f 206 210 1 <module>
-g 285
-286 54 main()
-g 293
-294 54 main()
+136 39 t = Sheets({"A": "a", "B": "b"})
+141 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
+150 41 try:
+151 42 Sheets({"A": "a", "B": "b"}, True)
+l 151 153
+155 44 print(e)
+l 154 157
+165 45 for make in [grow, plain]:
+g 171
+172 45 for make in [grow, plain]:
+g 179
+180 45 for make in [grow, plain]:
+185 46 xs = [3, 1, 2]
+187 47 try:
+189 48 xs.sort(key=make(xs))
+193 49 print("sorted", xs)
+l 188 194
+196 51 print(e, xs)
+l 195 198
+f 128 201 38 main
+204 54 main()
+f 205 209 1 <module>
+g 284
+285 54 main()
+g 292
+293 54 main()

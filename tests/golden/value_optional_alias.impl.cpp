@@ -66,12 +66,12 @@ SNK_SMALL str describe(Optional<Reg> r)
     SNK_DEF("describe", 22, str);
 
     // L23: return "none" if r is None else f"r{r.num}"
-    str value_1;  SNK_ROOTS(r, value_1, (str) value_2);
+    str value_1;
     if (r == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
-    } else {
-        str value_2 = py::format("r", (*r).num);  SNK_KEEP(value_2); SNK_CHECK_GC(23);
-        value_1 = value_2;  SNK_KEEP(value_1);
+        value_1 = "none";
+    } else {  SNK_ROOTS(r);
+        str value_2 = py::format("r", (*r).num);  SNK_DROP(r); SNK_CHECK(23); SNK_GC_WITH(value_2);
+        value_1 = value_2;
     }
     return value_1;
 }

@@ -42,7 +42,6 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_tuple_identity::p = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) is_1, (Any) tmp_5);
     dynamic_tuple_identity::p = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     dynamic_tuple_identity::b = py::stored_global<P*>(
@@ -51,6 +50,7 @@ void snk_h_top()
             SNK_GC();
     dynamic_tuple_identity::xs = py::stored_global<list<Any>>(
             list<Any>{dynamic_tuple_identity::p, py::box(str("x"))});  SNK_GC();
+            SNK_ROOTS((Any) is_1, (Any) tmp_5);
     // L14: print(b.pos is p, xs[0] is p, xs[0] is b.pos, pick(1, p, "z") is p)
     bool tmp_1 = py::dyn::is_same(dynamic_tuple_identity::b->pos, dynamic_tuple_identity::p);
             SNK_CHECK_GC(14);

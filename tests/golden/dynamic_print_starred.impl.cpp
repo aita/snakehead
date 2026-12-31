@@ -86,13 +86,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_print_starred::xs = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_print_starred::xs = py::stored_global<Any>(
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (::snk::io::StringIO*) stringio_1, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
                     (Any) tmp_21, (Any) tmp_22, (str) getvalue_1);
-    dynamic_print_starred::xs = py::stored_global<Any>(
-            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
     // L4: print(*xs)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -230,7 +230,7 @@ void snk_h_top()
     // L19: b = io.StringIO(); xs = [1, 2]
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(19);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK(19);
     dynamic_print_starred::b = py::stored_global<::snk::io::StringIO*>(stringio_1);  SNK_CHECK(19);
     dynamic_print_starred::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();

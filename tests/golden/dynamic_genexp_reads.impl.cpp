@@ -41,7 +41,7 @@ Any C::go(Int k_arg)
     // L112: g = (x + self.n + k for x in [1, 2])
     fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_112_12 = _genexpr_112_12_closure_44{};
             SNK_ROOTS(this, k, _genexpr_112_12, (Any) tmp_1, (fn<Any()>) tmp_2,
-                    (Iterator<Any>*) result_1, (Any) genexpr_112_12, (Any) g, (Any) tmp_3);
+                    (Iterator<Any>*) result_1, (Any) genexpr_112_12, (Any) g);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(112);
     fn<Any()> tmp_2 = lambda_closure_45{k};  SNK_KEEP(tmp_2);
@@ -53,9 +53,8 @@ Any C::go(Int k_arg)
     k->value = 500;
     // L115: return list(g)
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_3);
-            SNK_DROP(_genexpr_112_12, g, genexpr_112_12, k, result_1, tmp_1, tmp_2);
-            SNK_CHECK_GC(115);
+            SNK_DROP(_genexpr_112_12, g, genexpr_112_12, k, result_1, tmp_1, tmp_2); SNK_CHECK(115);
+            SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -3046,12 +3045,11 @@ void after()
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     Any xs = py::dyn::unbound();
     n->value = 1;
-            SNK_ROOTS(n, xs, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_14_8, (Any) tmp_1,
-                    (Iterator<Any>*) result_1, (Any) genexpr_14_8, (Any) g, (Any) tmp_2);
-    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_GC_WITH(n, xs);
     // L14: g = (x + n for x in xs)
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_14_8 = _genexpr_14_8_closure_1{};
-            SNK_KEEP(_genexpr_14_8);
+            SNK_ROOTS(n, (Any) xs, _genexpr_14_8, (Any) tmp_1, (Iterator<Any>*) result_1,
+                    (Any) genexpr_14_8, (Any) g);
     Any tmp_1 = py::dyn::iterator_of(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     Iterator<Any>* result_1 = _genexpr_14_8(tmp_1, lambda_closure_2{n});
             SNK_KEEP(result_1); SNK_CHECK_GC(14);
@@ -3062,9 +3060,9 @@ void after()
             SNK_KEEP(xs); SNK_GC();
     // L17: print(list(g))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_14_8, g, genexpr_14_8, n, result_1, tmp_1, xs);
-            SNK_CHECK_GC(17);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(17);
+            SNK_DROP(_genexpr_14_8, g, genexpr_14_8, n, result_1, tmp_1, xs); SNK_CHECK(17);
+            SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(17);
 }
 
 Iterator<Any>* _genexpr_22_8_closure_3::operator()(Any _gen_iter, fn<Any()> _gen_read_n)
@@ -3090,16 +3088,14 @@ void step()
     n->value = 1;
     // L22: g = (x * n for x in range(5))
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_22_8 = _genexpr_22_8_closure_3{};
-            SNK_ROOTS(n, _genexpr_22_8, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) result_1,
-                    (Any) genexpr_22_8, (list<Int>) out_, (Any) v, (py::dyn::Loop) loop_1);
+            SNK_ROOTS(n, _genexpr_22_8, (list<Int>) out_, (Any) v, (py::dyn::Loop) loop_1);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_1);
+    Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_CHECK(22); SNK_GC_WITH(tmp_2);
     Iterator<Any>* result_1 = _genexpr_22_8(tmp_2, lambda_closure_4{n});
-            SNK_KEEP(result_1); SNK_DROP(_genexpr_22_8, tmp_2); SNK_CHECK_GC(22);
-    Any genexpr_22_8 = py::dyn::from_iterator(result_1);
-            SNK_KEEP(genexpr_22_8); SNK_DROP(result_1); SNK_GC();
-    Any g = genexpr_22_8;  SNK_DROP(genexpr_22_8);
+            SNK_DROP(_genexpr_22_8); SNK_CHECK(22); SNK_GC_WITH(result_1);
+    Any genexpr_22_8 = py::dyn::from_iterator(result_1);  SNK_GC_WITH(genexpr_22_8);
+    Any g = genexpr_22_8;
     list<Int> out_;  SNK_KEEP(out_);
     Any v;  SNK_KEEP(v);
     // L24: for v in g:
@@ -3140,7 +3136,7 @@ void parameter(Int a_arg, Int b)
     // L31: g = (x + a + b for x in [1, 2])
     fn<Iterator<Any>*(Any, fn<Any()>, Any)> _genexpr_31_8 = _genexpr_31_8_closure_5{};
             SNK_ROOTS(b, a, _genexpr_31_8, (Any) tmp_1, (fn<Any()>) tmp_2,
-                    (Iterator<Any>*) result_1, (Any) genexpr_31_8, (Any) g, (Any) tmp_3);
+                    (Iterator<Any>*) result_1, (Any) genexpr_31_8, (Any) g);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     fn<Any()> tmp_2 = lambda_closure_6{a};  SNK_KEEP(tmp_2);
@@ -3151,9 +3147,9 @@ void parameter(Int a_arg, Int b)
     a->value = 10;
     // L33: print(list(g))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_3); SNK_DROP(_genexpr_31_8, a, b, g, genexpr_31_8, result_1, tmp_1, tmp_2);
-            SNK_CHECK_GC(33);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(33);
+            SNK_DROP(_genexpr_31_8, a, b, g, genexpr_31_8, result_1, tmp_1, tmp_2); SNK_CHECK(33);
+            SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(33);
 }
 
 Int bump_closure_7::operator()()
@@ -3207,7 +3203,7 @@ void by_nonlocal()
                     (Int) held45_4, (Any) held45_5,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_46_8, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (fn<Any()>) tmp_5, (Iterator<Any>*) result_2,
-                    (Any) genexpr_46_8, (Any) h, (Any) held47);
+                    (Any) genexpr_46_8, (Any) h);
 
     Any tmp_1 = py::dyn::iterator_of(
             py::box(list<Any>{py::box(Int(10)), py::box(Int(20)), py::box(Int(30))}));
@@ -3243,12 +3239,11 @@ void by_nonlocal()
     Any h = genexpr_46_8;  SNK_KEEP(h);
     // L47: print(list(h), n)
     Any held47 = py::dyn::run(py::dyn::Op(49), "list", {h});
-            SNK_KEEP(held47);
             SNK_DROP(_genexpr_44_8, _genexpr_46_8, bump, g, genexpr_44_8, genexpr_46_8, h);
             SNK_DROP(result_1, result_2, held45, held45_3, held45_5, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(47);
+            SNK_DROP(tmp_4, tmp_5); SNK_CHECK(47); SNK_GC_WITH(held47);
     Int held47_2 = n->value;  SNK_DROP(n);
-    py::print(held47, held47_2);  SNK_DROP(held47); SNK_CHECK_GC(47);
+    py::print(held47, held47_2);  SNK_CHECK_GC(47);
 }
 
 Iterator<Any>* _genexpr_54_18_closure_12::operator()(Any _gen_iter, fn<Any()> _gen_read_i,
@@ -3345,8 +3340,7 @@ void clauses()
     // L61: g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
     fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_61_8 = _genexpr_61_8_closure_15{};
             SNK_ROOTS(lo, m, _genexpr_61_8, (Any) tmp_1, (Any) tmp_2, (fn<Any()>) tmp_3,
-                    (fn<Any()>) tmp_4, (Iterator<Any>*) result_1, (Any) genexpr_61_8, (Any) g,
-                    (Any) tmp_5);
+                    (fn<Any()>) tmp_4, (Iterator<Any>*) result_1, (Any) genexpr_61_8, (Any) g);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(6))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 = py::dyn::iterator_of(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
@@ -3360,10 +3354,9 @@ void clauses()
     m->value = 4;
     // L64: print(list(g))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_5);
             SNK_DROP(_genexpr_61_8, g, genexpr_61_8, lo, m, result_1, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(64);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(64);
+            SNK_DROP(tmp_3, tmp_4); SNK_CHECK(64); SNK_GC_WITH(tmp_5);
+    py::print(tmp_5);  SNK_CHECK_GC(64);
 }
 
 Any lambda_closure_18::operator()(Any n)
@@ -3373,10 +3366,10 @@ Any lambda_closure_18::operator()(Any n)
 
 Any lambda_closure_19::operator()(Any y)
 {
-    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(y, (Any) result_1);
+    SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(y);
 
     // L70: y + n
-    Any result_1 = _gen_read_n();  SNK_KEEP(result_1); SNK_CHECK_GC(70);
+    Any result_1 = _gen_read_n();  SNK_CHECK(70); SNK_GC_WITH(result_1);
     Any tmp_1 = py::dyn::add(y, result_1);  SNK_CHECK(70);
     return tmp_1;
 }
@@ -3503,7 +3496,7 @@ void nested()
     // L81: g = (tuple(x + n + k for x in [1, 2]) for k in [10, 20])
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_81_8 = _genexpr_81_8_closure_26{};
             SNK_ROOTS(n, _genexpr_81_8, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_81_8,
-                    (Any) g, (Any) tmp_2);
+                    (Any) g);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(10)), py::box(Int(20))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
     Iterator<Any>* result_1 = _genexpr_81_8(tmp_1, lambda_closure_27{n});
@@ -3513,9 +3506,9 @@ void nested()
     n->value = 3;
     // L83: print(list(g))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_81_8, g, genexpr_81_8, n, result_1, tmp_1);
-            SNK_CHECK_GC(83);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(83);
+            SNK_DROP(_genexpr_81_8, g, genexpr_81_8, n, result_1, tmp_1); SNK_CHECK(83);
+            SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(83);
 }
 
 Iterator<Any>* _genexpr_87_8_closure_28::operator()(Any _gen_iter, fn<Any()> _gen_read_late)
@@ -3544,8 +3537,8 @@ void later()
     late->value = py::stored<Any>(late, py::dyn::unbound());
     // L87: g = (x + late for x in [1])
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_87_8 = _genexpr_87_8_closure_28{};
-            SNK_ROOTS(late, g, _genexpr_87_8, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_87_8, (Any) tmp_2);
+            SNK_ROOTS(late, (Any) g, _genexpr_87_8, (Any) tmp_1, (Iterator<Any>*) result_1,
+                    (Any) genexpr_87_8);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     Iterator<Any>* result_1 = _genexpr_87_8(tmp_1, lambda_closure_29{late});
@@ -3555,9 +3548,9 @@ void later()
     late->value = py::stored<Any>(late, py::box(Int(5)));  SNK_GC();
     // L89: print(list(g))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_87_8, g, genexpr_87_8, late, result_1, tmp_1);
-            SNK_CHECK_GC(89);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(89);
+            SNK_DROP(_genexpr_87_8, g, genexpr_87_8, late, result_1, tmp_1); SNK_CHECK(89);
+            SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(89);
 }
 
 Iterator<Any>* _genexpr_94_8_closure_30::operator()(Any _gen_iter, fn<Any()> _gen_read_a,
@@ -3598,7 +3591,7 @@ void unpacked()
             SNK_ROOTS(a, b, (py::shadow::ErasedWide) held,
                     (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_94_8, (Any) tmp_1,
                     (fn<Any()>) tmp_2, (fn<Any()>) tmp_3, (Iterator<Any>*) result_1,
-                    (Any) genexpr_94_8, (Any) g, (std::pair<Int, Int>) values_1, (Any) tmp_4);
+                    (Any) genexpr_94_8, (Any) g, (std::pair<Int, Int>) values_1);
             SNK_KEEP(held, _genexpr_94_8);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(0))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
@@ -3610,15 +3603,15 @@ void unpacked()
     Any g = genexpr_94_8;  SNK_KEEP(g);
     // L95: a, b = 3, 4
     std::pair<Int, Int> values_1 = std::pair<Int, Int>{3, 4};  SNK_KEEP(values_1);
-    a_value = values_1.first;  SNK_KEEP(held);
+    a_value = values_1.first;
     b_value = values_1.second;  SNK_KEEP(held);
     a->value = py::stored<Int>(a, a_value);
     b->value = py::stored<Int>(b, b_value);
     // L96: print(list(g))
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {g});
-            SNK_KEEP(tmp_4); SNK_DROP(_genexpr_94_8, a, b, g, genexpr_94_8, result_1, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, values_1); SNK_CHECK_GC(96);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(96);
+            SNK_DROP(_genexpr_94_8, a, b, g, genexpr_94_8, result_1, tmp_1, tmp_2);
+            SNK_DROP(tmp_3, values_1); SNK_CHECK(96); SNK_GC_WITH(tmp_4);
+    py::print(tmp_4);  SNK_CHECK_GC(96);
 }
 
 Iterator<Any>* _genexpr_104_40_closure_33::operator()(Any _gen_iter, Any i)
@@ -3638,18 +3631,16 @@ void used_at_once()
     //           {i: sum(x * i for x in [1, 2]) for i in range(3)},
     //       )
     list<Any> comp;
-            SNK_ROOTS(comp, (list<Any>) comp_2, (py::shadow::ErasedWide) held, (Int) x,
-                    (Any) held101, (Any) comp_3, (Any) snk_u, (Int) sum_of_comp,
-                    (py::shadow::ErasedWide) held_2, (Int) x_2, (list<Any>) comp_4, (Any) y,
-                    (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_104_40, (Any) tmp_2,
+            SNK_ROOTS(comp, (list<Any>) comp_2, (Any) held101, (Any) comp_3, (list<Any>) comp_4,
+                    (Any) y, (fn<Iterator<Any>*(Any, Any)>) Zugenexpr_104_40, (Any) tmp_2,
                     (py::dyn::Loop) loop_1);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(101);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             list<Any> comp_2;  SNK_KEEP(comp_2);
             {
-                auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
-                for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(101);
+                auto held = list<Int>{1, 2};
+                for (Int x : held) {  SNK_GC_WITH(held, x); SNK_POLL(101);
                     comp_2.append(py::box(x + py::small(i)));  SNK_CHECK(101);
                 }
             }
@@ -3664,16 +3655,17 @@ void used_at_once()
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(102);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            Any snk_u = py::box(Int(i_2));  SNK_KEEP(snk_u);
-            Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+            Any snk_u = py::box(Int(i_2));
+            Int sum_of_comp = 0;
             {
-                auto&& held_2 = list<Int>{1, 2};  SNK_KEEP(held_2);
-                for (Int x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(102);
-                    sum_of_comp += x_2 * py::small(i_2);  SNK_KEEP(sum_of_comp);
+                auto held_2 = list<Int>{1, 2};
+                for (Int x_2 : held_2) {
+                            SNK_GC_WITH(snk_u, sum_of_comp, held_2, x_2); SNK_POLL(102);
+                    sum_of_comp += x_2 * py::small(i_2);
                 }
             }
             Any snk_u_1 = py::box(sum_of_comp);
-            py::dyn::setitem(comp_3, snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(102);
+            py::dyn::setitem(comp_3, snk_u, snk_u_1);  SNK_CHECK(102);
         }
     }
     py::print_in_turn(held101, comp_3);  SNK_DROP(comp_3, held101); SNK_CHECK_GC(100);
@@ -3724,7 +3716,7 @@ void exhausted()
     // L120: g = (x + n for x in [1])
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_120_8 = _genexpr_120_8_closure_34{};
             SNK_ROOTS(n, _genexpr_120_8, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_120_8, (Any) g, (Any) held121, (Any) held121_2, (Any) tmp_2);
+                    (Any) genexpr_120_8, (Any) g, (Any) held121, (Any) held121_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
     Iterator<Any>* result_1 = _genexpr_120_8(tmp_1, lambda_closure_35{n});
@@ -3739,10 +3731,9 @@ void exhausted()
     n->value = 2;
     // L123: print(next(g, "end"))
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g, py::box(str("end"))});
-            SNK_KEEP(tmp_2);
             SNK_DROP(_genexpr_120_8, g, genexpr_120_8, n, result_1, held121, held121_2, tmp_1);
-            SNK_CHECK_GC(123);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(123);
+            SNK_CHECK(123); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(123);
 }
 
 Iterator<Any>* _genexpr_127_11_closure_36::operator()(Any _gen_iter, Any n)
@@ -3759,14 +3750,12 @@ Any made(Int n)
 
     // L127: return (x + n for x in [1, 2])
     fn<Iterator<Any>*(Any, Any)> _genexpr_127_11 = _genexpr_127_11_closure_36{};
-            SNK_ROOTS(n, _genexpr_127_11, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_127_11);
+            SNK_ROOTS(n, _genexpr_127_11, (Any) tmp_1);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(127);
     Iterator<Any>* result_1 = _genexpr_127_11(tmp_1, py::box(n));
-            SNK_KEEP(result_1); SNK_DROP(_genexpr_127_11, n, tmp_1); SNK_CHECK_GC(127);
-    Any genexpr_127_11 = py::dyn::from_iterator(result_1);
-            SNK_KEEP(genexpr_127_11); SNK_DROP(result_1); SNK_GC();
+            SNK_DROP(_genexpr_127_11, n, tmp_1); SNK_CHECK(127); SNK_GC_WITH(result_1);
+    Any genexpr_127_11 = py::dyn::from_iterator(result_1);  SNK_GC_WITH(genexpr_127_11);
     return genexpr_127_11;
 }
 
@@ -3798,9 +3787,8 @@ void handler()
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
             SNK_ROOTS(n, (fn<Iterator<Any>*(Any, Any)>) _genexpr_160_12, (Any) tmp_1,
-                    (Iterator<Any>*) result_1, (Any) genexpr_160_12, (Any) g, (Any) tmp_2, (Any) q,
-                    (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_163_13, (Any) tmp_3,
-                    (Iterator<Any>*) result_2, (Any) genexpr_163_13, (py::dyn::Loop) loop_1);
+                    (Iterator<Any>*) result_1, (Any) genexpr_160_12, (Any) g, (Any) q,
+                    (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_163_13, (py::dyn::Loop) loop_1);
     SNK_TRY {
         // L158: raise ValueError("a")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("a"))), 158);
@@ -3815,9 +3803,9 @@ void handler()
         Any g = genexpr_160_12;  SNK_KEEP(g);
         // L161: print(list(g))
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {g});
-                SNK_KEEP(tmp_2); SNK_DROP(_genexpr_160_12, g, genexpr_160_12, result_1, tmp_1);
-                SNK_CHECK_GC(161);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(161);
+                SNK_DROP(_genexpr_160_12, g, genexpr_160_12, result_1, tmp_1); SNK_CHECK(161);
+                SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(161);
     } SNK_END_TRY
     n->value = 3;
     Any q;  SNK_KEEP(q);
@@ -3827,13 +3815,11 @@ void handler()
     fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_163_13 = _genexpr_163_13_closure_42{};
             SNK_KEEP(_genexpr_163_13);
     Any tmp_3 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(163);
+            SNK_CHECK(163); SNK_GC_WITH(tmp_3);
     Iterator<Any>* result_2 = _genexpr_163_13(tmp_3, lambda_closure_43{n});
-            SNK_KEEP(result_2); SNK_DROP(_genexpr_163_13, tmp_3); SNK_CHECK_GC(163);
-    Any genexpr_163_13 = py::dyn::from_iterator(result_2);
-            SNK_KEEP(genexpr_163_13); SNK_DROP(result_2); SNK_GC();
-    py::dyn::Loop loop_1 = py::dyn::loop(genexpr_163_13);
-            SNK_KEEP(loop_1); SNK_DROP(genexpr_163_13); SNK_CHECK_GC(163);
+            SNK_DROP(_genexpr_163_13); SNK_CHECK(163); SNK_GC_WITH(result_2);
+    Any genexpr_163_13 = py::dyn::from_iterator(result_2);  SNK_GC_WITH(genexpr_163_13);
+    py::dyn::Loop loop_1 = py::dyn::loop(genexpr_163_13);  SNK_KEEP(loop_1); SNK_CHECK_GC(163);
     while (loop_1.next(q)) {  SNK_KEEP(q); SNK_GC_POLL(163);
         n->value = 9;
         py::print(q);  SNK_CHECK(165);
@@ -3858,7 +3844,7 @@ void snk_h_top()
     fn<Iterator<Any>*(Any)> _genexpr_6_6 = _genexpr_6_6_closure_0{};
             SNK_ROOTS(_genexpr_6_6, (Any) tmp_1, (Iterator<Any>*) result_1, (Any) genexpr_6_6,
                     (Any) tmp_2, (Any) go_1, (Any) made_1, (Any) held143, (Any) made_2,
-                    (Any) held143_2, (Any) tmp_3);
+                    (Any) held143_2);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
     Iterator<Any>* result_1 = _genexpr_6_6(tmp_1);  SNK_KEEP(result_1); SNK_CHECK_GC(6);
@@ -3897,10 +3883,9 @@ void snk_h_top()
     // L168: print(list(generator(1)))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list",
             {py::dyn::from_iterator(py::make<dynamic_genexp_reads::generator>(1))});
-            SNK_KEEP(tmp_3);
             SNK_DROP(_genexpr_6_6, genexpr_6_6, go_1, made_1, made_2, result_1, held143_2, held143);
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(168);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(168);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(168); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(168);
     dynamic_genexp_reads::handler();  SNK_CHECK(169);
 }
 

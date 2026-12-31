@@ -36,10 +36,10 @@ Any of(str text, Any args)
 {
     SNK_DEF("of", 11, Any);
 
-    Any result = {};  SNK_ROOTS(text, args, result, (Any) tmp_1, (str) tmp_2, (str) tmp_3);
+    Any result = {};  SNK_ROOTS(text, args, result, (str) tmp_2, (str) tmp_3);
     SNK_TRY {
         // L13: return text % args
-        Any tmp_1 = py::dyn::mod(py::box(text), args);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        Any tmp_1 = py::dyn::mod(py::box(text), args);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         // L15: return type(e).__name__ + ": " + str(e)
@@ -67,8 +67,8 @@ void snk_h_top()
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
                     (py::shadow::ErasedWide) held_2, (Any) a, (Any) held20_2, (Int) snk_u,
-                    (Any) tmp_15, (Any) tmp_16, (Int) tmp_17, (Any) snk_u_3, (Any) tmp_18,
-                    (Any) held22, (str) held22_2, (Any) tmp_19, (Any) held22_3);
+                    (Any) tmp_15, (Any) tmp_16, (Int) tmp_17, (Any) snk_u_3, (Any) held22,
+                    (str) held22_2, (Any) tmp_19, (Any) held22_3);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -150,9 +150,8 @@ void snk_h_top()
     Any snk_u_3 = py::box(str("%(a)s %(b)d"));  SNK_KEEP(snk_u_3); SNK_GC();
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(str("x")), py::box(str("b")), py::box(Int(2))});
-            SNK_KEEP(tmp_18); SNK_DROP(tmp_15, tmp_16); SNK_CHECK_GC(22);
-    Any held22 = py::dyn::mod(snk_u_3, tmp_18);
-            SNK_KEEP(held22); SNK_DROP(snk_u_3, tmp_18); SNK_CHECK(22);
+            SNK_DROP(tmp_15, tmp_16); SNK_CHECK(22); SNK_GC_WITH(tmp_18);
+    Any held22 = py::dyn::mod(snk_u_3, tmp_18);  SNK_KEEP(held22); SNK_DROP(snk_u_3); SNK_CHECK(22);
     str held22_2 = py::format("100%");  SNK_KEEP(held22_2); SNK_GC();
     Any tmp_19 = py::dyn::mod(py::box(str("%s")), py::box(str("\355\240\200")));
             SNK_KEEP(tmp_19); SNK_CHECK_GC(22);

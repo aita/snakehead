@@ -27,12 +27,10 @@ constexpr const char* snk_file_ = "arcade/__main__.py";
 // L9: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 9, void);
-    SNK_ROOTS((py::stack<::snk::arcade::board::Board>) board_obj, (::snk::arcade::board::Board*) b);
+    SNK_DEF("main", 9, void);  SNK_ROOTS((py::stack<::snk::arcade::board::Board>) board_obj);
 
     py::stack<::snk::arcade::board::Board> board_obj;  SNK_KEEP(board_obj);
-    ::snk::arcade::board::Board* b = py::init_rooted(board_obj.make());
-            SNK_KEEP(b); SNK_CHECK_GC(10);
+    ::snk::arcade::board::Board* b = py::init_rooted(board_obj.make());  SNK_CHECK_GC(10);
     // L11: print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
     Int walk_1 = ::snk::arcade::rules::walk(b,
             list<::snk::arcade::rules::Move>{::snk::arcade::rules::Move::RIGHT,
@@ -45,7 +43,7 @@ void main()
     Int score_1 = b->score();  SNK_CHECK(12);
     py::print(get_1, get_2, score_1);  SNK_CHECK_GC(12);
     // L13: print(b.get(4, 0))
-    Int get_3 = b->get(4, 0);  SNK_DROP(b); SNK_CHECK(13);
+    Int get_3 = b->get(4, 0);  SNK_CHECK(13);
     py::print(get_3);  SNK_CHECK_GC(13);
 }
 

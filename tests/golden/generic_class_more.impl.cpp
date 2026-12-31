@@ -77,10 +77,10 @@ void main()
             (py::stack<Point<double>>) point_obj, (py::stack<Point<double>>) point_obj_1,
             (py::stack<Point<str>>) point_obj_2, (py::stack<Branch>) branch_obj,
             (py::stack<Branch>) branch_obj_1, (Pair<Int, str>*) a,
-            (Pair<list<Int>, Pair<str, double>*>*) nested, (Point<double>*) p, (Point<str>*) q,
-            (Branch*) br, (Holder*) h, (Int) apply_1, (str) apply_2, (fn<list<double>()>) maker_1,
+            (Pair<list<Int>, Pair<str, double>*>*) nested, (Point<double>*) p, (Branch*) br,
+            (Holder*) h, (Int) apply_1, (str) apply_2, (fn<list<double>()>) maker_1,
             (list<double>) result_1, (Int) counted_1, (Box<str>*) b, (fn<str()>) g, (str) snk_u,
-            (fn<std::pair<str, Int>()>) pair_with_1, (std::pair<str, Int>) snk_u_1);
+            (fn<std::pair<str, Int>()>) pair_with_1);
 
     py::stack<Pair<Int, str>> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Pair<Int, str>> pair_obj_1;  SNK_KEEP(pair_obj_1);
@@ -116,8 +116,8 @@ void main()
     // L70: print(p, p == Point(1.5, 2.5), p.x + p.y)
     bool eq_5 = p->eq_(py::init_fresh(point_obj_1.make(), 1.5, 2.5));  SNK_CHECK_GC(70);
     py::print(p, eq_5, p->x + p->y);  SNK_DROP(p); SNK_CHECK_GC(70);
-    Point<str>* q = py::init_fresh(point_obj_2.make(), "a", "b");  SNK_KEEP(q); SNK_GC();
-    py::print(q, q->y);  SNK_DROP(q); SNK_CHECK_GC(72);
+    Point<str>* q = py::init_fresh(point_obj_2.make(), "a", "b");  SNK_GC_WITH(q);
+    py::print(q, q->y);  SNK_CHECK_GC(72);
     Branch* br = py::init_fresh(branch_obj.make(), "top",
             list<Leaf*>{py::init_fresh(py::make<Leaf>(), "l1")});  SNK_KEEP(br); SNK_GC();
     br->leaves.append(py::init_fresh(py::make<Leaf>(), "l2"));
@@ -142,9 +142,8 @@ void main()
     str snk_u = g();  SNK_KEEP(snk_u); SNK_DROP(g); SNK_GC();
     fn<std::pair<str, Int>()> pair_with_1 = b->pair_with<Int>(3);
             SNK_KEEP(pair_with_1); SNK_DROP(b); SNK_CHECK(81);
-    std::pair<str, Int> snk_u_1 = pair_with_1();
-            SNK_KEEP(snk_u_1); SNK_DROP(pair_with_1); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(81);
+    std::pair<str, Int> snk_u_1 = pair_with_1();  SNK_DROP(pair_with_1); SNK_GC_WITH(snk_u_1);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(81);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

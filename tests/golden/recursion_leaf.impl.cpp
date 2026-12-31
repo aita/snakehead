@@ -68,10 +68,10 @@ SNK_SMALL str Shown::repr_()
 {
     SNK_DEF("__repr__", 192, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
+    py::Unrooted unrooted_;
     // L193: return "shown " + str(inner(3))
     str value_1 = py::format("shown ", recursion_leaf::inner(3));
-            SNK_KEEP(value_1); SNK_CHECK_GC(193);
+            SNK_CHECK(193); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -1265,15 +1265,15 @@ Int ended(Int n)
 {
     SNK_DEF_RECURSIVE("ended", 152, Int);
 
-    Int result = 0;  SNK_ROOTS(n, result, (Int) ended_1, (Int) wide_1);
+    Int result = 0;  SNK_ROOTS(n, result);
     SNK_TRY {
         // L154: return ended(n + 1)
-        Int ended_1 = recursion_leaf::ended(n + 1);  SNK_KEEP(ended_1); SNK_CHECK_GC(154);
+        Int ended_1 = recursion_leaf::ended(n + 1);  SNK_CHECK(154); SNK_GC_WITH(ended_1);
         result = ended_1;  SNK_KEEP(result);
     } SNK_EXCEPT(RecursionError) {
         // L156: return wide(3)
-        Int wide_1 = recursion_leaf::wide(3);  SNK_KEEP(wide_1); SNK_CHECK_GC(156);
-        result = wide_1;  SNK_KEEP(result);
+        Int wide_1 = recursion_leaf::wide(3);  SNK_CHECK(156); SNK_GC_WITH(wide_1);
+        result = wide_1;
     } SNK_END_TRY
     return result;
 }
@@ -1315,10 +1315,10 @@ SNK_SMALL Point* pair(Int n)
 // L182: def made(n: int) -> Made:
 SNK_SMALL Made* made(Int n)
 {
-    SNK_DEF("made", 182, Made*);  SNK_ROOTS(n, (list<Int>) fresh_1);
+    SNK_DEF("made", 182, Made*);  SNK_ROOTS(n);
 
     // L183: return Made(n)
-    list<Int> fresh_1 = recursion_leaf::fresh();  SNK_KEEP(fresh_1); SNK_CHECK_GC(183);
+    list<Int> fresh_1 = recursion_leaf::fresh();  SNK_CHECK(183);
     return py::init(py::make<Made>(), n, fresh_1);
 }
 
@@ -1334,7 +1334,7 @@ Int deepest(Int kind, Point* p, Int depth)
     SNK_DEF_RECURSIVE("deepest", 196, Int);
 
     Int result = 0;
-    bool returning = false;  SNK_ROOTS(kind, p, depth, result, (fn<Int(Int)>) f, (Int) deepest_1);
+    bool returning = false;  SNK_ROOTS(kind, p, depth, result, (fn<Int(Int)>) f);
     SNK_TRY {
         if (kind == 0) {
             recursion_leaf::leaf(depth);  SNK_GC();
@@ -1361,10 +1361,10 @@ Int deepest(Int kind, Point* p, Int depth)
     SNK_TRY {
         // L217: return deepest(kind, p, depth + 1)
         Int deepest_1 = recursion_leaf::deepest(kind, p, depth + 1);
-                SNK_KEEP(deepest_1); SNK_CHECK_GC(217);
-        result = deepest_1;  SNK_KEEP(result);
+                SNK_CHECK(217); SNK_GC_WITH(deepest_1);
+        result = deepest_1;
     } SNK_EXCEPT(RecursionError) {
-        result = depth;  SNK_KEEP(result);
+        result = depth;
     } SNK_END_TRY
     return result;
 }
@@ -1408,18 +1408,17 @@ str at_the_limit(Int depth, Point* p)
 {
     SNK_DEF_RECURSIVE("at_the_limit", 229, str);
 
-    str result = {};
-            SNK_ROOTS(depth, p, result, (str) at_the_limit_1, (str) tmp_1, (list<str>) tmp_2);
+    str result = {};  SNK_ROOTS(depth, result, (str) tmp_1);
     SNK_TRY {
         // L232: return at_the_limit(depth + 1, p)
         str at_the_limit_1 = recursion_leaf::at_the_limit(depth + 1, p);
-                SNK_KEEP(at_the_limit_1); SNK_CHECK_GC(232);
+                SNK_CHECK(232); SNK_GC_WITH(at_the_limit_1);
         result = at_the_limit_1;  SNK_KEEP(result);
     } SNK_EXCEPT(RecursionError, e) {
         // L234: return str(e).split(" in ")[0]
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(234);
-        list<str> tmp_2 = tmp_1.split(" in ");  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(234);
-        result = tmp_2.unchecked(0);  SNK_KEEP(result);
+        list<str> tmp_2 = tmp_1.split(" in ");  SNK_DROP(tmp_1); SNK_CHECK(234); SNK_GC_WITH(tmp_2);
+        result = tmp_2.unchecked(0);
     } SNK_END_TRY
     return result;
 }

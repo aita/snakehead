@@ -24,11 +24,12 @@ using py::BaseException, py::Exception, py::Int, py::list, py::str;
 // L70: def __init__(self, name: str, n: int) -> None:
 SNK_SMALL void Named::init_(str name, Int n)
 {
-    SNK_DEF("__init__", 70, void);  SNK_ROOTS(this, name, n, (str) value_1);
+    SNK_DEF("__init__", 70, void);
 
     // L71: super().__init__(name * n)
-    str value_1 = name * n;  SNK_KEEP(value_1); SNK_DROP(name); SNK_CHECK_GC(71);
-    Box<str>::init_(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(71);
+    str value_1 = name * n;  SNK_CHECK(71); SNK_GC_WITH(this, name, n, value_1);
+            SNK_ROOTS(this, n);
+    Box<str>::init_(value_1);  SNK_CHECK_GC(71);
     this->n = py::stored<Int>(this, n);
 }
 
@@ -82,8 +83,8 @@ Int IntBox::double_()
     this->item *= 2;
     this->item += 1;
     // L59: return self.item + self.get()
-    Int tmp_1 = this->item;  SNK_ROOTS(this, tmp_1, (Int) get_1);
-    Int get_1 = get();  SNK_KEEP(get_1); SNK_CHECK_GC(59);
+    Int tmp_1 = this->item;  SNK_ROOTS(this, tmp_1);
+    Int get_1 = get();  SNK_CHECK(59); SNK_GC_WITH(get_1);
     return tmp_1 + get_1;
 }
 
@@ -137,14 +138,12 @@ void main()
             (py::stack<Box<str>>) box_obj, (py::stack<Deep>) deep_obj,
             (py::stack<Named>) named_obj_1, (IntBox*) b, (Int) get_1, (Int) snk_u, (Int) double_1,
             (Int) snk_u_1, (list<Int>) snk_u_2, (IntBox*) tmp_1, (Int) double_2, (Box<Int>*) box_1,
-            (Deep*) deep_1, (list<Box<Int>*>) boxes, (Box<Int>*) x, (str) show_3, (Int) get_2,
-            (Int) total_1, (Box<Int>*) item_2, (Int) get_3, (Named*) n, (str) get_5, (str) snk_u_3,
-            (Int) snk_u_4, (str) show_4, (str) kind_1, (Stack<str>*) s, (list<str>) snk_u_5,
-            (Int) snk_u_6, (Stack<Int>*) t, (Pairs<str, double>*) p, (str) key_1, (Words*) w,
-            (str) first_2, (str) join_1, (ItemBox*) itembox_1, (str) info_1, (IntBox*) intbox_1,
-            (str) info_2, (Box<str>*) box_2, (str) info_3, (Deep*) deep_2, (Int) snk_u_7,
-            (Named*) named_1, (list<bool>) comp, (Box<Int>*) x_2, (IntBox*) intbox_2, (Int) get_6,
-            (Deep*) deep_3, (IntFault*) intfault_1, (Int) print_arg1);
+            (list<Box<Int>*>) boxes, (Box<Int>*) x, (str) show_3, (Int) get_2, (Int) total_1,
+            (Box<Int>*) item_2, (Int) get_3, (str) get_5, (str) snk_u_3, (Int) snk_u_4,
+            (str) show_4, (str) kind_1, (list<str>) snk_u_5, (Int) snk_u_6, (Pairs<str, double>*) p,
+            (str) key_1, (str) first_2, (str) join_1, (str) info_1, (str) info_2, (str) info_3,
+            (Int) snk_u_7, (list<bool>) comp, (IntBox*) intbox_2, (Int) get_6, (Deep*) deep_3,
+            (Int) print_arg1);
 
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Stack<str>> stack_obj;  SNK_KEEP(stack_obj);
@@ -155,7 +154,7 @@ void main()
     py::stack<Box<str>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
     py::stack<Named> named_obj_1;  SNK_KEEP(named_obj_1);
-    IntBox* b = py::init_rooted(py::make<IntBox>(), 4);  SNK_KEEP(b); SNK_CHECK_GC(150);
+    IntBox* b = py::init_rooted(py::make<IntBox>(), 4);  SNK_KEEP(b); SNK_CHECK(150);
     // L151: print(b.get(), b.item + 1, b.double(), b.size, b.show())
     Int get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(151);
     Int snk_u = b->item + 1;  SNK_KEEP(snk_u);
@@ -173,9 +172,9 @@ void main()
     str show_2 = b->show();  SNK_CHECK(153);
     py::print(snk_u_2, double_2, show_2);  SNK_DROP(snk_u_2); SNK_CHECK_GC(153);
     // L154: boxes: list[Box[int]] = [Box(1), b, Deep(7)]
-    Box<Int>* box_1 = py::init_rooted(py::make<Box<Int>>(), 1);  SNK_KEEP(box_1); SNK_CHECK_GC(154);
-    Deep* deep_1 = py::init_rooted(py::make<Deep>(), 7);  SNK_KEEP(deep_1); SNK_CHECK_GC(154);
-    list<Box<Int>*> boxes{box_1, b, deep_1};  SNK_KEEP(boxes); SNK_DROP(box_1, deep_1);
+    Box<Int>* box_1 = py::init_rooted(py::make<Box<Int>>(), 1);  SNK_KEEP(box_1); SNK_CHECK(154);
+    Deep* deep_1 = py::init_rooted(py::make<Deep>(), 7);  SNK_CHECK(154);
+    list<Box<Int>*> boxes{box_1, b, deep_1};  SNK_KEEP(boxes); SNK_DROP(box_1);
     for (Box<Int>* x : boxes) {  SNK_KEEP(x); SNK_GC_POLL(155);
         x->put(10);  SNK_CHECK(156);
         // L157: print(x.show(), x.get(), isinstance(x, IntBox), type(x) is Deep)
@@ -197,81 +196,75 @@ void main()
     Int get_3 = item_2->get();  SNK_KEEP(get_3); SNK_DROP(item_2); SNK_CHECK(160);
     Int get_4 = b->get();  SNK_CHECK(160);
     py::print(get_3, get_4);  SNK_CHECK_GC(160);
-    Named* n = py::init_rooted(named_obj.make(), "ab", 2);  SNK_KEEP(n); SNK_CHECK_GC(161);
+    Named* n = py::init_rooted(named_obj.make(), "ab", 2);  SNK_CHECK_GC(161);
     // L162: print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
     str get_5 = n->get();  SNK_KEEP(get_5); SNK_CHECK(162);
     str snk_u_3 = n->item;  SNK_KEEP(snk_u_3);
     Int snk_u_4 = n->n;  SNK_KEEP(snk_u_4);
-    str show_4 = n->show();  SNK_KEEP(show_4); SNK_DROP(n); SNK_CHECK(162);
+    str show_4 = n->show();  SNK_KEEP(show_4); SNK_CHECK(162);
     str kind_1 = py::class_object<Named>()->kind();  SNK_KEEP(kind_1); SNK_GC();
     py::print(get_5, snk_u_3, snk_u_4, show_4, kind_1, py::class_object<IntBox>()->kind());
             SNK_DROP(get_5, kind_1, show_4, snk_u_3); SNK_CHECK_GC(162);
-    Stack<str>* s = py::init_rooted(stack_obj.make(), "a", 3);  SNK_KEEP(s); SNK_CHECK_GC(163);
+    Stack<str>* s = py::init_rooted(stack_obj.make(), "a", 3);  SNK_CHECK_GC(163);
     // L164: print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
     bool push_1 = s->push("b");  SNK_DROP(b); SNK_CHECK(164);
     bool push_2 = s->push("c");  SNK_CHECK(164);
     bool push_3 = s->push("d");  SNK_CHECK(164);
     list<str> snk_u_5 = s->all();  SNK_KEEP(snk_u_5);
     Int snk_u_6 = s->limit;  SNK_KEEP(snk_u_6);
-    str show_5 = s->show();  SNK_DROP(s); SNK_CHECK(164);
+    str show_5 = s->show();  SNK_CHECK(164);
     py::print(push_1, push_2, push_3, snk_u_5, snk_u_6, show_5);
             SNK_DROP(snk_u_5); SNK_CHECK_GC(164);
-    Stack<Int>* t = py::init_rooted(stack_obj_1.make(), 1, 9);  SNK_KEEP(t); SNK_CHECK_GC(165);
+    Stack<Int>* t = py::init_rooted(stack_obj_1.make(), 1, 9);  SNK_CHECK_GC(165);
     // L166: print(t.push(2), t.all(), sum(t.log))
     bool push_4 = t->push(2);  SNK_CHECK(166);
-    py::print(push_4, t->all(), py::list_sum(t->log));  SNK_DROP(t); SNK_CHECK_GC(166);
+    py::print(push_4, t->all(), py::list_sum(t->log));  SNK_CHECK_GC(166);
     Pairs<str, double>* p = py::init_rooted(py::make<Pairs<str, double>>(),
-            std::pair<str, double>{"k", 2.5});  SNK_KEEP(p); SNK_CHECK_GC(167);
+            std::pair<str, double>{"k", 2.5});  SNK_KEEP(p); SNK_CHECK(167);
     // L168: print(p.key() + "!", p.value() * 2, p.show())
     str key_1 = p->key();  SNK_KEEP(key_1); SNK_CHECK(168);
     double value_1 = p->value();  SNK_CHECK(168);
     str show_6 = p->show();  SNK_CHECK(168);
     py::print(key_1 + "!", value_1 * 2.0, show_6);  SNK_DROP(key_1); SNK_CHECK_GC(168);
-    Words* w = py::init_rooted(words_obj.make(), list<str>{"x", "y"}, 3);
-            SNK_KEEP(w); SNK_CHECK_GC(169);
+    Words* w = py::init_rooted(words_obj.make(), list<str>{"x", "y"}, 3);  SNK_CHECK_GC(169);
     w->push(list<str>{"p", "q", "r"});  SNK_DROP(p); SNK_CHECK(170);
     // L171: print(w.first(), w.join(), w.all(), w.limit)
     str first_2 = w->first();  SNK_KEEP(first_2); SNK_CHECK(171);
     str join_1 = w->join();  SNK_KEEP(join_1); SNK_CHECK(171);
-    py::print(first_2, join_1, w->all(), w->limit);
-            SNK_DROP(first_2, join_1, w); SNK_CHECK_GC(171);
+    py::print(first_2, join_1, w->all(), w->limit);  SNK_DROP(first_2, join_1); SNK_CHECK_GC(171);
     // L172: print(ItemBox(Item(3)).weight())
     ItemBox* itembox_1 = py::init_rooted(itembox_obj.make(), py::init(py::make<Item>(), 3));
-            SNK_KEEP(itembox_1); SNK_CHECK_GC(172);
-    Int weight_1 = itembox_1->weight();  SNK_DROP(itembox_1); SNK_CHECK(172);
+            SNK_CHECK_GC(172);
+    Int weight_1 = itembox_1->weight();  SNK_CHECK(172);
     py::print(weight_1);  SNK_CHECK_GC(172);
     // L173: print(IntBox.info(), IntBox(1).info(), Box("a").info(), Deep(1).cap, Named("a",
     //         1).tags)
     str info_1 = py::class_object<IntBox>()->info();  SNK_KEEP(info_1); SNK_CHECK_GC(173);
-    IntBox* intbox_1 = py::init_rooted(intbox_obj.make(), 1);
-            SNK_KEEP(intbox_1); SNK_CHECK_GC(173);
-    str info_2 = intbox_1->info();  SNK_KEEP(info_2); SNK_DROP(intbox_1); SNK_CHECK(173);
-    Box<str>* box_2 = py::init_rooted(box_obj.make(), "a");  SNK_KEEP(box_2); SNK_CHECK_GC(173);
-    str info_3 = box_2->info();  SNK_KEEP(info_3); SNK_DROP(box_2); SNK_CHECK(173);
-    Deep* deep_2 = py::init_rooted(deep_obj.make(), 1);  SNK_KEEP(deep_2); SNK_CHECK_GC(173);
-    Int snk_u_7 = deep_2->snk_h_get0_cap();  SNK_KEEP(snk_u_7); SNK_DROP(deep_2);
-    Named* named_1 = py::init_rooted(named_obj_1.make(), "a", 1);
-            SNK_KEEP(named_1); SNK_CHECK_GC(173);
-    list<str> get0_tags_1 = named_1->snk_h_get0_tags();  SNK_DROP(named_1);
+    IntBox* intbox_1 = py::init_rooted(intbox_obj.make(), 1);  SNK_CHECK_GC(173);
+    str info_2 = intbox_1->info();  SNK_KEEP(info_2); SNK_CHECK(173);
+    Box<str>* box_2 = py::init_rooted(box_obj.make(), "a");  SNK_CHECK_GC(173);
+    str info_3 = box_2->info();  SNK_KEEP(info_3); SNK_CHECK(173);
+    Deep* deep_2 = py::init_rooted(deep_obj.make(), 1);  SNK_CHECK_GC(173);
+    Int snk_u_7 = deep_2->snk_h_get0_cap();  SNK_KEEP(snk_u_7);
+    Named* named_1 = py::init_rooted(named_obj_1.make(), "a", 1);  SNK_CHECK_GC(173);
+    list<str> get0_tags_1 = named_1->snk_h_get0_tags();
     py::print(info_1, info_2, info_3, snk_u_7, get0_tags_1);
             SNK_DROP(info_1, info_2, info_3); SNK_CHECK_GC(173);
     // L174: print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
     list<bool> comp;  SNK_KEEP(comp);
-    for (Box<Int>* x_2 : boxes) {  SNK_KEEP(x_2); SNK_GC_POLL(174);
+    for (Box<Int>* x_2 : boxes) {  SNK_GC_WITH(x_2); SNK_POLL(174);
         bool is_int_1 = x_2->is_int();  SNK_CHECK(174);
         comp.append(is_int_1);
     }
             SNK_DROP(boxes);
-    IntBox* intbox_2 = py::init_rooted(py::make<IntBox>(), 2);
-            SNK_KEEP(intbox_2); SNK_CHECK_GC(174);
+    IntBox* intbox_2 = py::init_rooted(py::make<IntBox>(), 2);  SNK_KEEP(intbox_2); SNK_CHECK(174);
     Int get_6 = intbox_2->same()->get();  SNK_KEEP(get_6); SNK_DROP(intbox_2); SNK_CHECK(174);
-    Deep* deep_3 = py::init_rooted(py::make<Deep>(), 3);  SNK_KEEP(deep_3); SNK_CHECK_GC(174);
+    Deep* deep_3 = py::init_rooted(py::make<Deep>(), 3);  SNK_KEEP(deep_3); SNK_CHECK(174);
     str show_7 = deep_3->same()->show();  SNK_DROP(deep_3); SNK_CHECK(174);
     py::print(comp, get_6, show_7);  SNK_DROP(comp); SNK_CHECK_GC(174);
     SNK_TRY {
         // L176: raise IntFault(41)
-        IntFault* intfault_1 = py::init_rooted(py::make<IntFault>(), 41);
-                SNK_KEEP(intfault_1); SNK_CHECK_GC(176);
+        IntFault* intfault_1 = py::init_rooted(py::make<IntFault>(), 41);  SNK_CHECK(176);
         SNK_RAISE(intfault_1, 176);
     } SNK_EXCEPT(IntFault, e) {
         // L178: print(e, e.value + 1)

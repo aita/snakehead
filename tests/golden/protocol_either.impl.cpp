@@ -61,14 +61,13 @@ SNK_SMALL S* pick(bool c)
 void main()
 {
     SNK_DEF("main", 50, void);
-    SNK_ROOTS((py::stack<Held>) held_obj, (H*) h, (S*) pick_1, (Int) next_1, (Int) one_1,
-            (Int) next_3, (Held*) held, (list<S*>) xs, (list<Int>) comp, (S*) x);
+    SNK_ROOTS((py::stack<Held>) held_obj, (H*) h, (Int) next_1, (Int) one_1, (Int) next_3);
 
     py::stack<Held> held_obj;  SNK_KEEP(held_obj);
     H* h = py::init(py::make<H>(), 1);  SNK_KEEP(h);
     // L52: print(pick(True).next(), pick(False).next())
-    S* pick_1 = protocol_either::pick(true);  SNK_KEEP(pick_1); SNK_CHECK_GC(52);
-    Int next_1 = pick_1->next();  SNK_KEEP(next_1); SNK_DROP(pick_1); SNK_CHECK(52);
+    S* pick_1 = protocol_either::pick(true);  SNK_CHECK(52);
+    Int next_1 = pick_1->next();  SNK_KEEP(next_1); SNK_CHECK(52);
     S* pick_2 = protocol_either::pick(false);  SNK_CHECK(52);
     Int next_2 = pick_2->next();  SNK_CHECK(52);
     py::print(next_1, next_2);  SNK_CHECK_GC(52);
@@ -83,24 +82,22 @@ void main()
     S* two_2 = protocol_either::two<G*, H*>(py::make<G>(), h, false);  SNK_CHECK(54);
     Int next_4 = two_2->next();  SNK_CHECK(54);
     py::print(next_3, next_4, h->n);  SNK_CHECK_GC(54);
-    Held* held = py::init(held_obj.make(), py::make<S_of<G*>>(py::make<G>()));
-            SNK_KEEP(held); SNK_GC();
+    Held* held = py::init(held_obj.make(), py::make<S_of<G*>>(py::make<G>()));  SNK_GC();
     // L56: print(held.other(h, True).next(), held.other(h, False).next(), h.n)
     Int next_5 = held->other(py::make<S_of<H*>>(h), true)->next();  SNK_CHECK(56);
-    Int next_6 = held->other(py::make<S_of<H*>>(h), false)->next();  SNK_DROP(held); SNK_CHECK(56);
+    Int next_6 = held->other(py::make<S_of<H*>>(h), false)->next();  SNK_CHECK(56);
     py::print(next_5, next_6, h->n);  SNK_CHECK_GC(56);
     list<S*> xs{h->n > 4 ? static_cast<S*>(py::make<S_of<G*>>(py::make<G>()))
             : static_cast<S*>(py::make<S_of<H*>>(h)),
             h->n > 4 ? static_cast<S*>(py::make<S_of<H*>>(h))
-            : static_cast<S*>(py::make<S_of<G*>>(py::make<G>()))};  SNK_KEEP(xs); SNK_DROP(h);
+            : static_cast<S*>(py::make<S_of<G*>>(py::make<G>()))};  SNK_DROP(h);
     // L58: print([x.next() for x in xs])
-    list<Int> comp;  SNK_KEEP(comp);
-    for (S* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(58);
+    list<Int> comp;
+    for (S* x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(58);
         Int next_7 = x->next();  SNK_CHECK(58);
         comp.append(next_7);
     }
-            SNK_DROP(xs);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(58);
+    py::print(comp);  SNK_CHECK_GC(58);
 }
 
 // protocol_either.py's top, which the initialisation runs.
@@ -108,7 +105,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_either::main();  SNK_CHECK_GC(61);
+    protocol_either::main();  SNK_CHECK(61);
 }
 
 // The module's initialisation (protocol_either.py's top): it runs once, at the first import of the

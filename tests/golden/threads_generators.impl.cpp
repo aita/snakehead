@@ -109,11 +109,10 @@ Int churn(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(k, xs, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(xs, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
             xs.append(list<Int>{i_big_1}, py::Asked{xs_own_1});
@@ -122,7 +121,7 @@ Int churn(Int k)
             }
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(xs);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(20);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -142,17 +141,17 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
         ::snk::threading::Event* made, ::snk::threading::Event* taken, list<Int> out_)
 {
     SNK_DEF("make", 27, void);
-    SNK_ROOTS(box, back, h, made, taken, out_, (Iterator<Int>*) g, (Int) sum_of_comp, (Int) elt,
-            (Iterator<Int>*) generator_1, (Iterator<Int>*) value_1, (Int) tmp_1);
 
-    for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(28);
+    for (std::int64_t i = 0; i < 8; ) {  SNK_GC_WITH(box, back, h, made, taken, out_);
+        SNK_REQUIRE(SNK_POLLED_WITH(box, back, h, made, taken, out_), 28);
         const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(box, back, h, made, taken, out_);
             box.append(py::make<threads_generators::gen>(py::small(i)));
         }
     }
-            SNK_DROP(box);
     py::store(h, h->held, py::stored<Iterator<Int>*>(h, py::make<threads_generators::gen>(100)));
+            SNK_ROOTS(back, h, made, taken, out_, (Iterator<Int>*) g, (Int) sum_of_comp, (Int) elt,
+                    (Iterator<Int>*) generator_1, (Iterator<Int>*) value_1);
     made->set();  SNK_DROP(made); SNK_CHECK_GC(31);
     taken->wait(Optional<double>{py::nothing});  SNK_DROP(taken); SNK_CHECK(32);
     threads_generators::churn(100000);  SNK_CHECK(33);
@@ -173,7 +172,7 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
     SNK_REQUIRE(py::not_none_ok(value_1, "field 'held' of 'Holder'", "Iterator[int]"), 37);
             SNK_GC();
     Int tmp_1 = py::next_or_stop(py::not_none(value_1));
-            SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(37);
+            SNK_DROP(value_1); SNK_CHECK(37); SNK_GC_WITH(tmp_1);
     out_.append(tmp_1);
 }
 
@@ -182,20 +181,19 @@ void main()
 {
     SNK_DEF("main", 40, void);
     SNK_ROOTS((py::stack<Holder>) holder_obj, (list<Iterator<Int>*>) box,
-            (list<Iterator<Int>*>) back, (Holder*) h, (Holder*) h2, (list<Int>) out_,
+            (list<Iterator<Int>*>) back, (Holder*) h, (list<Int>) out_,
             (py::shadow::ErasedWide) held, (fn<void()>) _call6_1, (::snk::threading::Thread*) t,
-            (list<Iterator<Int>*>) comp, (list<Iterator<Int>*>) mine, (Iterator<Int>*) local,
-            (Iterator<Int>*) g);
+            (list<Iterator<Int>*>) comp, (list<Iterator<Int>*>) mine, (Iterator<Int>*) local);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     list<Iterator<Int>*> box;  SNK_KEEP(box);
     list<Iterator<Int>*> back;  SNK_KEEP(back);
     Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
-    Holder* h2 = py::init(holder_obj.make());  SNK_KEEP(h2); SNK_GC();
+    Holder* h2 = py::init(holder_obj.make());  SNK_GC();
     list<Int> out_;  SNK_KEEP(out_);
     auto held = std::pair<::snk::threading::Event*, ::snk::threading::Event*>{
             py::init_rooted(py::make<::snk::threading::Event>()),
-            py::init_rooted(py::make<::snk::threading::Event>())};  SNK_KEEP(held); SNK_GC();
+            py::init_rooted(py::make<::snk::threading::Event>())};  SNK_KEEP(held);
     auto& [made, taken] = held;
     // L47: t = Thread(target=make, args=(box, back, h, made, taken, out))
     fn<void()> _call6_1 =
@@ -204,7 +202,7 @@ void main()
             list<Int>>(threads_generators::make, box, back, h, made, taken, out_);
             SNK_KEEP(_call6_1); SNK_DROP(h);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call6_1,
-            Optional<str>{py::nothing}, "make");  SNK_KEEP(t); SNK_DROP(_call6_1); SNK_CHECK_GC(47);
+            Optional<str>{py::nothing}, "make");  SNK_KEEP(t); SNK_DROP(_call6_1); SNK_CHECK(47);
     t->start();  SNK_CHECK(48);
     made->wait(Optional<double>{py::nothing});  SNK_CHECK(49);
     list<Iterator<Int>*> comp;  SNK_KEEP(comp);
@@ -218,7 +216,8 @@ void main()
     list<Iterator<Int>*> mine = comp;  SNK_KEEP(mine); SNK_DROP(comp);
     Iterator<Int>* local = box.pop();  SNK_KEEP(local); SNK_CHECK_GC(51);
     threads_generators::churn(100000);  SNK_CHECK(52);
-    for (Iterator<Int>* g : mine) {  SNK_KEEP(g); SNK_GC_POLL(53);
+    for (Iterator<Int>* g : mine) {  SNK_GC_WITH(g);
+        SNK_REQUIRE(SNK_POLLED_WITH(g), 53);
         back.append(g);
     }
     py::store(h2, h2->held, py::stored<Iterator<Int>*>(h2, local));  SNK_DROP(local);
@@ -229,7 +228,7 @@ void main()
     threads_generators::churn(100000);  SNK_CHECK(60);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(61);
     py::print(out_, py::len(back), py::load(h2->held) != none);
-            SNK_DROP(back, h2, out_); SNK_CHECK_GC(62);
+            SNK_DROP(back, out_); SNK_CHECK_GC(62);
 }
 
 // threads_generators.py's top, which the initialisation runs.
@@ -237,7 +236,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_generators.py's top): it runs once, at the first import of

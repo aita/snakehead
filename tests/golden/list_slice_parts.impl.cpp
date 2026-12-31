@@ -56,7 +56,7 @@ list<Int> parts(list<Int> xs, list<Int> ys, Int a, Int b, Int c, Int d)
 // L25: def nodes(xs: list[Node], k: int) -> list[int]:
 list<Int> nodes(list<Node*> xs, Int k)
 {
-    SNK_DEF("nodes", 25, list<Int>);  SNK_ROOTS(xs, k, (Node*) kept, (list<Int>) comp, (Node*) x);
+    SNK_DEF("nodes", 25, list<Int>);  SNK_ROOTS(xs, k, (Node*) kept);
 
     xs.set_part(nullptr, k, xs, k - 1, nullptr, -1);  SNK_CHECK_GC(26);
     xs.set_slice(1, 3, list<Node*>{py::init(py::make<Node>(), 100),
@@ -76,11 +76,10 @@ list<Int> nodes(list<Node*> xs, Int k)
     }
             SNK_DROP(k);
     // L33: return [x.n for x in xs] + [kept.n]
-    list<Int> comp;  SNK_KEEP(comp);
-    for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
+    list<Int> comp;
+    for (Node* x : xs) {  SNK_GC_WITH(comp, x); SNK_POLL(33);
         comp.append(x->n);
     }
-            SNK_DROP(xs);
     return comp + list<Int>{kept->n};
 }
 
@@ -88,41 +87,35 @@ list<Int> nodes(list<Node*> xs, Int k)
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((list<Int>) turned_1, (list<Int>) turned_2, (list<Int>) turned_3,
-            (list<Int>) turned_4, (list<Int>) comp, (list<Int>) turned_5, (list<Int>) snk_u,
-            (list<Int>) comp_2, (list<Int>) turned_6, (list<Int>) snk_u_1, (list<Int>) comp_3,
-            (list<Int>) turned_7, (list<Int>) snk_u_2, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (list<Node*>) comp_4, (list<str>) comp_5,
-            (list<str>) words, (str) tmp_1);
+    SNK_ROOTS((list<Int>) turned_1, (list<Int>) turned_2, (list<Int>) turned_3, (list<Int>) snk_u,
+            (list<Int>) snk_u_1, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (list<str>) comp_5, (list<str>) words);
 
     // L37: print(turned([1, 2, 3, 4, 5], 2), turned([1, 2, 3], 9), turned([1, 2, 3], -1),
     //         turned([], 0))
     list<Int> turned_1 = list_slice_parts::turned(list<Int>{1, 2, 3, 4, 5}, 2);
-            SNK_KEEP(turned_1); SNK_CHECK_GC(37);
+            SNK_KEEP(turned_1); SNK_CHECK(37);
     list<Int> turned_2 = list_slice_parts::turned(list<Int>{1, 2, 3}, 9);
             SNK_KEEP(turned_2); SNK_CHECK(37);
     list<Int> turned_3 = list_slice_parts::turned(list<Int>{1, 2, 3}, -1);
             SNK_KEEP(turned_3); SNK_CHECK(37);
     list<Int> turned_4 = list_slice_parts::turned(list<Int>(), 0);
-            SNK_KEEP(turned_4); SNK_CHECK_GC(37);
+            SNK_CHECK(37); SNK_GC_WITH(turned_4);
     py::print(turned_1, turned_2, turned_3, turned_4);
-            SNK_DROP(turned_1, turned_2, turned_3, turned_4); SNK_CHECK_GC(37);
+            SNK_DROP(turned_1, turned_2, turned_3); SNK_CHECK_GC(37);
     // L38: print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5],
     //         turned(list(range(40)), 39)[-3:])
-    list<Int> comp = py::range_list(0, 40, 1);  SNK_KEEP(comp); SNK_GC();
-    list<Int> turned_5 = list_slice_parts::turned(comp, 31);
-            SNK_KEEP(turned_5); SNK_DROP(comp); SNK_CHECK(38);
-    list<Int> snk_u = turned_5.slice(0, 5);  SNK_KEEP(snk_u); SNK_DROP(turned_5); SNK_GC();
-    list<Int> comp_2 = py::range_list(0, 40, 1);  SNK_KEEP(comp_2); SNK_GC();
-    list<Int> turned_6 = list_slice_parts::turned(comp_2, 32);
-            SNK_KEEP(turned_6); SNK_DROP(comp_2); SNK_CHECK(38);
-    list<Int> snk_u_1 = turned_6.slice(0, 5);  SNK_KEEP(snk_u_1); SNK_DROP(turned_6); SNK_GC();
-    list<Int> comp_3 = py::range_list(0, 40, 1);  SNK_KEEP(comp_3); SNK_GC();
-    list<Int> turned_7 = list_slice_parts::turned(comp_3, 39);
-            SNK_KEEP(turned_7); SNK_DROP(comp_3); SNK_CHECK(38);
+    list<Int> comp = py::range_list(0, 40, 1);  SNK_GC_WITH(comp);
+    list<Int> turned_5 = list_slice_parts::turned(comp, 31);  SNK_CHECK(38);
+    list<Int> snk_u = turned_5.slice(0, 5);  SNK_KEEP(snk_u); SNK_GC();
+    list<Int> comp_2 = py::range_list(0, 40, 1);  SNK_GC_WITH(comp_2);
+    list<Int> turned_6 = list_slice_parts::turned(comp_2, 32);  SNK_CHECK(38);
+    list<Int> snk_u_1 = turned_6.slice(0, 5);  SNK_KEEP(snk_u_1); SNK_GC();
+    list<Int> comp_3 = py::range_list(0, 40, 1);  SNK_GC_WITH(comp_3);
+    list<Int> turned_7 = list_slice_parts::turned(comp_3, 39);  SNK_CHECK(38);
     list<Int> snk_u_2 = turned_7.slice(-3, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(snk_u_2); SNK_DROP(turned_7); SNK_GC();
-    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(38);
+            SNK_GC_WITH(snk_u_2);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(38);
     // L39: print(turned([2**70, 1, -(2**65), 4], 2))
     list<Int> turned_8 = list_slice_parts::turned(
             list<Int>{
@@ -152,14 +145,14 @@ void main()
         }
     }
     // L42: print(nodes([Node(i) for i in range(8)], 4))
-    list<Node*> comp_4;  SNK_KEEP(comp_4);
-    for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(42);
+    list<Node*> comp_4;
+    for (std::int64_t i = 0; i < 8; ) {  SNK_GC_WITH(comp_4); SNK_POLL(42);
         const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp_4);
             comp_4.append(py::init(py::make<Node>(), py::small(i)));
         }
     }
-    list<Int> nodes_1 = list_slice_parts::nodes(comp_4, 4);  SNK_DROP(comp_4); SNK_CHECK(42);
+    list<Int> nodes_1 = list_slice_parts::nodes(comp_4, 4);  SNK_CHECK(42);
     py::print(nodes_1);  SNK_CHECK_GC(42);
     list<str> comp_5;  SNK_KEEP(comp_5);
     for (std::int64_t i_2 = 0; i_2 < 6; i_2++) {  SNK_GC();
@@ -174,8 +167,8 @@ void main()
         words.set_part(nullptr, 2, words, nullptr, nullptr, step);  SNK_CHECK_GC(49);
     } SNK_EXCEPT(ValueError, e) {
         // L51: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(51); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(51);
     } SNK_END_TRY
 }
 
@@ -184,7 +177,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list_slice_parts::main();  SNK_CHECK_GC(54);
+    list_slice_parts::main();  SNK_CHECK(54);
 }
 
 // The module's initialisation (list_slice_parts.py's top): it runs once, at the first import of the

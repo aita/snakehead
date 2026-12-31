@@ -67,22 +67,22 @@ SNK_SMALL list<Any> _snk_factory_U_a()
 // L7: ss U:
 SNK_SMALL Any _snk_factory_U_b()
 {
-    SNK_DEF("<lambda>", 7, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 7, Any);
 
     // L9: {"k": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L7: s U:
 SNK_SMALL Any _snk_factory_U_c()
 {
-    SNK_DEF("<lambda>", 7, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 7, Any);
 
     // L10: {1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+            SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -126,20 +126,17 @@ std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested()
     SNK_DEF("nested", 19, std::pair<snk_u_nestedZpZflocalsZgZpV*, Any>);
 
     const py::Descriptor* m = &snk_u_nestedZpZflocalsZgZpV::descriptor;
-            SNK_ROOTS(m, (snk_u_nestedZpZflocalsZgZpV*) tcall_value,
-                    (const py::Descriptor*) tcall_type,
-                    (list<Any>) _snk_factory_nested_locals_V_z_1, (Any) snk_u, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
-    snk_u_nestedZpZflocalsZgZpV* tcall_value;
+    snk_u_nestedZpZflocalsZgZpV* tcall_value = nullptr;
     // L22: return m(), V(**{})
-    const py::Descriptor* tcall_type = m;  SNK_KEEP(tcall_type);
+    const py::Descriptor* tcall_type = m;
+            SNK_ROOTS(m, tcall_value, tcall_type, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     if (tcall_type == &snk_u_nestedZpZflocalsZgZpV::descriptor) {
         list<Any> _snk_factory_nested_locals_V_z_1 =
                 dynamic_factory_literals::snk_u_Zusnk_factory_nested_Zulocals_ZuV_z();
-                SNK_KEEP(_snk_factory_nested_locals_V_z_1); SNK_CHECK_GC(22);
+                SNK_CHECK(22);
         tcall_value = py::init(py::make<snk_u_nestedZpZflocalsZgZpV>(),
-                _snk_factory_nested_locals_V_z_1);
-                SNK_KEEP(tcall_value); SNK_DROP(_snk_factory_nested_locals_V_z_1);
+                _snk_factory_nested_locals_V_z_1);  SNK_KEEP(tcall_value);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -153,7 +150,7 @@ std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested()
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_2});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
     Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(m, tcall_type, snk_u, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(22);
+            SNK_DROP(m, tcall_type, snk_u, tmp_1, tmp_2, tmp_3); SNK_CHECK(22); SNK_GC_WITH(tmp_4);
     return {tcall_value, tmp_4};
 }
 
@@ -171,8 +168,7 @@ void snk_h_top()
                     (Any) snk_u_2, (Any) tmp_10, (Any) tmp_11, (Any) held18,
                     (list<Any>) _snk_factory_U_a_1, (Any) _snk_factory_U_b_1,
                     (Any) _snk_factory_U_c_1, (Any) d, (list<Any>) _snk_factory_U_e_1,
-                    (list<Int>) _snk_factory_U_f_1, (Any) tmp_12, (Any) held18_2, (Any) held23,
-                    (Any) held23_2);
+                    (list<Int>) _snk_factory_U_f_1, (Any) held18_2, (Any) held23, (Any) held23_2);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_a_1{"a"};
@@ -242,16 +238,15 @@ void snk_h_top()
     list<Int> _snk_factory_U_f_1 = dynamic_factory_literals::_snk_factory_U_f();
             SNK_KEEP(_snk_factory_U_f_1); SNK_CHECK(18);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_12);
             SNK_DROP(_snk_factory_T_z_1, held16_2, held16_3, held16_4, held16, snk_u, snk_u_1);
             SNK_DROP(snk_u_2, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(18);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(18); SNK_GC_WITH(tmp_12);
     Any held18_2 =
             py::box(py::init(u_obj.make(), _snk_factory_U_a_1, _snk_factory_U_b_1,
             _snk_factory_U_c_1, d, _snk_factory_U_e_1, _snk_factory_U_f_1, tmp_12));
             SNK_KEEP(held18_2);
             SNK_DROP(_snk_factory_U_a_1, _snk_factory_U_b_1, _snk_factory_U_c_1);
-            SNK_DROP(_snk_factory_U_e_1, _snk_factory_U_f_1, d, tmp_12); SNK_GC();
+            SNK_DROP(_snk_factory_U_e_1, _snk_factory_U_f_1, d); SNK_GC();
     py::print_in_turn(held18, held18_2);  SNK_DROP(held18, held18_2); SNK_CHECK_GC(18);
     // L23: r = nested(); print(r[0].z, r[1].z)
     std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested_1 = dynamic_factory_literals::nested();
@@ -260,7 +255,7 @@ void snk_h_top()
             nested_1);  SNK_CHECK(23);
     Any held23 = py::box(std::get<0>(dynamic_factory_literals::r)->z);  SNK_KEEP(held23); SNK_GC();
     Any held23_2 = py::dyn::getattr(site_z_2, std::get<1>(dynamic_factory_literals::r));
-            SNK_KEEP(held23_2); SNK_CHECK_GC(23);
+            SNK_KEEP(held23_2); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2);  SNK_DROP(held23, held23_2); SNK_CHECK_GC(23);
 }
 

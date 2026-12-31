@@ -26,9 +26,9 @@ constexpr const char* snk_file_ = "dynamic_slices_unreached.py";
 // L6: def __init__(self, items=None):
 SNK_SMALL void H::init_(Any items)
 {
-    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 6, void);
 
-    this->h = py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+    this->h = py::stored<list<Any>>(this, list<Any>());  SNK_GC_WITH(this);
 }
 
 // L9: def __setitem__(self, name, val):
@@ -63,18 +63,18 @@ SNK_SMALL void H::add(Any _name, dict<str, Any> snk_u_Zudyn_Zuparams)
     SNK_DEF("add", 13, void);
 
     static constinit const py::dyn::Site site_items_1{"items"};
-            SNK_ROOTS(this, _name, snk_u_Zudyn_Zuparams, (Any) _params, (list<Any>) snk_u,
-                    (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1);
-    Any _params = py::box(snk_u_Zudyn_Zuparams);  SNK_KEEP(_params); SNK_GC();
+    Any _params = py::box(snk_u_Zudyn_Zuparams);
+            SNK_GC_WITH(this, _name, snk_u_Zudyn_Zuparams, _params);
     // L14: self.h.append((_name, sorted(_params.items())))
-    list<Any> snk_u = this->h;  SNK_KEEP(snk_u);
+    list<Any> snk_u = this->h;
+            SNK_ROOTS(this, _name, snk_u_Zudyn_Zuparams, _params, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(_params)
             ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(_params)->items()
             : py::dyn::callmethod(site_items_1, _params, {});  SNK_KEEP(tmp_1); SNK_CHECK(14);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(_params, snk_u_Zudyn_Zuparams, tmp_1); SNK_CHECK_GC(14);
+            SNK_DROP(_params, snk_u_Zudyn_Zuparams, tmp_1); SNK_CHECK(14); SNK_GC_WITH(tmp_2);
     Any snk_u_1 = py::box(std::pair<Any, Any>{_name, tmp_2});
-            SNK_KEEP(snk_u_1); SNK_DROP(_name, tmp_2); SNK_GC();
+            SNK_DROP(_name); SNK_GC_WITH(snk_u_1);
     snk_u.append(snk_u_1);  SNK_CHECK(14);
 }
 
@@ -84,19 +84,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_last_1{"last"};
-            SNK_ROOTS((Any) compile_1, (H*) h_1, (Any) val, (::snk::_dyn_slice::slice*) slice_1,
-                    (Any) tmp_1, (Any) held15, (Any) held15_2);
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+            SNK_ROOTS((Any) val, (Any) held15, (Any) held15_2);
+    ::snk::_dyn_slice::snk_h_init();
     ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     // L4: R = re.compile("[a]")
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("[a]")), 0);
-            SNK_KEEP(compile_1); SNK_CHECK_GC(4);
-    dynamic_slices_unreached::R = py::stored_global<Any>(compile_1);
-            SNK_DROP(compile_1); SNK_CHECK(4);
+            SNK_CHECK(4); SNK_GC_WITH(compile_1);
+    dynamic_slices_unreached::R = py::stored_global<Any>(compile_1);  SNK_CHECK(4);
     // L15: h = H(); h.add("a", b=1); h.add("c"); h[1:2] = 3; h.clear("x"); print(h.last, h.h)
-    H* h_1 = py::init_rooted(py::make<H>(), Any());  SNK_KEEP(h_1); SNK_CHECK_GC(15);
-    dynamic_slices_unreached::h = py::stored_global<H*>(h_1);  SNK_DROP(h_1); SNK_CHECK(15);
+    H* h_1 = py::init_rooted(py::make<H>(), Any());  SNK_CHECK(15); SNK_GC_WITH(h_1);
+    dynamic_slices_unreached::h = py::stored_global<H*>(h_1);  SNK_CHECK(15);
     dynamic_slices_unreached::h->add(py::box(str("a")), dict<str, Any>{{"b", py::box(Int(1))}});
             SNK_CHECK_GC(15);
     dynamic_slices_unreached::h->add(py::box(str("c")), dict<str, Any>());  SNK_CHECK_GC(15);
@@ -104,10 +102,9 @@ void snk_h_top()
     ::snk::_dyn_slice::slice* slice_1 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
             tuple_of<Any>{py::box(Int(1)), py::box(Int(2)), Any()});
-            SNK_KEEP(slice_1); SNK_CHECK_GC(15);
-    Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(15);
-    dynamic_slices_unreached::h->snk_u_ZuZusetitem_Zu(tmp_1, val);
-            SNK_DROP(tmp_1, val); SNK_CHECK(15);
+            SNK_CHECK(15); SNK_GC_WITH(slice_1);
+    Any tmp_1 = py::box(slice_1);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+    dynamic_slices_unreached::h->snk_u_ZuZusetitem_Zu(tmp_1, val);  SNK_DROP(val); SNK_CHECK(15);
     dynamic_slices_unreached::h->clear(py::box(str("x")));  SNK_CHECK_GC(15);
     Any held15 = py::dyn::getattr(site_last_1, py::box(dynamic_slices_unreached::h));
             SNK_KEEP(held15); SNK_CHECK_GC(15);

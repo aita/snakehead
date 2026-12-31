@@ -299,7 +299,7 @@ list<str> glob(str pathname,
     while (iglob_1->snk_h_next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(45);
+            SNK_CHECK(45);
     return comp;
 }
 
@@ -315,8 +315,8 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
     SNK_LIB_FRAME(list<str>);
     SNK_ROOTS_IN(py::ctx(), dirname, basename,
             (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (str) _join_1,
-            (list<str>) found, (str) normcase_1, (::snk::snakehead_pattern::Pattern*) pattern,
-            (list<str>) comp, (list<str>) _names_1, (str) name);
+            (list<str>) found, (str) normcase_1, (list<str>) comp, (list<str>) _names_1,
+            (str) name);
 
     py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
     if (!::snk::snakehead_pattern::has_magic(basename)) {
@@ -327,7 +327,7 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
             str _join_1 = glob::_join(dirname, basename);  SNK_KEEP(_join_1);
             bool lexists_1 = ::snk::posixpath::lexists(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    _join_1});  SNK_DROP(_join_1); SNK_CHECK(113);
+                    _join_1});  SNK_CHECK(113);
             value_1 = lexists_1;
         } else {
             bool isdir_1 = ::snk::posixpath::isdir(
@@ -369,7 +369,7 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
             SNK_KEEP(normcase_1); SNK_DROP(basename);
     ::snk::snakehead_pattern::Pattern* pattern =
             py::init_rooted(pattern_obj.make(), normcase_1, false, "");
-            SNK_KEEP(pattern); SNK_DROP(normcase_1); SNK_CHECK(122);
+            SNK_DROP(normcase_1); SNK_CHECK(122);
     list<str> comp;  SNK_KEEP(comp);
     // L123: [name for name in _names(dirname, dironly)
     //        if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
@@ -431,10 +431,10 @@ list<str> _names(str dirname, bool dironly)
                 comp.append(entry->name);
             }
         }
-                SNK_KEEP(entry); SNK_CHECK(130);
-        result = comp;  SNK_KEEP(result);
+                SNK_CHECK(130);
+        result = comp;
     } SNK_EXCEPT(OSError) {
-        result = list<str>();  SNK_KEEP(result);
+        result = list<str>();
     } SNK_END_TRY
     return result;
 }

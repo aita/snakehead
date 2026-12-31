@@ -84,37 +84,37 @@ f 531 535 31 __iter__
 554 51 return cls(make(lo, mid, cls), mid, make(mid + 1, hi, cls))
 f 539 560 47 make
 563 0 
-582 47 def make(lo, hi, cls=Tree):
-586 54 print(list(make(0, 20)), sum(make(-3, 4)))
-598 55 print(list(make(0, 5, Loud)))
-602 56 try:
-605 57 for x in make(7, 12, Loud):
-612 58 print(x, end=" ")
-l 603 616
-618 60 print(e)
-l 617 620
-622 61 it = iter(make(-4, 5))
-627 62 print(next(it), next(it), it.throw(KeyError("k")), next(it), next(it))
-641 63 it.close()
-643 64 print(next(it, "ended"))
-648 65 g = sent(make(1, 4))
-655 66 print(next(g), next(g), [x for x in g])
-669 67 try:
-671 68 print(list(always(None)))
-l 676 680
-l 681 682
-l 670 684
-686 70 print(e)
-l 685 688
-690 71 print(list(always(make(3, 5))))
-l 698 702
-l 703 704
-706 72 deep = None
-707 73 for i in range(150):
-713 74 deep = Tree(deep, i, None)
-720 75 print(sum(deep), len(list(deep)))
-f 564 736 1 <module>
-740 0 
-g 881
-g 887
-g 906
+573 47 def make(lo, hi, cls=Tree):
+585 54 print(list(make(0, 20)), sum(make(-3, 4)))
+597 55 print(list(make(0, 5, Loud)))
+601 56 try:
+604 57 for x in make(7, 12, Loud):
+610 58 print(x, end=" ")
+l 602 614
+616 60 print(e)
+l 615 618
+620 61 it = iter(make(-4, 5))
+625 62 print(next(it), next(it), it.throw(KeyError("k")), next(it), next(it))
+639 63 it.close()
+641 64 print(next(it, "ended"))
+646 65 g = sent(make(1, 4))
+653 66 print(next(g), next(g), [x for x in g])
+667 67 try:
+669 68 print(list(always(None)))
+l 674 678
+l 679 680
+l 668 682
+684 70 print(e)
+l 683 686
+688 71 print(list(always(make(3, 5))))
+l 696 700
+l 701 702
+704 72 deep = None
+705 73 for i in range(150):
+711 74 deep = Tree(deep, i, None)
+718 75 print(sum(deep), len(list(deep)))
+f 564 733 1 <module>
+737 0 
+g 878
+g 884
+g 903

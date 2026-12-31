@@ -92,8 +92,9 @@ template <> inline Any quiet<V*>(V* m)
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
     Any result = {};
-    bool returning = false;  SNK_ROOTS(result, (Any) _dyn_with_mgr_38_9, (Any) tmp_1, (Any) tmp_2);
-    Any _dyn_with_mgr_38_9 = py::box(m);  SNK_KEEP(_dyn_with_mgr_38_9); SNK_GC();
+    bool returning = false;
+    Any _dyn_with_mgr_38_9 = py::box(m);  SNK_GC_WITH(m, result, _dyn_with_mgr_38_9);
+            SNK_ROOTS(result, _dyn_with_mgr_38_9, (Any) tmp_1);
     py::dyn::callmethod(site_enter_1, _dyn_with_mgr_38_9, {});  SNK_CHECK(38);
     bool _dyn_with_left_38_9 = false;
     SNK_TRY {
@@ -109,8 +110,8 @@ template <> inline Any quiet<V*>(V* m)
                     SNK_KEEP(tmp_1); SNK_CHECK(38);
             Any tmp_2 = py::dyn::callmethod(site_exit_2, tmp_1,
                     {py::box(py::type_of(_dyn_with_e_38_9)), py::box(_dyn_with_e_38_9), Any()});
-                    SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
-            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(38);
+                    SNK_DROP(tmp_1); SNK_CHECK(38); SNK_GC_WITH(tmp_2);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(38);
             if (!tmp_3) {
                 // L38: with m:
                 //          return 5

@@ -30,63 +30,63 @@ f 188 192 68 show
 file init_dispatch_more.impl.cpp init_dispatch_more.py
 0 117 main()
 28 11 def __init__(self, n: int) -> None:
-35 12 self.n = n
-36 13 self.out = 0
-37 14 f: Callable[[int], int] = lambda k: self.step() * k
-39 15 self.out = f(n)
-f 29 41 11 __init__
-44 17 def step(self) -> int:
-46 18 return 1
-50 22 def step(self) -> int:
-52 23 return 100
-g 56
-g 62
-68 27 def __init__(self) -> None:
-72 28 self.r = ""
-73 29 self.f = ""
-74 30 self.s = ""
-75 31 self.r = repr(self)
-77 32 self.f = f"{self!r}|{self}"
-80 33 self.s = str(self)
-f 69 81 27 __init__
-84 35 def __repr__(self) -> str:
-86 36 return "Shown()"
-90 40 def __repr__(self) -> str:
-92 41 return "Shown2()"
-96 55 def __init__(self) -> None:
-100 56 self.label = ""
-102 57 self.label = self.show()
-f 97 104 55 __init__
-107 59 def show(self) -> str:
-109 60 return "labelled"
-113 73 def __init__(self) -> None:
-117 74 self.tag = ""
-119 75 self.tag = self.kind()
-f 114 121 73 __init__
-124 77 def kind(self) -> str:
-126 78 return "root"
-130 82 def kind(self) -> str:
-132 83 return "mid"
-136 87 def __init__(self, k: str) -> None:
-140 88 self.k = k
-141 89 super().__init__()
-f 137 142 87 __init__
-145 93 def __init__(self) -> None:
-149 94 self.same = False
-150 95 self.same = self == self
-f 146 152 93 __init__
-155 97 def __eq__(self, other: object) -> bool:
-157 98 return isinstance(other, EqA)
-161 102 def __eq__(self, other: object) -> bool:
-163 103 return False
-167 14 f: Callable[[int], int] = lambda k: self.step() * k
-f 168 174 14 <lambda>
-177 106 def main() -> None:
-211 107 print(BigLam(2).out, Lam(2).out)
-218 108 print(Shown().r, Shown().f, Shown().s)
-226 109 print(Shown2().r, Shown2().f, Shown2().s)
-235 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
-247 111 t = Tip("t")
-249 112 print(t.tag, t.k, Mid().tag, Root().tag)
-258 113 print(EqA().same, EqB().same)
-f 178 263 106 main
+34 12 self.n = n
+35 13 self.out = 0
+36 14 f: Callable[[int], int] = lambda k: self.step() * k
+38 15 self.out = f(n)
+f 29 40 11 __init__
+43 17 def step(self) -> int:
+45 18 return 1
+49 22 def step(self) -> int:
+51 23 return 100
+g 55
+g 61
+67 27 def __init__(self) -> None:
+71 28 self.r = ""
+72 29 self.f = ""
+73 30 self.s = ""
+74 31 self.r = repr(self)
+76 32 self.f = f"{self!r}|{self}"
+79 33 self.s = str(self)
+f 68 80 27 __init__
+83 35 def __repr__(self) -> str:
+85 36 return "Shown()"
+89 40 def __repr__(self) -> str:
+91 41 return "Shown2()"
+95 55 def __init__(self) -> None:
+99 56 self.label = ""
+101 57 self.label = self.show()
+f 96 103 55 __init__
+106 59 def show(self) -> str:
+108 60 return "labelled"
+112 73 def __init__(self) -> None:
+116 74 self.tag = ""
+118 75 self.tag = self.kind()
+f 113 120 73 __init__
+123 77 def kind(self) -> str:
+125 78 return "root"
+129 82 def kind(self) -> str:
+131 83 return "mid"
+135 87 def __init__(self, k: str) -> None:
+139 88 self.k = k
+140 89 super().__init__()
+f 136 141 87 __init__
+144 93 def __init__(self) -> None:
+148 94 self.same = False
+149 95 self.same = self == self
+f 145 151 93 __init__
+154 97 def __eq__(self, other: object) -> bool:
+156 98 return isinstance(other, EqA)
+160 102 def __eq__(self, other: object) -> bool:
+162 103 return False
+166 14 f: Callable[[int], int] = lambda k: self.step() * k
+f 167 173 14 <lambda>
+176 106 def main() -> None:
+206 107 print(BigLam(2).out, Lam(2).out)
+212 108 print(Shown().r, Shown().f, Shown().s)
+220 109 print(Shown2().r, Shown2().f, Shown2().s)
+229 110 print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label, Labelled().label)
+239 111 t = Tip("t")
+241 112 print(t.tag, t.k, Mid().tag, Root().tag)
+250 113 print(EqA().same, EqB().same)
+f 177 255 106 main

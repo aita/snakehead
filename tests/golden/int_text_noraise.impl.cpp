@@ -53,7 +53,7 @@ SNK_SMALL str fixed(std::int64_t n, bool b, double x)
 // L18: def ranged(n: int) -> str:
 SNK_SMALL str ranged(Int n)
 {
-    SNK_DEF("ranged", 18, str);  SNK_ROOTS(n, (str) tmp_1);
+    SNK_DEF("ranged", 18, str);  SNK_ROOTS(n);
 
     if ((-std::int64_t{9223372036854775807} - 1) <= n &&
             n <
@@ -61,7 +61,7 @@ SNK_SMALL str ranged(Int n)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())) {
         // L20: return str(n)
-        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+        str tmp_1 = py::to_str(n);  SNK_CHECK(20); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
             SNK_DROP(n); SNK_GC();
@@ -74,14 +74,14 @@ str caught(Int n)
 {
     SNK_DEF("caught", 25, str);
 
-    str result = {};  SNK_ROOTS(n, result, (str) value_1);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L27: return f"<{n}>"
-        str value_1 = py::format("<", n, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(27);
-        result = value_1;  SNK_KEEP(result); SNK_DROP(value_1);
+        str value_1 = py::format("<", n, ">");  SNK_CHECK(27); SNK_GC_WITH(value_1);
+        result = value_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError) {
         result = "too long";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -142,7 +142,7 @@ void snk_h_top()
     //          counted(i64(2)),
     //      )
     str fixed_1 = int_text_noraise::fixed(static_cast<std::int64_t>(3), true, 1.5);
-            SNK_KEEP(fixed_1); SNK_CHECK_GC(43);
+            SNK_KEEP(fixed_1); SNK_CHECK(43);
     str ranged_1 = int_text_noraise::ranged(7);  SNK_KEEP(ranged_1); SNK_CHECK(44);
     str ranged_2 = int_text_noraise::ranged(
             (

@@ -198,11 +198,10 @@ SNK_SMALL Int work()
     Iterator<Int>* gen_2 = py::make<suspended_at_end::gen>("local b");
     auto held = std::pair<Iterator<Int>*, Iterator<Int>*>{gen_1, gen_2};
     auto& [a, b] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_1, (Int) tmp_2, (Int) t);
-            SNK_KEEP(held);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_1, (Int) t); SNK_KEEP(held);
     // L39: t = next(a) + next(b)
     Int tmp_1 = py::next_or_stop(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    Int tmp_2 = py::next_or_stop(b);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
+    Int tmp_2 = py::next_or_stop(b);  SNK_CHECK(39); SNK_GC_WITH(tmp_2);
     Int t = tmp_1 + tmp_2;  SNK_KEEP(t);
     suspended_at_end::begin_mark();  SNK_CHECK(40);
     return t;

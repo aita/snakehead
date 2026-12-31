@@ -65,11 +65,11 @@ void total(Iterator<Int>* it)
 void totals(dict<str, Iterator<Int>*> its)
 {
     SNK_DEF("totals", 30, void);
-    SNK_ROOTS(its, (py::shadow::ErasedWide) held, (Iterator<Int>*) it, (Int) sum_of_comp, (Int) elt,
-            (Iterator<Int>*) generator_1);
 
     {
-        auto held = its.values();  SNK_KEEP(held); SNK_GC();
+                SNK_ROOTS(its, (py::shadow::ErasedWide) held, (Iterator<Int>*) it,
+                        (Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_1);
+        auto held = its.values();  SNK_KEEP(held); SNK_DROP(its); SNK_GC();
         for (Iterator<Int>* it : held) {  SNK_KEEP(it); SNK_GC_POLL(31);
             // L32: OUT.append(sum(it))
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
@@ -94,9 +94,9 @@ void pairs(Iterator<std::pair<Int, Int>>* it)
     Int sum_of_comp = 0;
     std::pair<Int, Int> item36_29;
     Iterator<std::pair<Int, Int>>* generator_1 = it;
-            SNK_ROOTS(sum_of_comp, item36_29, generator_1, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(sum_of_comp, item36_29, generator_1);
     while (generator_1->next(item36_29)) {  SNK_KEEP(item36_29); SNK_GC_POLL(36);
-        auto held = item36_29;  SNK_KEEP(held);
+        auto held = item36_29;
         auto& [a, b] = held;
         sum_of_comp += a * b;  SNK_KEEP(sum_of_comp);
     }
@@ -112,8 +112,7 @@ void main()
             (Iterator<std::pair<Int, Int>>*) numbered, (fn<void()>) _call1_1,
             (::snk::threading::Thread*) thread_1, (fn<void()>) _call1_2,
             (::snk::threading::Thread*) thread_2, (fn<void()>) _call1_3,
-            (::snk::threading::Thread*) thread_3, (py::shadow::ErasedWide) held,
-            (::snk::threading::Thread*) t);
+            (py::shadow::ErasedWide) held, (::snk::threading::Thread*) t);
 
     Iterator<Int>* mapped = py::map_iter(threads_given_iterator::add,
             py::iter_list(list<Int>{1, 2}));  SNK_KEEP(mapped); SNK_GC();
@@ -135,19 +134,18 @@ void main()
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "total");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(45);
+            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK(45);
     fn<void()> _call1_2 = ::snk::threading::_call1<dict<str, Iterator<Int>*>>(
             threads_given_iterator::totals, kept);  SNK_KEEP(_call1_2); SNK_DROP(kept);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_2,
             Optional<str>{py::nothing}, "totals");
-            SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(46);
+            SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK(46);
     fn<void()> _call1_3 = ::snk::threading::_call1<Iterator<std::pair<Int, Int>>*>(
             threads_given_iterator::pairs, numbered);  SNK_KEEP(_call1_3); SNK_DROP(numbered);
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_3,
-            Optional<str>{py::nothing}, "pairs");
-            SNK_KEEP(thread_3); SNK_DROP(_call1_3); SNK_CHECK_GC(47);
+            Optional<str>{py::nothing}, "pairs");  SNK_DROP(_call1_3); SNK_CHECK(47);
     {
         auto held = list<::snk::threading::Thread*>{
                 thread_1,
@@ -158,7 +156,7 @@ void main()
             t->join(Optional<double>{py::nothing});  SNK_CHECK(50);
         }
     }
-            SNK_DROP(thread_1, thread_2, thread_3);
+            SNK_DROP(thread_1, thread_2);
     py::print(py::load_global(threads_given_iterator::OUT_),
             py::len(py::load_global(threads_given_iterator::ADD)),
             py::len(py::load_global(threads_given_iterator::KEEP)),
@@ -170,7 +168,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_iterator::ADD, py::stored_global<list<Int>>(list<Int>{1, 2}));
     py::store_global(threads_given_iterator::KEEP,

@@ -100,7 +100,7 @@ Int divide(Int a, Int b)
 {
     SNK_DEF("divide", 46, Int);
 
-    Int result = 0;  SNK_ROOTS(a, b, result);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L48: return a // b
         Int floordiv_1{};
@@ -109,7 +109,7 @@ Int divide(Int a, Int b)
     } SNK_EXCEPT(ArithmeticError) {
         py::print("arithmetic");  SNK_GC();
         result = 0;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(a, b); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -118,7 +118,7 @@ Int either(dict<str, Int> d, list<Int> xs, str k, Int i)
 {
     SNK_DEF("either", 54, Int);
 
-    Int result = 0;  SNK_ROOTS(d, xs, k, i, result);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L56: return d[k] + xs[i]
         Int item_1{};
@@ -128,7 +128,7 @@ Int either(dict<str, Int> d, list<Int> xs, str k, Int i)
         result = item_1 + item_2;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(LookupError, (KeyError, IndexError), e) {
         py::print("lookup failed", py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(58);
-        result = 0;  SNK_KEEP(result);
+        result = 0;
     } SNK_END_TRY
     return result;
 }
@@ -156,14 +156,14 @@ Int broad(str s)
 {
     SNK_DEF("broad", 70, Int);
 
-    Int result = 0;  SNK_ROOTS(s, result, (Int) tmp_1);
+    Int result = 0;
     SNK_TRY {
         // L72: return int(s)
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
-        result = tmp_1;  SNK_KEEP(result);
+        Int tmp_1 = py::parse_int(s);  SNK_CHECK(72); SNK_GC_WITH(s, result, tmp_1);
+        result = tmp_1;
     } SNK_EXCEPT(Exception) {
-        result = -3;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(s); py::expect_none_left(); SNK_GC();
+        result = -3;
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -188,16 +188,16 @@ str checked(Int n)
 {
     SNK_DEF("checked", 85, str);
 
-    str result = {};  SNK_ROOTS(n, result, (str) tmp_1);
+    str result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L87: return str(check(n))
         Int check_1 = catch_builtin::check(n);  SNK_CHECK(87);
-        str tmp_1 = py::to_str(check_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
-        result = tmp_1;  SNK_KEEP(result);
+        str tmp_1 = py::to_str(check_1);  SNK_CHECK(87); SNK_GC_WITH(tmp_1);
+        result = tmp_1;
     } SNK_EXCEPT(Codes) {
-        result = "codes";  SNK_KEEP(result);
+        result = "codes";
     } SNK_EXCEPT(ValueError) {
-        result = "value";  SNK_KEEP(result);
+        result = "value";
     } SNK_END_TRY
     return result;
 }
@@ -208,7 +208,7 @@ Int cleanup(list<Int> xs)
     SNK_DEF("cleanup", 94, Int);
 
     Int result = 0;
-    bool returning = false;  SNK_ROOTS(xs, result);
+    bool returning = false;  SNK_ROOTS(result);
     SNK_TRY {
         SNK_TRY {
             // L97: return xs[5]
@@ -223,7 +223,7 @@ Int cleanup(list<Int> xs)
             return;
     } SNK_EXCEPT(IndexError) {
         result = -4;  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(xs); py::expect_none_left(); SNK_GC();
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -253,7 +253,7 @@ Int managed(list<Int> xs, bool swallow)
             return;
     } SNK_EXCEPT(IndexError) {
         returning = false;
-        result = -5;  SNK_KEEP(result);
+        result = -5;
         returning = true;
     } SNK_END_TRY
     if (returning)
@@ -293,15 +293,15 @@ str asserts(Int n)
 {
     SNK_DEF("asserts", 124, str);
 
-    str result = {};  SNK_ROOTS(n, result);
+    str result = {};
     SNK_TRY {
         if (!(n > 0)) {
-            py::raise_assertion(str("must be positive"));  SNK_CHECK_GC(126);
+            py::raise_assertion(str("must be positive"));  SNK_CHECK(126); SNK_GC_WITH(n, result);
         }
-        result = "ok";  SNK_KEEP(result);
+        result = "ok";
     } SNK_EXCEPT(AssertionError) {
-        result = "assert";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+        result = "assert";
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -316,7 +316,7 @@ void main()
                     (Int) either_2, (Int) broad_1, (str) checked_1, (str) checked_2,
                     (str) asserts_1);
     // L135: print(lookup(d, "a"), lookup(d, "b"))
-    Int lookup_1 = catch_builtin::lookup(d, "a");  SNK_KEEP(lookup_1); SNK_CHECK_GC(135);
+    Int lookup_1 = catch_builtin::lookup(d, "a");  SNK_KEEP(lookup_1); SNK_CHECK(135);
     Int lookup_2 = catch_builtin::lookup(d, "b");  SNK_CHECK(135);
     py::print(lookup_1, lookup_2);  SNK_CHECK_GC(135);
     // L136: print(nested(xs, 1), nested(xs, 9))

@@ -50,9 +50,9 @@ str R::repr_()
 {
     SNK_DEF("__repr__", 11, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L12: return f"R{self.x}!"
-    str value_1 = py::format("R", this->x, "!");  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("R", this->x, "!");  SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -61,9 +61,9 @@ SNK_SMALL str S::repr_()
 {
     SNK_DEF("__repr__", 16, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) _repr_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L17: return "S" + super().__repr__()
-    str _repr_1 = R::repr_();  SNK_KEEP(_repr_1); SNK_CHECK_GC(17);
+    str _repr_1 = R::repr_();  SNK_CHECK(17); SNK_GC_WITH(_repr_1);
     return "S" + _repr_1;
 }
 
@@ -91,10 +91,9 @@ void show(P* p)
     SNK_DEF("show", 32, void);
 
     // L33: print(p, [p], f"{p!r}", str(p))
-    list<P*> print_arg1{p};
-            SNK_ROOTS(p, print_arg1, (str) tmp_1, (str) print_arg2, (str) print_arg3);
-    str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-    str print_arg2 = py::format(tmp_1);  SNK_KEEP(print_arg2); SNK_DROP(tmp_1); SNK_GC();
+    list<P*> print_arg1{p};  SNK_ROOTS(p, print_arg1, (str) print_arg2, (str) print_arg3);
+    str tmp_1 = str(repr_text(p));  SNK_CHECK(33); SNK_GC_WITH(tmp_1);
+    str print_arg2 = py::format(tmp_1);  SNK_KEEP(print_arg2); SNK_GC();
     str print_arg3 = p->str_();  SNK_KEEP(print_arg3); SNK_CHECK(33);
     py::print_in_turn(py::text_of(p), print_arg1, print_arg2, print_arg3);
             SNK_DROP(p, print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(33);
@@ -105,7 +104,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((S*) print_arg0, (str) print_arg1);
 
-    dataclass_written_repr::show(py::init_fresh(py::make<P>(), 1));  SNK_CHECK_GC(36);
+    dataclass_written_repr::show(py::init_fresh(py::make<P>(), 1));  SNK_CHECK(36);
     dataclass_written_repr::show(py::init_fresh(py::make<R>(), 2));  SNK_CHECK(37);
     dataclass_written_repr::show(py::init_fresh(py::make<S>(), 3));  SNK_CHECK(38);
     dataclass_written_repr::show(py::init_fresh(py::make<T>(), 4));  SNK_CHECK(39);

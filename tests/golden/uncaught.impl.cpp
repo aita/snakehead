@@ -67,7 +67,7 @@ Int middle(Int n)
 {
     SNK_DEF("middle", 31, Int);
 
-    Int result = 0;  SNK_ROOTS(n, result);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L33: return inner(n)
         Int inner_1 = uncaught::inner(n);  SNK_CHECK(33);
@@ -83,11 +83,11 @@ Int middle(Int n)
 // L39: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 39, void);  SNK_ROOTS((py::stack<Square>) square_obj, (Square*) s);
+    SNK_DEF("main", 39, void);  SNK_ROOTS((py::stack<Square>) square_obj);
 
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    Square* s = py::init(square_obj.make(), 3);  SNK_KEEP(s); SNK_CHECK_GC(40);
-    py::print(s->name, s->sides, s->size);  SNK_DROP(s); SNK_CHECK_GC(41);
+    Square* s = py::init(square_obj.make(), 3);  SNK_CHECK_GC(40);
+    py::print(s->name, s->sides, s->size);  SNK_CHECK_GC(41);
     SNK_TRY {
         // L43: print(middle(1))
         Int middle_1 = uncaught::middle(1);  SNK_CHECK(43);

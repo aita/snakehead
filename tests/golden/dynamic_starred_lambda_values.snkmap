@@ -9,17 +9,17 @@ f 25 35 4 <lambda>
 f 38 44 5 <lambda>
 47 3 def f(o):
 51 4 g = lambda *a, k=o + 1: (a, k)
-g 67
-68 4 g = lambda *a, k=o + 1: (a, k)
-74 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
-f 48 82 3 f
-89 7 h = lambda *a, k=[1]: k
-f 90 106 7 <lambda>
-113 0 
-123 6 print(f(4))
-125 7 h = lambda *a, k=[1]: k
-g 135
-136 7 h = lambda *a, k=[1]: k
-144 8 print(h())
-f 114 146 1 <module>
-150 0 
+g 64
+65 4 g = lambda *a, k=o + 1: (a, k)
+71 5 return g(1), (lambda *a, k=3, **z: (a, k, z))(2, y=1)
+f 48 79 3 f
+86 7 h = lambda *a, k=[1]: k
+f 87 103 7 <lambda>
+110 0 
+120 6 print(f(4))
+122 7 h = lambda *a, k=[1]: k
+g 132
+133 7 h = lambda *a, k=[1]: k
+140 8 print(h())
+f 111 142 1 <module>
+146 0 

@@ -137,7 +137,7 @@ void main()
             h->hit();
         }
     }
-    field_counters_dynamic::read(h);  SNK_CHECK_GC(44);
+    field_counters_dynamic::read(h);  SNK_CHECK(44);
     field_counters_dynamic::poke(h);
     h->hit();
     py::print(h->seen, h->poked, h->named);  SNK_CHECK_GC(47);
@@ -180,7 +180,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
 
     field_counters_dynamic::main();  SNK_CHECK(64);
 }

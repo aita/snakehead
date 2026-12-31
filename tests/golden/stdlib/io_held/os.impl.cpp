@@ -1842,13 +1842,14 @@ SNK_SMALL Optional<str> getenv(str key, Optional<str> default_)
 // Return a bytes object containing random bytes suitable for cryptographic use.
 bytes urandom(Int size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), size, (Int) n);
+    SNK_LIB_FRAME(bytes);
 
     if (size < 0) {
         // L667: raise ValueError("negative argument not allowed")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative argument not allowed"))),
                 667);
     }
+            SNK_ROOTS_IN(py::ctx(), size, (Int) n);
     Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_random_, size));
             SNK_KEEP(n); SNK_DROP(size); SNK_CHECK(668);
     if (n < 0) {

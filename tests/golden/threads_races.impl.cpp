@@ -70,20 +70,18 @@ void push(list<Int> xs, dict<Key*, Int> table, dict<str, list<Int>> names, Int w
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, table, names, who, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(xs, table, names, who, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(xs, table, names, who, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(32);
             xs.append(py::own::add<1>(who * py::load_global(threads_races::ROUNDS), i_big_1));
             table.set(py::init(py::make<Key>(), i_big_1 % 50), i_big_1 % 50);
             names.setdefault(py::format("n", i_big_1 % 20), list<Int>()).append(1);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(names, table, who, xs); SNK_GC();
+    } else {  SNK_ROOTS(xs, table, names, who);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(32);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -124,37 +122,31 @@ void write(Cell* c, Int who, ::snk::threading::Event* stop)
 {
     SNK_DEF("write", 48, void);
 
-    Int n = 0;
-            SNK_ROOTS(c, who, stop, n, (std::variant<Int, str, std::monostate>) value_1,
-                    (std::variant<Int, str, std::monostate>) value_2, (str) value_5);
+    Int n = 0;  SNK_ROOTS(c, who, stop, n);
     while (!stop->is_set()) {  SNK_GC_POLL(50);
         n += 1;  SNK_KEEP(n);
         // L52: c.value = who * 1000 if n % 3 == 0 else None if n % 3 == 1 else f"v{who}"
-        std::variant<Int, str, std::monostate> value_1;  SNK_KEEP(value_1);
+        std::variant<Int, str, std::monostate> value_1;
         if (n % 3 == 0) {
             value_1 = std::variant<Int, str, std::monostate>{std::in_place_index<0>, who * 1000};
-                    SNK_KEEP(value_1);
         } else {
-            std::variant<Int, str, std::monostate> value_2;  SNK_KEEP(value_2);
+            std::variant<Int, str, std::monostate> value_2;
             if (n % 3 == 1) {
                 value_2 = std::variant<Int, str, std::monostate>{std::in_place_index<2>};
-                        SNK_KEEP(value_2);
             } else {
                 str value_3 = py::format("v", who);  SNK_CHECK(52);
                 value_2 = std::variant<Int, str, std::monostate>{std::in_place_index<1>, value_3};
-                        SNK_KEEP(value_2);
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
         py::store(c, c->value, py::stored<std::variant<Int, str, std::monostate>>(c, value_1));
-                SNK_DROP(value_1);
         // L53: c.pair = (f"p{who}", who)
         str value_4 = py::format("p", who);  SNK_CHECK(53);
         py::store(c, c->pair, py::stored<std::pair<str, Int>>(c,
                 std::pair<str, Int>{value_4, who}));
         // L54: c.text = f"text {who}" * (n % 3 + 1)
-        str value_5 = py::format("text ", who);  SNK_KEEP(value_5); SNK_CHECK(54);
-        str value_6 = value_5 * ((n % 3).value() + 1);  SNK_DROP(value_5); SNK_CHECK(54);
+        str value_5 = py::format("text ", who);  SNK_CHECK(54);
+        str value_6 = value_5 * ((n % 3).value() + 1);  SNK_CHECK(54);
         py::store(c, c->text, py::stored<str>(c, value_6));
         // L55: c.link = Cell(n, (f"q{n}", n), "leaf")
         str value_7 = py::format("q", n);  SNK_CHECK(55);
@@ -193,15 +185,13 @@ void read(Cell* c, list<str> bad)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(c, bad, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (std::variant<Int, str, std::monostate>) v, (py::shadow::ErasedWide) held,
-                    (str) value_1, (Cell*) link, (py::shadow::ErasedWide) held_2, (str) value_3,
-                    (py::shadow::ErasedWide) held_3, (str) value_5, (py::shadow::ErasedWide) held_4,
-                    (str) value_7);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(c, bad, _from_1, _to_1, _range_1);
+        Int _big_1;
+                SNK_ROOTS(c, bad, _range_1, _big_1, (std::variant<Int, str, std::monostate>) v,
+                        (py::shadow::ErasedWide) held, (Cell*) link,
+                        (py::shadow::ErasedWide) held_2);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(59);
             std::variant<Int, str, std::monostate> v = py::load(c->value);  SNK_KEEP(v);
@@ -220,13 +210,12 @@ void read(Cell* c, list<str> bad)
             auto& [s, n] = held;
             // L67: if s != f"p{n}":
             //          bad.append(f"{s} {n}")
-            str value_1 = py::format("p", n);  SNK_KEEP(value_1); SNK_CHECK(67);
+            str value_1 = py::format("p", n);  SNK_CHECK(67);
             if (s != value_1) {
                 // L68: bad.append(f"{s} {n}")
                 str value_2 = py::format(s, " ", n);  SNK_CHECK(68);
                 bad.append(value_2, py::Asked{bad_own_1});
             }
-                    SNK_DROP(value_1);
             if (!py::load(c->text).startswith("text ")) {
                 bad.append(py::load(c->text), py::Asked{bad_own_1});
             }
@@ -236,7 +225,7 @@ void read(Cell* c, list<str> bad)
                 auto& [q, m] = held_2;
                 // L74: if q != f"q{m}" or link.value != m or link.text != "leaf":
                 //          bad.append(f"link {q} {m}")
-                str value_3 = py::format("q", m);  SNK_KEEP(value_3); SNK_CHECK(74);
+                str value_3 = py::format("q", m);  SNK_CHECK(74);
                 if (q != value_3 || py::load(link->value) !=
                         std::variant<Int, str, std::monostate>{std::in_place_index<0>, m} ||
                         py::load(link->text) != "leaf") {
@@ -244,12 +233,13 @@ void read(Cell* c, list<str> bad)
                     str value_4 = py::format("link ", q, " ", m);  SNK_CHECK(75);
                     bad.append(value_4, py::Asked{bad_own_1});
                 }
-                        SNK_DROP(value_3);
             }
                     SNK_DROP(link);
         }
-                SNK_GC();
+                SNK_DROP(bad, c); SNK_GC();
     } else {
+                SNK_ROOTS(c, bad, (std::variant<Int, str, std::monostate>) v, (Cell*) link,
+                        (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(59);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -269,13 +259,12 @@ void read(Cell* c, list<str> bad)
                 auto& [s, n] = held_3;
                 // L67: if s != f"p{n}":
                 //          bad.append(f"{s} {n}")
-                str value_5 = py::format("p", n);  SNK_KEEP(value_5); SNK_CHECK(67);
+                str value_5 = py::format("p", n);  SNK_CHECK(67);
                 if (s != value_5) {
                     // L68: bad.append(f"{s} {n}")
                     str value_6 = py::format(s, " ", n);  SNK_CHECK(68);
                     bad.append(value_6, py::Asked{bad_own_1});
                 }
-                        SNK_DROP(value_5);
                 if (!py::load(c->text).startswith("text ")) {
                     bad.append(py::load(c->text), py::Asked{bad_own_1});
                 }
@@ -285,7 +274,7 @@ void read(Cell* c, list<str> bad)
                     auto& [q, m] = held_4;
                     // L74: if q != f"q{m}" or link.value != m or link.text != "leaf":
                     //          bad.append(f"link {q} {m}")
-                    str value_7 = py::format("q", m);  SNK_KEEP(value_7); SNK_CHECK(74);
+                    str value_7 = py::format("q", m);  SNK_CHECK(74);
                     if (q != value_7 || py::load(link->value) !=
                             std::variant<Int, str, std::monostate>{std::in_place_index<0>, m} ||
                             py::load(link->text) != "leaf") {
@@ -293,7 +282,6 @@ void read(Cell* c, list<str> bad)
                         str value_8 = py::format("link ", q, " ", m);  SNK_CHECK(75);
                         bad.append(value_8, py::Asked{bad_own_1});
                     }
-                            SNK_DROP(value_7);
                 }
                         SNK_DROP(link);
             }
@@ -307,16 +295,17 @@ void spin(list<bool> flag, list<Int> out_)
     SNK_DEF("spin", 78, void);
 
     Int n = 0;
-    const bool flag_own_1 = flag.unshared();  SNK_ROOTS(flag, out_, n);
+    const bool flag_own_1 = flag.unshared();
     // L80: while not flag[0]:   # (no allocation, no call: the loop's own check lets the collector
     //         stop it)
     //          n += 1
-    while (true) {  SNK_GC();
+    while (true) {  SNK_GC_WITH(flag, out_, n);
         bool item_1{};
         SNK_REQUIRE(flag.item_asked(flag_own_1, 0, item_1), 80);
         if (!(!item_1))
-            break;  SNK_POLL(80);
-        n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
+            break;
+        SNK_REQUIRE(SNK_POLLED_WITH(flag, out_, n), 80);
+        n = py::own::add<1>(n, Int(1));
     }
     out_.append(n >= 0 ? Int(1) : Int(0));
 }
@@ -386,17 +375,17 @@ void add_closure_0::operator()(Int k)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(k, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(99);
+                SNK_GC_WITH(k, _range_1);
+        Int _big_1;
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(k, _range_1, _big_1);
+            SNK_REQUIRE(SNK_POLLED_WITH(k, _range_1, _big_1), 99);
         }
-                SNK_GC();
+                SNK_GC_WITH(k);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_POLL(99);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {
+            SNK_REQUIRE(SNK_POLLED_WITH(k), 99);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
             }
@@ -425,9 +414,9 @@ void counted()
                     (fn<void()>) _call0_1, (::snk::threading::Thread*) u);
     // L103: t = Thread(target=add, args=(5,))
 
-    fn<void()> _call1_1 = ::snk::threading::_call1<Int>(add, 5);  SNK_KEEP(_call1_1); SNK_GC();
+    fn<void()> _call1_1 = ::snk::threading::_call1<Int>(add, 5);  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "add");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(103);
+            Optional<str>{py::nothing}, "add");  SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK(103);
     t->start();  SNK_CHECK(104);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(105);
     // L106: u = Thread(target=lambda: add(6))
@@ -435,7 +424,7 @@ void counted()
             SNK_KEEP(_call0_1); SNK_DROP(add);
     ::snk::threading::Thread* u = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
             Optional<str>{py::nothing}, "<lambda>");
-            SNK_KEEP(u); SNK_DROP(_call0_1); SNK_CHECK_GC(106);
+            SNK_KEEP(u); SNK_DROP(_call0_1); SNK_CHECK(106);
     u->start();  SNK_CHECK(107);
     u->join(Optional<double>{py::nothing});  SNK_DROP(u); SNK_CHECK(108);
     py::print("closure", py::load(total->value));  SNK_DROP(total); SNK_CHECK_GC(109);
@@ -458,7 +447,7 @@ void main()
                     (list<Int>) got, (list<::snk::threading::Thread*>) comp_2,
                     (fn<void()>) _call2_1, (::snk::threading::Thread*) t_item_3,
                     (::snk::threading::Thread*) t_item_4, (Int) snk_u_4, (list<Int>) tmp_1,
-                    (list<Int>) comp_3, (Cell*) c, (::snk::threading::Event*) stop, (list<str>) bad,
+                    (Cell*) c, (::snk::threading::Event*) stop, (list<str>) bad,
                     (list<::snk::threading::Thread*>) comp_4, (py::shadow::ErasedWide) held_2,
                     (Int) w_2, (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) writers,
                     (list<::snk::threading::Thread*>) comp_5, (fn<void()>) _call2_2,
@@ -535,15 +524,15 @@ void main()
     Int snk_u_4 = py::len(got);  SNK_KEEP(snk_u_4);
     list<Int> tmp_1 = py::sorted(got, false);  SNK_KEEP(tmp_1); SNK_DROP(got); SNK_GC();
     list<Int> comp_3 = py::range_list(0, 4 * py::load_global(threads_races::ROUNDS), 1);
-            SNK_KEEP(comp_3); SNK_GC();
-    bool snk_u_5 = py::py_eq(tmp_1, comp_3);  SNK_DROP(comp_3, tmp_1); SNK_GC();
+            SNK_GC_WITH(comp_3);
+    bool snk_u_5 = py::py_eq(tmp_1, comp_3);  SNK_DROP(tmp_1); SNK_GC();
     py::print(snk_u_4, snk_u_5, xs);  SNK_DROP(xs); SNK_CHECK_GC(128);
 
     Cell* c = py::init_fresh(py::make<Cell>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 0},
             std::pair<str, Int>{"p0", 0}, "text 0", nullptr);  SNK_KEEP(c);
     ::snk::threading::Event* stop = py::init_rooted(py::make<::snk::threading::Event>());
-            SNK_KEEP(stop); SNK_GC();
+            SNK_KEEP(stop);
     list<str> bad;  SNK_KEEP(bad);
     list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
     {
@@ -632,7 +621,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_races::ROUNDS, 400);
 }

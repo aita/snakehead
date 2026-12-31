@@ -41,27 +41,27 @@ file isinstance_after_call.impl.cpp isinstance_after_call.py
 102 53 def swap() -> None:
 104 55 v = "s" if isinstance(v, int) else 1
 110 52 def shared(v: int | str) -> str:
-119 53 def swap() -> None:
-121 57 if isinstance(v, int):
-122 58 return "int"
-124 59 swap()
-125 60 if isinstance(v, str):
-126 61 return "str"
-128 62 return "swapped"
-f 111 129 52 shared
-132 65 def in_loop(nodes: list[Node]) -> list[str]:
-136 66 out: list[str] = []
-138 67 first = nodes[0]
-141 68 if isinstance(first.v, int):
-142 69 return out
-144 70 for n in nodes:
-145 71 out.append("str" if isinstance(first.v, str) else "int")
-146 72 n.flip()
-148 73 return out
-f 133 149 65 in_loop
-152 76 print(Node("a").kind(), Node("a").still(), Node(1).still())
-169 77 print(Tree(Tree(None)).by_isinstance(), Tree(Tree(None)).by_none())
-176 78 print(shared("a"), shared(1))
-183 79 print(in_loop([Node("a"), Node("b")]))
-f 153 189 1 <module>
-193 76 print(Node("a").kind(), Node("a").still(), Node(1).still())
+118 53 def swap() -> None:
+120 57 if isinstance(v, int):
+121 58 return "int"
+123 59 swap()
+124 60 if isinstance(v, str):
+125 61 return "str"
+127 62 return "swapped"
+f 111 128 52 shared
+131 65 def in_loop(nodes: list[Node]) -> list[str]:
+135 66 out: list[str] = []
+137 67 first = nodes[0]
+140 68 if isinstance(first.v, int):
+141 69 return out
+143 70 for n in nodes:
+144 71 out.append("str" if isinstance(first.v, str) else "int")
+145 72 n.flip()
+147 73 return out
+f 132 148 65 in_loop
+151 76 print(Node("a").kind(), Node("a").still(), Node(1).still())
+168 77 print(Tree(Tree(None)).by_isinstance(), Tree(Tree(None)).by_none())
+174 78 print(shared("a"), shared(1))
+181 79 print(in_loop([Node("a"), Node("b")]))
+f 152 187 1 <module>
+191 76 print(Node("a").kind(), Node("a").still(), Node(1).still())

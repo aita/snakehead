@@ -38,10 +38,11 @@ SNK_SMALL bool R::eq_(Any o)
     py::Unrooted unrooted_;
     // L12: return isinstance(o, tuple) and self[0] == o[0]
     bool tmp_1 = py::dyn::is_tuple_value(o);  SNK_CHECK(12);
-    bool and_1 = tmp_1;  SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
+    bool and_1 = tmp_1;
     if (and_1) {
-        Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_2 = py::dyn::getitem(o, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+        Any snk_u = py::box(this->a);  SNK_GC_WITH(this, o, snk_u);  SNK_ROOTS(o, snk_u);
+        Any tmp_2 = py::dyn::getitem(o, py::box(Int(0)));
+                SNK_DROP(o); SNK_CHECK(12); SNK_GC_WITH(tmp_2);
         bool tmp_3 = py::dyn::eq(snk_u, tmp_2);  SNK_CHECK(12);
         and_1 = tmp_3;
     }
@@ -51,10 +52,10 @@ SNK_SMALL bool R::eq_(Any o)
 // L14: def __ne__(self, o):
 SNK_SMALL bool R::ne_(Any o)
 {
-    SNK_DEF("__ne__", 14, bool);  SNK_ROOTS(o, (Any) tmp_1);
+    SNK_DEF("__ne__", 14, bool);
 
     // L15: return not self == o
-    Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::box(this);  SNK_CHECK(15); SNK_GC_WITH(o, tmp_1);
     bool tmp_2 = py::dyn::eq(tmp_1, o);  SNK_CHECK(15);
     return !tmp_2;
 }
@@ -64,10 +65,10 @@ SNK_SMALL Int R::hash_()
 {
     SNK_DEF("__hash__", 17, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L18: return hash(self[0])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(this->a)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+            SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(18);
     return tmp_2;
 }
@@ -87,12 +88,12 @@ SNK_SMALL bool U::eq_(Any o)
 // L28: def show(f):
 void show(fn<Any()> f)
 {
-    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0);
+    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L30: print(f())
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(30);
-        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(30);
+        Any result_1 = f();  SNK_CHECK(30); SNK_GC_WITH(result_1);
+        py::print(result_1);  SNK_CHECK_GC(30);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError), e) {
         // L32: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -102,19 +103,19 @@ void show(fn<Any()> f)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 43, Any);
 
     // L43: r[2]
-    Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+    Any tmp_1 = py::dyn::getitem(r, py::box(Int(2)));  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 44, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 44, Any);
 
     // L44: mk()
-    Any tmp_1 = py::dyn::call(mk, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+    Any tmp_1 = py::dyn::call(mk, {});  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

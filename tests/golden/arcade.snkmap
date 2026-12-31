@@ -7,17 +7,17 @@ file arcade.board.impl.cpp arcade/board.py
 26 6 def __init__(self) -> None:
 30 7 self.cells: list[int] = []
 31 8 for _ in range(SIZE * SIZE):
-32 9 self.cells.append(0)
-f 27 34 6 __init__
-37 11 def put(self, row: int, col: int, value: int) -> None:
-41 12 self.cells[row * SIZE + col] = value
-f 38 42 11 put
-45 14 def get(self, row: int, col: int) -> int:
-50 15 return self.cells[row * SIZE + col]
-f 46 53 14 get
-56 17 def score(self) -> int:
-60 18 return sum(self.cells)
-f 57 61 17 score
+33 9 self.cells.append(0)
+f 27 35 6 __init__
+38 11 def put(self, row: int, col: int, value: int) -> None:
+42 12 self.cells[row * SIZE + col] = value
+f 39 43 11 put
+46 14 def get(self, row: int, col: int) -> int:
+51 15 return self.cells[row * SIZE + col]
+f 47 54 14 get
+57 17 def score(self) -> int:
+61 18 return sum(self.cells)
+f 58 62 17 score
 file arcade.rules.cppm arcade/rules.py
 file arcade.rules.impl.cpp arcade/rules.py
 29 14 def walk(b: Board, moves: list[Move]) -> int:
@@ -37,8 +37,8 @@ file arcade.snk_u_main.cppm arcade/__main__.py
 file arcade.snk_u_main.impl.cpp arcade/__main__.py
 0 17 main()
 28 9 def main() -> None:
-34 10 b = Board()
-37 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
-43 12 print(b.get(0, 1), b.get(2, 2), b.score())
-48 13 print(b.get(4, 0))
-f 29 50 9 main
+33 10 b = Board()
+35 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
+41 12 print(b.get(0, 1), b.get(2, 2), b.score())
+46 13 print(b.get(4, 0))
+f 29 48 9 main

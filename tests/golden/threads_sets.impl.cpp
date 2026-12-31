@@ -31,9 +31,9 @@ SNK_SMALL void Key::init_(Int n)
 {
     SNK_DEF("__init__", 8, void);
 
-    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this, (str) value_1);
+    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this);
     // L10: self.word = f"k{n}"
-    str value_1 = py::format("k", n);  SNK_KEEP(value_1); SNK_CHECK_GC(10);
+    str value_1 = py::format("k", n);  SNK_CHECK(10); SNK_GC_WITH(value_1);
     py::store(this, this->word, py::stored<str>(this, value_1));
 }
 
@@ -74,13 +74,12 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
     SNK_ROOTS(s, who, lost, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1, (Int) i_from_1,
             (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) mine,
             (set<str>) snk_u_1, (set<Key*>) snk_u_2, (set<std::pair<Int, str>>) snk_u_3,
-            (str) value_2, (Key*) key_2, (str) value_4, (set<str>) snk_u_4, (set<Key*>) snk_u_5,
+            (str) value_2, (str) value_4, (set<str>) snk_u_4, (set<Key*>) snk_u_5,
             (set<std::pair<Int, str>>) snk_u_6, (str) value_6, (set<Int>) old_4, (set<Int>) old_5,
             (set<Key*>) old_6, (set<Key*>) tmp_3, (set<str>) snk_u, (set<Key*>) snk_u_7,
-            (set<std::pair<Int, str>>) snk_u_8, (str) value_8, (Key*) key_7, (str) value_10,
-            (set<str>) snk_u_9, (set<Key*>) snk_u_10, (set<std::pair<Int, str>>) snk_u_11,
-            (str) value_12, (set<Int>) old_1, (set<Int>) old_2, (set<Key*>) old_3,
-            (set<Key*>) tmp_6);
+            (set<std::pair<Int, str>>) snk_u_8, (str) value_8, (str) value_10, (set<str>) snk_u_9,
+            (set<Key*>) snk_u_10, (set<std::pair<Int, str>>) snk_u_11, (str) value_12,
+            (set<Int>) old_1, (set<Int>) old_2, (set<Key*>) old_3, (set<Key*>) tmp_6);
 
     py::stack<Key> key_obj;  SNK_KEEP(key_obj);
     py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
@@ -107,8 +106,8 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
     //          s.updated |= {mine, mine + 5000}
     //          s.updated -= {mine + 5000}
     //          s.marks |= {Key(mine)}
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = rounds;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = rounds;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -148,9 +147,9 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                         py::load(s->words).contains(value_3);
             }
             if (and_1) {
-                Key* key_2 = py::init_rooted(key_obj.make(), mine);  SNK_KEEP(key_2); SNK_CHECK(42);
+                Key* key_2 = py::init_rooted(key_obj.make(), mine);  SNK_CHECK(42);
                 bool tmp_1 = py::load(s->keys).contains(
-                        py::line_arg(key_2));  SNK_DROP(key_2); SNK_CHECK(42);
+                        py::line_arg(key_2));  SNK_CHECK(42);
                 and_1 = tmp_1;
             }
             if (and_1) {
@@ -191,17 +190,17 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
             }
             // L53: s.updated |= {mine, mine + 5000}
             set<Int> old_4 = py::load(s->updated);  SNK_KEEP(old_4);
-            old_4 |= set<Int>{mine, mine + 5000};  SNK_KEEP(old_4);
+            old_4 |= set<Int>{mine, mine + 5000};
             py::store(s, s->updated, py::stored<set<Int>>(s, old_4));  SNK_DROP(old_4);
             // L54: s.updated -= {mine + 5000}
             set<Int> old_5 = py::load(s->updated);  SNK_KEEP(old_5);
-            old_5 -= set<Int>{mine + 5000};  SNK_KEEP(old_5);
+            old_5 -= set<Int>{mine + 5000};
             py::store(s, s->updated, py::stored<set<Int>>(s, old_5));  SNK_DROP(old_5);
             // L55: s.marks |= {Key(mine)}
             set<Key*> old_6 = py::load(s->marks);  SNK_KEEP(old_6);
             Key* key_5 = py::init_rooted(py::make<Key>(), mine);  SNK_CHECK(55);
             set<Key*> tmp_3 = set<Key*>{key_5};  SNK_KEEP(tmp_3); SNK_CHECK(55);
-            old_6 |= tmp_3;  SNK_KEEP(old_6); SNK_DROP(tmp_3); SNK_CHECK(55);
+            old_6 |= tmp_3;  SNK_DROP(tmp_3); SNK_CHECK(55);
             py::store(s, s->marks, py::stored<set<Key*>>(s, old_6));  SNK_DROP(old_6);
         }
                 SNK_GC();
@@ -237,10 +236,9 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                             py::load(s->words).contains(value_9);
                 }
                 if (and_3) {
-                    Key* key_7 = py::init_rooted(key_obj.make(), mine);
-                            SNK_KEEP(key_7); SNK_CHECK(42);
+                    Key* key_7 = py::init_rooted(key_obj.make(), mine);  SNK_CHECK(42);
                     bool tmp_4 = py::load(s->keys).contains(
-                            py::line_arg(key_7));  SNK_DROP(key_7); SNK_CHECK(42);
+                            py::line_arg(key_7));  SNK_CHECK(42);
                     and_3 = tmp_4;
                 }
                 if (and_3) {
@@ -282,17 +280,17 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                 }
                 // L53: s.updated |= {mine, mine + 5000}
                 set<Int> old_1 = py::load(s->updated);  SNK_KEEP(old_1);
-                old_1 |= set<Int>{mine, mine + 5000};  SNK_KEEP(old_1);
+                old_1 |= set<Int>{mine, mine + 5000};
                 py::store(s, s->updated, py::stored<set<Int>>(s, old_1));  SNK_DROP(old_1);
                 // L54: s.updated -= {mine + 5000}
                 set<Int> old_2 = py::load(s->updated);  SNK_KEEP(old_2);
-                old_2 -= set<Int>{mine + 5000};  SNK_KEEP(old_2);
+                old_2 -= set<Int>{mine + 5000};
                 py::store(s, s->updated, py::stored<set<Int>>(s, old_2));  SNK_DROP(old_2);
                 // L55: s.marks |= {Key(mine)}
                 set<Key*> old_3 = py::load(s->marks);  SNK_KEEP(old_3);
                 Key* key_10 = py::init_rooted(py::make<Key>(), mine);  SNK_CHECK(55);
                 set<Key*> tmp_6 = set<Key*>{key_10};  SNK_KEEP(tmp_6); SNK_CHECK(55);
-                old_3 |= tmp_6;  SNK_KEEP(old_3); SNK_DROP(tmp_6); SNK_CHECK(55);
+                old_3 |= tmp_6;  SNK_DROP(tmp_6); SNK_CHECK(55);
                 py::store(s, s->marks, py::stored<set<Key*>>(s, old_3));  SNK_DROP(old_3);
             }
         }
@@ -321,12 +319,10 @@ void reads(Shared* s, Int rounds, list<Int> lost)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(s, lost, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (set<Int>) both, (set<Int>) some);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(s, rounds, lost, _from_1, _to_1, _range_1);
+        Int _big_1;  SNK_ROOTS(s, lost, _range_1, _big_1, (set<Int>) both, (set<Int>) some);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(59);
             set<Int> both = py::load(s->ints) | py::load(s->updated);  SNK_KEEP(both);
@@ -354,8 +350,8 @@ void reads(Shared* s, Int rounds, list<Int> lost)
                 lost.append(-3, py::Asked{lost_own_1});
             }
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(lost, s); SNK_GC();
+    } else {  SNK_ROOTS(s, lost, (set<Int>) both, (set<Int>) some);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(59);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -430,14 +426,12 @@ void main()
 {
     SNK_DEF("main", 71, void);
     SNK_ROOTS((Shared*) s, (list<Int>) lost, (list<::snk::threading::Thread*>) comp,
-            (fn<void()>) _call4_1, (fn<void()>) _call3_1, (::snk::threading::Thread*) thread_2,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (list<Int>) comp_2, (list<Int>) left, (Int) tmp_1, (list<Int>) tmp_2,
-            (list<Int>) comp_3, (set<Int>) comp_4, (set<Int>) order, (Shared*) box,
-            (fn<void()>) changes, (fn<void()>) _call0_1);
+            (fn<void()>) _call4_1, (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) ts,
+            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+            (::snk::threading::Thread*) t_item_2, (list<Int>) left, (Int) tmp_1, (set<Int>) comp_4,
+            (set<Int>) order, (Shared*) box, (fn<void()>) changes, (fn<void()>) _call0_1);
 
-    Shared* s = py::init_rooted(py::make<Shared>());  SNK_KEEP(s); SNK_CHECK_GC(72);
+    Shared* s = py::init_rooted(py::make<Shared>());  SNK_KEEP(s); SNK_CHECK(72);
     list<Int> lost;  SNK_KEEP(lost);
     // L74: ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
     //          Thread(target=reads, args=(s, 60, lost))
@@ -458,10 +452,9 @@ void main()
             60, lost);  SNK_KEEP(_call3_1);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
-            Optional<str>{py::nothing}, "reads");
-            SNK_KEEP(thread_2); SNK_DROP(_call3_1); SNK_CHECK_GC(75);
+            Optional<str>{py::nothing}, "reads");  SNK_DROP(_call3_1); SNK_CHECK(75);
     list<::snk::threading::Thread*> ts = comp + list<::snk::threading::Thread*>{
-            thread_2};  SNK_KEEP(ts); SNK_DROP(comp, thread_2); SNK_GC();
+            thread_2};  SNK_KEEP(ts); SNK_DROP(comp); SNK_GC();
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(77);
@@ -472,19 +465,20 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(80);
     }
             SNK_DROP(ts);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2;
     const bool comp_own_1 = comp_2.unshared();
-    for (std::int64_t k_2 = 0; k_2 < 3; ) {  SNK_GC_POLL(82);
+    for (std::int64_t k_2 = 0; k_2 < 3; ) {  SNK_GC_WITH(comp_2);
+        SNK_REQUIRE(SNK_POLLED_WITH(comp_2), 82);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 3, 1);
-        for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
+        for (; k_2 < k_end_1_2; k_2++) {  SNK_GC_WITH(comp_2);
             for (std::int64_t i = 0; i < 50; i++) {
-                if (py::mod64(250 + i, 3) != 0) {  SNK_GC();
+                if (py::mod64(250 + i, 3) != 0) {  SNK_GC_WITH(comp_2);
                     comp_2.append(py::small(k_2 * 10000 + i), py::Asked{comp_own_1});
                 }
             }
         }
     }
-    list<Int> left = comp_2;  SNK_KEEP(left); SNK_DROP(comp_2);
+    list<Int> left = comp_2;  SNK_KEEP(left);
     // L83: print(
     //          lost,
     //          sorted(s.ints) == left,
@@ -503,18 +497,19 @@ void main()
     //          len(s.marks),
     //      )
     list<Int> tmp_2 =
-            py::load(s->updated).sorted();  SNK_KEEP(tmp_2); SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+            py::load(s->updated).sorted();  SNK_GC_WITH(tmp_2);
+    list<Int> comp_3;
     const bool comp_own_1_2 = comp_3.unshared();
-    for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_POLL(90);
+    for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_WITH(tmp_2, comp_3);
+        SNK_REQUIRE(SNK_POLLED_WITH(tmp_2, comp_3), 90);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 3, 1);
-        for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();
-            for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC();
+        for (; k_3 < k_end_1_3; k_3++) {  SNK_GC_WITH(tmp_2, comp_3);
+            for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC_WITH(tmp_2, comp_3);
                 comp_3.append(py::small(k_3 * 10000 + i_2), py::Asked{comp_own_1_2});
             }
         }
     }
-    bool snk_u_1 = py::py_eq(tmp_2, comp_3);  SNK_DROP(comp_3, tmp_2); SNK_GC();
+    bool snk_u_1 = py::py_eq(tmp_2, comp_3);  SNK_GC();
     Int tmp_3 = py::len(
             py::line_arg(py::load(s->marks)));  SNK_DROP(s); SNK_CHECK(91);
     py::print(snk_u_1, tmp_3);  SNK_GC();
@@ -527,7 +522,7 @@ void main()
     }
 
     set<Int> order = comp_4;  SNK_KEEP(order); SNK_DROP(comp_4);
-    Shared* box = py::init_rooted(py::make<Shared>());  SNK_KEEP(box); SNK_CHECK_GC(95);
+    Shared* box = py::init_rooted(py::make<Shared>());  SNK_KEEP(box); SNK_CHECK(95);
     py::store(box, box->ints, py::stored<set<Int>>(box, order));  SNK_DROP(order);
 
     fn<void()> changes = changes_closure_0{box};  SNK_KEEP(changes);
@@ -535,7 +530,7 @@ void main()
     // L106: t = Thread(target=changes)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(changes, false);  SNK_KEEP(_call0_1);
     t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1, Optional<str>{py::nothing},
-            "changes");  SNK_KEEP(t); SNK_DROP(_call0_1, changes); SNK_CHECK_GC(106);
+            "changes");  SNK_KEEP(t); SNK_DROP(_call0_1, changes); SNK_CHECK(106);
     t->start();  SNK_CHECK(107);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(108);
     py::print(py::load(box->ints));  SNK_CHECK_GC(109);
@@ -548,7 +543,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_sets.py's top): it runs once, at the first import of the

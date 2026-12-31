@@ -43,20 +43,20 @@ SNK_SMALL bool Key::snk_u_ZuZult_Zu(Any other)
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_n_1{"n"};
     // L12: return self.n < other.n
-    Int tmp_1 = this->n;  SNK_ROOTS(other, tmp_1, (Int) tmp_2);
+    Int tmp_1 = this->n;  SNK_ROOTS(other, tmp_1);
     Int tmp_2 = py::dyn::is_exactly<Key>(other) ? py::dyn::as_a<Key>(other)->n
             : py::dyn::attr_as<Int>(site_n_1, other);
-            SNK_KEEP(tmp_2); SNK_DROP(other); SNK_CHECK_GC(12);
+            SNK_DROP(other); SNK_CHECK(12); SNK_GC_WITH(tmp_2);
     return tmp_1 < tmp_2;
 }
 
 Any lambda_closure_0::operator()(Any p)
 {
-    SNK_DEF("<lambda>", 17, Any);  SNK_ROOTS(p, (Any) tmp_1);
+    SNK_DEF("<lambda>", 17, Any);  SNK_ROOTS(p);
 
     // L17: p[0]
     Any tmp_1 = py::dyn::getitem(p, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(p); SNK_CHECK_GC(17);
+            SNK_DROP(p); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -69,12 +69,12 @@ Any pairs(Any keys, bool reverse)
     list<Any> comp;
     Int count16_32 = 0;
     Any counted16_32;
-            SNK_ROOTS(keys, given, comp, count16_32, counted16_32, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_1);
+            SNK_ROOTS(keys, (Any) given, comp, count16_32, counted16_32, (py::dyn::Loop) loop_1,
+                    (Any) tmp_1);
     // L16: [(k, i) for i, k in enumerate(keys)]
     py::dyn::Loop loop_1 = py::dyn::loop(keys);  SNK_KEEP(loop_1); SNK_CHECK_GC(16);
     while (loop_1.next(counted16_32)) {  SNK_KEEP(counted16_32); SNK_GC_POLL(16);
-        auto held = std::pair<Int, Any>{count16_32, counted16_32};  SNK_KEEP(held);
+        auto held = std::pair<Int, Any>{count16_32, counted16_32};
         auto& [i, k] = held;
         count16_32 += 1;  SNK_KEEP(count16_32);
         comp.append(py::box(std::pair<Any, Any>{k, py::box(i)}));  SNK_CHECK(16);
@@ -136,6 +136,13 @@ void snk_h_top()
     dynamic_sort_plain::words = py::stored_global<Any>(py::dyn::unbound());
 
     list<Any> comp;
+
+    for (std::int64_t i = 0; i < 200; i++) {  SNK_GC_WITH(comp);
+
+        comp.append(py::box(Int(py::mod64(i * 7919, 13) - 6)));  SNK_CHECK(28);
+    }
+
+    dynamic_sort_plain::ints = py::stored_global<Any>(py::box(comp));  SNK_GC_WITH(comp);
             SNK_ROOTS(comp, (Any) tmp_1, (Any) held29, (Any) tmp_2, (Any) held29_2, (Any) pairs_1,
                     (Int) summed_1, (Any) pairs_2, (Int) summed_2, (list<Any>) comp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) pairs_3, (Int) summed_3, (Any) pairs_4, (Int) summed_4,
@@ -144,17 +151,10 @@ void snk_h_top()
                     (Any) held39, (Any) tmp_8, (Any) held39_2, (Any) tmp_9, (Any) held39_3,
                     (Any) pairs_5, (Int) summed_5, (Any) pairs_6, (Int) summed_6,
                     (list<Any>) comp_3, (Any) k_2, (Any) tmp_10, (py::dyn::Loop) loop_1,
-                    (Int) tmp_11, (Any) held41, (Any) held41_2, (Any) held41_3, (Any) held41_4,
-                    (bytes) tmp_12, (Any) tmp_13, (Any) held42, (Any) held42_2, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (py::shadow::ErasedWide) held,
-                    (Any) bad_item_1, (Any) bad_1);
-
-    for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
-
-        comp.append(py::box(Int(py::mod64(i * 7919, 13) - 6)));  SNK_CHECK(28);
-    }
-
-    dynamic_sort_plain::ints = py::stored_global<Any>(py::box(comp));  SNK_GC();
+                    (Any) held41, (Any) held41_2, (Any) held41_3, (Any) held41_4, (bytes) tmp_12,
+                    (Any) tmp_13, (Any) held42, (Any) held42_2, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (py::shadow::ErasedWide) held, (Any) bad_item_1,
+                    (Any) bad_1);
     // L29: print(sorted(ints)[::20], sorted(ints, reverse=True)[::20])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_sort_plain::ints});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
@@ -279,7 +279,7 @@ void snk_h_top()
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_10);  SNK_KEEP(loop_1); SNK_CHECK_GC(41);
     while (loop_1.next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(41);
         Int tmp_11 = py::dyn::is_exactly<Key>(k_2) ? py::dyn::as_a<Key>(k_2)->n
-                : py::dyn::attr_as<Int>(site_n_1, k_2);  SNK_KEEP(tmp_11); SNK_CHECK(41);
+                : py::dyn::attr_as<Int>(site_n_1, k_2);  SNK_CHECK(41);
         comp_3.append(py::box(tmp_11));  SNK_CHECK(41);
     }
             SNK_KEEP(k_2); SNK_CHECK_GC(41);

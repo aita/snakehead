@@ -145,7 +145,7 @@ void caused()
             SNK_RAISE(py::exception_with<KeyError>(py::box(str("first"))), 72);
         } SNK_EXCEPT(KeyError, e) {
             Field* new_ = py::init_rooted(py::make<Field>(), "second");
-                    SNK_KEEP(new_); SNK_CHECK_GC(74);
+                    SNK_KEEP(new_); SNK_CHECK(74);
             py::exception_set_cause(new_, e);  SNK_GC();
             py::exception_set_context(new_, nullptr);  SNK_GC();
             // L77: raise new
@@ -175,9 +175,9 @@ void main()
             (Failed*) failed_2, (py::shadow::ErasedWide) held_2, (Failed*) o, (str) as_base_5,
             (Optional<Int>) tmp_2, (Optional<str>) tmp_3, (Done*) d, (str) as_base_6, (Coded*) k,
             (str) as_base_7, (SystemExit*) q, (std::variant<Int, str, std::monostate>) print_arg0,
-            (std::variant<Int, str, std::monostate>) print_arg0_2, (Code*) code_3);
+            (std::variant<Int, str, std::monostate>) print_arg0_2);
 
-    Field* f = py::init_rooted(py::make<Field>(), "m");  SNK_KEEP(f); SNK_CHECK_GC(86);
+    Field* f = py::init_rooted(py::make<Field>(), "m");  SNK_KEEP(f); SNK_CHECK(86);
     // L87: print(as_base(f), f.m)
     str as_base_1 = exception_own_attributes::as_base(f);  SNK_KEEP(as_base_1); SNK_CHECK(87);
     py::print(as_base_1, f->m);  SNK_CHECK_GC(87);
@@ -186,13 +186,13 @@ void main()
     str as_base_2 = exception_own_attributes::as_base(f);  SNK_KEEP(as_base_2); SNK_CHECK(89);
     py::print(as_base_2);  SNK_CHECK_GC(89);
     // L90: print(as_base(Early(3)))
-    Early* early_1 = py::init_rooted(py::make<Early>(), 3);  SNK_KEEP(early_1); SNK_CHECK_GC(90);
+    Early* early_1 = py::init_rooted(py::make<Early>(), 3);  SNK_KEEP(early_1); SNK_CHECK(90);
     str as_base_3 = exception_own_attributes::as_base(early_1);  SNK_KEEP(as_base_3); SNK_CHECK(90);
     py::print(as_base_3);  SNK_CHECK_GC(90);
     // L91: for c in [Code(3), Code(0)]:
     //          print(as_base(c), c.code)
-    Code* code_1 = py::init_rooted(py::make<Code>(), 3);  SNK_KEEP(code_1); SNK_CHECK_GC(91);
-    Code* code_2 = py::init_rooted(py::make<Code>(), 0);  SNK_KEEP(code_2); SNK_CHECK_GC(91);
+    Code* code_1 = py::init_rooted(py::make<Code>(), 3);  SNK_KEEP(code_1); SNK_CHECK(91);
+    Code* code_2 = py::init_rooted(py::make<Code>(), 0);  SNK_KEEP(code_2); SNK_CHECK(91);
     {
         auto&& held = list<Code*>{code_1, code_2};  SNK_KEEP(held);
         for (Code* c : held) {  SNK_KEEP(c); SNK_GC_POLL(91);
@@ -208,9 +208,9 @@ void main()
     // L93: for o in [Failed(2, "a"), Failed(7, "b")]:
     //          print(as_base(o), o.errno, o.strerror)
     Failed* failed_1 = py::init_rooted(py::make<Failed>(), 2, "a");
-            SNK_KEEP(failed_1); SNK_CHECK_GC(93);
+            SNK_KEEP(failed_1); SNK_CHECK(93);
     Failed* failed_2 = py::init_rooted(py::make<Failed>(), 7, "b");
-            SNK_KEEP(failed_2); SNK_CHECK_GC(93);
+            SNK_KEEP(failed_2); SNK_CHECK(93);
     {
         auto&& held_2 = list<Failed*>{failed_1, failed_2};  SNK_KEEP(held_2);
         for (Failed* o : held_2) {  SNK_KEEP(o); SNK_GC_POLL(93);
@@ -225,11 +225,11 @@ void main()
         }
     }
     Done* d = py::init_rooted(py::make<Done>(), py::init_fresh(py::make<Point>(), 4));
-            SNK_KEEP(d); SNK_CHECK_GC(95);
+            SNK_KEEP(d); SNK_CHECK(95);
     // L96: print(as_base(d), isinstance(d.value, Point))
     str as_base_6 = exception_own_attributes::as_base(d);  SNK_KEEP(as_base_6); SNK_CHECK(96);
     py::print(as_base_6, py::any_is_object<Point>(py::exception_value(d)));  SNK_CHECK_GC(96);
-    Coded* k = py::init_rooted(py::make<Coded>(), 5, "v");  SNK_KEEP(k); SNK_CHECK_GC(97);
+    Coded* k = py::init_rooted(py::make<Coded>(), 5, "v");  SNK_KEEP(k); SNK_CHECK(97);
     // L98: print(as_base(k), k.code + 1, k.value)
     str as_base_7 = exception_own_attributes::as_base(k);  SNK_KEEP(as_base_7); SNK_CHECK(98);
     py::print(as_base_7, k->code + 1, k->value);  SNK_CHECK_GC(98);
@@ -252,7 +252,7 @@ void main()
     py::print(py::own_text_of_exception(q));  SNK_DROP(q); SNK_CHECK_GC(103);
     exception_own_attributes::caused();  SNK_CHECK(104);
     // L105: raise Code(9)
-    Code* code_3 = py::init_rooted(py::make<Code>(), 9);  SNK_KEEP(code_3); SNK_CHECK_GC(105);
+    Code* code_3 = py::init_rooted(py::make<Code>(), 9);  SNK_CHECK(105);
     SNK_RAISE(code_3, 105);
 }
 
@@ -261,7 +261,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exception_own_attributes::main();  SNK_CHECK_GC(108);
+    exception_own_attributes::main();  SNK_CHECK(108);
 }
 
 // The module's initialisation (exception_own_attributes.py's top): it runs once, at the first

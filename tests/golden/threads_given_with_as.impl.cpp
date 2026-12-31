@@ -67,10 +67,9 @@ void enters(Gives* g)
 // threads_given_with_as.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((fn<void()>) _call1_1, (::snk::threading::Thread*) thread_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<void()>) _call1_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_given_with_as::SEEN, py::stored_global<list<str>>(list<str>()));
             SNK_GC();
@@ -84,11 +83,9 @@ void snk_h_top()
             py::load_global(threads_given_with_as::GIVES));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "enters");
-            SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(36);
+            Optional<str>{py::nothing}, "enters");  SNK_DROP(_call1_1); SNK_CHECK(36);
     py::store_global(threads_given_with_as::t,
-            py::stored_own_global<::snk::threading::Thread*>(thread_1));
-            SNK_DROP(thread_1); SNK_CHECK(36);
+            py::stored_own_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(36);
     py::load_own_global(threads_given_with_as::t)->start();  SNK_CHECK(37);
     py::load_own_global(threads_given_with_as::t)->join(Optional<double>{py::nothing});
             SNK_CHECK(38);

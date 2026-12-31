@@ -144,7 +144,7 @@ Any singledispatch::register_(Any cls, Any func)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
-            SNK_ROOTS(this, cls, func, (str) tmp_2, (str) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(this, cls, func, (str) tmp_2, (str) tmp_3);
     // L184: if not isinstance(cls, type):
     //           if func is None:
     //               raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either
@@ -180,7 +180,7 @@ Any singledispatch::register_(Any cls, Any func)
                 static constexpr py::dyn::FuncInfo info{"singledispatch.register.<locals>.<lambda>",
                 ps, 1}; return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-                });  SNK_KEEP(tmp_4); SNK_CHECK_GC(189);
+                });  SNK_CHECK(189); SNK_GC_WITH(tmp_4);
         return tmp_4;
     }
             SNK_GC();
@@ -193,12 +193,12 @@ Any singledispatch::register_(Any cls, Any func)
 Any singledispatch::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kw, (Any) args, (Any) kw, (str) tmp_2,
-            (Any) tmp_3, (Any) tmp_4, (Any) dispatch_1, (Any) tmp_5);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kw = py::box(_dyn_kw);  SNK_KEEP(kw);
+    Any kw = py::box(_dyn_kw);
+            SNK_ROOTS_IN(py::ctx(), this, _dyn_args, _dyn_kw, args, kw, (str) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) dispatch_1, (Any) tmp_5);
     // L195: if not args:
     //           raise TypeError(f"{self.__name__} requires at least 1 positional argument")
     bool tmp_1 = py::dyn::truth(args);  SNK_CHECK(195);
@@ -232,10 +232,10 @@ SNK_SMALL str singledispatch::repr_()
 // L189: lambda f:
 Any lambda_closure_0::operator()(Any f)
 {
-    SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS((Any) register_1);
+    SNK_LIB_DEF_RECURSIVE(Any);
 
     // L189: self.register(cls, f)
-    Any register_1 = self_->register_(cls, f);  SNK_KEEP(register_1); SNK_CHECK_GC(189);
+    Any register_1 = self_->register_(cls, f);  SNK_CHECK(189); SNK_GC_WITH(register_1);
     return register_1;
 }
 
@@ -247,7 +247,7 @@ void snk_h_top()
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
     // L15: _missing = object()
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(15);
@@ -257,8 +257,7 @@ void snk_h_top()
             py::stored_global<Any>(_dyn_functools::_missing);
 
     // L35: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(35);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(35);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
 }
 

@@ -25,12 +25,11 @@ SNK_SMALL Any Below::twice()
 {
     SNK_DEF("twice", 37, Any);
 
-    static constinit const py::dyn::Site site_unit_1{"unit"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_unit_1{"unit"};  SNK_ROOTS(this, (Any) tmp_1);
     // L38: return self.unit * 2
     Any tmp_1 = py::dyn::getattr(site_unit_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     Any tmp_2 = py::dyn::mul(tmp_1, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+            SNK_DROP(tmp_1); SNK_CHECK(38); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -39,11 +38,10 @@ SNK_SMALL Int Own::get()
 {
     SNK_DEF("get", 55, Int);
 
-    static constinit const py::dyn::Site site_rate_1{"rate"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_rate_1{"rate"};  SNK_ROOTS(this);
     // L56: return self.rate + 1
-    Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(56);
+    Any tmp_1 = py::dyn::getattr(site_rate_1, py::box(this));  SNK_CHECK(56); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(56); SNK_GC_WITH(tmp_2);
     return tmp_2 + 1;
 }
 
@@ -55,16 +53,15 @@ Int Itself::spend()
     static constinit const py::dyn::Site site_turns_1{"turns"};
     static constinit const py::dyn::Site site_turns_2{"turns"};
     static constinit const py::dyn::Site site_turns_3{"turns"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) aug_item86_8, (Any) tmp_2, (Int) tmp_3);
+            SNK_ROOTS(this, (Int) aug_item86_8);
     // L86: self.turns -= 1
-    Any tmp_1 = py::dyn::getattr(site_turns_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
-    Int aug_item86_8 = py::unbox_int(tmp_1, nullptr);
-            SNK_KEEP(aug_item86_8); SNK_DROP(tmp_1); SNK_CHECK_GC(86);
+    Any tmp_1 = py::dyn::getattr(site_turns_1, py::box(this));  SNK_CHECK(86); SNK_GC_WITH(tmp_1);
+    Int aug_item86_8 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(aug_item86_8); SNK_CHECK_GC(86);
     aug_item86_8 -= 1;  SNK_KEEP(aug_item86_8);
     py::dyn::setattr(site_turns_2, py::box(this), py::box(aug_item86_8));  SNK_CHECK_GC(86);
     // L87: return self.turns
-    Any tmp_2 = py::dyn::getattr(site_turns_3, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(87);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(87);
+    Any tmp_2 = py::dyn::getattr(site_turns_3, py::box(this));  SNK_CHECK(87); SNK_GC_WITH(tmp_2);
+    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_CHECK(87); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -73,9 +70,9 @@ SNK_SMALL Any Given::show()
 {
     SNK_DEF("show", 97, Any);
 
-    static constinit const py::dyn::Site site_mark_1{"mark"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_mark_1{"mark"};  SNK_ROOTS(this);
     // L98: return self.mark
-    Any tmp_1 = py::dyn::getattr(site_mark_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+    Any tmp_1 = py::dyn::getattr(site_mark_1, py::box(this));  SNK_CHECK(98); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -119,26 +116,26 @@ str Draw::text()
     SNK_DEF("text", 26, str);
 
     static constinit const py::dyn::Site site_label_1{"label"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2, (str) tmp_3, (Any) tmp_4, (str) tmp_5);
+            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2, (str) tmp_3);
     // L27: return self.label + str(self.big + 1)
     Any tmp_1 = py::dyn::getattr(site_label_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     Int tmp_2 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_DrawZd_big, nullptr);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
     str tmp_3 = py::to_str(tmp_2 + 1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
     Any tmp_4 = py::dyn::add(tmp_1, py::box(tmp_3));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(27);
-    str tmp_5 = py::unbox_str(tmp_4, nullptr);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+            SNK_DROP(tmp_1, tmp_3); SNK_CHECK(27); SNK_GC_WITH(tmp_4);
+    str tmp_5 = py::unbox_str(tmp_4, nullptr);  SNK_CHECK(27); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
 // L70: def __init__(self):
 void Counted::init_()
 {
-    SNK_DEF("__init__", 70, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("__init__", 70, void);
 
     // L71: Counted.made += 1
     Any tmp_1 = py::dyn::iadd(dynamic_class_constants::snk_u_Zudyncls_CountedZd_made,
-            py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
+            py::box(Int(1)));  SNK_CHECK(71); SNK_GC_WITH(tmp_1);
     dynamic_class_constants::snk_u_Zudyncls_CountedZd_made = py::stored_global<Any>(tmp_1);
             SNK_CHECK(71);
 }
@@ -148,11 +145,10 @@ Int Counted::count()
 {
     SNK_DEF("count", 73, Int);
 
-    static constinit const py::dyn::Site site_made_1{"made"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_2);
+    static constinit const py::dyn::Site site_made_1{"made"};  SNK_ROOTS(this);
     // L74: return self.made
-    Any tmp_1 = py::dyn::getattr(site_made_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(74);
+    Any tmp_1 = py::dyn::getattr(site_made_1, py::box(this));  SNK_CHECK(74); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::unbox_int(tmp_1, nullptr);  SNK_CHECK(74); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -272,13 +268,11 @@ void snk_h_top()
 
     py::init_rooted(counted_obj.make());  SNK_CHECK_GC(77);
     // L78: c = Counted()
-    Counted* counted_1 = py::init_rooted(py::make<Counted>());
-            SNK_KEEP(counted_1); SNK_CHECK_GC(78);
+    Counted* counted_1 = py::init_rooted(py::make<Counted>());  SNK_KEEP(counted_1); SNK_CHECK(78);
     dynamic_class_constants::c = py::stored_global<Counted*>(counted_1);  SNK_CHECK(78);
     // L79: print(c.count(), Counted().count(), c.count())
     Int count_1 = dynamic_class_constants::c->count();  SNK_KEEP(count_1); SNK_CHECK(79);
-    Counted* counted_2 = py::init_rooted(py::make<Counted>());
-            SNK_KEEP(counted_2); SNK_CHECK_GC(79);
+    Counted* counted_2 = py::init_rooted(py::make<Counted>());  SNK_KEEP(counted_2); SNK_CHECK(79);
     Int count_2 = counted_2->count();  SNK_KEEP(count_2); SNK_CHECK(79);
     Int count_3 = dynamic_class_constants::c->count();  SNK_KEEP(count_3); SNK_CHECK(79);
     py::print(count_1, count_2, count_3);  SNK_CHECK_GC(79);

@@ -51,13 +51,12 @@ Int total(Int a, Int b, Int c)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((Int) total_1, (py::shadow::ErasedWide) held, (str) s, (R*) r,
-            (py::shadow::ErasedWide) held_2, (R*) o, (py::shadow::ErasedWide) held_3,
-            (Optional<Int>) i, (py::shadow::ErasedWide) held_4, (R*) x,
-            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) s, (R*) r, (py::shadow::ErasedWide) held_2,
+            (R*) o, (py::shadow::ErasedWide) held_3, (Optional<Int>) i,
+            (py::shadow::ErasedWide) held_4, (R*) x, (py::shadow::ErasedWide) held_5);
 
     // L22: print(total(1, 2, 3))
-    Int total_1 = for_tuple_items::total(1, 2, 3);  SNK_KEEP(total_1); SNK_CHECK_GC(22);
+    Int total_1 = for_tuple_items::total(1, 2, 3);  SNK_CHECK(22);
     py::print(total_1);  SNK_CHECK_GC(22);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
@@ -93,8 +92,8 @@ void main()
     }
     std::int64_t n = 0;
     {
-        auto&& held_6 = list<Int>{n, n + 1};  SNK_KEEP(held_6);
-        for (Int _ : held_6) {  SNK_GC_POLL(35);
+        auto held_6 = list<Int>{n, n + 1};
+        for (Int _ : held_6) {  SNK_GC_WITH(held_6); SNK_POLL(35);
             n += 1;
         }
     }

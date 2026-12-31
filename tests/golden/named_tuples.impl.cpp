@@ -228,9 +228,8 @@ void main()
             (py::stack<Grade>) grade_obj_2, (py::stack<Grade>) grade_obj_3,
             (py::stack<Person>) person_obj, (py::stack<Person>) person_obj_1,
             (py::stack<Person>) person_obj_2, (Point) p, (Point) q, (py::shadow::ErasedWide) held,
-            (list<Point>) points, (Int) total, (const Point&) item50_8,
-            (py::shadow::ErasedWide) held_2, (set<Point>) seen, (Person*) ann, (Person*) older,
-            (Marked) m, (set<Marked>) marks);
+            (list<Point>) points, (Int) total, (const Point&) item50_8, (set<Point>) seen,
+            (Person*) ann, (Person*) older, (Marked) m, (set<Marked>) marks);
 
     py::stack<Grade> grade_obj;  SNK_KEEP(grade_obj);
     py::stack<Grade> grade_obj_1;  SNK_KEEP(grade_obj_1);
@@ -252,7 +251,7 @@ void main()
     list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};  SNK_KEEP(points);
     Int total = 0;  SNK_KEEP(total);
     for (const Point& item50_8 : points) {  SNK_KEEP(item50_8); SNK_GC_POLL(50);
-        auto held_2 = as_tuple_(item50_8);  SNK_KEEP(held_2);
+        auto held_2 = as_tuple_(item50_8);
         auto& [a, b] = held_2;
         total += a * b;  SNK_KEEP(total);
     }

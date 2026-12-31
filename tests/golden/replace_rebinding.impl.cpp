@@ -61,16 +61,16 @@ P* local()
 
     py::Cell<P*>* p = py::make<py::Cell<P*>>();
             SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, change_closure_0>>) change_frame,
-                    (fn<Int()>) change, (P*) part_replaced, (Int) x);
+                    (P*) part_replaced);
     py::stack<py::fn_object<fn<Int()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
     p->value = py::stored<P*>(p, py::init_fresh(py::make<P>(), 3, 4));
 
-    fn<Int()> change = py::in_frame(change_frame.make(change_closure_0{p}));  SNK_KEEP(change);
+    fn<Int()> change = py::in_frame(change_frame.make(change_closure_0{p}));
 
     // L30: return replace(p, x=change())
     P* part_replaced = p->value;  SNK_KEEP(part_replaced);
 
-    Int x = change();  SNK_KEEP(x); SNK_DROP(change); SNK_GC();
+    Int x = change();  SNK_GC_WITH(x);
     P* part_replaced_result = py::init_fresh(py::make<P>(), x, part_replaced->y);
 
     return part_replaced_result;
@@ -80,16 +80,16 @@ P* local()
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (P*) part_replaced, (Int) move_1, (P*) part_replaced_result,
-            (P*) print_arg0, (P*) print_arg1, (P*) print_arg2);
+    SNK_ROOTS((py::stack<P>) p_obj, (P*) part_replaced, (P*) print_arg0, (P*) print_arg1,
+            (P*) print_arg2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     // L34: print(replace(origin, x=move()), origin, local())
     P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
-    Int move_1 = replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
+    Int move_1 = replace_rebinding::move();
     P* part_replaced_result = py::init_fresh(p_obj.make(), move_1, part_replaced->y);
-            SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
-    P* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0); SNK_DROP(part_replaced_result);
+            SNK_DROP(part_replaced); SNK_GC_WITH(part_replaced_result);
+    P* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0);
     P* print_arg1 = replace_rebinding::origin;  SNK_KEEP(print_arg1);
     P* print_arg2 = replace_rebinding::local();  SNK_KEEP(print_arg2); SNK_CHECK(34);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2));

@@ -40,15 +40,15 @@ SNK_SMALL void say()
 Any capture(Any fn, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("capture", 35, Any);
-    SNK_ROOTS(fn, _dyn_a, (Any) a, (Any) r, (::snk::io::StringIO*) out_,
-            (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_1, (Any) tmp_1, (Any) tmp_2,
-            (Any) tmp_3, (str) getvalue_1);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any r = py::dyn::unbound();  SNK_KEEP(r);
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(fn, _dyn_a, a);
+    Any r = py::dyn::unbound();
+            SNK_ROOTS(fn, _dyn_a, a, r, (::snk::io::StringIO*) out_,
+                    (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_1, (Any) tmp_1,
+                    (Any) tmp_2);
     ::snk::io::StringIO* out_ = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(out_); SNK_CHECK_GC(36);
+            SNK_KEEP(out_); SNK_CHECK(36);
     // L37: with redirect_stdout(out): r = fn(*a)
     ::snk::_dyn_contextlib::redirect_stdout* redirect_stdout_1 =
             py::init_rooted(py::make<::snk::_dyn_contextlib::redirect_stdout>(), py::box(out_));
@@ -59,11 +59,11 @@ Any capture(Any fn, tuple_of<Any> _dyn_a)
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {fn, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(37);
-        r = tmp_3;  SNK_KEEP(r); SNK_DROP(tmp_3);
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(37); SNK_GC_WITH(tmp_3);
+        r = tmp_3;  SNK_KEEP(r);
     } SNK_END_WITH  SNK_PASS();
     // L38: return r, out.getvalue()
-    str getvalue_1 = out_->getvalue();  SNK_KEEP(getvalue_1); SNK_DROP(out_); SNK_CHECK(38);
+    str getvalue_1 = out_->getvalue();  SNK_CHECK(38);
     return py::box(std::pair<Any, Any>{r, py::box(getvalue_1)});
 }
 
@@ -99,8 +99,8 @@ void snk_h_top()
                     (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_1, (str) getvalue_1,
                     (::snk::io::StringIO*) stringio_2,
                     (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_2,
-                    (Any) _dyn_as_14_27, (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) tmp_1,
-                    (Any) tmp_3, (Any) tmp_4, (::snk::io::StringIO*) stringio_3,
+                    (Any) _dyn_as_14_27, (::snk::io::TextIOWrapper*) _sys_stdout_1, (Any) tmp_3,
+                    (Any) tmp_4, (::snk::io::StringIO*) stringio_3,
                     (::snk::_dyn_contextlib::redirect_stderr*) redirect_stderr_1,
                     (::snk::io::TextIOWrapper*) _sys_stderr_1, (str) getvalue_2,
                     (::snk::io::StringIO*) stringio_4,
@@ -112,26 +112,24 @@ void snk_h_top()
                     (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_5, (str) getvalue_4,
                     (str) snk_u, (str) getvalue_5, (str) snk_u_1,
                     (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_6, (str) print_arg2,
-                    (Any) tmp_6, (Any) capture_1,
-                    (std::variant<::snk::snakehead_files::PathLike*, str>) a,
+                    (Any) tmp_6, (std::variant<::snk::snakehead_files::PathLike*, str>) a,
                     (::snk::io::TextIOWrapper*) tmp_7, (::snk::io::TextIOWrapper*) _dyn_as_44_21,
                     (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_7,
                     (::snk::io::TextIOWrapper*) tmp_8, (::snk::io::TextIOWrapper*) _dyn_as_46_16,
-                    (Any) tmp_9, (Any) tmp_10, (::snk::io::TextIOWrapper*) tmp_11,
+                    (Any) tmp_9, (::snk::io::TextIOWrapper*) tmp_11,
                     (::snk::io::TextIOWrapper*) _dyn_as_48_30,
                     (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_8,
                     (::snk::io::TextIOWrapper*) _sys_stderr_2,
                     (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_9,
                     (::snk::io::StringIO*) stringio_7,
-                    (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_10,
                     (::snk::_dyn_contextlib::redirect_stdout*) r_1, (Any) _dyn_as_52_10,
                     (Any) tmp_12);
-    ::snk::_dyn_contextlib::snk_h_init();  SNK_GC();
+    ::snk::_dyn_contextlib::snk_h_init();
     dynamic_redirect_output::f = py::stored_global<Any>(py::dyn::unbound());
     // L4: buf = io.StringIO()
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(4);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK(4);
     dynamic_redirect_output::buf = py::stored_global<::snk::io::StringIO*>(stringio_1);
             SNK_CHECK(4);
     // L5: with contextlib.redirect_stdout(buf):
@@ -149,7 +147,7 @@ void snk_h_top()
     // L13: f = StringIO()
     ::snk::io::StringIO* stringio_2 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_2); SNK_CHECK_GC(13);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_2); SNK_CHECK(13);
     dynamic_redirect_output::f = py::stored_global<Any>(py::box(stringio_2));  SNK_GC();
     // L14: with redirect_stdout(f) as g:
     //          say(); sys.stdout.write("w\n")
@@ -157,7 +155,7 @@ void snk_h_top()
     //          f.write("own\n"); print("after")
     ::snk::_dyn_contextlib::redirect_stdout* redirect_stdout_2 =
             py::init_rooted(py::make<::snk::_dyn_contextlib::redirect_stdout>(),
-            dynamic_redirect_output::f);  SNK_KEEP(redirect_stdout_2); SNK_CHECK_GC(14);
+            dynamic_redirect_output::f);  SNK_KEEP(redirect_stdout_2); SNK_CHECK(14);
     SNK_WITH(redirect_stdout_2, 14, Any _dyn_as_14_27) {
                 SNK_KEEP(_dyn_as_14_27);
         dynamic_redirect_output::g = py::stored_global<Any>(_dyn_as_14_27);
@@ -169,8 +167,8 @@ void snk_h_top()
         Any tmp_1 = py::dyn::is_exactly_plainly<::snk::io::StringIO>(dynamic_redirect_output::f)
                 ? py::box(py::dyn::as_a<::snk::io::StringIO>(dynamic_redirect_output::f)->getvalue(
                 )) : py::dyn::callmethod(site_getvalue_1, dynamic_redirect_output::f, {});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-        Int tmp_2 = py::dyn::len(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(16);
+                SNK_CHECK(16); SNK_GC_WITH(tmp_1);
+        Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(16);
         py::print_stderr("now", tmp_2);  SNK_CHECK_GC(16);
         static_cast<void>(py::dyn::is_a_plainly<::snk::io::TextIOBase>(dynamic_redirect_output::f)
                 ? py::box(py::dyn::as_a<::snk::io::TextIOBase>(dynamic_redirect_output::f)->write(
@@ -190,7 +188,7 @@ void snk_h_top()
     // L19: e = StringIO()
     ::snk::io::StringIO* stringio_3 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_3); SNK_CHECK_GC(19);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_3); SNK_CHECK(19);
     dynamic_redirect_output::e = py::stored_global<::snk::io::StringIO*>(stringio_3);
             SNK_CHECK(19);
     // L20: with redirect_stderr(e): print("err", file=sys.stderr); sys.stderr.write("x")
@@ -209,7 +207,7 @@ void snk_h_top()
     // L22: b = StringIO()
     ::snk::io::StringIO* stringio_4 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_4); SNK_CHECK_GC(22);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_4); SNK_CHECK(22);
     dynamic_redirect_output::b = py::stored_global<::snk::io::StringIO*>(stringio_4);
             SNK_CHECK(22);
     // L23: with redirect_stdout(b), redirect_stderr(b):
@@ -236,10 +234,10 @@ void snk_h_top()
     // L26: a1, a2 = StringIO(), StringIO()
     ::snk::io::StringIO* stringio_5 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_5); SNK_CHECK_GC(26);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_5); SNK_CHECK(26);
     ::snk::io::StringIO* stringio_6 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_6); SNK_CHECK_GC(26);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_6); SNK_CHECK(26);
     std::pair<::snk::io::StringIO*, ::snk::io::StringIO*> values_1 =
             std::pair<::snk::io::StringIO*, ::snk::io::StringIO*>{stringio_5, stringio_6};
             SNK_KEEP(values_1);
@@ -302,8 +300,8 @@ void snk_h_top()
             SNK_DROP(tmp_4, values_1); SNK_CHECK_GC(40);
     Any capture_1 = dynamic_redirect_output::capture(tmp_6,
             tuple_of<Any>{py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(capture_1); SNK_DROP(tmp_6); SNK_CHECK_GC(40);
-    py::print(capture_1);  SNK_DROP(capture_1); SNK_CHECK_GC(40);
+            SNK_DROP(tmp_6); SNK_CHECK(40); SNK_GC_WITH(capture_1);
+    py::print(capture_1);  SNK_CHECK_GC(40);
 
     ::snk::os::snk_h_init();  SNK_CHECK(42);
 
@@ -337,7 +335,7 @@ void snk_h_top()
         //          print("to file"); f.write("own\n"); print("end")
         ::snk::_dyn_contextlib::redirect_stdout* redirect_stdout_7 =
                 py::init_rooted(py::make<::snk::_dyn_contextlib::redirect_stdout>(),
-                dynamic_redirect_output::f);  SNK_KEEP(redirect_stdout_7); SNK_CHECK_GC(44);
+                dynamic_redirect_output::f);  SNK_KEEP(redirect_stdout_7); SNK_CHECK(44);
         SNK_WITH(redirect_stdout_7, 44, Any) {
             py::print("to file");  SNK_GC();
             static_cast<void>(py::dyn::is_a_plainly<::snk::io::TextIOBase>(
@@ -366,8 +364,8 @@ void snk_h_top()
         Any tmp_9 = py::dyn::callmethod(site_read_1, dynamic_redirect_output::f, {});
                 SNK_KEEP(tmp_9); SNK_CHECK(46);
         Any tmp_10 = py::dyn::callmethod(site_split_2, tmp_9, {py::box(str("\n"))});
-                SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK_GC(46);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(46);
+                SNK_DROP(tmp_9); SNK_CHECK(46); SNK_GC_WITH(tmp_10);
+        py::print(tmp_10);  SNK_CHECK_GC(46);
     } SNK_END_WITH  SNK_PASS();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             dynamic_redirect_output::p});  SNK_CHECK(47);
@@ -409,13 +407,13 @@ void snk_h_top()
     // L51: r = contextlib.redirect_stdout(io.StringIO())
     ::snk::io::StringIO* stringio_7 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_7); SNK_CHECK_GC(51);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_7); SNK_CHECK(51);
     ::snk::_dyn_contextlib::redirect_stdout* redirect_stdout_10 =
             py::init_rooted(py::make<::snk::_dyn_contextlib::redirect_stdout>(),
             py::box(stringio_7));
-            SNK_KEEP(redirect_stdout_10); SNK_DROP(stringio_7); SNK_CHECK_GC(51);
+            SNK_DROP(stringio_7); SNK_CHECK(51); SNK_GC_WITH(redirect_stdout_10);
     dynamic_redirect_output::r = py::stored_global<::snk::_dyn_contextlib::redirect_stdout*>(
-            redirect_stdout_10);  SNK_DROP(redirect_stdout_10); SNK_CHECK(51);
+            redirect_stdout_10);  SNK_CHECK(51);
     dynamic_redirect_output::snk_h_set_r = true;
     // L52: with r as s: print("x"); print("y")
     ::snk::_dyn_contextlib::redirect_stdout* r_1 = dynamic_redirect_output::r;  SNK_KEEP(r_1);

@@ -38,15 +38,15 @@ Any both(Any a, Any b, Any c)
     // L12: return told("a", a) and told("b", b) or told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a", a);  SNK_CHECK(12);
             SNK_ROOTS(b, c, boolop, (Any) boolops);
-    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(12);
+    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(12);
     if (tmp_1) {
-        boolop = dynamic_and_or_mixed::told("b", b);  SNK_KEEP(boolop); SNK_CHECK(12);
+        boolop = dynamic_and_or_mixed::told("b", b);  SNK_CHECK(12);
     }
             SNK_DROP(b);
     Any boolops = boolop;  SNK_KEEP(boolops); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolops);  SNK_CHECK(12);
     if (!tmp_2) {
-        boolops = dynamic_and_or_mixed::told("c", c);  SNK_KEEP(boolops); SNK_CHECK(12);
+        boolops = dynamic_and_or_mixed::told("c", c);  SNK_CHECK(12);
     }
     return boolops;
 }
@@ -59,15 +59,15 @@ Any either(Any a, Any b, Any c)
     // L16: return (told("a", a) or told("b", b)) and told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a", a);  SNK_CHECK(16);
             SNK_ROOTS(b, c, boolop, (Any) boolop_2);
-    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(16);
+    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(16);
     if (!tmp_1) {
-        boolop = dynamic_and_or_mixed::told("b", b);  SNK_KEEP(boolop); SNK_CHECK(16);
+        boolop = dynamic_and_or_mixed::told("b", b);  SNK_CHECK(16);
     }
             SNK_DROP(b);
     Any boolop_2 = boolop;  SNK_KEEP(boolop_2); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(16);
     if (tmp_2) {
-        boolop_2 = dynamic_and_or_mixed::told("c", c);  SNK_KEEP(boolop_2); SNK_CHECK(16);
+        boolop_2 = dynamic_and_or_mixed::told("c", c);  SNK_CHECK(16);
     }
     return boolop_2;
 }
@@ -82,10 +82,10 @@ Any nested(Any a, Any b, Any c, Int d)
             SNK_ROOTS(a, b, c, d, boolop, (Any) boolops, (Any) boolop_2, (Any) x, (Any) boolop_3,
                     (Any) boolop_4, (Any) boolop_5, (Any) boolops_2, (Any) y, (Any) boolop_6,
                     (Any) boolops_3, (Any) boolop_7, (Any) boolops_4, (Any) boolop_8,
-                    (Any) boolops_5, (Any) z);
-    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(20);
+                    (Any) boolops_5);
+    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(20);
     if (tmp_1) {
-        boolop = b;  SNK_KEEP(boolop);
+        boolop = b;
     }
     Any boolops = boolop;  SNK_KEEP(boolops); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolops);  SNK_CHECK(20);
@@ -95,14 +95,14 @@ Any nested(Any a, Any b, Any c, Int d)
         if (tmp_3) {
             boolop_2 = py::box(d);  SNK_KEEP(boolop_2); SNK_GC();
         }
-        boolops = boolop_2;  SNK_KEEP(boolops); SNK_DROP(boolop_2);
+        boolops = boolop_2;  SNK_DROP(boolop_2);
     }
     Any x = boolops;  SNK_KEEP(x); SNK_DROP(boolops);
     // L21: y = (a or b) and (c or d) or not a
     Any boolop_3 = a;  SNK_KEEP(boolop_3);
     bool tmp_4 = py::dyn::truth(boolop_3);  SNK_CHECK(21);
     if (!tmp_4) {
-        boolop_3 = b;  SNK_KEEP(boolop_3);
+        boolop_3 = b;
     }
     Any boolop_4 = boolop_3;  SNK_KEEP(boolop_4); SNK_DROP(boolop_3);
     bool tmp_5 = py::dyn::truth(boolop_4);  SNK_CHECK(21);
@@ -112,7 +112,7 @@ Any nested(Any a, Any b, Any c, Int d)
         if (!tmp_6) {
             boolop_5 = py::box(d);  SNK_KEEP(boolop_5); SNK_GC();
         }
-        boolop_4 = boolop_5;  SNK_KEEP(boolop_4); SNK_DROP(boolop_5);
+        boolop_4 = boolop_5;  SNK_DROP(boolop_5);
     }
     Any boolops_2 = boolop_4;  SNK_KEEP(boolops_2); SNK_DROP(boolop_4);
     bool tmp_7 = py::dyn::truth(boolops_2);  SNK_CHECK(21);
@@ -125,7 +125,7 @@ Any nested(Any a, Any b, Any c, Int d)
     Any boolop_6 = a;  SNK_KEEP(boolop_6);
     bool tmp_9 = py::dyn::truth(boolop_6);  SNK_CHECK(22);
     if (tmp_9) {
-        boolop_6 = b;  SNK_KEEP(boolop_6);
+        boolop_6 = b;
     }
     Any boolops_3 = boolop_6;  SNK_KEEP(boolops_3); SNK_DROP(boolop_6);
     bool tmp_10 = py::dyn::truth(boolops_3);  SNK_CHECK(22);
@@ -135,13 +135,13 @@ Any nested(Any a, Any b, Any c, Int d)
     Any boolop_7 = a;  SNK_KEEP(boolop_7);
     bool tmp_11 = py::dyn::truth(boolop_7);  SNK_CHECK(22);
     if (tmp_11) {
-        boolop_7 = b;  SNK_KEEP(boolop_7);
+        boolop_7 = b;
     }
             SNK_DROP(b);
     Any boolops_4 = boolop_7;  SNK_KEEP(boolops_4); SNK_DROP(boolop_7);
     bool tmp_12 = py::dyn::truth(boolops_4);  SNK_CHECK(22);
     if (!tmp_12) {
-        boolops_4 = c;  SNK_KEEP(boolops_4);
+        boolops_4 = c;
     }
             SNK_DROP(c);
     Any boolop_8 = boolops_4;  SNK_KEEP(boolop_8); SNK_DROP(boolops_4);
@@ -153,11 +153,9 @@ Any nested(Any a, Any b, Any c, Int d)
     Any boolops_5 = boolop_8;  SNK_KEEP(boolops_5); SNK_DROP(boolop_8);
     bool tmp_14 = py::dyn::truth(boolops_5);  SNK_CHECK(22);
     if (!tmp_14) {
-        boolops_5 = a;  SNK_KEEP(boolops_5);
+        boolops_5 = a;
     }
-            SNK_DROP(a);
     Any z = list<Any>{boolops_3, boolops_5}.unchecked(1);
-            SNK_KEEP(z); SNK_DROP(boolops_5, boolops_3);
     return py::box(std::tuple<Any, Any, Any>{x, y, z});
 }
 
@@ -197,7 +195,7 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_3, (Any) _dyn_c_32_8_item_1, (Any) _dyn_c_32_8_1,
                     (Any) a_1, (Optional<double>) b_1, (Any) b, (Any) c_1, (Any) held33, (Any) a_2,
                     (Optional<double>) b_2, (Any) b_3, (Any) c_2, (Any) held33_2, (Any) a_3,
-                    (Optional<double>) b_4, (Any) held33_3, (Any) tmp_1);
+                    (Optional<double>) b_4, (Any) held33_3);
 
     {
         auto&& held = list<Any>{py::box(Int(0)), py::box(str("x"))};  SNK_KEEP(held); SNK_GC();
@@ -273,8 +271,8 @@ void snk_h_top()
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"kind", ps, 1}; return &info; }(),
             [](const fn<bool(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::box(f(a[0])); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    bool kind_3 = dynamic_and_or_mixed::kind(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(34);
+             return py::box(f(a[0])); });  SNK_CHECK(34); SNK_GC_WITH(tmp_1);
+    bool kind_3 = dynamic_and_or_mixed::kind(tmp_1);  SNK_CHECK(34);
     py::print(kind_1, kind_2, kind_3);  SNK_GC();
 }
 

@@ -102,11 +102,10 @@ Int total(Int limit)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(limit, s, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(s, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC();
             bool breaking_1 = false;
             bool continuing_1 = false;  SNK_POLL(41);
@@ -134,7 +133,7 @@ Int total(Int limit)
                 continue;
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(s);
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC();
             bool breaking = false;
             bool continuing = false;  SNK_POLL(41);
@@ -172,12 +171,13 @@ Int first_big(list<Int> xs, Int bound)
 
     Int result = 0;
     bool returning = false;
-            SNK_ROOTS(xs, bound, result, (py::shadow::ErasedWide) held, (Scope*) sc, (Int) x);
     {
-        auto&& held = py::init(py::make<Scope>(), "search");  SNK_KEEP(held);
+        auto&& held = py::init(py::make<Scope>(), "search");
+                SNK_ROOTS(xs, bound, result, (py::shadow::ErasedWide) held, (Scope*) sc);
+                SNK_KEEP(held);
         SNK_WITH(held, 59, Scope* sc) {
                     SNK_KEEP(sc);
-            for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
+            for (Int x : xs) {  SNK_POLL(60);
                 if (x > bound) {
                     result = x * py::small(sc->depth);  SNK_KEEP(result); SNK_GC_BIG(result);
                     returning = true;
@@ -197,7 +197,7 @@ Int relay(Int n)
 {
     SNK_DEF("relay", 66, Int);
 
-    Int result = 0;  SNK_ROOTS(n, result);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L68: return check(n) + check(n + 1)
         Int check_1 = errors::check(n);  SNK_CHECK(68);
@@ -216,15 +216,15 @@ Int outer(Int n)
 {
     SNK_DEF("outer", 74, Int);
 
-    Int result = 0;  SNK_ROOTS(n, result, (Int) relay_1);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L76: return relay(n)
-        Int relay_1 = errors::relay(n);  SNK_KEEP(relay_1); SNK_CHECK_GC(76);
-        result = relay_1;  SNK_KEEP(result);
+        Int relay_1 = errors::relay(n);  SNK_CHECK(76);
+        result = relay_1;
     } SNK_EXCEPT(Worse) {
-        result = -2;  SNK_KEEP(result);
+        result = -2;
     } SNK_EXCEPT(Oops) {
-        result = -1;  SNK_KEEP(result);
+        result = -1;
     } SNK_END_TRY
     return result;
 }
@@ -234,17 +234,16 @@ Int count_down(Int n)
 {
     SNK_DEF("count_down", 83, Int);
 
-    Int steps = 0;  SNK_ROOTS(n, steps);
-    while (n > 0) {  SNK_GC_POLL(85);
+    Int steps = 0;
+    while (n > 0) {  SNK_GC_WITH(n, steps); SNK_POLL(85);
         SNK_TRY {
             // L87: n = n - check(n) // 2 - 1
             Int check_1 = errors::check(n);  SNK_CHECK(87);
             n = py::own::sub<1>(py::own::sub<2>(n, py::floordiv(check_1, Int(2))), Int(1));
-                    SNK_KEEP(n);
         } SNK_EXCEPT(Oops) {
-            n -= 1;  SNK_KEEP(n);
+            n -= 1;
         } SNK_END_TRY
-        steps = py::own::add<1>(steps, Int(1));  SNK_KEEP(steps);
+        steps = py::own::add<1>(steps, Int(1));
     }
     return steps;
 }
@@ -253,11 +252,10 @@ Int count_down(Int n)
 void main()
 {
     SNK_DEF("main", 94, void);
-    SNK_ROOTS((Int) total_1, (py::shadow::ErasedWide) held, (Int) n,
-            (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2);
 
     // L95: print("total", total(20))
-    Int total_1 = errors::total(20);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
+    Int total_1 = errors::total(20);  SNK_CHECK(95);
     py::print("total", total_1);  SNK_CHECK_GC(95);
     // L96: print("first_big", first_big([1, 5, 9, 12], 8))
     Int first_big_1 = errors::first_big(list<Int>{1, 5, 9, 12}, 8);  SNK_CHECK(96);

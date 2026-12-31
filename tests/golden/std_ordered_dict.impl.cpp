@@ -33,12 +33,11 @@ SNK_SMALL void LRU::init_(Int size)
 {
     SNK_DEF("__init__", 34, void);
 
-    this->size = py::stored<Int>(this, size);
-            SNK_ROOTS(this, (::snk::collections::OrderedDict<Int, str>*) ordereddict_1);
+    this->size = py::stored<Int>(this, size);  SNK_ROOTS(this);
     // L36: self.items: OrderedDict[int, str] = OrderedDict()
     ::snk::collections::OrderedDict<Int, str>* ordereddict_1 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<Int, str>>(), nullptr,
-            Optional<dict<Int, str>>{py::nothing});  SNK_KEEP(ordereddict_1); SNK_CHECK_GC(36);
+            Optional<dict<Int, str>>{py::nothing});  SNK_CHECK(36); SNK_GC_WITH(ordereddict_1);
     this->items = ordereddict_1;
 }
 
@@ -53,10 +52,10 @@ str LRU::get(Int k)
         str _getitem_1 = this->items->snk_u_ZuZugetitem_Zu(k);  SNK_CHECK(41);
         return _getitem_1;
     }
-            SNK_ROOTS(this, k, (str) value_1, (str) v);
+            SNK_ROOTS(this, k, (str) v);
     // L42: v = f"v{k}"
-    str value_1 = py::format("v", k);  SNK_KEEP(value_1); SNK_CHECK_GC(42);
-    str v = value_1;  SNK_KEEP(v); SNK_DROP(value_1);
+    str value_1 = py::format("v", k);  SNK_CHECK(42); SNK_GC_WITH(value_1);
+    str v = value_1;  SNK_KEEP(v);
     this->items->snk_u_ZuZusetitem_Zu(k, v);
     if (this->items->snk_u_ZuZulen_Zu() > this->size) {
         this->items->popitem(false);  SNK_CHECK(45);
@@ -73,19 +72,18 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
     Int print_arg1 = o->snk_u_ZuZulen_Zu();
     list<str> comp;
     str elt;
-            SNK_ROOTS(o, print_arg1, comp, elt, (Iterator<str>*) _iter_1,
-                    (Iterator<str>*) generator_1, (list<str>) print_arg2, (list<str>) comp_2,
-                    (str) elt_2, (Iterator<str>*) generator_2, (list<str>) print_arg3,
+            SNK_ROOTS(o, print_arg1, comp, elt, (Iterator<str>*) generator_1,
+                    (list<str>) print_arg2, (list<str>) comp_2, (str) elt_2,
+                    (Iterator<str>*) generator_2, (list<str>) print_arg3,
                     (::snk::collections::odict_keys<str, Int>*) print_arg0,
                     (::snk::collections::odict_values<str, Int>*) print_arg1_2,
                     (::snk::collections::odict_items<str, Int>*) print_arg2_2);
-    Iterator<str>* _iter_1 = o->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_GC();
-    Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
+    Iterator<str>* _iter_1 = o->snk_u_ZuZuiter_Zu();
+    Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(7);
             comp.append(elt);
         }
-                SNK_KEEP(elt);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(7);
@@ -98,7 +96,6 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
         while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(7);
             comp_2.append(elt_2);
         }
-                SNK_KEEP(elt_2);
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(7);
@@ -161,7 +158,6 @@ void attempt(Int how)
                     o->clear();
                 }
             }
-                    SNK_KEEP(k);
         } SNK_FINALLY {
             py::close_generator(generator_1);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_1, k); SNK_CHECK(14);
@@ -180,15 +176,14 @@ void main()
             (Int) pop_2, (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (Int) snk_u_2,
             (Int) setdefault_1, (Int) setdefault_2, (::snk::collections::OrderedDict<str, Int>*) c,
             (dict<str, Int>) _as_dict_2, (dict<str, Int>) snk_u_4, (dict<str, Int>) _as_dict_3,
-            (dict<str, Int>) tmp_2, (dict<str, Int>) _as_dict_4, (dict<str, Int>) tmp_3,
-            (std::pair<str, Int>) item73_8, (Int) v, (Iterator<std::pair<str, Int>>*) generator_1,
-            (Iterator<Int>*) generator_2, (list<std::pair<str, Int>>) comp,
-            (std::pair<str, Int>) elt, (Iterator<std::pair<str, Int>>*) generator_3,
+            (dict<str, Int>) tmp_2, (dict<str, Int>) _as_dict_4, (std::pair<str, Int>) item73_8,
+            (Int) v, (Iterator<std::pair<str, Int>>*) generator_1, (Iterator<Int>*) generator_2,
+            (list<std::pair<str, Int>>) comp, (std::pair<str, Int>) elt,
+            (Iterator<std::pair<str, Int>>*) generator_3,
             (::snk::collections::OrderedDict<str, Int>*) print_arg0_2,
             (::snk::collections::OrderedDict<str, Int>*) print_arg1_2, (dict<str, Int>) _as_dict_5,
             (::snk::collections::OrderedDict<str, Int>*) print_arg2,
-            (Iterator<std::pair<str, Int>>*) it, (LRU*) lru, (py::shadow::ErasedWide) held,
-            (Int) k2);
+            (Iterator<std::pair<str, Int>>*) it, (py::shadow::ErasedWide) held, (Int) k2);
 
     py::stack<LRU> lru_obj;  SNK_KEEP(lru_obj);
     ::snk::collections::OrderedDict<str, Int>* o =
@@ -249,8 +244,8 @@ void main()
     dict<str, Int> _as_dict_3 = c->_as_dict();  SNK_KEEP(_as_dict_3); SNK_CHECK(70);
     dict<str, Int> tmp_2 = _as_dict_3.copy();  SNK_KEEP(tmp_2); SNK_DROP(_as_dict_3); SNK_GC();
     dict<str, Int> _as_dict_4 = o->_as_dict();  SNK_KEEP(_as_dict_4); SNK_CHECK(70);
-    dict<str, Int> tmp_3 = _as_dict_4.copy();  SNK_KEEP(tmp_3); SNK_DROP(_as_dict_4); SNK_GC();
-    bool snk_u_5 = py::py_eq(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_GC();
+    dict<str, Int> tmp_3 = _as_dict_4.copy();  SNK_DROP(_as_dict_4); SNK_GC_WITH(tmp_3);
+    bool snk_u_5 = py::py_eq(tmp_2, tmp_3);  SNK_DROP(tmp_2); SNK_GC();
     py::print(eq_2, snk_u_3, snk_u_4, snk_u_5);  SNK_DROP(snk_u_4); SNK_CHECK_GC(70);
     c->clear();
     std_ordered_dict::show(c);  SNK_CHECK(72);
@@ -268,7 +263,6 @@ void main()
             v = values_1.second;  SNK_KEEP(v);
             py::print(k, v);  SNK_CHECK(74);
         }
-                SNK_KEEP(item73_8);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, item73_8); SNK_CHECK(73);
@@ -296,7 +290,6 @@ void main()
         while (generator_3->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(77);
             comp.append(elt);
         }
-                SNK_KEEP(elt);
     } SNK_FINALLY {
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, elt); SNK_CHECK(77);
@@ -307,16 +300,16 @@ void main()
     ::snk::collections::OrderedDict<str, Int>* print_arg0_2 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"b", 1}, {"a", 2}}});
-            SNK_KEEP(print_arg0_2); SNK_CHECK_GC(78);
+            SNK_KEEP(print_arg0_2); SNK_CHECK(78);
     ::snk::collections::OrderedDict<str, Int>* print_arg1_2 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"q", 1}}});
-            SNK_KEEP(print_arg1_2); SNK_CHECK_GC(78);
+            SNK_KEEP(print_arg1_2); SNK_CHECK(78);
     dict<str, Int> _as_dict_5 = o->_as_dict();  SNK_KEEP(_as_dict_5); SNK_CHECK(78);
     ::snk::collections::OrderedDict<str, Int>* print_arg2 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, _as_dict_5});
-            SNK_KEEP(print_arg2); SNK_DROP(_as_dict_5); SNK_CHECK_GC(78);
+            SNK_KEEP(print_arg2); SNK_DROP(_as_dict_5); SNK_CHECK(78);
     py::print(py::text_of(print_arg0_2), py::text_of(print_arg1_2), py::text_of(print_arg2));
             SNK_DROP(print_arg0_2, print_arg1_2, print_arg2); SNK_CHECK_GC(78);
     for (std::int64_t f = 0; f < 6; ) {  SNK_GC_POLL(79);
@@ -359,7 +352,7 @@ void main()
     } SNK_EXCEPT(RuntimeError, e2) {
         py::print("RuntimeError", py::text_of_exception(e2));  SNK_CHECK_GC(106);
     } SNK_END_GUARD  SNK_DROP(it); SNK_PASS();
-    LRU* lru = py::init_rooted(lru_obj.make(), 3);  SNK_KEEP(lru); SNK_CHECK_GC(107);
+    LRU* lru = py::init_rooted(lru_obj.make(), 3);  SNK_CHECK_GC(107);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -379,7 +372,7 @@ void main()
         }
     }
     // L110: print(lru.items)
-    str _str_1 = lru->items->str_();  SNK_DROP(lru); SNK_CHECK(110);
+    str _str_1 = lru->items->str_();  SNK_CHECK(110);
     py::print(_str_1);  SNK_CHECK_GC(110);
 }
 
@@ -388,7 +381,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    std_ordered_dict::main();  SNK_CHECK_GC(113);
+    std_ordered_dict::main();  SNK_CHECK(113);
 }
 
 // The module's initialisation (std_ordered_dict.py's top): it runs once, at the first import of the

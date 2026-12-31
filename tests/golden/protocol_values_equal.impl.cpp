@@ -134,11 +134,9 @@ void main()
     SNK_DEF("main", 83, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
             (py::stack<Box>) box_obj_3, (py::stack<Box>) box_obj_4, (py::stack<Box>) box_obj_5,
-            (K*) k, (K*) other, (list<S*>) seen, (Int) tmp_1, (Int) tmp_4, (list<S*>) vs,
-            (Int) tmp_6, (Int) tmp_9, (list<S*>) vs2, (tuple_of<S*>) tt, (Int) tmp_13,
-            (list<S*>) ones, (Tag*) tag, (list<Named*>) named, (list<S*>) comp, (Named*) n,
-            (list<S*>) plain, (Int) tmp_15, (list<S*>) some, (list<S*>) same,
-            (list<S*>) other_order);
+            (K*) k, (K*) other, (list<S*>) seen, (Int) tmp_1, (list<S*>) vs, (Int) tmp_6,
+            (list<S*>) vs2, (tuple_of<S*>) tt, (list<S*>) ones, (Tag*) tag, (list<S*>) plain,
+            (list<S*>) some, (list<S*>) same, (list<S*>) other_order);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -154,7 +152,7 @@ void main()
     Int tmp_1 = py::py_count(seen, py::make<S_of<K*>>(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     bool tmp_2 = py::py_contains(seen, py::make<S_of<K*>>(k));  SNK_CHECK_GC(87);
     bool tmp_3 = py::py_contains(seen, py::make<S_of<K*>>(py::make<K>()));  SNK_CHECK_GC(87);
-    Int tmp_4 = py::py_index(seen, py::make<S_of<K*>>(other));  SNK_KEEP(tmp_4); SNK_CHECK_GC(87);
+    Int tmp_4 = py::py_index(seen, py::make<S_of<K*>>(other));  SNK_CHECK(87); SNK_GC_WITH(tmp_4);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4);  SNK_CHECK_GC(87);
     py::py_remove(seen, py::make<S_of<K*>>(other));  SNK_DROP(other); SNK_CHECK_GC(88);
     // L89: print(len(seen))
@@ -170,7 +168,7 @@ void main()
     bool tmp_8 = py::py_contains(vs, py::make<S_of<V*>>(py::init(py::make<V>(), 3)));
             SNK_CHECK_GC(91);
     Int tmp_9 = py::py_index(vs, py::make<S_of<V*>>(py::init(py::make<V>(), 2)));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(91);
+            SNK_CHECK(91); SNK_GC_WITH(tmp_9);
     py::print(tmp_6, tmp_7, tmp_8, tmp_9);  SNK_CHECK_GC(91);
     list<S*> vs2{py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
             py::make<S_of<V*>>(py::init(py::make<V>(), 2)), py::make<S_of<K*>>(k)};  SNK_KEEP(vs2);
@@ -215,7 +213,7 @@ void main()
     bool tmp_12 = py::py_contains(tt, py::make<S_of<V*>>(py::init(py::make<V>(), 2)));
             SNK_CHECK_GC(105);
     Int tmp_13 = py::py_count(tt, py::make<S_of<K*>>(k));
-            SNK_KEEP(tmp_13); SNK_DROP(tt); SNK_CHECK_GC(105);
+            SNK_DROP(tt); SNK_CHECK(105); SNK_GC_WITH(tmp_13);
     py::print(tmp_10, tmp_11, tmp_12, tmp_13);  SNK_CHECK_GC(105);
     list<S*> ones{py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
             py::make<S_of<Low*>>(py::init(py::make<Low>(), 1)),
@@ -227,20 +225,19 @@ void main()
             py::make<Raising>());  SNK_CHECK(111);
     Tag* tag = py::init(py::make<Tag>(), "a");  SNK_KEEP(tag);
     list<Named*> named{py::make<Named_of<Tag*>>(tag),
-            py::make<Named_of<Tag*>>(py::init(py::make<Tag>(), "a"))};  SNK_KEEP(named);
-    list<S*> comp;  SNK_KEEP(comp);
-    for (Named* n : named) {  SNK_KEEP(n); SNK_GC_POLL(115);
+            py::make<Named_of<Tag*>>(py::init(py::make<Tag>(), "a"))};
+    list<S*> comp;
+    for (Named* n : named) {  SNK_GC_WITH(named, comp, n); SNK_POLL(115);
         comp.append(py::make<S_of<Named*>>(n));  SNK_CHECK(115);
     }
-            SNK_DROP(named);
-    list<S*> plain = comp;  SNK_KEEP(plain); SNK_DROP(comp);
+    list<S*> plain = comp;  SNK_KEEP(plain);
     // L116: print(below(plain, tag), below(plain, Tag("a")), tag in plain, plain.count(tag))
     bool below_1 = protocol_values_equal::below<Tag*>(plain, tag);  SNK_CHECK(116);
     bool below_2 = protocol_values_equal::below<Tag*>(plain, py::init(py::make<Tag>(), "a"));
             SNK_CHECK(116);
     bool tmp_14 = py::py_contains(plain, py::make<S_of<Tag*>>(tag));  SNK_CHECK_GC(116);
     Int tmp_15 = py::py_count(plain, py::make<S_of<Tag*>>(tag));
-            SNK_KEEP(tmp_15); SNK_DROP(plain, tag); SNK_CHECK_GC(116);
+            SNK_DROP(plain, tag); SNK_CHECK(116); SNK_GC_WITH(tmp_15);
     py::print(below_1, below_2, tmp_14, tmp_15);  SNK_CHECK_GC(116);
     list<S*> some{nullptr, py::make<S_of<K*>>(k), py::make<S_of<V*>>(py::init(py::make<V>(), 2))};
             SNK_KEEP(some);
@@ -260,7 +257,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_values_equal::main();  SNK_CHECK_GC(123);
+    protocol_values_equal::main();  SNK_CHECK(123);
 }
 
 // The module's initialisation (protocol_values_equal.py's top): it runs once, at the first import

@@ -31,16 +31,16 @@ SNK_SMALL Int Two::snk_u_ZuZuindex_Zu()
 // L3: def number(s, b):
 SNK_SMALL Int number(Any s, Any b)
 {
-    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Int) tmp_5);
+    SNK_DEF("number", 3, Int);  SNK_ROOTS(s, b, (str) tmp_2);
 
     // L4: return int(s, b)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "digits_of", {s});
-            SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(4);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(4);
-    Any tmp_3 = py::box(py::dyn::index_value(b));  SNK_KEEP(tmp_3); SNK_DROP(b); SNK_CHECK_GC(4);
-    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(4);
+            SNK_DROP(s); SNK_CHECK(4); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(4);
+    Any tmp_3 = py::box(py::dyn::index_value(b));  SNK_DROP(b); SNK_CHECK(4); SNK_GC_WITH(tmp_3);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(4);
     Int tmp_5 = py::parse_int_base(tmp_2, tmp_4);
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_2); SNK_CHECK_GC(4);
+            SNK_DROP(tmp_2); SNK_CHECK(4); SNK_GC_WITH(tmp_5);
     return tmp_5;
 }
 
@@ -54,7 +54,7 @@ void snk_h_top()
             SNK_ROOTS((Int) number_1, (Int) number_2, (Int) number_3, (Int) number_4,
                     (Int) number_5, (Int) number_6, (py::shadow::ErasedWide) held,
                     (Any) _dyn_a_9_0_item_1, (Any) _dyn_a_9_0_1, (Any) tmp_1, (Any) a_1,
-                    (Any) tmp_2, (Any) tmp_3, (str) print_arg0, (Int) number_7);
+                    (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
     // L7: print(number("ff", 16), number("0b11", 0), int(number("7", 8)), number(b"12", 5),
     //         number(" -1_0 ", 10))
 
@@ -114,7 +114,7 @@ void snk_h_top()
 
     // L21: print(number("101", Two()))
     Int number_7 = dynamic_int_base::number(py::box(str("101")), py::box(py::make<Two>()));
-            SNK_KEEP(number_7); SNK_CHECK_GC(21);
+            SNK_CHECK(21); SNK_GC_WITH(number_7);
     py::print(number_7);  SNK_CHECK_GC(21);
 }
 

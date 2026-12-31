@@ -42,13 +42,13 @@ g 35
 293 71 def pop(self, key, *default):
 305 72 if default:
 308 73 return self._snk_d.pop(key, default[0])
-319 74 return self._snk_d.pop(key)
-327 76 def popitem(self):
-333 77 return self._snk_d.popitem()
-342 79 def clear(self):
-348 80 self._snk_d.clear()
-356 82 def update(self, /, *args, **kwds):
-364 83 self._snk_merge(self._snk_d, "update", args, kwds)
+318 74 return self._snk_d.pop(key)
+326 76 def popitem(self):
+332 77 return self._snk_d.popitem()
+341 79 def clear(self):
+347 80 self._snk_d.clear()
+355 82 def update(self, /, *args, **kwds):
+363 83 self._snk_merge(self._snk_d, "update", args, kwds)
 370 85 def _snk_merge(self, d, what, args, kwds):
 374 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
 381 87 if len(args) > 1:
@@ -57,6 +57,7 @@ g 35
 397 90 _fill(d, other)
 403 91 for key in kwds:
 407 92 d[key] = kwds[key]
+410 91 for key in kwds:
 419 95 def _fill(d, other):
 427 97 if isinstance(other, DictBase):
 429 98 d.update(other._snk_held())
@@ -108,6 +109,7 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 146 43 made = cls()
 151 44 for key in iterable:
 155 45 made[key] = value
+157 44 for key in iterable:
 158 46 return made
 162 48 def __or__(self, other):
 167 49 if not isinstance(other, dict):

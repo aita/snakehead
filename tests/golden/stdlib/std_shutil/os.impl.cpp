@@ -1621,18 +1621,18 @@ SNK_SMALL str DirEntry::snk_u_ZuZufspath_Zu()
 // Return True if the entry is a directory; cached per entry.
 SNK_SMALL bool DirEntry::is_dir(bool follow_symlinks)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(bool);
 
     if (this->_kind == "u" || follow_symlinks && this->_kind == "l") {
         // L199: return path.isdir(self.path) if follow_symlinks else _kind_of(self.path) ==
         //         0o040000
         bool value_1;
-        if (follow_symlinks) {
+        if (follow_symlinks) {  SNK_ROOTS_IN(py::ctx(), this);
             bool isdir_1 = ::snk::posixpath::isdir(
                     std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, this->path});  SNK_CHECK(199);
             value_1 = isdir_1;
-        } else {
+        } else {  SNK_ROOTS_IN(py::ctx(), this);
             Int _kind_of_1 = os::_kind_of(this->path);  SNK_CHECK(199);
             value_1 = _kind_of_1 == 16384;
         }
@@ -1645,18 +1645,18 @@ SNK_SMALL bool DirEntry::is_dir(bool follow_symlinks)
 // Return True if the entry is a file; cached per entry.
 SNK_SMALL bool DirEntry::is_file(bool follow_symlinks)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(bool);
 
     if (this->_kind == "u" || follow_symlinks && this->_kind == "l") {
         // L205: return path.isfile(self.path) if follow_symlinks else _kind_of(self.path) ==
         //         0o100000
         bool value_1;
-        if (follow_symlinks) {
+        if (follow_symlinks) {  SNK_ROOTS_IN(py::ctx(), this);
             bool isfile_1 = ::snk::posixpath::isfile(
                     std::variant<::snk::snakehead_files::PathLike*, Int, str>{
                     std::in_place_index<2>, this->path});  SNK_CHECK(205);
             value_1 = isfile_1;
-        } else {
+        } else {  SNK_ROOTS_IN(py::ctx(), this);
             Int _kind_of_1 = os::_kind_of(this->path);  SNK_CHECK(205);
             value_1 = _kind_of_1 == 32768;
         }
@@ -1685,8 +1685,8 @@ SNK_SMALL bool DirEntry::is_symlink()
     SNK_LIB_FRAME(bool);
 
     // L214: return path.islink(self.path) if self._kind == "u" else self._kind == "l"
-    bool value_1;  SNK_ROOTS_IN(py::ctx(), this);
-    if (this->_kind == "u") {
+    bool value_1;
+    if (this->_kind == "u") {  SNK_ROOTS_IN(py::ctx(), this);
         bool islink_1 = ::snk::posixpath::islink(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 this->path});  SNK_CHECK(214);
@@ -2043,8 +2043,6 @@ DirEntry* ScandirIterator::snk_u_ZuZunext_Zu()
 // L248: def close(self) -> None:
 void ScandirIterator::close()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
     this->_entries = py::stored<list<DirEntry*>>(this, list<DirEntry*>());
 }
 
@@ -2114,7 +2112,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, str> name, Int mod
         std::pair<str, str> values_1 = os::path::split(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, head});
                 SNK_CHECK(111);
-        head = values_1.first;  SNK_KEEP(held);
+        head = values_1.first;
         tail = values_1.second;  SNK_KEEP(held);
     }
     // L112: if head and tail and not path.exists(head):
@@ -2261,9 +2259,8 @@ Int _kind_of(str p)
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, p});
                 SNK_CHECK(227);
         result = py::small(static_cast<std::int64_t>(lstat_1->st_mode.low_bits() & 61440ULL));
-                SNK_KEEP(result);
     } SNK_EXCEPT(OSError) {
-        result = 0;  SNK_KEEP(result);
+        result = 0;
     } SNK_END_TRY
     return result;
 }
@@ -2295,8 +2292,8 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     auto& [kinds, names] = held;  SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
     list<DirEntry*> comp;  SNK_KEEP(comp);
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(names);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(names);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -2481,15 +2478,14 @@ void utime(std::variant<::snk::snakehead_files::PathLike*, str> path,
     SNK_LIB_FRAME(void);
 
     str p = ::snk::snakehead_files::fspath(path);
-            SNK_ROOTS_IN(py::ctx(), path, ns, p, (Int) r, (py::ffi::CData*) a0,
-                    (py::ffi::CData*) a0_1, (Int) _nanoseconds_1, (Int) _nanoseconds_2,
-                    (bytes) encode_path_3);
     if (times != none && ns != none) {
         // L473: raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("utime: you may specify either 'times' or 'ns' but not both"))), 473);
     }
-    Int r;  SNK_KEEP(r);
+    Int r;
+            SNK_ROOTS_IN(py::ctx(), path, ns, p, r, (py::ffi::CData*) a0, (py::ffi::CData*) a0_1,
+                    (Int) _nanoseconds_1, (Int) _nanoseconds_2, (bytes) encode_path_3);
     if (ns != none) {
         // L475: r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
         bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);  SNK_CHECK(475);

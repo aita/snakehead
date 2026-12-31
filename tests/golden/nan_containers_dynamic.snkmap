@@ -17,71 +17,71 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 82 53 self._snk_maxsize = maxsize
 83 54 self._snk_typed = typed
 85 55 self._snk_results = {}
-88 56 self._snk_hits = 0
-89 57 self._snk_misses = 0
-93 59 def __call__(self, *args, **kwds):
-112 61 key = args
-121 62 if kwds:
-123 63 key = key + _kwd_mark
-127 64 for item in kwds.items():
-131 65 key = key + item
-141 66 if self._snk_typed:
-144 67 key = key + tuple([type(a) for a in args])
-157 68 if kwds:
-160 69 key = key + tuple([type(v) for v in kwds.values()])
-178 70 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
-195 71 key = key[0]
-199 72 results = self._snk_results
-200 73 result = results.get(key, _missing)
-208 74 if result is not _missing:
-210 75 self._snk_hits += 1
-214 76 if self._snk_maxsize is not None:   # the last used is the last in the dict
-215 77 del results[key]
-216 78 results[key] = result
-219 79 return result
-221 80 self._snk_misses += 1
-226 81 result = self.__wrapped__(*args, **kwds)
-232 82 if self._snk_maxsize is None:
-233 83 results[key] = result
-239 84 elif self._snk_maxsize > 0:
-243 85 if key not in results and len(results) >= self._snk_maxsize:
-250 86 del results[next(iter(results))]
-258 87 results[key] = result
-261 88 return result
-266 90 def cache_info(self):
-272 92 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
-283 94 def cache_clear(self):
-288 96 self._snk_results.clear()
-289 97 self._snk_hits = 0
-290 98 self._snk_misses = 0
-294 100 def cache_parameters(self):
-299 101 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
-309 117 def decorating_function(user_function):
-314 118 return _lru_cache_wrapper(user_function, maxsize, typed)
-325 104 def lru_cache(maxsize=128, typed=False):
-330 110 if isinstance(maxsize, int):
-332 111 maxsize = max(maxsize, 0)
-334 112 elif maxsize is not None:
-338 113 if not callable(maxsize):
-343 114 raise TypeError("Expected first argument to be an integer, a callable, or None")
-348 115 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
-354 117 def decorating_function(user_function):
-358 120 return decorating_function
-g 363
-370 123 def cache(user_function, /):
-375 125 return _lru_cache_wrapper(user_function, None, False)
-382 0 
-392 15 _missing = object()
-395 18 def reduce(function, iterable, initial=_missing, /):
-399 35 _kwd_mark = (object(),)
-406 0 
-g 479
-g 482
-g 520
+87 56 self._snk_hits = 0
+88 57 self._snk_misses = 0
+92 59 def __call__(self, *args, **kwds):
+104 61 key = args
+119 62 if kwds:
+121 63 key = key + _kwd_mark
+125 64 for item in kwds.items():
+129 65 key = key + item
+139 66 if self._snk_typed:
+142 67 key = key + tuple([type(a) for a in args])
+155 68 if kwds:
+158 69 key = key + tuple([type(v) for v in kwds.values()])
+176 70 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
+193 71 key = key[0]
+197 72 results = self._snk_results
+198 73 result = results.get(key, _missing)
+206 74 if result is not _missing:
+208 75 self._snk_hits += 1
+212 76 if self._snk_maxsize is not None:   # the last used is the last in the dict
+213 77 del results[key]
+214 78 results[key] = result
+216 79 return result
+218 80 self._snk_misses += 1
+223 81 result = self.__wrapped__(*args, **kwds)
+229 82 if self._snk_maxsize is None:
+230 83 results[key] = result
+236 84 elif self._snk_maxsize > 0:
+240 85 if key not in results and len(results) >= self._snk_maxsize:
+247 86 del results[next(iter(results))]
+255 87 results[key] = result
+258 88 return result
+263 90 def cache_info(self):
+269 92 return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
+279 94 def cache_clear(self):
+284 96 self._snk_results.clear()
+285 97 self._snk_hits = 0
+286 98 self._snk_misses = 0
+290 100 def cache_parameters(self):
+295 101 return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
+305 117 def decorating_function(user_function):
+310 118 return _lru_cache_wrapper(user_function, maxsize, typed)
+321 104 def lru_cache(maxsize=128, typed=False):
+326 110 if isinstance(maxsize, int):
+328 111 maxsize = max(maxsize, 0)
+330 112 elif maxsize is not None:
+334 113 if not callable(maxsize):
+339 114 raise TypeError("Expected first argument to be an integer, a callable, or None")
+344 115 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
+350 117 def decorating_function(user_function):
+354 120 return decorating_function
+g 359
+366 123 def cache(user_function, /):
+371 125 return _lru_cache_wrapper(user_function, None, False)
+378 0 
+388 15 _missing = object()
+391 18 def reduce(function, iterable, initial=_missing, /):
+395 35 _kwd_mark = (object(),)
+401 0 
+g 474
+g 477
+g 515
+g 518
 g 523
-g 528
-g 531
-g 534
+g 526
+g 529
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):

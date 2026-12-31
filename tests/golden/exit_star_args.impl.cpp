@@ -53,11 +53,11 @@ SNK_SMALL bool Told::exit_(const py::Descriptor* exc_type, BaseException* exc_va
 
     py::Unrooted unrooted_;
     str exc_type_ = "a local";
-    str exc_value_ = "a local";  SNK_ROOTS(this, exc_type_, exc_value_, (str) tmp_1);
+    str exc_value_ = "a local";  SNK_ROOTS(this, exc_type_, exc_value_);
     // L22: print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
-    str tmp_1 = py::exception_repr_or_none(exc_value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    str tmp_1 = py::exception_repr_or_none(exc_value);  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
     py::print("told", exc_type_, exc_value_, exc_type == none, tmp_1, exc_tb == none);
-            SNK_DROP(exc_type_, exc_value_, tmp_1); SNK_CHECK_GC(22);
+            SNK_DROP(exc_type_, exc_value_); SNK_CHECK_GC(22);
     Quiet::exit_(exc_type, exc_value, exc_tb);  SNK_CHECK(23);
     return false;
 }
@@ -77,11 +77,11 @@ SNK_SMALL void Outer::enter_() {}
 // L38: def done(self, e: BaseException | None) -> bool:
 SNK_SMALL bool Outer::done(BaseException* e)
 {
-    SNK_DEF("done", 38, bool);  SNK_ROOTS(e, (str) tmp_1);
+    SNK_DEF("done", 38, bool);  SNK_ROOTS(e);
 
     // L39: print("done", repr(e))
-    str tmp_1 = py::exception_repr_or_none(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    py::print("done", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+    str tmp_1 = py::exception_repr_or_none(e);  SNK_CHECK(39); SNK_GC_WITH(tmp_1);
+    py::print("done", tmp_1);  SNK_CHECK_GC(39);
     return e == none;
 }
 
@@ -103,9 +103,7 @@ void main()
     SNK_DEF("main", 46, void);
     SNK_ROOTS((py::stack<Swallows>) swallows_obj, (py::stack<Swallows>) swallows_obj_1,
             (py::stack<Outer>) outer_obj, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_1,
-            (py::shadow::ErasedWide) held_6, (str) tmp_2);
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3);
 
     py::stack<Swallows> swallows_obj;  SNK_KEEP(swallows_obj);
     py::stack<Swallows> swallows_obj_1;  SNK_KEEP(swallows_obj_1);
@@ -136,7 +134,7 @@ void main()
         py::print("left", py::text_of_exception(e));  SNK_CHECK_GC(55);
     } SNK_END_TRY
     {
-        auto&& held_4 = swallows_obj.make();  SNK_KEEP(held_4); SNK_GC();
+        auto&& held_4 = swallows_obj.make();  SNK_GC();
         SNK_WITH(held_4, 56, void) {
             // L57: raise ValueError("gone")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("gone"))), 57);
@@ -145,7 +143,7 @@ void main()
             SNK_PASS();
     SNK_TRY {
         {
-            auto&& held_5 = swallows_obj_1.make();  SNK_KEEP(held_5); SNK_GC();
+            auto&& held_5 = swallows_obj_1.make();  SNK_GC();
             SNK_WITH(held_5, 59, void) {
                 // L60: raise OSError("stays")
                 SNK_RAISE(py::exception_with<OSError>(py::box(str("stays"))), 60);
@@ -154,12 +152,12 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(OSError, e) {
         // L62: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(62);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(62); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(62);
     } SNK_END_TRY
     SNK_TRY {
         {
-            auto&& held_6 = outer_obj.make();  SNK_KEEP(held_6); SNK_GC();
+            auto&& held_6 = outer_obj.make();  SNK_GC();
             SNK_WITH(held_6, 64, void) {
                 // L65: raise ValueError("v")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("v"))), 65);
@@ -168,8 +166,8 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
         // L67: print(repr(e))
-        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(67);
+        str tmp_2 = py::exception_repr(e);  SNK_CHECK(67); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(67);
     } SNK_END_TRY
 }
 
@@ -178,7 +176,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    exit_star_args::main();  SNK_CHECK_GC(70);
+    exit_star_args::main();  SNK_CHECK(70);
 }
 
 // The module's initialisation (exit_star_args.py's top): it runs once, at the first import of the

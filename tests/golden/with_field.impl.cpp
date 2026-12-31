@@ -53,8 +53,8 @@ Int Holder::use()
 {
     SNK_DEF("use", 21, Int);
 
-    std::int64_t first;  SNK_ROOTS(this, (Gate*) old, (py::shadow::ErasedWide) held);
-    Gate* old;
+    std::int64_t first;
+    Gate* old = nullptr;  SNK_ROOTS(this, old, (py::shadow::ErasedWide) held);
     {
         auto&& held = this->g;  SNK_KEEP(held);
         py::with_(held, [&](bool) {
@@ -71,12 +71,11 @@ Int Holder::use()
 void main()
 {
     SNK_DEF("main", 29, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Gate*) g, (Holder*) h,
-            (py::shadow::ErasedWide) held);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (Gate*) g, (py::shadow::ErasedWide) held);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     Gate* g = py::init(py::make<Gate>());  SNK_KEEP(g);
-    Holder* h = py::init(holder_obj.make(), g);  SNK_KEEP(h); SNK_GC();
+    Holder* h = py::init(holder_obj.make(), g);  SNK_GC();
     // L32: print(h.use(), g.n)
     Int use_1 = h->use();  SNK_CHECK(32);
     py::print(use_1, g->n);  SNK_DROP(g); SNK_CHECK_GC(32);

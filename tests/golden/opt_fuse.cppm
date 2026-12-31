@@ -168,8 +168,7 @@ template <> inline Int largest<Int>(list<Int> xs)
             max_of_comp = x;
         }
     }
-            SNK_ROOTS(max_of_comp);
-    if (!seen_of_comp) {
+    if (!seen_of_comp) {  SNK_ROOTS(max_of_comp);
         max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
     }
     return max_of_comp;
@@ -190,8 +189,7 @@ template <> inline str largest<str>(list<str> xs)
             max_of_comp = x;
         }
     }
-            SNK_ROOTS(max_of_comp);
-    if (!seen_of_comp) {
+    if (!seen_of_comp) {  SNK_ROOTS((str) max_of_comp);
         max_of_comp = py::list_max(list<str>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(143);
     }
     return max_of_comp;

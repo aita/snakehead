@@ -20,29 +20,29 @@ file dynamic_unhashable_below.impl.cpp dynamic_unhashable_below.py
 54 14 def __hash__(self): return 5
 78 25 def __hash__(self): return 9
 97 33 def f(h):
-106 34 try: hash(h)
-l 107 108
-110 35 except TypeError as e: r = str(e)
-l 109 112
-113 36 else: r = "hashed"
-l 113 114
-115 37 try: return r, len({h}), {h: 1}[h]
-l 116 128
-130 38 except TypeError as e: return r, "no key"
-l 129 133
-134 37 try: return r, len({h}), {h: 1}[h]
-f 98 137 33 f
-140 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-f 141 173 1 <module>
-g 336
-337 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 339
-340 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 353
-354 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 366
-367 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 387
-388 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
-g 439
-440 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+104 34 try: hash(h)
+l 105 106
+108 35 except TypeError as e: r = str(e)
+l 107 110
+111 36 else: r = "hashed"
+l 111 112
+113 37 try: return r, len({h}), {h: 1}[h]
+l 114 126
+128 38 except TypeError as e: return r, "no key"
+l 127 131
+132 37 try: return r, len({h}), {h: 1}[h]
+f 98 135 33 f
+138 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+f 139 172 1 <module>
+g 335
+336 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 338
+339 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 352
+353 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 365
+366 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 386
+387 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))
+g 438
+439 39 for h in [H(1), E("a"), F(None), G(2), K(3), D1(1), D2(1), D5(3), D6(3), D7(3), D8(1)]: print(type(h).__name__, f(h))

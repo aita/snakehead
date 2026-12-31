@@ -70,19 +70,19 @@ Any g(Any o, Any x)
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_b_2{"b"};
     Any result = {};
-    bool returning = false;  SNK_ROOTS(o, x, result, (str) tmp_1, (Any) tmp_2);
+    bool returning = false;  SNK_ROOTS(o, result);
     SNK_TRY {
-        py::dyn::setattr(site_b_1, o, x);  SNK_CHECK_GC(14);
+        py::dyn::setattr(site_b_1, o, x);  SNK_CHECK(14);
     } SNK_EXCEPT(AttributeError, e) {
         // L15: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
     // L16: return o.b
-    Any tmp_2 = py::dyn::getattr(site_b_2, o);  SNK_KEEP(tmp_2); SNK_DROP(o); SNK_CHECK_GC(16);
+    Any tmp_2 = py::dyn::getattr(site_b_2, o);  SNK_CHECK(16);
     return tmp_2;
 }
 
@@ -96,13 +96,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_b_1{"b"};
             SNK_ROOTS((py::stack<D>) d_obj, (S*) s_1, (Any) held18, (Any) held18_2, (Any) held18_3,
                     (Any) held18_4, (Any) held18_5, (Any) held18_6, (Any) held18_7, (Any) held18_8,
-                    (Any) held18_9, (Any) held18_10, (T*) t_1, (T*) t_2, (Any) held20,
-                    (Any) held20_2, (Any) held20_3, (Any) held20_4, (Any) held20_5, (Any) held20_6,
-                    (U*) u_2, (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held27,
-                    (Any) held27_2, (M*) m_1, (Any) held29, (M*) m_2, (Any) held29_2, (O*) o_2,
-                    (Any) held34, (Any) held34_2, (Any) held34_3, (Any) held37, (Any) held37_2,
-                    (D*) value_1, (Any) copy_1, (Any) q_1, (Any) held41, (Any) q_2, (Any) held41_2,
-                    (Any) held46, (Any) held46_2);
+                    (Any) held18_9, (Any) held18_10, (T*) t_2, (Any) held20, (Any) held20_2,
+                    (Any) held20_3, (Any) held20_4, (Any) held20_5, (Any) held20_6, (U*) u_2,
+                    (Any) held24, (Any) held24_2, (Any) held24_3, (Any) held27, (Any) held27_2,
+                    (M*) m_1, (Any) held29, (M*) m_2, (Any) held29_2, (O*) o_2, (Any) held34,
+                    (Any) held34_2, (Any) held34_3, (Any) held37, (Any) held37_2, (Any) q_1,
+                    (Any) held41, (Any) q_2, (Any) held41_2, (Any) held46, (Any) held46_2);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
     static constinit const py::dyn::Site site_a_1{"a"};
     dynamic_slots::snk_u_Zudyncls_SZd_ZuZuslots_Zu = py::stored_global<Any>(py::dyn::unbound());
@@ -153,8 +152,8 @@ void snk_h_top()
             SNK_DROP(held18_9, held18_10, held18_2, held18_3, held18_4, held18_5, held18, held18_6);
             SNK_DROP(held18_7, held18_8); SNK_CHECK_GC(18);
     // L20: t = T("t"); print(g(t, 1), f(t, "z", 2), f(t, "a", 5), t.a, f(t, "m", 9), g(s, 4))
-    T* t_1 = py::init(py::make<T>(), py::box(str("t")));  SNK_KEEP(t_1); SNK_CHECK_GC(20);
-    dynamic_slots::t = py::stored_global<T*>(t_1);  SNK_DROP(t_1); SNK_CHECK(20);
+    T* t_1 = py::init(py::make<T>(), py::box(str("t")));  SNK_CHECK(20); SNK_GC_WITH(t_1);
+    dynamic_slots::t = py::stored_global<T*>(t_1);  SNK_CHECK(20);
     dynamic_slots::snk_h_set_t = true;
     T* t_2 = dynamic_slots::t;  SNK_KEEP(t_2);
     Any held20 = dynamic_slots::g(py::box(t_2), py::box(Int(1)));
@@ -235,17 +234,16 @@ void snk_h_top()
     py::print_in_turn(held37, held37_2);  SNK_DROP(held37, held37_2); SNK_CHECK_GC(37);
     SNK_TRY {
         // L38: print(D().only)
-        D* value_1 = d_obj.make();  SNK_KEEP(value_1);
+        D* value_1 = d_obj.make();
         SNK_REQUIRE(py::field_set_ok(value_1, &D::fields_set_, 0, "only"), 38);  SNK_GC();
-        py::print(py::get_field(value_1, &D::only, &D::fields_set_, 0, "only"));
-                SNK_DROP(value_1); SNK_CHECK_GC(38);
+        py::print(py::get_field(value_1, &D::only, &D::fields_set_, 0, "only"));  SNK_CHECK_GC(38);
     } SNK_EXCEPT(AttributeError, e) {
         py::print("AE");  SNK_GC();
     } SNK_END_TRY
     ::snk::copy::snk_h_init();
     // L41: q = copy.copy(s); print(q.a, g(q, 1))
-    Any copy_1 = ::snk::copy::copy(py::box(dynamic_slots::s));  SNK_KEEP(copy_1); SNK_CHECK_GC(41);
-    dynamic_slots::q = py::stored_global<Any>(copy_1);  SNK_DROP(copy_1); SNK_CHECK(41);
+    Any copy_1 = ::snk::copy::copy(py::box(dynamic_slots::s));  SNK_CHECK(41); SNK_GC_WITH(copy_1);
+    dynamic_slots::q = py::stored_global<Any>(copy_1);  SNK_CHECK(41);
     dynamic_slots::snk_h_set_q = true;
     Any q_1 = dynamic_slots::q;  SNK_KEEP(q_1);
     Any held41 = py::dyn::is_exactly<W>(q_1) ? py::dyn::as_a<W>(q_1)->a : py::dyn::is_a<S>(q_1)

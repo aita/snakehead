@@ -35,7 +35,7 @@ f 107 113 36 <lambda>
 120 34 xs = [4, 5]
 121 35 tasks = [Task(lambda: index(xs, 2))]
 124 36 tasks += [Task(lambda: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
-139 37 print([result(t) for t in tasks])
-f 117 146 33 main
-149 40 main()
-f 150 154 1 <module>
+135 37 print([result(t) for t in tasks])
+f 117 142 33 main
+145 40 main()
+f 146 150 1 <module>

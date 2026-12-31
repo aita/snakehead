@@ -35,16 +35,16 @@ f 73 85 32 attempt
 87 41 attempt(lambda: len(a))
 f 88 94 41 <lambda>
 96 42 attempt(lambda: len(A(True)))
-f 97 104 42 <lambda>
-106 43 attempt(lambda: float(a))
-f 107 113 43 <lambda>
-115 44 attempt(lambda: bool(C(-1)))
-f 116 122 44 <lambda>
-124 45 attempt(lambda: bool(C(0)))
-f 125 131 45 <lambda>
-133 46 attempt(lambda: "yes" if C(-2) else "no")
-f 134 141 46 <lambda>
-144 39 def main() -> None:
+f 97 105 42 <lambda>
+107 43 attempt(lambda: float(a))
+f 108 114 43 <lambda>
+116 44 attempt(lambda: bool(C(-1)))
+f 117 123 44 <lambda>
+125 45 attempt(lambda: bool(C(0)))
+f 126 132 45 <lambda>
+134 46 attempt(lambda: "yes" if C(-2) else "no")
+f 135 142 46 <lambda>
+145 39 def main() -> None:
 154 40 a: Any = A(-1)
 156 41 attempt(lambda: len(a))
 158 42 attempt(lambda: len(A(True)))
@@ -52,7 +52,7 @@ f 134 141 46 <lambda>
 161 44 attempt(lambda: bool(C(-1)))
 162 45 attempt(lambda: bool(C(0)))
 163 46 attempt(lambda: "yes" if C(-2) else "no")
-f 145 164 39 main
+f 146 164 39 main
 167 49 main()
 f 168 172 1 <module>
 g 242

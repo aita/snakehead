@@ -37,7 +37,7 @@ Any of(str text, Int idx)
     Any result = {};
     bool returning = false;
             SNK_ROOTS(text, idx, result, (::snk::json::decoder::JSONDecoder*) jsondecoder_1,
-                    (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4);
+                    (Any) tmp_1, (str) tmp_2, (Any) tmp_3);
     SNK_TRY {
         // L10: return json.JSONDecoder().raw_decode(text, idx)
         ::snk::json::decoder::JSONDecoder* jsondecoder_1 =
@@ -55,9 +55,9 @@ Any of(str text, Int idx)
         Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr",
                 {py::box(e), py::box(str("pos")), Any()});
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_2); SNK_CHECK_GC(12);
+                SNK_DROP(tmp_2); SNK_CHECK(12); SNK_GC_WITH(tmp_4);
         result = py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_3, tmp_4});
-                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_GC();
+                SNK_KEEP(result); SNK_DROP(tmp_1, tmp_3); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(idx, text); SNK_PASS();
     if (returning)
@@ -71,11 +71,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (str) text_item_1, (list<Any>) comp,
             (py::shadow::ErasedWide) held_2, (Int) i, (list<str>) comp_2, (Any) snk_u, (str) tmp_1,
-            (str) value_1, (Any) loads_1, (Any) comp_3, (Any) half, (py::dyn::Loop) loop_1, (Any) d,
-            (py::dyn::Loop) loop_2, (Any) k_2, (py::dyn::Loop) loop_3, (Int) tmp_6, (Any) tmp_7,
-            (Any) tmp_8);
+            (str) value_1, (Any) comp_3, (Any) half, (py::dyn::Loop) loop_1, (Any) d,
+            (py::dyn::Loop) loop_2, (Any) k_2, (py::dyn::Loop) loop_3, (Int) tmp_6, (Any) tmp_7);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::json::snk_h_init();  SNK_CHECK(5);
 
     {
         auto&& held = list<str>{"1", "é[1]", "", "éé "};  SNK_KEEP(held);
@@ -129,7 +128,7 @@ void snk_h_top()
         for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC();
             Any snk_u = py::box(str("{\"%s\":%d}"));  SNK_KEEP(snk_u);
             str tmp_1 = py::chr(97 + py::mod64(i_2, 26));  SNK_KEEP(tmp_1); SNK_CHECK(17);
-            str value_1;  SNK_KEEP(value_1);
+            str value_1;
             if (i_2 >= 26) {
                 str tmp_2 = py::chr(97 + py::floordiv64(i_2, 26));  SNK_CHECK(17);
                 value_1 = tmp_2;  SNK_KEEP(value_1);
@@ -152,9 +151,8 @@ void snk_h_top()
     Any loads_1 = ::snk::json::loads(
             py::format("[", dynamic_json_raw_index::few, ",", dynamic_json_raw_index::few, "]"),
             Any(), Any(), Any(), Any(), Any(), Any(), dict<str, Any>());
-            SNK_KEEP(loads_1); SNK_CHECK_GC(18);
-    dynamic_json_raw_index::twice = py::stored_global<Any>(loads_1);
-            SNK_DROP(loads_1); SNK_CHECK(18);
+            SNK_CHECK(18); SNK_GC_WITH(loads_1);
+    dynamic_json_raw_index::twice = py::stored_global<Any>(loads_1);  SNK_CHECK(18);
     // L19: print(len({id(k) for half in twice for d in half for k in d}), twice[0] == twice[1])
     Any comp_3 = py::dyn::empty_set();  SNK_KEEP(comp_3); SNK_CHECK_GC(19);
     Any half;  SNK_KEEP(half);
@@ -179,8 +177,8 @@ void snk_h_top()
     Any tmp_7 = py::dyn::getitem(dynamic_json_raw_index::twice, py::box(Int(0)));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
     Any tmp_8 = py::dyn::getitem(dynamic_json_raw_index::twice, py::box(Int(1)));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(19);
-    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7, tmp_8); SNK_CHECK(19);
+            SNK_CHECK(19); SNK_GC_WITH(tmp_8);
+    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7); SNK_CHECK(19);
     py::print(tmp_6, tmp_9);  SNK_CHECK_GC(19);
 }
 

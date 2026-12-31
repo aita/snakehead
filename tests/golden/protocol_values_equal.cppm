@@ -258,18 +258,18 @@ template <Named_protocol Named_x> SNK_SMALL bool below(list<S*> xs, Named_x x)
 // L76: def search(xs: list[S], x: S) -> None:
 template <S_protocol S_x> void search(list<S*> xs, S_x x)
 {
-    SNK_DEF("search", 76, void);  SNK_ROOTS(xs, x, (Int) tmp_2, (Int) tmp_3, (str) tmp_4);
+    SNK_DEF("search", 76, void);  SNK_ROOTS(xs, x, (Int) tmp_2);
 
     SNK_TRY {
         // L78: print(x in xs, xs.count(x), xs.index(x))
         bool tmp_1 = py::py_contains(xs, py::make<S_of<S_x>>(x));  SNK_CHECK_GC(78);
         Int tmp_2 = py::py_count(xs, py::make<S_of<S_x>>(x));  SNK_KEEP(tmp_2); SNK_CHECK_GC(78);
-        Int tmp_3 = py::py_index(xs, py::make<S_of<S_x>>(x));  SNK_KEEP(tmp_3); SNK_CHECK_GC(78);
+        Int tmp_3 = py::py_index(xs, py::make<S_of<S_x>>(x));  SNK_CHECK(78); SNK_GC_WITH(tmp_3);
         py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(78);
     } SNK_EXCEPT(ValueError, e) {
         // L80: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(80);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 

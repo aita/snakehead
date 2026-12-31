@@ -21,13 +21,11 @@ constexpr const char* snk_file_ = "plain.py";
 // L7: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 7, void);  SNK_ROOTS((::snk::shapes_b::Square*) make_square_1);
+    SNK_DEF("main", 7, void);
 
     // L8: print(shapes_a.describe(shapes_a.make_square(3)))
-    ::snk::shapes_b::Square* make_square_1 = ::snk::shapes_a::make_square(3);
-            SNK_KEEP(make_square_1); SNK_CHECK_GC(8);
-    str describe_1 = ::snk::shapes_a::describe(make_square_1);
-            SNK_DROP(make_square_1); SNK_CHECK(8);
+    ::snk::shapes_b::Square* make_square_1 = ::snk::shapes_a::make_square(3);  SNK_CHECK(8);
+    str describe_1 = ::snk::shapes_a::describe(make_square_1);  SNK_CHECK(8);
     py::print(describe_1);  SNK_CHECK_GC(8);
     // L9: print(shapes_a.describe(shapes_a.make_square(2)))
     ::snk::shapes_b::Square* make_square_2 = ::snk::shapes_a::make_square(2);  SNK_CHECK(9);
@@ -43,7 +41,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::shapes_a::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::shapes_a::snk_h_init();  SNK_CHECK(4);
 }
 
 // The module's initialisation (plain.py's top): it runs once, at the first import of the module

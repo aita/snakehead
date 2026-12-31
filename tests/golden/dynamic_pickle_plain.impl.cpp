@@ -114,28 +114,28 @@ void snk_h_top()
                     (list<Int>) comp, (Any) tmp_23, (str) digest_2, (Any) comp_2, (Int) i_from_1,
                     (Int) n_3, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (Any) snk_u, (str) tmp_24, (str) digest_3, (Int) n_4, (Any) tmp_25,
-                    (py::shadow::ErasedWide) held_2, (Int) n_item_2, (Int) n_5, (Int) n_6,
-                    (str) value_1, (str) digest_5, (bytes) tmp_27, (Int) n_7, (bytes) value_2,
-                    (str) digest_6, (Int) n_8, (Any) tmp_28, (Any) tmp_29, (Int) n_9, (str) value_4,
-                    (Any) tmp_30, (bytes) dumps_3, (Any) loads_1, (Any) tmp_31, (Any) tmp_32,
-                    (Any) tmp_34, (Any) tmp_35),
-                    ((Any) tmp_36, (Any) tmp_38, (str) digest_8, (bytes) dumps_4, (bytes) dumps_5,
-                    (Any) loads_2, (Any) tmp_39, (bytes) dumps_6, (Any) tmp_41, (bytes) dumps_7,
-                    (Any) loads_3, (bytes) dumps_8, (bytes) dumps_9, (Any) tmp_42, (Any) tmp_43,
-                    (str) digest_9, (::snk::datetime::snk_h_type_date*) date_1, (Any) tmp_45,
-                    (Any) tmp_46, (::snk::datetime::snk_h_type_date*) date_2, (Any) tmp_47,
-                    (bytes) held46, (bytes) dumps_10, (Any) held46_2, (Any) tmp_48,
-                    (bytes) held46_3, (Any) tmp_49, (bytes) dumps_11, (Any) tmp_50,
-                    (bytes) dumps_12, (bytes) dumps_13, (Any) tmp_51, (bytes) dumps_14,
-                    (Any) tmp_52, (Any) tmp_53, (bytes) dumps_15, (Int) at_from_1, (Int) at_to_1,
-                    (py::RangeLoop<true>) at_range_1, (Int) at_1, (bytes) tmp_54, (Int) at_2,
-                    (bytes) tmp_55, (Int) at_3, (bytes) tmp_56, (Int) at_4, (bytes) tmp_57,
-                    (Int) at_5, (bytes) tmp_58, (Int) at_6, (bytes) tmp_59, (Int) at_7,
-                    (py::shadow::ErasedWide) held_3, (bytes) bad_item_1, (Int) held52,
-                    (bytes) bad_1, (Any) held52_2, (Int) print_arg0, (str) print_arg1,
-                    (py::shadow::ErasedWide) held_4, (bytes) text_item_1, (bytes) text_1,
-                    (str) print_arg0_2));
-    ::snk::datetime::snk_h_init();  SNK_CHECK_GC(5);
+                    (Any) tmp_26, (str) digest_4, (py::shadow::ErasedWide) held_2, (Int) n_item_2,
+                    (Int) n_5, (Int) n_6, (str) value_1, (str) digest_5, (bytes) tmp_27, (Int) n_7,
+                    (bytes) value_2, (str) digest_6, (Int) n_8, (str) value_3, (Any) tmp_28,
+                    (Any) tmp_29, (Int) n_9, (str) value_4, (str) digest_7, (Any) tmp_30,
+                    (bytes) dumps_3, (Any) loads_1),
+                    ((Any) tmp_31, (Any) tmp_32, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
+                    (Any) tmp_38, (str) digest_8, (bytes) dumps_4, (bytes) dumps_5, (Any) loads_2,
+                    (Any) tmp_39, (bytes) dumps_6, (Any) tmp_41, (bytes) dumps_7, (Any) loads_3,
+                    (bytes) dumps_8, (bytes) dumps_9, (Any) tmp_42, (Any) tmp_43, (str) digest_9,
+                    (::snk::datetime::snk_h_type_date*) date_1, (Any) tmp_45, (Any) tmp_46,
+                    (::snk::datetime::snk_h_type_date*) date_2, (Any) tmp_47, (bytes) held46,
+                    (bytes) dumps_10, (Any) held46_2, (Any) tmp_48, (bytes) held46_3, (Any) tmp_49,
+                    (bytes) dumps_11, (Any) tmp_50, (bytes) dumps_12, (bytes) dumps_13,
+                    (Any) tmp_51, (bytes) dumps_14, (Any) tmp_52, (Any) tmp_53, (bytes) dumps_15,
+                    (Int) at_from_1, (Int) at_to_1, (py::RangeLoop<true>) at_range_1, (Int) at_1,
+                    (bytes) tmp_54, (Int) at_2, (bytes) tmp_55, (Int) at_3, (bytes) tmp_56,
+                    (Int) at_4, (bytes) tmp_57, (Int) at_5, (bytes) tmp_58, (Int) at_6,
+                    (bytes) tmp_59, (Int) at_7, (py::shadow::ErasedWide) held_3, (bytes) bad_item_1,
+                    (Int) at_8, (Int) held52, (bytes) bad_1, (Any) held52_2, (Int) at_9,
+                    (Int) print_arg0), ((str) print_arg1, (py::shadow::ErasedWide) held_4,
+                    (bytes) text_item_1, (bytes) text_1, (Any) loads_4, (str) print_arg0_2));
+    ::snk::datetime::snk_h_init();  SNK_CHECK(5);
     ::snk::pickle::snk_h_init();  SNK_CHECK(6);
     dynamic_pickle_plain::ints = py::stored_global<Any>(py::dyn::unbound());
     dynamic_pickle_plain::shared = py::stored_global<Any>(py::dyn::unbound());
@@ -250,9 +250,9 @@ void snk_h_top()
             str digest_2 = dynamic_pickle_plain::digest(tmp_23);  SNK_KEEP(digest_2); SNK_CHECK(21);
             Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});
                     SNK_KEEP(comp_2); SNK_CHECK(21);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            Int i_from_1 = Int(0);
             Int n_3 = dynamic_pickle_plain::n;  SNK_KEEP(n_3);
-            Int i_to_1 = n_3;  SNK_KEEP(i_to_1);
+            Int i_to_1 = n_3;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
@@ -281,8 +281,9 @@ void snk_h_top()
             Int n_4 = dynamic_pickle_plain::n;  SNK_KEEP(n_4);
             Any tmp_25 = py::dyn::run(py::dyn::Op(49), "range", {py::box(n_4)});
                     SNK_KEEP(tmp_25); SNK_CHECK(21);
-            Any tmp_26 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_25});  SNK_CHECK(21);
-            str digest_4 = dynamic_pickle_plain::digest(tmp_26);  SNK_CHECK(21);
+            Any tmp_26 = py::dyn::run(py::dyn::Op(49), "tuple", {tmp_25});
+                    SNK_KEEP(tmp_26); SNK_CHECK(21);
+            str digest_4 = dynamic_pickle_plain::digest(tmp_26);  SNK_KEEP(digest_4); SNK_CHECK(21);
             py::print(n_1, digest_2, digest_3, digest_4);  SNK_CHECK(21);
         }
     }
@@ -303,13 +304,14 @@ void snk_h_top()
             str digest_6 = dynamic_pickle_plain::digest(py::box(value_2));
                     SNK_KEEP(digest_6); SNK_CHECK(23);
             Int n_8 = dynamic_pickle_plain::n;  SNK_KEEP(n_8);
-            str value_3 = str("é") * n_8;  SNK_CHECK(23);
+            str value_3 = str("é") * n_8;  SNK_KEEP(value_3); SNK_CHECK(23);
             Any tmp_28 = py::box(value_3);  SNK_KEEP(tmp_28);
             Any tmp_29 = py::box(Int(1));  SNK_KEEP(tmp_29);
             Int n_9 = dynamic_pickle_plain::n;  SNK_KEEP(n_9);
             str value_4 = str("y") * n_9;  SNK_KEEP(value_4); SNK_CHECK(23);
             str digest_7 = dynamic_pickle_plain::digest(
-                    py::box(list<Any>{tmp_28, tmp_29, py::box(value_4)}));  SNK_CHECK(23);
+                    py::box(list<Any>{tmp_28, tmp_29, py::box(value_4)}));
+                    SNK_KEEP(digest_7); SNK_CHECK(23);
             py::print(n_5, digest_5, digest_6, digest_7);  SNK_CHECK(23);
         }
     }
@@ -511,7 +513,7 @@ void snk_h_top()
                 dynamic_pickle_plain::snk_h_set_bad = true;
                 SNK_TRY {
                     // L52: print(at, pickle.loads(bad), end=" ")
-                    Int at_8 = dynamic_pickle_plain::at;
+                    Int at_8 = dynamic_pickle_plain::at;  SNK_KEEP(at_8);
                     Int held52 = at_8;  SNK_KEEP(held52);
                     bytes bad_1 = dynamic_pickle_plain::bad;  SNK_KEEP(bad_1);
                     Any held52_2 = ::snk::pickle::loads(
@@ -520,7 +522,7 @@ void snk_h_top()
                     py::print_in_turn_with(" ", " ", held52, held52_2);  SNK_CHECK(52);
                 } SNK_EXCEPT(Exception, e) {
                     // L54: print(at, type(e).__name__, e, end=" ")
-                    Int at_9 = dynamic_pickle_plain::at;
+                    Int at_9 = dynamic_pickle_plain::at;  SNK_KEEP(at_9);
                     Int print_arg0 = at_9;  SNK_KEEP(print_arg0);
                     str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
                     py::print_with(" ", " ", print_arg0, print_arg1, py::own_text_of_exception(e));
@@ -540,7 +542,7 @@ void snk_h_top()
                 py::bytes_literal<"\200\004K\001K\002\207.">(), py::bytes_literal<"e.">(),
                 py::bytes_literal<"\200\004(K\001t.">(), py::bytes_literal<"\200\004]K\001a.">(),
                 py::bytes_literal<"\200\004}K\001K\002s.">(), py::bytes_literal<"\200\004h\000.">(),
-                py::bytes_literal<"">()};  SNK_KEEP(held_4); SNK_GC();
+                py::bytes_literal<"">()};  SNK_KEEP(held_4);
         for (bytes text_item_1 : held_4) {  SNK_KEEP(text_item_1); SNK_GC();
             dynamic_pickle_plain::text = text_item_1;  SNK_POLL(56);
             dynamic_pickle_plain::snk_h_set_text = true;
@@ -549,7 +551,7 @@ void snk_h_top()
                 bytes text_1 = dynamic_pickle_plain::text;  SNK_KEEP(text_1);
                 Any loads_4 = ::snk::pickle::loads(
                         std::variant<bytearray, bytes>{std::in_place_index<1>, text_1}, true,
-                        "ASCII", "strict");  SNK_CHECK(59);
+                        "ASCII", "strict");  SNK_KEEP(loads_4); SNK_CHECK(59);
                 py::print_with(" ", " ", loads_4);  SNK_CHECK(59);
             } SNK_EXCEPT(Exception, e) {
                 // L61: print(type(e).__name__, e, end=" ")

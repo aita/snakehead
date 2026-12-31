@@ -53,7 +53,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dataclass_eq_inherited::same(py::init_fresh(py::make<Q>(), 1, 2),
-            py::init_fresh(py::make<Q>(), 1, 3));  SNK_CHECK_GC(22);
+            py::init_fresh(py::make<Q>(), 1, 3));  SNK_CHECK(22);
     dataclass_eq_inherited::same(py::init_fresh(py::make<Q>(), 1, 2),
             py::init_fresh(py::make<Q>(), 2, 2));  SNK_CHECK(23);
     dataclass_eq_inherited::same(py::init_fresh(py::make<Q>(), 1, 2),

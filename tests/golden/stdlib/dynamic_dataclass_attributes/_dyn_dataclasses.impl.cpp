@@ -54,7 +54,7 @@ void Field::init_(Any name, Any options)
     // L21: self.kw_only = options & 16 != 0
     Any tmp_7 = py::dyn::bit_and(options, py::box(Int(16)));
             SNK_KEEP(tmp_7); SNK_DROP(options); SNK_CHECK(21);
-    bool tmp_8 = py::dyn::ne(tmp_7, py::box(Int(0)));  SNK_DROP(tmp_7); SNK_CHECK(21);
+    bool tmp_8 = py::dyn::ne(tmp_7, py::box(Int(0)));  SNK_CHECK(21);
     this->kw_only = py::stored<Any>(this, py::box(tmp_8));
 }
 
@@ -77,7 +77,7 @@ Any _names(Any obj)
 {
     SNK_LIB_FRAME(Any);
 
-    Any found = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), obj, found, (Any) value_1);
+    Any found = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), obj, found);
     // L29: if isinstance(obj, type):
     //          return None
     bool tmp_1 =
@@ -89,12 +89,12 @@ Any _names(Any obj)
     found = py::dyn::run(py::dyn::Op(49), "dataclass_fields", {obj});
             SNK_KEEP(found); SNK_DROP(obj); SNK_CHECK(31);
     // L32: return None if found is None else found[::2]
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (found.is_none()) {
-        value_1 = Any();  SNK_KEEP(value_1);
+        value_1 = Any();
     } else {
         Any tmp_2 = py::dyn::getslice(found, Any(), Any(), py::box(Int(2)));  SNK_CHECK(32);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -111,8 +111,7 @@ Any fields(Any class_or_instance)
     Any found = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), class_or_instance, found, (list<Any>) comp, (Int) i_from_1,
                     (Int) tmp_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) tmp_2, (Any) tmp_3, (Field*) field_1, (Any) tmp_4, (Any) tmp_5,
-                    (Field*) field_2);
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     found = py::dyn::run(py::dyn::Op(49), "dataclass_fields", {class_or_instance});
             SNK_KEEP(found); SNK_CHECK(47);
     if (found.is_none()) {
@@ -124,7 +123,7 @@ Any fields(Any class_or_instance)
     list<Any> comp;  SNK_KEEP(comp);
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int tmp_1 = py::dyn::len(found);  SNK_KEEP(tmp_1); SNK_CHECK(50);
-    Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_1;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -139,8 +138,8 @@ Any fields(Any class_or_instance)
             Any tmp_3 = py::dyn::getitem(found, py::box(i_big_1 + 1));
                     SNK_KEEP(tmp_3); SNK_CHECK(50);
             Field* field_1 = py::init_rooted(py::make<Field>(), tmp_2, tmp_3);
-                    SNK_KEEP(field_1); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(50);
-            comp.append(py::box(field_1));  SNK_DROP(field_1); SNK_CHECK(50);
+                    SNK_DROP(tmp_2, tmp_3); SNK_CHECK(50);
+            comp.append(py::box(field_1));  SNK_CHECK(50);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i = py::range_step(i, 2, i_b_1)) {
@@ -148,8 +147,8 @@ Any fields(Any class_or_instance)
             Any tmp_5 = py::dyn::getitem(found, py::box(Int(i) + 1));
                     SNK_KEEP(tmp_5); SNK_CHECK(50);
             Field* field_2 = py::init_rooted(py::make<Field>(), tmp_4, tmp_5);
-                    SNK_KEEP(field_2); SNK_DROP(tmp_4, tmp_5); SNK_CHECK(50);
-            comp.append(py::box(field_2));  SNK_DROP(field_2); SNK_CHECK(50);
+                    SNK_DROP(tmp_4, tmp_5); SNK_CHECK(50);
+            comp.append(py::box(field_2));  SNK_CHECK(50);
         }
     }
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});  SNK_CHECK(50);
@@ -167,13 +166,13 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
     static constinit const py::dyn::Site site_name_3{"name"};
     static constinit const py::dyn::Site site_name_4{"name"};
     static constinit const py::dyn::Site site_name_5{"name"};
-            SNK_ROOTS_IN(py::ctx(), obj, _dyn_changes, (Any) changes, (Any) f, (Any) _names_1,
+
+    Any changes = py::box(_dyn_changes);
+    Any f = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), obj, _dyn_changes, changes, f, (Any) _names_1,
                     (Any) _dyn_f_139_4, (Any) fields_1, (py::dyn::Loop) loop_1, (Any) tmp_1,
                     (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
-
-    Any changes = py::box(_dyn_changes);  SNK_KEEP(changes);
-    Any f = py::dyn::unbound();  SNK_KEEP(f);
     // L137: if _names(obj) is None:
     //           raise TypeError("replace() should be called on dataclass instances")
     Any _names_1 = _dyn_dataclasses::_names(obj);  SNK_KEEP(_names_1); SNK_CHECK(137);

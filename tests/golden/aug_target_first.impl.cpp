@@ -39,8 +39,7 @@ void main()
     list<Int> xs{1, 2};
     dict<str, double> ds = dict<str, double>{{"a", 1.5}};
     list<list<Int>> ys{list<Int>{1}, list<Int>{2}};
-            SNK_ROOTS(xs, ds, ys, (str) k, (Int) item_1, (list<Int>) old_1, (list<Int>) item_5,
-                    (Int) item_6, (str) print_arg1);
+            SNK_ROOTS(xs, ds, ys, (str) k, (Int) item_1, (str) print_arg1);
     for (std::int64_t n = 0; n < 10; ) {  SNK_GC_POLL(10);
         const std::int64_t n_end_1 = py::range_block_end(n, 10, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -69,15 +68,15 @@ void main()
                     // L21: ys[i] += ys[7]
                     list<Int> item_4 = py::unfilled<list<Int>>();
                     SNK_REQUIRE(ys.item(i, item_4), 21);
-                    list<Int> old_1 = item_4;  SNK_KEEP(old_1);
+                    list<Int> old_1 = item_4;
                     list<Int> item_5 = py::unfilled<list<Int>>();
-                    SNK_REQUIRE(ys.item(7, item_5), 21);  SNK_KEEP(item_5);
-                    old_1 += item_5;  SNK_KEEP(old_1); SNK_DROP(item_5);
-                    SNK_REQUIRE(ys.put(i, old_1), 21);  SNK_DROP(old_1);
+                    SNK_REQUIRE(ys.item(7, item_5), 21);
+                    old_1 += item_5;
+                    SNK_REQUIRE(ys.put(i, old_1), 21);
                 } else {
                     // L23: xs[i] //= int("x") % 7
                     Int item_6{};
-                    SNK_REQUIRE(xs.item(i, item_6), 23);  SNK_KEEP(item_6);
+                    SNK_REQUIRE(xs.item(i, item_6), 23);
                     Int tmp_3 = py::parse_int("x");  SNK_CHECK(23);
                     Int r_1{};
                     SNK_REQUIRE(py::floordiv(item_6, Int(tmp_3 % 7), r_1), 23);
@@ -99,7 +98,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    aug_target_first::main();  SNK_CHECK_GC(29);
+    aug_target_first::main();  SNK_CHECK(29);
 }
 
 // The module's initialisation (aug_target_first.py's top): it runs once, at the first import of the

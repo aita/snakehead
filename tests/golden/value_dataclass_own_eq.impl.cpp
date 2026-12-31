@@ -343,7 +343,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(6);
 
-    value_dataclass_own_eq::never();  SNK_CHECK_GC(126);
+    value_dataclass_own_eq::never();  SNK_CHECK(126);
     value_dataclass_own_eq::close();  SNK_CHECK(127);
     value_dataclass_own_eq::signed_();  SNK_CHECK(128);
     value_dataclass_own_eq::point();  SNK_CHECK(129);

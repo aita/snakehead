@@ -89,46 +89,46 @@ g 111
 g 126
 g 141
 156 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
-177 93 outer([3, 1, 2]),
-179 94 outer(vs).tag,
-181 95 outer(["b", "a"]),
-183 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
-186 92 print(
-189 98 lo, hi = ends(vs)
+175 93 outer([3, 1, 2]),
+177 94 outer(vs).tag,
+179 95 outer(["b", "a"]),
+181 96 outer([D(1, "x"), D(0, "y"), D(1, "a")]),
+184 92 print(
+187 98 lo, hi = ends(vs)
+198 99 print(
+199 100 lo.tag,
 200 99 print(
-201 100 lo.tag,
-202 99 print(
-203 101 hi.tag,
-204 102 ends([2.5, 1.5]),
-206 103 larger(V(1, "p"), V(1, "q")).tag,
-208 99 print(
-209 103 larger(V(1, "p"), V(1, "q")).tag,
-210 104 larger(4, 5),
-211 105 larger("a", "b"),
-212 99 print(
-213 102 ends([2.5, 1.5]),
-214 104 larger(4, 5),
-215 105 larger("a", "b"),
-218 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
-228 108 down(vs)
-230 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
-244 110 ns = [1, 5, 3]
-245 111 down(ns)
-246 112 print(ns)
-248 113 b = SubBag[V]()
-252 114 for v in vs:
-258 115 b.add(v)
-263 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
-274 117 try:
-275 118 middle([V(1), Bad(2), Bad(3)])
-l 275 278
-279 120 print("ValueError", e)
-l 279 280
-281 121 try:
-282 122 empty: list[V] = []
-285 123 ends(empty)
-l 282 287
-288 125 print("ValueError", e)
-l 288 289
-f 157 290 1 <module>
-294 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+201 101 hi.tag,
+202 102 ends([2.5, 1.5]),
+204 103 larger(V(1, "p"), V(1, "q")).tag,
+206 99 print(
+207 103 larger(V(1, "p"), V(1, "q")).tag,
+208 104 larger(4, 5),
+209 105 larger("a", "b"),
+210 99 print(
+211 102 ends([2.5, 1.5]),
+212 104 larger(4, 5),
+213 105 larger("a", "b"),
+216 107 print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
+226 108 down(vs)
+228 109 print([v.tag for v in vs], only_ints([1, 3, 2]), only_ints([(1, "a"), (2, "b")]))
+242 110 ns = [1, 5, 3]
+243 111 down(ns)
+244 112 print(ns)
+246 113 b = SubBag[V]()
+248 114 for v in vs:
+254 115 b.add(v)
+259 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
+269 117 try:
+270 118 middle([V(1), Bad(2), Bad(3)])
+l 270 273
+274 120 print("ValueError", e)
+l 274 275
+276 121 try:
+277 122 empty: list[V] = []
+280 123 ends(empty)
+l 277 282
+283 125 print("ValueError", e)
+l 283 284
+f 157 285 1 <module>
+289 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]

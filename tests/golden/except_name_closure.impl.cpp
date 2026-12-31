@@ -25,12 +25,12 @@ constexpr const char* snk_file_ = "except_name_closure.py";
 
 str g_closure_0::operator()()
 {
-    SNK_DEF("g", 10, str);  SNK_ROOTS((KeyError*) tmp_1, (str) tmp_2);
+    SNK_DEF("g", 10, str);
 
     // L11: return repr(e)
     KeyError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    str tmp_2 = py::exception_repr(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+            SNK_CHECK(11); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::exception_repr(tmp_1);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -42,7 +42,7 @@ fn<str()> ret_closure()
     py::Cell<KeyError*>* e = py::make<py::Cell<KeyError*>>();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
     fn<str()> result = {};
-    bool returning = false;  SNK_ROOTS(e, clause_e, result, (fn<str()>) g, (str) result_1);
+    bool returning = false;  SNK_ROOTS(clause_e, result, (fn<str()>) g);
     SNK_TRY {
         // L8: raise KeyError("k")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 8);
@@ -52,9 +52,9 @@ fn<str()> ret_closure()
         SNK_TRY {
             fn<str()> g = g_closure_0{e, clause_e};  SNK_KEEP(g);
             // L12: print(g())
-            str result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(12);
-            py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(12);
-            result = g;  SNK_KEEP(result);
+            str result_1 = g();  SNK_CHECK(12); SNK_GC_WITH(result_1);
+            py::print(result_1);  SNK_CHECK_GC(12);
+            result = g;
             returning = true;
         } SNK_FINALLY {
             clause_e->value = false;
@@ -67,12 +67,12 @@ fn<str()> ret_closure()
 
 str lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 23, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
+    SNK_DEF("<lambda>", 23, str);
 
     // L23: str(e)
     ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::exception_str(tmp_1);  SNK_CHECK(23); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -122,12 +122,12 @@ list<str> lam()
 
 str g_closure_2::operator()()
 {
-    SNK_DEF("g", 38, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
+    SNK_DEF("g", 38, str);
 
     // L39: return str(e) + s
     ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(tmp_1);
+    str tmp_2 = py::exception_str(tmp_1);  SNK_CHECK(39); SNK_GC_WITH(tmp_2);
     return tmp_2 + s;
 }
 
@@ -139,7 +139,7 @@ str direct()
     py::Cell<ValueError*>* e = py::make<py::Cell<ValueError*>>();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
             SNK_ROOTS(e, clause_e, (py::stack<py::fn_object<fn<str()>, g_closure_2>>) g_frame,
-                    (str) t, (str) s, (fn<str()>) g, (str) result_1, (str) tmp_1);
+                    (str) t, (str) result_1);
     py::stack<py::fn_object<fn<str()>, g_closure_2>> g_frame;  SNK_KEEP(g_frame);
     str t;  SNK_KEEP(t);
     SNK_TRY {
@@ -149,13 +149,12 @@ str direct()
         e->value = py::stored<ValueError*>(e, e_value);
         clause_e->value = true;
         SNK_TRY {
-            str s = py::exception_str(e->value);  SNK_KEEP(s); SNK_CHECK_GC(37);
+            str s = py::exception_str(e->value);  SNK_CHECK(37); SNK_GC_WITH(s);
             fn<str()> g = py::in_frame(g_frame.make(g_closure_2{s, e, clause_e}));
-                    SNK_KEEP(g); SNK_DROP(s);
             // L40: t = g() + str(e)
-            str result_1 = g();  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(40);
-            str tmp_1 = py::exception_str(e->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-            t = result_1 + tmp_1;  SNK_KEEP(t); SNK_DROP(result_1, tmp_1); SNK_GC();
+            str result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(40);
+            str tmp_1 = py::exception_str(e->value);  SNK_CHECK(40); SNK_GC_WITH(tmp_1);
+            t = result_1 + tmp_1;  SNK_KEEP(t); SNK_DROP(result_1); SNK_GC();
         } SNK_FINALLY {
             clause_e->value = false;
         } SNK_END_TRY
@@ -166,14 +165,11 @@ str direct()
 // except_name_closure.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((fn<str()>) ret_closure_1);
+    SNK_DEF("<module>", 1, void);
 
     // L44: g = ret_closure()
-
-    fn<str()> ret_closure_1 = except_name_closure::ret_closure();
-            SNK_KEEP(ret_closure_1); SNK_CHECK_GC(44);
-    except_name_closure::g = py::stored_global<fn<str()>>(ret_closure_1);
-            SNK_DROP(ret_closure_1); SNK_CHECK(44);
+    fn<str()> ret_closure_1 = except_name_closure::ret_closure();  SNK_CHECK(44);
+    except_name_closure::g = py::stored_global<fn<str()>>(ret_closure_1);  SNK_CHECK(44);
     SNK_TRY {
         // L46: print(g())
         str result_1 = except_name_closure::g();  SNK_CHECK(46);

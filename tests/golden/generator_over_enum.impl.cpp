@@ -267,14 +267,14 @@ void snk_h_top()
                     (std::pair<Color, Int>) elt_2, (generator_over_enum::pairs*) pairs_1,
                     (list<Perm>) comp_3, (Perm) elt_3, (generator_over_enum::perms*) perms_1,
                     (Int) count43_17, (std::pair<Color, Int>) counted43_17,
-                    (generator_over_enum::pairs*) pairs_2, (py::shadow::ErasedWide) held);
+                    (generator_over_enum::pairs*) pairs_2);
     SNK_TRY {
         while (names_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(42);
 
 
             comp.append(elt);
         }
-                SNK_KEEP(elt); SNK_CHECK_GC(42);
+                SNK_CHECK(42);
     } SNK_FINALLY {
         py::close_generator(names_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(names_1, elt); SNK_PASS();
@@ -289,7 +289,7 @@ void snk_h_top()
 
         comp_2.append(elt_2);
     }
-            SNK_DROP(pairs_1, elt_2); SNK_CHECK_GC(42);
+            SNK_DROP(pairs_1, elt_2); SNK_CHECK(42);
 
     list<Perm> comp_3;  SNK_KEEP(comp_3);
     Perm elt_3 = py::unset<Perm>();  SNK_KEEP(elt_3);
@@ -309,7 +309,6 @@ void snk_h_top()
             SNK_KEEP(pairs_2);
     while (pairs_2->snk_h_next(counted43_17)) {  SNK_KEEP(counted43_17); SNK_GC_POLL(43);
         auto held = std::pair<Int, std::pair<Color, Int>>{count43_17, counted43_17};
-                SNK_KEEP(held);
         auto& [unpacked43, unpacked43_2] = held;
         generator_over_enum::i = py::stored_global<Int>(unpacked43);
         generator_over_enum::snk_h_set_i = true;
@@ -326,7 +325,7 @@ void snk_h_top()
         Int n_1 = generator_over_enum::n;
         py::print(i_1, c_1, n_1);  SNK_CHECK(44);
     }
-            SNK_KEEP(counted43_17); SNK_CHECK(43);
+            SNK_CHECK(43);
 }
 
 // The module's initialisation (generator_over_enum.py's top): it runs once, at the first import of

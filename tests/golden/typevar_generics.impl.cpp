@@ -64,8 +64,7 @@ void main()
 {
     SNK_DEF("main", 82, void);
     SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Named<str>>) named_obj,
-            (py::stack<Named<Int>>) named_obj_1, (str) snk_u, (str) joined_1, (bytes) joined_2,
-            (Box<Int>*) b);
+            (py::stack<Named<Int>>) named_obj_1, (str) snk_u, (str) joined_1);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Named<str>> named_obj;  SNK_KEEP(named_obj);
@@ -83,16 +82,16 @@ void main()
     str snk_u = named_1->name;  SNK_KEEP(snk_u);
     str joined_1 = typevar_generics::joined<str>("a", "b");  SNK_KEEP(joined_1); SNK_CHECK(84);
     bytes joined_2 = typevar_generics::joined<bytes>(py::bytes_literal<"a">(),
-            py::bytes_literal<"b">());  SNK_KEEP(joined_2); SNK_CHECK_GC(84);
-    py::print(snk_u, joined_1, joined_2);  SNK_DROP(joined_1, joined_2, snk_u); SNK_CHECK_GC(84);
-    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
+            py::bytes_literal<"b">());  SNK_CHECK(84);
+    py::print(snk_u, joined_1, joined_2);  SNK_DROP(joined_1, snk_u); SNK_CHECK_GC(84);
+    Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     py::print(b->get(), b->both<str>("k"),
             typevar_generics::union_text_(
             py::init(py::make<Pair<str, Int>>(), "k", Optional<Int>{py::some, 2})->v),
             typevar_generics::union_text_(
             py::init(py::make<Pair<Int, str>>(), 1, Optional<str>{py::nothing})->v),
             py::init(named_obj.make(), "n")->get(), py::init(named_obj_1.make(), 1)->label());
-            SNK_DROP(b); SNK_CHECK_GC(86);
+            SNK_CHECK_GC(86);
     // L87: print(show(1, "z"))
     str show_1 = typevar_generics::show(1, "z");  SNK_CHECK(87);
     py::print(show_1);  SNK_CHECK_GC(87);
@@ -103,7 +102,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    typevar_generics::main();  SNK_CHECK_GC(90);
+    typevar_generics::main();  SNK_CHECK(90);
 }
 
 // The module's initialisation (typevar_generics.py's top): it runs once, at the first import of the

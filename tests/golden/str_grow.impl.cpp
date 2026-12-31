@@ -59,13 +59,13 @@ void aliases()
     std::uint64_t k_room = 0;
     std::uint64_t s_room = 0;
             SNK_ROOTS((py::stack<Box>) box_obj, (str) s, (str) t, (list<str>) held, (str) a,
-                    (dict<str, Int>) d, (str) k, (Box*) box, (std::pair<str, Int>) pair);
+                    (dict<str, Int>) d, (str) k, (std::pair<str, Int>) pair);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     s_room = 0;
     str s = "";  SNK_KEEP(s);
     std::int64_t i;
     for (std::int64_t i = 0; i < 6; i++) {  SNK_GC();
-        s = py::own::append(s, s_room, py::to_str(Int(i)));  SNK_KEEP(s);
+        s = py::own::append(s, s_room, py::to_str(Int(i)));
         str t = py::own::share(s, s_room);  SNK_KEEP(t);
         s = py::own::append(s, s_room, "-");  SNK_KEEP(s);
         py::print(t, py::own::share(s, s_room));  SNK_DROP(t); SNK_CHECK(34);
@@ -77,7 +77,7 @@ void aliases()
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
         // L38: a += "b" * i
         str value_1 = str("b") * i;  SNK_CHECK(38);
-        a = py::own::append(a, a_room, value_1);  SNK_KEEP(a);
+        a = py::own::append(a, a_room, value_1);
         held.append(py::own::share(a, a_room));
         a = py::own::append(a, a_room, "!");  SNK_KEEP(a);
     }
@@ -86,14 +86,14 @@ void aliases()
     k_room = 0;
     str k = "k";  SNK_KEEP(k);
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
-        k = py::own::append(k, k_room, "x");  SNK_KEEP(k);
+        k = py::own::append(k, k_room, "x");
         d.set(py::own::share(k, k_room), i);
         k = py::own::append(k, k_room, "y");  SNK_KEEP(k);
     }
     py::print(d, py::own::share(k, k_room));  SNK_DROP(d); SNK_CHECK_GC(48);
-    Box* box = py::init(box_obj.make(), py::own::share(k, k_room));  SNK_KEEP(box); SNK_GC();
+    Box* box = py::init(box_obj.make(), py::own::share(k, k_room));  SNK_GC();
     k = py::own::append(k, k_room, "z");  SNK_KEEP(k); SNK_GC();
-    py::print(box->text, py::own::share(k, k_room));  SNK_DROP(box); SNK_CHECK_GC(51);
+    py::print(box->text, py::own::share(k, k_room));  SNK_CHECK_GC(51);
     std::pair<str, Int> pair = std::pair<str, Int>{py::own::share(k, k_room), py::len(k)};
             SNK_KEEP(pair);
     k = py::own::append(k, k_room, "w");  SNK_KEEP(k); SNK_GC();
@@ -107,14 +107,15 @@ void itself()
 
     std::uint64_t s_room = 0;
     s_room = 0;
-    str s = "ab";  SNK_ROOTS(s);
-    for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC();
-        s = py::own::append(s, s_room, s);  SNK_KEEP(s);
+    str s = "ab";
+    for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC_WITH(s);
+        s = py::own::append(s, s_room, s);
         // L61: s = s + "|" + s + s[0]
         str item_1{};
         SNK_REQUIRE(s.item(0, item_1), 61);
-        s = py::own::append(s, s_room, "|", s, item_1);  SNK_KEEP(s);
+        s = py::own::append(s, s_room, "|", s, item_1);
     }
+            SNK_ROOTS(s);
     py::print(py::len(s), s.slice(0, 40), s.slice(-5, py::len(s)), s.count("|"));  SNK_CHECK_GC(62);
     s = py::own::append(s, s_room, s.slice(1, 3), s);  SNK_KEEP(s); SNK_GC();
     py::print(py::len(s), s.count("ba"));  SNK_DROP(s); SNK_CHECK_GC(64);
@@ -127,7 +128,7 @@ void calls()
 
     std::uint64_t s_room = 0;
     s_room = 0;
-    str s = "x";  SNK_ROOTS(s, (str) keep_2);
+    str s = "x";  SNK_ROOTS(s);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(69);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -136,8 +137,8 @@ void calls()
             s = py::own::append(s, s_room, keep_1);  SNK_KEEP(s);
             s_room = 0;
             // L71: s = keep(s) + s
-            str keep_2 = str_grow::keep(py::own::share(s, s_room));  SNK_KEEP(keep_2);
-            s = keep_2 + s;  SNK_KEEP(s); SNK_DROP(keep_2);
+            str keep_2 = str_grow::keep(py::own::share(s, s_room));
+            s = keep_2 + s;  SNK_KEEP(s);
         }
     }
     py::print(py::own::share(s, s_room), str_grow::kept);  SNK_CHECK_GC(72);
@@ -174,7 +175,7 @@ str final(Int n)
     bool returning = false;
     s_room = 0;
     str s = "f";
-            SNK_ROOTS(n, result, s, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
+            SNK_ROOTS(result, s, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
                     (Int) i_big_1);
     SNK_TRY {
         // L92: for i in range(n):
@@ -240,25 +241,23 @@ str grow_param(str s, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(103);
+                SNK_GC_WITH(s, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(s, i_range_1, i_big_1); SNK_POLL(103);
             // L104: s += chr(65 + i)
             str tmp_1 = py::chr(65 + i_big_1);  SNK_CHECK(104);
-            s = py::own::append(s, s_room, tmp_1);  SNK_KEEP(s);
+            s = py::own::append(s, s_room, tmp_1);
         }
-                SNK_GC();
+                SNK_GC_WITH(s);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(103);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(s); SNK_POLL(103);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(s);
                 // L104: s += chr(65 + i)
                 str tmp_2 = py::chr(Int(65) + i);  SNK_CHECK(104);
-                s = py::own::append(s, s_room, tmp_2);  SNK_KEEP(s);
+                s = py::own::append(s, s_room, tmp_2);
             }
         }
     }
@@ -273,12 +272,10 @@ void loops()
     std::uint64_t r_room = 0;
     std::uint64_t s_room = 0;
     s_room = 0;
-    str s = "ab";
-            SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) c, (str) r, (str) original,
-                    (list<str>) comp);
+    str s = "ab";  SNK_ROOTS(s, (str) r, (str) original, (list<str>) comp);
     {
-        auto&& held = py::own::share(s, s_room).chars();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(110);
+        auto held = py::own::share(s, s_room).chars();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(110);
             // L111: s += c * 2
             str value_1 = c * 2;  SNK_CHECK(111);
             s = py::own::append(s, s_room, value_1);  SNK_KEEP(s);
@@ -305,8 +302,8 @@ void loops()
             }
             str_grow::kept.append(py::own::share(r, r_room));
             r_room = 0;
-            r = "again";  SNK_KEEP(r);
-            r = py::own::append(r, r_room, ".");  SNK_KEEP(r);
+            r = "again";
+            r = py::own::append(r, r_room, ".");
             str_grow::kept.append(py::own::share(r, r_room));  SNK_DROP(r);
         }
     }
@@ -346,20 +343,20 @@ void closures()
     py::Cell<str>* s = py::make<py::Cell<str>>();
             SNK_ROOTS(s, (py::stack<py::fn_object<fn<str()>, lambda_closure_0>>) lambda_frame,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1,
-                    (fn<str()>) early, (str) snk_u, (str) fixed, (fn<str()>) later);
+                    (str) fixed);
     py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
     py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
     s->value = py::stored<str>(s, "c");
     s->value = py::stored<str>(s, s->value + "d");  SNK_GC();
-    fn<str()> early = py::in_frame(lambda_frame.make(lambda_closure_0{s}));  SNK_KEEP(early);
+    fn<str()> early = py::in_frame(lambda_frame.make(lambda_closure_0{s}));
     s->value = py::stored<str>(s, s->value + "e");  SNK_GC();
     // L136: print(early(), s)
-    str snk_u = early();  SNK_KEEP(snk_u); SNK_DROP(early); SNK_GC();
-    py::print(snk_u, s->value);  SNK_DROP(s, snk_u); SNK_CHECK_GC(136);
-    str fixed = "g";  SNK_KEEP(fixed);
+    str snk_u = early();  SNK_GC_WITH(snk_u);
+    py::print(snk_u, s->value);  SNK_DROP(s); SNK_CHECK_GC(136);
+    str fixed = "g";
     fixed += "h";  SNK_KEEP(fixed);
-    fn<str()> later = py::in_frame(lambda_frame_1.make(lambda_closure_1{fixed}));  SNK_KEEP(later);
-    py::print(later() + "i", fixed);  SNK_DROP(fixed, later); SNK_CHECK_GC(140);
+    fn<str()> later = py::in_frame(lambda_frame_1.make(lambda_closure_1{fixed}));
+    py::print(later() + "i", fixed);  SNK_DROP(fixed); SNK_CHECK_GC(140);
 }
 
 // L143: def multiplied(n: int) -> None:
@@ -369,21 +366,21 @@ void multiplied(Int n)
     SNK_DEF("multiplied", 143, void);
 
     std::uint64_t s_room = 0;
-    s_room = 0;  SNK_ROOTS(n, (str) value_1, (str) s, (str) t);
+    s_room = 0;
     // L145: s = "a" * n
-    str value_1 = str("a") * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(145);
-    str s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
+    str value_1 = str("a") * n;  SNK_CHECK(145); SNK_GC_WITH(n, value_1);
+    str s = value_1;  SNK_ROOTS(s, (str) t);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
-        s = py::own::append(s, s_room, str("b") * 100);  SNK_KEEP(s);
+        s = py::own::append(s, s_room, str("b") * 100);
         s_room = 0;
         str r_1 = s * 0;  SNK_CHECK(148);
-        s = r_1;  SNK_KEEP(s);
-        s = py::own::append(s, s_room, str("c") * 50);  SNK_KEEP(s);
+        s = r_1;
+        s = py::own::append(s, s_room, str("c") * 50);
         str t = str("d") * 30;  SNK_KEEP(t);
-        s = py::own::append(s, s_room, str("f") * 60);  SNK_KEEP(s);
+        s = py::own::append(s, s_room, str("f") * 60);
         s_room = 0;
         str r_2 = s * 2;  SNK_CHECK(152);
-        s = r_2;  SNK_KEEP(s);
+        s = r_2;
         s = py::own::append(s, s_room, "g");  SNK_KEEP(s);
         py::print(py::len(s), py::own::share(s, s_room), t);  SNK_DROP(t); SNK_CHECK(154);
     }
@@ -394,15 +391,15 @@ SNK_SMALL void matched(str s)
 {
     SNK_DEF("matched", 157, void);
 
-    std::uint64_t s_room = 0;  SNK_ROOTS(s, (str) other);
-    s = py::own::append(s, s_room, "b");  SNK_KEEP(s); SNK_GC();
+    std::uint64_t s_room = 0;
+    s = py::own::append(s, s_room, "b");  SNK_GC_WITH(s);
     if (s == "ab") {
-        s = py::own::append(s, s_room, "c");  SNK_KEEP(s); SNK_GC();
-        py::print("ab", py::own::share(s, s_room));  SNK_CHECK_GC(162);
+        s = py::own::append(s, s_room, "c");  SNK_GC_WITH(s);  SNK_ROOTS(s);
+        py::print("ab", py::own::share(s, s_room));  SNK_DROP(s); SNK_CHECK_GC(162);
     } else {
-        str other = py::own::share(s, s_room);  SNK_KEEP(other);
-        s = py::own::append(s, s_room, "d");  SNK_KEEP(s); SNK_GC();
-        py::print(other, py::own::share(s, s_room));  SNK_DROP(other); SNK_CHECK_GC(165);
+        str other = py::own::share(s, s_room);
+        s = py::own::append(s, s_room, "d");  SNK_GC_WITH(s, other);  SNK_ROOTS(s, other);
+        py::print(other, py::own::share(s, s_room));  SNK_DROP(other, s); SNK_CHECK_GC(165);
     }
 }
 
@@ -415,18 +412,14 @@ void wide()
     s_room = 0;
     str s = "";
     std::int64_t i;
-            SNK_ROOTS(s, (str) item_1, (Int) snk_u, (str) item_2, (str) t, (Int) total, (str) tmp_3,
-                    (str) tmp_4, (str) item_4, (str) item_5, (str) snk_u_3, (str) item_6,
-                    (Int) snk_u_4, (Int) snk_u_5, (Int) snk_u_6, (str) tmp_5, (str) u,
-                    (Int) snk_u_7, (str) snk_u_8, (str) snk_u_9, (str) snk_u_10, (str) value_1,
-                    (str) j, (py::shadow::ErasedWide) held, (list<str>) comp,
-                    (py::shadow::ErasedWide) held_2, (str) c_2, (list<str>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (str) c_3, (str) item_11, (str) item_12);
+            SNK_ROOTS(s, (Int) snk_u, (str) item_2, (str) t, (Int) total, (str) item_5,
+                    (str) snk_u_3, (str) item_6, (Int) snk_u_4, (Int) snk_u_5, (str) j,
+                    (list<str>) comp, (list<str>) comp_2, (str) item_11, (str) item_12);
     for (std::int64_t i = 0; i < 700; i++) {  SNK_GC();
         // L171: s += "aé日😀"[i % 4]
         str item_1{};
-        SNK_REQUIRE(str("aé日😀").item(py::mod64(i, 4), item_1), 171);  SNK_KEEP(item_1);
-        s = py::own::append(s, s_room, item_1);  SNK_KEEP(s); SNK_DROP(item_1);
+        SNK_REQUIRE(str("aé日😀").item(py::mod64(i, 4), item_1), 171);
+        s = py::own::append(s, s_room, item_1);  SNK_KEEP(s);
         if (py::mod64(i, 100) == 99) {
             // L173: print(len(s), s[i], s[i // 2], s[-1], s[-(i // 3) - 1], s[3:9])
             Int snk_u = py::len(s);  SNK_KEEP(snk_u);
@@ -454,17 +447,15 @@ void wide()
             Int tmp_2 = py::ord(t.unchecked(n - 1 - i));  SNK_CHECK(180);
             total += tmp_1.value() + tmp_2.value();  SNK_KEEP(total);
             // L181: assert t[i] == t[i : i + 1] == "aé日😀"[i % 4]
-            str tmp_3 = t.unchecked(i);  SNK_KEEP(tmp_3);
+            str tmp_3 = t.unchecked(i);
             bool chain_1 = false;
-            str tmp_4 = t.slice(i, i + 1);  SNK_KEEP(tmp_4);
-            chain_1 = tmp_3 == tmp_4;  SNK_DROP(tmp_3);
+            str tmp_4 = t.slice(i, i + 1);
+            chain_1 = tmp_3 == tmp_4;
             if (chain_1) {
                 str item_4{};
                 SNK_REQUIRE(str("aé日😀").item(py::mod64(i, 4), item_4), 181);
-                        SNK_KEEP(item_4);
-                chain_1 = tmp_4 == item_4;  SNK_DROP(item_4);
+                chain_1 = tmp_4 == item_4;
             }
-                    SNK_DROP(tmp_4);
             if (!chain_1) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(181);
             }
@@ -482,20 +473,19 @@ void wide()
     //         t[600:20:-99])
     Int snk_u_4 = t.find("😀", 500);  SNK_KEEP(snk_u_4); SNK_GC();
     Int snk_u_5 = t.rfind("日", 0, 400);  SNK_KEEP(snk_u_5); SNK_GC();
-    Int snk_u_6 = t.count("é", 60, 200);  SNK_KEEP(snk_u_6); SNK_GC();
-    str tmp_5 = t.slice(600, 20, -99);  SNK_KEEP(tmp_5); SNK_CHECK_GC(183);
-    py::print(snk_u_4, snk_u_5, snk_u_6, tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(183);
-    str u = t + t;  SNK_KEEP(u); SNK_GC();
+    Int snk_u_6 = t.count("é", 60, 200);  SNK_GC_WITH(snk_u_6);
+    str tmp_5 = t.slice(600, 20, -99);  SNK_CHECK(183); SNK_GC_WITH(snk_u_6, tmp_5);
+    py::print(snk_u_4, snk_u_5, snk_u_6, tmp_5);  SNK_CHECK_GC(183);
+    str u = t + t;  SNK_GC_WITH(u);
     // L185: print(len(u), u[n], u[n - 1], u[n + 65], (t * 3)[2 * n + 1])
-    Int snk_u_7 = py::len(u);  SNK_KEEP(snk_u_7);
-    str snk_u_8 = u.unchecked(n);  SNK_KEEP(snk_u_8);
-    str snk_u_9 = u.unchecked(n - 1);  SNK_KEEP(snk_u_9);
-    str snk_u_10 = u.unchecked(n + 65);  SNK_KEEP(snk_u_10); SNK_DROP(u);
-    str value_1 = t * 3;  SNK_KEEP(value_1); SNK_CHECK_GC(185);
+    Int snk_u_7 = py::len(u);
+    str snk_u_8 = u.unchecked(n);
+    str snk_u_9 = u.unchecked(n - 1);
+    str snk_u_10 = u.unchecked(n + 65);
+    str value_1 = t * 3;  SNK_CHECK(185); SNK_GC_WITH(snk_u_7, snk_u_8, snk_u_9, snk_u_10, value_1);
     str item_7{};
-    SNK_REQUIRE(value_1.item(2 * n + 1, item_7), 185);  SNK_DROP(value_1);
-    py::print(snk_u_7, snk_u_8, snk_u_9, snk_u_10, item_7);
-            SNK_DROP(snk_u_10, snk_u_8, snk_u_9); SNK_CHECK_GC(185);
+    SNK_REQUIRE(value_1.item(2 * n + 1, item_7), 185);
+    py::print(snk_u_7, snk_u_8, snk_u_9, snk_u_10, item_7);  SNK_CHECK_GC(185);
     str j = str("・").join(list<str>{t, "x", t});  SNK_KEEP(j); SNK_GC();
     // L187: print(len(j), j[n], j[n + 1], j[n + 3], j[-2])
     Int snk_u_11 = py::len(j);
@@ -509,23 +499,23 @@ void wide()
     // L188: print(len([c for c in t]), "".join([c for c in t]) == t, [c for c in "añb日"])
     std::int64_t len_of_comp = 0;
     {
-        auto&& held = t.chars();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_GC_POLL(188);
+        auto held = t.chars();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held); SNK_POLL(188);
             len_of_comp += 1;
         }
     }
     list<str> comp;  SNK_KEEP(comp);
     {
-        auto&& held_2 = t.chars();  SNK_KEEP(held_2); SNK_GC();
-        for (str c_2 : held_2) {  SNK_KEEP(c_2); SNK_GC_POLL(188);
+        auto held_2 = t.chars();  SNK_GC_WITH(held_2);
+        for (str c_2 : held_2) {  SNK_GC_WITH(held_2, c_2); SNK_POLL(188);
             comp.append(c_2);
         }
     }
     bool snk_u_12 = str("").join(comp) == t;  SNK_DROP(comp); SNK_GC();
     list<str> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& held_3 = str("añb日").chars();  SNK_KEEP(held_3); SNK_GC();
-        for (str c_3 : held_3) {  SNK_KEEP(c_3); SNK_GC_POLL(188);
+        auto held_3 = str("añb日").chars();  SNK_GC_WITH(held_3);
+        for (str c_3 : held_3) {  SNK_GC_WITH(held_3, c_3); SNK_POLL(188);
             comp_2.append(c_3);
         }
     }
@@ -543,9 +533,8 @@ void wide()
 void small()
 {
     SNK_DEF("small", 192, void);
-    SNK_ROOTS((list<str>) tmp_1, (list<str>) tmp_2, (list<str>) snk_u, (list<str>) tmp_3,
-            (list<str>) comp, (py::shadow::ErasedWide) held, (str) c, (list<str>) tmp_4,
-            (char32_t) code_1, (char32_t) code_2, (char32_t) code_3, (char32_t) code_4);
+    SNK_ROOTS((list<str>) tmp_1, (list<str>) tmp_2, (list<str>) snk_u, (list<str>) comp,
+            (list<str>) tmp_4, (char32_t) code_1, (char32_t) code_4);
 
     py::print(str("").join(list<str>()) == "", str(",").join(list<str>{"a"}),
             str("").join(list<str>{"", "b", ""}), str("--").join(list<str>{"", ""}));
@@ -554,13 +543,13 @@ void small()
     list<str> tmp_1 = str("a,b,,c").split(",");  SNK_KEEP(tmp_1); SNK_CHECK_GC(194);
     list<str> tmp_2 = str(",").split(",");  SNK_KEEP(tmp_2); SNK_CHECK_GC(194);
     list<str> snk_u = str(" x  y ").split();  SNK_KEEP(snk_u); SNK_GC();
-    list<str> tmp_3 = str("é,日,a").split(",");  SNK_KEEP(tmp_3); SNK_CHECK_GC(194);
-    py::print(tmp_1, tmp_2, snk_u, tmp_3);  SNK_DROP(snk_u, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(194);
+    list<str> tmp_3 = str("é,日,a").split(",");  SNK_CHECK(194); SNK_GC_WITH(tmp_3);
+    py::print(tmp_1, tmp_2, snk_u, tmp_3);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(194);
     // L195: print([c for c in "hello"], "a\0b".split("\0"), "a\0b"[1] == "\0", len("a\0b" + "\0"))
     list<str> comp;  SNK_KEEP(comp);
     {
-        auto&& held = str("hello").chars();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(195);
+        auto held = str("hello").chars();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(195);
             comp.append(c);
         }
     }
@@ -573,12 +562,12 @@ void small()
             SNK_DROP(code_1, comp, tmp_4); SNK_CHECK_GC(195);
     // L196: print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" ==
     //         "abc"[3:])
-    char32_t code_2{};  SNK_KEEP(code_2);
-    SNK_REQUIRE(str("abc").code(1, code_2), 196);  SNK_GC();
-    bool snk_u_1 = code_2 == U'b';  SNK_DROP(code_2);
-    char32_t code_3{};  SNK_KEEP(code_3);
-    SNK_REQUIRE(str("abc").code(1, code_3), 196);  SNK_GC();
-    bool snk_u_2 = code_3 != U'b';  SNK_DROP(code_3);
+    char32_t code_2{};
+    SNK_REQUIRE(str("abc").code(1, code_2), 196);  SNK_GC_WITH(code_2);
+    bool snk_u_1 = code_2 == U'b';
+    char32_t code_3{};
+    SNK_REQUIRE(str("abc").code(1, code_3), 196);  SNK_GC_WITH(code_3);
+    bool snk_u_2 = code_3 != U'b';
     char32_t code_4{};  SNK_KEEP(code_4);
     SNK_REQUIRE(str("abc").code(1, code_4), 196);  SNK_GC();
     py::print(snk_u_1, snk_u_2, U'b' == code_4, "abc" == str("ab") + str(""),
@@ -588,9 +577,10 @@ void small()
 // str_grow.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) final_1);
+    SNK_DEF("<module>", 1, void);
 
     str_grow::kept = py::stored_global<list<str>>(list<str>());  SNK_GC();
+            SNK_ROOTS((str) final_1);
 
     str_grow::aliases();  SNK_CHECK(199);
     str_grow::itself();  SNK_CHECK(200);

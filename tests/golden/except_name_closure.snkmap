@@ -55,20 +55,20 @@ l 146 148
 149 36 except ValueError as e:
 152 37 s = str(e)
 153 38 def g() -> str:
-156 40 t = g() + str(e)
-l 152 159
-160 36 except ValueError as e:
-l 160 161
-l 149 162
-163 41 return t
-f 136 164 33 direct
-167 44 g = ret_closure()
-177 45 try:
-179 46 print(g())
-l 178 181
-182 48 print("NE", ex)
-l 182 183
-185 49 print(lam())
-188 50 print(direct())
-f 168 190 1 <module>
-194 44 g = ret_closure()
+155 40 t = g() + str(e)
+l 152 158
+159 36 except ValueError as e:
+l 159 160
+l 149 161
+162 41 return t
+f 136 163 33 direct
+166 44 g = ret_closure()
+173 45 try:
+175 46 print(g())
+l 174 177
+178 48 print("NE", ex)
+l 178 179
+181 49 print(lam())
+184 50 print(direct())
+f 167 186 1 <module>
+190 44 g = ret_closure()

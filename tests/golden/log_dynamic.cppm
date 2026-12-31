@@ -71,16 +71,17 @@ template <> inline Any work<Int>(Int a, Int b)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(a, b, result, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3,
-                    (Any) snk_u_4, (Any) tmp_1, (Any) snk_u_5, (Any) d_27_98_,
-                    (Optional<dict<str, Any>>) made_27_98_, (Optional<dict<str, Any>>) made_31_36_);
     // L27: log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret":
     //         a}]})
-    Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
-    Any snk_u_1 = py::box(a);  SNK_KEEP(snk_u_1); SNK_GC();
-    Any snk_u_2 = py::box(str("password"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any snk_u_3 = py::box(b);  SNK_KEEP(snk_u_3); SNK_GC();
-    Any snk_u_4 = py::box(str("in"));  SNK_KEEP(snk_u_4); SNK_GC();
+    Any snk_u = py::box(str("k"));  SNK_GC_WITH(a, b, result, snk_u);
+    Any snk_u_1 = py::box(a);  SNK_GC_WITH(a, b, result, snk_u, snk_u_1);
+    Any snk_u_2 = py::box(str("password"));  SNK_GC_WITH(a, b, result, snk_u, snk_u_1, snk_u_2);
+    Any snk_u_3 = py::box(b);  SNK_GC_WITH(a, b, result, snk_u, snk_u_1, snk_u_2, snk_u_3);
+    Any snk_u_4 = py::box(str("in"));
+            SNK_GC_WITH(a, b, result, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+            SNK_ROOTS(a, b, result, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, (Any) tmp_1,
+                    (Any) snk_u_5, (Any) d_27_98_, (Optional<dict<str, Any>>) made_27_98_,
+                    (Optional<dict<str, Any>>) made_31_36_);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("secret")), py::box(a)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     Any snk_u_5 = py::box(list<Any>{tmp_1});  SNK_KEEP(snk_u_5); SNK_GC();
@@ -95,7 +96,7 @@ template <> inline Any work<Int>(Int a, Int b)
                 SNK_KEEP(made_27_98_); SNK_CHECK_GC(27);
         if (made_27_98_ != none) {
             ::snk::_snakehead_log::_deliver(*made_27_98_, "log_dynamic", 20, "work",
-                    "log_dynamic.py", 27, "work");  SNK_GC();
+                    "log_dynamic.py", 27, "work");
         }
                 SNK_DROP(made_27_98_);
     }
@@ -114,7 +115,7 @@ template <> inline Any work<Int>(Int a, Int b)
                     "work", e);  SNK_KEEP(made_31_36_); SNK_GC();
             if (made_31_36_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_36_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "work");  SNK_GC();
+                        "log_dynamic.py", 31, "work");
             }
                     SNK_DROP(made_31_36_);
         }
@@ -131,16 +132,17 @@ template <> inline Any work<double>(Int a, double b)
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(a, result, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3,
-                    (Any) snk_u_4, (Any) tmp_1, (Any) snk_u_5, (Any) d_27_98_,
-                    (Optional<dict<str, Any>>) made_27_98_, (Optional<dict<str, Any>>) made_31_36_);
     // L27: log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret":
     //         a}]})
-    Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
-    Any snk_u_1 = py::box(a);  SNK_KEEP(snk_u_1); SNK_GC();
-    Any snk_u_2 = py::box(str("password"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any snk_u_3 = py::box(b);  SNK_KEEP(snk_u_3); SNK_GC();
-    Any snk_u_4 = py::box(str("in"));  SNK_KEEP(snk_u_4); SNK_GC();
+    Any snk_u = py::box(str("k"));  SNK_GC_WITH(a, result, snk_u);
+    Any snk_u_1 = py::box(a);  SNK_GC_WITH(a, result, snk_u, snk_u_1);
+    Any snk_u_2 = py::box(str("password"));  SNK_GC_WITH(a, result, snk_u, snk_u_1, snk_u_2);
+    Any snk_u_3 = py::box(b);  SNK_GC_WITH(a, result, snk_u, snk_u_1, snk_u_2, snk_u_3);
+    Any snk_u_4 = py::box(str("in"));
+            SNK_GC_WITH(a, result, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+            SNK_ROOTS(a, result, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, (Any) tmp_1,
+                    (Any) snk_u_5, (Any) d_27_98_, (Optional<dict<str, Any>>) made_27_98_,
+                    (Optional<dict<str, Any>>) made_31_36_);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("secret")), py::box(a)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     Any snk_u_5 = py::box(list<Any>{tmp_1});  SNK_KEEP(snk_u_5); SNK_GC();
@@ -155,7 +157,7 @@ template <> inline Any work<double>(Int a, double b)
                 SNK_KEEP(made_27_98_); SNK_CHECK_GC(27);
         if (made_27_98_ != none) {
             ::snk::_snakehead_log::_deliver(*made_27_98_, "log_dynamic", 20, "work",
-                    "log_dynamic.py", 27, "work");  SNK_GC();
+                    "log_dynamic.py", 27, "work");
         }
                 SNK_DROP(made_27_98_);
     }
@@ -176,7 +178,7 @@ template <> inline Any work<double>(Int a, double b)
                     "work", e);  SNK_KEEP(made_31_36_); SNK_GC();
             if (made_31_36_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_31_36_, "log_dynamic", 40, "failed",
-                        "log_dynamic.py", 31, "work");  SNK_GC();
+                        "log_dynamic.py", 31, "work");
             }
                     SNK_DROP(made_31_36_);
         }

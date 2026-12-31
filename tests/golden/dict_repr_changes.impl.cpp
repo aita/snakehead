@@ -38,14 +38,14 @@ str K::repr_()
         dict_repr_changes::ds.set("b", py::init(py::make<K>(), 5));
         dict_repr_changes::di.set(7, py::init(py::make<K>(), 6));
     }
-            SNK_ROOTS(this, (str) value_1);
+            SNK_ROOTS(this);
     if (this->n == 2) {
         dict_repr_changes::ds.pop_or_none("a");  SNK_GC();
         dict_repr_changes::di.clear();  SNK_GC();
         dict_repr_changes::di.set(9, py::init(py::make<K>(), 8));
     }
     // L18: return f"K{self.n}"
-    str value_1 = py::format("K", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(18);
+    str value_1 = py::format("K", this->n);  SNK_CHECK(18); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -59,14 +59,14 @@ void snk_h_top()
     dict_repr_changes::di = py::stored_global<dict<Int, K*>>(
             dict<Int, K*>{{1, py::init(py::make<K>(), 1)}, {2, py::init(py::make<K>(), 2)},
             {3, py::init(py::make<K>(), 3)}});
-            SNK_ROOTS((str) value_1, (str) value_2, (str) held27, (list<dict<str, K*>>) held27_2);
+            SNK_ROOTS((str) held27, (list<dict<str, K*>>) held27_2);
     py::print(dict_repr_changes::ds);  SNK_CHECK_GC(23);
     py::print(dict_repr_changes::di);  SNK_CHECK_GC(24);
     // L25: print(f"{ds} {di!r}")
-    str value_1 = py::format(dict_repr_changes::ds);  SNK_KEEP(value_1); SNK_CHECK_GC(25);
+    str value_1 = py::format(dict_repr_changes::ds);  SNK_CHECK(25); SNK_GC_WITH(value_1);
     str value_2 = py::format(value_1, " ", dict_repr_changes::di);
-            SNK_KEEP(value_2); SNK_DROP(value_1); SNK_CHECK_GC(25);
-    py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(25);
+            SNK_CHECK(25); SNK_GC_WITH(value_2);
+    py::print(value_2);  SNK_CHECK_GC(25);
     dict_repr_changes::ds = py::stored_global<dict<str, K*>>(
             dict<str, K*>{{"a", py::init(py::make<K>(), 2)}, {"c", py::init(py::make<K>(), 4)}});
     // L27: print(str(ds), [ds])

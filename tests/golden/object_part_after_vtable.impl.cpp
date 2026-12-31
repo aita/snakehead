@@ -140,15 +140,13 @@ list<str> names(Point* p)
 {
     SNK_DEF("names", 51, list<str>);
 
-    list<str> out_;
-            SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    list<str> out_;  SNK_ROOTS(out_, (dict<str, Any>) tmp_1);
     // L53: for k, v in vars(p).items():
     //          out.append(k)
     dict<str, Any> tmp_1 = py::reflect::vars(p);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
     {
-        auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
+        auto held = tmp_1.items();  SNK_GC_WITH(held);
+        for (auto held_2 : held) {  SNK_GC_WITH(held, held_2);
             auto& [k, v] = held_2;  SNK_POLL(53);
             out_.append(k);
         }
@@ -165,8 +163,7 @@ void main()
     list<Labelled*> kept;
     list<Shape*> shapes{py::init(py::make<Shape>(), 0)};
             SNK_ROOTS(kept, shapes, (str) tmp_1, (list<str>) names_1, (str) tmp_2, (Labelled*) s,
-                    (Any) label, (str) tmp_3, (list<str>) names_3, (str) value_1, (str) tmp_4,
-                    (Shape*) sh, (Int) total, (Labelled*) p, (Int) value_2);
+                    (Any) label, (str) tmp_3, (list<str>) names_3, (str) value_1);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(61);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -201,10 +198,10 @@ void main()
     str tmp_3 = str(repr_text(s));  SNK_KEEP(tmp_3); SNK_CHECK_GC(74);
     list<str> names_3 = object_part_after_vtable::names(s);
             SNK_KEEP(names_3); SNK_DROP(s); SNK_CHECK(74);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (py::any_is_str(label)) {
-        str tmp_4 = py::unbox_str(label, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(74);
-        value_1 = tmp_4;  SNK_KEEP(value_1); SNK_DROP(tmp_4);
+        str tmp_4 = py::unbox_str(label, nullptr);  SNK_CHECK(74); SNK_GC_WITH(tmp_4);
+        value_1 = tmp_4;  SNK_KEEP(value_1);
     } else {
         value_1 = "";  SNK_KEEP(value_1);
     }
@@ -213,7 +210,7 @@ void main()
     // L75: print(sum((sh.area() for sh in shapes), 0.0))
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
-    for (Shape* sh : shapes) {  SNK_KEEP(sh); SNK_GC_POLL(75);
+    for (Shape* sh : shapes) {  SNK_GC_WITH(sh); SNK_POLL(75);
         double item_of_comp = sh->area();  SNK_CHECK(75);
         double next_of_comp = sum_of_comp + item_of_comp;
         if (py::abs(sum_of_comp) >= py::abs(item_of_comp)) {
@@ -228,18 +225,17 @@ void main()
         sum_of_comp += low_of_comp;
     }
     py::print(sum_of_comp);  SNK_GC();
-    Int total = 0;  SNK_KEEP(total);
-    for (Labelled* p : kept) {  SNK_KEEP(p); SNK_POLL(77);
+    Int total = 0;
+    for (Labelled* p : kept) {  SNK_POLL(77);
         // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-        Int value_2;  SNK_KEEP(value_2);
+        Int value_2;
         if (!py::is<Skipping>(p)) {
             SNK_REQUIRE(py::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
             value_2 = py::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
-                    SNK_KEEP(value_2);
-        } else {  SNK_GC();
-            value_2 = Int(0);  SNK_KEEP(value_2);
+        } else {  SNK_GC_WITH(total, value_2);
+            value_2 = Int(0);
         }
-        total += value_2;  SNK_KEEP(total); SNK_GC_BIG(total);
+        total += value_2;  SNK_GC_BIG_WITH(total, total);
     }
             SNK_DROP(kept);
     py::print(total);  SNK_CHECK_GC(79);
@@ -250,7 +246,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    object_part_after_vtable::main();  SNK_CHECK_GC(82);
+    object_part_after_vtable::main();  SNK_CHECK(82);
 }
 
 // The module's initialisation (object_part_after_vtable.py's top): it runs once, at the first

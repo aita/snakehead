@@ -15,26 +15,26 @@ f 82 93 28 count
 96 32 def twice(x: int) -> int:
 98 33 return 2 * x
 102 36 def main() -> None:
-111 37 slots = make(3)
-113 38 print(slots, count(slots))
-115 39 slots[1] = Node(5)
-117 40 print(slots, count(slots))
-120 42 grid: list[list[Node | None]] = [[None for _ in range(2)] for _ in range(2)]
-139 43 grid[1][0] = Node(1)
-140 44 print(grid)
-142 46 by_name: dict[str, Node | None] = {name: None for name in ("a", "b")}
-155 47 by_name["b"] = Node(2)
-156 48 print(by_name)
-158 50 boxes: list[Sized | None] = [None for _ in range(2)]
-166 51 boxes[0] = Box()
-168 52 print([0 if b is None else b.size() for b in boxes])
-182 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
-190 55 calls[1] = twice
-191 56 for f in calls:
-192 57 print(-1 if f is None else f(4))
-196 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
-209 60 print(mixed)
-211 61 print(count([None for _ in range(4)]))
-f 103 217 36 main
-220 64 main()
-f 221 225 1 <module>
+107 37 slots = make(3)
+109 38 print(slots, count(slots))
+111 39 slots[1] = Node(5)
+113 40 print(slots, count(slots))
+116 42 grid: list[list[Node | None]] = [[None for _ in range(2)] for _ in range(2)]
+136 43 grid[1][0] = Node(1)
+137 44 print(grid)
+139 46 by_name: dict[str, Node | None] = {name: None for name in ("a", "b")}
+152 47 by_name["b"] = Node(2)
+153 48 print(by_name)
+155 50 boxes: list[Sized | None] = [None for _ in range(2)]
+163 51 boxes[0] = Box()
+165 52 print([0 if b is None else b.size() for b in boxes])
+178 54 calls: list[Callable[[int], int] | None] = [None for _ in range(2)]
+186 55 calls[1] = twice
+187 56 for f in calls:
+188 57 print(-1 if f is None else f(4))
+192 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
+205 60 print(mixed)
+207 61 print(count([None for _ in range(4)]))
+f 103 213 36 main
+216 64 main()
+f 217 221 1 <module>

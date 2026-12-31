@@ -105,25 +105,25 @@ template <class U> SNK_SMALL Int div(A* a, U b);
 
 template <> inline Int div<Int>(A* a, Int b)
 {
-    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
+    SNK_DEF("div", 35, Int);
 
     // L36: return a / b
-    Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_1 = py::box(a);  SNK_CHECK(36); SNK_GC_WITH(a, b, tmp_1);  SNK_ROOTS(b, tmp_1);
     Any tmp_2 = py::dyn::truediv(tmp_1, py::box(b));
-            SNK_KEEP(tmp_2); SNK_DROP(b, tmp_1); SNK_CHECK_GC(36);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+            SNK_DROP(b, tmp_1); SNK_CHECK(36); SNK_GC_WITH(tmp_2);
+    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_CHECK(36); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
 template <> inline Int div<A*>(A* a, A* b)
 {
-    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2, (Int) tmp_4);
+    SNK_DEF("div", 35, Int);
 
     // L36: return a / b
-    Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    Any tmp_2 = py::box(b);  SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK_GC(36);
-    Any tmp_3 = py::dyn::truediv(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(36);
-    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
+    Any tmp_1 = py::box(a);  SNK_CHECK(36); SNK_GC_WITH(b, tmp_1);
+    Any tmp_2 = py::box(b);  SNK_CHECK(36); SNK_GC_WITH(tmp_1, tmp_2);
+    Any tmp_3 = py::dyn::truediv(tmp_1, tmp_2);  SNK_CHECK(36);
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_CHECK(36); SNK_GC_WITH(tmp_4);
     return tmp_4;
 }
 

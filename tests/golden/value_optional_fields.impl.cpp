@@ -97,9 +97,9 @@ SNK_SMALL str describe(Mem* m)
         return "no base";
     }
     // L32: return "base " + str(m.base.num)
-    SNK_REQUIRE(py::not_none_attr_ok(m->base, "num"), 32);  SNK_ROOTS(m, (str) value_1);
+    SNK_REQUIRE(py::not_none_attr_ok(m->base, "num"), 32);  SNK_ROOTS(m);
     str value_1 = py::format("base ", py::not_none(m->base).num);
-            SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(32);
+            SNK_DROP(m); SNK_CHECK(32); SNK_GC_WITH(value_1);
     return value_1;
 }
 

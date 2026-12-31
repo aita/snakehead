@@ -44,8 +44,7 @@ void ops(bool p, bool q, Int n, str s)
 
     bool a = p;
     a = q && a;
-            SNK_ROOTS(n, (Int) m, (list<Int>) xs, (std::pair<Int, Int>) u, (Optional<Int>) o,
-                    (py::shadow::ErasedWide) held);
+            SNK_ROOTS(n, (Int) m, (list<Int>) xs, (Optional<Int>) o, (py::shadow::ErasedWide) held);
     py::print(a);  SNK_GC();
     a = p;
     a = q || a;
@@ -80,7 +79,7 @@ void ops(bool p, bool q, Int n, str s)
     a = p;
     a = n > 1 ? q && a : q || a;
     py::print(a);  SNK_GC();
-    Int m = n;  SNK_KEEP(m);
+    Int m = n;
     m = m < 0 ? Int(7) : m * m;  SNK_KEEP(m);
     py::print(m);  SNK_CHECK_GC(36);
     bool c = p;
@@ -103,15 +102,14 @@ void ops(bool p, bool q, Int n, str s)
     c = p;
     c = list<Int>{1, 2}.contains(n) && list<Int>{2, 3}.contains(n) && c;  SNK_GC();
     py::print(c);  SNK_GC();
-    list<Int> xs{1, 2};  SNK_KEEP(xs);
+    list<Int> xs{1, 2};
     xs = list<Int>{py::len(xs), py::len(xs)} + xs;  SNK_KEEP(xs); SNK_GC();
     py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(51);
-    std::pair<Int, Int> u = std::pair<Int, Int>{1, n};  SNK_KEEP(u);
-    u = std::pair<Int, Int>{std::get<1>(u), std::get<0>(u)};  SNK_KEEP(u); SNK_GC();
-    py::print(u);  SNK_DROP(u); SNK_CHECK_GC(54);
-    Optional<Int> o = Optional<Int>{py::some, n};  SNK_KEEP(o); SNK_DROP(n);
-    o = o == none ? Optional<Int>{py::nothing} : Optional<Int>{py::some, *o + 1};
-            SNK_KEEP(o); SNK_GC();
+    std::pair<Int, Int> u = std::pair<Int, Int>{1, n};
+    u = std::pair<Int, Int>{std::get<1>(u), std::get<0>(u)};
+    py::print(u);  SNK_CHECK_GC(54);
+    Optional<Int> o = Optional<Int>{py::some, n};  SNK_DROP(n);
+    o = o == none ? Optional<Int>{py::nothing} : Optional<Int>{py::some, *o + 1};  SNK_KEEP(o);
     py::print(assign_reads_first::union_text_(o));  SNK_DROP(o); SNK_CHECK_GC(57);
     {
         auto&& held = list<bool>{q && a, a};  SNK_KEEP(held);
@@ -127,7 +125,7 @@ void divided(bool p, Int zero)
 {
     SNK_DEF("divided", 68, void);
 
-    bool q = p;  SNK_ROOTS(zero, (str) tmp_1, (str) tmp_2);
+    bool q = p;  SNK_ROOTS(zero);
     SNK_TRY {
         // L71: p = 0 / p >= 0
         double truediv_1{};
@@ -136,8 +134,8 @@ void divided(bool p, Int zero)
         py::print(p);  SNK_GC();
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L74: print(e, p)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-        py::print(tmp_1, p);  SNK_DROP(tmp_1); SNK_CHECK_GC(74);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(74); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1, p);  SNK_CHECK_GC(74);
     } SNK_END_TRY
     p = q;
     SNK_TRY {
@@ -153,8 +151,8 @@ void divided(bool p, Int zero)
         py::print(p);  SNK_GC();
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L80: print(e, p)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
-        py::print(tmp_2, p);  SNK_DROP(tmp_2); SNK_CHECK_GC(80);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2, p);  SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 
@@ -195,7 +193,7 @@ void snk_h_top()
         }
     }
 
-    assign_reads_first::divided(false, 0);  SNK_CHECK_GC(83);
+    assign_reads_first::divided(false, 0);  SNK_CHECK(83);
     assign_reads_first::divided(true, 0);  SNK_CHECK(84);
 }
 

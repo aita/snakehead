@@ -130,12 +130,12 @@ f 459 661 75 nothing
 864 137 return Box(n + k)
 f 664 866 108 inner
 869 107 def outer(k: int) -> Box:
-876 108 def inner(n: int) -> Box:
-879 139 return inner(k)
-f 870 881 107 outer
-884 142 print(make(5))
-896 143 print(either(5, True), either(6, False))
-910 144 nothing(7)
-912 145 print(outer(8))
-f 885 915 1 <module>
-919 142 print(make(5))
+875 108 def inner(n: int) -> Box:
+878 139 return inner(k)
+f 870 880 107 outer
+883 142 print(make(5))
+894 143 print(either(5, True), either(6, False))
+908 144 nothing(7)
+910 145 print(outer(8))
+f 884 913 1 <module>
+917 142 print(make(5))

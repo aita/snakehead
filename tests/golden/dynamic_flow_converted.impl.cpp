@@ -37,10 +37,10 @@ SNK_SMALL void Node::init_(Any key, Any value)
 // L15: def weight(self):
 SNK_SMALL Any Leaf::weight()
 {
-    SNK_DEF("weight", 15, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("weight", 15, Any);  SNK_ROOTS(this);
 
     // L16: return self.value * 2
-    Any tmp_1 = py::dyn::mul(this->value, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::mul(this->value, py::box(Int(2)));  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -104,18 +104,17 @@ Any Queue::add(Node* node)
 // L49: def idle(state, work):
 SNK_SMALL Queue* idle(Int state_, Any work)
 {
-    SNK_DEF("idle", 49, Queue*);  SNK_ROOTS((Queue*) start_1);
+    SNK_DEF("idle", 49, Queue*);
 
     // L50: return start(state, work)
-    Queue* start_1 = dynamic_flow_converted::start<Int>(state_, work);
-            SNK_KEEP(start_1); SNK_CHECK_GC(50);
+    Queue* start_1 = dynamic_flow_converted::start<Int>(state_, work);  SNK_CHECK(50);
     return start_1;
 }
 
 // L57: def pick(n):
 Any pick(Int n)
 {
-    SNK_DEF("pick", 57, Any);  SNK_ROOTS(n, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("pick", 57, Any);  SNK_ROOTS(n, (Any) tmp_1);
 
     // L58: return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -123,17 +122,17 @@ Any pick(Int n)
             py::box(1.5), py::box(Int(3)), py::box(str("s")), py::box(Int(4)), Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(n));
-            SNK_KEEP(tmp_2); SNK_DROP(n, tmp_1); SNK_CHECK_GC(58);
+            SNK_DROP(n, tmp_1); SNK_CHECK(58); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
 // L61: def scale(x):
 SNK_SMALL Any scale(Any x)
 {
-    SNK_DEF("scale", 61, Any);  SNK_ROOTS(x, (Any) tmp_1);
+    SNK_DEF("scale", 61, Any);  SNK_ROOTS(x);
 
     // L62: return x * 2
-    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(62);
+    Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_DROP(x); SNK_CHECK(62); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -143,24 +142,23 @@ Any chain(list<Int> items)
     SNK_DEF("chain", 65, Any);
 
     static constinit const py::dyn::Site site_next_1{"next"};
-            SNK_ROOTS(items, (Any) head, (Int) counted67_16, (py::shadow::ErasedWide) held,
-                    (Any) value_1, (Any) node);
+            SNK_ROOTS(items, (Any) head, (Int) counted67_16, (Any) node);
     Any head = Any();  SNK_KEEP(head); SNK_GC();
     std::int64_t count67_16 = 0;
     for (Int counted67_16 : items) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
-        auto held = std::pair<Int, Int>{count67_16, counted67_16};  SNK_KEEP(held);
+        auto held = std::pair<Int, Int>{count67_16, counted67_16};
         auto& [i, x] = held;
         count67_16 += 1;
         // L68: node = Leaf(i, x) if i % 2 else Node(i, x)
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (py::mod64(i.value(), 2) != 0) {
             Leaf* leaf_1 = py::init(py::make<Leaf>(), py::box(i), py::box(x));  SNK_CHECK(68);
-            value_1 = py::box(leaf_1);  SNK_KEEP(value_1);
+            value_1 = py::box(leaf_1);
         } else {
             Node* node_1 = py::init(py::make<Node>(), py::box(i), py::box(x));  SNK_CHECK(68);
-            value_1 = py::box(node_1);  SNK_KEEP(value_1);
+            value_1 = py::box(node_1);
         }
-        Any node = value_1;  SNK_KEEP(node); SNK_DROP(value_1);
+        Any node = value_1;  SNK_KEEP(node);
         static_cast<void>(py::dyn::is_a<Node>(node)
                 ? static_cast<void>(py::dyn::as_a<Node>(node)->next =
                 py::stored<Any>(py::dyn::as_a<Node>(node), head))
@@ -173,16 +171,16 @@ Any chain(list<Int> items)
 // L74: def first_of(n):
 SNK_SMALL Any first_of(Any n)
 {
-    SNK_DEF("first_of", 74, Any);  SNK_ROOTS(n, (Any) value_1);
+    SNK_DEF("first_of", 74, Any);  SNK_ROOTS(n);
 
     // L75: return Node(n, n) if n else NO_NODE
-    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK_GC(75);
-    Any value_1;  SNK_KEEP(value_1);
+    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK(75);
+    Any value_1;
     if (tmp_1) {
         Node* node_1 = py::init(py::make<Node>(), n, n);  SNK_CHECK(75);
-        value_1 = py::box(node_1);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::box(node_1);  SNK_GC_WITH(value_1);
     } else {
-        value_1 = dynamic_flow_converted::NO_NODE;  SNK_KEEP(value_1);
+        value_1 = dynamic_flow_converted::NO_NODE;
     }
     return value_1;
 }
@@ -196,7 +194,7 @@ SNK_SMALL Int three()
 // L82: def with_default(d, k=three()):
 SNK_SMALL Any with_default(Any d, Any k)
 {
-    SNK_DEF("with_default", 82, Any);  SNK_ROOTS(d, k, (Any) tmp_2);
+    SNK_DEF("with_default", 82, Any);  SNK_ROOTS(d, k);
 
     // L82: three()
 
@@ -207,7 +205,7 @@ SNK_SMALL Any with_default(Any d, Any k)
     }
     // L83: return held_in(d)["count"], k
     Any tmp_2 = py::dyn::getitem(dynamic_flow_converted::held_in(d), py::box(str("count")));
-            SNK_KEEP(tmp_2); SNK_DROP(d); SNK_CHECK_GC(83);
+            SNK_DROP(d); SNK_CHECK(83); SNK_GC_WITH(tmp_2);
     return py::box(std::pair<Any, Any>{tmp_2, k});
 }
 
@@ -224,8 +222,8 @@ Any total(Any node)
 
     static constinit const py::dyn::Site site_key_1{"key"};
     static constinit const py::dyn::Site site_next_1{"next"};
-    Any n = py::dyn::unbound();  SNK_ROOTS(node, n);
-    n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
+    Any n = py::dyn::unbound();
+    n = py::box(Int(0));  SNK_GC_WITH(node, n);  SNK_ROOTS(node, n);
     while (!node.is_none()) {  SNK_GC_POLL(92);
         // L93: n += node.key
         Any tmp_1 = py::dyn::is_a<Node>(node) ? py::dyn::as_a<Node>(node)->key
@@ -276,8 +274,7 @@ void main()
             py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(100);
         }
     }
-    Any head = dynamic_flow_converted::chain(list<Int>{3, 4, 5});
-            SNK_KEEP(head); SNK_CHECK_GC(101);
+    Any head = dynamic_flow_converted::chain(list<Int>{3, 4, 5});  SNK_KEEP(head); SNK_CHECK(101);
     held = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("head")), head, py::box(str("count")), py::box(Int(3)),
             py::box(str("flag")), py::box(true), py::box(str("rate")), py::box(0.5)});

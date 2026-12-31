@@ -62,12 +62,12 @@ SNK_SMALL void Sink::write(str s)
     SNK_DEF("write", 38, void);
 
     // L39: self.text = s if self.text is None else self.text + s
-    Any value_1;  SNK_ROOTS(this, s, value_1, (Any) tmp_1);
+    Any value_1;  SNK_ROOTS(this, s, (Any) value_1);
     if (this->text.is_none()) {
         value_1 = py::box(s);  SNK_KEEP(value_1); SNK_GC();
     } else {
-        Any tmp_1 = py::dyn::add(this->text, py::box(s));  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+        Any tmp_1 = py::dyn::add(this->text, py::box(s));  SNK_CHECK(39); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     }
             SNK_DROP(s); SNK_GC();
     this->text = py::stored<Any>(this, value_1);
@@ -119,13 +119,13 @@ SNK_SMALL N* a_node(N* n)
 // L71: def show(v):
 SNK_SMALL void show(Any v)
 {
-    SNK_DEF("show", 71, void);  SNK_ROOTS(v, (str) tmp_1, (str) tmp_2);
+    SNK_DEF("show", 71, void);  SNK_ROOTS(v, (str) tmp_1);
 
     // L72: print(repr(v), type(v).__name__)
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
+    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(v));  SNK_KEEP(tmp_1); SNK_CHECK(72);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {v}));
-            SNK_KEEP(tmp_2); SNK_DROP(v); SNK_CHECK_GC(72);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(72);
+            SNK_DROP(v); SNK_CHECK(72); SNK_GC_WITH(tmp_2);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(72);
 }
 
 // L75: def one(b):
@@ -386,7 +386,7 @@ void walrus()
     dynamic_flow_proofs::show(py::box(
             py::type_attr_name(py::type_of(dynamic_flow_proofs::a_node(x)))));
             SNK_DROP(x); SNK_CHECK_GC(125);
-    N* y = py::init(py::make<N>(), 1, nullptr);  SNK_KEEP(y);
+    N* y = py::init(py::make<N>(), 1, nullptr);
     // L127: if y is not None and ((y := y.nx) is None or y.v) and used(y):
     //           show(a_node(y))
     if (y != py::none) {
@@ -403,13 +403,13 @@ void calls_back()
 {
     SNK_DEF("calls_back", 131, void);
     SNK_ROOTS((py::stack<Sink>) sink_obj, (py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
-            (py::stack<Box>) box_obj_2, (Sink*) s, (Any) shorter_value, (Asked*) a, (Any) tmp_1);
+            (py::stack<Box>) box_obj_2, (Any) shorter_value, (Asked*) a, (Any) tmp_1);
 
     py::stack<Sink> sink_obj;  SNK_KEEP(sink_obj);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
     py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    Sink* s = py::init(sink_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(132);
+    Sink* s = py::init(sink_obj.make());  SNK_CHECK_GC(132);
     // L133: print("a", 1, file=s, end="", flush=True)
     s->write(py::format("a", " ", 1, ""));  SNK_CHECK_GC(133);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
@@ -425,7 +425,7 @@ void calls_back()
     dynamic_flow_proofs::show(tmp_1);  SNK_CHECK(137);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_str(
             py::init(box_obj_2.make(), std::visit([](const auto& v) { return py::box(v); },
-            a->times))->v));  SNK_DROP(a, s, shorter_value, tmp_1); SNK_CHECK_GC(138);
+            a->times))->v));  SNK_DROP(a, shorter_value, tmp_1); SNK_CHECK_GC(138);
 }
 
 // L154: def through_an_else(k):
@@ -476,8 +476,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (Any) tmp_1, (IE*) self_1, (Any) _dyncls_IE_members_1,
-            (IE*) ie_1, (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (Any) _dyncls_SE_members_1,
-            (SE*) se_1, (Any) tmp_4, (list<Any>) comp, (py::shadow::ErasedWide) held, (Other*) o,
+            (IE*) ie_1, (Any) tmp_2, (Any) _add_1, (Any) _dyncls_SE_members_1, (list<Any>) comp,
             (N*) value_1, (Any) through_an_else_1, (Box*) none_1, (Box*) none_2);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
@@ -513,10 +512,10 @@ void snk_h_top()
     // L13: class SE(StrEnum):
     //          A = "x"
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_3); SNK_DROP(_add_1, _dyncls_IE_members_1, ie_1, self_1, tmp_1, tmp_2);
-            SNK_CHECK_GC(13);
+            SNK_DROP(_add_1, _dyncls_IE_members_1, ie_1, self_1, tmp_1, tmp_2); SNK_CHECK(13);
+            SNK_GC_WITH(tmp_3);
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(13);
+            SNK_CHECK(13);
 
     dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = true;
     // L14: A = "x"
@@ -524,10 +523,10 @@ void snk_h_top()
     Any _dyncls_SE_members_1 = dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_SE_members_1);
     SE* se_1 = py::init_rooted(py::make<SE>(), py::box(str("A")), py::box(str("x")));
-            SNK_KEEP(se_1); SNK_CHECK_GC(14);
-    Any tmp_4 = py::box(se_1);  SNK_KEEP(tmp_4); SNK_DROP(se_1); SNK_CHECK_GC(14);
+            SNK_CHECK(14); SNK_GC_WITH(se_1);
+    Any tmp_4 = py::box(se_1);  SNK_CHECK(14); SNK_GC_WITH(tmp_4);
     Any _add_2 = SE::_add_(_dyncls_SE_members_1, tmp_4);
-            SNK_DROP(_dyncls_SE_members_1, tmp_4); SNK_CHECK(14);
+            SNK_DROP(_dyncls_SE_members_1); SNK_CHECK(14);
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = py::stored_global<Any>(_add_2);  SNK_CHECK(14);
     dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A = true;
 
@@ -538,8 +537,8 @@ void snk_h_top()
     // L142: print([o.v for o in others])
     list<Any> comp;  SNK_KEEP(comp);
     {
-        auto&& held = dynamic_flow_proofs::others;  SNK_KEEP(held);
-        for (Other* o : held) {  SNK_KEEP(o); SNK_GC_POLL(142);
+        auto held = dynamic_flow_proofs::others;
+        for (Other* o : held) {  SNK_GC_WITH(held, o); SNK_POLL(142);
             comp.append(o->v);  SNK_CHECK(142);
         }
     }

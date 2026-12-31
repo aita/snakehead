@@ -139,9 +139,9 @@ void main()
     SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
             (py::stack<Box>) box_obj_3, (list<std::pair<double, Int>>) ps,
             (list<std::pair<double, Int>>) snk_u_1, (std::pair<double, Int>) tmp_1,
-            (std::pair<double, Int>) tmp_2, (list<Int>) tmp_3, (Int) tmp_4,
-            (list<std::pair<double, Int>>) h, (py::shadow::ErasedWide) held, (Int) i,
-            (list<std::pair<double, Int>>) comp, (dict<double, Int>) d);
+            (std::pair<double, Int>) tmp_2, (list<Int>) tmp_3, (list<std::pair<double, Int>>) h,
+            (py::shadow::ErasedWide) held, (Int) i, (list<std::pair<double, Int>>) comp,
+            (dict<double, Int>) d);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -184,7 +184,7 @@ void main()
     list<Int> tmp_3 = py::sorted_by(snk_u, snk_u_2, false);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     list<Int> snk_u_3 = list<Int>{3, 5, 2};
     fn<std::pair<double, Int>(Int)> snk_u_4 = lambda_closure_1{n};
-    Int tmp_4 = py::list_max_by(snk_u_3, snk_u_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
+    Int tmp_4 = py::list_max_by(snk_u_3, snk_u_4);  SNK_CHECK(28); SNK_GC_WITH(tmp_4);
     py::print(snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4);
             SNK_DROP(snk_u_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(28);
     py::print(

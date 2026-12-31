@@ -22,14 +22,14 @@ g 99
 115 15 _missing = object()
 118 18 def reduce(function, iterable, initial=_missing, /):
 122 35 _kwd_mark = (object(),)
-129 0 
+128 0 
 file dynamic_wraps_names_read.cppm dynamic_wraps_names_read.py
 26 11 class C: pass
 37 6 @functools.wraps(f)
 48 13 @functools.wraps(f)
 file dynamic_wraps_names_read.impl.cpp dynamic_wraps_names_read.py
 25 6 @functools.wraps(f)
-30 7 def inner(*a, **k):
+29 7 def inner(*a, **k):
 33 9 return f(*a, **k)
 f 26 37 6 inner
 40 5 def log(f):
@@ -39,7 +39,7 @@ g 55
 60 10 return inner
 f 41 61 5 log
 63 13 @functools.wraps(f)
-69 14 def w(*a): return f.__name__, f(*a)
+68 14 def w(*a): return f.__name__, f(*a)
 f 64 77 13 w
 80 12 def pr(f):
 84 13 @functools.wraps(f)

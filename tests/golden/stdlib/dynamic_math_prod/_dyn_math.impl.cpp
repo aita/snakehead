@@ -33,7 +33,7 @@ Any prod(Any iterable, Any start)
         x = _dyn_x_14_4;  SNK_KEEP(x);
         start = py::dyn::mul(start, x);  SNK_KEEP(start); SNK_CHECK(15);
     }
-            SNK_KEEP(_dyn_x_14_4); SNK_CHECK(14);
+            SNK_CHECK(14);
     return start;
 }
 

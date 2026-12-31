@@ -213,19 +213,17 @@ list<Int> outer(Int n)
     list<Int> comp;
 
     fn<Int()> f;
-            SNK_ROOTS(g, h, comp, f, (Iterator<fn<Int()>>*) result_1,
-                    (Iterator<fn<Int()>>*) generator_1, (list<Int>) comp_2, (fn<Int()>) f_2,
-                    (Iterator<fn<Int()>>*) result_2, (Iterator<fn<Int()>>*) generator_2);
+            SNK_ROOTS(g, h, comp, f, (Iterator<fn<Int()>>*) generator_1, (list<Int>) comp_2,
+                    (fn<Int()>) f_2, (Iterator<fn<Int()>>*) generator_2);
 
-    Iterator<fn<Int()>>* result_1 = g(n);  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(15);
-    Iterator<fn<Int()>>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
+    Iterator<fn<Int()>>* result_1 = g(n);  SNK_DROP(g); SNK_CHECK(15); SNK_GC_WITH(result_1);
+    Iterator<fn<Int()>>* generator_1 = result_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(f)) {  SNK_KEEP(f); SNK_GC_POLL(15);
 
 
             comp.append(f());
         }
-                SNK_KEEP(f);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, f); SNK_CHECK(15);
@@ -234,30 +232,28 @@ list<Int> outer(Int n)
     fn<Int()> f_2;  SNK_KEEP(f_2);
 
     Iterator<fn<Int()>>* result_2 = h(py::iter_list(list<Int>{5, 6}));
-            SNK_KEEP(result_2); SNK_DROP(h); SNK_CHECK_GC(15);
-    Iterator<fn<Int()>>* generator_2 = result_2;  SNK_KEEP(generator_2); SNK_DROP(result_2);
+            SNK_DROP(h); SNK_CHECK(15); SNK_GC_WITH(result_2);
+    Iterator<fn<Int()>>* generator_2 = result_2;  SNK_KEEP(generator_2);
     SNK_TRY {
         while (generator_2->next(f_2)) {  SNK_KEEP(f_2); SNK_GC_POLL(15);
 
 
             comp_2.append(f_2());
         }
-                SNK_KEEP(f_2);
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_2, f_2); SNK_CHECK(15);
+    } SNK_END_GUARD  SNK_CHECK(15);
     return comp + comp_2;
 }
 
 // generator_nested_closures.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Int>) outer_1);
+    SNK_DEF("<module>", 1, void);
 
     // L18: print(outer(3))
-
-    list<Int> outer_1 = generator_nested_closures::outer(3);  SNK_KEEP(outer_1); SNK_CHECK_GC(18);
-    py::print(outer_1);  SNK_DROP(outer_1); SNK_CHECK_GC(18);
+    list<Int> outer_1 = generator_nested_closures::outer(3);  SNK_CHECK(18);
+    py::print(outer_1);  SNK_CHECK_GC(18);
 }
 
 // The module's initialisation (generator_nested_closures.py's top): it runs once, at the first

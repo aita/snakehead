@@ -45,12 +45,12 @@ SNK_SMALL Vec* Vec::operator+(Any other)
     static constinit const py::dyn::Site site_x_1{"x"};
     // L21: return Vec(self.x + (0 if other is None else other.x))
     Int tmp_1 = this->x;
-    Int value_1;  SNK_ROOTS(other, tmp_1, value_1, (Int) tmp_2);
+    Int value_1;  SNK_ROOTS(other, tmp_1, value_1);
     if (other.is_none()) {
         value_1 = Int(0);  SNK_KEEP(value_1);
     } else {
         Int tmp_2 = py::dyn::is_exactly<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
-                : py::dyn::attr_as<Int>(site_x_1, other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+                : py::dyn::attr_as<Int>(site_x_1, other);  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(other); SNK_GC();
@@ -148,9 +148,9 @@ void Box::fill()
     this->f = Optional<double>{py::some, 1.5};
     this->item = py::init(py::make<Item>(), 4);
     this->call = py::stored<fn<Any(Any)>>(this, lambda_closure_86{});
-    this->vec = py::init(py::make<Vec>(), 5);  SNK_ROOTS(this);
+    this->vec = py::init(py::make<Vec>(), 5);
     this->b = py::stored<Optional<bytes>>(this,
-            Optional<bytes>{py::some, py::bytes_literal<"xy">()});  SNK_GC();
+            Optional<bytes>{py::some, py::bytes_literal<"xy">()});
 }
 
 // L69: def e0(self):
@@ -260,13 +260,13 @@ void Box::e7()
     // L91: print(self.xs[noisy(0) : 2])
     Optional<list<Int>> part_none_of_91_35 = this->xs;
     Int part_none_index0_91_30 = dynamic_none::noisy(0);  SNK_CHECK(91);
-            SNK_ROOTS(part_none_of_91_35, part_none_index0_91_30, (list<Int>) part_none_item_91_35);
+            SNK_ROOTS(part_none_of_91_35, part_none_index0_91_30);
     SNK_REQUIRE(py::not_none_or(part_none_of_91_35, "'NoneType' object is not subscriptable"), 91);
             SNK_GC();
     list<Int> part_none_item_91_35 =
             py::not_none(part_none_of_91_35).slice(part_none_index0_91_30, 2);
-            SNK_KEEP(part_none_item_91_35); SNK_DROP(part_none_of_91_35); SNK_GC();
-    py::print(part_none_item_91_35);  SNK_DROP(part_none_item_91_35); SNK_CHECK_GC(91);
+            SNK_DROP(part_none_of_91_35); SNK_GC_WITH(part_none_item_91_35);
+    py::print(part_none_item_91_35);  SNK_CHECK_GC(91);
 }
 
 // L93: def e8(self):
@@ -540,7 +540,7 @@ SNK_SMALL void Box::e25()
 // L147: def e26(self):
 SNK_SMALL void Box::e26()
 {
-    SNK_DEF("e26", 147, void);  SNK_ROOTS(this, (str) value_1, (str) value_2);
+    SNK_DEF("e26", 147, void);  SNK_ROOTS(this, (str) value_1);
 
     // L148: print(self.s * 2, 2 * self.s)
     SNK_REQUIRE(py::not_none_or(this->s, "unsupported operand type(s) for *: 'NoneType' and 'int'"),
@@ -548,20 +548,20 @@ SNK_SMALL void Box::e26()
     str value_1 = py::not_none(this->s) * 2;  SNK_KEEP(value_1); SNK_CHECK(148);
     SNK_REQUIRE(py::not_none_or(this->s, "unsupported operand type(s) for *: 'int' and 'NoneType'"),
             148);  SNK_GC(); SNK_GC();
-    str value_2 = 2 * py::not_none(this->s);  SNK_KEEP(value_2); SNK_CHECK_GC(148);
-    py::print(value_1, value_2);  SNK_DROP(value_1, value_2); SNK_CHECK_GC(148);
+    str value_2 = 2 * py::not_none(this->s);  SNK_CHECK(148); SNK_GC_WITH(value_2);
+    py::print(value_1, value_2);  SNK_DROP(value_1); SNK_CHECK_GC(148);
 }
 
 // L150: def e27(self):
 SNK_SMALL void Box::e27()
 {
-    SNK_DEF("e27", 150, void);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("e27", 150, void);  SNK_ROOTS(this);
 
     // L151: print("ab" * self.m)
     SNK_REQUIRE(py::not_none_or(this->m, "can't multiply sequence by non-int of type 'NoneType'"),
             151);  SNK_GC();
-    str value_1 = str("ab") * py::not_none(this->m);  SNK_KEEP(value_1); SNK_CHECK_GC(151);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(151);
+    str value_1 = str("ab") * py::not_none(this->m);  SNK_CHECK(151); SNK_GC_WITH(value_1);
+    py::print(value_1);  SNK_CHECK_GC(151);
 }
 
 // L153: def e28(self):
@@ -578,13 +578,13 @@ SNK_SMALL void Box::e28()
 // L156: def e29(self):
 SNK_SMALL void Box::e29()
 {
-    SNK_DEF("e29", 156, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("e29", 156, void);  SNK_ROOTS(this);
 
     // L157: print("%s" % self.n)
     Any tmp_1 = py::dyn::mod(py::box(str("%s")),
             std::visit([](const auto& v) { return py::box(v); }, this->n));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(157);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(157);
+            SNK_CHECK(157); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(157);
 }
 
 // L159: def e30(self):
@@ -601,12 +601,11 @@ SNK_SMALL void Box::e30()
 // L162: def e31(self):
 SNK_SMALL void Box::e31()
 {
-    SNK_DEF("e31", 162, void);  SNK_ROOTS(this, (bytes) tmp_1);
+    SNK_DEF("e31", 162, void);
 
     // L163: print(b"z" + self.b)
-    bytes tmp_1 = py::bytes_literal<"z">();  SNK_KEEP(tmp_1);
-    SNK_REQUIRE(py::not_none_or(this->b, "can't concat NoneType to bytes"), 163);
-            SNK_GC(); SNK_GC();
+    bytes tmp_1 = py::bytes_literal<"z">();  SNK_ROOTS(this, tmp_1);
+    SNK_REQUIRE(py::not_none_or(this->b, "can't concat NoneType to bytes"), 163);  SNK_GC();
     py::print(tmp_1 + py::not_none(this->b));  SNK_DROP(tmp_1); SNK_GC();
 }
 
@@ -617,13 +616,12 @@ void Box::e32()
 
     // L166: print(self.xs + [4])
     Optional<list<Int>> part_none_left = this->xs;
-    list<Int> part_none_right{4};
-            SNK_ROOTS(this, part_none_left, part_none_right, (list<Int>) part_none_right_result);
+    list<Int> part_none_right{4};  SNK_ROOTS(this, part_none_left, part_none_right);
     SNK_REQUIRE(py::not_none_or(part_none_left,
             "unsupported operand type(s) for +: 'NoneType' and 'list'"), 166);  SNK_GC();
     list<Int> part_none_right_result = py::not_none(part_none_left) + part_none_right;
-            SNK_KEEP(part_none_right_result); SNK_DROP(part_none_left, part_none_right); SNK_GC();
-    list<Int> part_none_left_result = part_none_right_result;  SNK_DROP(part_none_right_result);
+            SNK_DROP(part_none_left, part_none_right); SNK_GC_WITH(part_none_right_result);
+    list<Int> part_none_left_result = part_none_right_result;
     py::print(part_none_left_result);  SNK_CHECK_GC(166);
 }
 
@@ -648,7 +646,7 @@ void Box::e34()
     Optional<list<Int>> part_none_left = this->xs;
     Optional<Int> part_none_right = this->m;
     list<Int> value_1 = py::unset<list<Int>>();
-            SNK_ROOTS(this, part_none_left, part_none_right, value_1, (list<Int>) value_2);
+            SNK_ROOTS(this, part_none_left, part_none_right, value_1);
     if (part_none_right == none) {
         SNK_REQUIRE(py::not_none_or(part_none_left,
                 "unsupported operand type(s) for *: 'NoneType' and 'NoneType'"), 172);  SNK_GC();
@@ -662,8 +660,8 @@ void Box::e34()
     SNK_REQUIRE(py::not_none_or(part_none_right,
             "can't multiply sequence by non-int of type 'NoneType'"), 172);  SNK_GC();
     list<Int> value_2 = value_1 * py::not_none(part_none_right);
-            SNK_KEEP(value_2); SNK_DROP(part_none_right, value_1); SNK_CHECK_GC(172);
-    list<Int> part_none_right_result = value_2;  SNK_DROP(value_2);
+            SNK_DROP(part_none_right, value_1); SNK_CHECK(172); SNK_GC_WITH(value_2);
+    list<Int> part_none_right_result = value_2;
     list<Int> part_none_left_result = part_none_right_result;
     py::print(part_none_left_result);  SNK_CHECK_GC(172);
 }
@@ -676,14 +674,14 @@ void Box::e35()
     // L175: print(self.pt + (3,))
     Optional<std::pair<Int, Int>> part_none_left = this->pt;
     std::tuple<Int> part_none_right = std::tuple<Int>{3};
-            SNK_ROOTS(this, part_none_left, part_none_right, (Any) part_none_right_result);
+            SNK_ROOTS(this, part_none_left, part_none_right);
     SNK_REQUIRE(py::not_none_or(part_none_left,
             "unsupported operand type(s) for +: 'NoneType' and 'tuple'"), 175);  SNK_GC();
     Any part_none_right_result = py::dyn::add(py::box(py::not_none(part_none_left)),
             py::box(part_none_right));
-            SNK_KEEP(part_none_right_result); SNK_DROP(part_none_left, part_none_right);
-            SNK_CHECK_GC(175);
-    Any part_none_left_result = part_none_right_result;  SNK_DROP(part_none_right_result);
+            SNK_DROP(part_none_left, part_none_right); SNK_CHECK(175);
+            SNK_GC_WITH(part_none_right_result);
+    Any part_none_left_result = part_none_right_result;
     py::print(part_none_left_result);  SNK_CHECK_GC(175);
 }
 
@@ -922,11 +920,11 @@ void Box::e51()
     SNK_DEF("e51", 222, void);
 
     // L223: print([x + 1 for x in self.xs])
-    list<Any> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Int) x);
+    list<Any> comp;  SNK_ROOTS(this, comp);
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 223);  SNK_GC();
     {
-        auto&& held = py::not_none(this->xs);  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(223);
+        auto held = py::not_none(this->xs);
+        for (Int x : held) {  SNK_GC_WITH(held, x); SNK_POLL(223);
             comp.append(py::box(x + 1));  SNK_CHECK(223);
         }
     }
@@ -936,13 +934,13 @@ void Box::e51()
 // L225: def e52(self):
 SNK_SMALL void Box::e52()
 {
-    SNK_DEF("e52", 225, void);  SNK_ROOTS(this, (Any) result_1);
+    SNK_DEF("e52", 225, void);  SNK_ROOTS(this);
 
     // L226: print(self.call(2))
     SNK_REQUIRE(py::not_none_or(this->call, "'NoneType' object is not callable"), 226);  SNK_GC();
     Any result_1 = py::not_none(this->call)(py::box(Int(2)));
-            SNK_KEEP(result_1); SNK_CHECK_GC(226);
-    py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(226);
+            SNK_CHECK(226); SNK_GC_WITH(result_1);
+    py::print(result_1);  SNK_CHECK_GC(226);
 }
 
 // L228: def e53(self):
@@ -953,12 +951,12 @@ void Box::e53()
     // L229: print(self.call(noisy(3)))
     fn<Any(Any)> part_none_called_229_33 = this->call;
     Int part_none_argument0_229_33 = dynamic_none::noisy(3);  SNK_CHECK(229);
-            SNK_ROOTS(part_none_called_229_33, part_none_argument0_229_33, (Any) result_1);
+            SNK_ROOTS(part_none_called_229_33, part_none_argument0_229_33);
     SNK_REQUIRE(py::not_none_or(part_none_called_229_33, "'NoneType' object is not callable"), 229);
             SNK_GC();
     Any result_1 = py::not_none(part_none_called_229_33)(py::box(part_none_argument0_229_33));
-            SNK_KEEP(result_1); SNK_DROP(part_none_called_229_33); SNK_CHECK_GC(229);
-    Any part_none_result_229_33 = result_1;  SNK_DROP(result_1);
+            SNK_DROP(part_none_called_229_33); SNK_CHECK(229); SNK_GC_WITH(result_1);
+    Any part_none_result_229_33 = result_1;
     py::print(part_none_result_229_33);  SNK_CHECK_GC(229);
 }
 
@@ -968,12 +966,11 @@ SNK_SMALL void Box::e54()
     SNK_DEF("e54", 231, void);
 
     static constinit const py::dyn::Site site_x_1{"x"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L232: print((self.vec + Vec(1)).x)
-    Any tmp_1 = py::box(this->vec);  SNK_KEEP(tmp_1); SNK_CHECK_GC(232);
-    Any tmp_2 = py::box(py::init(py::make<Vec>(), 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(232);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(232);
+    Any tmp_1 = py::box(this->vec);  SNK_CHECK(232); SNK_GC_WITH(this, tmp_1);
+    Any tmp_2 = py::box(py::init(py::make<Vec>(), 1));
+            SNK_CHECK(232); SNK_GC_WITH(this, tmp_1, tmp_2);  SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(232);
     Int tmp_4 = py::dyn::is_exactly<Vec>(tmp_3) ? py::dyn::as_a<Vec>(tmp_3)->x
             : py::dyn::attr_as<Int>(site_x_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(232);
     py::print(tmp_4);  SNK_CHECK_GC(232);
@@ -985,12 +982,11 @@ SNK_SMALL void Box::e55()
     SNK_DEF("e55", 234, void);
 
     static constinit const py::dyn::Site site_x_1{"x"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L235: print((Vec(1) + self.vec).x)
-    Any tmp_1 = py::box(py::init(py::make<Vec>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(235);
-    Any tmp_2 = py::box(this->vec);  SNK_KEEP(tmp_2); SNK_CHECK_GC(235);
-    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(235);
+    Any tmp_1 = py::box(py::init(py::make<Vec>(), 1));  SNK_CHECK(235); SNK_GC_WITH(this, tmp_1);
+    Any tmp_2 = py::box(this->vec);  SNK_CHECK(235); SNK_GC_WITH(this, tmp_1, tmp_2);
+            SNK_ROOTS((Any) tmp_3);
+    Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(235);
     Int tmp_4 = py::dyn::is_exactly<Vec>(tmp_3) ? py::dyn::as_a<Vec>(tmp_3)->x
             : py::dyn::attr_as<Int>(site_x_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(235);
     py::print(tmp_4);  SNK_CHECK_GC(235);
@@ -999,15 +995,16 @@ SNK_SMALL void Box::e55()
 // L237: def e56(self):
 void Box::e56()
 {
-    SNK_DEF("e56", 237, void);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5);
+    SNK_DEF("e56", 237, void);
 
     // L238: print(self.vec < Vec(9), Vec(9) == self.vec)
-    Any tmp_1 = py::box(this->vec);  SNK_KEEP(tmp_1); SNK_CHECK_GC(238);
-    Any tmp_2 = py::box(py::init(py::make<Vec>(), 9));  SNK_KEEP(tmp_2); SNK_CHECK_GC(238);
-    bool tmp_3 = py::dyn::lt(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(238);
-    Any tmp_4 = py::box(py::init(py::make<Vec>(), 9));  SNK_KEEP(tmp_4); SNK_CHECK_GC(238);
-    Any tmp_5 = py::box(this->vec);  SNK_KEEP(tmp_5); SNK_CHECK_GC(238);
-    bool tmp_6 = py::dyn::eq(tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(238);
+    Any tmp_1 = py::box(this->vec);  SNK_CHECK(238); SNK_GC_WITH(this, tmp_1);
+    Any tmp_2 = py::box(py::init(py::make<Vec>(), 9));
+            SNK_CHECK(238); SNK_GC_WITH(this, tmp_1, tmp_2);  SNK_ROOTS(this);
+    bool tmp_3 = py::dyn::lt(tmp_1, tmp_2);  SNK_CHECK(238);
+    Any tmp_4 = py::box(py::init(py::make<Vec>(), 9));  SNK_CHECK(238); SNK_GC_WITH(tmp_4);
+    Any tmp_5 = py::box(this->vec);  SNK_CHECK(238); SNK_GC_WITH(tmp_4, tmp_5);
+    bool tmp_6 = py::dyn::eq(tmp_4, tmp_5);  SNK_CHECK(238);
     py::print(tmp_3, tmp_6);  SNK_GC();
 }
 
@@ -1052,7 +1049,7 @@ SNK_SMALL void Box::e58()
 // L246: def e59(self):
 void Box::e59()
 {
-    SNK_DEF("e59", 246, void);  SNK_ROOTS(this, (Any) boolop, (Any) tmp_2);
+    SNK_DEF("e59", 246, void);  SNK_ROOTS(this, (Any) boolop);
 
     // L247: print((self.n or 5) + 1)
     Any boolop = std::visit([](const auto& v) { return py::box(v); }, this->n);
@@ -1062,17 +1059,17 @@ void Box::e59()
         boolop = py::box(Int(5));  SNK_KEEP(boolop); SNK_GC();
     }
     Any tmp_2 = py::dyn::add(boolop, py::box(Int(1)));
-            SNK_KEEP(tmp_2); SNK_DROP(boolop); SNK_CHECK_GC(247);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(247);
+            SNK_DROP(boolop); SNK_CHECK(247); SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(247);
 }
 
 // L249: def e60(self):
 void Box::e60()
 {
-    SNK_DEF("e60", 249, void);  SNK_ROOTS(this, (Any) boolop);
+    SNK_DEF("e60", 249, void);
 
     // L250: print(self.item and self.item.w)
-    Any boolop = py::box(this->item);  SNK_KEEP(boolop); SNK_GC();
+    Any boolop = py::box(this->item);  SNK_GC_WITH(this, boolop);  SNK_ROOTS(this, boolop);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(250);
     if (tmp_1) {
         SNK_REQUIRE(py::not_none_attr_ok(this->item, "w"), 250);
@@ -1156,16 +1153,14 @@ SNK_SMALL void Box::s3()
 
     Optional<str> part_none_before_265_14 = this->s;
     str part_none_given_265_14 = "d";
-            SNK_ROOTS(this, part_none_before_265_14, part_none_given_265_14,
-                    (str) part_none_after_265_14);
+            SNK_ROOTS(this, part_none_before_265_14, part_none_given_265_14);
     // L265: self.s += "d"
     SNK_REQUIRE(py::not_none_or(part_none_before_265_14,
             "unsupported operand type(s) for +=: 'NoneType' and 'str'"), 265);  SNK_GC();
     str part_none_after_265_14 = py::not_none(part_none_before_265_14) + part_none_given_265_14;
-            SNK_KEEP(part_none_after_265_14);
-            SNK_DROP(part_none_before_265_14, part_none_given_265_14); SNK_GC();
+            SNK_DROP(part_none_before_265_14, part_none_given_265_14);
+            SNK_GC_WITH(part_none_after_265_14);
     this->s = py::stored<Optional<str>>(this, Optional<str>{py::some, part_none_after_265_14});
-            SNK_DROP(part_none_after_265_14);
     py::print(0);  SNK_GC();
 }
 
@@ -1175,18 +1170,15 @@ SNK_SMALL void Box::s4()
     SNK_DEF("s4", 268, void);
 
     Optional<bytes> part_none_before_269_14 = this->b;
-            SNK_ROOTS(this, part_none_before_269_14, (bytes) part_none_given_269_14,
-                    (bytes) part_none_after_269_14);
     bytes part_none_given_269_14 = py::bytes_literal<"z">();
-            SNK_KEEP(part_none_given_269_14); SNK_GC();
+            SNK_ROOTS(this, part_none_before_269_14, part_none_given_269_14);
     // L269: self.b += b"z"
     SNK_REQUIRE(py::not_none_or(part_none_before_269_14,
             "unsupported operand type(s) for +=: 'NoneType' and 'bytes'"), 269);  SNK_GC();
     bytes part_none_after_269_14 = py::not_none(part_none_before_269_14) + part_none_given_269_14;
-            SNK_KEEP(part_none_after_269_14);
-            SNK_DROP(part_none_before_269_14, part_none_given_269_14); SNK_GC();
+            SNK_DROP(part_none_before_269_14, part_none_given_269_14);
+            SNK_GC_WITH(part_none_after_269_14);
     this->b = py::stored<Optional<bytes>>(this, Optional<bytes>{py::some, part_none_after_269_14});
-            SNK_DROP(part_none_after_269_14);
     py::print(0);  SNK_GC();
 }
 
@@ -1482,14 +1474,14 @@ void Box::loop()
 {
     SNK_DEF("loop", 348, void);
 
-    Int t = 0;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Int) x);
+    Int t = 0;  SNK_ROOTS(this, t);
     // L350: for x in self.xs:
     //           t += x
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 350);  SNK_GC();
     {
-        auto&& held = py::not_none(this->xs);  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_POLL(350);
-            t += x;  SNK_KEEP(t); SNK_GC_BIG(t);
+        auto held = py::not_none(this->xs);
+        for (Int x : held) {  SNK_POLL(350);
+            t += x;  SNK_KEEP(t); SNK_GC_BIG_WITH(t, held);
         }
     }
     py::print(t);  SNK_CHECK_GC(352);
@@ -1519,9 +1511,11 @@ void Box::show()
     Optional<std::pair<Int, Int>> held361 = this->pt;
     Optional<double> held362 = this->f;
     Optional<bytes> held363 = this->b;
+    Any boolop = py::box(this->item);
+            SNK_GC_WITH(this, held356, held357, held358, held359, held360, held361, held362,
+                    held363, boolop);
             SNK_ROOTS(this, held356, held357, held358, held359, held360, held361, held362, held363,
-                    (Any) boolop, (Any) held364);
-    Any boolop = py::box(this->item);  SNK_KEEP(boolop); SNK_GC();
+                    boolop, (Any) held364);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(364);
     if (tmp_1) {
         SNK_REQUIRE(py::not_none_attr_ok(this->item, "w"), 364);
@@ -1540,10 +1534,10 @@ void Box::show()
 // L65: lambda n:
 Any lambda_closure_86::operator()(Any n)
 {
-    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS(n);
 
     // L65: n + 1
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(65);
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(65); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -1568,7 +1562,7 @@ SNK_SMALL str said(str text)
 // L368: def tried(name, f):
 void tried(str name, fn<Any()> f)
 {
-    SNK_DEF("tried", 368, void);  SNK_ROOTS(name, f, (str) print_arg0);
+    SNK_DEF("tried", 368, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         py::print_with(" ", " ", name);  SNK_CHECK_GC(370);
@@ -1585,18 +1579,18 @@ Any lambda_closure_0::operator()()
     SNK_DEF("<lambda>", 377, Any);
 
     // L377: box.e0()
-    box->e0();  SNK_CHECK(377);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e0();  SNK_CHECK(377);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 378, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 378, Any);
 
     // L378: box.e1()
     box->e1();  SNK_CHECK_GC(378);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1605,8 +1599,8 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 379, Any);
 
     // L379: box.e2()
-    box->e2();  SNK_CHECK(379);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e2();  SNK_CHECK(379);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1615,8 +1609,8 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 380, Any);
 
     // L380: box.e3()
-    box->e3();  SNK_CHECK(380);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e3();  SNK_CHECK(380);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1625,58 +1619,58 @@ Any lambda_closure_4::operator()()
     SNK_DEF("<lambda>", 381, Any);
 
     // L381: box.e4()
-    box->e4();  SNK_CHECK(381);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e4();  SNK_CHECK(381);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_5::operator()()
 {
-    SNK_DEF("<lambda>", 382, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 382, Any);
 
     // L382: box.e5()
     box->e5();  SNK_CHECK_GC(382);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 383, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 383, Any);
 
     // L383: box.e6()
     box->e6();  SNK_CHECK_GC(383);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_7::operator()()
 {
-    SNK_DEF("<lambda>", 384, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 384, Any);
 
     // L384: box.e7()
     box->e7();  SNK_CHECK_GC(384);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_8::operator()()
 {
-    SNK_DEF("<lambda>", 385, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 385, Any);
 
     // L385: box.e8()
     box->e8();  SNK_CHECK_GC(385);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_9::operator()()
 {
-    SNK_DEF("<lambda>", 386, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 386, Any);
 
     // L386: box.e9()
     box->e9();  SNK_CHECK_GC(386);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1685,8 +1679,8 @@ Any lambda_closure_10::operator()()
     SNK_DEF("<lambda>", 387, Any);
 
     // L387: box.e10()
-    box->e10();  SNK_CHECK(387);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e10();  SNK_CHECK(387);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1695,8 +1689,8 @@ Any lambda_closure_11::operator()()
     SNK_DEF("<lambda>", 388, Any);
 
     // L388: box.e11()
-    box->e11();  SNK_CHECK(388);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e11();  SNK_CHECK(388);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1705,8 +1699,8 @@ Any lambda_closure_12::operator()()
     SNK_DEF("<lambda>", 389, Any);
 
     // L389: box.e12()
-    box->e12();  SNK_CHECK(389);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e12();  SNK_CHECK(389);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1715,28 +1709,28 @@ Any lambda_closure_13::operator()()
     SNK_DEF("<lambda>", 390, Any);
 
     // L390: box.e13()
-    box->e13();  SNK_CHECK(390);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e13();  SNK_CHECK(390);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 391, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 391, Any);
 
     // L391: box.e14()
     box->e14();  SNK_CHECK_GC(391);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_15::operator()()
 {
-    SNK_DEF("<lambda>", 392, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 392, Any);
 
     // L392: box.e15()
     box->e15();  SNK_CHECK_GC(392);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1745,18 +1739,18 @@ Any lambda_closure_16::operator()()
     SNK_DEF("<lambda>", 393, Any);
 
     // L393: box.e16()
-    box->e16();  SNK_CHECK(393);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e16();  SNK_CHECK(393);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_17::operator()()
 {
-    SNK_DEF("<lambda>", 394, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 394, Any);
 
     // L394: box.e17()
     box->e17();  SNK_CHECK_GC(394);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1765,8 +1759,8 @@ Any lambda_closure_18::operator()()
     SNK_DEF("<lambda>", 395, Any);
 
     // L395: box.e18()
-    box->e18();  SNK_CHECK(395);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e18();  SNK_CHECK(395);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1775,8 +1769,8 @@ Any lambda_closure_19::operator()()
     SNK_DEF("<lambda>", 396, Any);
 
     // L396: box.e19()
-    box->e19();  SNK_CHECK(396);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e19();  SNK_CHECK(396);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1785,8 +1779,8 @@ Any lambda_closure_20::operator()()
     SNK_DEF("<lambda>", 397, Any);
 
     // L397: box.e20()
-    box->e20();  SNK_CHECK(397);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e20();  SNK_CHECK(397);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1795,8 +1789,8 @@ Any lambda_closure_21::operator()()
     SNK_DEF("<lambda>", 398, Any);
 
     // L398: box.e21()
-    box->e21();  SNK_CHECK(398);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e21();  SNK_CHECK(398);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1805,138 +1799,138 @@ Any lambda_closure_22::operator()()
     SNK_DEF("<lambda>", 399, Any);
 
     // L399: box.e22()
-    box->e22();  SNK_CHECK(399);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e22();  SNK_CHECK(399);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_23::operator()()
 {
-    SNK_DEF("<lambda>", 400, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 400, Any);
 
     // L400: box.e23()
     box->e23();  SNK_CHECK_GC(400);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_24::operator()()
 {
-    SNK_DEF("<lambda>", 401, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 401, Any);
 
     // L401: box.e24()
     box->e24();  SNK_CHECK_GC(401);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_25::operator()()
 {
-    SNK_DEF("<lambda>", 402, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 402, Any);
 
     // L402: box.e25()
     box->e25();  SNK_CHECK_GC(402);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_26::operator()()
 {
-    SNK_DEF("<lambda>", 403, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 403, Any);
 
     // L403: box.e26()
     box->e26();  SNK_CHECK_GC(403);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_27::operator()()
 {
-    SNK_DEF("<lambda>", 404, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 404, Any);
 
     // L404: box.e27()
     box->e27();  SNK_CHECK_GC(404);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_28::operator()()
 {
-    SNK_DEF("<lambda>", 405, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 405, Any);
 
     // L405: box.e28()
     box->e28();  SNK_CHECK_GC(405);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_29::operator()()
 {
-    SNK_DEF("<lambda>", 406, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 406, Any);
 
     // L406: box.e29()
     box->e29();  SNK_CHECK_GC(406);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_30::operator()()
 {
-    SNK_DEF("<lambda>", 407, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 407, Any);
 
     // L407: box.e30()
     box->e30();  SNK_CHECK_GC(407);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_31::operator()()
 {
-    SNK_DEF("<lambda>", 408, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 408, Any);
 
     // L408: box.e31()
     box->e31();  SNK_CHECK_GC(408);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_32::operator()()
 {
-    SNK_DEF("<lambda>", 409, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 409, Any);
 
     // L409: box.e32()
     box->e32();  SNK_CHECK_GC(409);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_33::operator()()
 {
-    SNK_DEF("<lambda>", 410, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 410, Any);
 
     // L410: box.e33()
     box->e33();  SNK_CHECK_GC(410);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_34::operator()()
 {
-    SNK_DEF("<lambda>", 411, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 411, Any);
 
     // L411: box.e34()
     box->e34();  SNK_CHECK_GC(411);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_35::operator()()
 {
-    SNK_DEF("<lambda>", 412, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 412, Any);
 
     // L412: box.e35()
     box->e35();  SNK_CHECK_GC(412);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1945,8 +1939,8 @@ Any lambda_closure_36::operator()()
     SNK_DEF("<lambda>", 413, Any);
 
     // L413: box.e36()
-    box->e36();  SNK_CHECK(413);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e36();  SNK_CHECK(413);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1955,28 +1949,28 @@ Any lambda_closure_37::operator()()
     SNK_DEF("<lambda>", 414, Any);
 
     // L414: box.e37()
-    box->e37();  SNK_CHECK(414);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e37();  SNK_CHECK(414);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_38::operator()()
 {
-    SNK_DEF("<lambda>", 415, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 415, Any);
 
     // L415: box.e38()
     box->e38();  SNK_CHECK_GC(415);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_39::operator()()
 {
-    SNK_DEF("<lambda>", 416, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 416, Any);
 
     // L416: box.e39()
     box->e39();  SNK_CHECK_GC(416);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1985,8 +1979,8 @@ Any lambda_closure_40::operator()()
     SNK_DEF("<lambda>", 417, Any);
 
     // L417: box.e40()
-    box->e40();  SNK_CHECK(417);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e40();  SNK_CHECK(417);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -1995,18 +1989,18 @@ Any lambda_closure_41::operator()()
     SNK_DEF("<lambda>", 418, Any);
 
     // L418: box.e41()
-    box->e41();  SNK_CHECK(418);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e41();  SNK_CHECK(418);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_42::operator()()
 {
-    SNK_DEF("<lambda>", 419, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 419, Any);
 
     // L419: box.e42()
     box->e42();  SNK_CHECK_GC(419);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2015,18 +2009,18 @@ Any lambda_closure_43::operator()()
     SNK_DEF("<lambda>", 420, Any);
 
     // L420: box.e43()
-    box->e43();  SNK_CHECK(420);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e43();  SNK_CHECK(420);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_44::operator()()
 {
-    SNK_DEF("<lambda>", 421, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 421, Any);
 
     // L421: box.e44()
     box->e44();  SNK_CHECK_GC(421);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2035,8 +2029,8 @@ Any lambda_closure_45::operator()()
     SNK_DEF("<lambda>", 422, Any);
 
     // L422: box.e45()
-    box->e45();  SNK_CHECK(422);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e45();  SNK_CHECK(422);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2045,8 +2039,8 @@ Any lambda_closure_46::operator()()
     SNK_DEF("<lambda>", 423, Any);
 
     // L423: box.e46()
-    box->e46();  SNK_CHECK(423);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e46();  SNK_CHECK(423);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2055,18 +2049,18 @@ Any lambda_closure_47::operator()()
     SNK_DEF("<lambda>", 424, Any);
 
     // L424: box.e47()
-    box->e47();  SNK_CHECK(424);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e47();  SNK_CHECK(424);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_48::operator()()
 {
-    SNK_DEF("<lambda>", 425, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 425, Any);
 
     // L425: box.e48()
     box->e48();  SNK_CHECK_GC(425);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2075,88 +2069,88 @@ Any lambda_closure_49::operator()()
     SNK_DEF("<lambda>", 426, Any);
 
     // L426: box.e49()
-    box->e49();  SNK_CHECK(426);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e49();  SNK_CHECK(426);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_50::operator()()
 {
-    SNK_DEF("<lambda>", 427, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 427, Any);
 
     // L427: box.e50()
     box->e50();  SNK_CHECK_GC(427);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_51::operator()()
 {
-    SNK_DEF("<lambda>", 428, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 428, Any);
 
     // L428: box.e51()
     box->e51();  SNK_CHECK_GC(428);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_52::operator()()
 {
-    SNK_DEF("<lambda>", 429, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 429, Any);
 
     // L429: box.e52()
     box->e52();  SNK_CHECK_GC(429);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_53::operator()()
 {
-    SNK_DEF("<lambda>", 430, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 430, Any);
 
     // L430: box.e53()
     box->e53();  SNK_CHECK_GC(430);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_54::operator()()
 {
-    SNK_DEF("<lambda>", 431, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 431, Any);
 
     // L431: box.e54()
     box->e54();  SNK_CHECK_GC(431);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_55::operator()()
 {
-    SNK_DEF("<lambda>", 432, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 432, Any);
 
     // L432: box.e55()
     box->e55();  SNK_CHECK_GC(432);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_56::operator()()
 {
-    SNK_DEF("<lambda>", 433, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 433, Any);
 
     // L433: box.e56()
     box->e56();  SNK_CHECK_GC(433);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_57::operator()()
 {
-    SNK_DEF("<lambda>", 434, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 434, Any);
 
     // L434: box.e57()
     box->e57();  SNK_CHECK_GC(434);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2165,28 +2159,28 @@ Any lambda_closure_58::operator()()
     SNK_DEF("<lambda>", 435, Any);
 
     // L435: box.e58()
-    box->e58();  SNK_CHECK(435);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->e58();  SNK_CHECK(435);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_59::operator()()
 {
-    SNK_DEF("<lambda>", 436, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 436, Any);
 
     // L436: box.e59()
     box->e59();  SNK_CHECK_GC(436);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_60::operator()()
 {
-    SNK_DEF("<lambda>", 437, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 437, Any);
 
     // L437: box.e60()
     box->e60();  SNK_CHECK_GC(437);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2195,8 +2189,8 @@ Any lambda_closure_61::operator()()
     SNK_DEF("<lambda>", 438, Any);
 
     // L438: box.s0()
-    box->s0();  SNK_CHECK(438);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s0();  SNK_CHECK(438);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2205,48 +2199,48 @@ Any lambda_closure_62::operator()()
     SNK_DEF("<lambda>", 439, Any);
 
     // L439: box.s1()
-    box->s1();  SNK_CHECK(439);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s1();  SNK_CHECK(439);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_63::operator()()
 {
-    SNK_DEF("<lambda>", 440, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 440, Any);
 
     // L440: box.s2()
     box->s2();  SNK_CHECK_GC(440);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_64::operator()()
 {
-    SNK_DEF("<lambda>", 441, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 441, Any);
 
     // L441: box.s3()
     box->s3();  SNK_CHECK_GC(441);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_65::operator()()
 {
-    SNK_DEF("<lambda>", 442, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 442, Any);
 
     // L442: box.s4()
     box->s4();  SNK_CHECK_GC(442);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_66::operator()()
 {
-    SNK_DEF("<lambda>", 443, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 443, Any);
 
     // L443: box.s5()
     box->s5();  SNK_CHECK_GC(443);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2255,8 +2249,8 @@ Any lambda_closure_67::operator()()
     SNK_DEF("<lambda>", 444, Any);
 
     // L444: box.s6()
-    box->s6();  SNK_CHECK(444);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s6();  SNK_CHECK(444);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2265,8 +2259,8 @@ Any lambda_closure_68::operator()()
     SNK_DEF("<lambda>", 445, Any);
 
     // L445: box.s7()
-    box->s7();  SNK_CHECK(445);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s7();  SNK_CHECK(445);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2275,8 +2269,8 @@ Any lambda_closure_69::operator()()
     SNK_DEF("<lambda>", 446, Any);
 
     // L446: box.s8()
-    box->s8();  SNK_CHECK(446);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s8();  SNK_CHECK(446);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2285,38 +2279,38 @@ Any lambda_closure_70::operator()()
     SNK_DEF("<lambda>", 447, Any);
 
     // L447: box.s9()
-    box->s9();  SNK_CHECK(447);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s9();  SNK_CHECK(447);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_71::operator()()
 {
-    SNK_DEF("<lambda>", 448, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 448, Any);
 
     // L448: box.s10()
     box->s10();  SNK_CHECK_GC(448);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_72::operator()()
 {
-    SNK_DEF("<lambda>", 449, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 449, Any);
 
     // L449: box.s11()
     box->s11();  SNK_CHECK_GC(449);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_73::operator()()
 {
-    SNK_DEF("<lambda>", 450, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 450, Any);
 
     // L450: box.s12()
     box->s12();  SNK_CHECK_GC(450);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2325,8 +2319,8 @@ Any lambda_closure_74::operator()()
     SNK_DEF("<lambda>", 451, Any);
 
     // L451: box.s13()
-    box->s13();  SNK_CHECK(451);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s13();  SNK_CHECK(451);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2335,8 +2329,8 @@ Any lambda_closure_75::operator()()
     SNK_DEF("<lambda>", 452, Any);
 
     // L452: box.s14()
-    box->s14();  SNK_CHECK(452);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s14();  SNK_CHECK(452);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2345,8 +2339,8 @@ Any lambda_closure_76::operator()()
     SNK_DEF("<lambda>", 453, Any);
 
     // L453: box.s15()
-    box->s15();  SNK_CHECK(453);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s15();  SNK_CHECK(453);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2355,8 +2349,8 @@ Any lambda_closure_77::operator()()
     SNK_DEF("<lambda>", 454, Any);
 
     // L454: box.s16()
-    box->s16();  SNK_CHECK(454);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s16();  SNK_CHECK(454);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2365,18 +2359,18 @@ Any lambda_closure_78::operator()()
     SNK_DEF("<lambda>", 455, Any);
 
     // L455: box.s17()
-    box->s17();  SNK_CHECK(455);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s17();  SNK_CHECK(455);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_79::operator()()
 {
-    SNK_DEF("<lambda>", 456, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 456, Any);
 
     // L456: box.s18()
     box->s18();  SNK_CHECK_GC(456);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2385,8 +2379,8 @@ Any lambda_closure_80::operator()()
     SNK_DEF("<lambda>", 457, Any);
 
     // L457: box.s19()
-    box->s19();  SNK_CHECK(457);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s19();  SNK_CHECK(457);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2395,8 +2389,8 @@ Any lambda_closure_81::operator()()
     SNK_DEF("<lambda>", 458, Any);
 
     // L458: box.s20()
-    box->s20();  SNK_CHECK(458);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s20();  SNK_CHECK(458);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2405,8 +2399,8 @@ Any lambda_closure_82::operator()()
     SNK_DEF("<lambda>", 459, Any);
 
     // L459: box.s21()
-    box->s21();  SNK_CHECK(459);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s21();  SNK_CHECK(459);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2415,8 +2409,8 @@ Any lambda_closure_83::operator()()
     SNK_DEF("<lambda>", 460, Any);
 
     // L460: box.s22()
-    box->s22();  SNK_CHECK(460);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s22();  SNK_CHECK(460);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2425,18 +2419,18 @@ Any lambda_closure_84::operator()()
     SNK_DEF("<lambda>", 461, Any);
 
     // L461: box.s23()
-    box->s23();  SNK_CHECK(461);  SNK_ROOTS((Any) shorter_value);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    box->s23();  SNK_CHECK(461);
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
 Any lambda_closure_85::operator()()
 {
-    SNK_DEF("<lambda>", 462, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 462, Any);
 
     // L462: box.loop()
     box->loop();  SNK_CHECK_GC(462);
-    Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
+    Any shorter_value = Any();  SNK_GC_WITH(shorter_value);
     return shorter_value;
 }
 
@@ -2532,7 +2526,7 @@ void run(Box* box)
     py::stack<py::fn_object<fn<Any()>, lambda_closure_31>> lambda_frame_31;
             SNK_KEEP(lambda_frame_31);
     dynamic_none::tried("e0", py::in_frame(lambda_frame.make(lambda_closure_0{box})));
-            SNK_CHECK_GC(377);
+            SNK_CHECK(377);
     dynamic_none::tried("e1", py::in_frame(lambda_frame_1.make(lambda_closure_1{box})));
             SNK_CHECK(378);
     dynamic_none::tried("e2", py::in_frame(lambda_frame_2.make(lambda_closure_2{box})));
@@ -2658,7 +2652,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_none::full = py::stored_global<Box*>(py::init(py::make<Box>()));
-    dynamic_none::full->fill();  SNK_CHECK_GC(467);
+    dynamic_none::full->fill();  SNK_CHECK(467);
     dynamic_none::run(dynamic_none::full);  SNK_CHECK(468);
     dynamic_none::run(py::init(py::make<Box>()));  SNK_CHECK(469);
 }

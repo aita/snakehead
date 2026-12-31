@@ -1675,7 +1675,7 @@ str copyfile(std::variant<::snk::snakehead_files::PathLike*, str> src,
             ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, readlink_1},
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, b},
-                    false);  SNK_DROP(readlink_1); SNK_CHECK(90);
+                    false);  SNK_CHECK(90);
             return b;
         }
     }

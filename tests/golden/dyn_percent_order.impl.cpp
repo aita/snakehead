@@ -38,9 +38,9 @@ str A::str_()
     dyn_percent_order::g = py::stored_global<Int>(dyn_percent_order::g);
     dyn_percent_order::shown += 1;
     dyn_percent_order::shown = py::stored_global<Int>(dyn_percent_order::shown);
-    this->n += 1;  SNK_ROOTS(this, (str) value_1);
+    this->n += 1;  SNK_ROOTS(this);
     // L17: return f"P{self.n}"
-    str value_1 = py::format("P", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    str value_1 = py::format("P", this->n);  SNK_CHECK(17); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -52,9 +52,9 @@ str A::repr_()
     py::Unrooted unrooted_;
     dyn_percent_order::g += 10;
     dyn_percent_order::g = py::stored_global<Int>(dyn_percent_order::g);
-    this->n += 10;  SNK_ROOTS(this, (str) value_1);
+    this->n += 10;  SNK_ROOTS(this);
     // L23: return f"R{self.n}"
-    str value_1 = py::format("R", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(23);
+    str value_1 = py::format("R", this->n);  SNK_CHECK(23); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -62,8 +62,8 @@ str A::repr_()
 void f(Any x, Any y)
 {
     SNK_DEF("f", 47, void);
-    SNK_ROOTS(x, y, (Any) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4, (str) tmp_5,
-            (str) snk_u_1, (str) tmp_6, (str) snk_u_2);
+    SNK_ROOTS(x, y, (Any) tmp_1, (str) tmp_2, (str) tmp_3, (str) snk_u, (str) tmp_4, (str) snk_u_1,
+            (str) tmp_6);
 
     // L48: print("%a %s" % (x, y), "%r %5s" % (y, x), "%s %s" % (x, [x, y]), "%.1s%s" % (x, None))
     Any tmp_1 = py::dyn::mod(py::box(str("%a %s")), py::box(std::pair<Any, Any>{x, y}));
@@ -74,14 +74,12 @@ void f(Any x, Any y)
             SNK_KEEP(snk_u); SNK_DROP(tmp_2, tmp_3); SNK_GC();
     str tmp_4 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_4); SNK_CHECK(48);
     str tmp_5 = py::dyn::as_str(py::dyn::str_text(py::box(list<Any>{x, y})));
-            SNK_KEEP(tmp_5); SNK_DROP(y); SNK_CHECK_GC(48);
-    str snk_u_1 = py::format(tmp_4, " ", tmp_5);
-            SNK_KEEP(snk_u_1); SNK_DROP(tmp_4, tmp_5); SNK_GC();
+            SNK_DROP(y); SNK_CHECK(48); SNK_GC_WITH(tmp_5);
+    str snk_u_1 = py::format(tmp_4, " ", tmp_5);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_4); SNK_GC();
     str tmp_6 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_6); SNK_DROP(x); SNK_CHECK(48);
     str snk_u_2 = py::format(py::format_str(tmp_6, ".1"), nullptr);
-            SNK_KEEP(snk_u_2); SNK_DROP(tmp_6); SNK_GC();
-    py::print(tmp_1, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(48);
+            SNK_DROP(tmp_6); SNK_GC_WITH(snk_u_2);
+    py::print(tmp_1, snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(48);
 }
 
 // dyn_percent_order.py's top, which the initialisation runs.
@@ -102,9 +100,9 @@ void snk_h_top()
                     (str) tmp_10, (str) value_5, (str) _str_8, (str) _str_9, (str) _str_10,
                     (Any) tmp_11, (Any) held40, (Int) held40_2, (Any) tmp_12, (str) tmp_13,
                     (str) value_6, (str) held43, (Any) held43_2, (Int) held43_3, (str) tmp_14,
-                    (str) value_7, (Any) x, (Any) tmp_15);
+                    (str) value_7, (Any) x);
     // L28: print("%s %s %s" % (a, g, [b]))
-    str _str_1 = dyn_percent_order::a->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(28);
+    str _str_1 = dyn_percent_order::a->str_();  SNK_KEEP(_str_1); SNK_CHECK(28);
     Int tmp_1 = py::int_text(dyn_percent_order::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     str tmp_2 =
             py::dyn::as_str(py::dyn::str_text(py::box(list<Any>{py::box(dyn_percent_order::b)})));
@@ -203,13 +201,12 @@ void snk_h_top()
     Any x = py::box(2.5);  SNK_KEEP(x); SNK_GC();
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("b"))})});
-            SNK_KEEP(tmp_15);
             SNK_DROP(_str_1, _str_10, _str_2, _str_3, _str_4, _str_5, _str_6, _str_7);
             SNK_DROP(_str_8, _str_9, held40, held43_2, held43, tmp_10, tmp_11, tmp_12);
             SNK_DROP(tmp_13, tmp_14, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_8, tmp_9, value_1, value_2, value_3, value_4, value_5, value_6);
-            SNK_DROP(value_7); SNK_CHECK_GC(52);
-    dyn_percent_order::f(x, tmp_15);  SNK_DROP(tmp_15); SNK_CHECK(52);
+            SNK_DROP(value_7); SNK_CHECK(52); SNK_GC_WITH(tmp_15);
+    dyn_percent_order::f(x, tmp_15);  SNK_CHECK(52);
     dyn_percent_order::f(py::box(py::bytes_literal<"x">()), py::box(true));
             SNK_DROP(x); SNK_CHECK_GC(53);
     dyn_percent_order::f(py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),

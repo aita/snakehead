@@ -68,8 +68,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<S>) s_obj, (py::stack<T>) t_obj, (py::stack<U>) u_obj,
-            (py::stack<T>) t_obj_1, (py::stack<S>) s_obj_1, (S*) print_arg0, (S*) print_arg1,
-            (Int) print_arg2, (U*) print_arg3);
+            (py::stack<T>) t_obj_1, (py::stack<S>) s_obj_1, (S*) print_arg0, (Int) print_arg2);
 
     py::stack<S> s_obj;  SNK_KEEP(s_obj);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
@@ -82,15 +81,14 @@ void snk_h_top()
     factory_inherited::s->s.append(4);
     // L29: print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
     S* print_arg0 = factory_inherited::s;  SNK_KEEP(print_arg0);
-    S* print_arg1 = py::init(s_obj.make(), 3, list<Int>());  SNK_KEEP(print_arg1); SNK_GC();
+    S* print_arg1 = py::init(s_obj.make(), 3, list<Int>());  SNK_GC();
     Int print_arg2 = py::init(t_obj.make(), 5, list<Int>{1, 2})->total();
             SNK_KEEP(print_arg2); SNK_CHECK_GC(29);
-    U* print_arg3 = py::init(u_obj.make(), 1, list<Int>(), dict<str, Int>());
-            SNK_KEEP(print_arg3); SNK_GC();
+    U* print_arg3 = py::init(u_obj.make(), 1, list<Int>(), dict<str, Int>());  SNK_GC();
     bool print_arg4 = py::py_eq(py::init(t_obj_1.make(), 0, list<Int>())->s,
             py::init(s_obj_1.make(), 0, list<Int>())->s);  SNK_GC();
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2, py::text_of(print_arg3),
-            print_arg4);  SNK_DROP(print_arg0, print_arg1, print_arg3); SNK_CHECK_GC(29);
+            print_arg4);  SNK_DROP(print_arg0); SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (factory_inherited.py's top): it runs once, at the first import of

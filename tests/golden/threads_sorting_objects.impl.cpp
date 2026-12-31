@@ -118,32 +118,31 @@ bool lambda_closure_1::operator()(V* left, V* right)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<V*>) comp, (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call1_1,
+    SNK_ROOTS((list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call1_1,
             (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
             (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
             (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-            (::snk::threading::Thread*) t_2, (V*) item_2, (list<V*>) comp_3,
-            (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call1_2,
-            (py::shadow::ErasedWide) held_3, (::snk::threading::Thread*) t_value_item_3,
-            (::snk::threading::Thread*) t_3, (py::shadow::ErasedWide) held_4,
-            (::snk::threading::Thread*) t_value_item_4, (::snk::threading::Thread*) t_4,
-            (V*) item_4);
+            (::snk::threading::Thread*) t_2, (V*) item_2, (list<::snk::threading::Thread*>) comp_4,
+            (fn<void()>) _call1_2, (py::shadow::ErasedWide) held_3,
+            (::snk::threading::Thread*) t_value_item_3, (::snk::threading::Thread*) t_3,
+            (py::shadow::ErasedWide) held_4, (::snk::threading::Thread*) t_value_item_4,
+            (::snk::threading::Thread*) t_4, (V*) item_4);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
-    list<V*> comp;  SNK_KEEP(comp);
+    list<V*> comp;
 
-    for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(15);
+    for (std::int64_t i = 0; i < 200; ) {  SNK_GC_WITH(comp);
 
+        SNK_REQUIRE(SNK_POLLED_WITH(comp), 15);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
 
             comp.append(py::init(py::make<V>(), py::small(py::mod64(i * 7919, 101))));
         }
     }
 
     py::store_global(threads_sorting_objects::shared, py::stored_global<list<V*>>(comp));
-            SNK_DROP(comp);
     py::store_global(threads_sorting_objects::out_,
             py::stored_global<list<Int>>(list<Int>{0, 0, 0, 0}));
 
@@ -206,19 +205,19 @@ void snk_h_top()
     py::print(py::load_global(threads_sorting_objects::out_), snk_u, py::load(item_2->n));
             SNK_DROP(item_2); SNK_CHECK_GC(31);
 
-    list<V*> comp_3;  SNK_KEEP(comp_3);
+    list<V*> comp_3;
 
-    for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_POLL(33);
+    for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_WITH(comp_3);
 
+        SNK_REQUIRE(SNK_POLLED_WITH(comp_3), 33);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
-        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
+        for (; i_3 < i_end_1_3; i_3++) {  SNK_GC_WITH(comp_3);
 
             comp_3.append(py::init(py::make<V>(), py::small(py::mod64(i_3, 7))));
         }
     }
 
     py::store_global(threads_sorting_objects::changing, py::stored_global<list<V*>>(comp_3));
-            SNK_DROP(comp_3);
 
     list<::snk::threading::Thread*> comp_4;  SNK_KEEP(comp_4);
 

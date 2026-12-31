@@ -44,14 +44,14 @@ SNK_SMALL str There::snk_u_ZuZufspath_Zu()
 // L23: def path_of(p: str | PathLike) -> str:
 SNK_SMALL str path_of(std::variant<PathLike*, str> p)
 {
-    SNK_DEF("path_of", 23, str);  SNK_ROOTS(p, (str) _fspath_1);
+    SNK_DEF("path_of", 23, str);
 
     if (p.index() == 1) {
         return *std::get_if<1>(&p);
     }
+            SNK_ROOTS(p);
     // L26: return p.__fspath__()
-    str _fspath_1 = (*std::get_if<0>(&p))->snk_u_ZuZufspath_Zu();
-            SNK_KEEP(_fspath_1); SNK_DROP(p); SNK_CHECK_GC(26);
+    str _fspath_1 = (*std::get_if<0>(&p))->snk_u_ZuZufspath_Zu();  SNK_CHECK(26);
     return _fspath_1;
 }
 
@@ -61,13 +61,13 @@ SNK_SMALL str second(str a, std::variant<PathLike*, str, std::monostate> p)
     SNK_DEF("second", 29, str);
 
     // L30: return a if p is None else a + path_of(p)
-    str value_1;  SNK_ROOTS(a, p, value_1, (str) path_of_1);
+    str value_1;
     if (p == none) {
-        value_1 = a;  SNK_KEEP(value_1);
-    } else {
+        value_1 = a;
+    } else {  SNK_ROOTS(a, p, (str) value_1);
         str path_of_1 = protocol_or_str::path_of(py::union_cast<std::variant<PathLike*, str>>(p));
-                SNK_KEEP(path_of_1); SNK_CHECK_GC(30);
-        value_1 = a + path_of_1;  SNK_KEEP(value_1); SNK_DROP(path_of_1); SNK_GC();
+                SNK_DROP(p); SNK_CHECK(30); SNK_GC_WITH(path_of_1);
+        value_1 = a + path_of_1;  SNK_KEEP(value_1); SNK_DROP(a); SNK_GC();
     }
     return value_1;
 }
@@ -89,7 +89,7 @@ void main()
     //         Here("f")))
     str path_of_1 = protocol_or_str::path_of(
             std::variant<PathLike*, str>{std::in_place_index<1>, "a"});
-            SNK_KEEP(path_of_1); SNK_CHECK_GC(35);
+            SNK_KEEP(path_of_1); SNK_CHECK(35);
     str path_of_2 = protocol_or_str::path_of(
             std::variant<PathLike*, str>{std::in_place_index<0>,
             py::make<PathLike_of<Here*>>(py::init(py::make<Here>(), "b"))});
@@ -127,7 +127,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    protocol_or_str::main();  SNK_CHECK_GC(42);
+    protocol_or_str::main();  SNK_CHECK(42);
 }
 
 // The module's initialisation (protocol_or_str.py's top): it runs once, at the first import of the

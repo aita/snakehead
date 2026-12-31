@@ -1638,19 +1638,18 @@ namespace snk::snakehead_files {
 OSError* os_error(Int code)
 {
     SNK_LIB_FRAME(OSError*);
-    SNK_ROOTS_IN(py::ctx(), code, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2);
 
     if (code <= -65536) {
         // L65: return OSError(0, _text(code), None, -code - 65536)
-        Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
+        Any snk_u = py::box(Int(0));  SNK_ROOTS_IN(py::ctx(), code, snk_u, (Any) snk_u_1);
         str _text_1 = snakehead_files::_text(code);  SNK_CHECK(65);
         Any snk_u_1 = py::box(_text_1);  SNK_KEEP(snk_u_1);
         return py::exception_with<OSError>(snk_u, snk_u_1, Any(),
                 py::box(py::own::sub<1>(-code, Int(65536))));
     }
     // L66: return OSError(-code, _text(code))
-    Any snk_u_2 = py::box(-code);  SNK_KEEP(snk_u_2);
-    str _text_2 = snakehead_files::_text(code);  SNK_DROP(code); SNK_CHECK(66);
+    Any snk_u_2 = py::box(-code);  SNK_ROOTS_IN(py::ctx(), snk_u_2);
+    str _text_2 = snakehead_files::_text(code);  SNK_CHECK(66);
     Any snk_u_3 = py::box(_text_2);
     return py::exception_with<OSError>(snk_u_2, snk_u_3);
 }
@@ -1659,20 +1658,19 @@ OSError* os_error(Int code)
 OSError* path_error(Int code, str path)
 {
     SNK_LIB_FRAME(OSError*);
-    SNK_ROOTS_IN(py::ctx(), code, path, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3);
 
     if (code <= -65536) {
         // L71: return OSError(0, _text(code), path, -code - 65536)
-        Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
+        Any snk_u = py::box(Int(0));  SNK_ROOTS_IN(py::ctx(), code, path, snk_u);
         str _text_1 = snakehead_files::_text(code);  SNK_CHECK(71);
-        Any snk_u_1 = py::box(_text_1);  SNK_KEEP(snk_u_1);
+        Any snk_u_1 = py::box(_text_1);
         return py::exception_with<OSError>(snk_u, snk_u_1, py::box(path),
                 py::box(py::own::sub<1>(-code, Int(65536))));
     }
     // L72: return OSError(-code, _text(code), path)
-    Any snk_u_2 = py::box(-code);  SNK_KEEP(snk_u_2);
-    str _text_2 = snakehead_files::_text(code);  SNK_DROP(code); SNK_CHECK(72);
-    Any snk_u_3 = py::box(_text_2);  SNK_KEEP(snk_u_3);
+    Any snk_u_2 = py::box(-code);  SNK_ROOTS_IN(py::ctx(), path, snk_u_2);
+    str _text_2 = snakehead_files::_text(code);  SNK_CHECK(72);
+    Any snk_u_3 = py::box(_text_2);
     return py::exception_with<OSError>(snk_u_2, snk_u_3, py::box(path));
 }
 
@@ -1680,20 +1678,18 @@ OSError* path_error(Int code, str path)
 OSError* two_path_error(Int code, str path, str path2)
 {
     SNK_LIB_FRAME(OSError*);
-    SNK_ROOTS_IN(py::ctx(), code, path, path2, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2,
-            (Any) snk_u_3);
 
     if (code <= -65536) {
         // L77: return OSError(0, _text(code), path, -code - 65536, path2)
-        Any snk_u = py::box(Int(0));  SNK_KEEP(snk_u);
+        Any snk_u = py::box(Int(0));  SNK_ROOTS_IN(py::ctx(), code, path, path2, snk_u);
         str _text_1 = snakehead_files::_text(code);  SNK_CHECK(77);
-        Any snk_u_1 = py::box(_text_1);  SNK_KEEP(snk_u_1);
+        Any snk_u_1 = py::box(_text_1);
         return py::exception_with<OSError>(snk_u, snk_u_1, py::box(path),
                 py::box(py::own::sub<1>(-code, Int(65536))), py::box(path2));
     }
     // L78: return OSError(-code, _text(code), path, None, path2)
-    Any snk_u_2 = py::box(-code);  SNK_KEEP(snk_u_2);
-    str _text_2 = snakehead_files::_text(code);  SNK_DROP(code); SNK_CHECK(78);
+    Any snk_u_2 = py::box(-code);  SNK_ROOTS_IN(py::ctx(), path, path2, snk_u_2, (Any) snk_u_3);
+    str _text_2 = snakehead_files::_text(code);  SNK_CHECK(78);
     Any snk_u_3 = py::box(_text_2);  SNK_KEEP(snk_u_3);
     return py::exception_with<OSError>(snk_u_2, snk_u_3, py::box(path), Any(), py::box(path2));
 }
@@ -1703,15 +1699,13 @@ OSError* two_path_error(Int code, str path, str path2)
 // UTF-16.
 bytes encode_path(str path)
 {
-    SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), path, (Int) sys_is_windows_1, (Int) sys_is_windows_2);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), path, (Int) sys_is_windows_2);
 
     if (path.contains(str(std::string_view("\000", 1)))) {
         // L85: raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded
         //         null byte")
         Int sys_is_windows_1 = py::ffi::int_result(
-                py::host_call(ffi_fn_snakehead_system_sys_is_windows_));
-                SNK_KEEP(sys_is_windows_1); SNK_CHECK(85);
+                py::host_call(ffi_fn_snakehead_system_sys_is_windows_));  SNK_CHECK(85);
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(sys_is_windows_1 != 0 ? str("embedded null character")
                 : str("embedded null byte"))), 85);

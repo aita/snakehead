@@ -274,12 +274,12 @@ template <class T> T largest(list<T> xs)
     // L117: best = xs[0]
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 117);
-    T best = item_1;  SNK_ROOTS(xs, best, (list<T>) tmp_1, (T) x);
+    T best = item_1;
     // L118: for x in xs[1:]:
     //           if x > best:
     //               best = x
     list<T> tmp_1 = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(118);
+            SNK_CHECK(118); SNK_GC_WITH(xs, item_1, best, tmp_1);  SNK_ROOTS(best, tmp_1, (T) x);
     for (T x : tmp_1) {  SNK_KEEP(x); SNK_GC_POLL(118);
         // L119: if x > best:
         //           best = x

@@ -53,58 +53,60 @@ file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
 332 72 lineno = len(lines)
 337 73 raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
 343 75 def substitute(self, mapping=_nothing, /, **kws):
-374 76 out = []
-376 77 for text, name, valid in self._snk_pieces():
-389 78 if not valid:
-391 79 self._invalid(text)
-393 80 if name is None:
-394 81 out.append(text)
-400 82 elif name in kws:
-403 83 out.append(str(kws[name]))
-412 85 out.append(str(mapping[name]))
-425 86 return "".join(out)
-431 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-465 89 out = []
-467 90 for text, name, valid in self._snk_pieces():
-489 91 if not valid:
-491 92 out.append("$")
-492 93 elif name is None:
-493 94 out.append(text)
-502 95 elif name in kws:
-505 96 out.append(str(kws[name]))
-513 98 try:
-515 99 out.append(str(mapping[name]))
-l 514 522
-523 101 out.append(text)
-l 523 524
-531 102 return "".join(out)
-537 104 def is_valid(self):
-541 105 for _, _, valid in self._snk_pieces():
-560 106 if not valid:
-562 107 return False
-566 108 return True
-570 110 def get_identifiers(self):
-575 111 ids = []
-584 112 for _, name, _ in self._snk_pieces():
-597 113 if name is not None and name not in ids:
-600 114 ids.append(name)
-605 115 return ids
-613 12 def _is_start(c):
-621 13 return c == "_" or c.isascii() and c.isalpha()
-638 16 def _is_id(c):
-646 17 return c == "_" or c.isascii() and c.isalnum()
-667 0 
-678 20 _nothing = {}
-681 75 def substitute(self, mapping=_nothing, /, **kws):
-684 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-690 0 
-g 794
-g 797
-g 800
-g 803
-g 809
-g 815
-g 818
+372 76 out = []
+374 77 for text, name, valid in self._snk_pieces():
+386 78 if not valid:
+388 79 self._invalid(text)
+390 80 if name is None:
+391 81 out.append(text)
+397 82 elif name in kws:
+400 83 out.append(str(kws[name]))
+409 85 out.append(str(mapping[name]))
+422 86 return "".join(out)
+428 88 def safe_substitute(self, mapping=_nothing, /, **kws):
+460 89 out = []
+462 90 for text, name, valid in self._snk_pieces():
+483 91 if not valid:
+485 92 out.append("$")
+486 93 elif name is None:
+487 94 out.append(text)
+496 95 elif name in kws:
+499 96 out.append(str(kws[name]))
+507 98 try:
+509 99 out.append(str(mapping[name]))
+l 508 516
+517 101 out.append(text)
+l 517 518
+525 102 return "".join(out)
+531 104 def is_valid(self):
+535 105 for _, _, valid in self._snk_pieces():
+552 106 if not valid:
+554 107 return False
+557 105 for _, _, valid in self._snk_pieces():
+558 108 return True
+562 110 def get_identifiers(self):
+567 111 ids = []
+573 112 for _, name, _ in self._snk_pieces():
+586 113 if name is not None and name not in ids:
+589 114 ids.append(name)
+593 112 for _, name, _ in self._snk_pieces():
+594 115 return ids
+602 12 def _is_start(c):
+610 13 return c == "_" or c.isascii() and c.isalpha()
+626 16 def _is_id(c):
+634 17 return c == "_" or c.isascii() and c.isalnum()
+654 0 
+665 20 _nothing = {}
+668 75 def substitute(self, mapping=_nothing, /, **kws):
+671 88 def safe_substitute(self, mapping=_nothing, /, **kws):
+677 0 
+g 781
+g 784
+g 787
+g 790
+g 796
+g 802
+g 805
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 43 16 class DictBase:
 128 108 class defaultdict(DictBase):
@@ -148,13 +150,13 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 287 71 def pop(self, key, *default):
 299 72 if default:
 302 73 return self._snk_d.pop(key, default[0])
-313 74 return self._snk_d.pop(key)
-321 76 def popitem(self):
-327 77 return self._snk_d.popitem()
-336 79 def clear(self):
-342 80 self._snk_d.clear()
-350 82 def update(self, /, *args, **kwds):
-358 83 self._snk_merge(self._snk_d, "update", args, kwds)
+312 74 return self._snk_d.pop(key)
+320 76 def popitem(self):
+326 77 return self._snk_d.popitem()
+335 79 def clear(self):
+341 80 self._snk_d.clear()
+349 82 def update(self, /, *args, **kwds):
+357 83 self._snk_merge(self._snk_d, "update", args, kwds)
 364 85 def _snk_merge(self, d, what, args, kwds):
 368 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
 375 87 if len(args) > 1:
@@ -163,8 +165,9 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 391 90 _fill(d, other)
 397 91 for key in kwds:
 401 92 d[key] = kwds[key]
+404 91 for key in kwds:
 408 118 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-415 119 if default_factory is not None and not callable(default_factory):
+413 119 if default_factory is not None and not callable(default_factory):
 423 120 raise TypeError("first argument must be callable or None")
 428 121 self._snk_d = {}
 431 122 self.default_factory = default_factory
@@ -173,14 +176,15 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 435 125 _fill(self._snk_d, iterable)
 443 126 for key in kwds:
 447 127 self._snk_d[key] = kwds[key]
+452 126 for key in kwds:
 456 129 def __getitem__(self, key):
 461 130 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 484 132 def __missing__(self, key):
 491 133 if self.default_factory is None:
 493 134 raise KeyError(key)
 496 136 return self._snk_d.setdefault(key, self.default_factory())
-509 138 def update(self, other=None, /, **kwds):
-515 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
+508 138 def update(self, other=None, /, **kwds):
+514 139 self._snk_merge(self._snk_d, "update", () if other is None else (other,), kwds)
 522 141 def __repr__(self):
 532 142 if self._snk_in_repr:   # it holds itself
 535 143 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
@@ -263,10 +267,10 @@ f 33 50 5 e
 52 8 def s(t, m, **k): return e(lambda: Template(t).substitute(m, **k)), e(lambda: Template(t).safe_substitute(m, **k)), Template(t).is_valid(), Template(t).get_identifiers()
 f 53 66 8 <lambda>
 f 69 82 8 <lambda>
-f 86 116 8 s
-119 3 import string, collections
-135 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
-151 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
-193 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
-f 120 213 1 <module>
-217 3 import string, collections
+f 86 115 8 s
+118 3 import string, collections
+133 9 print(Template("$a ${b} $$ $a.").substitute(a=1, b="x"), string.Template("$x").substitute({"x": [1]}, y=2))
+149 10 for t in ["$a-$b", "$$a ${a}b", "x $ y", "a\nb $1", "${a", "$", "é$aé", "", "$_x1", "$A ${ a}"]: print(repr(t), s(t, {"a": 1, "b": None}), s(t, {}, a="k"))
+191 11 print(Template("$q").substitute(collections.defaultdict(int)), Template("$q").safe_substitute())
+f 119 211 1 <module>
+215 3 import string, collections

@@ -50,7 +50,7 @@ SNK_SMALL Int Box::size()
 // L79: def cut(self, a: int, b: int) -> S:
 template <> str Text<str>::cut(Int a, Int b)
 {
-    SNK_DEF("cut", 79, str);  SNK_ROOTS(this);
+    SNK_DEF("cut", 79, str);
 
     return this->s.slice(a, b);
 }
@@ -58,7 +58,7 @@ template <> str Text<str>::cut(Int a, Int b)
 // L79: def cut(self, a: int, b: int) -> S:
 template <> bytes Text<bytes>::cut(Int a, Int b)
 {
-    SNK_DEF("cut", 79, bytes);  SNK_ROOTS(this);
+    SNK_DEF("cut", 79, bytes);
 
     return this->s.slice(a, b);
 }
@@ -99,20 +99,20 @@ str kind(std::variant<bytearray, bytes, Int, str, std::monostate> x)
     if (x == none) {
         return "None";
     }
-            SNK_ROOTS(x, (str) value_1);
-    if (x.index() == 1) {
+    if (x.index() == 1) {  SNK_ROOTS(x);
         return py::format("bytes ", *std::get_if<1>(&x), " ", py::len(*std::get_if<1>(&x)));
     }
     if (x.index() == 0) {
-        (*std::get_if<0>(&x)).append(33);  SNK_CHECK_GC(22);
+        (*std::get_if<0>(&x)).append(33);  SNK_CHECK(22);  SNK_ROOTS(x);
         return py::format("bytearray ", *std::get_if<0>(&x));
     }
     if (x.index() == 3) {
         return "str " + *std::get_if<3>(&x);
     }
+            SNK_ROOTS(x);
     // L26: return f"int {x + 1}"
     str value_1 = py::format("int ", *std::get_if<2>(&x) + 1);
-            SNK_KEEP(value_1); SNK_DROP(x); SNK_CHECK_GC(26);
+            SNK_DROP(x); SNK_CHECK(26); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -125,31 +125,32 @@ SNK_SMALL bool either(std::variant<bytes, str> x)
 // L33: def flip(x: str | bytes) -> str | bytes:
 SNK_SMALL std::variant<bytes, str> flip(std::variant<bytes, str> x)
 {
-    SNK_DEF("flip", 33, std::variant<bytes, str>);  SNK_ROOTS(x, (bytes) tmp_1, (str) tmp_2);
+    SNK_DEF("flip", 33, std::variant<bytes, str>);
 
     if (x.index() == 1) {
         // L35: return x.encode()
-        bytes tmp_1 = py::encode_utf8(*std::get_if<1>(&x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+        bytes tmp_1 = py::encode_utf8(*std::get_if<1>(&x));  SNK_CHECK(35); SNK_GC_WITH(x, tmp_1);
         return std::variant<bytes, str>{std::in_place_index<0>, tmp_1};
     }
+            SNK_ROOTS(x);
     // L36: return x.decode()
     str tmp_2 = (*std::get_if<0>(&x)).decode_utf8();
-            SNK_KEEP(tmp_2); SNK_DROP(x); SNK_CHECK_GC(36);
+            SNK_DROP(x); SNK_CHECK(36); SNK_GC_WITH(tmp_2);
     return std::variant<bytes, str>{std::in_place_index<1>, tmp_2};
 }
 
 // L39: def matched(x: int | bytes | bytearray | str) -> str:
 SNK_SMALL str matched(std::variant<bytearray, bytes, Int, str> x)
 {
-    SNK_DEF("matched", 39, str);  SNK_ROOTS(x, (bytearray) b, (str) s);
+    SNK_DEF("matched", 39, str);
 
-    if (x.index() == 1) {
+    if (x.index() == 1) {  SNK_ROOTS(x);
         return "b" + (*std::get_if<1>(&x)).hex();
     } else if (x.index() == 0) {
-        bytearray b = *std::get_if<0>(&x);  SNK_KEEP(b); SNK_GC();
+        bytearray b = *std::get_if<0>(&x);  SNK_ROOTS(b);
         return py::format("ba", py::len(b));
     } else if (x.index() == 3) {
-        str s = *std::get_if<3>(&x);  SNK_KEEP(s); SNK_GC();
+        str s = *std::get_if<3>(&x);
         return s;
     } else {
         return "i";
@@ -168,12 +169,13 @@ SNK_SMALL Optional<bytes> optional(Int n)
     SNK_DEF("optional", 55, Optional<bytes>);
 
     // L56: return None if n == 0 else bytes([64 + n])
-    Optional<bytes> value_1;  SNK_ROOTS(n, value_1, (bytes) tmp_1);
+    Optional<bytes> value_1;
     if (n == 0) {
-        value_1 = Optional<bytes>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<bytes>{py::nothing};
     } else {
-        bytes tmp_1 = bytes::of_ints(list<Int>{64 + n});  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-        value_1 = Optional<bytes>{py::some, tmp_1};  SNK_KEEP(value_1);
+        bytes tmp_1 = bytes::of_ints(list<Int>{64 + n});
+                SNK_CHECK(56); SNK_GC_WITH(value_1, tmp_1);
+        value_1 = Optional<bytes>{py::some, tmp_1};
     }
     return value_1;
 }
@@ -184,15 +186,14 @@ void main()
     SNK_DEF("main", 92, void);
     SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1, (bytearray) ba,
             (str) kind_1, (str) kind_2, (str) kind_3, (str) kind_4, (str) kind_5, (str) kind_6,
-            (py::shadow::ErasedWide) held, (str) x, (Int) size_1, (Int) size_2, (Int) size_3,
-            (Int) size_4, (std::variant<bytes, str>) flip_1, (std::variant<bytes, str>) flip_2,
-            (list<std::variant<bytes, str>>) xs, (list<std::variant<bytes, str>>) comp,
-            (std::variant<bytes, str>) x_2, (Optional<bytes>) o, (Optional<bytes>) optional_1,
-            (Optional<bytes>) optional_2, (Int) item_1, (str) matched_1, (str) matched_2,
-            (str) matched_3, (str) join_1, (bytes) join_2, (str) first_1, (bytes) first_2,
-            (str) shown_1, (str) shown_2, (Text<str>*) t, (Text<bytes>*) b, (str) cut_1,
-            (bytes) cut_2, (Text<str>*) twice_1, (Int) tmp_1, (bytes) snk_u_4,
-            (dict<str, std::variant<bytes, str>>) d, (std::variant<bytes, str>) item_2);
+            (py::shadow::ErasedWide) held, (str) x, (std::variant<bytes, str>) flip_1,
+            (std::variant<bytes, str>) flip_2, (list<std::variant<bytes, str>>) xs,
+            (list<std::variant<bytes, str>>) comp, (std::variant<bytes, str>) x_2,
+            (Optional<bytes>) o, (Optional<bytes>) optional_1, (Optional<bytes>) optional_2,
+            (Int) item_1, (str) matched_1, (str) matched_2, (str) matched_3, (str) join_1,
+            (bytes) join_2, (str) first_1, (str) shown_1, (str) cut_1, (bytes) cut_2,
+            (Text<str>*) twice_1, (Int) tmp_1, (dict<str, std::variant<bytes, str>>) d,
+            (std::variant<bytes, str>) item_2);
 
     py::stack<Text<str>> text_obj;  SNK_KEEP(text_obj);
     py::stack<Text<bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
@@ -207,10 +208,10 @@ void main()
             SNK_KEEP(kind_2); SNK_CHECK(94);
     str kind_3 = bytes_unions::kind(
             std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<1>,
-            py::bytes_literal<"a\000">()});  SNK_KEEP(kind_3); SNK_CHECK_GC(94);
+            py::bytes_literal<"a\000">()});  SNK_KEEP(kind_3); SNK_CHECK(94);
     str kind_4 = bytes_unions::kind(
             std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<1>,
-            py::bytes_literal<"">()});  SNK_KEEP(kind_4); SNK_CHECK_GC(94);
+            py::bytes_literal<"">()});  SNK_KEEP(kind_4); SNK_CHECK(94);
     str kind_5 = bytes_unions::kind(
             std::variant<bytearray, bytes, Int, str, std::monostate>{std::in_place_index<0>, ba});
             SNK_KEEP(kind_5); SNK_CHECK(94);
@@ -227,33 +228,33 @@ void main()
     // L97: print(Box("abc").size(), Box(b"abc").size(), Box(None).size(), Box(b"").size())
     Int size_1 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<1>, "abc"})->size();
-            SNK_KEEP(size_1); SNK_CHECK(97);
+            SNK_CHECK(97);
     Int size_2 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
-            py::bytes_literal<"abc">()})->size();  SNK_KEEP(size_2); SNK_CHECK_GC(97);
+            py::bytes_literal<"abc">()})->size();  SNK_CHECK(97);
     Int size_3 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<2>})->size();
-            SNK_KEEP(size_3); SNK_CHECK(97);
+            SNK_CHECK(97);
     Int size_4 = py::init(py::make<Box>(),
             std::variant<bytes, str, std::monostate>{std::in_place_index<0>,
-            py::bytes_literal<"">()})->size();  SNK_KEEP(size_4); SNK_CHECK_GC(97);
+            py::bytes_literal<"">()})->size();  SNK_CHECK(97);
     py::print(size_1, size_2, size_3, size_4);  SNK_CHECK_GC(97);
     // L98: print(either("a"), either(b""), flip("é"), flip(b"abc"))
     bool snk_u = bytes_unions::either(std::variant<bytes, str>{std::in_place_index<1>, "a"});
     bool snk_u_1 = bytes_unions::either(
-            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()});  SNK_GC();
+            std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()});
     std::variant<bytes, str> flip_1 =
             bytes_unions::flip(std::variant<bytes, str>{std::in_place_index<1>, "é"});
             SNK_KEEP(flip_1); SNK_CHECK(98);
     std::variant<bytes, str> flip_2 =
             bytes_unions::flip(std::variant<bytes, str>{std::in_place_index<0>,
-            py::bytes_literal<"abc">()});  SNK_KEEP(flip_2); SNK_CHECK_GC(98);
+            py::bytes_literal<"abc">()});  SNK_KEEP(flip_2); SNK_CHECK(98);
     py::print(snk_u, snk_u_1, bytes_unions::union_text_(flip_1), bytes_unions::union_text_(flip_2));
             SNK_DROP(flip_1, flip_2); SNK_CHECK_GC(98);
     list<std::variant<bytes, str>> xs{std::variant<bytes, str>{std::in_place_index<1>, "a"},
             std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"b">()},
             std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"">()},
-            std::variant<bytes, str>{std::in_place_index<1>, ""}};  SNK_KEEP(xs); SNK_GC();
+            std::variant<bytes, str>{std::in_place_index<1>, ""}};  SNK_KEEP(xs);
     // L100: print(xs, [flip(x) for x in xs])
     list<std::variant<bytes, str>> comp;  SNK_KEEP(comp);
     for (std::variant<bytes, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(100);
@@ -280,14 +281,14 @@ void main()
     if (o != none) {
         // L105: print(o[0], o + b"!")
         Int item_1{};
-        SNK_REQUIRE((*o).item(0, item_1), 105);  SNK_KEEP(item_1); SNK_GC();
+        SNK_REQUIRE((*o).item(0, item_1), 105);  SNK_KEEP(item_1);
         py::print(item_1, *o + py::bytes_literal<"!">());  SNK_CHECK_GC(105);
     }
             SNK_DROP(o);
     // L106: print(matched(b"az"), matched(bytearray(b"az")), matched("s"), matched(3))
     str matched_1 = bytes_unions::matched(
             std::variant<bytearray, bytes, Int, str>{std::in_place_index<1>,
-            py::bytes_literal<"az">()});  SNK_KEEP(matched_1); SNK_CHECK_GC(106);
+            py::bytes_literal<"az">()});  SNK_KEEP(matched_1); SNK_CHECK(106);
     str matched_2 = bytes_unions::matched(
             std::variant<bytearray, bytes, Int, str>{std::in_place_index<0>,
             bytearray::of_view(py::bytes_literal<"az">())});
@@ -306,23 +307,19 @@ void main()
     // L108: print(join("a", "b"), join(b"a", b"b"), first("hello", 2), first(b"hello", 2))
     str join_1 = bytes_unions::join<str>("a", "b");  SNK_KEEP(join_1); SNK_CHECK(108);
     bytes join_2 = bytes_unions::join<bytes>(py::bytes_literal<"a">(), py::bytes_literal<"b">());
-            SNK_KEEP(join_2); SNK_CHECK_GC(108);
+            SNK_KEEP(join_2); SNK_CHECK(108);
     str first_1 = bytes_unions::first<str>("hello", 2);  SNK_KEEP(first_1); SNK_CHECK(108);
-    bytes first_2 = bytes_unions::first<bytes>(py::bytes_literal<"hello">(), 2);
-            SNK_KEEP(first_2); SNK_CHECK_GC(108);
+    bytes first_2 = bytes_unions::first<bytes>(py::bytes_literal<"hello">(), 2);  SNK_CHECK(108);
     py::print(join_1, join_2, first_1, first_2);
-            SNK_DROP(first_1, first_2, join_1, join_2); SNK_CHECK_GC(108);
+            SNK_DROP(first_1, join_1, join_2); SNK_CHECK_GC(108);
     // L109: print(same("a", "a"), same(b"a", b"b"), shown("a"), shown(b"a"))
     bool snk_u_2 = bytes_unions::same<str>("a", "a");
     bool snk_u_3 = bytes_unions::same<bytes>(py::bytes_literal<"a">(), py::bytes_literal<"b">());
-            SNK_GC();
     str shown_1 = bytes_unions::shown<str>("a");  SNK_KEEP(shown_1); SNK_CHECK(109);
-    str shown_2 = bytes_unions::shown<bytes>(py::bytes_literal<"a">());
-            SNK_KEEP(shown_2); SNK_CHECK_GC(109);
-    py::print(snk_u_2, snk_u_3, shown_1, shown_2);  SNK_DROP(shown_1, shown_2); SNK_CHECK_GC(109);
-    Text<str>* t = py::init(text_obj.make(), "abc");  SNK_KEEP(t); SNK_GC();
-    Text<bytes>* b = py::init(text_obj_1.make(), py::bytes_literal<"abc">());
-            SNK_KEEP(b); SNK_GC();
+    str shown_2 = bytes_unions::shown<bytes>(py::bytes_literal<"a">());  SNK_CHECK(109);
+    py::print(snk_u_2, snk_u_3, shown_1, shown_2);  SNK_DROP(shown_1); SNK_CHECK_GC(109);
+    Text<str>* t = py::init(text_obj.make(), "abc");  SNK_GC();
+    Text<bytes>* b = py::init(text_obj_1.make(), py::bytes_literal<"abc">());  SNK_GC();
     // L112: print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"),
     //         b.starts(b"b"))
     str cut_1 = t->cut(1, 3);  SNK_KEEP(cut_1); SNK_CHECK(112);
@@ -331,19 +328,19 @@ void main()
     Int tmp_1 = py::len_result(twice_1->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_1); SNK_DROP(twice_1); SNK_CHECK_GC(112);
     Text<bytes>* twice_2 = b->twice();  SNK_CHECK(112);
-    bytes snk_u_4 = twice_2->s;  SNK_KEEP(snk_u_4);
-    bool starts_1 = t->starts("ab");  SNK_DROP(t); SNK_CHECK(112);
-    bool starts_2 = b->starts(py::bytes_literal<"b">());  SNK_CHECK_GC(112);
+    bytes snk_u_4 = twice_2->s;
+    bool starts_1 = t->starts("ab");  SNK_CHECK(112);
+    bool starts_2 = b->starts(py::bytes_literal<"b">());  SNK_CHECK(112);
     py::print(cut_1, cut_2, tmp_1, snk_u_4, starts_1, starts_2);
-            SNK_DROP(cut_1, cut_2, snk_u_4); SNK_CHECK_GC(112);
+            SNK_DROP(cut_1, cut_2); SNK_CHECK_GC(112);
     dict<str, std::variant<bytes, str>> d =
             dict<str, std::variant<bytes, str>>{
             {"s", std::variant<bytes, str>{std::in_place_index<1>, "x"}},
             {"b", std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"x">()}}};
-            SNK_KEEP(d); SNK_GC();
+            SNK_KEEP(d);
     // L114: print(d, d["b"])
     std::variant<bytes, str> item_2{};
-    SNK_REQUIRE(d.item("b", item_2), 114);  SNK_KEEP(item_2); SNK_DROP(b);
+    SNK_REQUIRE(d.item("b", item_2), 114);  SNK_KEEP(item_2);
     py::print(d, bytes_unions::union_text_(item_2));  SNK_DROP(d, item_2); SNK_CHECK_GC(114);
 }
 
@@ -352,7 +349,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    bytes_unions::main();  SNK_CHECK_GC(117);
+    bytes_unions::main();  SNK_CHECK(117);
 }
 
 // The module's initialisation (bytes_unions.py's top): it runs once, at the first import of the

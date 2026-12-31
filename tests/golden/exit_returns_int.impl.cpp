@@ -61,9 +61,9 @@ SNK_SMALL str Text::exit_(BaseException*)
 // L28: def __init__(self) -> None:
 SNK_SMALL void Items::init_()
 {
-    SNK_DEF("__init__", 28, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 28, void);
 
-    this->seen = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->seen = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
 }
 
 // L31: def __enter__(self) -> None:
@@ -74,11 +74,11 @@ SNK_SMALL list<str> Items::exit_(BaseException* v)
 {
     SNK_DEF("__exit__", 34, list<str>);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (list<str>) snk_u, (str) tmp_1);
+    py::Unrooted unrooted_;
     if (v != none && py::len(this->seen) != 0) {
         // L36: self.seen.append(str(v))
-        list<str> snk_u = this->seen;  SNK_KEEP(snk_u);
-        str tmp_1 = py::exception_str(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+        list<str> snk_u = this->seen;  SNK_ROOTS(this, snk_u);
+        str tmp_1 = py::exception_str(v);  SNK_CHECK(36); SNK_GC_WITH(tmp_1);
         snk_u.append(tmp_1);
     }
     return this->seen;
@@ -91,12 +91,12 @@ Int tries(Tries* t)
 
     Int result = 0;
     bool returning = false;
-    Int n = -1;  SNK_ROOTS(t, result, n, (Int) k, (Int) tmp_1);
+    Int n = -1;  SNK_ROOTS(t, result, n, (Int) k);
     SNK_WITH_ASKED(t, 42, Int k) {
                 SNK_KEEP(k);
         n = k;  SNK_KEEP(n);
         // L44: n = int("a")
-        Int tmp_1 = py::parse_int("a");  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
+        Int tmp_1 = py::parse_int("a");  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
         n = tmp_1;  SNK_KEEP(n);
         result = 5;  SNK_KEEP(result);
         returning = true;
@@ -112,12 +112,11 @@ Int tries(Tries* t)
 // L49: def text(s: str) -> str:
 str text(str s)
 {
-    SNK_DEF("text", 49, str);
-    SNK_ROOTS(s, (py::stack<Text>) text_obj, (py::shadow::ErasedWide) held);
+    SNK_DEF("text", 49, str);  SNK_ROOTS(s, (py::stack<Text>) text_obj);
 
     py::stack<Text> text_obj;  SNK_KEEP(text_obj);
     {
-        auto&& held = py::init(text_obj.make(), s);  SNK_KEEP(held); SNK_GC();
+        auto&& held = py::init(text_obj.make(), s);  SNK_GC();
         SNK_WITH(held, 50, void) {
             // L51: raise KeyError(s)
             SNK_RAISE(py::exception_with<KeyError>(py::box(s)), 51);
@@ -133,7 +132,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     exit_returns_int::t = py::stored_global<Tries*>(py::init(py::make<Tries>(), 3));
-            SNK_ROOTS((str) text_1, (Items*) items_1, (py::shadow::ErasedWide) held);
+            SNK_ROOTS((py::shadow::ErasedWide) held);
     for (std::int64_t _i_1 = 0; _i_1 < 4; ) {  SNK_GC_POLL(56);
         const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 4, 1);
         for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
@@ -149,16 +148,16 @@ void snk_h_top()
         }
     }
     // L61: print(text("x"))
-    str text_1 = exit_returns_int::text("x");  SNK_KEEP(text_1); SNK_CHECK_GC(61);
-    py::print(text_1);  SNK_DROP(text_1); SNK_CHECK_GC(61);
+    str text_1 = exit_returns_int::text("x");  SNK_CHECK(61);
+    py::print(text_1);  SNK_CHECK_GC(61);
     SNK_TRY {
         exit_returns_int::text("");  SNK_CHECK(63);
     } SNK_EXCEPT(KeyError, e) {
         py::print("out", py::text_of_exception(e));  SNK_CHECK_GC(65);
     } SNK_END_TRY
     // L66: items = Items()
-    Items* items_1 = py::init_rooted(py::make<Items>());  SNK_KEEP(items_1); SNK_CHECK_GC(66);
-    exit_returns_int::items = py::stored_global<Items*>(items_1);  SNK_DROP(items_1); SNK_CHECK(66);
+    Items* items_1 = py::init_rooted(py::make<Items>());  SNK_CHECK(66);
+    exit_returns_int::items = py::stored_global<Items*>(items_1);  SNK_CHECK(66);
     exit_returns_int::items->seen.append("first");
     {
         auto&& held = exit_returns_int::items;  SNK_KEEP(held);

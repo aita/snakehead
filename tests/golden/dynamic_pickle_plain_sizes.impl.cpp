@@ -101,11 +101,11 @@ void snk_h_top()
             (Any) tmp_1, (str) digest_1, (Any) comp_2, (Int) i_from_1, (Int) n_3, (Int) i_to_1,
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) snk_u, (str) tmp_2,
             (str) digest_2, (Int) n_4, (Any) tmp_3, (py::shadow::ErasedWide) held_2, (Int) n_item_2,
-            (Int) n_5, (Int) n_6, (str) value_1, (str) digest_4, (bytes) tmp_5, (Int) n_7,
-            (bytes) value_2, (str) digest_5, (Int) n_8, (Any) tmp_6, (Any) tmp_7, (Int) n_9,
-            (str) value_4, (list<Any>) comp_3, (str) digest_7, (Any) comp_4, (Any) tmp_9);
+            (Int) n_5, (str) value_1, (str) digest_4, (bytes) value_2, (str) digest_5, (Any) tmp_6,
+            (Any) tmp_7, (str) value_4, (list<Any>) comp_3, (str) digest_7, (Any) comp_4,
+            (Any) tmp_9);
 
-    ::snk::pickle::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::pickle::snk_h_init();  SNK_CHECK(4);
 
     {
         auto&& held = [] {
@@ -138,9 +138,9 @@ void snk_h_top()
                     SNK_KEEP(digest_1); SNK_CHECK(15);
             Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});
                     SNK_KEEP(comp_2); SNK_CHECK(15);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            Int i_from_1 = Int(0);
             Int n_3 = dynamic_pickle_plain_sizes::n;  SNK_KEEP(n_3);
-            Int i_to_1 = n_3;  SNK_KEEP(i_to_1);
+            Int i_to_1 = n_3;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
@@ -185,20 +185,20 @@ void snk_h_top()
             dynamic_pickle_plain_sizes::snk_h_set_n = true;
             // L17: print(n, digest("x" * n), digest(b"x" * n), digest(["\u00e9" * n, 1, "y" * n]))
             Int n_5 = dynamic_pickle_plain_sizes::n;  SNK_KEEP(n_5);
-            Int n_6 = dynamic_pickle_plain_sizes::n;  SNK_KEEP(n_6);
+            Int n_6 = dynamic_pickle_plain_sizes::n;
             str value_1 = str("x") * n_6;  SNK_KEEP(value_1); SNK_CHECK(17);
             str digest_4 = dynamic_pickle_plain_sizes::digest(py::box(value_1));
                     SNK_KEEP(digest_4); SNK_DROP(value_1); SNK_CHECK(17);
-            bytes tmp_5 = py::bytes_literal<"x">();  SNK_KEEP(tmp_5);
-            Int n_7 = dynamic_pickle_plain_sizes::n;  SNK_KEEP(n_7);
-            bytes value_2 = tmp_5 * n_7;  SNK_KEEP(value_2); SNK_DROP(tmp_5); SNK_CHECK(17);
+            bytes tmp_5 = py::bytes_literal<"x">();
+            Int n_7 = dynamic_pickle_plain_sizes::n;
+            bytes value_2 = tmp_5 * n_7;  SNK_KEEP(value_2); SNK_CHECK(17);
             str digest_5 = dynamic_pickle_plain_sizes::digest(py::box(value_2));
                     SNK_KEEP(digest_5); SNK_DROP(value_2); SNK_CHECK(17);
-            Int n_8 = dynamic_pickle_plain_sizes::n;  SNK_KEEP(n_8);
+            Int n_8 = dynamic_pickle_plain_sizes::n;
             str value_3 = str("é") * n_8;  SNK_CHECK(17);
             Any tmp_6 = py::box(value_3);  SNK_KEEP(tmp_6);
             Any tmp_7 = py::box(Int(1));  SNK_KEEP(tmp_7);
-            Int n_9 = dynamic_pickle_plain_sizes::n;  SNK_KEEP(n_9);
+            Int n_9 = dynamic_pickle_plain_sizes::n;
             str value_4 = str("y") * n_9;  SNK_KEEP(value_4); SNK_CHECK(17);
             str digest_6 = dynamic_pickle_plain_sizes::digest(
                     py::box(list<Any>{tmp_6, tmp_7, py::box(value_4)}));

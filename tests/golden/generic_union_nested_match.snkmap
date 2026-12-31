@@ -20,24 +20,24 @@ f 162 198 39 in_generic
 file generic_union_nested_match.impl.cpp generic_union_nested_match.py
 27 27 def one(l: Cons[Text[str] | Part[int]] | Nil) -> str:
 31 28 match l:
-40 29 case Cons(Text(s), Nil()):
-49 30 return "one text " + s
-55 29 case Cons(Text(s), Nil()):
-56 31 case Cons(Part(n), Cons(Text(s), _)):
-70 32 return f"part {n + 1} then {s}"
-80 31 case Cons(Part(n), Cons(Text(s), _)):
-81 33 case Cons(_, rest):
-85 34 return "more, " + one(rest)
-89 36 return "none"
-94 28 match l:
-f 28 95 27 one
-98 51 empty = Nil()
-103 52 a = Cons[Text[str] | Part[int]](Text("a"), empty)
-109 53 b = Cons[Text[str] | Part[int]](Part(4), a)
-115 54 c = Cons[Text[str] | Part[int]](Text(""), b)
-124 55 for x in (a, b, c):
-133 56 print(one(x), in_generic(x, 9))
-147 57 print(one(empty))
-152 58 print(in_generic(Cons[Text[str] | Part[str]](Part("p"), empty), "q"))
-f 99 161 1 <module>
-165 51 empty = Nil()
+33 29 case Cons(Text(s), Nil()):
+41 30 return "one text " + s
+45 29 case Cons(Text(s), Nil()):
+46 31 case Cons(Part(n), Cons(Text(s), _)):
+59 32 return f"part {n + 1} then {s}"
+66 31 case Cons(Part(n), Cons(Text(s), _)):
+67 33 case Cons(_, rest):
+71 34 return "more, " + one(rest)
+75 36 return "none"
+79 28 match l:
+f 28 80 27 one
+83 51 empty = Nil()
+88 52 a = Cons[Text[str] | Part[int]](Text("a"), empty)
+94 53 b = Cons[Text[str] | Part[int]](Part(4), a)
+100 54 c = Cons[Text[str] | Part[int]](Text(""), b)
+109 55 for x in (a, b, c):
+118 56 print(one(x), in_generic(x, 9))
+132 57 print(one(empty))
+137 58 print(in_generic(Cons[Text[str] | Part[str]](Part("p"), empty), "q"))
+f 84 146 1 <module>
+150 51 empty = Nil()

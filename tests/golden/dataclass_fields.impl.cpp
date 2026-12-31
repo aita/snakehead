@@ -265,15 +265,14 @@ void main()
             (py::stack<Account>) account_obj_2, (py::stack<Account>) account_obj_3,
             (py::stack<Size>) size_obj, (py::stack<Size>) size_obj_1, (py::stack<Size>) size_obj_2,
             (py::stack<Account>) account_obj_4, (py::stack<Rgb>) rgb_obj, (list<Item*>) items,
-            (set<str>) tags, (dict<str, Int>) counts, (list<Item*>) starter_items_1, (Inventory*) a,
+            (set<str>) tags, (dict<str, Int>) counts, (list<Item*>) starter_items_1,
             (list<Item*>) items_1, (set<str>) tags_1, (dict<str, Int>) counts_1,
-            (list<Item*>) starter_items_2, (Inventory*) b, (py::shadow::ErasedWide) held,
-            (str) name, (list<Item*>) items_2, (set<str>) tags_2, (dict<str, Int>) counts_2,
-            (list<Item*>) starter_items_3, (Inventory*) c, (Options*) o, (Options*) print_arg1,
-            (Window*) w, (Window*) print_arg1_2, (Account*) acc, (Int) print_arg1_3,
-            (Account*) print_arg0, (Account*) print_arg1_4, (Account*) account_1, (Size*) s,
-            (Size*) t, (Size*) print_arg2, (Account*) acc2, (str) print_arg1_5, (Point) p,
-            (Point) q, (Seg) seg, (Rgb*) rgb, (dict<str, Int>) d, (dict<str, Int>) print_arg2_2);
+            (list<Item*>) starter_items_2, (py::shadow::ErasedWide) held, (str) name,
+            (list<Item*>) items_2, (set<str>) tags_2, (dict<str, Int>) counts_2,
+            (list<Item*>) starter_items_3, (Options*) o, (Options*) print_arg1, (Window*) w,
+            (Window*) print_arg1_2, (Int) print_arg1_3, (Size*) s, (Size*) t, (Size*) print_arg2,
+            (str) print_arg1_5, (Point) p, (Point) q, (Seg) seg, (Rgb*) rgb, (dict<str, Int>) d,
+            (dict<str, Int>) print_arg2_2);
 
     py::stack<Inventory> inventory_obj;  SNK_KEEP(inventory_obj);
     py::stack<Inventory> inventory_obj_1;  SNK_KEEP(inventory_obj_1);
@@ -300,7 +299,7 @@ void main()
             SNK_KEEP(starter_items_1); SNK_CHECK(110);
     Inventory* a = py::init_rooted(inventory_obj.make(), "ann", items, tags, counts,
             starter_items_1, list<Int>{0, 0, 0});
-            SNK_KEEP(a); SNK_DROP(counts, items, starter_items_1, tags); SNK_GC();
+            SNK_DROP(counts, items, starter_items_1, tags); SNK_GC();
     // L111: b = Inventory("bob")
     list<Item*> items_1 = list<Item*>();  SNK_KEEP(items_1); SNK_GC();
     set<str> tags_1 = set<str>();  SNK_KEEP(tags_1); SNK_GC();
@@ -309,7 +308,7 @@ void main()
             SNK_KEEP(starter_items_2); SNK_CHECK(111);
     Inventory* b = py::init_rooted(inventory_obj_1.make(), "bob", items_1, tags_1, counts_1,
             starter_items_2, list<Int>{0, 0, 0});
-            SNK_KEEP(b); SNK_DROP(counts_1, items_1, starter_items_2, tags_1); SNK_GC();
+            SNK_DROP(counts_1, items_1, starter_items_2, tags_1); SNK_GC();
     a->add(py::init_fresh(py::make<Item>(), "rope", Kind::TOOL, 1.0));
     // L113: a.items[0].weight = 2.5
     Item* item_1 = nullptr;
@@ -332,7 +331,7 @@ void main()
     py::print(_str_1);  SNK_CHECK_GC(122);
     py::print(
             a->eq_(py::init_rooted(inventory_obj_2.make(), "ann", a->items, a->tags,
-            dict<str, Int>(), a->starters, list<Int>{0, 0, 0})));  SNK_DROP(a); SNK_GC();
+            dict<str, Int>(), a->starters, list<Int>{0, 0, 0})));  SNK_GC();
     // L124: c = Inventory("cy", [Item("cup", Kind.FOOD)], {"blue"}, {"x": 1})
     list<Item*> items_2 = list<Item*>{py::init_fresh(py::make<Item>(), "cup", Kind::FOOD, 1.0)};
             SNK_KEEP(items_2);
@@ -342,9 +341,9 @@ void main()
             SNK_KEEP(starter_items_3); SNK_CHECK(124);
     Inventory* c = py::init_rooted(inventory_obj_3.make(), "cy", items_2, tags_2, counts_2,
             starter_items_3, list<Int>{0, 0, 0});
-            SNK_KEEP(c); SNK_DROP(counts_2, items_2, starter_items_3, tags_2); SNK_GC();
+            SNK_DROP(counts_2, items_2, starter_items_3, tags_2); SNK_GC();
     py::print(c->owner, c->items, c->tags.sorted(), c->counts, py::len(c->starters), c->slots);
-            SNK_DROP(c); SNK_CHECK_GC(125);
+            SNK_CHECK_GC(125);
     py::print(Inventory::LIMIT, Inventory::LIMIT);  SNK_GC();
 
     Options* o = py::init_fresh(options_obj.make(), 80, 24, "main");  SNK_KEEP(o); SNK_GC();
@@ -359,22 +358,20 @@ void main()
     py::print(py::text_of(w), py::text_of(print_arg1_2));
             SNK_DROP(print_arg1_2); SNK_CHECK_GC(131);
 
-    Account* acc = py::init(account_obj.make(), "ann", 1000, "pw", 0.5, 7);
-            SNK_KEEP(acc); SNK_CHECK_GC(133);
+    Account* acc = py::init(account_obj.make(), "ann", 1000, "pw", 0.5, 7);  SNK_CHECK_GC(133);
     // L134: print(acc, acc.cents)
     Int print_arg1_3 = acc->cents;  SNK_KEEP(print_arg1_3);
     py::print(py::text_of(acc), print_arg1_3);  SNK_CHECK_GC(134);
     // L135: print(Account("bob", 200), Account("bob", 200, bonus=1))
     Account* print_arg0 = py::init(account_obj_1.make(), "bob", 200, "", 0.0, 0);
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(135);
+            SNK_CHECK_GC(135);
     Account* print_arg1_4 = py::init(account_obj_2.make(), "bob", 200, "", 0.0, 1);
-            SNK_KEEP(print_arg1_4); SNK_CHECK_GC(135);
-    py::print(py::text_of(print_arg0), py::text_of(print_arg1_4));
-            SNK_DROP(print_arg0, print_arg1_4); SNK_CHECK_GC(135);
+            SNK_CHECK_GC(135);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1_4));  SNK_CHECK_GC(135);
     // L136: print(acc == Account("ann", 1507, "other"))
     Account* account_1 = py::init(account_obj_3.make(), "ann", 1507, "other", 0.0, 0);
-            SNK_KEEP(account_1); SNK_CHECK_GC(136);
-    py::print(acc->eq_(account_1));  SNK_DROP(account_1); SNK_GC();
+            SNK_CHECK_GC(136);
+    py::print(acc->eq_(account_1));  SNK_GC();
 
     Size* s = py::init_fresh(size_obj.make(), 3, 4, "px");  SNK_KEEP(s); SNK_GC();
     // L139: print(s.scaled(), Size.SCALE, s)
@@ -387,10 +384,10 @@ void main()
     py::print(py::text_of(t), py::text_of(s), py::text_of(print_arg2));
             SNK_DROP(print_arg2, t); SNK_CHECK_GC(141);
     Account* acc2 = py::init(account_obj_4.make(), acc->owner, 5, acc->secret, 0.0, 2);
-            SNK_KEEP(acc2); SNK_DROP(acc); SNK_CHECK_GC(142);
+            SNK_CHECK_GC(142);
     // L143: print(acc2, acc2.secret)
     str print_arg1_5 = acc2->secret;  SNK_KEEP(print_arg1_5);
-    py::print(py::text_of(acc2), print_arg1_5);  SNK_DROP(acc2, print_arg1_5); SNK_CHECK_GC(143);
+    py::print(py::text_of(acc2), print_arg1_5);  SNK_DROP(print_arg1_5); SNK_CHECK_GC(143);
 
     Point p{1, 2, 9};  SNK_KEEP(p);
     Point q{p.x, 5, p.label};  SNK_KEEP(q);
@@ -408,7 +405,7 @@ void main()
     d.set("g", 0);
     // L153: print(d, rgb, asdict(rgb))
     dict<str, Int> print_arg2_2 = dict<str, Int>{{"r", rgb->r}, {"g", rgb->g}, {"b", rgb->b}};
-            SNK_KEEP(print_arg2_2); SNK_DROP(b);
+            SNK_KEEP(print_arg2_2);
     py::print(d, py::text_of(rgb), print_arg2_2);
             SNK_DROP(d, rgb, print_arg2_2); SNK_CHECK_GC(153);
 }

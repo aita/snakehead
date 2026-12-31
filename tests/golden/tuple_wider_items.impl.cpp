@@ -115,27 +115,29 @@ str shown(tuple_of<Any> t)
     std::uint64_t out_room = 0;
     out_room = 0;  SNK_ROOTS(t, (str) out_, (Any) x, (Int) tmp_2, (str) tmp_3, (str) sound_1);
     str out_ = py::to_str(py::len(t));  SNK_KEEP(out_); SNK_GC();
-    for (Any x : t) {  SNK_KEEP(x); SNK_GC_POLL(30);
-        if (py::any_is_bool(x)) {
+    for (Any x : t) {  SNK_KEEP(x); SNK_POLL(30);
+        if (py::any_is_bool(x)) {  SNK_GC();
             // L32: out += f" bool {x}"
             bool tmp_1 = py::unbox_bool(x, nullptr);  SNK_CHECK(32);
             out_ = py::own::append(out_, out_room, py::format(" bool ", tmp_1));  SNK_KEEP(out_);
-        } else if (py::any_is_int(x)) {
+        } else if (py::any_is_int(x)) {  SNK_GC();
             // L34: out += f" int {x + 1}"
             Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(34);
             str value_1 = py::format(" int ", tmp_2 + 1);  SNK_CHECK(34);
             out_ = py::own::append(out_, out_room, value_1);  SNK_KEEP(out_);
-        } else if (py::any_is_str(x)) {
-            // L36: out += f" str {x!r}"
-            str tmp_3 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(36);
-            out_ = py::own::append(out_, out_room, py::format(" str ", py::repr(tmp_3)));
-                    SNK_KEEP(out_); SNK_DROP(tmp_3);
-        } else if (py::any_is_object<Animal>(x)) {
-            // L38: out += f" {x.sound()}"
-            Animal* tmp_4 = py::unbox_object<Animal>(x, nullptr);  SNK_CHECK(38);
-            str sound_1 = tmp_4->sound();  SNK_KEEP(sound_1);
-            out_ = py::own::append(out_, out_room, py::format(" ", sound_1));
-                    SNK_KEEP(out_); SNK_DROP(sound_1);
+        } else {  SNK_GC();
+            if (py::any_is_str(x)) {
+                // L36: out += f" str {x!r}"
+                str tmp_3 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(36);
+                out_ = py::own::append(out_, out_room, py::format(" str ", py::repr(tmp_3)));
+                        SNK_KEEP(out_); SNK_DROP(tmp_3);
+            } else if (py::any_is_object<Animal>(x)) {
+                // L38: out += f" {x.sound()}"
+                Animal* tmp_4 = py::unbox_object<Animal>(x, nullptr);  SNK_CHECK(38);
+                str sound_1 = tmp_4->sound();  SNK_KEEP(sound_1);
+                out_ = py::own::append(out_, out_room, py::format(" ", sound_1));
+                        SNK_KEEP(out_); SNK_DROP(sound_1);
+            }
         }
     }
     return py::own::share(out_, out_room);
@@ -147,8 +149,8 @@ Int total(tuple_of<Any> t)
     SNK_DEF("total", 42, Int);
 
     Int n = 0;  SNK_ROOTS(t, n, (Any) x);
-    for (Any x : t) {  SNK_KEEP(x); SNK_GC_POLL(44);
-        if (py::any_is_int(x)) {
+    for (Any x : t) {  SNK_KEEP(x); SNK_POLL(44);
+        if (py::any_is_int(x)) {  SNK_GC();
             // L46: n += x
             Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(46);
             n = py::own::add<1>(n, tmp_1);  SNK_KEEP(n);
@@ -206,7 +208,7 @@ Int some(Optional<tuple_of<Optional<Int>>> t)
     } else {
         std::int64_t sum_of_comp = 0;
         {
-            auto held = *t;  SNK_GC_WITH(t, value_1, held);
+            auto&& held = *t;
             for (Optional<Int> x : held) {  SNK_POLL(63);
                 if (x != none) {
                     sum_of_comp += 1;
@@ -223,7 +225,7 @@ SNK_SMALL tuple_of<Any> wide(Int n)
 {
     SNK_DEF("wide", 71, tuple_of<Any>);
 
-    std::pair<Int, str> pair = std::pair<Int, str>{n, "n"};  SNK_ROOTS(pair);
+    std::pair<Int, str> pair = std::pair<Int, str>{n, "n"};
     return tuple_of<Any>{py::box(std::get<0>(pair)), py::box(std::get<1>(pair))};
 }
 
@@ -250,28 +252,12 @@ void snk_h_top()
     tuple_wider_items::many = py::stored_global<tuple_of<Dog*>>(
             tuple_of<Dog*>{tuple_wider_items::rex, tuple_wider_items::rex, tuple_wider_items::rex});
     tuple_wider_items::run = py::stored_global<tuple_of<Int>>(tuple_of<Int>{4, 5, 6});
-            SNK_ROOTS((str) shown_1, (str) shown_2, (str) shown_3, (tuple_of<Int>) part_settled,
-                    (list<Any>) comp, (Int) elt, (tuple_of<Any>) part_settled_result, (str) shown_4,
-                    (tuple_of<Dog*>) part_settled_2, (list<Any>) comp_2, (Dog*) elt_2,
-                    (tuple_of<Any>) part_settled_result_2, (str) shown_5, (str) shown_6,
-                    (Int) total_1, (Int) total_2, (tuple_of<Int>) part_settled_3,
-                    (list<Any>) comp_3, (Int) elt_3, (tuple_of<Any>) part_settled_result_3,
-                    (Int) total_3, (std::pair<Int, Int>) part_settled_4,
-                    (tuple_of<Any>) part_settled_result_4, (Int) total_4,
-                    (std::pair<Int, Int>) part_settled_5, (tuple_of<Any>) part_settled_result_5,
-                    (list<str>) sounds_1, (tuple_of<Dog*>) part_settled_6, (list<Animal*>) comp_4,
-                    (Dog*) elt_4, (tuple_of<Animal*>) part_settled_result_6, (list<str>) sounds_2,
-                    (str) first_1, (std::pair<Dog*, Dog*>) part_settled_7,
-                    (std::pair<Animal*, Any>) part_settled_result_7, (Int) ints_1,
-                    (tuple_of<Int>) part_settled_8, (list<std::variant<Int, str>>) comp_5,
-                    (Int) elt_5, (tuple_of<std::variant<Int, str>>) part_settled_result_8,
-                    (Int) ints_2, (Int) ints_3, (Int) some_1, (tuple_of<Int>) part_settled_9,
-                    (list<Optional<Int>>) comp_6, (Int) elt_6,
+            SNK_ROOTS((str) shown_1, (str) shown_2, (str) shown_3, (str) shown_4, (str) shown_5,
+                    (Int) total_1, (Int) total_2, (Int) total_3, (Int) total_4,
+                    (list<str>) sounds_1, (Int) ints_1, (Int) ints_2, (Int) ints_3, (Int) some_1,
                     (tuple_of<Optional<Int>>) part_settled_result_9, (Int) some_2, (Int) snk_u,
                     (std::pair<Optional<Int>, str>) snk_u_1, (Int) snk_u_2, (list<Int>) comp_7,
-                    (tuple_of<Any>) k, (tuple_wider_items::keys*) keys_1,
-                    (tuple_of<Int>) part_settled_10, (list<Any>) comp_8, (Int) elt_7,
-                    (tuple_of<Any>) part_settled_result_10, (list<str>) comp_9,
+                    (tuple_of<Any>) k, (tuple_wider_items::keys*) keys_1, (list<str>) comp_9,
                     (py::shadow::ErasedWide) held, (tuple_of<Any>) t);
     // L87: print(shown(ii), "|", shown(mixed), "|", shown(dogs), "|", shown(run), "|", shown(many),
     //         "|", shown(()))
@@ -285,104 +271,86 @@ void snk_h_top()
     str shown_3 = tuple_wider_items::shown(
             tuple_of<Any>{py::box(std::get<0>(tuple_wider_items::dogs)),
             py::box(std::get<1>(tuple_wider_items::dogs))});  SNK_KEEP(shown_3); SNK_CHECK_GC(87);
-    tuple_of<Int> part_settled = tuple_wider_items::run;  SNK_KEEP(part_settled);
-    list<Any> comp;  SNK_KEEP(comp);
-    for (Int elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(87);
+    tuple_of<Int> part_settled = tuple_wider_items::run;
+    list<Any> comp;
+    for (Int elt : part_settled) {  SNK_GC_WITH(part_settled, comp, elt); SNK_POLL(87);
         comp.append(py::box(elt));
     }
-            SNK_DROP(part_settled);
-    tuple_of<Any> part_settled_result = py::to_tuple(comp);
-            SNK_KEEP(part_settled_result); SNK_DROP(comp); SNK_GC();
-    str shown_4 = tuple_wider_items::shown(part_settled_result);
-            SNK_KEEP(shown_4); SNK_DROP(part_settled_result); SNK_CHECK(87);
-    tuple_of<Dog*> part_settled_2 = tuple_wider_items::many;  SNK_KEEP(part_settled_2);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
-    for (Dog* elt_2 : part_settled_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(87);
+    tuple_of<Any> part_settled_result = py::to_tuple(comp);  SNK_GC_WITH(part_settled_result);
+    str shown_4 = tuple_wider_items::shown(part_settled_result);  SNK_KEEP(shown_4); SNK_CHECK(87);
+    tuple_of<Dog*> part_settled_2 = tuple_wider_items::many;
+    list<Any> comp_2;
+    for (Dog* elt_2 : part_settled_2) {  SNK_GC_WITH(part_settled_2, comp_2, elt_2); SNK_POLL(87);
         comp_2.append(py::box(elt_2));
     }
-            SNK_DROP(part_settled_2);
-    tuple_of<Any> part_settled_result_2 = py::to_tuple(comp_2);
-            SNK_KEEP(part_settled_result_2); SNK_DROP(comp_2); SNK_GC();
+    tuple_of<Any> part_settled_result_2 = py::to_tuple(comp_2);  SNK_GC_WITH(part_settled_result_2);
     str shown_5 = tuple_wider_items::shown(part_settled_result_2);
-            SNK_KEEP(shown_5); SNK_DROP(part_settled_result_2); SNK_CHECK(87);
-    str shown_6 = tuple_wider_items::shown(tuple_of<Any>());  SNK_KEEP(shown_6); SNK_CHECK_GC(87);
+            SNK_KEEP(shown_5); SNK_CHECK(87);
+    str shown_6 = tuple_wider_items::shown(tuple_of<Any>());  SNK_CHECK(87); SNK_GC_WITH(shown_6);
     py::print(shown_1, "|", shown_2, "|", shown_3, "|", shown_4, "|", shown_5, "|", shown_6);
-            SNK_DROP(shown_1, shown_2, shown_3, shown_4, shown_5, shown_6); SNK_CHECK_GC(87);
+            SNK_DROP(shown_1, shown_2, shown_3, shown_4, shown_5); SNK_CHECK_GC(87);
     // L88: print(total(ii), total((1, "a")), total(run), total(made()), shown(made()))
     Int total_1 = tuple_wider_items::total(
             tuple_of<Any>{py::box(std::get<0>(tuple_wider_items::ii)),
             py::box(std::get<1>(tuple_wider_items::ii))});  SNK_KEEP(total_1); SNK_CHECK_GC(88);
     Int total_2 = tuple_wider_items::total(tuple_of<Any>{py::box(Int(1)), py::box(str("a"))});
             SNK_KEEP(total_2); SNK_CHECK_GC(88);
-    tuple_of<Int> part_settled_3 = tuple_wider_items::run;  SNK_KEEP(part_settled_3);
-    list<Any> comp_3;  SNK_KEEP(comp_3);
-    for (Int elt_3 : part_settled_3) {  SNK_KEEP(elt_3); SNK_GC_POLL(88);
+    tuple_of<Int> part_settled_3 = tuple_wider_items::run;
+    list<Any> comp_3;
+    for (Int elt_3 : part_settled_3) {  SNK_GC_WITH(part_settled_3, comp_3, elt_3); SNK_POLL(88);
         comp_3.append(py::box(elt_3));
     }
-            SNK_DROP(part_settled_3);
-    tuple_of<Any> part_settled_result_3 = py::to_tuple(comp_3);
-            SNK_KEEP(part_settled_result_3); SNK_DROP(comp_3); SNK_GC();
+    tuple_of<Any> part_settled_result_3 = py::to_tuple(comp_3);  SNK_GC_WITH(part_settled_result_3);
     Int total_3 = tuple_wider_items::total(part_settled_result_3);
-            SNK_KEEP(total_3); SNK_DROP(part_settled_result_3); SNK_CHECK(88);
-    std::pair<Int, Int> part_settled_4 = tuple_wider_items::made();
-            SNK_KEEP(part_settled_4); SNK_CHECK(88);
+            SNK_KEEP(total_3); SNK_CHECK(88);
+    std::pair<Int, Int> part_settled_4 = tuple_wider_items::made();  SNK_CHECK(88);
     tuple_of<Any> part_settled_result_4 =
             tuple_of<Any>{py::box(std::get<0>(part_settled_4)),
-            py::box(std::get<1>(part_settled_4))};
-            SNK_KEEP(part_settled_result_4); SNK_DROP(part_settled_4); SNK_GC();
+            py::box(std::get<1>(part_settled_4))};  SNK_GC_WITH(part_settled_result_4);
     Int total_4 = tuple_wider_items::total(part_settled_result_4);
-            SNK_KEEP(total_4); SNK_DROP(part_settled_result_4); SNK_CHECK(88);
-    std::pair<Int, Int> part_settled_5 = tuple_wider_items::made();
-            SNK_KEEP(part_settled_5); SNK_CHECK(88);
+            SNK_KEEP(total_4); SNK_CHECK(88);
+    std::pair<Int, Int> part_settled_5 = tuple_wider_items::made();  SNK_CHECK(88);
     tuple_of<Any> part_settled_result_5 =
             tuple_of<Any>{py::box(std::get<0>(part_settled_5)),
-            py::box(std::get<1>(part_settled_5))};
-            SNK_KEEP(part_settled_result_5); SNK_DROP(part_settled_5); SNK_GC();
-    str shown_7 = tuple_wider_items::shown(part_settled_result_5);
-            SNK_DROP(part_settled_result_5); SNK_CHECK(88);
+            py::box(std::get<1>(part_settled_5))};  SNK_GC_WITH(part_settled_result_5);
+    str shown_7 = tuple_wider_items::shown(part_settled_result_5);  SNK_CHECK(88);
     py::print(total_1, total_2, total_3, total_4, shown_7);  SNK_CHECK_GC(88);
     // L89: print(sounds(dogs), sounds(many), first((rex, 3)), first(dogs))
     list<str> sounds_1 = tuple_wider_items::sounds(
             tuple_of<Animal*>{std::get<0>(tuple_wider_items::dogs),
-            std::get<1>(tuple_wider_items::dogs)});  SNK_KEEP(sounds_1); SNK_CHECK_GC(89);
-    tuple_of<Dog*> part_settled_6 = tuple_wider_items::many;  SNK_KEEP(part_settled_6);
-    list<Animal*> comp_4;  SNK_KEEP(comp_4);
-    for (Dog* elt_4 : part_settled_6) {  SNK_KEEP(elt_4); SNK_GC_POLL(89);
+            std::get<1>(tuple_wider_items::dogs)});  SNK_KEEP(sounds_1); SNK_CHECK(89);
+    tuple_of<Dog*> part_settled_6 = tuple_wider_items::many;
+    list<Animal*> comp_4;
+    for (Dog* elt_4 : part_settled_6) {  SNK_GC_WITH(part_settled_6, comp_4, elt_4); SNK_POLL(89);
         comp_4.append(elt_4);
     }
-            SNK_DROP(part_settled_6);
     tuple_of<Animal*> part_settled_result_6 = py::to_tuple(comp_4);
-            SNK_KEEP(part_settled_result_6); SNK_DROP(comp_4); SNK_GC();
-    list<str> sounds_2 = tuple_wider_items::sounds(part_settled_result_6);
-            SNK_KEEP(sounds_2); SNK_DROP(part_settled_result_6); SNK_CHECK(89);
+            SNK_GC_WITH(part_settled_result_6);
+    list<str> sounds_2 = tuple_wider_items::sounds(part_settled_result_6);  SNK_CHECK(89);
     str first_1 = tuple_wider_items::first(
             std::pair<Animal*, Any>{static_cast<Animal*>(tuple_wider_items::rex), py::box(Int(3))});
-            SNK_KEEP(first_1); SNK_CHECK_GC(89);
-    std::pair<Dog*, Dog*> part_settled_7 = tuple_wider_items::dogs;  SNK_KEEP(part_settled_7);
+            SNK_CHECK(89); SNK_GC_WITH(sounds_2, first_1);
+    std::pair<Dog*, Dog*> part_settled_7 = tuple_wider_items::dogs;
     std::pair<Animal*, Any> part_settled_result_7 =
             std::pair<Animal*, Any>{std::get<0>(part_settled_7),
             py::box(std::get<1>(part_settled_7))};
-            SNK_KEEP(part_settled_result_7); SNK_DROP(part_settled_7); SNK_GC();
-    str first_2 = tuple_wider_items::first(part_settled_result_7);
-            SNK_DROP(part_settled_result_7); SNK_CHECK(89);
-    py::print(sounds_1, sounds_2, first_1, first_2);
-            SNK_DROP(first_1, sounds_1, sounds_2); SNK_CHECK_GC(89);
+            SNK_GC_WITH(sounds_2, first_1, part_settled_result_7);
+    str first_2 = tuple_wider_items::first(part_settled_result_7);  SNK_CHECK(89);
+    py::print(sounds_1, sounds_2, first_1, first_2);  SNK_DROP(sounds_1); SNK_CHECK_GC(89);
     // L90: print(ints(ii), ints(run), ints((1, "a")), some(ii), some(run), some(None))
     Int ints_1 = tuple_wider_items::ints(
             tuple_of<std::variant<Int, str>>{
             std::variant<Int, str>{std::in_place_index<0>, std::get<0>(tuple_wider_items::ii)},
             std::variant<Int, str>{std::in_place_index<0>, std::get<1>(tuple_wider_items::ii)}});
-            SNK_KEEP(ints_1); SNK_CHECK_GC(90);
-    tuple_of<Int> part_settled_8 = tuple_wider_items::run;  SNK_KEEP(part_settled_8);
-    list<std::variant<Int, str>> comp_5;  SNK_KEEP(comp_5);
-    for (Int elt_5 : part_settled_8) {  SNK_KEEP(elt_5); SNK_GC_POLL(90);
+            SNK_KEEP(ints_1); SNK_CHECK(90);
+    tuple_of<Int> part_settled_8 = tuple_wider_items::run;
+    list<std::variant<Int, str>> comp_5;
+    for (Int elt_5 : part_settled_8) {  SNK_GC_WITH(part_settled_8, comp_5, elt_5); SNK_POLL(90);
         comp_5.append(std::variant<Int, str>{std::in_place_index<0>, elt_5});
     }
-            SNK_DROP(part_settled_8);
     tuple_of<std::variant<Int, str>> part_settled_result_8 = py::to_tuple(comp_5);
-            SNK_KEEP(part_settled_result_8); SNK_DROP(comp_5); SNK_GC();
-    Int ints_2 = tuple_wider_items::ints(part_settled_result_8);
-            SNK_KEEP(ints_2); SNK_DROP(part_settled_result_8); SNK_CHECK(90);
+            SNK_GC_WITH(part_settled_result_8);
+    Int ints_2 = tuple_wider_items::ints(part_settled_result_8);  SNK_KEEP(ints_2); SNK_CHECK(90);
     Int ints_3 = tuple_wider_items::ints(
             tuple_of<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "a"}});  SNK_KEEP(ints_3); SNK_CHECK(90);
@@ -390,15 +358,14 @@ void snk_h_top()
             Optional<tuple_of<Optional<Int>>>{py::some,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, std::get<0>(tuple_wider_items::ii)},
             Optional<Int>{py::some, std::get<1>(tuple_wider_items::ii)}}});
-            SNK_KEEP(some_1); SNK_CHECK_GC(90);
-    tuple_of<Int> part_settled_9 = tuple_wider_items::run;  SNK_KEEP(part_settled_9);
-    list<Optional<Int>> comp_6;  SNK_KEEP(comp_6);
-    for (Int elt_6 : part_settled_9) {  SNK_KEEP(elt_6); SNK_GC_POLL(90);
+            SNK_KEEP(some_1); SNK_CHECK(90);
+    tuple_of<Int> part_settled_9 = tuple_wider_items::run;
+    list<Optional<Int>> comp_6;
+    for (Int elt_6 : part_settled_9) {  SNK_GC_WITH(part_settled_9, comp_6, elt_6); SNK_POLL(90);
         comp_6.append(Optional<Int>{py::some, elt_6});
     }
-            SNK_DROP(part_settled_9);
     tuple_of<Optional<Int>> part_settled_result_9 = py::to_tuple(comp_6);
-            SNK_KEEP(part_settled_result_9); SNK_DROP(comp_6); SNK_GC();
+            SNK_KEEP(part_settled_result_9); SNK_GC();
     Int some_2 = tuple_wider_items::some(
             Optional<tuple_of<Optional<Int>>>{py::some, part_settled_result_9});
             SNK_KEEP(some_2); SNK_DROP(part_settled_result_9); SNK_CHECK(90);
@@ -434,15 +401,14 @@ void snk_h_top()
     tuple_wider_items::held.append(tuple_of<Any>{py::box(std::get<0>(tuple_wider_items::ii)),
             py::box(std::get<1>(tuple_wider_items::ii))});  SNK_GC();
     // L96: held.append(run)
-    tuple_of<Int> part_settled_10 = tuple_wider_items::run;  SNK_KEEP(part_settled_10);
-    list<Any> comp_8;  SNK_KEEP(comp_8);
-    for (Int elt_7 : part_settled_10) {  SNK_KEEP(elt_7); SNK_GC_POLL(96);
+    tuple_of<Int> part_settled_10 = tuple_wider_items::run;
+    list<Any> comp_8;
+    for (Int elt_7 : part_settled_10) {  SNK_GC_WITH(part_settled_10, comp_8, elt_7); SNK_POLL(96);
         comp_8.append(py::box(elt_7));
     }
-            SNK_DROP(part_settled_10);
     tuple_of<Any> part_settled_result_10 = py::to_tuple(comp_8);
-            SNK_KEEP(part_settled_result_10); SNK_DROP(comp_8); SNK_GC();
-    tuple_wider_items::held.append(part_settled_result_10);  SNK_DROP(part_settled_result_10);
+            SNK_GC_WITH(part_settled_result_10);
+    tuple_wider_items::held.append(part_settled_result_10);
     // L97: print([shown(t) for t in held], ii, mixed)
     list<str> comp_9;  SNK_KEEP(comp_9);
     {

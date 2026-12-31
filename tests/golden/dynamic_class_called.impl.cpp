@@ -33,12 +33,12 @@ SNK_SMALL void K::init_(Any x)
 {
     SNK_DEF("__init__", 32, void);
 
-    static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS(this, x, (Any) tmp_1);
+    static constinit const py::dyn::Site site_m_1{"m"};  SNK_ROOTS(this, x);
     if (!x.is_none()) {
         // L34: x.m()
         Any tmp_1 = py::dyn::is_exactly_plainly<N>(x) ? py::box(py::dyn::as_a<N>(x)->m())
-                : py::dyn::callmethod(site_m_1, x, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(34);
+                : py::dyn::callmethod(site_m_1, x, {});  SNK_CHECK(34); SNK_GC_WITH(tmp_1);
+        py::dyn::to_int(tmp_1);  SNK_CHECK(34);
     }
             SNK_GC();
     this->x = py::stored<Any>(this, x);
@@ -47,12 +47,13 @@ SNK_SMALL void K::init_(Any x)
 // L39: def __init__(self, x, *more, key=None):
 void Late::init_(Any x, tuple_of<Any> _dyn_more, Any key)
 {
-    SNK_DEF("__init__", 39, void);  SNK_ROOTS(this, x, key, (Any) more, (Int) tmp_1);
+    SNK_DEF("__init__", 39, void);
 
-    Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(this, x, _dyn_more, key, more);
+            SNK_ROOTS(this, x, key, more);
     dynamic_class_called::churn(py::box(Int(50)));  SNK_CHECK_GC(40);
     // L41: self.x = [x, len(more), key]
-    Int tmp_1 = py::dyn::len(more);  SNK_KEEP(tmp_1); SNK_DROP(more); SNK_CHECK(41);
+    Int tmp_1 = py::dyn::len(more);  SNK_DROP(more); SNK_CHECK(41);
     this->x = py::stored<Any>(this, py::box(list<Any>{x, py::box(tmp_1), key}));
             SNK_DROP(key, x); SNK_GC();
     dynamic_class_called::churn(py::box(Int(50)));  SNK_CHECK_GC(42);
@@ -74,12 +75,12 @@ SNK_SMALL void Below::init_(Any x)
 // L53: def __init__(self, what):
 SNK_SMALL void Failed::init_(Any what)
 {
-    SNK_DEF("__init__", 53, void);  SNK_ROOTS(this, what, (Any) tmp_1);
+    SNK_DEF("__init__", 53, void);  SNK_ROOTS(this, what);
 
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(54);
     // L55: super().__init__(what + "!")
-    Any tmp_1 = py::dyn::add(what, py::box(str("!")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
-    py::set_exception_args(this, tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+    Any tmp_1 = py::dyn::add(what, py::box(str("!")));  SNK_CHECK(55); SNK_GC_WITH(tmp_1);
+    py::set_exception_args(this, tmp_1);  SNK_GC();
     this->what = py::stored<Any>(this, what);  SNK_DROP(what);
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(57);
 }
@@ -97,15 +98,15 @@ SNK_SMALL Any Pair::_make(Any iterable)
     SNK_DEF("_make", 60, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L60: Pair
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
+    // L60: Pair
+    Any snk_u = py::box(made);  SNK_GC_WITH(this, iterable, made, snk_u);
+            SNK_ROOTS(this, iterable, made, snk_u, (Any) tmp_1, (Any) tmp_2);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(60);
+            SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK(60); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -136,8 +137,7 @@ SNK_SMALL void Copied::init_(Any x)
 Copied* Copied::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
     SNK_DEF("__deepcopy__", 68, Copied*);
-    SNK_ROOTS(this, memo, (Copied*) tcall_value, (const py::Descriptor*) tcall_type,
-            (Any) tcall_arg0, (Copied*) made);
+    SNK_ROOTS(this, memo, (const py::Descriptor*) tcall_type, (Any) tcall_arg0, (Copied*) made);
 
     dynamic_class_called::churn(py::box(Int(5)));  SNK_CHECK_GC(69);
     Copied* tcall_value;
@@ -145,8 +145,7 @@ Copied* Copied::snk_u_ZuZudeepcopy_Zu(Any memo)
     const py::Descriptor* tcall_type = py::type_of(this);  SNK_KEEP(tcall_type);
     Any tcall_arg0 = ::snk::copy::deepcopy(this->x, memo);  SNK_KEEP(tcall_arg0); SNK_CHECK(70);
     if (tcall_type == &Copied::descriptor) {
-        tcall_value = py::init_rooted(py::make<Copied>(), tcall_arg0);
-                SNK_KEEP(tcall_value); SNK_CHECK_GC(70);
+        tcall_value = py::init_rooted(py::make<Copied>(), tcall_arg0);  SNK_CHECK(70);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -155,7 +154,7 @@ Copied* Copied::snk_u_ZuZudeepcopy_Zu(Any memo)
                 70);
     }
             SNK_DROP(memo, tcall_arg0, tcall_type);
-    Copied* made = tcall_value;  SNK_KEEP(made); SNK_DROP(tcall_value);
+    Copied* made = tcall_value;  SNK_KEEP(made);
     dynamic_class_called::churn(py::box(Int(5)));  SNK_CHECK_GC(71);
     return made;
 }
@@ -163,9 +162,9 @@ Copied* Copied::snk_u_ZuZudeepcopy_Zu(Any memo)
 // L77: def __init__(self, x):
 SNK_SMALL void First::init_(Any x)
 {
-    SNK_DEF("__init__", 77, void);  SNK_ROOTS(this, x);
+    SNK_DEF("__init__", 77, void);
 
-    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_DROP(x); SNK_GC();
+    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_GC();
     dynamic_class_called::churn(py::box(Int(50)));  SNK_CHECK_GC(79);
 }
 
@@ -183,21 +182,21 @@ SNK_SMALL void Bare::init_(Any x)
 // L89: def __init__(self, what):
 SNK_SMALL void Quiet::init_(Any what)
 {
-    SNK_DEF("__init__", 89, void);  SNK_ROOTS(this, what, (Any) tmp_1);
+    SNK_DEF("__init__", 89, void);  SNK_ROOTS(this, what);
 
     // L90: super().__init__(what + "?")
     Any tmp_1 = py::dyn::add(what, py::box(str("?")));
-            SNK_KEEP(tmp_1); SNK_DROP(what); SNK_CHECK_GC(90);
-    py::set_exception_args(this, tmp_1);  SNK_DROP(tmp_1); SNK_GC();
+            SNK_DROP(what); SNK_CHECK(90); SNK_GC_WITH(tmp_1);
+    py::set_exception_args(this, tmp_1);  SNK_GC();
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(91);
 }
 
 // L95: def __init__(self, x):
 SNK_SMALL void Stored::init_(Any x)
 {
-    SNK_DEF("__init__", 95, void);  SNK_ROOTS(this, x);
+    SNK_DEF("__init__", 95, void);
 
-    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_DROP(x); SNK_GC();
+    this->x = py::stored<Any>(this, py::box(list<Any>{x}));  SNK_GC();
     dynamic_class_called::churn(py::box(Int(5)));  SNK_CHECK_GC(97);
 }
 
@@ -205,16 +204,15 @@ SNK_SMALL void Stored::init_(Any x)
 Stored* Stored::snk_u_ZuZucopy_Zu()
 {
     SNK_DEF("__copy__", 99, Stored*);
-    SNK_ROOTS(this, (Stored*) tcall_value, (const py::Descriptor*) tcall_type, (Any) tcall_arg0);
 
-    Stored* tcall_value;
+    Stored* tcall_value = nullptr;
     // L100: return type(self)(self.x)
-    const py::Descriptor* tcall_type = py::type_of(this);  SNK_KEEP(tcall_type);
-    Any tcall_arg0 = this->x;  SNK_KEEP(tcall_arg0);
-    if (tcall_type == &Stored::descriptor) {
+    const py::Descriptor* tcall_type = py::type_of(this);
+    Any tcall_arg0 = this->x;
+    if (tcall_type == &Stored::descriptor) {  SNK_ROOTS((Stored*) tcall_value, tcall_arg0);
         tcall_value = py::init_rooted(py::make<Stored>(), tcall_arg0);
-                SNK_KEEP(tcall_value); SNK_CHECK_GC(100);
-    } else {
+                SNK_KEEP(tcall_value); SNK_DROP(tcall_arg0); SNK_CHECK_GC(100);
+    } else {  SNK_ROOTS(this, tcall_value, tcall_type, tcall_arg0);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -228,16 +226,14 @@ Stored* Stored::snk_u_ZuZucopy_Zu()
 Stored* Stored::snk_u_ZuZudeepcopy_Zu(Any memo)
 {
     SNK_DEF("__deepcopy__", 102, Stored*);
-    SNK_ROOTS(this, memo, (Stored*) tcall_value, (const py::Descriptor*) tcall_type,
-            (Any) tcall_arg0);
 
-    Stored* tcall_value;
+    Stored* tcall_value = nullptr;
     // L103: return type(self)(copy.deepcopy(self.x, memo))
-    const py::Descriptor* tcall_type = py::type_of(this);  SNK_KEEP(tcall_type);
+    const py::Descriptor* tcall_type = py::type_of(this);
+            SNK_ROOTS(this, memo, tcall_value, tcall_type, (Any) tcall_arg0);
     Any tcall_arg0 = ::snk::copy::deepcopy(this->x, memo);  SNK_KEEP(tcall_arg0); SNK_CHECK_GC(103);
     if (tcall_type == &Stored::descriptor) {
-        tcall_value = py::init_rooted(py::make<Stored>(), tcall_arg0);
-                SNK_KEEP(tcall_value); SNK_CHECK_GC(103);
+        tcall_value = py::init_rooted(py::make<Stored>(), tcall_arg0);  SNK_CHECK(103);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -257,7 +253,7 @@ void N::init_(Any n)
 // L22: def m(self):
 Int N::m()
 {
-    SNK_DEF("m", 22, Int);  SNK_ROOTS(this, (Any) tmp_2, (N*) x, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("m", 22, Int);  SNK_ROOTS(this, (N*) x, (Any) tmp_3, (Any) tmp_4);
 
     // L23: if self.n == 0:
     //          return 1
@@ -266,8 +262,8 @@ Int N::m()
         return 1;
     }
     // L25: x = [N(self.n - 1)][0]
-    Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-    N* x = list<N*>{py::init(py::make<N>(), tmp_2)}.unchecked(0);  SNK_KEEP(x); SNK_DROP(tmp_2);
+    Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
+    N* x = list<N*>{py::init(py::make<N>(), tmp_2)}.unchecked(0);  SNK_KEEP(x);
     // L26: type(K0)(x)
     SNK_REQUIRE(py::var_is_set(dynamic_class_called::snk_h_set_K0, py::FaultKind::NameError,
             "name 'K0' is not defined"), 26);  SNK_GC();
@@ -290,11 +286,11 @@ Int churn(Any n)
     // L12: for i in range(n):
     //          t += len([i, str(i)])
     Int i_from_1 = Int(0);
-            SNK_ROOTS(n, t, i_from_1, (Any) tmp_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_3, (str) tmp_4);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(12);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(12);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+            SNK_ROOTS(n, t, i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Any) tmp_3);
+    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_DROP(n); SNK_CHECK(12); SNK_GC_WITH(tmp_1);
+    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(12);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -308,9 +304,9 @@ Int churn(Any n)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(12);
             // L13: t += len([i, str(i)])
             Any tmp_3 = py::box(i_big_1);  SNK_KEEP(tmp_3);
-            str tmp_4 = py::to_str(i_big_1);  SNK_KEEP(tmp_4); SNK_CHECK(13);
+            str tmp_4 = py::to_str(i_big_1);  SNK_CHECK(13);
             t = py::own::add<1>(t, py::len(list<Any>{tmp_3, py::box(tmp_4)}));
-                    SNK_KEEP(t); SNK_DROP(tmp_3, tmp_4);
+                    SNK_KEEP(t); SNK_DROP(tmp_3);
         }
                 SNK_GC();
     } else {
@@ -351,7 +347,7 @@ void main()
                     (Stored*) tcall_value_4, (const py::Descriptor*) tcall_type_4, (Any) copy_2,
                     (Any) held126_3, (Pair*) tcall_value_5, (const py::Descriptor*) tcall_type_5,
                     (list<Any>) tcall_arg0_5, (str) tcall_arg1, (Pair*) pair, (Pair*) held129,
-                    (Copied*) copied_1, (Any) x, (Any) deepcopy_2);
+                    (Any) x);
     py::stack<Bare> bare_obj;  SNK_KEEP(bare_obj);
     static constinit const py::dyn::Site site_args_2{"args"};
     static constinit const py::dyn::Site site_x_4{"x"};
@@ -513,20 +509,20 @@ void main()
     py::print_in_turn(pair, held129);  SNK_DROP(pair, held129); SNK_CHECK_GC(129);
     // L130: print(copy.deepcopy(Copied("z")).x)
     Copied* copied_1 = py::init_rooted(py::make<Copied>(), py::box(str("z")));
-            SNK_KEEP(copied_1); SNK_CHECK_GC(130);
-    Any x = py::box(copied_1);  SNK_KEEP(x); SNK_DROP(copied_1); SNK_GC();
+            SNK_CHECK(130); SNK_GC_WITH(copied_1);
+    Any x = py::box(copied_1);  SNK_KEEP(x); SNK_GC();
     Any deepcopy_2 = ::snk::copy::deepcopy(x, Any());
-            SNK_KEEP(deepcopy_2); SNK_DROP(x); SNK_CHECK_GC(130);
-    Any tmp_6 = py::dyn::getattr(site_x_7, deepcopy_2);  SNK_DROP(deepcopy_2); SNK_CHECK(130);
+            SNK_DROP(x); SNK_CHECK(130); SNK_GC_WITH(deepcopy_2);
+    Any tmp_6 = py::dyn::getattr(site_x_7, deepcopy_2);  SNK_CHECK(130);
     py::print(tmp_6);  SNK_CHECK_GC(130);
 }
 
 // dynamic_class_called.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((K*) k_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();  SNK_GC();
+    ::snk::copy::snk_h_init();
     dynamic_class_called::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_called::K0 = py::stored_global<Any>(py::dyn::unbound());
@@ -537,8 +533,8 @@ void snk_h_top()
             std::pair<Any, Any>{py::box(str("a")), py::box(str("b"))}));  SNK_GC();
 
     // L106: K0 = K(None)
-    K* k_1 = py::init_rooted(py::make<K>(), Any());  SNK_KEEP(k_1); SNK_CHECK_GC(106);
-    dynamic_class_called::K0 = py::stored_global<Any>(py::box(k_1));  SNK_DROP(k_1); SNK_GC();
+    K* k_1 = py::init_rooted(py::make<K>(), Any());  SNK_CHECK(106); SNK_GC_WITH(k_1);
+    dynamic_class_called::K0 = py::stored_global<Any>(py::box(k_1));  SNK_GC();
 
     dynamic_class_called::snk_h_set_K0 = true;
 

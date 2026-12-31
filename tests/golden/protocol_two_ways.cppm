@@ -129,17 +129,17 @@ template <Sized2_protocol Sized2_extra> Int measure(list<Sized2*> xs, Sized2_ext
 // L35: def units(xs: list[Sized2], extra: Sized2) -> str:
 template <Sized2_protocol Sized2_extra> str units(list<Sized2*> xs, Sized2_extra extra)
 {
-    SNK_DEF("units", 35, str);  SNK_ROOTS(xs, extra, (Sized2*) x, (list<str>) comp, (Sized2*) x_2);
+    SNK_DEF("units", 35, str);
 
-    for (Sized2* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(36);
+    for (Sized2* x : xs) {  SNK_GC_WITH(xs, extra, x); SNK_POLL(36);
         x->unit = py::stored<str>(&x->unit, x->unit + "s");
     }
     // L38: return " ".join([x.unit for x in xs] + [extra.unit])
-    list<str> comp;  SNK_KEEP(comp);
-    for (Sized2* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(38);
+    list<str> comp;
+    for (Sized2* x_2 : xs) {  SNK_GC_WITH(xs, extra, comp, x_2); SNK_POLL(38);
         comp.append(x_2->unit);
     }
-            SNK_DROP(xs);
+            SNK_ROOTS(extra, comp);
     return str(" ").join(comp + list<str>{extra->unit});
 }
 

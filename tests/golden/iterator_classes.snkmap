@@ -23,32 +23,34 @@ file itertools.cppm ../../stdlib/itertools.py
 182 367 yield found[0]
 249 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 253 325 count = len(args)
-256 326 if count < 1:
-258 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-261 328 if count > 3:
-263 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-266 330 start: int | None = None if count == 1 else args[0]
-267 331 stop: int | None = args[0] if count == 1 else args[1]
-268 332 step: int | None = None if count < 3 else args[2]
-269 333 if stop is not None and (stop < 0 or not _fits(stop)):
-270 335 if stop == -1 or not _fits(stop):
-273 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+254 326 if count < 1:
+256 327 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+259 328 if count > 3:
+261 329 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+264 330 start: int | None = None if count == 1 else args[0]
+265 331 stop: int | None = args[0] if count == 1 else args[1]
+266 332 step: int | None = None if count < 3 else args[2]
+267 333 if stop is not None and (stop < 0 or not _fits(stop)):
+268 335 if stop == -1 or not _fits(stop):
+272 336 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 281 337 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 286 338 first = 0 if start is None else start
 287 339 by = 1 if step is None else step
 288 340 if first < 0 or not _fits(first):
-291 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-296 342 if by < 1 or not _fits(by):
-298 343 raise ValueError("Step for islice() must be a positive integer or None.")
-302 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-310 370 def _advance[T](it: Iterator[T]) -> bool:
-317 371 for _ in it:
-319 372 return True
-322 373 return False
-326 376 def _take[T](it: Iterator[T]) -> list[T]:
-333 377 for x in it:
-335 378 return [x]
-338 379 return []
+292 341 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+297 342 if by < 1 or not _fits(by):
+300 343 raise ValueError("Step for islice() must be a positive integer or None.")
+303 344 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+311 370 def _advance[T](it: Iterator[T]) -> bool:
+318 371 for _ in it:
+320 372 return True
+322 371 for _ in it:
+323 373 return False
+327 376 def _take[T](it: Iterator[T]) -> list[T]:
+334 377 for x in it:
+336 378 return [x]
+338 377 for x in it:
+339 379 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 60 70 n = start
 61 71 while True:
@@ -153,36 +155,36 @@ l 565 566
 l 574 578
 l 579 580
 583 75 lines = Lines("a\nb\nc")
-586 76 print(next(lines))
-591 77 for line in lines:
-595 78 print("line", line)
-l 594 598
-l 599 600
-601 79 bag = Bag(2)
-603 80 print([(a, b) for a in bag for b in bag])
-l 616 620
-l 621 622
-l 609 625
-l 626 627
-629 81 for i, x in enumerate(Count(2)):
-643 82 print(i, x)
-l 637 646
-l 647 648
-650 83 print(list(itertools.islice(Count(100), 3)))
-l 658 662
-l 663 664
-666 84 try:
-667 85 for x in Broken():
-671 86 print(x)
-l 667 674
-675 88 print("caught", e)
-l 675 676
-677 89 shared: Count = Doubled(2)
-679 90 print([x for x in shared])
-l 685 689
-l 690 691
-f 442 693 60 main
-696 3 import itertools
-700 93 main()
-f 697 701 1 <module>
-705 3 import itertools
+585 76 print(next(lines))
+590 77 for line in lines:
+594 78 print("line", line)
+l 593 596
+l 597 598
+599 79 bag = Bag(2)
+601 80 print([(a, b) for a in bag for b in bag])
+l 614 618
+l 619 620
+l 607 623
+l 624 625
+627 81 for i, x in enumerate(Count(2)):
+641 82 print(i, x)
+l 635 644
+l 645 646
+648 83 print(list(itertools.islice(Count(100), 3)))
+l 656 660
+l 661 662
+664 84 try:
+665 85 for x in Broken():
+669 86 print(x)
+l 665 672
+673 88 print("caught", e)
+l 673 674
+675 89 shared: Count = Doubled(2)
+677 90 print([x for x in shared])
+l 683 687
+l 688 689
+f 442 691 60 main
+694 3 import itertools
+698 93 main()
+f 695 699 1 <module>
+703 3 import itertools

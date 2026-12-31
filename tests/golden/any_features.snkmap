@@ -66,61 +66,61 @@ f 192 204 104 <lambda>
 211 110 seen.append(kind_of(v))
 f 207 213 109 note
 216 84 def main() -> None:
-240 85 e = Event("click", 3)
-242 86 print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
-248 87 if isinstance(e.payload, int):
-250 88 print("payload", e.payload * 7)
-256 90 n = Node("root")
-258 91 print(n.data_or(-1))
-260 92 n.take(41)
-262 93 print(n.data_or(-1))
-265 94 n.take(Node("child"))
-267 95 if isinstance(n.data, Node):
-269 96 print("child", n.data.label)
-275 98 pair: tuple[str, Any] = ("answer", 42)
-277 99 name, value = pair
-279 100 if isinstance(value, int):
-281 101 print(name, value)
-286 103 f: Callable[[Any], str] = kind_of
-287 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
-289 105 print(f(1.5), f([1]), g(2), g("s"), g(None))
-296 107 seen: list[str] = []
-298 109 def note(v: Any) -> None:
-301 112 for v in values():
-304 113 note(v)
-307 114 print(seen)
-309 116 k = keep(e.payload)
-310 117 if isinstance(k, int):
-312 118 print("kept", k)
-316 119 h = Holder[Any]("held")
-317 120 held = h.get()
-318 121 if isinstance(held, str):
-320 122 print(held)
-326 124 print(kind_of(tag(5)), kind_of(tag(0)))
-331 125 for i in [1, -1, 0]:
-335 126 print(kind_of(maybe(i)))
-345 128 flags: list[Any] = [True, 1, False, 0]
-347 129 ints = 0
-348 130 bools = 0
-350 131 for x in flags:
-352 132 if isinstance(x, bool):
-353 133 bools += 1
-354 134 elif isinstance(x, int):
-356 135 ints += x + 1
-361 136 print("bools", bools, "ints", ints)
-363 138 m: dict[str, Any] = {}
-364 139 m["n"] = 1
-366 140 m["n"] = m["n"]
-369 141 c = m.setdefault("c", "x")
-371 142 print(kind_of(c), len(m), "n" in m)
-373 143 p = m.pop("n")
-375 144 print(kind_of(p), len(m))
-378 148 mixed: list[Any] = [3, "a", 4.0, True, 5]
-380 149 small = [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
-390 150 print(small, kind_of())
-392 151 again: list[Any] = []
-393 152 for x in mixed:
-395 153 if isinstance(x, int):
-396 154 again.append(x)
-401 155 print([kind_of(x) for x in again])
-f 217 408 84 main
+237 85 e = Event("click", 3)
+239 86 print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
+245 87 if isinstance(e.payload, int):
+247 88 print("payload", e.payload * 7)
+252 90 n = Node("root")
+254 91 print(n.data_or(-1))
+256 92 n.take(41)
+258 93 print(n.data_or(-1))
+261 94 n.take(Node("child"))
+263 95 if isinstance(n.data, Node):
+265 96 print("child", n.data.label)
+271 98 pair: tuple[str, Any] = ("answer", 42)
+273 99 name, value = pair
+275 100 if isinstance(value, int):
+277 101 print(name, value)
+281 103 f: Callable[[Any], str] = kind_of
+282 104 g: Callable[[Any], str] = lambda x: "num" if isinstance(x, (int, float)) else kind_of(x)
+284 105 print(f(1.5), f([1]), g(2), g("s"), g(None))
+291 107 seen: list[str] = []
+293 109 def note(v: Any) -> None:
+296 112 for v in values():
+299 113 note(v)
+302 114 print(seen)
+304 116 k = keep(e.payload)
+305 117 if isinstance(k, int):
+307 118 print("kept", k)
+310 119 h = Holder[Any]("held")
+311 120 held = h.get()
+312 121 if isinstance(held, str):
+314 122 print(held)
+320 124 print(kind_of(tag(5)), kind_of(tag(0)))
+325 125 for i in [1, -1, 0]:
+329 126 print(kind_of(maybe(i)))
+339 128 flags: list[Any] = [True, 1, False, 0]
+341 129 ints = 0
+342 130 bools = 0
+344 131 for x in flags:
+346 132 if isinstance(x, bool):
+347 133 bools += 1
+348 134 elif isinstance(x, int):
+350 135 ints += x + 1
+355 136 print("bools", bools, "ints", ints)
+357 138 m: dict[str, Any] = {}
+358 139 m["n"] = 1
+360 140 m["n"] = m["n"]
+363 141 c = m.setdefault("c", "x")
+365 142 print(kind_of(c), len(m), "n" in m)
+367 143 p = m.pop("n")
+369 144 print(kind_of(p), len(m))
+372 148 mixed: list[Any] = [3, "a", 4.0, True, 5]
+374 149 small = [x * 2 for x in mixed if isinstance(x, int) and not isinstance(x, bool)]
+384 150 print(small, kind_of())
+386 151 again: list[Any] = []
+387 152 for x in mixed:
+389 153 if isinstance(x, int):
+390 154 again.append(x)
+395 155 print([kind_of(x) for x in again])
+f 217 401 84 main

@@ -36,10 +36,10 @@ struct step_closure_1 {
 
 template <class T> T step_closure_1<T>::operator()(T a, Int b)
 {
-    SNK_DEF_RECURSIVE("step", 6, T);  SNK_ROOTS((T) fold_1);
+    SNK_DEF_RECURSIVE("step", 6, T);
 
     // L7: return fold(f, a, b)
-    T fold_1 = generic_recursion_inner::fold<T>(f, a, b);  SNK_KEEP(fold_1); SNK_CHECK_GC(7);
+    T fold_1 = generic_recursion_inner::fold<T>(f, a, b);  SNK_CHECK(7); SNK_GC_WITH(fold_1);
     return fold_1;
 }
 
@@ -52,19 +52,17 @@ template <class T> void step_closure_1<T>::trace_fields(py::Tracer& t) const
 template <class T> T fold(fn<T(T, Int)> f, T acc, Int n)
 {
     SNK_DEF_RECURSIVE("fold", 5, T);
-    SNK_ROOTS(f, n, (py::stack<py::fn_object<fn<T(T, Int)>, step_closure_1<T>>>) step_frame,
-            (fn<T(T, Int)>) step, (T) result_1, (T) result_2);
+    SNK_ROOTS(f, n, (py::stack<py::fn_object<fn<T(T, Int)>, step_closure_1<T>>>) step_frame);
 
     py::stack<py::fn_object<fn<T(T, Int)>, step_closure_1<T>>> step_frame;  SNK_KEEP(step_frame);
-    fn<T(T, Int)> step = py::in_frame(step_frame.make(step_closure_1<T>{f}));  SNK_KEEP(step);
+    fn<T(T, Int)> step = py::in_frame(step_frame.make(step_closure_1<T>{f}));
 
     if (n <= 0) {
         return acc;
     }
     // L11: return step(f(acc, n), n - 1)
-    T result_1 = f(acc, n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(11);
-    T result_2 = step(result_1, n - 1);
-            SNK_KEEP(result_2); SNK_DROP(n, result_1, step); SNK_CHECK_GC(11);
+    T result_1 = f(acc, n);  SNK_DROP(f); SNK_CHECK(11); SNK_GC_WITH(result_1);
+    T result_2 = step(result_1, n - 1);  SNK_DROP(n); SNK_CHECK(11); SNK_GC_WITH(result_2);
     return result_2;
 }
 

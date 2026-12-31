@@ -28,9 +28,9 @@ SNK_SMALL Any Knobs::out_(Any x)
 {
     SNK_DEF("out", 9, Any);
 
-    static constinit const py::dyn::Site site_gain_1{"gain"};  SNK_ROOTS(this, x, (Any) tmp_1);
+    static constinit const py::dyn::Site site_gain_1{"gain"};  SNK_ROOTS(this, x);
     // L10: return x * self.gain
-    Any tmp_1 = py::dyn::getattr(site_gain_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Any tmp_1 = py::dyn::getattr(site_gain_1, py::box(this));  SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::mul(x, tmp_1);  SNK_CHECK(10);
     return tmp_2;
 }
@@ -40,12 +40,11 @@ SNK_SMALL Any Panel::out_()
 {
     SNK_DEF("out", 23, Any);
 
-    static constinit const py::dyn::Site site_depth_1{"depth"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_depth_1{"depth"};  SNK_ROOTS(this, (Any) tmp_1);
     // L24: return self.depth + 0.5
     Any tmp_1 = py::dyn::getattr(site_depth_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(0.5));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+            SNK_DROP(tmp_1); SNK_CHECK(24); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -63,7 +62,7 @@ void snk_h_top()
                     (std::pair<str, Int>) values_1, (Any) snk_u, (str) n_1, (Any) snk_u_1,
                     (Int) v_1, (Any) held17, (Any) held17_2, (Any) snk_u_2, (Panel*) p_1,
                     (Any) object_dict_1, (Panel*) p_2, (Any) held29, (Any) held29_2);
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();
     dynamic_class_constants_computed::snk_u_Zudyncls_KnobsZd_gain =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constants_computed::snk_u_Zudyncls_PanelZd_depth =

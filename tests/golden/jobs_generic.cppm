@@ -51,10 +51,10 @@ template <class T> SNK_SMALL void Holder<T>::init_(py::Future<T>* f)
 // L12: def get(self) -> T:
 template <class T> SNK_SMALL T Holder<T>::get()
 {
-    SNK_DEF("get", 12, T);  SNK_ROOTS(this, (T) tmp_1);
+    SNK_DEF("get", 12, T);  SNK_ROOTS(this);
 
     // L13: return self.f.result()
-    T tmp_1 = this->f->result();  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+    T tmp_1 = this->f->result();  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -86,10 +86,10 @@ template <class T> list<T> gather(list<py::Future<T>*> fs)
 // L20: def one[T](f: F[T]) -> T:
 template <class T> SNK_SMALL T one(py::Future<T>* f)
 {
-    SNK_DEF("one", 20, T);  SNK_ROOTS(f, (T) tmp_1);
+    SNK_DEF("one", 20, T);  SNK_ROOTS(f);
 
     // L21: return f.result()
-    T tmp_1 = f->result();  SNK_KEEP(tmp_1); SNK_DROP(f); SNK_CHECK_GC(21);
+    T tmp_1 = f->result();  SNK_CHECK(21);
     return tmp_1;
 }
 

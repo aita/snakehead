@@ -68,30 +68,26 @@ void words(::snk::snakehead_memoryview::memoryview* v, ::snk::snakehead_memoryvi
     SNK_DEF("words", 18, void);
 
     bool returning = false;
-            SNK_ROOTS(v, w, out_, at, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (::snk::snakehead_memoryview::memoryview*) _part_1,
-                    (::snk::snakehead_memoryview::memoryview*) part, (bytes) tobytes_1,
-                    (bytes) tmp_1);
+            SNK_ROOTS(v, w, out_, at, (::snk::snakehead_memoryview::memoryview*) _part_1,
+                    (::snk::snakehead_memoryview::memoryview*) part);
     SNK_TRY {
         while (true) {  SNK_GC_POLL(20);
             // L21: for i in range(len(w)):
             //          if w[i] != 0x07070707:
             //              out[at] = "wrong"
             //              return
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            Int i_from_1 = Int(0);
             Int _len_1 = w->snk_u_ZuZulen_Zu();  SNK_CHECK(21);
-            Int i_to_1 = _len_1;  SNK_KEEP(i_to_1);
+            Int i_to_1 = _len_1;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1);
-                Int i_big_1;  SNK_KEEP(i_big_1);
-                for (; i_range_1.next(i_big_1); ) {
-                            SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(21);
+                Int i_big_1;
+                for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1);
+                    SNK_REQUIRE(SNK_POLLED_WITH(i_range_1, i_big_1), 21);
                     // L22: if w[i] != 0x07070707:
                     //          out[at] = "wrong"
                     //          return
@@ -130,10 +126,9 @@ void words(::snk::snakehead_memoryview::memoryview* v, ::snk::snakehead_memoryvi
                 // L26: if v.tobytes()[:4] != b"\7\7\7\7" or part.tolist() != [7, 7, 7, 7]:
                 //          out[at] = "wrong"
                 //          return
-                bytes tobytes_1 = v->tobytes(Optional<str>{py::some, "C"});
-                        SNK_KEEP(tobytes_1); SNK_CHECK(26);
-                bytes tmp_1 = tobytes_1.slice(0, 4);  SNK_KEEP(tmp_1); SNK_DROP(tobytes_1);
-                bool or_1 = tmp_1 != py::bytes_literal<"\007\007\007\007">();  SNK_DROP(tmp_1);
+                bytes tobytes_1 = v->tobytes(Optional<str>{py::some, "C"});  SNK_CHECK(26);
+                bytes tmp_1 = tobytes_1.slice(0, 4);
+                bool or_1 = tmp_1 != py::bytes_literal<"\007\007\007\007">();
                 if (!or_1) {
                     list<Int> tolist_1 = part->tolist();  SNK_CHECK(26);
                     or_1 = !py::py_eq(tolist_1, list<Int>{7, 7, 7, 7});
@@ -200,13 +195,11 @@ void mapped(Int rounds)
                     (fn<void()>) _call3_2, (::snk::threading::Thread*) thread_2,
                     (fn<void()>) _call4_1, (list<::snk::threading::Thread*>) threads,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_3,
-                    (Int) _from_2, (Int) _to_2, (py::RangeLoop<true>) _range_2, (Int) _big_2,
                     (::snk::threading::Thread*) t_item_4, (set<str>) tmp_1, (fn<void()>) _call3_3,
                     (::snk::threading::Thread*) thread_4, (fn<void()>) _call3_4,
                     (::snk::threading::Thread*) thread_5, (fn<void()>) _call4_2,
-                    (::snk::threading::Thread*) t_item_1, (Int) _from_1, (Int) _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (::snk::threading::Thread*) t_item_2, (set<str>) tmp_2);
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+                    (set<str>) tmp_2);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1); SNK_GC();
@@ -268,19 +261,17 @@ void mapped(Int rounds)
             }
             // L45: for _ in range(k * 50):
             //          pass
-            Int _from_2 = Int(0);  SNK_KEEP(_from_2);
-            Int _to_2 = k_big_1 * 50;  SNK_KEEP(_to_2);
+            Int _from_2 = Int(0);
+            Int _to_2 = k_big_1 * 50;
             std::int64_t _a_2 = 0;
             std::int64_t _b_2 = 0;
             bool _cut_2 = false;
             py::range_bounds(_from_2, _to_2, 1, _a_2, _b_2, nullptr, &_cut_2);
-                    SNK_KEEP(_from_2, _to_2);
             {
                 py::RangeLoop<true> _range_2 = py::RangeLoop<true>(_from_2, _to_2, 1);
-                        SNK_KEEP(_range_2);
-                Int _big_2;  SNK_KEEP(_big_2);
-                for (; _range_2.next(_big_2); ) {
-                            SNK_KEEP(_big_2); SNK_KEEP_MOVED(_range_2); SNK_GC_POLL(45);
+                Int _big_2;
+                for (; _range_2.next(_big_2); ) {  SNK_GC_WITH(_range_2, _big_2);
+                    SNK_REQUIRE(SNK_POLLED_WITH(_range_2, _big_2), 45);
                 }
             }
             v->release();  SNK_CHECK(47);
@@ -368,19 +359,17 @@ void mapped(Int rounds)
                 }
                 // L45: for _ in range(k * 50):
                 //          pass
-                Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-                Int _to_1 = Int(k) * 50;  SNK_KEEP(_to_1);
+                Int _from_1 = Int(0);
+                Int _to_1 = Int(k) * 50;
                 std::int64_t _a_1 = 0;
                 std::int64_t _b_1 = 0;
                 bool _cut_1 = false;
                 py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                        SNK_KEEP(_from_1, _to_1);
                 if (_cut_1) {
                     py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                            SNK_KEEP(_range_1);
-                    Int _big_1;  SNK_KEEP(_big_1);
-                    for (; _range_1.next(_big_1); ) {
-                                SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(45);
+                    Int _big_1;
+                    for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(_range_1, _big_1);
+                        SNK_REQUIRE(SNK_POLLED_WITH(_range_1, _big_1), 45);
                     }
                 } else {
                     for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_POLL(45);
@@ -423,17 +412,13 @@ void of_bytes(Int rounds)
     set<str> seen;
             SNK_ROOTS(rounds, seen, (bytearray) data,
                     (::snk::snakehead_memoryview::memoryview*) memoryview_1,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_2,
                     (py::shadow::ErasedWide) held, (::snk::snakehead_memoryview::memoryview*) whole,
                     (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
                     (::snk::snakehead_memoryview::memoryview*) w, (list<str>) out_,
                     (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
                     (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_3, (Int) _from_2, (Int) _to_2,
-                    (py::RangeLoop<true>) _range_2, (Int) _big_2,
-                    (::snk::threading::Thread*) t_item_4, (set<str>) tmp_1, (fn<void()>) _call3_2,
-                    (::snk::threading::Thread*) t_item_1, (Int) _from_1, (Int) _to_1,
-                    (py::RangeLoop<true>) _range_1, (Int) _big_1,
+                    (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
+                    (set<str>) tmp_1, (fn<void()>) _call3_2, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2, (set<str>) tmp_2);
     bytearray data = bytearray::of_view(py::bytes_literal<"\007">() * 1025);
             SNK_KEEP(data); SNK_GC();
@@ -459,7 +444,7 @@ void of_bytes(Int rounds)
             py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, data});
-            SNK_KEEP(memoryview_2); SNK_DROP(data); SNK_CHECK_GC(64);
+            SNK_DROP(data); SNK_CHECK(64);
     {
         auto held = list<::snk::snakehead_memoryview::memoryview*>{memoryview_1, memoryview_2};
                 SNK_KEEP(held);
@@ -478,8 +463,8 @@ void of_bytes(Int rounds)
             //          for t in threads:
             //              t.join()
             //          seen |= set(out)
-            Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-            Int k_to_1 = rounds;  SNK_KEEP(k_to_1);
+            Int k_from_1 = Int(0);
+            Int k_to_1 = rounds;
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
@@ -520,19 +505,17 @@ void of_bytes(Int rounds)
                     }
                     // L71: for _ in range(k * 50):
                     //          pass
-                    Int _from_2 = Int(0);  SNK_KEEP(_from_2);
-                    Int _to_2 = k_big_1 * 50;  SNK_KEEP(_to_2);
+                    Int _from_2 = Int(0);
+                    Int _to_2 = k_big_1 * 50;
                     std::int64_t _a_2 = 0;
                     std::int64_t _b_2 = 0;
                     bool _cut_2 = false;
                     py::range_bounds(_from_2, _to_2, 1, _a_2, _b_2, nullptr, &_cut_2);
-                            SNK_KEEP(_from_2, _to_2);
                     {
                         py::RangeLoop<true> _range_2 = py::RangeLoop<true>(_from_2, _to_2, 1);
-                                SNK_KEEP(_range_2);
-                        Int _big_2;  SNK_KEEP(_big_2);
-                        for (; _range_2.next(_big_2); ) {
-                                    SNK_KEEP(_big_2); SNK_KEEP_MOVED(_range_2); SNK_GC_POLL(71);
+                        Int _big_2;
+                        for (; _range_2.next(_big_2); ) {  SNK_GC_WITH(_range_2, _big_2);
+                            SNK_REQUIRE(SNK_POLLED_WITH(_range_2, _big_2), 71);
                         }
                     }
                     w->release();  SNK_CHECK(73);
@@ -581,19 +564,17 @@ void of_bytes(Int rounds)
                         }
                         // L71: for _ in range(k * 50):
                         //          pass
-                        Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-                        Int _to_1 = Int(k) * 50;  SNK_KEEP(_to_1);
+                        Int _from_1 = Int(0);
+                        Int _to_1 = Int(k) * 50;
                         std::int64_t _a_1 = 0;
                         std::int64_t _b_1 = 0;
                         bool _cut_1 = false;
                         py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                                SNK_KEEP(_from_1, _to_1);
                         if (_cut_1) {
                             py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                                    SNK_KEEP(_range_1);
-                            Int _big_1;  SNK_KEEP(_big_1);
-                            for (; _range_1.next(_big_1); ) {
-                                        SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(71);
+                            Int _big_1;
+                            for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(_range_1, _big_1);
+                                SNK_REQUIRE(SNK_POLLED_WITH(_range_1, _big_1), 71);
                             }
                         } else {
                             for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_POLL(71);
@@ -617,7 +598,7 @@ void of_bytes(Int rounds)
             }
         }
     }
-            SNK_DROP(memoryview_1, memoryview_2, rounds);
+            SNK_DROP(memoryview_1, rounds);
     py::print(seen.sorted());  SNK_DROP(seen); SNK_CHECK_GC(77);
 }
 
@@ -626,7 +607,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_memoryview::snk_h_init();  SNK_GC();
+    ::snk::snakehead_memoryview::snk_h_init();
     ::snk::threading::snk_h_init();
     ::snk::mmap::snk_h_init();  SNK_CHECK(2);
 

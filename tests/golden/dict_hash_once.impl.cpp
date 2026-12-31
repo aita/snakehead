@@ -38,8 +38,8 @@ SNK_SMALL Int Key::hash_()
 
     py::Unrooted unrooted_;
     // L13: self.log.append(f"h{self.n}")
-    list<str> snk_u = this->log;  SNK_ROOTS(this, snk_u, (str) value_1);
-    str value_1 = py::format("h", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(13);
+    list<str> snk_u = this->log;  SNK_ROOTS(this, snk_u);
+    str value_1 = py::format("h", this->n);  SNK_CHECK(13); SNK_GC_WITH(value_1);
     snk_u.append(value_1);
     return this->n % 100;
 }
@@ -51,8 +51,8 @@ SNK_SMALL bool Key::eq_(Key* other)
 
     py::Unrooted unrooted_;
     // L17: self.log.append(f"e{self.n}")
-    list<str> snk_u = this->log;  SNK_ROOTS(this, other, snk_u, (str) value_1);
-    str value_1 = py::format("e", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    list<str> snk_u = this->log;  SNK_ROOTS(this, other, snk_u);
+    str value_1 = py::format("e", this->n);  SNK_CHECK(17); SNK_GC_WITH(value_1);
     snk_u.append(value_1);
     return this->n == other->n;
 }
@@ -78,11 +78,11 @@ void main()
 {
     SNK_DEF("main", 32, void);
     SNK_ROOTS((py::stack<Sum>) sum_obj, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
-            (list<str>) log, (dict<Key*, Int>) d, (Key*) k, (str) shown_1, (Sum*) s, (Int) old_1,
-            (Int) item_1, (Int) snk_u, (Int) item_2, (Int) item_3, (Int) item_4, (Int) tmp_3,
-            (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7, (Int) tmp_8,
-            (dict<std::pair<Int, str>, Int>) comp, (dict<std::pair<Int, str>, Int>) pairs,
-            (Int) item_5, (Int) tmp_9, (dict<Key*, Int>) none);
+            (list<str>) log, (dict<Key*, Int>) d, (Key*) k, (Int) old_1, (Int) item_1, (Int) snk_u,
+            (Int) item_2, (Int) item_3, (Int) item_4, (Int) tmp_3, (Int) tmp_4, (Int) tmp_5,
+            (Int) tmp_6, (Int) tmp_7, (Int) tmp_8, (dict<std::pair<Int, str>, Int>) comp,
+            (dict<std::pair<Int, str>, Int>) pairs, (Int) item_5, (Int) tmp_9,
+            (dict<Key*, Int>) none);
 
     py::stack<Sum> sum_obj;  SNK_KEEP(sum_obj);
     py::stack<Key> key_obj;  SNK_KEEP(key_obj);
@@ -92,16 +92,16 @@ void main()
     Key* k = py::init(py::make<Key>(), 3, log);  SNK_KEEP(k);
     d.set(k, 1);  SNK_CHECK(36);
     // L37: print("store", shown(log))
-    str shown_1 = dict_hash_once::shown(log);  SNK_KEEP(shown_1); SNK_CHECK_GC(37);
-    py::print("store", shown_1);  SNK_DROP(shown_1); SNK_CHECK_GC(37);
-    Sum* s = py::init(sum_obj.make());  SNK_KEEP(s); SNK_GC();
+    str shown_1 = dict_hash_once::shown(log);  SNK_CHECK(37);
+    py::print("store", shown_1);  SNK_CHECK_GC(37);
+    Sum* s = py::init(sum_obj.make());  SNK_GC();
     // L39: s.total += d[k]
     Int old_1 = s->total;  SNK_KEEP(old_1);
     Int item_1{};
     SNK_REQUIRE(d.item(k, item_1), 39);  SNK_KEEP(item_1); SNK_GC();
     s->total = old_1 + item_1;
     // L40: print("read", s.total, shown(log))
-    Int snk_u = s->total;  SNK_KEEP(snk_u); SNK_DROP(s);
+    Int snk_u = s->total;  SNK_KEEP(snk_u);
     str shown_2 = dict_hash_once::shown(log);  SNK_CHECK(40);
     py::print("read", snk_u, shown_2);  SNK_CHECK_GC(40);
     // L41: d[k] += 1

@@ -17,16 +17,16 @@ f 25 31 10 helper
 f 35 54 12 g
 57 15 def deep(o, f):
 65 16 if isinstance(o, list): return [deep(v, f) for v in o]
-79 17 if isinstance(o, dict): return {deep(k, f): deep(v, f) for k, v in o.items()}
-101 18 return o
-f 58 102 15 deep
-105 0 
-116 3 def a(x, f=[]):
-119 6 print(a(1), a("a"))
-125 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
-128 9 c = C()
-130 11 print(c.m(1), c.m("a"), C().m(2))
-137 12 def g(x, *, f=dict):
-142 19 print(g([1, {"a": "b"}]), g("a"))
-f 106 151 1 <module>
-155 0 
+78 17 if isinstance(o, dict): return {deep(k, f): deep(v, f) for k, v in o.items()}
+100 18 return o
+f 58 101 15 deep
+104 0 
+114 3 def a(x, f=[]):
+117 6 print(a(1), a("a"))
+123 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
+126 9 c = C()
+128 11 print(c.m(1), c.m("a"), C().m(2))
+135 12 def g(x, *, f=dict):
+140 19 print(g([1, {"a": "b"}]), g("a"))
+f 105 149 1 <module>
+153 0 

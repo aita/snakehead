@@ -43,8 +43,6 @@ using py::operator*;
 // L521: def __init__(self) -> None:
 SNK_SMALL void Prefix_::init_()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
     this->prefix = py::stored<list<Int>>(this, list<Int>());
     this->skip = py::stored<Int>(this, -1);
     this->got_all = false;
@@ -86,11 +84,11 @@ void Dis_::line(Int start, str text, Int to)
 // L696: def more(self, text: str) -> None:
 SNK_SMALL void Dis_::more(str text)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, text, (str) value_1);
+    SNK_LIB_FRAME(void);
 
     // L697: print(" " * (self.offset_width + 2 * self.level) + text)
-    str value_1 = str(" ") * py::own::add<2>(this->offset_width, 2 * this->level);
-            SNK_KEEP(value_1); SNK_CHECK(697);
+    str value_1 = str(" ") * py::own::add<2>(this->offset_width, 2 * this->level);  SNK_CHECK(697);
+            SNK_ROOTS_IN(py::ctx(), text, value_1);
     py::print(value_1 + text);  SNK_CHECK(697);
 }
 
@@ -104,14 +102,13 @@ void Dis_::dis(Int start, Int end)
                     (str) item_2, (str) name, (Int) item_3, (str) tmp_1, (str) tmp_2, (str) item_5,
                     (str) item_7, (Int) skip, (Int) item_9, (Int) lo, (Int) item_10, (Int) hi,
                     (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7,
-                    (str) _hex_code_1, (Int) arg, (list<Int>) mapping,
-                    (py::shadow::ErasedWide) held, (Int) word, (Int) j_from_1, (Int) j_to_1,
+                    (str) _hex_code_1, (Int) arg, (Int) j_from_1, (Int) j_to_1,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (Int) tmp_8, (Int) tmp_9,
                     (Int) item_23, (Int) item_24, (Int) flags, (Int) tmp_11, (str) tmp_12,
                     (Int) item_25, (Int) tmp_13, (Int) item_26, (str) _count_2, (str) value_11,
                     (Int) at, (Int) item_27, (Int) prefix_len, (Int) item_28, (str) value_12,
-                    (list<Int>) prefix, (list<str>) comp, (Int) x, (str) text, (list<str>) comp_2,
-                    (Int) x_2, (str) tmp_15);
+                    (list<Int>) prefix, (list<str>) comp, (str) text, (list<str>) comp_2, (Int) x_2,
+                    (str) tmp_15);
     list<str> names = ::snk::re::_constants::opnames();  SNK_KEEP(names); SNK_GC();
     this->level += 1;
     Int i = start;  SNK_KEEP(i);
@@ -216,12 +213,12 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_11), 738);
                 Int arg = item_11;  SNK_KEEP(arg);
                 i += 1;  SNK_KEEP(i);
-                list<Int> mapping;  SNK_KEEP(mapping);
+                list<Int> mapping;
                 std::int64_t j;
                 {
-                    auto&& held = code.slice(i, i.value() + 64);  SNK_KEEP(held);
-                    for (Int word : held) {  SNK_KEEP(word); SNK_GC_POLL(741);
-                        for (std::int64_t j = 0; j < 4; j++) {  SNK_GC();
+                    auto held = code.slice(i, i.value() + 64);
+                    for (Int word : held) {  SNK_GC_WITH(mapping, held, word); SNK_POLL(741);
+                        for (std::int64_t j = 0; j < 4; j++) {  SNK_GC_WITH(mapping, held, word);
                             mapping.append(py::small(
                                     static_cast<std::int64_t>(
                                     py::own::low_bits(py::rshift(word,
@@ -230,16 +227,15 @@ void Dis_::dis(Int start, Int end)
                     }
                 }
                 // L744: self.line(start, f"{name} {arg} {mapping}")
-                str value_2 = py::format(name, " ", arg, " ", mapping);
-                        SNK_DROP(mapping); SNK_CHECK(744);
+                str value_2 = py::format(name, " ", arg, " ", mapping);  SNK_CHECK(744);
                 line(start, value_2, -1);  SNK_CHECK(744);
                 i += 64;  SNK_KEEP(i);
                 this->level += 1;
                 // L747: for j in range(arg):
                 //           self.more(_hex_code(code[i:i + 8]))
                 //           i += 8
-                Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
-                Int j_to_1 = arg;  SNK_KEEP(j_to_1);
+                Int j_from_1 = Int(0);
+                Int j_to_1 = arg;
                 std::int64_t j_a_1 = 0;
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
@@ -406,7 +402,7 @@ void Dis_::dis(Int start, Int end)
                     list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix);
                     // L802: text = "".join([chr(x) for x in prefix])
                     list<str> comp;  SNK_KEEP(comp);
-                    for (Int x : prefix) {  SNK_KEEP(x); SNK_GC_POLL(802);
+                    for (Int x : prefix) {  SNK_GC_WITH(x); SNK_POLL(802);
                         str tmp_14 = py::chr(x);  SNK_CHECK(802);
                         comp.append(tmp_14);
                     }
@@ -513,7 +509,7 @@ SNK_SMALL Int _combine_flags(Int flags, Int add_flags, Int del_flags)
 // L70: def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
 void _compile_literal(list<Int> code, Int op, Int av, Int flags, Int mode)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), code, op, av, flags, mode, (Int) lo);
+    SNK_LIB_FRAME(void);
 
     if (static_cast<std::int64_t>(flags.low_bits() & 2ULL) == 0) {
         code.append(op);
@@ -525,33 +521,35 @@ void _compile_literal(list<Int> code, Int op, Int av, Int flags, Int mode)
         code.append(op);
         code.append(av);
     } else {
-        Int lo = _compiler::snk_u_Zutolower(mode, av);  SNK_KEEP(lo);
+        Int lo = _compiler::snk_u_Zutolower(mode, av);
         if (mode == ASCII_CASE) {
             code.append(::snk::re::_constants::op_ignore(op));
             code.append(lo);
-        } else if (!::snk::re::_casefix::EXTRA_CASES.contains(lo)) {
-            code.append(::snk::re::_constants::op_unicode_ignore(op));
-            code.append(lo);
-        } else {
-            code.append(::snk::re::_constants::IN_UNI_IGNORE);
-            std::int64_t skip = py::len(code).value();
-            code.append(0);
-            if (op == ::snk::re::_constants::NOT_LITERAL) {
-                code.append(::snk::re::_constants::NEGATE);
-            }
-            code.append(::snk::re::_constants::LITERAL);
-            code.append(lo);
-            // L96: for k in EXTRA_CASES[lo]:
-            //          code.append(LITERAL)
-            //          code.append(k)
-            tuple_of<Int> item_1 = py::unfilled<tuple_of<Int>>();
-            SNK_REQUIRE(::snk::re::_casefix::EXTRA_CASES.item(lo, item_1), 96);
-            for (Int k : item_1) {
+        } else {  SNK_ROOTS_IN(py::ctx(), code, op, lo);
+            if (!::snk::re::_casefix::EXTRA_CASES.contains(lo)) {
+                code.append(::snk::re::_constants::op_unicode_ignore(op));
+                code.append(lo);
+            } else {
+                code.append(::snk::re::_constants::IN_UNI_IGNORE);
+                std::int64_t skip = py::len(code).value();
+                code.append(0);
+                if (op == ::snk::re::_constants::NOT_LITERAL) {
+                    code.append(::snk::re::_constants::NEGATE);
+                }
                 code.append(::snk::re::_constants::LITERAL);
-                code.append(k);
+                code.append(lo);
+                // L96: for k in EXTRA_CASES[lo]:
+                //          code.append(LITERAL)
+                //          code.append(k)
+                tuple_of<Int> item_1 = py::unfilled<tuple_of<Int>>();
+                SNK_REQUIRE(::snk::re::_casefix::EXTRA_CASES.item(lo, item_1), 96);
+                for (Int k : item_1) {
+                    code.append(::snk::re::_constants::LITERAL);
+                    code.append(k);
+                }
+                code.append(::snk::re::_constants::FAILURE);
+                code.set_unchecked(skip, py::small(py::len(code).value() - skip));
             }
-            code.append(::snk::re::_constants::FAILURE);
-            code.set_unchecked(skip, py::small(py::len(code).value() - skip));
         }
     }
 }
@@ -591,15 +589,15 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
     SNK_LIB_DEF_RECURSIVE(void);
 
     Int mode = _compiler::_case_mode(flags);
-            SNK_ROOTS(code, pattern, flags, mode, (py::shadow::ErasedWide) held,
-                    (::snk::re::_parser::Item*) item, (Int) op,
-                    (::snk::re::_parser::SubPattern*) sub, (Int) group,
-                    (::snk::re::_parser::SubPattern*) get_sub_1, (py::shadow::ErasedWide) held_2,
-                    (list<Int>) tails, (list<::snk::re::_parser::SubPattern*>) get_branches_1,
-                    (::snk::re::_parser::SubPattern*) branch, (Int) tail,
-                    (::snk::re::_parser::SubPattern*) item_no, (str) item_1);
     {
-        auto&& held = pattern->data;  SNK_KEEP(held);
+        auto&& held = pattern->data;
+                SNK_ROOTS(code, pattern, flags, mode, (py::shadow::ErasedWide) held,
+                        (::snk::re::_parser::Item*) item, (Int) op,
+                        (::snk::re::_parser::SubPattern*) sub, (Int) group,
+                        (::snk::re::_parser::SubPattern*) get_sub_1, (list<Int>) tails,
+                        (list<::snk::re::_parser::SubPattern*>) get_branches_1,
+                        (::snk::re::_parser::SubPattern*) branch, (str) item_1);
+                SNK_KEEP(held);
         for (::snk::re::_parser::Item* item : held) {  SNK_KEEP(item); SNK_POLL(127);
             Int op = item->op;  SNK_KEEP(op);
             if (op == ::snk::re::_constants::LITERAL || op == ::snk::re::_constants::NOT_LITERAL) {
@@ -618,7 +616,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                 if (op == ::snk::re::_constants::MIN_REPEAT ||
                         op == ::snk::re::_constants::MAX_REPEAT ||
                         op == ::snk::re::_constants::POSSESSIVE_REPEAT) {  SNK_GC();
-                    sub = item->get_sub();  SNK_KEEP(sub); SNK_CHECK(136);
+                    sub = item->get_sub();  SNK_CHECK(136);
                     bool simple = _compiler::_simple(sub);  SNK_CHECK(137);
                     if (op == ::snk::re::_constants::POSSESSIVE_REPEAT) {
                         code.append(simple ? Int(::snk::re::_constants::POSSESSIVE_REPEAT_ONE)
@@ -685,7 +683,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                     if (item->arg >= 0) {
                         code.append(0);
                     } else {
-                        auto held_2 = sub->getwidth();  SNK_KEEP(held_2);
+                        auto held_2 = sub->getwidth();
                         auto& [lo, hi] = held_2;  SNK_CHECK(189);
                         if (lo > ::snk::re::_constants::MAXCODE) {
                             // L191: raise PatternError("looks too much behind")
@@ -749,7 +747,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                     }
                             SNK_DROP(get_branches_1);
                     code.append(::snk::re::_constants::FAILURE);
-                    for (Int tail : tails) {  SNK_KEEP(tail); SNK_GC_POLL(220);
+                    for (Int tail : tails) {  SNK_GC_WITH(tail); SNK_POLL(220);
                         SNK_REQUIRE(code.put(tail, py::len(code) - tail), 221);
                     }
                             SNK_DROP(tails);
@@ -775,7 +773,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                     // L240: _compile(code, item.get_sub(), flags)
                     ::snk::re::_parser::SubPattern* get_sub_3 = item->get_sub();  SNK_CHECK(240);
                     _compiler::_compile(code, get_sub_3, flags);  SNK_CHECK(240);
-                    ::snk::re::_parser::SubPattern* item_no = item->other;  SNK_KEEP(item_no);
+                    ::snk::re::_parser::SubPattern* item_no = item->other;
                     if (item_no != none && py::len(item_no->data) > 0) {
                         code.append(::snk::re::_constants::JUMP);
                         std::int64_t skipno = py::len(code).value();
@@ -789,7 +787,6 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                         SNK_REQUIRE(code.put(skipyes,
                                 py::small(py::len(code).value() - skipyes + 1)), 250);
                     }
-                            SNK_DROP(item_no);
                 } else {  SNK_GC();
                     // L252: raise PatternError(f"internal: unsupported operand type
                     //         {opnames()[op]}")
@@ -800,7 +797,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                             py::init_rooted(py::make<::snk::re::_constants::PatternError>(),
                             py::format("internal: unsupported operand type ", item_1),
                             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
-                            Optional<Int>{py::nothing});  SNK_DROP(item_1); SNK_CHECK(252);
+                            Optional<Int>{py::nothing});  SNK_CHECK(252);
                     SNK_RAISE(patternerror_3, 252);
                 }
                         SNK_DROP(sub);
@@ -824,11 +821,9 @@ SNK_SMALL Int _category_code(Int ch, Int flags)
 // L263: def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
 void _compile_charset(list<::snk::re::_parser::Item*> charset, Int flags, list<Int> code)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), charset, flags, code, (::snk::re::_parser::Item*) item, (Int) op,
-            (str) item_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), charset, flags, code, (Int) op, (str) item_1);
 
-    for (::snk::re::_parser::Item* item : charset) {  SNK_KEEP(item);
+    for (::snk::re::_parser::Item* item : charset) {
         Int op = item->op;  SNK_KEEP(op);
         code.append(op);
         if (op == ::snk::re::_constants::NEGATE) {
@@ -853,7 +848,7 @@ void _compile_charset(list<::snk::re::_parser::Item*> charset, Int flags, list<I
                     py::init_rooted(py::make<::snk::re::_constants::PatternError>(),
                     py::format("internal: unsupported set operator ", item_1),
                     std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
-                    Optional<Int>{py::nothing});  SNK_DROP(item_1); SNK_CHECK(280);
+                    Optional<Int>{py::nothing});  SNK_CHECK(280);
             SNK_RAISE(patternerror_1, 280);
         }
     }
@@ -884,21 +879,19 @@ bool _put_range(bytearray charmap, Int lo, Int hi, Int mode)
 
     std::int64_t size = py::len(charmap).value();
     Int i;
-            SNK_ROOTS_IN(py::ctx(), charmap, lo, hi, mode, i, (py::RangeLoop<true>) i_range_1,
-                    (py::RangeLoop<true>) i_range_2, (Int) c);
     if (mode == CASED) {
         Int i_from_1 = lo;
         Int i_to_1 = py::min_of<Int>(hi + 1, size);
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1);
+        for (; i_range_1.next(i); ) {
             SNK_REQUIRE(charmap.put(i, 1), 298);
         }
         return hi < py::small(size);
     }
-    Int i_from_2 = lo;  SNK_DROP(lo);
-    Int i_to_2 = hi + 1;  SNK_DROP(hi);
-    py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);  SNK_KEEP(i_range_2);
+    Int i_from_2 = lo;
+    Int i_to_2 = hi + 1;
+    py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
+            SNK_ROOTS_IN(py::ctx(), charmap, mode, i, i_range_2, (Int) c);
     for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2);
         Int c = _compiler::snk_u_Zutolower(mode, i);  SNK_KEEP(c);
         if (c >= py::small(size)) {
@@ -973,9 +966,8 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     list<::snk::re::_parser::Item*> out_;
     list<::snk::re::_parser::Item*> tail;
             SNK_ROOTS_IN(py::ctx(), charset, mode, out_, tail, (bytearray) charmap,
-                    (::snk::re::_parser::Item*) item, (Int) op, (::snk::re::_parser::Item*) t,
-                    (bytes) tmp_1, (list<std::pair<Int, Int>>) runs, (Int) q, (Int) p,
-                    (bytes) whole, (dict<bytes, Int>) comps, (list<Int>) mapping,
+                    (::snk::re::_parser::Item*) item, (Int) op, (list<std::pair<Int, Int>>) runs,
+                    (Int) q, (Int) p, (bytes) whole, (dict<bytes, Int>) comps, (list<Int>) mapping,
                     (bytearray) chunks, (bytes) chunk, (Int) block, (list<Int>) data);
     bytearray charmap = bytearray::of_count(256);  SNK_KEEP(charmap); SNK_CHECK(336);
     bool hascased = false;
@@ -1012,7 +1004,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             } else {
                 fits = true;
                 if (op == ::snk::re::_constants::CATEGORY) {
-                    for (::snk::re::_parser::Item* t : tail) {  SNK_KEEP(t);
+                    for (::snk::re::_parser::Item* t : tail) {
                         if (t->op == ::snk::re::_constants::CATEGORY &&
                                 t->arg == ::snk::re::_constants::ch_negate(item->arg)) {
                             return {py::len(out_) != 0 ? list<::snk::re::_parser::Item*>()
@@ -1033,8 +1025,8 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             }
             if (py::len(charmap) == 256) {
                 // L371: charmap += bytes(0xff00)
-                bytes tmp_1 = bytes::of_count(65280);  SNK_KEEP(tmp_1); SNK_CHECK(371);
-                charmap += tmp_1;  SNK_KEEP(charmap); SNK_DROP(tmp_1);
+                bytes tmp_1 = bytes::of_count(65280);  SNK_CHECK(371);
+                charmap += tmp_1;  SNK_KEEP(charmap);
                 continue;
             }
             if (mode != CASED) {
@@ -1045,7 +1037,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                                 Optional<list<::snk::re::_parser::Item*>>{py::nothing}, nullptr,
                                 nullptr,
                                 Optional<list<::snk::re::_parser::SubPattern*>>{py::nothing},
-                                Optional<list<Int>>{py::nothing});  SNK_KEEP(item);
+                                Optional<list<Int>>{py::nothing});
                     }
                     hascased = true;
                 } else if (!hascased && _compiler::_iscased(mode, item->arg)) {
@@ -1404,29 +1396,25 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
         ::snk::re::_parser::SubPattern* pattern, Int flags)
 {
     SNK_LIB_FRAME(Optional<list<::snk::re::_parser::Item*>>);
-    SNK_ROOTS_IN(py::ctx(), pattern, flags, (::snk::re::_parser::Item*) first, (Int) mode,
-            (::snk::re::_parser::Item*) item, (list<::snk::re::_parser::Item*>) members,
-            (::snk::re::_parser::Item*) item_item_1);
 
     ::snk::re::_parser::Item* first;
     while (true) {
         if (py::len(pattern->data) == 0) {
             return Optional<list<::snk::re::_parser::Item*>>{py::nothing};
         }
-        first = pattern->data.unchecked(0);  SNK_KEEP(first);
+        first = pattern->data.unchecked(0);
         if (first->op != ::snk::re::_constants::SUBPATTERN) {
             break;
         }
-        flags = _compiler::_combine_flags(flags, first->lo, first->hi);  SNK_KEEP(flags);
-        pattern = first->get_sub();  SNK_KEEP(pattern); SNK_CHECK(571);
+        flags = _compiler::_combine_flags(flags, first->lo, first->hi);
+        pattern = first->get_sub();  SNK_CHECK(571);
         if (static_cast<std::int64_t>(flags.low_bits() & 2ULL) != 0 &&
                 static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0) {
             return Optional<list<::snk::re::_parser::Item*>>{py::nothing};
         }
     }
-            SNK_DROP(pattern);
 
-    Int mode = _compiler::_ignore_mode(flags);  SNK_KEEP(mode); SNK_DROP(flags);
+    Int mode = _compiler::_ignore_mode(flags);
     if (first->op == ::snk::re::_constants::LITERAL) {
         if (mode != CASED && _compiler::_iscased(mode, first->arg)) {
             return Optional<list<::snk::re::_parser::Item*>>{py::nothing};
@@ -1434,7 +1422,7 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
         return Optional<list<::snk::re::_parser::Item*>>{py::some,
                 list<::snk::re::_parser::Item*>{first}};
     } else {
-        ::snk::re::_parser::Item* item;
+        ::snk::re::_parser::Item* item = nullptr;
         if (first->op == ::snk::re::_constants::BRANCH) {
             list<::snk::re::_parser::Item*> charset;
             // L582: for p in first.get_branches():
@@ -1451,7 +1439,7 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
                 if (py::len(p->data) == 0) {
                     return Optional<list<::snk::re::_parser::Item*>>{py::nothing};
                 }
-                item = p->data.unchecked(0);  SNK_KEEP(item);
+                item = p->data.unchecked(0);
                 if (item->op == ::snk::re::_constants::LITERAL &&
                         !(mode != CASED && _compiler::_iscased(mode, item->arg))) {
                     charset.append(item);
@@ -1461,10 +1449,9 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
             }
             return Optional<list<::snk::re::_parser::Item*>>{py::some, charset};
         } else if (first->op == ::snk::re::_constants::IN_) {
-            list<::snk::re::_parser::Item*> members = first->get_items();
-                    SNK_KEEP(members); SNK_CHECK(592);
-            if (mode != CASED) {
-                for (::snk::re::_parser::Item* item_item_1 : members) {  SNK_KEEP(item_item_1);
+            list<::snk::re::_parser::Item*> members = first->get_items();  SNK_CHECK(592);
+            if (mode != CASED) {  SNK_ROOTS_IN(py::ctx(), mode, item, members);
+                for (::snk::re::_parser::Item* item_item_1 : members) {
                     item = item_item_1;  SNK_KEEP(item);
                     if (item->op == ::snk::re::_constants::LITERAL) {
                         if (_compiler::_iscased(mode, item->arg)) {
@@ -1505,7 +1492,7 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
         code.extend(list<Int>{::snk::re::_constants::INFO, 4, 0, lo, hi});
         return;
     }
-    Prefix_* found = py::init_rooted(_prefix_obj.make());  SNK_KEEP(found);
+    Prefix_* found = py::init_rooted(_prefix_obj.make());
     list<::snk::re::_parser::Item*> charset;  SNK_KEEP(charset);
     if (!(static_cast<std::int64_t>(flags.low_bits() & 2ULL) != 0 &&
             static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0)) {
@@ -1524,7 +1511,7 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(628);
                 }
                 if (_compiler::_is_charset_all(charset)) {
-                    charset = list<::snk::re::_parser::Item*>();  SNK_KEEP(charset);
+                    charset = list<::snk::re::_parser::Item*>();
                 }
             }
                     SNK_DROP(first);
@@ -1605,12 +1592,12 @@ SNK_SMALL str _count(Int n)
     SNK_LIB_FRAME(str);
 
     // L820: return "MAXREPEAT" if n == MAXREPEAT else str(n)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), n, value_1);
+    str value_1;
     if (n == ::snk::re::_constants::MAXREPEAT) {
-        value_1 = "MAXREPEAT";  SNK_KEEP(value_1);
+        value_1 = "MAXREPEAT";
     } else {
         str tmp_1 = py::to_str(n);  SNK_CHECK(820);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

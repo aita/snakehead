@@ -26,10 +26,10 @@ constexpr const char* snk_file_ = "dynamic_print_keywords.py";
 SNK_SMALL void log(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("log", 4, void);
-    SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(_dyn_a, _dyn_k, a);
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(_dyn_a, _dyn_k, a, k);
+            SNK_ROOTS(_dyn_a, _dyn_k, a, k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L4: print("LOG", *a, **k)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
@@ -79,7 +79,7 @@ void snk_h_top()
     //         print(repr(b.getvalue()))
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
-            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(6);
+            Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK(6);
     dynamic_print_keywords::b = py::stored_global<::snk::io::StringIO*>(stringio_1);  SNK_CHECK(6);
     dynamic_print_keywords::log(tuple_of<Any>{py::box(str("f"))},
             dict<str, Any>{{"file", py::box(dynamic_print_keywords::b)}});  SNK_CHECK_GC(6);

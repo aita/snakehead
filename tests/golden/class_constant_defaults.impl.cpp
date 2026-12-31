@@ -58,7 +58,7 @@ SNK_SMALL double Walk::scale(double n, double by, Int more)
 // class_constant_defaults.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Below>) below_obj, (str) pick_3);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Below>) below_obj);
 
     py::stack<Below> below_obj;  SNK_KEEP(below_obj);
 
@@ -73,8 +73,8 @@ void snk_h_top()
     py::print(pick_1, pick_2, last_1, scale_1);  SNK_CHECK_GC(25);
     // L26: print(Below().pick(["a", "b"]), Below.FIRST)
     str pick_3 = below_obj.make()->pick(list<str>{"a", "b"}, 0);
-            SNK_KEEP(pick_3); SNK_CHECK_GC(26);
-    py::print(pick_3, Below::FIRST);  SNK_DROP(pick_3); SNK_CHECK_GC(26);
+            SNK_CHECK(26); SNK_GC_WITH(pick_3);
+    py::print(pick_3, Below::FIRST);  SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (class_constant_defaults.py's top): it runs once, at the first import

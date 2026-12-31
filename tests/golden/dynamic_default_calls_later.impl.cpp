@@ -23,10 +23,10 @@ using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 // L10: def helper(s):
 SNK_SMALL Int helper(Any s)
 {
-    SNK_DEF("helper", 10, Int);  SNK_ROOTS((Int) tmp_1);
+    SNK_DEF("helper", 10, Int);
 
     // L10: return len(s)
-    Int tmp_1 = py::dyn::len(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
+    Int tmp_1 = py::dyn::len(s);  SNK_CHECK(10);
     return tmp_1;
 }
 
@@ -71,7 +71,6 @@ Any deep(Any o, Any f)
             Any deep_1 = dynamic_default_calls_later::deep(v, f);  SNK_CHECK(16);
             comp.append(deep_1);  SNK_CHECK(16);
         }
-                SNK_DROP(tmp_1);
         return py::box(comp);
     }
             SNK_GC();
@@ -106,8 +105,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<C>) c_obj, (Int) a_1, (str) a_2, (Any) tmp_1, (Int) m_1, (Int) m_2,
-            (Int) m_3, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) x, (Any) held19,
-            (Any) held19_2);
+            (Int) m_3, (Any) tmp_2, (Any) tmp_3, (Any) x, (Any) held19, (Any) held19_2);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(py::dyn::unbound());
@@ -141,8 +139,8 @@ void snk_h_top()
     // L19: print(g([1, {"a": "b"}]), g("a"))
     Any tmp_3 = py::box(Int(1));  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(str("b"))});
-            SNK_KEEP(tmp_4); SNK_DROP(a_2, tmp_1, tmp_2); SNK_CHECK_GC(19);
-    Any x = py::box(list<Any>{tmp_3, tmp_4});  SNK_KEEP(x); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+            SNK_DROP(a_2, tmp_1, tmp_2); SNK_CHECK(19); SNK_GC_WITH(tmp_4);
+    Any x = py::box(list<Any>{tmp_3, tmp_4});  SNK_KEEP(x); SNK_DROP(tmp_3); SNK_GC();
     Any held19 = dynamic_default_calls_later::g(x, py::dyn::omitted_value());
             SNK_KEEP(held19); SNK_DROP(x); SNK_CHECK_GC(19);
     Any held19_2 = dynamic_default_calls_later::g(py::box(str("a")), py::dyn::omitted_value());

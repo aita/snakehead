@@ -1606,23 +1606,23 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> path,
         auto& [p_drive, p_root, p_tail] = held_2;
         if (py::len(p_root) != 0) {
             if (py::len(p_drive) != 0 || py::len(drive) == 0) {
-                drive = p_drive;  SNK_KEEP(held);
+                drive = p_drive;
             }
-            root = p_root;  SNK_KEEP(held);
+            root = p_root;
             tail = p_tail;  SNK_KEEP(held);
             continue;
         }
         if (py::len(p_drive) != 0 && p_drive != drive) {
             if (p_drive.lower() != drive.lower()) {
-                drive = p_drive;  SNK_KEEP(held);
-                root = p_root;  SNK_KEEP(held);
+                drive = p_drive;
+                root = p_root;
                 tail = p_tail;  SNK_KEEP(held);
                 continue;
             }
-            drive = p_drive;  SNK_KEEP(held);
+            drive = p_drive;
         }
         if (py::len(tail) != 0 && !py::text_has("\\/", tail.code_at(-1))) {
-            tail += "\\";  SNK_KEEP(held);
+            tail += "\\";
         }
         tail += p_tail;  SNK_KEEP(held);
     }
@@ -1638,9 +1638,9 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> path,
 // Returns a 2-tuple (drive_or_unc, path); either part may be empty.
 SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
-    SNK_ROOTS_IN(py::ctx(), p, (py::shadow::ErasedWide) held);
+    SNK_ROOTS_IN(py::ctx(), p);
 
-    auto held = ntpath::splitroot(p);  SNK_KEEP(held);
+    auto held = ntpath::splitroot(p);
     auto& [drive, root, tail] = held;
     return {drive, root + tail};
 }
@@ -1652,7 +1652,7 @@ SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::Pa
 std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index, (Int) index2);
+            SNK_ROOTS_IN(py::ctx(), p, name, (str) norm, (Int) index);
     str norm = name.replace("/", "\\");  SNK_KEEP(norm);
     if (norm.startswith("\\")) {
         if (norm.startswith("\\\\")) {
@@ -1662,7 +1662,7 @@ std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLik
             if (index == -1) {
                 return {name, "", ""};
             }
-            Int index2 = norm.find("\\", index + 1);  SNK_KEEP(index2);
+            Int index2 = norm.find("\\", index + 1);
             if (index2 == -1) {
                 return {name, "", ""};
             }

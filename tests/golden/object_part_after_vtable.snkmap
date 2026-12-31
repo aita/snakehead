@@ -22,31 +22,31 @@ f 118 125 42 area
 f 129 136 47 area
 139 51 def names(p: Point) -> list[str]:
 143 52 out: list[str] = []
-148 53 for k, v in vars(p).items():
-153 54 out.append(k)
-156 53 for k, v in vars(p).items():
-157 55 return out
-f 140 158 51 names
-161 58 def main() -> None:
-165 59 kept: list[Labelled] = []
-166 60 shapes: list[Shape] = [Shape(0)]
-170 61 for i in range(200):
-173 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
-175 63 if i % 3 != 2:
-176 64 kept.append(Skipping())
-178 66 kept.append(Tagged(i))
-181 67 if i % 2 == 0:
-182 68 shapes.append(Square(i))
-184 70 shapes.append(Shape(i))
-189 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-196 72 s = kept[3]
-197 73 label = getattr(s, ["label"][0], "?")
-201 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
-214 75 print(sum((sh.area() for sh in shapes), 0.0))
-231 76 total = 0
-232 77 for p in kept:
-234 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-245 79 print(total)
-f 162 246 58 main
-249 82 main()
-f 250 254 1 <module>
+146 53 for k, v in vars(p).items():
+151 54 out.append(k)
+154 53 for k, v in vars(p).items():
+155 55 return out
+f 140 156 51 names
+159 58 def main() -> None:
+163 59 kept: list[Labelled] = []
+164 60 shapes: list[Shape] = [Shape(0)]
+167 61 for i in range(200):
+170 62 kept.append(Labelled(i, i * 0.25, "l" + str(i)))
+172 63 if i % 3 != 2:
+173 64 kept.append(Skipping())
+175 66 kept.append(Tagged(i))
+178 67 if i % 2 == 0:
+179 68 shapes.append(Square(i))
+181 70 shapes.append(Shape(i))
+186 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
+193 72 s = kept[3]
+194 73 label = getattr(s, ["label"][0], "?")
+198 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
+211 75 print(sum((sh.area() for sh in shapes), 0.0))
+228 76 total = 0
+229 77 for p in kept:
+231 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+241 79 print(total)
+f 160 242 58 main
+245 82 main()
+f 246 250 1 <module>

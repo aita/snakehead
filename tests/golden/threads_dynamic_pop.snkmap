@@ -36,69 +36,69 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
-g 395
-396 30 TIMEOUT_MAX: float = 9223372036.0
-g 398
-399 30 TIMEOUT_MAX: float = 9223372036.0
-g 405
-406 30 TIMEOUT_MAX: float = 9223372036.0
-g 408
-409 30 TIMEOUT_MAX: float = 9223372036.0
-g 411
-412 30 TIMEOUT_MAX: float = 9223372036.0
-g 414
-415 30 TIMEOUT_MAX: float = 9223372036.0
-g 446
-447 30 TIMEOUT_MAX: float = 9223372036.0
-g 449
-450 30 TIMEOUT_MAX: float = 9223372036.0
-g 452
-453 30 TIMEOUT_MAX: float = 9223372036.0
-g 458
-459 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
+g 396
+397 30 TIMEOUT_MAX: float = 9223372036.0
+g 399
+400 30 TIMEOUT_MAX: float = 9223372036.0
+g 406
+407 30 TIMEOUT_MAX: float = 9223372036.0
+g 409
+410 30 TIMEOUT_MAX: float = 9223372036.0
+g 412
+413 30 TIMEOUT_MAX: float = 9223372036.0
+g 415
+416 30 TIMEOUT_MAX: float = 9223372036.0
+g 447
+448 30 TIMEOUT_MAX: float = 9223372036.0
+g 450
+451 30 TIMEOUT_MAX: float = 9223372036.0
+g 453
+454 30 TIMEOUT_MAX: float = 9223372036.0
+g 459
+460 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_pop.cppm threads_dynamic_pop.py
 30 39 class Same:
 68 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
@@ -111,73 +111,73 @@ f 37 50 43 __eq__
 53 12 def taken_at(n):
 61 13 mine = []
 66 14 for i in range(n):
-81 15 mine.append(ITEMS.pop((i * 37) % 100))
-87 16 while mine:
-89 17 ITEMS.insert((i * 13) % 90, mine.pop())
-f 54 100 12 taken_at
-103 20 def taken_last(n):
-116 21 for i in range(n):
-130 22 x = ITEMS.pop()
-133 23 ITEMS.insert((i * 13) % 90, x)
-144 22 x = ITEMS.pop()
-147 23 ITEMS.insert((i * 13) % 90, x)
-f 104 156 20 taken_last
-159 26 def turned(n):
-177 27 for i in range(n):
-192 28 x = ITEMS.pop(i % 50)
-196 29 ITEMS.reverse()
-199 30 ITEMS.insert(i % 40, x)
-210 28 x = ITEMS.pop(i % 50)
-215 29 ITEMS.reverse()
-218 30 ITEMS.insert(i % 40, x)
-f 160 226 26 turned
-229 33 def held(n):
-242 34 for i in range(n):
-257 35 mine = [ITEMS.pop(5), ITEMS.pop()]
-262 36 ITEMS.extend(mine)
-271 35 mine = [ITEMS.pop(5), ITEMS.pop()]
-277 36 ITEMS.extend(mine)
-f 230 282 33 held
-285 50 def removed(n):
-295 51 for _ in range(n):
-312 52 EQUAL.remove(Same(1))
-f 286 332 50 removed
-335 55 def work(k):
-347 56 if k == 0:
-349 57 taken_at(5000)
-357 58 elif k == 1:
-359 59 taken_last(5000)
-365 60 elif k == 2:
-367 61 turned(5000)
-369 63 held(5000)
-f 336 373 55 work
-375 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-f 376 382 73 <lambda>
-385 66 def main():
-393 67 for k in range(5):
-404 68 threads = [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
-421 69 for t in threads:
-423 70 t.start()
-428 71 for t in threads:
-430 72 t.join()
-434 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-g 441
-442 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
-451 74 threads = [Thread(target=removed, args=(245,)) for _ in range(4)]
-468 75 for t in threads:
-470 76 t.start()
-475 77 for t in threads:
-478 78 t.join()
-482 79 print(len(EQUAL), [x for x in EQUAL if x != "other"])
-f 386 495 66 main
-498 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-505 8 ALL = [i if i % 2 else str(i) for i in range(600)]   # (of two types: so a list of values of no one type)
-516 9 ITEMS = list(ALL)
-522 47 EQUAL = [Same(1) if i % 50 else "other" for i in range(1000)]
-544 82 main()
-f 499 545 1 <module>
-549 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 600
-601 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
-g 604
-605 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+79 15 mine.append(ITEMS.pop((i * 37) % 100))
+85 16 while mine:
+87 17 ITEMS.insert((i * 13) % 90, mine.pop())
+f 54 98 12 taken_at
+101 20 def taken_last(n):
+114 21 for i in range(n):
+126 22 x = ITEMS.pop()
+129 23 ITEMS.insert((i * 13) % 90, x)
+140 22 x = ITEMS.pop()
+143 23 ITEMS.insert((i * 13) % 90, x)
+f 102 152 20 taken_last
+155 26 def turned(n):
+173 27 for i in range(n):
+186 28 x = ITEMS.pop(i % 50)
+190 29 ITEMS.reverse()
+193 30 ITEMS.insert(i % 40, x)
+204 28 x = ITEMS.pop(i % 50)
+209 29 ITEMS.reverse()
+212 30 ITEMS.insert(i % 40, x)
+f 156 220 26 turned
+223 33 def held(n):
+236 34 for i in range(n):
+249 35 mine = [ITEMS.pop(5), ITEMS.pop()]
+254 36 ITEMS.extend(mine)
+263 35 mine = [ITEMS.pop(5), ITEMS.pop()]
+269 36 ITEMS.extend(mine)
+f 224 274 33 held
+277 50 def removed(n):
+287 51 for _ in range(n):
+304 52 EQUAL.remove(Same(1))
+f 278 324 50 removed
+327 55 def work(k):
+339 56 if k == 0:
+341 57 taken_at(5000)
+349 58 elif k == 1:
+351 59 taken_last(5000)
+357 60 elif k == 2:
+359 61 turned(5000)
+361 63 held(5000)
+f 328 365 55 work
+367 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+f 368 374 73 <lambda>
+377 66 def main():
+385 67 for k in range(5):
+395 68 threads = [Thread(target=work, args=(k if k < 4 else i,)) for i in range(4)]
+411 69 for t in threads:
+413 70 t.start()
+418 71 for t in threads:
+420 72 t.join()
+424 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+g 431
+432 73 print(k, len(ITEMS), sorted(ITEMS, key=lambda x: int(x)) == ALL)
+441 74 threads = [Thread(target=removed, args=(245,)) for _ in range(4)]
+457 75 for t in threads:
+459 76 t.start()
+464 77 for t in threads:
+467 78 t.join()
+471 79 print(len(EQUAL), [x for x in EQUAL if x != "other"])
+f 378 484 66 main
+487 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+493 8 ALL = [i if i % 2 else str(i) for i in range(600)]   # (of two types: so a list of values of no one type)
+504 9 ITEMS = list(ALL)
+509 47 EQUAL = [Same(1) if i % 50 else "other" for i in range(1000)]
+531 82 main()
+f 488 532 1 <module>
+536 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 587
+588 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so
+g 591
+592 3 """A list that threads share in dynamic code: pop(), pop(i), insert(), reverse(), extend() and remove() each at one moment, so

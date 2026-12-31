@@ -59,10 +59,10 @@ SNK_SMALL void B::init_()
 // L25: def make(cls) -> "A":
 SNK_SMALL A* B::make()
 {
-    SNK_DEF("make", 25, A*);  SNK_ROOTS(this, (B*) new_2_B);
+    SNK_DEF("make", 25, A*);  SNK_ROOTS(this);
 
     // L26: return cls()
-    B* new_2_B = snk_h_new_2_B_0();  SNK_KEEP(new_2_B); SNK_CHECK_GC(26);
+    B* new_2_B = snk_h_new_2_B_0();  SNK_CHECK(26); SNK_GC_WITH(new_2_B);
     return new_2_B;
 }
 
@@ -100,18 +100,17 @@ SNK_SMALL void use(A* a)
 // L41: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 41, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (A*) make_1, (A*) make_2, (Int) p_1);
+    SNK_DEF("main", 41, void);  SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (Int) p_1);
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
     // L42: use(B.make())
-    A* make_1 = py::class_object<B>()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(42);
-    abstract_class_methods::use(make_1);  SNK_DROP(make_1); SNK_CHECK(42);
+    A* make_1 = py::class_object<B>()->make();  SNK_CHECK(42); SNK_GC_WITH(make_1);
+    abstract_class_methods::use(make_1);  SNK_CHECK(42);
     abstract_class_methods::use(py::init(b_obj.make()));  SNK_CHECK_GC(43);
     // L44: print(B().make().p, B.s(5))
-    A* make_2 = py::init(b_obj_1.make())->make();  SNK_KEEP(make_2); SNK_CHECK_GC(44);
-    Int p_1 = make_2->p();  SNK_KEEP(p_1); SNK_DROP(make_2); SNK_CHECK(44);
+    A* make_2 = py::init(b_obj_1.make())->make();  SNK_CHECK(44); SNK_GC_WITH(make_2);
+    Int p_1 = make_2->p();  SNK_KEEP(p_1); SNK_CHECK(44);
     py::print(p_1, py::class_object<B>()->s(5));  SNK_CHECK_GC(44);
 }
 
@@ -120,7 +119,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    abstract_class_methods::main();  SNK_CHECK_GC(47);
+    abstract_class_methods::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (abstract_class_methods.py's top): it runs once, at the first import

@@ -58,7 +58,7 @@ Int snk_h_cached_f(Int how, Int len, str snk_u_int_)
         functools_cache_names::snk_h_hits_f =
                 py::stored_global<Int>(functools_cache_names::snk_h_hits_f);
 
-        result = functools_cache_names::snk_h_cache_f.pop(key);  SNK_KEEP(result); SNK_CHECK(7);
+        result = functools_cache_names::snk_h_cache_f.pop(key);  SNK_CHECK(7);
 
         functools_cache_names::snk_h_cache_f.set(key, result);
 
@@ -96,12 +96,10 @@ Int snk_h_value_f(Int len, str snk_u_int_)
 // L7: che(maxsize=2) def f(len: int, int_: str = "a") -> int:
 SNK_SMALL Int f(Int len, str snk_u_int_)
 {
-    SNK_DEF("f", 7, Int);  SNK_ROOTS((Int) cached_f_1);
+    SNK_DEF("f", 7, Int);
 
     // L7: lru_cache(maxsize=2)
-
-    Int cached_f_1 = functools_cache_names::snk_h_cached_f(3, len, snk_u_int_);
-            SNK_KEEP(cached_f_1); SNK_CHECK_GC(7);
+    Int cached_f_1 = functools_cache_names::snk_h_cached_f(3, len, snk_u_int_);  SNK_CHECK(7);
     return cached_f_1;
 }
 
@@ -179,12 +177,10 @@ Int snk_h_value_h(str x)
 // L12: def h(x: str) -> int:
 SNK_SMALL Int h(str x)
 {
-    SNK_DEF("h", 12, Int);  SNK_ROOTS((Int) cached_h_1);
+    SNK_DEF("h", 12, Int);
 
     // L12: cache
-
-    Int cached_h_1 = functools_cache_names::snk_h_cached_h(2, x);
-            SNK_KEEP(cached_h_1); SNK_CHECK_GC(12);
+    Int cached_h_1 = functools_cache_names::snk_h_cached_h(2, x);  SNK_CHECK(12);
     return cached_h_1;
 }
 

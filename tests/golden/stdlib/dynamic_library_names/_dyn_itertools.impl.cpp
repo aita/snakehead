@@ -195,9 +195,7 @@ bool count::next(Any& out)
 // L35: def __init__(self, *iterables):
 void chain::init_(tuple_of<Any> _dyn_iterables)
 {
-    SNK_ROOTS_IN(py::ctx(), this, (Any) iterables);
-
-    Any iterables = py::box(_dyn_iterables);  SNK_KEEP(iterables);
+    Any iterables = py::box(_dyn_iterables);  SNK_ROOTS_IN(py::ctx(), this, iterables);
     this->_snk_items = py::stored<Any>(this,
             py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterables)));
 }
@@ -208,7 +206,7 @@ Any chain::from_iterable(Any iterable)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_snk_items_1{"_snk_items"};
-    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), iterable, c);
+    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), iterable, (Any) c);
     c = py::box(py::init_rooted(py::make<chain>(), tuple_of<Any>()));  SNK_KEEP(c);
     static_cast<void>(py::dyn::is_exactly<chain>(c)
             ? static_cast<void>(py::dyn::as_a<chain>(c)->_snk_items =

@@ -27,11 +27,11 @@ constexpr const char* snk_file_ = "dynamic_math_prod.py";
 // L4: def p(xs):
 SNK_SMALL Any p(Any xs)
 {
-    SNK_DEF("p", 4, Any);  SNK_ROOTS(xs, (Any) prod_1);
+    SNK_DEF("p", 4, Any);  SNK_ROOTS(xs);
 
     // L4: return math.prod(xs)
     Any prod_1 = ::snk::_dyn_math::prod(xs, py::box(Int(1)));
-            SNK_KEEP(prod_1); SNK_DROP(xs); SNK_CHECK_GC(4);
+            SNK_DROP(xs); SNK_CHECK(4); SNK_GC_WITH(prod_1);
     return prod_1;
 }
 

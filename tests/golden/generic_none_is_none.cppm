@@ -515,9 +515,9 @@ template <class T> str in_list(T y)
     }
     Int n = py::small(sum_of_comp);
     // L40: return f"{xs[0] is None} {None in xs} {n}"
-    bool tmp_1 = xs.unchecked(0) == none;  SNK_ROOTS(xs, n, (str) value_1);
+    bool tmp_1 = xs.unchecked(0) == none;  SNK_ROOTS(xs, n);
     bool tmp_2 = py::py_contains(xs, py::none_of<T>());  SNK_DROP(xs); SNK_GC();
-    str value_1 = py::format(tmp_1, " ", tmp_2, " ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(40);
+    str value_1 = py::format(tmp_1, " ", tmp_2, " ", n);  SNK_CHECK(40); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -528,9 +528,9 @@ template <class T> str in_dict(T y)
 
     dict<str, Optional<T>> d = dict<str, Optional<T>>{{"a", py::some_of<T>(y)},
             {"b", py::none_of<T>()}};
-    std::int64_t n = 0;  SNK_ROOTS(d, (py::shadow::ErasedWide) held, (Optional<T>) item_1);
+    std::int64_t n = 0;  SNK_ROOTS(d, (Optional<T>) item_1);
     {
-        auto&& held = d.values();  SNK_KEEP(held); SNK_GC();
+        auto held = d.values();  SNK_GC_WITH(held);
         for (Optional<T> v : held) {  SNK_POLL(46);
             if (v == none) {
                 n += 1;
@@ -590,15 +590,14 @@ template <class T> str in_closure(T y)
     SNK_DEF("in_closure", 65, str);
 
     py::Cell<Optional<T>>* x = py::make<py::Cell<Optional<T>>>();
-            SNK_ROOTS(x, (py::stack<py::fn_object<fn<void(T)>, put_closure_0<T>>>) put_frame,
-                    (fn<void(T)>) put);
+            SNK_ROOTS(x, (py::stack<py::fn_object<fn<void(T)>, put_closure_0<T>>>) put_frame);
     py::stack<py::fn_object<fn<void(T)>, put_closure_0<T>>> put_frame;  SNK_KEEP(put_frame);
     x->value = py::stored<Optional<T>>(x, py::none_of<T>());
 
-    fn<void(T)> put = py::in_frame(put_frame.make(put_closure_0<T>{x}));  SNK_KEEP(put);
+    fn<void(T)> put = py::in_frame(put_frame.make(put_closure_0<T>{x}));
 
     bool a = x->value == none;
-    put(y);  SNK_DROP(put); SNK_GC();
+    put(y);  SNK_GC();
     return py::format(a, " ", x->value == none);
 }
 
@@ -640,7 +639,7 @@ template <class T> void shown(T x, T y)
 
     // L104: print(tested(x), matched(x), has([x]), in_list(x), in_dict(x), in_tuple(x), in_field(x,
     //         y), sep=" | ")
-    str tested_1 = generic_none_is_none::tested<T>(x);  SNK_KEEP(tested_1); SNK_CHECK_GC(104);
+    str tested_1 = generic_none_is_none::tested<T>(x);  SNK_KEEP(tested_1); SNK_CHECK(104);
     str snk_u = generic_none_is_none::matched<T>(x);  SNK_KEEP(snk_u);
     bool has_1 = generic_none_is_none::has<T>(list<T>{x});  SNK_CHECK(104);
     str in_list_1 = generic_none_is_none::in_list<T>(x);  SNK_KEEP(in_list_1); SNK_CHECK(104);
@@ -697,7 +696,7 @@ template <class T> str handed_on(T y)
     while (outer_1->snk_h_next(a)) {  SNK_KEEP(a); SNK_GC_POLL(128);
         comp.append(a == none);
     }
-            SNK_DROP(outer_1, a); SNK_CHECK_GC(128);
+            SNK_DROP(outer_1, a); SNK_CHECK(128);
     return str(repr_text(comp));
 }
 

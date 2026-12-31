@@ -85,7 +85,7 @@ template <class T> SNK_SMALL T a(T x, Any f = Any::of_type(&py::dyn::omitted))
     // L3: []
     bool tmp_1 = py::dyn::is_omitted(f);  SNK_CHECK_GC(3);
     if (tmp_1) {
-        f = dynamic_default_calls_later::snk_u_Zudyndef_aZd_f;  SNK_KEEP(f);
+        f = dynamic_default_calls_later::snk_u_Zudyndef_aZd_f;
     }
     return dynamic_default_calls_later::inner<T>(x, f);
 }

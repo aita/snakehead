@@ -8,7 +8,7 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 54 83 return next(iterator)
 59 84 if len(default) == 1:
 62 85 return next(iterator, default[0])
-69 86 raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
+68 86 raise TypeError(f"next expected at most 2 arguments, got {len(default) + 1}")
 file dynamic_early_calls.cppm dynamic_early_calls.py
 29 11 class Base:
 41 16 class Deep(Base):
@@ -69,23 +69,23 @@ f 321 326 32 register
 f 334 341 37 reg
 348 42 def runs():
 352 43 for f in registry:
-355 44 tried(f)
-f 349 358 42 runs
-360 69 tried(lambda o: o.zz(), q)
-f 361 370 69 <lambda>
-372 70 tried(lambda o: o == 1, q)
-f 373 379 70 <lambda>
-381 73 gen = (V8 for i in [1])
-f 382 386 73 _genexpr_73_6
-388 75 table = [lambda: V9]
-f 389 396 75 <lambda>
-f 399 406 75 <lambda>
-408 89 tried(lambda o: o.zz(), q)
-f 409 418 89 <lambda>
-420 90 tried(lambda o: o == 1, q)
-f 421 427 90 <lambda>
-430 0 
-446 29 registry = []
+356 44 tried(f)
+f 349 359 42 runs
+361 69 tried(lambda o: o.zz(), q)
+f 362 371 69 <lambda>
+373 70 tried(lambda o: o == 1, q)
+f 374 380 70 <lambda>
+382 73 gen = (V8 for i in [1])
+f 383 387 73 _genexpr_73_6
+389 75 table = [lambda: V9]
+f 390 397 75 <lambda>
+f 400 407 75 <lambda>
+409 89 tried(lambda o: o.zz(), q)
+f 410 419 89 <lambda>
+421 90 tried(lambda o: o == 1, q)
+f 422 428 90 <lambda>
+431 0 
+440 29 registry = []
 449 37 @register
 g 454
 455 37 @register
@@ -138,7 +138,7 @@ g 593
 602 91 tried(list, q)
 607 92 tried(q)
 610 93 tried(table[0])
-f 431 613 1 <module>
+f 432 613 1 <module>
 617 0 
 g 716
 g 729

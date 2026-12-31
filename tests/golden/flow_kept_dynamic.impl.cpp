@@ -31,9 +31,9 @@ void Sheets::init_(dict<str, str> parts, bool early)
     SNK_DEF("__init__", 8, void);
 
     py::set_field(this, &Sheets::parts, &Sheets::fields_set_, 0) =
-            py::stored<dict<str, str>>(this, parts);  SNK_ROOTS(this);
+            py::stored<dict<str, str>>(this, parts);
     py::set_field(this, &Sheets::names, &Sheets::fields_set_, 1) =
-            py::stored<list<Any>>(this, list<Any>());  SNK_GC();
+            py::stored<list<Any>>(this, list<Any>());  SNK_GC_WITH(this, parts);  SNK_ROOTS(this);
     if (early) {
         get("A");  SNK_CHECK(12);
     }
@@ -89,7 +89,7 @@ Any grow(Any xs)
 {
     SNK_DEF_RECURSIVE("grow", 22, Any);
 
-    fn<Any(Any)> key = key_closure_0{xs};  SNK_ROOTS(xs, key, (Any) tmp_1);
+    fn<Any(Any)> key = key_closure_0{xs};  SNK_ROOTS(xs, key);
     // L28: return key
 
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(key),
@@ -97,7 +97,7 @@ Any grow(Any xs)
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"grow.<locals>.key", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(28);
+            SNK_DROP(key, xs); SNK_CHECK(28); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -111,7 +111,7 @@ Any plain(Any xs)
 {
     SNK_DEF_RECURSIVE("plain", 31, Any);
 
-    fn<Any(Any)> key = key_closure_1{};  SNK_ROOTS(xs, key, (Any) tmp_1);
+    fn<Any(Any)> key = key_closure_1{};  SNK_ROOTS(xs, key);
     // L35: return key
 
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(key),
@@ -119,7 +119,7 @@ Any plain(Any xs)
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"plain.<locals>.key", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_DROP(key, xs); SNK_CHECK_GC(35);
+            SNK_DROP(key, xs); SNK_CHECK(35); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -128,16 +128,15 @@ void main()
 {
     SNK_DEF("main", 38, void);
     SNK_ROOTS((py::stack<Sheets>) sheets_obj, (Any) make, (Any) xs, (Sheets*) t, (str) held40,
-            (dict<str, str>) held40_2, (Any) held40_3, (Any) held40_4, (str) tmp_1, (Any) tmp_2,
-            (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) _dyn_make_45_4, (Any) tmp_4,
-            (Any) tmp_5);
+            (dict<str, str>) held40_2, (Any) held40_3, (Any) held40_4, (Any) tmp_2, (Any) tmp_3,
+            (py::shadow::ErasedWide) held, (Any) _dyn_make_45_4, (Any) tmp_4, (Any) tmp_5);
 
     py::stack<Sheets> sheets_obj;  SNK_KEEP(sheets_obj);
     static constinit const py::dyn::Site site_sort_1{"sort"};
     Any make = py::dyn::unbound();  SNK_KEEP(make);
     Any xs = py::dyn::unbound();  SNK_KEEP(xs);
     Sheets* t = py::init_rooted(py::make<Sheets>(), dict<str, str>{{"A", "a"}, {"B", "b"}}, false);
-            SNK_KEEP(t); SNK_CHECK_GC(39);
+            SNK_KEEP(t); SNK_CHECK(39);
     // L40: print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
     str held40 = t->get("A");  SNK_KEEP(held40); SNK_CHECK(40);
     SNK_REQUIRE(py::field_set_ok(t, &Sheets::fields_set_, 2, "cache"), 40);
@@ -153,8 +152,8 @@ void main()
                 SNK_CHECK_GC(42);
     } SNK_EXCEPT(AttributeError, e) {
         // L44: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(44);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(44);
     } SNK_END_TRY
     // L45: for make in [grow, plain]:
     //          xs = [3, 1, 2]
@@ -206,7 +205,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    flow_kept_dynamic::main();  SNK_CHECK_GC(54);
+    flow_kept_dynamic::main();  SNK_CHECK(54);
 }
 
 // The module's initialisation (flow_kept_dynamic.py's top): it runs once, at the first import of

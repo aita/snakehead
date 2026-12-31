@@ -28,20 +28,20 @@ SNK_SMALL void Item::init_(Int n)
 {
     SNK_DEF("__init__", 6, void);
 
-    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this, (str) value_1);
+    py::store(this, this->n, py::stored<Int>(this, n));  SNK_ROOTS(this);
     // L8: self.word = f"w{n}"
-    str value_1 = py::format("w", n);  SNK_KEEP(value_1); SNK_CHECK_GC(8);
+    str value_1 = py::format("w", n);  SNK_CHECK(8); SNK_GC_WITH(value_1);
     py::store(this, this->word, py::stored<str>(this, value_1));
 }
 
 // L12: def __init__(self) -> None:
 SNK_SMALL void Shelf::init_()
 {
-    SNK_DEF("__init__", 12, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 12, void);
 
-    py::store(this, this->items, py::stored<list<Item*>>(this, list<Item*>()));  SNK_GC();
+    py::store(this, this->items, py::stored<list<Item*>>(this, list<Item*>()));  SNK_GC_WITH(this);
     py::store(this, this->lists, py::stored<list<list<Item*>>>(this, list<list<Item*>>()));
-            SNK_GC();
+            SNK_GC_WITH(this);
 }
 
 Int lambda_closure_0::operator()(Item* x)
@@ -67,12 +67,10 @@ void sorts(list<Item*> xs, Int rounds)
     bool i_value_cut_1 = false;
     py::range_bounds(i_value_from_1, i_value_to_1, 1, i_value_a_1, i_value_b_1, nullptr,
             &i_value_cut_1);
-            SNK_ROOTS(xs, i, i_value_from_1, i_value_to_1, (py::RangeLoop<true>) i_value_range_1,
-                    (Int) i_value_big_1);
     if (i_value_cut_1) {
         py::RangeLoop<true> i_value_range_1 = py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
-                SNK_KEEP(i_value_range_1); SNK_GC();
-        Int i_value_big_1;  SNK_KEEP(i_value_big_1);
+                SNK_GC_WITH(xs, rounds, i, i_value_from_1, i_value_to_1, i_value_range_1);
+        Int i_value_big_1;  SNK_ROOTS(xs, i, i_value_range_1, i_value_big_1);
         for (; i_value_range_1.next(i_value_big_1); ) {
                     SNK_KEEP(i_value_big_1); SNK_KEEP_MOVED(i_value_range_1); SNK_GC_POLL(18);
             py::store(i->value, py::stored<Int>(i, i_value_big_1));
@@ -81,8 +79,8 @@ void sorts(list<Item*> xs, Int rounds)
             } SNK_EXCEPT(ValueError) {
             } SNK_END_TRY
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(i, xs); SNK_GC();
+    } else {  SNK_ROOTS(xs, i);
         for (std::int64_t i_value = i_value_a_1; i_value < i_value_b_1; ) {  SNK_GC_POLL(18);
             const std::int64_t i_value_end_1 = py::range_block_end(i_value, i_value_b_1, 1);
             for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
@@ -197,11 +195,10 @@ Int churn(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(rounds, kept, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(kept, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(45);
             kept.append(list<Int>{i_big_1, i_big_1 + 1}, py::Asked{kept_own_1});
@@ -210,7 +207,7 @@ Int churn(Int rounds)
             }
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(kept);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(45);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -248,12 +245,11 @@ void own(Shelf* shelf, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(shelf, mine, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (list<Item*>) comp, (list<Item*>) snk_u_1, (list<Item*>) snk_u);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(shelf, rounds, mine, _from_1, _to_1, _range_1);
+        Int _big_1;
+                SNK_ROOTS(shelf, mine, _range_1, _big_1, (list<Item*>) comp, (list<Item*>) snk_u_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(53);
             list<Item*> comp;  SNK_KEEP(comp);
@@ -272,8 +268,8 @@ void own(Shelf* shelf, Int rounds)
             snk_u_1.sort_by(snk_u_2, false);  SNK_DROP(snk_u_1); SNK_CHECK(56);
             threads_sort::churn(200);  SNK_CHECK(57);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(mine, shelf); SNK_GC();
+    } else {  SNK_ROOTS(shelf, mine, (list<Item*>) comp, (list<Item*>) snk_u);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(53);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -303,9 +299,8 @@ void own(Shelf* shelf, Int rounds)
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Shelf*) shelf, (list<Item*>) comp,
-            (::snk::threading::Lock*) lock, (list<Int>) out_,
-            (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_1,
+    SNK_ROOTS((py::stack<Shelf>) shelf_obj, (list<Item*>) comp, (::snk::threading::Lock*) lock,
+            (list<Int>) out_, (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_1,
             (list<::snk::threading::Thread*>) ts, (list<::snk::threading::Thread*>) comp_3,
             (fn<void()>) _call4_1, (::snk::threading::Thread*) t,
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
@@ -314,7 +309,7 @@ void main()
             (Item*) x_2, (str) tmp_2);
 
     py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
-    Shelf* shelf = py::init_rooted(shelf_obj.make());  SNK_KEEP(shelf); SNK_CHECK_GC(61);
+    Shelf* shelf = py::init_rooted(shelf_obj.make());  SNK_CHECK_GC(61);
     list<Item*> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(62);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
@@ -382,15 +377,14 @@ void main()
                     SNK_DROP(tmp_1);
         }
     }
-            SNK_DROP(shelf);
     py::print(out_, comp_4);  SNK_DROP(out_); SNK_CHECK_GC(71);
 
-    Shelf* other = py::init_rooted(py::make<Shelf>());  SNK_KEEP(other); SNK_CHECK_GC(73);
+    Shelf* other = py::init_rooted(py::make<Shelf>());  SNK_KEEP(other); SNK_CHECK(73);
     // L74: t = Thread(target=own, args=(other, 20))
     fn<void()> _call2_2 = ::snk::threading::_call2<Shelf*, Int>(threads_sort::own, other, 20);
             SNK_KEEP(_call2_2);
     t = py::init_rooted(py::make<::snk::threading::Thread>(), _call2_2, Optional<str>{py::nothing},
-            "own");  SNK_KEEP(t); SNK_DROP(_call2_2); SNK_CHECK_GC(74);
+            "own");  SNK_KEEP(t); SNK_DROP(_call2_2); SNK_CHECK(74);
     t->start();  SNK_CHECK(75);
     threads_sort::churn(20000);  SNK_CHECK(76);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(77);
@@ -427,7 +421,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 }
 
 // The module's initialisation (threads_sort.py's top): it runs once, at the first import of the

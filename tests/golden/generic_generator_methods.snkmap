@@ -89,6 +89,7 @@ f 1098 1102 76 walk
 1112 103 n = 0
 1114 104 for _ in b.twice():
 1117 105 n += 1
+1119 104 for _ in b.twice():
 1120 106 return n
 f 1109 1121 102 lengths
 file generic_generator_methods.impl.cpp generic_generator_methods.py
@@ -107,6 +108,7 @@ f 91 95 62 shout
 104 96 for x in b.walk():
 110 97 for y in b.every(2, first=1):
 114 98 t += x * y
+118 96 for x in b.walk():
 119 99 return t
 f 99 120 94 total
 123 109 def main() -> None:

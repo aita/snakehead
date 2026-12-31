@@ -98,13 +98,13 @@ Any DictBase::snk_u_ZuZugetitem_Zu(Any key)
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_1) {
         Any tmp_2 = py::dyn::getitem(this->_snk_d, key);  SNK_CHECK(38);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
         Any tmp_3 = py::box(this);  SNK_KEEP(tmp_3); SNK_CHECK(38);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "getattr", {tmp_3, py::box(str("__missing__"))});
                 SNK_DROP(tmp_3); SNK_CHECK(38);
         Any tmp_5 = py::dyn::call(tmp_4, {key});  SNK_CHECK(38);
-        value_1 = tmp_5;  SNK_KEEP(value_1);
+        value_1 = tmp_5;
     }
     return value_1;
 }
@@ -146,7 +146,7 @@ bool DictBase::eq_(Any other)
         DictBase* tmp_1 = py::unbox_object<DictBase>(other, nullptr);
                 SNK_KEEP(tmp_1); SNK_CHECK(51);
         Any _snk_held_1 = tmp_1->_snk_held();  SNK_DROP(tmp_1); SNK_CHECK(51);
-        bool tmp_2 = py::dyn::eq(snk_u, _snk_held_1);  SNK_DROP(snk_u); SNK_CHECK(51);
+        bool tmp_2 = py::dyn::eq(snk_u, _snk_held_1);  SNK_CHECK(51);
         return tmp_2;
     }
     // L52: if isinstance(other, dict):
@@ -217,8 +217,7 @@ Any DictBase::get(Any key, Any default_)
     // L66: return self._snk_d.get(key, default)
     Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
             ? py::dyn::as_a<DictBase>(this->_snk_d)->get(key, default_)
-            : py::dyn::callmethod(site_get_1, this->_snk_d, {key, default_});
-            SNK_KEEP(key, default_); SNK_CHECK(66);
+            : py::dyn::callmethod(site_get_1, this->_snk_d, {key, default_});  SNK_CHECK(66);
     return tmp_1;
 }
 
@@ -232,8 +231,7 @@ Any DictBase::setdefault(Any key, Any default_)
     // L69: return self._snk_d.setdefault(key, default)
     Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
             ? py::dyn::as_a<DictBase>(this->_snk_d)->setdefault(key, default_)
-            : py::dyn::callmethod(site_setdefault_1, this->_snk_d, {key, default_});
-            SNK_KEEP(key, default_); SNK_CHECK(69);
+            : py::dyn::callmethod(site_setdefault_1, this->_snk_d, {key, default_});  SNK_CHECK(69);
     return tmp_1;
 }
 
@@ -244,9 +242,9 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
-            SNK_ROOTS_IN(py::ctx(), this, key, (Any) default_, (Any) attribute_of_3);
 
-    Any default_ = py::box(_dyn_default);  SNK_KEEP(default_);
+    Any default_ = py::box(_dyn_default);
+            SNK_ROOTS_IN(py::ctx(), this, key, default_, (Any) attribute_of_3);
     // L72: if default:
     //          return self._snk_d.pop(key, default[0])
     bool tmp_1 = py::dyn::truth(default_);  SNK_CHECK(72);
@@ -255,8 +253,7 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
         Any attribute_of_3 = py::dyn::method_held(site_pop_1, this->_snk_d);
                 SNK_KEEP(attribute_of_3); SNK_CHECK(73);
         Any tmp_2 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_CHECK(73);
-        Any attribute_value_3 = py::dyn::call(attribute_of_3, {key, tmp_2});
-                SNK_DROP(attribute_of_3); SNK_CHECK(73);
+        Any attribute_value_3 = py::dyn::call(attribute_of_3, {key, tmp_2});  SNK_CHECK(73);
         return attribute_value_3;
     }
             SNK_DROP(default_);
@@ -292,11 +289,11 @@ void DictBase::clear()
 // L82: def update(self, /, *args, **kwds):
 void DictBase::update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, _dyn_kwds, (Any) args, (Any) kwds);
+    SNK_LIB_FRAME(void);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_ROOTS_IN(py::ctx(), this, args, kwds);
     _snk_merge(this->_snk_d, py::box(str("update")), args, kwds);  SNK_CHECK(83);
 }
 
@@ -308,8 +305,8 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
     Any other = py::dyn::unbound();
     Any key = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), d, what, args, kwds, other, key, (Int) tmp_1, (str) tmp_2,
-                    (str) value_1, (Any) _dyn_other_89_8, (py::dyn::Loop) loop_1,
-                    (Any) _dyn_key_91_8, (py::dyn::Loop) loop_2);
+                    (Any) _dyn_other_89_8, (py::dyn::Loop) loop_1, (Any) _dyn_key_91_8,
+                    (py::dyn::Loop) loop_2);
     // L87: if len(args) > 1:
     //          raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
     Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(87);
@@ -318,7 +315,7 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
         str tmp_2 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_2); SNK_CHECK(88);
         Int tmp_3 = py::dyn::len(args);  SNK_CHECK(88);
         str value_1 = py::format(tmp_2, " expected at most 1 argument, got ", tmp_3);
-                SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK(88);
+                SNK_CHECK(88);
         SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 88);
     }
             SNK_DROP(what);
@@ -341,7 +338,7 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
         Any tmp_4 = py::dyn::getitem(kwds, key);  SNK_CHECK(92);
         py::dyn::setitem(d, key, tmp_4);  SNK_CHECK(92);
     }
-            SNK_KEEP(_dyn_key_91_8); SNK_CHECK(91);
+            SNK_CHECK(91);
 }
 
 }  // namespace snk::_dyn_collections

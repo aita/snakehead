@@ -210,4 +210,5 @@ l 1547 1548
 1560 220 it: Iterator[int] = squares()
 1563 221 for v in it:
 1565 222 print("squares", v)
+1567 221 for v in it:
 f 1356 1568 144 main

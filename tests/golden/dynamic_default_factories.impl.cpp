@@ -51,28 +51,27 @@ namespace snk::dynamic_default_factories {
 // L6: ass T:
 SNK_SMALL Any _snk_factory_T_c()
 {
-    SNK_DEF("<lambda>", 6, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 6, Any);
 
     // L9: {"k": [1]}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("k")), py::box(list<Any>{py::box(Int(1))})});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+            SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L6: ss T:
 SNK_SMALL Any _snk_factory_T_d()
 {
-    SNK_DEF("<lambda>", 6, Any);
-    SNK_ROOTS((Any) tmp_1, (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 6, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L10: defaultdict(int)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_1, Any(),
-            dict<str, Any>());  SNK_KEEP(defaultdict_1); SNK_DROP(tmp_1); SNK_CHECK_GC(10);
-    Any tmp_2 = py::box(defaultdict_1);  SNK_KEEP(tmp_2); SNK_DROP(defaultdict_1); SNK_CHECK_GC(10);
+            dict<str, Any>());  SNK_DROP(tmp_1); SNK_CHECK(10); SNK_GC_WITH(defaultdict_1);
+    Any tmp_2 = py::box(defaultdict_1);  SNK_CHECK(10); SNK_GC_WITH(tmp_2);
     return tmp_2;
 }
 
@@ -84,14 +83,14 @@ namespace snk::dynamic_default_factories {
 SNK_SMALL Any make(Any cls, dict<str, Any> _dyn_k)
 {
     SNK_DEF("make", 21, Any);
-    SNK_ROOTS(cls, _dyn_k, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(cls, _dyn_k, k);
+            SNK_ROOTS(cls, _dyn_k, k, (Any) tmp_1, (Any) tmp_2);
     // L21: return cls(**k)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_k, cls, k, tmp_1, tmp_2); SNK_CHECK_GC(21);
+            SNK_DROP(_dyn_k, cls, k, tmp_1, tmp_2); SNK_CHECK(21); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -118,7 +117,7 @@ void snk_h_top()
                     (py::dyn::Loop) loop_1, (Any) held17_3, (Any) snk_u_4, (Any) tmp_15,
                     (Any) tmp_16, (Any) tmp_17, (Any) held17_4, (Any) make_1, (Any) tmp_18,
                     (Any) held22, (Any) make_2, (Any) held22_2, (Any) make_3, (Any) held22_3,
-                    (Any) snk_u_5, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (str) tmp_22);
+                    (Any) snk_u_5, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21);
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<T> t_obj_1;  SNK_KEEP(t_obj_1);
     static constinit const py::dyn::Site site_a_1{"a"};
@@ -126,7 +125,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_g_2{"g"};
     static constinit const py::dyn::Site site_b_2{"b"};
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();
     dynamic_default_factories::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_factories::y = py::stored_global<Any>(py::dyn::unbound());
@@ -266,8 +265,8 @@ void snk_h_top()
                 SNK_DROP(snk_u_5, tmp_19, tmp_20, tmp_21); SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         // L24: print(e)
-        str tmp_22 = py::exception_own_str(e);  SNK_KEEP(tmp_22); SNK_CHECK_GC(24);
-        py::print(tmp_22);  SNK_DROP(tmp_22); SNK_CHECK_GC(24);
+        str tmp_22 = py::exception_own_str(e);  SNK_CHECK(24); SNK_GC_WITH(tmp_22);
+        py::print(tmp_22);  SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 

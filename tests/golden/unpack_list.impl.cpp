@@ -49,10 +49,10 @@ void Point::init_(str text)
 // L4: def pair(s: str) -> tuple[str, ...]:
 SNK_SMALL tuple_of<str> pair(str s)
 {
-    SNK_DEF("pair", 4, tuple_of<str>);  SNK_ROOTS(s, (list<str>) tmp_1);
+    SNK_DEF("pair", 4, tuple_of<str>);  SNK_ROOTS(s);
 
     // L5: return tuple(s.split("="))
-    list<str> tmp_1 = s.split("=");  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(5);
+    list<str> tmp_1 = s.split("=");  SNK_DROP(s); SNK_CHECK(5); SNK_GC_WITH(tmp_1);
     return py::to_tuple(tmp_1);
 }
 
@@ -61,19 +61,18 @@ void main()
 {
     SNK_DEF("main", 13, void);
     SNK_ROOTS((py::stack<Point>) point_obj, (list<str>) unpacked14_4, (str) a, (str) b,
-            (tuple_of<str>) unpacked16_4, (str) k, (str) v, (Point*) p, (list<Int>) comp,
+            (tuple_of<str>) unpacked16_4, (str) k, (str) v, (list<Int>) comp,
             (list<Int>) unpacked20_4, (Int) one, (Int) two, (Int) three,
             (std::pair<str, str>) values_1, (py::shadow::ErasedWide) held, (list<str>) item24_8,
             (list<str>) unpacked24_8, (str) left, (str) right, (list<str>) comp_2,
             (tuple_of<str>) pair_1, (tuple_of<str>) pair_2, (py::shadow::ErasedWide) held_2,
-            (tuple_of<str>) item26_21, (tuple_of<str>) unpacked26_21, (str) x_2, (str) y_2,
-            (dict<str, str>) comp_3, (list<list<str>>) comp_4, (py::shadow::ErasedWide) held_3,
-            (str) line, (list<str>) item27_27, (list<str>) unpacked27_27,
-            (py::shadow::ErasedWide) held_4, (str) x, (list<str>) unpacked28_8, (str) y, (str) z,
-            (py::shadow::ErasedWide) held_5, (str) text, (str) i, (str) j,
-            (list<str>) unpacked32_12, (list<str>) tmp_3, (tuple_of<str>) unpacked37_12,
-            (list<Int>) comp_5, (py::shadow::ErasedWide) held_6, (list<Int>) item42_25,
-            (list<Int>) unpacked42_25, (str) tmp_5);
+            (tuple_of<str>) item26_21, (tuple_of<str>) unpacked26_21, (dict<str, str>) comp_3,
+            (list<list<str>>) comp_4, (py::shadow::ErasedWide) held_3, (str) line,
+            (list<str>) item27_27, (list<str>) unpacked27_27, (py::shadow::ErasedWide) held_4,
+            (str) x, (list<str>) unpacked28_8, (str) y, (str) z, (py::shadow::ErasedWide) held_5,
+            (str) text, (str) i, (str) j, (list<str>) unpacked32_12, (list<str>) tmp_3,
+            (tuple_of<str>) unpacked37_12, (list<Int>) comp_5, (py::shadow::ErasedWide) held_6,
+            (list<Int>) item42_25, (list<Int>) unpacked42_25);
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     list<str> unpacked14_4 = str("x y").split();  SNK_KEEP(unpacked14_4); SNK_GC();
@@ -109,7 +108,7 @@ void main()
     str k = unpacked16_4[0];  SNK_KEEP(k);
     str v = unpacked16_4[1];  SNK_KEEP(v);
     py::print(k, v);  SNK_CHECK_GC(17);
-    Point* p = py::init_rooted(point_obj.make(), "1,2");  SNK_KEEP(p); SNK_CHECK_GC(18);
+    Point* p = py::init_rooted(point_obj.make(), "1,2");  SNK_CHECK_GC(18);
     py::print(p->x + p->y);  SNK_CHECK_GC(19);
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t n = 1; n < 4; n++) {  SNK_GC();
@@ -176,9 +175,9 @@ void main()
                         py::box(py::format("too many values to unpack (expected 2, got ",
                         py::len(unpacked26_21), ")"))), 26);
             }
-            str x_2 = unpacked26_21[0];  SNK_KEEP(x_2);
-            str y_2 = unpacked26_21[1];  SNK_KEEP(y_2); SNK_DROP(unpacked26_21);
-            comp_2.append(x_2 + y_2);  SNK_DROP(x_2, y_2);
+            str x_2 = unpacked26_21[0];
+            str y_2 = unpacked26_21[1];  SNK_DROP(unpacked26_21);
+            comp_2.append(x_2 + y_2);
         }
     }
     py::print(comp_2);  SNK_CHECK_GC(26);
@@ -307,8 +306,8 @@ void main()
         py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(42);
     } SNK_EXCEPT(ValueError, e) {
         // L44: print(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(44);
-        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(44);
+        str tmp_5 = py::exception_str(e);  SNK_CHECK(44); SNK_GC_WITH(tmp_5);
+        py::print(tmp_5);  SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

@@ -328,7 +328,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_map_function_stops::main();  SNK_CHECK_GC(47);
+    dynamic_map_function_stops::main();  SNK_CHECK(47);
 }
 
 // The module's initialisation (dynamic_map_function_stops.py's top): it runs once, at the first

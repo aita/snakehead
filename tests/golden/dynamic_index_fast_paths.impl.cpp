@@ -38,38 +38,32 @@ void Rows::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) value_1,
-                    (py::array<double>) tmp_2, (py::array<double>) value_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-                SNK_KEEP(y_range_1); SNK_GC();
-        Int y_big_1;  SNK_KEEP(y_big_1);
+                SNK_GC_WITH(this, w, h, comp, y_from_1, y_to_1, y_range_1);
+        Int y_big_1;  SNK_ROOTS(this, w, comp, y_range_1, y_big_1, (py::array<double>) tmp_1);
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(12);
             // L12: [array("d", [0]) * w for y in range(h)]
             py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
                     SNK_KEEP(tmp_1); SNK_CHECK(12);
-            py::array<double> value_1 = tmp_1 * w;
-                    SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK(12);
-            comp.append(py::box(value_1));  SNK_DROP(value_1); SNK_CHECK(12);
+            py::array<double> value_1 = tmp_1 * w;  SNK_DROP(tmp_1); SNK_CHECK(12);
+            comp.append(py::box(value_1));  SNK_CHECK(12);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(w); SNK_GC();
+    } else {  SNK_ROOTS(this, w, comp, (py::array<double>) tmp_2);
         for (std::int64_t y = y_a_1; y < y_b_1; ) {  SNK_GC_POLL(12);
             const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {  SNK_GC();
                 // L12: [array("d", [0]) * w for y in range(h)]
                 py::array<double> tmp_2 = py::array_of_list<double, 'd'>(list<double>{0.0});
                         SNK_KEEP(tmp_2); SNK_CHECK(12);
-                py::array<double> value_2 = tmp_2 * w;
-                        SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_CHECK(12);
-                comp.append(py::box(value_2));  SNK_DROP(value_2); SNK_CHECK(12);
+                py::array<double> value_2 = tmp_2 * w;  SNK_DROP(tmp_2); SNK_CHECK(12);
+                comp.append(py::box(value_2));  SNK_CHECK(12);
             }
         }
     }
-            SNK_DROP(w);
-    this->data = py::stored<Any>(this, py::box(comp));  SNK_DROP(comp); SNK_GC();
+    this->data = py::stored<Any>(this, py::box(comp));  SNK_GC();
 }
 
 // L14: def __getitem__(self, at):
@@ -80,19 +74,19 @@ Any Rows::snk_u_ZuZugetitem_Zu(Any at)
     // L15: if isinstance(at, tuple):
     //          return self.data[at[1]][at[0]]
     bool tmp_1 = py::dyn::is_tuple_value(at);  SNK_CHECK(15);
-            SNK_ROOTS(this, at, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6);
     if (tmp_1) {
         // L16: return self.data[at[1]][at[0]]
-        Any snk_u = this->data;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+        Any snk_u = this->data;  SNK_ROOTS(at, snk_u, (Any) tmp_3);
+        Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_CHECK(16); SNK_GC_WITH(tmp_2);
         Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
-                SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(16);
-        Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
-        Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(16);
+                SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK(16);
+        Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_CHECK(16); SNK_GC_WITH(tmp_4);
+        Any tmp_5 = py::dyn::getitem(tmp_3, tmp_4);  SNK_CHECK(16);
         return tmp_5;
     }
+            SNK_ROOTS(this);
     // L17: return self.data[at]
-    Any tmp_6 = py::dyn::getitem(this->data, at);  SNK_KEEP(tmp_6); SNK_DROP(at); SNK_CHECK_GC(17);
+    Any tmp_6 = py::dyn::getitem(this->data, at);  SNK_CHECK(17); SNK_GC_WITH(tmp_6);
     return tmp_6;
 }
 
@@ -106,16 +100,16 @@ void Rows::snk_u_ZuZusetitem_Zu(Any at, Any v)
     //      else:
     //          self.data[at] = v
     bool tmp_1 = py::dyn::is_tuple_value(at);  SNK_CHECK(20);
-            SNK_ROOTS(this, at, v, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     if (tmp_1) {
         // L21: self.data[at[1]][at[0]] = v
-        Any snk_u = this->data;  SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
+        Any snk_u = this->data;  SNK_ROOTS(at, v, snk_u, (Any) tmp_3);
+        Any tmp_2 = py::dyn::getitem(at, py::box(Int(1)));  SNK_CHECK(21); SNK_GC_WITH(tmp_2);
         Any tmp_3 = py::dyn::getitem(snk_u, tmp_2);
-                SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(21);
-        Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
+                SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK(21);
+        Any tmp_4 = py::dyn::getitem(at, py::box(Int(0)));
+                SNK_DROP(at); SNK_CHECK(21); SNK_GC_WITH(tmp_4);
         py::dyn::setitem(tmp_3, tmp_4, v);  SNK_CHECK(21);
-    } else {
+    } else {  SNK_ROOTS(this);
         py::dyn::setitem(this->data, at, v);  SNK_CHECK_GC(23);
     }
 }
@@ -179,11 +173,11 @@ SNK_SMALL str Point::repr_()
 void attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 60, void);
-    SNK_ROOTS(f, _dyn_args, (Any) args, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (str) held63, (str) print_arg0);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
-    Any r = py::dyn::unbound();  SNK_KEEP(r);
+    Any args = py::box(_dyn_args);  SNK_GC_WITH(f, _dyn_args, args);
+    Any r = py::dyn::unbound();
+            SNK_ROOTS(f, _dyn_args, args, r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) held63,
+                    (str) print_arg0);
     SNK_TRY {
         // L62: r = f(*args)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
@@ -208,10 +202,10 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
 // L68: def item(a, k):
 SNK_SMALL Any item(Any a, Any k)
 {
-    SNK_DEF("item", 68, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("item", 68, Any);
 
     // L69: return a[k]
-    Any tmp_1 = py::dyn::getitem(a, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
+    Any tmp_1 = py::dyn::getitem(a, k);  SNK_CHECK(69); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -239,10 +233,10 @@ SNK_SMALL Any is_tuple(Any x)
 // L113: def absolute(x):
 SNK_SMALL Any absolute(Any x)
 {
-    SNK_DEF("absolute", 113, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("absolute", 113, Any);
 
     // L114: return abs(x)
-    Any tmp_1 = py::dyn::absolute(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+    Any tmp_1 = py::dyn::absolute(x);  SNK_CHECK(114); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -255,7 +249,7 @@ void snk_h_top()
             (Any) snk_u, (Rows*) rows_3, (Any) _getitem_1, (Any) snk_u_1, (Rows*) rows_4,
             (Any) _getitem_2, (Rows*) rows_5, (Any) _getitem_3, (Rows*) rows_6, (Any) _getitem_4,
             (py::shadow::ErasedWide) held_2, (Rows*) rows_7, (Rows*) rows_8,
-            (py::shadow::ErasedWide) held_3, (Any) k_item_1, (Any) tmp_1, (Any) tmp_2, (Any) k_1,
+            (py::shadow::ErasedWide) held_3, (Any) k_item_1, (Any) tmp_2, (Any) k_1,
             (py::shadow::ErasedWide) held_4, (Any) box_item_1, (py::shadow::ErasedWide) held_5,
             (Any) k_item_2, (Any) box_1, (Any) k_2, (py::shadow::ErasedWide) held_6,
             (str) code_item_1, (str) code_1, (Any) snk_u_2, (Any) tmp_4, (Any) tmp_5,
@@ -263,14 +257,15 @@ void snk_h_top()
             (Any) tmp_7, (Any) a_2, (Any) k_4, (Any) tmp_8, (Any) a_3, (Any) k_5, (Any) tmp_9,
             (Any) a_4, (Any) tmp_10, (Any) a_5, (Any) tmp_11, (Any) a_6, (Any) tmp_12, (Any) a_7,
             (Any) tmp_13, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-            (Any) tmp_20, (Any) tmp_21), ((Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-            (Any) tmp_26, (Any) tmp_27, (Rows*) rows_10, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-            (Any) tmp_31, (py::shadow::ErasedWide) held_8, (Any) x_item_1, (Any) tmp_32,
-            (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_38, (Any) tmp_39,
-            (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43, (py::shadow::ErasedWide) held_9,
-            (Any) x_item_2, (Any) x_2, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48,
-            (Any) tmp_49, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (Any) tmp_55,
-            (Any) tmp_56, (py::shadow::ErasedWide) held_10, (Any) x_item_3, (Any) x_3));
+            (Any) tmp_20, (Any) tmp_21, (Any) tmp_22),
+            ((Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Rows*) rows_10,
+            (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (py::shadow::ErasedWide) held_8,
+            (Any) x_item_1, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
+            (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
+            (py::shadow::ErasedWide) held_9, (Any) x_item_2, (Any) x_2, (Any) tmp_45, (Any) tmp_46,
+            (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53,
+            (Any) tmp_54, (Any) tmp_55, (Any) tmp_56, (py::shadow::ErasedWide) held_10,
+            (Any) x_item_3, (Any) x_3));
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     dynamic_index_fast_paths::snk_u_Zudyncls_PairZd_Zufields =
@@ -293,8 +288,8 @@ void snk_h_top()
     //          rows[0], rows[1] = rows[1], rows[0]
     //          for k in (0, 1, -1, (1, 1), (2, 0), 2, (3, 0), "a", None, 1.0, True, (1,)):
     //              attempt(item, rows, k)
-    Rows* rows_1 = py::init_rooted(py::make<Rows>(), 3, 2);  SNK_KEEP(rows_1); SNK_CHECK_GC(81);
-    Below* below_1 = py::init_rooted(py::make<Below>(), 3, 2);  SNK_KEEP(below_1); SNK_CHECK_GC(81);
+    Rows* rows_1 = py::init_rooted(py::make<Rows>(), 3, 2);  SNK_KEEP(rows_1); SNK_CHECK(81);
+    Below* below_1 = py::init_rooted(py::make<Below>(), 3, 2);  SNK_KEEP(below_1); SNK_CHECK(81);
     {
         auto&& held = list<Rows*>{rows_1, below_1};  SNK_KEEP(held);
 
@@ -354,12 +349,12 @@ void snk_h_top()
                             static constexpr py::dyn::FuncInfo info{"item", ps, 2}; return &info;
                             }(),
                             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                             return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK(87);
+                             return f(a[0], a[1]); });  SNK_CHECK(87);
                     Rows* rows_9 = dynamic_index_fast_paths::rows;
                     Any tmp_2 = py::box(rows_9);  SNK_KEEP(tmp_2);
                     Any k_1 = dynamic_index_fast_paths::k;  SNK_KEEP(k_1);
                     dynamic_index_fast_paths::attempt(tmp_1, tuple_of<Any>{tmp_2, k_1});
-                            SNK_DROP(k_1, tmp_1, tmp_2); SNK_CHECK(87);
+                            SNK_DROP(k_1, tmp_2); SNK_CHECK(87);
                 }
             }
                     SNK_DROP(_getitem_1, _getitem_2, _getitem_3, _getitem_4, rows_2, rows_3);
@@ -568,7 +563,7 @@ void snk_h_top()
     Any tmp_26 = py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_26); SNK_GC();
     Any tmp_27 = py::box(py::make<Bare>());  SNK_KEEP(tmp_27); SNK_GC();
-    Rows* rows_10 = py::init_rooted(py::make<Rows>(), 1, 1);  SNK_KEEP(rows_10); SNK_CHECK_GC(106);
+    Rows* rows_10 = py::init_rooted(py::make<Rows>(), 1, 1);  SNK_KEEP(rows_10); SNK_CHECK(106);
     Any tmp_28 = py::box(rows_10);  SNK_KEEP(tmp_28); SNK_GC();
     Any tmp_29 = py::box(&py::tuple_type);  SNK_KEEP(tmp_29); SNK_CHECK_GC(106);
     Any tmp_30 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});

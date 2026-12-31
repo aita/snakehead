@@ -254,9 +254,9 @@ namespace snk::dynamic_typed_list_changes {
 void tries(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tries", 18, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(f, _dyn_a, a);
+            SNK_ROOTS(f, _dyn_a, a, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
     SNK_TRY {
         // L20: print(f(*a))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
@@ -264,8 +264,8 @@ void tries(Any f, tuple_of<Any> _dyn_a)
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(20);
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(20); SNK_GC_WITH(tmp_3);
+        py::print(tmp_3);  SNK_CHECK_GC(20);
     } SNK_EXCEPT(Exception, e) {
         // L22: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -302,10 +302,10 @@ void ends(list<std::pair<Int, str>> l)
     SNK_DEF("ends", 65, void);
 
     // L66: print(l.pop(), l)
-    list<std::pair<Int, str>> own66 = l;  SNK_ROOTS(l, own66, (std::pair<Int, str>) tmp_1);
+    list<std::pair<Int, str>> own66 = l;  SNK_ROOTS(l, own66);
     py::dyn::own_list(own66);  SNK_CHECK_GC(66);
-    std::pair<Int, str> tmp_1 = own66.pop();  SNK_KEEP(tmp_1); SNK_DROP(own66); SNK_CHECK_GC(66);
-    py::print(tmp_1, l);  SNK_DROP(tmp_1); SNK_CHECK_GC(66);
+    std::pair<Int, str> tmp_1 = own66.pop();  SNK_DROP(own66); SNK_CHECK(66); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1, l);  SNK_CHECK_GC(66);
     py::dyn::own_list(l);  SNK_CHECK_GC(67);
     l.erase(0);  SNK_CHECK_GC(67);
     py::print(l);  SNK_CHECK_GC(68);
@@ -321,7 +321,7 @@ void snk_h_top()
 
     // L73: t = T()
 
-    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK_GC(73);
+    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK(73);
     dynamic_typed_list_changes::t = py::stored_global<T*>(t_1);  SNK_CHECK(73);
     dynamic_typed_list_changes::xs =
             py::stored_global<list<Int>>(dynamic_typed_list_changes::t->xs);

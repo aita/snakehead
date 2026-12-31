@@ -46,8 +46,7 @@ void main()
 {
     SNK_DEF("main", 13, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (Int) length,
-            (bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (bytes) tmp_5, (Int) snk_u,
-            (bytes) tmp_6);
+            (bytes) tmp_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) tmp_4, (Int) snk_u, (bytes) tmp_6);
 
     {
         auto&& held = list<Int>{0, 1, 127, 128, 255, 256, -1, -128, -129, std::int64_t{2147483648},
@@ -79,7 +78,7 @@ void main()
             }
         }
     }
-    int_to_bytes::show(5, -1, "big", false);  SNK_CHECK_GC(36);
+    int_to_bytes::show(5, -1, "big", false);  SNK_CHECK(36);
     int_to_bytes::show(5,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -108,9 +107,9 @@ void main()
     // L45: print(
     //          len((7).to_bytes(1000, "little")), (-7).to_bytes(20, "big", signed=True).hex()
     //      )
-    bytes tmp_5 = py::int_to_bytes(7, 1000, "little", false);  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
+    bytes tmp_5 = py::int_to_bytes(7, 1000, "little", false);  SNK_CHECK(46); SNK_GC_WITH(tmp_5);
     Int snk_u = py::len(
-            py::line_arg(tmp_5));  SNK_KEEP(snk_u); SNK_DROP(tmp_5);
+            py::line_arg(tmp_5));  SNK_KEEP(snk_u);
     bytes tmp_6 = py::int_to_bytes(-7, 20, "big", true);  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
     py::print(snk_u, tmp_6.hex());  SNK_DROP(tmp_6); SNK_CHECK_GC(46);
 }

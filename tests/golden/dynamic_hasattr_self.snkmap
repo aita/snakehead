@@ -40,26 +40,26 @@ f 119 128 44 has
 136 53 self.size = 4
 f 132 139 51 __init__
 142 55 def has(self):
-149 56 return hasattr(self, "size"), self.size
-f 143 153 55 has
-156 0 
-185 22 value = 9
-187 49 size = 3
-191 59 a, b = Lazy(True), Lazy(False)
-197 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
-224 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
-243 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
-269 63 c = Lazy(False)
-271 64 setattr(c, "val" + "ue", 5)
-278 65 print(c.has(), c.fill())
-f 157 287 1 <module>
-291 0 
-g 366
+148 56 return hasattr(self, "size"), self.size
+f 143 152 55 has
+155 0 
+177 22 value = 9
+179 49 size = 3
+190 59 a, b = Lazy(True), Lazy(False)
+196 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
+223 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
+240 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
+266 63 c = Lazy(False)
+268 64 setattr(c, "val" + "ue", 5)
+275 65 print(c.has(), c.fill())
+f 156 284 1 <module>
+288 0 
+g 363
+g 367
 g 370
-g 373
-g 403
-g 421
+g 400
+g 418
+g 422
 g 425
-g 428
-g 445
-g 449
+g 442
+g 446

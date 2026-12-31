@@ -29,45 +29,45 @@ f 34 69 2 f
 75 23 s = 7
 f 72 76 21 up
 79 18 def k():
-87 19 s = 1
-90 21 def up():
-92 25 try:
-94 26 raise ValueError("s")
-l 93 95
-96 27 except ValueError as s:
-98 28 up()
-99 29 print(s)
-l 97 100
-101 27 except ValueError as s:
-l 101 102
-l 96 103
-104 30 try:
-106 31 print(s)
-l 105 108
-110 33 print(x)
-l 109 112
-f 80 113 18 k
-115 43 def rd():
-120 44 return repr(s)
-f 116 124 43 rd
-127 40 def m():
-135 41 s = 0
-138 43 def rd():
-140 46 for i in range(2):
-144 47 s = 10 + i
-146 48 print(rd())
-148 49 try:
-150 50 raise ValueError(i)
-l 149 151
-152 51 except ValueError as s:
-155 52 print(rd())
-l 153 157
-158 51 except ValueError as s:
-l 158 159
-l 152 160
-f 128 163 40 m
-166 36 f()
-171 37 k()
-173 55 m()
-f 167 174 1 <module>
-178 36 f()
+86 19 s = 1
+89 21 def up():
+91 25 try:
+93 26 raise ValueError("s")
+l 92 94
+95 27 except ValueError as s:
+97 28 up()
+98 29 print(s)
+l 96 99
+100 27 except ValueError as s:
+l 100 101
+l 95 102
+103 30 try:
+105 31 print(s)
+l 104 107
+109 33 print(x)
+l 108 111
+f 80 112 18 k
+114 43 def rd():
+119 44 return repr(s)
+f 115 123 43 rd
+126 40 def m():
+133 41 s = 0
+136 43 def rd():
+138 46 for i in range(2):
+142 47 s = 10 + i
+144 48 print(rd())
+146 49 try:
+148 50 raise ValueError(i)
+l 147 149
+150 51 except ValueError as s:
+153 52 print(rd())
+l 151 155
+156 51 except ValueError as s:
+l 156 157
+l 150 158
+f 127 161 40 m
+164 36 f()
+169 37 k()
+171 55 m()
+f 165 172 1 <module>
+176 36 f()

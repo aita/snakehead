@@ -1631,7 +1631,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, str> name, Int mod
         std::pair<str, str> values_1 = os::path::split(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, head});
                 SNK_CHECK(111);
-        head = values_1.first;  SNK_KEEP(held);
+        head = values_1.first;
         tail = values_1.second;  SNK_KEEP(held);
     }
     // L112: if head and tail and not path.exists(head):
@@ -1817,13 +1817,14 @@ Int write(Int fd, bytes data)
 // the beginning of the file.  The file offset remains unchanged.
 bytes pread(Int fd, Int length, Int offset)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, length, offset, (Int) n);
+    SNK_LIB_FRAME(bytes);
 
     if (::snk::snakehead_osbase::on_windows) {
         // L552: raise AttributeError("module 'os' has no attribute 'pread'")
         SNK_RAISE(py::exception_with<AttributeError>(
                 py::box(str("module 'os' has no attribute 'pread'"))), 552);
     }
+            SNK_ROOTS_IN(py::ctx(), fd, length, offset, (Int) n);
     Int n =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pread_, fd, length,
             offset));  SNK_KEEP(n); SNK_CHECK(553);
@@ -1853,14 +1854,14 @@ bytes pread(Int fd, Int length, Int offset)
 Int pwrite(Int fd, bytes data, Int offset)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), fd, data, offset, (py::ffi::CData*) a1, (Int) n,
-            (py::ffi::CData*) a1_1);
 
     if (::snk::snakehead_osbase::on_windows) {
         // L569: raise AttributeError("module 'os' has no attribute 'pwrite'")
         SNK_RAISE(py::exception_with<AttributeError>(
                 py::box(str("module 'os' has no attribute 'pwrite'"))), 569);
     }
+            SNK_ROOTS_IN(py::ctx(), fd, data, offset, (py::ffi::CData*) a1, (Int) n,
+                    (py::ffi::CData*) a1_1);
     // L570: n = lib.sys_pwrite(fd, data, len(data), offset)
     py::ffi::CData* a1 = py::ffi::of_bytes(data);  SNK_KEEP(a1);
     Int n =

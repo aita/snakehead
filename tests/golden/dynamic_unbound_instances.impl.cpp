@@ -27,17 +27,17 @@ str alone(bool bind)
 
     str result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(result, y);
+    Any y = py::dyn::unbound();
     if (bind) {
-        y = py::box(Int(1));  SNK_KEEP(y); SNK_GC();
+        y = py::box(Int(1));  SNK_GC_WITH(result, y);
     }
     SNK_TRY {
         // L37: y
         Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(37);
     } SNK_EXCEPT(UnboundLocalError) {
-        result = "a name alone is read";  SNK_KEEP(result);
+        result = "a name alone is read";
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(y); py::expect_none_left();
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left();
     if (returning)
         return result;  SNK_DROP(result); SNK_GC();
     return "bound";
@@ -58,7 +58,7 @@ void snk_h_top()
     py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
 
     // L43: print(alone(False), alone(True))
-    str alone_1 = dynamic_unbound_instances::alone(false);  SNK_KEEP(alone_1); SNK_CHECK_GC(43);
+    str alone_1 = dynamic_unbound_instances::alone(false);  SNK_KEEP(alone_1); SNK_CHECK(43);
     str alone_2 = dynamic_unbound_instances::alone(true);  SNK_CHECK(43);
     py::print(alone_1, alone_2);  SNK_DROP(alone_1); SNK_CHECK_GC(43);
     // L44: print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))

@@ -62,10 +62,10 @@ SNK_SMALL Int Same::hash_()
 {
     SNK_DEF("__hash__", 14, Int);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L15: return hash(self.n)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {this->n});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(15);
     return tmp_2;
 }
@@ -78,10 +78,10 @@ SNK_SMALL bool Same::eq_(Any other)
     py::Unrooted unrooted_;
     // L18: return self.n == (other.n if isinstance(other, Same) else other)
     Any snk_u = this->n;
-    Any value_1;  SNK_ROOTS(other, snk_u, value_1, (Same*) tmp_1);
+    Any value_1;  SNK_ROOTS(other, snk_u, (Any) value_1);
     if (py::any_is_object<Same>(other)) {
-        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        value_1 = tmp_1->n;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+        Same* tmp_1 = py::unbox_object<Same>(other, nullptr);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1->n;  SNK_KEEP(value_1);
     } else {
         value_1 = other;  SNK_KEEP(value_1);
     }
@@ -94,10 +94,10 @@ std::pair<Any, Any> lambda_closure_0::operator()(Any w)
 {
     SNK_DEF("<lambda>", 45, std::pair<Any, Any>);
 
-    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w, (Any) tmp_1);
+    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w);
     // L45: (words.count(w), w)
     Any tmp_1 = py::dyn::callmethod(site_count_1, dynamic_plain_keys::words, {w});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return {tmp_1, w};
 }
 
@@ -105,10 +105,10 @@ Any lambda_closure_1::operator()(Any w)
 {
     SNK_DEF("<lambda>", 45, Any);
 
-    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w, (Any) tmp_1);
+    static constinit const py::dyn::Site site_count_1{"count"};  SNK_ROOTS(w);
     // L45: (words.count(w), w)
     Any tmp_1 = py::dyn::callmethod(site_count_1, dynamic_plain_keys::words, {w});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+            SNK_CHECK(45); SNK_GC_WITH(tmp_1);
     return py::box(std::pair<Any, Any>{tmp_1, w});
 }
 
@@ -144,12 +144,12 @@ void snk_h_top()
                     (Any) b, (py::dyn::Loop) loop_6, (Int) item_1),
                     ((Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52,
                     (py::shadow::ErasedWide) held, (Any) bad_item_1, (Int) held43_3, (Any) held43_4,
-                    (Any) tmp_54, (Any) tmp_55, (Any) held43_5, (list<Any>) comp_5, (bytes) tmp_56,
-                    (Any) tmp_57, (Any) tmp_58, (Any) tmp_59,
-                    (::snk::_dyn_collections::Counter*) counter_2, (Any) items_1, (Any) tmp_60,
-                    (Any) held45, (::snk::_dyn_collections::Counter*) counter_3, (Any) tmp_61,
-                    (Any) tmp_62, (Any) held45_2));
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+                    (Any) tmp_54, (Any) tmp_55, (Any) held43_5, (list<Any>) comp_5, (Any) tmp_57,
+                    (Any) tmp_58, (Any) tmp_59, (::snk::_dyn_collections::Counter*) counter_2,
+                    (Any) items_1, (Any) tmp_60, (Any) held45,
+                    (::snk::_dyn_collections::Counter*) counter_3, (Any) tmp_61, (Any) tmp_62,
+                    (Any) held45_2));
+    ::snk::_dyn_collections::snk_h_init();
 
     dynamic_plain_keys::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::box(
@@ -450,9 +450,8 @@ void snk_h_top()
     list<Any> comp_5;  SNK_KEEP(comp_5);
     for (std::int64_t i = 0; i < 100; i++) {  SNK_GC();
         // L44: [bytes([i % 7, i % 5]) for i in range(100)]
-        bytes tmp_56 = bytes::of_ints(list<Int>{py::mod64(i, 7), py::mod64(i, 5)});
-                SNK_KEEP(tmp_56); SNK_CHECK(44);
-        comp_5.append(py::box(tmp_56));  SNK_DROP(tmp_56); SNK_CHECK(44);
+        bytes tmp_56 = bytes::of_ints(list<Int>{py::mod64(i, 7), py::mod64(i, 5)});  SNK_CHECK(44);
+        comp_5.append(py::box(tmp_56));  SNK_CHECK(44);
     }
     dynamic_plain_keys::words = py::stored_global<Any>(py::box(comp_5));  SNK_GC();
     // L45: print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words),

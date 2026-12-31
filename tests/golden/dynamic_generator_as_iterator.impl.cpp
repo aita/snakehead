@@ -191,12 +191,11 @@ SNK_SMALL Any take(Int n)
 
     // L9: return list(islice(gen(), n))
     Iterator<Any>* iterable = py::make<dynamic_generator_as_iterator::gen>();
-            SNK_ROOTS(n, iterable, (Iterator<Any>*) islice_1, (Any) tmp_1);
+            SNK_ROOTS(n, iterable, (Iterator<Any>*) islice_1);
     Iterator<Any>* islice_1 = ::snk::itertools::islice<Any>(iterable,
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});
-            SNK_KEEP(islice_1); SNK_CHECK_GC(9);
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});  SNK_KEEP(islice_1); SNK_CHECK(9);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_1)});
-            SNK_KEEP(tmp_1); SNK_DROP(islice_1, iterable, n); SNK_CHECK_GC(9);
+            SNK_DROP(islice_1, iterable, n); SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -210,7 +209,7 @@ void snk_h_top()
 
     // L13: print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1,
     //         2]), 2)))
-    Any held13 = dynamic_generator_as_iterator::take(1);  SNK_KEEP(held13); SNK_CHECK_GC(13);
+    Any held13 = dynamic_generator_as_iterator::take(1);  SNK_KEEP(held13); SNK_CHECK(13);
     Generator<Any, Any, Any>* iterable =
             py::make<dynamic_generator_as_iterator::pairs>(
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), Any()}));

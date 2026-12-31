@@ -34,14 +34,14 @@ void show(double x)
 // L9: def edges() -> None:
 void edges()
 {
-    SNK_DEF("edges", 9, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
+    SNK_DEF("edges", 9, void);
 
     {
         auto&& held = list<double>{0.0, 0.1, 0.5, 1.5, 2.5, 0.125, 0.375, 9.995, 99.5, 999.5, 0.05,
                 1e15, 1e16, 1e17, 123456789012345680.0, 1e22, 1e23, 0.0001, 0.00001, 5e-324, 1e-323,
                 2.2250738585072014e-308, 2.225073858507201e-308, 1.7976931348623157e308,
                 9007199254740991.0, 9007199254740992.0, 9007199254740994.0, 4503599627370497.5, 0.3,
-                2.0 / 3.0};  SNK_KEEP(held);
+                2.0 / 3.0};  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(10);
             number_text::show(x);  SNK_CHECK(13);
             number_text::show(-x);  SNK_CHECK(14);
@@ -204,12 +204,13 @@ void texts()
 void rounds()
 {
     SNK_DEF("rounds", 70, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) comp, (py::shadow::ErasedWide) held_2,
-            (Int) n);
 
     {
         auto&& held = list<double>{2.675, 2.665, 1.005, 0.5, 1.5, 2.5, 0.125, 1234.5, 15.0, 25.0,
-                5e-324, 1.7976931348623157e308, 1e16 + 2.0};  SNK_KEEP(held);
+                5e-324, 1.7976931348623157e308, 1e16 + 2.0};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) comp,
+                        (py::shadow::ErasedWide) held_2, (Int) n);
+                SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(71);
             // L72: print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
             list<str> comp;  SNK_KEEP(comp);
@@ -249,7 +250,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    number_text::edges();  SNK_CHECK_GC(76);
+    number_text::edges();  SNK_CHECK(76);
     number_text::powers();  SNK_CHECK(77);
     number_text::some();  SNK_CHECK(78);
     number_text::long_ones();  SNK_CHECK(79);

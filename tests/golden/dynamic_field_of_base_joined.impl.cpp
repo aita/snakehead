@@ -69,7 +69,7 @@ SNK_SMALL bool check(Int given)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<State>) state_obj, (State*) state_1, (Any) snk_u, (Any) snk_u_1);
+    SNK_ROOTS((py::stack<State>) state_obj, (Any) snk_u, (Any) snk_u_1);
 
     py::stack<State> state_obj;  SNK_KEEP(state_obj);
 
@@ -77,9 +77,9 @@ void snk_h_top()
             py::stored_global<list<Any>>(list<Any>{py::box(Int(1)), py::box(str("a")), Any()});
             SNK_GC();
     // L30: b = Block(None, State(), x[0])
-    State* state_1 = py::init(state_obj.make());  SNK_KEEP(state_1); SNK_CHECK_GC(30);
+    State* state_1 = py::init(state_obj.make());  SNK_CHECK_GC(30);
     Block* block_1 = py::init(py::make<Block>(), nullptr, state_1,
-            dynamic_field_of_base_joined::x.unchecked(0));  SNK_DROP(state_1); SNK_CHECK(30);
+            dynamic_field_of_base_joined::x.unchecked(0));  SNK_CHECK(30);
     dynamic_field_of_base_joined::b = py::stored_global<Block*>(block_1);  SNK_CHECK(30);
     // L31: c = Block(b, State().with_pending(), x[1])
     State* state_2 = py::init(py::make<State>());  SNK_CHECK(31);

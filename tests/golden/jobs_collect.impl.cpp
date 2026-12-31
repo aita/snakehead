@@ -28,9 +28,9 @@ SNK_SMALL void N::init_(Int v)
 {
     SNK_DEF("__init__", 7, void);
 
-    this->v = py::stored<Int>(this, v);  SNK_ROOTS(this, (str) value_1);
+    this->v = py::stored<Int>(this, v);  SNK_ROOTS(this);
     // L9: self.name = f"n{v}"
-    str value_1 = py::format("n", v);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
+    str value_1 = py::format("n", v);  SNK_CHECK(9); SNK_GC_WITH(value_1);
     this->name = py::stored<str>(this, value_1);
 }
 
@@ -46,8 +46,8 @@ Int work(Int n)
     // L14: for i in range(n):
     //          t += len([i, i + 1, i + 2])
     //          t += N(i).v % 2
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -91,7 +91,7 @@ void main()
             SNK_ROOTS(comp, (list<N*>) keep, (py::Executor*) executor, (list<Int>) rs,
                     (py::Executor*) ex, (list<py::Future<Int>*>) comp_2,
                     (list<py::Future<Int>*>) fs, (list<Int>) comp_3, (py::Future<Int>*) f,
-                    (Int) sum_of_comp, (N*) k, (str) snk_u, (N*) k_2, (str) tmp_3);
+                    (Int) sum_of_comp, (str) snk_u, (N*) k_2, (str) tmp_3);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(21);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -127,7 +127,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(comp, executor); SNK_PASS();
     // L25: print(rs, sum(k.v for k in keep), keep[7].name, all(k.name == f"n{k.v}" for k in keep))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (N* k : keep) {  SNK_KEEP(k); SNK_POLL(25);
+    for (N* k : keep) {  SNK_POLL(25);
         sum_of_comp += k->v;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     N* item_1 = nullptr;

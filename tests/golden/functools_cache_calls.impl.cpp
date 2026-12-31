@@ -35,13 +35,13 @@ Int _decorated_deep(Int n)
     SNK_DEF_RECURSIVE("deep", 13, Int);
 
     // L15: return 0 if n == 0 else 1 + deep(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) cached_deep_1);
+    Int value_1;
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
-    } else {
+        value_1 = Int(0);
+    } else {  SNK_ROOTS(n, value_1);
         Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, n - 1);
-                SNK_KEEP(cached_deep_1); SNK_CHECK_GC(15);
-        value_1 = 1 + cached_deep_1;  SNK_KEEP(value_1);
+                SNK_DROP(n); SNK_CHECK(15); SNK_GC_WITH(cached_deep_1);
+        value_1 = 1 + cached_deep_1;
     }
     return value_1;
 }
@@ -92,12 +92,10 @@ Int snk_h_value_deep(Int n)
 // L13: def deep(n: int) -> int:
 SNK_SMALL Int deep(Int n)
 {
-    SNK_DEF("deep", 13, Int);  SNK_ROOTS((Int) cached_deep_1);
+    SNK_DEF("deep", 13, Int);
 
     // L13: cache
-
-    Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, n);
-            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(13);
+    Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, n);  SNK_CHECK(13);
     return cached_deep_1;
 }
 
@@ -181,12 +179,11 @@ list<Int> snk_h_value_pick(Color c, std::pair<Int, str> xs, bool flag)
 // L18: che(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
 SNK_SMALL list<Int> pick(Color c, std::pair<Int, str> xs, bool flag)
 {
-    SNK_DEF("pick", 18, list<Int>);  SNK_ROOTS((list<Int>) cached_pick_1);
+    SNK_DEF("pick", 18, list<Int>);
 
     // L18: lru_cache(None)
-
     list<Int> cached_pick_1 = functools_cache_calls::snk_h_cached_pick(4, c, xs, flag);
-            SNK_KEEP(cached_pick_1); SNK_CHECK_GC(18);
+            SNK_CHECK(18);
     return cached_pick_1;
 }
 
@@ -221,10 +218,10 @@ Int _decorated_again(Int n)
     // L27: return n if n == 0 else again(n - 1) + 1
     Int value_1;  SNK_KEEP(value_1);
     if (n == 0) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, n - 1);  SNK_CHECK(27);
-        value_1 = cached_again_1 + 1;  SNK_KEEP(value_1);
+        value_1 = cached_again_1 + 1;
     }
     return value_1;
 }
@@ -246,8 +243,7 @@ Int snk_h_cached_again(Int how, Int n)
         functools_cache_calls::snk_h_hits_again =
                 py::stored_global<Int>(functools_cache_calls::snk_h_hits_again);
 
-        result = functools_cache_calls::snk_h_cache_again.pop(key);
-                SNK_KEEP(result); SNK_CHECK(24);
+        result = functools_cache_calls::snk_h_cache_again.pop(key);  SNK_CHECK(24);
 
         functools_cache_calls::snk_h_cache_again.set(key, result);
 
@@ -285,12 +281,10 @@ Int snk_h_value_again(Int n)
 // L24: che(maxsize=1) def again(n: int) -> int:
 SNK_SMALL Int again(Int n)
 {
-    SNK_DEF("again", 24, Int);  SNK_ROOTS((Int) cached_again_1);
+    SNK_DEF("again", 24, Int);
 
     // L24: lru_cache(maxsize=1)
-
-    Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, n);
-            SNK_KEEP(cached_again_1); SNK_CHECK_GC(24);
+    Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, n);  SNK_CHECK(24);
     return cached_again_1;
 }
 
@@ -375,12 +369,11 @@ Optional<str> snk_h_value_maybe(Optional<str> s, Optional<Int> k)
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
 SNK_SMALL Optional<str> maybe(Optional<str> s, Optional<Int> k)
 {
-    SNK_DEF("maybe", 30, Optional<str>);  SNK_ROOTS((Optional<str>) cached_maybe_1);
+    SNK_DEF("maybe", 30, Optional<str>);
 
     // L30: cache
-
     Optional<str> cached_maybe_1 = functools_cache_calls::snk_h_cached_maybe(3, s, k);
-            SNK_KEEP(cached_maybe_1); SNK_CHECK_GC(30);
+            SNK_CHECK(30);
     return cached_maybe_1;
 }
 
@@ -461,12 +454,10 @@ Int snk_h_value_now()
 // L36: def now() -> int:
 SNK_SMALL Int now()
 {
-    SNK_DEF("now", 36, Int);  SNK_ROOTS((Int) cached_now_1);
+    SNK_DEF("now", 36, Int);
 
     // L36: cache
-
-    Int cached_now_1 = functools_cache_calls::snk_h_cached_now(1);
-            SNK_KEEP(cached_now_1); SNK_CHECK_GC(36);
+    Int cached_now_1 = functools_cache_calls::snk_h_cached_now(1);  SNK_CHECK(36);
     return cached_now_1;
 }
 
@@ -491,11 +482,11 @@ void snk_h_clear_now()
 // L42: def apply(f: Callable[[int], int], n: int) -> int:
 SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
 {
-    SNK_DEF("apply", 42, Int);  SNK_ROOTS(f, n, (Int) result_1, (Int) result_2);
+    SNK_DEF("apply", 42, Int);  SNK_ROOTS(f, n, (Int) result_1);
 
     // L43: return f(n) + f(n)
     Int result_1 = f(n);  SNK_KEEP(result_1); SNK_CHECK_GC(43);
-    Int result_2 = f(n);  SNK_KEEP(result_2); SNK_DROP(f, n); SNK_CHECK_GC(43);
+    Int result_2 = f(n);  SNK_DROP(f, n); SNK_CHECK(43); SNK_GC_WITH(result_2);
     return result_1 + result_2;
 }
 
@@ -503,15 +494,14 @@ SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((Int) cached_deep_1, (list<Int>) a, (list<Int>) cached_pick_1,
-            (list<Int>) cached_pick_2, (list<Int>) cached_pick_3, (Int) cached_again_1,
-            (Int) cached_again_2, (Optional<str>) cached_maybe_1, (Optional<str>) cached_maybe_2,
+    SNK_ROOTS((list<Int>) a, (list<Int>) cached_pick_1, (list<Int>) cached_pick_2,
+            (list<Int>) cached_pick_3, (Int) cached_again_1, (Int) cached_again_2,
+            (Optional<str>) cached_maybe_1, (Optional<str>) cached_maybe_2,
             (Optional<str>) cached_maybe_3, (Optional<str>) cached_maybe_4,
             (Optional<str>) cached_maybe_5, (Int) cached_now_1, (Int) cached_now_2, (Int) apply_1);
 
     // L47: print(deep(150))  # (a deep one: functools_cache_depth.py)
-    Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, 150);
-            SNK_KEEP(cached_deep_1); SNK_CHECK_GC(47);
+    Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, 150);  SNK_CHECK(47);
     py::print(cached_deep_1);  SNK_CHECK_GC(47);
     list<Int> a = functools_cache_calls::snk_h_cached_pick(3, Color::RED,
             std::pair<Int, str>{1, "x"}, false);  SNK_KEEP(a); SNK_CHECK(48);
@@ -584,15 +574,16 @@ namespace snk::functools_cache_calls {
 // L63: @cache def fail(n: int) -> int:
 Int _decorated_fail(Int n)
 {
-    SNK_DEF_RECURSIVE("fail", 63, Int);  SNK_ROOTS(n, (Int) cached_fail_1);
+    SNK_DEF_RECURSIVE("fail", 63, Int);
 
     if (n == 0) {
         // L66: raise KeyError("zero")
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("zero"))), 66);
     }
+            SNK_ROOTS(n);
     // L67: return fail(n - 1)
     Int cached_fail_1 = functools_cache_calls::snk_h_cached_fail(2, n - 1);
-            SNK_KEEP(cached_fail_1); SNK_DROP(n); SNK_CHECK_GC(67);
+            SNK_DROP(n); SNK_CHECK(67); SNK_GC_WITH(cached_fail_1);
     return cached_fail_1;
 }
 
@@ -642,12 +633,10 @@ Int snk_h_value_fail(Int n)
 // L63: def fail(n: int) -> int:
 SNK_SMALL Int fail(Int n)
 {
-    SNK_DEF("fail", 63, Int);  SNK_ROOTS((Int) cached_fail_1);
+    SNK_DEF("fail", 63, Int);
 
     // L63: cache
-
-    Int cached_fail_1 = functools_cache_calls::snk_h_cached_fail(2, n);
-            SNK_KEEP(cached_fail_1); SNK_CHECK_GC(63);
+    Int cached_fail_1 = functools_cache_calls::snk_h_cached_fail(2, n);  SNK_CHECK(63);
     return cached_fail_1;
 }
 

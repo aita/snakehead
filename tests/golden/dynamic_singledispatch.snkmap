@@ -46,12 +46,12 @@ g 182
 253 15 _missing = object()
 256 18 def reduce(function, iterable, initial=_missing, /):
 260 35 _kwd_mark = (object(),)
-267 0 
-g 326
-g 329
-g 332
-g 337
-g 342
+266 0 
+g 325
+g 328
+g 331
+g 336
+g 341
 file dynamic_singledispatch.cppm dynamic_singledispatch.py
 26 16 class A: pass
 35 17 class B(A): pass
@@ -76,70 +76,70 @@ f 168 172 11 _
 174 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
 f 175 179 15 _genexpr_15_50
 182 13 @show.register(list)
-191 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-f 183 204 13 show_seq
-207 19 @show.register(A)
-211 20 def _(x, sep=","): return "A"
-f 208 212 19 _
-215 22 @show.register(C)
-219 23 def _(x, sep=","): return "C"
-f 216 220 22 _
-223 31 @functools.singledispatch
-228 32 def area(s): raise NotImplementedError(type(s).__name__)
-f 224 231 31 area
-234 35 @area.register
-239 36 def _(s: Sq): return s.a ** 2
-f 235 242 35 _
-248 25 show.register(type(None), lambda x, sep=",": "none")
-f 249 253 25 <lambda>
-256 3 import functools
-288 0 
-298 5 @singledispatch
-g 304
-305 5 @singledispatch
-313 9 @show.register(int)
-g 323
-324 9 @show.register(int)
-330 11 @show.register
-g 340
-341 11 @show.register
-348 13 @show.register(list)
-355 14 @show.register(tuple)
-g 370
-371 14 @show.register(tuple)
-379 13 @show.register(list)
-387 19 @show.register(A)
-g 395
-396 19 @show.register(A)
-403 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
-420 22 @show.register(C)
-g 428
-429 22 @show.register(C)
-436 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
-474 25 show.register(type(None), lambda x, sep=",": "none")
-g 481
-482 25 show.register(type(None), lambda x, sep=",": "none")
-490 26 print(show(None))
-493 27 try: show()
-l 494 495
-497 28 except TypeError as e: print(e)
-l 496 499
-500 29 try: show.register(3)
-l 501 503
-505 30 except TypeError as e: print(e)
-l 504 507
-509 31 @functools.singledispatch
-g 515
-516 31 @functools.singledispatch
-522 35 @area.register
-g 530
-531 35 @area.register
-544 37 print(area(Sq(3)))
-548 38 try: area(1.5)
-l 549 550
-551 39 except NotImplementedError as e: print("no", e)
-l 551 552
-f 257 553 1 <module>
-557 3 import functools
-g 673
-674 3 import functools
+189 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
+f 183 201 13 show_seq
+204 19 @show.register(A)
+208 20 def _(x, sep=","): return "A"
+f 205 209 19 _
+212 22 @show.register(C)
+216 23 def _(x, sep=","): return "C"
+f 213 217 22 _
+220 31 @functools.singledispatch
+225 32 def area(s): raise NotImplementedError(type(s).__name__)
+f 221 228 31 area
+231 35 @area.register
+236 36 def _(s: Sq): return s.a ** 2
+f 232 239 35 _
+245 25 show.register(type(None), lambda x, sep=",": "none")
+f 246 250 25 <lambda>
+253 3 import functools
+284 0 
+294 5 @singledispatch
+g 300
+301 5 @singledispatch
+309 9 @show.register(int)
+g 319
+320 9 @show.register(int)
+326 11 @show.register
+g 336
+337 11 @show.register
+344 13 @show.register(list)
+351 14 @show.register(tuple)
+g 366
+367 14 @show.register(tuple)
+375 13 @show.register(list)
+383 19 @show.register(A)
+g 391
+392 19 @show.register(A)
+399 21 print(show(1), show(True), show("a"), show([1, (2.5, "b")], sep=";"), show(None), show(B()))
+416 22 @show.register(C)
+g 424
+425 22 @show.register(C)
+432 24 print(show(B()), show(C()), show.dispatch(bool) is show.dispatch(int), len(show.registry), show.__name__, show_seq([1]))
+470 25 show.register(type(None), lambda x, sep=",": "none")
+g 477
+478 25 show.register(type(None), lambda x, sep=",": "none")
+486 26 print(show(None))
+489 27 try: show()
+l 490 491
+493 28 except TypeError as e: print(e)
+l 492 495
+496 29 try: show.register(3)
+l 497 499
+501 30 except TypeError as e: print(e)
+l 500 503
+505 31 @functools.singledispatch
+g 511
+512 31 @functools.singledispatch
+518 35 @area.register
+g 526
+527 35 @area.register
+539 37 print(area(Sq(3)))
+543 38 try: area(1.5)
+l 544 545
+546 39 except NotImplementedError as e: print("no", e)
+l 546 547
+f 254 548 1 <module>
+552 3 import functools
+g 668
+669 3 import functools

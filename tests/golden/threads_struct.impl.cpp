@@ -43,13 +43,11 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(buf, bad, lock, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Int) a, (Int) b, (Int) c, (Int) d, (std::tuple<Int, Int, Int, Int>) values_2,
-                    (std::tuple<Int, Int, Int, Int>) values_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(buf, bad, lock, _from_1, _to_1, _range_1);
+        Int _big_1;
+                SNK_ROOTS(buf, bad, lock, _range_1, _big_1, (Int) a, (Int) b, (Int) c, (Int) d);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(12);
             bool continuing_1 = false;
@@ -75,11 +73,11 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
                 Int tmp_4 = py::structs::read_uint(part_struct_buffer, part_struct_at + 6, 2, true);
                 std::tuple<Int, Int, Int, Int> part_struct_struct =
                         std::tuple<Int, Int, Int, Int>{tmp_1, tmp_2, tmp_3, tmp_4};
-                std::tuple<Int, Int, Int, Int> values_2 = part_struct_struct;  SNK_KEEP(values_2);
+                std::tuple<Int, Int, Int, Int> values_2 = part_struct_struct;
                 a = std::get<0>(values_2);  SNK_KEEP(a);
                 b = std::get<1>(values_2);  SNK_KEEP(b);
                 c = std::get<2>(values_2);  SNK_KEEP(c);
-                d = std::get<3>(values_2);  SNK_KEEP(d); SNK_DROP(values_2);
+                d = std::get<3>(values_2);  SNK_KEEP(d);
             } SNK_EXCEPT(::snk::struct_::error) {
                 continuing_1 = true;
             } SNK_END_TRY
@@ -91,8 +89,8 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
                 } SNK_END_WITH  SNK_PASS();
             }
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(bad, buf); SNK_GC();
+    } else {  SNK_ROOTS(buf, bad, lock, (Int) a, (Int) b, (Int) c, (Int) d);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(12);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -123,11 +121,10 @@ void reader(bytearray buf, list<Int> bad, ::snk::threading::Lock* lock)
                     std::tuple<Int, Int, Int, Int> part_struct_struct =
                             std::tuple<Int, Int, Int, Int>{tmp_5, tmp_6, tmp_7, tmp_8};
                     std::tuple<Int, Int, Int, Int> values_1 = part_struct_struct;
-                            SNK_KEEP(values_1);
                     a = std::get<0>(values_1);  SNK_KEEP(a);
                     b = std::get<1>(values_1);  SNK_KEEP(b);
                     c = std::get<2>(values_1);  SNK_KEEP(c);
-                    d = std::get<3>(values_1);  SNK_KEEP(d); SNK_DROP(values_1);
+                    d = std::get<3>(values_1);  SNK_KEEP(d);
                 } SNK_EXCEPT(::snk::struct_::error) {
                     continuing = true;
                 } SNK_END_TRY
@@ -157,18 +154,17 @@ void resizer(bytearray buf)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(buf, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
+                SNK_GC_WITH(buf, _from_1, _to_1, _range_1);
+        Int _big_1;  SNK_ROOTS(buf, _range_1, _big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(23);
             buf.erase_slice(8, nullptr);  SNK_CHECK(24);
             buf.extend(py::bytes_literal<"\007">() * 56);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(buf); SNK_GC();
+    } else {  SNK_ROOTS(buf);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(23);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
@@ -186,9 +182,8 @@ void main()
     SNK_ROOTS((bytearray) buf, (list<Int>) bad, (::snk::threading::Lock*) lock,
             (list<::snk::threading::Thread*>) comp, (fn<void()>) _call3_1,
             (list<::snk::threading::Thread*>) ts, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) thread_2, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Int) snk_u,
-            (bytearray) part_struct_buffer);
+            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+            (::snk::threading::Thread*) t_item_2, (Int) snk_u);
 
     bytearray buf = bytearray::of_view(py::bytes_literal<"\007">() * 64);  SNK_KEEP(buf); SNK_GC();
     list<Int> bad;  SNK_KEEP(bad);
@@ -214,9 +209,8 @@ void main()
             SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
-            Optional<str>{py::nothing}, "resizer");
-            SNK_KEEP(thread_2); SNK_DROP(_call1_1); SNK_CHECK_GC(33);
-    ts.append(thread_2);  SNK_DROP(thread_2);
+            Optional<str>{py::nothing}, "resizer");  SNK_DROP(_call1_1); SNK_CHECK(33);
+    ts.append(thread_2);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(34);
@@ -230,7 +224,7 @@ void main()
     // L38: print(len(buf), bad, REC.unpack_from(buf))
     Int snk_u = py::len(buf);  SNK_KEEP(snk_u);
     bytearray part_struct_buffer = py::structs::snapshot(buf);
-            SNK_KEEP(part_struct_buffer); SNK_DROP(buf); SNK_GC();
+            SNK_DROP(buf); SNK_GC_WITH(part_struct_buffer);
     std::int64_t part_struct_at;
     if (0 <= 0 && 0 <= py::len(part_struct_buffer).value() - 8 - 0) {
         part_struct_at = 0;
@@ -242,7 +236,6 @@ void main()
     Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 2, 2, true);
     Int tmp_3 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 2, true);
     Int tmp_4 = py::structs::read_uint(part_struct_buffer, part_struct_at + 6, 2, true);
-            SNK_DROP(part_struct_buffer);
     std::tuple<Int, Int, Int, Int> part_struct_struct =
             std::tuple<Int, Int, Int, Int>{tmp_1, tmp_2, tmp_3, tmp_4};
     py::print(snk_u, bad, part_struct_struct);  SNK_DROP(bad); SNK_CHECK_GC(38);
@@ -251,18 +244,17 @@ void main()
 // threads_struct.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((::snk::struct_::Struct*) struct_1);
+    SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::struct_::snk_h_init();
 
     // L7: REC = struct.Struct("<4H")
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(py::make<::snk::struct_::Struct>(),
-            std::variant<bytes, str>{std::in_place_index<1>, "<4H"});
-            SNK_KEEP(struct_1); SNK_CHECK_GC(7);
+            std::variant<bytes, str>{std::in_place_index<1>, "<4H"});  SNK_CHECK(7);
     py::store_global(threads_struct::REC, py::stored_own_global<::snk::struct_::Struct*>(struct_1));
-            SNK_DROP(struct_1); SNK_CHECK(7);
+            SNK_CHECK(7);
     py::store_global(threads_struct::ROUNDS, 3000);
 
     threads_struct::main();  SNK_CHECK(41);

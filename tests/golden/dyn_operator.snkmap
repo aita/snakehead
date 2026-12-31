@@ -18,12 +18,13 @@ l 57 61
 81 29 value = initial
 87 30 for element in it:
 90 31 value = function(value, element)
+92 30 for element in it:
 93 32 return value
 97 0 
 107 15 _missing = object()
 110 18 def reduce(function, iterable, initial=_missing, /):
 114 35 _kwd_mark = (object(),)
-121 0 
+120 0 
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
@@ -52,10 +53,11 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 72 307 def __repr__(self):
 78 308 return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
 90 326 def __init__(self, attr, /, *attrs):
-97 327 self._snk_attrs = (attr,) + attrs
+95 327 self._snk_attrs = (attr,) + attrs
 106 328 for name in self._snk_attrs:
 109 329 if not isinstance(name, str):
 111 330 raise TypeError("attribute name must be a string")
+115 328 for name in self._snk_attrs:
 119 332 def __call__(self, obj, /):
 127 333 if len(self._snk_attrs) == 1:
 130 334 return _resolve(obj, self._snk_attrs[0])
@@ -102,8 +104,8 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 388 131 def invert(a, /):
 393 133 return ~a
 399 141 def index(a, /):
-405 143 if isinstance(a, int):
-407 144 return +a
+404 143 if isinstance(a, int):
+406 144 return +a
 412 145 if not hasattr(a, "__index__"):
 417 146 raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
 425 147 return a.__index__()
@@ -117,53 +119,55 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 469 177 return b in a
 474 180 def countOf(a, b, /):
 478 181 "Return the number of items in a which are, or which equal, b."
-481 182 count = 0
-486 183 for i in a:
-491 184 if i is b or i == b:
-498 185 count += 1
-502 186 return count
-506 189 def indexOf(a, b, /):
-510 190 "Return the first index of b in a."
-512 191 for i, j in enumerate(a):
-528 192 if j is b or j == b:
-535 193 return i
-540 194 raise ValueError("sequence.index(x): x not in sequence")
-546 197 def getitem(a, b, /):
-551 199 return a[b]
-557 202 def setitem(a, b, c, /):
-561 204 a[b] = c
-566 207 def delitem(a, b, /):
-570 209 del a[b]
-575 212 def iadd(a, b, /):
-579 214 a += b
-580 215 return a
-585 284 def iconcat(a, b, /):
-591 286 if not hasattr(a, "__getitem__"):
-596 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
-602 288 a += b
-603 289 return a
-611 311 def _resolve(obj, attr):
-616 312 for name in attr.split("."):
-627 313 obj = getattr(obj, name)
-630 314 return obj
-g 686
-687 314 return obj
-g 690
-691 314 return obj
-g 693
-694 314 return obj
-g 718
-719 314 return obj
-g 722
-723 314 return obj
-g 725
-726 314 return obj
-g 754
-755 314 return obj
-g 759
-760 314 return obj
-g 762
-763 314 return obj
+480 182 count = 0
+485 183 for i in a:
+490 184 if i is b or i == b:
+497 185 count += 1
+500 183 for i in a:
+501 186 return count
+505 189 def indexOf(a, b, /):
+509 190 "Return the first index of b in a."
+511 191 for i, j in enumerate(a):
+526 192 if j is b or j == b:
+533 193 return i
+538 194 raise ValueError("sequence.index(x): x not in sequence")
+544 197 def getitem(a, b, /):
+549 199 return a[b]
+555 202 def setitem(a, b, c, /):
+559 204 a[b] = c
+564 207 def delitem(a, b, /):
+568 209 del a[b]
+573 212 def iadd(a, b, /):
+577 214 a += b
+578 215 return a
+583 284 def iconcat(a, b, /):
+589 286 if not hasattr(a, "__getitem__"):
+594 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+600 288 a += b
+601 289 return a
+609 311 def _resolve(obj, attr):
+614 312 for name in attr.split("."):
+625 313 obj = getattr(obj, name)
+627 312 for name in attr.split("."):
+628 314 return obj
+g 684
+685 314 return obj
+g 688
+689 314 return obj
+g 691
+692 314 return obj
+g 716
+717 314 return obj
+g 720
+721 314 return obj
+g 723
+724 314 return obj
+g 752
+753 314 return obj
+g 757
+758 314 return obj
+g 760
+761 314 return obj
 file dyn_operator.cppm dyn_operator.py
 25 10 class V:
 74 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),

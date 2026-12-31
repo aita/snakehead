@@ -53,26 +53,26 @@ f 99 119 42 local
 f 123 147 51 numbered
 150 60 def keys() -> str:
 155 61 d = {str(i): Node(i) for i in range(8)}
-164 62 t = ""
-166 63 for k in d:
-169 64 d = {k + "a": Node(1)}
-170 65 t += k
-173 63 for k in d:
-174 66 return t + str(len(d))
-f 151 175 60 keys
-178 72 def of_module() -> int:
-182 74 t = 0
-183 75 for x in shared:
-186 76 shared = [Node(7)]
-188 77 t = t * 10**3 + x.v
-191 78 return t
-f 179 192 72 of_module
-195 81 def main() -> None:
-206 82 print(World(3000).run(), World(8).big())
-212 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
-221 84 print(local(), numbered(), keys(), of_module())
-f 196 226 81 main
-229 69 shared = [Node(i) for i in range(1, 9)]
-f 230 245 1 <module>
-268 81 def main() -> None:
-273 88 main()
+163 62 t = ""
+165 63 for k in d:
+168 64 d = {k + "a": Node(1)}
+169 65 t += k
+172 63 for k in d:
+173 66 return t + str(len(d))
+f 151 174 60 keys
+177 72 def of_module() -> int:
+181 74 t = 0
+182 75 for x in shared:
+185 76 shared = [Node(7)]
+187 77 t = t * 10**3 + x.v
+190 78 return t
+f 178 191 72 of_module
+194 81 def main() -> None:
+205 82 print(World(3000).run(), World(8).big())
+211 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
+220 84 print(local(), numbered(), keys(), of_module())
+f 195 225 81 main
+228 69 shared = [Node(i) for i in range(1, 9)]
+f 229 244 1 <module>
+267 81 def main() -> None:
+272 88 main()

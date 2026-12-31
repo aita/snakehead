@@ -30,11 +30,11 @@ SNK_SMALL void O::init_()
 // L7: def f(o, name, getattr):
 SNK_SMALL Any f(O* o, str name, fn<Any(Any, Any)> getattr)
 {
-    SNK_DEF("f", 7, Any);  SNK_ROOTS(o, name, getattr, (Any) result_1);
+    SNK_DEF("f", 7, Any);  SNK_ROOTS(o, name, getattr);
 
     // L7: return getattr(o, name)
     Any result_1 = getattr(py::box(o), py::box(name));
-            SNK_KEEP(result_1); SNK_DROP(getattr, name, o); SNK_CHECK_GC(7);
+            SNK_DROP(getattr, name, o); SNK_CHECK(7); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -55,11 +55,11 @@ Any g(O* o, str name)
 // L13: def h(o, name):
 SNK_SMALL Any h(Any o, Any name)
 {
-    SNK_DEF("h", 13, Any);  SNK_ROOTS(o, name, (Any) tmp_1);
+    SNK_DEF("h", 13, Any);  SNK_ROOTS(o, name);
 
     // L13: return getattr(o, name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {o, name});
-            SNK_KEEP(tmp_1); SNK_DROP(name, o); SNK_CHECK_GC(13);
+            SNK_DROP(name, o); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -74,10 +74,10 @@ Any snk_h_ov250_h(O* o, str name)
 {
     SNK_DEF("h", 13, Any);
 
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o, (Any) tmp_1);
+    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(o);
     // L13: return getattr(o, name)
     Any tmp_1 = py::dyn::getattr(site_x_1, py::box(o));
-            SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(13);
+            SNK_DROP(o); SNK_CHECK(13); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 

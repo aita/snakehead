@@ -40,14 +40,14 @@ void describe(tuple_of<Int> xs)
     // L6: print(len(xs), sorted(xs), list(reversed(xs)))
     Int snk_u = py::len(xs);
             SNK_ROOTS(xs, snk_u, (list<Int>) snk_u_1, (list<Int>) comp, (Int) elt,
-                    (Iterator<Int>*) generator_1, (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2,
+                    (Iterator<Int>*) generator_1, (Iterator<Int>*) it, (Int) tmp_1,
                     (Int) sum_of_comp, (Int) elt_2, (fn<Int(Int)>) snk_u_2,
                     (Iterator<Int>*) generator_2, (list<Int>) comp_2, (Int) elt_3,
                     (fn<bool(Int)>) snk_u_3, (Iterator<Int>*) generator_3);
     list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1); SNK_GC();
+    Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(6);
         comp.append(elt);
     }
@@ -56,7 +56,7 @@ void describe(tuple_of<Int> xs)
     Iterator<Int>* it = py::iter_list(xs);  SNK_KEEP(it); SNK_GC();
     // L8: print(next(it), next(it))
     Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_DROP(it); SNK_CHECK_GC(8);
+    Int tmp_2 = py::next_or_stop(it);  SNK_DROP(it); SNK_CHECK(8); SNK_GC_WITH(tmp_2);
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(8);
     // L9: print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
@@ -87,7 +87,7 @@ SNK_SMALL void main()
 {
     SNK_DEF("main", 13, void);
 
-    varargs_builtins::describe(tuple_of<Int>{3, -1, 2, 3});  SNK_CHECK_GC(14);
+    varargs_builtins::describe(tuple_of<Int>{3, -1, 2, 3});  SNK_CHECK(14);
     varargs_builtins::describe(tuple_of<Int>{5, 4});  SNK_CHECK(15);
 }
 

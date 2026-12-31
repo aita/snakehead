@@ -39,9 +39,9 @@ template <> inline str shown<Int>(Int w, Int x, str conv)
         Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, Int>{w, x}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_CHECK(6);
-        result = tmp_2;  SNK_KEEP(result);
+        result = tmp_2;
     } SNK_EXCEPT(MemoryError) {
-        result = "MemoryError";  SNK_KEEP(result);
+        result = "MemoryError";
     } SNK_END_TRY
     return result;
 }
@@ -56,9 +56,9 @@ template <> inline str shown<str>(Int w, str x, str conv)
         Any tmp_1 = py::dyn::mod(py::box("%*" + conv), py::box(std::pair<Int, str>{w, x}));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         str tmp_2 = py::dyn::as_str(py::dyn::repr_text(tmp_1));  SNK_CHECK(6);
-        result = tmp_2;  SNK_KEEP(result);
+        result = tmp_2;
     } SNK_EXCEPT(MemoryError) {
-        result = "MemoryError";  SNK_KEEP(result);
+        result = "MemoryError";
     } SNK_END_TRY
     return result;
 }

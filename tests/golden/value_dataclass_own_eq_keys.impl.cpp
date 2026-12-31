@@ -114,7 +114,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(5);
 
-    value_dataclass_own_eq_keys::main();  SNK_CHECK_GC(44);
+    value_dataclass_own_eq_keys::main();  SNK_CHECK(44);
 }
 
 // The module's initialisation (value_dataclass_own_eq_keys.py's top): it runs once, at the first

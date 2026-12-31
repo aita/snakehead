@@ -31,17 +31,17 @@ f 64 74 37 named
 92 49 return x.name
 94 50 if isinstance(x, Rock):
 96 51 return str(x.kg)
-100 52 return str(x + 1)
-f 88 103 47 g
-106 55 def h(x: Dog | Rock) -> str:
-111 56 return x.sound() if named(x) else str(x.kg)
-f 107 131 55 h
-134 59 def one(x: Dog | None | int) -> str:
-138 60 if not isinstance(x, (Animal, int)):
-139 61 return "nothing"
-142 62 return x.name if isinstance(x, Animal) else str(x)
-f 135 150 59 one
-153 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
-183 66 print(g(Dog("a")), g(Rock()), g(4), g(Cat("c")), h(Puppy("q")), h(Rock()), one(Dog("d")), one(None), one(5))
-f 154 211 1 <module>
-215 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
+101 52 return str(x + 1)
+f 88 104 47 g
+107 55 def h(x: Dog | Rock) -> str:
+112 56 return x.sound() if named(x) else str(x.kg)
+f 108 132 55 h
+135 59 def one(x: Dog | None | int) -> str:
+139 60 if not isinstance(x, (Animal, int)):
+140 61 return "nothing"
+143 62 return x.name if isinstance(x, Animal) else str(x)
+f 136 152 59 one
+155 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
+185 66 print(g(Dog("a")), g(Rock()), g(4), g(Cat("c")), h(Puppy("q")), h(Rock()), one(Dog("d")), one(None), one(5))
+f 156 213 1 <module>
+217 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))

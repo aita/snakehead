@@ -54,18 +54,17 @@ SNK_SMALL str More::repr_()
 {
     SNK_DEF("__repr__", 19, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L20: return f"<{self.code} {self.text}>"
     str value_1 = py::format("<", this->code, " ", this->text, ">");
-            SNK_KEEP(value_1); SNK_CHECK_GC(20);
+            SNK_CHECK(20); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // dataclass_exceptions.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) tmp_1, (str) _repr_1, (Int) snk_u_3, (str) tmp_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) snk_u_3, (str) tmp_2);
 
     // L23: print(Ex(1) == Ex(1), Ex(1) == Ex(2), Ex(1) != Ex(1), str(Ex(4)))
 
@@ -76,8 +75,8 @@ void snk_h_top()
     bool snk_u_2 = !py::init(py::exception_new(py::make<Ex>(), py::box(Int(1))),
             1)->eq_(py::init(py::exception_new(py::make<Ex>(), py::box(Int(1))), 1));  SNK_GC();
     str tmp_1 = py::exception_str(py::init(py::exception_new(py::make<Ex>(), py::box(Int(4))), 4));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    py::print(snk_u, snk_u_1, snk_u_2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(tmp_1);
+    py::print(snk_u, snk_u_1, snk_u_2, tmp_1);  SNK_CHECK_GC(23);
     py::print(py::init(py::exception_new(py::make<Below>(), py::box(Int(1))),
             1)->eq_(py::init(py::exception_new(py::make<Below>(), py::box(Int(1))), 1)),
             py::init(py::exception_new(py::make<Below>(), py::box(Int(1))),
@@ -89,8 +88,8 @@ void snk_h_top()
             SNK_GC();
     // L27: print(repr(More(3)))
     str _repr_1 = py::init(py::exception_new(py::make<More>(), py::box(Int(3))), 3, "m")->repr_();
-            SNK_KEEP(_repr_1); SNK_CHECK_GC(27);
-    py::print(_repr_1);  SNK_DROP(_repr_1); SNK_CHECK_GC(27);
+            SNK_CHECK(27); SNK_GC_WITH(_repr_1);
+    py::print(_repr_1);  SNK_CHECK_GC(27);
     SNK_TRY {
         // L29: raise Below(7)
         SNK_RAISE(py::init(py::exception_new(py::make<Below>(), py::box(Int(7))), 7), 29);

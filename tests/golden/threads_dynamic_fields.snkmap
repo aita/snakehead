@@ -36,126 +36,126 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
-g 395
-396 30 TIMEOUT_MAX: float = 9223372036.0
-g 398
-399 30 TIMEOUT_MAX: float = 9223372036.0
-g 405
-406 30 TIMEOUT_MAX: float = 9223372036.0
-g 408
-409 30 TIMEOUT_MAX: float = 9223372036.0
-g 411
-412 30 TIMEOUT_MAX: float = 9223372036.0
-g 414
-415 30 TIMEOUT_MAX: float = 9223372036.0
-g 446
-447 30 TIMEOUT_MAX: float = 9223372036.0
-g 449
-450 30 TIMEOUT_MAX: float = 9223372036.0
-g 452
-453 30 TIMEOUT_MAX: float = 9223372036.0
-g 458
-459 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+207 34 def get_ident() -> int:
+217 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+227 49 def _lock_release(lock: Lock) -> None: ...
+235 53 def _lock_locked(lock: Lock) -> bool: ...
+241 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+249 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+259 70 def _thread_done(thread: Thread) -> bool: ...
+265 74 def _isnan(x: float) -> bool: ...
+271 77 def _check_range(timeout: float) -> None:
+275 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+277 79 raise ValueError("Invalid value NaN (not a number)")
+280 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+283 81 raise OverflowError("timestamp out of range for platform time_t")
+289 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+293 85 _check_range(timeout)
+294 86 if not blocking and timeout != -1.0:
+296 87 raise ValueError("can't specify a timeout for a non-blocking call")
+299 88 if timeout < 0 and timeout != -1.0:
+301 89 raise ValueError("timeout value must be a non-negative number")
+307 567 def _newname(target: str) -> str:
+312 569 with _counter_lock:
+315 570 _counter += 1
+317 571 n = _counter
+l 314 318
+320 569 with _counter_lock:
+321 572 if target != "":
+323 573 return f"Thread-{n} ({target})"
+328 574 return f"Thread-{n}"
+337 30 TIMEOUT_MAX: float = 9223372036.0
+341 400 _counter_lock = Lock()
+343 401 _counter: int = 0
+348 30 TIMEOUT_MAX: float = 9223372036.0
+g 396
+397 30 TIMEOUT_MAX: float = 9223372036.0
+g 399
+400 30 TIMEOUT_MAX: float = 9223372036.0
+g 406
+407 30 TIMEOUT_MAX: float = 9223372036.0
+g 409
+410 30 TIMEOUT_MAX: float = 9223372036.0
+g 412
+413 30 TIMEOUT_MAX: float = 9223372036.0
+g 415
+416 30 TIMEOUT_MAX: float = 9223372036.0
+g 447
+448 30 TIMEOUT_MAX: float = 9223372036.0
+g 450
+451 30 TIMEOUT_MAX: float = 9223372036.0
+g 453
+454 30 TIMEOUT_MAX: float = 9223372036.0
+g 459
+460 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_fields.cppm threads_dynamic_fields.py
 28 8 class Node:
 file threads_dynamic_fields.impl.cpp threads_dynamic_fields.py
 28 11 def __init__(self, v):
 32 12 self.v = v
 33 13 self.name = "n"
-34 14 self.next = None
-35 15 self.n: int = 0
-36 16 self.f: float = 0.0
-37 17 self.s: str = ""
-38 18 self.xs: list[int] = []
-f 29 39 11 __init__
-42 21 def work(o, k, bad):
-70 22 values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
-97 23 for i in range(2000):
-98 24 o.v = values[i % 8]
-99 25 v = o.v
-100 26 t = type(v).__name__
-102 27 if t not in ("int", "float", "str", "tuple", "list", "NoneType", "Node"):
-104 28 bad.append(t)
-108 29 if t == "tuple" and v[0] != v[1]:
-113 30 bad.append(v)
-118 31 if t == "str" and v.strip("s") != "":
-123 32 bad.append(v)
-128 33 if t == "Node" and v.v not in range(4):
-133 34 bad.append("node")
-137 35 setattr(o, "name", str(k) * 3)
-144 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
-150 37 bad.append("name")
-152 38 o.next = values[7]
-154 39 o.n = 10**25 + k
-163 40 o.f = float(k)
-166 41 o.s = str(k) * 20
-169 42 o.xs = [k, k]
-174 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
-204 44 bad.append("typed")
-208 45 if o.next.v not in range(4):
-214 46 bad.append("next")
-216 47 Node.count = k
-220 48 if o.count not in range(4):
-226 49 bad.append("count")
-f 43 229 21 work
-232 52 def main():
-241 53 o = Node(0)
-242 54 bad = []
-243 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-261 56 for t in ts:
-263 57 t.start()
-265 58 for t in ts:
-267 59 t.join()
-270 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 233 276 52 main
-279 5 import threading
-284 0 
-286 9 count = 0
-289 63 main()
-f 280 290 1 <module>
-294 5 import threading
-g 359
-360 5 import threading
+35 14 self.next = None
+36 15 self.n: int = 0
+37 16 self.f: float = 0.0
+38 17 self.s: str = ""
+39 18 self.xs: list[int] = []
+f 29 40 11 __init__
+43 21 def work(o, k, bad):
+71 22 values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
+98 23 for i in range(2000):
+99 24 o.v = values[i % 8]
+100 25 v = o.v
+101 26 t = type(v).__name__
+103 27 if t not in ("int", "float", "str", "tuple", "list", "NoneType", "Node"):
+105 28 bad.append(t)
+109 29 if t == "tuple" and v[0] != v[1]:
+114 30 bad.append(v)
+119 31 if t == "str" and v.strip("s") != "":
+124 32 bad.append(v)
+129 33 if t == "Node" and v.v not in range(4):
+134 34 bad.append("node")
+138 35 setattr(o, "name", str(k) * 3)
+145 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
+151 37 bad.append("name")
+153 38 o.next = values[7]
+155 39 o.n = 10**25 + k
+164 40 o.f = float(k)
+167 41 o.s = str(k) * 20
+170 42 o.xs = [k, k]
+175 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
+205 44 bad.append("typed")
+209 45 if o.next.v not in range(4):
+215 46 bad.append("next")
+217 47 Node.count = k
+221 48 if o.count not in range(4):
+227 49 bad.append("count")
+f 44 230 21 work
+233 52 def main():
+242 53 o = Node(0)
+243 54 bad = []
+244 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
+262 56 for t in ts:
+264 57 t.start()
+266 58 for t in ts:
+268 59 t.join()
+271 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 234 277 52 main
+280 5 import threading
+285 0 
+287 9 count = 0
+290 63 main()
+f 281 291 1 <module>
+295 5 import threading
+g 360
+361 5 import threading

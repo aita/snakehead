@@ -48,14 +48,13 @@ SNK_SMALL Any D::items()
 // L8: class D(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* D::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((D*) d_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L8: class D(dict):
     //         def __len__(self): return 0
     //         def items(self): return [("own", 1)]
-
     D* d_1 = py::init_rooted(py::make<D>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(d_1); SNK_CHECK_GC(8);
+            SNK_CHECK(8); SNK_GC_WITH(d_1);
     return d_1;
 }
 
@@ -80,12 +79,12 @@ SNK_SMALL bool E::snk_u_ZuZubool_Zu()
 // L15: class E(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* E::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((E*) e_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L15: class E(dict):
     //          def __bool__(self): return False
     E* e_1 = py::init_rooted(py::make<E>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(e_1); SNK_CHECK_GC(15);
+            SNK_CHECK(15); SNK_GC_WITH(e_1);
     return e_1;
 }
 
@@ -100,12 +99,12 @@ SNK_SMALL Any G::snk_u_ZuZugetitem_Zu(Any k)
 // L17: class G(dict):
 SNK_SMALL ::snk::_dyn_bases::DictObject* G::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);  SNK_ROOTS((G*) g_1);
+    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
 
     // L17: class G(dict):
     //          def __getitem__(self, k): return "g"
     G* g_1 = py::init_rooted(py::make<G>(), tuple_of<Any>(), dict<str, Any>());
-            SNK_KEEP(g_1); SNK_CHECK_GC(17);
+            SNK_CHECK(17); SNK_GC_WITH(g_1);
     return g_1;
 }
 
@@ -123,13 +122,13 @@ SNK_SMALL void A::init_()
 Any go(Any o, dict<str, Any> _dyn_k)
 {
     SNK_DEF("go", 19, Any);
-    SNK_ROOTS(o, _dyn_k, (Any) k, (::snk::io::StringIO*) f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) getvalue_1);
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(o, _dyn_k, k);
+            SNK_ROOTS(o, _dyn_k, k, (::snk::io::StringIO*) f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
     ::snk::io::StringIO* f = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(f); SNK_CHECK_GC(20);
+            SNK_KEEP(f); SNK_CHECK(20);
     // L21: json.dump(o, f, **k)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::json::dump>,
@@ -198,7 +197,7 @@ Any go(Any o, dict<str, Any> _dyn_k)
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
     Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_4, tmp_5, tmp_6});
             SNK_KEEP(tmp_7); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(22);
-    str getvalue_1 = f->getvalue();  SNK_KEEP(getvalue_1); SNK_DROP(f); SNK_CHECK(22);
+    str getvalue_1 = f->getvalue();  SNK_CHECK(22);
     return py::box(std::pair<Any, Any>{tmp_7, py::box(getvalue_1)});
 }
 
@@ -227,8 +226,8 @@ void snk_h_top()
                     (Any) tmp_21, (Any) tmp_22, (Any) object_dict_3, (Any) held29_3, (Any) tmp_23,
                     (Any) tmp_24, (Any) object_dict_4, (Any) held29_4, (Any) tmp_25, (Any) tmp_26,
                     (Any) object_dict_5, (Any) held29_5, (Any) object_dict_6, (Any) tmp_27,
-                    (Any) tmp_28, (Any) held30, (Any) held30_2, (Any) object_dict_7, (str) tmp_29);
-    ::snk::_dyn_bases::snk_h_init();  SNK_GC();
+                    (Any) tmp_28, (Any) held30, (Any) held30_2, (Any) object_dict_7);
+    ::snk::_dyn_bases::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_vars::snk_h_init();
@@ -334,7 +333,7 @@ void snk_h_top()
         }
     }
     // L28: a = A()
-    A* a_1 = py::init_rooted(py::make<A>());  SNK_KEEP(a_1); SNK_CHECK_GC(28);
+    A* a_1 = py::init_rooted(py::make<A>());  SNK_KEEP(a_1); SNK_CHECK(28);
     dynamic_below_json::a = py::stored_global<A*>(a_1);  SNK_CHECK(28);
     // L29: print(json.dumps(a.__dict__), json.dumps(vars(a)), dict.__len__(a.__dict__),
     //         dict.get(vars(a), "x"), dict.keys(vars(a)))
@@ -389,8 +388,8 @@ void snk_h_top()
                 SNK_DROP(object_dict_7); SNK_CHECK_GC(31);
     } SNK_EXCEPT(TypeError, e) {
         // L32: print(e)
-        str tmp_29 = py::exception_own_str(e);  SNK_KEEP(tmp_29); SNK_CHECK_GC(32);
-        py::print(tmp_29);  SNK_DROP(tmp_29); SNK_CHECK_GC(32);
+        str tmp_29 = py::exception_own_str(e);  SNK_CHECK(32); SNK_GC_WITH(tmp_29);
+        py::print(tmp_29);  SNK_CHECK_GC(32);
     } SNK_END_TRY
 }
 

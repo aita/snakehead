@@ -214,32 +214,31 @@ struct Vector : Object {
 template <class T> void Vector<T>::init_(Int size)
 {
     SNK_DEF("__init__", 43, void);
-    SNK_ROOTS(this, size, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
-    this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC();
+    this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>());
+            SNK_GC_WITH(this, size);
     this->first = 0;
     this->last = 0;
     // L47: for _ in range(size):
     //          self.storage.append(None)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = size;  SNK_KEEP(_to_1); SNK_DROP(size);
+    Int _from_1 = Int(0);
+    Int _to_1 = size;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(47);
+                SNK_GC_WITH(this, _range_1);
+        Int _big_1;
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(this, _range_1, _big_1); SNK_POLL(47);
             this->storage.append(py::none_of<T>());  SNK_CHECK(48);
         }
-                SNK_GC();
+                SNK_GC_WITH(this);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(47);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(this); SNK_POLL(47);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(this);
                 this->storage.append(py::none_of<T>());  SNK_CHECK(48);
             }
         }
@@ -328,11 +327,10 @@ template <class T> void Vector<T>::for_each(fn<void(T)> f)
 
     Int i_from_1 = this->first;
     Int i_to_1 = this->last;
-            SNK_ROOTS(this, f, (py::RangeLoop<true>) i_range_1, (Int) i, (Optional<T>) e);
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_KEEP(i_range_1); SNK_GC();
+            SNK_GC_WITH(this, f, i_from_1, i_to_1, i_range_1);
     {
-        Int i;  SNK_KEEP(i);
+        Int i;  SNK_ROOTS(this, f, i_range_1, i, (Optional<T>) e);
         for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(71);
             // L72: e = self.storage[i]
             Optional<T> item_1 = py::unfilled<Optional<T>>();
@@ -343,7 +341,7 @@ template <class T> void Vector<T>::for_each(fn<void(T)> f)
             }
                     SNK_DROP(e);
         }
-                SNK_GC();
+                SNK_DROP(f); SNK_GC();
     }
 }
 
@@ -431,12 +429,12 @@ template <class T> SNK_SMALL str Node<T>::repr_()
 {
     SNK_DEF("__repr__", 92, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
     // L93: return f"Node({self.value!r}, {self.other!r}, {self.other})"
     str tmp_1 = py::repr_of(this->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
     str tmp_2 = py::repr_of(this->other);  SNK_KEEP(tmp_2); SNK_CHECK_GC(93);
     str value_1 = py::format("Node(", tmp_1, ", ", tmp_2, ", ", this->other, ")");
-            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(93);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(93); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -521,12 +519,13 @@ struct Map : Object {
 // L104: def __init__(self) -> None:
 template <class V> void Map<V>::init_()
 {
-    SNK_DEF("__init__", 104, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 104, void);
 
-    this->buckets = py::stored<list<Entry<V>*>>(this, list<Entry<V>*>());  SNK_GC();
-    for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC();
+    this->buckets = py::stored<list<Entry<V>*>>(this, list<Entry<V>*>());  SNK_GC_WITH(this);
+    for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC_WITH(this);
         this->buckets.append(nullptr);  SNK_CHECK(107);
     }
+            SNK_ROOTS(this);
     this->plain = py::stored<dict<str, V>>(this, dict<str, V>());  SNK_GC();
 }
 
@@ -589,10 +588,10 @@ template <class V> SNK_SMALL Optional<V> Map<V>::from_dict(str key)
 // L129: def take(self, key: str) -> V | None:
 template <class V> SNK_SMALL Optional<V> Map<V>::take(str key)
 {
-    SNK_DEF("take", 129, Optional<V>);  SNK_ROOTS(this, (Optional<V>) tmp_1);
+    SNK_DEF("take", 129, Optional<V>);  SNK_ROOTS(this);
 
     // L130: return self.plain.pop(key, None)
-    Optional<V> tmp_1 = this->plain.pop_or_none(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(130);
+    Optional<V> tmp_1 = this->plain.pop_or_none(key);  SNK_CHECK(130); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -806,10 +805,10 @@ template <class T> SNK_SMALL bool has(list<T> xs)
 // L150: def through[T](x: T | None, f: Callable[[T | None], str]) -> str:
 template <class T> SNK_SMALL str through(Optional<T> x, fn<str(Optional<T>)> f)
 {
-    SNK_DEF("through", 150, str);  SNK_ROOTS(f, (str) result_1);
+    SNK_DEF("through", 150, str);  SNK_ROOTS(f);
 
     // L151: return f(x)
-    str result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(151);
+    str result_1 = f(x);  SNK_DROP(f); SNK_CHECK(151); SNK_GC_WITH(result_1);
     return result_1;
 }
 
@@ -855,12 +854,11 @@ template <class T> Optional<T> last_seen(list<T> xs)
 
     py::Cell<Optional<T>>* seen = py::make<py::Cell<Optional<T>>>();
             SNK_ROOTS(xs, seen,
-                    (py::stack<py::fn_object<fn<void(T)>, look_closure_0<T>>>) look_frame,
-                    (fn<void(T)>) look, (T) x);
+                    (py::stack<py::fn_object<fn<void(T)>, look_closure_0<T>>>) look_frame, (T) x);
     py::stack<py::fn_object<fn<void(T)>, look_closure_0<T>>> look_frame;  SNK_KEEP(look_frame);
     seen->value = py::stored<Optional<T>>(seen, py::none_of<T>());
 
-    fn<void(T)> look = py::in_frame(look_frame.make(look_closure_0<T>{seen}));  SNK_KEEP(look);
+    fn<void(T)> look = py::in_frame(look_frame.make(look_closure_0<T>{seen}));
 
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(174);
 
@@ -905,13 +903,13 @@ template <class T> SNK_SMALL Optional<T> nested(Optional<T> x)
 // L192: def text[T: (int, str)](x: T | None) -> str:
 template <class T> SNK_SMALL str text(Optional<T> x)
 {
-    SNK_DEF("text", 192, str);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4);
+    SNK_DEF("text", 192, str);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (str) tmp_3);
 
     // L193: return f"{x} {x!r} " + str(x) + " " + repr(x)
     str tmp_1 = str(py::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK_GC(193);
     str tmp_2 = py::repr_of(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(193);
     str tmp_3 = str(py::str_text(x));  SNK_KEEP(tmp_3); SNK_CHECK_GC(193);
-    str tmp_4 = py::repr_of(x);  SNK_KEEP(tmp_4); SNK_DROP(x); SNK_CHECK_GC(193);
+    str tmp_4 = py::repr_of(x);  SNK_DROP(x); SNK_CHECK(193); SNK_GC_WITH(tmp_4);
     return py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4);
 }
 
@@ -957,22 +955,18 @@ template <class T> void lambda_closure_2<T>::trace_fields(py::Tracer&) const {}
 template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
 {
     SNK_DEF("drive", 196, void);
-    SNK_ROOTS(name, xs, show, (py::stack<Vector<T>>) vector_obj, (py::stack<Map<T>>) map_obj,
-            (Vector<T>*) v, (T) x, (T) x_item_1, (Int) snk_u, (Optional<T>) at_2, (list<T>) seen,
-            (fn<void(T)>) result_1, (Int) tmp_1, (str) result_2, (str) result_3, (Int) n,
-            (Node<T>*) h, (Int) i, (T) counted213_16, (str) result_4, (str) result_5, (T) either_1,
-            (Map<T>*) m, (T) counted219_16, (str) result_7, (str) result_8, (str) result_9,
-            (str) result_10, (str) result_11, (str) result_12, (str) result_13, (str) result_14,
-            (str) result_15, (list<T>) tmp_2, (str) result_16, (list<T>) tmp_3, (str) result_17,
-            (list<T>) tmp_4, (list<std::pair<str, Int>>) comp,
-            (list<std::pair<Optional<T>, Int>>) pairs_1, (list<std::pair<Optional<T>, Int>>) tmp_5,
+    SNK_ROOTS(name, xs, show, (py::stack<Vector<T>>) vector_obj, (py::stack<Map<T>>) map_obj, (T) x,
+            (T) x_item_1, (Int) snk_u, (Optional<T>) at_2, (list<T>) seen, (Int) tmp_1,
+            (str) result_2, (Int) n, (Node<T>*) h, (Int) i, (str) result_4, (str) result_5,
+            (T) either_1, (T) counted219_16, (str) result_7, (str) result_8, (str) result_9,
+            (str) result_11, (str) result_12, (str) result_13, (str) result_15, (str) result_16,
+            (list<std::pair<str, Int>>) comp, (list<std::pair<Optional<T>, Int>>) tmp_5,
             (py::shadow::ErasedWide) held, (list<bool>) comp_2, (Optional<T>) x_3,
-            (generic_optional::spaced<T>*) spaced_1, (str) result_19, (list<T>) tmp_6,
-            (str) result_20, (T) item_3, (str) result_21, (list<T>) tmp_7, (str) result_22);
+            (generic_optional::spaced<T>*) spaced_1, (str) result_19, (T) item_3, (str) result_21);
 
     py::stack<Vector<T>> vector_obj;  SNK_KEEP(vector_obj);
     py::stack<Map<T>> map_obj;  SNK_KEEP(map_obj);
-    Vector<T>* v = py::init_rooted(vector_obj.make(), 2);  SNK_KEEP(v); SNK_CHECK_GC(197);
+    Vector<T>* v = py::init_rooted(vector_obj.make(), 2);  SNK_CHECK_GC(197);
     T x = py::unset<T>();  SNK_KEEP(x);
     for (T x_item_1 : xs) {  SNK_KEEP(x_item_1); SNK_GC();
         x = x_item_1;  SNK_KEEP(x); SNK_POLL(198);
@@ -988,16 +982,15 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
             SNK_DROP(at_2, name); SNK_CHECK_GC(200);
     list<T> seen;  SNK_KEEP(seen);
     // L202: v.for_each(seen.append)
-    fn<void(T)> result_1 = lambda_closure_2<T>{}(seen);  SNK_KEEP(result_1); SNK_CHECK_GC(202);
-    v->for_each(result_1);  SNK_DROP(result_1); SNK_CHECK(202);
+    fn<void(T)> result_1 = lambda_closure_2<T>{}(seen);  SNK_CHECK(202); SNK_GC_WITH(result_1);
+    v->for_each(result_1);  SNK_CHECK(202);
     // L203: print(" seen", len(seen), show(v.at(1)), show(v.at(99)))
     Int tmp_1 = py::len(seen);  SNK_KEEP(tmp_1); SNK_CHECK(203);
     Optional<T> at_3 = v->at(1);  SNK_CHECK(203);
     str result_2 = show(at_3);  SNK_KEEP(result_2); SNK_CHECK_GC(203);
     Optional<T> at_4 = v->at(99);  SNK_CHECK(203);
-    str result_3 = show(at_4);  SNK_KEEP(result_3); SNK_CHECK_GC(203);
-    py::print(" seen", tmp_1, result_2, result_3);
-            SNK_DROP(result_2, result_3, seen); SNK_CHECK_GC(203);
+    str result_3 = show(at_4);  SNK_CHECK(203); SNK_GC_WITH(result_3);
+    py::print(" seen", tmp_1, result_2, result_3);  SNK_DROP(result_2, seen); SNK_CHECK_GC(203);
     Int n = 0;  SNK_KEEP(n);
     while (v->first != v->last) {  SNK_GC_POLL(205);
         Optional<T> o = v->remove_first();  SNK_CHECK(206);
@@ -1010,12 +1003,12 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     // L211: print(" removed", n, v.remove_first() is None, v.count_none())
     Optional<T> remove_first_1 = v->remove_first();  SNK_CHECK(211);
     bool snk_u_2 = remove_first_1 == none;
-    Int count_none_2 = v->count_none();  SNK_DROP(v); SNK_CHECK(211);
+    Int count_none_2 = v->count_none();  SNK_CHECK(211);
     py::print(" removed", n, snk_u_2, count_none_2);  SNK_CHECK_GC(211);
     Node<T>* h = nullptr;  SNK_KEEP(h);
     std::int64_t count213_16 = 0;
     Int i;  SNK_KEEP(i);
-    for (T counted213_16 : xs) {  SNK_KEEP(counted213_16); SNK_GC_POLL(213);
+    for (T counted213_16 : xs) {  SNK_GC_WITH(counted213_16); SNK_POLL(213);
         // L213: for i, x in enumerate(xs):
         std::pair<Int, T> values_1 = std::pair<Int, T>{count213_16, counted213_16};
         i = values_1.first;  SNK_KEEP(i);
@@ -1035,7 +1028,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
         h = h->next;  SNK_KEEP(h);
     }
             SNK_DROP(h);
-    Map<T>* m = py::init_rooted(map_obj.make());  SNK_KEEP(m); SNK_CHECK_GC(218);
+    Map<T>* m = py::init_rooted(map_obj.make());  SNK_CHECK_GC(218);
     std::int64_t count219_16 = 0;
     for (T counted219_16 : xs) {  SNK_KEEP(counted219_16); SNK_GC_POLL(219);
         // L219: for i, x in enumerate(xs):
@@ -1059,9 +1052,9 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 221);
     Optional<T> get_4 = m->get("none", py::some_of<T>(item_1));  SNK_CHECK(221);
-    str result_10 = show(get_4);  SNK_KEEP(result_10); SNK_CHECK_GC(221);
+    str result_10 = show(get_4);  SNK_CHECK(221); SNK_GC_WITH(result_10);
     py::print(" map", result_7, result_8, result_9, result_10);
-            SNK_DROP(result_10, result_7, result_8, result_9); SNK_CHECK_GC(221);
+            SNK_DROP(result_7, result_8, result_9); SNK_CHECK_GC(221);
     // L222: print(" dict", show(m.from_dict("k")), show(m.from_dict("none")), show(m.take("k")),
     //         show(m.take("k")))
     Optional<T> from_dict_1 = m->from_dict("k");  SNK_CHECK(222);
@@ -1070,35 +1063,34 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     str result_12 = show(from_dict_2);  SNK_KEEP(result_12); SNK_CHECK_GC(222);
     Optional<T> take_1 = m->take("k");  SNK_CHECK(222);
     str result_13 = show(take_1);  SNK_KEEP(result_13); SNK_CHECK_GC(222);
-    Optional<T> take_2 = m->take("k");  SNK_DROP(m); SNK_CHECK(222);
-    str result_14 = show(take_2);  SNK_KEEP(result_14); SNK_CHECK_GC(222);
+    Optional<T> take_2 = m->take("k");  SNK_CHECK(222);
+    str result_14 = show(take_2);  SNK_CHECK(222); SNK_GC_WITH(result_14);
     py::print(" dict", result_11, result_12, result_13, result_14);
-            SNK_DROP(result_11, result_12, result_13, result_14); SNK_CHECK_GC(222);
+            SNK_DROP(result_11, result_12, result_13); SNK_CHECK_GC(222);
     // L223: print(" first", show(first_or(xs)), show(first_or(xs[:0])), show(first_or(xs[:0],
     //         xs[0])), has(xs), has(xs[:0]))
     Optional<T> first_or_1 = generic_optional::first_or<T>(xs, py::none_of<T>());  SNK_CHECK(223);
     str result_15 = show(first_or_1);  SNK_KEEP(result_15); SNK_CHECK_GC(223);
-    list<T> tmp_2 = xs.slice(0, 0);  SNK_KEEP(tmp_2); SNK_CHECK_GC(223);
+    list<T> tmp_2 = xs.slice(0, 0);  SNK_CHECK(223); SNK_GC_WITH(tmp_2);
     Optional<T> first_or_2 = generic_optional::first_or<T>(tmp_2, py::none_of<T>());
-            SNK_DROP(tmp_2); SNK_CHECK(223);
+            SNK_CHECK(223);
     str result_16 = show(first_or_2);  SNK_KEEP(result_16); SNK_CHECK_GC(223);
-    list<T> tmp_3 = xs.slice(0, 0);  SNK_KEEP(tmp_3); SNK_CHECK_GC(223);
+    list<T> tmp_3 = xs.slice(0, 0);  SNK_CHECK(223); SNK_GC_WITH(tmp_3);
     T item_2 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_2), 223);
     Optional<T> first_or_3 = generic_optional::first_or<T>(tmp_3, py::some_of<T>(item_2));
-            SNK_DROP(tmp_3); SNK_CHECK(223);
-    str result_17 = show(first_or_3);  SNK_KEEP(result_17); SNK_CHECK_GC(223);
+            SNK_CHECK(223);
+    str result_17 = show(first_or_3);  SNK_CHECK(223); SNK_GC_WITH(result_17);
     bool has_1 = generic_optional::has<T>(xs);  SNK_CHECK(223);
-    list<T> tmp_4 = xs.slice(0, 0);  SNK_KEEP(tmp_4); SNK_CHECK_GC(223);
-    bool has_2 = generic_optional::has<T>(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(223);
+    list<T> tmp_4 = xs.slice(0, 0);  SNK_CHECK(223); SNK_GC_WITH(result_17, tmp_4);
+    bool has_2 = generic_optional::has<T>(tmp_4);  SNK_CHECK(223);
     py::print(" first", result_15, result_16, result_17, has_1, has_2);
-            SNK_DROP(result_15, result_16, result_17); SNK_CHECK_GC(223);
+            SNK_DROP(result_15, result_16); SNK_CHECK_GC(223);
     // L224: print(" pairs", [(show(x), i) for x, i in pairs(xs)[:3]])
     list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
-    list<std::pair<Optional<T>, Int>> pairs_1 = generic_optional::pairs<T>(xs);
-            SNK_KEEP(pairs_1); SNK_CHECK(224);
+    list<std::pair<Optional<T>, Int>> pairs_1 = generic_optional::pairs<T>(xs);  SNK_CHECK(224);
     list<std::pair<Optional<T>, Int>> tmp_5 = pairs_1.slice(0, 3);
-            SNK_KEEP(tmp_5); SNK_DROP(pairs_1); SNK_CHECK_GC(224);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(224);
     for (auto held : tmp_5) {  SNK_KEEP(held); SNK_GC();
         auto& [x_2, i_2] = held;  SNK_POLL(224);
         str result_18 = show(x_2);  SNK_CHECK(224);
@@ -1119,23 +1111,22 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     // L226: print(" last", show(last_seen(xs)), show(last_seen(xs[:0])))
     Optional<T> last_seen_1 = generic_optional::last_seen<T>(xs);  SNK_CHECK(226);
     str result_19 = show(last_seen_1);  SNK_KEEP(result_19); SNK_CHECK_GC(226);
-    list<T> tmp_6 = xs.slice(0, 0);  SNK_KEEP(tmp_6); SNK_CHECK_GC(226);
-    Optional<T> last_seen_2 = generic_optional::last_seen<T>(tmp_6);
-            SNK_DROP(tmp_6); SNK_CHECK(226);
-    str result_20 = show(last_seen_2);  SNK_KEEP(result_20); SNK_CHECK_GC(226);
-    py::print(" last", result_19, result_20);  SNK_DROP(result_19, result_20); SNK_CHECK_GC(226);
+    list<T> tmp_6 = xs.slice(0, 0);  SNK_CHECK(226); SNK_GC_WITH(tmp_6);
+    Optional<T> last_seen_2 = generic_optional::last_seen<T>(tmp_6);  SNK_CHECK(226);
+    str result_20 = show(last_seen_2);  SNK_CHECK(226); SNK_GC_WITH(result_20);
+    py::print(" last", result_19, result_20);  SNK_DROP(result_19); SNK_CHECK_GC(226);
     // L227: print(" nested", show(nested(xs[0])), show(nested(first_or(xs[:0]))))
     T item_3 = py::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_3), 227);  SNK_KEEP(item_3);
     Optional<T> nested_1 = generic_optional::nested<T>(py::some_of<T>(item_3));
             SNK_DROP(item_3); SNK_CHECK(227);
     str result_21 = show(nested_1);  SNK_KEEP(result_21); SNK_CHECK_GC(227);
-    list<T> tmp_7 = xs.slice(0, 0);  SNK_KEEP(tmp_7); SNK_DROP(xs); SNK_CHECK_GC(227);
+    list<T> tmp_7 = xs.slice(0, 0);  SNK_DROP(xs); SNK_CHECK(227); SNK_GC_WITH(tmp_7);
     Optional<T> first_or_4 = generic_optional::first_or<T>(tmp_7, py::none_of<T>());
-            SNK_DROP(tmp_7); SNK_CHECK(227);
+            SNK_CHECK(227);
     Optional<T> nested_2 = generic_optional::nested<T>(first_or_4);  SNK_CHECK(227);
-    str result_22 = show(nested_2);  SNK_KEEP(result_22); SNK_DROP(show); SNK_CHECK_GC(227);
-    py::print(" nested", result_21, result_22);  SNK_DROP(result_21, result_22); SNK_CHECK_GC(227);
+    str result_22 = show(nested_2);  SNK_DROP(show); SNK_CHECK(227); SNK_GC_WITH(result_22);
+    py::print(" nested", result_21, result_22);  SNK_DROP(result_21); SNK_CHECK_GC(227);
 }
 
 // L230: def negated(n: int) -> int:

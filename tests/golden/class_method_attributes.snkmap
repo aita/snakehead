@@ -18,55 +18,55 @@ f 45 64 39 show
 73 44 return cls.nothing
 f 68 76 43 missing
 79 10 def add(cls, by=1):
-87 11 cls.total += by
-92 12 cls.label = cls.label + "+"
-99 13 return cls.total
-f 80 103 10 add
-106 16 def reset(cls):
-110 17 cls.total, cls.label = 0, "again"
-f 107 115 16 reset
-118 24 def get(cls):
-127 25 if cls._one is None:
-130 26 cls._one = cls()
-135 27 return cls._one
-f 119 138 24 get
-141 24 def get(cls):
-147 55 def main():
-156 56 print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
-162 57 Counter.reset()
-163 58 print(Counter.total, Counter.label)
-166 59 print(Single.get() is Single.get(), type(Single._one).__name__)
-174 60 Registry.add(1)
-175 61 Shares.add(2)
-176 62 Own.add(3)
-178 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
-185 64 try:
-186 65 Own.missing()
-l 186 187
-189 67 print(e)
-l 188 191
-f 148 192 55 main
-195 0 
-215 6 total = 0
-217 7 label = "c"
-219 21 _one = None
-222 31 entries = {}
-225 32 tag = "R"
-227 48 tag = "S"
-230 52 entries = {}
-f 196 235 1 <module>
-239 0 
-258 55 def main():
-263 71 main()
-g 314
-315 71 main()
-g 319
-320 71 main()
-g 344
-345 71 main()
+86 11 cls.total += by
+91 12 cls.label = cls.label + "+"
+98 13 return cls.total
+f 80 102 10 add
+105 16 def reset(cls):
+109 17 cls.total, cls.label = 0, "again"
+f 106 114 16 reset
+117 24 def get(cls):
+125 25 if cls._one is None:
+128 26 cls._one = cls()
+133 27 return cls._one
+f 118 136 24 get
+139 24 def get(cls):
+145 55 def main():
+153 56 print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
+159 57 Counter.reset()
+160 58 print(Counter.total, Counter.label)
+163 59 print(Single.get() is Single.get(), type(Single._one).__name__)
+171 60 Registry.add(1)
+172 61 Shares.add(2)
+173 62 Own.add(3)
+175 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
+182 64 try:
+183 65 Own.missing()
+l 183 184
+186 67 print(e)
+l 185 188
+f 146 189 55 main
+192 0 
+211 6 total = 0
+213 7 label = "c"
+215 21 _one = None
+218 31 entries = {}
+221 32 tag = "R"
+223 48 tag = "S"
+226 52 entries = {}
+f 193 231 1 <module>
+235 0 
+254 55 def main():
+259 71 main()
+g 310
+311 71 main()
+g 315
+316 71 main()
+g 340
+341 71 main()
+g 360
+361 71 main()
 g 364
 365 71 main()
-g 368
-369 71 main()
-g 371
-372 71 main()
+g 367
+368 71 main()

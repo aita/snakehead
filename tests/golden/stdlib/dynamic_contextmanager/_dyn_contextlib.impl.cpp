@@ -76,7 +76,7 @@ Any GeneratorContextManager::enter_()
     SNK_TRY {
         // L30: return next(self.gen)
         Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->gen});  SNK_CHECK(30);
-        result = tmp_1;  SNK_KEEP(result);
+        result = tmp_1;
         returning = true;
     } SNK_EXCEPT(StopIteration) {
         returning = false;
@@ -166,8 +166,7 @@ Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds,
             (py::stack<GeneratorContextManager>) generatorcontextmanager_obj, (Any) result,
-            (Any) args, (Any) kwds, (GeneratorContextManager*) generatorcontextmanager_1,
-            (Any) tmp_1);
+            (Any) args, (Any) kwds, (Any) tmp_1);
 
     py::stack<GeneratorContextManager> generatorcontextmanager_obj;
             SNK_KEEP(generatorcontextmanager_obj);
@@ -179,7 +178,7 @@ Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     //          return func(*args, **kwds)
     GeneratorContextManager* generatorcontextmanager_1 =
             py::init_rooted(generatorcontextmanager_obj.make(), self_->func, self_->args,
-            self_->kwds);  SNK_KEEP(generatorcontextmanager_1); SNK_CHECK(23);
+            self_->kwds);  SNK_CHECK(23);
     SNK_WITH_ASKED(generatorcontextmanager_1, 23, Any) {
         // L24: return func(*args, **kwds)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});
@@ -199,15 +198,14 @@ Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
 
 Any helper_closure_0::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), _dyn_kwds, (Any) args, (Any) kwds);
+    SNK_LIB_FRAME(Any);
 
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
+    Any args = py::box(_dyn_args);
 
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_DROP(_dyn_kwds);
+    Any kwds = py::box(_dyn_kwds);  SNK_ROOTS_IN(py::ctx(), args, kwds);
     // L78: return GeneratorContextManager(func, args, kwds)
     GeneratorContextManager* generatorcontextmanager_1 =
-            py::init_rooted(py::make<GeneratorContextManager>(), func, args, kwds);
-            SNK_DROP(args, kwds); SNK_CHECK(78);
+            py::init_rooted(py::make<GeneratorContextManager>(), func, args, kwds);  SNK_CHECK(78);
     return py::box(generatorcontextmanager_1);
 }
 

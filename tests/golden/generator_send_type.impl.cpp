@@ -256,8 +256,8 @@ void main()
             SNK_ROOTS(g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
                     (Generator<Int, Int, py::NoneType>*) a, (Int) tmp_4, (Int) tmp_5, (Int) tmp_6,
                     (Int) v, (generator_send_type::running_total*) running_total_1,
-                    (Generator<str, Optional<str>, py::NoneType>*) m, (str) tmp_7, (str) tmp_8,
-                    (str) tmp_9, (str) tmp_10, (generator_send_type::plain*) plain_1);
+                    (Generator<str, Optional<str>, py::NoneType>*) m,
+                    (generator_send_type::plain*) plain_1);
     // L37: print(next(g))
     Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
     py::print(tmp_1);  SNK_CHECK_GC(37);
@@ -300,19 +300,19 @@ void main()
     Generator<str, Optional<str>, py::NoneType>* m = py::make<generator_send_type::maybe>();
             SNK_KEEP(m);
     // L59: print(next(m))
-    str tmp_7 = py::next_or_stop(m);  SNK_KEEP(tmp_7); SNK_CHECK_GC(59);
-    py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(59);
+    str tmp_7 = py::next_or_stop(m);  SNK_CHECK(59); SNK_GC_WITH(tmp_7);
+    py::print(tmp_7);  SNK_CHECK_GC(59);
     // L60: print(m.send("a"))
     str tmp_8 = py::send(m, Optional<str>{py::some, "a"});
-            SNK_KEEP(tmp_8); SNK_DROP(a); SNK_CHECK_GC(60);
-    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(60);
+            SNK_DROP(a); SNK_CHECK(60); SNK_GC_WITH(tmp_8);
+    py::print(tmp_8);  SNK_CHECK_GC(60);
     // L61: print(next(m))
-    str tmp_9 = py::next_or_stop(m);  SNK_KEEP(tmp_9); SNK_CHECK_GC(61);
-    py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(61);
+    str tmp_9 = py::next_or_stop(m);  SNK_CHECK(61); SNK_GC_WITH(tmp_9);
+    py::print(tmp_9);  SNK_CHECK_GC(61);
     // L62: print(m.send(None))
     str tmp_10 = py::send(m, Optional<str>{py::nothing});
-            SNK_KEEP(tmp_10); SNK_DROP(m); SNK_CHECK_GC(62);
-    py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(62);
+            SNK_DROP(m); SNK_CHECK(62); SNK_GC_WITH(tmp_10);
+    py::print(tmp_10);  SNK_CHECK_GC(62);
 
     generator_send_type::plain* plain_1 = py::make<generator_send_type::plain>();
             SNK_KEEP(plain_1);
@@ -320,7 +320,7 @@ void main()
 
         py::print("value", v);  SNK_CHECK(65);
     }
-            SNK_KEEP(v); SNK_CHECK(64);
+            SNK_CHECK(64);
 }
 
 // generator_send_type.py's top, which the initialisation runs.
@@ -328,7 +328,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    generator_send_type::main();  SNK_CHECK_GC(68);
+    generator_send_type::main();  SNK_CHECK(68);
 }
 
 // The module's initialisation (generator_send_type.py's top): it runs once, at the first import of

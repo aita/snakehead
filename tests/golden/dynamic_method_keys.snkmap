@@ -33,14 +33,14 @@ f 45 105 14 of_class
 191 43 len({xs.append, ys.append, xs.append, xs.pop}),
 f 109 192 33 of_values
 195 30 of_class(A, B)
-216 47 of_values([], [], A(), 5)
-221 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
-251 48 print(
-f 196 252 1 <module>
-256 30 of_class(A, B)
-g 295
-296 30 of_class(A, B)
-g 298
-299 30 of_class(A, B)
-g 310
-311 30 of_class(A, B)
+215 47 of_values([], [], A(), 5)
+220 49 str.upper == str.upper, {str.upper: 3}.get(str.upper), {str.upper: 3}.get(str.lower)
+250 48 print(
+f 196 251 1 <module>
+255 30 of_class(A, B)
+g 294
+295 30 of_class(A, B)
+g 297
+298 30 of_class(A, B)
+g 309
+310 30 of_class(A, B)

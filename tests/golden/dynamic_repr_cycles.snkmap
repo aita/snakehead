@@ -6,7 +6,7 @@ file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
 28 4 return "X!"
 32 7 def f(n):
 39 8 xs = [1]
-45 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
+43 9 b = ValueError(xs) if n == 1 else ValueError(xs, 2)
 47 10 xs.append(b)
 48 11 xs.append(b)
 50 12 print(repr(b))

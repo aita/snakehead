@@ -31,12 +31,10 @@ Any isinstance_(Any obj, Any class_or_tuple)
     // L60: if isinstance(class_or_tuple, tuple):
     //          return any([isinstance_(obj, c) for c in class_or_tuple])
     bool tmp_1 = py::dyn::is_tuple_value(class_or_tuple);  SNK_CHECK(60);
-            SNK_ROOTS(obj, class_or_tuple, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1,
-                    (Any) tmp_2);
     if (tmp_1) {
         // L61: return any([isinstance_(obj, c) for c in class_or_tuple])
-        list<Any> comp;  SNK_KEEP(comp);
-        Any c;  SNK_KEEP(c);
+        list<Any> comp;
+        Any c;  SNK_ROOTS(obj, class_or_tuple, comp, c, (py::dyn::Loop) loop_1, (Any) tmp_2);
         py::dyn::Loop loop_1 = py::dyn::loop(class_or_tuple);  SNK_KEEP(loop_1); SNK_CHECK_GC(61);
         while (loop_1.next(c)) {  SNK_KEEP(c); SNK_GC_POLL(61);
             Any isinstance_1 = _dyn_builtins::isinstance_(obj, c);  SNK_CHECK(61);
@@ -44,9 +42,10 @@ Any isinstance_(Any obj, Any class_or_tuple)
         }
                 SNK_KEEP(c); SNK_CHECK_GC(61);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "any", {py::box(comp)});
-                SNK_KEEP(tmp_2); SNK_DROP(loop_1, comp, c); SNK_CHECK_GC(61);
+                SNK_KEEP(tmp_2); SNK_DROP(loop_1); SNK_CHECK_GC(61);
         return tmp_2;
     }
+            SNK_ROOTS(obj, class_or_tuple);
     // L62: return isinstance(obj, class_or_tuple)
     bool tmp_3 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance", {obj, class_or_tuple}));

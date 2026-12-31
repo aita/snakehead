@@ -41,7 +41,7 @@ SNK_SMALL Int low(Int n)
 // fixed_of_big.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
     py::print(static_cast<std::int64_t>(fixed_of_big::big(5).low_bits()),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(fixed_of_big::big(5).low_bits())),
@@ -122,8 +122,8 @@ void snk_h_top()
         py::print(static_cast<std::int64_t>(fixed_lshift_2));  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L29: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(29); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(29);
     } SNK_END_TRY
 }
 

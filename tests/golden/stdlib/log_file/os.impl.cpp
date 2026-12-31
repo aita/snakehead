@@ -1655,7 +1655,7 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, str> name, Int mod
         std::pair<str, str> values_1 = os::path::split(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, head});
                 SNK_CHECK(111);
-        head = values_1.first;  SNK_KEEP(held);
+        head = values_1.first;
         tail = values_1.second;  SNK_KEEP(held);
     }
     // L112: if head and tail and not path.exists(head):
@@ -1942,13 +1942,14 @@ SNK_SMALL Optional<str> getenv(str key, Optional<str> default_)
 // Return a bytes object containing random bytes suitable for cryptographic use.
 bytes urandom(Int size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), size, (Int) n);
+    SNK_LIB_FRAME(bytes);
 
     if (size < 0) {
         // L667: raise ValueError("negative argument not allowed")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative argument not allowed"))),
                 667);
     }
+            SNK_ROOTS_IN(py::ctx(), size, (Int) n);
     Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_random_, size));
             SNK_KEEP(n); SNK_DROP(size); SNK_CHECK(668);
     if (n < 0) {

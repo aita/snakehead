@@ -395,8 +395,6 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
     SNK_LIB_FRAME(Iterator<T>*);
 
     std::int64_t count = py::len(args).value();
-            SNK_ROOTS_IN(py::ctx(), iterable, args, (Optional<Int>) start, (Optional<Int>) stop,
-                    (Optional<Int>) step, (Int) first, (Int) by);
     if (count < 1) {
         // L327: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
         SNK_RAISE(py::exception_with<TypeError>(
@@ -407,11 +405,12 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("islice expected at most 4 arguments, got ", count + 1))), 329);
     }
-    Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];  SNK_KEEP(start);
-    Optional<Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
-    Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];  SNK_KEEP(step);
+    Optional<Int> start = count == 1 ? Optional<Int>{py::nothing} : args[0];
+    Optional<Int> stop = count == 1 ? args[0] : args[1];
+    Optional<Int> step = count < 3 ? Optional<Int>{py::nothing} : args[2];
     if (stop != none && (*stop < 0 || !itertools::_fits(*stop))) {
         if (*stop == -1 || !itertools::_fits(*stop)) {
+                    SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step);
             // L336: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(py::exception_with<ValueError>(
@@ -420,6 +419,7 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                     "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                     336);
         }
+                SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step);
         // L337: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -427,9 +427,10 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
                 337);
     }
-    Int first = start == none ? Int(0) : *start;  SNK_KEEP(first);
-    Int by = step == none ? Int(1) : *step;  SNK_KEEP(by);
+    Int first = start == none ? Int(0) : *start;
+    Int by = step == none ? Int(1) : *step;
     if (first < 0 || !itertools::_fits(first)) {
+                SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step, first, by);
         // L341: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -438,11 +439,11 @@ template <class T> Iterator<T>* islice(Iterator<T>* iterable, tuple_of<Optional<
                 341);
     }
     if (by < 1 || !itertools::_fits(by)) {
+                SNK_ROOTS_IN(py::ctx(), iterable, args, start, stop, step, first, by);
         // L343: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Step for islice() must be a positive integer or None."))), 343);
     }
-            SNK_DROP(args, start, step);
     return py::make<itertools::_islice<T>>(iterable, first, stop == none ? Int(-1) : *stop, by);
 }
 
@@ -459,10 +460,10 @@ template <class T> bool _advance(Iterator<T>* it)
     // L371: for _ in it:
     //           return True
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), _, generator_1);
-    while (generator_1->next(_)) {  SNK_KEEP(_);
+    while (generator_1->next(_)) {
         return true;
     }
-            SNK_KEEP(_); SNK_CHECK(371);
+            SNK_CHECK(371);
     return false;
 }
 
@@ -475,10 +476,10 @@ template <class T> list<T> _take(Iterator<T>* it)
     // L377: for x in it:
     //           return [x]
     Iterator<T>* generator_1 = it;  SNK_ROOTS_IN(py::ctx(), x, generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x);
+    while (generator_1->next(x)) {
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(377);
+            SNK_CHECK(377);
     return list<T>();
 }
 

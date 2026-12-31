@@ -62,10 +62,10 @@ SNK_SMALL Any I::operator+(Any o)
 {
     SNK_DEF("__add__", 22, Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, o);
     py::print("add");  SNK_GC();
     // L24: return self.v + o
-    Any tmp_1 = py::dyn::add(py::box(this->v), o);  SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::add(py::box(this->v), o);  SNK_DROP(o); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -127,12 +127,12 @@ SNK_SMALL Any by_object(Any q)
 {
     SNK_DEF("by_object", 38, Any);
 
-    static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_xs_1{"xs"};  SNK_ROOTS(q, (Any) tmp_1);
     // L39: return q.xs[ONE + 1]
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK_GC(39);
     Any tmp_2 = py::dyn::add(py::box(dynamic_none_operands::ONE), py::box(Int(1)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(tmp_2);
     Any tmp_3 = py::dyn::getitem(tmp_1, tmp_2);  SNK_CHECK(39);
     return tmp_3;
 }
@@ -145,7 +145,7 @@ SNK_SMALL Any by_unset(Any q)
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     static constinit const py::dyn::Site site_xs_3{"xs"};
-    Any i = py::dyn::unbound();  SNK_ROOTS(q, i, (Any) tmp_1, (Int) tmp_3);
+    Any i = py::dyn::unbound();  SNK_ROOTS(q, i, (Any) tmp_1);
     // L43: if q.xs is not None and len(q.xs) > 5:
     //          i = 1
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
@@ -153,7 +153,7 @@ SNK_SMALL Any by_unset(Any q)
     if (!tmp_1.is_none()) {
         Any tmp_2 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
                 : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(43);
-        Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(43);
+        Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(43);
         if (tmp_3 > 5) {
             i = py::box(Int(1));  SNK_KEEP(i); SNK_GC();
         }
@@ -173,13 +173,13 @@ SNK_SMALL Any by_slice(Any q, Any a, Any b)
     SNK_DEF("by_slice", 48, Any);
 
     static constinit const py::dyn::Site site_xs_1{"xs"};
-            SNK_ROOTS(q, a, b, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(q, a, b, (Any) tmp_1, (Any) tmp_2);
     // L49: return q.xs[a * b:b]
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK_GC(49);
     Any tmp_2 = py::dyn::mul(a, b);  SNK_KEEP(tmp_2); SNK_DROP(a); SNK_CHECK(49);
     Any tmp_3 = py::dyn::getslice(tmp_1, tmp_2, b, Any());
-            SNK_KEEP(tmp_3); SNK_DROP(b, tmp_1, tmp_2); SNK_CHECK_GC(49);
+            SNK_DROP(b, tmp_1, tmp_2); SNK_CHECK(49); SNK_GC_WITH(tmp_3);
     return tmp_3;
 }
 
@@ -191,7 +191,7 @@ Any by_loop(Any q)
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     // L53: return [q.xs[i] for i in range(2)], q.xs[-1]
-    list<Any> comp;  SNK_ROOTS(q, comp, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    list<Any> comp;  SNK_ROOTS(q, comp, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC();
         Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
                 : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK(53);
@@ -202,7 +202,7 @@ Any by_loop(Any q)
     Any tmp_4 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_2, q);  SNK_KEEP(tmp_4); SNK_DROP(q); SNK_CHECK(53);
     Any tmp_5 = py::dyn::getitem(tmp_4, py::box(Int(-1)));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(53);
+            SNK_DROP(tmp_4); SNK_CHECK(53); SNK_GC_WITH(tmp_5);
     return py::box(std::pair<Any, Any>{tmp_3, tmp_5});
 }
 
@@ -213,9 +213,9 @@ SNK_SMALL Any store(Any q)
 
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_at_1{"at"};
-    static constinit const py::dyn::Site site_xs_2{"xs"};  SNK_ROOTS(q, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_xs_2{"xs"};
     // L57: q.xs[q.at] = 5
-    Any snk_u = py::box(Int(5));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(Int(5));  SNK_GC_WITH(q, snk_u);  SNK_ROOTS(q, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_CHECK(57);
     Any tmp_2 = py::dyn::getattr(site_at_1, q);  SNK_CHECK(57);
@@ -232,9 +232,9 @@ SNK_SMALL void store_sum(Any q, Any a, Any c)
     SNK_DEF("store_sum", 61, void);
 
     static constinit const py::dyn::Site site_xs_1{"xs"};
-            SNK_ROOTS(q, a, c, (Any) snk_u, (Any) tmp_1);
     // L62: q.xs[a + c] = 1
-    Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(Int(1));  SNK_GC_WITH(q, a, c, snk_u);
+            SNK_ROOTS(q, a, c, snk_u, (Any) tmp_1);
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
             : py::dyn::getattr(site_xs_1, q);  SNK_KEEP(tmp_1); SNK_DROP(q); SNK_CHECK(62);
     Any tmp_2 = py::dyn::add(a, c);  SNK_DROP(a, c); SNK_CHECK(62);
@@ -338,12 +338,12 @@ Int chain(N* a)
 
     // L116: return a.l[at(0)].l[at(0)].v
     Optional<list<N*>> part_none_of_116_21 = a->l;
-            SNK_ROOTS(a, part_none_of_116_21, (Any) part_none_index0_116_20, (list<N*>) tmp_1,
-                    (Int) value_1, (Any) tmp_3, (N*) item_1, (N*) part_none_item_116_21,
-                    (Optional<list<N*>>) part_none_of_116_30, (Any) part_none_index0_116_29,
-                    (list<N*>) tmp_5, (Int) value_2, (Any) tmp_7);
     Any part_none_index0_116_20 = dynamic_none_operands::at(py::box(Int(0)));
-            SNK_KEEP(part_none_index0_116_20); SNK_GC();
+            SNK_GC_WITH(a, part_none_of_116_21, part_none_index0_116_20);
+            SNK_ROOTS(a, part_none_of_116_21, part_none_index0_116_20, (list<N*>) tmp_1,
+                    (Int) value_1, (N*) item_1, (N*) part_none_item_116_21,
+                    (Optional<list<N*>>) part_none_of_116_30, (Any) part_none_index0_116_29,
+                    (list<N*>) tmp_5, (Int) value_2);
     SNK_REQUIRE(py::not_none_or(part_none_of_116_21, "'NoneType' object is not subscriptable"),
             116);  SNK_GC();
     list<N*> tmp_1 = py::not_none(part_none_of_116_21);  SNK_KEEP(tmp_1);
@@ -354,11 +354,10 @@ Int chain(N* a)
     } else {
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_116_20, py::box(str("list"))});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(116);
-        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(116);
+                SNK_CHECK(116); SNK_GC_WITH(tmp_3);
+        Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(116);
         value_1 = tmp_4;  SNK_KEEP(value_1);
     }
-            SNK_GC();
     N* item_1 = nullptr;
     SNK_REQUIRE(tmp_1.item(value_1, item_1), 116);  SNK_KEEP(item_1);
     N* part_none_item_116_21 = item_1;  SNK_KEEP(part_none_item_116_21);
@@ -372,17 +371,14 @@ Int chain(N* a)
     Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(part_none_index0_116_29)) {
         Int tmp_6 = py::dyn::to_int(part_none_index0_116_29);  SNK_CHECK(116);
-        value_2 = tmp_6;  SNK_KEEP(value_2);
+        value_2 = tmp_6;
     } else {
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_116_29, py::box(str("list"))});
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(116);
-        Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(116);
-        value_2 = tmp_8;  SNK_KEEP(value_2);
+                SNK_CHECK(116); SNK_GC_WITH(tmp_7);
+        Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_CHECK(116);
+        value_2 = tmp_8;
     }
-            SNK_DROP(a, item_1, part_none_index0_116_20, part_none_index0_116_29);
-            SNK_DROP(part_none_item_116_21, part_none_of_116_21, part_none_of_116_30, tmp_1);
-            SNK_GC();
     N* item_2 = nullptr;
     SNK_REQUIRE(tmp_5.item(value_2, item_2), 116);
     N* part_none_item_116_30 = item_2;
@@ -392,14 +388,13 @@ Int chain(N* a)
 // L119: def swapped(q):
 Any swapped(S* q)
 {
-    SNK_DEF("swapped", 119, Any);
-    SNK_ROOTS(q, (Any) tmp_1, (Any) at_1, (py::shadow::ErasedWide) held);
+    SNK_DEF("swapped", 119, Any);  SNK_ROOTS(q, (py::shadow::ErasedWide) held);
 
     // L120: q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
-    Any tmp_1 = py::dyn::getitem(q->xs, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
-    Any at_1 = dynamic_none_operands::at(tmp_1);  SNK_KEEP(at_1); SNK_DROP(tmp_1);
+    Any tmp_1 = py::dyn::getitem(q->xs, py::box(Int(1)));  SNK_CHECK(120); SNK_GC_WITH(tmp_1);
+    Any at_1 = dynamic_none_operands::at(tmp_1);
     auto held = std::pair<Any, Any>{at_1, dynamic_none_operands::at(py::box(Int(8)))};
-            SNK_KEEP(held); SNK_DROP(at_1); SNK_GC();
+            SNK_KEEP(held); SNK_GC();
     auto& [unpacked120, unpacked120_2] = held;
     py::dyn::setitem(q->xs, py::box(Int(0)), unpacked120);  SNK_CHECK_GC(120);
     py::dyn::setitem(q->xs, py::box(Int(1)), unpacked120_2);  SNK_CHECK_GC(120);
@@ -424,68 +419,55 @@ void snk_h_top()
                     (Any) held86, (Any) f_2, (S*) s_3, (Any) held86_2, (Any) print_arg0,
                     (str) print_arg1, (N*) self_1, (N*) add_1, (N*) add_2, (Int) held124, (S*) s_4,
                     (S*) fill_2, (Any) held124_2, (N*) add_3, (N*) part_called_on, (Int) say_1,
-                    (Int) part_called_on_result, (str) tmp_13,
-                    (Optional<list<N*>>) part_none_of_133_19, (Any) part_none_index0_133_18,
-                    (list<N*>) tmp_14, (Int) value_2, (Any) tmp_16, (N*) item_1,
+                    (Int) part_called_on_result, (Optional<list<N*>>) part_none_of_133_19,
+                    (Any) part_none_index0_133_18, (list<N*>) tmp_14, (Int) value_2, (N*) item_1,
                     (N*) part_none_item_133_19, (Optional<list<N*>>) part_none_of_133_28,
-                    (Any) part_none_index0_133_27, (list<N*>) tmp_18, (Int) value_3, (Any) tmp_20,
-                    (N*) item_2, (N*) part_none_item_133_28,
-                    (Optional<list<N*>>) part_none_of_133_37, (Any) part_none_index0_133_36,
-                    (list<N*>) tmp_22, (Int) value_4, (Any) tmp_24, (N*) item_3,
+                    (Any) part_none_index0_133_27, (list<N*>) tmp_18, (Int) value_3, (N*) item_2,
+                    (N*) part_none_item_133_28, (Optional<list<N*>>) part_none_of_133_37,
+                    (Any) part_none_index0_133_36, (list<N*>) tmp_22, (Int) value_4, (N*) item_3,
                     (N*) part_none_item_133_37, (Optional<list<N*>>) part_none_of_133_46,
-                    (Any) part_none_index0_133_45, (list<N*>) tmp_26, (Int) value_5, (Any) tmp_28,
-                    (N*) item_4), ((N*) part_none_item_133_46,
-                    (Optional<list<N*>>) part_none_of_133_55, (Any) part_none_index0_133_54,
-                    (list<N*>) tmp_30, (Int) value_6, (Any) tmp_32, (N*) item_5,
-                    (N*) part_none_item_133_55, (Optional<list<N*>>) part_none_of_133_64,
-                    (Any) part_none_index0_133_63, (list<N*>) tmp_34, (Int) value_7, (Any) tmp_36,
-                    (N*) item_6, (N*) part_none_item_133_64,
+                    (Any) part_none_index0_133_45, (list<N*>) tmp_26, (Int) value_5, (N*) item_4,
+                    (N*) part_none_item_133_46, (Optional<list<N*>>) part_none_of_133_55,
+                    (Any) part_none_index0_133_54, (list<N*>) tmp_30, (Int) value_6),
+                    ((N*) item_5, (N*) part_none_item_133_55,
+                    (Optional<list<N*>>) part_none_of_133_64, (Any) part_none_index0_133_63,
+                    (list<N*>) tmp_34, (Int) value_7, (N*) item_6, (N*) part_none_item_133_64,
                     (Optional<list<N*>>) part_none_of_133_73, (Any) part_none_index0_133_72,
-                    (list<N*>) tmp_38, (Int) value_8, (Any) tmp_40, (N*) item_7,
-                    (N*) part_none_item_133_73, (Optional<list<N*>>) part_none_of_133_82,
-                    (Any) part_none_index0_133_81, (list<N*>) tmp_42, (Int) value_9, (Any) tmp_44,
-                    (N*) item_8, (N*) part_none_item_133_82,
+                    (list<N*>) tmp_38, (Int) value_8, (N*) item_7, (N*) part_none_item_133_73,
+                    (Optional<list<N*>>) part_none_of_133_82, (Any) part_none_index0_133_81,
+                    (list<N*>) tmp_42, (Int) value_9, (N*) item_8, (N*) part_none_item_133_82,
                     (Optional<list<N*>>) part_none_of_133_91, (Any) part_none_index0_133_90,
-                    (list<N*>) tmp_46, (Int) value_10, (Any) tmp_48, (N*) item_9,
-                    (N*) part_none_item_133_91, (Optional<list<N*>>) part_none_of_133_100,
-                    (Any) part_none_index0_133_99, (list<N*>) tmp_50, (Int) value_11, (Any) tmp_52,
-                    (N*) item_10, (N*) part_none_item_133_100,
+                    (list<N*>) tmp_46, (Int) value_10, (N*) item_9, (N*) part_none_item_133_91,
+                    (Optional<list<N*>>) part_none_of_133_100, (Any) part_none_index0_133_99,
+                    (list<N*>) tmp_50, (Int) value_11, (N*) item_10, (N*) part_none_item_133_100,
                     (Optional<list<N*>>) part_none_of_133_109, (Any) part_none_index0_133_108,
-                    (list<N*>) tmp_54, (Int) value_12, (Any) tmp_56, (N*) item_11,
-                    (N*) part_none_item_133_109, (Optional<list<N*>>) part_none_of_133_118,
-                    (Any) part_none_index0_133_117, (list<N*>) tmp_58, (Int) value_13, (Any) tmp_60,
-                    (N*) item_12, (N*) part_none_item_133_118,
+                    (list<N*>) tmp_54, (Int) value_12, (N*) item_11, (N*) part_none_item_133_109,
+                    (Optional<list<N*>>) part_none_of_133_118, (Any) part_none_index0_133_117,
+                    (list<N*>) tmp_58, (Int) value_13, (N*) item_12, (N*) part_none_item_133_118,
                     (Optional<list<N*>>) part_none_of_133_127, (Any) part_none_index0_133_126,
-                    (list<N*>) tmp_62, (Int) value_14, (Any) tmp_64, (N*) item_13,
-                    (N*) part_none_item_133_127),
-                    ((Optional<list<N*>>) part_none_of_133_136, (Any) part_none_index0_133_135,
-                    (list<N*>) tmp_66, (Int) value_15, (Any) tmp_68, (N*) item_14,
-                    (N*) part_none_item_133_136, (Optional<list<N*>>) part_none_of_133_145,
-                    (Any) part_none_index0_133_144, (list<N*>) tmp_70, (Int) value_16, (Any) tmp_72,
-                    (N*) item_15, (N*) part_none_item_133_145,
-                    (Optional<list<N*>>) part_none_of_133_154, (Any) part_none_index0_133_153,
-                    (list<N*>) tmp_74, (Int) value_17, (Any) tmp_76, (N*) item_16,
-                    (N*) part_none_item_133_154, (Optional<list<N*>>) part_none_of_133_163,
-                    (Any) part_none_index0_133_162, (list<N*>) tmp_78, (Int) value_18, (Any) tmp_80,
-                    (N*) item_17, (N*) part_none_item_133_163,
+                    (list<N*>) tmp_62, (Int) value_14, (N*) item_13, (N*) part_none_item_133_127,
+                    (Optional<list<N*>>) part_none_of_133_136, (Any) part_none_index0_133_135,
+                    (list<N*>) tmp_66, (Int) value_15, (N*) item_14, (N*) part_none_item_133_136,
+                    (Optional<list<N*>>) part_none_of_133_145, (Any) part_none_index0_133_144,
+                    (list<N*>) tmp_70, (Int) value_16, (N*) item_15, (N*) part_none_item_133_145,
+                    (Optional<list<N*>>) part_none_of_133_154, (Any) part_none_index0_133_153),
+                    ((list<N*>) tmp_74, (Int) value_17, (N*) item_16, (N*) part_none_item_133_154,
+                    (Optional<list<N*>>) part_none_of_133_163, (Any) part_none_index0_133_162,
+                    (list<N*>) tmp_78, (Int) value_18, (N*) item_17, (N*) part_none_item_133_163,
                     (Optional<list<N*>>) part_none_of_133_172, (Any) part_none_index0_133_171,
-                    (list<N*>) tmp_82, (Int) value_19, (Any) tmp_84, (N*) item_18,
-                    (N*) part_none_item_133_172, (Optional<list<N*>>) part_none_of_133_181,
-                    (Any) part_none_index0_133_180, (list<N*>) tmp_86, (Int) value_20, (Any) tmp_88,
-                    (N*) item_19, (N*) part_none_item_133_181,
+                    (list<N*>) tmp_82, (Int) value_19, (N*) item_18, (N*) part_none_item_133_172,
+                    (Optional<list<N*>>) part_none_of_133_181, (Any) part_none_index0_133_180,
+                    (list<N*>) tmp_86, (Int) value_20, (N*) item_19, (N*) part_none_item_133_181,
                     (Optional<list<N*>>) part_none_of_133_190, (Any) part_none_index0_133_189,
-                    (list<N*>) tmp_90, (Int) value_21, (Any) tmp_92, (N*) item_20,
-                    (N*) part_none_item_133_190, (Optional<list<N*>>) part_none_of_133_199,
-                    (Any) part_none_index0_133_198, (list<N*>) tmp_94, (Int) value_22, (Any) tmp_96,
-                    (N*) item_21, (N*) part_none_item_133_199,
+                    (list<N*>) tmp_90, (Int) value_21, (N*) item_20, (N*) part_none_item_133_190,
+                    (Optional<list<N*>>) part_none_of_133_199, (Any) part_none_index0_133_198,
+                    (list<N*>) tmp_94, (Int) value_22, (N*) item_21, (N*) part_none_item_133_199,
                     (Optional<list<N*>>) part_none_of_133_208, (Any) part_none_index0_133_207,
-                    (list<N*>) tmp_98, (Int) value_23, (Any) tmp_100, (N*) item_22,
-                    (N*) part_none_item_133_208, (Optional<list<N*>>) part_none_of_133_217),
-                    ((Any) part_none_index0_133_216, (list<N*>) tmp_102, (Int) value_24,
-                    (Any) tmp_104, (N*) item_23, (N*) part_none_item_133_217,
+                    (list<N*>) tmp_98, (Int) value_23, (N*) item_22, (N*) part_none_item_133_208,
+                    (Optional<list<N*>>) part_none_of_133_217, (Any) part_none_index0_133_216,
+                    (list<N*>) tmp_102, (Int) value_24, (N*) item_23, (N*) part_none_item_133_217,
                     (Optional<list<N*>>) part_none_of_133_226, (Any) part_none_index0_133_225,
-                    (list<N*>) tmp_106, (Int) value_25, (Any) tmp_108,
-                    (N*) part_none_item_133_226));
+                    (list<N*>) tmp_106, (Int) value_25, (N*) part_none_item_133_226));
     // L83: for f in (by_property, by_sum, by_object, by_unset, by_slice, by_loop, store, store_sum,
     //         change, change_sum, remove, remove_sum):
     //          for s in (S(), S().fill()):
@@ -695,8 +677,8 @@ void snk_h_top()
         Int part_called_on_result_2 = part_called_on_2->get(say_2);
     } SNK_EXCEPT(AttributeError, e) {
         // L130: print(e)
-        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(130);
-        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(130);
+        str tmp_13 = py::exception_str(e);  SNK_CHECK(130); SNK_GC_WITH(tmp_13);
+        py::print(tmp_13);  SNK_CHECK_GC(130);
     } SNK_END_TRY
     dynamic_none_operands::loop = py::stored_global<N*>(py::init(py::make<N>(), 7));
     dynamic_none_operands::loop->add(dynamic_none_operands::loop);  SNK_CHECK(132);
@@ -715,11 +697,10 @@ void snk_h_top()
     } else {
         Any tmp_16 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_18, py::box(str("list"))});
-                SNK_KEEP(tmp_16); SNK_CHECK_GC(133);
-        Int tmp_17 = py::dyn::to_int(tmp_16);  SNK_DROP(tmp_16); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_16);
+        Int tmp_17 = py::dyn::to_int(tmp_16);  SNK_CHECK(133);
         value_2 = tmp_17;  SNK_KEEP(value_2);
     }
-            SNK_GC();
     N* item_1 = nullptr;
     SNK_REQUIRE(tmp_14.item(value_2, item_1), 133);  SNK_KEEP(item_1);
     N* part_none_item_133_19 = item_1;  SNK_KEEP(part_none_item_133_19);
@@ -737,11 +718,10 @@ void snk_h_top()
     } else {
         Any tmp_20 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_27, py::box(str("list"))});
-                SNK_KEEP(tmp_20); SNK_CHECK_GC(133);
-        Int tmp_21 = py::dyn::to_int(tmp_20);  SNK_DROP(tmp_20); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_20);
+        Int tmp_21 = py::dyn::to_int(tmp_20);  SNK_CHECK(133);
         value_3 = tmp_21;  SNK_KEEP(value_3);
     }
-            SNK_GC();
     N* item_2 = nullptr;
     SNK_REQUIRE(tmp_18.item(value_3, item_2), 133);  SNK_KEEP(item_2);
     N* part_none_item_133_28 = item_2;  SNK_KEEP(part_none_item_133_28);
@@ -759,11 +739,10 @@ void snk_h_top()
     } else {
         Any tmp_24 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_36, py::box(str("list"))});
-                SNK_KEEP(tmp_24); SNK_CHECK_GC(133);
-        Int tmp_25 = py::dyn::to_int(tmp_24);  SNK_DROP(tmp_24); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_24);
+        Int tmp_25 = py::dyn::to_int(tmp_24);  SNK_CHECK(133);
         value_4 = tmp_25;  SNK_KEEP(value_4);
     }
-            SNK_GC();
     N* item_3 = nullptr;
     SNK_REQUIRE(tmp_22.item(value_4, item_3), 133);  SNK_KEEP(item_3);
     N* part_none_item_133_37 = item_3;  SNK_KEEP(part_none_item_133_37);
@@ -781,11 +760,10 @@ void snk_h_top()
     } else {
         Any tmp_28 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_45, py::box(str("list"))});
-                SNK_KEEP(tmp_28); SNK_CHECK_GC(133);
-        Int tmp_29 = py::dyn::to_int(tmp_28);  SNK_DROP(tmp_28); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_28);
+        Int tmp_29 = py::dyn::to_int(tmp_28);  SNK_CHECK(133);
         value_5 = tmp_29;  SNK_KEEP(value_5);
     }
-            SNK_GC();
     N* item_4 = nullptr;
     SNK_REQUIRE(tmp_26.item(value_5, item_4), 133);  SNK_KEEP(item_4);
     N* part_none_item_133_46 = item_4;  SNK_KEEP(part_none_item_133_46);
@@ -803,11 +781,10 @@ void snk_h_top()
     } else {
         Any tmp_32 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_54, py::box(str("list"))});
-                SNK_KEEP(tmp_32); SNK_CHECK_GC(133);
-        Int tmp_33 = py::dyn::to_int(tmp_32);  SNK_DROP(tmp_32); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_32);
+        Int tmp_33 = py::dyn::to_int(tmp_32);  SNK_CHECK(133);
         value_6 = tmp_33;  SNK_KEEP(value_6);
     }
-            SNK_GC();
     N* item_5 = nullptr;
     SNK_REQUIRE(tmp_30.item(value_6, item_5), 133);  SNK_KEEP(item_5);
     N* part_none_item_133_55 = item_5;  SNK_KEEP(part_none_item_133_55);
@@ -825,11 +802,10 @@ void snk_h_top()
     } else {
         Any tmp_36 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_63, py::box(str("list"))});
-                SNK_KEEP(tmp_36); SNK_CHECK_GC(133);
-        Int tmp_37 = py::dyn::to_int(tmp_36);  SNK_DROP(tmp_36); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_36);
+        Int tmp_37 = py::dyn::to_int(tmp_36);  SNK_CHECK(133);
         value_7 = tmp_37;  SNK_KEEP(value_7);
     }
-            SNK_GC();
     N* item_6 = nullptr;
     SNK_REQUIRE(tmp_34.item(value_7, item_6), 133);  SNK_KEEP(item_6);
     N* part_none_item_133_64 = item_6;  SNK_KEEP(part_none_item_133_64);
@@ -847,11 +823,10 @@ void snk_h_top()
     } else {
         Any tmp_40 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_72, py::box(str("list"))});
-                SNK_KEEP(tmp_40); SNK_CHECK_GC(133);
-        Int tmp_41 = py::dyn::to_int(tmp_40);  SNK_DROP(tmp_40); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_40);
+        Int tmp_41 = py::dyn::to_int(tmp_40);  SNK_CHECK(133);
         value_8 = tmp_41;  SNK_KEEP(value_8);
     }
-            SNK_GC();
     N* item_7 = nullptr;
     SNK_REQUIRE(tmp_38.item(value_8, item_7), 133);  SNK_KEEP(item_7);
     N* part_none_item_133_73 = item_7;  SNK_KEEP(part_none_item_133_73);
@@ -869,11 +844,10 @@ void snk_h_top()
     } else {
         Any tmp_44 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_81, py::box(str("list"))});
-                SNK_KEEP(tmp_44); SNK_CHECK_GC(133);
-        Int tmp_45 = py::dyn::to_int(tmp_44);  SNK_DROP(tmp_44); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_44);
+        Int tmp_45 = py::dyn::to_int(tmp_44);  SNK_CHECK(133);
         value_9 = tmp_45;  SNK_KEEP(value_9);
     }
-            SNK_GC();
     N* item_8 = nullptr;
     SNK_REQUIRE(tmp_42.item(value_9, item_8), 133);  SNK_KEEP(item_8);
     N* part_none_item_133_82 = item_8;  SNK_KEEP(part_none_item_133_82);
@@ -891,11 +865,10 @@ void snk_h_top()
     } else {
         Any tmp_48 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_90, py::box(str("list"))});
-                SNK_KEEP(tmp_48); SNK_CHECK_GC(133);
-        Int tmp_49 = py::dyn::to_int(tmp_48);  SNK_DROP(tmp_48); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_48);
+        Int tmp_49 = py::dyn::to_int(tmp_48);  SNK_CHECK(133);
         value_10 = tmp_49;  SNK_KEEP(value_10);
     }
-            SNK_GC();
     N* item_9 = nullptr;
     SNK_REQUIRE(tmp_46.item(value_10, item_9), 133);  SNK_KEEP(item_9);
     N* part_none_item_133_91 = item_9;  SNK_KEEP(part_none_item_133_91);
@@ -913,11 +886,10 @@ void snk_h_top()
     } else {
         Any tmp_52 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_99, py::box(str("list"))});
-                SNK_KEEP(tmp_52); SNK_CHECK_GC(133);
-        Int tmp_53 = py::dyn::to_int(tmp_52);  SNK_DROP(tmp_52); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_52);
+        Int tmp_53 = py::dyn::to_int(tmp_52);  SNK_CHECK(133);
         value_11 = tmp_53;  SNK_KEEP(value_11);
     }
-            SNK_GC();
     N* item_10 = nullptr;
     SNK_REQUIRE(tmp_50.item(value_11, item_10), 133);  SNK_KEEP(item_10);
     N* part_none_item_133_100 = item_10;  SNK_KEEP(part_none_item_133_100);
@@ -935,11 +907,10 @@ void snk_h_top()
     } else {
         Any tmp_56 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_108, py::box(str("list"))});
-                SNK_KEEP(tmp_56); SNK_CHECK_GC(133);
-        Int tmp_57 = py::dyn::to_int(tmp_56);  SNK_DROP(tmp_56); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_56);
+        Int tmp_57 = py::dyn::to_int(tmp_56);  SNK_CHECK(133);
         value_12 = tmp_57;  SNK_KEEP(value_12);
     }
-            SNK_GC();
     N* item_11 = nullptr;
     SNK_REQUIRE(tmp_54.item(value_12, item_11), 133);  SNK_KEEP(item_11);
     N* part_none_item_133_109 = item_11;  SNK_KEEP(part_none_item_133_109);
@@ -957,11 +928,10 @@ void snk_h_top()
     } else {
         Any tmp_60 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_117, py::box(str("list"))});
-                SNK_KEEP(tmp_60); SNK_CHECK_GC(133);
-        Int tmp_61 = py::dyn::to_int(tmp_60);  SNK_DROP(tmp_60); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_60);
+        Int tmp_61 = py::dyn::to_int(tmp_60);  SNK_CHECK(133);
         value_13 = tmp_61;  SNK_KEEP(value_13);
     }
-            SNK_GC();
     N* item_12 = nullptr;
     SNK_REQUIRE(tmp_58.item(value_13, item_12), 133);  SNK_KEEP(item_12);
     N* part_none_item_133_118 = item_12;  SNK_KEEP(part_none_item_133_118);
@@ -979,11 +949,10 @@ void snk_h_top()
     } else {
         Any tmp_64 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_126, py::box(str("list"))});
-                SNK_KEEP(tmp_64); SNK_CHECK_GC(133);
-        Int tmp_65 = py::dyn::to_int(tmp_64);  SNK_DROP(tmp_64); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_64);
+        Int tmp_65 = py::dyn::to_int(tmp_64);  SNK_CHECK(133);
         value_14 = tmp_65;  SNK_KEEP(value_14);
     }
-            SNK_GC();
     N* item_13 = nullptr;
     SNK_REQUIRE(tmp_62.item(value_14, item_13), 133);  SNK_KEEP(item_13);
     N* part_none_item_133_127 = item_13;  SNK_KEEP(part_none_item_133_127);
@@ -1001,11 +970,10 @@ void snk_h_top()
     } else {
         Any tmp_68 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_135, py::box(str("list"))});
-                SNK_KEEP(tmp_68); SNK_CHECK_GC(133);
-        Int tmp_69 = py::dyn::to_int(tmp_68);  SNK_DROP(tmp_68); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_68);
+        Int tmp_69 = py::dyn::to_int(tmp_68);  SNK_CHECK(133);
         value_15 = tmp_69;  SNK_KEEP(value_15);
     }
-            SNK_GC();
     N* item_14 = nullptr;
     SNK_REQUIRE(tmp_66.item(value_15, item_14), 133);  SNK_KEEP(item_14);
     N* part_none_item_133_136 = item_14;  SNK_KEEP(part_none_item_133_136);
@@ -1023,11 +991,10 @@ void snk_h_top()
     } else {
         Any tmp_72 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_144, py::box(str("list"))});
-                SNK_KEEP(tmp_72); SNK_CHECK_GC(133);
-        Int tmp_73 = py::dyn::to_int(tmp_72);  SNK_DROP(tmp_72); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_72);
+        Int tmp_73 = py::dyn::to_int(tmp_72);  SNK_CHECK(133);
         value_16 = tmp_73;  SNK_KEEP(value_16);
     }
-            SNK_GC();
     N* item_15 = nullptr;
     SNK_REQUIRE(tmp_70.item(value_16, item_15), 133);  SNK_KEEP(item_15);
     N* part_none_item_133_145 = item_15;  SNK_KEEP(part_none_item_133_145);
@@ -1045,11 +1012,10 @@ void snk_h_top()
     } else {
         Any tmp_76 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_153, py::box(str("list"))});
-                SNK_KEEP(tmp_76); SNK_CHECK_GC(133);
-        Int tmp_77 = py::dyn::to_int(tmp_76);  SNK_DROP(tmp_76); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_76);
+        Int tmp_77 = py::dyn::to_int(tmp_76);  SNK_CHECK(133);
         value_17 = tmp_77;  SNK_KEEP(value_17);
     }
-            SNK_GC();
     N* item_16 = nullptr;
     SNK_REQUIRE(tmp_74.item(value_17, item_16), 133);  SNK_KEEP(item_16);
     N* part_none_item_133_154 = item_16;  SNK_KEEP(part_none_item_133_154);
@@ -1067,11 +1033,10 @@ void snk_h_top()
     } else {
         Any tmp_80 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_162, py::box(str("list"))});
-                SNK_KEEP(tmp_80); SNK_CHECK_GC(133);
-        Int tmp_81 = py::dyn::to_int(tmp_80);  SNK_DROP(tmp_80); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_80);
+        Int tmp_81 = py::dyn::to_int(tmp_80);  SNK_CHECK(133);
         value_18 = tmp_81;  SNK_KEEP(value_18);
     }
-            SNK_GC();
     N* item_17 = nullptr;
     SNK_REQUIRE(tmp_78.item(value_18, item_17), 133);  SNK_KEEP(item_17);
     N* part_none_item_133_163 = item_17;  SNK_KEEP(part_none_item_133_163);
@@ -1089,11 +1054,10 @@ void snk_h_top()
     } else {
         Any tmp_84 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_171, py::box(str("list"))});
-                SNK_KEEP(tmp_84); SNK_CHECK_GC(133);
-        Int tmp_85 = py::dyn::to_int(tmp_84);  SNK_DROP(tmp_84); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_84);
+        Int tmp_85 = py::dyn::to_int(tmp_84);  SNK_CHECK(133);
         value_19 = tmp_85;  SNK_KEEP(value_19);
     }
-            SNK_GC();
     N* item_18 = nullptr;
     SNK_REQUIRE(tmp_82.item(value_19, item_18), 133);  SNK_KEEP(item_18);
     N* part_none_item_133_172 = item_18;  SNK_KEEP(part_none_item_133_172);
@@ -1111,11 +1075,10 @@ void snk_h_top()
     } else {
         Any tmp_88 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_180, py::box(str("list"))});
-                SNK_KEEP(tmp_88); SNK_CHECK_GC(133);
-        Int tmp_89 = py::dyn::to_int(tmp_88);  SNK_DROP(tmp_88); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_88);
+        Int tmp_89 = py::dyn::to_int(tmp_88);  SNK_CHECK(133);
         value_20 = tmp_89;  SNK_KEEP(value_20);
     }
-            SNK_GC();
     N* item_19 = nullptr;
     SNK_REQUIRE(tmp_86.item(value_20, item_19), 133);  SNK_KEEP(item_19);
     N* part_none_item_133_181 = item_19;  SNK_KEEP(part_none_item_133_181);
@@ -1133,11 +1096,10 @@ void snk_h_top()
     } else {
         Any tmp_92 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_189, py::box(str("list"))});
-                SNK_KEEP(tmp_92); SNK_CHECK_GC(133);
-        Int tmp_93 = py::dyn::to_int(tmp_92);  SNK_DROP(tmp_92); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_92);
+        Int tmp_93 = py::dyn::to_int(tmp_92);  SNK_CHECK(133);
         value_21 = tmp_93;  SNK_KEEP(value_21);
     }
-            SNK_GC();
     N* item_20 = nullptr;
     SNK_REQUIRE(tmp_90.item(value_21, item_20), 133);  SNK_KEEP(item_20);
     N* part_none_item_133_190 = item_20;  SNK_KEEP(part_none_item_133_190);
@@ -1155,11 +1117,10 @@ void snk_h_top()
     } else {
         Any tmp_96 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_198, py::box(str("list"))});
-                SNK_KEEP(tmp_96); SNK_CHECK_GC(133);
-        Int tmp_97 = py::dyn::to_int(tmp_96);  SNK_DROP(tmp_96); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_96);
+        Int tmp_97 = py::dyn::to_int(tmp_96);  SNK_CHECK(133);
         value_22 = tmp_97;  SNK_KEEP(value_22);
     }
-            SNK_GC();
     N* item_21 = nullptr;
     SNK_REQUIRE(tmp_94.item(value_22, item_21), 133);  SNK_KEEP(item_21);
     N* part_none_item_133_199 = item_21;  SNK_KEEP(part_none_item_133_199);
@@ -1177,11 +1138,10 @@ void snk_h_top()
     } else {
         Any tmp_100 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_207, py::box(str("list"))});
-                SNK_KEEP(tmp_100); SNK_CHECK_GC(133);
-        Int tmp_101 = py::dyn::to_int(tmp_100);  SNK_DROP(tmp_100); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_100);
+        Int tmp_101 = py::dyn::to_int(tmp_100);  SNK_CHECK(133);
         value_23 = tmp_101;  SNK_KEEP(value_23);
     }
-            SNK_GC();
     N* item_22 = nullptr;
     SNK_REQUIRE(tmp_98.item(value_23, item_22), 133);  SNK_KEEP(item_22);
     N* part_none_item_133_208 = item_22;  SNK_KEEP(part_none_item_133_208);
@@ -1199,11 +1159,10 @@ void snk_h_top()
     } else {
         Any tmp_104 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_216, py::box(str("list"))});
-                SNK_KEEP(tmp_104); SNK_CHECK_GC(133);
-        Int tmp_105 = py::dyn::to_int(tmp_104);  SNK_DROP(tmp_104); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_104);
+        Int tmp_105 = py::dyn::to_int(tmp_104);  SNK_CHECK(133);
         value_24 = tmp_105;  SNK_KEEP(value_24);
     }
-            SNK_GC();
     N* item_23 = nullptr;
     SNK_REQUIRE(tmp_102.item(value_24, item_23), 133);  SNK_KEEP(item_23);
     N* part_none_item_133_217 = item_23;  SNK_KEEP(part_none_item_133_217);
@@ -1221,8 +1180,8 @@ void snk_h_top()
     } else {
         Any tmp_108 = py::dyn::run(py::dyn::Op(49), "seq_index",
                 {part_none_index0_133_225, py::box(str("list"))});
-                SNK_KEEP(tmp_108); SNK_CHECK_GC(133);
-        Int tmp_109 = py::dyn::to_int(tmp_108);  SNK_DROP(tmp_108); SNK_CHECK(133);
+                SNK_CHECK(133); SNK_GC_WITH(tmp_108);
+        Int tmp_109 = py::dyn::to_int(tmp_108);  SNK_CHECK(133);
         value_25 = tmp_109;  SNK_KEEP(value_25);
     }
             SNK_DROP(add_1, add_2, add_3, fill_2, item_1, item_10, item_11, item_12);
@@ -1255,7 +1214,7 @@ void snk_h_top()
             SNK_DROP(part_none_of_133_82, part_none_of_133_91, tmp_102, tmp_14, tmp_18, tmp_22);
             SNK_DROP(tmp_26, tmp_30, tmp_34, tmp_38, tmp_42, tmp_46, tmp_50, tmp_54);
             SNK_DROP(tmp_58, tmp_62, tmp_66, tmp_70, tmp_74, tmp_78, tmp_82, tmp_86);
-            SNK_DROP(tmp_90, tmp_94, tmp_98); SNK_GC();
+            SNK_DROP(tmp_90, tmp_94, tmp_98);
     N* item_24 = nullptr;
     SNK_REQUIRE(tmp_106.item(value_25, item_24), 133);  SNK_DROP(tmp_106);
     N* part_none_item_133_226 = item_24;  SNK_KEEP(part_none_item_133_226);

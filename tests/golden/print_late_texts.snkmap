@@ -12,43 +12,43 @@ file print_late_texts.impl.cpp print_late_texts.py
 42 13 return "loud" + str(self.n)
 f 32 44 9 __str__
 47 17 def __str__(self) -> str:
-53 18 print("[own]", end="")
-54 19 xs = [str(i) + "x" * i for i in range(200)]
-61 20 if len(self.args) > 1:
-63 21 raise KeyError("own")
-67 22 return "own" + xs[7]
-f 48 70 17 __str__
-73 25 def show(a: Loud) -> None:
-77 26 n = a.n
-80 27 try:
-81 28 print("a", n, a)
-83 29 print([n, 2], a)
-85 30 print("a", a, "b")
-86 31 print("e", a, file=sys.stderr)
-l 81 87
-89 33 print("caught", e)
-103 34 print("caught", e, file=sys.stderr)
-117 35 print("caught", e, sep="-")
-l 88 130
-f 74 131 25 show
-134 38 def own(two: bool) -> None:
-138 39 try:
-140 40 raise Own(1, 2) if two else Own(1)
-l 139 142
-144 42 print("v", e)
-l 143 157
-f 135 158 38 own
-161 45 show(Loud(1))
-173 46 show(Loud(-1))
-174 47 own(False)
-175 48 try:
-176 49 own(True)
-l 176 177
-178 51 print("key", k)
-l 178 179
-181 52 print("s", Loud(3))
-183 53 kept = [Loud(5), Loud(6)]
-185 54 for at, one in enumerate(kept):
-197 55 print(at, [str(i) for i in range(3)], one)
-f 162 210 1 <module>
-214 45 show(Loud(1))
+52 18 print("[own]", end="")
+53 19 xs = [str(i) + "x" * i for i in range(200)]
+60 20 if len(self.args) > 1:
+62 21 raise KeyError("own")
+66 22 return "own" + xs[7]
+f 48 69 17 __str__
+72 25 def show(a: Loud) -> None:
+76 26 n = a.n
+77 27 try:
+78 28 print("a", n, a)
+80 29 print([n, 2], a)
+82 30 print("a", a, "b")
+83 31 print("e", a, file=sys.stderr)
+l 78 84
+86 33 print("caught", e)
+100 34 print("caught", e, file=sys.stderr)
+114 35 print("caught", e, sep="-")
+l 85 127
+f 73 128 25 show
+131 38 def own(two: bool) -> None:
+135 39 try:
+137 40 raise Own(1, 2) if two else Own(1)
+l 136 139
+141 42 print("v", e)
+l 140 154
+f 132 155 38 own
+158 45 show(Loud(1))
+170 46 show(Loud(-1))
+171 47 own(False)
+172 48 try:
+173 49 own(True)
+l 173 174
+175 51 print("key", k)
+l 175 176
+178 52 print("s", Loud(3))
+180 53 kept = [Loud(5), Loud(6)]
+182 54 for at, one in enumerate(kept):
+194 55 print(at, [str(i) for i in range(3)], one)
+f 159 207 1 <module>
+211 45 show(Loud(1))
