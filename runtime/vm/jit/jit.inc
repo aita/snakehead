@@ -577,9 +577,32 @@ const Func* call_method(Word self, std::uint32_t n, std::uint8_t* flags)
 std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCell* cell, void* cont, void* boxed)
 {
     const Image* const im = frames[nframes - 1].fn->image;
-    const std::uint32_t w = dyn_word(im, ip), a = opA(ins), n = opC(ins);
-    const auto op = static_cast<DOp>(w & 0xff);
+    std::uint32_t w = dyn_word(im, ip);
+    const std::uint32_t a = opA(ins), n = opC(ins);
     Word* const x = R + opB(ins);
+#if SNAKEHEAD_VM_LOADING
+    // (a module's function that is given what it takes, by the module's name)
+    Callee* const callee = static_cast<DOp>(w & 0xff) == DOp::CallMethod && is_module(x[0]) ? module_callee(x[0], const_name(im, w >> 8)) : nullptr;
+    if (callee != nullptr && callee->direct != nullptr && callee->n == n) [[likely]] {
+        const Func* const f = callee->direct;
+        const bool box = callee->boxes;
+        frames[nframes - 1].ip = ip + 2;
+        if (!push_frame(f, x + 1, static_cast<std::uint16_t>(a), box ? M_BOXRET : M_NEXT))
+            return 2;
+        frames[nframes - 1].jret = box ? boxed : cont;
+        return counted(f) && f->jit_code != nullptr ? reinterpret_cast<std::uint64_t>(f->jit_code) : 3;
+    }
+#endif
+    const auto op = by_module(static_cast<DOp>(w & 0xff), x, im, &w);
+    const bool replaced = op != static_cast<DOp>(dyn_word(im, ip) & 0xff);   // (DCALL looks for a method of x[0])
+#if SNAKEHEAD_VM_BORDER
+    if (Word v; op == DOp::Call && (w >> 8) == 0 && call_compiled(x, n, &v)) {
+        if (raised())
+            return 2;
+        R[a] = v;
+        return 4;
+    }
+#endif
     const VClass* const c = op == DOp::CallMethod ? script_class(x[0]) : nullptr;
     MethodEntry* const e = c == nullptr ? nullptr : (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->method : entry_at<MethodEntry>(ip + 2, c);
     std::uint32_t skip;
@@ -587,7 +610,16 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
     std::uint8_t flags;
     const Func* f = dyn_direct(op, x, n, im, w, e, &skip, &fn_value, &flags);
     cache.asked += cell != nullptr && f != nullptr;
-    if (cell != nullptr && f != nullptr && (flags & ~(D_BOX | D_CONVERT)) == D_DIRECT && f->jit_code != nullptr
+#if SNAKEHEAD_VM_LOADING
+    if (callee != nullptr && replaced && f != nullptr && (flags & ~D_BOX) == D_DIRECT && static_cast<FnObj*>(x[0].p)->self_ == nullptr && static_cast<FnObj*>(x[0].p)->ncap == 0) {
+        if ((flags & D_BOX) != 0)
+            (void)boxes_of(f);
+        callee->n = n;
+        callee->boxes = (flags & D_BOX) != 0;
+        callee->direct = f;
+    }
+#endif
+    if (cell != nullptr && f != nullptr && !replaced && (flags & ~(D_BOX | D_CONVERT)) == D_DIRECT && f->jit_code != nullptr
         && (c != nullptr ? !snakehead::load(c->hides) : fn_value && static_cast<FnObj*>(x[0].p)->self_ == nullptr)) {
         // (what DCALL does without a call from now on)
         const Target* const to = target_of(c, f, (flags & D_BOX) != 0, (flags & D_CONVERT) != 0);

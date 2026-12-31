@@ -41,6 +41,9 @@ struct Hooks {
     const Object* (*behind)(const Object* of) = nullptr;   // the list that a FieldList's `of` stands for, where that is the VM's (typed_over)
     bool (*of_class)(const Descriptor* d, std::string_view name, Any& out) = nullptr;   // C.name, C a class of the VM's
     bool (*set_of_class)(const Descriptor* d, std::string_view name, const Any& x) = nullptr;
+    // What m.name(...) calls, m a module that was loaded (its type), or null: found by get, as any attribute. `name` stays where it is
+    const Any* (*callee)(const Object* m, const char* name, std::size_t size) = nullptr;
+    const Descriptor* module_type = nullptr;
 };
 extern Hooks hooks;
 

@@ -3815,12 +3815,15 @@ std::string text_of(Word w, const Image* im, std::uint32_t t, bool as_str);
 std::string gen_text(Object* o);
 std::string fn_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct = false);
-Word call_function(const Func* f, Word* args, std::uint32_t n);
+struct FnObj;
+Word call_function(const Func* f, Word* args, std::uint32_t n, FnObj* closure = nullptr);
 #if SNAKEHEAD_VM_LOADING
 bool is_module(Word w);
 bool is_module_class(const VClass* c);
 std::string module_text(Word w);
 bool module_getattr(Word m, std::string_view name, Word* out);
+struct Callee;
+Callee* module_callee(Word m, std::string_view spec);
 void module_setattr(Word m, std::string_view name, Word x);
 std::vector<std::string> module_names(Word m);
 void no_module_attribute(Word m, std::string_view name);
@@ -3852,6 +3855,7 @@ bool foreign_class(const Descriptor* d);
 bool any_foreign(const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, const Word* x, std::uint32_t n);
 Word defer(snakehead::dyn::Op op, std::string_view name, std::initializer_list<Word> x);
+bool call_compiled(const Word* x, std::uint32_t n, Word* out);
 bool defer_truth(snakehead::dyn::Op op, std::initializer_list<Word> x);
 std::int64_t defer_len(Word v);
 Word raw_result(snakehead::dyn::Op op, Word r);
@@ -8921,7 +8925,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             } else if (SNAKEHEAD_VM_QUICKEN && quickens(static_cast<DOp>(w & 0xff))) {
                 q = quicken(const_cast<Image*>(im), ip - 2, w);
             }
-            const auto op = static_cast<DOp>(w & 0xff);
+            const auto op = by_module(static_cast<DOp>(w & 0xff), R + opB(ins), im, &w);
             if (op == DOp::GetAttr || op == DOp::SetAttr) {
                 const VClass* c = script_class(R[opB(ins)]);
                 if (c != nullptr && dyn_attr_fast(op, R + opB(ins), const_name(im, w >> 8),
@@ -8944,7 +8948,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 bool fn_value;
                 std::uint8_t flags;
                 Word* const x = R + opB(ins);
-                MethodEntry* e = q != nullptr ? &q->method
+                MethodEntry* e = q != nullptr && op == DOp::CallMethod ? &q->method
                                  : op == DOp::CallMethod && SNAKEHEAD_VM_CACHES ? entry_at<MethodEntry>(ip, script_class(x[0])) : nullptr;
                 const Func* f = dyn_direct(op, x, opC(ins), im, w, e, &skip, &fn_value, &flags);
                 FnObj* const o = f != nullptr && fn_value ? static_cast<FnObj*>(x[0].p) : nullptr;
@@ -9228,7 +9232,13 @@ Word run_frames(int stop)
 Word execute(int stop)
 {
     const Recovery* const r = ctx().recovery;
-    if (stop > 0 && r != nullptr && r->host_calls == ctx().host_calls) {
+    // (nor does the outermost one need its own where the program's main is the entry around it: a fatal error ends the process there)
+#if SNAKEHEAD_VM_BORDER
+    const bool within = stop > 0 || (vm_loops != 0 && r != nullptr && r->is_main);
+#else
+    const bool within = stop > 0;
+#endif
+    if (within && r != nullptr && r->host_calls == ctx().host_calls) {
 #if SNAKEHEAD_VM_OWN_ROOTS
         const Nested nested;
 #endif
@@ -9261,7 +9271,8 @@ namespace {
 // where a call in the loop takes none. On a microcontroller the task's stack (12 KiB on the
 // Pico) runs out before the VM's frames (64): RecursionError, as CPython's C recursion limit,
 // once less than SNAKEHEAD_VM_C_STACK_MARGIN bytes are left (open point 13).
-Word call_function(const Func* f, Word* args, std::uint32_t n)
+// (closure: whose captures the frame has, or null)
+Word call_function(const Func* f, Word* args, std::uint32_t n, FnObj* closure)
 {
 #if SNAKEHEAD_VM_LOADING
     if (n < f->nparams)   // (a method of a loaded module's that Python calls by its name, a __bool__ of two parameters)
@@ -9276,6 +9287,9 @@ Word call_function(const Func* f, Word* args, std::uint32_t n)
     w.u = 0;
     if (c_stack_low() || !push_frame(f, base, 0))
         return w;
+    if (closure != nullptr)
+        for (std::uint32_t i = 0; i < closure->ncap; i++)
+            base[f->nparams + i] = closure->caps()[i];
     return execute(stop);
 }
 }  // namespace

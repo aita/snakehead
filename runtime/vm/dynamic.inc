@@ -2293,6 +2293,8 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
             return;
         }
         const Word lent = w;
+        // (before the items are read: the runtime reads a list of its own, at another level of calls)
+        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(lent.p, nframes) : 0;
 #if SNAKEHEAD_VM_BORDER
         if (foreign(w)) {
             if (how == Given::Read || how == Given::Hold)
@@ -2304,7 +2306,6 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
                 return;
         }
 #endif
-        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(lent.p, nframes) : 0;
         const std::int64_t n = list_size(out.p);
         bool same = true;
         if (how == Given::Back && (e == T_INT || e == T_FLOAT))
@@ -2314,10 +2315,11 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
             snakehead::dyn::lend_list(lent.p, out.p, how, type.c_str(), same, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
         if (raised())
             return;
-        const snakehead::dyn::HandedItems inside{hand - 1};
         if (e == T_LIST || e == T_OPT || e == T_TUPLE || e == T_TUPOF)
-            for (std::int64_t i = 0; i < n && !raised(); i++)
+            for (std::int64_t i = 0; i < n && !raised(); i++) {
+                const snakehead::dyn::HandedItems inside{hand - 1};   // (for each: as above)
                 lend_word(list_get(w.p, i), im, d.a, list_get(out.p, i), how);
+            }
         return;
     }
     case T_TUPOF: case T_TUPLE: {
@@ -5403,6 +5405,40 @@ SNAKEHEAD_VM_HOT const Func* dyn_direct(DOp op, const Word* x, std::uint32_t n, 
     return (*flags & D_DIRECT) != 0 ? o->fn : nullptr;
 }
 
+#if SNAKEHEAD_VM_LOADING
+// The functions that calls by a module's name (m.f(x)) found, by the module and the place of the name's text, which stays: a constant's of
+// an image, or a Site's. Nothing replaces a function of a module, nor what stays the same of one that dynamic code gives (module_setattr). None of a
+// module is held here while its code runs, whose names are there one after another
+struct Callee {
+    const Object* module = nullptr;
+    const char* name = nullptr;
+    Word f{};
+    bool keywords = false;
+    // Where a call with n - 1 arguments needs no more than its frame, that of `direct` (h_fill, jit.inc); boxes: its result is made an Any
+    std::uint32_t n = 0;
+    const Func* direct = nullptr;
+    bool boxes = false;
+#if SNAKEHEAD_VM_BORDER
+    snakehead::Any over;   // (as the program's code calls it; `overs` keeps it)
+#endif
+};
+#endif
+// A call of a module's function by the module's name, m.f(...), as one of the function, which goes in the place of m, among the arguments x (*w: the
+// instruction's word): dyn_direct and dyn_bind_kw then push its frame. Any other operation as it is
+inline DOp by_module(DOp op, [[maybe_unused]] Word* x, [[maybe_unused]] const Image* im, [[maybe_unused]] std::uint32_t* w)
+{
+#if SNAKEHEAD_VM_LOADING
+    if (op == DOp::CallMethod && is_module(x[0])) {
+        if (const Callee* const c = module_callee(x[0], const_name(im, *w >> 8)); c != nullptr) {
+            x[0] = c->f;
+            *w = static_cast<std::uint32_t>(DOp::Call) | (c->keywords ? *w & ~0xffu : 0);   // (dyn_exec reads the keywords there)
+            return DOp::Call;
+        }
+    }
+#endif
+    return op;
+}
+
 // "f/*": a call with spread arguments (f(*xs, **kw)), given as the list of the positional ones and
 // the dict of those by keyword
 bool spreads(std::string_view spec) { return spec.ends_with("/*"); }
@@ -6393,12 +6429,14 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return n == 3 ? d.pop(AnyKey{args[1]}, args[2]) : d.pop(AnyKey{args[1]});
         if (name == "setdefault" && (n == 2 || n == 3))
         {
-            if (Word x = n == 3 ? args[2] : wp(nullptr); v.p->type == &VDictA::gc_type || held_as_is(v.p, args[1], &x))
+            if (v.p->type == &VDictA::gc_type)
+                return d.setdefault(AnyKey{args[1]}, n == 3 ? args[2] : wp(nullptr));
+            if (Word* const there = d.find(AnyKey{args[1]}); there != nullptr || raised())   // (what is given is not kept then)
+                return raised() ? Word() : *there;
+            if (Word x = n == 3 ? args[2] : wp(nullptr); held_as_is(v.p, args[1], &x))
                 return d.setdefault(AnyKey{args[1]}, x);
             if (raised())
                 return Word();
-            if (Word* const there = d.find(AnyKey{args[1]}); there != nullptr || raised())
-                return raised() ? Word() : *there;
             Word x = n == 3 ? args[2] : wp(nullptr);
             if (!check_dict_a_key(v.p, args[1], &x))
                 return Word();
@@ -8410,6 +8448,10 @@ Word make_derived(Derived* k, Word* x, std::uint32_t n, const Names& kws);
 // x[0](x[1]...), the last arguments by the keywords kws
 Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
 {
+#if SNAKEHEAD_VM_BORDER
+    if (Word r; kws.empty() && call_compiled(x, n, &r))
+        return r;
+#endif
     SNAKEHEAD_VM_DEFER(foreign(x[0]), defer(DOp::Call, with_names("call:", kws), x, n))
     if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype())
         return asked_by_name(static_cast<const FnObj*>(x[0].p)->fn, [&] { return dyn_call_value(x[0], x + 1, n - 1, kws); });

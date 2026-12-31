@@ -314,7 +314,9 @@ void main()
     }
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("n")), py::box(Int(1))});
             SNK_KEEP(d); SNK_CHECK_GC(43);
-    py::dyn::setitem(d, py::box(str("self")), py::box(list<Any>{d}));  SNK_CHECK_GC(44);
+    py::dyn::setitem(d, py::box(str("self")), py::dyn::hand(py::box(list<Any>{d}), 1));
+            SNK_CHECK_GC(44);
+    py::dyn::handed_over(Any());  SNK_GC();
     if (py::log::on<"log_dynamic", 20>()) {
         Optional<dict<str, Any>> made_45_28_ =
                 py::log::emit("log_dynamic", 20, "a cycle", "d", "log_dynamic.py", 45, "main", d);
