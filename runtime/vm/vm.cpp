@@ -37,6 +37,26 @@
 #include <unordered_set>
 #endif
 #include <vector>
+// The record of the types that come (record.inc): for a desktop's VM, which has the image in RAM and the caches
+#ifndef SNAKEHEAD_VM_RECORD
+#if SNAKEHEAD_VM_IMAGE_RAM && SNAKEHEAD_VM_CACHES && !defined(SNAKEHEAD_VM_SWITCH) && defined(__GNUC__) && !defined(SNAKEHEAD_MCU) \
+    && !defined(SNAKEHEAD_VM_USES) && !defined(__EMSCRIPTEN__)
+#define SNAKEHEAD_VM_RECORD 1
+#else
+#define SNAKEHEAD_VM_RECORD 0
+#endif
+#endif
+#if SNAKEHEAD_VM_RECORD
+#include <csignal>
+#include <cstdio>
+#include <cstdlib>
+#include <memory>
+#if defined(_WIN32)
+#include <process.h>
+#else
+#include <unistd.h>
+#endif
+#endif
 #if SNAKEHEAD_VM_JIT
 // (jit/jit.inc's, here before the module form's import)
 #include <sys/mman.h>
@@ -875,12 +895,21 @@ struct Func;
 struct Image;
 #if SNAKEHEAD_VM_JIT
 namespace jit {
+extern bool on;
 struct FnCode;
 void start();   // (jit/jit.inc)
 void forget(const Func* f);
 void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
 void forgotten();
 void loaded_after(const Image* before, const Image* now);
+}
+#endif
+#if SNAKEHEAD_VM_RECORD
+namespace {
+namespace record {
+struct Rec;
+void loaded(const Image* im, const std::uint8_t* bytes, std::size_t size);   // (record.inc)
+}
 }
 #endif
 
@@ -1005,6 +1034,13 @@ struct Func {
     mutable std::uint32_t countdown = 1;
     mutable bool met = false;
     mutable std::uint8_t boxes = 0;   // how its result becomes an Any (jit::Boxes; 0: not asked yet)
+#endif
+#if SNAKEHEAD_VM_RECORD
+    // what came to it (record.inc): its calls that were interpreted, and the counts until a window of the record opens
+    mutable record::Rec* rec = nullptr;
+    mutable std::uint64_t rec_calls = 0;
+    mutable std::uint32_t rec_first = 0;   // its first instruction, where that is a trap
+    mutable std::int32_t tick = 0;
 #endif
     Function tb{nullptr, nullptr, 0};   // what a traceback entry names
     std::uint32_t line_at(std::uint32_t pc) const
@@ -6503,6 +6539,9 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
     else
         jit::loaded_after(linker.images.back(), *out);
 #endif
+#if SNAKEHEAD_VM_RECORD
+    record::loaded(*out, bytes, size);
+#endif
     linker.images.push_back(*out);
 #if SNAKEHEAD_VM_LOADING
     note_modules(*out, "");
@@ -8038,32 +8077,95 @@ std::uint32_t return_count = 0;
 
 struct LoopEnd {
     bool returned;
-    Word value;
+    bool again;   // neither returned nor raised: a window of the record begins or ends here (VM_LEAVE)
+    Word value;   // (so that it is given in two registers)
 };
 
+#if SNAKEHEAD_VM_RECORD
+#include "record.inc"
+#endif
 #if SNAKEHEAD_VM_JIT
 }  // namespace
 }  // namespace snakehead::vm
 #include "jit/jit.inc"
 namespace snakehead::vm {
 namespace {
-// (after a call, a return or a loop's back edge: the jump table for the frame's function, by whether
-// it has compiled code)
-#define VM_JIT_HERE() do { if constexpr (counts) table = jit::counted(fr->fn) ? jit_table : jump_table; } while (0)
 #if !SNAKEHEAD_VM_GOTO
 #error "the JIT's way in is a second jump table (SNAKEHEAD_VM_GOTO)"
 #endif
+#define VM_JIT_TABLE() do { if constexpr (counts) table = jit::counted(fr->fn) ? jit_table : jump_table; } while (0)
 #else
-#define VM_JIT_HERE() ((void)0)
+#define VM_JIT_TABLE() ((void)0)
+#endif
+// (after a call, a return or a loop's back edge: the jump table for the frame's function, by whether
+// it has compiled code, and whether a window of the record is open)
+// While the VM records (record.inc), with the JIT: windows are another jump table of the same loop, by function. Without it the loop is the plain
+// one, and in a window another copy (how == 4): the plain one leaves for it at a function's first instruction, which is a trap then, and
+// at every so many rounds and returns, which it counts anyway (LoopEnd::again).
+#if SNAKEHEAD_VM_RECORD
+#if SNAKEHEAD_VM_JIT
+#define VM_JIT_HERE() \
+    do { \
+        if constexpr (how != 3) { \
+            VM_JIT_TABLE(); \
+        } else { \
+            const bool compiled = jit::counted(fr->fn); \
+            table = compiled ? jit_table : jump_table; \
+            if ((compiled ? record::open(fr->fn) : --fr->fn->tick < 0) && record::tick(fr->fn)) [[unlikely]] \
+                table = record_table; \
+        } \
+    } while (0)
+#else
+#define VM_JIT_HERE() VM_JIT_TABLE()
+#endif
+#define VM_LEAVE() do { fr->ip = ip; return {false, true, {}}; } while (0)
+// (the frame just pushed is one of a call)
+#define VM_CALLED() \
+    do { \
+        if constexpr (how == 3) \
+            ++fr->fn->rec_calls; \
+        else if constexpr (how == 4) { \
+            if ((*ip & 0xff) == record::trap) \
+                record::first_call(fr->fn); \
+            fr->fn->rec_calls += record::weight; \
+            if (--record::window_left <= 0) \
+                VM_LEAVE(); \
+        } \
+    } while (0)
+// (a loop's end at `at` has jumped)
+#define VM_ROUND(at) \
+    do { \
+        if constexpr (how == 3) { \
+            ++record::of(fr->fn)->words[static_cast<std::size_t>((at) - fr->fn->code)]; \
+        } else if constexpr (how == 4) { \
+            record::of(fr->fn)->words[static_cast<std::size_t>((at) - fr->fn->code)] += record::weight; \
+            if (--record::window_left <= 0) \
+                VM_LEAVE(); \
+        } else if constexpr (how == 0) { \
+            if ((++loop_count & (record::rounds_between - 1)) == 0 && record::on) [[unlikely]] { \
+                record::opens(record::rounds_between); \
+                VM_LEAVE(); \
+            } \
+        } else { \
+            ++loop_count; \
+        } \
+    } while (0)
+#else
+#define VM_JIT_HERE() VM_JIT_TABLE()
+#define VM_CALLED() ((void)0)
+#define VM_ROUND(at) (++loop_count)
 #endif
 
-#if SNAKEHEAD_VM_JIT
-// `counts`: with the JIT on. Off, the loop is another copy of it, the very one of a VM without the JIT.
-// (no template without the JIT: GCC leaves a template out of SNAKEHEAD_VM_HOT's section)
-template <bool counts>
+#if SNAKEHEAD_VM_JIT || SNAKEHEAD_VM_RECORD
+// `how`: 0 the plain loop, as of a VM that has neither; 1 with the JIT; 3 with it and the record; 4 in a window of the record, without the JIT.
+// (no template without both: GCC leaves a template out of SNAKEHEAD_VM_HOT's section)
+template <int how>
 #endif
 SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 {
+#if SNAKEHEAD_VM_JIT || SNAKEHEAD_VM_RECORD
+    [[maybe_unused]] constexpr bool counts = (how & 1) != 0, records = how >= 2;
+#endif
     Frame* fr = &frames[nframes - 1];
     const std::uint32_t* ip = fr->ip;
     Word* R = fr->base;
@@ -8091,7 +8193,26 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
 #undef JIT_64
 #undef JIT_8
 #undef JIT_1
+#endif
+#if SNAKEHEAD_VM_RECORD
+    // in a window of the record, every instruction's is L_record's
+#define REC_1 records ? &&L_record : &&L_bad
+#define REC_8 REC_1, REC_1, REC_1, REC_1, REC_1, REC_1, REC_1, REC_1
+#define REC_64 REC_8, REC_8, REC_8, REC_8, REC_8, REC_8, REC_8, REC_8
+    [[maybe_unused]] static void* const record_table[256] = {REC_64, REC_64, REC_64, REC_64};
+#undef REC_64
+#undef REC_8
+#undef REC_1
+#endif
+#if SNAKEHEAD_VM_JIT || SNAKEHEAD_VM_RECORD
     void* const* table = jump_table;
+#if SNAKEHEAD_VM_RECORD
+    if constexpr (how == 4)
+        table = record_table;
+    if constexpr (records)
+        if (ip == fr->fn->code)
+            VM_CALLED();
+#endif
     VM_JIT_HERE();
 #elif SNAKEHEAD_VM_GOTO
     static constexpr void* const* table = jump_table;
@@ -8107,6 +8228,16 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         fr->ip = ip;
         std::uint32_t ins = *ip++;
         std::uint32_t a = opA(ins);
+#if SNAKEHEAD_VM_RECORD
+        if (records)
+            goto *table[ins & 0xff];
+        goto L_plain;
+    L_record:
+        if constexpr (records)
+            record::note(fr, ip - 1, R);
+        goto L_interpret;
+    L_plain:
+#endif
 #if SNAKEHEAD_VM_JIT
         if (!counts)
             goto L_interpret;
@@ -8116,6 +8247,17 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
     L_jit:
         if (const jit::FnCode* const code = fr->fn->jit; code == nullptr) {
             table = jump_table;   // (a frame that compiled code pushed for a function without)
+#if SNAKEHEAD_VM_RECORD
+        L_called:
+            if constexpr (records)
+                if (ip - 1 == fr->fn->code) {
+                    VM_CALLED();
+                    if (--fr->fn->tick < 0 && record::tick(fr->fn)) [[unlikely]] {
+                        table = record_table;
+                        goto L_record;
+                    }
+                }
+#endif
         } else if (const jit::FnCode::Entry e = code->entries[static_cast<std::size_t>(ip - 1 - fr->fn->code)]; e.at != 0) {
             const std::uint64_t r = jit::enter(e, R, fr);
             fr = &frames[nframes - 1];
@@ -8124,10 +8266,21 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             ip = fr->fn->code + static_cast<std::uint32_t>(r);
             fr->ip = ip;
             if ((r & jit::raised_bit) != 0)
-                return {false, {}};
+                return {false, false, {}};
             ins = *ip++;
             a = opA(ins);
+#if SNAKEHEAD_VM_RECORD
+            if constexpr (records)
+                if (fr->fn->jit == nullptr)   // (that compiled code has just called)
+                    goto L_called;
+                else if (record::open(fr->fn)) [[unlikely]] {   // (record::sampled)
+                    table = record_table;
+                    goto L_record;
+                }
+#endif
         }
+#endif
+#if SNAKEHEAD_VM_JIT || SNAKEHEAD_VM_RECORD
     L_interpret:
 #endif
 #if SNAKEHEAD_VM_GOTO
@@ -8138,7 +8291,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         switch (static_cast<Op>(ins & 0xff)) {
         // an int operation that raises leaves the error pending (exceptions R1): unwound from here,
         // the instruction's ip saved above
-#define VM_RAISED() do { if (raised()) [[unlikely]] return {false, {}}; } while (0)
+#define VM_RAISED() do { if (raised()) [[unlikely]] return {false, false, {}}; } while (0)
         // The code of one instruction, or of two or three with the same: none where the firmware is
         // built without them (op_linked)
 #define VM_LABEL(name) case name: L_##name:
@@ -8211,18 +8364,18 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 r = equal(x, y, im, t, (w >> 30 & 1) == 0);
             }
             if (raised())
-                return {false, {}};
+                return {false, false, {}};
             R[a] = wi(r ? 1 : 0);
             break;
         }
         VM_CASE(LFIND)
             if (!op_lfind(R, ins, ip, im)) [[unlikely]]
-                return {false, {}};
+                return {false, false, {}};
             ip++;
             break;
         VM_CASE(ORD)
             if (!op_ord(R, ins, ip, im)) [[unlikely]]
-                return {false, {}};
+                return {false, false, {}};
             ip++;
             break;
         VM_CASE(IS) R[a] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); VM_NEXT;
@@ -8242,29 +8395,32 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(JFGEF) { const std::int32_t off = static_cast<std::int32_t>(*ip++); if (!(R[a].f >= R[opB(ins)].f)) ip += off; VM_NEXT; }
         VM_CASES(FORLT, FORGT) {
             // a range() loop's step and back edge (with LOOP's check for an interrupt)
+            [[maybe_unused]] const std::uint32_t* const at = ip - 1;
             const std::int32_t off = static_cast<std::int32_t>(*ip++);
             const Int i = iv(R[a]) + iv(R[opC(ins)]);
             R[a] = wI(i);
             if ((ins & 0xff) == FORLT ? i < iv(R[opB(ins)]) : i > iv(R[opB(ins)])) {
-                ++loop_count;
                 ip += off;
+                VM_ROUND(at);
                 VM_JIT_HERE();
                 gc_point();
                 if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
                     if (!snakehead::detail::safepoint_slow())
-                        return {false, {}};
+                        return {false, false, {}};
             }
             VM_NEXT;
         }
-        VM_CASE(LOOP)
-            ++loop_count;
+        VM_CASE(LOOP) {
+            [[maybe_unused]] const std::uint32_t* const at = ip - 1;
             ip += opsBx(ins);
+            VM_ROUND(at);
             VM_JIT_HERE();
             gc_point();
             if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) != 0) [[unlikely]]
                 if (!snakehead::detail::safepoint_slow())
-                    return {false, {}};
+                    return {false, false, {}};
             VM_NEXT;
+        }
         VM_CASE(JT)
             if (R[a].i != 0)
                 ip += opsBx(ins);
@@ -8278,11 +8434,12 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const Func* f = (ins & 0xff) == CALL ? im->funcrefs[w] : class_of(R[a].p)->vtable[w];
             fr->ip = ip;
             if (!push_frame(f, R + a, static_cast<std::uint16_t>(a)))
-                return {false, {}};
+                return {false, false, {}};
             fr = &frames[nframes - 1];
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_CALLED();
             VM_JIT_HERE();
             VM_NEXT;
         }
@@ -8292,11 +8449,12 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const Func* f = method_by_name(R[a].p, ip, im->consts[w]);
             fr->ip = ip;
             if (f == nullptr || !push_frame(f, R + a, static_cast<std::uint16_t>(a)))
-                return {false, {}};
+                return {false, false, {}};
             fr = &frames[nframes - 1];
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_CALLED();
             VM_JIT_HERE();
             VM_NEXT;
         }
@@ -8316,7 +8474,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     snakehead::detail::raise_narrowed_type(snakehead::detail::NarrowForm::narrowed, text.c_str(),
                                                            text.c_str() + bar + 1, nullptr, 0, "NoneType");
                 }
-                return {false, {}};
+                return {false, false, {}};
             }
             ip++;
             break;
@@ -8353,13 +8511,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             fr->ip = ip;
             if (!push_frame(f, base, static_cast<std::uint16_t>(a)))
-                return {false, {}};
+                return {false, false, {}};
             for (std::uint32_t i = 0; i < o->ncap; i++)
                 base[f->nparams + i] = o->caps()[i];
             fr = &frames[nframes - 1];
             ip = fr->ip;
             R = fr->base;
             im = f->image;
+            VM_CALLED();
             VM_JIT_HERE();
             VM_NEXT;
         }
@@ -8372,7 +8531,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             im->natives[w](R + a, opB(ins), &out);
             native_image = outer;
             if (raised())
-                return {false, {}};
+                return {false, false, {}};
             R[a] = out;
             VM_NEXT;
         }
@@ -8390,7 +8549,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             }
             nframes -= 1;
             if (done == stop)
-                return {true, v};
+                return {true, false, v};
             const std::uint16_t ret = frames[done].ret;
             fr = &frames[nframes - 1];
             ip = fr->ip;
@@ -8403,13 +8562,13 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     fr->ip = ip - 2;   // the DYN or the DYN2
                     jit::operated(R, fr->ip, frames[done].fn, mode, v);
                     if (raised())
-                        return {false, {}};
+                        return {false, false, {}};
                 } else
 #endif
                 R[ret] = mode == M_BOXRET ? box_dynamic(v, frames[done].fn->image, frames[done].fn->rtype - 1) : v;
                 if (raised()) [[unlikely]] {   // (a typed dict that no Any holds)
                     fr->ip = ip - 2;   // the DYN
-                    return {false, {}};
+                    return {false, false, {}};
                 }
                 if (g != nullptr)
                     R[ret + 1] = wi(1);
@@ -8428,6 +8587,13 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         close_dropped_now();
                     }
                     snakehead::detail::run_cleanups(false);   // (the files let go of, closed)
+#if SNAKEHEAD_VM_RECORD
+                    if constexpr (how == 0)
+                        if ((return_count & (record::returns_between - 1)) == 0 && record::on) {
+                            record::opens(record::returns_between);
+                            VM_LEAVE();
+                        }
+#endif
                 }
             } else if (mode == M_CLOSE || mode == M_DROP) {
                 R[ret].u = 0;
@@ -8446,7 +8612,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     }
                 }
                 snakehead::raise(stop_exc);
-                return {false, {}};
+                return {false, false, {}};
             }
             VM_NEXT;
         }
@@ -8459,7 +8625,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const int done = nframes - 1;
             nframes -= 1;
             if (done == stop)
-                return {true, wp(g)};
+                return {true, false, wp(g)};
             const std::uint16_t ret = frames[done].ret;
             fr = &frames[nframes - 1];
             ip = fr->ip;
@@ -8482,7 +8648,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const int done = nframes - 1;
             nframes -= 1;
             if (done == stop)
-                return {true, v};
+                return {true, false, v};
             fr = &frames[nframes - 1];
             ip = fr->ip;
             R = fr->base;
@@ -8491,7 +8657,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if (mode == M_CLOSE) {
                 fr->ip = ip - 2;   // the RESUME
                 raise_text<RuntimeError>("generator ignored GeneratorExit");
-                return {false, {}};
+                return {false, false, {}};
             }
             if (mode == M_DROP) {
                 finish_gen(g);
@@ -8502,7 +8668,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[ret] = mode == M_FORANY && g->fn->ytype != 0 ? box_dynamic(v, g->fn->image, g->fn->ytype - 1) : v;
             if (raised()) [[unlikely]] {
                 fr->ip = ip - 2;   // the RESUME
-                return {false, {}};
+                return {false, false, {}};
             }
             if (mode == M_FOR || mode == M_FORANY)
                 R[ret + 1] = wi(0);
@@ -8561,7 +8727,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     break;
                 }
                 snakehead::raise(static_cast<BaseException*>(sent.p));
-                return {false, {}};
+                return {false, false, {}};
             }
             const bool throwing = mode == M_THROW || mode == M_FORTHROW;
             if (mode == M_FORTHROW)
@@ -8572,7 +8738,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     break;
                 }
                 snakehead::detail::already_executing();
-                return {false, {}};
+                return {false, false, {}};
             }
             const bool closing = mode == M_CLOSE || mode == M_DROP;
             if (g->state == G_FINISHED || (g->state == G_CREATED && (throwing || closing))) {
@@ -8589,21 +8755,21 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     ctx().handling = nullptr;
                     snakehead::raise(static_cast<BaseException*>(sent.p));
                     ctx().handling = h;
-                    return {false, {}};
+                    return {false, false, {}};
                 } else {
                     snakehead::raise(make<StopIteration>());
-                    return {false, {}};
+                    return {false, false, {}};
                 }
                 break;
             }
             if (g->state == G_CREATED && mode == M_SEND && sent.u != 0) {
                 raise_text<TypeError>("can't send non-None value to a just-started generator");
-                return {false, {}};
+                return {false, false, {}};
             }
             Word* base = R + fr->fn->nregs;   // above the resumer's registers
             if (too_deep(g->fn) || base + g->nregs > regs + SNAKEHEAD_VM_REGISTERS) {
                 raise_recursion();
-                return {false, {}};
+                return {false, false, {}};
             }
             std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
             if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
@@ -8629,7 +8795,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 ctx().handling = started ? g->exc : nullptr;
                 snakehead::raise(throwing ? static_cast<BaseException*>(sent.p) : make<GeneratorExit>());
                 ctx().handling = h;
-                return {false, {}};
+                return {false, false, {}};
             }
             VM_NEXT;
         }
@@ -8685,14 +8851,14 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         SH_SHARED_LIST(T, R[opB(ins)].p, const Word s_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); if (!raised()) R[a] = s_) \
         T v_ = snakehead::unfilled<T>();                                                               \
         if (!list_at<T>(R[opB(ins)].p).item(iv(R[opC(ins)]), v_)) [[unlikely]]                         \
-            return {false, {}};                                                                        \
+            return {false, false, {}};                                                                        \
         R[a] = to_w(v_);                                                                               \
         break;                                                                                         \
     }                                                                                                  \
     VM_CASE(LSET##SUFFIX)                                                                              \
         SH_SHARED_LIST(T, R[a].p, list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]))              \
         if (!list_at<T>(R[a].p).put(iv(R[opB(ins)]), from_w<T>(R[opC(ins)]))) [[unlikely]]             \
-            return {false, {}};                                                                        \
+            return {false, false, {}};                                                                        \
         break;                                                                                         \
     VM_CASE(LAPPEND##SUFFIX)                                                                           \
         SH_SHARED_LIST(T, R[a].p, list_append(R[a].p, R[opB(ins)]))                                    \
@@ -8715,7 +8881,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(LLEN) R[a] = wi(own_list_size(R[opB(ins)].p)); VM_NEXT;
         VM_CASE(LIN)
             if (!op_lin(R, ins, ip, im)) [[unlikely]]
-                return {false, {}};
+                return {false, false, {}};
             ip++;
             break;
         VM_CASE(LSLICE)
@@ -8734,7 +8900,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if (!(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).item(as_str(R[opC(ins)]), v_)
                 : is_a_dict(d) ? dict<AnyKey, Word>::of_object(static_cast<VDictA*>(d)).item(AnyKey{R[opC(ins)]}, v_)
                                : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).item(iv(R[opC(ins)]), v_))) [[unlikely]]
-                return {false, {}};
+                return {false, false, {}};
             R[a] = v_;
             VM_NEXT;
         }
@@ -8763,11 +8929,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         }
         VM_CASE(DDEL)
             if (!op_ddel(R, ins, ip, im)) [[unlikely]]
-                return {false, {}};
+                return {false, false, {}};
             break;
         VM_CASES(DKEYS, DVALUES, DITEMS)
             if (!op_dlist(R, ins, ip, im)) [[unlikely]]
-                return {false, {}};
+                return {false, false, {}};
             if ((ins & 0xff) == DITEMS)
                 ip++;
             break;
@@ -8784,7 +8950,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         VM_CASE(SGET) {
             str v_ = snakehead::unfilled<str>();
             if (!as_str(R[opB(ins)]).item(iv(R[opC(ins)]), v_)) [[unlikely]]
-                return {false, {}};
+                return {false, false, {}};
             R[a] = of_str(v_);
             VM_NEXT;
         }
@@ -8813,7 +8979,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if (raised()) {
                 if (s && opB(ins) == a)
                     print_before(R, a, ip);
-                return {false, {}};
+                return {false, false, {}};
             }
             R[a] = of_str(str(std::string_view(text)));
             break;
@@ -8827,13 +8993,13 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             std::string line;
             for (std::uint32_t i = 0; i < n; i++) {
                 if ((i > 0 && !print_piece(stream, line, sep)) || !print_piece(stream, line, as_str_text(R[a + i]))) [[unlikely]]
-                    return {false, {}};
+                    return {false, false, {}};
             }
             if (end == "\n" && (flags & 2) == 0)
                 write_line(stream, line);
             else {
                 if (!print_piece(stream, line, end)) [[unlikely]]
-                    return {false, {}};
+                    return {false, false, {}};
                 write_text(stream, line);
             }
             break;
@@ -8845,7 +9011,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 snakehead::raise(e);
             else
                 snakehead::detail::repend(e);
-            return {false, {}};
+            return {false, false, {}};
         }
         VM_CASE(NEWEXC) {
             const ClassRef& c = im->classrefs[*ip++];
@@ -8969,7 +9135,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                         }
                     fr->ip = ip;
                     if (!push_frame(f, base, static_cast<std::uint16_t>(a), (flags & D_BOX) != 0 ? M_BOXRET : M_NEXT))
-                        return {false, {}};
+                        return {false, false, {}};
                     if (o != nullptr)
                         for (std::uint32_t i = 0; i < o->ncap; i++)
                             base[f->nparams + i] = o->caps()[i];
@@ -8977,6 +9143,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     ip = fr->ip;
                     R = fr->base;
                     im = f->image;
+                    VM_CALLED();
                     VM_JIT_HERE();
                     break;
                 }
@@ -8987,7 +9154,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 if (const Func* g = dyn_bind_kw(op, x, opC(ins), im, w, &kbase, &kfn, &kbox)) {
                     fr->ip = ip;
                     if (!push_frame(g, kbase, static_cast<std::uint16_t>(a), kbox ? M_BOXRET : M_NEXT))
-                        return {false, {}};
+                        return {false, false, {}};
                     if (kfn != nullptr)
                         for (std::uint32_t i = 0; i < kfn->ncap; i++)
                             kbase[g->nparams + i] = kfn->caps()[i];
@@ -8995,6 +9162,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     ip = fr->ip;
                     R = fr->base;
                     im = g->image;
+                    VM_CALLED();
                     VM_JIT_HERE();
                     break;
                 }
@@ -9047,8 +9215,17 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t what = *ip++;
             const std::uint32_t where = *ip++;
             Word out;
-            if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0, where, &out, (opC(ins) & 4) != 0))
-                return {false, {}};
+            bool ok;
+            // (into the loop, as the compiler has it of itself where that is the function's one caller: a window's copy of the loop is another.
+            // Up to 1.14 times the speed without the JIT)
+#if SNAKEHEAD_VM_RECORD && !SNAKEHEAD_VM_JIT && defined(__clang__)
+            if constexpr (how == 0) {
+                [[clang::always_inline]] ok = any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0, where, &out, (opC(ins) & 4) != 0);
+            } else
+#endif
+                ok = any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0, where, &out, (opC(ins) & 4) != 0);
+            if (!ok)
+                return {false, false, {}};
             R[a] = out;
             break;
         }
@@ -9075,11 +9252,19 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 if (opC(ins) != 0)
                     set_str_args(e, as_str(R[opB(ins)]));   // (assert x, "": args ('',))
                 snakehead::raise(e);
-                return {false, {}};
+                return {false, false, {}};
             }
             break;
-        VM_CASE(HALT) return {true, {}};
-        default: L_bad: vm_fatal("the register VM met an unknown opcode");
+        VM_CASE(HALT) return {true, false, {}};
+        default: L_bad:
+#if SNAKEHEAD_VM_RECORD
+            if (how == 0 && record::on && (ins & 0xff) == record::trap) {
+                record::window_left = record::first_window;
+                ip--;
+                VM_LEAVE();
+            }
+#endif
+            vm_fatal("the register VM met an unknown opcode");
         }
     }
 }
@@ -9201,8 +9386,17 @@ bool unwind(int stop)
 Word run_frames(int stop)
 {
     for (;;) {
+#if SNAKEHEAD_VM_RECORD
 #if SNAKEHEAD_VM_JIT
-        const LoopEnd end = jit::on ? dispatch<true>(stop) : dispatch<false>(stop);
+        const LoopEnd end = !record::on ? jit::on ? dispatch<1>(stop) : dispatch<0>(stop)
+                            : jit::on ? dispatch<3>(stop) : record::window_left > 0 ? dispatch<4>(stop) : dispatch<0>(stop);
+#else
+        const LoopEnd end = !record::on ? dispatch<0>(stop) : record::window_left > 0 ? dispatch<4>(stop) : dispatch<0>(stop);
+#endif
+        if (end.again)
+            continue;
+#elif SNAKEHEAD_VM_JIT
+        const LoopEnd end = jit::on ? dispatch<1>(stop) : dispatch<0>(stop);
 #else
         const LoopEnd end = dispatch(stop);
 #endif
@@ -9472,6 +9666,10 @@ int run(Image* image, bool program)
     if (raised()) {
         BaseException* e = take_raised();
         interrupted = program && is_instance(e, &KeyboardInterrupt::descriptor);
+#if SNAKEHEAD_VM_RECORD
+        if (interrupted && record::on)   // (such a program ends by the signal, without what runs at an exit)
+            record::write();
+#endif
         flush_stream(Stream::out);
         // an uncaught SystemExit (sys.exit()): its status, with no report, as CPython ends
         if (is_instance(e, &SystemExit::descriptor)) {

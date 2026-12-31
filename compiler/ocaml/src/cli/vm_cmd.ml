@@ -214,6 +214,11 @@ let rec package_files name dir =
       let d = within dir f in
       if Sys.is_directory d && Sys.file_exists (Filename.concat d "__init__.py") then package_files (name ^ "." ^ f) d else []) entries
 
+(* The table of places of the image [out], beside it (docs/design/bytecode-aot.md, 5.1) *)
+let places_file out = out ^ ".places"
+let write_places out =
+  if !Vmgen.Places.wanted then Out_channel.with_open_bin (places_file out) (fun oc -> output_string oc !Vmgen.places)
+
 (* `snakehead vm --module FILE`: the image of a module, or of the package in a directory, alone, which a program
    loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
    program that has no other statement, and that program is left out. *)
@@ -261,6 +266,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   | image ->
        let out = match out with Some o -> o | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
+       write_places out;
        print_endline out
 
 (* `snakehead vm --standard`: the image of the standard modules that a program gives those that it loads (Semantic.Given_std).
@@ -286,7 +292,17 @@ let vm_standard ~out =
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported root l msg; exit 1
   | image -> Out_channel.with_open_bin out (fun oc -> output_string oc image)
 
-let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
+(* `snakehead types-seen FILE... -o PROFILE`: the profile of raw records, tables of places and other profiles *)
+let types_seen ~out files =
+  let profile, figures = Vmgen.Seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
+  List.iter (fun d -> prerr_endline ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
+    (List.sort_uniq compare figures.unknown);
+  let text = Vmgen.Seen.to_text profile in
+  match out with
+  | Some o -> Out_channel.with_open_bin o (fun oc -> output_string oc text)
+  | None -> print_string text
+
+let vm ?program ?seen ~project ?runtime ~libs ~out ~uses ~run ~args file =
   Vmgen.for_board := uses <> None;
   match compile_file ?program ~project file with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
@@ -297,6 +313,7 @@ let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
   | image, glue ->
     let out = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc" in
     Out_channel.with_open_bin out (fun oc -> output_string oc image);
+    write_places out;
     Option.iter (fun path -> Out_channel.with_open_bin path (fun oc -> output_string oc (Vmgen.uses ()))) uses;
     (* the host glue beside the image (IMAGE.host.cpp), which shvm is built with *)
     let glue_file = Filename.remove_extension out ^ ".host.cpp" in
@@ -323,9 +340,19 @@ let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
           shvm_with_host ?runtime ?entry ~loading:(Vmgen.loads_modules ()) ~libs ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
       (* (the host's driver runs the image linked into it: no image argument) *)
       let argv = if project.main <> None then exe :: args else exe :: out :: args in
+      let raw = Option.map (fun s -> absolute s ^ ".raw") seen in
+      Option.iter (Unix.putenv "SNAKEHEAD_VM_RECORD") raw;
       let pid = Unix.create_process exe (Array.of_list argv) Unix.stdin Unix.stdout Unix.stderr in
-      match Unix.waitpid [] pid with
-      | _, Unix.WEXITED n -> exit n
+      let status = snd (Unix.waitpid [] pid) in
+      Option.iter (fun s ->
+          let raw = Printf.sprintf "%s.raw.%d" (absolute s) pid in
+          if Sys.file_exists raw then begin
+            types_seen ~out:(Some s) [ places_file out; raw ];
+            Sys.remove raw
+          end
+          else prerr_endline ("note: " ^ s ^ " is not written: the program did not end by itself, or its VM records nothing")) seen;
+      match status with
+      | Unix.WEXITED n -> exit n
       | _ -> exit 1
     end
 

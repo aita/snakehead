@@ -883,6 +883,8 @@ type fc = {
   mutable fresh : int;  (* a register that holds nothing yet: the next [into] may use it (chain_operand); -1: none *)
   mutable lines : (int * int) list;  (* reversed *)
   mutable line : int;
+  mutable place : A.loc;   (* the expression, or the statement, whose code is being made *)
+  mutable places : (int * A.loc) list;   (* reversed: by pc, where a table of places is asked for (Places) *)
   mutable handlers : handler list;  (* in order *)
   mutable loops : loop list;
   mutable finallies : region list;  (* the regions of the statements around, innermost first *)
@@ -894,7 +896,7 @@ type fc = {
           its type: the collector traces them by it (docs/design/moving_gc.md, 4.5) *)
 }
 
-let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; rebound = []; fresh = -1; lines = []; line = 0;
+let new_fc ~echo = { code = Array.make 64 0; pc = 0; vars = Hashtbl.create 16; top = 0; maxreg = 0; nparams = 0; rebound = []; fresh = -1; lines = []; line = 0; place = A.no_loc; places = [];
                      handlers = []; loops = []; finallies = []; echo; self_reg = 0; yields = TNone; rtypes = [] }
 
 let word fc w =
@@ -926,8 +928,9 @@ let reg_check loc r = if r > 255 then unsupported loc "a function that needs mor
 
 (* (a call without arguments at the top of the registers gives its result there: a register of the function's
    too, as the collector may run where the call returns) *)
-let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
-let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
+let placed fc = if !Places.wanted then fc.places <- (fc.pc, fc.place) :: fc.places
+let abc fc o a b c = if a >= fc.maxreg then fc.maxreg <- a + 1; placed fc; word fc (op o lor (a lsl 8) lor (b lsl 16) lor (c lsl 24))
+let abx fc o a bx = if a >= fc.maxreg then fc.maxreg <- a + 1; placed fc; word fc (op o lor (a lsl 8) lor ((bx land 0xffff) lsl 16))
 
 (* operations of fixed-width ints by an instruction of their own: an experiment (docs/design/typed-ops.md) *)
 let typed_ops = Sys.getenv_opt "SNAKEHEAD_VM_TYPED" <> None
@@ -1320,6 +1323,8 @@ and keeps fc d (xs : expr list) =
 
 and into fc (x : expr) d =
   let loc = x.loc in
+  let around = fc.place in
+  if loc.line >= 0 then fc.place <- loc;   (* (-1: a read that [unbound_check] put in the place of itself) *)
   no_host_eq x;
   let fresh = fc.fresh = d in
   fc.fresh <- -1;
@@ -1667,6 +1672,7 @@ and into fc (x : expr) d =
       | t -> type_ref fc loc t d)   (* (known when compiling: the checker reads no effect away) *)
    | e -> unsupported loc "%s in the VM" (edesc_name e));
   if later then at_line fc { loc with line };
+  fc.place <- around;
   fc.top <- saved
 
 (* s op= t of sets: in place (set.inplace), s still the same set *)
@@ -3467,6 +3473,8 @@ and aug_value fc loc op (cur : expr) v t r =
 
 and stmt fc (s : stmt) =
   let loc = s.sloc in
+  let around = fc.place in
+  fc.place <- loc;
   at_line fc loc;
   let saved = fc.top in
   (match s.s with
@@ -3950,6 +3958,7 @@ and stmt fc (s : stmt) =
      abx fc "CALLN" r 1;
      word fc (native (host_native (Host_glue.Result (c, rty))));
      (match x with Some v -> store_reg fc loc v r | None -> ()));
+  fc.place <- around;
   fc.top <- saved
 
 (* A loop's body, its continue point (cont, then the back edge to top). *)
@@ -4260,7 +4269,14 @@ and write_func ~link ~shown ?qual ~file ~(defloc : loc) ~nparams ~ptys ~params ~
       | exception Unsupported _ -> None) (List.sort (fun (a, _) (b, _) -> Int.compare a b) fc.rtypes) in
   let raw = { Inline.name = !private_link link; params = nparams; count = max fc.maxreg (max nparams 1); def_line = max 0 (image_line !here_mod defloc.line);
               words = Array.sub fc.code 0 fc.pc; lines; types;
-              catches = List.map (fun h -> (h.hstart, h.hend, h.htarget, h.hcls, h.hreg)) fc.handlers } in
+              catches = List.map (fun h -> (h.hstart, h.hend, h.htarget, h.hcls, h.hreg)) fc.handlers;
+              places = (if not !Places.wanted then [||]
+                        else begin
+                          Places.add ~link:(!private_link link) ~md:!here_mod ~qual:(Option.value qual ~default:shown) ~hidden:(Semantic.Names.is_hidden shown) defloc;
+                          let places = Array.make fc.pc Inline.no_place in
+                          List.iter (fun (pc, (l : A.loc)) -> if l.line > 0 then places.(pc) <- { Inline.no_place with line = l.line; col = l.col }) fc.places;
+                          places
+                        end) } in
   !img.funcs <- (b, regs_at, raw) :: !img.funcs;
   !img.nfuncs <- !img.nfuncs + 1
 
@@ -5133,6 +5149,9 @@ let add_beside b =
   while Buffer.length b mod 4 <> 0 do Buffer.add_uint8 b 0 done;
   Buffer.add_string b image
 
+(* The last image's table of places, where one is wanted (Places) *)
+let places = ref ""
+
 let write_image ?exports ~entry () =
   let how = Option.value (Sys.getenv_opt "SNAKEHEAD_VM_INLINE") ~default:"" in
   (* (a module loaded can put another function in one's place; what a loaded module's own code does is proved before it runs, but for a str that grows) *)
@@ -5207,7 +5226,14 @@ let write_image ?exports ~entry () =
   u32 b (List.length srcs);
   List.iter (fun (f, l, t) -> str b f; u32 b l; str b t) srcs;
   Option.iter (fun table -> Buffer.add_buffer b table; if not !verified then add_beside b) exports;
-  Buffer.contents b
+  let image = Buffer.contents b in
+  if !Places.wanted then begin
+    let names = Array.of_list (items im.funcrefs) and consts = Array.of_list consts in
+    let dyn n = match List.find_opt (fun (_, k) -> k = n) dyn_ops with Some (name, _) -> name | None -> string_of_int n in
+    let const i = match consts.(i) with KStr s -> s | _ -> "?" in
+    places := Places.text ~ops ~dyn ~const ~funcref:(fun r -> names.(r)) ~image (List.rev_map (fun (_, _, r) -> r) im.funcs)
+  end;
+  image
 
 (* the file each generic class is in (its instances' methods are compiled from it) *)
 
@@ -5301,6 +5327,7 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
   Hashtbl.reset file_paths;
   Hashtbl.reset file_lines;
   Hashtbl.reset src_lines;
+  if !Places.wanted then Places.start (List.map (fun (m : module_) -> (m.mod_name, m.source)) p.modules);
   List.iter (fun (m : module_) -> Hashtbl.replace file_paths (file_of m) m.source) p.modules;
   Hashtbl.reset module_files;
   List.iter (fun (m : module_) -> Hashtbl.replace module_files m.mod_name (file_of m)) p.modules;
@@ -5386,6 +5413,12 @@ let compile_standard (p : program) : string =
 
 (* the host glue (Host_glue), for the vm command *)
 module Host_glue = Host_glue
+
+(* the table of places (Places), for the vm command *)
+module Places = Places
+
+(* the profile made of it (Seen), for the vm and the types-seen command *)
+module Seen = Seen
 
 (* what a chunk of the REPL changes in the code (Chunk), for the REPL *)
 module Chunk = Chunk

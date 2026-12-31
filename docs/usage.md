@@ -79,6 +79,10 @@ The VM itself, `shvm`, is built with Python and clang the first time it is neede
 one you have). On x86-64 Linux it compiles hot functions to machine code as it runs
 (`SNAKEHEAD_VM_JIT=off` turns that off).
 
+`snakehead vm FILE --run --types-seen PATH` also writes what types came to each place of the source while it ran, and how often: which
+classes an attribute was read of, whether a parameter was ever a float. It is text, sorted, and the same for two like runs but for the counts. It
+is a sample, for you to read; the compiler does not use it yet ([design/bytecode-aot.md](design/bytecode-aot.md), 5.2).
+
 `snakehead repl` is a prompt:
 
 - Each chunk you type is compiled on your machine and run on the VM. A chunk is a line, or more while a

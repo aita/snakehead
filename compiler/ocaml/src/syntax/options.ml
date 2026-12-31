@@ -74,6 +74,8 @@ let table =
     valued Machine "certificates" (Text "a file");
     valued Machine "dump-cpp-tree" (Text "a file");
     valued Machine "uses" (Text "a file");
+    flag Machine "places";
+    valued Machine "types-seen" (Text "a file");
     valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=...";
     flag Machine "explain" ~cpp:true;
     flag Machine "timings" ~cpp:true ]

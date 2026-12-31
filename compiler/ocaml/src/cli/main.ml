@@ -34,7 +34,13 @@ let usage =
                      to load while it runs, with importlib.import_module (FILE.shbc, -o PATH)
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
-                     instructions and natives it uses, a header for a firmware with no others
+                     instructions and natives it uses, a header for a firmware with no others;
+                     --places: also IMAGE.places, which expression each instruction is of;
+                     --run --types-seen PATH: run it, and write what types came to each place of the
+                     source (docs/design/bytecode-aot.md, 5.1)
+  types-seen FILE... the same of runs with SNAKEHEAD_VM_RECORD=PATH in the environment, each of which wrote
+                     PATH.PID: of these, their images' tables (vm --places) and files that --types-seen
+                     or this command wrote, joined (-o PATH, default the standard output)
   repl [FILE [ARGS]] the REPL, after FILE has run, if one is given, with its names: each chunk is
                      compiled here and runs on the device (shvm --repl, or --device CMD: a command
                      speaking its protocol on stdin/stdout); %reload MODULE loads a changed module again;
@@ -262,6 +268,7 @@ type opts = {
   mutable vm_module : bool;  (** vm --module: a module for importlib.import_module *)
   mutable vm_for_tests : bool;  (** ... which is a test file (Tests.rewrite) *)
   mutable vm_uses : string option;  (** vm --uses PATH *)
+  mutable types_seen : string option;  (** vm --run --types-seen PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
   mutable libs : string option;  (** --libs=...; the project's build(libs=...) otherwise *)
@@ -321,6 +328,8 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "module" -> o.vm_module <- true
   | "for-tests" -> o.vm_for_tests <- true
   | "uses" -> o.vm_uses <- value
+  | "places" -> Vmgen.Places.wanted := true
+  | "types-seen" -> o.types_seen <- value
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
   | "analyse" -> o.analyse <- true
@@ -390,7 +399,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
 let parse_opts ?tests args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
+            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; types_seen = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
   let rec go args =
     match args with
@@ -528,6 +537,20 @@ let () =
       let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else List.hd files in
       prerr_endline (Syntax.Diag.format ~file l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
+  end;
+  if cmd = "types-seen" then begin
+    (* snakehead types-seen FILE... [-o PROFILE]: what types came in runs on the register VM, by the source
+       (docs/design/bytecode-aot.md, 5.1) *)
+    let rec go out files = function
+      | "-o" :: o :: r -> go (Some o) files r
+      | x :: _ when String.length x > 0 && x.[0] = '-' -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
+      | f :: r -> go out (f :: files) r
+      | [] -> (out, List.rev files) in
+    let out, files = go None [] rest in
+    if files = [] then (prerr_string usage; exit 2);
+    match Vm_cmd.types_seen ~out files with
+    | () -> exit 0
+    | exception (Failure msg | Sys_error msg) -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   if cmd = "fmt" then begin
     (* snakehead fmt FILE... [--check] [--diff] [--no-infer]: each file formatted in place (as ruff
@@ -830,7 +853,11 @@ let () =
       if o.vm_module && file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out) else
       if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~out:o.out file else
       let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
-      Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
+      if o.types_seen <> None then begin
+        if not o.vm_run then failwith "--types-seen is of a run: give it with --run";
+        Vmgen.Places.wanted := true
+      end;
+      Vm_cmd.vm ?program ?seen:o.types_seen ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
         | Some p -> p

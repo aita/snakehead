@@ -57,6 +57,8 @@ u64 J_arith(W* R, F* fr);
 u64 J_holds(W* R, u32 ins);
 u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
 u64 J_suspend(W* R, F* fr);
+extern std::int32_t J_COUNT;  // a count of the record's (runtime/vm/record.inc)
+void J_sampled(std::int32_t* count);
 extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
 #if SNAKEHEAD_VM_GC_INCREMENTAL
 extern bool J_marking;        // the collector marks: what is stored into the heap is told to it (J_SLOW, STORE)
@@ -313,6 +315,9 @@ STENCIL(DIVI)
 // -- jumps --------------------------------------------------------------------------------------
 
 STENCIL(JMP) { JUMP; }
+// While the VM records (record.inc): a function's entry, or a loop's round, counted down; at the end the interpreter goes on here, in a window
+STENCIL(COUNT) { if (unlikely(--J_COUNT < 0)) SLOW; NEXT; }
+STENCIL(COUNTED) { J_sampled(reinterpret_cast<std::int32_t*>(NEAR(J_COUNT))); EXIT; }
 // a test that ends in an error where R[A] is 0: the interpreter's then
 STENCIL(NOTZERO) { if (unlikely(REG(A).i == 0)) EXIT; NEXT; }
 STENCIL(LOOP) { if (unlikely(STOP)) EXIT; JUMP; }
