@@ -4,7 +4,7 @@
     python tests/spread_fuzz_test.py [--count N] [--seed S] [-j J]
 
 Each program loops over a deque, forwards and backwards, and over itertools' chain(), pairwise(), takewhile(),
-accumulate(), islice(), cycle(), count() and repeat(), map() and filter(), one in another too, and calls
+accumulate(), islice(), cycle(), count() and repeat(), map(), filter(), zip() and reversed(), one in another too, and calls
 functools.reduce(), with functions that raise StopIteration too, break, continue, return, else, exceptions,
 try/finally, comprehensions and lists changed meanwhile, and is run typed and as dynamic code, compiled and on the
 register VM. At least half of its loops must have been written out.
@@ -69,7 +69,7 @@ def limit(r: random.Random) -> str:
 def source(r: random.Random, names: list[str], depth: int = 0) -> str:
     """The text of an iterable of the lists' elements."""
     a = r.choice(names + ["say(%s)" % r.choice(names)])
-    k = r.randrange(11 if depth < 2 else 1)
+    k = r.randrange(12 if depth < 2 else 1)
     if k == 1:
         return f"itertools.takewhile({r.choice(['lambda q: True', 'lambda q: q != a[-1]', 'test', 'lambda q: test(q)'])}, {source(r, names, depth + 1)})"
     if k == 2:
@@ -94,6 +94,8 @@ def source(r: random.Random, names: list[str], depth: int = 0) -> str:
         return f"filter({r.choice(['lambda q: q != a[0]', 'test', 'lambda q: test(q)', 'again[-1]'])}, {xs})"
     if k == 10:
         return f"map({r.choice(['lambda q: q', 'lambda q: step(q, q)', 'same'])}, {source(r, names, depth + 1)})"
+    if k == 11:
+        return f"reversed({a})"
     return a
 
 
@@ -124,7 +126,10 @@ def loop(r: random.Random, depth: int, names: list[str], fn: bool) -> list[str]:
         return on_deque(r, depth, names, fn)
     if k < .5:
         head, shown = f"for {v} in {source(r, names)}:", v
-    elif k < .6:
+    elif k < .55:
+        head = f"for {v}, w{depth}, u{depth} in zip({', '.join(r.choice(names + ['say(%s)' % r.choice(names)]) for _ in range(3))}):"
+        shown = f"{v}, w{depth}, u{depth}"
+    elif k < .62:
         v = f"i{depth}"
         head, shown = f"for {v} in {counted(r)}:", v
     elif k < .8:

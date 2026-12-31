@@ -180,8 +180,8 @@ it stood. Test: `tests/cases/dynamic_held_ranges.py`.
 A loop over a call of a generator of `itertools`, or over a deque, written out as the generator's own loops, with the
 caller's body where the `yield` is: no element comes through a call of `next()`. Built for `chain()`, `pairwise()`, `count()`,
 `repeat()`, `cycle()`, `takewhile()`, `accumulate()`, `islice()`, a deque's `__iter__` and `__reversed__`; and
-`functools.reduce()`, a loop of its own, is written out where it is called. So are loops over `map()` of one source and
-`filter()`, whose iterators are the runtime's, and `with contextlib.suppress(E):`, which becomes a `try` with an empty `except E`.
+`functools.reduce()`, a loop of its own, is written out where it is called. So are loops over `map()` of one source,
+`filter()`, `zip()` and `reversed()` of lists, whose iterators are the runtime's, `math.prod()` of ints or floats, and `with contextlib.suppress(E):`, which becomes a `try` with an empty `except E`.
 
 - **Lemma.** The caller's body runs exactly while the generator is suspended at its one `yield`, so in the place
   of the `yield` it keeps the order of all that is taken and seen. A `break`, a `return` or an exception of the body

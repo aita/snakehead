@@ -4,6 +4,7 @@ writes out: how they are left, what is evaluated and when, and lists changed mea
 
 import functools
 import itertools
+import math
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -317,7 +318,33 @@ def ended(a: list[int], tests: list[Callable[[int], bool]]) -> None:
         print("reduce() raises it")
 
 
+def together(a: list[int], b: list[str], f: list[float]) -> None:
+    for x, y in zip(said("a", a), b):
+        if x == 1:
+            a.append(7)
+            b.append("late")
+        if x == 2:
+            b.pop()
+        print(x, y, end=" ")
+    for t in zip(a, b, f):
+        print(t, end=" ")
+    for (one,) in zip(a):
+        print(one, end=" ")
+    for x in reversed(a):
+        if len(a) > 3:
+            a.pop()  # (it goes on where it was, if that is still one of the list's)
+        print(x, end=" ")
+    c = [1, 2, 3, 4]
+    for x in reversed(c):
+        c.clear()
+        print(x, c)
+    print(math.prod([3, 10**20, -7]), math.prod(f), math.prod(f, start=2.0), math.prod(a, start=2))
+    none: list[int] = []
+    print(math.prod(none), math.prod(map(lambda v: v + 1, a)))
+
+
 def main() -> None:
+    together([1, 2, 3, 4], ["x", "y", "z"], [0.5, -0.0, float("inf")])
     ended([1, 2, 3, 4], [stops])
     taken([1, 2, 3, 1])
     totals([1, 2, 3], [1.5, -2.0, 0.1])

@@ -1573,11 +1573,14 @@ class datetime:
     def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0,
                  second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *,
                  fold: int = 0) -> None:
-        _check_date_fields(year, month, day)
+        # (what every month has passes here; the checks say what is wrong of the rest)
+        if not (MINYEAR <= year <= MAXYEAR and 1 <= month <= 12 and 1 <= day <= 28):
+            _check_date_fields(year, month, day)
         self._year = year
         self._month = month
         self._day = day
-        _check_time_fields(hour, minute, second, microsecond, fold)
+        if not (0 <= hour <= 23 and 0 <= minute <= 59 and 0 <= second <= 59 and 0 <= microsecond <= 999999 and 0 <= fold <= 1):
+            _check_time_fields(hour, minute, second, microsecond, fold)
         self._hour = hour
         self._minute = minute
         self._second = second

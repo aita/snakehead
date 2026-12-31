@@ -25,7 +25,7 @@ open Rewrite
 module A = Syntax.Ast
 module B = Semantic.Builtins
 
-let given_of m = List.mem m [ "itertools"; "functools"; "collections"; "contextlib" ]
+let given_of m = List.mem m [ "itertools"; "functools"; "collections"; "contextlib"; "math" ]
 let given (f : func) = given_of f.fmod
 let given_class (c : cls) = given_of c.cmod
 
@@ -256,6 +256,33 @@ let map_ name (f : expr) (from : loop) t at =
     from.over now (ask @ (set v made :: b)) in
   { before = held @ from.before; over; quiet = false }
 
+(* zip(l0, l1, ...): each round takes of the lists in their order, and the first that has no more ends it *)
+let zip name (sources : expr list) at =
+  if sources = [] then refuse "it has no source";
+  let held = List.mapi (fun i x -> let l = source x in let h = name (Printf.sprintf "from%d_" i) l.ty in (h, set h l)) sources in
+  let over (v : var) b =
+    let k = name "k" TInt in
+    let taken = List.mapi (fun i ((l : var), _) ->
+        let l = local l at in
+        let now = name (Printf.sprintf "now%d_" i) (element l) in
+        (now, [ if_ (compare_ A.GtE (local k at) (len l)) [ stmt_at at Break ] []; set now (item l (local k at)) ])) held in
+    [ stmt_at at (ForRange (k, int_ 0L at, int_ (past_any ()) at, 1L,
+                            List.concat_map snd taken @ (set v (mk (TupleLit (List.map (fun (w, _) -> local w at) taken)) v.vty at) :: b))) ] in
+  { before = List.map snd held; over; quiet = true }
+
+(* reversed(l): from the length it has where it is made, as long as the place is one of the list's *)
+let reversed name (x : expr) at =
+  let from, l = list name x in
+  let n = name "n" TInt in
+  let over v b =
+    let k = name "k" TInt and i = name "i" TInt in
+    let minus a b = mk (Arith (A.Sub, a, b)) TInt at in
+    [ stmt_at at (ForRange (k, int_ 0L at, local n at, 1L,
+                            [ set i (minus (minus (local n at) (int_ 1L at)) (local k at));
+                              if_ (compare_ A.GtE (local i at) (len (local l at))) [ stmt_at at Break ] [];
+                              set v (item (local l at) (local i at)) ] @ b)) ] in
+  { before = from.before @ [ set n (len (local l at)) ]; over; quiet = true }
+
 (* The statements that make the total one with one more element *)
 let adding name (f : expr) t at =
   match f.e with
@@ -391,6 +418,8 @@ let generator (x : expr) =
   match x.e with
   | Call ((Func f | Generic (f, _)), _, _) when given f && f.fmod = "itertools" && List.mem f.name known -> Some f.name
   | Call (Builtin { bk = IterOp ("map" | "filter" as op); _ }, [ _; _ ], _) -> Some op
+  | Call (Builtin { bk = IterOp "zip"; _ }, _, _) -> Some "zip"
+  | Call (Builtin { bk = IterOp "reversed"; _ }, [ { ty = TList _; _ } ], _) -> Some "reversed"
   | Call (Method { mname = "__iter__" | "__reversed__"; mcls; _ }, [ _ ], _) when given_class mcls && mcls.cname = "deque" -> Some "deque"
   | _ -> None
 
@@ -400,6 +429,8 @@ let item_ty (x : expr) = match x.ty with TIter t | TList t -> t | _ -> refuse "i
 let rec loop (v : var) (x : expr) : loop =
   let name = names v and at = x.loc in
   match x.e with
+  | Call (Builtin { bk = IterOp "zip"; _ }, xs, order) -> in_order order; zip name xs at
+  | Call (Builtin { bk = IterOp "reversed"; _ }, [ y ], _) -> reversed name y at
   | Call (Builtin { bk = IterOp op; _ }, [ g; y ], order) ->
     in_order order;
     (if op = "map" then map_ else filter) name g (within v y) (item_ty y) at
@@ -472,6 +503,18 @@ let suppress (classes : (expr * bool) list) (b : stmt list) at =
     let handler = { htype; hclasses = classes; hvar = None; hunbind = None; hbody = [ stmt_at at Pass ]; hloc = at } in
     [ stmt_at at (Try (b, [ handler ], [], [])) ]
 
+(* math.prod(xs, start=s) of ints or floats: the start is evaluated where it stands, the elements after it *)
+let prod (x : expr) (xs : expr) (start : expr) order =
+  in_order order;
+  let at = x.loc and t = x.ty in
+  (match t with TInt | TFloat -> () | _ -> refuse "its elements are not ints or floats");
+  if not (equal_ty (item_ty xs) t && equal_ty start.ty t) then refuse "its elements are of another type than its start";
+  let seed = Semantic.Context.new_var (Semantic.Names.hidden "product") t in
+  let name = names seed in
+  let from = within seed xs in
+  let total = name "total" t and now = name "now" t in
+  mk (Comp (from.before @ [ set total start ] @ from.over now [ set total (mk (Arith (A.Mult, local total at, local now at)) t at) ], total)) t at
+
 let suspends (b : stmt list) =
   List.exists (exists_stmt (fun s -> match s.s with Yield _ | YieldFrom _ | Await _ -> true | _ -> false)) b
 
@@ -482,6 +525,8 @@ let body cx (b : stmt list) =
     match x.e with
     | Call (((Func f | Generic (f, _)) as callee), [ g; xs; args ], order) when given f && f.fmod = "functools" && f.name = "reduce" ->
       candidate cx ~at:x.loc ~what:"reduce()" ~keep:x (fun () -> reduce x callee g xs args order)
+    | Call ((Func f | Generic (f, _)), [ xs; start ], order) when given f && f.fmod = "math" && f.name = "prod" ->
+      candidate cx ~at:x.loc ~what:"math.prod()" ~keep:x (fun () -> prod x xs start order)
     | _ -> x
   and block b = List.concat_map stmt b
   and stmt (s : stmt) =
