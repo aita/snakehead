@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: 5 節までは決定、6 節は方針が決定で直し方は提案、7 節は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
+**Status: 5 節までは決定、6 節の N1 と 7 節の形と時期は決定、6 節のほかの直し方は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
 
 **方針 (オーナー、2026-12-31、中央の伝達による)**:
 - 「1.0までは後方互換性は気にしなくてよい」。古い書き方の別名も、警告だけの期間も置かない。
@@ -148,8 +148,8 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | 版 | 書くこと |
 |---|---|
-| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
-| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。0.5 に入らなければリストの共有 (B6) |
+| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
+| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。0.5 に入らなければリストの共有 (B6) |
 | **0.7** | メタクラスと `type(name, bases, dict)` (P2)。REPL と開発時の VM の `eval`、`exec` (P1) |
 | **1.0** | 読むだけのフレームの参照 (P5)。二つの互換性の目標を満たす |
 
@@ -209,14 +209,14 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | | 問い | 推奨 | 理由 |
 |---|---|---|---|
-| N1 | `python` モードで `Final` と `@final` を守らせるか。CPython と PyPy は守らせず、TO 7 は `Final` を両モードの宣言とする | 守らせない。frozen だけ CPython と同じ例外にする。ただし `snakehead` のモジュールの `Final` は、`python` のコードからも変えられない | `python` の目標は PyPy と同程度。後半は P4 と同じ理由 |
+| N1 | `python` モードで `Final` と `@final` を守らせるか。CPython と PyPy は守らせず、TO 7 は `Final` を両モードの宣言とする | **[決定] 守らせない** (オーナー、2026-12-31: 「Finalはpythonモードで強制しない」)。frozen だけ CPython と同じ例外にする。ただし `snakehead` のモジュールの `Final` は、`python` のコードからも変えられない | `python` の目標は PyPy と同程度。後半は P4 と同じ理由 |
 | N2 (**7 節の案に置き換え**) | `__all__` やモジュール単位の指定で非公開にする機能 | 0.5 では作らない。要るなら、書いたモジュールだけに効く任意の指定にする | `Final` などで「変更の禁止」は足りる。`__all__` だけで禁じると mypy を通るコードが止まる |
 
 **入れる段階**: 6.1 は段階 1 と一緒に (両モードに効き、ほかの段階に依存しない)。6.3 の `Final` のフィールド、別モジュールの変数への代入、`__post_init__` は段階 4。
 
 ## 7. 明示の指定: 書き換え禁止と非公開
 
-**[提案]** オーナー (2026-12-31、中央の伝達による): 「外部からの変更を禁止、非公開などの指定ができるようにしたい」。条件: mypy を通るコードはほぼそのまま動く、`_name` は既定では非公開にしない、CPython でもそのまま実行できる。mypy 2.5 と CPython の動きは小さな例で確かめた。追加の指定は未実装。
+オーナー (2026-12-31、中央の伝達による): 「外部からの変更を禁止、非公開などの指定ができるようにしたい」。案への回答: **「非公開の指定は0.6で、Finalはpythonモードで強制しない」「Final[int]みたいにかきたい」**。条件: mypy を通るコードはほぼそのまま動く、`_name` は既定では非公開にしない、CPython でもそのまま実行できる。mypy 2.5 と CPython の動きは小さな例で確かめた。追加の指定は未実装。
 
 **「外」は別のモジュール。** `snakehead test` のテストは今と同じく中を見られる。
 
@@ -224,13 +224,13 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | 対象 | したいこと | 書き方 | mypy | CPython | `snakehead` | `python` |
 |---|---|---|---|---|---|---|
-| 変数 | 誰も書き換えない | `N: Final = 3` | エラー | 素通し | ビルドエラー | N1 (推奨: 素通し) |
-| 属性 | `__init__` の後は誰も書き換えない | `self.x: Final = 1` | エラー | 素通し | ビルドエラー (6.3 で足す) | N1 |
+| 変数 | 誰も書き換えない | `N: Final = 3` | エラー | 素通し | ビルドエラー | 素通し |
+| 属性 | `__init__` の後は誰も書き換えない | `self.x: Final = 1` | エラー | 素通し | ビルドエラー (6.3 で足す) | 素通し |
 | 属性全部 | 同じ | `@dataclass(frozen=True)` | エラー | 例外 | ビルドエラー | CPython と同じ例外 |
 | 属性 | 外から書けず、中からは書ける | setter のない `property` | エラー | 例外 | ビルドエラー | CPython と同じ例外 |
 | 属性、メソッド | クラスの外から使えない | `__x`、`__m()` | `c.__x` は通り、`c._C__x` はエラー | `c.__x` は例外、`c._C__x` は読める | ビルドエラー | CPython と同じ |
-| クラス | 派生させない | `@final` | エラー | 素通し | ビルドエラー | N1 |
-| メソッド | 上書きさせない | `@final` | エラー | 素通し | ビルドエラー | N1 |
+| クラス | 派生させない | `@final` | エラー | 素通し | ビルドエラー | 素通し |
+| メソッド | 上書きさせない | `@final` | エラー | 素通し | ビルドエラー | 素通し |
 | リストの中身 | 変えさせない | 型を `Sequence` や `tuple` にする | エラー | 素通し (`tuple` は例外) | ビルドエラー | `tuple` だけ例外 |
 
 - `snakehead` のモジュールの関数、クラス、メソッドは、指定がなくても外から差し替えられない (4.4)。
@@ -248,18 +248,32 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 すでにある支援パッケージの `snakehead.pragma` (`@noalloc` などの場所) に足す。CPython では何もしない。
 
 ```python
-from typing import Annotated
-from snakehead.pragma import private, readonly
+from snakehead.pragma import Readonly, private
 
 @private
 def helper(n: int) -> int: ...          # 関数、クラス、メソッド
 
-count: Annotated[int, readonly] = 0     # 変数、属性
+count: Readonly[int] = 0                # 変数、属性。非公開は Private[int]
 
 def bump() -> None:
     global count
     count += 1                          # 中からは書ける
 ```
+
+**変数と属性は `Final[int]` と同じ形で書く**。`Readonly` と `Private` は総称の別名にする:
+
+```python
+T = TypeVar("T")
+Readonly = Annotated[T, _Mark("readonly")]
+Private = Annotated[T, _Mark("private")]
+```
+
+mypy 2.5 `--strict`、CPython、PyPy 7.3.23 で確かめた:
+
+- どれも `int` として通る。モジュールの変数、属性、`ClassVar[Readonly[int]]`、`Final[Readonly[int]]`、dataclass のフィールド、`list[int]` や `str | None` を中に書いたもの、`from __future__ import annotations` の有無のどちらでもよい (PyPy は別名が作れることだけ)。`get_type_hints()` も `int` を返す。違う型の値は mypy がエラーにする。
+- **`Final` との違い**: `x: Readonly = 1` のように型を省くと mypy がエラーにする。型は必ず書く。
+- **関数、クラス、メソッドは小文字の `@readonly` と `@private`**。別名はデコレータとして使えない (CPython で `TypeError`)。
+- **`typing.ReadOnly` との混同**: 大文字と小文字しか違わない。`x: ReadOnly[int]` を変数に書く間違いは mypy がエラーにする。逆に TypedDict の項目に `Readonly[int]` を書く間違いは mypy が通すので、Snakehead がビルドエラーにし、`typing.ReadOnly` を勧める。どちらの間違いも見つかるので、名前は `Readonly` のままにする。
 
 | 指定 | 付ける所 | 外からすると | mypy | CPython | `snakehead` と `python` |
 |---|---|---|---|---|---|
@@ -269,7 +283,7 @@ def bump() -> None:
 | `# snakehead: readonly` (同じ) | モジュール全体 | モジュールの名前と、中のクラスの属性やメソッドを書き換えられない | 素通し | 素通し | どちらも禁止 |
 
 - **禁止の形**: ビルド時に見えればビルドエラー。`getattr` や `Any` を通るもの、後から読み込むモジュールは、実行時の `AttributeError` (setter のない `property` と同じ種類)。
-- **`python` でも守らせる理由**: `Final` と違い Snakehead だけの指定なので、書いた人が望んだときにしか効かない。既存のコードは変わらない。`python` ではヒントは注釈だが、この指定は宣言として読む (TO 7 の `Annotated[ffi.CData, ...]` と同じ)。
+- **`python` でも守らせる理由**: `Final` と違い Snakehead だけの指定なので、書いた人が望んだときにしか効かない。既存のコードは変わらない。`python` ではヒントは注釈だが、`Readonly[int]` と `Private[int]` は宣言として読む (TO 7 の `Annotated[ffi.CData, ...]` と同じ)。
 - **`private` のクラスのオブジェクト**を公開の関数が返すのはよい。外で属性やメソッドを使え、型の名前だけ書けない。中も隠すなら、それぞれに `private` を付ける。
 - **派生**: 外の派生クラスも「外」。`private` のメソッドは、外の派生クラスから呼べず、上書きもできない。
 - **中身までは守らない**: `readonly` のリストにも `append` はできる (`Final` と同じ)。
@@ -287,9 +301,9 @@ def bump() -> None:
 | `private`、`readonly` の変数、属性 | 書く所がモジュールの中で全部分かる。値の範囲や型を証明できる |
 | `readonly` の関数、メソッド (`python`) | 差し替えを調べずに直接呼べる |
 
-### 7.5 推奨
+### 7.5 決まったこと
 
 1. 7.1 は標準の書き方だけで守る。別の書き方は作らない。
-2. 7.3 の `private` と `readonly` を、名前ごととモジュール単位の両方で足す。
-3. 時期は、名前ごとの指定を 0.5 の段階 4、モジュール単位を 0.6。前者は 6.3 の `Final` のフィールドと同じ検査を使える。後者は `__all__` と合わせて使われ方を見てからでよい。
+2. **`readonly` は、名前ごとの指定を 0.5 の段階 4** (6.3 の `Final` のフィールドと同じ検査を使える)、モジュール全体の指定を 0.6。
+3. **`private` は、名前ごともモジュール全体も 0.6**。それまでの 0.5 では、`__x` のほかに非公開にする方法はない。
 4. パッケージ単位の公開範囲 (同じパッケージには見せる) は作らない。要ると分かってから足せる。
