@@ -52,8 +52,10 @@ closes: noraise; may allocate: line 126 makes a function value, which allocates
 yields: noraise; may allocate: line 131 is a generator, whose call allocates its frame
 adds: noraise; may allocate: line 143 makes an int that has no range (`total` is a module variable), which may be a big int, which allocates
 Box.__init__: noraise; noalloc
+Box.put: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 153 runs a dynamic operation, which may do anything
 Box.$ov200_put: noraise; may allocate: line 153 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 Box.$ov250_put: noraise; may allocate: line 153 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Box.shown: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 158 makes an int that has no range (`x` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Box.$ov200_shown: noraise; may allocate: line 158 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
 Box.$ov250_shown: noraise; may allocate: line 158 allocates a str
 $ov200_pair: noraise; may allocate: line 164 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

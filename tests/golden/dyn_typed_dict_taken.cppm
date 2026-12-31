@@ -114,7 +114,7 @@ SNK_SMALL Int frozen(frozenset<Int> s);
 SNK_SMALL dict<str, Int> given_back(dict<str, Int> d);
 
 // L78: def failed(f, *args):
-Any failed(Any f, tuple_of<Any> _dyn_args);
+Optional<str> failed(Any f, tuple_of<Any> _dyn_args);
 
 // L105: iter(e) first = next(steps) fill(e, 2) print(e, same is e, same, list(keys), len(e), "k1"
 //         in e, e["k0"], first) try:

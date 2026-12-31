@@ -11,7 +11,6 @@ module;
 
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_del_name;
@@ -22,7 +21,7 @@ namespace snk::dynamic_del_name {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Object, py::UnboundLocalError,
-        py::dict, py::list, py::str;
+        py::list, py::str;
 
 }  // namespace snk::dynamic_del_name
 
@@ -49,16 +48,18 @@ struct numbers final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    Int n;
+    Any n;
     Any x;
     UnboundLocalError* e = nullptr;
-    str tmp_2;
-    Any tmp_1;
+    bool tmp_1;
+    Any tmp_2;
+    str tmp_4;
+    Any tmp_3;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;
 
-    explicit numbers(Int n);
+    explicit numbers(Any n);
 
     // L110: try (except): the body, to its next yield (false when it ends)
     bool body_1(Any& out);
@@ -80,16 +81,16 @@ struct numbers final : Generator<Any, py::NoneType, py::NoneType> {
 };
 
 // L5: def plain(xs):
-str plain(Any xs);
+SNK_SMALL Any plain(Any xs);
 
 // L13: def read_after():
 void read_after();
 
 // L26: def on_one_path(flag):
-Any on_one_path(bool flag);
+Any on_one_path(Any flag);
 
 // L36: def in_a_loop():
-list<std::variant<Int, str>> in_a_loop();
+Any in_a_loop();
 
 template <class T> SNK_SMALL Any targets(list<T> pairs);
 
@@ -195,7 +196,7 @@ void closed_over();
 void never_bound();
 
 // L91: def items():
-std::tuple<dict<str, Int>, list<Int>, str> items();
+Any items();
 
 // L126: def in_finally():
 void in_finally();

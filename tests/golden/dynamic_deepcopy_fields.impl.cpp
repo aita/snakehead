@@ -73,108 +73,70 @@ void main(Any how)
 {
     SNK_DEF("main", 23, void);
 
-    static constinit const py::dyn::Site site_lists_1{"lists"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_objects_1{"objects"};
     static constinit const py::dyn::Site site_a_1{"a"};
-    static constinit const py::dyn::Site site_ints_1{"ints"};
     static constinit const py::dyn::Site site_a_2{"a"};
     static constinit const py::dyn::Site site_a_3{"a"};
-    static constinit const py::dyn::Site site_ints_2{"ints"};
-    static constinit const py::dyn::Site site_lists_2{"lists"};
-    static constinit const py::dyn::Site site_objects_2{"objects"};
     static constinit const py::dyn::Site site_a_4{"a"};
-    static constinit const py::dyn::Site site_inner_1{"inner"};
     static constinit const py::dyn::Site site_a_5{"a"};
-    static constinit const py::dyn::Site site_pair_1{"pair"};
-    static constinit const py::dyn::Site site_some_1{"some"};
-    static constinit const py::dyn::Site site_plain_1{"plain"};
-    static constinit const py::dyn::Site site_lists_3{"lists"};
-    static constinit const py::dyn::Site site_ints_3{"ints"};
-    static constinit const py::dyn::Site site_ints_4{"ints"};
-    Any b = py::dyn::unbound();
-            SNK_ROOTS(how, b, (T*) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) snk_u, (Any) tmp_5, (Any) held29, (Any) held29_2, (Any) tmp_6,
-                    (Any) held29_3, (Any) tmp_7, (Any) tmp_8, (Any) held29_4, (Any) held29_5,
-                    (Any) held29_6, (Any) held29_7, (Any) held30, (Any) held30_2, (Any) tmp_9,
-                    (Any) tmp_10, (Any) held30_3, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
-                    (Any) held30_4, (Any) held30_5, (Any) held30_6, (Any) held30_7, (Any) snk_u_1,
-                    (Any) tmp_14, (Any) tmp_15, (Int) held31_2, (Any) tmp_16, (Any) held31_3);
+            SNK_ROOTS(how, (T*) a, (Any) tmp_1, (T*) b, (Any) tmp_2, (Any) tmp_3, (Any) held29,
+                    (Any) held29_2, (Any) tmp_4, (Any) held29_3, (Any) tmp_5, (Any) tmp_6,
+                    (Any) held29_4, (Any) held29_5, (Any) held29_6, (Any) held29_7, (Any) held30,
+                    (Any) held30_2, (Any) tmp_7, (Any) held30_3, (Any) tmp_8, (Any) tmp_9,
+                    (Any) held30_4, (Any) held30_5, (Any) held30_6, (Any) held30_7, (Int) held31_2,
+                    (Any) held31_3);
     T* a = py::init_rooted(py::make<T>());  SNK_KEEP(a); SNK_CHECK_GC(24);
-    b = py::dyn::call(how, {py::box(a)});  SNK_KEEP(b); SNK_CHECK_GC(25);
+    // L25: b = how(a)
+    Any tmp_1 = py::dyn::call(how, {py::box(a)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    T* b = py::dyn::to_object<T>(tmp_1, false);  SNK_KEEP(b); SNK_CHECK_GC(25);
     // L26: b.lists["a"].append("s")
-    Any tmp_1 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->lists
-            : py::dyn::getattr(site_lists_1, b);  SNK_KEEP(tmp_1); SNK_CHECK(26);
-    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(str("a")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+    Any tmp_2 = py::dyn::getitem(b->lists, py::box(str("a")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
     py::dyn::callmethod(site_append_1, tmp_2, {py::box(str("s"))});  SNK_CHECK_GC(26);
     // L27: b.objects["a"].a = 2.5
-    Any tmp_3 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->objects
-            : py::dyn::getattr(site_objects_1, b);  SNK_KEEP(tmp_3); SNK_CHECK(27);
-    Any tmp_4 = py::dyn::getitem(tmp_3, py::box(str("a")));  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-    static_cast<void>(py::dyn::is_exactly<K>(tmp_4)
-            ? static_cast<void>(py::dyn::as_a<K>(tmp_4)->a =
-            py::stored<Any>(py::dyn::as_a<K>(tmp_4), py::box(2.5)))
-            : py::dyn::setattr(site_a_1, tmp_4, py::box(2.5)));  SNK_CHECK_GC(27);
-    // L28: b.ints["c"] = None
-    Any snk_u = Any();  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_5 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->ints
-            : py::dyn::getattr(site_ints_1, b);  SNK_KEEP(tmp_5); SNK_CHECK(28);
-    py::dyn::setitem(tmp_5, py::box(str("c")), snk_u);  SNK_CHECK_GC(28);
+    Any tmp_3 = py::dyn::getitem(b->objects, py::box(str("a")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(27);
+    static_cast<void>(py::dyn::is_exactly<K>(tmp_3)
+            ? static_cast<void>(py::dyn::as_a<K>(tmp_3)->a =
+            py::stored<Any>(py::dyn::as_a<K>(tmp_3), py::box(2.5)))
+            : py::dyn::setattr(site_a_1, tmp_3, py::box(2.5)));  SNK_CHECK_GC(27);
+    py::dyn::setitem(b->ints, py::box(str("c")), Any());  SNK_CHECK_GC(28);
     // L29: print(a.ints, a.lists, a.objects["a"].a, a.inner[0]["a"].a, a.pair, a.some, a.plain)
     Any held29 = a->ints;  SNK_KEEP(held29);
     Any held29_2 = a->lists;  SNK_KEEP(held29_2);
-    Any tmp_6 = py::dyn::getitem(a->objects, py::box(str("a")));  SNK_KEEP(tmp_6); SNK_CHECK_GC(29);
-    Any held29_3 = py::dyn::is_exactly<K>(tmp_6) ? py::dyn::as_a<K>(tmp_6)->a
-            : py::dyn::getattr(site_a_2, tmp_6);  SNK_KEEP(held29_3); SNK_CHECK(29);
-    Any tmp_7 = py::dyn::getitem(a->inner, py::box(Int(0)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(29);
-    Any tmp_8 = py::dyn::getitem(tmp_7, py::box(str("a")));  SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
-    Any held29_4 = py::dyn::is_exactly<K>(tmp_8) ? py::dyn::as_a<K>(tmp_8)->a
-            : py::dyn::getattr(site_a_3, tmp_8);  SNK_KEEP(held29_4); SNK_CHECK(29);
+    Any tmp_4 = py::dyn::getitem(a->objects, py::box(str("a")));  SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
+    Any held29_3 = py::dyn::is_exactly<K>(tmp_4) ? py::dyn::as_a<K>(tmp_4)->a
+            : py::dyn::getattr(site_a_2, tmp_4);  SNK_KEEP(held29_3); SNK_CHECK(29);
+    Any tmp_5 = py::dyn::getitem(a->inner, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+    Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("a")));  SNK_KEEP(tmp_6); SNK_CHECK_GC(29);
+    Any held29_4 = py::dyn::is_exactly<K>(tmp_6) ? py::dyn::as_a<K>(tmp_6)->a
+            : py::dyn::getattr(site_a_3, tmp_6);  SNK_KEEP(held29_4); SNK_CHECK(29);
     Any held29_5 = a->pair;  SNK_KEEP(held29_5);
     Any held29_6 = a->some;  SNK_KEEP(held29_6);
     Any held29_7 = a->plain;  SNK_KEEP(held29_7);
     py::print_in_turn(held29, held29_2, held29_3, held29_4, held29_5, held29_6, held29_7);
             SNK_CHECK_GC(29);
     // L30: print(b.ints, b.lists, b.objects["a"].a, b.inner[0]["a"].a, b.pair, b.some, b.plain)
-    Any held30 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->ints
-            : py::dyn::getattr(site_ints_2, b);  SNK_KEEP(held30); SNK_CHECK(30);
-    Any held30_2 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->lists
-            : py::dyn::getattr(site_lists_2, b);  SNK_KEEP(held30_2); SNK_CHECK(30);
-    Any tmp_9 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->objects
-            : py::dyn::getattr(site_objects_2, b);  SNK_KEEP(tmp_9); SNK_CHECK(30);
-    Any tmp_10 = py::dyn::getitem(tmp_9, py::box(str("a")));  SNK_KEEP(tmp_10); SNK_CHECK_GC(30);
-    Any held30_3 = py::dyn::is_exactly<K>(tmp_10) ? py::dyn::as_a<K>(tmp_10)->a
-            : py::dyn::getattr(site_a_4, tmp_10);  SNK_KEEP(held30_3); SNK_CHECK(30);
-    Any tmp_11 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->inner
-            : py::dyn::getattr(site_inner_1, b);  SNK_KEEP(tmp_11); SNK_CHECK(30);
-    Any tmp_12 = py::dyn::getitem(tmp_11, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(30);
-    Any tmp_13 = py::dyn::getitem(tmp_12, py::box(str("a")));  SNK_KEEP(tmp_13); SNK_CHECK_GC(30);
-    Any held30_4 = py::dyn::is_exactly<K>(tmp_13) ? py::dyn::as_a<K>(tmp_13)->a
-            : py::dyn::getattr(site_a_5, tmp_13);  SNK_KEEP(held30_4); SNK_CHECK(30);
-    Any held30_5 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->pair
-            : py::dyn::getattr(site_pair_1, b);  SNK_KEEP(held30_5); SNK_CHECK(30);
-    Any held30_6 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->some
-            : py::dyn::getattr(site_some_1, b);  SNK_KEEP(held30_6); SNK_CHECK(30);
-    Any held30_7 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->plain
-            : py::dyn::getattr(site_plain_1, b);  SNK_KEEP(held30_7); SNK_CHECK(30);
+    Any held30 = b->ints;  SNK_KEEP(held30);
+    Any held30_2 = b->lists;  SNK_KEEP(held30_2);
+    Any tmp_7 = py::dyn::getitem(b->objects, py::box(str("a")));  SNK_KEEP(tmp_7); SNK_CHECK_GC(30);
+    Any held30_3 = py::dyn::is_exactly<K>(tmp_7) ? py::dyn::as_a<K>(tmp_7)->a
+            : py::dyn::getattr(site_a_4, tmp_7);  SNK_KEEP(held30_3); SNK_CHECK(30);
+    Any tmp_8 = py::dyn::getitem(b->inner, py::box(Int(0)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(30);
+    Any tmp_9 = py::dyn::getitem(tmp_8, py::box(str("a")));  SNK_KEEP(tmp_9); SNK_CHECK_GC(30);
+    Any held30_4 = py::dyn::is_exactly<K>(tmp_9) ? py::dyn::as_a<K>(tmp_9)->a
+            : py::dyn::getattr(site_a_5, tmp_9);  SNK_KEEP(held30_4); SNK_CHECK(30);
+    Any held30_5 = b->pair;  SNK_KEEP(held30_5);
+    Any held30_6 = b->some;  SNK_KEEP(held30_6);
+    Any held30_7 = b->plain;  SNK_KEEP(held30_7);
     py::print_in_turn(held30, held30_2, held30_3, held30_4, held30_5, held30_6, held30_7);
             SNK_CHECK_GC(30);
     // L31: print(a.lists is b.lists, len(b.ints), sorted(b.ints))
-    Any snk_u_1 = a->lists;  SNK_KEEP(snk_u_1);
-    Any tmp_14 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->lists
-            : py::dyn::getattr(site_lists_3, b);  SNK_KEEP(tmp_14); SNK_CHECK(31);
-    bool held31 = py::dyn::is_same(snk_u_1, tmp_14);  SNK_CHECK_GC(31);
-    Any tmp_15 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->ints
-            : py::dyn::getattr(site_ints_3, b);  SNK_KEEP(tmp_15); SNK_CHECK(31);
-    Int held31_2 = py::dyn::len(tmp_15);  SNK_KEEP(held31_2); SNK_CHECK(31);
-    Any tmp_16 = py::dyn::is_exactly<T>(b) ? py::dyn::as_a<T>(b)->ints
-            : py::dyn::getattr(site_ints_4, b);  SNK_KEEP(tmp_16); SNK_CHECK(31);
-    Any held31_3 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_16});
+    bool held31 = py::dyn::is_same(a->lists, b->lists);  SNK_CHECK_GC(31);
+    Int held31_2 = py::dyn::len(b->ints);  SNK_KEEP(held31_2); SNK_CHECK(31);
+    Any held31_3 = py::dyn::run(py::dyn::Op(49), "sorted", {b->ints});
             SNK_KEEP(held31_3); SNK_DROP(a, b, how, held29, held29_2, held29_3, held29_4, held29_5);
             SNK_DROP(held29_6, held29_7, held30, held30_2, held30_3, held30_4, held30_5, held30_6);
-            SNK_DROP(held30_7, snk_u, snk_u_1, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
-            SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);
+            SNK_DROP(held30_7, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+            SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(31);
     py::print_in_turn(held31, held31_2, held31_3);  SNK_DROP(held31_3); SNK_CHECK_GC(31);
 }
 

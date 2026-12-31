@@ -13,24 +13,24 @@ f 25 29 6 __init__
 43 14 return self
 f 39 44 12 with_pending
 47 18 def __init__(self, link, initial, given):
-52 19 super().__init__()
-53 20 self.link = link
-54 21 self.pending = initial.is_pending()
-55 22 self.pending = given
-f 49 57 18 __init__
-60 25 def check(given: int) -> bool:
-62 26 return given > 0
-66 29 x = [1, "a", None]
+51 19 super().__init__()
+52 20 self.link = link
+53 21 self.pending = initial.is_pending()
+54 22 self.pending = given
+f 48 55 18 __init__
+58 25 def check(given: int) -> bool:
+60 26 return given > 0
+64 29 x = [1, "a", None]
 79 30 b = Block(None, State(), x[0])
-84 31 c = Block(b, State().with_pending(), x[1])
-89 32 print(b.pending, c.pending, c.link is b, check(3))
-f 67 92 1 <module>
-96 29 x = [1, "a", None]
-g 151
-152 29 x = [1, "a", None]
-g 154
-155 29 x = [1, "a", None]
-g 157
-158 29 x = [1, "a", None]
-g 178
-179 29 x = [1, "a", None]
+85 31 c = Block(b, State().with_pending(), x[1])
+94 32 print(b.pending, c.pending, c.link is b, check(3))
+f 65 97 1 <module>
+101 29 x = [1, "a", None]
+g 156
+157 29 x = [1, "a", None]
+g 159
+160 29 x = [1, "a", None]
+g 162
+163 29 x = [1, "a", None]
+g 183
+184 29 x = [1, "a", None]

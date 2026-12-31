@@ -12,7 +12,6 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_del_name;
@@ -23,7 +22,7 @@ namespace snk::dynamic_del_name {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::NameError, py::Object, py::UnboundLocalError,
-        py::ValueError, py::dict, py::fn, py::list, py::str;
+        py::ValueError, py::fn, py::list, py::str;
 
 // L117: def take(self, thing):
 Any Holder::take(Any thing)
@@ -55,7 +54,7 @@ Any Holder::take(Any thing)
     return Any();
 }
 
-numbers::numbers(Int n) : n(n) {}
+numbers::numbers(Any n) : n(n) {}
 
 // L110: try (except): the body, to its next yield (false when it ends)
 bool numbers::body_1(Any& out)
@@ -65,13 +64,13 @@ bool numbers::body_1(Any& out)
     switch (tstate_1) {
     case 0:
         // L111: yield x
-        tmp_1 = py::dyn::bound(x, "x");
+        tmp_3 = py::dyn::bound(x, "x");
         if (py::raised()) {
             py::tb_here(&fn_, 111);
             tstate_1 = 0;
             return false;
         }
-        out = tmp_1;
+        out = tmp_3;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -97,11 +96,19 @@ bool numbers::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         x = py::dyn::unbound();
-        x = py::box(n);  SNK_GC();
+        x = n;
         // L104: del x
         x = py::dyn::unbound();
-        while (n > 0) {  SNK_GC(); SNK_LEAVE_POLL();
-            x = py::box(n);
+        // L105: while n > 0:
+        //           x = n
+        //           yield x
+        //           del x
+        //           n -= 1
+        while (true) {  SNK_GC();
+            tmp_1 = py::dyn::gt(n, py::box(Int(0)));  SNK_LEAVE_CHECK(105);
+            if (!tmp_1)
+                break;  SNK_LEAVE_POLL();
+            x = n;
             // L107: yield x
             out = x;  SNK_KEEP(out);
             state = 1;
@@ -109,7 +116,9 @@ bool numbers::snk_h_step(Any& out)
         case 1:;  SNK_LEAVE_CHECK(107);
             // L108: del x
             x = py::dyn::unbound();
-            n -= 1;
+            // L109: n -= 1
+            tmp_2 = py::dyn::isub(n, py::box(Int(1)));  SNK_LEAVE_CHECK(109);
+            n = tmp_2;
         }
         // L110: try:
     case 2:;
@@ -123,13 +132,13 @@ bool numbers::snk_h_step(Any& out)
             e = py::take_raised<UnboundLocalError>();  SNK_GC();
             py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L113: yield str(e)
-            tmp_2 = py::exception_str(e);  SNK_GC();
+            tmp_4 = py::exception_str(e);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 113);  SNK_GC();
                 state = -1;
                 return py::raised_out(this);
             }
-            out = py::box(tmp_2);  SNK_KEEP(out); SNK_GC();
+            out = py::box(tmp_4);  SNK_KEEP(out); SNK_GC();
             state = 3;
             return true;
         case 3:;
@@ -179,18 +188,16 @@ void numbers::snk_h_release()
 }
 
 // L5: def plain(xs):
-str plain(Any xs)
+SNK_SMALL Any plain(Any xs)
 {
-    SNK_DEF("plain", 5, str);  SNK_ROOTS(xs, (Any) tmp_1, (std::variant<Int, str>) total);
+    SNK_DEF("plain", 5, Any);
 
-    // L6: total = sum(xs)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    std::variant<Int, str> total = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_KEEP(total); SNK_DROP(tmp_1); SNK_CHECK_GC(6);
+    Any total = py::dyn::unbound();  SNK_ROOTS(xs, total);
+    total = py::dyn::run(py::dyn::Op(49), "sum", {xs});  SNK_KEEP(total); SNK_CHECK_GC(6);
     // L7: del xs
     xs = py::dyn::unbound();  SNK_DROP(xs);
-    total = std::variant<Int, str>{std::in_place_index<1>, "again"};  SNK_KEEP(total);
-    return *std::get_if<1>(&total);
+    total = py::box(str("again"));  SNK_KEEP(total); SNK_GC();
+    return total;
 }
 
 // L13: def read_after():
@@ -224,28 +231,31 @@ void read_after()
 }
 
 // L26: def on_one_path(flag):
-Any on_one_path(bool flag)
+Any on_one_path(Any flag)
 {
     SNK_DEF("on_one_path", 26, Any);
 
     Any result = {};
     bool returning = false;
-    Any n = py::dyn::unbound();  SNK_ROOTS(result, n, (str) tmp_2);
+    Any n = py::dyn::unbound();  SNK_ROOTS(flag, result, n, (str) tmp_3);
     n = py::box(Int(5));  SNK_KEEP(n); SNK_GC();
-    if (flag) {
+    // L28: if flag:
+    //          del n
+    bool tmp_1 = py::dyn::truth(flag);  SNK_DROP(flag); SNK_CHECK(28);
+    if (tmp_1) {
         // L29: del n
         n = py::dyn::unbound();  SNK_KEEP(n);
     }
     SNK_TRY {
         // L31: return n
-        Any tmp_1 = py::dyn::bound(n, "n");  SNK_CHECK(31);
-        result = tmp_1;  SNK_KEEP(result);
+        Any tmp_2 = py::dyn::bound(n, "n");  SNK_CHECK(31);
+        result = tmp_2;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
         // L33: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
+        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     if (returning)
@@ -254,21 +264,22 @@ Any on_one_path(bool flag)
 }
 
 // L36: def in_a_loop():
-list<std::variant<Int, str>> in_a_loop()
+Any in_a_loop()
 {
-    SNK_DEF("in_a_loop", 36, list<std::variant<Int, str>>);
+    SNK_DEF("in_a_loop", 36, Any);
 
-    Any last = py::dyn::unbound();
-    list<std::variant<Int, str>> out_;  SNK_ROOTS(last, out_);
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    Any out_ = py::dyn::unbound();
+    Any last = py::dyn::unbound();  SNK_ROOTS(out_, last);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         SNK_TRY {
             // L40: out.append(last)
-            Any tmp_1 = py::dyn::bound(last, "last");  SNK_CHECK(40);
-            std::variant<Int, str> tmp_2 =
-                    py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");  SNK_CHECK(40);
-            out_.append(tmp_2);
+            Any tmp_4 = py::dyn::bound(last, "last");  SNK_CHECK(40);
+            py::dyn::callmethod(site_append_1, out_, {tmp_4});  SNK_CHECK(40);
         } SNK_EXCEPT(UnboundLocalError) {
-            out_.append(std::variant<Int, str>{std::in_place_index<1>, "unbound"});
+            py::dyn::callmethod(site_append_2, out_, {py::box(str("unbound"))});  SNK_CHECK(42);
         } SNK_END_TRY
         last = py::box(Int(i));  SNK_KEEP(last);
         if (i != 1) {
@@ -352,32 +363,42 @@ void never_bound()
 }
 
 // L91: def items():
-std::tuple<dict<str, Int>, list<Int>, str> items()
+Any items()
 {
-    SNK_DEF("items", 91, std::tuple<dict<str, Int>, list<Int>, str>);
+    SNK_DEF("items", 91, Any);
 
-    std::tuple<dict<str, Int>, list<Int>, str> result = {};
-    Any k = py::dyn::unbound();
-    dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};
-    list<Int> xs{1, 2, 3};  SNK_ROOTS(result, k, d, xs, (str) tmp_1, (str) tmp_3, (str) tmp_4);
+    Any result = {};
+    bool returning = false;
+    Any d = py::dyn::unbound();
+    Any xs = py::dyn::unbound();
+    Any k = py::dyn::unbound();  SNK_ROOTS(result, d, xs, k, (Any) tmp_1, (str) tmp_2);
+    d = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2))});
+            SNK_KEEP(d); SNK_CHECK_GC(92);
+    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+            SNK_KEEP(xs); SNK_GC();
     k = py::box(str("a"));  SNK_KEEP(k); SNK_GC();
-    // L95: del d[k], xs[0], k
-    str tmp_1 = py::unbox_str(k, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
-    d.erase(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(95);
-    xs.erase(0);  SNK_CHECK_GC(95);
+    py::dyn::delitem(d, k);  SNK_CHECK(95);
+    py::dyn::delitem(xs, py::box(Int(0)));  SNK_CHECK_GC(95);
     // L95: del d[k], xs[0], k
     k = py::dyn::unbound();  SNK_KEEP(k);
     SNK_TRY {
         // L97: return d, xs, k
-        Any tmp_2 = py::dyn::bound(k, "k");  SNK_CHECK(97);
-        str tmp_3 = py::unbox_str(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(97);
-        result = std::tuple<dict<str, Int>, list<Int>, str>{d, xs, tmp_3};  SNK_KEEP(result);
+        Any tmp_1 = py::dyn::bound(k, "k");  SNK_KEEP(tmp_1); SNK_CHECK(97);
+        result = py::box(std::tuple<Any, Any, Any>{d, xs, tmp_1});
+                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        returning = true;
     } SNK_EXCEPT(UnboundLocalError, e) {
+        returning = false;
         // L99: return d, xs, str(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(99);
-        result = std::tuple<dict<str, Int>, list<Int>, str>{d, xs, tmp_4};  SNK_KEEP(result);
-    } SNK_END_TRY
-    return result;
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(99);
+        result = py::box(std::tuple<Any, Any, Any>{d, xs, py::box(tmp_2)});
+                SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(d, k, xs); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
 // L126: def in_finally():
@@ -415,25 +436,25 @@ void in_finally()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) plain_1, (Any) held145, (Any) held145_2,
-            (list<std::variant<Int, str>>) in_a_loop_1, (Any) held147, (Any) held147_2,
-            (Any) parameter_1, (Any) parameter_2,
-            (std::tuple<dict<str, Int>, list<Int>, str>) items_1, (Any) tmp_1, (Any) take_1);
+    SNK_ROOTS((Any) plain_1, (Any) held145, (Any) held145_2, (Any) in_a_loop_1, (Any) held147,
+            (Any) held147_2, (Any) parameter_1, (Any) parameter_2, (Any) items_1, (Any) tmp_1,
+            (Any) take_1);
 
     // L143: print(plain([1, 2, 3]))
 
-    str plain_1 = dynamic_del_name::plain(
+    Any plain_1 = dynamic_del_name::plain(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_KEEP(plain_1); SNK_CHECK_GC(143);
     py::print(plain_1);  SNK_CHECK_GC(143);
     dynamic_del_name::read_after();  SNK_CHECK(144);
     // L145: print(on_one_path(True), on_one_path(False))
-    Any held145 = dynamic_del_name::on_one_path(true);  SNK_KEEP(held145); SNK_CHECK(145);
-    Any held145_2 = dynamic_del_name::on_one_path(false);  SNK_KEEP(held145_2); SNK_CHECK(145);
+    Any held145 = dynamic_del_name::on_one_path(py::box(true));
+            SNK_KEEP(held145); SNK_CHECK_GC(145);
+    Any held145_2 = dynamic_del_name::on_one_path(py::box(false));
+            SNK_KEEP(held145_2); SNK_CHECK_GC(145);
     py::print_in_turn(held145, held145_2);  SNK_CHECK_GC(145);
     // L146: print(in_a_loop())
-    list<std::variant<Int, str>> in_a_loop_1 = dynamic_del_name::in_a_loop();
-            SNK_KEEP(in_a_loop_1); SNK_CHECK(146);
+    Any in_a_loop_1 = dynamic_del_name::in_a_loop();  SNK_KEEP(in_a_loop_1); SNK_CHECK(146);
     py::print(in_a_loop_1);  SNK_CHECK_GC(146);
     // L147: print(targets([(1, 2), (3, 4)]), targets([("a", "b")]))
     Any held147 = dynamic_del_name::targets<std::pair<Int, Int>>(
@@ -452,12 +473,11 @@ void snk_h_top()
     dynamic_del_name::closed_over();  SNK_CHECK(149);
     dynamic_del_name::never_bound();  SNK_CHECK(150);
     // L151: print(items())
-    std::tuple<dict<str, Int>, list<Int>, str> items_1 = dynamic_del_name::items();
-            SNK_KEEP(items_1); SNK_CHECK(151);
+    Any items_1 = dynamic_del_name::items();  SNK_KEEP(items_1); SNK_CHECK(151);
     py::print(items_1);  SNK_CHECK_GC(151);
     // L152: print(list(numbers(2)))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::dyn::from_iterator(py::make<dynamic_del_name::numbers>(2))});
+            {py::dyn::from_iterator(py::make<dynamic_del_name::numbers>(py::box(Int(2))))});
             SNK_KEEP(tmp_1);
             SNK_DROP(in_a_loop_1, items_1, parameter_1, parameter_2, plain_1, held145_2, held145);
             SNK_DROP(held147_2, held147); SNK_CHECK_GC(152);
@@ -510,8 +530,10 @@ void numbers::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->x);
     py::trace(t, this->e);
-    py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_3);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
     py::trace(t, this->hprev_1);

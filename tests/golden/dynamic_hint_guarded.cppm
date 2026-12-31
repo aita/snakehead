@@ -61,7 +61,7 @@ struct Holder : Object {
     Any dyn_attrs_{};
 
     // L96: def __init__(self, v):
-    SNK_SMALL void init_(str v);
+    SNK_SMALL void init_(Any v);
 
     // L101: def go(self):
     SNK_SMALL Any go();
@@ -87,10 +87,10 @@ Any tests(Any v);
 SNK_SMALL Any flag(Any v);
 
 // L53: def early(v):
-SNK_SMALL Any early(str v);
+SNK_SMALL Any early(Any v);
 
 // L60: def alias(raw):
-SNK_SMALL Any alias(str raw);
+SNK_SMALL Any alias(Any raw);
 
 // L67: def guard(v):
 Any guard(str v);
@@ -102,7 +102,7 @@ Any tried(Any v);
 SNK_SMALL Int inner(Any x);
 
 // L87: def caller(v):
-SNK_SMALL Any caller(str v);
+SNK_SMALL Any caller(Any v);
 
 // L110: def by_name(o, v):
 SNK_SMALL std::variant<Int, str> by_name(Holder* o, Any v);

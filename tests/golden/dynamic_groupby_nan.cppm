@@ -43,7 +43,7 @@ struct Never : Object {
 inline std::uint64_t hash_key(Never* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Never* a, Never* b) { return py::py_eq(a, b); }
 
-inline Any nan{};
+inline double nan{};
 inline Never* one{};
 inline list<std::pair<Int, Iterator<Int>*>> old =
         list<std::pair<Int, Iterator<Int>*>>::of_object(nullptr);
@@ -66,7 +66,6 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, nan);
     py::trace(tracer, one);
     py::trace(tracer, old);
     py::trace(tracer, both);

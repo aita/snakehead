@@ -766,9 +766,13 @@ Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step)
 {
     SNK_DEF("anything", 78, Any);
 
-    list<std::variant<Int, str>> out_;
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+    static constinit const py::dyn::Site site_append_3{"append"};
+    Any out_ = py::dyn::unbound();
             SNK_ROOTS(a, b, step, out_, (Any) i, (Any) snk_u, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (str) tmp_3, (str) tmp_4, (Any) tmp_5);
+                    (Any) tmp_3, (str) tmp_4, (str) tmp_5);
+    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         Any i;  SNK_KEEP(i);
         // L81: for i in range(a, b, step):
@@ -783,26 +787,24 @@ Any anything(std::variant<Index*, Int, str> a, Optional<Int> b, Any step)
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
                 SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
         while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(81);
-            // L82: out.append(i)
-            std::variant<Int, str> tmp_2 =
-                    py::dyn::to_union<std::variant<Int, str>>(i, "int | str");  SNK_CHECK(82);
-            out_.append(tmp_2);
-            if (py::len(out_) > 4) {
+            py::dyn::callmethod(site_append_1, out_, {i});  SNK_CHECK(82);
+            // L83: if len(out) > 4:
+            //          break
+            Int tmp_2 = py::dyn::len(out_);  SNK_CHECK(83);
+            if (tmp_2 > 4) {
                 break;
             }
         }
                 SNK_DROP(i, loop_1); SNK_CHECK_GC(81);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         // L86: out.append(f"{type(e).__name__}: {e}")
-        str tmp_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_3); SNK_GC();
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(86);
-        out_.append(std::variant<Int, str>{std::in_place_index<1>, py::format(tmp_3, ": ", tmp_4)});
-                SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        Any tmp_3 = py::dyn::method_there(site_append_2, out_);  SNK_KEEP(tmp_3); SNK_CHECK(86);
+        str tmp_4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_4); SNK_GC();
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(86);
+        py::dyn::callmethod(site_append_3, tmp_3, {py::box(py::format(tmp_4, ": ", tmp_5))});
+                SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(86);
     } SNK_END_TRY
-    // L87: return out
-    Any tmp_5 = py::dyn::box_list(out_, "list[int | str]");
-            SNK_KEEP(tmp_5); SNK_DROP(a, b, out_, step); SNK_CHECK_GC(87);
-    return tmp_5;
+    return out_;
 }
 
 // L90: def main():

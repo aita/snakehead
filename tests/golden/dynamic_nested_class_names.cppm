@@ -30,7 +30,7 @@ struct snk_u_OuterZpItemZpDeep : Object {
     Any dyn_attrs_{};
 
     // L16: def __init__(self, v):
-    SNK_SMALL void init_(Any v);
+    SNK_SMALL void init_(Int v);
 
     void trace_fields(py::Tracer& t) const;
 };

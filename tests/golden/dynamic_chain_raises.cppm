@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_chain_raises {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::tuple_of;
+using py::Any, py::Int, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_chain_raises
 
@@ -61,6 +61,12 @@ void t(Any g, tuple_of<Any> _dyn_a);
 
 // L22: def z(x):
 SNK_SMALL Any z(Any x);
+
+// L22: def z(x):
+Int snk_h_ov200_z(Int x);
+
+// L22: def z(x):
+Any snk_h_ov250_z(str x);
 
 // L26: def y(a, b):
 Any y(Any a, Any b);

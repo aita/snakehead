@@ -11,7 +11,6 @@ module;
 
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_star_targets;
@@ -61,28 +60,28 @@ SNK_SMALL Any words(Any loops, Any text);
 SNK_SMALL Any pair(Any loops, Any a, Any b, Any make);
 
 // L28: def named(name):
-Any named(str name);
+Any named(Any name);
 
 // L33: def crossed(one, two):
-Any crossed(str one, str two);
+Any crossed(Any one, Any two);
 
 // L42: def again(names):
-list<Any> again(list<str> names);
+list<Any> again(Any names);
 
 // L55: def call(loops):
 struct call_closure_0 {
     Any func;
     Any args;
-    Any operator()(Int loops);
+    Any operator()(Any loops);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L52: def inside(name):
-Any inside(str name);
+Any inside(Any name);
 
 // L62: def changed(name):
-Any changed(str name);
+Any changed(Any name);
 
 // L69: def middle(t):
 SNK_SMALL Any middle(Any t);
@@ -91,7 +90,7 @@ SNK_SMALL Any middle(Any t);
 SNK_SMALL Any too_few(Any t);
 
 // L79: def show(a, b, *more):
-SNK_SMALL Any show(std::variant<double, Int> a, std::variant<Int, str> b, tuple_of<Any> _dyn_more);
+SNK_SMALL Any show(Any a, Any b, tuple_of<Any> _dyn_more);
 
 template <class T> SNK_SMALL Any spread(T t);
 
@@ -108,38 +107,28 @@ template <> inline Any spread<std::pair<Int, Int>>(std::pair<Int, Int> t)
     // L85: return show(0, *b), show(a, *b, 9)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
-            fn<Any(std::variant<double, Int>, std::variant<Int, str>, tuple_of<Any>)>>(
-            dynamic_star_targets::show,
+            fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"_dyn_more", 3, false}};
             static constexpr py::dyn::FuncInfo info{"show", ps, 3}; return &info; }(),
-            [](
-            const fn<Any(std::variant<double, Int>, std::variant<Int, str>,
-            tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-            const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
-            const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
-            return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
+            [](const fn<Any(Any, Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
+            return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(0)), b});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(85);
     Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(85);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
-            fn<Any(std::variant<double, Int>, std::variant<Int, str>, tuple_of<Any>)>>(
-            dynamic_star_targets::show,
+            fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"_dyn_more", 3, false}};
             static constexpr py::dyn::FuncInfo info{"show", ps, 3}; return &info; }(),
-            [](
-            const fn<Any(std::variant<double, Int>, std::variant<Int, str>,
-            tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-            const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
-            const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
-            return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
+            [](const fn<Any(Any, Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
+            return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
@@ -163,38 +152,28 @@ template <> inline Any spread<std::tuple<double, str, Int>>(std::tuple<double, s
     // L85: return show(0, *b), show(a, *b, 9)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
-            fn<Any(std::variant<double, Int>, std::variant<Int, str>, tuple_of<Any>)>>(
-            dynamic_star_targets::show,
+            fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"_dyn_more", 3, false}};
             static constexpr py::dyn::FuncInfo info{"show", ps, 3}; return &info; }(),
-            [](
-            const fn<Any(std::variant<double, Int>, std::variant<Int, str>,
-            tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-            const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
-            const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
-            return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
+            [](const fn<Any(Any, Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
+            return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(0)), b});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(85);
     Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(85);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
-            fn<Any(std::variant<double, Int>, std::variant<Int, str>, tuple_of<Any>)>>(
-            dynamic_star_targets::show,
+            fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"_dyn_more", 3, false}};
             static constexpr py::dyn::FuncInfo info{"show", ps, 3}; return &info; }(),
-            [](
-            const fn<Any(std::variant<double, Int>, std::variant<Int, str>,
-            tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-            const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
-            const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
-            return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
+            [](const fn<Any(Any, Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
+            return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
@@ -217,38 +196,28 @@ template <> inline Any spread<std::tuple<Int>>(std::tuple<Int> t)
     // L85: return show(0, *b), show(a, *b, 9)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
-            fn<Any(std::variant<double, Int>, std::variant<Int, str>, tuple_of<Any>)>>(
-            dynamic_star_targets::show,
+            fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"_dyn_more", 3, false}};
             static constexpr py::dyn::FuncInfo info{"show", ps, 3}; return &info; }(),
-            [](
-            const fn<Any(std::variant<double, Int>, std::variant<Int, str>,
-            tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-            const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
-            const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
-            return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
+            [](const fn<Any(Any, Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
+            return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(85);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(0)), b});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(85);
     Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(85);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_star_targets::show>,
-            fn<Any(std::variant<double, Int>, std::variant<Int, str>, tuple_of<Any>)>>(
-            dynamic_star_targets::show,
+            fn<Any(Any, Any, tuple_of<Any>)>>(dynamic_star_targets::show,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] =
             {{"a", 0, false}, {"b", 0, false}, {"_dyn_more", 3, false}};
             static constexpr py::dyn::FuncInfo info{"show", ps, 3}; return &info; }(),
-            [](
-            const fn<Any(std::variant<double, Int>, std::variant<Int, str>,
-            tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-            const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
-            const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
-            return f(a0_, a1_, a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
+            [](const fn<Any(Any, Any, tuple_of<Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a2_ = py::dyn::to_tuple(a[2]); if (py::raised()) return Any();
+            return f(a[0], a[1], a2_); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(85);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*010", {py::box(a), b, py::box(Int(9))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(85);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});

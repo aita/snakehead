@@ -36,9 +36,9 @@ struct Shown : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any prefix{};
-inline bool snk_h_set_prefix{};
 inline Any things{};
+inline str prefix{};
+inline bool snk_h_set_prefix{};
 inline Int factor{};
 inline bool snk_h_set_factor{};
 inline bool limit{};
@@ -125,8 +125,8 @@ struct lambda_closure_9 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, prefix);
     py::trace(tracer, things);
+    py::trace(tracer, prefix);
     py::trace(tracer, factor);
     py::trace(tracer, one);
 }

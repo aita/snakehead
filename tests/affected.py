@@ -178,6 +178,7 @@ SUITES = [
     suite("re", 60, r"stdlib/re/", r"runtime/(src|include/snakehead)/re\.", r"tests/re/", args="--random 5000"),
     suite("int_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/ocaml/src/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
           args="--count 2 -j 2", part="int_fuzz_test's other seeds"),
+    suite("spread_fuzz", 60, r"compiler/ocaml/src/opt/", r"stdlib/(itertools|_dyn_itertools)", args="--count 8 -j 2", part="spread_fuzz_test's other seeds"),
     suite("int_word_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/ocaml/src/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
           args="--count 2 -j 2", part="int_word_fuzz_test's other seeds"),
     suite("int_size", 200, r"compiler/ocaml/src/syntax/int_mode\.ml", r"runtime/include/snakehead/int\.hpp", r"tests/int_size/"),

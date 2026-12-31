@@ -35,23 +35,23 @@ SNK_SMALL Any pair(Int n)
 }
 
 // L11: def same(a, b):
-SNK_SMALL Any same(Any a, Any b)
+SNK_SMALL bool same(Any a, Any b)
 {
-    SNK_DEF("same", 11, Any);
+    SNK_DEF("same", 11, bool);
 
     // L12: return a is b
     bool tmp_1 = py::dyn::is_same(a, b);  SNK_CHECK_GC(12);
-    return py::box(tmp_1);
+    return tmp_1;
 }
 
 // dynamic_tuple_identity_asked.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) loads_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) held19_2, (Any) held19_3,
-            (Any) tmp_4, (Any) pair_3, (Any) tmp_5, (Any) tmp_6, (list<Any>) comp, (Int) count22_37,
-            (Any) counted22_37, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-            (Any) held22_2, (Any) tmp_9, (Any) tmp_10);
+    SNK_ROOTS((Any) loads_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) pair_3,
+            (Any) tmp_7, (Any) tmp_8, (list<Any>) comp, (Int) count22_37, (Any) counted22_37,
+            (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) held22_2, (Any) tmp_11,
+            (Any) tmp_12);
 
     ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_tuple_identity_asked::held = py::stored_global<Any>(py::dyn::unbound());
@@ -75,35 +75,34 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     Any tmp_2 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("q")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    bool held19 = py::dyn::is_same(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(19);
-    Any tmp_3 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("p")));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
-    Any held19_2 = dynamic_tuple_identity_asked::same(tmp_3, dynamic_tuple_identity_asked::p);
-            SNK_KEEP(held19_2); SNK_DROP(tmp_3); SNK_CHECK(19);
-    Any pair_2 = dynamic_tuple_identity_asked::pair(3);  SNK_CHECK(19);
-    Any held19_3 = dynamic_tuple_identity_asked::same(dynamic_tuple_identity_asked::p, pair_2);
-            SNK_KEEP(held19_3); SNK_CHECK(19);
+    bool tmp_3 = py::dyn::is_same(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(19);
     Any tmp_4 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("p")));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
-    bool held19_4 = py::dyn::is_same(tmp_4, dynamic_tuple_identity_asked::p);
-            SNK_DROP(tmp_4); SNK_CHECK_GC(19);
-    py::print_in_turn(held19, held19_2, held19_3, held19_4);
-            SNK_DROP(held19_2, held19_3); SNK_CHECK_GC(19);
+    bool same_1 = dynamic_tuple_identity_asked::same(tmp_4, dynamic_tuple_identity_asked::p);
+            SNK_DROP(tmp_4); SNK_CHECK(19);
+    Any pair_2 = dynamic_tuple_identity_asked::pair(3);  SNK_CHECK(19);
+    bool same_2 = dynamic_tuple_identity_asked::same(dynamic_tuple_identity_asked::p, pair_2);
+            SNK_CHECK(19);
+    Any tmp_5 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("p")));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
+    bool tmp_6 = py::dyn::is_same(tmp_5, dynamic_tuple_identity_asked::p);
+            SNK_DROP(tmp_5); SNK_CHECK_GC(19);
+    py::print(tmp_3, same_1, same_2, tmp_6);  SNK_GC();
     // L20: items = [p, pair(4)]
     Any pair_3 = dynamic_tuple_identity_asked::pair(4);  SNK_KEEP(pair_3); SNK_CHECK(20);
     dynamic_tuple_identity_asked::items =
             py::stored_global<Any>(py::box(list<Any>{dynamic_tuple_identity_asked::p, pair_3}));
             SNK_DROP(pair_3); SNK_GC();
     // L21: held["r"] = items[0]
-    Any tmp_5 = py::dyn::getitem(dynamic_tuple_identity_asked::items, py::box(Int(0)));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
-    py::dyn::setitem(dynamic_tuple_identity_asked::held, py::box(str("r")), tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK_GC(21);
+    Any tmp_7 = py::dyn::getitem(dynamic_tuple_identity_asked::items, py::box(Int(0)));
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(21);
+    py::dyn::setitem(dynamic_tuple_identity_asked::held, py::box(str("r")), tmp_7);
+            SNK_DROP(tmp_7); SNK_CHECK_GC(21);
     // L22: print(held["r"] is p, [i for i, t in enumerate(items) if t is held["p"]])
-    Any tmp_6 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("r")));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
-    bool held22 = py::dyn::is_same(tmp_6, dynamic_tuple_identity_asked::p);
-            SNK_DROP(tmp_6); SNK_CHECK_GC(22);
+    Any tmp_8 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("r")));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(22);
+    bool held22 = py::dyn::is_same(tmp_8, dynamic_tuple_identity_asked::p);
+            SNK_DROP(tmp_8); SNK_CHECK_GC(22);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Int count22_37 = 0;  SNK_KEEP(count22_37);
     Any counted22_37;  SNK_KEEP(counted22_37);
@@ -113,10 +112,10 @@ void snk_h_top()
         auto held = std::pair<Int, Any>{count22_37, counted22_37};  SNK_KEEP(held);
         auto& [i, t] = held;
         count22_37 += 1;  SNK_KEEP(count22_37);
-        Any tmp_7 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("p")));
+        Any tmp_9 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("p")));
                 SNK_CHECK(22);
-        bool tmp_8 = py::dyn::is_same(t, tmp_7);  SNK_CHECK(22);
-        if (tmp_8) {
+        bool tmp_10 = py::dyn::is_same(t, tmp_9);  SNK_CHECK(22);
+        if (tmp_10) {
             comp.append(py::box(i));  SNK_CHECK(22);
         }
     }
@@ -124,12 +123,12 @@ void snk_h_top()
     Any held22_2 = py::box(comp);  SNK_KEEP(held22_2); SNK_DROP(comp); SNK_GC();
     py::print_in_turn(held22, held22_2);  SNK_DROP(held22_2); SNK_CHECK_GC(22);
     // L23: print(id(held["q"]) == id(p))
-    Any tmp_9 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("q")));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(23);
-    Any tmp_10 = py::dyn::id_of(tmp_9);  SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(23);
-    Any tmp_11 = py::dyn::id_of(dynamic_tuple_identity_asked::p);  SNK_CHECK(23);
-    bool tmp_12 = py::dyn::eq(tmp_10, tmp_11);  SNK_DROP(tmp_10); SNK_CHECK(23);
-    py::print(tmp_12);  SNK_GC();
+    Any tmp_11 = py::dyn::getitem(dynamic_tuple_identity_asked::held, py::box(str("q")));
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(23);
+    Any tmp_12 = py::dyn::id_of(tmp_11);  SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK(23);
+    Any tmp_13 = py::dyn::id_of(dynamic_tuple_identity_asked::p);  SNK_CHECK(23);
+    bool tmp_14 = py::dyn::eq(tmp_12, tmp_13);  SNK_DROP(tmp_12); SNK_CHECK(23);
+    py::print(tmp_14);  SNK_GC();
 }
 
 // The module's initialisation (dynamic_tuple_identity_asked.py's top): it runs once, at the first

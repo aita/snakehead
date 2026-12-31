@@ -8,6 +8,7 @@
 // import dataclasses and import typing in dynamic code, their names read of the modules.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_import_dataclasses;
@@ -77,7 +78,6 @@ void snk_h_top()
     dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_ZuZumembers_Zu = false;
-    dynamic_import_dataclasses::x = py::stored_global<Any>(py::dyn::unbound());
     // L9: class E(enum.Enum): A = 1
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(9);
     dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
@@ -112,8 +112,10 @@ void snk_h_top()
     dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B = py::stored_global<I*>(tmp_6);
             SNK_DROP(tmp_6); SNK_CHECK(10);
     dynamic_import_dataclasses::snk_h_set_Zudyncls_IZd_B = true;
-    dynamic_import_dataclasses::x = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    dynamic_import_dataclasses::x = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
+    dynamic_import_dataclasses::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 1});
+    dynamic_import_dataclasses::x = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "a"});
     // L17: print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
     Any print_arg0 = py::box(py::init_rooted(j_obj.make(), py::box(Int(1)), Any()));
             SNK_KEEP(print_arg0); SNK_GC();

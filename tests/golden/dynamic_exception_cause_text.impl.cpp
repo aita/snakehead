@@ -43,12 +43,11 @@ SNK_SMALL str Shown::repr_()
 }
 
 // L13: def fails(cause):
-Any fails(Any cause)
+ValueError* fails(Any cause)
 {
-    SNK_DEF("fails", 13, Any);
+    SNK_DEF("fails", 13, ValueError*);
 
-    Any result = {};
-    bool returning = false;
+    ValueError* result = nullptr;
             SNK_ROOTS(cause, result, (Any) tmp_1, (BaseException*) tmp_2,
                     (BaseException*) print_arg2, (str) print_arg4, (str) print_arg6, (str) tmp_3,
                     (str) tmp_4, (str) print_arg8, (str) print_text2);
@@ -84,12 +83,9 @@ Any fails(Any cause)
                 SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_CHECK_GC(20);
         py::print(print_text2, "|", print_arg4, "|", print_arg6, "|", print_arg8);
                 SNK_DROP(print_arg4, print_arg6, print_arg8, print_text2); SNK_CHECK_GC(20);
-        result = py::box(e);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(cause); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        result = e;  SNK_KEEP(result);
+    } SNK_END_TRY
+    return result;
 }
 
 // L32: def last(errors):

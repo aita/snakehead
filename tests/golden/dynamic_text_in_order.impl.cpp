@@ -143,15 +143,7 @@ void snk_h_ov250_g(double m)
 }
 
 // L19: def f(x, s="a red ball"):
-void snk_h_ov200_f(str x, str s)
-{
-    SNK_DEF("f", 19, void);
-
-    py::print(py::text_has("a red ball", x), !s.contains(x), s.contains(x));
-}
-
-// L19: def f(x, s="a red ball"):
-void snk_h_ov250_f(Any x, str s)
+SNK_SMALL void f(Any x, str s)
 {
     SNK_DEF("f", 19, void);  SNK_ROOTS(x, s, (str) tmp_1);
 
@@ -239,10 +231,10 @@ void snk_h_top()
             817282u}}; return py::bigint::constant_int(k); }()));  SNK_ROOTS((str) tmp_1);
     dynamic_text_in_order::snk_h_ov200_g(dynamic_text_in_order::n);  SNK_CHECK_GC(16);
     dynamic_text_in_order::snk_h_ov250_g(1.5);  SNK_CHECK(16);
-    dynamic_text_in_order::snk_h_ov200_f("red", "a red ball");  SNK_CHECK(21);
-    dynamic_text_in_order::snk_h_ov200_f("", "a red ball");  SNK_CHECK(22);
+    dynamic_text_in_order::f(py::box(str("red")), "a red ball");  SNK_CHECK_GC(21);
+    dynamic_text_in_order::f(py::box(str("")), "a red ball");  SNK_CHECK_GC(22);
     SNK_TRY {
-        dynamic_text_in_order::snk_h_ov250_f(py::box(Int(3)), "a red ball");  SNK_CHECK_GC(23);
+        dynamic_text_in_order::f(py::box(Int(3)), "a red ball");  SNK_CHECK_GC(23);
     } SNK_EXCEPT(TypeError, e) {
         // L24: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);

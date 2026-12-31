@@ -96,6 +96,24 @@ std::variant<double, Int> Vec::dot(Vec* o)
 }
 
 // L15: def scale(self, k):
+Any Vec::scale(Any k)
+{
+    SNK_DEF("scale", 15, Any);
+    SNK_ROOTS(this, k, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3,
+            (std::variant<double, Int>) tmp_4);
+
+    // L16: return Vec(k * self.x, k * self.y)
+    Any tmp_1 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->x));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(16);
+    Any tmp_3 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->y));
+            SNK_KEEP(tmp_3); SNK_DROP(k, tmp_1); SNK_CHECK_GC(16);
+    std::variant<double, Int> tmp_4 = py::num::read(tmp_3);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(16);
+    return py::box(py::init(py::make<Vec>(), tmp_2, tmp_4));
+}
+
+// L15: def scale(self, k):
 SNK_SMALL Vec* Vec::snk_h_ov200_scale(double k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -1684,7 +1702,8 @@ static const py::dyn::Field snk_dyn_Vec_fields_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_params0_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::Param snk_dyn_Vec_params1_[] = {{"o", 0, false}};
-static const py::dyn::Param snk_dyn_Vec_params2_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params2_[] = {{"k", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params3_[] = {{"o", 0, false}};
 static const py::dyn::Method snk_dyn_Vec_methods_[] = {
     {"__init__", snk_dyn_Vec_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1695,7 +1714,10 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
         return py::dyn::boxed(static_cast<Vec*>(o)->dot(a0_)); }},
-    {"minus", snk_dyn_Vec_params2_, 1,
+    {"scale", snk_dyn_Vec_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Vec*>(o)->scale(a[0]); }},
+    {"minus", snk_dyn_Vec_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
         return py::box(static_cast<Vec*>(o)->minus(a0_)); }},
@@ -1708,7 +1730,7 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2,
-        snk_dyn_Vec_methods_, 5, nullptr, 0,
+        snk_dyn_Vec_methods_, 6, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");

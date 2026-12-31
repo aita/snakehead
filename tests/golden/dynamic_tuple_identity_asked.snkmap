@@ -1084,9 +1084,9 @@ f 39 45 11 same
 69 17 held["p"] = p
 71 18 held["q"] = p
 74 19 print(held["p"] is held["q"], same(held["p"], p), same(p, pair(3)), held["p"] is p)
-93 20 items = [p, pair(4)]
-98 21 held["r"] = items[0]
-103 22 print(held["r"] is p, [i for i, t in enumerate(items) if t is held["p"]])
-127 23 print(id(held["q"]) == id(p))
-f 49 133 1 <module>
-137 4 import json
+92 20 items = [p, pair(4)]
+97 21 held["r"] = items[0]
+102 22 print(held["r"] is p, [i for i, t in enumerate(items) if t is held["p"]])
+126 23 print(id(held["q"]) == id(p))
+f 49 132 1 <module>
+136 4 import json

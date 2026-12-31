@@ -228,11 +228,11 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_42, (Color) elt_47,
                     (Iterator<tuple_of<Color>>*) combinations_1,
                     (Iterator<tuple_of<Color>>*) generator_12, (list<Color>) comp_48,
-                    (Color) elt_48, (list<Color>) comp_49, (py::shadow::ErasedWide) held_43,
-                    (Color) elt_49, (Iterator<Color>*) tmp_20,
-                    (::snk::itertools::chain<Color>*) chain_1, (list<Level>) comp_50,
-                    (Level) elt_50, (list<Level>) comp_51, (py::shadow::ErasedWide) held_44,
-                    (Level) elt_51, (Iterator<Level>*) iterable, (Iterator<Level>*) generator_13));
+                    (list<Color>) comp_49, (py::shadow::ErasedWide) held_43, (Color) elt_48,
+                    (list<Color>) from0_1_elt, (list<Color>) from1_1_elt, (list<Color>) part1_elt,
+                    (Color) elt_49, (list<Level>) comp_50, (Level) elt_50, (list<Level>) comp_51,
+                    (py::shadow::ErasedWide) held_44, (Level) elt_51, (Iterator<Level>*) iterable,
+                    (Iterator<Level>*) generator_13));
 
     {
         auto&& held = enum_members_(Color{});  SNK_KEEP(held); SNK_GC();
@@ -795,28 +795,27 @@ void snk_h_top()
     py::print(len_of_comp, len_of_comp_2);  SNK_CHECK_GC(62);
     // L63: print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
     list<Color> comp_48;  SNK_KEEP(comp_48);
-    Color elt_48 = py::unset<Color>();  SNK_KEEP(elt_48);
     list<Color> comp_49;  SNK_KEEP(comp_49);
     {
         auto&& held_43 = enum_members_(Color{});  SNK_KEEP(held_43); SNK_GC();
-        for (Color elt_49 : held_43) {  SNK_KEEP(elt_49); SNK_GC_POLL(63);
-            comp_49.append(elt_49);
+        for (Color elt_48 : held_43) {  SNK_KEEP(elt_48); SNK_GC_POLL(63);
+            comp_49.append(elt_48);
         }
     }
-    Iterator<Color>* tmp_20 = py::iter_list(comp_49);
-            SNK_KEEP(tmp_20); SNK_DROP(comp_49); SNK_GC();
-    ::snk::itertools::chain<Color>* chain_1 =
-            py::make<::snk::itertools::chain<Color>>(
-            tuple_of<Iterator<Color>*>{tmp_20, py::iter_list(list<Color>{Color::RED})});
-            SNK_KEEP(chain_1); SNK_DROP(tmp_20); SNK_GC();
-    SNK_TRY {
-        while (chain_1->snk_h_next(elt_48)) {  SNK_KEEP(elt_48); SNK_GC_POLL(63);
-            comp_48.append(elt_48);
+    list<Color> from0_1_elt = comp_49;  SNK_KEEP(from0_1_elt); SNK_DROP(comp_49);
+    list<Color> from1_1_elt{Color::RED};  SNK_KEEP(from1_1_elt);
+    for (std::int64_t chain1_elt = 0; chain1_elt < 2; ) {  SNK_GC_POLL(63);
+        const std::int64_t chain1_elt_end_1 = py::range_block_end(chain1_elt, 2, 1);
+        for (; chain1_elt < chain1_elt_end_1; chain1_elt++) {  SNK_GC();
+            list<Color> part1_elt = chain1_elt == 0 ? from0_1_elt : from1_1_elt;
+                    SNK_KEEP(part1_elt);
+            for (Color elt_49 : part1_elt) {  SNK_KEEP(elt_49); SNK_GC_POLL(63);
+                comp_48.append(elt_49);
+            }
+                    SNK_DROP(part1_elt);
         }
-                SNK_KEEP(elt_48); SNK_CHECK(63);
-    } SNK_FINALLY {
-        py::close_generator(chain_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(chain_1, elt_48); SNK_PASS();
+    }
+            SNK_DROP(from0_1_elt, from1_1_elt);
     list<Level> comp_50;  SNK_KEEP(comp_50);
     Level elt_50 = py::unset<Level>();  SNK_KEEP(elt_50);
     list<Level> comp_51;  SNK_KEEP(comp_51);

@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_genexp_stop {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any;
 
 }  // namespace snk::dynamic_genexp_stop
 
@@ -26,7 +26,7 @@ export namespace snk::dynamic_genexp_stop {
 inline Any xs{};
 
 // L5: def stop(x):
-SNK_SMALL Any stop(Int x);
+SNK_SMALL Any stop(Any x);
 
 // L11: def tried(f):
 Any tried(Any f);

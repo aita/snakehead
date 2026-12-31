@@ -26,25 +26,25 @@ f 141 149 8 __repr__
 174 34 return t
 f 159 175 30 total
 178 40 def main() -> None:
-192 41 v = Vec(1, 2.5)
-206 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-296 43 v.x = "text"
-300 44 v.tag = [1, "a"]
-307 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
-319 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-338 47 k: Any = 1
-339 48 k = k + 1
-340 49 print(k, type(k).__name__)
-f 179 341 40 main
-344 37 LIMIT: Any = 3
-350 52 main()
-f 345 351 1 <module>
-355 37 LIMIT: Any = 3
-g 406
-407 37 LIMIT: Any = 3
-g 413
-414 37 LIMIT: Any = 3
-g 417
-418 37 LIMIT: Any = 3
-g 421
-422 37 LIMIT: Any = 3
+186 41 v = Vec(1, 2.5)
+189 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+251 43 v.x = "text"
+252 44 v.tag = [1, "a"]
+253 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+258 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+277 47 k: Any = 1
+278 48 k = k + 1
+279 49 print(k, type(k).__name__)
+f 179 280 40 main
+283 37 LIMIT: Any = 3
+289 52 main()
+f 284 290 1 <module>
+294 37 LIMIT: Any = 3
+g 345
+346 37 LIMIT: Any = 3
+g 352
+353 37 LIMIT: Any = 3
+g 356
+357 37 LIMIT: Any = 3
+g 360
+361 37 LIMIT: Any = 3

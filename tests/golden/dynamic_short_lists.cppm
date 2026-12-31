@@ -149,7 +149,6 @@ inline Any o{};
 inline bool snk_h_set_o{};
 inline Any n{};
 inline bool snk_h_set_n{};
-inline Any xs{};
 inline C* snk_u_Zudyncls_CZd_R{};
 inline bool snk_h_set_Zudyncls_CZd_R{};
 inline P* p{};
@@ -165,6 +164,7 @@ inline bool snk_h_set_Zudyn_n_153_0{};
 inline list<Int> l3 = list<Int>::of_object(nullptr);
 inline Any bad{};
 inline bool snk_h_set_bad{};
+inline list<Int> xs = list<Int>::of_object(nullptr);
 inline Int _dyn_n_186_0{};
 inline bool snk_h_set_Zudyn_n_186_0{};
 inline list<Int> ys = list<Int>::of_object(nullptr);
@@ -181,7 +181,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_CZd_ZuZumembers_Zu);
     py::trace(tracer, o);
     py::trace(tracer, n);
-    py::trace(tracer, xs);
     py::trace(tracer, snk_u_Zudyncls_CZd_R);
     py::trace(tracer, p);
     py::trace(tracer, q);
@@ -192,6 +191,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, _dyn_n_153_0);
     py::trace(tracer, l3);
     py::trace(tracer, bad);
+    py::trace(tracer, xs);
     py::trace(tracer, _dyn_n_186_0);
     py::trace(tracer, ys);
 }

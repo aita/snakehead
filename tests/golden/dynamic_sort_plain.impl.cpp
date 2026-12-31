@@ -110,9 +110,9 @@ Any pairs(Any keys, Any reverse)
 }
 
 // L21: def summed(given):
-Int summed(Any given)
+Any summed(Any given)
 {
-    SNK_DEF("summed", 21, Int);
+    SNK_DEF("summed", 21, Any);
 
     Int total = 0;
     Int count23_22 = 0;
@@ -171,7 +171,7 @@ Int summed(Any given)
         total = value_1;  SNK_KEEP(total);
     }
             SNK_DROP(loop_1, counted23_22); SNK_CHECK_GC(23);
-    return total;
+    return py::box(total);
 }
 
 bool lambda_closure_0::operator()(Key* left, Key* right)
@@ -221,16 +221,16 @@ void snk_h_top()
 
     list<Any> comp = list<Any>::to_fill();
             SNK_ROOTS(comp, (Any) tmp_1, (Any) held29, (Any) tmp_2, (Any) held29_2, (Any) pairs_1,
-                    (Int) summed_1, (Any) pairs_2, (Int) summed_2, (list<Any>) comp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) pairs_3, (Int) summed_3, (Any) pairs_4, (Int) summed_4,
+                    (Any) held30, (Any) pairs_2, (Any) held30_2, (list<Any>) comp_2, (Any) tmp_3,
+                    (Any) held32, (Any) pairs_3, (Any) held32_2, (Any) pairs_4, (Any) held32_3,
                     (list<Int>) held33, (list<Int>) held33_2, (Any) held33_3, (list<double>) held34,
-                    (Any) held34_2, (list<str>) tmp_6, (Any) tmp_7, (Any) held39, (Any) tmp_8,
-                    (Any) held39_2, (Any) tmp_9, (Any) held39_3, (Any) pairs_5, (Int) summed_5,
-                    (Any) pairs_6, (Int) summed_6, (list<Any>) comp_3, (list<Key*>) snk_u,
-                    (fn<bool(Key*, Key*)>) snk_u_1, (list<Key*>) tmp_10, (Key*) k_2, (Any) held41,
+                    (Any) held34_2, (list<str>) tmp_5, (Any) tmp_6, (Any) held39, (Any) tmp_7,
+                    (Any) held39_2, (Any) tmp_8, (Any) held39_3, (Any) pairs_5, (Any) held40,
+                    (Any) pairs_6, (Any) held40_2, (list<Any>) comp_3, (list<Key*>) snk_u,
+                    (fn<bool(Key*, Key*)>) snk_u_1, (list<Key*>) tmp_9, (Key*) k_2, (Any) held41,
                     (list<list<Int>>) held41_2, (Any) held41_3, (list<Int>) held41_4,
-                    (bytes) tmp_11, (Any) tmp_12, (Any) held42, (Any) held42_2, (Any) tmp_13,
-                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (py::shadow::ErasedWide) held,
+                    (bytes) tmp_10, (Any) tmp_11, (Any) held42, (Any) held42_2, (Any) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (py::shadow::ErasedWide) held,
                     (Any) bad_item_1, (Any) bad_1);
 
     for (std::int64_t i = 0; i < 200; i++) {  SNK_GC();
@@ -252,11 +252,11 @@ void snk_h_top()
     // L30: print(summed(pairs(ints)), summed(pairs(ints, True)))
     Any pairs_1 = dynamic_sort_plain::pairs(dynamic_sort_plain::ints, py::box(false));
             SNK_KEEP(pairs_1); SNK_CHECK_GC(30);
-    Int summed_1 = dynamic_sort_plain::summed(pairs_1);  SNK_KEEP(summed_1); SNK_CHECK(30);
+    Any held30 = dynamic_sort_plain::summed(pairs_1);  SNK_KEEP(held30); SNK_CHECK(30);
     Any pairs_2 = dynamic_sort_plain::pairs(dynamic_sort_plain::ints, py::box(true));
             SNK_KEEP(pairs_2); SNK_CHECK_GC(30);
-    Int summed_2 = dynamic_sort_plain::summed(pairs_2);  SNK_KEEP(summed_2); SNK_CHECK(30);
-    py::print(summed_1, summed_2);  SNK_CHECK_GC(30);
+    Any held30_2 = dynamic_sort_plain::summed(pairs_2);  SNK_KEEP(held30_2); SNK_CHECK(30);
+    py::print_in_turn(held30, held30_2);  SNK_CHECK_GC(30);
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 100; i_2++) {  SNK_GC();
         comp_2.append(py::box(Int(py::mod64(i_2 * 7919, 10007) * 1000000000)));  SNK_CHECK(31);
@@ -265,15 +265,15 @@ void snk_h_top()
     // L32: print(sorted(wide)[:3], summed(pairs(wide)), summed(pairs(wide, True)))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_sort_plain::wide});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(32);
-    Any tmp_4 = py::dyn::getslice(tmp_3, Any(), py::box(Int(3)), Any());
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(32);
+    Any held32 = py::dyn::getslice(tmp_3, Any(), py::box(Int(3)), Any());
+            SNK_KEEP(held32); SNK_CHECK_GC(32);
     Any pairs_3 = dynamic_sort_plain::pairs(dynamic_sort_plain::wide, py::box(false));
             SNK_KEEP(pairs_3); SNK_CHECK_GC(32);
-    Int summed_3 = dynamic_sort_plain::summed(pairs_3);  SNK_KEEP(summed_3); SNK_CHECK(32);
+    Any held32_2 = dynamic_sort_plain::summed(pairs_3);  SNK_KEEP(held32_2); SNK_CHECK(32);
     Any pairs_4 = dynamic_sort_plain::pairs(dynamic_sort_plain::wide, py::box(true));
             SNK_KEEP(pairs_4); SNK_CHECK_GC(32);
-    Int summed_4 = dynamic_sort_plain::summed(pairs_4);  SNK_KEEP(summed_4); SNK_CHECK(32);
-    py::print(tmp_4, summed_3, summed_4);  SNK_CHECK_GC(32);
+    Any held32_3 = dynamic_sort_plain::summed(pairs_4);  SNK_KEEP(held32_3); SNK_CHECK(32);
+    py::print_in_turn(held32, held32_2, held32_3);  SNK_CHECK_GC(32);
     // L33: print(sorted([2**62, -(2**62), 0] * 12)[::9], sorted([2**70, 3, -(2**80), 3]),
     //         sorted([True, 0, 2, False]))
     list<Int> held33 =
@@ -301,8 +301,8 @@ void snk_h_top()
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
     py::print_in_turn(held34, held34_2);  SNK_CHECK_GC(34);
     // L35: nan = float("nan")
-    double tmp_5 = py::parse_float("nan");  SNK_CHECK_GC(35);
-    dynamic_sort_plain::nan = tmp_5;  SNK_CHECK(35);
+    double tmp_4 = py::parse_float("nan");  SNK_CHECK_GC(35);
+    dynamic_sort_plain::nan = tmp_4;  SNK_CHECK(35);
     py::print(
             py::sorted(list<double>{3.0, dynamic_sort_plain::nan, 1.0, 2.0, dynamic_sort_plain::nan,
             0.5}, false), py::sorted(list<double>{1.0, dynamic_sort_plain::nan, 0.0}, true));
@@ -310,43 +310,43 @@ void snk_h_top()
     dynamic_sort_plain::text = py::stored_global<str>(
             "the quick brown fox jumps over the lazy dog été 😀 ￿ Z");
     // L38: words = text.split(" ")
-    list<str> tmp_6 = dynamic_sort_plain::text.split(" ");  SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
-    Any tmp_7 = py::dyn::box_copy(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
-    dynamic_sort_plain::words = py::stored_global<Any>(tmp_7);  SNK_CHECK(38);
+    list<str> tmp_5 = dynamic_sort_plain::text.split(" ");  SNK_KEEP(tmp_5); SNK_CHECK_GC(38);
+    Any tmp_6 = py::dyn::box_copy(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
+    dynamic_sort_plain::words = py::stored_global<Any>(tmp_6);  SNK_CHECK(38);
     // L39: print(sorted(words), sorted(words, key=len), sorted(words, reverse=True)[:3])
     Any held39 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_sort_plain::words});
             SNK_KEEP(held39); SNK_CHECK_GC(39);
-    Any tmp_8 =
+    Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"obj", 1, false}};
             static constexpr py::dyn::FuncInfo info{"<built-in>len", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(39);
-    Any held39_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {dynamic_sort_plain::words, tmp_8});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(39);
+    Any held39_2 = py::dyn::run(py::dyn::Op(49), "sorted/key", {dynamic_sort_plain::words, tmp_7});
             SNK_KEEP(held39_2); SNK_CHECK_GC(39);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
-            {dynamic_sort_plain::words, py::box(true)});  SNK_KEEP(tmp_9); SNK_CHECK_GC(39);
-    Any held39_3 = py::dyn::getslice(tmp_9, Any(), py::box(Int(3)), Any());
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
+            {dynamic_sort_plain::words, py::box(true)});  SNK_KEEP(tmp_8); SNK_CHECK_GC(39);
+    Any held39_3 = py::dyn::getslice(tmp_8, Any(), py::box(Int(3)), Any());
             SNK_KEEP(held39_3); SNK_CHECK_GC(39);
     py::print_in_turn(held39, held39_2, held39_3);  SNK_CHECK_GC(39);
     // L40: print(summed(pairs(words)), summed(pairs(words, True)))
     Any pairs_5 = dynamic_sort_plain::pairs(dynamic_sort_plain::words, py::box(false));
             SNK_KEEP(pairs_5); SNK_CHECK_GC(40);
-    Int summed_5 = dynamic_sort_plain::summed(pairs_5);  SNK_KEEP(summed_5); SNK_CHECK(40);
+    Any held40 = dynamic_sort_plain::summed(pairs_5);  SNK_KEEP(held40); SNK_CHECK(40);
     Any pairs_6 = dynamic_sort_plain::pairs(dynamic_sort_plain::words, py::box(true));
             SNK_KEEP(pairs_6); SNK_CHECK_GC(40);
-    Int summed_6 = dynamic_sort_plain::summed(pairs_6);  SNK_KEEP(summed_6); SNK_CHECK(40);
-    py::print(summed_5, summed_6);  SNK_CHECK_GC(40);
+    Any held40_2 = dynamic_sort_plain::summed(pairs_6);  SNK_KEEP(held40_2); SNK_CHECK(40);
+    py::print_in_turn(held40, held40_2);  SNK_CHECK_GC(40);
     // L41: print([k.n for k in sorted([Key(3), Key(1), Key(2)])], sorted([[2], [1, 5], [1]]),
     //         sorted([]), sorted([4]))
     list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     list<Key*> snk_u = list<Key*>{py::init(py::make<Key>(), 3), py::init(py::make<Key>(), 1),
             py::init(py::make<Key>(), 2)};  SNK_KEEP(snk_u);
     fn<bool(Key*, Key*)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
-    list<Key*> tmp_10 = py::sorted_less(snk_u, snk_u_1, false);  SNK_KEEP(tmp_10); SNK_CHECK_GC(41);
-    for (Key* k_2 : tmp_10) {  SNK_KEEP(k_2); SNK_GC_POLL(41);
+    list<Key*> tmp_9 = py::sorted_less(snk_u, snk_u_1, false);  SNK_KEEP(tmp_9); SNK_CHECK_GC(41);
+    for (Key* k_2 : tmp_9) {  SNK_KEEP(k_2); SNK_GC_POLL(41);
         comp_3.append(py::box(k_2->n));  SNK_CHECK(41);
     }
     Any held41 = py::box(comp_3);  SNK_KEEP(held41); SNK_GC();
@@ -358,11 +358,11 @@ void snk_h_top()
     list<Int> held41_4 = py::sorted(list<Int>{4}, false);  SNK_KEEP(held41_4); SNK_GC();
     py::print_in_turn(held41, held41_2, held41_3, held41_4);  SNK_CHECK_GC(41);
     // L42: print(sorted(bytes([5, 3, 200, 3] * 10))[::8], sorted([b"b", b"a", b""]))
-    bytes tmp_11 = bytes::of_ints(list<Int>{5, 3, 200, 3} * 10);
+    bytes tmp_10 = bytes::of_ints(list<Int>{5, 3, 200, 3} * 10);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(42);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(tmp_10)});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(42);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(tmp_11)});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(42);
-    Any held42 = py::dyn::getslice(tmp_12, Any(), Any(), py::box(Int(8)));
+    Any held42 = py::dyn::getslice(tmp_11, Any(), Any(), py::box(Int(8)));
             SNK_KEEP(held42); SNK_CHECK_GC(42);
     Any held42_2 = py::dyn::run(py::dyn::Op(49), "sorted",
             {
@@ -374,31 +374,31 @@ void snk_h_top()
     //              print(sorted(bad))
     //          except TypeError as e:
     //              print(e)
-    Any tmp_13 = py::box(list<Any>{py::box(Int(1)), py::box(str("a"))});
+    Any tmp_12 = py::box(list<Any>{py::box(Int(1)), py::box(str("a"))});
+            SNK_KEEP(tmp_12); SNK_GC();
+    Any tmp_13 = py::box(list<Any>{py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_13); SNK_GC();
-    Any tmp_14 = py::box(list<Any>{py::box(str("a")), py::box(Int(1))});
-            SNK_KEEP(tmp_14); SNK_GC();
-    Any tmp_15 =
+    Any tmp_14 =
             py::dyn::box_copy(list<Optional<double>>{Optional<double>{py::some, 1.5},
-            Optional<double>{py::nothing}});  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
-    Any tmp_16 =
+            Optional<double>{py::nothing}});  SNK_KEEP(tmp_14); SNK_CHECK_GC(43);
+    Any tmp_15 =
             py::dyn::box_copy(list<Optional<Int>>{Optional<Int>{py::nothing},
-            Optional<Int>{py::some, 1}});  SNK_KEEP(tmp_16); SNK_CHECK_GC(43);
+            Optional<Int>{py::some, 1}});  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
     {
-        auto&& held = list<Any>{tmp_13, tmp_14, tmp_15, tmp_16};  SNK_KEEP(held);
+        auto&& held = list<Any>{tmp_12, tmp_13, tmp_14, tmp_15};  SNK_KEEP(held);
         for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
             dynamic_sort_plain::bad = bad_item_1;  SNK_POLL(43);
             dynamic_sort_plain::snk_h_set_bad = true;
             SNK_TRY {
                 // L45: print(sorted(bad))
                 Any bad_1 = dynamic_sort_plain::bad;  SNK_KEEP(bad_1);
-                Any tmp_17 = py::dyn::run(py::dyn::Op(49), "sorted", {bad_1});
+                Any tmp_16 = py::dyn::run(py::dyn::Op(49), "sorted", {bad_1});
                         SNK_DROP(bad_1); SNK_CHECK(45);
-                py::print(tmp_17);  SNK_CHECK(45);
+                py::print(tmp_16);  SNK_CHECK(45);
             } SNK_EXCEPT(TypeError, e) {
                 // L47: print(e)
-                str tmp_18 = py::exception_str(e);  SNK_CHECK(47);
-                py::print(tmp_18);  SNK_CHECK(47);
+                str tmp_17 = py::exception_str(e);  SNK_CHECK(47);
+                py::print(tmp_17);  SNK_CHECK(47);
             } SNK_END_TRY
         }
     }

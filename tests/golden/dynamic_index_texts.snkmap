@@ -139,37 +139,43 @@ f 68 91 33 __getitem__
 96 37 return "Shown"
 100 40 def put(text, o):
 105 41 return text % o
-f 101 108 40 put
-111 5 import string
-122 0 
-124 44 k = Key()
-126 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
-131 46 c = Counted()
-132 47 text = "<%(k)s>"
-134 48 text %= c
-138 49 print(c[1], text, c.asked)
-143 50 n = Named()
-145 51 print(n[2] + 1, string.Template("$a").substitute(n))
-153 52 late = Later()
-155 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
-164 54 s = Shown()
-166 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
-172 56 made = "{0[a]}".format
-176 57 print(k[5] + 1, made({"a": "of a dict"}))
-187 58 print(k[6] + 1, made(k))
-f 112 192 1 <module>
-196 5 import string
-g 270
-271 5 import string
-g 287
-288 5 import string
-g 290
-291 5 import string
-g 303
-304 5 import string
-g 316
-317 5 import string
-g 330
-331 5 import string
-g 333
-334 5 import string
+f 101 109 40 put
+112 40 def put(text, o):
+117 41 return text % o
+f 113 121 40 put
+124 40 def put(text, o):
+129 41 return text % o
+f 125 135 40 put
+138 5 import string
+149 0 
+151 44 k = Key()
+153 45 print(k[1] + 1, "%(a)s and %(b)r" % k)
+158 46 c = Counted()
+159 47 text = "<%(k)s>"
+161 48 text %= c
+165 49 print(c[1], text, c.asked)
+170 50 n = Named()
+172 51 print(n[2] + 1, string.Template("$a").substitute(n))
+180 52 late = Later()
+182 53 print(late[3] + 1, put("%(key)s", late), put("%d", 3), put("%s", [1]))
+191 54 s = Shown()
+193 55 print(s[4] + 1, "%s" % s, "%r!" % (s,))
+199 56 made = "{0[a]}".format
+203 57 print(k[5] + 1, made({"a": "of a dict"}))
+215 58 print(k[6] + 1, made(k))
+f 139 220 1 <module>
+224 5 import string
+g 298
+299 5 import string
+g 315
+316 5 import string
+g 318
+319 5 import string
+g 331
+332 5 import string
+g 344
+345 5 import string
+g 358
+359 5 import string
+g 361
+362 5 import string

@@ -124,6 +124,15 @@ void Q::init_(Any it)
 }
 
 // L22: def push(self, x):
+Any Q::push(Any x)
+{
+    SNK_DEF("push", 22, Any);  SNK_ROOTS(this);
+
+    this->d->append(x);  SNK_CHECK_GC(22);
+    return py::box(this);
+}
+
+// L22: def push(self, x):
 Q* Q::snk_h_ov200_push(str x)
 {
     SNK_DEF("push", 22, Q*);  SNK_ROOTS(this, x);
@@ -494,13 +503,17 @@ static const py::dyn::Field snk_dyn_Q_fields_[] = {
         static_cast<Q*>(o)->d = x; }},
 };
 static const py::dyn::Param snk_dyn_Q_params0_[] = {{"it", 0, true}};
-static const py::dyn::Param snk_dyn_Q_params1_[] = {{"g", 0, false}, {"s", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params2_[] = {{"g", 0, false}, {"s", 0, false}};
 static const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__init__", snk_dyn_Q_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any(); static_cast<Q*>(o)->init_(a0_); return Any(); }},
-    {"bfs", snk_dyn_Q_params1_, 2,
+    {"push", snk_dyn_Q_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Q*>(o)->push(a[0]);
+        }},
+    {"bfs", snk_dyn_Q_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict_by<Int, list<Int>>(a[0], "dict[int, list[int]]",
         py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
@@ -510,7 +523,7 @@ static const py::dyn::Method snk_dyn_Q_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"it", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
-        snk_dyn_Q_methods_, 2, nullptr, 0,
+        snk_dyn_Q_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);

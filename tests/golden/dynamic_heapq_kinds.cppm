@@ -27,7 +27,7 @@ using py::Any, py::Int, py::Object, py::list, py::str;
 
 export namespace snk::dynamic_heapq_kinds {
 
-void heapify(Any h, Any most);
+void heapify(Any h, bool most);
 
 // L11: class P:
 struct P : Object {
@@ -51,34 +51,30 @@ struct P : Object {
 
 inline Any kind{};
 inline bool snk_h_set_kind{};
-inline Any most{};
-inline bool snk_h_set_most{};
-inline Any nan{};
 inline ::snk::random::Random* r{};
 inline list<Any> kinds = list<Any>::of_object(nullptr);
 inline Int i{};
 inline Any _dyn_kind_71_0{};
 inline bool snk_h_set_i{};
 inline bool snk_h_set_Zudyn_kind_71_0{};
-inline bool _dyn_most_72_4{};
-inline bool snk_h_set_Zudyn_most_72_4{};
+inline bool most{};
+inline bool snk_h_set_most{};
+inline double nan{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
-inline bool _dyn_most_78_4{};
-inline bool snk_h_set_Zudyn_most_78_4{};
 inline Any h{};
 inline bool snk_h_set_h{};
 inline P* last{};
 inline P* other{};
 
 // L25: def order(items, most=False):
-Any order(Any items, Any most = py::box(false));
+Any order(Any items, bool most = false);
 
 // L40: def heapify(h, most):
-SNK_SMALL void heapify(Any h, Any most);
+SNK_SMALL void heapify(Any h, bool most);
 
 // L47: def push(h, x):
-SNK_SMALL void push(Any h, P* x);
+SNK_SMALL void push(Any h, Any x);
 
 // L51: def numbers(n):
 list<Int> numbers(Int n);
@@ -283,8 +279,6 @@ struct lambda_closure_27 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, kind);
-    py::trace(tracer, most);
-    py::trace(tracer, nan);
     py::trace(tracer, r);
     py::trace(tracer, kinds);
     py::trace(tracer, i);

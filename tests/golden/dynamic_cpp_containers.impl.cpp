@@ -283,8 +283,6 @@ void groups()
 {
     SNK_DEF("groups", 53, void);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-    static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_union_1{"union"};
     static constinit const py::dyn::Site site_intersection_1{"intersection"};
     static constinit const py::dyn::Site site_intersection_2{"intersection"};
@@ -293,37 +291,31 @@ void groups()
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_issubset_1{"issubset"};
     static constinit const py::dyn::Site site_issubset_2{"issubset"};
-    Any s = py::dyn::unbound();
     Any c = py::dyn::unbound();
-            SNK_ROOTS(s, c, (Any) held57, (Int) held57_2, (Any) held57_5, (Any) held57_6,
-                    (Any) held57_7, (Any) comp, (set<Int>) a, (set<Int>) b, (set<Int>) held60,
-                    (set<Int>) held60_2, (set<Int>) held60_3, (set<Int>) held60_4, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held60_7, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) held60_8, (Any) tmp_10,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) held64, (Any) held64_2,
-                    (Any) held64_3, (Any) tmp_14, (Any) tmp_15, (Any) held64_4, (Int) held64_6,
-                    (Any) tmp_16);
-    s = py::dyn::run(py::dyn::Op(49), "set_ofc",
-            {py::box(Int(5)), py::box(Int(1)), py::box(Int(9)), py::box(Int(33)), py::box(Int(17)),
-            py::box(Int(1))});  SNK_KEEP(s); SNK_CHECK_GC(54);
-    py::dyn::callmethod(site_add_1, s, {py::box(Int(2))});  SNK_CHECK_GC(55);
-    py::dyn::callmethod(site_discard_1, s, {py::box(Int(9))});  SNK_CHECK_GC(56);
+            SNK_ROOTS(c, (set<Int>) s, (list<Int>) held57_4, (Any) held57_5, (Any) held57_6,
+                    (Any) comp, (set<Int>) a, (set<Int>) b, (set<Int>) held60, (set<Int>) held60_2,
+                    (set<Int>) held60_3, (set<Int>) held60_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Any) held60_7, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) held60_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_13, (Any) held64, (Any) held64_2, (Any) held64_3, (Any) tmp_14,
+                    (Any) tmp_15, (Any) held64_4, (Int) held64_6, (Any) tmp_16);
+    set<Int> s = py::set_constant<Int>({5, 1, 9, 33, 17, 1});  SNK_KEEP(s); SNK_GC();
+    s.add(2);  SNK_GC();
+    s.discard(9);  SNK_GC();
     // L57: print(s, len(s), 33 in s, 4 not in s, sorted(s), set(), set("aa"), {x % 3 for x in
     //         range(10)})
-    Any held57 = s;  SNK_KEEP(held57);
-    Int held57_2 = py::dyn::len(s);  SNK_KEEP(held57_2); SNK_CHECK(57);
-    bool held57_3 = py::dyn::is_in(py::box(Int(33)), s);  SNK_CHECK_GC(57);
-    bool held57_4 = py::dyn::is_not_in(py::box(Int(4)), s);  SNK_CHECK_GC(57);
-    Any held57_5 = py::dyn::run(py::dyn::Op(49), "sorted", {s});
-            SNK_KEEP(held57_5); SNK_CHECK_GC(57);
-    Any held57_6 = py::dyn::empty_set();  SNK_KEEP(held57_6); SNK_CHECK_GC(57);
-    Any held57_7 = py::dyn::run(py::dyn::Op(49), "set", {py::box(str("aa"))});
-            SNK_KEEP(held57_7); SNK_CHECK_GC(57);
+    std::int64_t held57 = py::len(s).value();
+    bool held57_2 = s.contains(33);  SNK_GC();
+    bool held57_3 = !s.contains(4);  SNK_GC();
+    list<Int> held57_4 = s.sorted();  SNK_KEEP(held57_4); SNK_GC();
+    Any held57_5 = py::dyn::empty_set();  SNK_KEEP(held57_5); SNK_CHECK_GC(57);
+    Any held57_6 = py::dyn::run(py::dyn::Op(49), "set", {py::box(str("aa"))});
+            SNK_KEEP(held57_6); SNK_CHECK_GC(57);
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(57);
     for (std::int64_t x = 0; x < 10; x++) {  SNK_GC();
         py::dyn::include(comp, py::box(Int(py::mod64(x, 3))));  SNK_CHECK(57);
     }
-    py::print_in_turn(held57, held57_2, held57_3, held57_4, held57_5, held57_6, held57_7, comp);
+    py::print_in_turn(s, held57, held57_2, held57_3, held57_4, held57_5, held57_6, comp);
             SNK_CHECK_GC(57);
     set<Int> a = py::set_constant<Int>({1, 2, 3, 4});  SNK_KEEP(a); SNK_GC();
     set<Int> b = py::set_constant<Int>({3, 4, 5});  SNK_KEEP(b); SNK_GC();

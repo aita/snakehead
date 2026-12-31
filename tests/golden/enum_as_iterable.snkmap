@@ -231,9 +231,7 @@ l 771 772
 l 788 792
 l 793 794
 797 63 print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
-l 813 817
-l 818 819
-l 836 840
-l 841 842
-f 149 844 1 <module>
-848 2 import itertools
+l 835 839
+l 840 841
+f 149 843 1 <module>
+847 2 import itertools

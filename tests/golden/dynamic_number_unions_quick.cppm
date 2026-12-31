@@ -68,6 +68,9 @@ struct Vec : Object {
     std::variant<double, Int> dot(Vec* o);
 
     // L15: def scale(self, k):
+    Any scale(Any k);
+
+    // L15: def scale(self, k):
     SNK_SMALL Vec* snk_h_ov200_scale(double k);
 
     // L15: def scale(self, k):

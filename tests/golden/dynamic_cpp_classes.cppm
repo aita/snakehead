@@ -120,7 +120,7 @@ struct Empty : Object {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int size{};
+    Any size{};
     Any dyn_attrs_{};
 
     // L87: def __init__(self, size):
@@ -130,7 +130,7 @@ struct Shape : Object {
     str describe();
 
     // L93: def area(self):
-    virtual Int area();
+    virtual Any area();
 
     // L96: def __repr__(self):
     SNK_SMALL str repr_();
@@ -144,7 +144,7 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL Int area() override;
+    SNK_SMALL Any area() override;
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -127,24 +127,26 @@ l 225 227
 500 17 _missing = object()
 506 0 
 file dynamic_generator_as_iterator.cppm dynamic_generator_as_iterator.py
-26 3 def gen():
-54 10 def pairs(xs):
+27 3 def gen():
+56 10 def pairs(xs):
 file dynamic_generator_as_iterator.impl.cpp dynamic_generator_as_iterator.py
-37 4 z = 1
+38 4 z = 1
 39 5 while 1:
 41 6 z = z * 3 if z % 2 else "x"
-51 7 yield z
-c 28 59 3 gen
-95 11 for x in xs:
-100 12 yield x
-c 89 119 10 pairs
-133 11 for x in xs:
-c 123 154 10 pairs
-188 8 def take(n):
-193 9 return list(islice(gen(), n))
-f 189 200 8 take
-203 0 
-209 2 from itertools import islice
-212 13 print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1, 2]), 2)))
-f 204 232 1 <module>
-236 0 
+55 7 yield z
+c 29 63 3 gen
+99 11 for x in xs:
+104 12 yield x
+c 93 123 10 pairs
+137 11 for x in xs:
+c 127 158 10 pairs
+192 8 def take(n):
+197 9 return list(islice(gen(), n))
+l 209 213
+l 214 215
+f 193 217 8 take
+220 0 
+226 2 from itertools import islice
+229 13 print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1, 2]), 2)))
+f 221 250 1 <module>
+254 0 

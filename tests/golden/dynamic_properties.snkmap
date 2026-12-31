@@ -16,39 +16,38 @@ f 46 61 40 __init__
 64 44 def triple(self):
 66 45 return self.x * 3
 70 15 def f(o):
-77 16 return o.double + 1
-f 71 82 15 f
-85 0 
-109 19 print(f(P(4)))
-112 20 print(P(2).double)
-113 21 p = P(3)
-115 22 print(getattr(p, "double"))
-118 23 print(hasattr(p, "double"), hasattr(p, "bad"))
-124 24 print(getattr(p, "bad", "dflt"))
-127 25 try:
-128 26 p.double = 5
-l 128 129
-131 28 print(e)
-l 130 133
-134 29 try:
-135 30 setattr(p, "double", 5)
-l 135 137
-139 32 print(e)
-l 138 141
-142 33 try:
-144 34 print(p.bad)
-l 143 146
-147 36 print("caught", e)
-l 147 148
-151 48 q = Q(5)
-154 49 print(q.double, q.triple, f(q))
-161 50 print(hasattr(q, "double"), getattr(q, "triple"))
-166 51 try:
-167 52 q.double = 1
-l 167 168
-170 54 print(e)
-l 169 172
-f 86 173 1 <module>
-177 0 
-g 232
-g 255
+85 16 return o.double + 1
+89 0 
+113 19 print(f(P(4)))
+114 20 print(P(2).double)
+115 21 p = P(3)
+117 22 print(getattr(p, "double"))
+120 23 print(hasattr(p, "double"), hasattr(p, "bad"))
+126 24 print(getattr(p, "bad", "dflt"))
+129 25 try:
+130 26 p.double = 5
+l 130 131
+133 28 print(e)
+l 132 135
+136 29 try:
+137 30 setattr(p, "double", 5)
+l 137 139
+141 32 print(e)
+l 140 143
+144 33 try:
+146 34 print(p.bad)
+l 145 148
+149 36 print("caught", e)
+l 149 150
+153 48 q = Q(5)
+156 49 print(q.double, q.triple, f(q))
+165 50 print(hasattr(q, "double"), getattr(q, "triple"))
+170 51 try:
+171 52 q.double = 1
+l 171 172
+174 54 print(e)
+l 173 176
+f 90 177 1 <module>
+181 0 
+g 236
+g 259

@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_itertools_given {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list;
 
 }  // namespace snk::dynamic_itertools_given
 
@@ -26,14 +26,14 @@ export namespace snk::dynamic_itertools_given {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any xs{};
+    list<Int> xs{};
     Any dyn_attrs_{};
 
     // L6: def __init__(self, xs):
-    SNK_SMALL void init_(Any xs);
+    SNK_SMALL void init_(list<Int> xs);
 
     // L9: def __iter__(self):
-    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+    SNK_SMALL Iterator<Int>* snk_u_ZuZuiter_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };

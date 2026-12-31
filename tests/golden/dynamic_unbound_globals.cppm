@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_unbound_globals {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::str;
+using py::Any, py::Int, py::fn;
 
 }  // namespace snk::dynamic_unbound_globals
 
@@ -54,7 +54,7 @@ SNK_SMALL Any early();
 SNK_SMALL Any bump();
 
 // L24: def setit(v):
-SNK_SMALL void setit(std::variant<Int, str> v);
+SNK_SMALL void setit(Any v);
 
 // L29: def get():
 SNK_SMALL Any get();

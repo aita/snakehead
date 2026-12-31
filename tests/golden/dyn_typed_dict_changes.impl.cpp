@@ -14,7 +14,6 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dyn_typed_dict_changes;
@@ -116,23 +115,6 @@ SNK_SMALL void put(Any d, Any k, Any v)
     py::dyn::setitem(d, k, v);  SNK_CHECK_GC(38);
 }
 
-// L37: def put(d, k, v):
-void snk_h_ov200_put(Any d, Any k, Int v)
-{
-    SNK_DEF("put", 37, void);  SNK_ROOTS(d, k, v);
-
-    py::dyn::setitem(d, k, py::box(v));  SNK_DROP(d, k, v); SNK_CHECK_GC(38);
-}
-
-// L37: def put(d, k, v):
-void snk_h_ov250_put(Any d, std::variant<double, Int> k, str v)
-{
-    SNK_DEF("put", 37, void);  SNK_ROOTS(d, k, v);
-
-    py::dyn::setitem(d, std::visit([](const auto& v) { return py::box(v); }, k), py::box(v));
-            SNK_DROP(d, k, v); SNK_CHECK_GC(38);
-}
-
 // L41: def take(d, k):
 SNK_SMALL void take(Any d, Any k)
 {
@@ -142,12 +124,11 @@ SNK_SMALL void take(Any d, Any k)
 }
 
 // L45: def add(d, k, v):
-SNK_SMALL void add(Any d, str k, Int v)
+SNK_SMALL void add(Any d, Any k, Any v)
 {
     SNK_DEF("add", 45, void);  SNK_ROOTS(d, k, v);
 
-    py::dyn::aug_item(py::dyn::Op(50), d, py::box(k), py::box(v));
-            SNK_DROP(d, k, v); SNK_CHECK_GC(46);
+    py::dyn::aug_item(py::dyn::Op(50), d, k, v);  SNK_DROP(d, k, v); SNK_CHECK_GC(46);
 }
 
 // L49: def merge(d, other):
@@ -174,7 +155,7 @@ SNK_SMALL Any merge(Any d, Any other)
 }
 
 // L54: def while_walked(d, k, v):
-void while_walked(Any d, str k, Int v)
+void while_walked(Any d, Any k, Any v)
 {
     SNK_DEF("while_walked", 54, void);
 
@@ -183,7 +164,7 @@ void while_walked(Any d, str k, Int v)
     //          d[k] = v
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK_GC(55);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(55);
-        py::dyn::setitem(d, py::box(k), py::box(v));  SNK_CHECK(56);
+        py::dyn::setitem(d, k, v);  SNK_CHECK(56);
     }
             SNK_DROP(d, k, loop_1, v, x); SNK_CHECK_GC(55);
 }
@@ -209,17 +190,14 @@ void both(str name, Any get, Any plain, Any ops)
 {
     SNK_DEF("both", 75, void);
 
-    static constinit const py::dyn::Site site_seen_1{"seen"};
-    Any op = py::dyn::unbound();
     Any f = py::dyn::unbound();
-    Any shop = py::dyn::unbound();
     Any own = py::dyn::unbound();
     Any held = py::dyn::unbound();
     Any item76_8;
-            SNK_ROOTS(name, get, plain, op, f, shop, own, held, item76_8, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held_2, (Shop*) shop_1, (Any) tmp_1, (str) result_2,
+            SNK_ROOTS(name, get, plain, f, own, held, item76_8, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held_2, (Shop*) shop_1, (Shop*) shop, (str) result_2,
                     (str) one, (str) result_3, (str) two, (str) snk_u, (Any) tmp_4, (str) tmp_5,
-                    (str) tmp_7);
+                    (str) seen_1);
     // L76: for op, f in ops:
     //          shop, own = Shop(), plain()
     //          held = get(shop)
@@ -230,18 +208,15 @@ void both(str name, Any get, Any plain, Any ops)
     py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
     while (loop_1.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_2);
-        auto& [_dyn_op_76_4, _dyn_f_76_4] = held_2;  SNK_CHECK(76);
-        op = _dyn_op_76_4;  SNK_KEEP(op);
+        auto& [op, _dyn_f_76_4] = held_2;  SNK_CHECK(76);
         f = _dyn_f_76_4;  SNK_KEEP(f);
         // L77: shop, own = Shop(), plain()
         Shop* shop_1 = py::init_rooted(py::make<Shop>());  SNK_KEEP(shop_1); SNK_CHECK(77);
-        Any tmp_1 = py::dyn::call(plain, {});  SNK_KEEP(tmp_1); SNK_CHECK(77);
-        std::pair<Any, Any> values_1 = py::dyn::as_pair(
-                py::dyn::unpacked(py::box(std::pair<Shop*, Any>{shop_1, tmp_1}), 2));
-                SNK_DROP(shop_1, tmp_1); SNK_CHECK(77);
-        shop = values_1.first;  SNK_KEEP(shop);
+        Any tmp_1 = py::dyn::call(plain, {});  SNK_CHECK(77);
+        std::pair<Shop*, Any> values_1 = std::pair<Shop*, Any>{shop_1, tmp_1};  SNK_DROP(shop_1);
+        Shop* shop = values_1.first;  SNK_KEEP(shop);
         own = values_1.second;  SNK_KEEP(own);
-        held = py::dyn::call(get, {shop});  SNK_KEEP(held); SNK_CHECK(78);
+        held = py::dyn::call(get, {py::box(shop)});  SNK_KEEP(held); SNK_CHECK(78);
         // L79: one = result(f, held) + " " + repr(held)
         str result_2 = dyn_typed_dict_changes::result(f, tuple_of<Any>{held});
                 SNK_KEEP(result_2); SNK_CHECK(79);
@@ -256,20 +231,16 @@ void both(str name, Any get, Any plain, Any ops)
         //         repr(get(shop)) in shop.seen(), get(shop) is held)
         str snk_u = one == two ? one : py::format("differs: ", one, " and ", two);
                 SNK_KEEP(snk_u); SNK_DROP(one, two);
-        Any tmp_4 = py::dyn::call(get, {shop});  SNK_KEEP(tmp_4); SNK_CHECK(81);
+        Any tmp_4 = py::dyn::call(get, {py::box(shop)});  SNK_KEEP(tmp_4); SNK_CHECK(81);
         str tmp_5 = py::dyn::as_str(py::dyn::repr_text(tmp_4));
                 SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(81);
-        Any tmp_6 = py::dyn::is_exactly_plainly<Shop>(shop)
-                ? py::box(py::dyn::as_a<Shop>(shop)->seen())
-                : py::dyn::callmethod(site_seen_1, shop, {});  SNK_CHECK(81);
-        str tmp_7 = py::dyn::to_str(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(81);
-        bool snk_u_1 = tmp_7.contains(tmp_5);  SNK_DROP(tmp_5, tmp_7);
-        Any tmp_8 = py::dyn::call(get, {shop});  SNK_CHECK(81);
-        bool tmp_9 = py::dyn::is_same(tmp_8, held);  SNK_CHECK(81);
-        py::print(name, op, snk_u, snk_u_1, tmp_9);  SNK_DROP(snk_u); SNK_CHECK(81);
+        str seen_1 = shop->seen();  SNK_KEEP(seen_1); SNK_CHECK(81);
+        bool snk_u_1 = seen_1.contains(tmp_5);  SNK_DROP(seen_1, tmp_5);
+        Any tmp_6 = py::dyn::call(get, {py::box(shop)});  SNK_DROP(shop); SNK_CHECK(81);
+        bool tmp_7 = py::dyn::is_same(tmp_6, held);  SNK_CHECK(81);
+        py::print(name, op, snk_u, snk_u_1, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(81);
     }
-            SNK_DROP(f, get, held, loop_1, name, op, own, plain); SNK_DROP(shop, item76_8);
-            SNK_CHECK_GC(76);
+            SNK_DROP(f, get, held, loop_1, name, own, plain, item76_8); SNK_CHECK_GC(76);
 }
 
 Any lambda_closure_30::operator()(Any s)
@@ -420,7 +391,7 @@ Any lambda_closure_0::operator()(Any d)
     SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L64: put(d, "z", 9)
-    dyn_typed_dict_changes::snk_h_ov200_put(d, py::box(str("z")), 9);
+    dyn_typed_dict_changes::put(d, py::box(str("z")), py::box(Int(9)));
             SNK_DROP(d); SNK_CHECK_GC(64);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
@@ -431,7 +402,7 @@ Any lambda_closure_1::operator()(Any d)
     SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L64: put(d, "a", 9)
-    dyn_typed_dict_changes::snk_h_ov200_put(d, py::box(str("a")), 9);
+    dyn_typed_dict_changes::put(d, py::box(str("a")), py::box(Int(9)));
             SNK_DROP(d); SNK_CHECK_GC(64);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
@@ -439,20 +410,22 @@ Any lambda_closure_1::operator()(Any d)
 
 Any lambda_closure_2::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L64: add(d, "a", 4)
-    dyn_typed_dict_changes::add(d, "a", 4);  SNK_CHECK_GC(64);
+    dyn_typed_dict_changes::add(d, py::box(str("a")), py::box(Int(4)));
+            SNK_DROP(d); SNK_CHECK_GC(64);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
 
 Any lambda_closure_3::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L64: add(d, "q", 4)
-    dyn_typed_dict_changes::add(d, "q", 4);  SNK_CHECK_GC(64);
+    dyn_typed_dict_changes::add(d, py::box(str("q")), py::box(Int(4)));
+            SNK_DROP(d); SNK_CHECK_GC(64);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
@@ -651,20 +624,22 @@ Any lambda_closure_20::operator()(Any d)
 
 Any lambda_closure_21::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L69: while_walked(d, "w", 1)
-    dyn_typed_dict_changes::while_walked(d, "w", 1);  SNK_CHECK_GC(69);
+    dyn_typed_dict_changes::while_walked(d, py::box(str("w")), py::box(Int(1)));
+            SNK_DROP(d); SNK_CHECK_GC(69);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
 
 Any lambda_closure_22::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L69: while_walked(d, "a", 1)
-    dyn_typed_dict_changes::while_walked(d, "a", 1);  SNK_CHECK_GC(69);
+    dyn_typed_dict_changes::while_walked(d, py::box(str("a")), py::box(Int(1)));
+            SNK_DROP(d); SNK_CHECK_GC(69);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
@@ -674,7 +649,7 @@ Any lambda_closure_23::operator()(Any d)
     SNK_DEF("<lambda>", 70, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L70: put(d, [], 1)
-    dyn_typed_dict_changes::snk_h_ov200_put(d, py::box(list<Any>::to_fill()), 1);
+    dyn_typed_dict_changes::put(d, py::box(list<Any>::to_fill()), py::box(Int(1)));
             SNK_DROP(d); SNK_CHECK_GC(70);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
@@ -686,11 +661,11 @@ Any lambda_closure_24::operator()(Any d)
     SNK_ROOTS(d, (Any) shorter_value, (Any) shorter_value_2, (Any) shorter_value_3);
 
     // L70: (put(d, "z", 1), take(d, "a"), put(d, "a", 5))
-    dyn_typed_dict_changes::snk_h_ov200_put(d, py::box(str("z")), 1);  SNK_CHECK_GC(70);
+    dyn_typed_dict_changes::put(d, py::box(str("z")), py::box(Int(1)));  SNK_CHECK_GC(70);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     dyn_typed_dict_changes::take(d, py::box(str("a")));  SNK_CHECK_GC(70);
     Any shorter_value_2 = Any();  SNK_KEEP(shorter_value_2); SNK_GC();
-    dyn_typed_dict_changes::snk_h_ov200_put(d, py::box(str("a")), 5);
+    dyn_typed_dict_changes::put(d, py::box(str("a")), py::box(Int(5)));
             SNK_DROP(d); SNK_CHECK_GC(70);
     Any shorter_value_3 = Any();  SNK_KEEP(shorter_value_3); SNK_GC();
     return py::box(std::tuple<Any, Any, Any>{shorter_value, shorter_value_2, shorter_value_3});
@@ -698,22 +673,21 @@ Any lambda_closure_24::operator()(Any d)
 
 Any lambda_closure_25::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 72, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 72, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L72: put(d, 7, "s")
-    dyn_typed_dict_changes::snk_h_ov250_put(d, std::variant<double, Int>{std::in_place_index<1>, 7},
-            "s");  SNK_CHECK_GC(72);
+    dyn_typed_dict_changes::put(d, py::box(Int(7)), py::box(str("s")));
+            SNK_DROP(d); SNK_CHECK_GC(72);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
 
 Any lambda_closure_26::operator()(Any d)
 {
-    SNK_DEF("<lambda>", 72, Any);  SNK_ROOTS((Any) shorter_value);
+    SNK_DEF("<lambda>", 72, Any);  SNK_ROOTS(d, (Any) shorter_value);
 
     // L72: put(d, 1.0, "s")
-    dyn_typed_dict_changes::snk_h_ov250_put(d,
-            std::variant<double, Int>{std::in_place_index<0>, 1.0}, "s");  SNK_CHECK_GC(72);
+    dyn_typed_dict_changes::put(d, py::box(1.0), py::box(str("s")));  SNK_DROP(d); SNK_CHECK_GC(72);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }

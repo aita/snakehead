@@ -9621,12 +9621,12 @@ g 9376
 9377 3 """Lightweight XML support for Python.
 file dynamic_xml_children.cppm dynamic_xml_children.py
 34 81 class Longer(ET.Element):
-80 40 print(what, shown(lambda: edited(ET.Element("a"), what)))
-87 41 print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
-94 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
-108 75 print(shown(lambda: ET.tostring(rows, default_namespace="http://a.example/ns")))
-115 90 print(len(low), shown(lambda: low[0]), low[:], ET.tostring(low))
-122 96 print(shown(lambda: low[1]), low[0].tag, ET.tostring(top))
+78 40 print(what, shown(lambda: edited(ET.Element("a"), what)))
+85 41 print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
+92 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
+106 75 print(shown(lambda: ET.tostring(rows, default_namespace="http://a.example/ns")))
+113 90 print(len(low), shown(lambda: low[0]), low[:], ET.tostring(low))
+120 96 print(shown(lambda: low[1]), low[0].tag, ET.tostring(top))
 file dynamic_xml_children.impl.cpp dynamic_xml_children.py
 36 82 def __len__(self):
 38 83 return 7
@@ -9642,95 +9642,94 @@ l 63 70
 71 10 try:
 f 52 74 9 shown
 77 16 def edited(e, what):
-118 17 if what == "del":
-120 18 del e[0]
-138 19 elif what == "del slice":
-140 20 del e[:]
-158 21 elif what == "set":
-161 22 e[0] = ET.Element("x")
-180 23 elif what == "set slice":
-183 24 e[:] = [ET.Element("x"), ET.Element("y")]
-209 25 elif what == "insert":
-212 26 e.insert(3, ET.Element("x"))
-235 27 elif what == "remove":
-238 28 e.remove(ET.Element("x"))
-260 29 elif what == "extend none":
-264 30 e.extend([])
-278 31 elif what == "extend":
-282 32 e.extend([ET.Element("x"), ET.Element("y")])
-311 33 elif what == "clear":
-314 34 e.clear()
-332 35 return len(e), [c.tag for c in e], ET.tostring(e)
-f 78 348 16 edited
-350 40 print(what, shown(lambda: edited(ET.Element("a"), what)))
-f 351 365 40 <lambda>
-367 41 print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
-f 368 385 41 <lambda>
-387 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
-f 388 397 43 <lambda>
-f 400 409 43 <lambda>
-411 75 print(shown(lambda: ET.tostring(rows, default_namespace="http://a.example/ns")))
-f 412 420 75 <lambda>
-422 90 print(len(low), shown(lambda: low[0]), low[:], ET.tostring(low))
-f 423 430 90 <lambda>
-432 96 print(shown(lambda: low[1]), low[0].tag, ET.tostring(top))
-f 433 440 96 <lambda>
-443 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
-505 5 import copy
-506 6 import xml.etree.ElementTree as ET
-507 0 
-510 39 for what in ("nothing", "del", "del slice", "set", "set slice", "insert", "remove", "extend none", "extend", "clear"):
-541 40 print(what, shown(lambda: edited(ET.Element("a"), what)))
-546 41 print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
-553 42 a = ET.Element("a")
-563 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
-586 44 list(a), [e.tag for e in a.iter()], list(a.iter("b")), list(a.itertext()), list(a.iterfind("b")))
-616 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
-620 47 grown = ET.Element("grown")
-626 48 seen = []
-627 49 for e in grown.iter():
-633 50 seen.append(e.tag)
-638 51 if len(seen) < 6:
-640 52 ET.SubElement(e, "n%d" % len(seen))
-647 49 for e in grown.iter():
-649 53 print(seen, ET.tostring(grown))
-654 54 b = ET.SubElement(a, "b")
-659 55 b.append(ET.Element("c"))
-668 56 b.clear()
-674 57 print(len(b), ET.tostring(a))
-679 58 ET.SubElement(b, "d")
-682 59 print(len(b), ET.tostring(a))
-689 62 rows = ET.Element("rows")
-695 63 for i in range(6):
-702 64 row = ET.SubElement(rows, "row", n=str(i)) if i % 2 else ET.SubElement(rows, "row")
-730 65 for tag in ("a", "b", "a", "a", "{http://a.example/ns}a", ET.QName("a"), ET.QName("http://a.example/ns", "a"), "row"):
-750 66 cell = ET.SubElement(row, tag)
-760 67 if i % 3:
-763 68 cell.text = "%s<%d" % (tag, i)
-773 69 if i == 4:
-776 70 cell.tail = " & "
-788 71 if i == 5:
-791 72 cell.text = cell.tail = ""
-812 73 for kw in ({}, {"short_empty_elements": False}, {"encoding": "unicode", "short_empty_elements": 0}, {"encoding": "unicode", "short_empty_elements": "yes"}):
-830 74 print(ET.tostring(rows, **kw))
-g 841
-842 74 print(ET.tostring(rows, **kw))
-859 75 print(shown(lambda: ET.tostring(rows, default_namespace="http://a.example/ns")))
-863 76 own = ET.Element("{http://a.example/ns}r")
-870 77 ET.SubElement(own, "{http://a.example/ns}s", {"{http://b.example/ns}k": "v"})
-878 78 print(ET.tostring(own, default_namespace="http://a.example/ns"))
-884 89 low = Longer("low")
-888 90 print(len(low), shown(lambda: low[0]), low[:], ET.tostring(low))
-902 91 ET.SubElement(low, "in").text = "t"
-907 92 top = ET.Element("top")
-914 93 top.append(ET.Element("before"))
-919 94 top.append(low)
-921 95 top.append(ET.Element("after"))
-927 96 print(shown(lambda: low[1]), low[0].tag, ET.tostring(top))
-938 97 print([e.tag for e in ET.fromstring("<r><a/><b><c>t</c></b><a>u</a></r>").iter()], len(ET.fromstring("<r/>")), ET.fromstring("<r/>")[:])
-f 444 977 1 <module>
-981 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
-g 1040
-1041 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
-g 1043
-1044 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
+100 17 if what == "del":
+101 18 del e[0]
+102 19 elif what == "del slice":
+103 20 del e[:]
+106 21 elif what == "set":
+108 22 e[0] = ET.Element("x")
+114 23 elif what == "set slice":
+116 24 e[:] = [ET.Element("x"), ET.Element("y")]
+130 25 elif what == "insert":
+132 26 e.insert(3, ET.Element("x"))
+142 27 elif what == "remove":
+144 28 e.remove(ET.Element("x"))
+154 29 elif what == "extend none":
+156 30 e.extend([])
+163 31 elif what == "extend":
+165 32 e.extend([ET.Element("x"), ET.Element("y")])
+181 33 elif what == "clear":
+182 34 e.clear()
+188 35 return len(e), [c.tag for c in e], ET.tostring(e)
+f 78 204 16 edited
+206 40 print(what, shown(lambda: edited(ET.Element("a"), what)))
+f 207 221 40 <lambda>
+223 41 print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
+f 224 241 41 <lambda>
+243 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
+f 244 253 43 <lambda>
+f 256 265 43 <lambda>
+267 75 print(shown(lambda: ET.tostring(rows, default_namespace="http://a.example/ns")))
+f 268 276 75 <lambda>
+278 90 print(len(low), shown(lambda: low[0]), low[:], ET.tostring(low))
+f 279 286 90 <lambda>
+288 96 print(shown(lambda: low[1]), low[0].tag, ET.tostring(top))
+f 289 296 96 <lambda>
+299 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
+361 5 import copy
+362 6 import xml.etree.ElementTree as ET
+364 39 for what in ("nothing", "del", "del slice", "set", "set slice", "insert", "remove", "extend none", "extend", "clear"):
+388 40 print(what, shown(lambda: edited(ET.Element("a"), what)))
+394 41 print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
+402 42 a = ET.Element("a")
+412 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
+435 44 list(a), [e.tag for e in a.iter()], list(a.iter("b")), list(a.itertext()), list(a.iterfind("b")))
+465 43 print(len(a), a[:], shown(lambda: a[0]), shown(lambda: a[-1]), a.find("b"), a.findall("b"), a.findtext("b", "none"), a.find("*"), a.findall(".//b"),
+469 47 grown = ET.Element("grown")
+475 48 seen = []
+476 49 for e in grown.iter():
+482 50 seen.append(e.tag)
+487 51 if len(seen) < 6:
+489 52 ET.SubElement(e, "n%d" % len(seen))
+496 49 for e in grown.iter():
+498 53 print(seen, ET.tostring(grown))
+503 54 b = ET.SubElement(a, "b")
+508 55 b.append(ET.Element("c"))
+517 56 b.clear()
+523 57 print(len(b), ET.tostring(a))
+528 58 ET.SubElement(b, "d")
+531 59 print(len(b), ET.tostring(a))
+538 62 rows = ET.Element("rows")
+544 63 for i in range(6):
+551 64 row = ET.SubElement(rows, "row", n=str(i)) if i % 2 else ET.SubElement(rows, "row")
+579 65 for tag in ("a", "b", "a", "a", "{http://a.example/ns}a", ET.QName("a"), ET.QName("http://a.example/ns", "a"), "row"):
+599 66 cell = ET.SubElement(row, tag)
+609 67 if i % 3:
+612 68 cell.text = "%s<%d" % (tag, i)
+622 69 if i == 4:
+625 70 cell.tail = " & "
+637 71 if i == 5:
+640 72 cell.text = cell.tail = ""
+661 73 for kw in ({}, {"short_empty_elements": False}, {"encoding": "unicode", "short_empty_elements": 0}, {"encoding": "unicode", "short_empty_elements": "yes"}):
+679 74 print(ET.tostring(rows, **kw))
+g 690
+691 74 print(ET.tostring(rows, **kw))
+708 75 print(shown(lambda: ET.tostring(rows, default_namespace="http://a.example/ns")))
+712 76 own = ET.Element("{http://a.example/ns}r")
+719 77 ET.SubElement(own, "{http://a.example/ns}s", {"{http://b.example/ns}k": "v"})
+727 78 print(ET.tostring(own, default_namespace="http://a.example/ns"))
+733 89 low = Longer("low")
+737 90 print(len(low), shown(lambda: low[0]), low[:], ET.tostring(low))
+751 91 ET.SubElement(low, "in").text = "t"
+756 92 top = ET.Element("top")
+763 93 top.append(ET.Element("before"))
+768 94 top.append(low)
+770 95 top.append(ET.Element("after"))
+776 96 print(shown(lambda: low[1]), low[0].tag, ET.tostring(top))
+787 97 print([e.tag for e in ET.fromstring("<r><a/><b><c>t</c></b><a>u</a></r>").iter()], len(ET.fromstring("<r/>")), ET.fromstring("<r/>")[:])
+f 300 826 1 <module>
+830 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
+g 889
+890 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change
+g 892
+893 3 """xml.etree.ElementTree's elements whose list of children is made with the first of them, and tostring() where the tags change

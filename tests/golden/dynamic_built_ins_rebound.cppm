@@ -23,7 +23,6 @@ using py::Any, py::Int;
 
 export namespace snk::dynamic_built_ins_rebound {
 
-inline Any input{};
 inline Any max{};
 inline Any int_{};
 inline Any list{};
@@ -42,6 +41,7 @@ inline Any sum{};
 inline bool snk_h_set_sum{};
 inline Any tuple{};
 inline bool snk_h_set_tuple{};
+inline py::str input{};
 
 // L9: def kinds(x):
 Any kinds(Int x);
@@ -55,7 +55,6 @@ SNK_SMALL Any total(Any xs);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, input);
     py::trace(tracer, max);
     py::trace(tracer, int_);
     py::trace(tracer, list);
@@ -66,6 +65,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, str);
     py::trace(tracer, sum);
     py::trace(tracer, tuple);
+    py::trace(tracer, input);
 }
 
 // dynamic_built_ins_rebound.py's top, which the initialisation runs.

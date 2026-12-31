@@ -9,6 +9,8 @@
 //         types and its changes.
 module;
 
+#include <string>
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -20,7 +22,31 @@ namespace snk::dynamic_typed_iterables {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
-        py::tuple_of;
+        py::str, py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_typed_iterables
 
@@ -90,7 +116,7 @@ struct _genexpr_35_21_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_typed_iterables {
 
 // L18: def tried(f, *a):
-Any tried(Any f, tuple_of<Any> _dyn_a);
+std::variant<double, str> tried(Any f, tuple_of<Any> _dyn_a);
 
 }  // namespace snk::dynamic_typed_iterables
 

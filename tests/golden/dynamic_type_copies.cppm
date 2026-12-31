@@ -90,10 +90,16 @@ struct Box : Object {
     SNK_SMALL void init_();
 
     // L152: def put(self, x):
+    SNK_SMALL Any put(Any x);
+
+    // L152: def put(self, x):
     SNK_SMALL Box* snk_h_ov200_put(str x);
 
     // L152: def put(self, x):
     SNK_SMALL Box* snk_h_ov250_put(Int x);
+
+    // L157: def shown(x):
+    SNK_SMALL static Any shown(Any x);
 
     // L157: def shown(x):
     SNK_SMALL static Int snk_h_ov200_shown(Int x);

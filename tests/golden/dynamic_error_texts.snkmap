@@ -3,60 +3,60 @@ file dynamic_error_texts.cppm dynamic_error_texts.py
 31 7 class A: pass
 file dynamic_error_texts.impl.cpp dynamic_error_texts.py
 31 6 def g(o, n): return getattr(o, n)
-f 32 40 6 g
-f 44 52 6 g
-f 56 64 6 g
-f 68 76 6 g
-79 9 def tried(k):
-100 10 try:
-101 11 if k == 0: print(g(a, "x") in "abc")
-108 12 elif k == 1: print(g(a, "y") in "abc")
-115 13 elif k == 2: print(g(a, "z") in "abc")
-122 14 elif k == 3: print(g(a, "x") not in "abc")
-129 15 elif k == 4: print(g(a, "x") in b"abc")
-136 16 elif k == 5: print(g(a, "y") in b"abc")
-143 17 elif k == 6: print(g(a, "z") in b"abc")
-150 18 elif k == 7: print(g(a, "q") in b"abc")
-157 19 elif k == 8: print(g(a, "x") in str(k))
-165 20 elif k == 10: print("x".join(g(a, "x")))
-173 21 elif k == 11: print("xyz".find(g(a, "x")))
-182 22 elif k == 12: print("xyz".startswith(g(a, "x")))
-191 23 elif k == 13: print("xyz" < g(a, "x"))
-198 24 elif k == 15: print("xyz"[g(a, "x")])
-218 25 elif k == 16: print("x" * g(a, "x"))
-225 26 elif k == 17: print("x,y".split(g(a, "y")))
-234 27 elif k == 18: a.y.w = 1
-240 28 elif k == 19: "s".w = 2
-l 101 243
-245 30 print(k, type(e).__name__, e)
-l 244 247
-f 80 248 9 tried
-251 35 def index(k):
-255 36 big = 1 << 70
-259 37 xs = [1, 2, 3]
-262 38 for i in [big, -big]:
-265 39 try:
-266 40 if k == 0:
-268 41 xs[i] += 1
-271 42 elif k == 1:
-272 43 xs[i] = 2
-273 44 elif k == 2:
-275 45 print("abc"[i] == 'a')
-278 46 elif k == 3:
-280 47 print((1,2,3)[i])
-283 48 elif k == 4:
-284 49 t = (1, 2, 3)
-286 50 print(t[i])
-l 266 289
-291 52 print(k, type(e).__name__, e)
-l 290 294
-f 252 297 35 index
-300 0 
-309 8 a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a"
-315 31 for i in range(20):
-321 32 tried(i)
-325 53 for k in range(5):
-331 54 print(k)
-334 55 index(k)
-f 301 338 1 <module>
-342 0 
+f 32 41 6 g
+f 45 54 6 g
+f 58 67 6 g
+f 71 82 6 g
+85 9 def tried(k):
+107 10 try:
+108 11 if k == 0: print(g(a, "x") in "abc")
+116 12 elif k == 1: print(g(a, "y") in "abc")
+124 13 elif k == 2: print(g(a, "z") in "abc")
+132 14 elif k == 3: print(g(a, "x") not in "abc")
+140 15 elif k == 4: print(g(a, "x") in b"abc")
+149 16 elif k == 5: print(g(a, "y") in b"abc")
+158 17 elif k == 6: print(g(a, "z") in b"abc")
+167 18 elif k == 7: print(g(a, "q") in b"abc")
+175 19 elif k == 8: print(g(a, "x") in str(k))
+184 20 elif k == 10: print("x".join(g(a, "x")))
+194 21 elif k == 11: print("xyz".find(g(a, "x")))
+205 22 elif k == 12: print("xyz".startswith(g(a, "x")))
+216 23 elif k == 13: print("xyz" < g(a, "x"))
+225 24 elif k == 15: print("xyz"[g(a, "x")])
+247 25 elif k == 16: print("x" * g(a, "x"))
+256 26 elif k == 17: print("x,y".split(g(a, "y")))
+267 27 elif k == 18: a.y.w = 1
+273 28 elif k == 19: "s".w = 2
+l 108 276
+278 30 print(k, type(e).__name__, e)
+l 277 280
+f 86 281 9 tried
+284 35 def index(k):
+288 36 big = 1 << 70
+292 37 xs = [1, 2, 3]
+295 38 for i in [big, -big]:
+298 39 try:
+299 40 if k == 0:
+301 41 xs[i] += 1
+304 42 elif k == 1:
+305 43 xs[i] = 2
+306 44 elif k == 2:
+308 45 print("abc"[i] == 'a')
+311 46 elif k == 3:
+313 47 print((1,2,3)[i])
+316 48 elif k == 4:
+317 49 t = (1, 2, 3)
+319 50 print(t[i])
+l 299 322
+324 52 print(k, type(e).__name__, e)
+l 323 327
+f 285 330 35 index
+333 0 
+342 8 a = A(); a.x = None; a.y = 5; a.z = "b"; a.q = b"a"
+348 31 for i in range(20):
+354 32 tried(i)
+358 53 for k in range(5):
+364 54 print(k)
+367 55 index(k)
+f 334 371 1 <module>
+375 0 
