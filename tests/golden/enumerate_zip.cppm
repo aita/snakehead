@@ -31,7 +31,7 @@ export namespace snk::enumerate_zip {
 struct Grid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<list<Int>> rows{};
+    list<list<Int>> rows = py::unfilled<list<list<Int>>>();
 
     // L16: def __init__(self) -> None:
     SNK_SMALL void init_();

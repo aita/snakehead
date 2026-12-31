@@ -251,7 +251,7 @@ inline constexpr py::TypeTable Point_table_{reflect_pool_, Point_members_, Point
 struct Named : Point {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> extra{};
+    list<str> extra = py::unfilled<list<str>>();
 
     // L54: def __init__(self) -> None:
     SNK_SMALL void init_();

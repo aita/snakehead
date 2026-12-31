@@ -72,7 +72,7 @@ export namespace snk::cyclepkg::world {
 struct World : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<::snk::cyclepkg::units::Unit*> units{};
+    list<::snk::cyclepkg::units::Unit*> units = py::unfilled<list<::snk::cyclepkg::units::Unit*>>();
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

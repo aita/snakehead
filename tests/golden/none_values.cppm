@@ -25,7 +25,7 @@ export namespace snk::none_values {
 struct Seen : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, py::NoneType> names{};
+    dict<str, py::NoneType> names = py::unfilled<dict<str, py::NoneType>>();
     py::NoneType last{};
 
     // L5: def __init__(self) -> None:

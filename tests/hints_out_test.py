@@ -120,11 +120,12 @@ REFUSED: dict[str, str] = {
         "cases/type_aliases", "cases/typevar_generics", "cases/typing_checker_rules"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
+    "cases/exception_late_parts": "a traceback, which no Any holds yet",
     "cases/functools_reduce_initial": "reduce(initial=...)",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
     "cases/typing_self_more": "add_note() of an Any",
-    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic"), GENERIC),
+    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic", "cases/value_classes_generic"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

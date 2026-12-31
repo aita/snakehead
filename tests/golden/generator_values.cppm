@@ -52,7 +52,7 @@ struct Tree : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int value{};
-    list<Tree*> kids{};
+    list<Tree*> kids = py::unfilled<list<Tree*>>();
 
     SNK_SMALL void init_(Int value, list<Tree*> kids);
 

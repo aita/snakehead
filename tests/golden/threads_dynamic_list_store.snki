@@ -9,4 +9,4 @@ def work(xs: list[Cell | None], k: int, rounds: int) -> None: may raise IndexErr
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, OverflowError, AttributeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, OverflowError, AttributeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, IndexError, ValueError, OverflowError, AttributeError; may allocate
-cpp-interface 01dd4325a78eb31b190c6d1fb1762498
+cpp-interface 59b3de0affec2f6b9cd777ab3d99aee3

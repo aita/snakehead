@@ -31,7 +31,7 @@ export namespace snk::slice_annotation {
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> d{};
+    list<Int> d = py::unfilled<list<Int>>();
 
     // L5: def __init__(self, d: list[int]) -> None:
     SNK_SMALL void init_(list<Int> d);

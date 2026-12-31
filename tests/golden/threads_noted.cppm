@@ -44,11 +44,11 @@ struct Cell : Object {
 struct Data : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
-    list<str> names{};
-    list<Cell*> cells{};
-    list<bool> flags{};
-    list<Int> turn{};
+    list<Int> xs = py::unfilled<list<Int>>();
+    list<str> names = py::unfilled<list<str>>();
+    list<Cell*> cells = py::unfilled<list<Cell*>>();
+    list<bool> flags = py::unfilled<list<bool>>();
+    list<Int> turn = py::unfilled<list<Int>>();
 
     // L13: def __init__(self) -> None:
     void init_();

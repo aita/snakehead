@@ -31,7 +31,7 @@ struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
 
     // L8: def __init__(self, n: int, log: list[str]) -> None:
     SNK_SMALL void init_(Int n, list<str> log);

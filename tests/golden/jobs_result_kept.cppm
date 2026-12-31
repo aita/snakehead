@@ -28,7 +28,7 @@ struct Tally : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<Int> parts{};
+    list<Int> parts = py::unfilled<list<Int>>();
 
     // L8: def __init__(self, name: str, parts: list[int]) -> None:
     SNK_SMALL void init_(str name, list<Int> parts);

@@ -617,9 +617,9 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     K pop()
     {
         std::size_t i = static_cast<std::size_t>(finger & mask());
-        while (slots[i].at < 0)
+        while (!slots[i].live())
             i = i + 1 > mask() ? 0 : i + 1;
-        const K key = entries[static_cast<std::size_t>(slots[i].at)].key;
+        const K key = entries[slots[i].position()].key;
         discard_at(i);
         finger = static_cast<std::uint32_t>(i + 1);
         return key;
@@ -993,11 +993,21 @@ private:
     }
 };
 
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_lone_key(const str& key);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_lone_key(std::int64_t key);
 // KeyError with the key's repr, as CPython reports it, left pending. Its args: (key,), the key itself (any.hpp; a
 // key Any cannot box gives the text).
 template <class K>
 SNAKEHEAD_RAISES SNAKEHEAD_COLD SNAKEHEAD_NOINLINE void raise_key_of(const K& key)
 {
+#if !defined(SNAKEHEAD_MCU)   // (link_key_text: a board's program without it has the text made here)
+    if constexpr (std::is_same_v<K, str>) {
+        return raise_lone_key(key);
+    } else if constexpr (std::is_same_v<K, Int>) {
+        if (key.is_small())
+            return raise_lone_key(key.value());
+    }
+#endif
     std::string message;   // (a repr that raises, an int's past 4300 digits or a __repr__'s, is no KeyError's business)
     report_text([](const void* k, std::string& out) { out = repr_text(*static_cast<const K*>(k)); }, &key, message);
     raise_key_with_text(message.data(), message.size(), key_args(key));

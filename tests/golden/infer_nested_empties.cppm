@@ -59,8 +59,8 @@ export namespace snk::infer_nested_empties {
 struct G : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Int, list<str>> edges{};
-    list<list<str>> grid{};
+    dict<Int, list<str>> edges = py::unfilled<dict<Int, list<str>>>();
+    list<list<str>> grid = py::unfilled<list<list<str>>>();
 
     // L112: def __init__(self):
     void init_();

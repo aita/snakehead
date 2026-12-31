@@ -130,7 +130,7 @@ struct GzipFile : ::snk::compression::_streams::CompressedFile {
     str _name{};
     bool _writes{};
     Int _crc{};
-    list<bytes> _waiting{};
+    list<bytes> _waiting = py::unfilled<list<bytes>>();
     Int _waits{};
     py::member<::snk::zlib::Compress_> _deflate{};
     py::member<GzipReader_> _gzip{};

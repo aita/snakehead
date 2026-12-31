@@ -1,0 +1,20 @@
+snakehead-interface 1
+module exception_late_parts (exception_late_parts.py)
+imports traceback
+class Own(Exception): heap
+class Twice(ValueError): heap
+  field first: str
+  def __init__(text: str) -> None: may raise RecursionError; may allocate; escapes text
+def shown(args: tuple[Any, ...]) -> str: may raise TypeError, AttributeError, ValueError, KeyboardInterrupt, RecursionError; may allocate
+def index(i: int) -> int: may raise IndexError, RecursionError; may allocate
+def lookup(d: dict[int, int], k: int) -> int: may raise KeyError, RecursionError; noalloc; escapes k
+def named(d: dict[str, int], k: str) -> int: may raise KeyError, RecursionError; noalloc; escapes k
+def deep(n: int) -> int: may raise Own, RecursionError, KeyboardInterrupt; may allocate
+def lines(e: BaseException) -> list[tuple[str, int]]: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def show(e: BaseException) -> None: may raise UnicodeEncodeError, ValueError, RecursionError, TypeError, AttributeError, KeyboardInterrupt; may allocate
+def text_first(e: BaseException) -> None: may raise UnicodeEncodeError, ValueError, RecursionError, TypeError, AttributeError, KeyboardInterrupt; may allocate
+def again(e: BaseException) -> None: may raise BaseException, RecursionError; noalloc; escapes e
+def through(look: bool) -> None: may raise RecursionError, ValueError, KeyboardInterrupt, BaseException; may allocate
+def $init() -> None: may raise KeyboardInterrupt, UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, NameError, BaseException; may allocate
+def $start() -> None: may raise KeyboardInterrupt, UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, NameError, BaseException; may allocate
+cpp-interface b9e06b12dfbcbf6e5d7eedc7f65732fa

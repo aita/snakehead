@@ -150,7 +150,7 @@ struct Condition : Object {
     static const py::Descriptor descriptor;
     py::member<Lock> _lock{};
     py::member<RLock> _rlock{};
-    list<Lock*> _waiters{};
+    list<Lock*> _waiters = py::unfilled<list<Lock*>>();
 
     // L203: def __init__(self, lock: Lock | RLock | None = None) -> None:
     SNK_SMALL void init_(std::variant<Lock*, RLock*, std::monostate> lock =

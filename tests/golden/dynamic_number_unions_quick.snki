@@ -32,4 +32,4 @@ def total(xs: Any) -> float | int: may raise TypeError, AttributeError, ValueErr
 def main() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError; may allocate
-cpp-interface 76b5ad67bc4e6215a81d8900706e5b1b
+cpp-interface 6e207257e8a9e6b775f5b421810d9f77

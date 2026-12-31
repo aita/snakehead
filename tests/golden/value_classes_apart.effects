@@ -1,0 +1,25 @@
+Node.__init__: noraise; noalloc
+Found.__init__: noraise; noalloc
+Table.__init__: noraise; may allocate: line 20 allocates a list
+Table._find: may raise IndexError; may allocate: line 28 allocates a Found object (its field old is a T | None)
+Table.put: may raise IndexError, AssertionError; may allocate: line 35 calls Table._find, which allocates a Found object (its field old is a T | None) (line 28)
+Table.touch: may raise IndexError; may allocate: line 45 calls Table._find, which allocates a Found object (its field old is a T | None) (line 28)
+split: may raise ValueError; may allocate: line 59 allocates a list
+longest: may raise ValueError; may allocate: line 65 calls split, which allocates a list (line 59)
+step: noraise; noalloc
+Ends.__init__: noraise; noalloc
+ends: noraise; may allocate: line 87 allocates a Node object (it escapes: passed to Ends(), which keeps it at line 87)
+Pair.__init__: noraise; noalloc
+Pair.swapped: noraise; may allocate: line 102 allocates a Pair object (it escapes: returned at line 102)
+pair: noraise; may allocate: line 106 allocates a list
+passed: noraise; noalloc
+Kept.__init__: noraise; noalloc
+kept: noraise; may allocate: line 119 allocates a list
+objects: noraise; may allocate: line 123 calls pair, which allocates a list (line 106)
+Shown.__init__: noraise; noalloc
+Shown.__repr__: noraise; may allocate: line 148 allocates a str
+shown: noraise; may allocate: line 152 allocates a list
+main: may raise IndexError, AssertionError, ValueError; may allocate: line 156 calls Table.__init__, which allocates a list (line 20)
+$init: may raise IndexError, AssertionError, ValueError; may allocate: line 172 calls main, which makes the text it prints, which allocates (line 157)
+$start: may raise IndexError, AssertionError, ValueError; may allocate: line 172 calls $init, which calls main, which makes the text it prints, which allocates (line 157)
+read (line 133): noraise; noalloc

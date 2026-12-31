@@ -16,8 +16,10 @@
    SNAKEHEAD_CHECK_AGAIN=1: every run checks every body, the reference this is tested against (tests/check_again_test.py). =verify: every run
    checks every body, and one that would have been left out and is not as it was is told of. *)
 
-module A = Syntax.Ast
-module W = Syntax.Ast_walk
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
 
 let setting = lazy (Sys.getenv_opt "SNAKEHEAD_CHECK_AGAIN")
 let enabled = lazy (match Lazy.force setting with None | Some "verify" -> true | Some _ -> false)
@@ -61,7 +63,7 @@ let declares_gaps ~(empty : A.expr -> bool) ~(constrained : A.classdef -> bool) 
     let out = Hashtbl.create 16 in
     let rec stmt (s : A.stmt) =
       (match s.s with
-       | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, n); _ }, _, _, _) -> Hashtbl.replace out n ()
+       | A.AnnAssign ({ desc = A.Name (n, _); _ }, _, _, _) | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name ("self", _); _ }, n); _ }, _, _, _) -> Hashtbl.replace out n ()
        | A.FunctionDef f -> List.iter stmt f.body
        | _ -> ());
       List.iter (List.iter stmt) (W.blocks s) in
@@ -71,7 +73,7 @@ let declares_gaps ~(empty : A.expr -> bool) ~(constrained : A.classdef -> bool) 
   let rec fn ~place ~is_method (f : A.funcdef) =
     let a = f.fargs in
     let own = a.posonlyargs @ a.args in
-    let static = List.exists (fun (d : A.expr) -> d.desc = A.Name "staticmethod") f.decorators in
+    let static = List.exists (fun (d : A.expr) -> A.is_name "staticmethod" d) f.decorators in
     let own = if is_method && not static then (match own with _ :: r -> r | [] -> []) else own in
     f.returns = None
     || not (List.for_all hinted (own @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))

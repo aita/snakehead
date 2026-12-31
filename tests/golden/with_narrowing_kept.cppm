@@ -27,7 +27,7 @@ export namespace snk::with_narrowing_kept {
 struct DB : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
 
     // L14: def __init__(self) -> None:
     SNK_SMALL void init_();

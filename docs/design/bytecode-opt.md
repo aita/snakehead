@@ -198,3 +198,20 @@ only when an exception passes.
 `claude/05-bytecode-design`), a place there is a line from the function's start, a column and an operation, so the marks need the column and the operation too. Not done.
 
 **Left for later**: methods by a class's table (`CALLV`).
+
+## 8. Strs that grow in place
+
+`s += t` and `s = s + a + b` of a `str` local in a loop put the text into the str's own object where nothing but the local holds it, as compiled code
+does (`lower/eager.ml`, `snakehead::own::append`). Before, each made a new str of the whole text: 20,000 appends of a character took 1.15 µs each
+on the VM and more the longer the str (3.4 µs at 100,000); now 13 ns at every length (17 ns interpreted; CPython 3.13: 38 ns).
+
+Two instructions (image version 35): `APPEND s, t, room` and `SHARE s, room`. The room is a register beside the local's: the bytes that the object may
+hold, or 0 where it may be held elsewhere too, so that the next `APPEND` copies. `Inline.grow` finds where, by registers, after all else is done
+to a function's code: a local that a `CONCAT` in a loop adds to. An instruction that only looks at the text (`looks_at`, `looks_native`, a copy for the window of one that
+does) leaves the room; before every other read of the local stands a `SHARE`, and after a write of another value the room is set to 0. So a read that the pass does
+not know is safe. `s = s + a + f(x)` is two `APPEND`s only where no handler of the function can see `s` when `f` raises.
+
+Not so: a generator's locals, a module's variables, a field (`self.s += t`), as in compiled code; and the code of a module that a program loads, which
+`verify.cpp` proves before it runs: it would have to prove that no one else holds the object, and refuses both instructions. `SNAKEHEAD_VM_INLINE=0` does not turn this off.
+
+`python tests/str_grow_random_test.py` compares random functions that keep, look at and lengthen strs with CPython.

@@ -201,7 +201,8 @@ struct Library : Object {
 struct Added : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<std::variant<Int, str>, std::variant<double, Int>> held{};
+    dict<std::variant<Int, str>, std::variant<double, Int>> held =
+            py::unfilled<dict<std::variant<Int, str>, std::variant<double, Int>>>();
     Any dyn_attrs_{};
 
     // L96: def __init__(self):

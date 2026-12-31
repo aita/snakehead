@@ -100,7 +100,7 @@ struct Dot : Circle {
 struct Resource : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
 
     // L81: def __init__(self) -> None:
     SNK_SMALL void init_();

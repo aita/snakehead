@@ -81,7 +81,7 @@ struct _genexpr_6_32_closure_7 {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> xs{};
+    list<Any> xs = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L4: def __init__(self, xs):

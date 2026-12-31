@@ -46,8 +46,8 @@ std::string text_of(BaseException* e)
     std::string text = "!";
     text += type_short_name(descriptor_of(e));
     text += ":";
-    if (e->args_ != nullptr) {
-        list<Any> args = list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_));
+    if (e->args() != nullptr) {
+        list<Any> args = list<Any>::of_object(static_cast<ListObject<Any>*>(e->args()));
         if (args.size().value() > 0)
             text += std::string(unbox_str(args.unchecked(0)).view());
     }

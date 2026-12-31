@@ -73,7 +73,7 @@ template <class K>
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, Int> _d{};
+    dict<K, Int> _d = snakehead::unfilled<snakehead::dict<K, snakehead::Int>>();
 
     SNK_SMALL void init_(Iterator<K>* iterable = nullptr,
             Optional<dict<K, Int>> _mapping =

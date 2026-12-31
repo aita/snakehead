@@ -52,12 +52,12 @@ inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 struct Shared : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Int> ints{};
-    set<str> words{};
-    set<Key*> keys{};
-    set<std::pair<Int, str>> pairs{};
-    set<Int> updated{};
-    set<Key*> marks{};
+    set<Int> ints = py::unfilled<set<Int>>();
+    set<str> words = py::unfilled<set<str>>();
+    set<Key*> keys = py::unfilled<set<Key*>>();
+    set<std::pair<Int, str>> pairs = py::unfilled<set<std::pair<Int, str>>>();
+    set<Int> updated = py::unfilled<set<Int>>();
+    set<Key*> marks = py::unfilled<set<Key*>>();
 
     // L23: def __init__(self) -> None:
     SNK_SMALL void init_();

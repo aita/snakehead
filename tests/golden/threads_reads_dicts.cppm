@@ -47,13 +47,13 @@ struct Node : Object {
 struct Dicts : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Int, Int> numbers{};
-    dict<Int, Int> big{};
-    dict<str, str> texts{};
-    dict<str, Node*> nodes{};
-    dict<Int, std::pair<Int, Int>> pairs{};
-    dict<str, double> floats{};
-    dict<std::pair<Int, Int>, Int> by_pair{};
+    dict<Int, Int> numbers = py::unfilled<dict<Int, Int>>();
+    dict<Int, Int> big = py::unfilled<dict<Int, Int>>();
+    dict<str, str> texts = py::unfilled<dict<str, str>>();
+    dict<str, Node*> nodes = py::unfilled<dict<str, Node*>>();
+    dict<Int, std::pair<Int, Int>> pairs = py::unfilled<dict<Int, std::pair<Int, Int>>>();
+    dict<str, double> floats = py::unfilled<dict<str, double>>();
+    dict<std::pair<Int, Int>, Int> by_pair = py::unfilled<dict<std::pair<Int, Int>, Int>>();
 
     // L14: def __init__(self) -> None:
     void init_();
