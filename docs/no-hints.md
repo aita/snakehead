@@ -29,7 +29,7 @@ print(amount, label(amount))
 120 large
 ```
 
-`snakehead check --show-inferred no_hints.py` shows what was found:
+`snakehead check --report=types no_hints.py` shows what was found:
 
 <!-- from: examples/no_hints.inferred.txt -->
 ```
@@ -123,11 +123,11 @@ int: 80
 str: eighty
 ```
 
-To do the same without editing the file, give `--dynamic` to `check`, `build`, `run` or `vm`. It applies to
+To do the same without editing the file, give `--dynamic` to `check`, `build` or `run`. It applies to
 every module of your program. `--dynamic=NAME,...` takes the named modules only.
 
 A name that has one type keeps it, and compiles as before. One that holds a few types, as `setting` does, is a union
-of them. Only a name for which no type is found becomes an `Any`, whose type is looked at while the program runs. `check --show-inferred` counts them:
+of them. Only a name for which no type is found becomes an `Any`, whose type is looked at while the program runs. `check --report=types` counts them:
 
 <!-- from: examples/dynamic.inferred.txt -->
 ```
@@ -150,7 +150,7 @@ for, as that of a name without a hint. So it is where a name with a hint is give
 
 Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
 TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.
-`snakehead check --show-inferred` names every hint that was dropped, and why.
+`snakehead check --report=types` names every hint that was dropped, and why.
 
 ## Making them fast
 

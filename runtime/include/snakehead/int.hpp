@@ -1966,7 +1966,7 @@ SNAKEHEAD_INLINE bool host_in_range(std::int64_t& i, std::int64_t n)
     return false;
 }
 
-// The range-assertion build (snakehead build --assert-ranges, docs/design/integers.md C9b): each
+// The range-assertion build (snakehead build -X assert-ranges, docs/design/integers.md C9b): each
 // operation the compiler computes as a std::int64_t because I2 proved its range is computed as
 // an int instead and checked against that range here, a fault naming the line where it does not
 // hold (a wrong proof). The soundness test of the range rules.

@@ -1,5 +1,5 @@
 """Escape analysis rules: which objects live in their function's frame.
-rules.txt is the expected `snakehead check --escapes` output."""
+rules.txt is the expected `snakehead check --report=escapes` output."""
 from dataclasses import dataclass
 from typing import Callable, Iterator
 

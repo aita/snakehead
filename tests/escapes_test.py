@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The escape analysis: tests/escapes/*.py against their *.txt, the
-expected `snakehead check --escapes` output (where each object lives, and why).
+expected `snakehead check --report=escapes` output (where each object lives, and why).
 
     python tests/escapes_test.py [--update] [--snakehead PATH]
 """
@@ -20,7 +20,7 @@ def main() -> int:
     failed = 0
     files = sorted((ROOT / "tests" / "escapes").glob("*.py"))
     for f in files:
-        r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--escapes", str(f)], capture_output=True, text=True)
+        r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "--report=escapes", str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
         expected = f.with_suffix(".txt")
         if args.update:

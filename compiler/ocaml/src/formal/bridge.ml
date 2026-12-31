@@ -4169,7 +4169,7 @@ let verified_inference (p : program) : int * int =
       | Infer_different d ->
         Syntax.Diag.error at "%s: the verified inference types it otherwise than the compiler's inference (%s): a bug of the compiler; write the hints" (unit_name u) d
       | Infer_failed [] ->
-        (* the signature the compiler's inference wrote, as --show-inferred prints it *)
+        (* the signature the compiler's inference wrote, as --report=types prints it *)
         let written = match !Semantic.Infer.last with
           | Some r ->
             let q = "def " ^ unit_qual u in

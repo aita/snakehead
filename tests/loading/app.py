@@ -1,5 +1,5 @@
 """importlib.import_module of modules that the program finds on sys.path while it runs: .py under CPython, the images
-that `snakehead vm --module` makes of them on the register VM (tests/loading_test.py compares the output)."""
+that `snakehead build --lib --vm` makes of them on the register VM (tests/loading_test.py compares the output)."""
 from __future__ import annotations
 
 import importlib

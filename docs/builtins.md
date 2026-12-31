@@ -292,9 +292,9 @@ under `x < len(rows[y])`). A call ends what is known of the lengths and fields i
 (`Semantic.Touches`: found for each function of the program; a function value, a host function and
 an object's `__str__`, `__eq__` or `__hash__` may change anything). An index proven to be inside from
 one end or the other (`xs[-1]` of a list that is not empty) keeps the checked form, which then
-cannot raise. `snakehead check --checks FILE` lists each list index that keeps its check, with the
-inequality that is not proven (`tests/checks`); `--relations` prints each proof (`tests/relations`).
-In a build with `--assert-ranges` each proven index, divisor, count and `pop()` is checked where it
+cannot raise. `snakehead check --report=bounds FILE` lists each list index that keeps its check, with the
+inequality that is not proven (`tests/checks`); `--report=relations` prints each proof (`tests/relations`).
+In a build with `-X assert-ranges` each proven index, divisor, count and `pop()` is checked where it
 runs.
 
 ## str

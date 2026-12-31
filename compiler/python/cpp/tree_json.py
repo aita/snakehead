@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Reads what `snakehead cpp --dump-cpp-tree` writes (compiler/ocaml/src/driver/tree_dump.ml): a program's
+"""Reads what `snakehead emit cpp -X dump-cpp-tree` writes (compiler/ocaml/src/driver/tree_dump.ml): a program's
 C++ trees and what is needed beside them to write its files.
 
 The subset has no json module and no recursive type for its values, so Reader takes the values one

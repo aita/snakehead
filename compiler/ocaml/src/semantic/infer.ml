@@ -11,8 +11,8 @@
    runs those runs to their end, turns each function's instances into one signature (joins:
    T | None and a nominal base; then a bare type parameter where the body never inspects the
    values; a union where it narrows them; constraints last, checked once per constraint), and
-   writes the result into the tree, into `snakehead check --show-inferred`'s lines, into the source
-   text (`--emit-annotated`, until `snakehead fmt` prints the filled tree) and into the record of
+   writes the result into the tree, into `snakehead check --report=types`'s lines, into the source
+   text (`-X emit-annotated`, until `snakehead fmt` prints the filled tree) and into the record of
    written hints (D6: a recorded hint unchanged in the source is inferred again). *)
 
 module A = Syntax.Ast
@@ -1386,7 +1386,7 @@ let retry_later (r : result) moved ~file (loc : A.loc) =
   | Some ff -> ff.forms <- List.tl ff.forms; moved := ff :: !moved; true
   | None -> false
 
-(* -- --show-inferred ---------------------------------------------------------------------- *)
+(* -- --report=types ---------------------------------------------------------------------- *)
 
 (* A line's text with the program's own names *)
 let as_written s = Syntax.Made.written_name (Syntax.Own_member.written s)
@@ -1442,7 +1442,7 @@ let report (r : result) =
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines
 
-(* -- --emit-annotated: the source with the hints written in ------------------------------- *)
+(* -- -X emit-annotated: the source with the hints written in ------------------------------- *)
 
 (* The source of [u] with the hints inserted as text (a stand-in for `snakehead fmt`, which will
    print the filled tree): parameters, results, type parameters, `name: T = value`, and the

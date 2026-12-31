@@ -117,7 +117,7 @@ dynamic code that is seen whole.
 **With `SNAKEHEAD_FLOW_FIRST=0` the inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
 names that it left `Any` and for which the solver has one type are **tried**: the program is loaded once more with
 those names out of the set of `Any`s and the solver's type as their hint (`Front.load_program`, `typed_more`).
-`Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--show-inferred`, in
+`Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--report=types`, in
 `snakehead annotate`'s output and in the record of hints like the others.
 
 | set | hint |
@@ -170,7 +170,7 @@ hold anything, and where.
 
 **Measured** (2026-12-26), on the rules of [dynamic-speed.md](dynamic-speed.md) that type an attribute by the one
 class that has it and call stored methods by name: are-we-fast-yet with the marker, the names without a hint that
-are `Any` (`snakehead check --show-inferred`) and the seconds of `check`.
+are `Any` (`snakehead check --report=types`) and the seconds of `check`.
 
 | | names | `Any` without the pass | with it | s without | s with |
 |---|---:|---:|---:|---:|---:|
@@ -267,7 +267,7 @@ the name itself stays whole: what is narrower is what is assigned, passed and re
   random loops, branches and `try`, on the VM against CPython.
 - **Order**: the definitions of a program shuffled give the same sets.
 - **No program slower or refused**: the tests of dynamic code and of inference as they are; the count of names
-  that are `Any` (`check --show-inferred`) with the pass and without it.
+  that are `Any` (`check --report=types`) with the pass and without it.
 
 ## 7. Objects kept apart by the place that makes them
 
@@ -413,7 +413,7 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    print(Box(1).data, Other(2).data)
    ```
 
-   `snakehead check --dynamic --show-inferred` tells `self.data: float | list[int]`; with the field called `zqdata` it is two fields again. In
+   `snakehead check --dynamic --report=types` tells `self.data: float | list[int]`; with the field called `zqdata` it is two fields again. In
    pyperformance's scimark (`array` in one class, a list of arrays in the one below) there is no such union: `data` is an `Any`, and with the import
    all 7 fields of its classes are. Called directly its sor takes 10.9 ms and not 5.5, lu 7.0 and not 4.4, monte_carlo 27 and not 1.6
    (measured 2026-12-30). That the other six fall for the same reason is a guess. What to try: ask `left` and `strange` (section 3) of the
@@ -618,7 +618,7 @@ through the module. A place in code that runs for which the solver has no set co
 and not met again, the program is loaded with nothing apart. Where the inference then has an `Any` for an object that the solver knew
 (`Class_consts.Together`), it is loaded from the start with the classes of that place as they are written and the others still apart (at most three times;
 `Apart.refused`); where the solver's hints are given up for the program so written, with nothing apart. `SNAKEHEAD_APART=0` is without it, `SNAKEHEAD_DYNAMIC_WHY=1` says
-what was put apart. A traceback, an error and `--show-inferred` have the names as they are written, but for a field's in the last.
+what was put apart. A traceback, an error and `--report=types` have the names as they are written, but for a field's in the last.
 
 **What it gives** (pyperformance's scimark, a Xeon at 2.3 GHz, clang, ms a call; the first column has the shortest ways of dynamic code for them, but none of these types):
 

@@ -36,7 +36,7 @@ Making a scene takes 74 to 120 ms in every row. So:
 
 **Garbage of a frame** is a small part. The shooter (`runtime/mcu/games/gba/shooter.py`), 1,800 frames: a list a frame
 (24 bytes, and its buffer in every second one), 192 shots, 71 sparks and 71 invaders that lived over many frames, 3 strs. The escape
-analysis has the temporary objects in the C++ frame already (`snakehead check --escapes`); what it leaves on the
+analysis has the temporary objects in the C++ frame already (`snakehead check --report=escapes`); what it leaves on the
 heap is stored in a list or a field.
 
 ## 2. The order of the steps
@@ -140,7 +140,7 @@ memory, nothing else, on every target.
 
 - Objects of classes have it already (they are in the C++ frame). What it would add are lists, tuples, strs and dicts
   made and used up in one function. No region is handed to a callee in a first version.
-- `--escapes` says for each site what kept it out, and `@noalloc` counts such a site as none.
+- `--report=escapes` says for each site what kept it out, and `@noalloc` counts such a site as none.
 - In the shooter it would find nothing: its one list a frame is stored in a field. Before any code, the
   sites of the corpus have to be counted.
 

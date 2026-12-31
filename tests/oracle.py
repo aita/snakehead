@@ -32,6 +32,11 @@ def version_of(exe: str | None = None) -> tuple[int, int]:
     return (int(major), int(minor))
 
 
+def compiled_by(cc: str) -> list[str]:
+    """The options of `snakehead build` and `run` for a test's --cc, whose `wasm` is another machine and no C++ compiler of this one."""
+    return ["--target=wasm"] if cc in ("wasm", "emscripten") else ["--native", "--cc", cc]
+
+
 def require_oracle(what: str, exe: str | None = None) -> None:
     """Stop the process (exit status 2) unless the CPython at [exe] (default: this one) is 3.14."""
     got = version_of(exe)

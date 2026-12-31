@@ -613,7 +613,7 @@ let given : (string -> (string * A.module_) option) ref = ref (fun _ -> None)
 let main_module = ref ""
 
 (* The files of a module or a package that is compiled alone, for a program to load while it runs
-   (`snakehead vm --module`; Syntax.Loaded), and the module's or the package's name; none for a program.
+   (`snakehead build --lib --vm`; Syntax.Loaded), and the module's or the package's name; none for a program.
    Lifetime: one command. *)
 let loaded : (string * string list) option ref = ref None
 let () = Effects.is_loaded := fun () -> !loaded <> None

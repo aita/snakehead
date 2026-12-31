@@ -171,7 +171,7 @@ def main() -> int:
         sides = {f"C++ ({a.cc})": [str(exe)]}
         if not a.no_vm:
             shvm = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True, check=True).stdout.split()[-1]
-            subprocess.run([str(a.snakehead), "vm", str(app)], cwd=tmp, check=True, capture_output=True)
+            subprocess.run([str(a.snakehead), "build", "--vm", str(app), "-o", str(app.with_suffix(".shbc"))], cwd=tmp, check=True, capture_output=True)
             sides["the VM"] = [shvm, str(app.with_suffix(".shbc"))]
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             want = list(pool.map(lambda c: run([sys.executable, str(app)], c, compat), cases))

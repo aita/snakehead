@@ -422,7 +422,7 @@ def one(shvm: Path, seed: int, cpp: bool, keep: Path | None) -> tuple[str, str]:
         state, why = "same", ""
         for way in ["vm", "build"] if cpp else ["vm"]:
             image = d / "image.shbc"
-            code, got, err = run([str(SNAKEHEAD), way, str(path), "-o", str(image if way == "vm" else d / "build")], d, bounded=False)
+            code, got, err = run([str(SNAKEHEAD), "build", str(path), *(["--vm", "-o", str(image)] if way == "vm" else ["--build-dir", str(d / "build")])], d, bounded=False)
             if code == 0:
                 code, got, err = run([str(shvm), str(image)] if way == "vm" else [str(next((d / "build").glob("*/*.exe")))], d)
             if got == want and code == 0:

@@ -151,7 +151,7 @@ accepted it. None made the code worse. These were met, some of them closed since
 - a callable in an optional field has to be read into a local before the call;
 - `__init__` may not call a method before every field is set.
 
-**`int` was 64 bits when this was written** (it is a big integer now, 64 bits with `--no-bigint`), so the interpreter keeps an integer as its *signed* value and unsigned
+**`int` was 64 bits when this was written** (it is a big integer now, 64 bits with `--int=native`), so the interpreter keeps an integer as its *signed* value and unsigned
 operations work from that. It is a good rule in any case: a constant prints one way.
 `snakehead check` looks only at what the program reaches, so checking a library takes a program
 that uses all of it (`tests/subset_main.py`).

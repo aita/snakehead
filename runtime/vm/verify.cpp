@@ -1893,7 +1893,7 @@ struct Verifier {
         if (const std::uint32_t version = r.u16(); version != image_version)
             refuse("it is an image of version " + std::to_string(version) + ", where this program runs version " + std::to_string(image_version));
         if (r.u16() != 1)
-            refuse("it is a program, not a module (snakehead vm --module makes one)");
+            refuse("it is a program, not a module (snakehead build --lib --vm makes one)");
         read_consts();
         read_types();
         read_functions();

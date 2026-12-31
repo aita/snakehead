@@ -9,7 +9,7 @@
 | `InterpreterPoolExecutor` | jobs: each has its own heap, and gets copies |
 | `async def`, `await` | only with a C++ host that runs the coroutines; there is no `asyncio` |
 
-On the register VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) threads take turns, as with CPython's global lock: one computes
+On the register VM (`snakehead run`, `build --vm`) threads take turns, as with CPython's global lock: one computes
 at a time, and the others go on while it waits for a lock, a file, a process or a sleep. A program that is to use several cores is compiled to
 C++. WebAssembly, the boards, a VM built with `--gc mini` and the prompt have no threads.
 

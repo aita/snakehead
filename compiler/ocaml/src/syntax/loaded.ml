@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* A module that a program loads while it runs, `importlib.import_module` (docs/design/loading.md, 3): what
-   `snakehead vm --module` compiles alone, without the program. Its tree is rewritten before anything reads it:
+   `snakehead build --lib --vm` compiles alone, without the program. Its tree is rewritten before anything reads it:
 
    - its hints are taken off: CPython reads none when it calls the function either, and what the program passes
      is not known here, so every name is dynamic code's Any (Semantic.Dynamic). The fields that a decorator or a base

@@ -217,7 +217,7 @@ such code asks for, so nothing is said by default. For a program that means to h
 
 - **What is reported:** each parameter, result, local, field and module variable **without a hint** that stays an
   `Any`, or holds items that are (`list[Any]`), at the place it is bound, with the cause: the operation or the call
-  that left it open (what `check --dynamic --show-inferred` knows). One report for a cause, with the number
+  that left it open (what `check --dynamic --report=types` knows). One report for a cause, with the number
   of names that follow from it, not one for each name.
 - **What is not:** an `Any` that the program wrote itself (its declaration is fine, D8 stays "not now"; its use is 2.8's), the modules of `stdlib/` and installed
   packages.
@@ -313,7 +313,7 @@ same tag, as "functions nothing calls".
   `--pedantic`, an ignore that silences nothing is an error (C8, tag `unused-ignore`).
 - An unknown tag in an ignore comment is an error always (C9).
 - The SyntaxWarning errors (2.0) have no tag and cannot be ignored.
-- `--no-pedantic` undoes a project file's `pedantic=True` for one run.
+- `--pedantic=off` undoes a project file's `pedantic=True` for one run.
 - `check`, `cpp`, `build` and `run` take it, as they take the per-tag options. The modules of
   `stdlib/` are not checked.
 - Without `--pedantic` the new tags warn (R2); `unused-ignore` and `untyped` are off.
@@ -345,7 +345,7 @@ same tag, as "functions nothing calls".
 
 **[Decided]**
 
-- **CLI**: `--pedantic`, `--no-pedantic`; per tag `--<tag>-warnings=error|warn|off` and
+- **CLI**: `--pedantic`, `--pedantic=off`; per tag `--<tag>-warnings=error|warn|off` and
   `--no-<tag>-warnings`, as now.
 - **snakehead.build**: `build(pedantic=True)`, read like `build(release=True)`.
 - **Per-tag project setting**: a new known call, `warnings(unreachable="warn",

@@ -139,7 +139,7 @@ app.shfull   the full image (6.1): the same format, form 3, and behind it n of (
 
 - **They are of this image alone**: functions, fields and types by index, places by `pc`. Everything in them is checked.
 - A pass that changes the code (`inline.ml`) runs before they are written.
-- A build makes the full image in the build directory, where ahead of time reads it. Boards and `--kind=bundle` never have it. The VM refuses form 3.
+- A build makes the full image in the build directory, where ahead of time reads it. Boards and `--vm --standalone` never have it. The VM refuses form 3.
 - A reader skips a part of a kind or a version that it does not know. That costs speed and never a result, but for `TYPE`: without it ahead of time refuses the functions that need it.
 
 **A file of its own for the facts was the proposal before the requirement of section 6**, so that the VM's image stays untouched. It stays untouched this way too, since the full image is another output; and one file cannot be parted from its facts, so no digest is needed.
@@ -186,7 +186,7 @@ do the same with their `StackMapTable`. Checking stays one pass, with no search 
 
 | claim | says | the check, one pass over each function |
 |---|---|---|
-| `effects(f)` | does not raise, does not allocate, changes no length, stores into these fields | each instruction and native does no more than that, and each callee's claim is within it; for `CALLV` all methods in that slot. RecursionError stands apart, as in `--effects` |
+| `effects(f)` | does not raise, does not allocate, changes no length, stores into these fields | each instruction and native does no more than that, and each callee's claim is within it; for `CALLV` all methods in that slot. RecursionError stands apart, as in `--report=effects` |
 | `keeps(f, i)` | whether parameter `i` may outlive the call | the register goes into no field, container, result or keeping parameter |
 | `range(f, param i)`, `range(f, result)` | the least and the greatest value | each call passes such a value, each `RET` gives one; within `f` the parameter has that range |
 | `range(field)`, `range(variable)` | the same | each store in the program, and the value it has before the first store |
@@ -692,12 +692,12 @@ No step is begun here.
 
 At `827bbb5d` (0.4), on a shared virtual machine with 4 CPUs, clang 18. The scripts were not kept in the tree.
 
-- **Images**: `snakehead vm` on the 1,676 files under `tests/corpus`, `tests/cases`, `bench` and `demos`. 1,532 gave an image, 121 passed `check` and were refused for the VM, 23 did not pass `check` by themselves. Two images with reflection's facts are not read by `tests/image_listing.py`.
+- **Images**: `snakehead build --vm` on the 1,676 files under `tests/corpus`, `tests/cases`, `bench` and `demos`. 1,532 gave an image, 121 passed `check` and were refused for the VM, 23 did not pass `check` by themselves. Two images with reflection's facts are not read by `tests/image_listing.py`.
 - **Types**: a walk forward over each function, to a fixed point, from the parameters, the registers' types, fields, callees' results and `verify.cpp`'s natives. A function of the same name and length in several images counts once. The
   walk is a prototype, not itself checked. It stops at the first gap, so what lies behind one is not known.
-- **Section 3's table**: a copy of the compiler in which the lowering and the effects are told that no int has a range, or that no object stays in its frame; `--no-relations` and `--no-opt` for the others. The outputs of all builds, of the interpreter and of the JIT were the same.
+- **Section 3's table**: a copy of the compiler in which the lowering and the effects are told that no int has a range, or that no object stays in its frame; `-X no-relations` and `-X no-opt` for the others. The outputs of all builds, of the interpreter and of the JIT were the same.
 - **Threads in bytecode** (6.1): the same copy, with `threading` let through and the runtime's functions that have no native taken by their C++ name. The images were written and not run.
 - **Translating** (6.4): a program of 80 lines of C++, `-O2`, from arrays in memory, the fastest of 5 runs of each image. Virtual registers were made from the images' own, a new one for each value that stays in its block, so that there are fewer than a generator would make. Its output was counted and not run. A load is `load_image` timed in a VM without the check, the fastest of 3 to 5; 84 us is the median of 40 programs.
-- **The ledger** (6.3): the same copy, printing what `Facts` notes, `snakehead cpp` on every sixth of the tests' programs.
+- **The ledger** (6.3): the same copy, printing what `Facts` notes, `snakehead emit cpp` on every sixth of the tests' programs.
 - **Classes by value**: `SNAKEHEAD_VALUE_CLASSES=off`, 7 runs.
 - **Not done**: no bytecode was compiled ahead of time, no full image and no profile was written, and no claim was checked. All about the speed of that route is a guess until step 3.

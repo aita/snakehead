@@ -30,8 +30,8 @@ compiled code was left.
 
 The stencils are compiled by build.py's `--cxx` where that is a clang, else by the `clang++` on the PATH (or
 `--jit-cxx CLANG`); the VM itself may be GCC's. Where there is no clang, shvm is built without the JIT, and
-build.py says so, once a directory. The same goes for the shvms that `snakehead vm --run`, `repl` and
-`build --kind=bundle` build; `SNAKEHEAD_SHVM_JIT=0` or `1` in the environment is `--no-jit` or `--jit` for
+build.py says so, once a directory. The same goes for the shvms that `snakehead run`, `repl` and
+`build --vm --standalone` build; `SNAKEHEAD_SHVM_JIT=0` or `1` in the environment is `--no-jit` or `--jit` for
 these. A VM of another profile than `desktop`, for another system, or for one program (`--uses`) has none.
 
 The JIT is for hosts that may make code at run time. It is not for microcontrollers, iOS or
@@ -630,9 +630,9 @@ One format and one JIT; the difference is who made the image:
 
 | made by | types in it today (**read**) | proposed |
 |---|---|---|
-| `snakehead vm`, `--kind=bytecode`, `bundle`: ahead of time | all that inference over the program found | the same, and hints from a recorded run |
-| a run from source (`vm --run`) | the same, and the program waits for it: `check` of a program that imports `argparse` takes 2.3 s (**measured**, [flow-types.md](flow-types.md), 9; how much of it is inference is not known) | an option of the run: for **dynamic** modules no inference over the program and no trying again; the record finds the types while it runs. Typed code is checked as always |
-| `vm --module`, for a program that loads it | almost none: its hints are taken off, since the program may pass anything | the hints kept as hints: what the author wrote is a good guess |
+| `snakehead build --vm`: ahead of time | all that inference over the program found | the same, and hints from a recorded run |
+| a run from source (`run`) | the same, and the program waits for it: `check` of a program that imports `argparse` takes 2.3 s (**measured**, [flow-types.md](flow-types.md), 9; how much of it is inference is not known) | an option of the run: for **dynamic** modules no inference over the program and no trying again; the record finds the types while it runs. Typed code is checked as always |
+| `build --lib --vm`, for a program that loads it | almost none: its hints are taken off, since the program may pass anything | the hints kept as hints: what the author wrote is a good guess |
 | the REPL | none at the prompt | as it is |
 
 An image has the types of registers that hold one variable, of parameters, results, yields, fields and globals, and of what is boxed and unboxed. Beside
@@ -744,7 +744,7 @@ order of gain for the work. The order is an estimate; none is measured. No furth
 4. **VM and JIT: `len()`, globals and fields read once before a loop** that calls nothing (with the JIT). `semantic/touches.ml` knows what may
    change them. In a build with threads they are still read again at each round, as now.
 5. **C++ and VM: an object made on the heap only on the paths where it escapes** (partial escape analysis, on the HIR; 0.5 or later). First count
-   why `--escapes` leaves objects on the heap.
+   why `--report=escapes` leaves objects on the heap.
 6. **VM: constants folded** (small, of little weight).
 
 Not taken, since they change results: `x**2` as `x*x` for floats, fused multiply-add and other orders of float operations, and tail calls (a

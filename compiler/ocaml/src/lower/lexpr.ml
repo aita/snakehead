@@ -331,7 +331,7 @@ let machine128 (place : Analysis.placement) (x : expr) =
   !Syntax.Int_mode.bigint && x.ty = TInt
   && Semantic.Ranges.width (Semantic.Ranges.of_expr (Lazy.force place.ranges) x) <> Semantic.Ranges.Tagged
 
-(* A machine integer [c] whose range [r] I2 proved, at [line]: itself, or with --assert-ranges
+(* A machine integer [c] whose range [r] I2 proved, at [line]: itself, or with -X assert-ranges
    [exact] (the same operation on snakehead::Int, an int of any size) checked against the range
    (snakehead::proven) *)
 let proven_bounds (r : Semantic.Ranges.range) =
@@ -392,7 +392,7 @@ let rec to64 c k = match unconst (c, k) with
 
 (* The int expression [x], lowered to [c] of kind [k], where a snakehead::Int is wanted: a machine
    integer proven to be in the small range is made one without the test for it (snakehead::small);
-   any other converts where it goes, as C++ does. Not with --assert-ranges. *)
+   any other converts where it goes, as C++ does. Not with -X assert-ranges. *)
 let int_value (place : Analysis.placement) (x : expr) (c, k) =
   if k = KRaw && !Syntax.Int_mode.bigint && (not !Syntax.Int_mode.assert_ranges) && x.ty = TInt && Semantic.Types.const_value x = None
      && Semantic.Ranges.in_small (Semantic.Ranges.of_expr (Lazy.force place.ranges) x)
@@ -414,7 +414,7 @@ let low_shift (n : expr) =
 (* `E & m` of a constant mask m from 0 to 2**64 - 1, or `E % 2**k`, which is `E & (2**k - 1)` of a
    negative E too: E and the mask, where only E's low 64 bits are read (docs/design/integers.md
    section 9). Not where E is a machine integer already, nor where the operation is tested ((x << n)
-   & m of a count known when it runs has a form of its own, which can raise), nor with --assert-ranges, which computes
+   & m of a count known when it runs has a form of its own, which can raise), nor with -X assert-ranges, which computes
    every step on an int of any size. *)
 let low_mask (place : Analysis.placement) (e : expr) =
   let module B = Syntax.Bigint in
@@ -749,7 +749,7 @@ let own_value (x : expr) c =
 
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 
-(* With --assert-ranges, each answer of Semantic.Relations is checked where it is used (int.hpp,
+(* With -X assert-ranges, each answer of Semantic.Relations is checked where it is used (int.hpp,
    proven_at and the others): an index proven to be inside, or not to raise; a container proven not
    to be empty; a divisor not 0; a count not negative. *)
 let asserted () = !Syntax.Int_mode.assert_ranges
@@ -1255,9 +1255,9 @@ let box_value (x : expr) ((c : C.expr), k) =
       | _ -> fun _ -> "" in
     C.Id (Dyn_conv.function_text ?tag ?lents ~variants ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter t when Dyn_conv.box_text x.ty "" = None ->
-    failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
+    failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead run runs it, on the VM)" x.loc.line (ty_name t))
   | TGen (t, _, _) when Dyn_conv.box_text x.ty "" = None ->
-    failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
+    failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead run runs it, on the VM)" x.loc.line (ty_name t))
   | TGen (_, TAny, _) -> C.Call (C.Id "snakehead::dyn::from_generator", [ c ])
   | TGen (_, s, _) when s <> TNone && Dyn_conv.to_text s "v" <> None -> C.Id (Option.get (Dyn_conv.box_text x.ty (Cppgen.Emit.expr c)))
   | TIter _ | TGen _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
@@ -1523,7 +1523,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
      | TTuple ts when List.for_all (fun t -> t = TAny) ts ->
        let items = List.mapi (fun i _ -> Printf.sprintf "snakehead::dyn::item(t, %d)" i) ts in
        C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }" (cty e.ty) (String.concat ", " items)), [ call ])
-     | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line op (ty_name t)))
+     | t -> failwith (Printf.sprintf "line %d: dynamic code's %s() giving a %s does not compile to C++ yet (snakehead run runs it, on the VM)" e.loc.line op (ty_name t)))
   | CForm, DynTo (TInt, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:index_of"; _ }, _, _); _ } ] -> true | _ -> false) ->
     (match cargs with [ C.Call (C.Id "snakehead::box", [ c ]) ] -> c | _ -> C.Call (C.Id "snakehead::dyn::to_int", cargs))
   | CForm, DynTo (t, l) when l <> LRead && Dyn_conv.has_typed_list t && Dyn_conv.to_text t "" <> None ->
@@ -1552,7 +1552,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       | TTupleOf TAny -> "to_tuple"
       | TList TInt -> "to_list_int" | TList TFloat -> "to_list_float" | TList TBool -> "to_list_bool" | TList TStr -> "to_list_str"
       | TDict (TStr, TAny) -> "to_dict"
-      | t -> failwith (Printf.sprintf "line %d: dynamic code's Any used as a %s does not compile to C++ yet (snakehead vm runs it)" e.loc.line (ty_name t)) in
+      | t -> failwith (Printf.sprintf "line %d: dynamic code's Any used as a %s does not compile to C++ yet (snakehead run runs it, on the VM)" e.loc.line (ty_name t)) in
     (match t with TAny -> List.hd cargs | _ -> C.Call (C.Id ("snakehead::dyn::" ^ f), cargs))
   | CForm, _ -> failwith "builtin_call: a built-in without a form of its own"
 
@@ -1985,7 +1985,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
                && not (!Syntax.Int_mode.assert_ranges && Semantic.Effects.arith_tested e) ->
           (* // % << >> ** proven to fit 64 bits, the operands too: snakehead::floordiv64 and the
              rest (C9b), Python's floor and counts; one that may raise is made the tested form
-             (tested_arith), and is not checked against its range with --assert-ranges *)
+             (tested_arith), and is not checked against its range with -X assert-ranges *)
           let f = match op with FloorDiv -> "floordiv64" | Mod -> "mod64" | LShift -> "lshift64" | Pow -> "pow64" | _ -> "rshift64" in
           let call = C.Call (C.Id ("snakehead::" ^ f), [ to64 ca ka; to64 cb kb ]) in
           if Semantic.Effects.arith_tested e then (pre, call, KRaw)
@@ -2487,7 +2487,7 @@ and llow_k fx sx (x : expr) : C.stmt list * C.expr * ik =
   | Some b -> ([], C.Id (low_literal b), KLow)
   | None -> (
     match x.e with
-    (* (with --assert-ranges, the whole value first, on an int of any size) *)
+    (* (with -X assert-ranges, the whole value first, on an int of any size) *)
     | _ when machine64 fx.place x || not (low_step x) || !Syntax.Int_mode.assert_ranges ->
       let pre, c, k = lexpr_k fx sx x in
       need "cstdint";

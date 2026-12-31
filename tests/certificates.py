@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""A checker of the proofs `snakehead check --certificates FILE` writes (docs/design/relations.md, section 8).
+"""A checker of the proofs `snakehead check -X certificates=FILE` writes (docs/design/relations.md, section 8).
 
     python tests/certificates.py FILE
     python tests/certificates.py --programs [FILE ...] [--snakehead PATH] [--shard K/N] [-j N]
@@ -347,7 +347,7 @@ def programs(argv: list[str]) -> int:
     def one(source: str) -> tuple[int, list[str], Counter[str]]:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp, "p.json")
-            r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--certificates", str(path), str(ROOT / source)],
+            r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "-X", f"certificates={path}", str(ROOT / source)],
                                capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL)
             if r.returncode != 0:
                 return 0, [f"snakehead check: exit {r.returncode}: {r.stderr[-500:]}"], Counter()

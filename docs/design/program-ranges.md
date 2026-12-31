@@ -62,7 +62,7 @@ proof, so nothing is proven by it: the ranges above are found first, and a field
 **Threads.** Such a field is loaded and stored as an `int`'s word is, which has 64 bits on every target too: no value is torn. Another thread sees each value, and two sums can both run before a clamp: in a program that starts threads each store settles at
 once. A field that is masked in one store has its range there too, one that a clamp brings back has none.
 
-**Who reads it**: the lowering alone. `@noalloc`, `@noraise`, `--effects` and `--ranges` are as they were, and so is the VM. With an int of a fixed size nothing changes.
+**Who reads it**: the lowering alone. `@noalloc`, `@noraise`, `--report=effects` and `--report=ranges` are as they were, and so is the VM. With an int of a fixed size nothing changes.
 
 **For a checker.** `Field_ranges.proven` is one table, final from the end of `Field_ranges.program` (after the rewrites, before the lowering), by the class that declares the
 field; an int field that is neither in it nor a counter (`Field_ranges.counters`, small ints by the test at each step) may hold any int. The lowering asks it for nothing but *held*, and that holds of every object at every moment. `evidence` gives what
@@ -180,7 +180,7 @@ The order and the list are part of the definition, so that the compiler and its 
 
 ## What reads a fact
 
-**Only the code generator.** The verdict on `@noalloc` and `@noraise`, `--effects`, `--ranges`, the warnings and the
+**Only the code generator.** The verdict on `@noalloc` and `@noraise`, `--report=effects`, `--report=ranges`, the warnings and the
 raise sets are as they are now: a line in one module must not make a claim in another fail
 (hir-opt.md, "Whether a program is accepted", has the same rule). So a fact removes tests inside
 an operation: the tag, the overflow, the bounds of an index. It does not remove an operation's
@@ -195,7 +195,7 @@ Two ways to use one, to be measured in this order:
   32-bit or 64-bit storage chosen for the program, as `list[u32]` has today, with a conversion wherever the list goes
   to code that knows `list[int]` alone; so only for lists whose place never leaves the analysis.
 
-`--assert-ranges` tests each fact where it is read (`snakehead::proven`), as it tests an operation's range, and the
+`-X assert-ranges` tests each fact where it is read (`snakehead::proven`), as it tests an operation's range, and the
 random programs of `tests/ranges_random_test.py` get functions, fields and lists. That is the test of
 the list of writers, which no proof covers.
 
@@ -210,7 +210,7 @@ the list of writers, which no proof covers.
   for the slice of the language the model has; the rest stays the compiler's word, and is reported so.
 - **The register VM** computes with tagged words and reads no range: nothing changes in an image. Code
   it runs beside compiled code is dynamic code, above.
-- **The JSON** (`snakehead hir`) carries no facts; they are computed again from the document, as ranges are.
+- **The JSON** (`snakehead emit hir`) carries no facts; they are computed again from the document, as ranges are.
 
 ## Cost
 
@@ -219,13 +219,13 @@ One more walk of the ranges for each function, and again for those whose places 
 module can change a fact, and so the code, of another, which is then compiled again: with the first way
 above only its bodies, not its interface. In the dev profile, where nothing is gained, the analysis is not run,
 so that an edit there recompiles what it does today. "What is tested is what ships" is then kept by the release
-runs of the corpus and `--assert-ranges`.
+runs of the corpus and `-X assert-ranges`.
 
 ## Order of work
 
 1. **Built.** Two machine ints whose product may pass 64 bits: 64 bits with an overflow test (inside a function). What `@noalloc`
    reads, the range, is as it was. The table's rows for 2**32 are from before it.
-2. **Built for fields.** The writers and the fixed point, with `--assert-ranges` and the port. (Fields went first, as machine integers: the second of the two ways above.)
+2. **Built for fields.** The writers and the fixed point, with `-X assert-ranges` and the port. (Fields went first, as machine integers: the second of the two ways above.)
 3. Parameters and results. Kept only if lcg and spectral show what the simulation does.
 4. Lists' elements, on their own, by the same measure (tiles, fannkuch).
 

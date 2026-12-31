@@ -5,18 +5,18 @@
                                    [--build N]
 
 1. tests/relations/*.py against their *.txt: the indexes that keep their check, with why, then every
-   proof with its certificate (`snakehead check --checks --relations`); threads.py also as a program
-   with threads (`--host-threads`). What
+   proof with its certificate (`snakehead check --report=bounds --report=relations`); threads.py also as a program
+   with threads (`-X host-threads`). What
    makes a program one with threads is tested on its own (`with_threads`).
 2. Every answer against CPython. Random programs (`--fuzz N`, 400 without it; --seed;
-   half as many again, or `--wraps N`, with ints of 64 bits that wrap, `--no-bigint`) are checked
+   half as many again, or `--wraps N`, with ints of 64 bits that wrap, `--int=native`) are checked
    by the compiler, then run by this Python with each operation the compiler has an answer for
    replaced by one that tests it: an index proven to be inside its container, a divisor proven
    not to be 0, a count not negative, a pop() of a list not empty; and each int expression's and
-   local's range (`--ranges`). A wrong proof shows as the operation and its values. The files of
+   local's range (`--report=ranges`). A wrong proof shows as the operation and its values. The files of
    tests/relations and tests/ranges are run the same way. A program of the fuzz that fails is
    kept in build/relations.
-3. With --build N, a program of N random functions compiled (clang) with `--assert-ranges`, which tests each
+3. With --build N, a program of N random functions compiled (clang) with `-X assert-ranges`, which tests each
    answer in the C++ too, and with AddressSanitizer without it, so that a wrong answer reads outside
    its list: both must print what CPython prints.
 """
@@ -74,8 +74,8 @@ class Answers:
         self.ranges: dict[tuple[int, str], tuple[int | None, int | None]] = {}
         self.locals: dict[tuple[str, str], tuple[int | None, int | None]] = {}
         proofs = file.with_name(file.stem + f".{os.getpid()}.json")   # (beside a test's own file: one name a process)
-        r = subprocess.run([str(exe), "check", "--no-ast-compare", "--relations", "--certificates", str(proofs), "--no-cpython-diff-warnings",
-                            "--no-cpython-may-diff-warnings", *options, str(file)], capture_output=True, text=True)
+        r = subprocess.run([str(exe), "check", "-X", "no-ast-compare", "--report=relations", "-X", f"certificates={proofs}", "--cpython-diff-warnings=off",
+                            "--cpython-may-diff-warnings=off", *options, str(file)], capture_output=True, text=True)
         self.error = r.stderr if r.returncode != 0 else ""
         self.crashed = r.returncode not in (0, 1) or "exception" in r.stderr.lower() and "Fatal" in r.stderr
         for line in r.stdout.splitlines():
@@ -88,7 +88,7 @@ class Answers:
             listed = {(g["at"][0], g["text"]) for m in json.loads(proofs.read_text(encoding="utf-8"))["modules"] for f in m["functions"] for g in f["goals"] if g["used"]}
             self.refused += [f"no certificate of line {line}: {goal}" for line, goals in self.goals.items() for goal in sorted(goals) if (line, goal) not in listed]
             proofs.unlink()
-        r = subprocess.run([str(exe), "check", "--no-ast-compare", "--ranges", "--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings",
+        r = subprocess.run([str(exe), "check", "-X", "no-ast-compare", "--report=ranges", "--cpython-diff-warnings=off", "--cpython-may-diff-warnings=off",
                             *options, str(file)], capture_output=True, text=True)
         for line in r.stdout.splitlines():
             m = LINE.fullmatch(line)
@@ -737,8 +737,8 @@ def built(exe: Path, out: Path, seed: int, count: int) -> int:
         print(f"FAIL {file.name} under CPython:\n{expected.stderr[-2000:]}")
         return 1
     wrong = 0
-    for name, options, flags in (("assert-ranges", ["--assert-ranges"], {}), ("asan", [], {"SNAKEHEAD_CLANG_FLAGS": "-fsanitize=address -O1"})):
-        r = subprocess.run([str(exe), "run", *options, "-o", str(out / f"built{seed}-{name}"), str(file)], capture_output=True, text=True, env={**env, **flags})
+    for name, options, flags in (("assert-ranges", ["-X", "assert-ranges"], {}), ("asan", [], {"SNAKEHEAD_CLANG_FLAGS": "-fsanitize=address -O1"})):
+        r = subprocess.run([str(exe), "run", "--native", *options, "--build-dir", str(out / f"built{seed}-{name}"), str(file)], capture_output=True, text=True, env={**env, **flags})
         same = r.returncode == 0 and r.stdout == expected.stdout
         lines = len(expected.stdout.splitlines())
         print(f"{file.name}, {name}: " + (f"{lines} lines as CPython's" if same else "DIFFERS from CPython"))
@@ -864,7 +864,7 @@ def one(job: tuple[int, str, str, bool, int]) -> tuple[int, str, int, int, int]:
 
 def with_threads(snakehead: Path) -> int:
     """What makes a program one with threads, whose lists in fields keep their checks: threading among its
-    modules, --threads=always, build(host_threads=True), --host-threads, and the HIR of such a program read back
+    modules, --threads=always, build(host_threads=True), -X host-threads, and the HIR of such a program read back
     (also one where only the HIR names threading)."""
     failed = 0
     source = "import {}\n\n\nclass Box:\n    def __init__(self, xs: list[int]) -> None:\n        self.xs = xs\n\n\ndef total(b: Box) -> int:\n    t = 0\n    for i in range(len(b.xs)):\n        t += b.xs[i]\n    return t\n\n\nprint(total(Box([1, 2])), {}.one())\n"
@@ -881,25 +881,25 @@ def with_threads(snakehead: Path) -> int:
 
         def unchecked(json_text: str) -> bool:
             (t / "p.json").write_text(json_text, encoding="utf-8")
-            snk("cpp", "--from-hir", "p.json", "-o", "out")
+            snk("emit", "cpp", "-X", "from-hir", "p.json", "-o", "out")
             return any(".unchecked(" in f.read_text(encoding="utf-8") for f in (t / "out").rglob("*.cpp"))
 
         (t / "q.py").write_text(source.format("threading", "threading").replace("threading.one()", "threading.get_ident() > 0"), encoding="utf-8")
-        plain = snk("hir", "p.py")
-        declared = snk("hir", "p.py", "--host-threads")
+        plain = snk("emit", "hir", "p.py")
+        declared = snk("emit", "hir", "p.py", "-X", "host-threads")
         kept = "1 of 1 list indexes keep their bounds check"
         found = {
-            "no threads: proven": kept not in snk("check", "--checks", "p.py"),
-            "--host-threads": kept in snk("check", "--checks", "--host-threads", "p.py"),
+            "no threads: proven": kept not in snk("check", "--report=bounds", "p.py"),
+            "-X host-threads": kept in snk("check", "--report=bounds", "-X", "host-threads", "p.py"),
             "no threads, from its HIR: proven": unchecked(plain),
-            "--host-threads, from its HIR": not unchecked(declared),
-            "import threading": kept in snk("check", "--checks", "q.py"),
-            "import threading, --threads=racy": kept in snk("check", "--checks", "--threads=racy", "q.py"),
-            "--threads=always": kept in snk("check", "--checks", "--threads=always", "p.py"),
+            "-X host-threads, from its HIR": not unchecked(declared),
+            "import threading": kept in snk("check", "--report=bounds", "q.py"),
+            "import threading, --threads=racy": kept in snk("check", "--report=bounds", "--threads=racy", "q.py"),
+            "--threads=always": kept in snk("check", "--report=bounds", "--threads=always", "p.py"),
             "a module threading": not unchecked(plain.replace("stand_ins", "threading")),
         }
         (t / "snakehead.build").write_text("build(host_threads=True)\n", encoding="utf-8")
-        found["build(host_threads=True)"] = kept in snk("check", "--checks", "p.py")
+        found["build(host_threads=True)"] = kept in snk("check", "--report=bounds", "p.py")
     for what, ok in found.items():
         if not ok:
             print(f"FAIL what makes a program one with threads: {what}")
@@ -1028,7 +1028,7 @@ def tampered(snakehead: Path) -> int:
         path = Path(tmp, "p.json")
 
         def written(file: str) -> str:
-            subprocess.run([str(snakehead), "check", "--no-ast-compare", "--certificates", str(path), str(ROOT / "tests/relations" / file)],
+            subprocess.run([str(snakehead), "check", "-X", "no-ast-compare", "-X", f"certificates={path}", str(ROOT / "tests/relations" / file)],
                            capture_output=True, check=True)
             return path.read_text(encoding="utf-8")
 
@@ -1143,10 +1143,10 @@ def main() -> int:
     args = ap.parse_args()
     failed = 0
     files = sorted((ROOT / "tests" / "relations").glob("*.py"))
-    reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["--host-threads"]) for f in files if f.stem == "threads"]
+    reports: list[tuple[Path, Path, list[str]]] = [(f, f.with_suffix(".txt"), []) for f in files] + [(f, f.with_suffix(".threads.txt"), ["-X", "host-threads"]) for f in files if f.stem == "threads"]
     reports += [(f, f.with_suffix(f".wrap{n}.txt"), ["--int", n]) for f in files for n in {"wraps": ("64",), "wraps_narrow": ("64", "32"), "wraps_constants": ("64", "32")}.get(f.stem, ())]
     for f, expected, options in reports:
-        r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--checks", "--relations", *options, str(f)], capture_output=True, text=True)
+        r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "--report=bounds", "--report=relations", *options, str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
         if args.update and r.returncode == 0:
             expected.write_text(got, encoding="utf-8", newline="\n")

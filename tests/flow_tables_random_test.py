@@ -167,7 +167,7 @@ def one(a: argparse.Namespace, seed: int) -> str:
         code, expected, err = flow.run([sys.executable, "p.py"], at)
         if code != 0:
             return f"seed {seed}: CPython fails: {err.strip().splitlines()[-1]}"
-        code, _, err = flow.run([str(a.snakehead), "build", "p.py", "--kind=bytecode", "-o", "out"], at)
+        code, _, err = flow.run([str(a.snakehead), "build", "p.py", "--vm", "--build-dir", "out"], at)
         image = next(iter(at.rglob("*.shbc")), None)
         if code != 0 or image is None:
             return f"seed {seed}: does not build: {next((x for x in err.splitlines() if 'error' in x), err[-300:])}"

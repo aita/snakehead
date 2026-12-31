@@ -90,7 +90,7 @@ def main() -> int:
     print("int_value and snakehead.natvis:", "ok" if not bad else "DIFFERENT")
     debuggers = [d for d in ("gdb", "lldb") if shutil.which(d)]
     if debuggers:
-        b = subprocess.run([str(args.snakehead), "build", str(PROGRAM), "-o", str(BUILD)], capture_output=True, text=True)
+        b = subprocess.run([str(args.snakehead), "build", str(PROGRAM), "--build-dir", str(BUILD)], capture_output=True, text=True)
         exes = sorted(BUILD.glob("*/ints.exe")) + sorted(BUILD.glob("*/ints"))
         if b.returncode != 0 or not exes:
             print(b.stdout + b.stderr)

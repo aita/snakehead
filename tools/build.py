@@ -3,7 +3,7 @@
 
     python tools/build.py
 
-`snakehead repl` and `snakehead vm FILE --run` run shvm, which runtime/vm/build.py builds in
+`snakehead repl` and `snakehead run FILE` run shvm, which runtime/vm/build.py builds in
 build/vm the first time one of them needs it: that first command is silent for as long as the
 build takes. This script builds the compiler with dune (not its tests), then runs the compiler's own
 `snakehead repl` with no input, which builds shvm if it is not built yet and exits at once.

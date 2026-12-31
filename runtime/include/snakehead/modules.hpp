@@ -100,7 +100,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log_of(double x, double r)
 }
 
 // CPython's PyLong_FromDouble of a whole float: an infinity or a nan pending (the result 0); past
-// 64 bits a big int (with --no-bigint an int's overflow, a fault)
+// 64 bits a big int (with --int=native an int's overflow, a fault)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 {
     expect_clear();
@@ -935,7 +935,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
 // CPython raises them (pending, the result 0); a value beyond 64 bits is a big int (with
-// --no-bigint an int's overflow, a fault).
+// --int=native an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 {
     expect_clear();
@@ -974,7 +974,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t round_bits(double x) { return det
 // abs(x) for a float
 inline double abs(double x) { return std::fabs(x); }
 
-// abs(x) for an int (with --no-bigint the most negative int, whose negation does not fit, wraps
+// abs(x) for an int (with --int=native the most negative int, whose negation does not fit, wraps
 // to itself)
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
 

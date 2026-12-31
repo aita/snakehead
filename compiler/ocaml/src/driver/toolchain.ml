@@ -433,7 +433,7 @@ let two_phase t ~interface ~modules = interface && modules && (match t.kind with
 
 (* Compile one translation unit: the steps to run, one after another. [interface]: a module
    interface unit, whose BMI goes to [bmi]. [modules]: false in the header form (snakehead build
-   --no-modules), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
+   --cxx-modules=off), which reads no BMI and defines SNAKEHEAD_NO_MODULES, so that a hand-written main
    can include the generated headers instead of importing the modules. *)
 (* --hash-seed, build(hash_seed=N): the seed of the hashes of strs and bytes, which a program else draws or reads from the
    environment (docs/design/core-tables.md) *)
@@ -503,7 +503,7 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
         step exe (flags @ [ "-c"; pcm; "-o"; obj ]) ]
     else [ step exe (flags @ pch_args @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
-    if modules then failwith "GCC builds only the header form (--no-modules)";
+    if modules then failwith "GCC builds only the header form (--cxx-modules=off)";
     let debug = (if t.debug then "-g" :: gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->

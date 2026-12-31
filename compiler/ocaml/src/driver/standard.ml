@@ -3,7 +3,7 @@
    (Semantic.Given_std; docs/design/loading.md, 3): made by this compiler, once for each version of it and of stdlib/, and
    kept in the user's cache. SNAKEHEAD_STANDARD_IMAGE names one that is there already, as a package of Snakehead brings it. *)
 
-(* The name by which `snakehead vm --module` knows it *)
+(* The name by which `snakehead build --lib --vm` knows it *)
 let name = "<standard>"
 
 (* (an int of a fixed size: --int) *)
@@ -32,7 +32,7 @@ let path = lazy (
         if not (Sys.file_exists file) then begin
           prerr_endline "note: compiling the standard library for the modules that programs load, once";
           let made = file ^ ".new" in
-          let argv = [| Sys.executable_name; "vm"; "--module"; name; "-o"; made; "--int"; (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits) |] in
+          let argv = [| Sys.executable_name; "build"; "--lib"; "--vm"; name; "-o"; made; "--int"; (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits) |] in
           let pid = Unix.create_process Sys.executable_name argv Unix.stdin Unix.stderr Unix.stderr in
           match Unix.waitpid [] pid with
           | _, Unix.WEXITED 0 -> Sys.rename made file

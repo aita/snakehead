@@ -22,7 +22,7 @@ Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `ir-layers.md` 
 
 ## 2. Measured
 
-A 4-core Linux container, clang 18, the compiler of `827bbb5d` with timers added in a copy (not in the tree); medians of five runs where a row has seconds of one program, else one run. `check` is run with `--no-ast-compare` unless said.
+A 4-core Linux container, clang 18, the compiler of `827bbb5d` with timers added in a copy (not in the tree); medians of five runs where a row has seconds of one program, else one run. `check` is run with `-X no-ast-compare` unless said.
 
 ### 2.1 Where `check` spends its time
 
@@ -74,7 +74,7 @@ writing it takes 0.33 s, longer than the check it would save.
 
 ### 2.4 The library's C++ from program to program
 
-`snakehead cpp` of 176 programs of the tests that import something (every fourth), comments left out:
+`snakehead emit cpp` of 176 programs of the tests that import something (every fourth), comments left out:
 
 | | uses of a standard module's file | different texts | served by each file's commonest text |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Five parts for each unit, in SC's files. What differs from SC 4 is in bold.
 **Inference's results** are kept in three forms, for three readers:
 
 1. as the types in H2. **Not in the shape**: a user of the unit reads written hints alone, so an edit of a body never makes a user stale. What inference found for a `cpython` unit's public names is kept with the findings, for reports and for a release build's speed;
-2. as a list of places with the hint found, what `--show-inferred`, `--emit-annotated` and an editor show (`Infer.report`), so that these need no second run;
+2. as a list of places with the hint found, what `--report=types`, `-X emit-annotated` and an editor show (`Infer.report`), so that these need no second run;
 3. for `cpython` modules (dynamic code), which names are held as boxes, and why (`Anys_report`).
 
 Not kept is how inference came there (the records of its runs): a unit whose key changed is inferred from nothing. [trust-hints.md](trust-hints.md), row c of its section 5, has the finer grain, a component of functions, and can come inside a unit later.
@@ -226,7 +226,7 @@ A plain consequence for S4 of build-speed.md: the common instances (`list[int]`,
 With the modes a loaded module is in the mode it says, as any module, and its own hints are read by that mode (TO 5.2, 8); in the REPL too it keeps the mode it was built in, and TO 8's border is between it and what is typed (TO 9, as `claude/05-shared-bytecode` has it). Today a loaded module is compiled alone, as dynamic code with its hints taken off, since "the program's types are not known there" (loading.md, 9, item 2), and the image has no hash of an interface. The shape is what is missing there:
 
 - **What the program gives out**: `snakehead build` of a program with `register=` writes, beside it, the **shapes of the registered modules**, with nothing private, no body and no facts: `app.exports` (the name is open). It is what an author of plug-ins gets from the program's author, and holds no source.
-- **`snakehead vm --module --against app.exports plug.py`** then reads the program's types:
+- **`snakehead build --lib --vm --against app.exports plug.py`** then reads the program's types:
   - *first use, no change of the image's form*: errors are found when the plug-in is compiled: a name that is not there, a wrong number of arguments, a type that never fits. The code stays dynamic code, and conversion at the call stays as it is.
   - *second, later*: calls without a search by name, and hints that are kept. That puts assumptions into the image, so it must carry **the digest of each name it uses** (a function's signature, a class's shape), not of the whole module: a program that only adds something still takes old plug-ins. A digest that differs gives the `ImportError` that loading.md, section 3, planned, or the dynamic way for that name.
 - **Safety does not rest on it**: the image's verifier works as now, and the shape only says more, earlier.
@@ -260,7 +260,7 @@ Each is measured before the next begins, and each can be the last. The order dif
 | **4** | **Its C++ once for dev** (section 7, C) | over the 176 programs of 2.4, **one text for each module and key**; the second program with `re` spends under 0.3 s in the compiler; dev's run time on are-we-fast-yet no more than 10% worse; release's C++ byte for byte what it was | 1, 3 |
 | **5** | **The program's own units and third-party packages**: keys, the final pass, failed units, kept warnings, `prebuild` | SC 11's test, all four parts, with a random row of edits; every part of the key left out on purpose is found by it; the edit of one body at 100 modules: front end under 0.15 s | 2; SC 12.1 and 12.2 decided |
 | **6** | **Release from kept H2** | the same C++ as from sources, byte for byte | 5 |
-| **7** | **`app.exports`** for loaded modules: first use | an error in a plug-in's use of the program is found by `vm --module --against`; an image made with and without it is the same byte for byte | 2 (the shape), `claude/05-loading` merged |
+| **7** | **`app.exports`** for loaded modules: first use | an error in a plug-in's use of the program is found by `build --lib --vm --against`; an image made with and without it is the same byte for byte | 2 (the shape), `claude/05-loading` merged |
 
 **The largest risk is step 1**: what the checker leaves in global tables. There are some 700 tables and references in the front end's modules, 175 places that empty one (**read**), and nobody has a list of which belong to a module. A table that is forgotten gives a program that is right alone and wrong after another. The comparison of the same unit
 in two processes is there for that, and it is why step 1 has no file: a fault is then one of the split, not of the format.

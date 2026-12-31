@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Runs the port of the effects pass (effects.py) over programs' HIR and compares what it finds
-with what the OCaml pass found, which `snakehead hir` writes with it: docs/design/self-hosting.md.
+with what the OCaml pass found, which `snakehead emit hir` writes with it: docs/design/self-hosting.md.
 
     check_effects.py [--repeat N] LIST
 

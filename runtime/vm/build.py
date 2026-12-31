@@ -10,13 +10,13 @@ prints the executable's path. Objects are kept in DIR/obj and rebuilt when their
 source is newer (or a header is: any header change rebuilds everything). DIR/shvm.made has the
 options it was built with.
 
-With --host-glue, shvm is built with a program's host glue (`snakehead vm` writes it,
+With --host-glue, shvm is built with a program's host glue (`snakehead run` writes it,
 vm_host.hpp) and its hosts' sources; --modules builds the runtime as the C++ module
 snakehead, for hosts given as C++ modules (their interfaces among the sources).
 
 With --native zlib, shvm has the standard module zlib, over the C library (runtime/native/): images of
 programs that import it run. The flags are those the library is compiled and linked with; none given:
-the system's library as the linker finds it. (`snakehead vm --run` gives them.)
+the system's library as the linker finds it. (`snakehead run` gives them.)
 
 On x86-64 Linux shvm has a JIT (docs/design/jit.md), whose stencils a clang compiles: --cxx, or where
 that is another compiler the clang++ on the PATH. Where there is none, shvm is built without, which is
@@ -126,7 +126,7 @@ def main() -> int:
                     help="AddressSanitizer (Clang): the free blocks of the C heap and of the collector's arenas are poisoned")
     ap.add_argument("--cxx", default=os.environ.get("CXX", "clang++"))
     ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
-    ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --kind=bundle): no debug information, "
+    ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --vm --standalone): no debug information, "
                     "no symbols, the C++ library linked in")
     ap.add_argument("--gc", choices=["mini", "incremental"], help=f"the collector (default {profiles.DEFAULT_GC}): the mini one, which stops the program and scans its "
                     "stack (the boards', and the default with a board's profile, --uses, --arena or --gc-measure), or the incremental one, which marks beside the program "
@@ -145,14 +145,14 @@ def main() -> int:
     ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH)")
     ap.add_argument("--loading", action="store_true", help="for a program that loads modules (importlib.import_module; docs/design/loading.md): "
                     "the import and the check of what it loads")
-    ap.add_argument("--host-glue", help="a program's host glue (snakehead vm writes IMAGE.host.cpp)")
+    ap.add_argument("--host-glue", help="a program's host glue (snakehead build --vm -X host-glue writes IMAGE.host.cpp)")
     ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
     ap.add_argument("--define", action="append", default=[], help="a macro the hosts are compiled with")
     ap.add_argument("--modules", action="store_true", help="the runtime as the C++ module snakehead (hosts that are modules)")
     ap.add_argument("--host-main", help="the host's own driver, with main() (build(main=...)), in place of shvm's; "
                     "the glue then links the program's image in")
-    ap.add_argument("--uses", help="a VM with the instructions and natives of one image only (the header `snakehead vm --uses` "
+    ap.add_argument("--uses", help="a VM with the instructions and natives of one image only (the header `snakehead build --vm -X uses` "
                     "writes), as a board's firmware for a program is built: a check of it on this machine, shvm-one")
     ap.add_argument("--native", action="append", default=[], choices=sorted(profiles.NATIVE), help="a standard module over a C library")
     ap.add_argument("--native-cflag", action="append", default=[], help="a flag the bindings are compiled with")

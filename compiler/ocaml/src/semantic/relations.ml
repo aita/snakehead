@@ -31,7 +31,7 @@ module TSet = Set.Make (struct type t = L.term let compare = L.compare end)
    program. *)
 let alone = ref false
 
-(* --no-relations: nothing is proven here, for the comparison of Effects with a port of it that has
+(* -X no-relations: nothing is proven here, for the comparison of Effects with a port of it that has
    no prover (tests/selfhost_test.py). Lifetime: the process. *)
 let off = ref false
 
@@ -40,7 +40,7 @@ let off = ref false
 let standard = ref true
 
 (* The host said that threads of its own run the program's code: build(host_threads=True), the
-   option --host-threads, or the program's HIR read back. Lifetime: the process. *)
+   option -X host-threads, or the program's HIR read back. Lifetime: the process. *)
 let host_threads = ref false
 
 (* A program that has a module threads are started with. The driver need not say so: importing
@@ -140,7 +140,7 @@ let aug_bounds : (int, (int option * int option) * (int option * int option)) Ha
 let narrowed : unit Phys.t = Phys.create 64
 let narrowed_aug : (int * [ `Old | `New ], unit) Hashtbl.t = Hashtbl.create 64
 
-(* For --certificates: a number for each operation answered, by which its proofs name it. Lifetime: one
+(* For -X certificates: a number for each operation answered, by which its proofs name it. Lifetime: one
    program (program), as the tables above. *)
 let nodes : int Phys.t = Phys.create 64
 let nodes_aug : (int * [ `Old | `New ], int) Hashtbl.t = Hashtbl.create 64
@@ -148,7 +148,7 @@ let next_node () = Phys.length nodes + Hashtbl.length nodes_aug
 let node (x : expr) = match Phys.find_opt nodes x with Some n -> n | None -> let n = next_node () in Phys.replace nodes x n; n
 let node_aug k = match Hashtbl.find_opt nodes_aug k with Some n -> n | None -> let n = next_node () in Hashtbl.replace nodes_aug k n; n
 
-(* one proof, for --relations: whether its answer stands (an operation asked about twice keeps
+(* one proof, for --report=relations: whether its answer stands (an operation asked about twice keeps
    the weaker one), its line, the function, the goal, the facts used, the factors *)
 type proof = { still : unit -> bool; pline : int; pcol : int; pfunc : string; pgoal : string; pfacts : string list; psteps : L.step list }
 
@@ -205,7 +205,7 @@ type fn = {
   mutable frames : frame list;
   mutable record : bool;
   mutable at : loc;  (** the statement being walked *)
-  log : C.func option;  (** the proofs, for --certificates *)
+  log : C.func option;  (** the proofs, for -X certificates *)
   mutable walked : int;
 }
 
@@ -379,7 +379,7 @@ let prove ?(wide = false) fn st (goal : L.term) : L.cert option =
       | None when List.compare_length_with few few_hyps < 0 -> None
       | None -> L.prove (hypotheses fn st ~wide [ L.neg goal ]) goal)
 
-(* -- the proofs kept for --certificates (Certificates) *)
+(* -- the proofs kept for -X certificates (Certificates) *)
 
 (* the log, where what is proven now counts: not in the rounds of a loop *)
 let logged fn = if fn.record then fn.log else None
@@ -2337,7 +2337,7 @@ let program ~(text : string -> loc -> string) (p : program) =
       | _ -> ()) p.modules
   end
 
-(* What the back ends go by, from the tables they ask, for --certificates: every check that is gone, and every range cut *)
+(* What the back ends go by, from the tables they ask, for -X certificates: every check that is gone, and every range cut *)
 let relied_on () : C.answer list =
   let out = ref [] in
   let add ?(lo = None) ?(hi = None) akind (x : expr) =
@@ -2354,7 +2354,7 @@ let relied_on () : C.answer list =
         (Hashtbl.find_opt aug_bounds id)) narrowed_aug;
   List.sort compare !out
 
-(* -- snakehead check --relations ---------------------------------------------------------------------------------------- *)
+(* -- snakehead check --report=relations ---------------------------------------------------------------------------------------- *)
 
 (* each proof of a module: the goal, the facts it takes and how they are added (each line a sum of
    earlier ones, the facts h1, h2... and the steps s1, s2...; the last is a constant below 0) *)

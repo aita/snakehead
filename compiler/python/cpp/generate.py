@@ -186,7 +186,7 @@ class Generator:
         return self.print_interface(c.unit, f) if modules else print_file(f)
 
     def files(self) -> list[OutFile]:
-        """The files `snakehead cpp` writes: each unit's, the entry point, the source map."""
+        """The files `snakehead emit cpp` writes: each unit's, the entry point, the source map."""
         p = self.p
         interface_end = ".cppm" if p.modules else ".hpp"
         source_end = ".impl.cpp" if p.modules else ".cpp"
