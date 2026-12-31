@@ -619,9 +619,9 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     K pop()
     {
         std::size_t i = static_cast<std::size_t>(finger & mask());
-        while (slots[i].at < 0)
+        while (!slots[i].live())
             i = i + 1 > mask() ? 0 : i + 1;
-        const K key = entries[static_cast<std::size_t>(slots[i].at)].key;
+        const K key = entries[slots[i].position()].key;
         discard_at(i);
         finger = static_cast<std::uint32_t>(i + 1);
         return key;
