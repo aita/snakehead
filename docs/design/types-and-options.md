@@ -376,6 +376,7 @@ In the order they came, as relayed (words that the dictation got wrong are writt
 17. 2026-12-31, on the name of the mode `cpython`: 「pythonに変えて」. **The mode is named `python`**, and there is no alias; where the lines above say `cpython` of a mode, it is this one. "CPython" is the implementation, as before.
 18. 2026-12-31, on what each mode is to be compatible with: 「cpythonモードはpypyと同程度の互換性」, 「snakeheadはmypy strictが通ればコンパイルできる程度の互換性」, both for 1.0. An int value for a `float` and a bool for an `int` stay errors in `snakehead`: 「エラーのままでよい」. On the rest: 「残りは推奨どおりで進めて」. So in
     `snakehead` an `Any` or an `object` **is used without narrowing**, and tested as the program runs. **This replaces "narrowed before use" wherever this note has it**, and adds the use of an `Any` to the places of line 8's `TypeError`. The whole list is in [language-modes-plan.md](language-modes-plan.md), section 4.
+19. Then, of `snakehead`: 「高速動作のためにmypyより多少厳しくても良い」. The list looked at again by that, line 18's use of an `Any` among it, is that page's 4.4, proposed.
 
 How the earlier lines read now: 1 and 4 are the `python` mode, 4 word for word. 2, 3 and 5 are the `snakehead` mode, with line 8 saying that its `TypeError` is the border's alone, and line 5's "dynamic
 library" a module that is loaded. An earlier form of this note had one language with a switch for hints (`hints=checked|cpython`) and a group of diagnostics (`typed`), with tests as the program runs wherever
