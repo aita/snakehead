@@ -14,7 +14,7 @@ chosen at run time, a module as bytecode, and a compiled module in a development
 |---|---|---|---|
 | A | a C library, its functions known from a cdef | any program | Windows, Linux, macOS, Android |
 | B | a Python module as VM bytecode (an image) | a program with the VM linked in | everywhere, the web and iOS included |
-| C | a module Snakehead compiled, while it is being developed | a program built with `load_native=True`, in the dev profile | Linux; Windows not yet |
+| C | a module Snakehead compiled, while it is being developed | a program that loads modules, in the dev profile | Linux; Windows not yet |
 | D | a module Snakehead compiled, shipped apart from the program | the same in the release profile, where both are made by one version and one toolchain | as C; see section 5 |
 
 Each has its own mechanism because each has a different thing in common with the program: A shares the
@@ -111,12 +111,13 @@ for name in names:
 toolchain, checked by a key. What the building settled is **[Proposed]**:
 
 ```bash
-snakehead build app.py                  # snakehead.build: build(register=["api"], load_native=True)
+snakehead build app.py                  # snakehead.build: build(register=["api"])
 snakehead build --lib plugins/greet.py  # plugins/libgreet.so, with the program's options
 ```
 
-The names are the owner's (2026-12-31; `docs/design/libraries.md`): `--lib`, the system's own name for the file, and `load_native=` in the project file. A program that does not say it takes no
-compiled module, as nothing checks one.
+The names are the owner's (2026-12-31; `docs/design/libraries.md`): `--lib` and the system's own name for the file. A program that loads modules
+takes compiled ones without a word in its project file (the owner, 2026-12-31). **Nothing can check what such a module does**, as an image is checked: `load_native=False` refuses them, for a program that loads what others
+wrote. `load_native=True` makes a build where they are not supported an error, which else loads bytecode alone.
 
 1. **It is the same module as B's.** What `vm --module` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
    program by name, takes and gives the same values, and may be loaded as `greet.shbc` or as `libgreet.so`; a directory that has both gives the library. (`greet.so` would be CPython's

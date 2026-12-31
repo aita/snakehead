@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Compiled modules in a program built with load_native=True (docs/design/loading.md, 4): libNAME.so, a shared library that `snakehead build
+// Compiled modules in a program that loads modules (docs/design/loading.md, 4): libNAME.so, a shared library that `snakehead build
 // --lib` made. It has nothing of the runtime's: it calls the program's, and shares its layouts, inline functions and templates. So both have to
 // be made by the same Snakehead, runtime, C++ compiler and options, which a text in each of them says (the build writes both:
 // compiler/ocaml/src/driver/loadable.ml), a line for each: "NAME VALUE". The library's is read in the file, before anything of it runs.

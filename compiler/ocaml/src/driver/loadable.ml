@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* A module compiled to C++ that a program loads while it runs (docs/design/loading.md, 4): `snakehead build --lib FILE` makes libNAME.so of
-   it, a shared library, and a program built with load_native=True opens it (runtime/vm/native.cpp).
+   it, a shared library, and a program that loads modules opens it (runtime/vm/native.cpp).
 
    It is what `vm --module` makes an image of, dynamic code compiled alone (Syntax.Loaded), and hands itself over as a program's modules are
    handed to those that it loads (Exports.load_module). It holds nothing of the runtime's: it calls the program's functions, by the
@@ -42,6 +42,8 @@ let check (t : Toolchain.t) ~modules =
   if not (Lazy.force Toolchain.elf) then no "are for Linux alone yet: a program loads bytecode here (snakehead vm --module)";
   if modules then no "are not built as C++ modules (--no-modules)";
   if t.static_cxx then no "need the C++ standard library that the program shares with them: not with --static-cxx"
+
+let supported t ~modules = match check t ~modules with () -> true | exception Failure _ -> false
 
 let digest text = String.sub (Digest.to_hex (Digest.string text)) 0 16
 

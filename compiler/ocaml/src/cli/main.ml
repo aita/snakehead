@@ -33,7 +33,7 @@ let usage =
   vm --module FILE   compile a module, or a package's directory, alone: for a program on the register VM
                      to load while it runs, with importlib.import_module (FILE.shbc, -o PATH)
   build --lib FILE   the same compiled to C++, as a shared library (libNAME.so beside it; -o: the build directory),
-                     for a program whose snakehead.build says load_native=True, with that program's options; Linux
+                     for a program built with the same options; Linux
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
                      instructions and natives it uses, a header for a firmware with no others
@@ -868,7 +868,7 @@ let () =
       Syntax.Place.moved := false;
       let t = toolchain ~release:project.release ~small:project.small ~static_cxx:project.static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir in
       (* (what those options are of is the program) *)
-      let project = { project with register = Semantic.Project.Reg_none; load_native = false } in
+      let project = { project with register = Semantic.Project.Reg_none; load_native = None } in
       Vm_cmd.build_module file (fun ~loadable root ->
           Driver.Build.build t ~loadable ~project ?runtime:o.runtime ~explain:o.explain ~modules:(Option.value o.modules ~default:project.modules) ~libs ?jobs:o.jobs ~build_dir root)
     | "build" | "run" ->

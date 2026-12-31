@@ -374,17 +374,17 @@ class Suite:
         self.slow = False   # (a collection at every safe point)
         self.programs: dict[str, list[str]] = {}
         self.native = False   # (the modules are compiled to C++ too: --native)
+        self.refuses = False   # (the programs are built with load_native=False)
 
     def program(self, directory: Path, name: str, project: str = "") -> list[str]:
         """The command that runs the program `name` of a directory: on the VM, or compiled to C++."""
         if name not in self.programs:
             options = ["--project", project] if project else []
-            if self.native:   # (the project's file with load_native=True)
+            if self.refuses:   # (the project's file with load_native=False)
                 own = directory / (project or "snakehead.build")
                 made = self.out / "projects" / name / own.name
                 made.parent.mkdir(parents=True, exist_ok=True)
-                text = own.read_text(encoding="utf-8") if own.exists() else ""
-                made.write_text(re.sub(r"(?m)^build\(", "build(load_native=True, ", text) if re.search(r"(?m)^build\(", text) else text + "\nbuild(load_native=True)\n", encoding="utf-8")
+                made.write_text(re.sub(r"(?m)^build\(", "build(load_native=False, ", own.read_text(encoding="utf-8")), encoding="utf-8")
                 options = ["--project", str(made)]
             if self.compiled is None:
                 image = self.out / f"{name}.shbc"
@@ -631,16 +631,16 @@ class Suite:
         self.expect("renamed", self.call(d, "renamed", "f"), "librenamed.so: it is the module loud")
         (d / "loud.shbc").write_bytes(b"no image")
         self.expect("both", self.call(d, "loud", "f"), "it ran\ncalled")
-        # other options than the program's; and a program that has not asked for such modules
+        # other options than the program's; and a program that refuses such modules
         r = subprocess.run([str(self.snakehead), "build", "--lib", *self.compiled, "--no-debug", str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=600)
         if r.stdout.strip() != f"{d}/libloud.so":
             self.fail("--no-debug", r.stdout + r.stderr)
         self.expect("--no-debug", self.call(d, "loud", "f"), "it was made with another options " + wrong)
         (d / "loud.shbc").unlink()
-        self.native = False
+        self.refuses = True
         self.programs.pop("caller")
-        self.expect("without load_native=True", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but the program loads no modules compiled to C++, which nothing checks: build(load_native=True) in its snakehead.build allows them)")
-        self.native = True
+        self.expect("load_native=False", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/libloud.so is there, but this program loads no modules compiled to C++: load_native=False in its snakehead.build, or a build that has none")
+        self.refuses = False
         self.programs.pop("caller")
         for options, says in ((["--static-cxx"], "need the C++ standard library that the program shares with them: not with --static-cxx"), (["--modules"], "are not built as C++ modules")):
             r = subprocess.run([str(self.snakehead), "build", "--lib", *options, str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=120)
@@ -661,7 +661,7 @@ class Suite:
         (d / "plain.py").write_text("print(1)\n", encoding="utf-8")
         (d / "plain.build").write_text("build(load_native=True)\n", encoding="utf-8")
         r = subprocess.run([str(self.snakehead), "build", "--project", "plain.build", "plain.py", "-o", "build"], cwd=d, capture_output=True, text=True, timeout=120)
-        self.expect("plain", r.stderr, "load_native= in snakehead.build is of a program that loads modules")
+        self.expect("plain", r.stderr, "load_native=True in snakehead.build is of a program that loads modules")
 
     # -- the corpus ------------------------------------------------------------------------------
 
@@ -904,7 +904,7 @@ def main() -> int:
     ap.add_argument("--stress", action="store_true", help="with --compiled: a whole collection at every safe point, and freed cells poisoned")
     ap.add_argument("--gc", choices=["mini", "checked"], help="the collector (default: the one that shvm has by itself); checked: the incremental collector, at work at every safe point, each mark "
                     "checked by a second one (runtime/vm/build.py --gc-stress)")
-    ap.add_argument("--native", action="store_true", help="the modules are compiled to C++ too, and the programs built with load_native=True (Linux); implies --compiled")
+    ap.add_argument("--native", action="store_true", help="the modules are compiled to C++ too (Linux); implies --compiled")
     a = ap.parse_args()
     a.compiled = a.compiled or a.native
     if a.sanitize and a.gc == "checked":

@@ -451,7 +451,7 @@ bool find_image(const std::string& name)
     if (f < 0) {
         if (const int compiled = found_on_path({library_name(name)}, &file); compiled >= 0) {
             snakehead::detail::close_file(compiled);
-            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but the program loads no modules compiled to C++, which nothing checks: build(load_native=True) in its snakehead.build allows them)");
+            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but this program loads no modules compiled to C++: load_native=False in its snakehead.build, or a build that has none; bytecode is made with `snakehead vm --module`)");
         } else if (const int source = found_on_path({name + ".py"}, &file); source >= 0) {
             snakehead::detail::close_file(source);
             throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but a program loads bytecode: make it with `snakehead vm --module "

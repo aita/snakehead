@@ -270,7 +270,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
        print_endline out
 
-(* `snakehead build --lib FILE`: the same module or package as a shared library, for a program built with load_native=True (Driver.Loadable):
+(* `snakehead build --lib FILE`: the same module or package as a shared library, for a program that loads modules (Driver.Loadable):
    libNAME.so beside it. [build ~loadable root] compiles it *)
 let build_module file build =
   let name, dir, _, files = module_files file in

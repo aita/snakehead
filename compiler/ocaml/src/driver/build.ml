@@ -1138,7 +1138,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
   (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
   Toolchain.vm_flags := [];   (* (known once the program is loaded) *)
-  if loadable <> None || project.load_native then Loadable.check t ~modules;
+  if loadable <> None || project.load_native = Some true then Loadable.check t ~modules;
   let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
                "hash_seed " ^ (match !Toolchain.hash_seed with Some n -> string_of_int n | None -> "none");
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
@@ -1150,7 +1150,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
                "defines " ^ String.concat " " project.defines ] in
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
-             [ "load_native " ^ string_of_bool project.load_native;
+             [ "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
                "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
                "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
                "host_enters " ^ string_of_bool (Semantic.Project.enters project);
@@ -1203,11 +1203,15 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
     let loads = !Semantic.Front.loads && loadable = None in
     if loads || loadable <> None then check_loads t ~modules;
-    if project.load_native && loadable = None && not loads then
-      failwith "load_native= in snakehead.build is of a program that loads modules (importlib.import_module)";
+    if project.load_native = Some true && loadable = None && not loads then
+      failwith "load_native=True in snakehead.build is of a program that loads modules (importlib.import_module)";
     Toolchain.vm_flags := (if loads || loadable <> None then vm_flags else []);
     (* what the program and a compiled module that it loads must have the same of (of the flags without those that the module has beside) *)
-    let native_key = if loadable <> None || project.load_native then Loadable.key t ~runtime else "" in
+    (* (the runner of the program's tests loads its own files alone) *)
+    let loads_native = loads && (match project.load_native with
+        | Some b -> b
+        | None -> !Semantic.Context.test_names = None && Loadable.supported t ~modules) in
+    let native_key = if loadable <> None || loads_native then Loadable.key t ~runtime else "" in
     let g = match loadable with
       | None -> g
       | Some name ->
@@ -1493,9 +1497,9 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
         let script = Filename.concat dir "names.map" in
         write_if_changed script Loadable.version_script;
         Toolchain.Library script
-      | None -> if project.load_native then Exporting else Program in
+      | None -> if loads_native then Exporting else Program in
     (* what opens a compiled module (runtime/vm/native.cpp), and the program's key *)
-    let loader_objs = if not (project.load_native && loadable = None) then [] else begin
+    let loader_objs = if not loads_native then [] else begin
         let src = Filename.concat dir (g.program ^ "_native_key.cpp") and loader = Filename.concat runtime "vm/native.cpp" in
         note (o (g.program ^ "_native_key")) "the key for compiled modules";
         note (o "snakehead_vm_native") "the loader of compiled modules";
