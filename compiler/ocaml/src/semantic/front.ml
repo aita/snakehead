@@ -1168,6 +1168,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       let ast = Super_args.module_ ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ ~any:((dynamic || !Flow.all_names) && !Flow.solved) u.path ast else ast in
+      let ast = Class_copies.module_ ~file:u.display ast in
       let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
@@ -3521,7 +3522,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Type_copies.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Type_copies.reset (); Apart.reset (); if not !Class_copies.barred then Class_copies.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
@@ -3827,6 +3828,13 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Flow.gave_up := false;
     Fun.protect ~finally:(fun () -> (match place with Some p -> Hashtbl.remove Apart.refused p | None -> Apart.barred := false); Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
   let present_order () =
+    if Class_copies.any () then begin
+      if !Dynamic.why then prerr_endline "class copies: given up, the program does not pass so";
+      let loads = !Flow.every_load and was = !Flow.gave_up in
+      next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
+      Class_copies.reset (); Class_copies.barred := true; Flow.gave_up := false;
+      Fun.protect ~finally:(fun () -> Class_copies.barred := false; Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source)
+    end else
     if Apart.any () then together () else begin
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None || !Dynamic.why then prerr_endline "flow first: given up, the present order instead";
     let loads = !Flow.every_load in
@@ -4224,6 +4232,7 @@ and load_program_once ~first ~again ~project source : program =
      && whole_program ~project st root reached then begin
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
     if !Type_copies.on && constants_passed ~project st then (Flow.reset (); raise Class_consts.Load_again);
+    if Class_copies.found () then (Flow.reset (); raise Class_consts.Load_again);
     if Apart.found (flow_units units) then (Flow.reset (); raise Class_consts.Load_again)
   end;
   Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;

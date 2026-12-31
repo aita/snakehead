@@ -2998,6 +2998,9 @@ let copies = ref 0
 let plain_state : state option ref = ref None
 let full_state : state option ref = ref None
 
+(* What asks the sets while they are still apart (Class_copies) *)
+let kept_apart : (unit_in list -> unit) ref = ref ignore
+
 let solve (units : unit_in list) =
   let t0 = Sys.time () in
   Hashtbl.reset split_classes; Hashtbl.reset split_fns; copies := 0;
@@ -3010,6 +3013,7 @@ let solve (units : unit_in list) =
       try
         solve1 ~limit:(steps * 12 + 2000) units;
         copies := Hashtbl.length (s ()).insts;
+        !kept_apart units;
         project ()
       with Too_much -> Hashtbl.reset split_classes; Hashtbl.reset split_fns; copies := -1; st := !plain_state
     end
