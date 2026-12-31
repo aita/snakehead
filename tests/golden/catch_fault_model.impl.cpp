@@ -58,14 +58,19 @@ Int first(list<Int> xs)
     SNK_DEF("first", 28, Int);
 
     Int result = 0;
+    bool missed = false;  SNK_ROOTS(xs, result);
     SNK_TRY {
         // L30: return xs[0]
+        SNK_MISSED(py::reaches(xs, 0), missed);  SNK_GC();
         Int item_1{};
         SNK_REQUIRE(xs.item(0, item_1), 30);
-        result = item_1;
+        result = item_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Exception) {
-        result = 0;
-    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+        missed = true;
+    } SNK_END_GUARD  SNK_DROP(xs); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return 0;
+    }
     return result;
 }
 
@@ -92,14 +97,19 @@ Int third(list<Int> xs)
     SNK_DEF("third", 45, Int);
 
     Int result = 0;
+    bool missed = false;  SNK_ROOTS(xs, result);
     SNK_TRY {
         // L47: return xs[3]
+        SNK_MISSED(py::reaches(xs, 3), missed);  SNK_GC();
         Int item_1{};
         SNK_REQUIRE(xs.item(3, item_1), 47);
-        result = item_1;
+        result = item_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError) {
-        result = 0;
-    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+        missed = true;
+    } SNK_END_GUARD  SNK_DROP(xs); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return 0;
+    }
     return result;
 }
 
@@ -109,14 +119,19 @@ double ratio(double a, double b)
     SNK_DEF("ratio", 52, double);
 
     double result = 0.0;
+    bool missed = false;
     SNK_TRY {
         // L54: return a / b
+        SNK_MISSED(py::divides(b), missed);  SNK_GC();
         double div_1{};
         SNK_REQUIRE(py::div(a, b, div_1), 54);
         result = div_1;
     } SNK_EXCEPT(Exception) {
-        result = 0.0;
+        missed = true;
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return 0.0;
+    }
     return result;
 }
 
@@ -154,18 +169,22 @@ Int sign(Int n)
     SNK_DEF("sign", 72, Int);
 
     Int result = 0;
-    bool returning = false;  SNK_ROOTS(n, result);
+    bool returning = false;
+    bool missed = false;
     SNK_TRY {
         if (n < 0) {
             // L75: raise ValueError("negative")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 75);
+            missed = true;
+            return;
         }
     } SNK_EXCEPT(ValueError) {
-        result = 0;  SNK_KEEP(result);
-        returning = true;
-    } SNK_END_GUARD  py::expect_none_left();
+        missed = true;
+    } SNK_END_GUARD  SNK_ROOTS(n, result); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return 0;
+    }
     if (returning)
-        return result;  SNK_GC();
+        return result;
     return n;
 }
 
@@ -174,13 +193,17 @@ Int typed()
 {
     SNK_DEF("typed", 81, Int);
 
-    Int result = 0;  SNK_ROOTS(result);
+    Int result = 0;
+    bool missed = false;
     SNK_TRY {
         // L83: raise TypeError("no")
-        SNK_RAISE(py::exception_with<TypeError>(py::box(str("no"))), 83);
+        missed = true;
     } SNK_EXCEPT(TypeError) {
-        result = 0;  SNK_KEEP(result);
-    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+        missed = true;
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return 0;
+    }
     return result;
 }
 
@@ -189,13 +212,17 @@ str lookup_error()
 {
     SNK_DEF("lookup_error", 88, str);
 
-    str result = {};  SNK_ROOTS(result);
+    str result = {};
+    bool missed = false;
     SNK_TRY {
         // L90: raise LookupError("bad")
-        SNK_RAISE(py::exception_with<LookupError>(py::box(str("bad"))), 90);
+        missed = true;
     } SNK_EXCEPT(LookupError) {
-        result = "lookup";  SNK_KEEP(result);
-    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+        missed = true;
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return "lookup";
+    }
     return result;
 }
 
@@ -204,13 +231,17 @@ str not_str(Int n)
 {
     SNK_DEF("not_str", 95, str);
 
-    str result = {};  SNK_ROOTS(n, result);
+    str result = {};
+    bool missed = false;
     SNK_TRY {
         // L97: raise ValueError(n)
-        SNK_RAISE(py::exception_with<ValueError>(py::box(n)), 97);
+        missed = true;
     } SNK_EXCEPT(ValueError) {
-        result = "int argument";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+        missed = true;
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return "int argument";
+    }
     return result;
 }
 
@@ -219,13 +250,17 @@ str two_args(Int n)
 {
     SNK_DEF("two_args", 102, str);
 
-    str result = {};  SNK_ROOTS(n, result);
+    str result = {};
+    bool missed = false;
     SNK_TRY {
         // L104: raise ValueError("bad", n)
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad")), py::box(n)), 104);
+        missed = true;
     } SNK_EXCEPT(ValueError) {
-        result = "two arguments";  SNK_KEEP(result);
-    } SNK_END_GUARD  SNK_DROP(n); py::expect_none_left(); SNK_GC();
+        missed = true;
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return "two arguments";
+    }
     return result;
 }
 

@@ -388,15 +388,20 @@ str zero(Int n, Int d)
 {
     SNK_DEF("zero", 64, str);
 
-    str result = {};  SNK_ROOTS(n, d, result);
+    str result = {};
+    bool missed = false;  SNK_ROOTS(n, d, result);
     SNK_TRY {
         // L66: return str(n / d)
+        SNK_MISSED(py::divides(d), missed);  SNK_GC();
         double truediv_1{};
         SNK_REQUIRE(py::truediv(n, d, truediv_1), 66);
         result = py::to_str(truediv_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ZeroDivisionError) {
-        result = "zero";  SNK_KEEP(result);
+        missed = true;
     } SNK_END_TRY
+    if (missed) {
+        return "zero";
+    }
     return result;
 }
 

@@ -35,10 +35,12 @@ std::pair<Int, Int> through(list<Int> xs, Int n)
     bool returning = false;
     std::int64_t i = 0;
     Int last = -1;
-    Int t = 0;  SNK_ROOTS(xs, n, result, last, t);
+    Int t = 0;
+    bool missed = false;  SNK_ROOTS(xs, n, result, last, t);
     SNK_TRY {
         while (py::small(i) < n) {  SNK_GC_POLL(15);
             // L16: last = xs[i] * 3 + 1
+            SNK_MISSED(py::reaches(xs, i), missed);
             Int item_1{};
             SNK_REQUIRE(xs.item(i, item_1), 16);
             last = py::own::add<1>(item_1 * 3, Int(1));  SNK_KEEP(last);
@@ -47,9 +49,11 @@ std::pair<Int, Int> through(list<Int> xs, Int n)
             i += 1;
         }
     } SNK_EXCEPT(IndexError) {
-        result = std::pair<Int, Int>{i, last};  SNK_KEEP(result);
-        returning = true;
+        missed = true;
     } SNK_END_TRY
+    if (missed) {
+        return {i, last};
+    }
     if (returning)
         return result;
     return {t, last};

@@ -1259,8 +1259,10 @@ list<Int> raising(Int n)
     {
         Int d;  SNK_KEEP(d);
         for (; d_range_1.next(d); ) {  SNK_KEEP(d); SNK_KEEP_MOVED(d_range_1); SNK_GC_POLL(262);
+            bool missed = false;
             SNK_TRY {
                 // L264: a, b = b // d, a + b
+                SNK_MISSED(py::divides(d), missed);
                 Int floordiv_1{};
                 SNK_REQUIRE(py::floordiv(b, d, floordiv_1), 264);
                 const Int item_1 = floordiv_1;
@@ -1268,8 +1270,11 @@ list<Int> raising(Int n)
                 py::replace(a, item_1);  SNK_KEEP(a);
                 py::replace(b, item_2);  SNK_KEEP(b);
             } SNK_EXCEPT(ZeroDivisionError) {
-                out_.append(-1);
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
+            if (missed) {
+                out_.append(-1);
+            }
             out_.append(a % 1000003);
         }
                 SNK_GC();
