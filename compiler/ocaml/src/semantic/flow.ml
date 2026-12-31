@@ -3207,6 +3207,7 @@ let groups : (int, int) Hashtbl.t = Hashtbl.create 64
 let rec group id = match Hashtbl.find_opt groups id with Some p when p <> id -> let r = group p in Hashtbl.replace groups id r; r | _ -> id
 let members : (int, int list) Hashtbl.t = Hashtbl.create 64
 let tabled : (int, unit) Hashtbl.t = Hashtbl.create 16   (* the groups of which a function is in a tuple, beside what it is called with *)
+let held_in : (int, unit_in) Hashtbl.t = Hashtbl.create 16   (* the modules whose names hold a function of the group *)
 let fn_of_atom = function Fn f | Bound (_, _, f) | Bound_cls (_, f) -> Some f | _ -> None
 
 let forget_signatures : (unit -> unit) ref = ref ignore
@@ -3217,7 +3218,16 @@ let find_groups () =
       match List.filter_map fn_of_atom (atoms p.v) with
       | f :: rest -> List.iter (fun g -> let a = group f and b = group g in if a <> b then Hashtbl.replace groups a b) rest
       | [] -> ()) s.places;
-  Hashtbl.reset tabled;
+  Hashtbl.reset tabled; Hashtbl.reset held_in;
+  Hashtbl.iter (fun k (p : place) ->
+      let u = match k with
+        | Var (id, _) | Ret id -> Some (fn_of id).u
+        | Field (c, _, _) | Cattr (c, _) -> Some (cls_of c).cu
+        | Glob (m, _) -> Hashtbl.find_opt s.by_cname m
+        | _ -> None in
+      Option.iter (fun (u : unit_in) -> List.iter (fun f ->
+          let g = group f in
+          if not u.std && not (List.memq u (Hashtbl.find_all held_in g)) then Hashtbl.add held_in g u) (List.filter_map fn_of_atom (atoms p.v))) u) s.places;
   Hashtbl.iter (fun k (p : place) -> match k with
       | Item _ -> List.iter (fun f -> Hashtbl.replace tabled (group f) ()) (List.filter_map fn_of_atom (atoms p.v))
       | _ -> ()) s.places;
@@ -3254,6 +3264,9 @@ let slot_set id i =
   else begin
     let g = group id in
     match plain_group g with
+    (* (where a module that holds them cannot write the type, a class of the main module in it, what is called there is an Any) *)
+    | Some _ when not (Hashtbl.mem tabled g) && not (!signed g)
+           && List.exists (fun m -> match (fn_of m).body with Lam _ -> true | _ -> false) (Option.value (Hashtbl.find_opt members g) ~default:[]) -> Top
     | Some (_, ms) when !signed g || not (Hashtbl.mem tabled g) -> List.fold_left (fun acc m -> union acc (one_ m)) none ms
     (* (no Callable holds the functions of a table: each is an Any there, and converts what it is called with to its own types. All that
        calls it was seen, or it was opened) *)
@@ -3387,7 +3400,7 @@ let () = signed := (fun g ->
       (* (while it is asked: a function that is given functions of its own group) *)
       Hashtbl.replace signatures g true;
       let known = match Hashtbl.find_opt members g with
-        | Some (id :: _) -> members_text (fn_of id).u 0 [ Fn id ] <> None
+        | Some (id :: _) -> members_text (fn_of id).u 0 [ Fn id ] <> None && List.for_all (fun u -> members_text u 0 [ Fn id ] <> None) (Hashtbl.find_all held_in g)
         | _ -> false in
       Hashtbl.replace signatures g known;
       known)
