@@ -3,6 +3,7 @@
 
     python backend/vm/test.py --shvm SHVM --snakehead EXE two       # the two loops, each guard failing in turn
     python backend/vm/test.py ... same      # one object by two names: what was read before a store must not be taken again
+    python backend/vm/test.py ... functions # functions that call each other and themselves, left at every depth
     python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -176,6 +177,173 @@ def main() -> None:
             print(fields(a, b, n), one_way(a, b, n), inner(a, b, n), calls(a, b, n))
             print(lists(a.xs, b.xs, n), grows(a.xs, b.xs, n), through(a, n), globals_(n))
             print(a.v, a.u, a.w, a.xs[:5], b.v, b.u, b.w, b.xs[:5], G)
+
+
+main()
+'''
+
+
+FUNCTIONS = '''
+from __future__ import annotations
+
+
+class Node:
+    def __init__(self, v: int, left: Node | None, right: Node | None) -> None:
+        self.v = v
+        self.left = left
+        self.right = right
+        self.seen = 0
+
+    def total(self, d: int) -> int:
+        self.seen += 1
+        s = self.v * d
+        if self.left is not None:
+            s += self.left.total(d + 1)
+        if self.right is not None:
+            s -= self.right.total(d + 2)
+        return s
+
+    def find(self, v: int) -> Node | None:
+        if v == self.v:
+            return self
+        to = self.left if v < self.v else self.right
+        if to is None:
+            return None
+        return to.find(v)
+
+
+def tree(lo: int, hi: int) -> Node | None:
+    if lo >= hi:
+        return None
+    m = (lo + hi) // 2
+    return Node(m, tree(lo, m), tree(m + 1, hi))
+
+
+def grows(n: int, x: int) -> int:
+    if n == 0:
+        return x
+    r = grows(n - 1, x * 5 + 1)
+    return r - n
+
+
+def texts(n: int, s: str) -> str:
+    if n == 0:
+        return s
+    t = texts(n - 1, s + str(n % 10))
+    return t[1:] + "x"
+
+
+def lists(n: int, xs: list[int]) -> list[int]:
+    if n == 0:
+        return xs
+    ys = [n, len(xs)]
+    zs = lists(n - 1, ys)
+    zs.append(n)
+    return zs
+
+
+def many(a: int, x: float, b: bool, c: int, y: float, d: int, e: int, f: int, g: int, h: int, s: str, n: int) -> float:
+    if n == 0:
+        return a + x + (1 if b else 0) + c + y + d + e + f + g + h + len(s)
+    r = many(b1(b), y, not b, a, x + 0.5, c, d, e, f, g, s + "z" if n % 7 == 0 else s, n - 1)
+    return r * 0.5 + h
+
+
+def b1(b: bool) -> int:
+    return 3 if b else 4
+
+
+def index(xs: list[int], n: int) -> int:
+    if n == 0:
+        return xs[len(xs) - 1]
+    return index(xs, n - 1) + xs[n]
+
+
+def caught(xs: list[int], n: int, at: int) -> int:
+    if n == at:
+        try:
+            return index(xs, len(xs) + 3) + 1
+        except IndexError:
+            return -n
+    if n == 0:
+        return 0
+    return caught(xs, n - 1, at) + n
+
+
+def divides(n: int, k: int) -> int:
+    if n == 0:
+        return 100 // k
+    return divides(n - 1, k - 1) + 1
+
+
+def any_(x, n):
+    if n == 0:
+        return x
+    if n % 3 == 0:
+        return any_(x + 1, n - 1)
+    return any_(x * 2, n - 1) - x
+
+
+def ack(m: int, n: int) -> int:
+    if m == 0:
+        return n + 1
+    if n == 0:
+        return ack(m - 1, 1)
+    return ack(m - 1, ack(m, n - 1))
+
+
+def is_even(n: int) -> bool:
+    return True if n == 0 else is_odd(n - 1)
+
+
+def is_odd(n: int) -> bool:
+    return False if n == 0 else is_even(n - 1)
+
+
+def nothing(n: int, xs: list[float]) -> None:
+    if n > 0:
+        nothing(n - 1, xs)
+        xs[n % len(xs)] += n * 0.25
+        nothing(n - 2, xs)
+
+
+def deep(n: int) -> int:
+    global deepest
+    deepest = n
+    return deep(n + 1) + 1
+
+
+deepest = 0
+
+
+def main() -> None:
+    for k in range(4):
+        t = tree(0, 60 + k)
+        assert t is not None
+        print(t.total(1), t.seen, [n.v if n is not None else -1 for n in [t.find(i * 7) for i in range(12)]])
+        print(grows(10 * k, 3), grows(15 + k, 2 ** 45), grows(40, -1))
+        print(texts(30, "ab"), lists(20 + k, [1, 2]))
+        print(many(1, 0.5, True, 2, 1.25, 3, 4, 5, 6, 7, "q", 25 + k), index([1, 2, 3, 4, 5], 4), caught([1, 2, 3], 20, k * 5))
+        print(any_(3, 11), any_(1.5, 9 + k), any_(2 ** 44, 12), ack(2, 5 + k), is_even(50 + k))
+        xs = [0.5, 1.5, 2.5]
+        nothing(9 + k, xs)
+        print(xs)
+        for d in (5, 30):
+            try:
+                print(divides(d, 30))
+            except ZeroDivisionError as e:
+                print(e)
+        try:
+            deep(0)
+        except RecursionError:
+            print("deep", deepest)
+    keep: list[Node | None] = []
+    for k in range(60):
+        keep.append(tree(0, 200))
+        if len(keep) > 7:
+            keep.pop(0)
+    print(sum([n.total(1) for n in keep if n is not None]))
+    print(divides(30, 30))  # (and the traceback)
 
 
 main()
@@ -612,7 +780,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -634,8 +802,8 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same"]:
-            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, "same", SAME)
+        if a.what in ["two", "same", "functions"]:
+            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, SAME if a.what == "same" else FUNCTIONS)
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

@@ -187,6 +187,8 @@ class Front(Code):
         if how == R_AC:
             return 1 << a | 1 << c
         if how == R_FROM_A:
+            if op == PRINT and c & 2:  # (and what goes between, and at the end)
+                b += 2
             return ((1 << b) - 1) << a
         if how == R_FROM_B:
             return ((1 << c) - 1) << b
@@ -214,7 +216,7 @@ class Front(Code):
         if how == R_AC:
             return [a, c]
         if how == R_FROM_A:
-            return list(range(a, a + b))
+            return list(range(a, a + b + (2 if op == PRINT and c & 2 else 0)))
         if how == R_FROM_B:
             return list(range(b, b + c))
         if how == R_SLICE:
@@ -492,6 +494,8 @@ class Front(Code):
                 if op == INTO:
                     x = self.f.regions[self.f.region(self.jump(pc))]
                     return self.k.at(x.params[r - a]) == K_ANY
+                if op == CALL:
+                    return self.k.at(self.callee(pc).params[r - a]) == K_ANY
                 if op == RET:
                     return self.k.at(self.f.result) == K_ANY
                 return op in [DYN, DYN2, UNBOX, ANYIS]

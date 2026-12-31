@@ -292,6 +292,43 @@ STENCIL(HEAD_HOT)
     FORGET();
     [[clang::musttail]] return reinterpret_cast<Code>(const_cast<void*>(code))(R, fr, t, f);
 }
+// a function's entry, the same: its code does all of it, and what is left is the return (RET's stencil). Each 64th return is the
+// interpreter's, and so is one into the interpreter: these run the function as ever
+STENCIL(WHOLE)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(--l->left < 0))
+        SLOW;
+    NEXT;
+}
+STENCIL(WHOLE_HOT)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(STOP))
+        NEXT;
+    const void* code = l->code;
+    if (unlikely(code == nullptr || l->fails < 0)) {
+        code = J_optimise(R, fr, l);
+        if (code == nullptr)
+            NEXT;
+    }
+    // (asked for all the same: a unit that leaves before a call of this one has the interpreter call it)
+    if (unlikely(fr->jret == nullptr || ((J_return_count + 1) & 63) == 0))
+        NEXT;
+    const u64 r = reinterpret_cast<Code>(const_cast<void*>(code))(R, fr, 0, 0.0);
+    if (unlikely(r != unit_done))
+        return r;
+    J_return_count++;
+    J_nframes--;
+    t = R[0].i;
+    __asm__("" : "=x"(f));
+    const auto back = reinterpret_cast<Code>(fr->jret);
+    const u64 ret = fr->ret;
+    fr--;
+    R = fr->base;
+    R[ret].i = t;
+    [[clang::musttail]] return back(R, fr, t, f);
+}
 
 // -- calls --------------------------------------------------------------------------------------
 

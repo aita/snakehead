@@ -60,14 +60,16 @@ struct Cached {
 }  // namespace
 
 // A loop's head and what MIR's JIT made of it (mir.inc)
+constexpr std::uint32_t whole_pc = ~0u;   // a MirLoop's pc: it is the function
 struct MirLoop : Loop {
     const Func* fn = nullptr;
     std::uint32_t pc = 0;
     bool asked = false;
-    int tries = 0, learns = 0, turned = 0;
+    int tries = 0, learns = 0, turned = 0, waits = 0;
     std::int64_t last = 0;            // where the code was left last by a guard: a pc, or -1 - pc before an instruction it does not have
     std::uint32_t at = 0, size = 0;   // the code's place in the cache
     std::int64_t seen[16] = {};       // Anys' words that the code met, at the pcs `recorded`
+    std::unordered_map<std::int64_t, std::unique_ptr<Cell>> cells;   // by pc, of the code at hand: the types an UNBOX met
     std::vector<std::int64_t> recorded, known;   // (`known`: a pc and the word that was met there, of the codes before)
 };
 struct FnCode {
@@ -1968,19 +1970,23 @@ bool Compiler::run(FnCode* out)
             now = Cached{};
             known.fill(false);
         }
-        first[pc] = static_cast<int>(pieces.size());
-        entries[pc].t = static_cast<std::int16_t>(now.any_t());
-        entries[pc].f = static_cast<std::int16_t>(now.any_f());
-        if (head[pc] != 0) {
+        const auto counted_by_mir = [&](std::uint32_t at, StencilId count, StencilId hot) {
             loops.push_back(std::make_unique<MirLoop>());
             MirLoop& l = *loops.back();
             l.left = mir_after;
             l.fn = fn;
-            l.pc = pc;
-            Piece& p = emit(ST_HEAD, pc);
+            l.pc = at;
+            Piece& p = emit(count, pc);
             p.v[H_CELL] = reinterpret_cast<std::uint64_t>(static_cast<Loop*>(&l));
-            p.slow = ST_HEAD_HOT;
-        }
+            p.slow = hot;
+        };
+        if (pc == 0 && mir_after != 0 && head[0] == 0 && !generator)
+            counted_by_mir(whole_pc, ST_WHOLE, ST_WHOLE_HOT);
+        first[pc] = static_cast<int>(pieces.size());
+        entries[pc].t = static_cast<std::int16_t>(now.any_t());
+        entries[pc].f = static_cast<std::int16_t>(now.any_f());
+        if (head[pc] != 0)
+            counted_by_mir(pc, ST_HEAD, ST_HEAD_HOT);
         instruction(pc);
     }
     {   // (a function's code never falls off its end; if it did, the interpreter would say so)
@@ -2119,6 +2125,8 @@ bool Compiler::run(FnCode* out)
     for (std::uint32_t pc = 0; pc < fn->ncode; pc++)
         if (first[pc] >= 0 && pieces[static_cast<std::size_t>(first[pc])].id != ST_EXIT_HERE)
             entries[pc].at = static_cast<std::uint32_t>(start) + pieces[static_cast<std::size_t>(first[pc])].at;
+    if (pieces[0].id == ST_WHOLE)   // (the interpreter's calls count as well)
+        entries[0].at = static_cast<std::uint32_t>(start);
     out->entries = std::move(entries);
     cache.hot += hot;
     cache.instructions += pieces.size() - 1;
@@ -2249,6 +2257,7 @@ void forget(const Func* f)
         return;
     retired.emplace_back(f, const_cast<FnCode*>(f->jit));
     f->jit_code = nullptr;   // (a call of f in code that stays leaves for the interpreter)
+    f->unit = nullptr;
     f->jit = nullptr;
 }
 // The name that a REPL's definition of a function had before (`f$3`: f$2, `C$2.m`: C.m); empty for another

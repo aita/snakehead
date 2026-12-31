@@ -927,6 +927,9 @@ struct Func {
     // the JIT's (jit/jit.inc): its code and that code's first byte, and what counts towards it
     mutable const struct jit::FnCode* jit = nullptr;
     mutable const unsigned char* jit_code = nullptr;
+    // ... and MIR's for the whole of it, which its like call (jit/mir.inc); no_unit: there will be none
+    mutable const unsigned char* unit = nullptr;
+    mutable bool no_unit = false;
     // (the calls and loop rounds left before it is asked for: jit::ready)
     mutable std::uint32_t countdown = 1;
     mutable bool met = false;

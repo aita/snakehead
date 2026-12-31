@@ -585,6 +585,10 @@ class Emitter:
         label = self.known.get(sh.inst.callee, -1)
         if label >= 0:
             asm.call(label)
+        elif sh.inst.callee[0] == "*":  # (the word at an address says where the function is)
+            asm.symbol(RAX, sh.inst.callee[1:])
+            asm.byte(0xFF)
+            asm.byte(0x10)
         else:
             asm.symbol(RAX, sh.inst.callee)
             asm.call_register(RAX)
