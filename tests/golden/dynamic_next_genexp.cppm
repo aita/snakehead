@@ -53,20 +53,26 @@ export namespace snk::dynamic_next_genexp {
 struct T;
 
 // L5: (x for x in self.xs if x == k)
-struct _genexpr_5_20000043_closure_4 {
+struct _genexpr_5_43_closure_4 {
     Iterator<Any>* operator()(Any _gen_iter, Any k);
     void trace_fields(py::Tracer&) const;
 };
 
 // L5: (x for x in self.xs if x == k)
-struct _genexpr_5_25000043_closure_5 {
+struct _genexpr_5_20000043_closure_5 {
+    Iterator<Any>* operator()(Any _gen_iter, Any k);
+    void trace_fields(py::Tracer&) const;
+};
+
+// L5: (x for x in self.xs if x == k)
+struct _genexpr_5_25000043_closure_6 {
     Iterator<Any>* operator()(Any _gen_iter, Any k);
     void trace_fields(py::Tracer&) const;
 };
 
 // L6: (x * 2 for x in self.xs) t = T([3, "a", 2.5]) print(t.find("a"), t.find(9), t.find(9, "no"),
 //         t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1)) try:
-struct _genexpr_6_32_closure_6 {
+struct _genexpr_6_32_closure_7 {
     Iterator<Any>* operator()(Any _gen_iter);
     void trace_fields(py::Tracer&) const;
 };
@@ -80,6 +86,9 @@ struct T : Object {
 
     // L4: def __init__(self, xs):
     SNK_SMALL void init_(list<Any> xs);
+
+    // L5: def find(self, k, d=None):
+    Any find(Any k, Any d = Any());
 
     // L5: def find(self, k, d=None):
     std::variant<double, Int, str, std::monostate> snk_h_ov200_find(str k, Any d = Any());
@@ -164,6 +173,44 @@ struct _genexpr_11_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
     _genexpr_11_12_gen(Any _gen_iter, Any x);
 
     // L11: for: the body, to its next yield (false when it ends)
+    bool body_1(Any& out);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    // Lets go of the exceptions it kept, when it has finished.
+    void snk_h_release();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L5: (x for x in self.xs if x == k)
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct _genexpr_5_43_gen final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = true;
+    void close_dropped() override { py::close_generator(this); }
+    Any _gen_iter;
+    Any k;
+    Any x;
+    Iterator<Any>* tmp_1 = nullptr;
+    bool tmp_2;
+    Iterator<Any>* generator_1 = nullptr;
+    int tstate_1 = 0;
+    BaseException* hexc_1 = nullptr;
+
+    _genexpr_5_43_gen(Any _gen_iter, Any k);
+
+    // L5: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

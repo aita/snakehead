@@ -79,7 +79,7 @@ struct Rec : Object {
 struct Free : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any data{};
+    bytes data{};
     list<Any> parts{};
     Any dyn_attrs_{};
 

@@ -10,6 +10,8 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -184,12 +186,13 @@ void _genexpr_35_21_gen::snk_h_release()
 namespace snk::dynamic_typed_iterables {
 
 // L18: def tried(f, *a):
-Any tried(Any f, tuple_of<Any> _dyn_a)
+std::variant<double, str> tried(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("tried", 18, Any);
+    SNK_DEF("tried", 18, std::variant<double, str>);
 
-    Any result = {};
-    bool returning = false;  SNK_ROOTS(f, _dyn_a, result, (Any) a, (Any) tmp_1, (Any) tmp_2);
+    std::variant<double, str> result = {};
+            SNK_ROOTS(f, _dyn_a, result, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (std::variant<double, str>) tmp_5);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
@@ -197,17 +200,20 @@ Any tried(Any f, tuple_of<Any> _dyn_a)
         Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(20);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(20);
-        result = tmp_3;  SNK_KEEP(result);
-        returning = true;
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(20);
+        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_3, py::box(str("float | str")), py::box(&py::float_type),
+                py::box(&py::StrObject::descriptor)});
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(20);
+        std::variant<double, str> tmp_5 =
+                py::dyn::to_union<std::variant<double, str>>(tmp_4, "float | str");
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(20);
+        result = tmp_5;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, OverflowError), e) {
-        returning = false;
-        result = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(result); SNK_GC();
-        returning = true;
+        result = std::variant<double, str>{std::in_place_index<1>,
+                py::type_attr_name(py::type_of(e))};  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+    return result;
 }
 
 }  // namespace snk::dynamic_typed_iterables
@@ -243,16 +249,23 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     ::snk::math::snk_h_init();  SNK_CHECK(6);
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) held27, (Any) tmp_3, (Any) tmp_4,
-                    (Any) held28, (Any) tmp_5, (Any) held29, (Any) tmp_6, (Any) tmp_7, (Any) held30,
-                    (Any) tmp_8, (Any) held33, (Any) tmp_9, (Any) held34, (Any) tmp_10,
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<double, str>) tried_1, (Any) tmp_3,
+                    (Any) tmp_4, (std::variant<double, str>) tried_2, (Any) tmp_5,
+                    (std::variant<double, str>) tried_3, (Any) tmp_6, (Any) tmp_7,
+                    (std::variant<double, str>) tried_4, (Any) tmp_8,
+                    (std::variant<double, str>) tried_5, (Any) tmp_9,
+                    (std::variant<double, str>) tried_6, (Any) tmp_10,
                     (fn<Iterator<Any>*(Any)>) _genexpr_35_21, (Any) tmp_11,
-                    (Iterator<Any>*) result_1, (Any) genexpr_35_21, (Any) held35, (Any) tmp_12,
-                    (Any) tmp_13, (Any) held36, (Any) tmp_14, (Any) held39, (Any) tmp_15,
-                    (Any) held40, (Any) tmp_16, (Any) held41, (Any) tmp_17, (Any) held42,
-                    (Any) tmp_18, (list<double>) tmp_19, (Any) tmp_20, (list<double>) comp,
-                    (list<double>) tmp_22, (Any) held48_2, (Any) tmp_23, (str) held48_3,
-                    (Int) snk_u, (Int) bisect_1, (str) commonprefix_1, (str) commonpath_1);
+                    (Iterator<Any>*) result_1, (Any) genexpr_35_21,
+                    (std::variant<double, str>) tried_7, (Any) tmp_12, (Any) tmp_13,
+                    (std::variant<double, str>) tried_8, (Any) tmp_14,
+                    (std::variant<double, str>) tried_9, (Any) tmp_15,
+                    (std::variant<double, str>) tried_10, (Any) tmp_16,
+                    (std::variant<double, str>) tried_11, (Any) tmp_17,
+                    (std::variant<double, str>) tried_12, (Any) tmp_18, (list<double>) tmp_19,
+                    (Any) tmp_20, (list<double>) comp, (list<double>) tmp_22, (Any) held48_2,
+                    (Any) tmp_23, (str) held48_3, (Int) snk_u, (Int) bisect_1, (str) commonprefix_1,
+                    (str) commonpath_1);
     ::snk::os::snk_h_init();  SNK_CHECK_GC(7);
     dynamic_typed_iterables::xs = py::stored_global<Any>(py::dyn::unbound());
 
@@ -274,8 +287,9 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
-    Any held27 = dynamic_typed_iterables::tried(tmp_2, tuple_of<Any>{dynamic_typed_iterables::xs});
-            SNK_KEEP(held27); SNK_CHECK(27);
+    std::variant<double, str> tried_1 =
+            dynamic_typed_iterables::tried(tmp_2, tuple_of<Any>{dynamic_typed_iterables::xs});
+            SNK_KEEP(tried_1); SNK_CHECK(27);
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -286,8 +300,8 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {dynamic_typed_iterables::xs});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
-    Any held28 = dynamic_typed_iterables::tried(tmp_3, tuple_of<Any>{tmp_4});
-            SNK_KEEP(held28); SNK_CHECK(28);
+    std::variant<double, str> tried_2 = dynamic_typed_iterables::tried(tmp_3, tuple_of<Any>{tmp_4});
+            SNK_KEEP(tried_2); SNK_CHECK(28);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -296,9 +310,10 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-    Any held29 = dynamic_typed_iterables::tried(tmp_5,
+    std::variant<double, str> tried_3 =
+            dynamic_typed_iterables::tried(tmp_5,
             tuple_of<Any>{py::box(py::init(py::make<Up>(), 4))});
-            SNK_KEEP(held29); SNK_CHECK_GC(29);
+            SNK_KEEP(tried_3); SNK_CHECK_GC(29);
     Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -309,9 +324,13 @@ void snk_h_top()
             SNK_KEEP(tmp_6); SNK_CHECK_GC(30);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(1.5), py::box(2.5)});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(30);
-    Any held30 = dynamic_typed_iterables::tried(tmp_6, tuple_of<Any>{tmp_7});
-            SNK_KEEP(held30); SNK_CHECK(30);
-    py::print_in_turn(held27, held28, held29, held30);  SNK_CHECK_GC(26);
+    std::variant<double, str> tried_4 = dynamic_typed_iterables::tried(tmp_6, tuple_of<Any>{tmp_7});
+            SNK_KEEP(tried_4); SNK_CHECK(30);
+    py::print(dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_1)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_2)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_3)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_4)));  SNK_CHECK_GC(30);
     // L32: print(
     //          tried(math.fsum, [1, 2.5, True]),
     //          tried(math.fsum, []),
@@ -326,9 +345,10 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_8); SNK_CHECK_GC(33);
-    Any held33 = dynamic_typed_iterables::tried(tmp_8,
+    std::variant<double, str> tried_5 =
+            dynamic_typed_iterables::tried(tmp_8,
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(2.5), py::box(true)})});
-            SNK_KEEP(held33); SNK_CHECK_GC(33);
+            SNK_KEEP(tried_5); SNK_CHECK_GC(33);
     Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -337,8 +357,9 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_9); SNK_CHECK_GC(34);
-    Any held34 = dynamic_typed_iterables::tried(tmp_9,
-            tuple_of<Any>{py::box(list<Any>::to_fill())});  SNK_KEEP(held34); SNK_CHECK_GC(34);
+    std::variant<double, str> tried_6 =
+            dynamic_typed_iterables::tried(tmp_9, tuple_of<Any>{py::box(list<Any>::to_fill())});
+            SNK_KEEP(tried_6); SNK_CHECK_GC(34);
     Any tmp_10 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -352,8 +373,9 @@ void snk_h_top()
             SNK_KEEP(tmp_11); SNK_CHECK_GC(35);
     Iterator<Any>* result_1 = _genexpr_35_21(tmp_11);  SNK_KEEP(result_1); SNK_CHECK_GC(35);
     Any genexpr_35_21 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_35_21); SNK_GC();
-    Any held35 = dynamic_typed_iterables::tried(tmp_10, tuple_of<Any>{genexpr_35_21});
-            SNK_KEEP(held35); SNK_CHECK(35);
+    std::variant<double, str> tried_7 =
+            dynamic_typed_iterables::tried(tmp_10, tuple_of<Any>{genexpr_35_21});
+            SNK_KEEP(tried_7); SNK_CHECK(35);
     Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -364,9 +386,14 @@ void snk_h_top()
             SNK_KEEP(tmp_12); SNK_CHECK_GC(36);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(5))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(36);
-    Any held36 = dynamic_typed_iterables::tried(tmp_12, tuple_of<Any>{tmp_13});
-            SNK_KEEP(held36); SNK_CHECK(36);
-    py::print_in_turn(held33, held34, held35, held36);  SNK_CHECK_GC(32);
+    std::variant<double, str> tried_8 =
+            dynamic_typed_iterables::tried(tmp_12, tuple_of<Any>{tmp_13});
+            SNK_KEEP(tried_8); SNK_CHECK(36);
+    py::print(dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_5)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_6)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_7)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_8)));  SNK_CHECK_GC(36);
     // L38: print(
     //          tried(math.fsum, [1.0, "a"]),
     //          tried(math.fsum, 5),
@@ -381,9 +408,10 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_14); SNK_CHECK_GC(39);
-    Any held39 = dynamic_typed_iterables::tried(tmp_14,
+    std::variant<double, str> tried_9 =
+            dynamic_typed_iterables::tried(tmp_14,
             tuple_of<Any>{py::box(list<Any>{py::box(1.0), py::box(str("a"))})});
-            SNK_KEEP(held39); SNK_CHECK_GC(39);
+            SNK_KEEP(tried_9); SNK_CHECK_GC(39);
     Any tmp_15 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -392,8 +420,9 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_15); SNK_CHECK_GC(40);
-    Any held40 = dynamic_typed_iterables::tried(tmp_15, tuple_of<Any>{py::box(Int(5))});
-            SNK_KEEP(held40); SNK_CHECK_GC(40);
+    std::variant<double, str> tried_10 =
+            dynamic_typed_iterables::tried(tmp_15, tuple_of<Any>{py::box(Int(5))});
+            SNK_KEEP(tried_10); SNK_CHECK_GC(40);
     Any tmp_16 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -402,7 +431,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_16); SNK_CHECK_GC(41);
-    Any held41 = dynamic_typed_iterables::tried(tmp_16,
+    std::variant<double, str> tried_11 =
+            dynamic_typed_iterables::tried(tmp_16,
             tuple_of<Any>{
             py::box(
             list<Any>{
@@ -415,7 +445,7 @@ void snk_h_top()
             196296115u, 697592331u, 413537523u, 241881486u, 4733296u, 487291893u, 752880697u,
             22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
             991945829u, 436u}}; return py::bigint::constant_int(k); }()))})});
-            SNK_KEEP(held41); SNK_CHECK_GC(41);
+            SNK_KEEP(tried_11); SNK_CHECK_GC(41);
     Any tmp_17 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_typed_iterables::snk_h_called_fsum_of_math>,
             fn<Any(Any)>>(dynamic_typed_iterables::snk_h_called_fsum_of_math,
@@ -424,7 +454,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"fsum", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_17); SNK_CHECK_GC(42);
-    Any held42 = dynamic_typed_iterables::tried(tmp_17,
+    std::variant<double, str> tried_12 =
+            dynamic_typed_iterables::tried(tmp_17,
             tuple_of<Any>{
             py::box(
             list<Any>{
@@ -432,8 +463,12 @@ void snk_h_top()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())), py::box(1e10)})});
-            SNK_KEEP(held42); SNK_CHECK_GC(42);
-    py::print_in_turn(held39, held40, held41, held42);  SNK_CHECK_GC(38);
+            SNK_KEEP(tried_12); SNK_CHECK_GC(42);
+    py::print(dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_9)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_10)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_11)), dynamic_typed_iterables::union_text_(
+            py::line_arg(tried_12)));  SNK_CHECK_GC(42);
     // L44: print(math.fsum(xs + [1e100, 1.0, -1e100]), xs == [0.1] * 10)
     Any tmp_18 = py::dyn::add(dynamic_typed_iterables::xs,
             py::box(list<Any>{py::box(1e100), py::box(1.0), py::box(-1e100)}));
@@ -467,11 +502,11 @@ void snk_h_top()
             SNK_KEEP(tmp_23); SNK_CHECK_GC(48);
     str held48_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {tmp_23}));
             SNK_KEEP(held48_3);
-            SNK_DROP(genexpr_35_21, result_1, comp, held27, held28, held29, held30, held33);
-            SNK_DROP(held34, held35, held36, held39, held40, held41, held42, tmp_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
-            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_22, tmp_23, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(48);
+            SNK_DROP(genexpr_35_21, result_1, comp, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
+            SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20);
+            SNK_DROP(tmp_22, tmp_23, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
+            SNK_DROP(tmp_9, tried_1, tried_10, tried_11, tried_12, tried_2, tried_3, tried_4);
+            SNK_DROP(tried_5, tried_6, tried_7, tried_8, tried_9); SNK_CHECK_GC(48);
     py::print_in_turn(held48, held48_2, held48_3);  SNK_DROP(held48_2, held48_3); SNK_CHECK_GC(48);
     // L49: print(math.gcd(*[12, 18]), math.dist([1, 2], [4.0, 6]), os.path.join(*["a", "b"]))
     Int snk_u = ::snk::math::gcd(tuple_of<Int>{12, 18});  SNK_KEEP(snk_u);

@@ -25,35 +25,35 @@ f 45 51 20 other
 f 67 113 32 find
 116 39 def main():
 121 40 x = Box(1)
-122 41 y = Box(1)
-123 42 z = Lid(1)
-124 43 xs = [1]
-132 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
-g 145
-146 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
-g 151
-152 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
-155 45 for a in things:
-156 46 row = ""
-158 47 for b in things:
-160 48 row += "1" if same(a, b) else "0"
-164 49 assert same(a, b) != other(a, b)
-171 50 print(row)
-175 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 185
-186 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 191
-192 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 198
-199 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-g 204
-205 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
-214 52 print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
-227 53 w = x
-228 54 w.v = 7
-230 55 print(same(w, x), x.v)
-f 117 234 39 main
-237 58 main()
-f 238 242 1 <module>
-g 296
-297 58 main()
+129 41 y = Box(1)
+130 42 z = Lid(1)
+131 43 xs = [1]
+133 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
+g 144
+145 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
+g 150
+151 44 things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
+154 45 for a in things:
+155 46 row = ""
+157 47 for b in things:
+159 48 row += "1" if same(a, b) else "0"
+162 49 assert same(a, b) != other(a, b)
+168 50 print(row)
+172 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 180
+181 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 186
+187 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 193
+194 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+g 199
+200 51 print(same(x, x), same(x, y), other(x, y), same(None, None), same(f, f), same(f, g), same(x, None), same(None, x))
+206 52 print(find(things, y), find(things, xs), find(things, Lid), find(things, Box(1)))
+217 53 w = x
+218 54 w.v = 7
+220 55 print(same(w, x), x.v)
+f 117 222 39 main
+225 58 main()
+f 226 230 1 <module>
+g 284
+285 58 main()

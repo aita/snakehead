@@ -113,31 +113,31 @@ void World::init_()
 // L42: def check(leaf: Leaf | None) -> None:
 SNK_SMALL void check(Leaf* leaf)
 {
-    SNK_DEF("check", 42, void);  SNK_ROOTS(leaf, (str) tmp_1, (str) value_1);
+    SNK_DEF("check", 42, void);
 
-    // L43: if leaf is not None and (leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80):
+    if (leaf == none) {
+        return;
+    }
+    // L45: if leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80:
     //          WRONG.append("a leaf")
-    if (leaf != none) {
-        str tmp_1 = py::load(leaf->text);  SNK_KEEP(tmp_1);
-        str value_1 = py::format("leaf ", py::load(leaf->n));  SNK_KEEP(value_1); SNK_CHECK_GC(43);
-        if (tmp_1 != value_1 || py::load(leaf->big) != py::load(leaf->n) +
-                (
-                []() noexcept { static constexpr py::bigint::Constant<3> k{
-                &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1048576u}};
-                return py::bigint::constant_int(k); }())) {
-            py::load_global(threads_marked_words::WRONG).append("a leaf");
-        }
+    str tmp_1 = py::load(leaf->text);  SNK_ROOTS(leaf, tmp_1, (str) value_1);
+    str value_1 = py::format("leaf ", py::load(leaf->n));  SNK_KEEP(value_1); SNK_CHECK_GC(45);
+    if (tmp_1 != value_1 || py::load(leaf->big) != py::load(leaf->n) +
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())) {
+        py::load_global(threads_marked_words::WRONG).append("a leaf");
     }
 }
 
-// L47: def move(w: World, me: int, rounds: int) -> None:
+// L49: def move(w: World, me: int, rounds: int) -> None:
 void move(World* w, Int me, Int rounds)
 {
-    SNK_DEF("move", 47, void);
+    SNK_DEF("move", 49, void);
 
     Leaf* held = nullptr;
     list<Leaf*> garbage;
-    // L50: for r in range(rounds):
+    // L52: for r in range(rounds):
     //          a = w.slots[(r * 7 + me * 13) % 64]
     //          b = w.slots[(r * 11 + me * 5) % 64]
     //          # out of one object, through a local alone, and into another
@@ -152,8 +152,8 @@ void move(World* w, Int me, Int rounds)
     //          a.text = f"slot {r}"
     //          a.big = r + 2**70 if r % 2 else r
     //          big = b.big
-    //          if not (0 <= big < 4000 or 2**70 <= big < 2**70 + 4000) or not
-    //         b.text.startswith("slot "):
+    //          fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
+    //          if not fine or not b.text.startswith("slot "):
     //              WRONG.append("a slot's own")
     //          a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
     //          check(a.many[-1])
@@ -174,46 +174,46 @@ void move(World* w, Int me, Int rounds)
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
             SNK_ROOTS(w, me, held, garbage, r_from_1, r_to_1, (py::RangeLoop<true>) r_range_1,
                     (Int) r_big_1, (Slot*) a, (Slot*) b, (py::shadow::ErasedWide) held_2,
-                    (py::shadow::ErasedWide) held_3, (Slot*) after, (Int) big,
-                    (list<Leaf*>) value_2, (Mixed*) m, (std::variant<Int, str>) value_3,
-                    (std::variant<Int, str>) seen, (py::shadow::ErasedWide) held_4,
-                    (py::shadow::ErasedWide) held_5, (list<Leaf*>) value_5);
+                    (py::shadow::ErasedWide) held_3, (Slot*) after, (list<Leaf*>) value_2,
+                    (Mixed*) m, (std::variant<Int, str>) value_3, (std::variant<Int, str>) seen,
+                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (list<Leaf*>) value_5);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
         Int r_big_1;  SNK_KEEP(r_big_1);
         for (; r_range_1.next(r_big_1); ) {
-                    SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1); SNK_GC_POLL(50);
-            // L51: a = w.slots[(r * 7 + me * 13) % 64]
+                    SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1); SNK_GC_POLL(52);
+            // L53: a = w.slots[(r * 7 + me * 13) % 64]
             Slot* item_1 = nullptr;
             SNK_REQUIRE(py::load(w->slots).item(
                     static_cast<std::int64_t>(r_big_1.low_bits() * 7ULL + me.low_bits() *
-                    13ULL & 63ULL), item_1), 51);
+                    13ULL & 63ULL), item_1), 53);
             Slot* a = item_1;  SNK_KEEP(a);
-            // L52: b = w.slots[(r * 11 + me * 5) % 64]
+            // L54: b = w.slots[(r * 11 + me * 5) % 64]
             Slot* item_2 = nullptr;
             SNK_REQUIRE(py::load(w->slots).item(
                     static_cast<std::int64_t>(r_big_1.low_bits() * 11ULL + me.low_bits() *
-                    5ULL & 63ULL), item_2), 52);
+                    5ULL & 63ULL), item_2), 54);
             Slot* b = item_2;  SNK_KEEP(b);
             auto held_2 = std::pair<Leaf*, Leaf*>{py::load(a->leaf), held};  SNK_KEEP(held_2);
-            auto& [unpacked54, unpacked54_2] = held_2;
-            held = unpacked54;  SNK_KEEP(held);
-            py::store(a, a->leaf, unpacked54_2);
-            threads_marked_words::check(held);  SNK_CHECK(55);
-            auto held_3 = std::pair<Leaf*, Leaf*>{held, py::load(b->leaf)};  SNK_KEEP(held_3);
-            auto& [unpacked56, unpacked56_2] = held_3;
-            py::store(b, b->leaf, unpacked56);
-            held = unpacked56_2;  SNK_KEEP(held);
+            auto& [unpacked56, unpacked56_2] = held_2;
+            held = unpacked56;  SNK_KEEP(held);
+            py::store(a, a->leaf, unpacked56_2);
             threads_marked_words::check(held);  SNK_CHECK(57);
+            auto held_3 = std::pair<Leaf*, Leaf*>{held, py::load(b->leaf)};  SNK_KEEP(held_3);
+            auto& [unpacked58, unpacked58_2] = held_3;
+            py::store(b, b->leaf, unpacked58);
+            held = unpacked58_2;  SNK_KEEP(held);
+            threads_marked_words::check(held);  SNK_CHECK(59);
             Slot* after = py::load(a->next);  SNK_KEEP(after);
             py::store(a, a->next, r_big_1 % 3 != 0 ? b : nullptr);
             if (after != none && !py::load(after->text).startswith("slot")) {
                 py::load_global(threads_marked_words::WRONG).append("a slot");
             }
                     SNK_DROP(after);
-            // L62: a.text = f"slot {r}"
-            str value_1 = py::format("slot ", r_big_1);  SNK_CHECK(62);
+            // L64: a.text = f"slot {r}"
+            str value_1 = py::format("slot ", r_big_1);  SNK_CHECK(64);
             py::store(a, a->text, py::stored<str>(a, value_1));
             py::store(a, a->big, py::stored<Int>(a,
                     static_cast<std::int64_t>(r_big_1.low_bits() & 1ULL) != 0
@@ -222,8 +222,8 @@ void move(World* w, Int me, Int rounds)
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                     return py::bigint::constant_int(k); }()) : r_big_1));
-            Int big = py::load(b->big);  SNK_KEEP(big);
-            if (!(0 <= big && big < 4000 ||
+            Int big = py::load(b->big);
+            bool fine = 0 <= big && big < 4000 ||
                     (
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
@@ -232,36 +232,36 @@ void move(World* w, Int me, Int rounds)
                     (
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, 3, {4000u, 0u, 1024u}};
-                    return py::bigint::constant_int(k); }())) ||
-                    !py::load(b->text).startswith("slot ")) {
+                    return py::bigint::constant_int(k); }());
+            if (!fine || !py::load(b->text).startswith("slot ")) {
                 py::load_global(threads_marked_words::WRONG).append("a slot's own");
             }
-            // L67: a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
+            // L70: a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
             list<Leaf*> value_2 = py::unset<list<Leaf*>>();  SNK_KEEP(value_2);
             if (py::len(py::load(b->many)) < 40) {
-                Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(67);
+                Leaf* leaf_1 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(70);
                 Leaf* item_3 = nullptr;
-                SNK_REQUIRE(py::load(b->many).item(0, item_3), 67);
+                SNK_REQUIRE(py::load(b->many).item(0, item_3), 70);
                 value_2 = list<Leaf*>{leaf_1, item_3};  SNK_KEEP(value_2);
             } else {
-                Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(67);
+                Leaf* leaf_2 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(70);
                 value_2 = list<Leaf*>{leaf_2};  SNK_KEEP(value_2);
             }
                     SNK_DROP(b);
             py::store(a, a->many, py::stored<list<Leaf*>>(a, value_2));  SNK_DROP(value_2);
-            // L68: check(a.many[-1])
+            // L71: check(a.many[-1])
             Leaf* item_4 = nullptr;
-            SNK_REQUIRE(py::load(a->many).item(-1, item_4), 68);
-            threads_marked_words::check(item_4);  SNK_CHECK(68);
-            // L69: m = w.mixed[r % 16]
+            SNK_REQUIRE(py::load(a->many).item(-1, item_4), 71);
+            threads_marked_words::check(item_4);  SNK_CHECK(71);
+            // L72: m = w.mixed[r % 16]
             Mixed* item_5 = nullptr;
             SNK_REQUIRE(py::load(w->mixed).item(
-                    static_cast<std::int64_t>(r_big_1.low_bits() & 15ULL), item_5), 69);
+                    static_cast<std::int64_t>(r_big_1.low_bits() & 15ULL), item_5), 72);
             Mixed* m = item_5;  SNK_KEEP(m);
-            // L70: m.either = f"text {r}" if r % 2 else r + 2**65
+            // L73: m.either = f"text {r}" if r % 2 else r + 2**65
             std::variant<Int, str> value_3;  SNK_KEEP(value_3);
             if (static_cast<std::int64_t>(r_big_1.low_bits() & 1ULL) != 0) {
-                str value_4 = py::format("text ", r_big_1);  SNK_CHECK(70);
+                str value_4 = py::format("text ", r_big_1);  SNK_CHECK(73);
                 value_3 = std::variant<Int, str>{std::in_place_index<1>, value_4};
                         SNK_KEEP(value_3);
             } else {
@@ -274,16 +274,16 @@ void move(World* w, Int me, Int rounds)
             }
             py::store(m, m->either, py::stored<std::variant<Int, str>>(m, value_3));
                     SNK_DROP(value_3);
-            // L71: m.leaf = Leaf(r)
-            Leaf* leaf_3 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(71);
+            // L74: m.leaf = Leaf(r)
+            Leaf* leaf_3 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(74);
             py::store(m, m->leaf, leaf_3);
             std::variant<Int, str> seen = py::load(m->either);  SNK_KEEP(seen); SNK_DROP(m);
             if (seen.index() == 1 && !(*std::get_if<1>(&seen)).startswith("text ")) {
                 py::load_global(threads_marked_words::WRONG).append("a str of either");
             }
                     SNK_DROP(a, seen);
-            // L75: garbage.append(Leaf(r))
-            Leaf* leaf_4 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(75);
+            // L78: garbage.append(Leaf(r))
+            Leaf* leaf_4 = py::init_rooted(py::make<Leaf>(), r_big_1);  SNK_CHECK(78);
             garbage.append(leaf_4);
             if (py::len(garbage) > 50) {
                 garbage.clear();
@@ -291,31 +291,31 @@ void move(World* w, Int me, Int rounds)
         }
                 SNK_GC();
     } else {
-        for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(50);
+        for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(52);
             const std::int64_t r_end_1 = py::range_block_end(r, r_b_1, 1);
             for (; r < r_end_1; r++) {  SNK_GC();
-                // L51: a = w.slots[(r * 7 + me * 13) % 64]
+                // L53: a = w.slots[(r * 7 + me * 13) % 64]
                 Slot* item_6 = nullptr;
                 SNK_REQUIRE(py::load(w->slots).item(
                         static_cast<std::int64_t>(static_cast<std::uint64_t>(r) * 7ULL +
-                        me.low_bits() * 13ULL & 63ULL), item_6), 51);
+                        me.low_bits() * 13ULL & 63ULL), item_6), 53);
                 Slot* a = item_6;  SNK_KEEP(a);
-                // L52: b = w.slots[(r * 11 + me * 5) % 64]
+                // L54: b = w.slots[(r * 11 + me * 5) % 64]
                 Slot* item_7 = nullptr;
                 SNK_REQUIRE(py::load(w->slots).item(
                         static_cast<std::int64_t>(static_cast<std::uint64_t>(r) * 11ULL +
-                        me.low_bits() * 5ULL & 63ULL), item_7), 52);
+                        me.low_bits() * 5ULL & 63ULL), item_7), 54);
                 Slot* b = item_7;  SNK_KEEP(b);
                 auto held_4 = std::pair<Leaf*, Leaf*>{py::load(a->leaf), held};  SNK_KEEP(held_4);
-                auto& [unpacked54, unpacked54_2] = held_4;
-                held = unpacked54;  SNK_KEEP(held);
-                py::store(a, a->leaf, unpacked54_2);
-                threads_marked_words::check(held);  SNK_CHECK(55);
-                auto held_5 = std::pair<Leaf*, Leaf*>{held, py::load(b->leaf)};  SNK_KEEP(held_5);
-                auto& [unpacked56, unpacked56_2] = held_5;
-                py::store(b, b->leaf, unpacked56);
-                held = unpacked56_2;  SNK_KEEP(held);
+                auto& [unpacked56, unpacked56_2] = held_4;
+                held = unpacked56;  SNK_KEEP(held);
+                py::store(a, a->leaf, unpacked56_2);
                 threads_marked_words::check(held);  SNK_CHECK(57);
+                auto held_5 = std::pair<Leaf*, Leaf*>{held, py::load(b->leaf)};  SNK_KEEP(held_5);
+                auto& [unpacked58, unpacked58_2] = held_5;
+                py::store(b, b->leaf, unpacked58);
+                held = unpacked58_2;  SNK_KEEP(held);
+                threads_marked_words::check(held);  SNK_CHECK(59);
                 Slot* after = py::load(a->next);  SNK_KEEP(after);
                 py::store(a, a->next, Int(r) % 3 != 0 ? b : nullptr);
                 if (after != none && !py::load(after->text).startswith("slot")) {
@@ -330,8 +330,8 @@ void move(World* w, Int me, Int rounds)
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                         return py::bigint::constant_int(k); }()) : Int(r)));
-                Int big = py::load(b->big);  SNK_KEEP(big);
-                if (!(0 <= big && big < 4000 ||
+                Int big = py::load(b->big);
+                bool fine = 0 <= big && big < 4000 ||
                         (
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
@@ -340,32 +340,32 @@ void move(World* w, Int me, Int rounds)
                         (
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, 3, {4000u, 0u, 1024u}};
-                        return py::bigint::constant_int(k); }())) ||
-                        !py::load(b->text).startswith("slot ")) {
+                        return py::bigint::constant_int(k); }());
+                if (!fine || !py::load(b->text).startswith("slot ")) {
                     py::load_global(threads_marked_words::WRONG).append("a slot's own");
                 }
-                // L67: a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
+                // L70: a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
                 list<Leaf*> value_5 = py::unset<list<Leaf*>>();  SNK_KEEP(value_5);
                 if (py::len(py::load(b->many)) < 40) {
-                    Leaf* leaf_5 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(67);
+                    Leaf* leaf_5 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(70);
                     Leaf* item_8 = nullptr;
-                    SNK_REQUIRE(py::load(b->many).item(0, item_8), 67);
+                    SNK_REQUIRE(py::load(b->many).item(0, item_8), 70);
                     value_5 = list<Leaf*>{leaf_5, item_8};  SNK_KEEP(value_5);
                 } else {
-                    Leaf* leaf_6 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(67);
+                    Leaf* leaf_6 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(70);
                     value_5 = list<Leaf*>{leaf_6};  SNK_KEEP(value_5);
                 }
                         SNK_DROP(b);
                 py::store(a, a->many, py::stored<list<Leaf*>>(a, value_5));  SNK_DROP(value_5);
-                // L68: check(a.many[-1])
+                // L71: check(a.many[-1])
                 Leaf* item_9 = nullptr;
-                SNK_REQUIRE(py::load(a->many).item(-1, item_9), 68);
-                threads_marked_words::check(item_9);  SNK_CHECK(68);
-                // L69: m = w.mixed[r % 16]
+                SNK_REQUIRE(py::load(a->many).item(-1, item_9), 71);
+                threads_marked_words::check(item_9);  SNK_CHECK(71);
+                // L72: m = w.mixed[r % 16]
                 Mixed* item_10 = nullptr;
                 SNK_REQUIRE(py::load(w->mixed).item(
                         static_cast<std::int64_t>(static_cast<std::uint64_t>(r) & 15ULL), item_10),
-                        69);
+                        72);
                 Mixed* m = item_10;  SNK_KEEP(m);
                 py::store(m, m->either, py::stored<std::variant<Int, str>>(m,
                         static_cast<std::int64_t>(static_cast<std::uint64_t>(r) & 1ULL) != 0
@@ -376,16 +376,16 @@ void move(World* w, Int me, Int rounds)
                         []() noexcept { static constexpr py::bigint::Constant<3> k{
                         &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}};
                         return py::bigint::constant_int(k); }())}));
-                // L71: m.leaf = Leaf(r)
-                Leaf* leaf_7 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(71);
+                // L74: m.leaf = Leaf(r)
+                Leaf* leaf_7 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(74);
                 py::store(m, m->leaf, leaf_7);
                 std::variant<Int, str> seen = py::load(m->either);  SNK_KEEP(seen); SNK_DROP(m);
                 if (seen.index() == 1 && !(*std::get_if<1>(&seen)).startswith("text ")) {
                     py::load_global(threads_marked_words::WRONG).append("a str of either");
                 }
                         SNK_DROP(a, seen);
-                // L75: garbage.append(Leaf(r))
-                Leaf* leaf_8 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(75);
+                // L78: garbage.append(Leaf(r))
+                Leaf* leaf_8 = py::init_rooted(py::make<Leaf>(), r);  SNK_CHECK(78);
                 garbage.append(leaf_8);
                 if (py::len(garbage) > 50) {
                     garbage.clear();
@@ -417,18 +417,18 @@ void snk_h_top()
 
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
 
-    for (std::int64_t me = 0; me < 4; ) {  SNK_GC_POLL(80);
+    for (std::int64_t me = 0; me < 4; ) {  SNK_GC_POLL(83);
 
         const std::int64_t me_end_1 = py::range_block_end(me, 4, 1);
         for (; me < me_end_1; me++) {  SNK_GC();
 
-            // L80: [threading.Thread(target=move, args=(WORLD, me, 4000)) for me in range(4)]
+            // L83: [threading.Thread(target=move, args=(WORLD, me, 4000)) for me in range(4)]
             fn<void()> _call3_1 = ::snk::threading::_call3<World*, Int, Int>(
                     threads_marked_words::move, py::load_global(threads_marked_words::WORLD),
                     py::small(me), 4000);  SNK_KEEP(_call3_1);
             ::snk::threading::Thread* thread_1 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
-                    Optional<str>{py::nothing}, "move");  SNK_DROP(_call3_1); SNK_CHECK(80);
+                    Optional<str>{py::nothing}, "move");  SNK_DROP(_call3_1); SNK_CHECK(83);
             comp.append(thread_1);
         }
     }
@@ -439,52 +439,52 @@ void snk_h_top()
     {
         auto held = py::load_own_global(threads_marked_words::threads);  SNK_KEEP(held);
         for (::snk::threading::Thread* t_value_item_1 : held) {  SNK_KEEP(t_value_item_1); SNK_GC();
-            t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(81);
+            t_value = t_value_item_1;  SNK_KEEP(t_value); SNK_POLL(84);
             py::store_global(threads_marked_words::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_marked_words::snk_h_set_t, true);
-            // L82: t.start()
+            // L85: t.start()
             ::snk::threading::Thread* t_1 = py::load_own_global(threads_marked_words::t);
                     SNK_KEEP(t_1);
-            t_1->start();  SNK_DROP(t_1); SNK_CHECK(82);
+            t_1->start();  SNK_DROP(t_1); SNK_CHECK(85);
         }
     }
     {
         auto held_2 = py::load_own_global(threads_marked_words::threads);  SNK_KEEP(held_2);
         for (::snk::threading::Thread* t_value_item_2 : held_2) {
                     SNK_KEEP(t_value_item_2); SNK_GC();
-            t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(83);
+            t_value = t_value_item_2;  SNK_KEEP(t_value); SNK_POLL(86);
             py::store_global(threads_marked_words::t,
                     py::stored_own_global<::snk::threading::Thread*>(t_value));
             py::store_global(threads_marked_words::snk_h_set_t, true);
-            // L84: t.join()
+            // L87: t.join()
             ::snk::threading::Thread* t_2 = py::load_own_global(threads_marked_words::t);
                     SNK_KEEP(t_2);
-            t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(84);
+            t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(87);
         }
     }
             SNK_DROP(t_value);
     {
         auto held_3 = py::load(py::load_global(threads_marked_words::WORLD)->slots);
                 SNK_KEEP(held_3);
-        for (Slot* slot_value : held_3) {  SNK_KEEP(slot_value); SNK_GC_POLL(85);
+        for (Slot* slot_value : held_3) {  SNK_KEEP(slot_value); SNK_GC_POLL(88);
             py::store_global(threads_marked_words::slot, py::stored_own_global<Slot*>(slot_value));
             py::store_global(threads_marked_words::snk_h_set_slot, true);
-            // L86: check(slot.leaf)
+            // L89: check(slot.leaf)
             Slot* slot_1 = py::load_own_global(threads_marked_words::slot);  SNK_KEEP(slot_1);
-            threads_marked_words::check(py::load(slot_1->leaf));  SNK_DROP(slot_1); SNK_CHECK(86);
-            // L87: for leaf in slot.many:
+            threads_marked_words::check(py::load(slot_1->leaf));  SNK_DROP(slot_1); SNK_CHECK(89);
+            // L90: for leaf in slot.many:
             //          check(leaf)
             Slot* slot_2 = py::load_own_global(threads_marked_words::slot);  SNK_KEEP(slot_2);
             {
                 auto held_4 = py::load(slot_2->many);  SNK_KEEP(held_4);
-                for (Leaf* leaf_value : held_4) {  SNK_KEEP(leaf_value); SNK_GC_POLL(87);
+                for (Leaf* leaf_value : held_4) {  SNK_KEEP(leaf_value); SNK_GC_POLL(90);
                     py::store_global(threads_marked_words::leaf,
                             py::stored_own_global<Leaf*>(leaf_value));
                     py::store_global(threads_marked_words::snk_h_set_leaf, true);
-                    // L88: check(leaf)
+                    // L91: check(leaf)
                     Leaf* leaf_1 = py::load_own_global(threads_marked_words::leaf);
-                    threads_marked_words::check(leaf_1);  SNK_CHECK(88);
+                    threads_marked_words::check(leaf_1);  SNK_CHECK(91);
                 }
             }
                     SNK_DROP(slot_2);
@@ -492,7 +492,7 @@ void snk_h_top()
     }
     py::print(py::load_global(threads_marked_words::WRONG).slice(0, 3),
             py::len(py::load(py::load_global(threads_marked_words::WORLD)->slots)));
-            SNK_CHECK_GC(89);
+            SNK_CHECK_GC(92);
 }
 
 // The module's initialisation (threads_marked_words.py's top): it runs once, at the first import of

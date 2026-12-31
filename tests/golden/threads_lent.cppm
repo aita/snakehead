@@ -61,15 +61,15 @@ void change(Table* t, Int me, Int rounds);
 // Few looks at what the others were lent.
 void look(Table* t, Int rounds);
 
-// L58: def alone(me: int, rounds: int) -> None:
+// L59: def alone(me: int, rounds: int) -> None:
 // Each thread changes for long what it alone was lent, then what the next one was: one owner after
 //         another.
 void alone(Int me, Int rounds);
 
-// L76: def work(me: int) -> None:
+// L77: def work(me: int) -> None:
 void work(Int me);
 
-// L83: def main() -> None:
+// L84: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.

@@ -43,7 +43,7 @@ struct _snk_lambda_5_18_closure_1 {
 };
 
 // L3: def f(o):
-Any f(Any o);
+Any f(Int o);
 
 }  // namespace snk::dynamic_starred_lambda_values
 

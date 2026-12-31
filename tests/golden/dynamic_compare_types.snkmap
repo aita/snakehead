@@ -21,36 +21,48 @@ file dynamic_compare_types.impl.cpp dynamic_compare_types.py
 54 54 def __eq__(self, o):
 56 55 return True
 60 18 def f(a, b):
-79 19 return a == b, a != b, b == a, b != a
-f 61 88 18 f
-91 43 def g(a, b):
-109 44 return a != b, b != a
-f 92 114 43 g
-117 62 def h(a, b):
-136 63 return a != b, b != a, a == b, b == a
-f 118 145 62 h
-148 0 
-172 23 f(A, C()),
-174 24 f(int, C()),
-178 25 f(len, C()),
-g 184
-185 25 f(len, C()),
-188 26 f([1], C()),
+78 19 return a == b, a != b, b == a, b != a
+f 61 83 18 f
+86 43 def g(a, b):
+104 44 return a != b, b != a
+f 87 107 43 g
+110 62 def h(a, b):
+128 63 return a != b, b != a, a == b, b == a
+f 111 133 62 h
+136 0 
+168 23 f(A, C()),
+171 24 f(int, C()),
+176 25 f(len, C()),
+g 182
+183 25 f(len, C()),
+187 26 f([1], C()),
 190 27 f(None, C()),
-192 28 f((1,), C()),
-194 29 f("a", C()),
-196 30 f({1: 2}, C()),
-200 31 f({1}, C()),
-204 32 f(1.5, C()),
-206 33 f(range(2), C()),
-210 34 f(b"a", C()),
-213 22 print(
-217 47 print(g(N(), N), g(N(), 5), g(N, N), g(N, int), g(N(), None), g(N(), "a"), g(N(), [1]))
-244 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
-f 149 261 1 <module>
-265 0 
-g 333
-g 336
-g 356
-g 370
-g 373
+193 28 f((1,), C()),
+196 29 f("a", C()),
+199 30 f({1: 2}, C()),
+204 31 f({1}, C()),
+209 32 f(1.5, C()),
+212 33 f(range(2), C()),
+217 34 f(b"a", C()),
+221 22 print(
+222 23 f(A, C()),
+223 24 f(int, C()),
+224 25 f(len, C()),
+225 26 f([1], C()),
+226 27 f(None, C()),
+227 28 f((1,), C()),
+228 29 f("a", C()),
+229 30 f({1: 2}, C()),
+230 31 f({1}, C()),
+231 32 f(1.5, C()),
+232 33 f(range(2), C()),
+233 34 f(b"a", C()),
+236 47 print(g(N(), N), g(N(), 5), g(N, N), g(N, int), g(N(), None), g(N(), "a"), g(N(), [1]))
+255 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
+f 137 270 1 <module>
+274 0 
+g 342
+g 345
+g 365
+g 379
+g 382

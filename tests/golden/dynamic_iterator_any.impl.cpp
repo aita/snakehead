@@ -3936,8 +3936,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_n_2{"n"};
     dynamic_iterator_any::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_iterator_any::b = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_iterator_any::x = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_iterator_any::snk_h_set_x = false;
     dynamic_iterator_any::u = py::stored_global<Any>(py::dyn::unbound());
     dynamic_iterator_any::k = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS_GROUPS(((Any) part_settled, (Any) tmp_1, (str) tmp_3,
@@ -3990,8 +3988,8 @@ void snk_h_top()
                     (fn<Iterator<Any>*(Any)>) _genexpr_57_11, (Any) tmp_51,
                     (Iterator<Any>*) result_12, (Iterator<Any>*) part_settled_iter_12),
                     ((Iterator<Any>*) part_settled_result_12, (Int) some_1, (Int) some_2,
-                    (Any) tmp_52, (py::dyn::Loop) loop_1, (Any) _dyn_x_59_0_1, (Any) x_1,
-                    (Any) held60, (Any) part_settled_13, (Any) tmp_53, (str) tmp_55,
+                    (Any) tmp_52, (py::dyn::Loop) loop_1, (Any) x_1, (Any) held60,
+                    (Any) part_settled_13, (Any) tmp_53, (str) tmp_55,
                     (fn<Iterator<Any>*(Any)>) _genexpr_60_19, (Any) held60_2, (Any) value_2,
                     (Any) part_settled_14, (Any) tmp_57, (str) tmp_59,
                     (fn<Iterator<Any>*(Any)>) _genexpr_61_12, (Any) tmp_60,
@@ -4010,8 +4008,8 @@ void snk_h_top()
                     (Iterator<Any>*) result_18, (Iterator<Any>*) part_settled_walk_18,
                     (Iterator<Any>*) part_settled_iter_18, (Iterator<Any>*) part_settled_result_17,
                     (Any) held112, (Any) held112_2, (Any) part_settled_18, (Any) tmp_79,
-                    (str) tmp_81), ((Iterator<Any>*) value_3,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_112_28, (Any) tmp_82,
+                    (str) tmp_81, (Iterator<Any>*) value_3),
+                    ((fn<Iterator<Any>*(Any)>) _genexpr_112_28, (Any) tmp_82,
                     (Iterator<Any>*) result_19, (Iterator<Any>*) part_settled_iter_19,
                     (Iterator<Any>*) part_settled_result_18, (Int) held112_3, (Any) held112_4,
                     (Any) part_settled_19, (Any) tmp_83, (str) tmp_85,
@@ -4033,14 +4031,15 @@ void snk_h_top()
                     (fn<Iterator<Any>*(Any)>) _genexpr_117_13, (Any) tmp_103,
                     (Iterator<Any>*) result_24, (str) tmp_104, (Any) part_settled_24, (Any) tmp_105,
                     (str) tmp_107, (fn<Iterator<Any>*(Any)>) _genexpr_120_15, (Any) tmp_108,
-                    (Iterator<Any>*) result_25, (Iterator<Any>*) part_settled_walk_25),
-                    ((Iterator<Any>*) part_settled_iter_25, (Iterator<Any>*) part_settled_result_24,
-                    (Any) first_or_2, (Any) tmp_109, (Any) tmp_110, (Any) tmp_111, (Any) tmp_112,
-                    (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) x, (Any) part_settled_25,
-                    (Any) tmp_113, (str) tmp_115, (Iterator<Any>*) value_6,
+                    (Iterator<Any>*) result_25, (Iterator<Any>*) part_settled_walk_25,
+                    (Iterator<Any>*) part_settled_iter_25),
+                    ((Iterator<Any>*) part_settled_result_24, (Any) first_or_2, (Any) tmp_109,
+                    (Any) tmp_110, (Any) tmp_111, (Any) tmp_112, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Any) x_2, (Any) part_settled_25, (Any) tmp_113,
+                    (str) tmp_115, (Iterator<Any>*) value_6,
                     (fn<Iterator<Any>*(Any)>) Zugenexpr_122_11, (Int) two_4, (list<Any>) comp_2,
                     (Any) tmp_117, (Any) tmp_118, (Any) tmp_119, (py::shadow::ErasedWide) held_2,
-                    (Any) x_2, (Any) part_settled_26, (Any) tmp_120, (str) tmp_122,
+                    (Any) x_3, (Any) part_settled_26, (Any) tmp_120, (str) tmp_122,
                     (fn<Iterator<Any>*(Any)>) Zugenexpr_123_16, (Any) tmp_124, (Any) tmp_125,
                     (list<Any>) comp_3, (Any) part_settled_27, (Any) tmp_126, (str) tmp_128,
                     (fn<Iterator<Any>*(Any)>) Zugenexpr_125_16));
@@ -4346,10 +4345,7 @@ void snk_h_top()
     //          print(x, first(b))
     py::dyn::Loop loop_1 = py::dyn::loop(dynamic_iterator_any::b);
             SNK_KEEP(loop_1); SNK_CHECK_GC(59);
-    while (loop_1.next(_dyn_x_59_0)) {  SNK_GC_POLL(59);
-        dynamic_iterator_any::snk_h_set_Zudyn_x_59_0 = true;
-        Any _dyn_x_59_0_1 = dynamic_iterator_any::_dyn_x_59_0;  SNK_KEEP(_dyn_x_59_0_1);
-        dynamic_iterator_any::x = py::stored_global<Any>(_dyn_x_59_0_1);
+    while (loop_1.next(x)) {  SNK_GC_POLL(59);
         dynamic_iterator_any::snk_h_set_x = true;
         // L60: print(x, first(b))
         Any x_1 = dynamic_iterator_any::x;  SNK_KEEP(x_1);
@@ -4365,7 +4361,7 @@ void snk_h_top()
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box("expected Iterator[Any], got " + tmp_55)), 60);
         }
-                SNK_DROP(_dyn_x_59_0_1, tmp_53, x_1);
+                SNK_DROP(tmp_53, x_1);
         fn<Iterator<Any>*(Any)> _genexpr_60_19 = _genexpr_60_19_closure_13{};
                 SNK_KEEP(_genexpr_60_19);
         Any tmp_56 = py::dyn::iterator_of(part_settled_13);
@@ -4726,8 +4722,8 @@ void snk_h_top()
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = dynamic_iterator_any::xs;  SNK_KEEP(held);
-        for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(122);
-            Any part_settled_25 = x;  SNK_KEEP(part_settled_25);
+        for (Any x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(122);
+            Any part_settled_25 = x_2;  SNK_KEEP(part_settled_25);
             if (!part_settled_25.is_none()) {
                 Any tmp_113 = py::dyn::run(py::dyn::Op(49), "hasattr",
                         {part_settled_25, py::box(str("__next__"))});
@@ -4772,8 +4768,8 @@ void snk_h_top()
             py::box(list<Any>{py::box(Int(2))}));  SNK_KEEP(tmp_119); SNK_CHECK_GC(123);
     {
         auto&& held_2 = list<Any>{tmp_117, tmp_118, tmp_119};  SNK_KEEP(held_2);
-        for (Any x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(123);
-            Any part_settled_26 = x_2;  SNK_KEEP(part_settled_26);
+        for (Any x_3 : held_2) {  SNK_KEEP(x_3); SNK_GC_POLL(123);
+            Any part_settled_26 = x_3;  SNK_KEEP(part_settled_26);
             Any tmp_120 = py::dyn::run(py::dyn::Op(49), "hasattr",
                     {part_settled_26, py::box(str("__next__"))});
                     SNK_KEEP(tmp_120); SNK_CHECK(123);

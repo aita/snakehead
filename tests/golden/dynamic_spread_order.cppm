@@ -171,7 +171,7 @@ SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any end = py::box(str("")));
 Any both(tuple_of<Any> _dyn_a, Any end, dict<str, Any> _dyn_k);
 
 // L14: def grow(xs, x):
-SNK_SMALL Any grow(Any xs, str x);
+SNK_SMALL str grow(Any xs, str x);
 
 // L19: def put(d, k):
 SNK_SMALL Any put(Any d, str k);

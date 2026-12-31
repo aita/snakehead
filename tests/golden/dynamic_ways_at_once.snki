@@ -5,7 +5,7 @@ def attempt(f: Any, _dyn_args: tuple[Any, ...]) -> None: may raise UnicodeEncode
 class Canvas: heap
   field seen: Any
   def __init__() -> None: may raise RecursionError; may allocate
-  def plot(x: Any, y: Any, r: Any, g: Any, b: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, y, r, g, b
+  def plot(x: Any, y: Any, r: Any, g: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, y, r, g, b
   def any_number(_dyn_args: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc; escapes _dyn_args
   def with_default(x: int, y: int, z: int) -> Any: may raise RecursionError; may allocate; escapes x, y, z
 def _snk_lambda_37_9(_dyn_args: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_args
@@ -14,8 +14,8 @@ class Stack(_dyn_bases.ListObject): heap
 class Counting(_dyn_bases.ListObject): heap
   def __len__() -> int: noalloc
 def walk(xs: ListObject) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes xs
-def lists(xs: Any, d: dict[str, int]) -> tuple[list[int | str], list[int], list[int], list[tuple[str, int]], list[int], list[int | str]]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes xs
-def grows(xs: list[int]) -> list[int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def lists(xs: Any, d: dict[str, int]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes xs
+def grows(xs: list[int]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def sorts() -> None: may raise IndexError, MemoryError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def deletes() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException; may allocate
 def unread(pairs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError; may allocate; escapes pairs
@@ -24,8 +24,8 @@ class Holder: heap
   def __iter__() -> Any: may raise RecursionError; may allocate
 def outer() -> Generator[Any, Any, None]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 class Item: heap
-  field n: int
-  def __init__(n: int) -> None: noalloc; escapes n
+  field n: Any
+  def __init__(n: int) -> None: may raise RecursionError; noalloc; escapes n
 def $init() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException, MemoryError, UnboundLocalError; may allocate
 def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException, MemoryError, UnboundLocalError; may allocate
-cpp-interface 204bcbe730a5e4e42a39349dba33d7ef
+cpp-interface a4840e0ceac42d6b084f8da0b6c5c1e7

@@ -23,7 +23,7 @@ import _enum;
 namespace snk::dynamic_flow_proofs {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_flow_proofs
 
@@ -62,7 +62,7 @@ struct Box : Object {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    std::variant<Int, str, std::monostate> v{};
     Any dyn_attrs_{};
 
     // L23: def __init__(self, v):
@@ -75,7 +75,7 @@ struct Other : Object {
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    Int v{};
     py::member<N> nx{};
     Any dyn_attrs_{};
 
@@ -93,7 +93,7 @@ struct Sink : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any text{};
-    bool flushed{};
+    Any flushed{};
     Any dyn_attrs_{};
 
     // L34: def __init__(self):
@@ -112,7 +112,7 @@ struct Sink : Object {
 struct Asked : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> times{};
+    Any times{};
     Any dyn_attrs_{};
 
     // L46: def __init__(self):
@@ -176,7 +176,7 @@ void walrus();
 void calls_back();
 
 // L154: def through_an_else(k):
-Optional<str> through_an_else(Int k);
+Any through_an_else(Int k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

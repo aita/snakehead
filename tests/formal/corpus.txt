@@ -1,39 +1,39 @@
-# functions accepted: 96659
-# of them with opaque parts: 68465
-# outside the slice: 7323
-# of them rejected for what the checker cannot see: 970
-# raise sets verified: 22621
-# raise sets given the compiler's: 74038
+# functions accepted: 100028
+# of them with opaque parts: 71195
+# outside the slice: 7744
+# of them rejected for what the checker cannot see: 989
+# raise sets verified: 23199
+# raise sets given the compiler's: 76829
 # raise sets not verified: 0
-# frame placements verified: 76776
-# frame placements given the compiler's: 19883
+# frame placements verified: 79696
+# frame placements given the compiler's: 20332
 # frame placements not verified: 0
 # reuses in a loop verified: 58
 # reuses in a loop not verified: 0
-# side-effect levels verified: 11179
-# side-effect levels given the compiler's: 18992
+# side-effect levels verified: 11444
+# side-effect levels given the compiler's: 19841
 # side-effect levels not verified: 0
-# allocating nothing verified: 10419
-# allocating nothing given the compiler's: 10607
+# allocating nothing verified: 10603
+# allocating nothing given the compiler's: 11143
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 7138
-# functions giving integers back early: 2429
-# generic functions checked once: 3414
-# generic functions checked per instance: 400
-# functions with their int ranges verified: 54463
-# of them given bounds by relations between values that are not proven: 1074
-# such bounds: 2925
-# functions with an assignment expression, their int ranges not checked: 927
-# int expressions with a range: 641757
-# functions with their int ranges verified, --int 64: 53293
-# functions with their int ranges verified, --int 32: 26108
-# programs run by the interpreter: 1084
+# classes whose fields are set before they are read: 7373
+# functions giving integers back early: 2524
+# generic functions checked once: 3454
+# generic functions checked per instance: 415
+# functions with their int ranges verified: 56448
+# of them given bounds by relations between values that are not proven: 1136
+# such bounds: 3225
+# functions with an assignment expression, their int ranges not checked: 948
+# int expressions with a range: 672303
+# functions with their int ranges verified, --int 64: 55274
+# functions with their int ranges verified, --int 32: 27420
+# programs run by the interpreter: 1085
 # of them held to their expect line: 28
-# functions inferred the same: 101884
-# of them with something to infer: 32389
-# definitions left to the compiler's inference: 294
-# programs of tests/cases: 1653
-# of them with every function in the slice and every claim verified: 690
+# functions inferred the same: 105624
+# of them with something to infer: 33322
+# definitions left to the compiler's inference: 305
+# programs of tests/cases: 1680
+# of them with every function in the slice and every claim verified: 693
 # of these with none given the compiler's word: 24
 # of these with no opaque part: 21
 tests/cases/abstract_class_methods.py: accepted 11, outside 2, raise sets 7/4, frames 11/0, levels 3/2, no allocation 5/0, ranges 5/0, generics once 1/0, run
@@ -84,6 +84,9 @@ tests/cases/bytearray_repr_quotes.py: accepted 2, outside 0, raise sets 0/2, fra
 tests/cases/bytes_basics.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, levels 0/2, ranges 3/0, run
 tests/cases/bytes_codec_handlers.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 3/0
 tests/cases/bytes_codec_names.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, run
+tests/cases/bytes_find_places.py: accepted 63, outside 7, raise sets 2/61, frames 59/4, levels 1/25, no allocation 1/17, ranges 42/0, generics once 3/1
+  Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/bytes_literals.py: accepted 6, outside 1, raise sets 0/6, frames 6/0, levels 0/4, no allocation 0/1, ranges 5/0, run
 tests/cases/bytes_methods.py: accepted 1, outside 1, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
 tests/cases/bytes_translate.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, ranges 2/0
@@ -135,7 +138,7 @@ tests/cases/comprehension_in_closure.py: accepted 19, outside 3, raise sets 5/14
 tests/cases/comprehension_key_first.py: accepted 2, outside 1, raise sets 1/1, frames 2/0, levels 1/0, no allocation 1/0, ranges 2/0, run
 tests/cases/comprehension_none.py: accepted 8, outside 0, raise sets 5/3, frames 8/0, levels 2/0, no allocation 1/0, ranges 5/0, run
 tests/cases/comprehensions.py: accepted 5, outside 3, raise sets 4/1, frames 5/0, levels 2/0, no allocation 2/0, ranges 7/0, run
-tests/cases/compressed_unclosed.py: accepted 522, outside 38, raise sets 187/335, frames 418/104, levels 48/112, no allocation 88/44, ranges 311/1
+tests/cases/compressed_unclosed.py: accepted 530, outside 41, raise sets 188/342, frames 427/103, levels 49/116, no allocation 88/46, ranges 317/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -176,8 +179,8 @@ tests/cases/dataclass_post_init_fields.py: accepted 13, outside 1, raise sets 0/
 tests/cases/dataclass_repr_inherited.py: accepted 4, outside 0, raise sets 1/3, frames 4/0, levels 1/0, no allocation 1/0, ranges 1/0, run
 tests/cases/dataclass_repr_own_str.py: accepted 6, outside 0, raise sets 3/3, frames 5/1, levels 3/0, no allocation 3/0, ranges 1/0, run
 tests/cases/dataclass_written_repr.py: accepted 7, outside 0, raise sets 2/5, frames 5/2, levels 2/2, no allocation 2/0, ranges 2/0, run
-tests/cases/datetime_divided.py: accepted 202, outside 14, raise sets 42/160, frames 181/21, levels 38/62, no allocation 33/22, ranges 160/0
-tests/cases/datetime_operators.py: accepted 204, outside 15, raise sets 43/161, frames 183/21, levels 38/62, no allocation 33/22, ranges 160/0
+tests/cases/datetime_divided.py: accepted 203, outside 15, raise sets 42/161, frames 182/21, levels 38/63, no allocation 33/22, ranges 162/0
+tests/cases/datetime_operators.py: accepted 205, outside 16, raise sets 43/162, frames 184/21, levels 38/63, no allocation 33/22, ranges 162/0
 tests/cases/decided.py: accepted 19, outside 1, raise sets 9/10, frames 18/1, levels 6/0, no allocation 2/0, ranges 13/0, run
 tests/cases/declared_types_kept.py: accepted 5, outside 1, raise sets 1/4, frames 3/2, levels 1/1, no allocation 1/0, ranges 5/0, run
 tests/cases/decorated_main.py: accepted 8, outside 1, raise sets 5/3, frames 8/0, levels 3/0, no allocation 3/0, run
@@ -234,7 +237,7 @@ tests/cases/display_tables.py: accepted 9, outside 1, raise sets 4/5, frames 9/0
 tests/cases/dyn_any_text_order.py: accepted 5, outside 0, raise sets 2/3, frames 5/0, levels 1/0, ranges 3/1
 tests/cases/dyn_bisect_hi.py: accepted 9, outside 0, raise sets 3/6, frames 6/3, ranges 7/0, generics once 6/0, run
 tests/cases/dyn_bytes_of_items.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 2/0
-tests/cases/dyn_compressed_files.py: accepted 602, outside 45, raise sets 217/385, frames 493/109, levels 63/138, no allocation 105/47, ranges 356/2
+tests/cases/dyn_compressed_files.py: accepted 610, outside 48, raise sets 218/392, frames 502/108, levels 64/142, no allocation 105/49, ranges 362/2
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -242,15 +245,15 @@ tests/cases/dyn_compressed_files.py: accepted 602, outside 45, raise sets 217/38
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   DecompressReader.readline: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dyn_dict_items.py: accepted 12, outside 0, raise sets 2/10, frames 12/0, levels 1/1, no allocation 1/0, ranges 8/0
+tests/cases/dyn_dict_items.py: accepted 16, outside 0, raise sets 2/14, frames 16/0, levels 1/1, no allocation 1/0, ranges 9/0
 tests/cases/dyn_eq_object.py: accepted 10, outside 0, raise sets 2/8, frames 10/0, levels 2/2, ranges 4/0
 tests/cases/dyn_exception_attributes.py: accepted 73, outside 2, raise sets 6/67, frames 65/8, levels 3/7, no allocation 4/4, ranges 13/3
 tests/cases/dyn_exception_order.py: accepted 61, outside 2, raise sets 1/60, frames 53/8, levels 1/7, no allocation 2/4, ranges 9/1
 tests/cases/dyn_fields_typed.py: accepted 8, outside 0, raise sets 3/5, frames 8/0, levels 2/1, no allocation 1/2, ranges 4/0, run
-tests/cases/dyn_identity_keys.py: accepted 149, outside 5, raise sets 12/137, frames 22/127, levels 10/11, no allocation 7/11, ranges 16/1
+tests/cases/dyn_identity_keys.py: accepted 149, outside 5, raise sets 11/138, frames 21/128, levels 9/12, no allocation 6/12, ranges 16/1
 tests/cases/dyn_identity_meets_ints.py: accepted 7, outside 1, raise sets 3/4, frames 7/0, levels 3/0, no allocation 1/0, ranges 4/0
 tests/cases/dyn_init_calls_method.py: accepted 22, outside 2, raise sets 1/21, frames 9/13, levels 1/2, no allocation 0/3, ranges 16/0
-tests/cases/dyn_int_of_bool.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, ranges 3/0
+tests/cases/dyn_int_of_bool.py: accepted 8, outside 0, raise sets 4/4, frames 8/0, levels 4/0, no allocation 1/0, ranges 5/1
 tests/cases/dyn_module_attribute.py: accepted 3, outside 1, raise sets 0/3, frames 3/0, levels 0/1, no allocation 0/1, ranges 2/1
 tests/cases/dyn_none_values.py: accepted 8, outside 3, raise sets 3/5, frames 6/2, levels 1/2, no allocation 3/0, ranges 2/3
 tests/cases/dyn_operator.py: accepted 92, outside 7, raise sets 13/79, frames 86/6, levels 12/13, no allocation 3/7, ranges 26/0, generics once 9/0
@@ -261,7 +264,7 @@ tests/cases/dyn_typed_dict_changes.py: accepted 48, outside 1, raise sets 1/47, 
 tests/cases/dyn_typed_dict_reads.py: accepted 133, outside 1, raise sets 3/130, frames 131/2, levels 1/4, no allocation 1/2, ranges 32/0
 tests/cases/dyn_typed_dict_steps.py: accepted 9, outside 0, raise sets 1/8, frames 8/1, ranges 3/0
 tests/cases/dyn_typed_dict_taken.py: accepted 21, outside 0, raise sets 3/18, frames 12/9, levels 2/8, no allocation 1/3, ranges 12/0
-tests/cases/dyn_typed_none.py: accepted 283, outside 69, raise sets 22/261, frames 158/125, levels 17/12, no allocation 16/11, ranges 74/70
+tests/cases/dyn_typed_none.py: accepted 283, outside 69, raise sets 21/262, frames 157/126, levels 16/13, no allocation 15/12, ranges 74/70
 tests/cases/dyn_typed_none_sets.py: accepted 17, outside 0, raise sets 1/16, frames 17/0, levels 1/1, ranges 1/3
 tests/cases/dyn_typed_sets.py: accepted 115, outside 0, raise sets 0/115, frames 111/4, levels 0/6, no allocation 0/1, ranges 51/0
 tests/cases/dyn_vars_loop.py: accepted 63, outside 1, raise sets 3/60, frames 56/7, levels 3/7, no allocation 2/4, ranges 7/2
@@ -286,7 +289,7 @@ tests/cases/dynamic_array_ops.py: accepted 232, outside 16, raise sets 9/223, fr
   Scanner.escaped: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_array_types.py: accepted 9, outside 2, raise sets 2/7, frames 8/1, levels 0/1, no allocation 0/1, ranges 9/0
+tests/cases/dynamic_array_types.py: accepted 10, outside 2, raise sets 2/8, frames 9/1, levels 0/1, no allocation 0/1, ranges 10/0
 tests/cases/dynamic_assert_message.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, levels 1/0, ranges 3/0
 tests/cases/dynamic_await_known.py: accepted 41, outside 0, raise sets 13/28, frames 41/0, levels 3/0, no allocation 2/0, ranges 25/0
 tests/cases/dynamic_bare_hints.py: accepted 57, outside 2, raise sets 11/46, frames 44/13, levels 3/3, no allocation 3/1, ranges 34/2
@@ -296,7 +299,7 @@ tests/cases/dynamic_base_init_unused.py: accepted 11, outside 5, raise sets 0/11
 tests/cases/dynamic_below_builtin_names.py: accepted 204, outside 18, raise sets 24/180, frames 109/95, levels 23/10, no allocation 22/6, ranges 35/6
 tests/cases/dynamic_below_dict_raw.py: accepted 49, outside 5, raise sets 6/43, frames 20/29, levels 5/4, no allocation 6/2, ranges 5/0
 tests/cases/dynamic_below_dict_rebound.py: accepted 59, outside 8, raise sets 2/57, frames 26/33, levels 2/4, no allocation 4/2, ranges 8/2
-tests/cases/dynamic_below_json.py: accepted 399, outside 30, raise sets 120/279, frames 229/170, levels 28/60, no allocation 50/35, ranges 176/1
+tests/cases/dynamic_below_json.py: accepted 412, outside 32, raise sets 121/291, frames 243/169, levels 29/63, no allocation 50/37, ranges 185/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -314,9 +317,9 @@ tests/cases/dynamic_below_list.py: accepted 153, outside 17, raise sets 6/147, f
 tests/cases/dynamic_below_list_dict.py: accepted 142, outside 9, raise sets 3/139, frames 73/69, levels 1/10, no allocation 5/7, ranges 40/2
 tests/cases/dynamic_below_list_direct.py: accepted 72, outside 4, raise sets 6/66, frames 36/36, levels 6/6, no allocation 4/4, ranges 16/13
 tests/cases/dynamic_below_list_field.py: accepted 99, outside 8, raise sets 2/97, frames 34/65, levels 1/10, no allocation 4/8, ranges 15/6
-tests/cases/dynamic_below_list_slices.py: accepted 60, outside 3, raise sets 1/59, frames 23/37, levels 1/8, no allocation 2/5, ranges 14/0
+tests/cases/dynamic_below_list_slices.py: accepted 60, outside 3, raise sets 1/59, frames 23/37, levels 1/7, no allocation 2/5, ranges 14/0
 tests/cases/dynamic_below_namedtuple.py: accepted 17, outside 1, raise sets 0/17, frames 2/15, levels 0/1, ranges 3/0
-tests/cases/dynamic_beside_any.py: accepted 253, outside 13, raise sets 18/235, frames 117/136, levels 9/37, no allocation 8/29, ranges 95/1, generics once 14/1
+tests/cases/dynamic_beside_any.py: accepted 255, outside 13, raise sets 17/238, frames 116/139, levels 8/40, no allocation 7/30, ranges 97/1, generics once 14/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_bool_in_union.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, levels 1/1, ranges 4/0
@@ -329,10 +332,11 @@ tests/cases/dynamic_bytes_objects.py: accepted 49, outside 1, raise sets 8/41, f
 tests/cases/dynamic_cached_property.py: accepted 63, outside 1, raise sets 2/61, frames 56/7, levels 2/7, no allocation 2/4, ranges 9/0
 tests/cases/dynamic_call_errors.py: accepted 20, outside 1, raise sets 17/3, frames 20/0, levels 9/0, no allocation 9/0, ranges 2/0
 tests/cases/dynamic_callee_keeps.py: accepted 23, outside 2, raise sets 12/11, frames 23/0, levels 4/0, no allocation 1/0, ranges 13/2
+tests/cases/dynamic_calls_handed_on.py: accepted 25, outside 1, raise sets 12/13, frames 25/0, levels 7/0, no allocation 1/0, ranges 2/0
 tests/cases/dynamic_canvas.py: accepted 8, outside 1, raise sets 0/8, frames 7/1, levels 0/2, ranges 7/1, run
-tests/cases/dynamic_chain_raises.py: accepted 19, outside 5, raise sets 3/16, frames 19/0, levels 2/1, no allocation 2/0, ranges 6/9
+tests/cases/dynamic_chain_raises.py: accepted 19, outside 7, raise sets 5/14, frames 19/0, levels 4/1, no allocation 4/0, ranges 9/7
 tests/cases/dynamic_chained_assignment.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 2/0
-tests/cases/dynamic_class_answers.py: accepted 24, outside 0, raise sets 8/16, frames 24/0, levels 6/2, no allocation 2/0, ranges 9/0
+tests/cases/dynamic_class_answers.py: accepted 28, outside 0, raise sets 8/20, frames 28/0, levels 6/4, no allocation 2/0, ranges 11/0
 tests/cases/dynamic_class_as_function.py: accepted 5, outside 3, raise sets 0/5, frames 5/0, ranges 3/1
 tests/cases/dynamic_class_attributes_given.py: accepted 13, outside 0, raise sets 0/13, frames 7/6, ranges 9/0
 tests/cases/dynamic_class_attributes_over.py: accepted 30, outside 1, raise sets 17/13, frames 28/2, levels 7/5, no allocation 4/0, ranges 20/0
@@ -346,7 +350,7 @@ tests/cases/dynamic_class_constants_given.py: accepted 68, outside 1, raise sets
 tests/cases/dynamic_class_functions.py: accepted 15, outside 1, raise sets 6/9, frames 13/2, levels 6/2, no allocation 2/1, ranges 6/0
 tests/cases/dynamic_class_functions_read.py: accepted 9, outside 0, raise sets 2/7, frames 9/0, levels 1/0, ranges 4/0
 tests/cases/dynamic_class_lambdas.py: accepted 61, outside 0, raise sets 23/38, frames 61/0, levels 5/0, no allocation 4/0, ranges 18/2
-tests/cases/dynamic_class_named_as_std.py: accepted 416, outside 22, raise sets 91/325, frames 328/88, levels 46/117, no allocation 63/61, ranges 234/1
+tests/cases/dynamic_class_named_as_std.py: accepted 428, outside 25, raise sets 92/336, frames 342/86, levels 47/120, no allocation 63/63, ranges 243/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -354,27 +358,30 @@ tests/cases/dynamic_class_named_as_std.py: accepted 416, outside 22, raise sets 
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_class_numbers.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, levels 0/1, no allocation 0/1, ranges 5/0
+tests/cases/dynamic_class_numbers.py: accepted 8, outside 0, raise sets 0/8, frames 8/0, levels 0/3, no allocation 0/1, ranges 7/0
 tests/cases/dynamic_class_numbers_named.py: accepted 4, outside 0, raise sets 1/3, frames 4/0, levels 1/0, no allocation 1/0, ranges 2/0
-tests/cases/dynamic_class_scope.py: accepted 140, outside 4, raise sets 7/133, frames 15/125, levels 3/11, no allocation 5/11, ranges 12/1
+tests/cases/dynamic_class_scope.py: accepted 140, outside 4, raise sets 6/134, frames 14/126, levels 2/12, no allocation 4/12, ranges 12/1
 tests/cases/dynamic_class_unions.py: accepted 35, outside 5, raise sets 10/25, frames 27/8, levels 9/7, no allocation 4/5, ranges 8/4
 tests/cases/dynamic_class_value_methods.py: accepted 15, outside 2, raise sets 10/5, frames 14/1, levels 10/0, no allocation 2/0, ranges 12/1
 tests/cases/dynamic_codec_name_surrogate.py: accepted 4, outside 0, raise sets 0/4, frames 4/0
 tests/cases/dynamic_collections_int_float.py: accepted 196, outside 8, raise sets 22/174, frames 133/63, levels 10/4, no allocation 6/3, ranges 57/5
 tests/cases/dynamic_collections_types.py: accepted 162, outside 8, raise sets 18/144, frames 106/56, levels 9/4, no allocation 7/1, ranges 49/5, generics once 1/0
+tests/cases/dynamic_common_paths.py: accepted 101, outside 16, raise sets 9/92, frames 66/35, levels 7/7, no allocation 3/4, ranges 29/0
 tests/cases/dynamic_compare_types.py: accepted 12, outside 0, raise sets 5/7, frames 12/0, levels 5/0, no allocation 5/0, ranges 2/0
 tests/cases/dynamic_computed_names.py: accepted 12, outside 0, raise sets 5/7, frames 12/0, levels 5/0, no allocation 1/0, ranges 2/0
 tests/cases/dynamic_constant_branches.py: accepted 37, outside 1, raise sets 2/35, frames 36/1, levels 1/12, no allocation 1/2, ranges 23/2
 tests/cases/dynamic_contextmanager.py: accepted 17, outside 4, raise sets 7/10, frames 17/0, levels 3/2, no allocation 1/2, ranges 5/0
 tests/cases/dynamic_copied_vars.py: accepted 77, outside 1, raise sets 2/75, frames 69/8, levels 2/9, no allocation 2/5, ranges 12/0
+tests/cases/dynamic_copies_assigned.py: accepted 25, outside 0, raise sets 2/23, frames 24/1, levels 2/11, no allocation 0/2, ranges 21/0
+tests/cases/dynamic_copies_by_name.py: accepted 5, outside 2, raise sets 1/4, frames 5/0, levels 1/0, ranges 2/0
 tests/cases/dynamic_copy_frozen.py: accepted 22, outside 0, raise sets 1/21, frames 19/3, levels 1/2, no allocation 0/1, ranges 6/1
 tests/cases/dynamic_copy_shapes.py: accepted 164, outside 3, raise sets 22/142, frames 116/48, levels 13/4, no allocation 5/2, ranges 41/3
 tests/cases/dynamic_coroutines_driven.py: accepted 49, outside 1, raise sets 17/32, frames 49/0, levels 5/0, no allocation 2/0, ranges 22/0
-tests/cases/dynamic_cpp.py: accepted 7, outside 0, raise sets 2/5, frames 7/0, levels 2/1, no allocation 0/1, ranges 5/0
+tests/cases/dynamic_cpp.py: accepted 9, outside 0, raise sets 3/6, frames 9/0, levels 3/1, no allocation 0/1, ranges 5/0
 tests/cases/dynamic_cpp_classes.py: accepted 31, outside 0, raise sets 6/25, frames 30/1, levels 6/0, no allocation 2/0, ranges 12/0
 tests/cases/dynamic_cpp_containers.py: accepted 5, outside 1, raise sets 0/5, frames 5/0, ranges 3/1
 tests/cases/dynamic_cpp_functions.py: accepted 26, outside 1, raise sets 3/23, frames 26/0, ranges 12/0
-tests/cases/dynamic_csv_writer.py: accepted 460, outside 29, raise sets 104/356, frames 372/88, levels 49/119, no allocation 64/62, ranges 256/2
+tests/cases/dynamic_csv_writer.py: accepted 472, outside 32, raise sets 105/367, frames 386/86, levels 50/122, no allocation 64/64, ranges 265/2
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -385,7 +392,7 @@ tests/cases/dynamic_csv_writer.py: accepted 460, outside 29, raise sets 104/356,
   Reader.__next__: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_dataclass_attributes.py: accepted 28, outside 2, raise sets 1/27, frames 27/1, levels 0/2, no allocation 1/1, ranges 13/1
 tests/cases/dynamic_dataclass_eq.py: accepted 9, outside 0, raise sets 4/5, frames 8/1, levels 4/0, no allocation 2/0, ranges 6/0
-tests/cases/dynamic_dataclass_functions.py: accepted 184, outside 19, raise sets 12/172, frames 124/60, levels 6/27, no allocation 3/10, ranges 61/1
+tests/cases/dynamic_dataclass_functions.py: accepted 185, outside 19, raise sets 12/173, frames 125/60, levels 6/27, no allocation 3/10, ranges 62/1
   Scanner.space: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.escaped: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -393,21 +400,21 @@ tests/cases/dynamic_dataclass_functions.py: accepted 184, outside 19, raise sets
 tests/cases/dynamic_dataclass_super_init.py: accepted 6, outside 3, raise sets 2/4, frames 5/1, levels 2/2, no allocation 2/2, ranges 4/0
 tests/cases/dynamic_dataclass_text.py: accepted 2, outside 0, raise sets 0/2, frames 1/1, ranges 1/0
 tests/cases/dynamic_declared_only.py: accepted 8, outside 0, raise sets 0/8, frames 8/0, levels 0/2, no allocation 0/2, ranges 5/0
-tests/cases/dynamic_declined_by_name.py: accepted 20, outside 0, raise sets 2/18, frames 19/1, levels 2/0, ranges 8/0
+tests/cases/dynamic_declined_by_name.py: accepted 21, outside 0, raise sets 2/19, frames 20/1, levels 2/0, ranges 9/0
 tests/cases/dynamic_decorated_attributes.py: accepted 45, outside 0, raise sets 25/20, frames 45/0, levels 4/1, no allocation 4/1, ranges 8/0
 tests/cases/dynamic_decorated_methods.py: accepted 32, outside 3, raise sets 9/23, frames 30/2, levels 1/0, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_decorated_names.py: accepted 12, outside 0, raise sets 4/8, frames 12/0, levels 1/0, no allocation 1/0, ranges 3/0
 tests/cases/dynamic_decorated_qualnames.py: accepted 19, outside 0, raise sets 9/10, frames 19/0, levels 2/0, no allocation 2/0, ranges 5/0
 tests/cases/dynamic_deepcopy_fields.py: accepted 22, outside 0, raise sets 1/21, frames 21/1, levels 1/2, no allocation 0/1, ranges 7/0
 tests/cases/dynamic_deepcopy_reduce.py: accepted 83, outside 1, raise sets 5/78, frames 75/8, levels 5/10, no allocation 2/5, ranges 14/0
-tests/cases/dynamic_default_calls_later.py: accepted 8, outside 0, raise sets 1/7, frames 8/0, levels 1/0, no allocation 1/0, ranges 3/0
+tests/cases/dynamic_default_calls_later.py: accepted 9, outside 0, raise sets 2/7, frames 9/0, levels 2/0, no allocation 2/0, ranges 3/0
 tests/cases/dynamic_default_factories.py: accepted 37, outside 2, raise sets 0/37, frames 15/22, levels 0/2, no allocation 1/1, ranges 5/0
 tests/cases/dynamic_default_text_names.py: accepted 3, outside 0, raise sets 0/3, frames 2/1, levels 0/3, ranges 2/0, run
 tests/cases/dynamic_defaultdict_inside.py: accepted 37, outside 1, raise sets 0/37, frames 15/22, levels 0/2, no allocation 1/1, ranges 4/0
 tests/cases/dynamic_defaults_left_out.py: accepted 6, outside 1, raise sets 0/6, frames 6/0, ranges 3/0
 tests/cases/dynamic_del_name.py: accepted 15, outside 1, raise sets 1/14, frames 15/0, levels 0/1, no allocation 0/1, ranges 10/0
 tests/cases/dynamic_delete_refused.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, ranges 2/0
-tests/cases/dynamic_deque_items.py: accepted 51, outside 2, raise sets 11/40, frames 41/10, levels 1/1, no allocation 2/0, ranges 31/2
+tests/cases/dynamic_deque_items.py: accepted 55, outside 2, raise sets 11/44, frames 45/10, levels 1/1, no allocation 2/0, ranges 34/2
 tests/cases/dynamic_deque_match.py: accepted 48, outside 1, raise sets 9/39, frames 38/10, levels 1/1, no allocation 2/0, ranges 29/2
 tests/cases/dynamic_deque_values.py: accepted 92, outside 2, raise sets 7/85, frames 69/23, levels 0/4, no allocation 0/3, ranges 51/2
 tests/cases/dynamic_dict_changed_in_loop.py: accepted 7, outside 1, raise sets 4/3, frames 7/0, levels 4/0, no allocation 2/0, ranges 6/0, run
@@ -418,18 +425,18 @@ tests/cases/dynamic_dict_probes.py: accepted 6, outside 0, raise sets 2/4, frame
 tests/cases/dynamic_early_calls.py: accepted 30, outside 0, raise sets 0/30, frames 30/0, levels 0/7, no allocation 0/6, ranges 14/1
 tests/cases/dynamic_early_reads.py: accepted 17, outside 0, raise sets 1/16, frames 17/0, levels 1/3, no allocation 0/4, ranges 8/0
 tests/cases/dynamic_ellipsis_body.py: accepted 6, outside 0, raise sets 4/2, frames 6/0, levels 4/0, no allocation 4/0, ranges 0/1, run
-tests/cases/dynamic_enum_call.py: accepted 138, outside 12, raise sets 5/133, frames 12/126, levels 3/12, no allocation 5/11, ranges 12/1
-tests/cases/dynamic_enum_flow.py: accepted 146, outside 6, raise sets 7/139, frames 18/128, levels 3/12, no allocation 5/12, ranges 13/1
-tests/cases/dynamic_enum_isinstance.py: accepted 148, outside 4, raise sets 10/138, frames 24/124, levels 8/14, no allocation 10/14, ranges 12/1
+tests/cases/dynamic_enum_call.py: accepted 138, outside 12, raise sets 4/134, frames 11/127, levels 2/13, no allocation 4/12, ranges 12/1
+tests/cases/dynamic_enum_flow.py: accepted 146, outside 6, raise sets 6/140, frames 17/129, levels 2/13, no allocation 4/13, ranges 13/1
+tests/cases/dynamic_enum_isinstance.py: accepted 153, outside 4, raise sets 16/137, frames 29/124, levels 14/13, no allocation 16/14, ranges 12/1
 tests/cases/dynamic_enum_loops.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, run
-tests/cases/dynamic_enum_mixed_values.py: accepted 150, outside 6, raise sets 7/143, frames 30/120, levels 3/11, no allocation 5/11, ranges 12/1
-tests/cases/dynamic_enum_mixins.py: accepted 212, outside 20, raise sets 9/203, frames 73/139, levels 3/35, no allocation 5/19, ranges 58/3
+tests/cases/dynamic_enum_mixed_values.py: accepted 150, outside 6, raise sets 6/144, frames 29/121, levels 2/12, no allocation 4/12, ranges 12/1
+tests/cases/dynamic_enum_mixins.py: accepted 212, outside 20, raise sets 8/204, frames 72/140, levels 2/36, no allocation 4/20, ranges 58/3
   Scanner.space: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.escaped: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_enum_reflected.py: accepted 149, outside 4, raise sets 8/141, frames 24/125, levels 6/11, no allocation 5/11, ranges 13/1
-tests/cases/dynamic_enum_set_member.py: accepted 139, outside 3, raise sets 5/134, frames 14/125, levels 3/11, no allocation 5/11, ranges 14/1
+tests/cases/dynamic_enum_reflected.py: accepted 149, outside 4, raise sets 7/142, frames 23/126, levels 5/12, no allocation 4/12, ranges 13/1
+tests/cases/dynamic_enum_set_member.py: accepted 139, outside 3, raise sets 4/135, frames 13/126, levels 2/12, no allocation 4/12, ranges 14/1
 tests/cases/dynamic_eq_declined.py: accepted 8, outside 0, raise sets 0/8, frames 8/0, ranges 1/0
 tests/cases/dynamic_eq_no_method.py: accepted 12, outside 0, raise sets 6/6, frames 12/0, levels 6/0, no allocation 2/0, ranges 4/0
 tests/cases/dynamic_equal_raises.py: accepted 24, outside 3, raise sets 5/19, frames 24/0, levels 2/1, no allocation 2/0, ranges 15/0
@@ -440,7 +447,7 @@ tests/cases/dynamic_except_as_closures.py: accepted 5, outside 3, raise sets 2/3
 tests/cases/dynamic_except_as_global.py: accepted 4, outside 0, raise sets 1/3, frames 4/0, no allocation 0/1, ranges 1/0
 tests/cases/dynamic_except_as_module.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, levels 0/1, no allocation 0/1, ranges 1/0
 tests/cases/dynamic_except_as_nested.py: accepted 7, outside 0, raise sets 0/7, frames 7/0, ranges 4/0
-tests/cases/dynamic_except_computed.py: accepted 254, outside 17, raise sets 84/170, frames 178/76, levels 23/28, no allocation 44/17, ranges 153/1
+tests/cases/dynamic_except_computed.py: accepted 259, outside 18, raise sets 84/175, frames 184/75, levels 23/30, no allocation 44/19, ranges 156/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -448,7 +455,7 @@ tests/cases/dynamic_except_computed.py: accepted 254, outside 17, raise sets 84/
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_except_name_bound.py: accepted 238, outside 19, raise sets 75/163, frames 162/76, levels 23/28, no allocation 44/17, ranges 149/0
+tests/cases/dynamic_except_name_bound.py: accepted 243, outside 20, raise sets 75/168, frames 168/75, levels 23/30, no allocation 44/19, ranges 152/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -468,12 +475,12 @@ tests/cases/dynamic_expandtabs.py: accepted 3, outside 0, raise sets 0/3, frames
 tests/cases/dynamic_factory_in_function.py: accepted 4, outside 0, raise sets 2/2, frames 4/0, levels 1/0, ranges 2/0, run
 tests/cases/dynamic_factory_literals.py: accepted 10, outside 1, raise sets 6/4, frames 9/1, levels 6/0, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_fall_off.py: accepted 9, outside 0, raise sets 6/3, frames 9/0, levels 4/0, no allocation 3/0, ranges 8/0, run
-tests/cases/dynamic_few_types.py: accepted 10, outside 0, raise sets 3/7, frames 10/0, levels 3/2, no allocation 2/0, ranges 9/0
+tests/cases/dynamic_few_types.py: accepted 13, outside 0, raise sets 4/9, frames 13/0, levels 4/2, no allocation 3/0, ranges 12/0
 tests/cases/dynamic_field_of_base_joined.py: accepted 7, outside 0, raise sets 5/2, frames 7/0, levels 4/0, no allocation 3/0, ranges 2/0, run
-tests/cases/dynamic_float_power_args.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, ranges 3/0
-tests/cases/dynamic_flow_containers_leave.py: accepted 52, outside 0, raise sets 16/36, frames 43/9, levels 16/10, no allocation 0/2, ranges 7/0, generics once 4/0
+tests/cases/dynamic_float_power_args.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, ranges 4/0
+tests/cases/dynamic_flow_containers_leave.py: accepted 54, outside 0, raise sets 16/38, frames 45/9, levels 16/11, no allocation 0/2, ranges 7/0, generics once 4/0
 tests/cases/dynamic_flow_converted.py: accepted 20, outside 0, raise sets 9/11, frames 20/0, levels 8/2, no allocation 3/0, ranges 13/0
-tests/cases/dynamic_flow_namespace_by_name.py: accepted 783, outside 75, raise sets 245/538, frames 630/153, levels 84/152, no allocation 77/66, ranges 479/2, generics once 1/0
+tests/cases/dynamic_flow_namespace_by_name.py: accepted 798, outside 81, raise sets 247/551, frames 646/152, levels 85/155, no allocation 78/68, ranges 495/3, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -483,7 +490,7 @@ tests/cases/dynamic_flow_namespace_by_name.py: accepted 783, outside 75, raise s
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_flow_proofs.py: accepted 161, outside 5, raise sets 21/140, frames 35/126, levels 16/12, no allocation 15/12, ranges 19/2
+tests/cases/dynamic_flow_proofs.py: accepted 161, outside 5, raise sets 20/141, frames 34/127, levels 15/13, no allocation 14/13, ranges 19/2
 tests/cases/dynamic_flow_wider.py: accepted 63, outside 2, raise sets 35/28, frames 59/4, levels 10/5, no allocation 3/2, ranges 20/0, generics once 2/0
 tests/cases/dynamic_free_unbound.py: accepted 6, outside 3, raise sets 3/3, frames 6/0, ranges 5/0
 tests/cases/dynamic_from_number.py: accepted 6, outside 0, raise sets 2/4, frames 6/0, levels 2/0, no allocation 2/0, ranges 2/0
@@ -492,8 +499,7 @@ tests/cases/dynamic_function_attributes.py: accepted 21, outside 1, raise sets 1
 tests/cases/dynamic_function_own_attributes.py: accepted 35, outside 2, raise sets 12/23, frames 35/0, levels 5/0, no allocation 5/0, ranges 8/0
 tests/cases/dynamic_functools_wraps.py: accepted 26, outside 0, raise sets 13/13, frames 26/0, levels 5/0, no allocation 4/0, ranges 3/0
 tests/cases/dynamic_gathered.py: accepted 5, outside 0, raise sets 1/4, frames 3/2, levels 0/5, ranges 4/0, run
-tests/cases/dynamic_generator_as_iterator.py: accepted 11, outside 2, raise sets 0/11, frames 7/4, levels 0/2, ranges 7/0, generics once 3/0
-  $init: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
+tests/cases/dynamic_generator_as_iterator.py: accepted 13, outside 2, raise sets 0/13, frames 11/2, levels 0/1, ranges 10/0, generics once 3/0
 tests/cases/dynamic_generator_attributes.py: accepted 14, outside 1, raise sets 2/12, frames 14/0, levels 2/0, no allocation 2/0, ranges 6/1
 tests/cases/dynamic_generator_delegated_sent.py: accepted 11, outside 0, raise sets 2/9, frames 11/0, ranges 5/0
 tests/cases/dynamic_generator_falls_off.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, ranges 5/0, run
@@ -526,46 +532,50 @@ tests/cases/dynamic_hasattr_self.py: accepted 10, outside 3, raise sets 0/10, fr
 tests/cases/dynamic_hash_of_large.py: accepted 8, outside 0, raise sets 3/5, frames 8/0, levels 3/1, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_hash_secret.py: accepted 1, outside 1, raise sets 0/1, frames 1/0, ranges 1/0
 tests/cases/dynamic_heap_lists.py: accepted 12, outside 0, raise sets 3/9, frames 10/2, no allocation 1/1, ranges 7/0, generics once 4/0, run
-tests/cases/dynamic_heapq_no_list.py: accepted 43, outside 0, raise sets 22/21, frames 31/12, no allocation 0/2, ranges 29/0, generics once 14/0
+tests/cases/dynamic_heapq_kinds.py: accepted 132, outside 8, raise sets 16/116, frames 112/20, levels 2/26, no allocation 2/19, ranges 96/1, generics once 18/1
+  Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/dynamic_heapq_no_list.py: accepted 45, outside 0, raise sets 22/23, frames 31/14, levels 0/2, no allocation 0/2, ranges 31/0, generics once 14/0
 tests/cases/dynamic_held_ranges.py: accepted 11, outside 1, raise sets 2/9, frames 11/0, levels 1/1, no allocation 1/1, ranges 10/0
 tests/cases/dynamic_hint_fits.py: accepted 13, outside 1, raise sets 7/6, frames 13/0, levels 6/1, no allocation 3/0, ranges 9/0
 tests/cases/dynamic_hint_guarded.py: accepted 17, outside 1, raise sets 2/15, frames 15/2, levels 2/5, no allocation 2/5, ranges 15/0
 tests/cases/dynamic_hints_dropped.py: accepted 8, outside 1, raise sets 2/6, frames 8/0, levels 2/0, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_hook_in_function.py: accepted 11, outside 0, raise sets 2/9, frames 9/2, levels 1/1, no allocation 1/0, ranges 4/0
-tests/cases/dynamic_idle_methods.py: accepted 38, outside 5, raise sets 4/34, frames 27/11, levels 1/3, no allocation 3/2, ranges 25/1
+tests/cases/dynamic_idle_methods.py: accepted 38, outside 5, raise sets 4/34, frames 27/11, levels 1/2, no allocation 3/2, ranges 25/1
 tests/cases/dynamic_ids.py: accepted 8, outside 2, raise sets 2/6, frames 8/0, levels 1/0, no allocation 1/0, ranges 0/2
-tests/cases/dynamic_import_dataclasses.py: accepted 140, outside 5, raise sets 8/132, frames 14/126, levels 5/12, no allocation 8/12, ranges 13/1, generics once 1/0
-tests/cases/dynamic_import_names.py: accepted 165, outside 4, raise sets 16/149, frames 45/120, levels 10/11, no allocation 9/11, ranges 18/1
-tests/cases/dynamic_in_tuple_of_values.py: accepted 6, outside 1, raise sets 3/3, frames 6/0, levels 3/0, no allocation 2/0, ranges 3/0
-tests/cases/dynamic_index_apart.py: accepted 53, outside 4, raise sets 6/47, frames 36/17, levels 3/9, no allocation 1/4, ranges 34/0
+tests/cases/dynamic_import_dataclasses.py: accepted 140, outside 5, raise sets 7/133, frames 13/127, levels 4/13, no allocation 7/13, ranges 13/1, generics once 1/0
+tests/cases/dynamic_import_names.py: accepted 165, outside 4, raise sets 15/150, frames 44/121, levels 9/12, no allocation 8/12, ranges 18/1
+tests/cases/dynamic_in_tuple_of_values.py: accepted 8, outside 1, raise sets 3/5, frames 8/0, levels 3/0, no allocation 2/0, ranges 4/0
+tests/cases/dynamic_index_apart.py: accepted 53, outside 4, raise sets 6/47, frames 36/17, levels 3/8, no allocation 1/4, ranges 34/0
 tests/cases/dynamic_index_apart_names.py: accepted 5, outside 1, raise sets 0/5, frames 5/0, ranges 2/1
 tests/cases/dynamic_index_apart_places.py: accepted 8, outside 0, raise sets 4/4, frames 8/0, levels 3/0, no allocation 3/0, ranges 4/0
 tests/cases/dynamic_index_apart_scopes.py: accepted 9, outside 0, raise sets 0/9, frames 9/0, ranges 5/1
 tests/cases/dynamic_index_apart_typed.py: accepted 20, outside 2, raise sets 3/17, frames 5/15, levels 1/6, no allocation 0/6, ranges 19/0
 tests/cases/dynamic_index_bool.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, levels 0/1, ranges 2/0, run
 tests/cases/dynamic_index_fast_paths.py: accepted 19, outside 3, raise sets 2/17, frames 17/2, levels 2/1, no allocation 3/0, ranges 5/0
-tests/cases/dynamic_index_methods.py: accepted 32, outside 1, raise sets 11/21, frames 32/0, levels 10/3, no allocation 3/1, ranges 16/0, generics once 2/0
-tests/cases/dynamic_index_texts.py: accepted 22, outside 0, raise sets 6/16, frames 20/2, levels 5/0, no allocation 3/0, ranges 6/0
+tests/cases/dynamic_index_methods.py: accepted 33, outside 1, raise sets 11/22, frames 33/0, levels 10/3, no allocation 3/1, ranges 17/0, generics once 2/0
+tests/cases/dynamic_index_texts.py: accepted 24, outside 0, raise sets 6/18, frames 22/2, levels 5/0, no allocation 3/0, ranges 7/0
 tests/cases/dynamic_infer_cached.py: accepted 21, outside 0, raise sets 2/19, frames 21/0, levels 2/3, no allocation 0/3, ranges 19/0
 tests/cases/dynamic_infer_late_sets.py: accepted 42, outside 0, raise sets 14/28, frames 41/1, levels 4/3, ranges 30/0
 tests/cases/dynamic_init_again.py: accepted 5, outside 0, raise sets 2/3, frames 5/0, levels 2/0, ranges 2/0
 tests/cases/dynamic_init_subclass.py: accepted 12, outside 2, raise sets 1/11, frames 7/5, levels 1/1, no allocation 1/0, ranges 4/1
 tests/cases/dynamic_inplace.py: accepted 6, outside 2, raise sets 4/2, frames 6/0, levels 3/0, no allocation 1/0, ranges 6/0
-tests/cases/dynamic_int_base.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, levels 1/0, no allocation 1/0, ranges 3/0
+tests/cases/dynamic_int_base.py: accepted 8, outside 0, raise sets 1/7, frames 8/0, levels 1/1, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_int_base_value.py: accepted 9, outside 2, raise sets 0/9, frames 9/0, ranges 4/0
-tests/cases/dynamic_int_or_float.py: accepted 29, outside 2, raise sets 1/28, frames 29/0, levels 1/1, ranges 8/1
-tests/cases/dynamic_int_or_float_more.py: accepted 38, outside 3, raise sets 4/34, frames 26/12, levels 3/13, no allocation 1/14, ranges 17/0, generics once 1/1
+tests/cases/dynamic_int_or_float.py: accepted 33, outside 2, raise sets 2/31, frames 32/1, levels 2/3, no allocation 0/1, ranges 11/1
+tests/cases/dynamic_int_or_float_more.py: accepted 45, outside 3, raise sets 6/39, frames 33/12, levels 4/15, no allocation 1/16, ranges 24/0, generics once 1/1
 tests/cases/dynamic_is_objects.py: accepted 12, outside 0, raise sets 6/6, frames 12/0, levels 4/0, no allocation 2/0, ranges 5/0
 tests/cases/dynamic_isinstance_unions.py: accepted 5, outside 1, raise sets 0/5, frames 5/0, ranges 3/1
+tests/cases/dynamic_islice_tee.py: accepted 25, outside 5, raise sets 4/21, frames 21/4, levels 3/2, no allocation 2/0, ranges 15/0, generics once 4/0
 tests/cases/dynamic_item_equality.py: accepted 14, outside 0, raise sets 8/6, frames 14/0, levels 6/0, no allocation 5/0, ranges 3/0
 tests/cases/dynamic_iterator_any.py: accepted 82, outside 1, raise sets 5/77, frames 80/2, levels 4/1, no allocation 2/0, ranges 9/1
 tests/cases/dynamic_iterator_classes.py: accepted 30, outside 2, raise sets 20/10, frames 28/2, levels 15/0, no allocation 5/0, ranges 20/0, run
 tests/cases/dynamic_iterator_parameter.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, ranges 2/0
-tests/cases/dynamic_itertools_any.py: accepted 50, outside 2, raise sets 31/19, frames 41/9, levels 2/5, no allocation 1/3, ranges 22/0, generics once 30/0
+tests/cases/dynamic_itertools_any.py: accepted 53, outside 6, raise sets 29/24, frames 46/7, levels 2/3, no allocation 1/2, ranges 29/0, generics once 24/0
   $init: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
-tests/cases/dynamic_itertools_given.py: accepted 18, outside 1, raise sets 2/16, frames 15/3, levels 1/3, ranges 10/0, generics once 5/0
-tests/cases/dynamic_itertools_held.py: accepted 83, outside 3, raise sets 7/76, frames 71/12, levels 5/12, no allocation 2/5, ranges 42/1, generics once 45/0
-tests/cases/dynamic_itertools_of_generators.py: accepted 94, outside 4, raise sets 55/39, frames 81/13, levels 5/12, no allocation 2/5, ranges 52/1, generics once 47/2
+tests/cases/dynamic_itertools_given.py: accepted 17, outside 2, raise sets 2/15, frames 17/0, levels 1/1, ranges 8/0
+tests/cases/dynamic_itertools_held.py: accepted 90, outside 8, raise sets 6/84, frames 79/11, levels 5/13, no allocation 2/4, ranges 46/1, generics once 39/0
+tests/cases/dynamic_itertools_of_generators.py: accepted 103, outside 9, raise sets 53/50, frames 89/14, levels 5/15, no allocation 2/4, ranges 58/1, generics once 41/2
 tests/cases/dynamic_itertools_steps.py: accepted 46, outside 2, raise sets 5/41, frames 37/9, levels 2/5, no allocation 1/4, ranges 28/0, generics once 38/0, run
 tests/cases/dynamic_json_raw_index.py: accepted 73, outside 14, raise sets 4/69, frames 51/22, levels 0/23, no allocation 0/8, ranges 48/1
   Scanner.space: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -581,10 +591,10 @@ tests/cases/dynamic_lambda_defaults.py: accepted 15, outside 0, raise sets 4/11,
 tests/cases/dynamic_len_large.py: accepted 6, outside 0, raise sets 2/4, frames 6/0, levels 2/1, no allocation 1/1, ranges 4/0
 tests/cases/dynamic_lent_pairs.py: accepted 104, outside 6, raise sets 4/100, frames 58/46, levels 3/6, no allocation 5/2, ranges 28/3
 tests/cases/dynamic_lent_typed_pairs.py: accepted 87, outside 5, raise sets 1/86, frames 43/44, levels 1/6, no allocation 3/2, ranges 22/3
-tests/cases/dynamic_library_names.py: accepted 24, outside 3, raise sets 2/22, frames 18/6, levels 1/5, no allocation 1/2, ranges 9/0, generics once 6/0
+tests/cases/dynamic_library_names.py: accepted 26, outside 5, raise sets 2/24, frames 20/6, levels 1/6, no allocation 1/2, ranges 12/0, generics once 6/0
 tests/cases/dynamic_list_from_itself.py: accepted 16, outside 0, raise sets 5/11, frames 16/0, levels 3/0, ranges 12/0
 tests/cases/dynamic_list_items_stored.py: accepted 8, outside 0, raise sets 1/7, frames 8/0, levels 1/0, ranges 6/0
-tests/cases/dynamic_list_narrowed.py: accepted 31, outside 0, raise sets 10/21, frames 26/5, no allocation 1/1, ranges 22/0, generics once 10/0
+tests/cases/dynamic_list_narrowed.py: accepted 34, outside 0, raise sets 11/23, frames 27/7, levels 0/2, no allocation 2/1, ranges 24/0, generics once 10/0
 tests/cases/dynamic_list_of_tuples.py: accepted 16, outside 1, raise sets 6/10, frames 16/0, levels 1/0, ranges 15/0
 tests/cases/dynamic_list_over_itself.py: accepted 4, outside 0, raise sets 2/2, frames 4/0, ranges 2/0, run
 tests/cases/dynamic_list_unions.py: accepted 8, outside 0, raise sets 3/5, frames 8/0, levels 3/1, ranges 6/0
@@ -593,8 +603,8 @@ tests/cases/dynamic_lists_common_base.py: accepted 15, outside 0, raise sets 4/1
 tests/cases/dynamic_lists_of_tuples_held.py: accepted 5, outside 1, raise sets 0/5, frames 5/0, levels 0/2, no allocation 0/1, ranges 3/1
 tests/cases/dynamic_local_class_attribute.py: accepted 3, outside 0, raise sets 0/3, frames 3/0
 tests/cases/dynamic_local_classes.py: accepted 93, outside 6, raise sets 5/88, frames 83/10, levels 4/10, no allocation 2/5, ranges 20/1
-tests/cases/dynamic_log_enums.py: accepted 198, outside 7, raise sets 22/176, frames 62/136, levels 19/27, no allocation 14/25, ranges 47/1, generics once 1/0
-tests/cases/dynamic_loop_else_jumps.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, ranges 4/0
+tests/cases/dynamic_log_enums.py: accepted 198, outside 7, raise sets 21/177, frames 61/137, levels 18/28, no allocation 13/26, ranges 47/1, generics once 1/0
+tests/cases/dynamic_loop_else_jumps.py: accepted 7, outside 0, raise sets 2/5, frames 7/0, levels 1/0, ranges 6/0
 tests/cases/dynamic_loops_within_bounds.py: accepted 9, outside 1, raise sets 4/5, frames 7/2, levels 2/2, ranges 9/0, run
 tests/cases/dynamic_made_without_fields.py: accepted 11, outside 1, raise sets 5/6, frames 11/0, levels 5/3, no allocation 2/0, ranges 2/0
 tests/cases/dynamic_map_function_stops.py: accepted 9, outside 0, raise sets 0/9, frames 9/0, ranges 5/0
@@ -612,6 +622,7 @@ tests/cases/dynamic_method_qualnames.py: accepted 19, outside 0, raise sets 11/8
 tests/cases/dynamic_methods_give_family.py: accepted 11, outside 0, raise sets 5/6, frames 10/1, levels 4/0, no allocation 2/0, ranges 1/0
 tests/cases/dynamic_mul_errors.py: accepted 7, outside 1, raise sets 3/4, frames 7/0, levels 3/0, no allocation 3/0, ranges 2/0
 tests/cases/dynamic_named_arguments.py: accepted 14, outside 0, raise sets 2/12, frames 14/0, levels 2/0, no allocation 1/0, ranges 10/0
+tests/cases/dynamic_named_attributes.py: accepted 77, outside 1, raise sets 5/72, frames 70/7, levels 4/7, no allocation 4/4, ranges 12/0
 tests/cases/dynamic_named_only.py: accepted 23, outside 2, raise sets 15/8, frames 23/0, levels 5/0, no allocation 10/0, ranges 4/0
 tests/cases/dynamic_namedtuple.py: accepted 20, outside 0, raise sets 5/15, frames 17/3, levels 3/0, no allocation 3/0, ranges 10/0
 tests/cases/dynamic_namedtuple_asdict.py: accepted 4, outside 3, raise sets 0/4, frames 2/2, levels 0/1, no allocation 0/1, ranges 3/2
@@ -619,16 +630,16 @@ tests/cases/dynamic_namedtuple_class.py: accepted 17, outside 0, raise sets 0/17
 tests/cases/dynamic_namedtuple_eq.py: accepted 10, outside 0, raise sets 1/9, frames 8/2, levels 1/1, no allocation 1/1, ranges 4/0
 tests/cases/dynamic_namedtuple_hash.py: accepted 17, outside 0, raise sets 2/15, frames 14/3, levels 2/1, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_namedtuple_hash_kept.py: accepted 31, outside 0, raise sets 2/29, frames 26/5, levels 2/3, no allocation 0/2, ranges 10/0
-tests/cases/dynamic_namedtuple_values.py: accepted 26, outside 2, raise sets 0/26, frames 24/2, levels 0/1, ranges 12/1
+tests/cases/dynamic_namedtuple_values.py: accepted 26, outside 2, raise sets 0/26, frames 24/2, ranges 12/1
 tests/cases/dynamic_names_computed.py: accepted 7, outside 0, raise sets 3/4, frames 7/0, levels 1/0, no allocation 2/0, ranges 4/0
-tests/cases/dynamic_nested_class_names.py: accepted 142, outside 5, raise sets 6/136, frames 17/125, levels 4/11, no allocation 5/11, ranges 16/1
-tests/cases/dynamic_next_genexp.py: accepted 17, outside 0, raise sets 1/16, frames 17/0, levels 1/0, ranges 1/4
+tests/cases/dynamic_nested_class_names.py: accepted 142, outside 5, raise sets 5/137, frames 16/126, levels 3/12, no allocation 4/12, ranges 16/1
+tests/cases/dynamic_next_genexp.py: accepted 23, outside 0, raise sets 1/22, frames 23/0, levels 1/0, ranges 1/6
 tests/cases/dynamic_none.py: accepted 187, outside 2, raise sets 9/178, frames 187/0, levels 5/40, no allocation 2/32, ranges 68/19
 tests/cases/dynamic_none_lists.py: accepted 13, outside 2, raise sets 4/9, frames 13/0, levels 3/1, no allocation 0/2, ranges 12/1
 tests/cases/dynamic_none_operands.py: accepted 41, outside 4, raise sets 8/33, frames 41/0, levels 5/1, no allocation 2/0, ranges 10/2
 tests/cases/dynamic_none_updates.py: accepted 12, outside 0, raise sets 9/3, frames 12/0, levels 3/0, no allocation 2/0, ranges 6/1, run
 tests/cases/dynamic_not_iterable.py: accepted 18, outside 0, raise sets 2/16, frames 18/0, levels 1/0, no allocation 1/0, ranges 4/0
-tests/cases/dynamic_number_unions_quick.py: accepted 25, outside 2, raise sets 4/21, frames 25/0, levels 4/3, no allocation 0/2, ranges 13/0
+tests/cases/dynamic_number_unions_quick.py: accepted 27, outside 2, raise sets 4/23, frames 27/0, levels 4/4, no allocation 0/2, ranges 14/0
 tests/cases/dynamic_object_dict.py: accepted 64, outside 2, raise sets 2/62, frames 62/2, levels 2/7, no allocation 2/4, ranges 7/0
 tests/cases/dynamic_object_dict_kinds.py: accepted 70, outside 2, raise sets 4/66, frames 63/7, levels 4/7, no allocation 3/4, ranges 15/0
 tests/cases/dynamic_object_identity.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 1/0
@@ -644,7 +655,8 @@ tests/cases/dynamic_override_stars.py: accepted 5, outside 0, raise sets 2/3, fr
 tests/cases/dynamic_own_built_ins.py: accepted 12, outside 0, raise sets 0/12, frames 12/0, ranges 3/0
 tests/cases/dynamic_own_names.py: accepted 20, outside 0, raise sets 7/13, frames 20/0, levels 4/0, no allocation 2/1, ranges 6/1
 tests/cases/dynamic_packed_arguments.py: accepted 9, outside 2, raise sets 0/9, frames 9/0, levels 0/1, ranges 5/0
-tests/cases/dynamic_path_open.py: accepted 520, outside 37, raise sets 127/393, frames 424/96, levels 52/63, no allocation 67/26, ranges 287/0
+tests/cases/dynamic_partial_calls.py: accepted 18, outside 3, raise sets 3/15, frames 18/0, levels 2/0, ranges 2/0
+tests/cases/dynamic_path_open.py: accepted 526, outside 38, raise sets 127/399, frames 431/95, levels 52/66, no allocation 67/28, ranges 289/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -652,7 +664,7 @@ tests/cases/dynamic_path_open.py: accepted 520, outside 37, raise sets 127/393, 
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_paths.py: accepted 501, outside 35, raise sets 119/382, frames 404/97, levels 52/59, no allocation 67/24, ranges 275/0
+tests/cases/dynamic_paths.py: accepted 507, outside 36, raise sets 119/388, frames 411/96, levels 52/62, no allocation 67/26, ranges 277/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -660,7 +672,7 @@ tests/cases/dynamic_paths.py: accepted 501, outside 35, raise sets 119/382, fram
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_paths_files.py: accepted 1310, outside 94, raise sets 294/1016, frames 1093/217, levels 166/292, no allocation 155/137, ranges 767/7, generics once 1/0
+tests/cases/dynamic_paths_files.py: accepted 1316, outside 97, raise sets 294/1022, frames 1101/215, levels 166/296, no allocation 155/139, ranges 771/7, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -674,27 +686,28 @@ tests/cases/dynamic_paths_files.py: accepted 1310, outside 94, raise sets 294/10
   Scanner.escaped: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_percent_huge_width.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 2/0
+tests/cases/dynamic_percent_huge_width.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, ranges 3/0
 tests/cases/dynamic_percent_plain.py: accepted 4, outside 0, raise sets 1/3, frames 4/0, levels 1/0, no allocation 1/0, ranges 1/0
-tests/cases/dynamic_pickle_plain.py: accepted 410, outside 24, raise sets 123/287, frames 358/52, levels 46/102, no allocation 37/46, ranges 288/3
-tests/cases/dynamic_pickle_plain_sizes.py: accepted 195, outside 10, raise sets 81/114, frames 164/31, levels 8/25, no allocation 4/9, ranges 129/3
+tests/cases/dynamic_pickle_objects.py: accepted 208, outside 10, raise sets 87/121, frames 175/33, levels 11/26, no allocation 4/11, ranges 132/5
+tests/cases/dynamic_pickle_plain.py: accepted 412, outside 25, raise sets 123/289, frames 360/52, levels 46/103, no allocation 37/46, ranges 290/3
+tests/cases/dynamic_pickle_plain_sizes.py: accepted 196, outside 10, raise sets 81/115, frames 165/31, levels 8/25, no allocation 4/9, ranges 129/3
 tests/cases/dynamic_plain_keys.py: accepted 61, outside 4, raise sets 3/58, frames 57/4, levels 3/3, no allocation 3/0, ranges 18/3
 tests/cases/dynamic_pow_last_digit.py: accepted 14, outside 0, raise sets 1/13, frames 14/0, levels 1/13, no allocation 0/8, ranges 6/0, run
 tests/cases/dynamic_pprint_formats.py: accepted 43, outside 6, raise sets 2/41, frames 42/1, levels 2/2, no allocation 0/1, ranges 23/2
-tests/cases/dynamic_print_keywords.py: accepted 210, outside 10, raise sets 68/142, frames 153/57, levels 21/23, no allocation 42/17, ranges 114/1
+tests/cases/dynamic_print_keywords.py: accepted 223, outside 12, raise sets 69/154, frames 167/56, levels 22/26, no allocation 42/19, ranges 123/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_print_starred.py: accepted 211, outside 10, raise sets 69/142, frames 154/57, levels 21/23, no allocation 42/17, ranges 114/1
+tests/cases/dynamic_print_starred.py: accepted 224, outside 12, raise sets 70/154, frames 168/56, levels 22/26, no allocation 42/19, ranges 123/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_print_stderr.py: accepted 9, outside 0, raise sets 0/9, frames 9/0, ranges 1/1
-tests/cases/dynamic_program_graph.py: accepted 174, outside 10, raise sets 18/156, frames 110/64, levels 10/6, no allocation 4/2, ranges 45/3, generics once 10/0
+tests/cases/dynamic_program_graph.py: accepted 176, outside 10, raise sets 18/158, frames 110/66, levels 10/8, no allocation 4/2, ranges 47/3, generics once 10/0
 tests/cases/dynamic_program_parser.py: accepted 388, outside 18, raise sets 70/318, frames 328/60, levels 49/95, no allocation 31/50, ranges 253/2, generics once 37/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -708,7 +721,7 @@ tests/cases/dynamic_program_template.py: accepted 420, outside 27, raise sets 70
 tests/cases/dynamic_program_vector.py: accepted 46, outside 1, raise sets 6/40, frames 44/2, levels 6/5, no allocation 1/1, ranges 8/1, generics once 2/0
 tests/cases/dynamic_properties.py: accepted 8, outside 0, raise sets 6/2, frames 8/0, levels 5/0, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_property_called.py: accepted 10, outside 0, raise sets 4/6, frames 10/0, levels 2/0, ranges 3/0
-tests/cases/dynamic_protocol_classes.py: accepted 6, outside 0, raise sets 3/3, frames 6/0, levels 3/0, no allocation 1/0, ranges 4/0, run
+tests/cases/dynamic_protocol_classes.py: accepted 9, outside 0, raise sets 6/3, frames 9/0, levels 6/0, no allocation 4/0, ranges 4/0
 tests/cases/dynamic_protocol_none_member.py: accepted 3, outside 1, raise sets 2/1, frames 3/0, levels 2/0, no allocation 2/0, ranges 1/0
 tests/cases/dynamic_protocol_special_inherited.py: accepted 3, outside 2, raise sets 1/2, frames 3/0, levels 1/0, no allocation 1/0, ranges 2/0
 tests/cases/dynamic_protocol_values.py: accepted 12, outside 2, raise sets 8/4, frames 12/0, levels 8/0, no allocation 7/0, ranges 8/0
@@ -748,7 +761,7 @@ tests/cases/dynamic_reached_end.py: accepted 12, outside 1, raise sets 5/7, fram
   always: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_recursion_displays.py: accepted 8, outside 0, raise sets 3/5, frames 6/2, levels 1/1, ranges 7/0
 tests/cases/dynamic_recursive_of_two_types.py: accepted 16, outside 0, raise sets 1/15, frames 16/0, levels 1/0, ranges 6/0
-tests/cases/dynamic_redirect_output.py: accepted 328, outside 24, raise sets 78/250, frames 250/78, levels 27/57, no allocation 45/21, ranges 191/0
+tests/cases/dynamic_redirect_output.py: accepted 336, outside 27, raise sets 79/257, frames 259/77, levels 28/61, no allocation 45/23, ranges 197/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -756,9 +769,9 @@ tests/cases/dynamic_redirect_output.py: accepted 328, outside 24, raise sets 78/
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_refusal_texts.py: accepted 371, outside 18, raise sets 66/305, frames 325/46, levels 48/78, no allocation 39/37, ranges 202/2
+tests/cases/dynamic_refusal_texts.py: accepted 372, outside 19, raise sets 66/306, frames 326/46, levels 48/79, no allocation 39/37, ranges 204/2
 tests/cases/dynamic_replaced_methods.py: accepted 51, outside 5, raise sets 35/16, frames 50/1, levels 19/0, no allocation 22/0, ranges 19/0
-tests/cases/dynamic_replaced_methods_of_base.py: accepted 37, outside 5, raise sets 15/22, frames 36/1, levels 11/2, no allocation 7/2, ranges 20/2
+tests/cases/dynamic_replaced_methods_of_base.py: accepted 37, outside 5, raise sets 15/22, frames 36/1, levels 11/1, no allocation 7/2, ranges 20/2
 tests/cases/dynamic_repr_cycles.py: accepted 4, outside 0, raise sets 1/3, frames 4/0, levels 1/0, no allocation 1/0, ranges 2/0
 tests/cases/dynamic_repr_holds_itself.py: accepted 13, outside 0, raise sets 4/9, frames 12/1, levels 4/3, ranges 3/0
 tests/cases/dynamic_return_print.py: accepted 8, outside 2, raise sets 2/6, frames 4/4, levels 2/2, no allocation 2/0, ranges 1/5
@@ -770,35 +783,36 @@ tests/cases/dynamic_set_changed_by_eq.py: accepted 11, outside 5, raise sets 3/8
 tests/cases/dynamic_set_looked_for.py: accepted 9, outside 0, raise sets 0/9, frames 9/0, levels 0/1, ranges 5/0
 tests/cases/dynamic_set_small_table.py: accepted 8, outside 1, raise sets 2/6, frames 7/1, levels 2/0, ranges 5/0
 tests/cases/dynamic_set_strs.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, ranges 1/0
-tests/cases/dynamic_shadowed_builtins.py: accepted 406, outside 18, raise sets 96/310, frames 228/178, levels 37/36, no allocation 60/29, ranges 139/3, generics once 2/0
+tests/cases/dynamic_shadowed_builtins.py: accepted 419, outside 20, raise sets 96/323, frames 241/178, levels 37/39, no allocation 59/32, ranges 148/3, generics once 2/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/dynamic_short_lists.py: accepted 147, outside 5, raise sets 9/138, frames 20/127, levels 5/13, no allocation 7/14, ranges 18/1
 tests/cases/dynamic_singledispatch.py: accepted 27, outside 2, raise sets 6/21, frames 27/0, levels 3/1, no allocation 2/0, ranges 3/1
-tests/cases/dynamic_slice_objects.py: accepted 44, outside 4, raise sets 12/32, frames 43/1, levels 5/1, no allocation 4/0, ranges 15/3
+tests/cases/dynamic_slice_objects.py: accepted 44, outside 4, raise sets 12/32, frames 43/1, levels 5/0, no allocation 4/0, ranges 15/3
 tests/cases/dynamic_slices_raise.py: accepted 18, outside 1, raise sets 4/14, frames 18/0, levels 2/0, no allocation 2/0, ranges 7/0
-tests/cases/dynamic_slices_unreached.py: accepted 297, outside 13, raise sets 48/249, frames 253/44, levels 45/96, no allocation 25/42, ranges 204/0, generics once 1/0
+tests/cases/dynamic_slices_unreached.py: accepted 297, outside 13, raise sets 48/249, frames 253/44, levels 45/95, no allocation 25/42, ranges 204/0, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_slots.py: accepted 37, outside 2, raise sets 5/32, frames 36/1, levels 5/2, no allocation 1/1, ranges 17/1
-tests/cases/dynamic_sort_calls.py: accepted 84, outside 2, raise sets 28/56, frames 60/24, levels 7/1, no allocation 1/4, ranges 68/0, generics once 31/2
+tests/cases/dynamic_sort_calls.py: accepted 86, outside 2, raise sets 28/58, frames 60/26, levels 7/3, no allocation 1/4, ranges 70/0, generics once 31/2
 tests/cases/dynamic_sort_changed.py: accepted 12, outside 0, raise sets 7/5, frames 12/0, no allocation 1/0, ranges 5/0, run
 tests/cases/dynamic_sort_plain.py: accepted 13, outside 0, raise sets 1/12, frames 13/0, levels 1/0, ranges 7/0
 tests/cases/dynamic_special_results.py: accepted 24, outside 2, raise sets 4/20, frames 24/0, levels 4/1, no allocation 2/9, ranges 21/0
 tests/cases/dynamic_spread_order.py: accepted 20, outside 1, raise sets 4/16, frames 20/0, ranges 2/4
-tests/cases/dynamic_star_calls.py: accepted 43, outside 5, raise sets 4/39, frames 41/2, levels 3/1, ranges 4/2, generics once 1/0
+tests/cases/dynamic_star_calls.py: accepted 45, outside 5, raise sets 4/41, frames 43/2, levels 3/2, ranges 4/2, generics once 1/0
 tests/cases/dynamic_star_of_failed.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 1/0
 tests/cases/dynamic_star_targets.py: accepted 24, outside 0, raise sets 3/21, frames 24/0, levels 2/0, ranges 11/0
 tests/cases/dynamic_starred_lambda_values.py: accepted 6, outside 1, raise sets 1/5, frames 6/0, ranges 2/0
 tests/cases/dynamic_starred_lambdas.py: accepted 22, outside 0, raise sets 6/16, frames 22/0, levels 3/0, no allocation 3/0, ranges 9/0
-tests/cases/dynamic_std_typed.py: accepted 606, outside 27, raise sets 96/510, frames 476/130, levels 56/125, no allocation 35/69, ranges 349/7, generics once 22/1
+tests/cases/dynamic_std_typed.py: accepted 608, outside 27, raise sets 96/512, frames 476/132, levels 56/127, no allocation 35/69, ranges 351/7, generics once 22/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_stdout_assigned.py: accepted 223, outside 10, raise sets 67/156, frames 163/60, levels 21/25, no allocation 42/19, ranges 121/1
+tests/cases/dynamic_stdout_assigned.py: accepted 236, outside 12, raise sets 68/168, frames 177/59, levels 22/28, no allocation 42/21, ranges 130/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -819,8 +833,8 @@ tests/cases/dynamic_tables_held.py: accepted 71, outside 15, raise sets 4/67, fr
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_target_types.py: accepted 11, outside 4, raise sets 0/11, frames 11/0, levels 0/2, no allocation 0/1, ranges 8/1
-tests/cases/dynamic_tee_again.py: accepted 33, outside 1, raise sets 9/24, frames 29/4, levels 5/8, no allocation 1/4, ranges 7/0, generics once 8/0
-tests/cases/dynamic_text_in_order.py: accepted 4, outside 1, raise sets 1/3, frames 4/0, no allocation 1/0, ranges 1/1
+tests/cases/dynamic_tee_again.py: accepted 11, outside 2, raise sets 2/9, frames 11/0, levels 2/0, no allocation 1/0, ranges 8/0
+tests/cases/dynamic_text_in_order.py: accepted 4, outside 2, raise sets 1/3, frames 4/0, no allocation 1/0, ranges 1/2
 tests/cases/dynamic_throw_value.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, ranges 2/0
 tests/cases/dynamic_top_lambdas.py: accepted 10, outside 0, raise sets 8/2, frames 10/0, levels 4/0, no allocation 2/0, ranges 8/0
 tests/cases/dynamic_total_ordering.py: accepted 13, outside 2, raise sets 2/11, frames 12/1, levels 2/0, no allocation 1/0, ranges 3/1
@@ -837,38 +851,45 @@ tests/cases/dynamic_tuple_identity_asked.py: accepted 74, outside 14, raise sets
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/dynamic_tuples_put.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, ranges 2/0
+tests/cases/dynamic_type_copies.py: accepted 71, outside 1, raise sets 33/38, frames 66/5, levels 18/16, no allocation 5/3, ranges 45/1
 tests/cases/dynamic_type_parameter_names.py: accepted 20, outside 2, raise sets 14/6, frames 20/0, levels 11/4, no allocation 8/2, ranges 11/0, generics once 9/1, run
-tests/cases/dynamic_type_questions.py: accepted 298, outside 11, raise sets 74/224, frames 113/185, levels 10/15, no allocation 10/12, ranges 58/7
+tests/cases/dynamic_type_questions.py: accepted 298, outside 11, raise sets 73/225, frames 112/186, levels 9/16, no allocation 9/13, ranges 58/7
 tests/cases/dynamic_type_union.py: accepted 10, outside 1, raise sets 0/10, frames 10/0, ranges 1/1
 tests/cases/dynamic_type_values.py: accepted 5, outside 0, raise sets 2/3, frames 3/2, levels 2/0, ranges 3/0
-tests/cases/dynamic_typed_list_changes.py: accepted 10, outside 1, raise sets 2/8, frames 10/0, levels 2/0, no allocation 1/0, ranges 5/1
+tests/cases/dynamic_typed_iterables.py: accepted 261, outside 13, raise sets 80/181, frames 196/65, levels 27/48, no allocation 47/25, ranges 138/1, generics once 2/0
+  _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/dynamic_typed_list_changes.py: accepted 12, outside 2, raise sets 2/10, frames 12/0, levels 2/0, no allocation 1/0, ranges 5/2
 tests/cases/dynamic_typed_list_places.py: accepted 8, outside 1, raise sets 1/7, frames 8/0, levels 0/2, ranges 7/1, run
 tests/cases/dynamic_typed_list_raises.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, levels 1/0, ranges 4/0
 tests/cases/dynamic_typed_list_reads.py: accepted 8, outside 0, raise sets 3/5, frames 8/0, levels 3/0, no allocation 1/0, ranges 6/0
 tests/cases/dynamic_typed_place_keeps.py: accepted 9, outside 1, raise sets 3/6, frames 8/1, levels 3/0, ranges 7/0, run
 tests/cases/dynamic_typed_set_changes.py: accepted 7, outside 1, raise sets 0/7, frames 7/0, ranges 5/0
 tests/cases/dynamic_typed_values.py: accepted 6, outside 3, raise sets 0/6, frames 6/0, levels 0/1, no allocation 0/2, ranges 6/0
-tests/cases/dynamic_types_kept.py: accepted 22, outside 3, raise sets 1/21, frames 22/0, levels 1/0, no allocation 1/0, ranges 13/1
+tests/cases/dynamic_types_kept.py: accepted 25, outside 3, raise sets 2/23, frames 25/0, levels 2/4, no allocation 1/4, ranges 16/1
 tests/cases/dynamic_unassigned_globals.py: accepted 16, outside 0, raise sets 0/16, frames 16/0, levels 0/4, no allocation 0/3, ranges 6/0
 tests/cases/dynamic_unbound_called.py: accepted 20, outside 0, raise sets 0/20, frames 20/0, levels 0/3, no allocation 0/1, ranges 8/0
 tests/cases/dynamic_unbound_closures.py: accepted 20, outside 11, raise sets 9/11, frames 20/0, levels 1/0, no allocation 2/0, ranges 14/5
 tests/cases/dynamic_unbound_globals.py: accepted 10, outside 1, raise sets 1/9, frames 10/0, levels 0/1, no allocation 0/2, ranges 2/0
-tests/cases/dynamic_unbound_instances.py: accepted 7, outside 0, raise sets 1/6, frames 7/0, no allocation 1/2, ranges 4/2
+tests/cases/dynamic_unbound_instances.py: accepted 10, outside 0, raise sets 1/9, frames 10/0, no allocation 1/2, ranges 4/5
 tests/cases/dynamic_unbound_main.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, levels 0/4, no allocation 0/1, ranges 2/0, run
 tests/cases/dynamic_unhashable_below.py: accepted 13, outside 0, raise sets 10/3, frames 13/0, levels 10/0, no allocation 5/0, ranges 6/0
 tests/cases/dynamic_unicode_errors.py: accepted 20, outside 1, raise sets 2/18, frames 12/8, levels 1/6, no allocation 0/1, ranges 5/0
-tests/cases/dynamic_union_alias.py: accepted 6, outside 0, raise sets 2/4, frames 3/3, levels 2/4, no allocation 1/2, ranges 1/0, run
+tests/cases/dynamic_union_alias.py: accepted 10, outside 0, raise sets 2/8, frames 7/3, levels 2/8, no allocation 2/6, ranges 3/0, run
 tests/cases/dynamic_union_fields.py: accepted 3, outside 1, raise sets 0/3, frames 3/0, ranges 2/0
 tests/cases/dynamic_union_texts.py: accepted 5, outside 0, raise sets 2/3, frames 5/0, levels 2/0, ranges 4/0, run
 tests/cases/dynamic_unpack_texts.py: accepted 48, outside 1, raise sets 9/39, frames 38/10, levels 1/1, no allocation 2/0, ranges 28/2
-tests/cases/dynamic_unreached_attribute.py: accepted 231, outside 10, raise sets 65/166, frames 172/59, levels 24/43, no allocation 46/18, ranges 120/0
+tests/cases/dynamic_unreached_attribute.py: accepted 244, outside 12, raise sets 66/178, frames 186/58, levels 25/46, no allocation 46/20, ranges 129/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_unread_table.py: accepted 8, outside 5, raise sets 0/8, frames 6/2, levels 0/1, ranges 5/1
-tests/cases/dynamic_unset_typed.py: accepted 218, outside 15, raise sets 69/149, frames 161/57, levels 21/23, no allocation 42/17, ranges 116/6
+tests/cases/dynamic_unread_table.py: accepted 10, outside 5, raise sets 0/10, frames 8/2, levels 0/1, ranges 7/1
+tests/cases/dynamic_unset_typed.py: accepted 231, outside 17, raise sets 70/161, frames 175/56, levels 22/26, no allocation 42/19, ranges 125/6
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -881,7 +902,7 @@ tests/cases/dynamic_ways_at_once.py: accepted 120, outside 9, raise sets 39/81, 
 tests/cases/dynamic_when_run.py: accepted 13, outside 0, raise sets 2/11, frames 13/0, no allocation 4/0, ranges 6/0
 tests/cases/dynamic_when_run_mixed.py: accepted 13, outside 0, raise sets 2/11, frames 13/0, no allocation 4/0, ranges 6/0
 tests/cases/dynamic_wraps_names_read.py: accepted 13, outside 0, raise sets 3/10, frames 13/0, levels 1/0, no allocation 1/0, ranges 1/0
-tests/cases/dynamic_xml_attrib.py: accepted 805, outside 84, raise sets 224/581, frames 652/153, levels 82/136, no allocation 82/72, ranges 499/9, generics once 1/0
+tests/cases/dynamic_xml_attrib.py: accepted 810, outside 85, raise sets 224/586, frames 658/152, levels 82/137, no allocation 82/74, ranges 502/9, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -891,7 +912,7 @@ tests/cases/dynamic_xml_attrib.py: accepted 805, outside 84, raise sets 224/581,
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_xml_children.py: accepted 812, outside 86, raise sets 230/582, frames 659/153, levels 84/136, no allocation 83/72, ranges 504/8, generics once 1/0
+tests/cases/dynamic_xml_children.py: accepted 817, outside 87, raise sets 230/587, frames 665/152, levels 84/137, no allocation 83/74, ranges 507/8, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -901,7 +922,7 @@ tests/cases/dynamic_xml_children.py: accepted 812, outside 86, raise sets 230/58
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/dynamic_xml_written.py: accepted 786, outside 86, raise sets 212/574, frames 633/153, levels 82/134, no allocation 82/71, ranges 493/8, generics once 1/0
+tests/cases/dynamic_xml_written.py: accepted 791, outside 87, raise sets 212/579, frames 639/152, levels 82/135, no allocation 82/73, ranges 496/8, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1230,7 +1251,7 @@ tests/cases/int_to_float.py: accepted 5, outside 1, raise sets 0/5, frames 5/0, 
 tests/cases/int_wide.py: accepted 12, outside 0, raise sets 5/7, frames 12/0, levels 5/2, ranges 10/0, run
 tests/cases/int_wide_products.py: accepted 2, outside 0, raise sets 2/0, frames 2/0, levels 2/0, ranges 2/0, run
 tests/cases/ints.py: accepted 7, outside 0, raise sets 5/2, frames 7/0, levels 5/2, no allocation 1/0, ranges 7/0, run
-tests/cases/io_binary.py: accepted 301, outside 26, raise sets 86/215, frames 221/80, levels 27/47, no allocation 53/18, ranges 184/0
+tests/cases/io_binary.py: accepted 306, outside 27, raise sets 86/220, frames 227/79, levels 27/49, no allocation 53/20, ranges 187/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1238,7 +1259,7 @@ tests/cases/io_binary.py: accepted 301, outside 26, raise sets 86/215, frames 22
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_dynamic.py: accepted 289, outside 19, raise sets 81/208, frames 211/78, levels 27/49, no allocation 46/17, ranges 174/0
+tests/cases/io_dynamic.py: accepted 294, outside 20, raise sets 81/213, frames 217/77, levels 27/51, no allocation 46/19, ranges 177/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1246,7 +1267,7 @@ tests/cases/io_dynamic.py: accepted 289, outside 19, raise sets 81/208, frames 2
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_dynamic_stored.py: accepted 345, outside 21, raise sets 85/260, frames 267/78, levels 28/66, no allocation 47/20, ranges 204/0
+tests/cases/io_dynamic_stored.py: accepted 353, outside 24, raise sets 86/267, frames 276/77, levels 29/70, no allocation 47/22, ranges 210/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1254,7 +1275,7 @@ tests/cases/io_dynamic_stored.py: accepted 345, outside 21, raise sets 85/260, f
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_held.py: accepted 343, outside 22, raise sets 85/258, frames 265/78, levels 28/66, no allocation 47/20, ranges 202/0
+tests/cases/io_held.py: accepted 351, outside 25, raise sets 86/265, frames 274/77, levels 29/70, no allocation 47/22, ranges 208/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1262,7 +1283,7 @@ tests/cases/io_held.py: accepted 343, outside 22, raise sets 85/258, frames 265/
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_in_scope.py: accepted 377, outside 25, raise sets 108/269, frames 293/84, levels 34/68, no allocation 52/20, ranges 215/0
+tests/cases/io_in_scope.py: accepted 385, outside 28, raise sets 109/276, frames 302/83, levels 35/72, no allocation 52/22, ranges 221/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1270,7 +1291,7 @@ tests/cases/io_in_scope.py: accepted 377, outside 25, raise sets 108/269, frames
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_large.py: accepted 281, outside 20, raise sets 77/204, frames 203/78, levels 27/46, no allocation 46/17, ranges 169/0
+tests/cases/io_large.py: accepted 286, outside 21, raise sets 77/209, frames 209/77, levels 27/48, no allocation 46/19, ranges 172/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1278,7 +1299,7 @@ tests/cases/io_large.py: accepted 281, outside 20, raise sets 77/204, frames 203
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_memoryview.py: accepted 670, outside 43, raise sets 147/523, frames 553/117, levels 61/118, no allocation 93/40, ranges 391/1
+tests/cases/io_memoryview.py: accepted 676, outside 44, raise sets 147/529, frames 560/116, levels 61/121, no allocation 93/42, ranges 393/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1286,17 +1307,7 @@ tests/cases/io_memoryview.py: accepted 670, outside 43, raise sets 147/523, fram
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_mixed.py: accepted 347, outside 33, raise sets 83/264, frames 265/82, levels 28/71, no allocation 47/34, ranges 220/0, generics once 3/1
-  _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  BufferedRandom.readline: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-  Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_mixed_text.py: accepted 348, outside 27, raise sets 83/265, frames 266/82, levels 28/71, no allocation 47/34, ranges 214/0, generics once 3/1
+tests/cases/io_mixed.py: accepted 352, outside 34, raise sets 83/269, frames 271/81, levels 28/73, no allocation 47/36, ranges 223/0, generics once 3/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1306,7 +1317,7 @@ tests/cases/io_mixed_text.py: accepted 348, outside 27, raise sets 83/265, frame
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_pieces.py: accepted 318, outside 22, raise sets 86/232, frames 239/79, levels 27/47, no allocation 51/18, ranges 191/0
+tests/cases/io_mixed_text.py: accepted 353, outside 28, raise sets 83/270, frames 272/81, levels 28/73, no allocation 47/36, ranges 217/0, generics once 3/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1314,7 +1325,9 @@ tests/cases/io_pieces.py: accepted 318, outside 22, raise sets 86/232, frames 23
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_read_sizes.py: accepted 319, outside 20, raise sets 79/240, frames 241/78, levels 27/63, no allocation 46/20, ranges 189/1
+  Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/io_pieces.py: accepted 323, outside 23, raise sets 86/237, frames 245/78, levels 27/49, no allocation 51/20, ranges 194/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1322,7 +1335,7 @@ tests/cases/io_read_sizes.py: accepted 319, outside 20, raise sets 79/240, frame
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_text.py: accepted 321, outside 28, raise sets 87/234, frames 240/81, levels 27/47, no allocation 51/18, ranges 197/1
+tests/cases/io_read_left.py: accepted 350, outside 26, raise sets 85/265, frames 273/77, levels 29/70, no allocation 47/22, ranges 209/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1330,7 +1343,7 @@ tests/cases/io_text.py: accepted 321, outside 28, raise sets 87/234, frames 240/
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_unclosed.py: accepted 283, outside 20, raise sets 80/203, frames 205/78, levels 27/46, no allocation 46/17, ranges 172/0
+tests/cases/io_read_sizes.py: accepted 327, outside 23, raise sets 80/247, frames 250/77, levels 28/67, no allocation 46/22, ranges 195/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1338,7 +1351,23 @@ tests/cases/io_unclosed.py: accepted 283, outside 20, raise sets 80/203, frames 
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/io_unnamed.py: accepted 506, outside 36, raise sets 124/382, frames 409/97, levels 51/59, no allocation 67/24, ranges 283/0
+tests/cases/io_text.py: accepted 326, outside 29, raise sets 87/239, frames 246/80, levels 27/49, no allocation 51/20, ranges 200/1
+  _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  BufferedRandom.readline: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/io_unclosed.py: accepted 288, outside 21, raise sets 80/208, frames 211/77, levels 27/48, no allocation 46/19, ranges 175/0
+  _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  BufferedRandom.readline: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/io_unnamed.py: accepted 512, outside 37, raise sets 124/388, frames 416/96, levels 51/62, no allocation 67/26, ranges 285/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1408,9 +1437,9 @@ tests/cases/locals.py: accepted 8, outside 0, raise sets 8/0, frames 8/0, levels
 tests/cases/log_bind.py: accepted 72, outside 1, raise sets 13/59, frames 61/11, levels 12/22, no allocation 4/15, ranges 48/1
 tests/cases/log_claims.py: accepted 75, outside 2, raise sets 18/57, frames 64/11, levels 15/18, no allocation 3/16, ranges 44/0
 tests/cases/log_colors.py: accepted 59, outside 1, raise sets 11/48, frames 48/11, levels 10/21, no allocation 3/14, ranges 37/0
-tests/cases/log_dynamic.py: accepted 65, outside 1, raise sets 14/51, frames 53/12, levels 13/22, no allocation 3/14, ranges 40/1
+tests/cases/log_dynamic.py: accepted 67, outside 1, raise sets 14/53, frames 55/12, levels 13/22, no allocation 3/14, ranges 42/1
 tests/cases/log_dynamic_stored.py: accepted 56, outside 0, raise sets 11/45, frames 45/11, levels 10/20, no allocation 2/14, ranges 30/1
-tests/cases/log_file.py: accepted 414, outside 24, raise sets 98/316, frames 325/89, levels 37/91, no allocation 49/34, ranges 247/0
+tests/cases/log_file.py: accepted 422, outside 27, raise sets 99/323, frames 334/88, levels 38/95, no allocation 49/36, ranges 253/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1424,7 +1453,7 @@ tests/cases/log_levels.py: accepted 62, outside 1, raise sets 11/51, frames 51/1
 tests/cases/log_limits.py: accepted 87, outside 2, raise sets 23/64, frames 75/12, levels 15/20, no allocation 4/16, ranges 52/2
 tests/cases/log_pipe.py: accepted 84, outside 2, raise sets 20/64, frames 71/13, levels 16/26, no allocation 5/18, ranges 42/1
 tests/cases/log_sinks.py: accepted 103, outside 2, raise sets 32/71, frames 92/11, levels 20/25, no allocation 4/17, ranges 54/0
-tests/cases/log_values.py: accepted 277, outside 17, raise sets 60/217, frames 245/32, levels 52/81, no allocation 41/36, ranges 210/0
+tests/cases/log_values.py: accepted 278, outside 18, raise sets 60/218, frames 246/32, levels 52/82, no allocation 41/36, ranges 212/0
 tests/cases/log_values_raise.py: accepted 63, outside 1, raise sets 14/49, frames 51/12, levels 12/16, no allocation 6/14, ranges 38/0
 tests/cases/long_chain.py: accepted 5, outside 0, raise sets 3/2, frames 5/0, levels 3/2, no allocation 0/1, ranges 3/0, run
 tests/cases/long_line_string_brackets.py: accepted 2, outside 0, raise sets 2/0, frames 2/0, levels 2/0, run
@@ -1495,7 +1524,7 @@ tests/cases/min_max_key_changes_list.py: accepted 12, outside 0, raise sets 5/7,
 tests/cases/mixed.py: accepted 70, outside 8, raise sets 7/63, frames 66/4, levels 5/25, no allocation 3/17, ranges 48/0, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/mmap_two_maps.py: accepted 467, outside 26, raise sets 95/372, frames 376/91, levels 37/91, no allocation 66/32, ranges 288/0
+tests/cases/mmap_two_maps.py: accepted 475, outside 29, raise sets 96/379, frames 385/90, levels 38/95, no allocation 66/34, ranges 294/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1503,7 +1532,7 @@ tests/cases/mmap_two_maps.py: accepted 467, outside 26, raise sets 95/372, frame
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/mmap_unix.py: accepted 477, outside 27, raise sets 95/382, frames 385/92, levels 37/91, no allocation 66/32, ranges 298/0
+tests/cases/mmap_unix.py: accepted 485, outside 30, raise sets 96/389, frames 394/91, levels 38/95, no allocation 66/34, ranges 304/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1601,7 +1630,7 @@ tests/cases/ordered_objects.py: accepted 52, outside 0, raise sets 16/36, frames
 tests/cases/ordered_sorting.py: accepted 38, outside 1, raise sets 8/30, frames 36/2, levels 8/2, no allocation 6/9, ranges 9/0, generics once 16/0
 tests/cases/ordered_value_classes.py: accepted 19, outside 1, raise sets 0/19, frames 9/10, levels 0/12, no allocation 0/12, ranges 7/0, generics once 2/0
 tests/cases/os_errors.py: accepted 10, outside 0, raise sets 1/9, frames 8/2, levels 1/5, ranges 7/0
-tests/cases/os_files.py: accepted 378, outside 24, raise sets 100/278, frames 299/79, levels 40/47, no allocation 57/17, ranges 233/0
+tests/cases/os_files.py: accepted 383, outside 25, raise sets 100/283, frames 305/78, levels 40/50, no allocation 57/19, ranges 234/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1609,26 +1638,26 @@ tests/cases/os_files.py: accepted 378, outside 24, raise sets 100/278, frames 29
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/os_path.py: accepted 280, outside 11, raise sets 73/207, frames 218/62, levels 26/63, no allocation 47/21, ranges 151/0
+tests/cases/os_path.py: accepted 294, outside 13, raise sets 74/220, frames 233/61, levels 27/68, no allocation 47/23, ranges 159/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/os_pread.py: accepted 262, outside 11, raise sets 70/192, frames 203/59, levels 25/44, no allocation 46/17, ranges 150/0
+tests/cases/os_pread.py: accepted 275, outside 13, raise sets 71/204, frames 217/58, levels 26/47, no allocation 46/19, ranges 159/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/os_putenv.py: accepted 330, outside 22, raise sets 98/232, frames 249/81, levels 35/56, no allocation 64/27, ranges 197/0, generics once 5/0
+tests/cases/os_putenv.py: accepted 335, outside 23, raise sets 98/237, frames 255/80, levels 35/58, no allocation 64/29, ranges 200/0, generics once 5/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/os_realpath.py: accepted 322, outside 20, raise sets 79/243, frames 243/79, levels 27/61, no allocation 46/18, ranges 188/1
+tests/cases/os_realpath.py: accepted 330, outside 23, raise sets 80/250, frames 252/78, levels 28/65, no allocation 46/20, ranges 194/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1650,13 +1679,13 @@ tests/cases/places_in_lists.py: accepted 3, outside 2, raise sets 0/3, frames 2/
 tests/cases/print_argument_line.py: accepted 5, outside 0, raise sets 3/2, frames 5/0, levels 2/0, ranges 4/0, run
 tests/cases/print_argument_order.py: accepted 4, outside 0, raise sets 3/1, frames 4/0, levels 3/0, no allocation 2/1, ranges 3/0, run
 tests/cases/print_before_raise.py: accepted 5, outside 1, raise sets 3/2, frames 5/0, levels 3/0, no allocation 2/0, ranges 5/0, run
-tests/cases/print_file_evaluated.py: accepted 210, outside 10, raise sets 66/144, frames 153/57, levels 24/24, no allocation 43/18, ranges 117/1
+tests/cases/print_file_evaluated.py: accepted 223, outside 12, raise sets 67/156, frames 167/56, levels 25/27, no allocation 43/20, ranges 126/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/print_file_order.py: accepted 285, outside 20, raise sets 79/206, frames 207/78, levels 29/46, no allocation 47/17, ranges 170/1
+tests/cases/print_file_order.py: accepted 290, outside 21, raise sets 79/211, frames 213/77, levels 29/48, no allocation 47/19, ranges 173/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1667,7 +1696,7 @@ tests/cases/print_file_order.py: accepted 285, outside 20, raise sets 79/206, fr
 tests/cases/print_in_turn_kept.py: accepted 6, outside 0, raise sets 3/3, frames 6/0, levels 1/0, ranges 3/1, run
 tests/cases/print_late_texts.py: accepted 6, outside 1, raise sets 1/5, frames 5/1, levels 1/0, ranges 6/0, run
 tests/cases/print_reassigned_order.py: accepted 6, outside 0, raise sets 3/3, frames 6/0, levels 2/0, ranges 5/0, run
-tests/cases/print_starred.py: accepted 206, outside 11, raise sets 63/143, frames 149/57, levels 21/23, no allocation 42/17, ranges 114/0
+tests/cases/print_starred.py: accepted 219, outside 13, raise sets 64/155, frames 163/56, levels 22/26, no allocation 42/19, ranges 123/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1675,7 +1704,7 @@ tests/cases/print_starred.py: accepted 206, outside 11, raise sets 63/143, frame
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/print_starred_order.py: accepted 6, outside 1, raise sets 4/2, frames 6/0, levels 2/0, ranges 5/1, run
 tests/cases/print_surrogate_pieces.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, levels 0/3, ranges 1/0, run
-tests/cases/print_texts_written.py: accepted 194, outside 9, raise sets 64/130, frames 136/58, levels 23/23, no allocation 44/17, ranges 108/0
+tests/cases/print_texts_written.py: accepted 207, outside 11, raise sets 65/142, frames 150/57, levels 24/26, no allocation 44/19, ranges 117/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1734,7 +1763,7 @@ tests/cases/recursion_leaf.py: accepted 20, outside 1, raise sets 16/4, frames 1
 tests/cases/recursion_limit.py: accepted 3, outside 0, raise sets 1/2, frames 3/0, levels 1/0, ranges 3/0
 tests/cases/recursion_limit_deep.py: accepted 5, outside 0, raise sets 0/5, frames 4/1, levels 0/2, ranges 5/0
 tests/cases/recursion_values.py: accepted 13, outside 1, raise sets 12/1, frames 13/0, levels 3/0, no allocation 1/0, ranges 9/0, run
-tests/cases/redirect_output.py: accepted 215, outside 12, raise sets 66/149, frames 158/57, levels 24/24, no allocation 42/17, ranges 120/0, generics once 6/0
+tests/cases/redirect_output.py: accepted 228, outside 14, raise sets 67/161, frames 172/56, levels 25/27, no allocation 42/19, ranges 129/0, generics once 6/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1792,7 +1821,7 @@ tests/cases/slices_replaced.py: accepted 67, outside 7, raise sets 2/65, frames 
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/small_functions_depth.py: accepted 18, outside 3, raise sets 6/12, frames 10/8, levels 5/7, no allocation 0/2, ranges 15/0
 tests/cases/snakehead_types.py: accepted 12, outside 1, raise sets 5/7, frames 11/1, levels 5/1, no allocation 5/2, ranges 8/0, generics once 5/0, run
-tests/cases/some_systems.py: accepted 317, outside 20, raise sets 93/224, frames 239/78, levels 33/52, no allocation 59/24, ranges 193/0
+tests/cases/some_systems.py: accepted 322, outside 21, raise sets 93/229, frames 245/77, levels 33/54, no allocation 59/26, ranges 196/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1822,7 +1851,7 @@ tests/cases/std_base64_ascii85.py: accepted 103, outside 10, raise sets 3/100, f
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/std_binascii.py: accepted 16, outside 1, raise sets 1/15, frames 16/0, levels 0/6, ranges 8/0
 tests/cases/std_bisect.py: accepted 16, outside 0, raise sets 5/11, frames 11/5, ranges 8/0, generics once 6/0, run
-tests/cases/std_bz2.py: accepted 265, outside 21, raise sets 70/195, frames 198/67, levels 22/57, no allocation 45/40, ranges 153/0, generics once 3/1
+tests/cases/std_bz2.py: accepted 278, outside 23, raise sets 71/207, frames 212/66, levels 23/60, no allocation 45/42, ranges 162/0, generics once 3/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1830,13 +1859,13 @@ tests/cases/std_bz2.py: accepted 265, outside 21, raise sets 70/195, frames 198/
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_calendar.py: accepted 295, outside 19, raise sets 77/218, frames 268/27, levels 46/78, no allocation 36/38, ranges 225/2
-tests/cases/std_calendar_dates.py: accepted 293, outside 19, raise sets 76/217, frames 266/27, levels 45/78, no allocation 36/38, ranges 225/2
+tests/cases/std_calendar.py: accepted 296, outside 20, raise sets 77/219, frames 269/27, levels 46/79, no allocation 36/38, ranges 227/2
+tests/cases/std_calendar_dates.py: accepted 294, outside 20, raise sets 76/218, frames 267/27, levels 45/79, no allocation 36/38, ranges 227/2
 tests/cases/std_chainmap.py: accepted 137, outside 4, raise sets 30/107, frames 134/3, levels 27/18, no allocation 9/18, ranges 18/0, generics once 45/1
 tests/cases/std_collections.py: accepted 326, outside 11, raise sets 42/284, frames 284/42, levels 18/1, no allocation 30/2, ranges 80/0, generics once 139/2
 tests/cases/std_collections_more.py: accepted 306, outside 7, raise sets 64/242, frames 271/35, levels 29/0, no allocation 33/5, ranges 84/0, generics once 141/2
 tests/cases/std_colorsys.py: accepted 9, outside 0, raise sets 0/9, frames 9/0, levels 0/6, no allocation 0/6, ranges 2/0, run
-tests/cases/std_compressed_files.py: accepted 807, outside 72, raise sets 273/534, frames 672/135, levels 87/136, no allocation 125/52, ranges 484/1
+tests/cases/std_compressed_files.py: accepted 813, outside 73, raise sets 273/540, frames 679/134, levels 87/139, no allocation 125/54, ranges 486/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1845,7 +1874,7 @@ tests/cases/std_compressed_files.py: accepted 807, outside 72, raise sets 273/53
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   DecompressReader.readline: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_compression_big_ints.py: accepted 355, outside 34, raise sets 151/204, frames 268/87, levels 42/66, no allocation 77/30, ranges 227/0
+tests/cases/std_compression_big_ints.py: accepted 360, outside 35, raise sets 151/209, frames 274/86, levels 42/68, no allocation 77/32, ranges 230/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1853,7 +1882,7 @@ tests/cases/std_compression_big_ints.py: accepted 355, outside 34, raise sets 15
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   DecompressReader.readline: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_configparser.py: accepted 640, outside 49, raise sets 145/495, frames 496/144, levels 84/140, no allocation 80/66, ranges 386/0, generics once 1/0
+tests/cases/std_configparser.py: accepted 645, outside 50, raise sets 145/500, frames 502/143, levels 84/142, no allocation 80/68, ranges 389/0, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1866,7 +1895,7 @@ tests/cases/std_configparser.py: accepted 640, outside 49, raise sets 145/495, f
 tests/cases/std_copy.py: accepted 24, outside 0, raise sets 3/21, frames 23/1, levels 3/5, no allocation 0/1, ranges 9/0
 tests/cases/std_counted_args.py: accepted 9, outside 1, raise sets 2/7, frames 5/4, levels 1/2, ranges 7/0, generics once 5/0, run
 tests/cases/std_counter.py: accepted 112, outside 1, raise sets 11/101, frames 96/16, levels 8/31, no allocation 9/28, ranges 23/1, generics once 37/0
-tests/cases/std_csv.py: accepted 444, outside 27, raise sets 103/341, frames 351/93, levels 50/120, no allocation 66/63, ranges 254/1
+tests/cases/std_csv.py: accepted 456, outside 30, raise sets 104/352, frames 365/91, levels 51/123, no allocation 66/65, ranges 263/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1875,7 +1904,7 @@ tests/cases/std_csv.py: accepted 444, outside 27, raise sets 103/341, frames 351
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Reader.__next__: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_csv_sniffer.py: accepted 561, outside 30, raise sets 147/414, frames 456/105, levels 91/134, no allocation 91/73, ranges 348/2, generics once 1/0
+tests/cases/std_csv_sniffer.py: accepted 573, outside 33, raise sets 148/425, frames 470/103, levels 92/137, no allocation 91/75, ranges 357/2, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1884,17 +1913,21 @@ tests/cases/std_csv_sniffer.py: accepted 561, outside 30, raise sets 147/414, fr
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Reader.__next__: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_datetime.py: accepted 211, outside 21, raise sets 44/167, frames 190/21, levels 40/63, no allocation 35/22, ranges 166/2
-tests/cases/std_datetime_order.py: accepted 214, outside 14, raise sets 44/170, frames 193/21, levels 38/62, no allocation 33/22, ranges 160/0
+tests/cases/std_datetime.py: accepted 212, outside 22, raise sets 44/168, frames 191/21, levels 40/64, no allocation 35/22, ranges 168/2
+tests/cases/std_datetime_order.py: accepted 215, outside 15, raise sets 44/171, frames 194/21, levels 38/63, no allocation 33/22, ranges 162/0
 tests/cases/std_deepcopy_fields.py: accepted 22, outside 0, raise sets 2/20, frames 21/1, levels 1/3, no allocation 1/1, ranges 7/0
 tests/cases/std_defaultdict.py: accepted 190, outside 4, raise sets 45/145, frames 177/13, levels 19/0, no allocation 27/9, ranges 40/0, generics once 53/1
 tests/cases/std_deque.py: accepted 223, outside 10, raise sets 19/204, frames 192/31, levels 7/0, no allocation 18/0, ranges 34/0, generics once 36/1
-tests/cases/std_difflib.py: accepted 69, outside 4, raise sets 40/29, frames 69/0, levels 4/1, no allocation 1/1, ranges 41/2
-tests/cases/std_difflib_bytes.py: accepted 69, outside 5, raise sets 41/28, frames 69/0, levels 4/1, no allocation 1/1, ranges 41/2
-tests/cases/std_fnmatch.py: accepted 17, outside 7, raise sets 3/14, frames 17/0, levels 2/9, no allocation 0/1, ranges 14/0, run
+tests/cases/std_difflib.py: accepted 76, outside 7, raise sets 41/35, frames 76/0, levels 4/1, no allocation 2/1, ranges 49/3
+tests/cases/std_difflib_bytes.py: accepted 76, outside 8, raise sets 42/34, frames 76/0, levels 4/1, no allocation 2/1, ranges 49/3
+tests/cases/std_difflib_random.py: accepted 143, outside 15, raise sets 44/99, frames 138/5, levels 5/25, no allocation 3/18, ranges 95/3, generics once 3/1
+  Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_fnmatch.py: accepted 22, outside 3, raise sets 3/19, frames 20/2, levels 2/9, no allocation 0/1, ranges 15/0, run
+tests/cases/std_fnmatch_all.py: accepted 26, outside 3, raise sets 4/22, frames 22/4, levels 2/8, no allocation 0/3, ranges 16/0, generics once 10/0, run
 tests/cases/std_functools_operator.py: accepted 70, outside 1, raise sets 31/39, frames 56/14, levels 24/26, no allocation 13/10, ranges 18/0, generics once 15/0, run
 tests/cases/std_getopt.py: accepted 9, outside 2, raise sets 0/9, frames 8/1, ranges 7/0, run
-tests/cases/std_glob.py: accepted 344, outside 29, raise sets 96/248, frames 266/78, levels 33/67, no allocation 49/21, ranges 198/0
+tests/cases/std_glob.py: accepted 354, outside 26, raise sets 98/256, frames 275/79, levels 33/69, no allocation 49/23, ranges 202/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1903,7 +1936,7 @@ tests/cases/std_glob.py: accepted 344, outside 29, raise sets 96/248, frames 266
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/std_graphlib.py: accepted 15, outside 3, raise sets 9/6, frames 14/1, levels 1/2, no allocation 0/2, ranges 8/2
-tests/cases/std_gzip.py: accepted 329, outside 19, raise sets 73/256, frames 257/72, levels 26/80, no allocation 49/42, ranges 186/0, generics once 3/1
+tests/cases/std_gzip.py: accepted 342, outside 21, raise sets 74/268, frames 271/71, levels 27/83, no allocation 49/44, ranges 195/0, generics once 3/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1915,7 +1948,7 @@ tests/cases/std_hashlib.py: accepted 95, outside 8, raise sets 3/92, frames 89/6
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/std_hashlib_blocks.py: accepted 33, outside 0, raise sets 1/32, frames 31/2, levels 1/22, no allocation 0/2, ranges 27/0
-tests/cases/std_hashlib_small_ints.py: accepted 350, outside 27, raise sets 106/244, frames 270/80, levels 40/75, no allocation 73/27, ranges 223/0
+tests/cases/std_hashlib_small_ints.py: accepted 355, outside 28, raise sets 106/249, frames 276/79, levels 40/77, no allocation 73/29, ranges 226/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1950,7 +1983,7 @@ tests/cases/std_json_escapes.py: accepted 74, outside 14, raise sets 4/70, frame
   Scanner.escaped: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_json_files.py: accepted 566, outside 50, raise sets 126/440, frames 447/119, levels 51/82, no allocation 66/32, ranges 321/1
+tests/cases/std_json_files.py: accepted 572, outside 51, raise sets 126/446, frames 454/118, levels 51/85, no allocation 66/34, ranges 323/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1963,8 +1996,8 @@ tests/cases/std_json_files.py: accepted 566, outside 50, raise sets 126/440, fra
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/std_keyword.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, levels 0/5, no allocation 0/2, run
-tests/cases/std_logging.py: accepted 293, outside 18, raise sets 55/238, frames 259/34, levels 46/89, no allocation 42/42, ranges 196/1
-tests/cases/std_lzma.py: accepted 354, outside 33, raise sets 134/220, frames 274/80, levels 29/65, no allocation 62/42, ranges 217/0, generics once 3/1
+tests/cases/std_logging.py: accepted 294, outside 19, raise sets 55/239, frames 260/34, levels 46/90, no allocation 42/42, ranges 198/1
+tests/cases/std_lzma.py: accepted 359, outside 34, raise sets 134/225, frames 280/79, levels 29/67, no allocation 62/44, ranges 220/0, generics once 3/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1979,10 +2012,10 @@ tests/cases/std_math_comb.py: accepted 4, outside 0, raise sets 0/4, frames 4/0,
 tests/cases/std_math_fma.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, levels 0/6, no allocation 0/6, ranges 2/0, run
 tests/cases/std_math_gamma.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, levels 0/3, no allocation 0/3, ranges 1/0, run
 tests/cases/std_math_prod.py: accepted 5, outside 1, raise sets 0/5, frames 3/2, levels 0/4, no allocation 0/1, ranges 3/0, run
-tests/cases/std_method_floats.py: accepted 294, outside 23, raise sets 49/245, frames 264/30, levels 42/91, no allocation 38/45, ranges 220/0, generics once 40/1
+tests/cases/std_method_floats.py: accepted 295, outside 24, raise sets 49/246, frames 265/30, levels 42/92, no allocation 38/45, ranges 222/0, generics once 40/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_mimetypes.py: accepted 327, outside 26, raise sets 86/241, frames 236/91, levels 27/67, no allocation 46/19, ranges 187/2
+tests/cases/std_mimetypes.py: accepted 332, outside 27, raise sets 86/246, frames 242/90, levels 27/69, no allocation 46/21, ranges 190/2
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1990,7 +2023,7 @@ tests/cases/std_mimetypes.py: accepted 327, outside 26, raise sets 86/241, frame
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_mmap.py: accepted 542, outside 33, raise sets 96/446, frames 440/102, levels 37/110, no allocation 67/40, ranges 362/1
+tests/cases/std_mmap.py: accepted 550, outside 36, raise sets 97/453, frames 449/101, levels 38/114, no allocation 67/42, ranges 368/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -1998,8 +2031,9 @@ tests/cases/std_mmap.py: accepted 542, outside 33, raise sets 96/446, frames 440
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_normpath_all.py: accepted 249, outside 17, raise sets 45/204, frames 223/26, levels 40/78, no allocation 35/25, ranges 180/0, generics once 10/0
 tests/cases/std_ordered_dict.py: accepted 104, outside 3, raise sets 30/74, frames 92/12, levels 26/4, no allocation 12/4, ranges 27/0, generics once 49/1, run
-tests/cases/std_pathlib.py: accepted 519, outside 40, raise sets 133/386, frames 420/99, levels 51/59, no allocation 66/24, ranges 279/1
+tests/cases/std_pathlib.py: accepted 525, outside 41, raise sets 133/392, frames 427/98, levels 51/62, no allocation 66/26, ranges 281/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2007,7 +2041,7 @@ tests/cases/std_pathlib.py: accepted 519, outside 40, raise sets 133/386, frames
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_pathlib_children.py: accepted 502, outside 39, raise sets 123/379, frames 405/97, levels 51/60, no allocation 67/24, ranges 278/0
+tests/cases/std_pathlib_children.py: accepted 511, outside 38, raise sets 124/387, frames 414/97, levels 51/63, no allocation 67/26, ranges 281/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2015,11 +2049,15 @@ tests/cases/std_pathlib_children.py: accepted 502, outside 39, raise sets 123/37
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_pickle.py: accepted 197, outside 9, raise sets 83/114, frames 166/31, levels 8/25, no allocation 4/9, ranges 129/3
-tests/cases/std_posixpath.py: accepted 45, outside 0, raise sets 3/42, frames 41/4, levels 3/17, no allocation 3/4, ranges 20/0
+tests/cases/std_permutations_all.py: accepted 12, outside 2, raise sets 2/10, frames 8/4, levels 0/2, no allocation 0/3, ranges 9/0, generics once 7/0, run
+tests/cases/std_pickle.py: accepted 198, outside 9, raise sets 83/115, frames 167/31, levels 8/25, no allocation 4/9, ranges 129/3
+tests/cases/std_posixpath.py: accepted 46, outside 0, raise sets 3/43, frames 42/4, levels 3/19, no allocation 3/4, ranges 19/0
 tests/cases/std_pprint.py: accepted 40, outside 2, raise sets 2/38, frames 39/1, levels 2/3, no allocation 0/2, ranges 25/0
 tests/cases/std_queue.py: accepted 138, outside 31, raise sets 16/122, frames 108/30, levels 11/18, no allocation 11/22, ranges 79/0, generics once 52/22
-tests/cases/std_quopri.py: accepted 13, outside 1, raise sets 1/12, frames 11/2, levels 0/1, no allocation 0/1, ranges 9/0, run
+tests/cases/std_quopri.py: accepted 12, outside 0, raise sets 1/11, frames 12/0, levels 0/6, ranges 3/0
+tests/cases/std_quopri_lines.py: accepted 73, outside 8, raise sets 3/70, frames 69/4, levels 1/31, no allocation 1/17, ranges 46/0, generics once 3/1
+  Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+  Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/std_random.py: accepted 91, outside 11, raise sets 3/88, frames 83/8, levels 2/25, no allocation 1/18, ranges 56/0, generics once 6/2
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2042,8 +2080,9 @@ tests/cases/std_re_types.py: accepted 298, outside 14, raise sets 48/250, frames
 tests/cases/std_re_walrus.py: accepted 288, outside 13, raise sets 47/241, frames 246/42, levels 44/96, no allocation 25/42, ranges 201/3, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
+tests/cases/std_sets_of_lists.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 2/0, run
 tests/cases/std_shlex.py: accepted 25, outside 1, raise sets 8/17, frames 25/0, levels 5/2, no allocation 7/2, ranges 13/0
-tests/cases/std_shutil.py: accepted 430, outside 30, raise sets 121/309, frames 346/84, levels 40/68, no allocation 58/20, ranges 247/0
+tests/cases/std_shutil.py: accepted 437, outside 30, raise sets 122/315, frames 353/84, levels 40/70, no allocation 58/22, ranges 251/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2066,7 +2105,7 @@ tests/cases/std_struct_dynamic_formats.py: accepted 60, outside 4, raise sets 1/
 tests/cases/std_struct_formats.py: accepted 51, outside 5, raise sets 1/50, frames 35/16, levels 0/21, no allocation 2/8, ranges 42/3
 tests/cases/std_struct_layouts.py: accepted 51, outside 27, raise sets 1/50, frames 36/15, levels 0/20, no allocation 2/8, ranges 42/24
 tests/cases/std_struct_objects.py: accepted 66, outside 5, raise sets 6/60, frames 51/15, levels 4/22, no allocation 5/10, ranges 49/0
-tests/cases/std_subprocess.py: accepted 404, outside 31, raise sets 110/294, frames 311/93, levels 36/74, no allocation 64/30, ranges 260/0, generics once 5/0
+tests/cases/std_subprocess.py: accepted 412, outside 34, raise sets 111/301, frames 320/92, levels 37/78, no allocation 64/32, ranges 266/0, generics once 5/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2074,21 +2113,21 @@ tests/cases/std_subprocess.py: accepted 404, outside 31, raise sets 110/294, fra
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_subprocess_failed.py: accepted 340, outside 23, raise sets 102/238, frames 258/82, levels 36/59, no allocation 64/27, ranges 208/0, generics once 5/0
+tests/cases/std_subprocess_failed.py: accepted 345, outside 24, raise sets 102/243, frames 264/81, levels 36/61, no allocation 64/29, ranges 211/0, generics once 5/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_subprocess_timeout.py: accepted 325, outside 22, raise sets 96/229, frames 244/81, levels 35/55, no allocation 64/27, ranges 196/0, generics once 5/0
+tests/cases/std_subprocess_timeout.py: accepted 330, outside 23, raise sets 96/234, frames 250/80, levels 35/57, no allocation 64/29, ranges 199/0, generics once 5/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_subprocess_types.py: accepted 341, outside 24, raise sets 101/240, frames 259/82, levels 36/59, no allocation 64/27, ranges 211/0, generics once 5/0
+tests/cases/std_subprocess_types.py: accepted 346, outside 25, raise sets 101/245, frames 265/81, levels 36/61, no allocation 64/29, ranges 214/0, generics once 5/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2097,7 +2136,7 @@ tests/cases/std_subprocess_types.py: accepted 341, outside 24, raise sets 101/24
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/cases/std_sys.py: accepted 11, outside 0, raise sets 2/9, frames 11/0, levels 2/3, no allocation 2/0, ranges 5/0, run
 tests/cases/std_sys_maxsize.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
-tests/cases/std_tempfile.py: accepted 367, outside 23, raise sets 98/269, frames 283/84, levels 33/69, no allocation 52/21, ranges 209/0
+tests/cases/std_tempfile.py: accepted 375, outside 26, raise sets 99/276, frames 292/83, levels 34/73, no allocation 52/23, ranges 215/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2108,10 +2147,10 @@ tests/cases/std_tempfile.py: accepted 367, outside 23, raise sets 98/269, frames
 tests/cases/std_textwrap.py: accepted 6, outside 0, raise sets 2/4, frames 6/0, ranges 1/0, run
 tests/cases/std_textwrap_wrap.py: accepted 17, outside 2, raise sets 1/16, frames 13/4, levels 1/6, no allocation 0/3, ranges 12/0, run
 tests/cases/std_time.py: accepted 9, outside 0, raise sets 0/9, frames 9/0, levels 0/7, no allocation 0/7, ranges 4/0, run
-tests/cases/std_tomllib.py: accepted 548, outside 27, raise sets 94/454, frames 484/64, levels 85/173, no allocation 58/79, ranges 391/2, generics once 1/0
+tests/cases/std_tomllib.py: accepted 549, outside 28, raise sets 94/455, frames 485/64, levels 85/174, no allocation 58/79, ranges 393/2, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_tomllib_typed.py: accepted 827, outside 47, raise sets 181/646, frames 685/142, levels 112/219, no allocation 104/96, ranges 558/2, generics once 1/0
+tests/cases/std_tomllib_typed.py: accepted 833, outside 49, raise sets 181/652, frames 692/141, levels 112/222, no allocation 104/98, ranges 563/2, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2129,7 +2168,7 @@ tests/cases/std_urllib_parse.py: accepted 44, outside 2, raise sets 1/43, frames
 tests/cases/std_zlib.py: accepted 110, outside 8, raise sets 5/105, frames 92/18, levels 2/44, no allocation 3/22, ranges 75/0, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/std_zstd.py: accepted 388, outside 35, raise sets 110/278, frames 304/84, levels 40/77, no allocation 74/42, ranges 246/0, generics once 3/1
+tests/cases/std_zstd.py: accepted 393, outside 36, raise sets 110/283, frames 310/83, levels 40/79, no allocation 74/44, ranges 249/0, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2146,7 +2185,7 @@ tests/cases/storage_given_back.py: accepted 11, outside 0, raise sets 4/7, frame
 tests/cases/str_equal.py: accepted 8, outside 1, raise sets 2/6, frames 8/0, levels 2/4, no allocation 1/0, ranges 4/0, run
 tests/cases/str_find_periodic.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, levels 0/2, ranges 1/0, run
 tests/cases/str_grow.py: accepted 17, outside 1, raise sets 6/11, frames 17/0, levels 2/3, ranges 11/0, run
-tests/cases/str_hash_kept.py: accepted 194, outside 9, raise sets 63/131, frames 137/57, levels 22/25, no allocation 44/17, ranges 106/0
+tests/cases/str_hash_kept.py: accepted 207, outside 11, raise sets 64/143, frames 151/56, levels 23/28, no allocation 44/19, ranges 115/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2203,7 +2242,7 @@ tests/cases/text_dunders_raise_caught.py: accepted 8, outside 0, raise sets 4/4,
 tests/cases/text_order.py: accepted 8, outside 1, raise sets 3/5, frames 6/2, levels 3/1, ranges 6/1, run
 tests/cases/text_order_later.py: accepted 6, outside 0, raise sets 2/4, frames 5/1, levels 2/0, ranges 5/0, run
 tests/cases/text_order_print.py: accepted 5, outside 0, raise sets 2/3, frames 5/0, levels 2/0, ranges 1/0, run
-tests/cases/thread_pool.py: accepted 339, outside 69, raise sets 115/224, frames 249/90, levels 37/57, no allocation 57/42, ranges 186/1, generics once 50/28
+tests/cases/thread_pool.py: accepted 352, outside 71, raise sets 116/236, frames 263/89, levels 38/60, no allocation 57/44, ranges 195/1, generics once 50/28
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2213,7 +2252,7 @@ tests/cases/thread_pool.py: accepted 339, outside 69, raise sets 115/224, frames
   Future[int]._invoke_callbacks: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
   Future[Any].__init__: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
   Future[Any]._invoke_callbacks: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
-tests/cases/thread_pool_calls.py: accepted 361, outside 86, raise sets 123/238, frames 271/90, levels 34/62, no allocation 54/44, ranges 198/3, generics once 55/34
+tests/cases/thread_pool_calls.py: accepted 374, outside 88, raise sets 124/250, frames 285/89, levels 35/65, no allocation 54/46, ranges 207/3, generics once 55/34
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2233,7 +2272,7 @@ tests/cases/threads_asked_types.py: accepted 43, outside 2, raise sets 9/34, fra
 tests/cases/threads_barrier.py: accepted 75, outside 12, raise sets 27/48, frames 61/14, levels 7/18, no allocation 6/20, ranges 45/0, generics once 2/2
 tests/cases/threads_basic.py: accepted 27, outside 4, raise sets 4/23, frames 15/12, levels 2/12, no allocation 1/14, ranges 12/0, generics once 1/1
 tests/cases/threads_cache.py: accepted 48, outside 2, raise sets 6/42, frames 36/12, levels 5/15, no allocation 1/17, ranges 31/0, generics once 1/1
-tests/cases/threads_children.py: accepted 339, outside 22, raise sets 100/239, frames 249/90, levels 35/64, no allocation 60/38, ranges 202/0
+tests/cases/threads_children.py: accepted 344, outside 23, raise sets 100/244, frames 255/89, levels 35/66, no allocation 60/40, ranges 205/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2250,7 +2289,7 @@ tests/cases/threads_dynamic_shared.py: accepted 36, outside 2, raise sets 3/33, 
 tests/cases/threads_dynamic_whole.py: accepted 65, outside 11, raise sets 5/60, frames 48/17, levels 4/18, no allocation 2/20, ranges 25/0, generics once 3/3
 tests/cases/threads_errors.py: accepted 61, outside 11, raise sets 9/52, frames 45/16, levels 6/18, no allocation 2/20, ranges 27/0, generics once 2/2
 tests/cases/threads_faults.py: accepted 29, outside 3, raise sets 3/26, frames 17/12, levels 2/12, no allocation 1/14, ranges 13/0, generics once 1/1
-tests/cases/threads_files.py: accepted 349, outside 24, raise sets 86/263, frames 259/90, levels 29/72, no allocation 47/34, ranges 208/0, generics once 1/1
+tests/cases/threads_files.py: accepted 357, outside 27, raise sets 87/270, frames 268/89, levels 30/76, no allocation 47/36, ranges 214/0, generics once 1/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2279,9 +2318,10 @@ tests/cases/threads_iterators_shared.py: accepted 34, outside 4, raise sets 5/29
 tests/cases/threads_kept_functions.py: accepted 164, outside 28, raise sets 27/137, frames 133/31, levels 16/38, no allocation 10/35, ranges 111/0, generics once 42/11
 tests/cases/threads_kept_values.py: accepted 68, outside 9, raise sets 15/53, frames 54/14, levels 5/19, no allocation 5/20, ranges 35/0, generics once 2/2
 tests/cases/threads_key_errors.py: accepted 59, outside 7, raise sets 6/53, frames 43/16, levels 5/18, no allocation 4/20, ranges 26/0, generics once 2/2
+tests/cases/threads_lent.py: accepted 63, outside 8, raise sets 18/45, frames 49/14, levels 6/18, no allocation 4/20, ranges 39/0, generics once 1/1
 tests/cases/threads_limit_lowered.py: accepted 55, outside 6, raise sets 8/47, frames 40/15, levels 7/18, no allocation 2/20, ranges 23/0, generics once 1/1
 tests/cases/threads_log.py: accepted 129, outside 12, raise sets 27/102, frames 104/25, levels 20/41, no allocation 5/36, ranges 65/0, generics once 2/2
-tests/cases/threads_log_file.py: accepted 421, outside 23, raise sets 95/326, frames 321/100, levels 37/99, no allocation 50/48, ranges 243/0, generics once 1/1
+tests/cases/threads_log_file.py: accepted 429, outside 26, raise sets 96/333, frames 330/99, levels 38/103, no allocation 50/50, ranges 249/0, generics once 1/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2292,12 +2332,16 @@ tests/cases/threads_log_file.py: accepted 421, outside 23, raise sets 95/326, fr
 tests/cases/threads_log_sink.py: accepted 80, outside 2, raise sets 11/69, frames 58/22, levels 9/31, no allocation 3/28, ranges 39/0, generics once 1/1
 tests/cases/threads_long_list.py: accepted 33, outside 5, raise sets 8/25, frames 21/12, levels 6/12, no allocation 1/14, ranges 18/0, generics once 1/1
 tests/cases/threads_loops.py: accepted 36, outside 8, raise sets 11/25, frames 24/12, levels 5/12, no allocation 1/14, ranges 22/0, generics once 2/2
+tests/cases/threads_marked_none.py: accepted 31, outside 2, raise sets 5/26, frames 19/12, levels 4/12, no allocation 1/14, ranges 14/0, generics once 1/1
+tests/cases/threads_marked_words.py: accepted 30, outside 5, raise sets 6/24, frames 18/12, levels 5/12, no allocation 1/14, ranges 16/0, generics once 1/1
 tests/cases/threads_match_field.py: accepted 34, outside 2, raise sets 7/27, frames 22/12, levels 6/12, no allocation 1/14, ranges 13/0, generics once 1/1
 tests/cases/threads_memoryview.py: accepted 112, outside 9, raise sets 12/100, frames 86/26, levels 10/33, no allocation 18/23, ranges 66/0, generics once 2/2
 tests/cases/threads_mmap.py: accepted 161, outside 9, raise sets 13/148, frames 135/26, levels 11/38, no allocation 20/26, ranges 104/0, generics once 2/2
 tests/cases/threads_none.py: accepted 34, outside 3, raise sets 8/26, frames 21/13, levels 4/12, no allocation 1/14, ranges 14/0, generics once 2/2
+tests/cases/threads_noted.py: accepted 64, outside 9, raise sets 9/55, frames 49/15, levels 6/18, no allocation 3/21, ranges 30/0, generics once 3/3
 tests/cases/threads_objects.py: accepted 62, outside 17, raise sets 6/56, frames 47/15, levels 5/20, no allocation 3/21, ranges 32/0, generics once 3/3
 tests/cases/threads_one_left.py: accepted 32, outside 3, raise sets 4/28, frames 20/12, levels 3/13, no allocation 1/14, ranges 13/0, generics once 1/1
+tests/cases/threads_open.py: accepted 67, outside 15, raise sets 20/47, frames 53/14, levels 7/19, no allocation 5/20, ranges 40/0, generics once 2/2
 tests/cases/threads_opt.py: accepted 30, outside 10, raise sets 4/26, frames 18/12, levels 2/14, no allocation 1/14, ranges 15/0, generics once 3/3
 tests/cases/threads_or_operand.py: accepted 30, outside 2, raise sets 6/24, frames 18/12, levels 3/12, no allocation 2/14, ranges 10/1, generics once 1/1
 tests/cases/threads_pop_none.py: accepted 52, outside 7, raise sets 7/45, frames 37/15, levels 5/18, no allocation 2/20, ranges 22/0, generics once 1/1
@@ -2309,7 +2353,7 @@ tests/cases/threads_races.py: accepted 71, outside 12, raise sets 12/59, frames 
 tests/cases/threads_random.py: accepted 86, outside 12, raise sets 5/81, frames 70/16, levels 3/36, no allocation 2/31, ranges 51/0, generics once 4/2
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/threads_reading.py: accepted 344, outside 23, raise sets 86/258, frames 254/90, levels 29/72, no allocation 47/34, ranges 204/1
+tests/cases/threads_reading.py: accepted 352, outside 26, raise sets 87/265, frames 263/89, levels 30/76, no allocation 47/36, ranges 210/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2322,6 +2366,7 @@ tests/cases/threads_reads_dicts.py: accepted 66, outside 7, raise sets 9/57, fra
 tests/cases/threads_recursion_limit.py: accepted 35, outside 3, raise sets 5/30, frames 23/12, levels 4/12, no allocation 1/14, ranges 15/0, generics once 2/2
 tests/cases/threads_remove_equal.py: accepted 29, outside 3, raise sets 5/24, frames 17/12, levels 4/12, no allocation 2/14, ranges 13/0, generics once 1/1
 tests/cases/threads_repeat.py: accepted 53, outside 7, raise sets 6/47, frames 37/16, levels 4/18, no allocation 2/20, ranges 22/0, generics once 1/1
+tests/cases/threads_republish.py: accepted 56, outside 7, raise sets 8/48, frames 42/14, levels 7/18, no allocation 2/20, ranges 25/0, generics once 1/1
 tests/cases/threads_roots.py: accepted 70, outside 11, raise sets 11/59, frames 54/16, levels 8/18, no allocation 3/31, ranges 31/0, generics once 1/1
 tests/cases/threads_setattr_names.py: accepted 32, outside 2, raise sets 4/28, frames 20/12, levels 3/12, no allocation 1/14, ranges 12/1, generics once 1/1
 tests/cases/threads_sets.py: accepted 36, outside 6, raise sets 6/30, frames 23/13, levels 5/13, no allocation 2/14, ranges 16/0, generics once 3/3
@@ -2343,6 +2388,7 @@ tests/cases/threads_unshared_function.py: accepted 35, outside 3, raise sets 7/2
 tests/cases/threads_unshared_more.py: accepted 32, outside 3, raise sets 7/25, frames 19/13, levels 4/12, no allocation 1/14, ranges 16/0, generics once 1/1
   main: outside the slice (rejected by the verified checker: a type outside the slice passes for another)
 tests/cases/threads_untyped.py: accepted 30, outside 5, raise sets 5/25, frames 18/12, levels 4/12, no allocation 1/14, ranges 12/1, generics once 1/1
+tests/cases/threads_values.py: accepted 61, outside 7, raise sets 10/51, frames 47/14, levels 7/19, no allocation 3/20, ranges 26/0, generics once 2/2
 tests/cases/threads_vars.py: accepted 70, outside 8, raise sets 9/61, frames 57/13, levels 8/20, no allocation 3/22, ranges 34/0, generics once 4/3
 tests/cases/threads_views_released.py: accepted 160, outside 10, raise sets 13/147, frames 135/25, levels 11/38, no allocation 20/26, ranges 105/0, generics once 2/2
 tests/cases/threads_waits.py: accepted 85, outside 11, raise sets 10/75, frames 69/16, levels 5/21, no allocation 2/22, ranges 27/0, generics once 2/2
@@ -2350,7 +2396,7 @@ tests/cases/threads_walks.py: accepted 63, outside 7, raise sets 8/55, frames 49
 tests/cases/threads_whole_reads.py: accepted 52, outside 11, raise sets 6/46, frames 38/14, levels 4/19, no allocation 2/21, ranges 23/0, generics once 2/2
 tests/cases/threads_word_offset.py: accepted 48, outside 4, raise sets 6/42, frames 35/13, levels 2/26, no allocation 1/16, ranges 30/1, generics once 1/1
 tests/cases/threads_zlib.py: accepted 65, outside 7, raise sets 6/59, frames 44/21, levels 3/30, no allocation 3/19, ranges 36/0, generics once 1/1
-tests/cases/threads_zstd.py: accepted 346, outside 31, raise sets 108/238, frames 256/90, levels 41/65, no allocation 74/39, ranges 211/0, generics once 1/1
+tests/cases/threads_zstd.py: accepted 351, outside 32, raise sets 108/243, frames 262/89, levels 41/67, no allocation 74/41, ranges 214/0, generics once 1/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2379,13 +2425,13 @@ tests/cases/type_statement.py: accepted 11, outside 0, raise sets 6/5, frames 9/
 tests/cases/type_statement_dynamic.py: accepted 4, outside 0, raise sets 4/0, frames 4/0, levels 4/0, ranges 3/0, run
 tests/cases/type_values.py: accepted 10, outside 0, raise sets 6/4, frames 8/2, levels 6/1, no allocation 2/0, ranges 7/0
 tests/cases/typed_dicts.py: accepted 2, outside 1, raise sets 0/2, frames 1/1, levels 0/2, ranges 2/0, run
-tests/cases/types_closable.py: accepted 238, outside 11, raise sets 77/161, frames 177/61, levels 26/25, no allocation 51/18, ranges 130/0, generics once 3/0
+tests/cases/types_closable.py: accepted 251, outside 13, raise sets 78/173, frames 191/60, levels 27/28, no allocation 51/20, ranges 139/0, generics once 3/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/cases/types_closable_files.py: accepted 317, outside 19, raise sets 80/237, frames 237/80, levels 27/60, no allocation 46/20, ranges 189/0, generics once 1/0
+tests/cases/types_closable_files.py: accepted 325, outside 22, raise sets 81/244, frames 246/79, levels 28/64, no allocation 46/22, ranges 195/0, generics once 1/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2435,7 +2481,7 @@ tests/cases/unpack_wide_loops.py: accepted 6, outside 1, raise sets 2/4, frames 
 tests/cases/unpack_wide_values.py: accepted 6, outside 0, raise sets 1/5, frames 6/0, levels 1/2, ranges 4/0, run
 tests/cases/unpacked_in_loops.py: accepted 4, outside 0, raise sets 2/2, frames 4/0, levels 2/0, ranges 4/0, run
 tests/cases/unpacked_loop_roots.py: accepted 12, outside 1, raise sets 4/8, frames 12/0, levels 2/0, ranges 13/0, run
-tests/cases/unset_field_of_field.py: accepted 188, outside 18, raise sets 37/151, frames 71/117, levels 10/34, no allocation 21/44, ranges 110/0
+tests/cases/unset_field_of_field.py: accepted 201, outside 20, raise sets 38/163, frames 76/125, levels 11/37, no allocation 22/45, ranges 119/0
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2704,7 +2750,7 @@ tests/expect/setters/setter_value.py: accepted 1, outside 0, raise sets 0/1, fra
 tests/expect/stdlib/batched_strict.py: accepted 5, outside 1, raise sets 1/4, frames 5/0, levels 0/1, no allocation 0/2, ranges 5/0, generics once 3/0, run
 tests/expect/stdlib/bisect_negative_lo.py: accepted 2, outside 0, raise sets 2/0, frames 2/0, ranges 2/0, generics once 1/0, run
 tests/expect/stdlib/capwords_empty_sep.py: accepted 2, outside 0, raise sets 0/2, frames 2/0, run
-tests/expect/stdlib/csv_dictreader_long.py: accepted 433, outside 24, raise sets 99/334, frames 344/89, levels 48/119, no allocation 65/62, ranges 246/1
+tests/expect/stdlib/csv_dictreader_long.py: accepted 445, outside 27, raise sets 100/345, frames 358/87, levels 49/122, no allocation 65/64, ranges 255/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2713,7 +2759,7 @@ tests/expect/stdlib/csv_dictreader_long.py: accepted 433, outside 24, raise sets
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Reader.__next__: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/expect/stdlib/csv_dictreader_short.py: accepted 433, outside 24, raise sets 99/334, frames 344/89, levels 48/119, no allocation 65/62, ranges 246/1
+tests/expect/stdlib/csv_dictreader_short.py: accepted 445, outside 27, raise sets 100/345, frames 358/87, levels 49/122, no allocation 65/64, ranges 255/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2722,7 +2768,7 @@ tests/expect/stdlib/csv_dictreader_short.py: accepted 433, outside 24, raise set
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Reader.__next__: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/expect/stdlib/csv_quote_nonnumeric.py: accepted 428, outside 24, raise sets 95/333, frames 340/88, levels 47/119, no allocation 64/62, ranges 244/1
+tests/expect/stdlib/csv_quote_nonnumeric.py: accepted 440, outside 27, raise sets 96/344, frames 354/86, levels 48/122, no allocation 64/64, ranges 253/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2731,13 +2777,13 @@ tests/expect/stdlib/csv_quote_nonnumeric.py: accepted 428, outside 24, raise set
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Reader.__next__: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/expect/stdlib/datetime_strftime.py: accepted 201, outside 15, raise sets 42/159, frames 180/21, levels 38/62, no allocation 33/22, ranges 160/0
+tests/expect/stdlib/datetime_strftime.py: accepted 202, outside 16, raise sets 42/160, frames 181/21, levels 38/63, no allocation 33/22, ranges 162/0
 tests/expect/stdlib/heappop_empty.py: accepted 4, outside 0, raise sets 2/2, frames 3/1, no allocation 1/0, ranges 4/0, generics once 3/0, run
 tests/expect/stdlib/heappop_max_empty.py: accepted 4, outside 0, raise sets 2/2, frames 3/1, no allocation 1/0, ranges 4/0, generics once 3/0, run
 tests/expect/stdlib/heapreplace_empty.py: accepted 7, outside 0, raise sets 7/0, frames 7/0, no allocation 2/0, ranges 7/0, generics once 6/0, run
 tests/expect/stdlib/indexof_missing.py: accepted 2, outside 0, raise sets 2/0, frames 2/0, no allocation 1/0, ranges 2/0, generics once 1/0, run
 tests/expect/stdlib/islice_negative.py: accepted 5, outside 1, raise sets 0/5, frames 3/2, levels 0/1, ranges 5/0, generics once 3/0, run
-tests/expect/stdlib/logging_lineno.py: accepted 287, outside 18, raise sets 52/235, frames 253/34, levels 43/88, no allocation 41/41, ranges 190/1
+tests/expect/stdlib/logging_lineno.py: accepted 288, outside 19, raise sets 52/236, frames 254/34, levels 43/89, no allocation 41/41, ranges 192/1
 tests/expect/stdlib/math_exp_overflow.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, levels 0/5, no allocation 0/5, ranges 1/0, run
 tests/expect/stdlib/math_factorial_negative.py: accepted 5, outside 0, raise sets 2/3, frames 5/0, levels 0/2, no allocation 0/2, ranges 3/0, run
 tests/expect/stdlib/math_floor_nan.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, levels 0/6, no allocation 0/2, ranges 4/0, run
@@ -2753,13 +2799,13 @@ tests/expect/stdlib/math_perm_negative.py: accepted 6, outside 0, raise sets 3/3
 tests/expect/stdlib/math_pow_domain.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, levels 0/5, no allocation 0/5, ranges 1/0, run
 tests/expect/stdlib/math_sqrt_negative.py: accepted 5, outside 0, raise sets 0/5, frames 5/0, levels 0/5, no allocation 0/5, ranges 1/0, run
 tests/expect/stdlib/reduce_empty.py: accepted 7, outside 0, raise sets 3/4, frames 5/2, levels 2/2, ranges 2/0, generics once 2/0, run
-tests/expect/stdlib/statistics_empty_fmean.py: accepted 80, outside 7, raise sets 3/77, frames 73/7, levels 2/32, no allocation 1/23, ranges 52/0, generics once 3/1
+tests/expect/stdlib/statistics_empty_fmean.py: accepted 72, outside 7, raise sets 2/70, frames 65/7, levels 1/29, no allocation 1/22, ranges 44/0, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/expect/stdlib/statistics_empty_median.py: accepted 66, outside 7, raise sets 2/64, frames 60/6, levels 1/24, no allocation 1/17, ranges 43/0, generics once 5/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/expect/stdlib/statistics_empty_mode.py: accepted 72, outside 7, raise sets 2/70, frames 60/12, levels 1/24, no allocation 1/17, ranges 43/0, generics once 3/1
+tests/expect/stdlib/statistics_empty_mode.py: accepted 76, outside 7, raise sets 2/74, frames 60/16, levels 1/24, no allocation 1/17, ranges 44/0, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/expect/stdlib/template_invalid.py: accepted 9, outside 2, raise sets 1/8, frames 9/0, levels 1/2, ranges 5/0, run
@@ -2773,7 +2819,7 @@ tests/expect/stdlib/time_sleep_overflow.py: accepted 2, outside 0, raise sets 0/
 tests/expect/text/print_surrogate.py: accepted 1, outside 0, raise sets 0/1, frames 1/0, levels 0/1, ranges 1/0, run
 tests/expect/threads/circle_a.py: no program by itself
 tests/expect/threads/circle_b.py: no program by itself
-tests/expect/threads/files_closed.py: accepted 342, outside 21, raise sets 83/259, frames 252/90, levels 29/73, no allocation 47/35, ranges 201/0
+tests/expect/threads/files_closed.py: accepted 350, outside 24, raise sets 84/266, frames 261/89, levels 30/77, no allocation 47/37, ranges 207/0
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2781,7 +2827,7 @@ tests/expect/threads/files_closed.py: accepted 342, outside 21, raise sets 83/25
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/expect/threads/files_lines.py: accepted 342, outside 23, raise sets 87/255, frames 252/90, levels 29/72, no allocation 47/34, ranges 200/2
+tests/expect/threads/files_lines.py: accepted 350, outside 26, raise sets 88/262, frames 261/89, levels 30/76, no allocation 47/36, ranges 206/2
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2791,7 +2837,7 @@ tests/expect/threads/files_lines.py: accepted 342, outside 23, raise sets 87/255
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/expect/threads/generator_elsewhere.py: accepted 31, outside 2, raise sets 5/26, frames 19/12, levels 3/12, no allocation 1/14, ranges 12/0, generics once 1/1
 tests/expect/threads/import_circle.py: accepted 35, outside 2, raise sets 4/31, frames 23/12, levels 2/12, no allocation 1/18, ranges 11/2, generics once 1/1
-tests/expect/threads/readinto_cleared.py: accepted 341, outside 22, raise sets 82/259, frames 250/91, levels 29/73, no allocation 47/36, ranges 197/0, generics once 1/1
+tests/expect/threads/readinto_cleared.py: accepted 349, outside 25, raise sets 83/266, frames 259/90, levels 30/77, no allocation 47/38, ranges 203/0, generics once 1/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2844,7 +2890,7 @@ tests/infer/while_one.py: accepted 2, outside 1, raise sets 0/2, frames 2/0, ran
 tests/corpus/aobench.py: accepted 75, outside 10, raise sets 2/73, frames 63/12, levels 1/32, no allocation 1/26, ranges 44/0, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/big_int_arguments.py: accepted 871, outside 49, raise sets 215/656, frames 746/125, levels 78/195, no allocation 93/95, ranges 640/8, generics once 92/4
+tests/corpus/big_int_arguments.py: accepted 885, outside 52, raise sets 216/669, frames 761/124, levels 79/199, no allocation 93/97, ranges 651/8, generics once 92/4
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2853,18 +2899,18 @@ tests/corpus/big_int_arguments.py: accepted 871, outside 49, raise sets 215/656,
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/corpus/dunder_raises.py: accepted 462, outside 9, raise sets 27/435, frames 422/40, levels 19/1, no allocation 14/9, ranges 236/4, generics once 156/2
-tests/corpus/dynamic_module_value.py: accepted 309, outside 25, raise sets 92/217, frames 256/53, levels 9/56, no allocation 4/19, ranges 186/4
+tests/corpus/dynamic_module_value.py: accepted 310, outside 25, raise sets 92/218, frames 257/53, levels 9/56, no allocation 4/19, ranges 186/4
   Scanner.space: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.escaped: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/dynamic_pickle_pickler.py: accepted 400, outside 18, raise sets 174/226, frames 311/89, levels 29/49, no allocation 54/27, ranges 239/4
+tests/corpus/dynamic_pickle_pickler.py: accepted 414, outside 20, raise sets 175/239, frames 326/88, levels 30/52, no allocation 54/29, ranges 248/4
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/dynamic_submodule_value.py: accepted 910, outside 99, raise sets 225/685, frames 738/172, levels 86/175, no allocation 84/79, ranges 553/9, generics once 1/0
+tests/corpus/dynamic_submodule_value.py: accepted 915, outside 100, raise sets 225/690, frames 744/171, levels 86/176, no allocation 84/81, ranges 556/9, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2878,7 +2924,7 @@ tests/corpus/dynamic_submodule_value.py: accepted 910, outside 99, raise sets 22
   Scanner.escaped: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.array: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/dynamic_xml_etree.py: accepted 807, outside 84, raise sets 226/581, frames 654/153, levels 82/136, no allocation 82/72, ranges 500/8, generics once 1/0
+tests/corpus/dynamic_xml_etree.py: accepted 812, outside 85, raise sets 226/586, frames 660/152, levels 82/137, no allocation 82/74, ranges 503/8, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2888,7 +2934,7 @@ tests/corpus/dynamic_xml_etree.py: accepted 807, outside 84, raise sets 226/581,
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/dynamic_xml_etree_module.py: accepted 877, outside 88, raise sets 230/647, frames 722/155, levels 87/166, no allocation 84/74, ranges 537/9, generics once 1/0
+tests/corpus/dynamic_xml_etree_module.py: accepted 885, outside 91, raise sets 231/654, frames 731/154, levels 88/169, no allocation 84/76, ranges 543/9, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2898,7 +2944,7 @@ tests/corpus/dynamic_xml_etree_module.py: accepted 877, outside 88, raise sets 2
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/dynamic_xml_etree_parse.py: accepted 879, outside 86, raise sets 221/658, frames 724/155, levels 88/166, no allocation 85/74, ranges 538/8, generics once 1/0
+tests/corpus/dynamic_xml_etree_parse.py: accepted 887, outside 89, raise sets 222/665, frames 733/154, levels 89/169, no allocation 85/76, ranges 544/8, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2913,7 +2959,7 @@ tests/corpus/mandel_jobs.py: accepted 4, outside 0, raise sets 0/4, frames 4/0, 
 tests/corpus/own_mark_text.py: accepted 60, outside 10, raise sets 2/58, frames 32/28, levels 1/24, no allocation 1/17, ranges 42/0, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/own_private_names.py: accepted 508, outside 51, raise sets 134/374, frames 261/247, levels 26/125, no allocation 43/99, ranges 304/0, generics once 3/1
+tests/corpus/own_private_names.py: accepted 513, outside 52, raise sets 134/379, frames 264/249, levels 26/127, no allocation 43/101, ranges 307/0, generics once 3/1
   shape: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2924,7 +2970,7 @@ tests/corpus/own_private_names.py: accepted 508, outside 51, raise sets 134/374,
   DecompressReader.readline: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/own_private_names_dynamic.py: accepted 635, outside 67, raise sets 171/464, frames 359/276, levels 27/153, no allocation 45/111, ranges 358/1, generics once 3/1
+tests/corpus/own_private_names_dynamic.py: accepted 640, outside 68, raise sets 171/469, frames 362/278, levels 27/155, no allocation 45/113, ranges 361/1, generics once 3/1
   shape: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2939,7 +2985,7 @@ tests/corpus/own_private_names_dynamic.py: accepted 635, outside 67, raise sets 
   Scanner.object: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/own_private_names_threads.py: accepted 320, outside 25, raise sets 83/237, frames 226/94, levels 30/56, no allocation 49/38, ranges 216/0, generics once 36/1
+tests/corpus/own_private_names_threads.py: accepted 325, outside 26, raise sets 83/242, frames 232/93, levels 30/58, no allocation 49/40, ranges 219/0, generics once 36/1
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   BufferedReader._long_line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2955,7 +3001,7 @@ tests/corpus/own_private_places_dynamic.py: accepted 159, outside 13, raise sets
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
 tests/corpus/paths.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, ranges 3/0
-tests/corpus/pickle_classes.py: accepted 204, outside 9, raise sets 85/119, frames 170/34, levels 10/28, no allocation 4/11, ranges 133/3
+tests/corpus/pickle_classes.py: accepted 205, outside 9, raise sets 85/120, frames 171/34, levels 10/28, no allocation 4/11, ranges 133/3
 tests/corpus/pixels.py: accepted 5, outside 0, raise sets 0/5, frames 4/1, levels 0/2, ranges 5/0
 tests/corpus/private_names_of_std.py: accepted 136, outside 26, raise sets 7/129, frames 82/54, levels 2/47, no allocation 1/25, ranges 93/1, generics once 3/1
   Scanner.space: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2967,13 +3013,13 @@ tests/corpus/private_names_of_std.py: accepted 136, outside 26, raise sets 7/129
 tests/corpus/std_names_by_text.py: accepted 69, outside 8, raise sets 4/65, frames 68/1, levels 2/24, no allocation 1/17, ranges 45/1, generics once 3/1
   Random._step_below: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   Random.binomialvariate: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/std_pickle_dump.py: accepted 399, outside 18, raise sets 172/227, frames 310/89, levels 29/49, no allocation 54/27, ranges 238/3
+tests/corpus/std_pickle_dump.py: accepted 413, outside 20, raise sets 173/240, frames 325/88, levels 30/52, no allocation 54/29, ranges 247/3
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   FileIO._all_that_comes: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/std_xml_etree.py: accepted 787, outside 83, raise sets 214/573, frames 634/153, levels 82/134, no allocation 82/71, ranges 493/8, generics once 1/0
+tests/corpus/std_xml_etree.py: accepted 792, outside 84, raise sets 214/578, frames 640/152, levels 82/135, no allocation 82/73, ranges 496/8, generics once 1/0
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
@@ -2983,7 +3029,7 @@ tests/corpus/std_xml_etree.py: accepted 787, outside 83, raise sets 214/573, fra
   TextIOBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._more: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   TextIOWrapper._line: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
-tests/corpus/stored_names_std.py: accepted 1365, outside 115, raise sets 225/1140, frames 1170/195, levels 171/271, no allocation 162/138, ranges 845/24, generics once 4/1
+tests/corpus/stored_names_std.py: accepted 1379, outside 118, raise sets 226/1153, frames 1185/194, levels 172/275, no allocation 162/140, ranges 856/24, generics once 4/1
   _charset: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _match: outside the slice (rejected by the verified checker: a match or a while True with no way past it)
   _BinaryBase._snk_readlines: outside the slice (rejected by the verified checker: a match or a while True with no way past it)

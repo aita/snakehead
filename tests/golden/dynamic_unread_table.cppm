@@ -101,13 +101,13 @@ SNK_SMALL Any names(Any n);
 SNK_SMALL Any twice(Any x);
 
 // L46: def read(k, x):
-Any snk_h_ov200_read(Any k, Int x);
+Any snk_h_ov200_read(Int k, Int x);
 
 // L46: def read(k, x):
-Any snk_h_ov250_read(Any k, str x);
+Any snk_h_ov250_read(Int k, str x);
 
 // L46: def read(k, x):
-Any snk_h_ov300_read(Any k, Any x);
+Any snk_h_ov300_read(Int k, list<double> x);
 
 // L50: def main():
 void main();

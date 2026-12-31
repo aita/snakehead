@@ -30,7 +30,7 @@ Leaf.__init__: noraise; may allocate: line 11 allocates a str
 Slot.__init__: noraise; may allocate: line 19 allocates a Leaf object (it escapes: stored in a field at line 19)
 Mixed.__init__: noraise; may allocate: line 29 allocates a Leaf object (it escapes: stored in a field at line 29)
 World.__init__: noraise; may allocate: line 34 allocates a list
-check: noraise; may allocate: line 43 allocates a str
-move: may raise IndexError; may allocate: line 49 allocates a list
+check: noraise; may allocate: line 45 allocates a str
+move: may raise IndexError; may allocate: line 51 allocates a list
 $init: may raise RuntimeError, NameError, IndexError, ValueError, OverflowError; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)
 $start: may raise RuntimeError, NameError, IndexError, ValueError, OverflowError; may allocate: line 2 calls $init, which calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

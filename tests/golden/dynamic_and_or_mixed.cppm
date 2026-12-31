@@ -40,13 +40,13 @@ inline bool snk_h_set_Zudyn_c_32_8{};
 SNK_SMALL Any told(str name, Any v);
 
 // L11: def both(a, b, c):
-Any both(Any a, Any b, Any c);
+Any both(std::variant<Int, str> a, Optional<double> b, Any c);
 
 // L15: def either(a, b, c):
-Any either(Any a, Any b, Any c);
+Any either(std::variant<Int, str> a, Optional<double> b, Any c);
 
 // L19: def nested(a, b, c, d):
-Any nested(Any a, Any b, Any c, Int d);
+Any nested(std::variant<Int, str> a, Optional<double> b, Any c, Int d);
 
 // L26: def kind(o):
 Any kind(Any o);

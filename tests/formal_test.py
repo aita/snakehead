@@ -148,6 +148,7 @@ INTERP_GAPS = {
     "tests/cases/set_constant_long.py": "a set's order",
     "tests/cases/set_constants_shared.py": "a set's order",
     "tests/cases/set_order.py": "a set's order",
+    "tests/cases/std_sets_of_lists.py": "a set's order",
     "tests/cases/display_tables.py": "a set's order",
     "tests/cases/set_constants_long.py": "a set's order",
     # the interpreter's text and containers, of a runtime that has since learned more of CPython's
@@ -184,10 +185,13 @@ INTERP_GAPS = {
 
 # The functions the verified inference finds no type for, and what it does not know.
 UNTYPED = {
+    # (one copy for the types of each call: what the name of the function as written, or a copy that nothing calls any more, is given)
+    ("tests/cases/dynamic_int_or_float_more.py", "$ov200_first_over"): "xs, lists of ints and floats",
+    **{("tests/cases/dynamic_index_methods.py", f"$ov{n}_anything"): "an item of a list of values of several types" for n in (200, 250)},
+    ("tests/cases/dynamic_type_copies.py", "inner (value)"): "a function given as a value, of which each call has its copy",
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
     ("tests/cases/dynamic_generator_held_sent.py", "shown"): "x, a generator from a list that holds an int too: what its send() gives",
-    ("tests/cases/dynamic_int_or_float_more.py", "first_over"): "xs, lists of ints and floats",
     ("tests/cases/dynamic_number_unions_quick.py", "weights"): "u, a list of ints, then of ints and floats",
     **{("tests/cases/dynamic_number_unions_quick.py", u): "self.things, a list of tuples of objects of two classes" for u in ("Scene.__init__", "Scene.clear")},
     ("tests/cases/dynamic_replaced_methods_of_base.py", "Flat.copy_from"): "other, of a method that every class below replaces: no call gives it",
@@ -268,7 +272,7 @@ UNTYPED = {
     ("tests/cases/generic_none_is_none.py", "in_closure[C | None]"): "a parameter given None or an object",
     ("tests/cases/dynamic_sort_calls.py", "Rng.choice"): "xs, a parameter that only a call through a value gives",
     ("tests/cases/dynamic_class_unions.py", "colour"): "a tuple of ints and floats, by the hint that the flow of types gave",
-    **{("tests/cases/dynamic_int_or_float_more.py", u): "a local of the compiler's own for a union's part" for u in ("kind", "main")},
+    ("tests/cases/dynamic_int_or_float_more.py", "main"): "a local of the compiler's own for a union's part",
     ("tests/cases/dynamic_declined_by_name.py", "M.__lt__"): "its operand, which an order gives",
     ("tests/cases/dynamic_total_ordering.py", "W.__ge__"): "its operand, which an order gives",
     # (what it does not know: a container that a later statement fills, a method that the runtime alone calls)
@@ -305,6 +309,11 @@ UNTYPED = {
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
 DISPLAYS = {# (list displays: of values of several types, and of tuples of narrower items than the hint of the list they go to)
+            # (copies for the types of each call; a list of None or of nothing, stored into later)
+            ("dynamic_common_paths.py", "lambda (value)"), ("dynamic_pickle_objects.py", "lambda (value)"), ("dynamic_type_copies.py", "counted"),
+            *((f"{f}.py", "SequenceMatcher._SequenceMatcher__chain_b") for f in ("dynamic_flow_namespace_by_name", "std_difflib", "std_difflib_bytes", "std_difflib_random")),
+            ("dynamic_next_genexp.py", "T.$ov200_find"), ("std_difflib_random.py", "HtmlDiff._convert_flags"), ("dynamic_bare_local.py", "lambda (value)"),
+            ("dynamic_typed_list_changes.py", "$ov200_change"), ("dynamic_typed_list_changes.py", "$ov250_change"),
             ("dynamic_star_calls.py", "$init"), ("dynamic_tuples_put.py", "main"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
             # (sum() from a start of another type; what a base's method gives, which every class below replaces; lambdas whose holder gives an Any)
@@ -313,7 +322,7 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             ("dynamic_enum_isinstance.py", "e"),   # (the base that the first two of its values have)
             ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
-            ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_protocol_classes.py", "either"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_early.py", "field"), ("dynamic_struct_early.py", "field (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
+            ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_early.py", "field"), ("dynamic_struct_early.py", "field (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
             # (a lambda that a name or a parameter of the program's holds has its types; its result is an Any where the holder gives one)
             *((f"dynamic_{f}.py", "lambda") for f in ("bytes_errors", "early_reads", "exception_texts", "own_names", "replaced_methods", "slice_objects", "special_results")),
             ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"),
@@ -343,7 +352,6 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             *(("dynamic_struct_unset.py", u) for u in ("T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
             # (objects of several classes, or several types, whose union no hint of the program names)
             ("dyn_exception_attributes.py", "of_the_base"),
-            ("dynamic_bare_local.py", "lambda (value)"),
             # (a list of int | float, by the hint that the flow of types gave its name; a field of None alone, an Any there; what a field
             # that starts as None holds past an `xs +=`)
             ("dynamic_none_updates.py", "B3.go"),
@@ -1017,7 +1025,7 @@ NARROWER = {# a field, a local or a parameter that starts as None or empty, whos
             ("dynamic_abstract_made.py", "Shape.area"), ("dynamic_abstract_made.py", "Shape.name"), *(("dynamic_copy_shapes.py", u) for u in ("circles", "others", "shared")), ("dynamic_quick_loops.py", "Grid.__init__"), ("dynamic_quick_loops.py", "Rows.__init__"), ("dynamic_shadowed_builtins.py", "Shape.area"), ("dynamic_slices_unreached.py", "H.__init__"),
             # a field only a function outside the slice fills: any element type fits what is left
             ("decided.py", "Box.__init__"), ("dict_key_changes_table.py", "Clear.__init__"), ("field_count_test.py", "Timer.__init__"),
-            ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
+            ("threads_republish.py", "Data.__init__"), ("threads_reads.py", "Lists.__init__"), ("threads_reads_dicts.py", "Dicts.__init__"), ("threads_sort.py", "Shelf.__init__"), ("threads_twice.py", "Box.__init__"),
             # called with objects of five classes, whose union only its hint names
             ("super_init_skipped_word_edges.py", "count"),
             # a condition's call of it is the test itself (Check.told): the one call left gives a V

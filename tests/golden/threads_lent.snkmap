@@ -367,85 +367,87 @@ f 32 56 11 __init__
 261 40 WRONG.append("a change of its own is gone")
 f 61 266 26 change
 270 43 def look(t: Table, rounds: int) -> None:
-285 45 for r in range(rounds * 40):
-301 46 a, b = t.pairs[r % 16]
-306 47 if a != -b:
-307 48 WRONG.append("half of a pair")
-309 49 if len(t.log) > len(t.log) + 1 or len(t.items) != 64 or len(t.counts) != 32:
-311 50 WRONG.append("a length")
-313 51 copy = t.log.copy()
-316 52 if any(x < 0 or x > 3 for x in copy):
-326 53 WRONG.append("an element")
-328 54 if sum(t.counts.values()) < 0 or 99999 in t.seen:
-330 55 WRONG.append("a count")
-339 46 a, b = t.pairs[r % 16]
-345 47 if a != -b:
-346 48 WRONG.append("half of a pair")
-348 49 if len(t.log) > len(t.log) + 1 or len(t.items) != 64 or len(t.counts) != 32:
-350 50 WRONG.append("a length")
-352 51 copy = t.log.copy()
-355 52 if any(x < 0 or x > 3 for x in copy):
-365 53 WRONG.append("an element")
-367 54 if sum(t.counts.values()) < 0 or 99999 in t.seen:
-369 55 WRONG.append("a count")
-f 271 374 43 look
-379 58 def alone(me: int, rounds: int) -> None:
-383 60 lists = LISTS
-394 61 for r in range(rounds):
-410 62 for who in range(3):
-413 63 GO.wait()
-416 64 xs = lists[(me + who) % 3]
-420 65 for i in range(CHANGES):
-438 66 xs.append(i)
-439 67 if i % 3 != 0:
-440 68 xs.pop()
-446 69 if xs[-1] != CHANGES - 1 - (CHANGES - 1) % 3:
-450 70 WRONG.append("the last element")
-460 62 for who in range(3):
-463 63 GO.wait()
-466 64 xs = lists[(me + who) % 3]
-470 65 for i in range(CHANGES):
-489 66 xs.append(i)
-490 67 if i % 3 != 0:
-491 68 xs.pop()
-498 66 xs.append(i)
-499 67 if i % 3 != 0:
-500 68 xs.pop()
-507 69 if xs[-1] != CHANGES - 1 - (CHANGES - 1) % 3:
-512 70 WRONG.append("the last element")
-f 380 519 58 alone
-522 76 def work(me: int) -> None:
-526 77 GO.wait()
-527 78 change(TABLE, me, ROUNDS)
-529 79 look(TABLE, 1)
-530 80 alone(me, ROUNDS)
-f 523 531 76 work
-534 83 def main() -> None:
-538 84 threads = [threading.Thread(target=work, args=(k,)) for k in range(3)]
-559 85 for t in threads:
-561 86 t.start()
-563 87 GO.wait()
-564 88 look(TABLE, ROUNDS)
-568 89 for _ in range(ROUNDS * 3):
-580 90 GO.wait()
-592 91 for t in threads:
-594 92 t.join()
-597 93 print(sum(TABLE.items), 3 * ROUNDS * CHANGES)
-600 94 print(sum(TABLE.counts.values()), len(TABLE.log), len(TABLE.seen), sorted(TABLE.names.values()))
-607 95 print([len(xs) for xs in LISTS], [sum(xs) for xs in LISTS])
-626 96 print(WRONG)
-627 98 TABLE.items[0] = 7
-628 99 TABLE.log.clear()
-629 100 TABLE.log.append(1)
-631 101 print(TABLE.items[0], TABLE.log, len(TABLE.seen))
-f 535 636 83 main
-639 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
-646 6 ROUNDS = 6
-647 7 CHANGES = 1500
-650 21 TABLE = Table()
-653 22 WRONG: list[str] = []
-655 23 GO = threading.Barrier(4)
-661 73 LISTS: list[list[int]] = [[], [], []]
-665 104 main()
-f 640 666 1 <module>
-670 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
+286 45 for r in range(rounds * 40):
+302 46 a, b = t.pairs[r % 16]
+307 47 if a != -b:
+308 48 WRONG.append("half of a pair")
+310 49 before = len(t.log)   # (it only grows)
+311 50 if len(t.log) < before or len(t.items) != 64 or len(t.counts) != 32:
+313 51 WRONG.append("a length")
+315 52 copy = t.log.copy()
+318 53 if any(x < 0 or x > 3 for x in copy):
+328 54 WRONG.append("an element")
+330 55 if sum(t.counts.values()) < 0 or 99999 in t.seen:
+332 56 WRONG.append("a count")
+341 46 a, b = t.pairs[r % 16]
+347 47 if a != -b:
+348 48 WRONG.append("half of a pair")
+350 49 before = len(t.log)   # (it only grows)
+351 50 if len(t.log) < before or len(t.items) != 64 or len(t.counts) != 32:
+353 51 WRONG.append("a length")
+355 52 copy = t.log.copy()
+358 53 if any(x < 0 or x > 3 for x in copy):
+368 54 WRONG.append("an element")
+370 55 if sum(t.counts.values()) < 0 or 99999 in t.seen:
+372 56 WRONG.append("a count")
+f 271 377 43 look
+382 59 def alone(me: int, rounds: int) -> None:
+386 61 lists = LISTS
+397 62 for r in range(rounds):
+413 63 for who in range(3):
+416 64 GO.wait()
+419 65 xs = lists[(me + who) % 3]
+423 66 for i in range(CHANGES):
+441 67 xs.append(i)
+442 68 if i % 3 != 0:
+443 69 xs.pop()
+449 70 if xs[-1] != CHANGES - 1 - (CHANGES - 1) % 3:
+453 71 WRONG.append("the last element")
+463 63 for who in range(3):
+466 64 GO.wait()
+469 65 xs = lists[(me + who) % 3]
+473 66 for i in range(CHANGES):
+492 67 xs.append(i)
+493 68 if i % 3 != 0:
+494 69 xs.pop()
+501 67 xs.append(i)
+502 68 if i % 3 != 0:
+503 69 xs.pop()
+510 70 if xs[-1] != CHANGES - 1 - (CHANGES - 1) % 3:
+515 71 WRONG.append("the last element")
+f 383 522 59 alone
+525 77 def work(me: int) -> None:
+529 78 GO.wait()
+530 79 change(TABLE, me, ROUNDS)
+532 80 look(TABLE, 1)
+533 81 alone(me, ROUNDS)
+f 526 534 77 work
+537 84 def main() -> None:
+541 85 threads = [threading.Thread(target=work, args=(k,)) for k in range(3)]
+562 86 for t in threads:
+564 87 t.start()
+566 88 GO.wait()
+567 89 look(TABLE, ROUNDS)
+571 90 for _ in range(ROUNDS * 3):
+583 91 GO.wait()
+595 92 for t in threads:
+597 93 t.join()
+600 94 print(sum(TABLE.items), 3 * ROUNDS * CHANGES)
+603 95 print(sum(TABLE.counts.values()), len(TABLE.log), len(TABLE.seen), sorted(TABLE.names.values()))
+610 96 print([len(xs) for xs in LISTS], [sum(xs) for xs in LISTS])
+629 97 print(WRONG)
+630 99 TABLE.items[0] = 7
+631 100 TABLE.log.clear()
+632 101 TABLE.log.append(1)
+634 102 print(TABLE.items[0], TABLE.log, len(TABLE.seen))
+f 538 639 84 main
+642 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
+649 6 ROUNDS = 6
+650 7 CHANGES = 1500
+653 21 TABLE = Table()
+656 22 WRONG: list[str] = []
+658 23 GO = threading.Barrier(4)
+664 74 LISTS: list[list[int]] = [[], [], []]
+668 105 main()
+f 643 669 1 <module>
+673 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others

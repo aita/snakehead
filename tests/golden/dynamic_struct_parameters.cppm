@@ -36,10 +36,10 @@ struct M : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any D{};
 inline Any snk_u_Zudyndef_accZd_got{};
 inline Any snk_u_Zudyndef_MZd_acc2Zd_got{};
 inline bool snk_h_set_Zudyndef_MZd_acc2Zd_got{};
+inline bytes D{};
 inline Int snk_u_Zudyndef_kkZd_k{};
 inline bool snk_h_set_Zudyndef_kkZd_k{};
 
@@ -51,7 +51,7 @@ struct g_closure_0 {
 };
 
 // L8: def f(d, fmt):
-Any f(Any d, str fmt);
+Any f(bytes d, str fmt);
 
 // L18: def g():
 struct g_closure_1 {
@@ -61,7 +61,7 @@ struct g_closure_1 {
 };
 
 // L17: def e(d, fmt):
-Any e(Any d, str fmt);
+Any e(bytes d, str fmt);
 
 // L24: def g():
 struct g_closure_2 {
@@ -114,23 +114,23 @@ struct lambda_closure_8 {
 };
 
 // L23: def h(d, fmt):
-Any h(Any d, str fmt_arg);
+Any h(bytes d, str fmt_arg);
 
 // L44: def acc(d, fmt, got=[]):
-Any acc(Any d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
+Any acc(bytes d, str fmt, Any got = Any::of_type(&py::dyn::omitted));
 
 // L48: def t():
 SNK_SMALL Int t();
 
 // L51: def kk(d, fmt, k=t()):
-Any kk(Any d, str fmt, Any k = Any::of_type(&py::dyn::omitted));
+SNK_SMALL Any kk(bytes d, str fmt, Any k = Any::of_type(&py::dyn::omitted));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, D);
     py::trace(tracer, snk_u_Zudyndef_accZd_got);
     py::trace(tracer, snk_u_Zudyndef_MZd_acc2Zd_got);
+    py::trace(tracer, D);
     py::trace(tracer, snk_u_Zudyndef_kkZd_k);
 }
 

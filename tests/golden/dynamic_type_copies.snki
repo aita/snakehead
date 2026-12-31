@@ -36,8 +36,10 @@ def adds(x: int | str) -> int: may allocate; escapes x
 class Box: heap
   field n: int
   def __init__() -> None: noalloc
+  def put(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, x
   def $ov200_put(x: str) -> Box: may allocate; escapes self
   def $ov250_put(x: int) -> Box: may allocate; escapes self, x
+  def shown(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
   def $ov200_shown(x: int) -> int: may allocate
   def $ov250_shown(x: str) -> str: may allocate
 def $ov200_pair(a: int, b: int, last: int) -> int: may allocate
@@ -50,4 +52,4 @@ def $ov250_deep(x: str) -> Any: may raise RecursionError, KeyboardInterrupt; noa
 def main() -> None: may raise KeyboardInterrupt, RecursionError, TypeError, OverflowError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 83e22d3d818ff39e414de7ba11d95899
+cpp-interface 213a30dc246bb0bad55c0a544e7cc474

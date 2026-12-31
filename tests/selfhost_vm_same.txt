@@ -1059,6 +1059,7 @@ io_memoryview
 io_mixed
 io_mixed_text
 io_pieces
+io_read_left
 io_read_sizes
 io_text
 io_unclosed

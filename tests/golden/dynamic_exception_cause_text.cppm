@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_exception_cause_text {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::str;
+using py::Any, py::Exception, py::ValueError, py::str;
 
 }  // namespace snk::dynamic_exception_cause_text
 
@@ -49,7 +49,7 @@ inline Any cause{};
 inline bool snk_h_set_cause{};
 
 // L13: def fails(cause):
-Any fails(Any cause);
+ValueError* fails(Any cause);
 
 // L32: def last(errors):
 SNK_SMALL Any last(Any errors);

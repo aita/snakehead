@@ -159,10 +159,8 @@ struct numbers final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Int n;
-    Any k;
     Any got;
-    bool tmp_1;
-    Any tmp_2;
+    Int k;
 
     explicit numbers(Int n);
 

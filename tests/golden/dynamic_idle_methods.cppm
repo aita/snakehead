@@ -57,20 +57,21 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dynamic_idle_methods {
 
 struct Flat;
+struct Rows;
 
 // L8: class Flat:
 struct Flat : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int width{};
-    Int height{};
+    Any width{};
+    Any height{};
     py::array<double> data{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    SNK_SMALL void init_(Int w, Int h, Any data = Any());
+    void init_(Any w, Any h, Any data = Any());
 
-    SNK_SMALL Int _idx(Int x, Int y);
+    Int _idx(Int x, Int y);
 
     virtual double snk_u_ZuZugetitem_Zu(std::pair<Int, Int> x_y);
 
@@ -80,7 +81,7 @@ struct Flat : Object {
 
     SNK_SMALL Iterator<std::pair<Int, Int>>* indexes();
 
-    virtual void copy_data_from(Any other);
+    virtual void copy_data_from(Rows* other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -89,10 +90,10 @@ struct Flat : Object {
 struct Rows : Flat {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any snk_h_own0_data{};
+    list<Any> snk_h_own0_data{};
 
     // L46: def __init__(self, w, h, data=None):
-    void init_(Int w, Int h, Any data = Any());
+    void init_(Any w, Any h, Any data = Any());
 
     // L53: def __getitem__(self, idx):
     SNK_SMALL double snk_u_ZuZugetitem_Zu(std::pair<Int, Int> idx) override;
@@ -107,7 +108,7 @@ struct Rows : Flat {
     SNK_SMALL void snk_h_ov240_ZuZusetitem_Zu(Int idx, py::array<double> val);
 
     // L65: def copy_data_from(self, other):
-    void copy_data_from(Any other) override;
+    void copy_data_from(Rows* other) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -171,9 +172,13 @@ struct Flat_indexes final : Generator<std::pair<Int, Int>, py::NoneType, py::Non
     Int y;
     Int x;
     Int y_from_1;
+    Any tmp_1;
+    Int tmp_2;
     Int y_to_1;
     py::RangeLoop<true> y_range_1;
     Int x_from_1;
+    Any tmp_3;
+    Int tmp_4;
     Int x_to_1;
     py::RangeLoop<true> x_range_1;
 

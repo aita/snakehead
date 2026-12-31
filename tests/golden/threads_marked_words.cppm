@@ -101,7 +101,7 @@ inline bool snk_h_set_leaf{};
 // L42: def check(leaf: Leaf | None) -> None:
 SNK_SMALL void check(Leaf* leaf);
 
-// L47: def move(w: World, me: int, rounds: int) -> None:
+// L49: def move(w: World, me: int, rounds: int) -> None:
 void move(World* w, Int me, Int rounds);
 
 // The module variables that hold references: roots of the collector.

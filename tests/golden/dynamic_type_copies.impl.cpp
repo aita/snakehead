@@ -56,6 +56,26 @@ SNK_SMALL void Box::init_()
 }
 
 // L152: def put(self, x):
+SNK_SMALL Any Box::put(Any x)
+{
+    SNK_DEF("put", 152, Any);
+
+    // L153: self.n += x if isinstance(x, int) else len(x)
+    Int old_1 = this->n;
+    Int value_1;  SNK_ROOTS(this, x, old_1, value_1, (Int) tmp_1, (Int) tmp_2);
+    if (py::any_is_int(x)) {
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(153);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
+    } else {
+        Int tmp_2 = py::dyn::len(x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(153);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
+    }
+            SNK_DROP(x); SNK_GC();
+    this->n = old_1 + value_1;
+    return py::box(this);
+}
+
+// L152: def put(self, x):
 SNK_SMALL Box* Box::snk_h_ov200_put(str x)
 {
     this->n += py::len(x);
@@ -67,6 +87,24 @@ SNK_SMALL Box* Box::snk_h_ov250_put(Int x)
 {
     this->n += x;
     return this;
+}
+
+// L157: def shown(x):
+SNK_SMALL Any Box::shown(Any x)
+{
+    SNK_DEF("shown", 157, Any);
+
+    // L158: return x + 1 if isinstance(x, int) else x + "+"
+    Any value_1;  SNK_ROOTS(x, value_1, (Int) tmp_1, (Any) tmp_2);
+    if (py::any_is_int(x)) {
+        Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(158);
+        value_1 = py::box(tmp_1 + 1);  SNK_KEEP(value_1); SNK_GC();
+    } else {
+        Any tmp_2 = py::dyn::add(x, py::box(str("+")));  SNK_KEEP(tmp_2); SNK_CHECK_GC(158);
+        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+    }
+            SNK_DROP(x); SNK_GC();
+    return value_1;
 }
 
 // L157: def shown(x):
@@ -1201,13 +1239,21 @@ static const py::dyn::Field snk_dyn_Box_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Box*>(o)->n = py::stored<Int>(o, x); }, true},
 };
+static const py::dyn::Param snk_dyn_Box_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Box_params2_[] = {{"x", 0, false}};
 static const py::dyn::Method snk_dyn_Box_methods_[] = {
     {"__init__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_();
         return Any(); }},
+    {"put", snk_dyn_Box_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Box*>(o)->put(a[0]); }},
+    {"shown", snk_dyn_Box_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Box*>(o)->shown(a[0]); }, true},
 };
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
-        snk_dyn_Box_methods_, 1, nullptr, 0,
+        snk_dyn_Box_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },

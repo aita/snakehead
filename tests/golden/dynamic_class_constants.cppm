@@ -128,7 +128,7 @@ struct Itself : Object {
     Any dyn_attrs_{};
 
     // L85: def spend(self):
-    Any spend();
+    Int spend();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -140,7 +140,7 @@ struct Given : Object {
     Any dyn_attrs_{};
 
     // L97: def show(self):
-    SNK_SMALL Any show();
+    SNK_SMALL std::variant<Int, str> show();
 
     void trace_fields(py::Tracer& t) const;
 };

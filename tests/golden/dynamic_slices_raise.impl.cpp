@@ -198,17 +198,18 @@ Iterator<Int>* Bad2::_snk_iterate()
 }
 
 // L30: def tries(f, a, v):
-void tries(Any f, Any a, Any v)
+void tries(Any f, list<Int> a, Any v)
 {
-    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) print_arg0);
+    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (Any) tmp_1, (str) print_arg0);
 
     SNK_TRY {
-        py::dyn::call(f, {a, v});  SNK_CHECK_GC(32);
+        // L32: f(a, v)
+        Any tmp_1 = py::dyn::box_list(a, "list[int]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+        py::dyn::call(f, {tmp_1, v});  SNK_CHECK(32);
     } SNK_EXCEPT(Exception, e) {
         // L34: print(type(e).__name__, e, a)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_in_turn(print_arg0, py::text_of_exception(e), a);
-                SNK_DROP(print_arg0); SNK_CHECK_GC(34);
+        py::print(print_arg0, py::text_of_exception(e), a);  SNK_DROP(print_arg0); SNK_CHECK_GC(34);
     } SNK_END_TRY
 }
 
@@ -280,7 +281,7 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) _dyn_f_53_0_item_1, (Any) _dyn_f_53_0_1,
                     (Any) tmp_5, (py::shadow::ErasedWide) held_2, (Any) _dyn_v_54_4_item_1,
-                    (Any) f_1, (Any) a);
+                    (Any) f_1, (list<Int>) a);
     // L53: for f in (s1, s2, s3, s4):
     //          for v in (g, Bad, Bad2):
     //              tries(f, [1, 2, 3, 4], v())
@@ -355,9 +356,7 @@ void snk_h_top()
                     dynamic_slices_raise::snk_h_set_v = true;
                     // L55: tries(f, [1, 2, 3, 4], v())
                     Any f_1 = dynamic_slices_raise::f;  SNK_KEEP(f_1);
-                    Any a =
-                            py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
-                            py::box(Int(4))});  SNK_KEEP(a);
+                    list<Int> a = list<Int>{1, 2, 3, 4};  SNK_KEEP(a);
                     Any v_1 = dynamic_slices_raise::v;
                     Any tmp_6 = py::dyn::call(v_1, {});  SNK_CHECK(55);
                     dynamic_slices_raise::tries(f_1, a, tmp_6);  SNK_DROP(a, f_1); SNK_CHECK(55);

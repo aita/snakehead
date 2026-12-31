@@ -25,13 +25,17 @@ using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_hint_guarded.py";
 
 // L96: def __init__(self, v):
-SNK_SMALL void Holder::init_(str v)
+SNK_SMALL void Holder::init_(Any v)
 {
     SNK_DEF("__init__", 96, void);
 
     this->x = 0;
-    this->v = py::stored<Any>(this, py::box(v));
-    this->ok = &py::StrObject::descriptor == &py::int_type;
+    this->v = py::stored<Any>(this, v);  SNK_ROOTS(this, v);
+    // L99: self.ok = type(v) is int
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {v, py::box(str("int"))}));
+            SNK_DROP(v); SNK_CHECK_GC(99);
+    this->ok = tmp_1;
 }
 
 // L101: def go(self):
@@ -330,32 +334,44 @@ SNK_SMALL Any flag(Any v)
 }
 
 // L53: def early(v):
-SNK_SMALL Any early(str v)
+SNK_SMALL Any early(Any v)
 {
     SNK_DEF("early", 53, Any);
 
-    Any w = py::dyn::unbound();
-    if (&py::StrObject::descriptor != &py::int_type) {
+    Any w = py::dyn::unbound();  SNK_ROOTS(v, w, (Int) tmp_2);
+    // L54: if type(v) is not int:
+    //          return "no"
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {v, py::box(str("int"))}));
+            SNK_CHECK_GC(54);
+    if (!tmp_1) {
         return py::box(str("no"));
     }
-    w = py::box(v);  SNK_GC_WITH(w);
+    w = v;  SNK_KEEP(w); SNK_DROP(v);
     // L57: return f(w)
-    Int tmp_1 = py::dyn::to_int(w);  SNK_CHECK(57);
-    return py::box(dynamic_hint_guarded::f(tmp_1));
+    Int tmp_2 = py::dyn::to_int(w);  SNK_KEEP(tmp_2); SNK_DROP(w); SNK_CHECK(57);
+    return py::box(dynamic_hint_guarded::f(tmp_2));
 }
 
 // L60: def alias(raw):
-SNK_SMALL Any alias(str raw)
+SNK_SMALL Any alias(Any raw)
 {
     SNK_DEF("alias", 60, Any);
 
-    Any v = py::dyn::unbound();
-    if (&py::StrObject::descriptor == &py::int_type) {
-        v = py::box(raw);  SNK_GC_WITH(v);
+    Any v = py::dyn::unbound();  SNK_ROOTS(raw, v, (Int) tmp_2);
+    // L61: if type(raw) is int:
+    //          v = raw
+    //          return f(v)
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {raw, py::box(str("int"))}));
+            SNK_CHECK_GC(61);
+    if (tmp_1) {
+        v = raw;  SNK_KEEP(v);
         // L63: return f(v)
-        Int tmp_1 = py::dyn::to_int(v);  SNK_CHECK(63);
-        return py::box(dynamic_hint_guarded::f(tmp_1));
+        Int tmp_2 = py::dyn::to_int(v);  SNK_KEEP(tmp_2); SNK_CHECK(63);
+        return py::box(dynamic_hint_guarded::f(tmp_2));
     }
+            SNK_DROP(raw, v);
     return py::box(str("no"));
 }
 
@@ -426,15 +442,21 @@ SNK_SMALL Int inner(Any x)
 }
 
 // L87: def caller(v):
-SNK_SMALL Any caller(str v)
+SNK_SMALL Any caller(Any v)
 {
-    SNK_DEF("caller", 87, Any);
+    SNK_DEF("caller", 87, Any);  SNK_ROOTS(v);
 
-    if (&py::StrObject::descriptor == &py::int_type) {
+    // L88: if type(v) is int:
+    //          return inner(v)
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {v, py::box(str("int"))}));
+            SNK_CHECK_GC(88);
+    if (tmp_1) {
         // L89: return inner(v)
-        Int inner_1 = dynamic_hint_guarded::inner(py::box(v));  SNK_CHECK(89);
+        Int inner_1 = dynamic_hint_guarded::inner(v);  SNK_CHECK(89);
         return py::box(inner_1);
     }
+            SNK_DROP(v);
     return py::box(str("no"));
 }
 
@@ -521,19 +543,24 @@ void snk_h_top()
     // L131: print(flag("a"), early("a"), alias("a"), guard("a"), tried("a"), caller("a"))
     Any held131 = dynamic_hint_guarded::flag(py::box(str("a")));
             SNK_KEEP(held131); SNK_CHECK_GC(131);
-    Any held131_2 = dynamic_hint_guarded::early("a");  SNK_KEEP(held131_2); SNK_CHECK(131);
-    Any held131_3 = dynamic_hint_guarded::alias("a");  SNK_KEEP(held131_3); SNK_CHECK(131);
+    Any held131_2 = dynamic_hint_guarded::early(py::box(str("a")));
+            SNK_KEEP(held131_2); SNK_CHECK_GC(131);
+    Any held131_3 = dynamic_hint_guarded::alias(py::box(str("a")));
+            SNK_KEEP(held131_3); SNK_CHECK_GC(131);
     Any held131_4 = dynamic_hint_guarded::guard("a");  SNK_KEEP(held131_4); SNK_CHECK(131);
     Any held131_5 = dynamic_hint_guarded::tried(py::box(str("a")));
             SNK_KEEP(held131_5); SNK_CHECK_GC(131);
-    Any held131_6 = dynamic_hint_guarded::caller("a");  SNK_KEEP(held131_6); SNK_CHECK(131);
+    Any held131_6 = dynamic_hint_guarded::caller(py::box(str("a")));
+            SNK_KEEP(held131_6); SNK_CHECK_GC(131);
     py::print_in_turn(held131, held131_2, held131_3, held131_4, held131_5, held131_6);
             SNK_DROP(held131_2, held131_3, held131_4, held131_5, held131_6, held131);
             SNK_CHECK_GC(131);
     // L132: print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
-    Holder* holder_1 = py::init(holder_obj.make(), "a");  SNK_KEEP(holder_1); SNK_CHECK_GC(132);
+    Holder* holder_1 = py::init_rooted(holder_obj.make(), py::box(str("a")));
+            SNK_KEEP(holder_1); SNK_CHECK_GC(132);
     Any held132 = holder_1->go();  SNK_KEEP(held132); SNK_DROP(holder_1); SNK_CHECK(132);
-    Holder* holder_2 = py::init(holder_obj_1.make(), "a");  SNK_KEEP(holder_2); SNK_CHECK_GC(132);
+    Holder* holder_2 = py::init_rooted(holder_obj_1.make(), py::box(str("a")));
+            SNK_KEEP(holder_2); SNK_CHECK_GC(132);
     std::variant<Int, str> held132_2 = dynamic_hint_guarded::by_name(holder_2, py::box(str("b")));
             SNK_KEEP(held132_2); SNK_DROP(holder_2); SNK_CHECK_GC(132);
     Any held132_3 = dynamic_hint_guarded::asks();  SNK_KEEP(held132_3); SNK_CHECK(132);
@@ -595,9 +622,8 @@ static const py::dyn::Param snk_dyn_Holder_params0_[] = {{"v", 0, false}};
 static const py::dyn::Param snk_dyn_Holder_params2_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_Holder_methods_[] = {
     {"__init__", snk_dyn_Holder_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Holder*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Holder*>(o)->init_(a[0]);
+        return Any(); }},
     {"go", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Holder*>(o)->go();
         }},
@@ -611,9 +637,8 @@ static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Ho
         snk_dyn_Holder_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; },
         snk_dyn_Holder_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>(), a[0]))); },
         "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};
 static const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 

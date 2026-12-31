@@ -2726,60 +2726,60 @@ l 2010 2014
 file io_read_left.cppm io_read_left.py
 file io_read_left.impl.cpp io_read_left.py
 32 8 def fill(path: str, n: int, how: str = "wb") -> None:
-49 9 with open(path, "wb") if how == "wb" else open(path, "ab") as f:
-81 10 f.write(bytes([i % 251 for i in range(n)]))
-l 78 108
-f 33 109 8 fill
-112 13 def look(path: str, size: int, first: int, change: int, step: int) -> str:
-119 14 fill(path, size)
-120 15 out: list[int] = []
-138 16 with open(path, "rb") as f:
-150 17 out.append(len(f.read(first)))
-152 18 if change > 0:
-153 19 fill(path, change, "ab")
-155 20 while True:
-156 21 chunk = f.read(step)
-157 22 if not chunk:
-158 23 break
-160 24 out.append(len(chunk))
-163 25 out.append(f.tell())
-165 26 f.seek(5)
-166 27 rest = f.read()
-167 28 out.append(len(rest))
-169 29 out.append(sum([b for b in rest]) % 1000)
-175 30 fill(path, 20000, "ab")
-177 31 out.append(len(f.read()))
-180 32 out.append(len(f.read()))
-l 147 182
-184 33 return f"{sum(out[:-5])} {out[-5:]}"
-f 113 189 13 look
-192 2 """Reads of a file that grows or is moved in between, whose size the reader has seen before."""
-208 4 import os
-209 5 import tempfile
-233 36 with tempfile.TemporaryDirectory() as d:
-242 37 path = os.path.join(d, "x")
-248 38 for size in (0, 10, 16384, 60000, 131072, 300000):
-253 39 for first in (0, 1, 4096, 100000):
-258 40 for change in (0, 70000):
-265 41 print(size, first, change, look(path, size, first, change, 50000))
-280 42 fill(path, 90000)
-291 43 with open(path, "rb", buffering=0) as g:
-304 44 fd = g.fileno()
-307 45 a = len(g.read(20000))
-309 46 os.lseek(fd, 0, 0)
-311 47 print(a, len(g.read(100000)), len(g.read(100000)))
-316 48 g.seek(10)
-318 49 print(len(g.read()), g.tell())
-323 50 buffer = bytearray(30000)
-326 51 g.seek(80000)
-328 52 print(g.readinto(buffer), g.readinto(buffer))
-l 300 332
-338 53 with open(path, "r+b") as h:
-352 54 print(len(h.read(30000)))
-355 55 h.write(b"new")
-356 56 h.seek(0)
-358 57 print(len(h.read()), h.tell())
-l 348 362
-l 239 363
-f 193 364 1 <module>
-368 2 """Reads of a file that grows or is moved in between, whose size the reader has seen before."""
+48 9 with open(path, "wb") if how == "wb" else open(path, "ab") as f:
+80 10 f.write((bytes(range(251)) * (n // 251 + 1))[:n])
+l 77 85
+f 33 86 8 fill
+89 13 def look(path: str, size: int, first: int, change: int, step: int) -> str:
+96 14 fill(path, size)
+97 15 out: list[int] = []
+115 16 with open(path, "rb") as f:
+127 17 out.append(len(f.read(first)))
+129 18 if change > 0:
+130 19 fill(path, change, "ab")
+132 20 while True:
+133 21 chunk = f.read(step)
+134 22 if not chunk:
+135 23 break
+137 24 out.append(len(chunk))
+140 25 out.append(f.tell())
+142 26 f.seek(5)
+143 27 rest = f.read()
+144 28 out.append(len(rest))
+146 29 out.append(sum([rest[i] for i in range(0, len(rest), 5003)]) % 1000)
+173 30 fill(path, 20000, "ab")
+175 31 out.append(len(f.read()))
+178 32 out.append(len(f.read()))
+l 124 180
+182 33 return f"{sum(out[:-5])} {out[-5:]}"
+f 90 187 13 look
+190 2 """Reads of a file that grows or is moved in between, whose size the reader has seen before."""
+206 4 import os
+207 5 import tempfile
+231 36 with tempfile.TemporaryDirectory() as d:
+240 37 path = os.path.join(d, "x")
+246 38 for size in (0, 10, 16384, 60000, 131072, 300000):
+251 39 for first in (0, 1, 4096, 100000):
+256 40 for change in (0, 70000):
+263 41 print(size, first, change, look(path, size, first, change, 50000))
+278 42 fill(path, 90000)
+289 43 with open(path, "rb", buffering=0) as g:
+302 44 fd = g.fileno()
+305 45 a = len(g.read(20000))
+307 46 os.lseek(fd, 0, 0)
+309 47 print(a, len(g.read(100000)), len(g.read(100000)))
+314 48 g.seek(10)
+316 49 print(len(g.read()), g.tell())
+321 50 buffer = bytearray(30000)
+324 51 g.seek(80000)
+326 52 print(g.readinto(buffer), g.readinto(buffer))
+l 298 330
+336 53 with open(path, "r+b") as h:
+350 54 print(len(h.read(30000)))
+353 55 h.write(b"new")
+354 56 h.seek(0)
+356 57 print(len(h.read()), h.tell())
+l 346 360
+l 237 361
+f 191 362 1 <module>
+366 2 """Reads of a file that grows or is moved in between, whose size the reader has seen before."""

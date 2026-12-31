@@ -37,6 +37,8 @@ struct Q : Object {
 
     void init_(Any it = Any());
 
+    Any push(Any x);
+
     Q* snk_h_ov200_push(str x);
 
     Q* snk_h_ov250_push(Int x);

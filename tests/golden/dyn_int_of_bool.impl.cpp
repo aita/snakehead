@@ -21,16 +21,16 @@ using py::Any, py::Int, py::list, py::str;
 constexpr const char* snk_file_ = "dyn_int_of_bool.py";
 
 // L3: def f(a):
-Any snk_h_ov200_f(Any a)
+Any snk_h_ov200_f(bool a)
 {
-    SNK_DEF("f", 3, Any);  SNK_ROOTS(a, (Int) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("f", 3, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     // L5: return [int(a), +a, round(a), a]
-    Int tmp_1 = py::dyn::whole_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-    Any tmp_3 = py::dyn::run(py::dyn::Op(24), "", {a});  SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "round", {a});  SNK_KEEP(tmp_4); SNK_CHECK_GC(5);
-    return py::box(list<Any>{tmp_2, tmp_3, tmp_4, a});
+    Any tmp_1 = py::box(Int(a));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 = py::box(Int(a));  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "round", {py::box(a)});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
+    return py::box(list<Any>{tmp_1, tmp_2, tmp_3, py::box(a)});
 }
 
 // L3: def f(a):
@@ -100,10 +100,9 @@ void snk_h_top()
 
     // L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
 
-    Any held16 = dyn_int_of_bool::snk_h_ov200_f(py::box(true));  SNK_KEEP(held16); SNK_CHECK_GC(16);
+    Any held16 = dyn_int_of_bool::snk_h_ov200_f(true);  SNK_KEEP(held16); SNK_CHECK_GC(16);
 
-    Any held16_2 = dyn_int_of_bool::snk_h_ov200_f(py::box(false));
-            SNK_KEEP(held16_2); SNK_CHECK_GC(16);
+    Any held16_2 = dyn_int_of_bool::snk_h_ov200_f(false);  SNK_KEEP(held16_2); SNK_CHECK(16);
 
     list<Int> held16_3 = dyn_int_of_bool::snk_h_ov250_f(3);  SNK_KEEP(held16_3); SNK_CHECK(16);
 

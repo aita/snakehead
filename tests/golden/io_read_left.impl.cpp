@@ -41,11 +41,10 @@ void fill(str path, Int n, str how)
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_2,
             (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) f, (list<Int>) comp,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (bytes) tmp_3);
+            (bytes) tmp_3, (bytes) value_2);
 
     // L9: with open(path, "wb") if how == "wb" else open(path, "ab") as f:
-    //         f.write(bytes([i % 251 for i in range(n)]))
+    //         f.write((bytes(range(251)) * (n // 251 + 1))[:n])
     ::snk::io::BufferedWriter* value_1;
     if (how == "wb") {
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
@@ -77,34 +76,12 @@ void fill(str path, Int n, str how)
             SNK_DROP(how, path);
     SNK_WITH(value_1, 9, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
-        // L10: f.write(bytes([i % 251 for i in range(n)]))
-        list<Int> comp;  SNK_KEEP(comp);
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(10);
-                comp.append(i_big_1 % 251);
-            }
-                    SNK_GC();
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(10);
-                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                for (; i < i_end_1; i++) {  SNK_GC();
-                    comp.append(Int(i) % 251);
-                }
-            }
-        }
+        // L10: f.write((bytes(range(251)) * (n // 251 + 1))[:n])
+        list<Int> comp = py::range_list(0, 251, 1);  SNK_KEEP(comp); SNK_GC();
         bytes tmp_3 = bytes::of_ints(comp);  SNK_KEEP(tmp_3); SNK_DROP(comp); SNK_CHECK_GC(10);
-        f->write(tmp_3);  SNK_CHECK(10);
+        bytes value_2 = tmp_3 * py::own::add<1>(py::floordiv(n, Int(251)), Int(1));
+                SNK_KEEP(value_2); SNK_DROP(tmp_3); SNK_CHECK_GC(10);
+        f->write(value_2.slice(0, n));  SNK_DROP(value_2); SNK_CHECK_GC(10);
     } SNK_END_WITH  SNK_PASS();
 }
 
@@ -113,8 +90,8 @@ str look(str path, Int size, Int first, Int change, Int step)
 {
     SNK_DEF("look", 13, str);
     SNK_ROOTS(path, first, change, step, (list<Int>) out_, (::snk::io::BufferedReader*) tmp_1,
-            (::snk::io::BufferedReader*) f, (bytes) rest, (Int) sum_of_comp, (Int) b, (Int) tmp_2,
-            (str) value_1);
+            (::snk::io::BufferedReader*) f, (bytes) rest, (Int) i_from_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) tmp_2, (str) value_1);
 
     io_read_left::fill(path, size, "wb");  SNK_CHECK_GC(14);
     list<Int> out_;  SNK_KEEP(out_);
@@ -131,7 +108,7 @@ str look(str path, Int size, Int first, Int change, Int step)
     //          f.seek(5)
     //          rest = f.read()
     //          out.append(len(rest))
-    //          out.append(sum([b for b in rest]) % 1000)
+    //          out.append(sum([rest[i] for i in range(0, len(rest), 5003)]) % 1000)
     //          fill(path, 20000, "ab")
     //          out.append(len(f.read()))
     //          out.append(len(f.read()))
@@ -165,13 +142,34 @@ str look(str path, Int size, Int first, Int change, Int step)
         f->seek(5, 0);  SNK_CHECK(26);
         bytes rest = f->read(Optional<Int>{py::some, -1});  SNK_KEEP(rest); SNK_CHECK(27);
         out_.append(py::len(rest));
-        // L29: out.append(sum([b for b in rest]) % 1000)
-        Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (Int b : rest) {  SNK_KEEP(b); SNK_GC_POLL(29);
-            sum_of_comp = py::own::add<1>(sum_of_comp, b);  SNK_KEEP(sum_of_comp);
+        // L29: out.append(sum([rest[i] for i in range(0, len(rest), 5003)]) % 1000)
+        std::int64_t sum_of_comp = 0;
+        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int i_to_1 = py::len(rest);  SNK_KEEP(i_to_1);
+        std::int64_t i_a_1 = 0;
+        std::int64_t i_b_1 = 0;
+        bool i_cut_1 = false;
+        py::range_bounds(i_from_1, i_to_1, 5003, i_a_1, i_b_1, nullptr, &i_cut_1);
+                SNK_KEEP(i_from_1, i_to_1);
+        if (i_cut_1) {
+            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 5003);
+                    SNK_KEEP(i_range_1); SNK_GC();
+            Int i_big_1;  SNK_KEEP(i_big_1);
+            for (; i_range_1.next(i_big_1); ) {
+                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(29);
+                sum_of_comp += rest.unchecked(i_big_1.value()).value();
+            }
+                    SNK_GC();
+        } else {
+            for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(29);
+                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 5003);
+                for (; i < i_end_1; i += 5003) {
+                    sum_of_comp += rest.unchecked(i).value();
+                }
+            }
         }
                 SNK_DROP(rest);
-        out_.append(sum_of_comp % 1000);
+        out_.append(py::small(py::mod64(sum_of_comp, 1000)));
         io_read_left::fill(path, 20000, "ab");  SNK_CHECK(30);
         // L31: out.append(len(f.read()))
         bytes read_2 = f->read(Optional<Int>{py::some, -1});  SNK_CHECK(31);

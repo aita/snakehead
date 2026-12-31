@@ -87,13 +87,13 @@ struct A2 : Object {
 };
 
 // L18: def f(a, b):
-Any f(Any a, Any b);
+SNK_SMALL std::tuple<bool, bool, bool, bool> f(Any a, Any b);
 
 // L43: def g(a, b):
-SNK_SMALL Any g(Any a, Any b);
+SNK_SMALL std::pair<bool, bool> g(Any a, Any b);
 
 // L62: def h(a, b):
-Any h(Any a, Any b);
+SNK_SMALL std::tuple<bool, bool, bool, bool> h(Any a, Any b);
 
 // dynamic_compare_types.py's top, which the initialisation runs.
 void snk_h_top();

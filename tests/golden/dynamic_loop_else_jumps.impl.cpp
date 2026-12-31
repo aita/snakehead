@@ -34,17 +34,14 @@ Any next_round(Any i)
     SNK_DEF("next_round", 7, Any);
 
     Any y = py::dyn::unbound();
-    Any _ = py::dyn::unbound();
     list<str> out_;
-            SNK_ROOTS(i, y, _, out_, (Int) ZuZu12_8, (Int) i_2, (Any) tmp_2, (Any) tmp_5,
+            SNK_ROOTS(i, y, out_, (Int) _, (Int) ZuZu12_8, (Int) i_2, (Any) tmp_2, (Any) tmp_5,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_10);
     y = py::box(2.5);  SNK_KEEP(y); SNK_GC();
-    for (std::int64_t snk_u_Zudyn_ZuZu10_4 = 0; snk_u_Zudyn_ZuZu10_4 < 3; ) {  SNK_GC_POLL(10);
-        const std::int64_t snk_u_Zudyn_ZuZu10_4_end_1 =
-                py::range_block_end(snk_u_Zudyn_ZuZu10_4, 3, 1);
-        for (; snk_u_Zudyn_ZuZu10_4 < snk_u_Zudyn_ZuZu10_4_end_1; snk_u_Zudyn_ZuZu10_4++) {
-                    SNK_GC();
-            _ = py::box(Int(snk_u_Zudyn_ZuZu10_4));  SNK_KEEP(_);
+    for (std::int64_t _i_1 = 0; _i_1 < 3; ) {  SNK_GC_POLL(10);
+        const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 3, 1);
+        for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
+            Int _ = _i_1;  SNK_KEEP(_);
             i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(11);
             if (py::dyn::is_just_int(i)) {
                 Int ZuZu12_8 = 0;  SNK_KEEP(ZuZu12_8);
@@ -73,9 +70,8 @@ Any next_round(Any i)
                 i = py::box(i_2);  SNK_KEEP(i);
             } else {
                 bool broke12_8 = false;
-                for (std::int64_t snk_u_Zudyn_ZuZu12_8 = 0; snk_u_Zudyn_ZuZu12_8 < 1;
-                        snk_u_Zudyn_ZuZu12_8++) {  SNK_GC();
-                    _ = py::box(Int(snk_u_Zudyn_ZuZu12_8));  SNK_KEEP(_);
+                for (std::int64_t _i_2 = 0; _i_2 < 1; _i_2++) {  SNK_GC();
+                    _ = _i_2;  SNK_KEEP(_);
                     i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(13);
                     bool value_1;
                     bool quick_1 = false;
@@ -165,7 +161,7 @@ Any next_round(Any i)
     }
     // L23: return out, i
     Any tmp_10 = py::dyn::box_list(out_, "list[str]");
-            SNK_KEEP(tmp_10); SNK_DROP(_, out_, y); SNK_CHECK_GC(23);
+            SNK_KEEP(tmp_10); SNK_DROP(out_, y); SNK_CHECK_GC(23);
     return py::box(std::pair<Any, Any>{tmp_10, i});
 }
 

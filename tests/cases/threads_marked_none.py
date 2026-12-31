@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Threads that take objects out of shared ones and leave None there while the shared heap is marked (docs/design/threads-gc.md section
 20): what None is stored over is held by a thread alone from then on, and is not freed. A long list keeps the marking busy meanwhile."""
+
 import threading
 
 
@@ -27,21 +28,21 @@ def check(leaf: Leaf) -> None:
 
 def move(shared: list[Slot], rounds: int) -> None:
     slots = [slot for slot in shared]
-    held: list[Leaf | None] = [None for _ in range(32)]
+    held: dict[int, Leaf] = {}
     for r in range(rounds):
         # taken out of one, and put back sixteen rounds later
         slot = slots[r % 32]
-        held[r % 32] = slot.leaf
+        taken = slot.leaf
         slot.leaf = None
+        if taken is not None:
+            held[r % 32] = taken
         back = (r + 16) % 32
-        leaf = held[back]
-        if leaf is not None:
+        if back in held:
+            leaf = held.pop(back)
             check(leaf)
             slots[back].leaf = leaf
-            held[back] = None
-    for i, leaf in enumerate(held):
-        if leaf is not None:
-            slots[i].leaf = leaf
+    for i in held:
+        slots[i].leaf = held[i]
 
 
 threads = [threading.Thread(target=move, args=(slots, 1500)) for slots in SLOTS]

@@ -65,6 +65,37 @@ Any Numbers::all()
 }
 
 // L35: def used(self, k):
+Any Numbers::used(Any k)
+{
+    SNK_DEF("used", 35, Any);
+
+    static constinit const py::dyn::Site site_huge_1{"huge"};
+    static constinit const py::dyn::Site site_lowest_1{"lowest"};
+            SNK_ROOTS(this, k, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8);
+    // L36: if k < 0:
+    //          k += self.top
+    bool tmp_1 = py::dyn::lt(k, py::box(Int(0)));  SNK_CHECK_GC(36);
+    if (tmp_1) {
+        k = py::dyn::iadd(k, py::box(Int(2147483647)));  SNK_KEEP(k); SNK_CHECK_GC(37);
+    }
+    // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
+    //         self.whole
+    Any tmp_2 = py::dyn::mul(k, py::box(4.6566128752457969e-10));
+            SNK_KEEP(tmp_2); SNK_DROP(k); SNK_CHECK_GC(38);
+    Any tmp_3 = py::box(-0.0 * 1.0);  SNK_KEEP(tmp_3); SNK_GC();
+    Any tmp_4 = py::box(Int(-11));  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::getattr(site_huge_1, py::box(this));  SNK_KEEP(tmp_5); SNK_CHECK_GC(38);
+    Any tmp_6 = py::dyn::mod(tmp_5, py::box(Int(7)));
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(38);
+    Any tmp_7 = py::dyn::getattr(site_lowest_1, py::box(this));  SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
+    Any tmp_8 = py::dyn::sub(tmp_7, py::box(Int(1)));
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(38);
+    return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_2, tmp_3, tmp_4, tmp_6, tmp_8,
+            py::box(3.0)});
+}
+
+// L35: def used(self, k):
 std::tuple<double, double, Int, Int, Int, double> Numbers::snk_h_ov200_used(Int k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
@@ -515,10 +546,14 @@ void Stored::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Stored, "Stored", "__main__");
 // the names of class Numbers for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Numbers_params1_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_Numbers_methods_[] = {
     {"all", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Numbers*>(o)->all(); }},
+    {"used", snk_dyn_Numbers_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Numbers*>(o)->used(a[0]); }},
 };
 static const py::dyn::Field snk_dyn_Numbers_attrs_[] = {
     {"bits", [](Object* ) -> Any { return dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits; },
@@ -618,7 +653,7 @@ static const py::dyn::Field snk_dyn_Numbers_attrs_[] = {
         &dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flagged},
 };
 static const py::dyn::ClassTable snk_dyn_Numbers_{&Numbers::descriptor, nullptr, 0,
-        snk_dyn_Numbers_methods_, 1, snk_dyn_Numbers_attrs_, 23,
+        snk_dyn_Numbers_methods_, 2, snk_dyn_Numbers_attrs_, 23,
         [](Object* o) -> Any* { return &static_cast<Numbers*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Numbers>())); }, "Numbers", 0, nullptr,

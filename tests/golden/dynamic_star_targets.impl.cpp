@@ -12,7 +12,6 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_star_targets;
@@ -91,14 +90,14 @@ SNK_SMALL Any pair(Any loops, Any a, Any b, Any make)
 }
 
 // L28: def named(name):
-Any named(str name)
+Any named(Any name)
 {
     SNK_DEF("named", 28, Any);
 
     Any args = py::dyn::unbound();
             SNK_ROOTS(name, args, (Any) unpacked29_4, (std::pair<Any, Any>) items29_4, (Any) func,
                     (Any) tmp_1, (Any) tmp_2);
-    Any unpacked29_4 = py::dyn::getitem(dynamic_star_targets::TABLE, py::box(name));
+    Any unpacked29_4 = py::dyn::getitem(dynamic_star_targets::TABLE, name);
             SNK_KEEP(unpacked29_4); SNK_CHECK_GC(29);
     std::pair<Any, Any> items29_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked29_4}));
@@ -115,7 +114,7 @@ Any named(str name)
 }
 
 // L33: def crossed(one, two):
-Any crossed(str one, str two)
+Any crossed(Any one, Any two)
 {
     SNK_DEF("crossed", 33, Any);
 
@@ -126,15 +125,15 @@ Any crossed(str one, str two)
                     (Any) f, (Any) a, (Any) unpacked35_4, (std::pair<Any, Any>) items35_4, (Any) g,
                     (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (str) tmp_7);
-    Any unpacked34_4 = py::dyn::getitem(dynamic_star_targets::TABLE, py::box(one));
+    Any unpacked34_4 = py::dyn::getitem(dynamic_star_targets::TABLE, one);
             SNK_KEEP(unpacked34_4); SNK_CHECK_GC(34);
     std::pair<Any, Any> items34_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked34_4}));
             SNK_KEEP(items34_4); SNK_CHECK_GC(34);
     Any f = std::get<0>(items34_4);  SNK_KEEP(f); SNK_GC();
     Any a = std::get<1>(items34_4);  SNK_KEEP(a); SNK_GC();
-    Any unpacked35_4 = py::dyn::getitem(dynamic_star_targets::TABLE, py::box(two));
-            SNK_KEEP(unpacked35_4); SNK_CHECK_GC(35);
+    Any unpacked35_4 = py::dyn::getitem(dynamic_star_targets::TABLE, two);
+            SNK_KEEP(unpacked35_4); SNK_CHECK(35);
     std::pair<Any, Any> items35_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked35_4}));
             SNK_KEEP(items35_4); SNK_CHECK_GC(35);
@@ -171,15 +170,23 @@ Any crossed(str one, str two)
 }
 
 // L42: def again(names):
-list<Any> again(list<str> names)
+list<Any> again(Any names)
 {
     SNK_DEF("again", 42, list<Any>);
 
-    list<Any> out_ = list<Any>::with_room(py::room_of(names));
-            SNK_ROOTS(names, out_, (str) name, (Any) unpacked45_8, (std::pair<Any, Any>) items45_8,
-                    (Any) func, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    for (str name : names) {  SNK_KEEP(name); SNK_GC_POLL(44);
-        Any unpacked45_8 = py::dyn::getitem(dynamic_star_targets::TABLE, py::box(name));
+    list<Any> out_ = list<Any>::to_fill();
+    Any name;
+            SNK_ROOTS(names, out_, name, (py::dyn::Loop) loop_1, (Any) unpacked45_8,
+                    (std::pair<Any, Any>) items45_8, (Any) func, (Any) args, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3);
+    // L44: for name in names:
+    //          func, *args = TABLE[name]
+    //          out.append(func(1, *args))
+    //          func = len
+    //          out.append(func(args))
+    py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK_GC(44);
+    while (loop_1.next(name)) {  SNK_KEEP(name); SNK_GC_POLL(44);
+        Any unpacked45_8 = py::dyn::getitem(dynamic_star_targets::TABLE, name);
                 SNK_KEEP(unpacked45_8); SNK_CHECK(45);
         std::pair<Any, Any> items45_8 =
                 py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0", {unpacked45_8}));
@@ -206,15 +213,16 @@ list<Any> again(list<str> names)
         Any tmp_4 = py::dyn::call(func, {args});  SNK_DROP(args, func); SNK_CHECK(48);
         out_.append(tmp_4);  SNK_CHECK(48);
     }
+            SNK_DROP(loop_1, name, names); SNK_CHECK_GC(44);
     return out_;
 }
 
-Any call_closure_0::operator()(Int loops)
+Any call_closure_0::operator()(Any loops)
 {
     SNK_DEF("call", 55, Any);  SNK_ROOTS(loops, (Any) tmp_1, (Any) tmp_2);
 
     // L56: return func(loops, *args)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(loops), args});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {loops, args});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
             SNK_KEEP(tmp_2); SNK_DROP(loops); SNK_CHECK_GC(56);
@@ -223,13 +231,13 @@ Any call_closure_0::operator()(Int loops)
 }
 
 // L52: def inside(name):
-Any inside(str name)
+Any inside(Any name)
 {
     SNK_DEF("inside", 52, Any);
     SNK_ROOTS(name, (Any) unpacked53_4, (std::pair<Any, Any>) items53_4, (Any) func, (Any) args,
-            (fn<Any(Int)>) call, (Any) result_1);
+            (fn<Any(Any)>) call, (Any) result_1);
 
-    Any unpacked53_4 = py::dyn::getitem(dynamic_star_targets::TABLE, py::box(name));
+    Any unpacked53_4 = py::dyn::getitem(dynamic_star_targets::TABLE, name);
             SNK_KEEP(unpacked53_4); SNK_CHECK_GC(53);
     std::pair<Any, Any> items53_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked53_4}));
@@ -237,15 +245,15 @@ Any inside(str name)
     Any func = std::get<0>(items53_4);  SNK_KEEP(func); SNK_GC();
     Any args = std::get<1>(items53_4);  SNK_KEEP(args); SNK_DROP(items53_4); SNK_GC();
 
-    fn<Any(Int)> call = call_closure_0{func, args};  SNK_KEEP(call); SNK_DROP(args, func);
+    fn<Any(Any)> call = call_closure_0{func, args};  SNK_KEEP(call); SNK_DROP(args, func);
 
     // L58: return call(2)
-    Any result_1 = call(Int(2));  SNK_KEEP(result_1); SNK_DROP(call); SNK_CHECK_GC(58);
+    Any result_1 = call(py::box(Int(2)));  SNK_KEEP(result_1); SNK_DROP(call); SNK_CHECK_GC(58);
     return result_1;
 }
 
 // L62: def changed(name):
-Any changed(str name)
+Any changed(Any name)
 {
     SNK_DEF("changed", 62, Any);
 
@@ -255,7 +263,7 @@ Any changed(str name)
                     (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (py::shadow::ErasedWide) held, (Any) last, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (str) tmp_8);
-    Any unpacked63_4 = py::dyn::getitem(dynamic_star_targets::TABLE, py::box(name));
+    Any unpacked63_4 = py::dyn::getitem(dynamic_star_targets::TABLE, name);
             SNK_KEEP(unpacked63_4); SNK_CHECK_GC(63);
     std::pair<Any, Any> items63_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked63_4}));
@@ -326,14 +334,12 @@ SNK_SMALL Any too_few(Any t)
 }
 
 // L79: def show(a, b, *more):
-SNK_SMALL Any show(std::variant<double, Int> a, std::variant<Int, str> b, tuple_of<Any> _dyn_more)
+SNK_SMALL Any show(Any a, Any b, tuple_of<Any> _dyn_more)
 {
-    SNK_DEF("show", 79, Any);  SNK_ROOTS(a, b, _dyn_more, (Any) more);
+    SNK_DEF("show", 79, Any);
 
-    Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
-    return py::box(std::tuple<Any, Any, Any>{
-            std::visit([](const auto& v) { return py::box(v); }, a),
-            std::visit([](const auto& v) { return py::box(v); }, b), more});
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(a, b, more);
+    return py::box(std::tuple<Any, Any, Any>{a, b, more});
 }
 
 // dynamic_star_targets.py's top, which the initialisation runs.
@@ -345,10 +351,10 @@ void snk_h_top()
     dynamic_star_targets::snk_h_set_t = false;
             SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_2,
                     (Any) snk_u_3, (Any) snk_u_4, (Any) tmp_3, (Any) snk_u_5, (Any) tmp_4,
-                    (py::shadow::ErasedWide) held, (str) key_item_1, (Any) held89, (Any) held89_2,
-                    (Any) held90, (Any) held90_2, (list<Any>) again_1, (Any) held92, (Any) held92_2,
-                    (Any) held93, (Any) held93_2, (Any) held94, (Any) held94_2,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_t_95_0_item_1);
+                    (py::shadow::ErasedWide) held, (str) key_item_1, (str) key_1, (Any) held89,
+                    (str) key_2, (Any) held89_2, (Any) held90, (Any) held90_2, (list<Any>) again_1,
+                    (Any) held92, (Any) held92_2, (Any) held93, (Any) held93_2, (Any) held94,
+                    (Any) held94_2, (py::shadow::ErasedWide) held_2, (Any) _dyn_t_95_0_item_1);
     // L25: TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
 
     Any snk_u = py::box(str("rows"));  SNK_KEEP(snk_u); SNK_GC();
@@ -402,25 +408,31 @@ void snk_h_top()
 
             dynamic_star_targets::snk_h_set_key = true;
             // L89: print(named(key), inside(key))
-            str key_1 = dynamic_star_targets::key;
-            Any held89 = dynamic_star_targets::named(key_1);  SNK_KEEP(held89); SNK_CHECK(89);
-            str key_2 = dynamic_star_targets::key;
-            Any held89_2 = dynamic_star_targets::inside(key_2);  SNK_KEEP(held89_2); SNK_CHECK(89);
+            str key_1 = dynamic_star_targets::key;  SNK_KEEP(key_1);
+            Any held89 = dynamic_star_targets::named(py::box(key_1));
+                    SNK_KEEP(held89); SNK_DROP(key_1); SNK_CHECK(89);
+            str key_2 = dynamic_star_targets::key;  SNK_KEEP(key_2);
+            Any held89_2 = dynamic_star_targets::inside(py::box(key_2));
+                    SNK_KEEP(held89_2); SNK_DROP(key_2); SNK_CHECK(89);
             py::print_in_turn(held89, held89_2);  SNK_DROP(held89, held89_2); SNK_CHECK(89);
         }
     }
     // L90: print(crossed("rows", "words"), crossed("rows", "pair"))
-    Any held90 = dynamic_star_targets::crossed("rows", "words");  SNK_KEEP(held90); SNK_CHECK(90);
-    Any held90_2 = dynamic_star_targets::crossed("rows", "pair");
-            SNK_KEEP(held90_2); SNK_CHECK(90);
+    Any held90 = dynamic_star_targets::crossed(py::box(str("rows")), py::box(str("words")));
+            SNK_KEEP(held90); SNK_CHECK_GC(90);
+    Any held90_2 = dynamic_star_targets::crossed(py::box(str("rows")), py::box(str("pair")));
+            SNK_KEEP(held90_2); SNK_CHECK_GC(90);
     py::print_in_turn(held90, held90_2);  SNK_DROP(held90_2, held90); SNK_CHECK_GC(90);
     // L91: print(again(["rows", "pair", "words"]))
-    list<Any> again_1 = dynamic_star_targets::again(list<str>{"rows", "pair", "words"});
-            SNK_KEEP(again_1); SNK_CHECK(91);
+    list<Any> again_1 = dynamic_star_targets::again(
+            py::box(list<Any>{py::box(str("rows")), py::box(str("pair")), py::box(str("words"))}));
+            SNK_KEEP(again_1); SNK_CHECK_GC(91);
     py::print(py::box(again_1));  SNK_DROP(again_1); SNK_CHECK_GC(91);
     // L92: print(changed("rows"), changed("words"))
-    Any held92 = dynamic_star_targets::changed("rows");  SNK_KEEP(held92); SNK_CHECK(92);
-    Any held92_2 = dynamic_star_targets::changed("words");  SNK_KEEP(held92_2); SNK_CHECK(92);
+    Any held92 = dynamic_star_targets::changed(py::box(str("rows")));
+            SNK_KEEP(held92); SNK_CHECK_GC(92);
+    Any held92_2 = dynamic_star_targets::changed(py::box(str("words")));
+            SNK_KEEP(held92_2); SNK_CHECK_GC(92);
     py::print_in_turn(held92, held92_2);  SNK_DROP(held92_2, held92); SNK_CHECK_GC(92);
     // L93: print(middle((1, "a", 2.5, None)), middle([1, 2]))
     Any held93 = dynamic_star_targets::middle(
