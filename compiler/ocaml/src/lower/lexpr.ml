@@ -2915,6 +2915,10 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
         | Some own, C.Call (C.Dot _ as f, xs) -> C.Call (f, xs @ [ asked_arg own ])
         | Some own, C.Un ("!", C.Call (C.Dot _ as f, xs)) -> C.Un ("!", C.Call (f, xs @ [ asked_arg own ]))
         | _ -> c)
+      | _ when Eager.spends b args -> (
+        match cargs with
+        | [ C.Id t ] when Hashtbl.mem fx.temps t -> C.Call (C.Id "snakehead::own::spent", [ C.Id t; c ])
+        | _ -> c)
       | _ -> c)
   in
   checked_call fx sx ~top e callee pre ce

@@ -543,17 +543,17 @@ f 32 50 10 naive
 441 39 for at in range(0, n, 13):
 450 40 t = a[:at] + "é" + a[at:]
 461 41 assert t.encode().decode() == t and len(t.encode()) == n + 2
-476 42 try:
-478 43 (a[:at].encode() + b"\xff" + a[at:].encode()).decode()
-l 477 490
-492 45 assert e.start == at
-l 491 497
-500 46 assert a.encode().decode() == a
-511 47 table = {ord("a"): "xy", ord("b"): None, ord("c"): "C", ord("é"): "e"}
-519 48 for n in (0, 1, 5, 255, 256, 257, 600):
-525 49 s2 = "".join([chr(97 + (i * i) % 7) for i in range(n)])
-559 50 want = s2.replace("a", "xy").replace("b", "").replace("c", "C")
-565 51 assert s2.translate(table) == want and (s2 + "é").translate(table) == want + "e"
-581 52 print("done")
-f 54 582 1 <module>
-586 5 import random
+477 42 try:
+479 43 (a[:at].encode() + b"\xff" + a[at:].encode()).decode()
+l 478 491
+493 45 assert e.start == at
+l 492 498
+501 46 assert a.encode().decode() == a
+513 47 table = {ord("a"): "xy", ord("b"): None, ord("c"): "C", ord("é"): "e"}
+521 48 for n in (0, 1, 5, 255, 256, 257, 600):
+527 49 s2 = "".join([chr(97 + (i * i) % 7) for i in range(n)])
+561 50 want = s2.replace("a", "xy").replace("b", "").replace("c", "C")
+567 51 assert s2.translate(table) == want and (s2 + "é").translate(table) == want + "e"
+583 52 print("done")
+f 54 584 1 <module>
+588 5 import random

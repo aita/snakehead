@@ -1182,6 +1182,19 @@ large-object table's), so no size is passed; it frees large objects too, into th
 them), and building in place uses the capacity field through `add_into`, `sub_into` and
 `mul_into`.
 
+### Large texts
+
+A `str` or a `bytes` of 2 KiB or more that an expression makes and that stands as an argument of a
+built-in is given back once that is done with it: `len(s.encode())`, `s.encode().decode()`
+(`Eager.fresh_text`, `Eager.spends`, `snakehead::own::spent`). Only an unnamed temporary, and only
+where both functions are on two closed lists: those whose result is an object of its own
+(`encode` and `decode` of the codecs known when compiling), and those that neither keep nor give
+their argument (the same and `len`). With an exception pending nothing is given back, so that
+an error may hold its argument. Each such text was memory not in the cache yet: an
+`encode` and a `decode` of 11 KB took 2170 ns, and 530 now (CPython: 1260). Other built-ins are
+added to the lists only when read for this. `--no-eager-free` turns it off with the rest;
+`tests/modules/spent_texts`.
+
 ## 8. The cost where no range is proven
 
 The numbers are in "What was measured". Against today's `Int` with its comparison overloads

@@ -460,13 +460,14 @@ void snk_h_top()
                 // L41: assert t.encode().decode() == t and len(t.encode()) == n + 2
                 str t_1 = bytes_find_places::t;
                 bytes tmp_21 = py::encode_utf8(t_1);  SNK_KEEP(tmp_21); SNK_CHECK(41);
-                str tmp_22 = tmp_21.decode_utf8();  SNK_DROP(tmp_21); SNK_CHECK(41);
+                str tmp_22 = py::own::spent(tmp_21, tmp_21.decode_utf8());
+                        SNK_DROP(tmp_21); SNK_CHECK(41);
                 str t_2 = bytes_find_places::t;
                 bool and_2 = tmp_22 == t_2;
                 if (and_2) {
                     str t_3 = bytes_find_places::t;
                     bytes tmp_23 = py::encode_utf8(t_3);  SNK_CHECK(41);
-                    Int tmp_24 = py::len(tmp_23);
+                    Int tmp_24 = py::own::spent(tmp_23, py::len(tmp_23));
                     Int n_10 = bytes_find_places::n;
                     and_2 = tmp_24 == n_10 + 2;
                 }
@@ -499,7 +500,8 @@ void snk_h_top()
             // L46: assert a.encode().decode() == a
             str a_7 = bytes_find_places::a;
             bytes tmp_29 = py::encode_utf8(a_7);  SNK_KEEP(tmp_29); SNK_CHECK(46);
-            str tmp_30 = tmp_29.decode_utf8();  SNK_KEEP(tmp_30); SNK_DROP(tmp_29); SNK_CHECK(46);
+            str tmp_30 = py::own::spent(tmp_29, tmp_29.decode_utf8());
+                    SNK_KEEP(tmp_30); SNK_DROP(tmp_29); SNK_CHECK(46);
             str a_8 = bytes_find_places::a;  SNK_KEEP(a_8);
             if (!(tmp_30 == a_8)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(46);

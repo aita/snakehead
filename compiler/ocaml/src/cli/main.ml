@@ -129,7 +129,7 @@ options:
   --hash-seed N      build, run: the seed of the hashes of strs and bytes (0 to 4294967295) is a constant of
                      the program, whose sets then keep one order; without it each run draws its own, or
                      takes SNAKEHEAD_HASH_SEED from the environment. Also build(hash_seed=N) in snakehead.build
-  --no-eager-free    cpp, build, run: leave every big integer to the collector, none given back
+  --no-eager-free    cpp, build, run: leave every big integer and large text to the collector, none given back
                      at once (docs/design/integers.md section 7)
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build

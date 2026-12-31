@@ -5554,7 +5554,7 @@ Int TextIOWrapper::_bytes_read()
     if (this->_plain && !raw.contains(py::bytes_literal<"\015">())) {
         // L2346: return len(self._text[: self._at].encode("utf-8"))
         bytes tmp_1 = py::encode_utf8(this->_text.slice(0, this->_at));  SNK_CHECK(2346);
-        return py::len(tmp_1);
+        return py::own::spent(tmp_1, py::len(tmp_1));
     }
     std::int64_t low = 1;
     std::int64_t high = py::len(raw).value();

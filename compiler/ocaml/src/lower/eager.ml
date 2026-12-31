@@ -51,6 +51,29 @@ let owned (x : expr) =
 let literal (x : expr) =
   x.ty = TInt && (match x.e with Int _ | BigInt _ -> true | _ -> Semantic.Types.int_folded x)
 
+(* -- large texts -------------------------------------------------------------------
+
+   A str or a bytes that an expression makes and that stands as an argument of a built-in is given back once that is
+   done with it (snakehead::own::spent), where it is large: `len(s.encode())`, `s.encode().decode()`. The two lists are
+   closed, each function read for it: what [fresh_text] makes is an object of its own (or one of static storage, which
+   release leaves alone), and none that [spends] names keeps its argument or gives it. An error may hold it, so
+   nothing is given back with one pending. *)
+let codecs = [ "utf8"; "ascii"; "latin1" ]
+let encodes n = List.exists (fun c -> n = "snakehead::encode_" ^ c) codecs
+let decodes n = List.exists (fun c -> n = "decode_" ^ c) codecs
+
+let fresh_text (x : expr) = match x.e with
+  | Call (Builtin { bk = Runtime; info = { bcall = CFunc n; _ }; _ }, [ { ty = TStr; _ } ], _) -> x.ty = TBytes && encodes n
+  | Call (Builtin { bk = Runtime; info = { bcall = CMethod n; _ }; _ }, [ { ty = TBytes; _ } ], _) -> x.ty = TStr && decodes n
+  | _ -> false
+
+let spends (b : builtin) (args : expr list) =
+  !Syntax.Int_mode.eager_free && match b, args with
+  | { bk = Len; _ }, [ x ] -> fresh_text x
+  | { bk = Runtime; info = { bcall = CFunc n; _ }; _ }, [ ({ ty = TStr; _ } as x) ] -> encodes n && fresh_text x
+  | { bk = Runtime; info = { bcall = CMethod n; _ }; _ }, [ ({ ty = TBytes; _ } as x) ] -> decodes n && fresh_text x
+  | _ -> false
+
 (* The exclusive locals, by vid (vids are unique in the program). *)
 let exclusive_vars : (int, unit) Hashtbl.t = Hashtbl.create 64
 

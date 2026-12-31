@@ -1177,6 +1177,17 @@ SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, boo
 SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
 // n bytes that the caller writes, all those it keeps (stdlib/io.py's reads)
 bytes unset_bytes(const Int& n);
+namespace own {
+// The value r of a call that was given the text t, a temporary of the generated code's that nothing else holds and the call
+// has not kept: t's memory given back where it is large (compiler/ocaml/src/lower/eager.ml). An error may hold it.
+template <class T, class R>
+SNAKEHEAD_INLINE R spent(const T& t, R r)
+{
+    if (t.view().size() >= 2048 && !raised()) [[unlikely]]
+        snakehead::gc::release(t.object());
+    return r;
+}
+}  // namespace own
 void give_back(const bytes& b);   // b's memory, which nothing refers to any more (a small one is left to the collector)
 
 namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)

@@ -30,7 +30,7 @@ snakehead run app.py --cc gcc                 # g++ on PATH (Linux): always the 
 snakehead run app.py --int 64                 # int as 64 bits that wrap: no big integers (below); 32, native
 snakehead run app.py --dynamic                # every module of the program as dynamic code (below)
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
-snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
+snakehead run app.py --no-eager-free          # leave every big int and large text to the collector (none given back at once)
 snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
 snakehead check --pedantic app.py             # code that is likely broken is an error (differences.md, "Warnings")
 snakehead check --opts app.py                 # what they rewrite, and what they leave and why
