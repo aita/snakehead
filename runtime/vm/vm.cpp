@@ -634,6 +634,28 @@ inline Object* new_list(std::uint32_t kind)
     }
 }
 
+// NEWLIST's list of the n items it is about to have, in the list's own cell where they are few (list<T>::with_room);
+// of [] the room to_fill gives
+template <class T>
+inline Object* list_for(std::size_t n) { return (n != 0 ? list<T>::with_room(n) : list<T>::to_fill()).object(); }
+inline Object* new_list(std::uint32_t kind, std::size_t n)
+{
+    switch (stored_kind(kind)) {
+    case K_I: return list_for<Int>(n);
+    case K_F: return list_for<double>(n);
+    case K_B: return list_for<bool>(n);
+    case K_R: return list_for<Object*>(n);
+    case K_I8: return list_for<std::int8_t>(n);
+    case K_U8: return list_for<std::uint8_t>(n);
+    case K_I16: return list_for<std::int16_t>(n);
+    case K_U16: return list_for<std::uint16_t>(n);
+    case K_I32: return list_for<std::int32_t>(n);
+    case K_U32: return list_for<std::uint32_t>(n);
+    case K_F32: return list_for<float>(n);
+    default: return list_for<Word>(n);
+    }
+}
+
 // the gc type of a list of kind `kind`
 const snakehead::gc::Type* list_type_of(int kind);
 
@@ -8624,11 +8646,10 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             break;
         }
         VM_CASE(NEWLIST) {
-            Object* l = new_list(*ip++);
             const std::uint32_t b = opB(ins), n = opC(ins);
+            Object* l = new_list(*ip++, n);
             if (l->type == &ListObject<Word>::gc_type && n != 0) {
                 auto& items = static_cast<ListObject<Word>*>(l)->items;
-                items.reserve(n);
                 items.insert(items.end(), R + b, R + b + n);
             } else {
                 for (std::uint32_t i = 0; i < n; i++)
