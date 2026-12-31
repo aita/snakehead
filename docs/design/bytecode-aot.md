@@ -422,7 +422,35 @@ The guess was never wrong. Where there is none, the class is of a module that th
 | DeltaBlue, 6000: 8 calls of `stronger`, `weaker`, `weakest`, the looks before them, and 4 places in the methods | 49.7 | 46.6 | 1.07 |
 | Havlak, 1: `custom_hash` | 629 | 648 | 0.97, within the noise (629 to 719) |
 
-**So the first part of P2, the order and choice of classes, gains little on these programs**: what a profile knows of classes the compiler mostly knows already. What it does not know is **which function a value is** (`run_task` of Richards calls one of four; `for_each` of DeltaBlue and Havlak more than four, so a test at the place does not help there but in a version for each caller), and that is the part of P2 not measured here, as are versions of functions. Not looked at: programs that load modules, and larger ones, where a name has more classes than `known_classes.ml` asks for (3, or 6 for a method).
+**So the first part of P2, the order and choice of classes, gains little on these programs**: what a profile knows of classes the compiler mostly knows already.
+
+**The other two gains**, measured the same way (4a2f323a9, the fastest iteration of 4 to 14 processes in turns, the outputs compared). The same source built twice differs by up to 5% here, so only what is above that says something.
+
+*The function that a function value is*, by hand in the C++: `run_task` of Richards tests for the four functions that came and calls them directly. `for_each` (and `has_some` of Havlak) is made once for each caller, which calls its closure directly.
+
+| ms | as it is | direct calls | |
+|---|---:|---:|---|
+| DeltaBlue, 6000: 6 callers of `for_each` | 47.9 | 42.0 | **1.14**; 1.05 to 1.12 by the medians |
+| Havlak, 1: 9 callers of `for_each`, 2 of `has_some` | 632 | 594 | 1.06, 1.03 by the medians: within the noise |
+| Richards, 10: one of four | 14.2 | 14.5 | 0.98, within the noise |
+
+*Functions in two versions*, by the source: each function that ran 1,000 times or more and met one class for a parameter, where inference has `Any` or a wider class, has its body twice, the first behind `isinstance` of these parameters. What inference finds for the rest of the program stayed the same.
+
+| ms | as it is | two versions | | the typed copy of the program |
+|---|---:|---:|---|---:|
+| Richards, 10: 4 closures | 14.3 | 12.9 | **1.10** | 1.09 |
+| DeltaBlue, 6000: 5 functions | 47.7 | 47.2 | 1.01 | none |
+| Havlak, 1: 7 functions | 615 | 622 | 0.99 | 1.40 |
+| CD, 100: 11 functions | 53.9 | 55.3 | 0.97 | 2.29 |
+
+Json has no such function. The modules' object files grow by 2 to 5%. The compiler already writes such a version for some functions ("the quick way" in the C++, with its own guess of the class: `compare_to` of CD), which is one reason why a second one adds little. Not in it: three functions of CD, `_Vector2D.plus` among them, whose second body made inference lose types elsewhere, and parameters whose class the module cannot name (`_Sym`, `_BasicBlock` in `som`).
+
+- **What makes the typed copies faster is not the parameters.** What is left are the types of results, fields and items, which neither gain gives; how much each of them is worth was not measured. With the general body replaced by a `raise`, so that results may have a type too, CD stays at 0.97, Havlak at 1.03, and Richards comes to 1.15.
+- **A profile is not the whole truth**: with that `raise`, DeltaBlue ended with the TypeError, since `add_constraint` meets a class that the record, a sample, did not see. The general way behind a test must stay.
+- **A few hints from a profile, written into a source, can make it slower**: inference then found less of the rest of the module. Richards with the profile's parameters as hints took 155 ms in place of 15.6.
+
+Not looked at: programs that load modules, and larger ones, where a name has more classes than `known_classes.ml` asks for (3, or 6 for a method).
+**In short**: each of the two gains is there in one program of those tried (1.14 and 1.10), and within the noise in the others.
 **Not weighed**: whether P2 is built. That is the owner's.
 
 ### Compared
