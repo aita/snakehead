@@ -105,12 +105,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((S*) print_arg0, (str) print_arg1);
 
-    dataclass_written_repr::show(py::init_rooted(py::make<P>(), 1));  SNK_CHECK_GC(36);
-    dataclass_written_repr::show(py::init_rooted(py::make<R>(), 2));  SNK_CHECK_GC(37);
-    dataclass_written_repr::show(py::init_rooted(py::make<S>(), 3));  SNK_CHECK_GC(38);
-    dataclass_written_repr::show(py::init_rooted(py::make<T>(), 4));  SNK_CHECK_GC(39);
-    dataclass_written_repr::show(py::init_rooted(py::make<Told>(), 6));  SNK_CHECK_GC(40);
-    dataclass_written_repr::r = py::stored_global<S*>(py::init_rooted(py::make<S>(), 5));  SNK_GC();
+    dataclass_written_repr::show(py::init(py::make<P>(), 1));  SNK_CHECK_GC(36);
+    dataclass_written_repr::show(py::init(py::make<R>(), 2));  SNK_CHECK(37);
+    dataclass_written_repr::show(py::init(py::make<S>(), 3));  SNK_CHECK(38);
+    dataclass_written_repr::show(py::init(py::make<T>(), 4));  SNK_CHECK(39);
+    dataclass_written_repr::show(py::init(py::make<Told>(), 6));  SNK_CHECK(40);
+    dataclass_written_repr::r = py::stored_global<S*>(py::init(py::make<S>(), 5));
     // L42: print(r, repr(r))
     S* print_arg0 = dataclass_written_repr::r;  SNK_KEEP(print_arg0);
     str print_arg1 = str(repr_text(dataclass_written_repr::r));

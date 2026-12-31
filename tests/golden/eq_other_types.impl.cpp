@@ -87,11 +87,11 @@ void snk_h_top()
     bool part_compared_2_2 = false;
     py::print(false, false, part_compared_2, snk_u, part_compared_2_2);  SNK_GC();
     // L47: print(D(1) == a, a == D(1), a == [1], (1, 2) != b)
-    D* part_compared_0_3 = py::init_rooted(d_obj.make(), 1);  SNK_GC();
+    D* part_compared_0_3 = py::init(d_obj.make(), 1);  SNK_GC();
     A* part_compared_1_3 = eq_other_types::a;
     bool part_compared_2_3 = false;
     A* part_compared_0_4 = eq_other_types::a;
-    D* part_compared_1_4 = py::init_rooted(d_obj_1.make(), 1);  SNK_GC();
+    D* part_compared_1_4 = py::init(d_obj_1.make(), 1);  SNK_GC();
     bool part_compared_2_4 = false;
     A* part_compared_0_5 = eq_other_types::a;
     list<Int> part_compared_1_5{1};

@@ -149,13 +149,13 @@ void tags()
             (Int) print_arg4, (str) value_2, (str) print_text1_2);
 
     py::stack<::snk::creatures::Badge> badge_obj;  SNK_KEEP(badge_obj);
-    list<::snk::creatures::Tag*> all_tags{py::init_rooted(py::make<::snk::creatures::Tag>(), "a"),
-            py::init_rooted(py::make<::snk::creatures::Badge>(), "b", 2),
-            py::init_rooted(py::make<Medal>(), "c", 3, "silver")};  SNK_KEEP(all_tags); SNK_GC();
+    list<::snk::creatures::Tag*> all_tags{py::init(py::make<::snk::creatures::Tag>(), "a"),
+            py::init(py::make<::snk::creatures::Badge>(), "b", 2),
+            py::init(py::make<Medal>(), "c", 3, "silver")};  SNK_KEEP(all_tags);
     for (::snk::creatures::Tag* t : all_tags) {  SNK_KEEP(t); SNK_GC_POLL(60);
         // L61: print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
         const py::Descriptor* print_arg1 = py::type_of(t);  SNK_KEEP(print_arg1);
-        bool print_arg2 = t->eq_(py::init_rooted(badge_obj.make(), "b", 2));
+        bool print_arg2 = t->eq_(py::init(badge_obj.make(), "b", 2));
         py::print_with(" ", " ", py::text_of(t));  SNK_CHECK(61);
         str print_text1 = py::type_repr(print_arg1);  SNK_DROP(print_arg1);
         py::print(print_text1, print_arg2, true, ::snk::creatures::Tag::KIND);  SNK_CHECK(61);

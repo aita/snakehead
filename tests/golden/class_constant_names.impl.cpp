@@ -87,7 +87,7 @@ void snk_h_top()
 
     py::print(class_constant_names::b->x, B::snk_h_value_x);  SNK_CHECK_GC(36);
 
-    py::print(py::init_rooted(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);  SNK_CHECK_GC(49);
+    py::print(py::init(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);  SNK_CHECK_GC(49);
     class_constant_names::snk_h_class_TagZd_made = 0;
 
     // L64: print(Tag().id, Tag().id)

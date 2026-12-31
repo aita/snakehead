@@ -430,23 +430,22 @@ void main()
     std_deque::show("maxlen 0", z);  SNK_DROP(z); SNK_CHECK(171);
     ::snk::collections::deque<P*>* ps =
             py::init_rooted(deque_obj_2.make(),
-            py::iter_list(list<P*>{py::init_rooted(py::make<P>(), 1, "a"),
-            py::init_rooted(py::make<P>(), 2, "b")}), Optional<Int>{py::nothing});
+            py::iter_list(list<P*>{py::init(py::make<P>(), 1, "a"),
+            py::init(py::make<P>(), 2, "b")}), Optional<Int>{py::nothing});
             SNK_KEEP(ps); SNK_CHECK_GC(172);
     // L173: print(ps, P(2, "b") in ps, ps.index(P(2, "b")), ps.count(P(3, "c")))
-    bool print_arg1_2 = ps->snk_u_ZuZucontains_Zu(py::init_rooted(py::make<P>(), 2, "b"));
-            SNK_CHECK_GC(173);
-    Int print_arg2_2 = ps->index(py::init_rooted(py::make<P>(), 2, "b"), 0,
-            Optional<Int>{py::nothing});  SNK_KEEP(print_arg2_2); SNK_CHECK_GC(173);
-    Int print_arg3_2 = ps->count(py::init_rooted(py::make<P>(), 3, "c"));
-            SNK_KEEP(print_arg3_2); SNK_DROP(c); SNK_CHECK_GC(173);
+    bool print_arg1_2 = ps->snk_u_ZuZucontains_Zu(py::init(py::make<P>(), 2, "b"));  SNK_CHECK(173);
+    Int print_arg2_2 = ps->index(py::init(py::make<P>(), 2, "b"), 0, Optional<Int>{py::nothing});
+            SNK_KEEP(print_arg2_2); SNK_CHECK(173);
+    Int print_arg3_2 = ps->count(py::init(py::make<P>(), 3, "c"));
+            SNK_KEEP(print_arg3_2); SNK_DROP(c); SNK_CHECK(173);
     py::print(py::text_of(ps), print_arg1_2, print_arg2_2, print_arg3_2);  SNK_CHECK_GC(173);
-    ps->remove(py::init_rooted(py::make<P>(), 1, "a"));  SNK_CHECK_GC(174);
+    ps->remove(py::init(py::make<P>(), 1, "a"));  SNK_CHECK(174);
     // L175: print(ps, ps == deque([P(2, "b")]))
     ::snk::collections::deque<P*>* deque_2 =
             py::init_rooted(deque_obj_3.make(),
-            py::iter_list(list<P*>{py::init_rooted(py::make<P>(), 2, "b")}),
-            Optional<Int>{py::nothing});  SNK_KEEP(deque_2); SNK_CHECK_GC(175);
+            py::iter_list(list<P*>{py::init(py::make<P>(), 2, "b")}), Optional<Int>{py::nothing});
+            SNK_KEEP(deque_2); SNK_CHECK_GC(175);
     bool eq_3 = ps->eq_(deque_2);  SNK_DROP(deque_2); SNK_CHECK(175);
     bool print_arg1_3 = eq_3;
     py::print(py::text_of(ps), print_arg1_3);  SNK_DROP(ps); SNK_CHECK_GC(175);

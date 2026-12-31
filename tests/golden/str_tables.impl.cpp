@@ -138,8 +138,8 @@ void mapping()
     Int item_3{};
     SNK_REQUIRE(d.item("a", item_3), 46);
             SNK_ROOTS(item_1, item_2, (str) tmp_1, (str) value_1, (str) item_4, (str) item_5,
-                    (dict<str, Point*>) pts, (Int) tmp_2, (Point*) item_8, (str) value_2,
-                    (str) tmp_4, (str) tmp_5, (str) tmp_6);
+                    (Int) tmp_2, (Point*) item_8, (str) value_2, (str) tmp_4, (str) tmp_5,
+                    (str) tmp_6);
     str tmp_1 = py::to_str(item_3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     str value_1 = py::format(item_1, "+", item_2, "=", py::format_str(tmp_1, ">4"));
             SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(46);
@@ -152,8 +152,7 @@ void mapping()
     SNK_REQUIRE(names.item("who", item_5), 48);  SNK_KEEP(item_5);
     py::print(py::format("hello ", item_4, "! ", py::format_str(item_5, "^9"), "|"));
             SNK_DROP(item_4, item_5); SNK_CHECK_GC(48);
-    dict<str, Point*> pts = dict<str, Point*>{
-            {"p", py::init_rooted(py::make<Point>(), 3, 1.5, "pt")}};  SNK_KEEP(pts); SNK_GC();
+    dict<str, Point*> pts = dict<str, Point*>{{"p", py::init(py::make<Point>(), 3, 1.5, "pt")}};
     // L50: print("{p.x} {p.y:.2f} {p.name!r}".format_map(pts))
     Point* item_6 = nullptr;
     SNK_REQUIRE(pts.item("p", item_6), 50);
@@ -162,7 +161,7 @@ void mapping()
     SNK_REQUIRE(pts.item("p", item_7), 50);
     double tmp_3 = item_7->y;
     Point* item_8 = nullptr;
-    SNK_REQUIRE(pts.item("p", item_8), 50);  SNK_KEEP(item_8); SNK_DROP(pts);
+    SNK_REQUIRE(pts.item("p", item_8), 50);  SNK_KEEP(item_8);
     str value_2 = py::format(tmp_2, " ", py::fixed(tmp_3, 2), " ", py::repr(item_8->name));
             SNK_KEEP(value_2); SNK_DROP(item_8); SNK_CHECK_GC(50);
     py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(50);
@@ -188,7 +187,7 @@ void lookups()
             (str) item_4, (list<Point*>) pts, (str) value_3);
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    Point* p = py::init_rooted(point_obj.make(), 3, 2.5, "q");  SNK_KEEP(p); SNK_GC();
+    Point* p = py::init(point_obj.make(), 3, 2.5, "q");  SNK_KEEP(p); SNK_GC();
     list<Int> xs{10, 20, 30};  SNK_KEEP(xs);
     std::pair<Int, str> t = std::pair<Int, str>{7, "seven"};  SNK_KEEP(t);
     dict<str, Int> d = dict<str, Int>{{"k", 5}};  SNK_KEEP(d);
@@ -218,8 +217,8 @@ void lookups()
     str item_4{};
     SNK_REQUIRE(std::get<1>(t).item(2, item_4), 65);  SNK_KEEP(item_4); SNK_DROP(t); SNK_GC();
     py::print(py::format(item_3, " ", item_4));  SNK_DROP(item_3, item_4); SNK_CHECK_GC(65);
-    list<Point*> pts{py::init_rooted(py::make<Point>(), 1, 0.5, "a"),
-            py::init_rooted(py::make<Point>(), 2, 1.5, "b")};  SNK_KEEP(pts); SNK_GC();
+    list<Point*> pts{py::init(py::make<Point>(), 1, 0.5, "a"),
+            py::init(py::make<Point>(), 2, 1.5, "b")};  SNK_KEEP(pts);
     // L67: print("{0[1].name} {0[0].x}".format(pts))
     str value_3 = py::format(pts.unchecked(1)->name, " ", pts.unchecked(0)->x);
             SNK_KEEP(value_3); SNK_DROP(pts); SNK_CHECK_GC(67);

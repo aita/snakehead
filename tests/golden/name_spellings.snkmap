@@ -68,14 +68,14 @@ f 177 190 44 nested
 233 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
 f 220 235 67 escapes
 238 100 def classes() -> None:
-246 101 s = _Shape(4, 3)
-248 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-262 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 239 277 100 classes
-280 106 def main() -> None:
-284 107 pairs()
-285 108 nested()
-286 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-288 110 escapes()
-289 111 classes()
-f 281 290 106 main
+242 101 s = _Shape(4, 3)
+244 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
+261 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 239 276 100 classes
+279 106 def main() -> None:
+283 107 pairs()
+284 108 nested()
+285 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+287 110 escapes()
+288 111 classes()
+f 280 289 106 main

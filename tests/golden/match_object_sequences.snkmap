@@ -65,8 +65,8 @@ f 520 601 53 walk
 604 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
 634 66 print(shown({"k": (1, 2)}), shown({"k": [1]}), shown([[1, 2], ("x",)]))
 645 67 vs: list[object] = [[1, "z"], (1, "z"), [1, [2, 3, 4]], (1, (2, 3)), [4, 4, 4, None], [5, None], ["a", 1], ["b", 1, 2, 3, 4], [1, 2, 3], "ab", None, [], (), P(3, "w"), Other()]
-660 68 for v in vs:
-666 69 print(kind(v))
-672 70 print(walk([1, [2, 3, [4]], (5, 6), "s"]))
-f 605 678 1 <module>
-682 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
+659 68 for v in vs:
+665 69 print(kind(v))
+671 70 print(walk([1, [2, 3, [4]], (5, 6), "s"]))
+f 605 677 1 <module>
+681 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))

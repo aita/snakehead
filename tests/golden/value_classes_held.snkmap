@@ -122,80 +122,80 @@ f 379 383 263 y
 409 27 v = V1(1)
 410 28 b = B1([v], 1)
 411 29 same = B1([v], 1)
-413 30 print(b == same)
-f 403 414 26 use1
-417 50 def use2() -> None:
-421 51 v = V2(1)
-422 52 b = B2((v, 2), 1)
-423 53 same = B2((v, 2), 1)
-425 54 print(b == same)
-f 418 426 50 use2
-429 74 def use3() -> None:
-436 75 v = V3(1)
-437 76 b = B3({"a": v}, 1)
-438 77 same = B3({"a": v}, 1)
-440 78 print(b == same)
-f 430 441 74 use3
-444 97 def use4() -> None:
-451 98 v = V4(1)
-452 99 b = B4([v], 1)
-453 100 same = B4([v], 1)
-455 101 print(b == same, b == b)
-f 445 456 97 use4
-459 121 def use5() -> None:
-463 122 v = V5(1)
-465 123 b = B5(v, 1)
-466 124 same = B5(v, 1)
-468 125 print(b in [b], [b].count(b), [b].index(b), same in [b])
-f 460 473 121 use5
-476 145 def use6() -> None:
-481 146 v = V6(1)
-482 147 b = B6(v, 1)
-483 148 same = B6(v, 1)
-484 149 print(len({b, b}), {b: 1}.get(b), same.n)
-f 477 487 145 use6
-490 169 def use7() -> None:
-495 170 v = V7(1)
-496 171 b = B7(v, 1)
-497 172 same = B7(v, 1)
-498 173 print((b, 1) == (b, 1), [b] == [b], same.n)
-f 491 500 169 use7
-503 193 def use8() -> None:
-510 194 v = V8(1)
-511 195 b = B8(v, 1)
-512 196 same = B8(v, 1)
-513 197 print(b == b, b == same)
-f 504 514 193 use8
-517 296 def others() -> None:
-530 297 p = Is(Plain(1), 2)
-532 298 q = p
-533 299 print(p is q, p is Is(Plain(1), 2), p.v.get())
-536 300 v = NotEqual(1)
-537 301 print(v != v)
-538 302 h = Hashed(3)
-539 303 k = Key(h)
-541 304 print({k: 1}[k])
-545 305 o = OwnKey(Hashed2(3))
-548 306 print({o: 2}[o], OwnKey(Hashed2(3)) in {o: 2})
-554 307 s = Setter(1)
-555 308 s.y = 5
-556 309 print(s.y)
-557 310 ws = [Wider(Wide(1.0, 2.0, 3.0, 4.0), i) for i in range(3)]
-566 311 print(ws[1].v.d, ws[2].n)
-567 312 t = Turned(Good(4), 5)
-568 313 ts = [t, Turned(Good(6), 7)]
-569 314 print(ts[1].v.x, t.v.x + t.n)
-f 518 570 296 others
-573 317 def main() -> None:
-577 318 use1()
-578 319 use2()
-579 320 use3()
-580 321 use4()
-581 322 use5()
-582 323 use6()
-583 324 use7()
-584 325 use8()
-585 326 others()
-f 574 586 317 main
-589 329 main()
-f 590 594 1 <module>
+412 30 print(b == same)
+f 403 413 26 use1
+416 50 def use2() -> None:
+420 51 v = V2(1)
+421 52 b = B2((v, 2), 1)
+422 53 same = B2((v, 2), 1)
+423 54 print(b == same)
+f 417 424 50 use2
+427 74 def use3() -> None:
+434 75 v = V3(1)
+435 76 b = B3({"a": v}, 1)
+436 77 same = B3({"a": v}, 1)
+438 78 print(b == same)
+f 428 439 74 use3
+442 97 def use4() -> None:
+449 98 v = V4(1)
+450 99 b = B4([v], 1)
+451 100 same = B4([v], 1)
+452 101 print(b == same, b == b)
+f 443 453 97 use4
+456 121 def use5() -> None:
+460 122 v = V5(1)
+461 123 b = B5(v, 1)
+462 124 same = B5(v, 1)
+464 125 print(b in [b], [b].count(b), [b].index(b), same in [b])
+f 457 469 121 use5
+472 145 def use6() -> None:
+477 146 v = V6(1)
+478 147 b = B6(v, 1)
+479 148 same = B6(v, 1)
+480 149 print(len({b, b}), {b: 1}.get(b), same.n)
+f 473 483 145 use6
+486 169 def use7() -> None:
+491 170 v = V7(1)
+492 171 b = B7(v, 1)
+493 172 same = B7(v, 1)
+494 173 print((b, 1) == (b, 1), [b] == [b], same.n)
+f 487 496 169 use7
+499 193 def use8() -> None:
+506 194 v = V8(1)
+507 195 b = B8(v, 1)
+508 196 same = B8(v, 1)
+509 197 print(b == b, b == same)
+f 500 510 193 use8
+513 296 def others() -> None:
+526 297 p = Is(Plain(1), 2)
+527 298 q = p
+528 299 print(p is q, p is Is(Plain(1), 2), p.v.get())
+531 300 v = NotEqual(1)
+532 301 print(v != v)
+533 302 h = Hashed(3)
+534 303 k = Key(h)
+536 304 print({k: 1}[k])
+539 305 o = OwnKey(Hashed2(3))
+541 306 print({o: 2}[o], OwnKey(Hashed2(3)) in {o: 2})
+547 307 s = Setter(1)
+548 308 s.y = 5
+549 309 print(s.y)
+550 310 ws = [Wider(Wide(1.0, 2.0, 3.0, 4.0), i) for i in range(3)]
+559 311 print(ws[1].v.d, ws[2].n)
+560 312 t = Turned(Good(4), 5)
+561 313 ts = [t, Turned(Good(6), 7)]
+562 314 print(ts[1].v.x, t.v.x + t.n)
+f 514 563 296 others
+566 317 def main() -> None:
+570 318 use1()
+571 319 use2()
+572 320 use3()
+573 321 use4()
+574 322 use5()
+575 323 use6()
+576 324 use7()
+577 325 use8()
+578 326 others()
+f 567 579 317 main
+582 329 main()
+f 583 587 1 <module>

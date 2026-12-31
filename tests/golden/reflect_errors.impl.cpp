@@ -139,20 +139,18 @@ str text(Any v)
 void main()
 {
     SNK_DEF("main", 71, void);
-    SNK_ROOTS((Packed*) p, (Drone*) d, (Label*) lab, (Plain*) pl, (str) n,
-            (py::shadow::ErasedWide) held, (str) n_item_1, (py::shadow::ErasedWide) held_2,
-            (str) n_item_2, (py::shadow::ErasedWide) held_3, (str) n_item_3, (str) text_2,
-            (Any) value, (py::shadow::ErasedWide) held_4, (str) n_item_4,
-            (py::shadow::ErasedWide) held_5, (str) n_item_5, (str) snk_u, (str) tmp_3,
-            (str) snk_u_1, (str) tmp_4, (str) snk_u_2, (str) tmp_5);
 
-    Packed* p = py::init_rooted(py::make<Packed>(), 1, 2.0);  SNK_KEEP(p); SNK_CHECK_GC(72);
-    Drone* d = py::init_rooted(py::make<Drone>(), 3, 1.0, static_cast<float>(0.5), nullptr);
-            SNK_KEEP(d); SNK_GC();
-    Label* lab = py::init_rooted(py::make<Label>(), "a", 1);  SNK_KEEP(lab); SNK_GC();
-    Plain* pl = py::init_rooted(py::make<Plain>(), 1, "t", Optional<Int>{py::nothing}, 0);
-            SNK_KEEP(pl); SNK_GC();
-    str n;  SNK_KEEP(n);
+    Packed* p = py::init(py::make<Packed>(), 1, 2.0);  SNK_CHECK(72);
+    Drone* d = py::init(py::make<Drone>(), 3, 1.0, static_cast<float>(0.5), nullptr);
+    Label* lab = py::init(py::make<Label>(), "a", 1);
+    Plain* pl = py::init(py::make<Plain>(), 1, "t", Optional<Int>{py::nothing}, 0);
+    str n;
+            SNK_ROOTS(p, d, lab, pl, n, (py::shadow::ErasedWide) held, (str) n_item_1,
+                    (py::shadow::ErasedWide) held_2, (str) n_item_2,
+                    (py::shadow::ErasedWide) held_3, (str) n_item_3, (str) text_2, (Any) value,
+                    (py::shadow::ErasedWide) held_4, (str) n_item_4,
+                    (py::shadow::ErasedWide) held_5, (str) n_item_5, (str) snk_u, (str) tmp_3,
+                    (str) snk_u_1, (str) tmp_4, (str) snk_u_2, (str) tmp_5);
     {
         auto&& held = list<str>{"n", "nope", "__dict__", "scale"};  SNK_KEEP(held);
         for (str n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();

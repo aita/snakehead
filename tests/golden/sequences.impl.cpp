@@ -208,10 +208,9 @@ void main()
     list<str> tmp_18 = py::sorted_by(words, lambda_closure_2{}, true);
             SNK_KEEP(tmp_18); SNK_CHECK_GC(52);
     py::print(tmp_17, tmp_18, words);  SNK_DROP(tmp_17, tmp_18); SNK_CHECK_GC(52);
-    list<Unit*> units{py::init_rooted(py::make<Unit>(), "a", 5, 1.5),
-            py::init_rooted(py::make<Unit>(), "b", 3, 2.5),
-            py::init_rooted(py::make<Unit>(), "c", 5, 0.5),
-            py::init_rooted(py::make<Unit>(), "d", 1, 2.5)};  SNK_KEEP(units); SNK_GC();
+    list<Unit*> units{py::init(py::make<Unit>(), "a", 5, 1.5),
+            py::init(py::make<Unit>(), "b", 3, 2.5), py::init(py::make<Unit>(), "c", 5, 0.5),
+            py::init(py::make<Unit>(), "d", 1, 2.5)};  SNK_KEEP(units);
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
     list<str> comp;  SNK_KEEP(comp);
     list<Unit*> tmp_19 = py::sorted_by(units, lambda_closure_3{}, false);

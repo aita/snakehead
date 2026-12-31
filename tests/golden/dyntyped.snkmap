@@ -290,28 +290,28 @@ l 138 139
 174 102 print(len(k.same), len(k.peers[0].other), len(k.peers[0].peers), k.peers[1] is k, len(n.peers), k.peers[0].name)
 186 103 shared = [1, 2]
 187 104 ds = [D(shared, shared), D(shared, [1, 2])]
-191 105 es = copy.deepcopy(ds)
-202 106 es[0].a.append(3)
-205 107 print(es, ds)
-206 108 h = Holder(Square(2.0))
-208 109 h.swap(Square(3.0))
-210 110 print(h.shape.area(), Node("a", n).first is n)
-f 121 213 77 main
-216 6 import copy
-222 113 main()
-f 217 223 1 <module>
-227 6 import copy
-g 332
-333 6 import copy
-g 336
-337 6 import copy
-g 339
-340 6 import copy
-g 444
-445 6 import copy
-g 499
-500 6 import copy
-g 569
-570 6 import copy
-g 573
-574 6 import copy
+190 105 es = copy.deepcopy(ds)
+201 106 es[0].a.append(3)
+204 107 print(es, ds)
+205 108 h = Holder(Square(2.0))
+207 109 h.swap(Square(3.0))
+209 110 print(h.shape.area(), Node("a", n).first is n)
+f 121 212 77 main
+215 6 import copy
+221 113 main()
+f 216 222 1 <module>
+226 6 import copy
+g 331
+332 6 import copy
+g 335
+336 6 import copy
+g 338
+339 6 import copy
+g 443
+444 6 import copy
+g 498
+499 6 import copy
+g 568
+569 6 import copy
+g 572
+573 6 import copy

@@ -350,7 +350,7 @@ void Makes::init_(Int k)
     this->k = py::stored<Int>(this, k);
     // L189: Factory()
     Inner* inner_1 = py::init_rooted(py::make<Inner>());  SNK_KEEP(inner_1); SNK_CHECK_GC(189);
-    py::init_rooted(factory_obj.make(), inner_1);  SNK_DROP(inner_1); SNK_GC();
+    py::init(factory_obj.make(), inner_1);  SNK_DROP(inner_1); SNK_GC();
     py::init_rooted(post_obj.make(), 1);  SNK_CHECK_GC(190);
     SNK_TRY {
         // L192: raise Failed(14)

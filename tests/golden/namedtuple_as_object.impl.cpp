@@ -122,22 +122,22 @@ void main()
     py::stack<One> one_obj;  SNK_KEEP(one_obj);
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
     py::stack<Listed> listed_obj;  SNK_KEEP(listed_obj);
-    P* p = py::init_rooted(py::make<P>(), 1, "a");  SNK_KEEP(p); SNK_GC();
+    P* p = py::init(py::make<P>(), 1, "a");  SNK_KEEP(p);
     // L46: for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)),
     //         n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
     //          print(o)
     str n_1 = namedtuple_as_object::n(py::box(p));  SNK_KEEP(n_1); SNK_CHECK_GC(46);
     str n_2 = namedtuple_as_object::n(py::box(std::tuple<Int, Int, Int>{1, 2, 3}));
             SNK_KEEP(n_2); SNK_CHECK_GC(46);
-    str n_3 = namedtuple_as_object::n(py::box(py::init_rooted(v_obj.make(), 2, "v")));
+    str n_3 = namedtuple_as_object::n(py::box(py::init(v_obj.make(), 2, "v")));
             SNK_KEEP(n_3); SNK_CHECK_GC(46);
-    str n_4 = namedtuple_as_object::n(py::box(py::init_rooted(one_obj.make(), "o")));
+    str n_4 = namedtuple_as_object::n(py::box(py::init(one_obj.make(), "o")));
             SNK_KEEP(n_4); SNK_CHECK_GC(46);
     str n_5 = namedtuple_as_object::n(
-            py::box(py::init_rooted(py::make<Deep>(), p, std::pair<Int, Int>{1, 2}, nullptr)));
+            py::box(py::init(py::make<Deep>(), p, std::pair<Int, Int>{1, 2}, nullptr)));
             SNK_KEEP(n_5); SNK_CHECK_GC(46);
     str n_6 = namedtuple_as_object::n(
-            py::box(py::init_rooted(py::make<Deep>(), p, std::pair<Int, Int>{1, 2}, p)));
+            py::box(py::init(py::make<Deep>(), p, std::pair<Int, Int>{1, 2}, p)));
             SNK_KEEP(n_6); SNK_CHECK_GC(46);
     str n_7 = namedtuple_as_object::n(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(n_7); SNK_CHECK_GC(46);
@@ -158,7 +158,7 @@ void main()
         py::print(snk_u, py::same_object(tmp_2, p));  SNK_DROP(tmp_2); SNK_CHECK_GC(50);
     }
             SNK_DROP(p); SNK_GC();
-    held = py::box(py::init_rooted(listed_obj.make(), list<Int>{1}, 2));  SNK_KEEP(held); SNK_GC();
+    held = py::box(py::init(listed_obj.make(), list<Int>{1}, 2));  SNK_KEEP(held); SNK_GC();
     py::print(py::any_is_tuple(held), py::any_is_list(held));  SNK_DROP(held); SNK_GC();
 }
 
@@ -184,7 +184,7 @@ void snk_h_top()
 
     namedtuple_as_object::main();  SNK_CHECK_GC(63);
     // L64: print(first(P(1, "b")), first((1,)), first([1]))
-    str first_1 = namedtuple_as_object::first(py::box(py::init_rooted(p_obj.make(), 1, "b")));
+    str first_1 = namedtuple_as_object::first(py::box(py::init(p_obj.make(), 1, "b")));
             SNK_KEEP(first_1); SNK_CHECK_GC(64);
     str first_2 = namedtuple_as_object::first(py::box(std::tuple<Int>{1}));
             SNK_KEEP(first_2); SNK_CHECK_GC(64);

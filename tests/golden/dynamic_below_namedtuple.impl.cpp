@@ -191,7 +191,7 @@ SNK_SMALL Any Point_3::operator+(Any o)
     Any snk_u_1 = this->y;  SNK_KEEP(snk_u_1);
     Any tmp_3 = py::dyn::getattr(site_y_1, o);  SNK_DROP(o); SNK_CHECK(33);
     Any tmp_4 = py::dyn::add(snk_u_1, tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(snk_u_1); SNK_CHECK(33);
-    return py::box(py::init_rooted(py::make<Point_3>(), tmp_2, tmp_4));
+    return py::box(py::init(py::make<Point_3>(), tmp_2, tmp_4));
 }
 
 // L35: def at(cls, s):
@@ -215,7 +215,7 @@ Any Point_3::at(Any s)
             SNK_KEEP(values_1); SNK_DROP(tmp_3); SNK_CHECK_GC(36);
     x = values_1.first;  SNK_KEEP(x);
     y = values_1.second;  SNK_KEEP(y); SNK_DROP(values_1);
-    return py::box(py::init_rooted(py::make<Point_3>(), x, y));
+    return py::box(py::init(py::make<Point_3>(), x, y));
 }
 
 // L28: namedtuple("PointBase", "x y")
@@ -339,7 +339,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
     dynamic_below_namedtuple::p = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<P_0>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
+            py::box(py::init(py::make<P_0>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
     // L8: print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple),
     //         p[0])
     Any held8 = dynamic_below_namedtuple::p;  SNK_KEEP(held8);
@@ -351,7 +351,7 @@ void snk_h_top()
             SNK_KEEP(held8_2); SNK_CHECK(8);
     bool held8_3 = py::dyn::eq(dynamic_below_namedtuple::p,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(8);
-    P_0* held8_4 = py::init_rooted(p_0_obj.make(), py::box(Int(1)), py::box(Int(3)));
+    P_0* held8_4 = py::init(p_0_obj.make(), py::box(Int(1)), py::box(Int(3)));
             SNK_KEEP(held8_4); SNK_GC();
     Any held8_5 = py::dyn::run(py::dyn::Op(36), "_replace/x",
             {dynamic_below_namedtuple::p, py::box(Int(5))});  SNK_KEEP(held8_5); SNK_CHECK_GC(8);
@@ -364,8 +364,8 @@ void snk_h_top()
     dynamic_below_namedtuple::snk_u_Zudyncls_B_1Zd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
-    dynamic_below_namedtuple::p = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<P_1>(), 1, 2)));  SNK_GC();
+    dynamic_below_namedtuple::p = py::stored_global<Any>(py::box(py::init(py::make<P_1>(), 1, 2)));
+            SNK_GC();
     // L16: print(p, p.norm(), p == (1, 2))
     Any held16 = dynamic_below_namedtuple::p;  SNK_KEEP(held16);
     Any held16_2 = py::dyn::is_exactly_plainly<P_0>(dynamic_below_namedtuple::p)
@@ -381,14 +381,14 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("kind")), py::box(str("value"))}));  SNK_GC();
     dynamic_below_namedtuple::t = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<Token_2>(), py::box(str("a")), Any())));  SNK_GC();
+            py::box(py::init(py::make<Token_2>(), py::box(str("a")), Any())));  SNK_GC();
     // L23: print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
     Any print_arg0 = dynamic_below_namedtuple::t;  SNK_KEEP(print_arg0);
     str print_arg1 = py::dyn::as_str(py::dyn::repr_text(dynamic_below_namedtuple::t));
             SNK_KEEP(print_arg1); SNK_CHECK(23);
     Any print_arg2 = py::dyn::getattr(site_value_1, dynamic_below_namedtuple::t);
             SNK_KEEP(print_arg2); SNK_CHECK(23);
-    Token_2* print_arg3 = py::init_rooted(token_2_obj.make(), py::box(str("b")), py::box(Int(2)));
+    Token_2* print_arg3 = py::init(token_2_obj.make(), py::box(str("b")), py::box(Int(2)));
             SNK_KEEP(print_arg3); SNK_GC();
     py::print_in_turn(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3));
             SNK_CHECK_GC(23);
@@ -417,14 +417,14 @@ void snk_h_top()
     Any held39_2 = py::dyn::getattr(site_r2_1, dynamic_below_namedtuple::p);
             SNK_KEEP(held39_2); SNK_CHECK(39);
     Any held39_3 = py::dyn::add(dynamic_below_namedtuple::p,
-            py::box(py::init_rooted(py::make<Point_3>(), py::box(Int(1)), py::box(Int(1)))));
+            py::box(py::init(py::make<Point_3>(), py::box(Int(1)), py::box(Int(1)))));
             SNK_KEEP(held39_3); SNK_CHECK_GC(39);
     Any held39_4 = py::dyn::getattr(site_origin_1, dynamic_below_namedtuple::p);
             SNK_KEEP(held39_4); SNK_CHECK(39);
-    Named_3* held39_5 = py::init_rooted(named_3_obj.make(), py::box(str("z")));
+    Named_3* held39_5 = py::init(named_3_obj.make(), py::box(str("z")));
             SNK_KEEP(held39_5); SNK_GC();
     bool held39_6 = py::dyn::lt(dynamic_below_namedtuple::p,
-            py::box(py::init_rooted(py::make<Point_3>(), py::box(Int(3)), py::box(Int(5)))));
+            py::box(py::init(py::make<Point_3>(), py::box(Int(3)), py::box(Int(5)))));
             SNK_CHECK_GC(39);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_below_namedtuple::p});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
@@ -438,14 +438,13 @@ void snk_h_top()
     Any held39_10 = py::dyn::run(py::dyn::Op(49), "sorted",
             {
             py::box(
-            list<Any>{
-            py::box(py::init_rooted(py::make<Point_3>(), py::box(Int(2)), py::box(Int(1)))),
-            py::box(py::init_rooted(py::make<Point_3>(), py::box(Int(1)), py::box(Int(9))))})});
+            list<Any>{py::box(py::init(py::make<Point_3>(), py::box(Int(2)), py::box(Int(1)))),
+            py::box(py::init(py::make<Point_3>(), py::box(Int(1)), py::box(Int(9))))})});
             SNK_KEEP(held39_10); SNK_CHECK_GC(39);
     py::print_in_turn(held39, held39_2, held39_3, held39_4, held39_5, held39_6, held39_7, held39_8,
             held39_9, held39_10);  SNK_CHECK_GC(39);
     dynamic_below_namedtuple::q = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<Q_3>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
+            py::box(py::init(py::make<Q_3>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
     // L42: print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
     Any held42 = dynamic_below_namedtuple::q;  SNK_KEEP(held42);
     Any held42_2 = py::dyn::run(py::dyn::Op(36), "_replace/y",

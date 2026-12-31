@@ -128,8 +128,7 @@ void main()
     Any tmp_6 = py::box(y);  SNK_KEEP(tmp_6); SNK_CHECK_GC(62);
     Any tmp_7 = py::box(loud);  SNK_KEEP(tmp_7); SNK_CHECK_GC(62);
     list<Any> things{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, py::box(py::make<OnlyNe>()),
-            py::box(py::init_rooted(py::make<Point>(), 1, 2)),
-            py::box(py::init_rooted(py::make<Point>(), 1, 2)),
+            py::box(py::init(py::make<Point>(), 1, 2)), py::box(py::init(py::make<Point>(), 1, 2)),
             py::box(py::exception_with<Failed>(py::box(str("a")))),
             py::box(py::exception_with<Failed>(py::box(str("a")))), Any(), py::box(Int(1)),
             py::box(str("a"))};

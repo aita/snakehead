@@ -179,11 +179,11 @@ void main()
         }
     }
     py::print(item_2, item_3, snk_u_1, comp_3);  SNK_CHECK_GC(45);
-    Packet* p = py::init_rooted(packet_obj.make(), py::bytes_literal<"h">(),
+    Packet* p = py::init(packet_obj.make(), py::bytes_literal<"h">(),
             py::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC();
     // L47: print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
     bool print_arg1 =
-            p->eq_(py::init_rooted(packet_obj_1.make(), py::bytes_literal<"h">(),
+            p->eq_(py::init(packet_obj_1.make(), py::bytes_literal<"h">(),
             py::bytes_literal<"\377\000\"\?\\">()));  SNK_GC();
     bool print_arg2 = py::hash_bytes(p->body) ==
             py::hash_bytes(py::bytes_literal<"\377\000\"\?\\">());  SNK_GC();

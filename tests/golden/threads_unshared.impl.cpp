@@ -235,10 +235,10 @@ Int own_work(Int n)
         at = py::load(at->next);  SNK_KEEP(at);
     }
             SNK_DROP(at);
-    OwnData* data = py::init_rooted(owndata_obj.make(), n, "b");  SNK_KEEP(data); SNK_GC();
+    OwnData* data = py::init(owndata_obj.make(), n, "b");  SNK_KEEP(data); SNK_GC();
     py::store(data, data->a, py::stored<Int>(data, py::load(data->a) + 1));
     return py::own::add<1>(total + py::load(data->a),
-            data->eq_(py::init_rooted(owndata_obj_1.make(), n + 1, "b")) ? Int(1) : Int(0));
+            data->eq_(py::init(owndata_obj_1.make(), n + 1, "b")) ? Int(1) : Int(0));
 }
 
 // L157: def work(g: Given, h: Holds, b: Base, box: Box[InBox], later: Later, out: list[int]) ->

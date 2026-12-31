@@ -143,22 +143,22 @@ f 909 1044 145 params
 f 1048 1083 155 ends
 1086 165 def main() -> None:
 1090 166 i, s = TInt(), TStr()
-1113 167 li, ls = TList(i), TList(s)
-1120 168 f = TFun((i, s), i)
-1126 169 ts: list[Ty] = [i, s, li, ls, f, TFun((), s), TList(li), TFun((), ls), TPair(i, ls, 0), TPair(li, s, 2), TPair(s, li, 3),
-1184 171 print([ints(t) for t in ts])
-1192 172 for t in ts:
-1196 173 print(inner(t), captured_last(t))
-1200 174 print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
-1217 175 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
-1228 177 print(shapes(sh))
-1233 178 print(shapes(None))
-1235 179 more: list[Ty] = [TFun((s, i, s), s), TFun((s,), s), TList(TFun((s, s), i))]
-1257 180 for t in ts + more:
-1263 181 print(params(t))
-1269 182 print(ends(()), ends((s,)), ends((s, i, li)))
-1282 183 for d in [{"a": [1, 2]}, {"b": [1, 2]}, {"a": [1], "b": [7], "c": [3]}, {"a": [6]}, {"d": [4, 5, 6]}, {"e": [1]}]:
-1291 184 print(table(d))
-1296 185 print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
-1315 186 print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
-f 1087 1333 165 main
+1092 167 li, ls = TList(i), TList(s)
+1098 168 f = TFun((i, s), i)
+1124 169 ts: list[Ty] = [i, s, li, ls, f, TFun((), s), TList(li), TFun((), ls), TPair(i, ls, 0), TPair(li, s, 2), TPair(s, li, 3),
+1179 171 print([ints(t) for t in ts])
+1187 172 for t in ts:
+1191 173 print(inner(t), captured_last(t))
+1195 174 print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
+1211 175 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
+1222 177 print(shapes(sh))
+1227 178 print(shapes(None))
+1229 179 more: list[Ty] = [TFun((s, i, s), s), TFun((s,), s), TList(TFun((s, s), i))]
+1251 180 for t in ts + more:
+1257 181 print(params(t))
+1263 182 print(ends(()), ends((s,)), ends((s, i, li)))
+1276 183 for d in [{"a": [1, 2]}, {"b": [1, 2]}, {"a": [1], "b": [7], "c": [3]}, {"a": [6]}, {"d": [4, 5, 6]}, {"e": [1]}]:
+1285 184 print(table(d))
+1290 185 print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+1309 186 print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
+f 1087 1327 165 main

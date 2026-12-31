@@ -27,9 +27,9 @@ c 198 219 41 counter
 270 51 v: Words = {"keys": 4, "i": 3, "sep": "s", "text": "t"}
 272 52 print(v, w == v)
 273 53 print(Pair(1, 2) == Pair(1, 3), Pair(1, 2) == Pair(1, 2), Pair(1, 2) < Pair(1, 3))
-277 54 a: Base = Derived(1, 2)
-278 55 b: Base = Derived(1, 3)
-279 56 print(a == b, a == Derived(1, 2))
-281 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
-283 58 print(list(counter(3)))
-f 247 291 48 main
+276 54 a: Base = Derived(1, 2)
+277 55 b: Base = Derived(1, 3)
+278 56 print(a == b, a == Derived(1, 2))
+279 57 print(Point(1, 2) < Point(1, 3), Point(1, 3) <= Point(1, 2))
+281 58 print(list(counter(3)))
+f 247 289 48 main

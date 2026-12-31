@@ -65,12 +65,12 @@ f 202 206 86 mode_of
 254 101 keep = first   # a narrowed Any stored as Any again: still a Square
 258 102 print(classify(keep))
 261 104 v: Any = Release(3, 1)
-263 105 if isinstance(v, Version):
-265 106 print(v.major, v.tags, v == Release(3, 1))
-276 108 m = mode_of("w")
-277 109 if isinstance(m, str):
-279 110 print("mode", m)
-285 112 n = parse("41", True)
-288 113 s = parse("41", False)
-290 114 print(n + 1, s + "!")
-f 210 291 90 main
+262 105 if isinstance(v, Version):
+264 106 print(v.major, v.tags, v == Release(3, 1))
+275 108 m = mode_of("w")
+276 109 if isinstance(m, str):
+278 110 print("mode", m)
+284 112 n = parse("41", True)
+287 113 s = parse("41", False)
+289 114 print(n + 1, s + "!")
+f 210 290 90 main

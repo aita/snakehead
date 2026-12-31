@@ -272,8 +272,7 @@ void main()
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(66);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            py::dyn::include(comp,
-                    py::box(py::init_rooted(py::make<P>(), py::box(Int(i)), py::small(i))));
+            py::dyn::include(comp, py::box(py::init(py::make<P>(), py::box(Int(i)), py::small(i))));
                     SNK_CHECK(66);
         }
     }

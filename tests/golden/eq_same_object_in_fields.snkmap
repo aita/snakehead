@@ -61,12 +61,12 @@ f 195 273 90 more
 357 113 print(d == Deep((a, 1), [a], N(a, 1)), d == Deep((b, 1), [a], n), d == Deep((a, 1), [b], n))
 368 114 print(M(a, "s") == M(a, "s"), M(None, "s") == M(None, "s"))
 374 115 print(D(a, 1) == D(a, 1), D(a, 1) != D(a, 1), G(a) == G(a))
-381 116 e = D(a, 1)
-382 117 g = G(a)
-384 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
-392 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
-399 120 nan = float("nan")
-400 121 print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
-f 277 402 102 main
-405 124 main()
-f 406 410 1 <module>
+380 116 e = D(a, 1)
+381 117 g = G(a)
+383 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
+391 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
+398 120 nan = float("nan")
+399 121 print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
+f 277 401 102 main
+404 124 main()
+f 405 409 1 <module>

@@ -188,40 +188,36 @@ void snk_h_top()
     // L25: print(P(v, 1) in [P(v, 1)], [P(v, 1)] == [P(v, 1)], P((v,), 1) == P((v,), 1), P([v], 1)
     //         == P([v], 1))
     V* v_1 = dynamic_dataclass_eq::v;  SNK_KEEP(v_1);
-    Any snk_u = py::box(py::init_rooted(py::make<P>(), py::box(v_1), py::box(Int(1))));
+    Any snk_u = py::box(py::init(py::make<P>(), py::box(v_1), py::box(Int(1))));
             SNK_KEEP(snk_u); SNK_DROP(v_1); SNK_GC();
     V* v_2 = dynamic_dataclass_eq::v;  SNK_KEEP(v_2);
-    Any tmp_1 =
-            py::dyn::box_copy(
-            list<P*>{py::init_rooted(py::make<P>(), py::box(v_2), py::box(Int(1)))});
+    Any tmp_1 = py::dyn::box_copy(list<P*>{py::init(py::make<P>(), py::box(v_2), py::box(Int(1)))});
             SNK_KEEP(tmp_1); SNK_DROP(v_2); SNK_CHECK_GC(25);
     bool tmp_2 = py::dyn::is_in(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(25);
     V* v_3 = dynamic_dataclass_eq::v;  SNK_KEEP(v_3);
     Any snk_u_1 =
-            py::box(
-            list<Any>{py::box(py::init_rooted(py::make<P>(), py::box(v_3), py::box(Int(1))))});
+            py::box(list<Any>{py::box(py::init(py::make<P>(), py::box(v_3), py::box(Int(1))))});
             SNK_KEEP(snk_u_1); SNK_DROP(v_3); SNK_GC();
     V* v_4 = dynamic_dataclass_eq::v;  SNK_KEEP(v_4);
     bool tmp_3 = py::dyn::eq(snk_u_1,
-            py::box(
-            list<Any>{py::box(py::init_rooted(py::make<P>(), py::box(v_4), py::box(Int(1))))}));
+            py::box(list<Any>{py::box(py::init(py::make<P>(), py::box(v_4), py::box(Int(1))))}));
             SNK_DROP(snk_u_1, v_4); SNK_CHECK_GC(25);
     V* v_5 = dynamic_dataclass_eq::v;  SNK_KEEP(v_5);
     Any snk_u_2 =
-            py::box(py::init_rooted(py::make<P>(), py::box(std::tuple<Any>{py::box(v_5)}),
+            py::box(py::init(py::make<P>(), py::box(std::tuple<Any>{py::box(v_5)}),
             py::box(Int(1))));  SNK_KEEP(snk_u_2); SNK_DROP(v_5); SNK_GC();
     V* v_6 = dynamic_dataclass_eq::v;  SNK_KEEP(v_6);
     bool tmp_4 = py::dyn::eq(snk_u_2,
-            py::box(py::init_rooted(py::make<P>(), py::box(std::tuple<Any>{py::box(v_6)}),
+            py::box(py::init(py::make<P>(), py::box(std::tuple<Any>{py::box(v_6)}),
             py::box(Int(1)))));  SNK_DROP(snk_u_2, v_6); SNK_CHECK_GC(25);
     V* v_7 = dynamic_dataclass_eq::v;  SNK_KEEP(v_7);
     Any snk_u_3 =
-            py::box(py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(v_7)}),
-            py::box(Int(1))));  SNK_KEEP(snk_u_3); SNK_DROP(v_7); SNK_GC();
+            py::box(py::init(py::make<P>(), py::box(list<Any>{py::box(v_7)}), py::box(Int(1))));
+            SNK_KEEP(snk_u_3); SNK_DROP(v_7); SNK_GC();
     V* v_8 = dynamic_dataclass_eq::v;  SNK_KEEP(v_8);
     bool tmp_5 = py::dyn::eq(snk_u_3,
-            py::box(py::init_rooted(py::make<P>(), py::box(list<Any>{py::box(v_8)}),
-            py::box(Int(1)))));  SNK_DROP(snk_u_3, v_8); SNK_CHECK_GC(25);
+            py::box(py::init(py::make<P>(), py::box(list<Any>{py::box(v_8)}), py::box(Int(1)))));
+            SNK_DROP(snk_u_3, v_8); SNK_CHECK_GC(25);
     py::print(tmp_2, tmp_3, tmp_4, tmp_5);  SNK_GC();
     // L26: nan = float("nan")
     double tmp_6 = py::parse_float("nan");  SNK_CHECK_GC(26);
@@ -229,47 +225,44 @@ void snk_h_top()
     // L27: print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1), P([nan], 1) == P([nan], 1))
     bool tmp_7 =
             py::dyn::eq(
-            py::box(py::init_rooted(py::make<P>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1)))),
-            py::box(py::init_rooted(py::make<P>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1)))));  SNK_CHECK_GC(27);
+            py::box(py::init(py::make<P>(), py::box(dynamic_dataclass_eq::nan), py::box(Int(1)))),
+            py::box(py::init(py::make<P>(), py::box(dynamic_dataclass_eq::nan), py::box(Int(1)))));
+            SNK_CHECK_GC(27);
     bool tmp_8 =
             py::dyn::ne(
-            py::box(py::init_rooted(py::make<Q>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1)))),
-            py::box(py::init_rooted(py::make<Q>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1)))));  SNK_CHECK_GC(27);
+            py::box(py::init(py::make<Q>(), py::box(dynamic_dataclass_eq::nan), py::box(Int(1)))),
+            py::box(py::init(py::make<Q>(), py::box(dynamic_dataclass_eq::nan), py::box(Int(1)))));
+            SNK_CHECK_GC(27);
     bool tmp_9 =
             py::dyn::eq(
-            py::box(py::init_rooted(py::make<P>(),
-            py::box(list<Any>{py::box(dynamic_dataclass_eq::nan)}), py::box(Int(1)))),
-            py::box(py::init_rooted(py::make<P>(),
-            py::box(list<Any>{py::box(dynamic_dataclass_eq::nan)}), py::box(Int(1)))));
-            SNK_CHECK_GC(27);
+            py::box(py::init(py::make<P>(), py::box(list<Any>{py::box(dynamic_dataclass_eq::nan)}),
+            py::box(Int(1)))),
+            py::box(py::init(py::make<P>(), py::box(list<Any>{py::box(dynamic_dataclass_eq::nan)}),
+            py::box(Int(1)))));  SNK_CHECK_GC(27);
     py::print(tmp_7, tmp_8, tmp_9);  SNK_GC();
     // L33: print(P(L(1), 1) == P(L(2), 2), P(L(1), 1) == P(L(1), 2), P(L(1), L(2)) == P(L(1),
     //         L(2)))
     Any tmp_10 = py::box(py::init(py::make<L>(), 1));  SNK_KEEP(tmp_10); SNK_CHECK_GC(33);
-    Any snk_u_4 = py::box(py::init_rooted(py::make<P>(), tmp_10, py::box(Int(1))));
+    Any snk_u_4 = py::box(py::init(py::make<P>(), tmp_10, py::box(Int(1))));
             SNK_KEEP(snk_u_4); SNK_DROP(tmp_10); SNK_GC();
     Any tmp_11 = py::box(py::init(py::make<L>(), 2));  SNK_KEEP(tmp_11); SNK_CHECK_GC(33);
-    Any snk_u_5 = py::box(py::init_rooted(py::make<P>(), tmp_11, py::box(Int(2))));
+    Any snk_u_5 = py::box(py::init(py::make<P>(), tmp_11, py::box(Int(2))));
             SNK_KEEP(snk_u_5); SNK_DROP(tmp_11); SNK_GC();
     bool tmp_12 = py::dyn::eq(snk_u_4, snk_u_5);  SNK_DROP(snk_u_4, snk_u_5); SNK_CHECK(33);
     Any tmp_13 = py::box(py::init(py::make<L>(), 1));  SNK_KEEP(tmp_13); SNK_CHECK_GC(33);
-    Any snk_u_6 = py::box(py::init_rooted(py::make<P>(), tmp_13, py::box(Int(1))));
+    Any snk_u_6 = py::box(py::init(py::make<P>(), tmp_13, py::box(Int(1))));
             SNK_KEEP(snk_u_6); SNK_DROP(tmp_13); SNK_GC();
     Any tmp_14 = py::box(py::init(py::make<L>(), 1));  SNK_KEEP(tmp_14); SNK_CHECK_GC(33);
-    Any snk_u_7 = py::box(py::init_rooted(py::make<P>(), tmp_14, py::box(Int(2))));
+    Any snk_u_7 = py::box(py::init(py::make<P>(), tmp_14, py::box(Int(2))));
             SNK_KEEP(snk_u_7); SNK_DROP(tmp_14); SNK_GC();
     bool tmp_15 = py::dyn::eq(snk_u_6, snk_u_7);  SNK_DROP(snk_u_6, snk_u_7); SNK_CHECK(33);
     Any tmp_16 = py::box(py::init(py::make<L>(), 1));  SNK_KEEP(tmp_16); SNK_CHECK_GC(33);
     Any tmp_17 = py::box(py::init(py::make<L>(), 2));  SNK_KEEP(tmp_17); SNK_CHECK_GC(33);
-    Any snk_u_8 = py::box(py::init_rooted(py::make<P>(), tmp_16, tmp_17));
+    Any snk_u_8 = py::box(py::init(py::make<P>(), tmp_16, tmp_17));
             SNK_KEEP(snk_u_8); SNK_DROP(tmp_16, tmp_17); SNK_GC();
     Any tmp_18 = py::box(py::init(py::make<L>(), 1));  SNK_KEEP(tmp_18); SNK_CHECK_GC(33);
     Any tmp_19 = py::box(py::init(py::make<L>(), 2));  SNK_KEEP(tmp_19); SNK_CHECK_GC(33);
-    Any snk_u_9 = py::box(py::init_rooted(py::make<P>(), tmp_18, tmp_19));
+    Any snk_u_9 = py::box(py::init(py::make<P>(), tmp_18, tmp_19));
             SNK_KEEP(snk_u_9); SNK_DROP(tmp_18, tmp_19); SNK_GC();
     bool tmp_20 = py::dyn::eq(snk_u_8, snk_u_9);  SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK(33);
     py::print(tmp_12, tmp_15, tmp_20);  SNK_GC();
@@ -281,80 +274,69 @@ void snk_h_top()
     // L38: print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(nan, 1) ==
     //         N(nan, 1), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
     V* v_9 = dynamic_dataclass_eq::v;  SNK_KEEP(v_9);
-    Any snk_u_10 = py::box(py::init_rooted(py::make<N>(), py::box(v_9), py::box(Int(1))));
+    Any snk_u_10 = py::box(py::init(py::make<N>(), py::box(v_9), py::box(Int(1))));
             SNK_KEEP(snk_u_10); SNK_DROP(v_9); SNK_GC();
     V* v_10 = dynamic_dataclass_eq::v;  SNK_KEEP(v_10);
     bool tmp_21 = py::dyn::eq(snk_u_10,
-            py::box(py::init_rooted(py::make<N>(), py::box(v_10), py::box(Int(1)))));
+            py::box(py::init(py::make<N>(), py::box(v_10), py::box(Int(1)))));
             SNK_DROP(snk_u_10, v_10); SNK_CHECK_GC(38);
     bool tmp_22 =
             py::dyn::eq(
-            py::box(py::init_rooted(py::make<N>(), py::box(py::init(py::make<V>(), 1)),
-            py::box(Int(1)))),
-            py::box(py::init_rooted(py::make<N>(), py::box(py::init(py::make<V>(), 1)),
-            py::box(Int(1)))));  SNK_CHECK_GC(38);
-    bool tmp_23 =
-            py::dyn::eq(py::box(py::init_rooted(py::make<N>(), py::box(Int(1)), py::box(Int(2)))),
-            py::box(py::init_rooted(py::make<N>(), py::box(1.0), py::box(Int(2)))));
+            py::box(py::init(py::make<N>(), py::box(py::init(py::make<V>(), 1)), py::box(Int(1)))),
+            py::box(py::init(py::make<N>(), py::box(py::init(py::make<V>(), 1)), py::box(Int(1)))));
             SNK_CHECK_GC(38);
+    bool tmp_23 = py::dyn::eq(py::box(py::init(py::make<N>(), py::box(Int(1)), py::box(Int(2)))),
+            py::box(py::init(py::make<N>(), py::box(1.0), py::box(Int(2)))));  SNK_CHECK_GC(38);
     bool tmp_24 =
             py::dyn::eq(
-            py::box(py::init_rooted(py::make<N>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1)))),
-            py::box(py::init_rooted(py::make<N>(), py::box(dynamic_dataclass_eq::nan),
-            py::box(Int(1)))));  SNK_CHECK_GC(38);
-    bool tmp_25 =
-            py::dyn::eq(py::box(py::init_rooted(py::make<N>(), py::box(Int(1)), py::box(Int(2)))),
+            py::box(py::init(py::make<N>(), py::box(dynamic_dataclass_eq::nan), py::box(Int(1)))),
+            py::box(py::init(py::make<N>(), py::box(dynamic_dataclass_eq::nan), py::box(Int(1)))));
+            SNK_CHECK_GC(38);
+    bool tmp_25 = py::dyn::eq(py::box(py::init(py::make<N>(), py::box(Int(1)), py::box(Int(2)))),
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_CHECK_GC(38);
     V* v_11 = dynamic_dataclass_eq::v;  SNK_KEEP(v_11);
     Any snk_u_11 =
-            py::box(py::init_rooted(py::make<N>(), py::box(list<Any>{py::box(v_11)}),
-            py::box(Int(2))));  SNK_KEEP(snk_u_11); SNK_DROP(v_11); SNK_GC();
+            py::box(py::init(py::make<N>(), py::box(list<Any>{py::box(v_11)}), py::box(Int(2))));
+            SNK_KEEP(snk_u_11); SNK_DROP(v_11); SNK_GC();
     V* v_12 = dynamic_dataclass_eq::v;  SNK_KEEP(v_12);
     Any tmp_26 =
             py::dyn::box_copy(
-            list<N*>{py::init_rooted(py::make<N>(), py::box(list<Any>{py::box(v_12)}),
-            py::box(Int(2)))});  SNK_KEEP(tmp_26); SNK_DROP(v_12); SNK_CHECK_GC(38);
+            list<N*>{py::init(py::make<N>(), py::box(list<Any>{py::box(v_12)}), py::box(Int(2)))});
+            SNK_KEEP(tmp_26); SNK_DROP(v_12); SNK_CHECK_GC(38);
     bool tmp_27 = py::dyn::is_in(snk_u_11, tmp_26);  SNK_DROP(snk_u_11, tmp_26); SNK_CHECK(38);
     py::print(tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_27);  SNK_GC();
     // L39: ps = [P(1, 2), P("a", v)]
-    Any tmp_28 = py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_28 = py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_28); SNK_GC();
     Any v_13 = py::box(str("a"));  SNK_KEEP(v_13); SNK_GC();
     V* v_14 = dynamic_dataclass_eq::v;  SNK_KEEP(v_14);
     dynamic_dataclass_eq::ps = py::stored_global<Any>(
-            py::box(
-            list<Any>{tmp_28, py::box(py::init_rooted(py::make<P>(), v_13, py::box(v_14)))}));
+            py::box(list<Any>{tmp_28, py::box(py::init(py::make<P>(), v_13, py::box(v_14)))}));
             SNK_DROP(tmp_28, v_13, v_14); SNK_GC();
     // L40: print(ps == [P(1, 2), P("a", v)], P(1, 2) in ps, P(1, 3) not in ps, P(1, 2) != ps[0],
     //         (P(1, 2), 1) == (P(1, 2), 1))
-    Any tmp_29 = py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_29 = py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_29); SNK_GC();
     Any v_15 = py::box(str("a"));  SNK_KEEP(v_15); SNK_GC();
     V* v_16 = dynamic_dataclass_eq::v;  SNK_KEEP(v_16);
     bool tmp_30 = py::dyn::eq(dynamic_dataclass_eq::ps,
-            py::box(
-            list<Any>{tmp_29, py::box(py::init_rooted(py::make<P>(), v_15, py::box(v_16)))}));
+            py::box(list<Any>{tmp_29, py::box(py::init(py::make<P>(), v_15, py::box(v_16)))}));
             SNK_DROP(tmp_29, v_15, v_16); SNK_CHECK_GC(40);
-    bool tmp_31 =
-            py::dyn::is_in(
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2)))),
+    bool tmp_31 = py::dyn::is_in(py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2)))),
             dynamic_dataclass_eq::ps);  SNK_CHECK_GC(40);
     bool tmp_32 = py::dyn::is_not_in(
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(3)))),
+            py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(3)))),
             dynamic_dataclass_eq::ps);  SNK_CHECK_GC(40);
-    Any snk_u_12 = py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
+    Any snk_u_12 = py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(snk_u_12); SNK_GC();
     Any tmp_33 = py::dyn::getitem(dynamic_dataclass_eq::ps, py::box(Int(0)));
             SNK_KEEP(tmp_33); SNK_CHECK_GC(40);
     bool tmp_34 = py::dyn::ne(snk_u_12, tmp_33);  SNK_DROP(snk_u_12, tmp_33); SNK_CHECK(40);
     bool tmp_35 =
-            py::dyn::eq_pair(
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2)))),
+            py::dyn::eq_pair(py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2)))),
             py::box(Int(1)),
             py::box(
-            std::pair<Any, Any>{
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2)))),
+            std::pair<Any, Any>{py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2)))),
             py::box(Int(1))}));  SNK_CHECK_GC(40);
     py::print(tmp_30, tmp_31, tmp_32, tmp_34, tmp_35);  SNK_GC();
 }

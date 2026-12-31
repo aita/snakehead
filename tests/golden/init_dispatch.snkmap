@@ -102,6 +102,6 @@ f 259 265 24 label_of
 312 146 print(big.label, big.size, plain.label, plain.size)
 315 147 print(Special().text, Named().text)
 322 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-333 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
-342 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
-f 276 353 142 main
+332 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
+341 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
+f 276 352 142 main

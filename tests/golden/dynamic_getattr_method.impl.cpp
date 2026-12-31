@@ -894,7 +894,7 @@ void snk_h_top()
     } SNK_EXCEPT(RecursionError) {
         py::print("RecursionError");  SNK_GC();
     } SNK_END_TRY
-    dynamic_getattr_method::p = py::stored_global<Any>(py::box(py::init_rooted(py::make<P>(), 2)));
+    dynamic_getattr_method::p = py::stored_global<Any>(py::box(py::init(py::make<P>(), 2)));
             SNK_GC();
     // L121: print(p.ab, p.x, p, p == P(2))
     Any held121 = py::dyn::getattr(site_ab_1, dynamic_getattr_method::p);
@@ -906,8 +906,8 @@ void snk_h_top()
             : py::dyn::getattr(site_x_5, dynamic_getattr_method::p);
             SNK_KEEP(held121_2); SNK_CHECK_GC(121);
     Any held121_3 = dynamic_getattr_method::p;  SNK_KEEP(held121_3);
-    bool held121_4 = py::dyn::eq(dynamic_getattr_method::p,
-            py::box(py::init_rooted(py::make<P>(), 2)));  SNK_CHECK_GC(121);
+    bool held121_4 = py::dyn::eq(dynamic_getattr_method::p, py::box(py::init(py::make<P>(), 2)));
+            SNK_CHECK_GC(121);
     py::print_in_turn(held121, held121_2, held121_3, held121_4);  SNK_CHECK_GC(121);
     // L123: print(attrs(p, ["x", "y"]))
     list<Any> attrs_1 = dynamic_getattr_method::attrs(dynamic_getattr_method::p,

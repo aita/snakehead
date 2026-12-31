@@ -254,8 +254,8 @@ void snk_h_top()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
     dynamic_hints_dropped::r = py::stored_global<Row*>(
-            py::init_rooted(py::make<Row>(), "a", tmp_2,
-            py::box(list<Any>{py::box(str("x")), Any()}), list<Any>()));  SNK_GC();
+            py::init(py::make<Row>(), "a", tmp_2, py::box(list<Any>{py::box(str("x")), Any()}),
+            list<Any>()));  SNK_GC();
     dynamic_hints_dropped::r->notes.append(py::box(Int(1)));  SNK_CHECK_GC(51);
     // L52: print(r, r == Row("a", range(2), ["x", None], [1]))
     Any snk_u_1 = py::box(dynamic_hints_dropped::r);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -263,7 +263,7 @@ void snk_h_top()
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(2))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
     Any snk_u_2 =
-            py::box(py::init_rooted(py::make<Row>(), "a", tmp_3,
+            py::box(py::init(py::make<Row>(), "a", tmp_3,
             py::box(list<Any>{py::box(str("x")), Any()}), list<Any>{py::box(Int(1))}));
             SNK_KEEP(snk_u_2); SNK_GC();
     bool tmp_4 = py::dyn::eq(snk_u, snk_u_2);  SNK_CHECK(52);

@@ -55,23 +55,22 @@ bool P::eq_(const P* other) const
 // L22: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 22, void);  SNK_ROOTS((dict<P*, Int>) d, (Int) item_1, (Int) item_2);
+    SNK_DEF("main", 22, void);
 
-    dict<P*, Int> d = dict<P*, Int>{
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1), 1), 1}};
-            SNK_KEEP(d); SNK_GC();
+    dict<P*, Int> d = dict<P*, Int>{{py::init(py::make<P>(), py::init(py::make<K>(), 1), 1), 1}};
+            SNK_ROOTS(d, (Int) item_1, (Int) item_2);
     SNK_TRY {
         // L25: print(d[P(K(2), 1)])
         Int item_1{};
-        SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 2), 1), item_1),
-                25);  SNK_KEEP(item_1); SNK_GC();
+        SNK_REQUIRE(d.item(py::init(py::make<P>(), py::init(py::make<K>(), 2), 1), item_1), 25);
+                SNK_KEEP(item_1); SNK_GC();
         py::print(item_1);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError");  SNK_GC();
     } SNK_END_TRY
     // L28: print(d[P(K(1), 1)])
     Int item_2{};
-    SNK_REQUIRE(d.item(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1), 1), item_2), 28);
+    SNK_REQUIRE(d.item(py::init(py::make<P>(), py::init(py::make<K>(), 1), 1), item_2), 28);
             SNK_KEEP(item_2); SNK_DROP(d); SNK_GC();
     py::print(item_2);  SNK_CHECK_GC(28);
 }

@@ -1289,7 +1289,7 @@ str bottom()
     Block b{r, r, r, r, r, r, r, r};  SNK_KEEP(b);
     SNK_TRY {
         // L163: return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
-        double fall_1 = recursion_leaf::fall(0, py::init_rooted(point_obj.make(), 1, 2),
+        double fall_1 = recursion_leaf::fall(0, py::init(point_obj.make(), 1, 2),
                 Large{b, b, b, b, b, b, b, b});  SNK_CHECK_GC(163);
         result = py::to_str(fall_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(RecursionError, e) {
@@ -1309,9 +1309,7 @@ SNK_SMALL list<Int> fresh()
 // L178: def pair(n: int) -> Point:
 SNK_SMALL Point* pair(Int n)
 {
-    SNK_ROOTS_IN(py::ctx(), n);
-
-    return py::init_rooted(py::make<Point>(), n, n);
+    return py::init(py::make<Point>(), n, n);
 }
 
 // L182: def made(n: int) -> Made:
@@ -1321,7 +1319,7 @@ SNK_SMALL Made* made(Int n)
 
     // L183: return Made(n)
     list<Int> fresh_1 = recursion_leaf::fresh();  SNK_KEEP(fresh_1); SNK_CHECK_GC(183);
-    return py::init_rooted(py::make<Made>(), n, fresh_1);
+    return py::init(py::make<Made>(), n, fresh_1);
 }
 
 Int lambda_closure_0::operator()(Int v)
@@ -1442,7 +1440,7 @@ void main()
     py::stack<Text> text_obj;  SNK_KEEP(text_obj);
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
     py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
-    Point* p = py::init_rooted(point_obj.make(), 3, 4);  SNK_KEEP(p); SNK_GC();
+    Point* p = py::init(point_obj.make(), 3, 4);  SNK_KEEP(p); SNK_GC();
     Int base = recursion_leaf::deepest(0, p, 0);  SNK_KEEP(base); SNK_CHECK(239);
     // L241: print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
     list<bool> comp;  SNK_KEEP(comp);
@@ -1466,8 +1464,8 @@ void main()
     // L248: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
     Int deepest_2 = recursion_leaf::deepest(0, p, 0);  SNK_CHECK(248);
     bool snk_u = deepest_2 == base;
-    py::print(snk_u, p->eq_(py::init_rooted(point_obj_1.make(), 3, 9)),
-            !p->eq_(py::init_rooted(point_obj_2.make(), 1, 1)));  SNK_GC();
+    py::print(snk_u, p->eq_(py::init(point_obj_1.make(), 3, 9)),
+            !p->eq_(py::init(point_obj_2.make(), 1, 1)));  SNK_GC();
     // L249: print(str(Text()), repr(Shown()), str(Shown()))
     str snk_u_1 = text_obj.make()->str_();  SNK_KEEP(snk_u_1); SNK_GC();
     str tmp_1 = str(repr_text(shown_obj.make()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(249);

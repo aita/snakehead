@@ -109,7 +109,7 @@ SNK_SMALL Int spots(dict<Spot*, Int> d)
 
     // L49: return d[Spot(2, "é")]
     Int item_1{};  SNK_ROOTS(d, item_1);
-    SNK_REQUIRE(d.item(py::init_rooted(py::make<Spot>(), 2, "é"), item_1), 49);
+    SNK_REQUIRE(d.item(py::init(py::make<Spot>(), 2, "é"), item_1), 49);
             SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
     return item_1;
 }
@@ -145,7 +145,7 @@ void objects()
     SNK_TRY {
         // L59: print(spots({Spot(1, "a"): 1}))
         Int spots_1 = key_error_text::spots(
-                dict<Spot*, Int>{{py::init_rooted(py::make<Spot>(), 1, "a"), 1}});
+                dict<Spot*, Int>{{py::init(py::make<Spot>(), 1, "a"), 1}});
                 SNK_KEEP(spots_1); SNK_CHECK_GC(59);
         py::print(spots_1);  SNK_CHECK_GC(59);
     } SNK_EXCEPT(KeyError, k) {
@@ -170,9 +170,9 @@ void objects()
         str tmp_2 = py::exception_str(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(68);
         py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(68);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
-    set<Spot*> s = set<Spot*>{py::init_rooted(py::make<Spot>(), 1, "a")};  SNK_KEEP(s); SNK_GC();
+    set<Spot*> s = set<Spot*>{py::init(py::make<Spot>(), 1, "a")};  SNK_KEEP(s);
     SNK_TRY {
-        s.remove(py::init_rooted(py::make<Spot>(), 3, "c"));  SNK_CHECK_GC(71);
+        s.remove(py::init(py::make<Spot>(), 3, "c"));  SNK_CHECK_GC(71);
     } SNK_EXCEPT(KeyError, k) {
         // L73: print(k)
         str tmp_3 = py::exception_str(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);

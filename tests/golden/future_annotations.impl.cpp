@@ -92,7 +92,7 @@ Node* Node::add(Int value)
 {
     SNK_DEF("add", 18, Node*);  SNK_ROOTS(this, value, (Node*) child);
 
-    Node* child = py::init_rooted(py::make<Node>(), value, this->tree, list<Node*>());
+    Node* child = py::init(py::make<Node>(), value, this->tree, list<Node*>());
             SNK_KEEP(child); SNK_DROP(value); SNK_GC();
     this->children.append(child);  SNK_CHECK(20);
     if (this->tree != none) {
@@ -117,7 +117,7 @@ void Tree::init_(Int root_value)
     SNK_DEF("__init__", 34, void);
 
     this->count = 1;  SNK_ROOTS(this, root_value);
-    this->root = py::init_rooted(py::make<Node>(), root_value, nullptr, list<Node*>());
+    this->root = py::init(py::make<Node>(), root_value, nullptr, list<Node*>());
             SNK_DROP(root_value); SNK_GC();
     this->root->tree = this;
 }

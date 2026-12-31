@@ -67,15 +67,15 @@ SNK_SMALL Object_* Holder::first()
 // class_named_object.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Holder*) print_arg0, (Int) print_arg1);
+    SNK_DEF("<module>", 1, void);
 
     class_named_object::h = py::stored_global<Holder*>(
-            py::init_rooted(py::make<Holder>(), py::init_rooted(py::make<Object_>(), 1),
-            list<Object_*>{py::init_rooted(py::make<Object_>(), 2)}));  SNK_GC();
+            py::init(py::make<Holder>(), py::init(py::make<Object_>(), 1),
+            list<Object_*>{py::init(py::make<Object_>(), 2)}));
     // L20: print(h, h.first().n + h.o.n)
-    Holder* print_arg0 = class_named_object::h;  SNK_KEEP(print_arg0);
+    Holder* print_arg0 = class_named_object::h;
     Object_* first_1 = class_named_object::h->first();  SNK_CHECK(20);
-    Int print_arg1 = first_1->n + class_named_object::h->o->n;  SNK_KEEP(print_arg1);
+    Int print_arg1 = first_1->n + class_named_object::h->o->n;  SNK_ROOTS(print_arg0, print_arg1);
     py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(20);
 }
 

@@ -176,23 +176,21 @@ std::variant<Leaf, Sum*> nested(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(e, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
+                SNK_GC_WITH(e, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(e, i_range_1, i_big_1); SNK_POLL(31);
             e = std::variant<Leaf, Sum*>{std::in_place_index<1>,
-                    py::init_rooted(py::make<Sum>(), e, Leaf{i_big_1})};  SNK_KEEP(e);
+                    py::init(py::make<Sum>(), e, Leaf{i_big_1})};
         }
-                SNK_GC();
+                SNK_GC_WITH(e);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(31);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(e); SNK_POLL(31);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(e);
                 e = std::variant<Leaf, Sum*>{std::in_place_index<1>,
-                        py::init_rooted(py::make<Sum>(), e, Leaf{i})};  SNK_KEEP(e);
+                        py::init(py::make<Sum>(), e, Leaf{i})};
             }
         }
     }

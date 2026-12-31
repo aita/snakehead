@@ -532,70 +532,70 @@ c 51 74 64 evens
 106 28 return n
 f 102 107 26 tick
 110 31 def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
-114 32 return Item(n, weight, tag)
-118 35 def chain(n: int) -> Node:
-122 36 head = Node(0)
-123 37 cur = head
-128 38 for i in range(1, n):
-140 39 nxt = Node(i * i)
-141 40 cur.next = nxt
-142 41 cur = nxt
-149 39 nxt = Node(i * i)
-150 40 cur.next = nxt
-151 41 cur = nxt
-155 42 return head
-f 119 156 35 chain
-159 45 def length(node: Node | None) -> int:
-163 46 k = 0
-164 47 while node is not None:
-165 48 k += 1
-166 49 node = node.next
-168 50 return k
-f 160 169 45 length
-172 53 def minmax(xs: list[int]) -> tuple[int, int]:
-177 54 lo = xs[0]
-180 55 hi = xs[0]
-181 56 for x in xs:
-182 57 if x < lo:
-183 58 lo = x
-185 59 if x > hi:
-186 60 hi = x
-189 61 return lo, hi
-f 173 190 53 minmax
-193 72 def main() -> None:
-200 73 a = make(3)
-201 74 b = make(4, tag=9)
-202 75 c = make(5, weight=0.25)
-203 76 print(a, b, c)
-205 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-210 78 print(length(chain(5)), length(None))
-214 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-216 80 print("minmax", lo, hi)
-217 81 for x in [-7, -1, 0, 1, 7]:
-220 82 print(x // 2, x % 3, -x // 3, x % -4)
-225 83 for v in evens(7):
-227 84 print("even", v)
-230 85 y = 2.0
-231 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-233 87 random.seed(7)
-234 88 first = random.random()
-235 89 second = random.random()
-236 90 print(first < 1.0, second < 1.0, first != second)
-237 91 items: list[Item] = []
-238 92 for i in range(LIMIT):
-239 93 if i % 4 == 1:
-240 94 continue
-242 95 items.append(Item(i, float(i) * SCALE))
-244 96 if len(items) > 6:
-245 97 break
-248 98 s = 0.0
-249 99 for it in items:
-250 100 s += it.weight
-253 101 print("items", len(items), s, items[-1])
-259 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-260 103 print("flag", flag, not flag)
-f 194 261 72 main
-264 4 import random
-f 265 269 1 <module>
-287 72 def main() -> None:
-292 107 main()
+112 32 return Item(n, weight, tag)
+116 35 def chain(n: int) -> Node:
+120 36 head = Node(0)
+121 37 cur = head
+126 38 for i in range(1, n):
+138 39 nxt = Node(i * i)
+139 40 cur.next = nxt
+140 41 cur = nxt
+147 39 nxt = Node(i * i)
+148 40 cur.next = nxt
+149 41 cur = nxt
+153 42 return head
+f 117 154 35 chain
+157 45 def length(node: Node | None) -> int:
+161 46 k = 0
+162 47 while node is not None:
+163 48 k += 1
+164 49 node = node.next
+166 50 return k
+f 158 167 45 length
+170 53 def minmax(xs: list[int]) -> tuple[int, int]:
+175 54 lo = xs[0]
+178 55 hi = xs[0]
+179 56 for x in xs:
+180 57 if x < lo:
+181 58 lo = x
+183 59 if x > hi:
+184 60 hi = x
+187 61 return lo, hi
+f 171 188 53 minmax
+191 72 def main() -> None:
+198 73 a = make(3)
+199 74 b = make(4, tag=9)
+200 75 c = make(5, weight=0.25)
+201 76 print(a, b, c)
+203 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+208 78 print(length(chain(5)), length(None))
+212 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+214 80 print("minmax", lo, hi)
+215 81 for x in [-7, -1, 0, 1, 7]:
+218 82 print(x // 2, x % 3, -x // 3, x % -4)
+223 83 for v in evens(7):
+225 84 print("even", v)
+228 85 y = 2.0
+229 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+231 87 random.seed(7)
+232 88 first = random.random()
+233 89 second = random.random()
+234 90 print(first < 1.0, second < 1.0, first != second)
+235 91 items: list[Item] = []
+236 92 for i in range(LIMIT):
+237 93 if i % 4 == 1:
+238 94 continue
+240 95 items.append(Item(i, float(i) * SCALE))
+241 96 if len(items) > 6:
+242 97 break
+245 98 s = 0.0
+246 99 for it in items:
+247 100 s += it.weight
+250 101 print("items", len(items), s, items[-1])
+256 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+257 103 print("flag", flag, not flag)
+f 192 258 72 main
+261 4 import random
+f 262 266 1 <module>
+284 72 def main() -> None:
+289 107 main()

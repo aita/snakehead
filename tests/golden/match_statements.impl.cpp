@@ -590,8 +590,7 @@ void main()
             (list<std::variant<double, Int, str, std::monostate>>) values,
             (std::variant<double, Int, str, std::monostate>) v, (list<list<str>>) commands,
             (list<str>) ws, (py::shadow::ErasedWide) held_4, (std::pair<Int, Int>) t,
-            (str) nested_1, (str) nested_2, (str) nested_3, (str) nested_4,
-            (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
+            (str) nested_4, (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);
 
     {
         auto&& held = list<Int>{200, 301, 302, 404, 503, 418};  SNK_KEEP(held);
@@ -608,10 +607,10 @@ void main()
         }
     }
     {
-        auto&& held_3 = list<Point*>{py::init_rooted(py::make<Point>(), 0, 0),
-                py::init_rooted(py::make<Point>(), 0, 5), py::init_rooted(py::make<Point>(), 3, 0),
-                py::init_rooted(py::make<Point>(), 4, 4), py::init_rooted(py::make<Point>(), 1, 2)};
-                SNK_KEEP(held_3); SNK_GC();
+        auto&& held_3 = list<Point*>{py::init(py::make<Point>(), 0, 0),
+                py::init(py::make<Point>(), 0, 5), py::init(py::make<Point>(), 3, 0),
+                py::init(py::make<Point>(), 4, 4), py::init(py::make<Point>(), 1, 2)};
+                SNK_KEEP(held_3);
         for (Point* p : held_3) {  SNK_KEEP(p); SNK_GC_POLL(229);
             // L230: print(where(p))
             str where_1 = match_statements::where(p);  SNK_CHECK(230);
@@ -621,22 +620,22 @@ void main()
     list<std::variant<Box*, Circle*, Line*, Point*, std::monostate>> shapes{
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<4>},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<3>,
-            py::init_rooted(py::make<Point>(), 1, 2)},
+            py::init(py::make<Point>(), 1, 2)},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-            py::init_rooted(py::make<Line>(), py::init_rooted(py::make<Point>(), 0, 0),
-            py::init_rooted(py::make<Point>(), 3, 4))},
+            py::init(py::make<Line>(), py::init(py::make<Point>(), 0, 0),
+            py::init(py::make<Point>(), 3, 4))},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-            py::init_rooted(py::make<Line>(), py::init_rooted(py::make<Point>(), 2, 1),
-            py::init_rooted(py::make<Point>(), 2, 9))},
+            py::init(py::make<Line>(), py::init(py::make<Point>(), 2, 1),
+            py::init(py::make<Point>(), 2, 9))},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<2>,
-            py::init_rooted(py::make<Line>(), py::init_rooted(py::make<Point>(), 1, 1),
-            py::init_rooted(py::make<Point>(), 2, 2))},
+            py::init(py::make<Line>(), py::init(py::make<Point>(), 1, 1),
+            py::init(py::make<Point>(), 2, 2))},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
-            py::init_rooted(py::make<Circle>(), py::init_rooted(py::make<Point>(), 1, 1), 7.5)},
+            py::init(py::make<Circle>(), py::init(py::make<Point>(), 1, 1), 7.5)},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<1>,
-            py::init_rooted(py::make<Circle>(), py::init_rooted(py::make<Point>(), 0, 0), 1.0)},
+            py::init(py::make<Circle>(), py::init(py::make<Point>(), 0, 0), 1.0)},
             std::variant<Box*, Circle*, Line*, Point*, std::monostate>{std::in_place_index<0>,
-            py::init(py::make<Box>(), 3, 4)}};  SNK_KEEP(shapes); SNK_GC();
+            py::init(py::make<Box>(), 3, 4)}};  SNK_KEEP(shapes);
     for (std::variant<Box*, Circle*, Line*, Point*, std::monostate> sh : shapes) {
                 SNK_KEEP(sh); SNK_GC_POLL(234);
         // L235: print(shape(sh))
@@ -686,19 +685,18 @@ void main()
     }
     // L246: print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
     str nested_1 = match_statements::nested(
-            list<Point*>{py::init_rooted(py::make<Point>(), 0, 0),
-            py::init_rooted(py::make<Point>(), 1, 1), py::init_rooted(py::make<Point>(), 2, 2)});
-            SNK_KEEP(nested_1); SNK_CHECK_GC(246);
-    py::print(nested_1);  SNK_DROP(nested_1); SNK_CHECK_GC(246);
+            list<Point*>{py::init(py::make<Point>(), 0, 0), py::init(py::make<Point>(), 1, 1),
+            py::init(py::make<Point>(), 2, 2)});  SNK_CHECK(246);
+    py::print(nested_1);  SNK_CHECK_GC(246);
     // L247: print(nested([Point(3, 1), Point(3, 7)]))
     str nested_2 = match_statements::nested(
-            list<Point*>{py::init_rooted(py::make<Point>(), 3, 1),
-            py::init_rooted(py::make<Point>(), 3, 7)});  SNK_KEEP(nested_2); SNK_CHECK_GC(247);
-    py::print(nested_2);  SNK_DROP(nested_2); SNK_CHECK_GC(247);
+            list<Point*>{py::init(py::make<Point>(), 3, 1), py::init(py::make<Point>(), 3, 7)});
+            SNK_CHECK(247);
+    py::print(nested_2);  SNK_CHECK_GC(247);
     // L248: print(nested([Point(3, 1)]))
-    str nested_3 = match_statements::nested(list<Point*>{py::init_rooted(py::make<Point>(), 3, 1)});
-            SNK_KEEP(nested_3); SNK_CHECK_GC(248);
-    py::print(nested_3);  SNK_DROP(nested_3); SNK_CHECK_GC(248);
+    str nested_3 = match_statements::nested(list<Point*>{py::init(py::make<Point>(), 3, 1)});
+            SNK_CHECK(248);
+    py::print(nested_3);  SNK_CHECK_GC(248);
     // L249: print(nested([]))
     str nested_4 = match_statements::nested(list<Point*>());  SNK_KEEP(nested_4); SNK_CHECK_GC(249);
     py::print(nested_4);  SNK_DROP(nested_4); SNK_CHECK_GC(249);

@@ -135,18 +135,17 @@ void write(Rect* o, str n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Rect*) rect_1, (Square*) square_1, (py::shadow::ErasedWide) held, (Rect*) o_item_1,
-            (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) print_arg0, (str) print_arg0_2,
-            (list<str>) comp, (list<py::reflect::FieldInfo*>) tmp_1, (py::reflect::FieldInfo*) f,
-            (dict<str, Any>) tmp_2, (py::shadow::ErasedWide) held_3,
-            (std::pair<str, Any>) item88_4);
 
     // L65: for o in [Rect(2.0, 3.0), Square(4.0)]:
     //          for n in ["area", "broken", "bad", "w"]:
     //              show(o, n)
-
-    Rect* rect_1 = py::init_rooted(py::make<Rect>(), 2.0, 3.0);  SNK_KEEP(rect_1); SNK_GC();
-    Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_KEEP(square_1); SNK_CHECK(65);
+    Rect* rect_1 = py::init(py::make<Rect>(), 2.0, 3.0);
+    Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(65);
+            SNK_ROOTS(rect_1, square_1, (py::shadow::ErasedWide) held, (Rect*) o_item_1,
+                    (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) print_arg0,
+                    (str) print_arg0_2, (list<str>) comp, (list<py::reflect::FieldInfo*>) tmp_1,
+                    (py::reflect::FieldInfo*) f, (dict<str, Any>) tmp_2,
+                    (py::shadow::ErasedWide) held_3, (std::pair<str, Any>) item88_4);
     {
         auto&& held = list<Rect*>{rect_1, square_1};  SNK_KEEP(held);
 
@@ -168,10 +167,9 @@ void snk_h_top()
             }
         }
     }
-    reflect_properties::r = py::stored_global<Rect*>(py::init_rooted(py::make<Rect>(), 1.0, 1.0));
-            SNK_GC();
+    reflect_properties::r = py::stored_global<Rect*>(py::init(py::make<Rect>(), 1.0, 1.0));
 
-    reflect_properties::write(reflect_properties::r, "area");  SNK_CHECK(78);
+    reflect_properties::write(reflect_properties::r, "area");  SNK_CHECK_GC(78);
     SNK_TRY {
         py::reflect::set(reflect_properties::r, "area", py::box(3.0));  SNK_CHECK_GC(80);
     } SNK_EXCEPT_OF(Exception, (AttributeError, TypeError), e) {

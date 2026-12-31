@@ -38,12 +38,12 @@ g 69
 92 62 print(p, str(p), f"{p}")
 f 88 97 61 show
 100 65 def main() -> None:
-113 66 print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
-119 67 show(More([Rank(3)]))
-121 68 show(Quiet([Low(4)]))
-123 69 show(Plain())
-125 70 ts: list[Top] = [LowBox(Low(5)), Top(6)]
-130 71 print(ts, ts[0])
-f 101 136 65 main
-139 74 main()
-f 140 144 1 <module>
+112 66 print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
+118 67 show(More([Rank(3)]))
+120 68 show(Quiet([Low(4)]))
+122 69 show(Plain())
+124 70 ts: list[Top] = [LowBox(Low(5)), Top(6)]
+127 71 print(ts, ts[0])
+f 101 133 65 main
+136 74 main()
+f 137 141 1 <module>

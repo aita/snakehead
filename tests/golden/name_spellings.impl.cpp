@@ -238,22 +238,21 @@ SNK_SMALL void escapes()
 void classes()
 {
     SNK_DEF("classes", 100, void);
-    SNK_ROOTS((Shape_*) s, (Int) print_arg1, (list<Int>) comp, (Int) k,
-            (name_spellings::Shape_ZuZucorners*) Shape_corners_1, (list<Int>) print_arg2,
-            (str) print_arg3, (Color_) snk_u, (list<str>) comp_2, (py::shadow::ErasedWide) held,
-            (Color_) c);
 
-    Shape_* s = py::init_rooted(py::make<Shape_>(), 4, 3);  SNK_KEEP(s); SNK_GC();
+    Shape_* s = py::init(py::make<Shape_>(), 4, 3);
     // L102: print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-    Int print_arg1 = s->_area();  SNK_KEEP(print_arg1);
-    list<Int> comp;  SNK_KEEP(comp);
-    Int k;  SNK_KEEP(k);
+    Int print_arg1 = s->_area();
+    list<Int> comp;
+    Int k;
     name_spellings::Shape_ZuZucorners* Shape_corners_1 =
-            py::make<name_spellings::Shape_ZuZucorners>(s);  SNK_KEEP(Shape_corners_1);
+            py::make<name_spellings::Shape_ZuZucorners>(s);
+            SNK_ROOTS(s, print_arg1, comp, k, Shape_corners_1, (list<Int>) print_arg2,
+                    (str) print_arg3, (Color_) snk_u, (list<str>) comp_2,
+                    (py::shadow::ErasedWide) held, (Color_) c);
     while (Shape_corners_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(102);
         comp.append(k);
     }
-            SNK_KEEP(k); SNK_DROP(Shape_corners_1); SNK_CHECK(102);
+            SNK_KEEP(k); SNK_DROP(Shape_corners_1); SNK_CHECK_GC(102);
     list<Int> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     str print_arg3 = py::type_attr_name(py::type_of(s));  SNK_KEEP(print_arg3); SNK_GC();
     py::print(py::text_of(s), print_arg1, print_arg2, print_arg3);

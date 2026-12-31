@@ -201,9 +201,9 @@ void main()
             SNK_DROP(n);
     py::print(snk_u, class_slots::union_text_(value_1));  SNK_DROP(value_1); SNK_CHECK_GC(99);
     // L100: print(D(1, "b"), D(1, "b") == D(1, "b"))
-    D* print_arg0 = py::init_rooted(d_obj.make(), 1, "b");  SNK_KEEP(print_arg0); SNK_GC();
-    bool print_arg1_2 = py::init_rooted(d_obj_1.make(), 1,
-            "b")->eq_(py::init_rooted(d_obj_2.make(), 1, "b"));  SNK_GC();
+    D* print_arg0 = py::init(d_obj.make(), 1, "b");  SNK_KEEP(print_arg0); SNK_GC();
+    bool print_arg1_2 = py::init(d_obj_1.make(), 1, "b")->eq_(py::init(d_obj_2.make(), 1, "b"));
+            SNK_GC();
     py::print(py::text_of(print_arg0), print_arg1_2);  SNK_DROP(print_arg0); SNK_CHECK_GC(100);
     SNK_TRY {
         // L102: raise Err(4)

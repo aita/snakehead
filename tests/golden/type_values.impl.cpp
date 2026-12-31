@@ -170,8 +170,7 @@ void main()
                 SNK_DROP(s, snk_u); SNK_CHECK(50);
     }
     py::print(kinds);  SNK_CHECK_GC(51);
-    Factory* f = py::init_rooted(py::make<Factory>(), &Square::descriptor, nullptr);
-            SNK_KEEP(f); SNK_GC();
+    Factory* f = py::init(py::make<Factory>(), &Square::descriptor, nullptr);  SNK_KEEP(f);
     // L53: print(f.make(4).area(), f.fallback is None)
     Shape* make_1 = f->make(4);  SNK_CHECK(53);
     Int area_2 = make_1->area();

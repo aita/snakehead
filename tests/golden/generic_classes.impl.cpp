@@ -84,7 +84,7 @@ void main()
     Box<Int>* c = b->copy();  SNK_KEEP(c); SNK_CHECK(75);
     c->put(1);
     py::print(b->get(), c->get());  SNK_DROP(b, c); SNK_CHECK_GC(77);
-    Box<Unit*>* u = py::init_rooted(box_obj_2.make(), py::init_rooted(py::make<Unit>(), "orc"));
+    Box<Unit*>* u = py::init_rooted(box_obj_2.make(), py::init(py::make<Unit>(), "orc"));
             SNK_KEEP(u); SNK_CHECK_GC(78);
     // L79: print(u.get().name, u.get())
     str print_arg0 = u->get()->name;  SNK_KEEP(print_arg0);
@@ -106,8 +106,8 @@ void main()
     // L85: print(ints.pop(), ints.items)
     Int pop_2 = ints->pop();  SNK_CHECK(85);
     py::print(pop_2, ints->items);  SNK_DROP(ints); SNK_CHECK_GC(85);
-    Pair<str, Int>* p = py::init_rooted(pair_obj.make(), "a", 1, 0);  SNK_KEEP(p); SNK_GC();
-    Pair<str, list<Int>>* q = py::init_rooted(pair_obj_1.make(), "xs", list<Int>{1, 2}, 5);
+    Pair<str, Int>* p = py::init(pair_obj.make(), "a", 1, 0);  SNK_KEEP(p); SNK_GC();
+    Pair<str, list<Int>>* q = py::init(pair_obj_1.make(), "xs", list<Int>{1, 2}, 5);
             SNK_KEEP(q); SNK_GC();
     q->value.append(3);
     // L89: print(p, q, p.key, q.value, q.count)

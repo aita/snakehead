@@ -480,8 +480,7 @@ void objects()
                 SNK_DROP(made_100_53_);
     }
             SNK_GC();
-    Point* p_101_110_ = py::init_rooted(point_obj.make(), 1, "seen");
-            SNK_KEEP(p_101_110_); SNK_GC();
+    Point* p_101_110_ = py::init(point_obj.make(), 1, "seen");  SNK_KEEP(p_101_110_); SNK_GC();
     Named* n_101_110_ = py::init(named_obj.make(), "a b");  SNK_KEEP(n_101_110_); SNK_GC();
     list<Any> ns_101_110_{py::box(py::init(py::make<Named>(), "x")),
             py::box(py::init(py::make<Named>(), "y"))};  SNK_KEEP(ns_101_110_); SNK_GC();

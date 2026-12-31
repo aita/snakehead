@@ -98,9 +98,9 @@ SNK_SMALL Int deep(Int n)
 // L7: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_depth::snk_h_hits_deep, functools_cache_depth::snk_h_misses_deep,
-            Optional<Int>{py::nothing}, py::len(functools_cache_depth::snk_h_cache_deep));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_depth::snk_h_hits_deep,
+            functools_cache_depth::snk_h_misses_deep, Optional<Int>{py::nothing},
+            py::len(functools_cache_depth::snk_h_cache_deep));
 }
 
 // L7: def deep(n: int) -> int:

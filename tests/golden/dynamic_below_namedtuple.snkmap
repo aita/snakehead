@@ -52,21 +52,21 @@ f 288 295 41 __repr__
 405 28 class Point_3(namedtuple("PointBase", "x y")):
 408 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
 413 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
-447 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-f 299 468 1 <module>
-472 0 
-g 603
-g 606
-g 632
-g 656
-g 683
-g 705
-g 708
-g 711
-g 745
-g 748
-g 751
-g 754
-g 790
-g 793
-g 817
+446 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
+f 299 467 1 <module>
+471 0 
+g 602
+g 605
+g 631
+g 655
+g 682
+g 704
+g 707
+g 710
+g 744
+g 747
+g 750
+g 753
+g 789
+g 792
+g 816

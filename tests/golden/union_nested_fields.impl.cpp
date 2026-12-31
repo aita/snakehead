@@ -147,11 +147,10 @@ SNK_SMALL std::variant<X*, Y*> make(Int n)
 
     py::print("make", n);  SNK_CHECK_GC(64);
     return n > 0 ? std::variant<X*, Y*>{std::in_place_index<0>,
-            py::init_rooted(py::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), n)})}
-            : std::variant<X*, Y*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Y>(),
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), n)})};
+            py::init(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
+            py::init(py::make<A>(), n)})} : std::variant<X*, Y*>{std::in_place_index<1>,
+            py::init(py::make<Y>(), std::variant<A*, B*>{std::in_place_index<1>,
+            py::init(py::make<B>(), n)})};
 }
 
 // L68: def twice(r: Half | Twice) -> int:
@@ -179,7 +178,7 @@ void main()
 {
     SNK_DEF("main", 76, void);
     SNK_ROOTS((py::stack<Half>) half_obj, (py::stack<Twice>) twice_obj, (py::stack<Sub>) sub_obj,
-            (py::stack<Sub>) sub_obj_1, (py::stack<Text>) text_obj, (Int) line_1, (Int) line_2,
+            (py::stack<Sub>) sub_obj_1, (py::stack<Text>) text_obj, (Int) line_1,
             (std::variant<X*, Y*>) part_union, (std::variant<A*, B*>) part_union_result,
             (std::variant<A*, B*>) part_union2, (Int) part_union2_result,
             (std::variant<X*, Y*>) part_union_2, (std::variant<A*, B*>) part_union_result_2,
@@ -195,17 +194,13 @@ void main()
     py::stack<Text> text_obj;  SNK_KEEP(text_obj);
     // L77: print(line(P(X(A(3)))), line(P(Y(B(4)))))
     Int line_1 = union_nested_fields::line(
-            py::init_rooted(py::make<P>(),
-            std::variant<X*, Y*>{std::in_place_index<0>,
-            py::init_rooted(py::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), 3)})}));
-            SNK_KEEP(line_1); SNK_CHECK_GC(77);
+            py::init(py::make<P>(), std::variant<X*, Y*>{std::in_place_index<0>,
+            py::init(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
+            py::init(py::make<A>(), 3)})}));  SNK_KEEP(line_1); SNK_CHECK_GC(77);
     Int line_2 = union_nested_fields::line(
-            py::init_rooted(py::make<P>(),
-            std::variant<X*, Y*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Y>(),
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), 4)})}));
-            SNK_KEEP(line_2); SNK_CHECK_GC(77);
+            py::init(py::make<P>(), std::variant<X*, Y*>{std::in_place_index<1>,
+            py::init(py::make<Y>(), std::variant<A*, B*>{std::in_place_index<1>,
+            py::init(py::make<B>(), 4)})}));  SNK_CHECK(77);
     py::print(line_1, line_2);  SNK_CHECK_GC(77);
     // L78: print(make(1).r.line, make(-1).r.line + make(2).r.line)
     std::variant<X*, Y*> part_union = union_nested_fields::make(1);
@@ -241,28 +236,22 @@ void main()
     py::print(part_union2_result, part_union2_result_2 + part_union2_result_3);  SNK_CHECK_GC(78);
     // L79: print(among(P(X(A(2)))), among(P(X(A(4)))), among(P(Y(B(7)))))
     bool among_1 = union_nested_fields::among(
-            py::init_rooted(py::make<P>(),
-            std::variant<X*, Y*>{std::in_place_index<0>,
-            py::init_rooted(py::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), 2)})}));
-            SNK_CHECK_GC(79);
+            py::init(py::make<P>(), std::variant<X*, Y*>{std::in_place_index<0>,
+            py::init(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
+            py::init(py::make<A>(), 2)})}));  SNK_CHECK(79);
     bool among_2 = union_nested_fields::among(
-            py::init_rooted(py::make<P>(),
-            std::variant<X*, Y*>{std::in_place_index<0>,
-            py::init_rooted(py::make<X>(),
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), 4)})}));
-            SNK_CHECK_GC(79);
+            py::init(py::make<P>(), std::variant<X*, Y*>{std::in_place_index<0>,
+            py::init(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
+            py::init(py::make<A>(), 4)})}));  SNK_CHECK(79);
     bool among_3 = union_nested_fields::among(
-            py::init_rooted(py::make<P>(),
-            std::variant<X*, Y*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Y>(),
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), 7)})}));
-            SNK_CHECK_GC(79);
+            py::init(py::make<P>(), std::variant<X*, Y*>{std::in_place_index<1>,
+            py::init(py::make<Y>(), std::variant<A*, B*>{std::in_place_index<1>,
+            py::init(py::make<B>(), 7)})}));  SNK_CHECK(79);
     py::print(among_1, among_2, among_3);  SNK_GC();
     py::print(union_nested_fields::twice(
             std::variant<Half*, Twice*>{std::in_place_index<0>, py::init(half_obj.make(), 4)}),
             union_nested_fields::twice(std::variant<Half*, Twice*>{std::in_place_index<1>,
-            py::init_rooted(twice_obj.make(), 5)}),
+            py::init(twice_obj.make(), 5)}),
             union_nested_fields::twice(std::variant<Half*, Twice*>{std::in_place_index<0>,
             py::init(sub_obj.make(), 6)}));  SNK_CHECK_GC(80);
     // L81: print(shown(Sub(1)), shown(Text("c")))
@@ -270,8 +259,8 @@ void main()
             std::variant<Sub*, Text*>{std::in_place_index<0>, py::init(sub_obj_1.make(), 1)});
             SNK_KEEP(shown_1); SNK_CHECK_GC(81);
     str shown_2 = union_nested_fields::shown(
-            std::variant<Sub*, Text*>{std::in_place_index<1>,
-            py::init_rooted(text_obj.make(), "c")});  SNK_KEEP(shown_2); SNK_CHECK_GC(81);
+            std::variant<Sub*, Text*>{std::in_place_index<1>, py::init(text_obj.make(), "c")});
+            SNK_KEEP(shown_2); SNK_CHECK_GC(81);
     py::print(shown_1, shown_2);  SNK_DROP(shown_1, shown_2); SNK_CHECK_GC(81);
 }
 

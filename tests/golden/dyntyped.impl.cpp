@@ -184,9 +184,8 @@ void main()
     SNK_REQUIRE(k->peers.item(0, item_3), 102);  SNK_KEEP(item_3);
     py::print(snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, item_3->name);  SNK_CHECK_GC(102);
     list<Int> shared{1, 2};  SNK_KEEP(shared);
-    list<D*> ds{py::init_rooted(py::make<D>(), shared, shared, list<str>()),
-            py::init_rooted(py::make<D>(), shared, list<Int>{1, 2}, list<str>())};
-            SNK_KEEP(ds); SNK_GC();
+    list<D*> ds{py::init(py::make<D>(), shared, shared, list<str>()),
+            py::init(py::make<D>(), shared, list<Int>{1, 2}, list<str>())};  SNK_KEEP(ds); SNK_GC();
     // L105: es = copy.deepcopy(ds)
     Any tmp_1 = py::dyn::box_list(ds, "list[D]");  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
     Any deepcopy_3 = ::snk::copy::deepcopy(tmp_1, Any());  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(105);

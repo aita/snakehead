@@ -170,7 +170,7 @@ void snk_h_top()
         py::print("NameError:", py::text_of_exception(e));  SNK_CHECK_GC(60);
     } SNK_END_TRY
 
-    py::print(py::init_rooted(holder_obj.make(), 2.0)->get());  SNK_GC();
+    py::print(py::init(holder_obj.make(), 2.0)->get());  SNK_GC();
 
     py::print(type_checking_reads::scale(1.5));  SNK_GC();
     // L79: print([pi * 2.0 for pi in [1.0, 2.0]])

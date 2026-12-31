@@ -301,28 +301,28 @@ void main()
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    Circle* c = py::init_rooted(py::make<Circle>(), 2.0);  SNK_KEEP(c); SNK_GC();
-    Rect* r = py::init_rooted(py::make<Rect>(), 3.0, 4.0);  SNK_KEEP(r); SNK_GC();
+    Circle* c = py::init(py::make<Circle>(), 2.0);  SNK_KEEP(c);
+    Rect* r = py::init(py::make<Rect>(), 3.0, 4.0);  SNK_KEEP(r);
     // L191: print(area(c), area(r), keywords(c), keywords(r))
     double snk_u = exhausted_cases::area(std::variant<Circle*, Rect*>{std::in_place_index<0>, c});
     double snk_u_1 = exhausted_cases::area(std::variant<Circle*, Rect*>{std::in_place_index<1>, r});
     str keywords_1 = exhausted_cases::keywords(
             std::variant<Circle*, Rect*>{std::in_place_index<0>, c});
-            SNK_KEEP(keywords_1); SNK_CHECK(191);
+            SNK_KEEP(keywords_1); SNK_CHECK_GC(191);
     str keywords_2 = exhausted_cases::keywords(
             std::variant<Circle*, Rect*>{std::in_place_index<1>, r});  SNK_CHECK(191);
     py::print(snk_u, snk_u_1, keywords_1, keywords_2);  SNK_DROP(keywords_1); SNK_CHECK_GC(191);
     list<std::variant<Circle*, Rect*, std::monostate>> subjects{
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<1>,
-            py::init_rooted(py::make<Rect>(), 1.0, 7.0)},
+            py::init(py::make<Rect>(), 1.0, 7.0)},
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<1>,
-            py::init_rooted(py::make<Rect>(), 200.0, 1.0)},
+            py::init(py::make<Rect>(), 200.0, 1.0)},
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<1>, r},
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>},
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<0>,
-            py::init_rooted(py::make<Circle>(), 0.0)},
+            py::init(py::make<Circle>(), 0.0)},
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<0>, c}};
-            SNK_KEEP(subjects); SNK_GC();
+            SNK_KEEP(subjects);
     // L193: print([nested(s) for s in subjects])
     list<str> comp;  SNK_KEEP(comp);
     for (std::variant<Circle*, Rect*, std::monostate> s : subjects) {
@@ -338,7 +338,7 @@ void main()
             SNK_KEEP(values_1); SNK_CHECK(194);
     str values_2 = exhausted_cases::values(
             std::variant<Dot, Pair*, Int, str>{std::in_place_index<1>,
-            py::init_rooted(pair_obj.make(), 3, "p")});  SNK_KEEP(values_2); SNK_CHECK_GC(194);
+            py::init(pair_obj.make(), 3, "p")});  SNK_KEEP(values_2); SNK_CHECK_GC(194);
     str values_3 = exhausted_cases::values(
             std::variant<Dot, Pair*, Int, str>{std::in_place_index<2>, 4});
             SNK_KEEP(values_3); SNK_CHECK(194);

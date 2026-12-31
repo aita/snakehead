@@ -135,18 +135,17 @@ void main()
     Int snk_u_1 = first_1->n;
     py::print(_contains_1, _contains_2, index_1, count_1, tmp_1, snk_u, snk_u_1);  SNK_CHECK_GC(82);
     Box<D*>* ds = py::init(py::make<Box<D*>>(),
-            list<D*>{py::init_rooted(py::make<D>(), 1, "a"),
-            py::init_rooted(py::make<D>(), 2, "b")});  SNK_KEEP(ds); SNK_GC();
+            list<D*>{py::init(py::make<D>(), 1, "a"), py::init(py::make<D>(), 2, "b")});
+            SNK_KEEP(ds);
     // L84: print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])),
     //         [d.n for d in ds])
-    bool print_arg1 = ds->snk_u_ZuZucontains_Zu(py::init_rooted(py::make<D>(), 2, "b"));
-            SNK_CHECK_GC(84);
-    Int print_arg2 = ds->index(py::init_rooted(py::make<D>(), 2, "b"));
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(84);
+    bool print_arg1 = ds->snk_u_ZuZucontains_Zu(py::init(py::make<D>(), 2, "b"));  SNK_CHECK(84);
+    Int print_arg2 = ds->index(py::init(py::make<D>(), 2, "b"));
+            SNK_KEEP(print_arg2); SNK_CHECK(84);
     bool print_arg3 =
             ds->same(py::init(box_obj.make(),
-            list<D*>{py::init_rooted(py::make<D>(), 1, "a"),
-            py::init_rooted(py::make<D>(), 2, "b")}));  SNK_CHECK_GC(84);
+            list<D*>{py::init(py::make<D>(), 1, "a"), py::init(py::make<D>(), 2, "b")}));
+            SNK_CHECK_GC(84);
     list<Int> comp;  SNK_KEEP(comp);
     D* d = nullptr;
     special_methods_generic::Box_ZuZuiter_Zu<D*>* Box_iter_1 =

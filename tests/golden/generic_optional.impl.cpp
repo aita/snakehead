@@ -120,8 +120,7 @@ void garbage()
                         SNK_CHECK(246);
                 o->peer = first_or_1;
             }
-            held.append(py::init_rooted(py::make<Held<Eq*>>(),
-                    py::init(py::make<Eq>(), py::small(i)),
+            held.append(py::init(py::make<Held<Eq*>>(), py::init(py::make<Eq>(), py::small(i)),
                     std::pair<Eq*, Int>{py::init(py::make<Eq>(), py::small(i + 1)), i},
                     list<Eq*>{py::init(py::make<Eq>(), py::small(i + 2)), nullptr}));
                     SNK_CHECK(247);
@@ -449,37 +448,35 @@ void main()
             Optional<str>{py::nothing});  SNK_KEEP(first_or_7); SNK_CHECK_GC(287);
     str text_3 = generic_optional::text<str>(first_or_7);  SNK_DROP(first_or_7); SNK_CHECK(287);
     py::print(text_1, text_2, text_3);  SNK_DROP(text_1, text_2); SNK_CHECK_GC(287);
-    Held<Eq*>* held = py::init_rooted(py::make<Held<Eq*>>(), py::init(py::make<Eq>(), 1),
+    Held<Eq*>* held = py::init(py::make<Held<Eq*>>(), py::init(py::make<Eq>(), 1),
             std::pair<Eq*, Int>{none, 1}, list<Eq*>{py::init(py::make<Eq>(), 2), nullptr});
-            SNK_KEEP(held); SNK_GC();
+            SNK_KEEP(held);
     // L289: print(held)
     str _str_1 = held->str_();  SNK_CHECK(289);
     py::print(_str_1);  SNK_CHECK_GC(289);
     held->value = py::stored<Eq*>(held, nullptr);
-    Held<Eq*>* other = py::init_rooted(py::make<Held<Eq*>>(), nullptr, std::pair<Eq*, Int>{none, 1},
-            list<Eq*>{py::init(py::make<Eq>(), 2), nullptr});  SNK_KEEP(other); SNK_GC();
+    Held<Eq*>* other = py::init(py::make<Held<Eq*>>(), nullptr, std::pair<Eq*, Int>{none, 1},
+            list<Eq*>{py::init(py::make<Eq>(), 2), nullptr});  SNK_KEEP(other);
     // L292: print(held, held == other)
     bool print_arg1 = held->eq_(other);  SNK_KEEP(other);
     py::print(py::text_of(held), print_arg1);  SNK_CHECK_GC(292);
     other->value = py::stored<Eq*>(other, py::init(py::make<Eq>(), 1));
     py::print(held->eq_(other));  SNK_DROP(held, other); SNK_GC();
-    Held<Int>* ints = py::init_rooted(py::make<Held<Int>>(), Optional<Int>{py::some, 3},
+    Held<Int>* ints = py::init(py::make<Held<Int>>(), Optional<Int>{py::some, 3},
             std::pair<Optional<Int>, Int>{Optional<Int>{py::some, 4}, 1},
             list<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, 5}});
-            SNK_KEEP(ints); SNK_GC();
-    Held<double>* floats = py::init_rooted(py::make<Held<double>>(),
-            Optional<double>{py::some, 3.0},
+            SNK_KEEP(ints);
+    Held<double>* floats = py::init(py::make<Held<double>>(), Optional<double>{py::some, 3.0},
             std::pair<Optional<double>, Int>{Optional<double>{py::some, 0.5}, 1},
             list<Optional<double>>{Optional<double>{py::nothing},
-            Optional<double>{py::some, 1e30}});  SNK_KEEP(floats); SNK_GC();
-    Held<Color>* colors = py::init_rooted(py::make<Held<Color>>(),
-            Optional<Color>{py::some, Color::RED},
+            Optional<double>{py::some, 1e30}});  SNK_KEEP(floats);
+    Held<Color>* colors = py::init(py::make<Held<Color>>(), Optional<Color>{py::some, Color::RED},
             std::pair<Optional<Color>, Int>{Optional<Color>{py::some, Color::BLUE}, 1},
             list<Optional<Color>>{Optional<Color>{py::nothing},
-            Optional<Color>{py::some, Color::RED}});  SNK_KEEP(colors); SNK_GC();
+            Optional<Color>{py::some, Color::RED}});  SNK_KEEP(colors);
     py::print(py::text_of(floats), py::text_of(colors));
             SNK_DROP(colors, floats); SNK_CHECK_GC(298);
-    Held<str>* strs = py::init_rooted(py::make<Held<str>>(), Optional<str>{py::some, "a"},
+    Held<str>* strs = py::init(py::make<Held<str>>(), Optional<str>{py::some, "a"},
             std::pair<Optional<str>, Int>{Optional<str>{py::nothing}, 1}, list<Optional<str>>());
             SNK_KEEP(strs); SNK_GC();
     // L300: print(ints, strs, Node(Eq(1), None, None), [Node("a", "b", None)], Node(1.5, 2.5,

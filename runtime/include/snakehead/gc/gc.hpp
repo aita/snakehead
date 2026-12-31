@@ -947,31 +947,16 @@ inline constinit thread_local std::uint64_t allocations = 0;
 }
 #endif
 
-/* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
- * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
- * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
- * size the class is chosen at compile time, and the common case takes a freed
- * cell or bumps a pointer. The object built in it is then given to adopt(). */
-[[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
+#if !defined(SNAKEHEAD_GC_MINI)
+namespace detail {
+/* The common case of allocate(): a freed cell of the class of `bytes` (1 to small_max), or the next of its
+ * page, marked taken and counted, its contents what they were; null where allocate_slow() has to find one. */
+SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
 {
-#if defined(SNAKEHEAD_GC_STRESS)
-    detail::allocations += 1;
-#endif
-#if defined(SNAKEHEAD_GC_MINI)
-    return detail::mini_allocate(heap, bytes, out);
-#else
-    detail::State &s = heap.state;
-#if defined(SNAKEHEAD_GC_DEBUG)
-    if (s.in_finalizer) [[unlikely]]
-        return Status::in_finalizer;
-#endif
-    if (bytes == 0)
-        bytes = 1;
-    if (bytes > small_max)
-        return detail::allocate_slow(heap, bytes, out);
+    State &s = heap.state;
     const std::size_t k = (bytes - 1) / alignment;
     const std::size_t cell = (k + 1) * alignment;
-    detail::SizeClass &h = s.classes[k];
+    SizeClass &h = s.classes[k];
     void *p;
     if (h.free != nullptr) {
         p = h.free;
@@ -980,15 +965,56 @@ inline constinit thread_local std::uint64_t allocations = 0;
         p = h.cursor;
         h.cursor += cell;
     } else {
-        return detail::allocate_slow(heap, bytes, out);
+        return nullptr;
     }
-    detail::PageHeader *pg = detail::page_of(p);
-    const std::size_t i = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header) / cell;
+    PageHeader *pg = page_of(p);
+    const std::size_t i = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - page_header) / cell;
     pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
     if (s.sweeping) [[unlikely]]
-        detail::taken_while_sweeping(heap, pg, i);
-    std::memset(p, 0, bytes);
-    detail::count_allocated(heap, bytes);
+        taken_while_sweeping(heap, pg, i);
+    count_allocated(heap, bytes);
+    return p;
+}
+
+/* Whether a mark or a sweep is under way, in one test. */
+SNAKEHEAD_GC_INLINE bool collecting(const State &s) noexcept
+{
+    static_assert(offsetof(State, sweeping) == offsetof(State, marking) + 1);
+    std::uint16_t both;
+    std::memcpy(&both, reinterpret_cast<const char *>(&s) + offsetof(State, marking), sizeof both);
+    return both != 0;
+}
+}  // namespace detail
+#endif
+
+/* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
+ * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
+ * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
+ * size the class is chosen at compile time, and the common case takes a freed
+ * cell or bumps a pointer. The object built in it is then given to adopt().
+ * Zeroed false: only its first `head` bytes are, and the caller writes the rest, before the collector can
+ * read it. */
+template <bool Zeroed = true>
+[[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out, [[maybe_unused]] std::size_t head = 0) noexcept
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    detail::allocations += 1;
+#endif
+#if defined(SNAKEHEAD_GC_MINI)
+    return detail::mini_allocate(heap, bytes, out);
+#else
+#if defined(SNAKEHEAD_GC_DEBUG)
+    if (heap.state.in_finalizer) [[unlikely]]
+        return Status::in_finalizer;
+#endif
+    if (bytes == 0)
+        bytes = 1;
+    if (bytes > small_max)
+        return detail::allocate_slow(heap, bytes, out);
+    void *p = detail::take_cell(heap, bytes);
+    if (p == nullptr) [[unlikely]]
+        return detail::allocate_slow(heap, bytes, out);
+    std::memset(p, 0, Zeroed ? bytes : head);
     *out = p;
     return Status::ok;
 #endif

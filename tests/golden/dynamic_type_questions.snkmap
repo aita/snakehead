@@ -1508,65 +1508,65 @@ f 81 96 31 _make
 f 100 110 31 __repr__
 127 35 yield from [None, True, 0, 1 << 80, 1.5, "s", b"b", bytearray(b"c"), (), (1, 2), [], [1], {}, {"k": 1}, {1: 2}]
 204 36 yield from [set(), {1}, frozenset([1]), range(3), Plain(), Pair(1, 2), Below(3, 4), Point(5, 6), Colour.RED, Word.YES]
-291 37 yield from [collections.OrderedDict(), collections.defaultdict(int), collections.Counter("aab"), collections.deque([1])]
-386 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
-g 407
-408 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
-c 116 467 34 values
-507 60 g = (i for i in range(3))
-c 501 530 60 _genexpr_60_8_gen
-c 534 565 60 _genexpr_60_8_gen
-603 41 def asked(x):
-607 42 answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x, set), isinstance(x, frozenset)]
-635 43 answers += [isinstance(x, range), isinstance(x, bytes), isinstance(x, bytearray), isinstance(x, type), isinstance(x, object)]
-657 44 answers += [isinstance(x, int), isinstance(x, str), isinstance(x, float), isinstance(x, bool)]
-662 45 return "".join("01"[a] for a in answers)
-l 665 684
-l 685 691
-f 604 695 41 asked
-698 48 def exactly(x):
-703 49 t = type(x)
-716 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-748 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
-749 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-750 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
-751 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-788 52 ("NoneType", type(None))] if t is k]
-789 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-790 52 ("NoneType", type(None))] if t is k]
-791 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
-797 53 return t.__name__, found
-f 699 799 48 exactly
-801 60 g = (i for i in range(3))
-f 802 806 60 _genexpr_60_8
-809 56 def main():
-815 57 for x in values():
-832 58 name, found = exactly(x)
-838 59 print(asked(x), name, found)
-l 829 842
-l 843 844
-846 60 g = (i for i in range(3))
-854 61 print(isinstance(g, tuple), type(g).__name__, next(g))
-860 62 kinds = {int: "int", str: "str", tuple: "tuple"}
-874 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
-891 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
-f 810 909 56 main
-912 4 import collections
-920 0 
-936 12 Two = collections.namedtuple("Two", ["a", "b"])
-942 23 class Colour(enum.IntEnum):
-948 24 RED = 1
-961 27 class Word(enum.StrEnum):
-970 28 YES = "yes"
-982 31 Point = collections.namedtuple("Point", "x y")
-986 67 main()
-f 913 987 1 <module>
-991 4 import collections
+288 37 yield from [collections.OrderedDict(), collections.defaultdict(int), collections.Counter("aab"), collections.deque([1])]
+383 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
+g 404
+405 38 yield from [int, tuple, Plain, Pair, values, ValueError("x"), {}.keys()]
+c 116 464 34 values
+504 60 g = (i for i in range(3))
+c 498 527 60 _genexpr_60_8_gen
+c 531 562 60 _genexpr_60_8_gen
+600 41 def asked(x):
+604 42 answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x, set), isinstance(x, frozenset)]
+632 43 answers += [isinstance(x, range), isinstance(x, bytes), isinstance(x, bytearray), isinstance(x, type), isinstance(x, object)]
+654 44 answers += [isinstance(x, int), isinstance(x, str), isinstance(x, float), isinstance(x, bool)]
+659 45 return "".join("01"[a] for a in answers)
+l 662 681
+l 682 688
+f 601 692 41 asked
+695 48 def exactly(x):
+700 49 t = type(x)
+713 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+745 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
+746 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+747 51 ("set", set), ("frozenset", frozenset), ("bytes", bytes), ("bytearray", bytearray), ("range", range), ("type", type),
+748 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+785 52 ("NoneType", type(None))] if t is k]
+786 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+787 52 ("NoneType", type(None))] if t is k]
+788 50 found = [n for n, k in [("int", int), ("str", str), ("float", float), ("bool", bool), ("tuple", tuple), ("list", list), ("dict", dict),
+794 53 return t.__name__, found
+f 696 796 48 exactly
+798 60 g = (i for i in range(3))
+f 799 803 60 _genexpr_60_8
+806 56 def main():
+812 57 for x in values():
+829 58 name, found = exactly(x)
+835 59 print(asked(x), name, found)
+l 826 839
+l 840 841
+843 60 g = (i for i in range(3))
+851 61 print(isinstance(g, tuple), type(g).__name__, next(g))
+857 62 kinds = {int: "int", str: "str", tuple: "tuple"}
+871 63 print([kinds.get(type(x), "?") for x in [1, "a", (), [], True]])
+888 64 print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
+f 807 906 56 main
+909 4 import collections
+917 0 
+933 12 Two = collections.namedtuple("Two", ["a", "b"])
+939 23 class Colour(enum.IntEnum):
+945 24 RED = 1
+958 27 class Word(enum.StrEnum):
+967 28 YES = "yes"
+979 31 Point = collections.namedtuple("Point", "x y")
+983 67 main()
+f 910 984 1 <module>
+988 4 import collections
+g 1196
+1197 4 import collections
 g 1199
 1200 4 import collections
-g 1202
-1203 4 import collections
+g 1293
+1294 4 import collections
 g 1296
 1297 4 import collections
-g 1299
-1300 4 import collections

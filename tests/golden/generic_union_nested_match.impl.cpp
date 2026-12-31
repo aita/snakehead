@@ -100,28 +100,27 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     generic_union_nested_match::empty = Nil{};
+    generic_union_nested_match::a = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
+            py::init(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
+            std::variant<Part<Int>*, Text<str>*>{std::in_place_index<1>,
+            py::init(py::make<Text<str>>(), "a")},
+            std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<1>,
+            generic_union_nested_match::empty}));
+    generic_union_nested_match::b = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
+            py::init(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
+            std::variant<Part<Int>*, Text<str>*>{std::in_place_index<0>,
+            py::init(py::make<Part<Int>>(), 4)},
+            std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
+            generic_union_nested_match::a}));
+    generic_union_nested_match::c = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
+            py::init(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
+            std::variant<Part<Int>*, Text<str>*>{std::in_place_index<1>,
+            py::init(py::make<Text<str>>(), "")},
+            std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
+            generic_union_nested_match::b}));
             SNK_ROOTS((py::shadow::ErasedWide) held,
                     (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_item_1,
-                    (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_1,
-                    (std::pair<str, str>) in_generic_2);
-    generic_union_nested_match::a = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
-            py::init_rooted(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
-            std::variant<Part<Int>*, Text<str>*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Text<str>>(), "a")},
-            std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<1>,
-            generic_union_nested_match::empty}));  SNK_GC();
-    generic_union_nested_match::b = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
-            py::init_rooted(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
-            std::variant<Part<Int>*, Text<str>*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Part<Int>>(), 4)},
-            std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
-            generic_union_nested_match::a}));  SNK_GC();
-    generic_union_nested_match::c = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
-            py::init_rooted(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
-            std::variant<Part<Int>*, Text<str>*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Text<str>>(), "")},
-            std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
-            generic_union_nested_match::b}));  SNK_GC();
+                    (Cons<std::variant<Part<Int>*, Text<str>*>>*) x_1, (str) one_2);
     {
         auto&& held = list<Cons<std::variant<Part<Int>*, Text<str>*>>*>{
                 generic_union_nested_match::a, generic_union_nested_match::b,
@@ -147,18 +146,18 @@ void snk_h_top()
     // L57: print(one(empty))
     str one_2 = generic_union_nested_match::one(
             std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<1>,
-            generic_union_nested_match::empty});  SNK_CHECK(57);
-    py::print(one_2);  SNK_CHECK_GC(57);
+            generic_union_nested_match::empty});  SNK_KEEP(one_2); SNK_CHECK_GC(57);
+    py::print(one_2);  SNK_DROP(one_2); SNK_CHECK_GC(57);
     // L58: print(in_generic(Cons[Text[str] | Part[str]](Part("p"), empty), "q"))
     std::pair<str, str> in_generic_2 =
             generic_union_nested_match::in_generic<str>(
             std::variant<Cons<std::variant<Part<str>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
-            py::init_rooted(py::make<Cons<std::variant<Part<str>*, Text<str>*>>>(),
+            py::init(py::make<Cons<std::variant<Part<str>*, Text<str>*>>>(),
             std::variant<Part<str>*, Text<str>*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Part<str>>(), "p")},
+            py::init(py::make<Part<str>>(), "p")},
             std::variant<Cons<std::variant<Part<str>*, Text<str>*>>*, Nil>{std::in_place_index<1>,
-            generic_union_nested_match::empty})}, "q");  SNK_KEEP(in_generic_2); SNK_CHECK_GC(58);
-    py::print(in_generic_2);  SNK_DROP(in_generic_2); SNK_CHECK_GC(58);
+            generic_union_nested_match::empty})}, "q");  SNK_CHECK(58);
+    py::print(in_generic_2);  SNK_CHECK_GC(58);
 }
 
 // The module's initialisation (generic_union_nested_match.py's top): it runs once, at the first

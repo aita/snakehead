@@ -395,9 +395,9 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
             5, {0u, 668304384u, 172751547u, 175927511u, 7523u}}; return py::bigint::constant_int(k);
             }()), 1e300, true);  SNK_CHECK_GC(143);
-    opt_concat::order(py::init_rooted(name_obj.make(), "Ada", "Lovelace"));  SNK_CHECK_GC(144);
+    opt_concat::order(py::init(name_obj.make(), "Ada", "Lovelace"));  SNK_CHECK_GC(144);
     // L145: print(Name("Alan", "Turing").tag(3), changed())
-    str tag_1 = py::init_rooted(name_obj_1.make(), "Alan", "Turing")->tag(3);
+    str tag_1 = py::init(name_obj_1.make(), "Alan", "Turing")->tag(3);
             SNK_KEEP(tag_1); SNK_CHECK_GC(145);
     str changed_1 = opt_concat::changed();  SNK_CHECK(145);
     py::print(tag_1, changed_1);  SNK_DROP(tag_1); SNK_CHECK_GC(145);

@@ -214,9 +214,7 @@ SNK_SMALL Tree* Tree::copy()
 // L134: def copy(self) -> Self:
 SNK_SMALL Tree* Tree::snk_h_new_0_Tree_3(Int maker_arg0, Tree* maker_arg1, Tree* maker_arg2)
 {
-    SNK_ROOTS_IN(py::ctx(), maker_arg0, maker_arg1, maker_arg2);
-
-    return py::init_rooted(py::make<Tree>(), maker_arg0, maker_arg1, maker_arg2);
+    return py::init(py::make<Tree>(), maker_arg0, maker_arg1, maker_arg2);
 }
 
 Shape_chain::Shape_chain(Shape* self) : self(self) {}
@@ -660,11 +658,9 @@ void main()
     } SNK_END_GUARD  SNK_DROP(File_lines_1, x); SNK_PASS();
     py::print(snk_u_8, snk_u_9, comp_2);  SNK_DROP(comp_2, snk_u_8, snk_u_9); SNK_CHECK_GC(157);
     py::print(Vec{}.unit().operator+(Vec{2, 3}), Vec{1, 2}.times(3));  SNK_CHECK_GC(158);
-    Tree* t = py::init_rooted(tree_obj.make(), 1,
-            py::init_rooted(py::make<Tree>(), 2, nullptr, nullptr),
-            py::init_rooted(py::make<Tree>(), 3,
-            py::init_rooted(py::make<Tree>(), 4, nullptr, nullptr), nullptr));
-            SNK_KEEP(t); SNK_GC();
+    Tree* t = py::init(tree_obj.make(), 1, py::init(py::make<Tree>(), 2, nullptr, nullptr),
+            py::init(py::make<Tree>(), 3, py::init(py::make<Tree>(), 4, nullptr, nullptr),
+            nullptr));  SNK_KEEP(t); SNK_GC();
     // L160: print(t.total(), t.copy())
     Int print_arg0 = t->total();  SNK_KEEP(print_arg0); SNK_CHECK(160);
     Tree* print_arg1 = t->copy();  SNK_KEEP(print_arg1); SNK_DROP(t);

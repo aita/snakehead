@@ -79,13 +79,12 @@ void main()
             SNK_KEEP(grown_3); SNK_CHECK(32);
     py::print(snk_u, snk_u_1, py::same_object(grown_3, identity_containers::EMPTY));
             SNK_DROP(grown_3); SNK_GC();
-    Box* box = py::init_rooted(py::make<Box>(), a, Optional<dict<str, Int>>{py::nothing});
-            SNK_KEEP(box); SNK_GC();
+    Box* box = py::init(py::make<Box>(), a, Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(box);
     py::print(py::same_object(box->items, a), py::same_object(box->items, b),
-            py::same_object(py::init_rooted(py::make<Box>(), list<Int>(),
+            py::same_object(py::init(py::make<Box>(), list<Int>(),
             Optional<dict<str, Int>>{py::nothing})->items,
-            py::init_rooted(py::make<Box>(), list<Int>(),
-            Optional<dict<str, Int>>{py::nothing})->items));  SNK_GC();
+            py::init(py::make<Box>(), list<Int>(), Optional<dict<str, Int>>{py::nothing})->items));
+            SNK_GC();
     list<list<Int>> rows{a, b, a};  SNK_KEEP(rows);
     // L36: print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
     list<bool> comp;  SNK_KEEP(comp);

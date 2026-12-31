@@ -193,9 +193,8 @@ void main()
             set<std::pair<double, Int>>{std::pair<double, Int>{n, 2},
             std::pair<double, Int>{n, 1}}.sorted());  SNK_CHECK_GC(29);
     py::print(Vec{n, 1}.lt_(Vec{n, 2}), Vec{n, 1}.ge_(Vec{n, 1}),
-            py::init_rooted(box_obj.make(), n, 1)->lt_(py::init_rooted(box_obj_1.make(), n, 2)),
-            py::init_rooted(box_obj_2.make(), n, 3)->le_(py::init_rooted(box_obj_3.make(), n, 2)));
-            SNK_GC();
+            py::init(box_obj.make(), n, 1)->lt_(py::init(box_obj_1.make(), n, 2)),
+            py::init(box_obj_2.make(), n, 3)->le_(py::init(box_obj_3.make(), n, 2)));  SNK_GC();
     // L31: print([(n, 1)] < [(n, 2)], [[n, 1.0], [n, 0.5]] > [[n, 0.5]], less(n, n), less(1.0,
     //         2.0))
     bool snk_u_5 = list<std::pair<double, Int>>{std::pair<double, Int>{n, 1}} <

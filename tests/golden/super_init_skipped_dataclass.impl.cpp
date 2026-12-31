@@ -108,9 +108,9 @@ void main()
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    Pair* p = py::init_rooted(py::make<Pair>(), 3, "c");  SNK_KEEP(p); SNK_GC();
+    Pair* p = py::init(py::make<Pair>(), 3, "c");  SNK_KEEP(p);
     // L35: print(p, p == Pair(3, "c"), names(p))
-    bool eq_1 = p->eq_(py::init_rooted(pair_obj.make(), 3, "c"));  SNK_CHECK_GC(35);
+    bool eq_1 = p->eq_(py::init(pair_obj.make(), 3, "c"));  SNK_CHECK_GC(35);
     bool print_arg1 = eq_1;
     list<str> print_arg2 = super_init_skipped_dataclass::names(p);
             SNK_KEEP(print_arg2); SNK_CHECK(35);

@@ -378,10 +378,9 @@ void main()
     py::stack<C> c_obj_3;  SNK_KEEP(c_obj_3);
     // L129: print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True),
     //         opt(False), either(True, 1), default())
-    P* print_arg0 = py::init_rooted(p_obj.make(),
-            py::int_constant<std::int64_t{9223372036854775807}>(), list<Int>());
-            SNK_KEEP(print_arg0); SNK_GC();
-    P* print_arg1 = py::init_rooted(p_obj_1.make(), py::int_constant<TOP>(), list<Int>());
+    P* print_arg0 = py::init(p_obj.make(), py::int_constant<std::int64_t{9223372036854775807}>(),
+            list<Int>());  SNK_KEEP(print_arg0); SNK_GC();
+    P* print_arg1 = py::init(p_obj_1.make(), py::int_constant<TOP>(), list<Int>());
             SNK_KEEP(print_arg1); SNK_GC();
     N print_arg2{py::int_constant<TOP>(), py::int_constant<std::int64_t{5000000000000000000}>()};
             SNK_KEEP(print_arg2);

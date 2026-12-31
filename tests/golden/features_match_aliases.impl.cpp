@@ -281,20 +281,18 @@ void main()
     // L124: print(shape(Circle(Point(0, 0), 5)), shape(Circle(Point(2, 3), 1)))
     str shape_1 = features_match_aliases::shape(
             std::variant<Circle*, Rect*>{std::in_place_index<0>,
-            py::init_rooted(circle_obj.make(), Point{0, 0}, 5)});
-            SNK_KEEP(shape_1); SNK_CHECK_GC(124);
+            py::init(circle_obj.make(), Point{0, 0}, 5)});  SNK_KEEP(shape_1); SNK_CHECK_GC(124);
     str shape_2 = features_match_aliases::shape(
             std::variant<Circle*, Rect*>{std::in_place_index<0>,
-            py::init_rooted(circle_obj_1.make(), Point{2, 3}, 1)});
-            SNK_KEEP(shape_2); SNK_CHECK_GC(124);
+            py::init(circle_obj_1.make(), Point{2, 3}, 1)});  SNK_KEEP(shape_2); SNK_CHECK_GC(124);
     py::print(shape_1, shape_2);  SNK_DROP(shape_1, shape_2); SNK_CHECK_GC(124);
     // L125: print(shape(Rect(4, 4)), shape(Rect(2, 5)))
     str shape_3 = features_match_aliases::shape(
-            std::variant<Circle*, Rect*>{std::in_place_index<1>,
-            py::init_rooted(rect_obj.make(), 4, 4)});  SNK_KEEP(shape_3); SNK_CHECK_GC(125);
+            std::variant<Circle*, Rect*>{std::in_place_index<1>, py::init(rect_obj.make(), 4, 4)});
+            SNK_KEEP(shape_3); SNK_CHECK_GC(125);
     str shape_4 = features_match_aliases::shape(
             std::variant<Circle*, Rect*>{std::in_place_index<1>,
-            py::init_rooted(rect_obj_1.make(), 2, 5)});  SNK_KEEP(shape_4); SNK_CHECK_GC(125);
+            py::init(rect_obj_1.make(), 2, 5)});  SNK_KEEP(shape_4); SNK_CHECK_GC(125);
     py::print(shape_3, shape_4);  SNK_DROP(shape_3, shape_4); SNK_CHECK_GC(125);
     // L126: print(seq([]), seq([7]), seq([1, 2, 3]), seq([1, 2]))
     str seq_1 = features_match_aliases::seq(list<Int>());  SNK_KEEP(seq_1); SNK_CHECK_GC(126);

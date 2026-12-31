@@ -112,7 +112,7 @@ void main()
                     (py::shadow::ErasedWide) held_4, (Any) item44_8,
                     (py::shadow::ErasedWide) held_5, (str) print_arg0);
     held = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(held); SNK_GC();
-    P* p = py::init_rooted(py::make<P>(), 1, list<Int>{2, 3}, held, "z");  SNK_KEEP(p); SNK_GC();
+    P* p = py::init(py::make<P>(), 1, list<Int>{2, 3}, held, "z");  SNK_KEEP(p);
     // L32: a, b = copy.copy(p), copy.deepcopy(p)
     Any copy_1 = ::snk::copy::copy(py::box(p));  SNK_KEEP(copy_1); SNK_CHECK_GC(32);
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(p), Any());
@@ -138,7 +138,7 @@ void main()
     // L36: f = F(p, p, {"k": 1})
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(36);
-    F* f = py::init_rooted(py::make<F>(), p, p, tmp_9);  SNK_KEEP(f); SNK_GC();
+    F* f = py::init(py::make<F>(), p, p, tmp_9);  SNK_KEEP(f);
     // L37: c, g = copy.copy(f), copy.deepcopy(f)
     Any copy_2 = ::snk::copy::copy(py::box(f));  SNK_KEEP(copy_2); SNK_CHECK_GC(37);
     Any deepcopy_2 = ::snk::copy::deepcopy(py::box(f), Any());

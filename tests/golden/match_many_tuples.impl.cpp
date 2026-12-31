@@ -444,35 +444,34 @@ void snk_h_top()
             //         Text(str(k))), which(Text("a"), Num(k)))
             Int k_1 = match_many_tuples::k;  SNK_KEEP(k_1);
             std::variant<Num*, Text*> a = std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj.make(), k_1)};  SNK_KEEP(a);
+                    py::init(num_obj.make(), k_1)};  SNK_KEEP(a);
             Int k_2 = match_many_tuples::k;  SNK_KEEP(k_2);
             Int k_3 = match_many_tuples::k;  SNK_KEEP(k_3);
             str which_1 = match_many_tuples::which(a,
                     std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj_1.make(), k_2 * k_3)});
-                    SNK_KEEP(which_1); SNK_CHECK(86);
+                    py::init(num_obj_1.make(), k_2 * k_3)});  SNK_KEEP(which_1); SNK_CHECK(86);
             Int k_4 = match_many_tuples::k;  SNK_KEEP(k_4);
             str which_2 = match_many_tuples::which(
                     std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj_2.make(), k_4)},
+                    py::init(num_obj_2.make(), k_4)},
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj.make(), "t")});  SNK_KEEP(which_2); SNK_CHECK(86);
+                    py::init(text_obj.make(), "t")});  SNK_KEEP(which_2); SNK_CHECK(86);
             std::variant<Num*, Text*> a_1 =
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj_1.make(), "a")};  SNK_KEEP(a_1);
+                    py::init(text_obj_1.make(), "a")};  SNK_KEEP(a_1);
             Int k_5 = match_many_tuples::k;
             str tmp_1 = py::to_str(k_5);  SNK_KEEP(tmp_1); SNK_CHECK(86);
             str which_3 = match_many_tuples::which(a_1,
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj_2.make(), tmp_1)});
+                    py::init(text_obj_2.make(), tmp_1)});
                     SNK_KEEP(which_3); SNK_DROP(a_1, tmp_1); SNK_CHECK(86);
             std::variant<Num*, Text*> a_2 =
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj_3.make(), "a")};  SNK_KEEP(a_2); SNK_DROP(a);
+                    py::init(text_obj_3.make(), "a")};  SNK_KEEP(a_2); SNK_DROP(a);
             Int k_6 = match_many_tuples::k;  SNK_KEEP(k_6);
             str which_4 = match_many_tuples::which(a_2,
                     std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj_3.make(), k_6)});  SNK_DROP(a_2); SNK_CHECK(86);
+                    py::init(num_obj_3.make(), k_6)});  SNK_DROP(a_2); SNK_CHECK(86);
             py::print(which_1, which_2, which_3, which_4);
                     SNK_DROP(which_1, which_2, which_3); SNK_CHECK(86);
         }

@@ -94,37 +94,37 @@ void main()
     py::stack<Point<str>> point_obj_2;  SNK_KEEP(point_obj_2);
     py::stack<Branch> branch_obj;  SNK_KEEP(branch_obj);
     py::stack<Branch> branch_obj_1;  SNK_KEEP(branch_obj_1);
-    Pair<Int, str>* a = py::init_rooted(pair_obj.make(), 1, "a");  SNK_KEEP(a); SNK_GC();
+    Pair<Int, str>* a = py::init(pair_obj.make(), 1, "a");  SNK_KEEP(a); SNK_GC();
     // L66: print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
-    bool eq_1 = a->eq_(py::init_rooted(pair_obj_1.make(), 1, "a"));  SNK_CHECK_GC(66);
-    bool eq_2 = a->eq_(py::init_rooted(pair_obj_2.make(), 2, "a"));  SNK_CHECK_GC(66);
-    bool ne_1 = !a->eq_(py::init_rooted(pair_obj_3.make(), 1, "b"));  SNK_CHECK_GC(66);
+    bool eq_1 = a->eq_(py::init(pair_obj_1.make(), 1, "a"));  SNK_CHECK_GC(66);
+    bool eq_2 = a->eq_(py::init(pair_obj_2.make(), 2, "a"));  SNK_CHECK_GC(66);
+    bool ne_1 = !a->eq_(py::init(pair_obj_3.make(), 1, "b"));  SNK_CHECK_GC(66);
     py::print(eq_1, eq_2, ne_1);  SNK_GC();
     Pair<list<Int>, Pair<str, double>*>* nested =
-            py::init_rooted(pair_obj_4.make(), list<Int>{1, 2},
-            py::init_rooted(py::make<Pair<str, double>>(), "x", 2.5));  SNK_KEEP(nested); SNK_GC();
+            py::init(pair_obj_4.make(), list<Int>{1, 2},
+            py::init(py::make<Pair<str, double>>(), "x", 2.5));  SNK_KEEP(nested); SNK_GC();
     // L68: print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
     bool eq_3 =
-            nested->eq_(py::init_rooted(pair_obj_5.make(), list<Int>{1, 2},
-            py::init_rooted(py::make<Pair<str, double>>(), "x", 2.5)));  SNK_CHECK_GC(68);
+            nested->eq_(py::init(pair_obj_5.make(), list<Int>{1, 2},
+            py::init(py::make<Pair<str, double>>(), "x", 2.5)));  SNK_CHECK_GC(68);
     bool eq_4 =
-            nested->eq_(py::init_rooted(pair_obj_6.make(), list<Int>{1},
-            py::init_rooted(py::make<Pair<str, double>>(), "x", 2.5)));
+            nested->eq_(py::init(pair_obj_6.make(), list<Int>{1},
+            py::init(py::make<Pair<str, double>>(), "x", 2.5)));
             SNK_DROP(nested); SNK_CHECK_GC(68);
     py::print(eq_3, eq_4);  SNK_GC();
-    Point<double>* p = py::init_rooted(point_obj.make(), 1.5, 2.5);  SNK_KEEP(p); SNK_GC();
+    Point<double>* p = py::init(point_obj.make(), 1.5, 2.5);  SNK_KEEP(p); SNK_GC();
     // L70: print(p, p == Point(1.5, 2.5), p.x + p.y)
-    bool eq_5 = p->eq_(py::init_rooted(point_obj_1.make(), 1.5, 2.5));  SNK_CHECK_GC(70);
+    bool eq_5 = p->eq_(py::init(point_obj_1.make(), 1.5, 2.5));  SNK_CHECK_GC(70);
     py::print(p, eq_5, p->x + p->y);  SNK_DROP(p); SNK_CHECK_GC(70);
-    Point<str>* q = py::init_rooted(point_obj_2.make(), "a", "b");  SNK_KEEP(q); SNK_GC();
+    Point<str>* q = py::init(point_obj_2.make(), "a", "b");  SNK_KEEP(q); SNK_GC();
     py::print(q, q->y);  SNK_DROP(q); SNK_CHECK_GC(72);
-    Branch* br = py::init_rooted(branch_obj.make(), "top",
-            list<Leaf*>{py::init_rooted(py::make<Leaf>(), "l1")});  SNK_KEEP(br); SNK_GC();
-    br->leaves.append(py::init_rooted(py::make<Leaf>(), "l2"));  SNK_GC();
+    Branch* br = py::init(branch_obj.make(), "top", list<Leaf*>{py::init(py::make<Leaf>(), "l1")});
+            SNK_KEEP(br); SNK_GC();
+    br->leaves.append(py::init(py::make<Leaf>(), "l2"));
     py::print(br,
-            br->eq_(py::init_rooted(branch_obj_1.make(), "top",
-            list<Leaf*>{py::init_rooted(py::make<Leaf>(), "l1"),
-            py::init_rooted(py::make<Leaf>(), "l2")})));  SNK_DROP(br); SNK_CHECK_GC(75);
+            br->eq_(py::init(branch_obj_1.make(), "top",
+            list<Leaf*>{py::init(py::make<Leaf>(), "l1"), py::init(py::make<Leaf>(), "l2")})));
+            SNK_DROP(br); SNK_CHECK_GC(75);
     Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
     // L77: print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
     Int apply_1 = h->apply<Int>(3);  SNK_KEEP(apply_1); SNK_CHECK(77);

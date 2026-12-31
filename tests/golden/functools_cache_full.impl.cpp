@@ -97,9 +97,9 @@ SNK_SMALL Int f(Int x)
 // L6: he(maxsize=10000) def f(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_f()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_full::snk_h_hits_f, functools_cache_full::snk_h_misses_f,
-            Optional<Int>{py::some, 10000}, py::len(functools_cache_full::snk_h_cache_f));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_full::snk_h_hits_f,
+            functools_cache_full::snk_h_misses_f, Optional<Int>{py::some, 10000},
+            py::len(functools_cache_full::snk_h_cache_f));
 }
 
 // L6: e(maxsize=10000) def f(x: int) -> int:

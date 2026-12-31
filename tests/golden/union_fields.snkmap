@@ -40,5 +40,5 @@ f 153 175 62 deep
 228 69 many(A(7, ""), D("dd", None), pl)
 236 70 many(None, A(1, ""), Plain(3))
 243 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 179 258 1 <module>
-262 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+f 179 257 1 <module>
+261 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

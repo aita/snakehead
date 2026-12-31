@@ -315,25 +315,23 @@ void main()
     std::tuple<Int, Int, Int> run_1 =
             match_flow::run(list<std::variant<Move*, Quit*, Say*>>{
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 1, 2)},
+            py::init(py::make<Move>(), 1, 2)},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 0, 0)},
+            py::init(py::make<Move>(), 0, 0)},
+            std::variant<Move*, Quit*, Say*>{std::in_place_index<2>, py::init(py::make<Say>(), "")},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Say>(), "")},
-            std::variant<Move*, Quit*, Say*>{std::in_place_index<2>,
-            py::init_rooted(py::make<Say>(), "hi")},
+            py::init(py::make<Say>(), "hi")},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 3, 3)},
-            std::variant<Move*, Quit*, Say*>{std::in_place_index<1>,
-            py::init_rooted(py::make<Quit>(), 4)},
+            py::init(py::make<Move>(), 3, 3)},
+            std::variant<Move*, Quit*, Say*>{std::in_place_index<1>, py::init(py::make<Quit>(), 4)},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 100, 100)}});  SNK_KEEP(run_1); SNK_CHECK_GC(145);
+            py::init(py::make<Move>(), 100, 100)}});  SNK_KEEP(run_1); SNK_CHECK(145);
     py::print(run_1);  SNK_CHECK_GC(145);
     // L146: print(run([Move(1, 1)]))
     std::tuple<Int, Int, Int> run_2 =
             match_flow::run(list<std::variant<Move*, Quit*, Say*>>{
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
-            py::init_rooted(py::make<Move>(), 1, 1)}});  SNK_KEEP(run_2); SNK_CHECK_GC(146);
+            py::init(py::make<Move>(), 1, 1)}});  SNK_KEEP(run_2); SNK_CHECK(146);
     py::print(run_2);  SNK_CHECK_GC(146);
     list<str> out_;  SNK_KEEP(out_);
     str t;  SNK_KEEP(t);

@@ -23,21 +23,21 @@ f 69 84 35 find
 f 88 94 39 apply
 97 43 def main() -> None:
 101 44 a = UserId(4)
-110 45 b = next_id(a)
-112 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
-128 47 if a == 4:
-129 48 print(a)
-132 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
-141 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
-147 51 ids: list[UserId] = [b, a, UserId(1)]
-148 52 ids.sort()
-150 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
-156 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
-170 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
-178 56 big = UserId(10**20)
-184 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
-186 58 n: int = a
-187 59 print(n)
-f 98 188 43 main
-191 62 main()
-f 192 196 1 <module>
+109 45 b = next_id(a)
+111 46 print(a, b, a + b, a == 4, a == b, a < b, type(a), repr(b), str(a), f"{b:03d}")
+127 47 if a == 4:
+128 48 print(a)
+131 49 us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
+137 50 print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
+143 51 ids: list[UserId] = [b, a, UserId(1)]
+144 52 ids.sort()
+146 53 print(ids, first(ids), max(ids), sum(ids), {UserId(3)}, UserId(3) in {a, b})
+152 54 print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") + "y", Key(b"k") + b"z")
+166 55 print(apply(next_id, a), isinstance(a, int), hash(a) == hash(4), [UserId(i) for i in range(3)], int(a) * 2)
+174 56 big = UserId(10**20)
+180 57 print(big + 1, UserId(len("abc")), -a, bool(UserId(0)))
+182 58 n: int = a
+183 59 print(n)
+f 98 184 43 main
+187 62 main()
+f 188 192 1 <module>

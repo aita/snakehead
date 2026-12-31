@@ -1089,6 +1089,17 @@ void main()
 
     auto held = std::pair<TInt, TStr>{TInt{}, TStr{}};
     auto& [i, s] = held;
+    auto held_2 = std::pair<TList*, TList*>{
+            py::init(py::make<TList>(),
+            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}),
+            py::init(py::make<TList>(),
+            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})};
+    auto& [li, ls] = held_2;
+    TFun* f = py::init(py::make<TFun>(),
+            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
+            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
+            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
+            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i});
             SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (TFun*) f,
                     (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) ts, (list<bool>) comp,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t_2,
@@ -1109,20 +1120,7 @@ void main()
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) a_2, (list<Int>) comp_5,
                     (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_4,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) b_2);
-            SNK_KEEP(held);
-    auto held_2 = std::pair<TList*, TList*>{
-            py::init_rooted(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}),
-            py::init_rooted(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})};
-            SNK_KEEP(held_2); SNK_GC();
-    auto& [li, ls] = held_2;
-    TFun* f = py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i});
-            SNK_KEEP(f); SNK_GC();
+            SNK_KEEP(held, held_2, f);
     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
@@ -1130,53 +1128,50 @@ void main()
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
+            py::init(py::make<TFun>(), tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>,
-            py::init_rooted(py::make<TList>(),
+            py::init(py::make<TList>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
+            py::init(py::make<TFun>(), tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls}, 0)},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 2)},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, 3)},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, 1)},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 1)},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 0)},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 9)},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>,
-            py::init_rooted(py::make<TList>(),
+            py::init(py::make<TList>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
+            py::init(py::make<TFun>(), tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
+            py::init(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 7)}};
             SNK_KEEP(ts); SNK_DROP(f); SNK_GC();
@@ -1208,8 +1203,7 @@ void main()
             list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
+            py::init(py::make<TFun>(), tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
             SNK_KEEP(loop_3); SNK_CHECK_GC(174);
@@ -1234,26 +1228,26 @@ void main()
     py::print(shapes_2);  SNK_CHECK_GC(178);
     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> more{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
+            py::init(py::make<TFun>(),
             tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
+            py::init(py::make<TFun>(),
             tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>,
-            py::init_rooted(py::make<TList>(),
+            py::init(py::make<TList>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
+            py::init(py::make<TFun>(),
             tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i})})}};
-            SNK_KEEP(more); SNK_GC();
+            SNK_KEEP(more);
     {
         auto&& held_4 = ts + more;  SNK_KEEP(held_4); SNK_GC();
         for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_item_2 : held_4) {

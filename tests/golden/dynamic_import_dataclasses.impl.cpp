@@ -120,17 +120,17 @@ void snk_h_top()
     dynamic_import_dataclasses::x = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
     dynamic_import_dataclasses::x = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
     // L17: print(J(1), J("a"), E.A, I.B + 1, T().f(), f(J(5)))
-    Any held17 = py::box(py::init_rooted(j_obj.make(), py::box(Int(1)), Any()));
+    Any held17 = py::box(py::init(j_obj.make(), py::box(Int(1)), Any()));
             SNK_KEEP(held17); SNK_GC();
-    Any held17_2 = py::box(py::init_rooted(j_obj_1.make(), py::box(str("a")), Any()));
+    Any held17_2 = py::box(py::init(j_obj_1.make(), py::box(str("a")), Any()));
             SNK_KEEP(held17_2); SNK_GC();
     Any _dyncls_E_A_1 = dynamic_import_dataclasses::snk_u_Zudyncls_EZd_A;  SNK_KEEP(_dyncls_E_A_1);
     Any _dyncls_I_B_1 = dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B;  SNK_KEEP(_dyncls_I_B_1);
     Any held17_3 = py::dyn::add(_dyncls_I_B_1, py::box(Int(1)));
             SNK_KEEP(held17_3); SNK_DROP(_dyncls_I_B_1); SNK_CHECK_GC(17);
     Any held17_4 = t_obj.make()->f();  SNK_KEEP(held17_4); SNK_CHECK_GC(17);
-    Any held17_5 = dynamic_import_dataclasses::f(
-            py::init_rooted(j_obj_2.make(), py::box(Int(5)), Any()));  SNK_KEEP(held17_5); SNK_GC();
+    Any held17_5 = dynamic_import_dataclasses::f(py::init(j_obj_2.make(), py::box(Int(5)), Any()));
+            SNK_KEEP(held17_5); SNK_GC();
     py::print_in_turn(held17, held17_2, _dyncls_E_A_1, held17_3, held17_4, held17_5);
             SNK_DROP(_dyncls_E_A_1, held17_2, held17_3, held17_4, held17_5, held17);
             SNK_CHECK_GC(17);

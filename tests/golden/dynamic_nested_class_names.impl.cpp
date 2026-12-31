@@ -114,9 +114,8 @@ void main()
     // L42: for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"),
     //         Outer.Item.Deep(1).v]:
     //          print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-    Any tmp_1 = py::box(py::init_rooted(py::make<snk_u_OuterZpItem>(), 1, 0));
-            SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(py::init_rooted(py::make<Sub>(), 1, 0, 5));  SNK_KEEP(tmp_2);
+    Any tmp_1 = py::box(py::init(py::make<snk_u_OuterZpItem>(), 1, 0));  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 = py::box(py::init(py::make<Sub>(), 1, 0, 5));  SNK_KEEP(tmp_2);
     SNK_REQUIRE(py::var_is_set(dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Outer.Color$_RED' is not defined"), 42);
             SNK_GC();

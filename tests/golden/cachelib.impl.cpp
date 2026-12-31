@@ -129,7 +129,7 @@ SNK_SMALL Int square(Int x, str name)
 // L7: def square(x: int, name: str = "n") -> int:
 ::snk::functools::CacheInfo* snk_h_info_square()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(), cachelib::snk_h_hits_square,
+    return py::init(py::make<::snk::functools::CacheInfo>(), cachelib::snk_h_hits_square,
             cachelib::snk_h_misses_square, Optional<Int>{py::nothing},
             py::len(cachelib::snk_h_cache_square));
 }
@@ -230,7 +230,7 @@ namespace snk::cachelib {
 // L13: he(maxsize=1) def _private(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_Zuprivate()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(), cachelib::snk_h_hits_Zuprivate,
+    return py::init(py::make<::snk::functools::CacheInfo>(), cachelib::snk_h_hits_Zuprivate,
             cachelib::snk_h_misses_Zuprivate, Optional<Int>{py::some, 1},
             py::len(cachelib::snk_h_cache_Zuprivate));
 }
@@ -300,9 +300,9 @@ Int snk_h_value_ShapeZd_area(const Shape& self, Int k)
 // L27: def area(self, k: int = 1) -> int:
 ::snk::functools::CacheInfo* snk_h_info_ShapeZd_area()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            cachelib::snk_h_hits_ShapeZd_area, cachelib::snk_h_misses_ShapeZd_area,
-            Optional<Int>{py::nothing}, py::len(cachelib::snk_h_cache_ShapeZd_area));
+    return py::init(py::make<::snk::functools::CacheInfo>(), cachelib::snk_h_hits_ShapeZd_area,
+            cachelib::snk_h_misses_ShapeZd_area, Optional<Int>{py::nothing},
+            py::len(cachelib::snk_h_cache_ShapeZd_area));
 }
 
 // L27: def area(self, k: int = 1) -> int:

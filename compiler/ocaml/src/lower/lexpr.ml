@@ -942,7 +942,7 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
   (* an __init__ that reaches safe points (Effects.meth_steps; SPEC.md 10, 0.2) does so while only init's
      frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
   let init_fn =
-    let steps = match init_source c with `Own m -> Semantic.Effects.meth_steps m | `Gen _ -> true | `None -> false in
+    let steps = match init_source c with `Own m -> Semantic.Effects.meth_steps m | `Gen _ -> Semantic.Effects.callee_steps (Ctor (c, site)) | `None -> false in
     if Shadow.enabled () && steps then "snakehead::init_rooted" else "snakehead::init" in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)

@@ -1190,21 +1190,20 @@ Int loud_with(Loud* a)
 // L482: def loud_made() -> Told:
 SNK_SMALL Told* loud_made()
 {
-    SNK_DEF("loud_made", 482, Told*);  SNK_ROOTS((Told*) told_1);
+    SNK_DEF("loud_made", 482, Told*);
 
     // L483: return Told(1)
-    Told* told_1 = py::init_rooted(py::make<Told>(), 1);  SNK_KEEP(told_1); SNK_CHECK_GC(483);
+    Told* told_1 = py::init(py::make<Told>(), 1);  SNK_CHECK(483);
     return told_1;
 }
 
 // L486: def loud_kept(a: Loud) -> ToldMore:
 SNK_SMALL ToldMore* loud_kept(Loud* a)
 {
-    SNK_DEF("loud_kept", 486, ToldMore*);  SNK_ROOTS(a, (ToldMore*) toldmore_1);
+    SNK_DEF("loud_kept", 486, ToldMore*);
 
     // L487: return ToldMore(2, a)
-    ToldMore* toldmore_1 = py::init_rooted(py::make<ToldMore>(), 2, a);
-            SNK_KEEP(toldmore_1); SNK_DROP(a); SNK_CHECK_GC(487);
+    ToldMore* toldmore_1 = py::init(py::make<ToldMore>(), 2, a);  SNK_CHECK(487);
     return toldmore_1;
 }
 

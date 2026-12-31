@@ -304,7 +304,7 @@ void snk_h_top()
     Any tmp_21 = py::dyn::box_copy(list<Int>{1, 2});  SNK_KEEP(tmp_21); SNK_CHECK_GC(53);
     Any tmp_22 = Any();  SNK_KEEP(tmp_22); SNK_GC();
     Any tmp_23 = py::box(Int(3));  SNK_KEEP(tmp_23); SNK_GC();
-    Any tmp_24 = py::box(py::init_rooted(py::make<Two>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_24 = py::box(py::init(py::make<Two>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_24); SNK_GC();
     Any tmp_25 = py::box(std::pair<Odd*, Odd*>{py::make<Odd>(), py::make<Odd>()});
             SNK_KEEP(tmp_25); SNK_CHECK_GC(53);

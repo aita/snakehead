@@ -138,7 +138,7 @@ SNK_SMALL str small(Int n)
 // L8: he(maxsize=8) def small(n: int) -> str:
 ::snk::functools::CacheInfo* snk_h_info_small()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init(py::make<::snk::functools::CacheInfo>(),
             py::load_global(threads_cache::snk_h_hits_small),
             py::load_global(threads_cache::snk_h_misses_small), Optional<Int>{py::some, 8},
             py::len(py::load_global(threads_cache::snk_h_cache_small)));
@@ -239,7 +239,7 @@ SNK_SMALL Int every(Int n)
 // L13: def every(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_every()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init(py::make<::snk::functools::CacheInfo>(),
             py::load_global(threads_cache::snk_h_hits_every),
             py::load_global(threads_cache::snk_h_misses_every), Optional<Int>{py::nothing},
             py::len(py::load_global(threads_cache::snk_h_cache_every)));
@@ -300,7 +300,7 @@ Int snk_h_value_ShapeZd_area(Shape* self, Int times)
 // L22: def area(self, times: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_ShapeZd_area()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init(py::make<::snk::functools::CacheInfo>(),
             py::load_global(threads_cache::snk_h_hits_ShapeZd_area),
             py::load_global(threads_cache::snk_h_misses_ShapeZd_area), Optional<Int>{py::nothing},
             py::len(py::load_global(threads_cache::snk_h_cache_ShapeZd_area)));

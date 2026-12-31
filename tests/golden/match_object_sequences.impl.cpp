@@ -655,8 +655,7 @@ void snk_h_top()
             py::box(Int(4))}),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
             py::box(str("ab")), Any(), py::box(list<Any>()), py::box(std::tuple<>{}),
-            py::box(py::init_rooted(py::make<P>(), 3, "w")), py::box(py::make<Other>())});
-            SNK_GC();
+            py::box(py::init(py::make<P>(), 3, "w")), py::box(py::make<Other>())});  SNK_GC();
     {
         auto&& held = match_object_sequences::vs;  SNK_KEEP(held);
         for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();

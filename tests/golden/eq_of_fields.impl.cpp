@@ -96,14 +96,14 @@ void L::init_()
 {
     SNK_DEF("__init__", 39, void);
 
-    this->head = nullptr;  SNK_ROOTS(this);
-    this->p = py::init_rooted(py::make<P>(), 1);  SNK_GC();
-    this->q = py::init_rooted(py::make<Q>(), 1, 0);  SNK_GC();
-    this->qq = py::init_rooted(py::make<Q>(), 1, 2);  SNK_GC();
-    this->op = py::init_rooted(py::make<P>(), 1);  SNK_GC();
+    this->head = nullptr;
+    this->p = py::init(py::make<P>(), 1);
+    this->q = py::init(py::make<Q>(), 1, 0);
+    this->qq = py::init(py::make<Q>(), 1, 2);
+    this->op = py::init(py::make<P>(), 1);
     this->items = py::stored<list<Node*>>(this,
-            list<Node*>{py::init_rooted(py::make<Node>(), 1, nullptr),
-            py::init_rooted(py::make<Node>(), 2, nullptr)});  SNK_GC();
+            list<Node*>{py::init(py::make<Node>(), 1, nullptr),
+            py::init(py::make<Node>(), 2, nullptr)});
     this->own = py::init(py::make<Sub>(), 1, nullptr);
     this->sub = py::init(py::make<Sub>(), 1, nullptr);
 }
@@ -166,7 +166,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<P>) p_obj_1, (L*) l_1,
-            (str) has_2, (str) has_3);
+            (str) has_2);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
@@ -176,20 +176,17 @@ void snk_h_top()
     L* l_1 = py::init_rooted(py::make<L>());  SNK_KEEP(l_1); SNK_CHECK_GC(71);
     eq_of_fields::l = py::stored_global<L*>(l_1);  SNK_DROP(l_1); SNK_CHECK(71);
     eq_of_fields::n = py::stored_global<Node*>(
-            py::init_rooted(py::make<Node>(), 1,
-            py::init_rooted(py::make<Node>(), 2, py::init_rooted(py::make<Node>(), 1, nullptr))));
-            SNK_GC();
+            py::init(py::make<Node>(), 1, py::init(py::make<Node>(), 2,
+            py::init(py::make<Node>(), 1, nullptr))));
     // L73: print(l.has(n))
     str has_1 = eq_of_fields::l->has(eq_of_fields::n);  SNK_CHECK(73);
     py::print(has_1);  SNK_CHECK_GC(73);
-    eq_of_fields::l->head = py::init_rooted(py::make<Node>(), 1,
-            py::init_rooted(py::make<Node>(), 2, py::init_rooted(py::make<Node>(), 1, nullptr)));
-            SNK_GC();
+    eq_of_fields::l->head = py::init(py::make<Node>(), 1,
+            py::init(py::make<Node>(), 2, py::init(py::make<Node>(), 1, nullptr)));
     // L75: print(l.has(n), l.has(Node(1)))
     str has_2 = eq_of_fields::l->has(eq_of_fields::n);  SNK_KEEP(has_2); SNK_CHECK(75);
-    str has_3 = eq_of_fields::l->has(py::init_rooted(py::make<Node>(), 1, nullptr));
-            SNK_KEEP(has_3); SNK_CHECK_GC(75);
-    py::print(has_2, has_3);  SNK_DROP(has_2, has_3); SNK_CHECK_GC(75);
+    str has_3 = eq_of_fields::l->has(py::init(py::make<Node>(), 1, nullptr));  SNK_CHECK(75);
+    py::print(has_2, has_3);  SNK_DROP(has_2); SNK_CHECK_GC(75);
     eq_of_fields::nn = py::stored_global<Node*>(eq_of_fields::n->next);
     if (!(eq_of_fields::nn != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(77);
@@ -201,9 +198,9 @@ void snk_h_top()
     bool eq_2 = py::objects_eq(eq_of_fields::n, eq_of_fields::n->next);  SNK_CHECK_GC(78);
     bool value_3 = eq_of_fields::n->next != none;  SNK_CHECK(78);
     py::print(eq_1, value_1, value_2, eq_2, value_3);  SNK_GC();
-    eq_of_fields::go(eq_of_fields::l, py::init_rooted(p_obj.make(), 1), nullptr);  SNK_CHECK_GC(79);
-    eq_of_fields::go(eq_of_fields::l, py::init_rooted(q_obj.make(), 1, 0),
-            py::init_rooted(p_obj_1.make(), 1));  SNK_CHECK_GC(80);
+    eq_of_fields::go(eq_of_fields::l, py::init(p_obj.make(), 1), nullptr);  SNK_CHECK_GC(79);
+    eq_of_fields::go(eq_of_fields::l, py::init(q_obj.make(), 1, 0), py::init(p_obj_1.make(), 1));
+            SNK_CHECK_GC(80);
     eq_of_fields::t = py::stored_global<std::pair<Node*, P*>>(
             std::pair<Node*, P*>{eq_of_fields::n, eq_of_fields::l->p});
     // L82: print(
@@ -217,10 +214,9 @@ void snk_h_top()
     bool value_4 = py::py_eq(eq_of_fields::t, std::pair<Node*, P*>{py::not_none(
             py::line_arg(eq_of_fields::l->head)), eq_of_fields::l->p});  SNK_CHECK_GC(83);
     bool snk_u = py::py_eq(std::pair<P*, Int>{
-            eq_of_fields::l->p, 1}, std::pair<P*, Int>{py::init_rooted(py::make<P>(), 1), 1});
-            SNK_GC();
+            eq_of_fields::l->p, 1}, std::pair<P*, Int>{py::init(py::make<P>(), 1), 1});  SNK_GC();
     bool snk_u_1 = py::py_eq(list<P*>{
-            eq_of_fields::l->p}, list<P*>{py::init_rooted(py::make<P>(), 1)});
+            eq_of_fields::l->p}, list<P*>{py::init(py::make<P>(), 1)});
     SNK_REQUIRE(py::not_none_ok(
             py::line_arg(eq_of_fields::l->head), "field 'head' of 'L'", "Node"), 86);
             SNK_GC(); SNK_GC();

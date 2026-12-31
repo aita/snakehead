@@ -108,9 +108,9 @@ SNK_SMALL Int f(Int len, str snk_u_int_)
 // L7: he(maxsize=2) def f(len: int, int_: str = "a") -> int:
 ::snk::functools::CacheInfo* snk_h_info_f()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_names::snk_h_hits_f, functools_cache_names::snk_h_misses_f,
-            Optional<Int>{py::some, 2}, py::len(functools_cache_names::snk_h_cache_f));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_names::snk_h_hits_f,
+            functools_cache_names::snk_h_misses_f, Optional<Int>{py::some, 2},
+            py::len(functools_cache_names::snk_h_cache_f));
 }
 
 // L7: e(maxsize=2) def f(len: int, int_: str = "a") -> int:
@@ -191,9 +191,9 @@ SNK_SMALL Int h(str x)
 // L12: def h(x: str) -> int:
 ::snk::functools::CacheInfo* snk_h_info_h()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_names::snk_h_hits_h, functools_cache_names::snk_h_misses_h,
-            Optional<Int>{py::nothing}, py::len(functools_cache_names::snk_h_cache_h));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_names::snk_h_hits_h,
+            functools_cache_names::snk_h_misses_h, Optional<Int>{py::nothing},
+            py::len(functools_cache_names::snk_h_cache_h));
 }
 
 // L12: def h(x: str) -> int:

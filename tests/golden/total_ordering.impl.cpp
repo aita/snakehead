@@ -837,9 +837,9 @@ void snk_h_top()
         }
     }
     total_ordering::vs = py::stored_global<list<Version*>>(
-            list<Version*>{py::init_rooted(py::make<Version>(), 1, 2),
-            py::init_rooted(py::make<Version>(), 1, 10), py::init_rooted(py::make<Pre>(), 1, 10),
-            py::init_rooted(py::make<Version>(), 0, 9)});  SNK_GC();
+            list<Version*>{py::init(py::make<Version>(), 1, 2),
+            py::init(py::make<Version>(), 1, 10), py::init(py::make<Pre>(), 1, 10),
+            py::init(py::make<Version>(), 0, 9)});
     // L142: print(
     //           largest(vs),
     //           max(vs),
@@ -848,21 +848,20 @@ void snk_h_top()
     //           Version(1, 1) >= Pre(1, 1),
     //       )
     Version* print_arg0 = total_ordering::largest<Version*>(total_ordering::vs);
-            SNK_KEEP(print_arg0); SNK_CHECK(143);
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(143);
     Version* print_arg1 = py::list_max_less(total_ordering::vs, lambda_closure_0{});
             SNK_KEEP(print_arg1); SNK_CHECK_GC(144);
     list<Version*> print_arg2 = py::sorted_less(total_ordering::vs, lambda_closure_1{}, false);
             SNK_KEEP(print_arg2); SNK_CHECK_GC(145);
-    Pre* part_ordered_25 = py::init_rooted(pre_obj.make(), 1, 1);
-            SNK_KEEP(part_ordered_25); SNK_GC();
-    Version* part_ordered_with_25 = py::init_rooted(version_obj.make(), 1, 1);
+    Pre* part_ordered_25 = py::init(pre_obj.make(), 1, 1);  SNK_KEEP(part_ordered_25); SNK_GC();
+    Version* part_ordered_with_25 = py::init(version_obj.make(), 1, 1);
             SNK_KEEP(part_ordered_with_25); SNK_GC();
     bool part_order_25 = part_ordered_25->snk_u_ZuZuge_Zu(part_ordered_with_25);
             SNK_DROP(part_ordered_25, part_ordered_with_25); SNK_CHECK(146);
     bool print_arg3 = part_order_25;
-    Version* part_ordered_26 = py::init_rooted(version_obj_1.make(), 1, 1);
+    Version* part_ordered_26 = py::init(version_obj_1.make(), 1, 1);
             SNK_KEEP(part_ordered_26); SNK_GC();
-    Pre* part_ordered_with_26 = py::init_rooted(pre_obj_1.make(), 1, 1);
+    Pre* part_ordered_with_26 = py::init(pre_obj_1.make(), 1, 1);
             SNK_KEEP(part_ordered_with_26); SNK_GC();
     bool value_1;
     if (py::reflected_first(part_ordered_26, part_ordered_with_26)) {

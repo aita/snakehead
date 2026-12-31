@@ -151,8 +151,8 @@ template <> inline void one<Int>(Int v)
     py::print(show_1, show_none_1, show_str_1, show_default_1, show_default_2,
             dynamic_int_or_float::union_text_(snk_u), dynamic_int_or_float::union_text_(result_2));
             SNK_CHECK_GC(52);
-    Box* b = py::init_rooted(py::make<Box>(), std::variant<double, Int>{std::in_place_index<1>, v},
-            std::variant<double, Int>{std::in_place_index<1>, 7});  SNK_KEEP(b); SNK_GC();
+    Box* b = py::init(py::make<Box>(), std::variant<double, Int>{std::in_place_index<1>, v},
+            std::variant<double, Int>{std::in_place_index<1>, 7});  SNK_KEEP(b);
     // L54: print(b, b.v, isinstance(b.v, int))
     std::variant<double, Int> print_arg1 = b->v;  SNK_KEEP(print_arg1);
     bool print_arg2 = b->v.index() == 1;
@@ -311,8 +311,8 @@ template <> inline void one<double>(double v)
     py::print(show_1, show_none_1, show_str_1, show_default_1, show_default_2,
             dynamic_int_or_float::union_text_(snk_u), dynamic_int_or_float::union_text_(result_2));
             SNK_CHECK_GC(52);
-    Box* b = py::init_rooted(py::make<Box>(), std::variant<double, Int>{std::in_place_index<0>, v},
-            std::variant<double, Int>{std::in_place_index<1>, 7});  SNK_KEEP(b); SNK_GC();
+    Box* b = py::init(py::make<Box>(), std::variant<double, Int>{std::in_place_index<0>, v},
+            std::variant<double, Int>{std::in_place_index<1>, 7});  SNK_KEEP(b);
     // L54: print(b, b.v, isinstance(b.v, int))
     std::variant<double, Int> print_arg1 = b->v;  SNK_KEEP(print_arg1);
     bool print_arg2 = b->v.index() == 1;

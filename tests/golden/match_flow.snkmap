@@ -97,11 +97,11 @@ f 237 272 115 nested
 304 143 print(guard_binds(7), guard_binds(700))
 306 144 print(evaluated_once(1), evaluated_once(2), evaluated_once(3))
 315 145 print(run([Move(1, 2), Move(0, 0), Say(""), Say("hi"), Move(3, 3), Quit(4), Move(100, 100)]))
-333 146 print(run([Move(1, 1)]))
-338 147 out: list[str] = []
-340 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
-346 149 out.append(t)
-349 150 print(out)
-352 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
-369 152 print(level(Level.LOW), level(Level.HIGH))
-f 286 370 139 main
+331 146 print(run([Move(1, 1)]))
+336 147 out: list[str] = []
+338 148 for t in tokens(["(", "a", "+", "12", ")", "-"]):
+344 149 out.append(t)
+347 150 print(out)
+350 151 print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None, None))
+367 152 print(level(Level.LOW), level(Level.HIGH))
+f 286 368 139 main

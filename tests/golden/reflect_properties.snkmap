@@ -51,23 +51,23 @@ l 126 127
 l 128 131
 f 122 132 71 write
 135 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
-158 66 for n in ["area", "broken", "bad", "w"]:
-164 67 show(o, n)
-171 68 r = Rect(1.0, 1.0)
-174 78 write(r, "area")
-175 79 try:
-176 80 reflect.set(r, "area", 3.0)
-l 176 177
-179 82 print(type(e).__name__, e)
-l 178 181
-182 83 try:
-183 84 reflect.get(r, "area", float)
-l 183 185
-187 86 print(type(e).__name__, e)
-l 186 190
-192 87 print([f.name for f in reflect.fields(r)])
-202 88 for k, v in vars(r).items():
-214 89 print(k)
-218 88 for k, v in vars(r).items():
-f 136 219 1 <module>
-223 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+157 66 for n in ["area", "broken", "bad", "w"]:
+163 67 show(o, n)
+170 68 r = Rect(1.0, 1.0)
+172 78 write(r, "area")
+173 79 try:
+174 80 reflect.set(r, "area", 3.0)
+l 174 175
+177 82 print(type(e).__name__, e)
+l 176 179
+180 83 try:
+181 84 reflect.get(r, "area", float)
+l 181 183
+185 86 print(type(e).__name__, e)
+l 184 188
+190 87 print([f.name for f in reflect.fields(r)])
+200 88 for k, v in vars(r).items():
+212 89 print(k)
+216 88 for k, v in vars(r).items():
+f 136 217 1 <module>
+221 65 for o in [Rect(2.0, 3.0), Square(4.0)]:

@@ -332,10 +332,9 @@ void run(Int k)
     py::print(result_1, kind_1, many_1, kwargs_1, kwargs_2, kwargs_3);
             SNK_DROP(kind_1, kwargs_1, kwargs_2, result_1); SNK_CHECK_GC(103);
     // L104: print(P(1, t), P(1, t) == P(1, "t"), sorted(["b", t or "a"]))
-    P* print_arg0 = py::init_rooted(py::make<P>(), 1, t->value);  SNK_KEEP(print_arg0); SNK_GC();
-    bool print_arg1 = py::init_rooted(py::make<P>(), 1,
-            t->value)->eq_(py::init_rooted(py::make<P>(), 1, Optional<str>{py::some, "t"}));
-            SNK_GC();
+    P* print_arg0 = py::init(py::make<P>(), 1, t->value);  SNK_KEEP(print_arg0);
+    bool print_arg1 = py::init(py::make<P>(), 1,
+            t->value)->eq_(py::init(py::make<P>(), 1, Optional<str>{py::some, "t"}));
     Optional<str> part_operand = t->value;  SNK_KEEP(part_operand);
     str part_chosen = py::truthy(part_operand) ? *part_operand : "a";
             SNK_KEEP(part_chosen); SNK_DROP(part_operand); SNK_GC();

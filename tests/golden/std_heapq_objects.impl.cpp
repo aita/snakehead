@@ -454,9 +454,9 @@ void snk_h_top()
     py::print(std_heapq_objects::xs);  SNK_CHECK_GC(69);
     std_heapq_objects::tasks = py::stored_global<list<Task*>>(list<Task*>());  SNK_GC();
     {
-        auto&& held_2 = list<Task*>{py::init_rooted(py::make<Task>(), 3, "c"),
-                py::init_rooted(py::make<Task>(), 1, "b"),
-                py::init_rooted(py::make<Task>(), 1, "a")};  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = list<Task*>{py::init(py::make<Task>(), 3, "c"),
+                py::init(py::make<Task>(), 1, "b"), py::init(py::make<Task>(), 1, "a")};
+                SNK_KEEP(held_2);
         for (Task* t_item_1 : held_2) {  SNK_KEEP(t_item_1); SNK_GC();
             std_heapq_objects::t = t_item_1;  SNK_POLL(71);
             std_heapq_objects::snk_h_set_t = true;

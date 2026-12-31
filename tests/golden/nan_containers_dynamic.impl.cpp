@@ -266,9 +266,9 @@ void lists(Any n)
             py::box(std::pair<Any, Any>{py::box(std::tuple<Any>{n}), py::box(Int(1))}));
             SNK_CHECK_GC(73);
     double tmp_5 = py::dyn::to_float(n);  SNK_CHECK(73);
-    Vec* vec_1 = py::init_rooted(vec_obj.make(), tmp_5, 1);  SNK_KEEP(vec_1); SNK_GC();
+    Vec* vec_1 = py::init(vec_obj.make(), tmp_5, 1);  SNK_KEEP(vec_1); SNK_GC();
     double tmp_6 = py::dyn::to_float(n);  SNK_CHECK(73);
-    py::print(tmp_2, tmp_3, tmp_4, vec_1->eq_(py::init_rooted(vec_obj_1.make(), tmp_6, 1)));
+    py::print(tmp_2, tmp_3, tmp_4, vec_1->eq_(py::init(vec_obj_1.make(), tmp_6, 1)));
             SNK_DROP(vec_1); SNK_GC();
     v = py::box(std::pair<Any, Any>{n, py::box(1.0)});  SNK_KEEP(v); SNK_GC();
     // L75: print(n in v, v == (n, 1.0), v.index(n), v.count(n))
@@ -303,9 +303,9 @@ void lists(Any n)
     bool tmp_12 = py::dyn::eq(n, n);  SNK_CHECK(80);
     bool tmp_13 = py::dyn::ne(n, n);  SNK_CHECK(80);
     double tmp_14 = py::dyn::to_float(n);  SNK_CHECK(80);
-    Box* box_1 = py::init_rooted(box_obj.make(), tmp_14);  SNK_KEEP(box_1); SNK_GC();
+    Box* box_1 = py::init(box_obj.make(), tmp_14);  SNK_KEEP(box_1); SNK_GC();
     double tmp_15 = py::dyn::to_float(n);  SNK_DROP(n); SNK_CHECK(80);
-    py::print(tmp_12, tmp_13, box_1->eq_(py::init_rooted(box_obj_1.make(), tmp_15)));
+    py::print(tmp_12, tmp_13, box_1->eq_(py::init(box_obj_1.make(), tmp_15)));
             SNK_DROP(box_1); SNK_GC();
 }
 

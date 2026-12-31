@@ -203,30 +203,30 @@ g 47
 70 36 self.f: Callable[[], int] = hello
 71 37 self.any: Any = {"k": [1]}
 73 38 self.ps = [P(1), P(2)]
-76 39 self.pairs = [(1, "x"), (2, "y")]
-78 40 self.big = 10**30
-82 41 self.fl = [1.5]
-83 42 self.bs = [True]
-84 43 self.d: dict[str, Any] = {"p": 1}
-f 54 85 25 __init__
-88 15 def hello() -> int:
-90 16 return 5
-94 46 def main() -> None:
-103 47 r = Tree("r")
-104 48 k = Tree("k", r)
-105 49 r.kids.append(k)
-106 50 k.o = 4
-108 51 s = copy.deepcopy(r)
-112 52 k.name = "changed"
-114 53 r.ps[0].x = 9
-117 54 r.tp[0].x = 8
-120 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
-139 56 s2 = copy.copy(r)
-143 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
-f 95 149 46 main
-152 3 import copy
-158 60 main()
-f 153 159 1 <module>
-163 3 import copy
-g 344
-345 3 import copy
+75 39 self.pairs = [(1, "x"), (2, "y")]
+77 40 self.big = 10**30
+81 41 self.fl = [1.5]
+82 42 self.bs = [True]
+83 43 self.d: dict[str, Any] = {"p": 1}
+f 54 84 25 __init__
+87 15 def hello() -> int:
+89 16 return 5
+93 46 def main() -> None:
+102 47 r = Tree("r")
+103 48 k = Tree("k", r)
+104 49 r.kids.append(k)
+105 50 k.o = 4
+107 51 s = copy.deepcopy(r)
+111 52 k.name = "changed"
+113 53 r.ps[0].x = 9
+116 54 r.tp[0].x = 8
+119 55 print(s.name, s.kids[0].name, s.kids[0].up is s, s.c is Color.RED, s.t, s.tp, s.tt, s.o, s.u, s.b, s.f(), s.ps, s.pairs, s.big, s.fl, s.bs, len(s.d))
+138 56 s2 = copy.copy(r)
+142 57 print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
+f 94 148 46 main
+151 3 import copy
+157 60 main()
+f 152 158 1 <module>
+162 3 import copy
+g 343
+344 3 import copy

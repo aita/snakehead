@@ -197,15 +197,14 @@ void main()
     py::print(value_5);  SNK_GC();
     // L103: print(Box(k, 1) == Box(k, 1), Box(V(1), 1) == Box(V(1), 1), Box(V(1), 1) == Box(V(2),
     //         1))
-    bool eq_1 = py::init_rooted(box_obj.make(), py::make<S_of<K*>>(k),
-            1)->eq_(py::init_rooted(box_obj_1.make(), py::make<S_of<K*>>(k), 1));
+    bool eq_1 = py::init(box_obj.make(), py::make<S_of<K*>>(k),
+            1)->eq_(py::init(box_obj_1.make(), py::make<S_of<K*>>(k), 1));  SNK_CHECK_GC(103);
+    bool eq_2 = py::init(box_obj_2.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
+            1)->eq_(py::init(box_obj_3.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)), 1));
             SNK_CHECK_GC(103);
-    bool eq_2 = py::init_rooted(box_obj_2.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
-            1)->eq_(py::init_rooted(box_obj_3.make(),
-            py::make<S_of<V*>>(py::init(py::make<V>(), 1)), 1));  SNK_CHECK_GC(103);
-    bool eq_3 = py::init_rooted(box_obj_4.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
-            1)->eq_(py::init_rooted(box_obj_5.make(),
-            py::make<S_of<V*>>(py::init(py::make<V>(), 2)), 1));  SNK_CHECK_GC(103);
+    bool eq_3 = py::init(box_obj_4.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
+            1)->eq_(py::init(box_obj_5.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 2)), 1));
+            SNK_CHECK_GC(103);
     py::print(eq_1, eq_2, eq_3);  SNK_GC();
     tuple_of<S*> tt = tuple_of<S*>{py::make<S_of<K*>>(k),
             py::make<S_of<V*>>(py::init(py::make<V>(), 1))};  SNK_KEEP(tt);

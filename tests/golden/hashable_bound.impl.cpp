@@ -154,8 +154,8 @@ void snk_h_top()
     //           {v.n: r for v, r in ranks([V(5), V(3)]).items()},
     //       )
     list<P*> unique_5 = hashable_bound::unique<P*>(
-            list<P*>{py::init_rooted(py::make<P>(), 1, "p"), py::init_rooted(py::make<P>(), 1, "p"),
-            py::init_rooted(py::make<P>(), 2, "q")});  SNK_KEEP(unique_5); SNK_CHECK_GC(108);
+            list<P*>{py::init(py::make<P>(), 1, "p"), py::init(py::make<P>(), 1, "p"),
+            py::init(py::make<P>(), 2, "q")});  SNK_KEEP(unique_5); SNK_CHECK(108);
     dict<str, Int> ranks_1 = hashable_bound::ranks<str>(list<str>{"b", "a"});
             SNK_KEEP(ranks_1); SNK_CHECK(109);
     dict<Int, Int> comp_2;  SNK_KEEP(comp_2);

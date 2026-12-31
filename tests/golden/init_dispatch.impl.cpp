@@ -319,14 +319,13 @@ void main()
     str snk_u_3 = named_1->text;  SNK_DROP(named_1);
     py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(147);
     // L148: print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-    Square* square_1 = py::init_rooted(square_obj.make(), "sq", 0.0, 3.0);
+    Square* square_1 = py::init(square_obj.make(), "sq", 0.0, 3.0);
             SNK_KEEP(square_1); SNK_CHECK_GC(148);
     double snk_u_4 = square_1->area;  SNK_DROP(square_1);
-    Circle* circle_1 = py::init_rooted(circle_obj.make(), "c", 0.0);
+    Circle* circle_1 = py::init(circle_obj.make(), "c", 0.0);
             SNK_KEEP(circle_1); SNK_CHECK_GC(148);
     double snk_u_5 = circle_1->area;  SNK_DROP(circle_1);
-    Shape* shape_1 = py::init_rooted(shape_obj.make(), "s", 0.0);
-            SNK_KEEP(shape_1); SNK_CHECK_GC(148);
+    Shape* shape_1 = py::init(shape_obj.make(), "s", 0.0);  SNK_KEEP(shape_1); SNK_CHECK_GC(148);
     double snk_u_6 = shape_1->area;  SNK_DROP(shape_1);
     py::print(snk_u_4, snk_u_5, snk_u_6);  SNK_GC();
     // L149: print(Leaf("x").tag, Middle("y").tag, Root().tag)

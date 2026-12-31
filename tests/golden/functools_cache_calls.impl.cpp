@@ -104,9 +104,9 @@ SNK_SMALL Int deep(Int n)
 // L13: def deep(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_deep()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_calls::snk_h_hits_deep, functools_cache_calls::snk_h_misses_deep,
-            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_deep));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_calls::snk_h_hits_deep,
+            functools_cache_calls::snk_h_misses_deep, Optional<Int>{py::nothing},
+            py::len(functools_cache_calls::snk_h_cache_deep));
 }
 
 // L13: def deep(n: int) -> int:
@@ -193,9 +193,9 @@ SNK_SMALL list<Int> pick(Color c, std::pair<Int, str> xs, bool flag)
 // L18: he(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
 ::snk::functools::CacheInfo* snk_h_info_pick()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_calls::snk_h_hits_pick, functools_cache_calls::snk_h_misses_pick,
-            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_pick));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_calls::snk_h_hits_pick,
+            functools_cache_calls::snk_h_misses_pick, Optional<Int>{py::nothing},
+            py::len(functools_cache_calls::snk_h_cache_pick));
 }
 
 // L18: e(None) def pick(c: Color, xs: tuple[int, str], flag: bool = False) -> list[int]:
@@ -297,7 +297,7 @@ SNK_SMALL Int again(Int n)
 // L24: he(maxsize=1) def again(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_again()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init(py::make<::snk::functools::CacheInfo>(),
             functools_cache_calls::snk_h_hits_again, functools_cache_calls::snk_h_misses_again,
             Optional<Int>{py::some, 1}, py::len(functools_cache_calls::snk_h_cache_again));
 }
@@ -387,7 +387,7 @@ SNK_SMALL Optional<str> maybe(Optional<str> s, Optional<Int> k)
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
 ::snk::functools::CacheInfo* snk_h_info_maybe()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init(py::make<::snk::functools::CacheInfo>(),
             functools_cache_calls::snk_h_hits_maybe, functools_cache_calls::snk_h_misses_maybe,
             Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_maybe));
 }
@@ -473,9 +473,9 @@ SNK_SMALL Int now()
 // L36: def now() -> int:
 ::snk::functools::CacheInfo* snk_h_info_now()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_calls::snk_h_hits_now, functools_cache_calls::snk_h_misses_now,
-            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_now));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_calls::snk_h_hits_now,
+            functools_cache_calls::snk_h_misses_now, Optional<Int>{py::nothing},
+            py::len(functools_cache_calls::snk_h_cache_now));
 }
 
 // L36: def now() -> int:
@@ -654,9 +654,9 @@ SNK_SMALL Int fail(Int n)
 // L63: def fail(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_fail()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache_calls::snk_h_hits_fail, functools_cache_calls::snk_h_misses_fail,
-            Optional<Int>{py::nothing}, py::len(functools_cache_calls::snk_h_cache_fail));
+    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache_calls::snk_h_hits_fail,
+            functools_cache_calls::snk_h_misses_fail, Optional<Int>{py::nothing},
+            py::len(functools_cache_calls::snk_h_cache_fail));
 }
 
 // L63: def fail(n: int) -> int:

@@ -58,24 +58,23 @@ bool K::eq_(K* o)
 // L30: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 30, void);  SNK_ROOTS((dict<P*, Int>) d, (dict<P*, Int>) comp);
+    SNK_DEF("main", 30, void);
 
-    dict<P*, Int> d = dict<P*, Int>{
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1, 1), 1), 1},
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 2, 1), 1), 1},
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 3, 1), 1), 1},
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 4, 1), 1), 1},
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 5, 1), 1), 1},
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 6, 1), 1), 1},
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 7, 1), 1), 1}};
-            SNK_KEEP(d); SNK_GC();
+    dict<P*, Int> d = dict<P*, Int>{{py::init(py::make<P>(), py::init(py::make<K>(), 1, 1), 1), 1},
+            {py::init(py::make<P>(), py::init(py::make<K>(), 2, 1), 1), 1},
+            {py::init(py::make<P>(), py::init(py::make<K>(), 3, 1), 1), 1},
+            {py::init(py::make<P>(), py::init(py::make<K>(), 4, 1), 1), 1},
+            {py::init(py::make<P>(), py::init(py::make<K>(), 5, 1), 1), 1},
+            {py::init(py::make<P>(), py::init(py::make<K>(), 6, 1), 1), 1},
+            {py::init(py::make<P>(), py::init(py::make<K>(), 7, 1), 1), 1}};
+            SNK_ROOTS(d, (dict<P*, Int>) comp);
     py::print(dict_display_probes::LOG);  SNK_CHECK_GC(32);
     dict_display_probes::LOG.clear();  SNK_GC();
-    d.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), 11, 1), 1), 3);  SNK_GC();
+    d.set(py::init(py::make<P>(), py::init(py::make<K>(), 11, 1), 1), 3);
     py::print(dict_display_probes::LOG);  SNK_CHECK_GC(35);
     dict_display_probes::LOG.clear();  SNK_GC();
-    d.update(dict<P*, Int>{{py::init_rooted(py::make<P>(), py::init(py::make<K>(), 1, 1), 1), 1},
-            {py::init_rooted(py::make<P>(), py::init(py::make<K>(), 2, 1), 1), 1}});
+    d.update(dict<P*, Int>{{py::init(py::make<P>(), py::init(py::make<K>(), 1, 1), 1), 1},
+            {py::init(py::make<P>(), py::init(py::make<K>(), 2, 1), 1), 1}});
             SNK_DROP(d); SNK_GC();
     py::print(dict_display_probes::LOG);  SNK_CHECK_GC(38);
     dict_display_probes::LOG.clear();  SNK_GC();
@@ -83,8 +82,7 @@ void main()
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.set(py::init_rooted(py::make<P>(), py::init(py::make<K>(), py::small(i), 1), 1),
-                    i);
+            comp.set(py::init(py::make<P>(), py::init(py::make<K>(), py::small(i), 1), 1), i);
         }
     }
     dict<P*, Int> d2 = comp;  SNK_DROP(comp);

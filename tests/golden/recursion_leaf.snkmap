@@ -235,68 +235,68 @@ f 1283 1299 159 bottom
 1306 169 return [inner(1)]
 f 1303 1307 168 fresh
 1310 178 def pair(n: int) -> Point:
-1314 179 return Point(n, n)
-1318 182 def made(n: int) -> Made:
-1323 183 return Made(n)
-f 1319 1325 182 made
-1327 212 f: Callable[[int], int] = lambda v: v
-1334 196 def deepest(kind: int, p: Point, depth: int) -> int:
-1340 198 try:
-1341 199 if kind == 0:
-1342 200 leaf(depth)
-1343 201 elif kind == 1:
-1344 202 caller(depth)
-1345 203 elif kind == 2:
-1346 204 p.total()
-1347 205 elif kind == 3:
-1348 206 p.put([0], 0)
-1349 207 elif kind == 4:
-1350 208 pair(depth)
-1351 209 elif kind == 5:
-1352 210 made(depth)
-1354 212 f: Callable[[int], int] = lambda v: v
-1355 213 f(depth)
-l 1341 1357
-1358 215 return depth
-l 1358 1360
-1361 198 try:
-1363 216 try:
-1365 217 return deepest(kind, p, depth + 1)
-l 1364 1368
-1369 219 return depth
-l 1369 1370
-1371 216 try:
-f 1335 1372 196 deepest
-1375 222 def many_leaves(n: int) -> int:
-1379 223 total = 0
-1382 224 for i in range(n):
-1393 225 total += leaf(i)
-1404 226 return total
-f 1376 1405 222 many_leaves
-1409 229 def at_the_limit(depth: int, p: Point) -> str:
-1415 231 try:
-1417 232 return at_the_limit(depth + 1, p)
-l 1416 1420
-1422 234 return str(e).split(" in ")[0]
-l 1421 1425
-1426 231 try:
-f 1410 1427 229 at_the_limit
-1430 237 def main() -> None:
-1445 238 p = Point(3, 4)
-1446 239 base = deepest(0, p, 0)
-1448 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-1458 242 print(many_leaves(5000), at_the_limit(0, p))
-1461 244 try:
-1462 245 p.put([], 2)
+1312 179 return Point(n, n)
+1316 182 def made(n: int) -> Made:
+1321 183 return Made(n)
+f 1317 1323 182 made
+1325 212 f: Callable[[int], int] = lambda v: v
+1332 196 def deepest(kind: int, p: Point, depth: int) -> int:
+1338 198 try:
+1339 199 if kind == 0:
+1340 200 leaf(depth)
+1341 201 elif kind == 1:
+1342 202 caller(depth)
+1343 203 elif kind == 2:
+1344 204 p.total()
+1345 205 elif kind == 3:
+1346 206 p.put([0], 0)
+1347 207 elif kind == 4:
+1348 208 pair(depth)
+1349 209 elif kind == 5:
+1350 210 made(depth)
+1352 212 f: Callable[[int], int] = lambda v: v
+1353 213 f(depth)
+l 1339 1355
+1356 215 return depth
+l 1356 1358
+1359 198 try:
+1361 216 try:
+1363 217 return deepest(kind, p, depth + 1)
+l 1362 1366
+1367 219 return depth
+l 1367 1368
+1369 216 try:
+f 1333 1370 196 deepest
+1373 222 def many_leaves(n: int) -> int:
+1377 223 total = 0
+1380 224 for i in range(n):
+1391 225 total += leaf(i)
+1402 226 return total
+f 1374 1403 222 many_leaves
+1407 229 def at_the_limit(depth: int, p: Point) -> str:
+1413 231 try:
+1415 232 return at_the_limit(depth + 1, p)
+l 1414 1418
+1420 234 return str(e).split(" in ")[0]
+l 1419 1423
+1424 231 try:
+f 1408 1425 229 at_the_limit
+1428 237 def main() -> None:
+1443 238 p = Point(3, 4)
+1444 239 base = deepest(0, p, 0)
+1446 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+1456 242 print(many_leaves(5000), at_the_limit(0, p))
+1459 244 try:
+1460 245 p.put([], 2)
+l 1460 1461
+1462 247 print("IndexError", e)
 l 1462 1463
-1464 247 print("IndexError", e)
-l 1464 1465
-1467 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-1472 249 print(str(Text()), repr(Shown()), str(Shown()))
-1476 250 sys.setrecursionlimit(200)
-1478 251 print(base - deepest(0, p, 0))
-1480 252 sys.setrecursionlimit(1000)
-1482 253 print(deepest(0, p, 0) == base, bottom())
-1486 254 sys.setrecursionlimit(100_000)
-1488 255 print(bottom(), ended(0))
-f 1431 1491 237 main
+1465 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+1470 249 print(str(Text()), repr(Shown()), str(Shown()))
+1474 250 sys.setrecursionlimit(200)
+1476 251 print(base - deepest(0, p, 0))
+1478 252 sys.setrecursionlimit(1000)
+1480 253 print(deepest(0, p, 0) == base, bottom())
+1484 254 sys.setrecursionlimit(100_000)
+1486 255 print(bottom(), ended(0))
+f 1429 1489 237 main

@@ -384,15 +384,15 @@ void snk_h_top()
     // L15: print(Out.In(), In(), Out.In(n=3))
     list<Any> _snk_factory_Out_In_xs_1 = dynamic_import_names::_snk_factory_Out_In_xs();
             SNK_KEEP(_snk_factory_Out_In_xs_1); SNK_CHECK(15);
-    Any held15 = py::box(py::init_rooted(py::make<snk_u_OutZpIn>(), _snk_factory_Out_In_xs_1, 0));
+    Any held15 = py::box(py::init(py::make<snk_u_OutZpIn>(), _snk_factory_Out_In_xs_1, 0));
             SNK_KEEP(held15); SNK_GC();
     list<Any> _snk_factory_In_xs_1 = dynamic_import_names::_snk_factory_In_xs();
             SNK_KEEP(_snk_factory_In_xs_1); SNK_CHECK(15);
-    Any held15_2 = py::box(py::init_rooted(py::make<In>(), _snk_factory_In_xs_1));
+    Any held15_2 = py::box(py::init(py::make<In>(), _snk_factory_In_xs_1));
             SNK_KEEP(held15_2); SNK_GC();
     list<Any> _snk_factory_Out_In_xs_2 = dynamic_import_names::_snk_factory_Out_In_xs();
             SNK_KEEP(_snk_factory_Out_In_xs_2); SNK_CHECK(15);
-    Any held15_3 = py::box(py::init_rooted(py::make<snk_u_OutZpIn>(), _snk_factory_Out_In_xs_2, 3));
+    Any held15_3 = py::box(py::init(py::make<snk_u_OutZpIn>(), _snk_factory_Out_In_xs_2, 3));
             SNK_KEEP(held15_3); SNK_GC();
     py::print_in_turn(held15, held15_2, held15_3);  SNK_CHECK_GC(15);
     // L16: sd

@@ -209,7 +209,7 @@ void snk_h_top()
     snk_h_type_B* result_1 = cb_1();  SNK_KEEP(result_1); SNK_DROP(cb_1); SNK_CHECK_GC(63);
     std::int64_t snk_u_2 = result_1->v;  SNK_DROP(result_1);
     py::print(go_1, snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(63);
-    names_of_classes::d = py::stored_global<D*>(py::init_rooted(py::make<D>(), 3, "x"));  SNK_GC();
+    names_of_classes::d = py::stored_global<D*>(py::init(py::make<D>(), 3, "x"));
     py::print(names_of_classes::d->A, names_of_classes::d->helper);  SNK_CHECK_GC(65);
     py::print(snk_h_type_Color::Color, enum_value_(snk_h_type_Color::RED));  SNK_CHECK_GC(66);
 

@@ -44,13 +44,13 @@ str P::str_()
 // L16: def move() -> int:
 SNK_SMALL Int move()
 {
-    replace_rebinding::origin = py::stored_global<P*>(py::init_rooted(py::make<P>(), 50, 60));
+    replace_rebinding::origin = py::stored_global<P*>(py::init(py::make<P>(), 50, 60));
     return 9;
 }
 
 Int change_closure_0::operator()()
 {
-    p->value = py::stored<P*>(p, py::init_rooted(py::make<P>(), 70, 80));
+    p->value = py::stored<P*>(p, py::init(py::make<P>(), 70, 80));
     return 5;
 }
 
@@ -60,19 +60,18 @@ P* local()
     SNK_DEF("local", 22, P*);
 
     py::Cell<P*>* p = py::make<py::Cell<P*>>();
-            SNK_ROOTS(p, (py::stack<py::fn_object<fn<Int()>, change_closure_0>>) change_frame,
-                    (fn<Int()>) change, (P*) part_replaced, (Int) x, (P*) part_replaced_result);
+            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, change_closure_0>>) change_frame,
+                    (fn<Int()>) change, (P*) part_replaced, (Int) x);
     py::stack<py::fn_object<fn<Int()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
-    p->value = py::stored<P*>(p, py::init_rooted(py::make<P>(), 3, 4));  SNK_GC();
+    p->value = py::stored<P*>(p, py::init(py::make<P>(), 3, 4));
 
     fn<Int()> change = py::in_frame(change_frame.make(change_closure_0{p}));  SNK_KEEP(change);
 
     // L30: return replace(p, x=change())
-    P* part_replaced = p->value;  SNK_KEEP(part_replaced); SNK_DROP(p);
+    P* part_replaced = p->value;  SNK_KEEP(part_replaced);
 
     Int x = change();  SNK_KEEP(x); SNK_DROP(change); SNK_GC();
-    P* part_replaced_result = py::init_rooted(py::make<P>(), x, part_replaced->y);
-            SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
+    P* part_replaced_result = py::init(py::make<P>(), x, part_replaced->y);
 
     return part_replaced_result;
 }
@@ -88,7 +87,7 @@ void main()
     // L34: print(replace(origin, x=move()), origin, local())
     P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
     Int move_1 = replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
-    P* part_replaced_result = py::init_rooted(p_obj.make(), move_1, part_replaced->y);
+    P* part_replaced_result = py::init(p_obj.make(), move_1, part_replaced->y);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
     P* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0); SNK_DROP(part_replaced_result);
     P* print_arg1 = replace_rebinding::origin;  SNK_KEEP(print_arg1);
@@ -100,7 +99,7 @@ void main()
 // replace_rebinding.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    replace_rebinding::origin = py::stored_global<P*>(py::init_rooted(py::make<P>(), 1, 2));
+    replace_rebinding::origin = py::stored_global<P*>(py::init(py::make<P>(), 1, 2));
 }
 
 // The module's initialisation (replace_rebinding.py's top): it runs once, at the first import of

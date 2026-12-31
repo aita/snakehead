@@ -79,7 +79,7 @@ void snk_h_top()
     Any tmp_2 = py::box(Int(5));  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(str("a"));  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(std::tuple<Any>{py::box(Int(1))});  SNK_KEEP(tmp_4); SNK_GC();
-    Any tmp_5 = py::box(py::init_rooted(py::make<P>(), 1));  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_5 = py::box(py::init(py::make<P>(), 1));  SNK_KEEP(tmp_5); SNK_GC();
     Any tmp_6 = py::box(py::make<C>());  SNK_KEEP(tmp_6); SNK_GC();
     Any tmp_7 = py::box(2.5);  SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 = py::box(true);  SNK_KEEP(tmp_8); SNK_GC();

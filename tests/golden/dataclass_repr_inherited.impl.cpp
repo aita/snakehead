@@ -113,11 +113,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (P*) q_item_1);
 
     {
-        auto&& held = list<P*>{py::init_rooted(py::make<P>(), 0),
-                py::init_rooted(py::make<Q>(), 1, 2), py::init_rooted(py::make<R>(), 1, 2, 3),
-                py::init_rooted(py::make<T>(), 1, 2, 3, 4),
-                py::init_rooted(py::make<U>(), 5, 6, 7, 8), py::init_rooted(py::make<V>(), 9),
-                py::init_rooted(py::make<W>(), 1, 2)};  SNK_KEEP(held); SNK_GC();
+        auto&& held = list<P*>{py::init(py::make<P>(), 0), py::init(py::make<Q>(), 1, 2),
+                py::init(py::make<R>(), 1, 2, 3), py::init(py::make<T>(), 1, 2, 3, 4),
+                py::init(py::make<U>(), 5, 6, 7, 8), py::init(py::make<V>(), 9),
+                py::init(py::make<W>(), 1, 2)};  SNK_KEEP(held);
 
         for (P* q_item_1 : held) {  SNK_KEEP(q_item_1); SNK_GC();
             dataclass_repr_inherited::q = q_item_1;  SNK_POLL(42);

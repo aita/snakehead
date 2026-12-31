@@ -672,9 +672,8 @@ void snk_h_top()
     py::print(py::text_of(print_arg0_4), py::text_of(print_arg1_4));
             SNK_DROP(print_arg0_4, print_arg1_4); SNK_CHECK_GC(90);
     sorting_objects::cards = py::stored_global<list<Card*>>(
-            list<Card*>{py::init_rooted(py::make<Card>(), 2, "b"),
-            py::init_rooted(py::make<Card>(), 2, "a"), py::init_rooted(py::make<Card>(), 1, "z")});
-            SNK_GC();
+            list<Card*>{py::init(py::make<Card>(), 2, "b"), py::init(py::make<Card>(), 2, "a"),
+            py::init(py::make<Card>(), 1, "z")});
     // L92: print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
     list<Card*> print_arg0_5 = py::sorted_less(sorting_objects::cards, lambda_closure_20{}, false);
             SNK_KEEP(print_arg0_5); SNK_CHECK_GC(92);
@@ -682,7 +681,7 @@ void snk_h_top()
             SNK_KEEP(print_arg1_5); SNK_CHECK_GC(92);
     fn<bool(Card*, Card*)> snk_u_14 = lambda_closure_22{};  SNK_KEEP(snk_u_14);
     Card* print_arg2_3 = py::list_min_less(sorting_objects::cards, snk_u_14,
-            py::init_rooted(py::make<Card>(), 0, ""));
+            py::init(py::make<Card>(), 0, ""));
             SNK_KEEP(print_arg2_3); SNK_DROP(snk_u_14); SNK_CHECK_GC(92);
     // L92: print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
     str value_3 = py::format(print_arg0_5);

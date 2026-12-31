@@ -101,8 +101,7 @@ void main()
     Int a = 4;
             SNK_ROOTS(a, (Int) b, (Int) print_arg0, (Int) print_arg1, (Int) print_arg2,
                     (const py::Descriptor*) print_arg6, (str) print_arg7, (str) print_arg8,
-                    (str) print_arg9, (str) print_text6, (str) taken49_21, (User*) snk_u,
-                    (str) taken49_46, (User*) snk_u_1, (dict<Int, User*>) us, (str) find_1,
+                    (str) print_arg9, (str) print_text6, (dict<Int, User*>) us, (str) find_1,
                     (str) find_2, (User*) item_1, (list<Int>) ids, (Int) first_1, (Int) tmp_1,
                     (str) label_1, (str) label_2, (str) taken54_60, (str) snk_u_2, (str) taken54_79,
                     (str) snk_u_3, (bytes) taken54_96, (bytes) tmp_2, (bytes) snk_u_4,
@@ -129,14 +128,11 @@ void main()
         py::print(a);  SNK_GC();
     }
     // L49: us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
-    str taken49_21 = "ann";  SNK_KEEP(taken49_21);
-    User* snk_u = py::init_rooted(py::make<User>(), a, taken49_21);
-            SNK_KEEP(snk_u); SNK_DROP(taken49_21); SNK_GC();
-    str taken49_46 = "bob";  SNK_KEEP(taken49_46);
-    User* snk_u_1 = py::init_rooted(py::make<User>(), b, taken49_46);
-            SNK_KEEP(snk_u_1); SNK_DROP(taken49_46); SNK_GC();
-    dict<Int, User*> us = dict<Int, User*>{{a, snk_u}, {b, snk_u_1}};
-            SNK_KEEP(us); SNK_DROP(snk_u, snk_u_1);
+    str taken49_21 = "ann";
+    User* snk_u = py::init(py::make<User>(), a, taken49_21);
+    str taken49_46 = "bob";
+    User* snk_u_1 = py::init(py::make<User>(), b, taken49_46);
+    dict<Int, User*> us = dict<Int, User*>{{a, snk_u}, {b, snk_u_1}};  SNK_KEEP(us);
     // L50: print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
     str find_1 = new_types::find(us, a);  SNK_KEEP(find_1); SNK_CHECK(50);
     str find_2 = new_types::find(us, 9);  SNK_KEEP(find_2); SNK_CHECK(50);

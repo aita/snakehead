@@ -231,7 +231,7 @@ void main()
     dict<Int, Int> named_3 = opt_probe::named(3);  SNK_CHECK(93);
     py::print(named_1, named_2, named_3);  SNK_DROP(named_1, named_2); SNK_CHECK_GC(93);
     opt_probe::counted(list<str>{"fig", "pear", "fig", "apple", "pear", "fig"});  SNK_CHECK(94);
-    Tally* tally = py::init_rooted(tally_obj.make(), dict<str, Int>(),
+    Tally* tally = py::init(tally_obj.make(), dict<str, Int>(),
             dict<std::pair<Int, bool>, double>());  SNK_KEEP(tally); SNK_GC();
     // L96: for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
     {

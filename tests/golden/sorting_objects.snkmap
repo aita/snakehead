@@ -138,9 +138,9 @@ l 652 658
 l 659 662
 664 90 print(max(fresh(0), default=V(-1)), min(fresh(5), default=V(-1)))
 674 91 cards = [Card(2, "b"), Card(2, "a"), Card(1, "z")]
-679 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
-697 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
-701 95 max(Point(1, 2.0), Point(3, 0.0)),
-704 93 print(
-f 482 705 1 <module>
-709 7 calls = 0
+678 92 print(sorted(cards), max(cards), min(cards, default=Card(0, "")))
+696 94 sorted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)]),
+700 95 max(Point(1, 2.0), Point(3, 0.0)),
+703 93 print(
+f 482 704 1 <module>
+708 7 calls = 0

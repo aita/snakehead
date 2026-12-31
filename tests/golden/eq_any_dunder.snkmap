@@ -42,7 +42,7 @@ g 84
 162 53 n2 = Ne(1)
 164 54 print(n1 != n2, n1 == n2)
 168 55 print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
-176 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
-f 91 185 35 main
-188 59 main()
-f 189 193 1 <module>
+175 56 print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
+f 91 184 35 main
+187 59 main()
+f 188 192 1 <module>

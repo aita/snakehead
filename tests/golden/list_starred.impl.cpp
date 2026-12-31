@@ -226,9 +226,9 @@ void parts()
     part_display_3.extend(part_display_5);  SNK_DROP(part_display_5); SNK_GC();
     py::print(part_display_2, part_display_3);
             SNK_DROP(part_display_2, part_display_3); SNK_CHECK_GC(46);
-    list<C*> cs{py::init_rooted(py::make<C>(), 5, 0)};  SNK_KEEP(cs); SNK_GC();
+    list<C*> cs{py::init(py::make<C>(), 5, 0)};  SNK_KEEP(cs);
     // L51: items: list[A] = [A(1), *cs]
-    list<A*> part_display_8{py::init_rooted(py::make<A>(), 1)};  SNK_KEEP(part_display_8); SNK_GC();
+    list<A*> part_display_8{py::init(py::make<A>(), 1)};  SNK_KEEP(part_display_8);
     list<A*> comp_6;  SNK_KEEP(comp_6);
     for (C* elt_3 : cs) {  SNK_KEEP(elt_3); SNK_GC_POLL(51);
         comp_6.append(elt_3);
@@ -236,7 +236,7 @@ void parts()
     part_display_8.extend(comp_6);  SNK_DROP(comp_6); SNK_GC();
     list<A*> items = part_display_8;  SNK_KEEP(items); SNK_DROP(part_display_8);
     // L52: print(items, [A(3), *cs], [*cs, A(4)])
-    list<A*> part_display_9{py::init_rooted(py::make<A>(), 3)};  SNK_KEEP(part_display_9); SNK_GC();
+    list<A*> part_display_9{py::init(py::make<A>(), 3)};  SNK_KEEP(part_display_9);
     list<A*> comp_7;  SNK_KEEP(comp_7);
     for (C* elt_4 : cs) {  SNK_KEEP(elt_4); SNK_GC_POLL(52);
         comp_7.append(elt_4);
@@ -250,7 +250,7 @@ void parts()
     }
             SNK_DROP(cs);
     part_display_10.extend(comp_8);  SNK_DROP(comp_8); SNK_GC();
-    part_display_10.extend(list<A*>{py::init_rooted(py::make<A>(), 4)});  SNK_GC();
+    part_display_10.extend(list<A*>{py::init(py::make<A>(), 4)});  SNK_GC();
     list<A*> held52_2 = part_display_10;  SNK_KEEP(held52_2); SNK_DROP(part_display_10);
     py::print_in_turn(items, held52, held52_2);
             SNK_DROP(items, held52, held52_2); SNK_CHECK_GC(52);
@@ -669,14 +669,12 @@ void main()
             SNK_DROP(chain_1, part_display_11, part_display_12); SNK_CHECK_GC(211);
     // L212: items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
     list<std::variant<A*, B*>> part_display_13{
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), 1)}};
-            SNK_KEEP(part_display_13); SNK_GC();
+            std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>(), 1)}};
+            SNK_KEEP(part_display_13);
     part_display_13.extend(list<std::variant<A*, B*>>{
-            std::variant<A*, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "b")}});
-            SNK_GC();
+            std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>(), "b")}});  SNK_GC();
     part_display_13.extend(list<std::variant<A*, B*>>{
-            std::variant<A*, B*>{std::in_place_index<0>, py::init_rooted(py::make<A>(), 2)}});
-            SNK_GC();
+            std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>(), 2)}});  SNK_GC();
     list<std::variant<A*, B*>> items = part_display_13;  SNK_KEEP(items); SNK_DROP(part_display_13);
     // L213: some: list[int | None] = [None, *xs]
     list<Optional<Int>> part_display_14{Optional<Int>{py::nothing}};  SNK_KEEP(part_display_14);

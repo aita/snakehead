@@ -357,17 +357,17 @@ void main()
     ::snk::collections::deque<N*>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<N*>>(), nullptr,
             Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(88);
-    N* print_arg0 = py::init_rooted(n_obj.make(), deque_1);  SNK_KEEP(print_arg0); SNK_GC();
+    N* print_arg0 = py::init(n_obj.make(), deque_1);  SNK_KEEP(print_arg0); SNK_GC();
 
     ::snk::collections::deque<N*>* deque_2 =
             py::init_rooted(py::make<::snk::collections::deque<N*>>(), nullptr,
             Optional<Int>{py::nothing});  SNK_KEEP(deque_2); SNK_CHECK_GC(88);
-    Iterator<N*>* tmp_5 = py::iter_list(list<N*>{py::init_rooted(py::make<N>(), deque_2)});
+    Iterator<N*>* tmp_5 = py::iter_list(list<N*>{py::init(py::make<N>(), deque_2)});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(88);
     ::snk::collections::deque<N*>* deque_3 =
             py::init_rooted(py::make<::snk::collections::deque<N*>>(), tmp_5,
             Optional<Int>{py::nothing});  SNK_KEEP(deque_3); SNK_CHECK_GC(88);
-    N* print_arg1_4 = py::init_rooted(n_obj_1.make(), deque_3);  SNK_KEEP(print_arg1_4); SNK_GC();
+    N* print_arg1_4 = py::init(n_obj_1.make(), deque_3);  SNK_KEEP(print_arg1_4); SNK_GC();
 
     py::print(py::text_of(print_arg0), py::text_of(print_arg1_4));  SNK_CHECK_GC(88);
 

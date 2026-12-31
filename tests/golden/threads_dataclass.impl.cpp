@@ -160,7 +160,7 @@ void work(Q* q, Q* r, Int k, list<Int> out_)
             if (k == 0) {  SNK_GC();
                 SNK_REQUIRE(py::load(q->a).put(py::mod64(i, 3), list<Int>{i, i}), 26);
                 py::load(q->b).set("k", list<Int>{i});
-                py::store(q, q->p, py::init_rooted(py::make<P>(), py::small(i), py::small(i),
+                py::store(q, q->p, py::init(py::make<P>(), py::small(i), py::small(i),
                         list<str>{"t"}));
             } else if (k == 1) {  SNK_GC();
                 SNK_REQUIRE(py::load(r->a).put(py::mod64(i, 3), list<Int>{i, i}), 30);
@@ -218,12 +218,12 @@ void main()
             (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
             (::snk::threading::Thread*) t_item_2);
 
-    Q* q = py::init_rooted(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
-            dict<str, list<Int>>{{"k", list<Int>{1}}},
-            py::init_rooted(py::make<P>(), 1, 2, list<str>()));  SNK_KEEP(q); SNK_GC();
-    Q* r = py::init_rooted(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
-            dict<str, list<Int>>{{"k", list<Int>{1}}},
-            py::init_rooted(py::make<P>(), 1, 2, list<str>()));  SNK_KEEP(r); SNK_GC();
+    Q* q = py::init(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
+            dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
+            SNK_KEEP(q); SNK_GC();
+    Q* r = py::init(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
+            dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
+            SNK_KEEP(r); SNK_GC();
     list<Int> out_;  SNK_KEEP(out_);
     list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(62);

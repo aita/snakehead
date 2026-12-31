@@ -174,18 +174,16 @@ void main()
             py::init_rooted(deque_obj.make(), py::iter_list(list<Int>{1, 2}),
             Optional<Int>{py::nothing});  SNK_KEEP(d); SNK_CHECK_GC(88);
     ::snk::collections::deque<Int>* e = d;  SNK_KEEP(e);
-    P* p = py::init_rooted(p_obj.make(), list<Int>{1, 2}, 3);  SNK_KEEP(p); SNK_GC();
+    P* p = py::init(p_obj.make(), list<Int>{1, 2}, 3);  SNK_KEEP(p); SNK_GC();
     // L91: print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
-    P* print_arg3 = py::init_rooted(p_obj_1.make(), list<Int>{5}, p->y);
-            SNK_KEEP(print_arg3); SNK_GC();
+    P* print_arg3 = py::init(p_obj_1.make(), list<Int>{5}, p->y);  SNK_KEEP(print_arg3); SNK_GC();
     Color print_arg4 = Color::RED;  SNK_KEEP(print_arg4);
     std::int64_t print_arg5 = enum_value_(Color::BLUE).value();  SNK_GC();
     py::print_in_turn(py::text_of(d), py::text_of(e), p, print_arg3, print_arg4, print_arg5);
             SNK_DROP(d, e, p, print_arg3, print_arg4); SNK_CHECK_GC(91);
     // L92: print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(),
     //         UserId(3), "t.a"))
-    Q* snk_u = py::init_rooted(py::make<Q>(), 1, Optional<Int>{py::nothing});
-            SNK_KEEP(snk_u); SNK_GC();
+    Q* snk_u = py::init(py::make<Q>(), 1, Optional<Int>{py::nothing});  SNK_KEEP(snk_u);
     Int first_1 = module_forms::first<Int>(list<Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
     fn<Int(Int)> f = lambda_closure_1{};
     list<Int> apply_1 = module_forms::apply(f, list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(92);

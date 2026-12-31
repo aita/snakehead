@@ -99,7 +99,7 @@ Int counted(std::int64_t k)
         t += py::len(py::to_str(Int(i))).value();
     }
     // L38: print(D(k, "a"), [k])
-    D* print_arg0 = py::init_rooted(d_obj.make(), k, "a");  SNK_KEEP(print_arg0); SNK_GC();
+    D* print_arg0 = py::init(d_obj.make(), k, "a");  SNK_KEEP(print_arg0); SNK_GC();
     list<std::int64_t> print_arg1{k};  SNK_KEEP(print_arg1);
     py::print(py::text_of(print_arg0), print_arg1);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(38);

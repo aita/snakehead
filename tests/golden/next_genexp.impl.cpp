@@ -200,8 +200,8 @@ void main()
     }
             SNK_DROP(comp_2);
     py::print(part_next, part_next_2, next_genexp::total, n->value);  SNK_DROP(n); SNK_CHECK_GC(47);
-    list<K*> ks{py::init_rooted(py::make<K>(), "a", 1), py::init_rooted(py::make<K>(), "b", 2),
-            py::init_rooted(py::make<K>(), "b", 3)};  SNK_KEEP(ks); SNK_GC();
+    list<K*> ks{py::init(py::make<K>(), "a", 1), py::init(py::make<K>(), "b", 2),
+            py::init(py::make<K>(), "b", 3)};  SNK_KEEP(ks);
     // L54: print(find(ks, "b"), find(ks, "z"))
     K* held54 = next_genexp::find(ks, "b");  SNK_KEEP(held54); SNK_CHECK(54);
     K* held54_2 = next_genexp::find(ks, "z");  SNK_KEEP(held54_2); SNK_CHECK(54);

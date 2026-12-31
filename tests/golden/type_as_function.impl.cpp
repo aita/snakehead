@@ -69,9 +69,7 @@ bool lambda_closure_3::operator()(str shorter_arg0)
 
 Name* lambda_closure_4::operator()(str shorter_arg0)
 {
-    SNK_ROOTS_IN(py::ctx(), shorter_arg0);
-
-    return py::init_rooted(py::make<Name>(), shorter_arg0);
+    return py::init(py::make<Name>(), shorter_arg0);
 }
 
 Int lambda_closure_5::operator()(str shorter_arg0)

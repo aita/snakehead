@@ -242,8 +242,7 @@ void generated(G* o)
     Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_GC();
     const py::Descriptor* tcall_type = py::type_of(o);  SNK_KEEP(tcall_type);
     if (tcall_type == &G::descriptor) {
-        tcall_value = py::init_rooted(g_obj.make(), 0, list<Int>());
-                SNK_KEEP(tcall_value); SNK_GC();
+        tcall_value = py::init(g_obj.make(), 0, list<Int>());  SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -397,12 +396,12 @@ void snk_h_top()
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
     dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_level = true;
 
-    dynamic_dataclass_attributes::generated(py::init_rooted(py::make<G>(), 0, list<Int>()));
+    dynamic_dataclass_attributes::generated(py::init(py::make<G>(), 0, list<Int>()));
             SNK_CHECK_GC(56);
     // L57: print(M(5), M(5) == M(5))
-    M* print_arg0 = py::init_rooted(m_obj.make(), 5, "z");  SNK_KEEP(print_arg0); SNK_GC();
-    bool print_arg1 = py::init_rooted(m_obj_1.make(), 5,
-            "z")->eq_(py::init_rooted(m_obj_2.make(), 5, "z"));  SNK_GC();
+    M* print_arg0 = py::init(m_obj.make(), 5, "z");  SNK_KEEP(print_arg0); SNK_GC();
+    bool print_arg1 = py::init(m_obj_1.make(), 5, "z")->eq_(py::init(m_obj_2.make(), 5, "z"));
+            SNK_GC();
     py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(57);
 
     // L79: print(swap(A(3)))
@@ -413,7 +412,7 @@ void snk_h_top()
             SNK_GC();
     dynamic_dataclass_attributes::snk_h_set_Zudyncls_FZd_k = true;
 
-    dynamic_dataclass_attributes::refused(py::init_rooted(py::make<F>(), 1));  SNK_CHECK_GC(97);
+    dynamic_dataclass_attributes::refused(py::init(py::make<F>(), 1));  SNK_CHECK(97);
 }
 
 // The module's initialisation (dynamic_dataclass_attributes.py's top): it runs once, at the first

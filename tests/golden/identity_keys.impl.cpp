@@ -128,9 +128,9 @@ str snk_h_value_RepoZd_load(Repo* self, Int k)
 // L12: def load(self, k: int) -> str:
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_load()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            identity_keys::snk_h_hits_RepoZd_load, identity_keys::snk_h_misses_RepoZd_load,
-            Optional<Int>{py::nothing}, py::len(identity_keys::snk_h_cache_RepoZd_load));
+    return py::init(py::make<::snk::functools::CacheInfo>(), identity_keys::snk_h_hits_RepoZd_load,
+            identity_keys::snk_h_misses_RepoZd_load, Optional<Int>{py::nothing},
+            py::len(identity_keys::snk_h_cache_RepoZd_load));
 }
 
 // L12: def load(self, k: int) -> str:
@@ -181,9 +181,9 @@ void snk_h_value_RepoZd_note(Repo* self)
 // L17: def note(self) -> "None":
 ::snk::functools::CacheInfo* snk_h_info_RepoZd_note()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            identity_keys::snk_h_hits_RepoZd_note, identity_keys::snk_h_misses_RepoZd_note,
-            Optional<Int>{py::nothing}, py::len(identity_keys::snk_h_cache_RepoZd_note));
+    return py::init(py::make<::snk::functools::CacheInfo>(), identity_keys::snk_h_hits_RepoZd_note,
+            identity_keys::snk_h_misses_RepoZd_note, Optional<Int>{py::nothing},
+            py::len(identity_keys::snk_h_cache_RepoZd_note));
 }
 
 // L17: def note(self) -> "None":

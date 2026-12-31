@@ -264,23 +264,23 @@ void snk_h_top()
             SNK_DROP(m_1, m_2, m_3, n_1, n_2, n_3); SNK_CHECK_GC(60);
     // L61: print(q(Q(1, 2)), q(P(5)), q("s"))
     str q_1 = match_subclass_patterns::q(
-            std::variant<P*, str>{std::in_place_index<0>, py::init_rooted(py::make<Q>(), 1, 2)});
-            SNK_KEEP(q_1); SNK_CHECK_GC(61);
+            std::variant<P*, str>{std::in_place_index<0>, py::init(py::make<Q>(), 1, 2)});
+            SNK_KEEP(q_1); SNK_CHECK(61);
     str q_2 = match_subclass_patterns::q(
-            std::variant<P*, str>{std::in_place_index<0>, py::init_rooted(py::make<P>(), 5)});
-            SNK_KEEP(q_2); SNK_CHECK_GC(61);
+            std::variant<P*, str>{std::in_place_index<0>, py::init(py::make<P>(), 5)});
+            SNK_KEEP(q_2); SNK_CHECK(61);
     str q_3 = match_subclass_patterns::q(std::variant<P*, str>{std::in_place_index<1>, "s"});
             SNK_CHECK(61);
     py::print(q_1, q_2, q_3);  SNK_DROP(q_1, q_2); SNK_CHECK_GC(61);
     // L74: print(m4(K(1, "s")), m4(K(2, "t")), m4(K(3, "u")), m4(3))
     str m4_1 = match_subclass_patterns::m4(
-            std::variant<K*, Int>{std::in_place_index<0>, py::init_rooted(k_obj.make(), 1, "s")});
+            std::variant<K*, Int>{std::in_place_index<0>, py::init(k_obj.make(), 1, "s")});
             SNK_KEEP(m4_1); SNK_CHECK_GC(74);
     str m4_2 = match_subclass_patterns::m4(
-            std::variant<K*, Int>{std::in_place_index<0>, py::init_rooted(k_obj_1.make(), 2, "t")});
+            std::variant<K*, Int>{std::in_place_index<0>, py::init(k_obj_1.make(), 2, "t")});
             SNK_KEEP(m4_2); SNK_CHECK_GC(74);
     str m4_3 = match_subclass_patterns::m4(
-            std::variant<K*, Int>{std::in_place_index<0>, py::init_rooted(k_obj_2.make(), 3, "u")});
+            std::variant<K*, Int>{std::in_place_index<0>, py::init(k_obj_2.make(), 3, "u")});
             SNK_KEEP(m4_3); SNK_CHECK_GC(74);
     str m4_4 = match_subclass_patterns::m4(std::variant<K*, Int>{std::in_place_index<1>, 3});
             SNK_CHECK(74);

@@ -236,7 +236,7 @@ void main()
     str of_values_1 = type_is_dynamic::of_values(std::variant<V, W*>{std::in_place_index<0>, V{1}});
             SNK_KEEP(of_values_1); SNK_CHECK_GC(119);
     str of_values_2 = type_is_dynamic::of_values(
-            std::variant<V, W*>{std::in_place_index<1>, py::init_rooted(w_obj.make(), "a")});
+            std::variant<V, W*>{std::in_place_index<1>, py::init(w_obj.make(), "a")});
             SNK_KEEP(of_values_2); SNK_CHECK_GC(119);
     py::print(of_values_1, of_values_2,
             type_is_dynamic::is_v(std::variant<V, W*>{std::in_place_index<0>, V{3}}));

@@ -84,11 +84,22 @@ constexpr std::array<OneByte, 256> one_byte_objects(std::index_sequence<I...>)
 }
 constinit std::array<OneByte, 256> one_bytes = one_byte_objects(std::make_index_sequence<256>());
 
+// A new bytes object of n bytes that the caller writes at once, and the NUL after them.
+BytesObject* new_blank_bytes(std::size_t n)
+{
+    void* p = allocate_headed(sizeof(BytesObject) + n + 1, sizeof(BytesObject));
+    detail::adopt(p, detail::typed_cell<BytesObject>(p));
+    auto* o = detail::construct_typed<BytesObject>(p);
+    o->size = n;
+    o->data()[n] = '\0';
+    return o;
+}
+
 BytesObject* new_bytes_object(std::string_view raw)
 {
     if (raw.size() == 1)
         return &one_bytes[static_cast<unsigned char>(raw[0])].o;
-    BytesObject* o = new_zero_bytes(raw.size());
+    BytesObject* o = new_blank_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
     return o;
@@ -734,7 +745,7 @@ bytes concat_bytes(std::string_view a, std::string_view b)
 {
     if (a.empty() && b.empty())
         return bytes();
-    BytesObject* o = new_zero_bytes(a.size() + b.size());   // (zeroed: the NUL after them is there too)
+    BytesObject* o = new_blank_bytes(a.size() + b.size());
     if (!a.empty())
         std::memcpy(o->data(), a.data(), a.size());
     if (!b.empty())

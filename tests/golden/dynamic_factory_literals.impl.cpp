@@ -137,9 +137,9 @@ std::pair<snk_u_nestedZpZflocalsZgZpV*, Any> nested()
         list<Any> _snk_factory_nested_locals_V_z_1 =
                 dynamic_factory_literals::snk_u_Zusnk_factory_nested_Zulocals_ZuV_z();
                 SNK_KEEP(_snk_factory_nested_locals_V_z_1); SNK_CHECK_GC(22);
-        tcall_value = py::init_rooted(py::make<snk_u_nestedZpZflocalsZgZpV>(),
+        tcall_value = py::init(py::make<snk_u_nestedZpZflocalsZgZpV>(),
                 _snk_factory_nested_locals_V_z_1);
-                SNK_KEEP(tcall_value); SNK_DROP(_snk_factory_nested_locals_V_z_1); SNK_GC();
+                SNK_KEEP(tcall_value); SNK_DROP(_snk_factory_nested_locals_V_z_1);
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
@@ -205,7 +205,7 @@ void snk_h_top()
     Any held16_3 = dynamic_factory_literals::t;  SNK_KEEP(held16_3);
     list<Any> _snk_factory_T_z_1 = dynamic_factory_literals::_snk_factory_T_z();
             SNK_KEEP(_snk_factory_T_z_1); SNK_CHECK(16);
-    Any held16_4 = py::box(py::init_rooted(t_obj.make(), _snk_factory_T_z_1));
+    Any held16_4 = py::box(py::init(t_obj.make(), _snk_factory_T_z_1));
             SNK_KEEP(held16_4); SNK_GC();
     py::print_in_turn(held16, held16_2, held16_3, held16_4);  SNK_CHECK_GC(16);
     // L17: u = U(**{}); u.b[2] = None; u.a.append("s")
@@ -247,7 +247,7 @@ void snk_h_top()
             SNK_DROP(snk_u_2, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(18);
     Any held18_2 =
-            py::box(py::init_rooted(u_obj.make(), _snk_factory_U_a_1, _snk_factory_U_b_1,
+            py::box(py::init(u_obj.make(), _snk_factory_U_a_1, _snk_factory_U_b_1,
             _snk_factory_U_c_1, d, _snk_factory_U_e_1, _snk_factory_U_f_1, tmp_12));
             SNK_KEEP(held18_2);
             SNK_DROP(_snk_factory_U_a_1, _snk_factory_U_b_1, _snk_factory_U_c_1);

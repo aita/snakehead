@@ -177,14 +177,14 @@ SNK_SMALL Int Hashed::hash_()
 void never()
 {
     SNK_DEF("never", 87, void);
-    SNK_ROOTS((Never*) n, (list<Never*>) ns, (Int) tmp_1, (Int) snk_u_2, (Int) snk_u_3,
-            (Int) snk_u_6, (Plain) m, (dict<Never*, str>) d, (str) item_1);
 
-    Never* n = py::init_rooted(py::make<Never>(), 1);  SNK_KEEP(n); SNK_GC();
-    list<Never*> ns{n, py::init_rooted(py::make<Never>(), 2)};  SNK_KEEP(ns); SNK_GC();
+    Never* n = py::init(py::make<Never>(), 1);
+    list<Never*> ns{n, py::init(py::make<Never>(), 2)};
+            SNK_ROOTS(n, ns, (Int) tmp_1, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_6, (Plain) m,
+                    (dict<Never*, str>) d, (str) item_1);
     // L90: print(n == n, n != n, n in ns, Never(3) in ns, ns.index(n), [n, n].count(n))
     bool snk_u = py::py_contains(ns, n);  SNK_GC();
-    bool snk_u_1 = py::py_contains(ns, py::init_rooted(py::make<Never>(), 3));  SNK_GC();
+    bool snk_u_1 = py::py_contains(ns, py::init(py::make<Never>(), 3));  SNK_GC();
     Int tmp_1 = py::py_index(ns, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
     Int snk_u_2 = py::py_count(list<Never*>{n, n}, n);  SNK_KEEP(snk_u_2); SNK_GC();
     py::print(n->eq_(n), !n->eq_(n), snk_u, snk_u_1, tmp_1, snk_u_2);
@@ -193,7 +193,7 @@ void never()
             !py::py_eq(list<Never*>{n}, list<Never*>{n}),
             py::py_eq(std::pair<Never*, Int>{n, 1}, std::pair<Never*, Int>{n, 1}),
             py::py_eq(std::pair<Never*, Int>{n, 1},
-            std::pair<Never*, Int>{py::init_rooted(py::make<Never>(), 2), 1}));  SNK_GC();
+            std::pair<Never*, Int>{py::init(py::make<Never>(), 2), 1}));  SNK_GC();
     py::py_remove(ns, n);  SNK_CHECK_GC(92);
     // L93: print(len(ns), n in ns)
     Int snk_u_3 = py::len(ns);  SNK_KEEP(snk_u_3);
@@ -201,15 +201,14 @@ void never()
     py::print(snk_u_3, snk_u_4);  SNK_GC();
     // L94: print(Never(1) in [n], [n].count(Never(1)), [n] == [Never(1)], (n, 1) == (Never(1), 1),
     //         n is n)
-    bool snk_u_5 = py::py_contains(list<Never*>{n}, py::init_rooted(py::make<Never>(), 1));
-            SNK_GC();
-    Int snk_u_6 = py::py_count(list<Never*>{n}, py::init_rooted(py::make<Never>(), 1));
+    bool snk_u_5 = py::py_contains(list<Never*>{n}, py::init(py::make<Never>(), 1));  SNK_GC();
+    Int snk_u_6 = py::py_count(list<Never*>{n}, py::init(py::make<Never>(), 1));
             SNK_KEEP(snk_u_6); SNK_GC();
     py::print(snk_u_5, snk_u_6, py::py_eq(list<Never*>{n},
-            list<Never*>{py::init_rooted(py::make<Never>(), 1)}),
+            list<Never*>{py::init(py::make<Never>(), 1)}),
             py::py_eq(std::pair<Never*, Int>{n, 1},
-            std::pair<Never*, Int>{py::init_rooted(py::make<Never>(), 1), 1}),
-            py::same_object(n, n));  SNK_CHECK_GC(94);
+            std::pair<Never*, Int>{py::init(py::make<Never>(), 1), 1}), py::same_object(n, n));
+            SNK_CHECK_GC(94);
     Plain m{1, 2, 0.5};  SNK_KEEP(m);
     // L96: print(m == m, m in [m], Plain(1, 2, 1.5) in [m], Plain(1, 3) in [m], len({m, Plain(1,
     //         2), Plain(2, 2)}))
@@ -225,8 +224,8 @@ void never()
     // L98: print(d[n], n in d, d.get(Never(4), "none"), len({n, n, Never(5)}))
     str item_1{};
     SNK_REQUIRE(d.item(n, item_1), 98);  SNK_KEEP(item_1); SNK_GC();
-    py::print(item_1, d.contains(n), d.get(py::init_rooted(py::make<Never>(), 4), "none"),
-            py::len(set<Never*>{n, n, py::init_rooted(py::make<Never>(), 5)}));
+    py::print(item_1, d.contains(n), d.get(py::init(py::make<Never>(), 4), "none"),
+            py::len(set<Never*>{n, n, py::init(py::make<Never>(), 5)}));
             SNK_DROP(item_1); SNK_CHECK_GC(98);
     d.set(n, "two");
     py::print(py::len(d), py::py_eq(dict<Int, Never*>{{1, n}}, dict<Int, Never*>{{1, n}}));
@@ -236,19 +235,19 @@ void never()
 // L103: def close() -> None:
 void close()
 {
-    SNK_DEF("close", 103, void);  SNK_ROOTS((Close*) c, (Close*) n, (Int) item_1);
+    SNK_DEF("close", 103, void);
 
-    Close* c = py::init_rooted(py::make<Close>(), ::snk::math::inf);  SNK_KEEP(c); SNK_GC();
+    Close* c = py::init(py::make<Close>(), ::snk::math::inf);
+            SNK_ROOTS(c, (Close*) n, (Int) item_1);
     // L105: print(c == c, c in [c], c in [Close(1.0)], Close(1.0) in [Close(1.0 + 1e-12)], [c] ==
     //         [c], len({c, c}))
     bool snk_u = py::py_contains(list<Close*>{c}, c);  SNK_GC();
-    bool snk_u_1 = py::py_contains(list<Close*>{py::init_rooted(py::make<Close>(), 1.0)}, c);
-            SNK_GC();
-    bool snk_u_2 = py::py_contains(list<Close*>{py::init_rooted(py::make<Close>(), 1.0 + 1e-12)},
-            py::init_rooted(py::make<Close>(), 1.0));  SNK_GC();
+    bool snk_u_1 = py::py_contains(list<Close*>{py::init(py::make<Close>(), 1.0)}, c);  SNK_GC();
+    bool snk_u_2 = py::py_contains(list<Close*>{py::init(py::make<Close>(), 1.0 + 1e-12)},
+            py::init(py::make<Close>(), 1.0));  SNK_GC();
     py::print(c->eq_(c), snk_u, snk_u_1, snk_u_2, py::py_eq(list<Close*>{c}, list<Close*>{c}),
             py::len(set<Close*>{c, c}));  SNK_DROP(c); SNK_GC();
-    Close* n = py::init_rooted(py::make<Close>(), ::snk::math::nan);  SNK_KEEP(n); SNK_GC();
+    Close* n = py::init(py::make<Close>(), ::snk::math::nan);  SNK_KEEP(n);
     // L107: print(n == n, n in [n], {n: 1}[n])
     bool snk_u_3 = py::py_contains(list<Close*>{n}, n);  SNK_GC();
     Int item_1{};
@@ -260,13 +259,13 @@ void close()
 void signed_()
 {
     SNK_DEF("signed", 110, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_3, (Signed*) c, (Int) tmp_5);
 
     auto held = std::pair<Signed*, Signed*>{
-            py::init_rooted(py::make<Signed>(), py::init_rooted(py::make<Close>(), 1.0), 0.0),
-            py::init_rooted(py::make<Signed>(), py::init_rooted(py::make<Close>(), 1.0), -0.0)};
-            SNK_KEEP(held); SNK_GC();
+            py::init(py::make<Signed>(), py::init(py::make<Close>(), 1.0), 0.0),
+            py::init(py::make<Signed>(), py::init(py::make<Close>(), 1.0), -0.0)};
     auto& [a, b] = held;
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_3, (Signed*) c, (Int) tmp_5);
+            SNK_KEEP(held);
     // L112: print(a in [b], a in [a], [a, b].index(b), a == b, a == a)
     bool tmp_1 = py::py_contains(list<Signed*>{b}, a);  SNK_CHECK_GC(112);
     bool tmp_2 = py::py_contains(list<Signed*>{a}, a);  SNK_CHECK_GC(112);
@@ -274,20 +273,19 @@ void signed_()
     bool eq_1 = a->eq_(b);  SNK_CHECK(112);
     bool eq_2 = a->eq_(a);  SNK_CHECK(112);
     py::print(tmp_1, tmp_2, tmp_3, eq_1, eq_2);  SNK_CHECK_GC(112);
-    Signed* c = py::init_rooted(py::make<Signed>(),
-            py::init_rooted(py::make<Close>(), ::snk::math::nan), ::snk::math::nan);
-            SNK_KEEP(c); SNK_GC();
+    Signed* c = py::init(py::make<Signed>(), py::init(py::make<Close>(), ::snk::math::nan),
+            ::snk::math::nan);  SNK_KEEP(c);
     // L114: print(c == c, c in [a, c], [c].count(c), Signed(Close(1.0), 0.0) in [a],
     //         Close(math.inf) in [Close(math.inf)])
     bool eq_3 = c->eq_(c);  SNK_KEEP(c); SNK_CHECK(114);
     bool tmp_4 = py::py_contains(list<Signed*>{a, c}, c);  SNK_CHECK_GC(114);
     Int tmp_5 = py::py_count(list<Signed*>{c}, c);  SNK_KEEP(tmp_5); SNK_DROP(c); SNK_CHECK_GC(114);
     bool tmp_6 = py::py_contains(list<Signed*>{a},
-            py::init_rooted(py::make<Signed>(), py::init_rooted(py::make<Close>(), 1.0), 0.0));
+            py::init(py::make<Signed>(), py::init(py::make<Close>(), 1.0), 0.0));
             SNK_CHECK_GC(114);
     py::print(eq_3, tmp_4, tmp_5, tmp_6,
-            py::py_contains(list<Close*>{py::init_rooted(py::make<Close>(), ::snk::math::inf)},
-            py::init_rooted(py::make<Close>(), ::snk::math::inf)));  SNK_CHECK_GC(114);
+            py::py_contains(list<Close*>{py::init(py::make<Close>(), ::snk::math::inf)},
+            py::init(py::make<Close>(), ::snk::math::inf)));  SNK_CHECK_GC(114);
 }
 
 // L117: def point() -> None:
@@ -301,12 +299,10 @@ void point()
     py::stack<Two> two_obj;  SNK_KEEP(two_obj);
     py::stack<Two> two_obj_1;  SNK_KEEP(two_obj_1);
     py::stack<Hashed> hashed_obj;  SNK_KEEP(hashed_obj);
-    Two* t = py::init_rooted(py::make<Two>(), py::init_rooted(py::make<Never>(), 1), 2);
-            SNK_KEEP(t); SNK_GC();
+    Two* t = py::init(py::make<Two>(), py::init(py::make<Never>(), 1), 2);  SNK_KEEP(t);
     // L119: print(t == t, t == Two(Never(1), 3), t in [t], [t] == [t], {1: t} == {1: t}, {t: 5}[t],
     //         Two(Never(1), 2) in [t], Two(Never(1), 2) == t)
-    bool snk_u = t->eq_(py::init_rooted(two_obj.make(), py::init_rooted(py::make<Never>(), 1), 3));
-            SNK_GC();
+    bool snk_u = t->eq_(py::init(two_obj.make(), py::init(py::make<Never>(), 1), 3));  SNK_GC();
     bool snk_u_1 = py::py_contains(list<Two*>{t}, t);  SNK_GC();
     bool snk_u_2 = py::py_eq(list<Two*>{t}, list<Two*>{t});  SNK_GC();
     bool snk_u_3 = py::py_eq(dict<Int, Two*>{{1, t}}, dict<Int, Two*>{{1, t}});  SNK_GC();
@@ -314,26 +310,25 @@ void point()
     SNK_REQUIRE((dict<Two*, Int>{{t, 5}}.item(t, item_1)), 119);  SNK_KEEP(item_1); SNK_GC();
     py::print(t->eq_(t), snk_u, snk_u_1, snk_u_2, snk_u_3, item_1,
             py::py_contains(list<Two*>{t},
-            py::init_rooted(py::make<Two>(), py::init_rooted(py::make<Never>(), 1), 2)),
-            py::init_rooted(two_obj_1.make(), py::init_rooted(py::make<Never>(), 1), 2)->eq_(t));
+            py::init(py::make<Two>(), py::init(py::make<Never>(), 1), 2)),
+            py::init(two_obj_1.make(), py::init(py::make<Never>(), 1), 2)->eq_(t));
             SNK_DROP(t); SNK_CHECK_GC(119);
-    Point* p = py::init_rooted(py::make<Point>(), 1, 2);  SNK_KEEP(p); SNK_GC();
+    Point* p = py::init(py::make<Point>(), 1, 2);  SNK_KEEP(p);
     // L121: print(p == p, p in [p], [Point(3, 4), p].index(p), {p: 1}[p], (p, 0) == (p, 0))
     bool snk_u_4 = py::py_contains(list<Point*>{p}, p);  SNK_GC();
-    Int tmp_1 = py::py_index(list<Point*>{py::init_rooted(py::make<Point>(), 3, 4), p}, p);
+    Int tmp_1 = py::py_index(list<Point*>{py::init(py::make<Point>(), 3, 4), p}, p);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
     Int item_2{};
     SNK_REQUIRE((dict<Point*, Int>{{p, 1}}.item(p, item_2)), 121);  SNK_KEEP(item_2); SNK_GC();
     py::print(p->eq_(p), snk_u_4, tmp_1, item_2,
             py::py_eq(std::pair<Point*, Int>{p, 0}, std::pair<Point*, Int>{p, 0}));
             SNK_DROP(p); SNK_CHECK_GC(121);
-    Hashed* h = py::init_rooted(py::make<Hashed>(), 1, "a");  SNK_KEEP(h); SNK_GC();
+    Hashed* h = py::init(py::make<Hashed>(), 1, "a");  SNK_KEEP(h);
     // L123: print({h: 1}[Hashed(1, "a")], Hashed(1, "b") in {h}, h in [h], h == h)
     Int item_3{};
-    SNK_REQUIRE(
-            (dict<Hashed*, Int>{{h, 1}}.item(py::init_rooted(py::make<Hashed>(), 1, "a"), item_3)),
+    SNK_REQUIRE((dict<Hashed*, Int>{{h, 1}}.item(py::init(py::make<Hashed>(), 1, "a"), item_3)),
             123);  SNK_KEEP(item_3); SNK_GC();
-    py::print(item_3, set<Hashed*>{h}.contains(py::init_rooted(hashed_obj.make(), 1, "b")),
+    py::print(item_3, set<Hashed*>{h}.contains(py::init(hashed_obj.make(), 1, "b")),
             py::py_contains(list<Hashed*>{h}, h), h->eq_(h));  SNK_DROP(h); SNK_CHECK_GC(123);
 }
 

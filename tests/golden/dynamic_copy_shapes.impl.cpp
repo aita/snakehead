@@ -471,7 +471,7 @@ void objects()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("k")), py::box(list<Any>{py::box(Int(3))})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
-    Data* d = py::init_rooted(py::make<Data>(), "n", items, true, tmp_1);  SNK_KEEP(d); SNK_GC();
+    Data* d = py::init(py::make<Data>(), "n", items, true, tmp_1);  SNK_KEEP(d);
     Any e = ::snk::copy::deepcopy(py::box(d), Any());  SNK_KEEP(e); SNK_CHECK_GC(91);
     // L92: print(e == d, e.items is d.items, e.items[1] is d.items[1], e.more["k"] is d.more["k"],
     //         type(e) is Data)
@@ -563,8 +563,8 @@ void objects()
             SNK_KEEP(held101_4); SNK_CHECK_GC(101);
     py::print_in_turn(held101, held101_2, held101_3, held101_4);  SNK_CHECK_GC(101);
     p =
-            py::box(py::init_rooted(py::make<Point>(), py::box(list<Any>{py::box(Int(1))}),
-            py::box(py::init_rooted(py::make<Point>(), py::box(Int(2)), py::box(Int(3))))));
+            py::box(py::init(py::make<Point>(), py::box(list<Any>{py::box(Int(1))}),
+            py::box(py::init(py::make<Point>(), py::box(Int(2)), py::box(Int(3))))));
             SNK_KEEP(p); SNK_GC();
     q = ::snk::copy::deepcopy(p, Any());  SNK_KEEP(q); SNK_CHECK_GC(103);
     // L104: print(q, q == p, q.x is p.x, type(q).__name__)
@@ -759,7 +759,7 @@ void others()
             py::box(list<Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})}));
             SNK_KEEP(held118_3); SNK_CHECK_GC(118);
     Any held118_4 = ::snk::copy::copy(
-            py::box(py::init_rooted(py::make<Point>(), py::box(Int(1)), py::box(Int(2)))));
+            py::box(py::init(py::make<Point>(), py::box(Int(1)), py::box(Int(2)))));
             SNK_KEEP(held118_4); SNK_CHECK_GC(118);
     py::print_in_turn(held118, held118_2, held118_3, held118_4);  SNK_CHECK_GC(118);
     // L119: c = copy.deepcopy(collections.OrderedDict([("a", [1])]))

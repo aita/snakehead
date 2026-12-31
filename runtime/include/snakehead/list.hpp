@@ -207,6 +207,7 @@ inline constexpr bool Lendable = std::is_same_v<T, Any>;
 
 template <class T>
 struct ListObject : ContainerObject {
+    static constexpr bool made_plainly = true;
     static const GcType gc_type;
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type, true> items;

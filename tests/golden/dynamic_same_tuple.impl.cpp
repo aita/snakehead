@@ -185,7 +185,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
     dynamic_same_tuple::p = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
+            py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2)))));  SNK_GC();
     // L18: print(p*1 is p, p[:] is p, p+() is p, p*1, p[:], type(p*1).__name__,
     //         type(p[:]).__name__, type(p+()).__name__, type(()+p).__name__)
     Any tmp_28 = py::dyn::mul(dynamic_same_tuple::p, py::box(Int(1)));

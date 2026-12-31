@@ -237,12 +237,11 @@ void main()
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::stack<py::fn_object<fn<void(Any)>, note_closure_1>> note_frame;  SNK_KEEP(note_frame);
     py::stack<Holder<Any>> holder_obj;  SNK_KEEP(holder_obj);
-    Event* e = py::init_rooted(event_obj.make(), "click", py::box(Int(3)));  SNK_KEEP(e); SNK_GC();
+    Event* e = py::init(event_obj.make(), "click", py::box(Int(3)));  SNK_KEEP(e); SNK_GC();
     // L86: print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
     str snk_u = e->kind;  SNK_KEEP(snk_u);
     str kind_of_1 = any_features::kind_of(e->payload);  SNK_KEEP(kind_of_1); SNK_CHECK(86);
-    str kind_of_2 = any_features::kind_of(
-            py::init_rooted(event_obj_1.make(), "none", Any())->payload);
+    str kind_of_2 = any_features::kind_of(py::init(event_obj_1.make(), "none", Any())->payload);
             SNK_KEEP(kind_of_2); SNK_CHECK_GC(86);
     py::print(snk_u, kind_of_1, kind_of_2);  SNK_CHECK_GC(86);
     if (py::any_is_int(e->payload)) {

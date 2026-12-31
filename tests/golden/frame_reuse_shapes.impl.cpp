@@ -353,14 +353,13 @@ Int nested_objects()
     SNK_DEF("nested_objects", 126, Int);  SNK_ROOTS((py::stack<Pair>) pair_obj, (Pair*) p);
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    Pair* p = py::init_rooted(pair_obj.make(), py::init(py::make<Acc>(), 1, list<Int>{1}), 0);
+    Pair* p = py::init(pair_obj.make(), py::init(py::make<Acc>(), 1, list<Int>{1}), 0);
             SNK_KEEP(p); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(128);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            p = py::init_rooted(py::make<Pair>(),
-                    py::init(py::make<Acc>(), p->left->n + 1, p->left->big), p->k + py::small(i));
-                    SNK_KEEP(p);
+            p = py::init(py::make<Pair>(), py::init(py::make<Acc>(), p->left->n + 1, p->left->big),
+                    p->k + py::small(i));  SNK_KEEP(p);
         }
     }
     // L130: return p.left.n * 100 + p.k + p.left.big[0]

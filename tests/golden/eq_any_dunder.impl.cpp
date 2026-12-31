@@ -165,16 +165,15 @@ void main()
     bool eq_3 = n1->eq_(py::box(n2));  SNK_DROP(n1, n2); SNK_CHECK_GC(54);
     py::print(ne_3, eq_3);  SNK_GC();
     // L55: print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
-    bool eq_4 = py::init_rooted(box_obj.make(), a)->eq_(py::init_rooted(box_obj_1.make(), b));
-            SNK_CHECK_GC(55);
-    bool eq_5 = py::init_rooted(box_obj_2.make(), a)->eq_(py::init_rooted(box_obj_3.make(), c));
+    bool eq_4 = py::init(box_obj.make(), a)->eq_(py::init(box_obj_1.make(), b));  SNK_CHECK_GC(55);
+    bool eq_5 = py::init(box_obj_2.make(), a)->eq_(py::init(box_obj_3.make(), c));
             SNK_DROP(c); SNK_CHECK_GC(55);
-    bool ne_4 = !py::init_rooted(box_obj_4.make(), a)->eq_(py::init_rooted(box_obj_5.make(), b));
+    bool ne_4 = !py::init(box_obj_4.make(), a)->eq_(py::init(box_obj_5.make(), b));
             SNK_CHECK_GC(55);
     py::print(eq_4, eq_5, ne_4);  SNK_GC();
     // L56: print(Box(a) in [Box(b)], [a] == [b], (a, 1) == (b, 1), {1: a} == {1: b})
-    bool tmp_12 = py::py_contains(list<Box*>{py::init_rooted(py::make<Box>(), b)},
-            py::init_rooted(py::make<Box>(), a));  SNK_CHECK_GC(56);
+    bool tmp_12 = py::py_contains(list<Box*>{py::init(py::make<Box>(), b)},
+            py::init(py::make<Box>(), a));  SNK_CHECK_GC(56);
     bool value_1 = py::py_eq(list<Key*>{a}, list<Key*>{b});  SNK_CHECK_GC(56);
     bool value_2 = py::py_eq(std::pair<Key*, Int>{a, 1}, std::pair<Key*, Int>{b, 1});
             SNK_CHECK_GC(56);

@@ -116,35 +116,35 @@ f 351 403 91 sorted_without_key
 446 146 print(p)
 448 147 print([a.parent, b.parent], p.kids)
 450 148 print(Holder(Named("x")), Holder(None))
-456 149 xs: list[Tree | None] = [None, a]
-457 150 print(xs, (a.parent, 3))
-f 407 458 136 optional_fields_printed
-461 153 def pick(n: int) -> list[int]:
-465 154 return [n] if n else []
-f 462 466 153 pick
-469 157 def table(n: int) -> dict[str, int]:
-473 158 return {} if n == 0 else {"n": n}
-f 470 474 157 table
-477 161 def nothing() -> list[str]:
-481 162 return []
-f 478 482 161 nothing
-485 165 def empty_branches() -> None:
-493 167 print(pick(3), pick(0))
-497 168 print(table(0), table(2), nothing())
-501 169 n = 4
-502 170 ys = [n] if n else []
-503 171 ys.append(5)
-504 172 zs = [] if len(ys) > 3 else [1.5]
-505 173 ws = set() if n > 9 else {"a"}
-506 174 ds = {"k": [1]} if n else dict()
-508 175 print(ys, zs, sorted(ws), ds)
-509 176 for k in range(3):
-511 177 row = [] if k == 0 else [str(k)] * k
-519 178 print(row, len(row))
-f 486 521 165 empty_branches
-524 181 def main() -> None:
-528 182 assigned_fields()
-529 183 sorted_without_key()
-530 184 optional_fields_printed()
-531 185 empty_branches()
-f 525 532 181 main
+455 149 xs: list[Tree | None] = [None, a]
+456 150 print(xs, (a.parent, 3))
+f 407 457 136 optional_fields_printed
+460 153 def pick(n: int) -> list[int]:
+464 154 return [n] if n else []
+f 461 465 153 pick
+468 157 def table(n: int) -> dict[str, int]:
+472 158 return {} if n == 0 else {"n": n}
+f 469 473 157 table
+476 161 def nothing() -> list[str]:
+480 162 return []
+f 477 481 161 nothing
+484 165 def empty_branches() -> None:
+492 167 print(pick(3), pick(0))
+496 168 print(table(0), table(2), nothing())
+500 169 n = 4
+501 170 ys = [n] if n else []
+502 171 ys.append(5)
+503 172 zs = [] if len(ys) > 3 else [1.5]
+504 173 ws = set() if n > 9 else {"a"}
+505 174 ds = {"k": [1]} if n else dict()
+507 175 print(ys, zs, sorted(ws), ds)
+508 176 for k in range(3):
+510 177 row = [] if k == 0 else [str(k)] * k
+518 178 print(row, len(row))
+f 485 520 165 empty_branches
+523 181 def main() -> None:
+527 182 assigned_fields()
+528 183 sorted_without_key()
+529 184 optional_fields_printed()
+530 185 empty_branches()
+f 524 531 181 main

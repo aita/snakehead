@@ -64,31 +64,27 @@ list<Widget*> widgets(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(made, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Int>) comp, (Widget*) w, (list<Int>) before, (list<Widget*>) comp_2,
-                    (Widget*) w_2);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
-            list<Int> comp;  SNK_KEEP(comp);
-            for (Widget* w : made) {  SNK_KEEP(w); SNK_GC_POLL(17);
+                SNK_GC_WITH(made, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(made, i_range_1, i_big_1); SNK_POLL(16);
+            list<Int> comp;
+            for (Widget* w : made) {  SNK_GC_WITH(made, i_range_1, i_big_1, comp, w); SNK_POLL(17);
                 comp.append(w->number);
             }
-            list<Int> before = comp;  SNK_KEEP(before); SNK_DROP(comp);
+            list<Int> before = comp;
             // L18: made.append(Widget(i, before, [w for w in made if w.number % 2]))
-            list<Widget*> comp_2;  SNK_KEEP(comp_2);
-            for (Widget* w_2 : made) {  SNK_KEEP(w_2); SNK_POLL(18);
-                if (static_cast<std::int64_t>(w_2->number.low_bits() & 1ULL) != 0) {  SNK_GC();
+            list<Widget*> comp_2;
+            for (Widget* w_2 : made) {  SNK_POLL(18);
+                if (static_cast<std::int64_t>(w_2->number.low_bits() & 1ULL) != 0) {
+                            SNK_GC_WITH(made, i_range_1, i_big_1, before, comp_2, w_2);
                     comp_2.append(w_2);  SNK_CHECK(18);
                 }
             }
-            made.append(py::init_rooted(py::make<Widget>(), i_big_1, before, comp_2));
-                    SNK_DROP(before, comp_2); SNK_CHECK(18);
+            made.append(py::init(py::make<Widget>(), i_big_1, before, comp_2));  SNK_CHECK(18);
         }
-                SNK_GC();
+                SNK_GC_WITH(made);
     }
     return made;
 }

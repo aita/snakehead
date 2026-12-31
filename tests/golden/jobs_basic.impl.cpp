@@ -110,7 +110,7 @@ Tally* tally(str name, Int n, Int step)
     }
             SNK_DROP(step);
     list<Int> parts = comp;  SNK_KEEP(parts); SNK_DROP(comp);
-    return py::init_rooted(py::make<Tally>(), name.upper(), py::list_sum(parts), parts);
+    return py::init(py::make<Tally>(), name.upper(), py::list_sum(parts), parts);
 }
 
 // L36: def collatz(start: int, limit: int) -> int:

@@ -29,23 +29,23 @@ f 90 104 30 objects
 107 40 def first(d: dict[int, A] | None) -> A:
 111 41 if d is None:
 112 42 return A(0)
-114 43 for k, v in d.items():
-117 44 if k > 1:
-118 45 return v
-123 46 return d[1]
-f 108 126 40 first
-129 49 def by_class(d: dict[A, int] | B | int) -> int:
-133 50 if isinstance(d, dict):
-135 51 return d[A(1)]
-140 52 if isinstance(d, B):
-141 53 return -d.x
-143 54 return d
-f 130 144 49 by_class
-147 57 def two(d: dict[bool, int] | None, e: dict[A, int] | None) -> bool:
-151 58 if d is None:
-152 59 return False
-155 60 return d[True] == 1 and e == {A(1): 2}
-f 148 160 57 two
+115 43 for k, v in d.items():
+118 44 if k > 1:
+119 45 return v
+124 46 return d[1]
+f 108 127 40 first
+130 49 def by_class(d: dict[A, int] | B | int) -> int:
+134 50 if isinstance(d, dict):
+136 51 return d[A(1)]
+141 52 if isinstance(d, B):
+142 53 return -d.x
+144 54 return d
+f 131 145 49 by_class
+148 57 def two(d: dict[bool, int] | None, e: dict[A, int] | None) -> bool:
+152 58 if d is None:
+153 59 return False
+156 60 return d[True] == 1 and e == {A(1): 2}
+f 149 160 57 two
 163 63 def grown(s: set[int] | None) -> int:
 167 64 if s is not None:
 168 65 s.add(7)
@@ -95,23 +95,23 @@ f 258 270 114 of_dicts
 294 123 print(strs({"a": 1, "b": 2}), strs(5))
 301 124 print(objects({"a": A(3)}), objects(A(4)), objects(None))
 313 125 print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
-326 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
-337 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
-349 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
-359 129 print(frozen(frozenset(["a"])), frozen(None))
-365 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
-373 131 print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
-383 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
-400 134 pair(({"a": 1}, 2)),
-404 135 pair(None),
-407 136 pair_or_str(({1: 5}, 2)),
-412 137 pair_or_str((None, 3)),
-416 138 pair_or_str("x"),
-419 133 print(
-420 134 pair(({"a": 1}, 2)),
-421 135 pair(None),
-422 136 pair_or_str(({1: 5}, 2)),
-423 137 pair_or_str((None, 3)),
-424 138 pair_or_str("x"),
-426 140 print(of_dicts([{1: 8}]), of_dicts(3))
-f 274 432 120 main
+325 126 print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
+335 127 print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
+347 128 print(grown({1, 2}), grown(None), set_or_int({1, 2}), set_or_int(5))
+357 129 print(frozen(frozenset(["a"])), frozen(None))
+363 130 print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
+371 131 print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
+381 132 print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
+398 134 pair(({"a": 1}, 2)),
+402 135 pair(None),
+405 136 pair_or_str(({1: 5}, 2)),
+410 137 pair_or_str((None, 3)),
+414 138 pair_or_str("x"),
+417 133 print(
+418 134 pair(({"a": 1}, 2)),
+419 135 pair(None),
+420 136 pair_or_str(({1: 5}, 2)),
+421 137 pair_or_str((None, 3)),
+422 138 pair_or_str("x"),
+424 140 print(of_dicts([{1: 8}]), of_dicts(3))
+f 274 430 120 main

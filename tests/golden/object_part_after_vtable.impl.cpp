@@ -164,19 +164,18 @@ void main()
 
     list<Labelled*> kept;
     list<Shape*> shapes{py::init(py::make<Shape>(), 0)};
-            SNK_ROOTS(kept, shapes, (str) tmp_1, (list<str>) names_1, (str) tmp_2,
-                    (list<str>) names_2, (Labelled*) s, (Any) label, (str) tmp_3,
-                    (list<str>) names_3, (str) value_1, (str) tmp_4, (Shape*) sh, (Int) total,
-                    (Labelled*) p, (Int) value_2);
+            SNK_ROOTS(kept, shapes, (str) tmp_1, (list<str>) names_1, (str) tmp_2, (Labelled*) s,
+                    (Any) label, (str) tmp_3, (list<str>) names_3, (str) value_1, (str) tmp_4,
+                    (Shape*) sh, (Int) total, (Labelled*) p, (Int) value_2);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(61);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            kept.append(py::init_rooted(py::make<Labelled>(), py::small(i),
-                    static_cast<double>(i) * 0.25, py::format("l", i)));  SNK_CHECK(62);
+            kept.append(py::init(py::make<Labelled>(), py::small(i), static_cast<double>(i) * 0.25,
+                    py::format("l", i)));  SNK_CHECK(62);
             if (py::mod64(i, 3) != 2) {
                 kept.append(py::init(py::make<Skipping>()));  SNK_CHECK(64);
             } else {
-                kept.append(py::init_rooted(py::make<Tagged>(), py::small(i), 0.5, "p", 7));
+                kept.append(py::init(py::make<Tagged>(), py::small(i), 0.5, "p", 7));
                         SNK_CHECK(66);
             }
             if (py::mod64(i, 2) == 0) {
@@ -191,10 +190,9 @@ void main()
     list<str> names_1 = object_part_after_vtable::names(kept.unchecked(2));
             SNK_KEEP(names_1); SNK_CHECK(71);
     str tmp_2 = str(repr_text(kept.unchecked(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(71);
-    list<str> names_2 = object_part_after_vtable::names(py::init_rooted(py::make<Point>(), 4, 0.5));
-            SNK_KEEP(names_2); SNK_CHECK_GC(71);
-    py::print(tmp_1, names_1, tmp_2, names_2);
-            SNK_DROP(names_1, names_2, tmp_1, tmp_2); SNK_CHECK_GC(71);
+    list<str> names_2 = object_part_after_vtable::names(py::init(py::make<Point>(), 4, 0.5));
+            SNK_CHECK(71);
+    py::print(tmp_1, names_1, tmp_2, names_2);  SNK_DROP(names_1, tmp_1, tmp_2); SNK_CHECK_GC(71);
     Labelled* s = kept.unchecked(3);  SNK_KEEP(s);
     Any label = py::reflect::getattr_or(s, list<str>{"label"}.unchecked(0), py::box(str("?")));
             SNK_KEEP(label); SNK_CHECK_GC(73);

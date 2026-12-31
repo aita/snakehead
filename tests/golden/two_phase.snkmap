@@ -71,8 +71,8 @@ l 176 177
 184 83 print(r)
 186 84 try:
 188 85 print(Range(9, 2))
-l 187 192
-193 87 print("bad range", e.size)
-l 193 194
-196 88 print(Grid(2, 2).cells[4])
-f 140 200 66 main
+l 187 191
+192 87 print("bad range", e.size)
+l 192 193
+195 88 print(Grid(2, 2).cells[4])
+f 140 199 66 main

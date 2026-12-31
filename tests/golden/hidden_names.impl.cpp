@@ -404,7 +404,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
     str _matched_89_4 = "m";  SNK_KEEP(_matched_89_4);
     str _subject0_96_4 = "o";  SNK_KEEP(_subject0_96_4);
     str _value = "v";  SNK_KEEP(_value);
-    Point* subject = py::init_rooted(point_obj.make(), p->x + 1, p->y);
+    Point* subject = py::init(point_obj.make(), p->x + 1, p->y);
             SNK_KEEP(subject); SNK_DROP(p); SNK_GC();
     bool matched = false;
     if (subject->x == 1) {
@@ -587,12 +587,12 @@ void main()
     hidden_names::any_all(list<Int>{1, 2, 0});  SNK_CHECK(171);
     hidden_names::any_all(list<Int>());  SNK_CHECK_GC(172);
     hidden_names::sort_key(list<str>{"ccc", "a", "bb"});  SNK_CHECK(173);
-    hidden_names::subject_and_parts(py::init_rooted(point_obj.make(), 0, 3),
-            std::pair<Int, Int>{0, 9}, dict<str, Int>{{"a", 1}, {"b", 2}});  SNK_CHECK_GC(174);
-    hidden_names::subject_and_parts(py::init_rooted(point_obj_1.make(), 5, 0),
-            std::pair<Int, Int>{1, 2}, dict<str, Int>{{"b", 2}});  SNK_CHECK_GC(175);
-    hidden_names::subject_and_parts(py::init_rooted(point_obj_2.make(), 5, 5),
-            std::pair<Int, Int>{1, 2}, dict<str, Int>{{"a", 2}});  SNK_CHECK_GC(176);
+    hidden_names::subject_and_parts(py::init(point_obj.make(), 0, 3), std::pair<Int, Int>{0, 9},
+            dict<str, Int>{{"a", 1}, {"b", 2}});  SNK_CHECK_GC(174);
+    hidden_names::subject_and_parts(py::init(point_obj_1.make(), 5, 0), std::pair<Int, Int>{1, 2},
+            dict<str, Int>{{"b", 2}});  SNK_CHECK_GC(175);
+    hidden_names::subject_and_parts(py::init(point_obj_2.make(), 5, 5), std::pair<Int, Int>{1, 2},
+            dict<str, Int>{{"a", 2}});  SNK_CHECK_GC(176);
     hidden_names::new_spellings();  SNK_CHECK(177);
     hidden_names::gen_item();  SNK_CHECK(178);
     hidden_names::suspend_result();  SNK_CHECK(179);

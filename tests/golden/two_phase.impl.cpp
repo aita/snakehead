@@ -179,14 +179,13 @@ void main()
     py::print(sq->name, sq->sides, sq->size);  SNK_DROP(sq); SNK_CHECK_GC(79);
     Polygon* p = py::init(polygon_obj.make(), 6);  SNK_KEEP(p); SNK_CHECK_GC(80);
     py::print(p->name, p->sides, p->extra);  SNK_DROP(p); SNK_CHECK_GC(81);
-    Range* r = py::init_rooted(range_obj.make(), 1, 5);  SNK_KEEP(r); SNK_CHECK_GC(82);
+    Range* r = py::init(range_obj.make(), 1, 5);  SNK_KEEP(r); SNK_CHECK_GC(82);
     // L83: print(r)
     str _str_1 = r->str_();  SNK_DROP(r); SNK_CHECK(83);
     py::print(_str_1);  SNK_CHECK_GC(83);
     SNK_TRY {
         // L85: print(Range(9, 2))
-        Range* range_1 = py::init_rooted(range_obj_1.make(), 9, 2);
-                SNK_KEEP(range_1); SNK_CHECK_GC(85);
+        Range* range_1 = py::init(range_obj_1.make(), 9, 2);  SNK_KEEP(range_1); SNK_CHECK_GC(85);
         str _str_2 = range_1->str_();  SNK_DROP(range_1); SNK_CHECK(85);
         py::print(_str_2);  SNK_CHECK_GC(85);
     } SNK_EXCEPT(BadSize, e) {

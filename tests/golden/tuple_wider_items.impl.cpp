@@ -406,8 +406,7 @@ void snk_h_top()
             SNK_CHECK(90);
     py::print(ints_1, ints_2, ints_3, some_1, some_2, some_3);  SNK_CHECK_GC(90);
     tuple_wider_items::record = py::stored_global<Record*>(
-            py::init_rooted(py::make<Record>(),
-            tuple_of<Any>{py::box(std::get<0>(tuple_wider_items::ii)),
+            py::init(py::make<Record>(), tuple_of<Any>{py::box(std::get<0>(tuple_wider_items::ii)),
             py::box(std::get<1>(tuple_wider_items::ii))},
             std::pair<Optional<Int>, str>{Optional<Int>{py::some, 3}, "x"}));  SNK_GC();
     tuple_wider_items::key = py::stored_global<tuple_of<Any>>(

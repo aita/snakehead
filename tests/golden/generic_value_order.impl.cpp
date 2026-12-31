@@ -135,10 +135,10 @@ void main()
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     fn<bool(list<P*>, P*)> h = generic_value_order::holds<P*>;  SNK_KEEP(h);
     // L76: print(h([P(1)], P(1)), h([P(1)], P(2)))
-    bool result_7 = h(list<P*>{py::init_rooted(py::make<P>(), 1)},
-            py::init_rooted(py::make<P>(), 1));  SNK_CHECK_GC(76);
-    bool result_8 = h(list<P*>{py::init_rooted(py::make<P>(), 1)},
-            py::init_rooted(py::make<P>(), 2));  SNK_DROP(h); SNK_CHECK_GC(76);
+    bool result_7 = h(list<P*>{py::init(py::make<P>(), 1)}, py::init(py::make<P>(), 1));
+            SNK_CHECK_GC(76);
+    bool result_8 = h(list<P*>{py::init(py::make<P>(), 1)}, py::init(py::make<P>(), 2));
+            SNK_DROP(h); SNK_CHECK_GC(76);
     py::print(result_7, result_8);  SNK_GC();
 }
 

@@ -178,8 +178,8 @@ Any Outer::points()
     SNK_DEF("points", 93, Any);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
-            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>(), 3),
-            py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>(), 3)};
+            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>(), 3),
+            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>(), 3)};
             SNK_KEEP(held); SNK_GC();
     auto& [p, q] = held;
     p->tags.append(py::box(str("p")));  SNK_CHECK_GC(101);

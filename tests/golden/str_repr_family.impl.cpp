@@ -464,8 +464,8 @@ void main()
     list<Euros*> print_arg1{e};  SNK_KEEP(print_arg1);
     py::print_in_turn(py::text_of(e), print_arg1);  SNK_DROP(e, print_arg1); SNK_CHECK_GC(172);
 
-    Point* p = py::init_rooted(py::make<Point>(), 1, 2);  SNK_KEEP(p); SNK_GC();
-    Pixel* q = py::init_rooted(py::make<Pixel>(), 3, 4);  SNK_KEEP(q); SNK_GC();
+    Point* p = py::init(py::make<Point>(), 1, 2);  SNK_KEEP(p);
+    Pixel* q = py::init(py::make<Pixel>(), 3, 4);  SNK_KEEP(q);
     // L176: print(point_text(p))
     str point_text_1 = str_repr_family::point_text(p);  SNK_CHECK(176);
     py::print(point_text_1);  SNK_CHECK_GC(176);

@@ -402,7 +402,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
     dynamic_program_graph::p = py::stored_global<Any>(
-            py::box(py::init_rooted(py::make<P>(), py::box(Int(1)), py::box(str("b")))));  SNK_GC();
+            py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(str("b")))));  SNK_GC();
     // L26: print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
     Any held26 = dynamic_program_graph::p;  SNK_KEEP(held26);
     Any held26_2 = py::dyn::callmethod(site_asdict_1, dynamic_program_graph::p, {});

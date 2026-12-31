@@ -227,8 +227,8 @@ void main()
     MyErr* myerr_1 = py::exception_with<MyErr>(py::box(py::init(py::make<SK>(), 5)));
             SNK_KEEP(myerr_1); SNK_GC();
     MyErr* myerr_2 = py::exception_with<MyErr>(
-            py::box(py::init_rooted(py::make<P>(), 6, py::init(py::make<K>(), 7))),
-            py::box(str("z")));  SNK_KEEP(myerr_2); SNK_GC();
+            py::box(py::init(py::make<P>(), 6, py::init(py::make<K>(), 7))), py::box(str("z")));
+            SNK_KEEP(myerr_2); SNK_GC();
     ValueError* tmp_4 = py::exception_with<ValueError>(py::box(py::init(py::make<T>(), 1)));
             SNK_KEEP(tmp_4); SNK_GC();
     ValueError* tmp_5 = py::exception_with<ValueError>(py::box(py::init(py::make<T>(), 2)),

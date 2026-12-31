@@ -474,8 +474,8 @@ void snk_h_top()
     union_methods::kinds(list<std::variant<A*, B*, C*>>{
             std::variant<A*, B*, C*>{std::in_place_index<0>, py::init(py::make<A>())},
             std::variant<A*, B*, C*>{std::in_place_index<1>, py::init(py::make<B>())},
-            std::variant<A*, B*, C*>{std::in_place_index<2>, py::init_rooted(py::make<C>(), 9)}});
-            SNK_CHECK_GC(101);
+            std::variant<A*, B*, C*>{std::in_place_index<2>, py::init(py::make<C>(), 9)}});
+            SNK_CHECK(101);
     // L102: print(text("abc"), text(b"b"), both(" ab c "), both(b" x "), emptied({"a": 1}),
     //         emptied([1, 2]), emptied({1, 2, 3}))
     bool text_1 = union_methods::text(std::variant<bytes, str>{std::in_place_index<1>, "abc"});

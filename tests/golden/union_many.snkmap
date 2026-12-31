@@ -67,7 +67,7 @@ g 740
 758 131 return a == b
 f 754 760 130 same
 763 134 def main() -> None:
-774 135 a: Node = N3(N7(None, None), None)
-790 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
-811 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
-f 764 858 134 main
+767 135 a: Node = N3(N7(None, None), None)
+786 136 names: dict[Node, str] = {a: "a", N19(a, a): "b"}
+807 137 print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)), names[N19(a, a)], a in names)
+f 764 854 134 main

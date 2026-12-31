@@ -417,7 +417,7 @@ Point* Point::snk_h_new_0_Point_2(Int maker_arg0, Int maker_arg1)
 {
     SNK_LIB_DEF(Point*);  SNK_ROOTS(maker_arg0, maker_arg1);
 
-    return py::init_rooted(py::make<Point>(), maker_arg0, maker_arg1, list<str>());
+    return py::init(py::make<Point>(), maker_arg0, maker_arg1, list<str>());
 }
 
 // L103: def on_axis(cls, x: int) -> "Point":
@@ -425,7 +425,7 @@ Point* Point::snk_h_new_0_Point_0_x(Int maker_arg0)
 {
     SNK_LIB_DEF(Point*);  SNK_ROOTS(maker_arg0);
 
-    return py::init_rooted(py::make<Point>(), maker_arg0, 7, list<str>());
+    return py::init(py::make<Point>(), maker_arg0, 7, list<str>());
 }
 
 // (the __init__ @dataclass generates)
@@ -448,7 +448,7 @@ SNK_SMALL Point* Point3::snk_h_new_0_Point_2(Int maker_arg0, Int maker_arg1)
 {
     SNK_LIB_DEF(Point*);  SNK_ROOTS(maker_arg0, maker_arg1);
 
-    return py::init_rooted(py::make<Point3>(), maker_arg0, maker_arg1, list<str>(), 9);
+    return py::init(py::make<Point3>(), maker_arg0, maker_arg1, list<str>(), 9);
 }
 
 // L114: class Point3(Point):
@@ -456,7 +456,7 @@ SNK_SMALL Point* Point3::snk_h_new_0_Point_0_x(Int maker_arg0)
 {
     SNK_LIB_DEF(Point*);  SNK_ROOTS(maker_arg0);
 
-    return py::init_rooted(py::make<Point3>(), maker_arg0, 7, list<str>(), 9);
+    return py::init(py::make<Point3>(), maker_arg0, 7, list<str>(), 9);
 }
 
 // (the __repr__ @dataclass generates)
@@ -882,8 +882,8 @@ void main()
     Point* on_axis_2 = py::class_object<Point>()->on_axis(1);
             SNK_KEEP(on_axis_2); SNK_CHECK_GC(208);
     Int snk_u_2 = py::len(on_axis_2->tags);  SNK_KEEP(snk_u_2); SNK_DROP(on_axis_2);
-    py::print(snk_u_1, snk_u_2, Point::dist(py::init_rooted(point_obj.make(), 1, 7, list<str>()),
-            py::init_rooted(point_obj_1.make(), 2, 3, list<str>())));  SNK_CHECK_GC(208);
+    py::print(snk_u_1, snk_u_2, Point::dist(py::init(point_obj.make(), 1, 7, list<str>()),
+            py::init(point_obj_1.make(), 2, 3, list<str>())));  SNK_CHECK_GC(208);
     py::print(Vec{}.unit(), Vec{}.unit().norm2(), Vec::dot(Vec{1.0, 2.0}, Vec{3.0, 4.0}));
             SNK_CHECK_GC(209);
 

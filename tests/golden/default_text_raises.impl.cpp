@@ -195,8 +195,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (py::stack<B>) b_obj,
             (py::stack<B>) b_obj_1, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1,
-            (py::stack<P>) p_obj_2, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (Int) i_1,
-            (str) _format_1);
+            (py::stack<P>) p_obj_2, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (str) _format_1);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
@@ -212,8 +211,8 @@ void snk_h_top()
     default_text_raises::show(py::init(a_obj_1.make(), 3));  SNK_CHECK_GC(67);
     default_text_raises::show(py::init(b_obj.make(), 1));  SNK_CHECK_GC(68);
     default_text_raises::show(py::init(b_obj_1.make(), 3));  SNK_CHECK_GC(69);
-    default_text_raises::showp(py::init_rooted(p_obj.make(), 1, nullptr));  SNK_CHECK_GC(70);
-    default_text_raises::showp(py::init_rooted(p_obj_1.make(),
+    default_text_raises::showp(py::init(p_obj.make(), 1, nullptr));  SNK_CHECK_GC(70);
+    default_text_raises::showp(py::init(p_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -280,8 +279,8 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()), nullptr));  SNK_CHECK_GC(71);
-    default_text_raises::showp(py::init_rooted(p_obj_2.make(), 1,
-            py::init_rooted(py::make<P>(),
+    default_text_raises::showp(py::init(p_obj_2.make(), 1,
+            py::init(py::make<P>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -348,8 +347,8 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()), nullptr)));  SNK_CHECK_GC(72);
-    default_text_raises::showp(py::init_rooted(q_obj.make(), 1, nullptr));  SNK_CHECK_GC(73);
-    default_text_raises::showp(py::init_rooted(q_obj_1.make(),
+    default_text_raises::showp(py::init(q_obj.make(), 1, nullptr));  SNK_CHECK_GC(73);
+    default_text_raises::showp(py::init(q_obj_1.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<554> k{&py::bigint::Big::gc_type,
             554, 554, {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,
@@ -416,17 +415,16 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()), nullptr));  SNK_CHECK_GC(74);
-    default_text_raises::deep = py::stored_global<P*>(py::init_rooted(py::make<P>(), 0, nullptr));
-            SNK_GC();
+    default_text_raises::deep = py::stored_global<P*>(py::init(py::make<P>(), 0, nullptr));
     for (std::int64_t i_i_1 = 0; i_i_1 < 20000; ) {  SNK_GC_POLL(76);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 20000, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
             default_text_raises::i = i_i_1;
             default_text_raises::snk_h_set_i = true;
             // L77: deep = P(i, deep)
-            Int i_1 = default_text_raises::i;  SNK_KEEP(i_1);
+            Int i_1 = default_text_raises::i;
             default_text_raises::deep = py::stored_global<P*>(
-                    py::init_rooted(py::make<P>(), i_1, default_text_raises::deep));
+                    py::init(py::make<P>(), i_1, default_text_raises::deep));
         }
     }
     SNK_TRY {

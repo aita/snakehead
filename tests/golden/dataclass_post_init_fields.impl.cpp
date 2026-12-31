@@ -418,11 +418,11 @@ void snk_h_top()
             (Post*) post_6, (py::shadow::ErasedWide) held, (Int) n_item_1, (Int) n_1,
             (Branches*) print_arg0_2, (Int) n_2, (str) tmp_2, (ByMethod*) bymethod_1,
             (Derived*) print_arg0_3, (Plain*) print_arg1_3, (Early*) print_arg2_2, (Post*) post_7,
-            (Derived*) derived_1, (list<str>) comp_2, (dict<str, Any>) tmp_3, (str) k,
-            (list<str>) comp_3, (dict<str, Any>) tmp_4, (str) k_2, (list<str>) comp_4,
-            (dict<str, Any>) tmp_5, (str) k_3, (py::shadow::ErasedWide) held_2, (list<str>) comp_5,
-            (dict<str, Any>) tmp_6, (str) k_4, (Order*) order_2, (Ranked*) ranked_1,
-            (Ranked*) ranked_2, (Ranked*) ranked_3, (list<Ranked*>) tmp_7, (Ranked*) ranked_4);
+            (list<str>) comp_2, (dict<str, Any>) tmp_3, (str) k, (list<str>) comp_3,
+            (dict<str, Any>) tmp_4, (str) k_2, (list<str>) comp_4, (dict<str, Any>) tmp_5,
+            (str) k_3, (py::shadow::ErasedWide) held_2, (list<str>) comp_5, (dict<str, Any>) tmp_6,
+            (str) k_4, (Order*) order_2, (Ranked*) ranked_1, (Ranked*) ranked_2, (Ranked*) ranked_3,
+            (list<Ranked*>) tmp_7, (Ranked*) ranked_4);
 
     py::stack<Post> post_obj;  SNK_KEEP(post_obj);
     py::stack<Post> post_obj_1;  SNK_KEEP(post_obj_1);
@@ -481,17 +481,17 @@ void snk_h_top()
             dataclass_post_init_fields::snk_h_set_n = true;
             // L121: print(Branches(n), Branches(n).half)
             Int n_1 = dataclass_post_init_fields::n;  SNK_KEEP(n_1);
-            Branches* print_arg0_2 = py::init_rooted(branches_obj.make(), n_1);
+            Branches* print_arg0_2 = py::init(branches_obj.make(), n_1);
                     SNK_KEEP(print_arg0_2); SNK_CHECK(121);
             Int n_2 = dataclass_post_init_fields::n;  SNK_KEEP(n_2);
-            Branches* branches_1 = py::init_rooted(branches_obj_1.make(), n_2);  SNK_CHECK(121);
+            Branches* branches_1 = py::init(branches_obj_1.make(), n_2);  SNK_CHECK(121);
             double print_arg1_2 = branches_1->half;
             py::print(py::text_of(print_arg0_2), print_arg1_2);
                     SNK_DROP(print_arg0_2); SNK_CHECK(121);
         }
     }
     SNK_TRY {
-        py::init_rooted(branches_obj_2.make(), -1);  SNK_CHECK_GC(123);
+        py::init(branches_obj_2.make(), -1);  SNK_CHECK_GC(123);
     } SNK_EXCEPT(ValueError, e) {
         // L125: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(125);
@@ -503,7 +503,7 @@ void snk_h_top()
     str _str_1 = bymethod_1->str_();  SNK_DROP(bymethod_1); SNK_CHECK(126);
     py::print(_str_1);  SNK_CHECK_GC(126);
     // L127: print(Derived(1, 2), Plain(3), Early(4))
-    Derived* print_arg0_3 = py::init_rooted(derived_obj.make(), 1, 2);
+    Derived* print_arg0_3 = py::init(derived_obj.make(), 1, 2);
             SNK_KEEP(print_arg0_3); SNK_CHECK_GC(127);
     Plain* print_arg1_3 = py::init_rooted(plain_obj.make(), 3, 5);
             SNK_KEEP(print_arg1_3); SNK_GC();
@@ -516,10 +516,8 @@ void snk_h_top()
     dataclass_post_init_fields::post = py::stored_global<Post*>(post_7);
             SNK_DROP(post_7); SNK_CHECK(128);
     // L129: derived = Derived(1, 2)
-    Derived* derived_1 = py::init_rooted(py::make<Derived>(), 1, 2);
-            SNK_KEEP(derived_1); SNK_CHECK_GC(129);
-    dataclass_post_init_fields::derived = py::stored_global<Derived*>(derived_1);
-            SNK_DROP(derived_1); SNK_CHECK(129);
+    Derived* derived_1 = py::init(py::make<Derived>(), 1, 2);  SNK_CHECK(129);
+    dataclass_post_init_fields::derived = py::stored_global<Derived*>(derived_1);  SNK_CHECK(129);
     dataclass_post_init_fields::plain =
             py::stored_global<Plain*>(py::init_rooted(py::make<Plain>(), 3, 5));  SNK_GC();
     // L131: print([k for k in vars(post)], [k for k in vars(derived)], [k for k in vars(plain)])
@@ -553,7 +551,7 @@ void snk_h_top()
             // L133: order = Order(flip)
             bool flip_1 = dataclass_post_init_fields::flip;
             dataclass_post_init_fields::order =
-                    py::stored_global<Order*>(py::init_rooted(py::make<Order>(), flip_1, 9));
+                    py::stored_global<Order*>(py::init(py::make<Order>(), flip_1, 9));
             dataclass_post_init_fields::snk_h_set_order = true;
             // L134: print([k for k in vars(order)], order)
             list<str> comp_5;  SNK_KEEP(comp_5);

@@ -272,23 +272,22 @@ void bytearray_slices()
 // L126: def dataclass_repr() -> None:
 void dataclass_repr()
 {
-    SNK_DEF("dataclass_repr", 126, void);
-    SNK_ROOTS((N*) a, (N*) b, (N*) c, (str) tmp_1, (N*) d, (Spelled*) sp);
+    SNK_DEF("dataclass_repr", 126, void);  SNK_ROOTS((N*) a, (N*) b, (N*) c, (str) tmp_1, (N*) d);
 
-    N* a = py::init_rooted(py::make<N>(), 1, nullptr, list<N*>(), nullptr);  SNK_KEEP(a); SNK_GC();
+    N* a = py::init(py::make<N>(), 1, nullptr, list<N*>(), nullptr);  SNK_KEEP(a); SNK_GC();
     a->nxt = a;
     // L129: print(a)
     str _str_1 = a->str_();  SNK_CHECK(129);
     py::print(_str_1);  SNK_CHECK_GC(129);
-    N* b = py::init_rooted(py::make<N>(), 2, nullptr, list<N*>(), nullptr);  SNK_KEEP(b); SNK_GC();
-    N* c = py::init_rooted(py::make<N>(), 3, b, list<N*>(), nullptr);  SNK_KEEP(c); SNK_GC();
+    N* b = py::init(py::make<N>(), 2, nullptr, list<N*>(), nullptr);  SNK_KEEP(b); SNK_GC();
+    N* c = py::init(py::make<N>(), 3, b, list<N*>(), nullptr);  SNK_KEEP(c); SNK_GC();
     b->kids.append(c);  SNK_DROP(c); SNK_CHECK(132);
     b->kids.append(b);  SNK_CHECK(133);
     // L134: print(repr(b))
     str tmp_1 = str(repr_text(b));  SNK_KEEP(tmp_1); SNK_CHECK_GC(134);
     py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(134);
     py::print(list<N*>{a, b});  SNK_DROP(a, b); SNK_CHECK_GC(135);
-    N* d = py::init_rooted(py::make<N>(), 4, nullptr, list<N*>(), nullptr);  SNK_KEEP(d); SNK_GC();
+    N* d = py::init(py::make<N>(), 4, nullptr, list<N*>(), nullptr);  SNK_KEEP(d); SNK_GC();
     d->nxt = d;
     d->boom = py::init(py::make<Boom>(), 5);
     SNK_TRY {
@@ -302,10 +301,10 @@ void dataclass_repr()
     // L145: print(d)
     str _str_3 = d->str_();  SNK_DROP(d); SNK_CHECK(145);
     py::print(_str_3);  SNK_CHECK_GC(145);
-    Spelled* sp = py::init_rooted(py::make<Spelled>(), 1, 2, nullptr);  SNK_KEEP(sp); SNK_GC();
+    Spelled* sp = py::init(py::make<Spelled>(), 1, 2, nullptr);
     sp->other = sp;
     // L148: print(sp)
-    str _str_4 = sp->str_();  SNK_DROP(sp); SNK_CHECK(148);
+    str _str_4 = sp->str_();  SNK_CHECK(148);
     py::print(_str_4);  SNK_CHECK_GC(148);
 }
 

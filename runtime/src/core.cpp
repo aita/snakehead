@@ -104,7 +104,11 @@ void* detail::new_buffer(std::size_t bytes)
 {
     if (bytes > max_own_bytes) [[unlikely]]   // (buffer_header + bytes would wrap on a 32-bit target)
         gc_failed(snakehead::gc::Status::out_of_memory);
-    void* p = allocate(buffer_header + bytes);   // zeroed
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY)
+    void* p = allocate(buffer_header + bytes);   // zeroed (a reader beside may meet an element not written yet)
+#else
+    void* p = allocate_headed(buffer_header + bytes, buffer_header);   // (its owner writes an element before it counts it)
+#endif
     Object* b = detail::typed_cell<Buffer>(p);
     detail::adopt(p, b);
     detail::construct_typed<Buffer>(p);

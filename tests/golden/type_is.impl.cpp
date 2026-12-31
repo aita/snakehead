@@ -326,13 +326,13 @@ void main()
     str of_values_1 = type_is::of_values(std::variant<V, W*>{std::in_place_index<0>, V{1}});
             SNK_KEEP(of_values_1); SNK_CHECK_GC(132);
     str of_values_2 = type_is::of_values(
-            std::variant<V, W*>{std::in_place_index<1>, py::init_rooted(w_obj.make(), "a")});
+            std::variant<V, W*>{std::in_place_index<1>, py::init(w_obj.make(), "a")});
             SNK_KEEP(of_values_2); SNK_CHECK_GC(132);
     str of_big_1 = type_is::of_big(std::variant<V, W*>{std::in_place_index<0>, V{2}});
             SNK_KEEP(of_big_1); SNK_CHECK(132);
     str of_big_2 =
             type_is::of_big(std::variant<V, W*>{std::in_place_index<1>,
-            py::init_rooted(w_obj_1.make(), "b")});  SNK_KEEP(of_big_2); SNK_CHECK_GC(132);
+            py::init(w_obj_1.make(), "b")});  SNK_KEEP(of_big_2); SNK_CHECK_GC(132);
     py::print(of_values_1, of_values_2, of_big_1, of_big_2,
             type_is::is_v(std::variant<V, W*>{std::in_place_index<0>, V{3}}));  SNK_CHECK_GC(132);
     // L133: print(union("a"), union(4), union(None))

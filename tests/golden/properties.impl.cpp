@@ -111,16 +111,14 @@ SNK_SMALL Int Counter::last()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Rect*) rect_1, (py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1,
-            (str) label_1, (Rect*) s_2, (Rect*) print_arg0, (Counter*) counter_1, (Int) total_1,
-            (Int) total_2, (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2);
 
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-
-    Rect* rect_1 = py::init_rooted(py::make<Rect>(), 2.0, 3.0);  SNK_KEEP(rect_1); SNK_GC();
+    Rect* rect_1 = py::init(py::make<Rect>(), 2.0, 3.0);
     Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(46);
     properties::shapes = py::stored_global<list<Rect*>>(list<Rect*>{rect_1, square_1});
-            SNK_DROP(rect_1);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1, (str) label_1,
+                    (Rect*) s_2, (Rect*) print_arg0, (Counter*) counter_1, (Int) total_1,
+                    (Int) total_2, (Optional<Int>) snk_u, (Int) last_1, (Counter*) counter_2);
     {
         auto&& held = properties::shapes;  SNK_KEEP(held);
         for (Rect* s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();

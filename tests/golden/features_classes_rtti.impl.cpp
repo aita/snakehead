@@ -370,28 +370,28 @@ void main()
             SNK_KEEP(item_1); SNK_DROP(seen); SNK_GC();
     py::print(snk_u_2, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(128);
 
-    Point* p = py::init_rooted(point_obj.make(), 1, 5);  SNK_KEEP(p); SNK_GC();
-    Point* p2 = py::init_rooted(point_obj_1.make(), 2, -1);  SNK_KEEP(p2); SNK_GC();
+    Point* p = py::init(point_obj.make(), 1, 5);  SNK_KEEP(p); SNK_GC();
+    Point* p2 = py::init(point_obj_1.make(), 2, -1);  SNK_KEEP(p2); SNK_GC();
     // L132: print(p, p2, p == Point(1, 5), p != p2)
-    bool print_arg2 = p->eq_(py::init_rooted(point_obj_2.make(), 1, 5));  SNK_GC();
+    bool print_arg2 = p->eq_(py::init(point_obj_2.make(), 1, 5));  SNK_GC();
     bool print_arg3 = !p->eq_(p2);  SNK_KEEP(p2);
     py::print(py::text_of(p), py::text_of(p2), print_arg2, print_arg3);
             SNK_DROP(p2); SNK_CHECK_GC(132);
-    Bag* bag = py::init_rooted(bag_obj.make(), list<Int>(), "bag");  SNK_KEEP(bag); SNK_GC();
+    Bag* bag = py::init(bag_obj.make(), list<Int>(), "bag");  SNK_KEEP(bag); SNK_GC();
     bag->items.append(1);
     // L135: print(bag, Bag([1, 2], "b").items)
-    list<Int> print_arg1 = py::init_rooted(bag_obj_1.make(), list<Int>{1, 2}, "b")->items;
+    list<Int> print_arg1 = py::init(bag_obj_1.make(), list<Int>{1, 2}, "b")->items;
             SNK_KEEP(print_arg1); SNK_GC();
     py::print(py::text_of(bag), print_arg1);  SNK_DROP(bag, print_arg1); SNK_CHECK_GC(135);
-    Rank* r1 = py::init_rooted(rank_obj.make(), 10, "a");  SNK_KEEP(r1); SNK_DROP(a); SNK_GC();
-    Rank* r2 = py::init_rooted(rank_obj_1.make(), 20, "b");  SNK_KEEP(r2); SNK_DROP(b); SNK_GC();
+    Rank* r1 = py::init(rank_obj.make(), 10, "a");  SNK_KEEP(r1); SNK_DROP(a); SNK_GC();
+    Rank* r2 = py::init(rank_obj_1.make(), 20, "b");  SNK_KEEP(r2); SNK_DROP(b); SNK_GC();
     py::print(r1, r1->lt_(r2), r1->le_(r1), r2->gt_(r1));  SNK_DROP(r1, r2); SNK_CHECK_GC(138);
     // L139: print(Options(verbose=True))
-    str _str_2 = py::init_rooted(options_obj.make(), true, 1)->str_();
+    str _str_2 = py::init(options_obj.make(), true, 1)->str_();
             SNK_KEEP(_str_2); SNK_CHECK_GC(139);
     py::print(_str_2);  SNK_DROP(_str_2); SNK_CHECK_GC(139);
     // L140: print(WithInitVar(3, 4))
-    str _str_3 = py::init_rooted(withinitvar_obj.make(), 3, 4)->str_();
+    str _str_3 = py::init(withinitvar_obj.make(), 3, 4)->str_();
             SNK_KEEP(_str_3); SNK_CHECK_GC(140);
     py::print(_str_3);  SNK_DROP(_str_3); SNK_CHECK_GC(140);
 
@@ -436,8 +436,7 @@ void main()
     c->r = 3.0;
     py::print(c->r, c->area());  SNK_GC();
     // L157: print(replace(p, y=9), astuple(p), asdict(p))
-    Point* print_arg0 = py::init_rooted(point_obj_3.make(), p->x, 9);
-            SNK_KEEP(print_arg0); SNK_GC();
+    Point* print_arg0 = py::init(point_obj_3.make(), p->x, 9);  SNK_KEEP(print_arg0); SNK_GC();
     std::pair<Int, Int> print_arg1_2 = std::pair<Int, Int>{p->x, p->y};  SNK_KEEP(print_arg1_2);
     dict<str, Int> print_arg2_2 = dict<str, Int>{{"x", p->x}, {"y", p->y}};
             SNK_KEEP(print_arg2_2); SNK_DROP(p);
@@ -452,9 +451,9 @@ void main()
     }
             SNK_DROP(tmp_2);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(158);
-    py::print(py::same_object(py::init_rooted(point_obj_4.make(), 1, 0),
-            py::init_rooted(point_obj_5.make(), 1, 0)), py::same_object(c, c),
-            !py::same_object(c, s));  SNK_DROP(c, s); SNK_GC();
+    py::print(py::same_object(py::init(point_obj_4.make(), 1, 0),
+            py::init(point_obj_5.make(), 1, 0)), py::same_object(c, c), !py::same_object(c, s));
+            SNK_DROP(c, s); SNK_GC();
 }
 
 // features_classes_rtti.py's top, which the initialisation runs.

@@ -149,7 +149,7 @@ void snk_h_top()
         part_sum_of = part_sum_of + part_sum_item;  SNK_KEEP(part_sum_of);
     }
     list<Int> print_arg1 = part_sum_of;  SNK_KEEP(print_arg1);
-    Totals* print_arg2 = py::init_rooted(totals_obj.make(), list<str>(), 0);
+    Totals* print_arg2 = py::init(totals_obj.make(), list<str>(), 0);
             SNK_KEEP(print_arg2); SNK_GC();
     py::print(print_arg0, print_arg1, py::text_of(print_arg2));  SNK_CHECK_GC(49);
     empty_constructors::make = py::stored_global<fn<str()>>(lambda_closure_0{});

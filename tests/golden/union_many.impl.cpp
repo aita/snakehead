@@ -763,30 +763,26 @@ SNK_SMALL bool same(
 void main()
 {
     SNK_DEF("main", 134, void);
-    SNK_ROOTS(
-            (
-            std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
-            N3*, N4*, N5*, N6*, N7*, N8*, N9*>) a,
-            (
-            dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*,
-            N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>, str>) names, (str) item_1);
 
     std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*, N3*,
             N4*, N5*, N6*, N7*, N8*, N9*> a =
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<13>,
-            py::init_rooted(py::make<N3>(),
+            py::init(py::make<N3>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_index<17>,
-            py::init_rooted(py::make<N7>(),
+            py::init(py::make<N7>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})};
-            SNK_KEEP(a); SNK_GC();
+            SNK_ROOTS(a,
+                    (
+                    dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*,
+                    N18*, N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*>, str>) names, (str) item_1);
     dict<std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>,
             str> names =
@@ -796,7 +792,7 @@ void main()
             {
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<11>,
-            py::init_rooted(py::make<N19>(),
+            py::init(py::make<N19>(),
             std::visit([](const auto& x) {
              return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
             N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
@@ -811,39 +807,39 @@ void main()
     bool same_1 = union_many::same(a,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<13>,
-            py::init_rooted(py::make<N3>(),
+            py::init(py::make<N3>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_index<17>,
-            py::init_rooted(py::make<N7>(),
+            py::init(py::make<N7>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})});
-            SNK_CHECK_GC(137);
+            SNK_CHECK(137);
     bool same_2 = union_many::same(a,
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<13>,
-            py::init_rooted(py::make<N3>(),
+            py::init(py::make<N3>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_index<18>,
-            py::init_rooted(py::make<N8>(),
+            py::init(py::make<N8>(),
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})},
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*, std::monostate>{std::in_place_index<20>})});
-            SNK_CHECK_GC(137);
+            SNK_CHECK(137);
     str item_1{};
     SNK_REQUIRE(
             names.item(
             std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*, N19*, N2*,
             N3*, N4*, N5*, N6*, N7*, N8*, N9*>{std::in_place_index<11>,
-            py::init_rooted(py::make<N19>(),
+            py::init(py::make<N19>(),
             std::visit([](const auto& x) {
              return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
             N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,

@@ -21,14 +21,14 @@ f 118 139 9 f
 173 10 print(f(P(1, 1)))
 178 13 class Q(NamedTuple):
 183 17 q = Q(1)
-187 18 print(q._asdict(), Q._fields, q.both(), Q._make((2, "k")), dict(zip(q._fields, q)), q._replace(b="y"), Q.__name__)
-f 143 207 1 <module>
-211 3 import collections
-g 269
-270 3 import collections
-g 275
-276 3 import collections
-g 311
-312 3 import collections
-g 314
-315 3 import collections
+186 18 print(q._asdict(), Q._fields, q.both(), Q._make((2, "k")), dict(zip(q._fields, q)), q._replace(b="y"), Q.__name__)
+f 143 206 1 <module>
+210 3 import collections
+g 268
+269 3 import collections
+g 274
+275 3 import collections
+g 310
+311 3 import collections
+g 313
+314 3 import collections

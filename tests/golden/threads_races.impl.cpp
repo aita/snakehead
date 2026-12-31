@@ -126,7 +126,7 @@ void write(Cell* c, Int who, ::snk::threading::Event* stop)
 
     Int n = 0;
             SNK_ROOTS(c, who, stop, n, (std::variant<Int, str, std::monostate>) value_1,
-                    (std::variant<Int, str, std::monostate>) value_2, (str) value_5, (str) value_7);
+                    (std::variant<Int, str, std::monostate>) value_2, (str) value_5);
     while (!stop->is_set()) {  SNK_GC_POLL(50);
         n += 1;  SNK_KEEP(n);
         // L52: c.value = who * 1000 if n % 3 == 0 else None if n % 3 == 1 else f"v{who}"
@@ -157,10 +157,10 @@ void write(Cell* c, Int who, ::snk::threading::Event* stop)
         str value_6 = value_5 * ((n % 3).value() + 1);  SNK_DROP(value_5); SNK_CHECK(54);
         py::store(c, c->text, py::stored<str>(c, value_6));
         // L55: c.link = Cell(n, (f"q{n}", n), "leaf")
-        str value_7 = py::format("q", n);  SNK_KEEP(value_7); SNK_CHECK(55);
-        py::store(c, c->link, py::init_rooted(py::make<Cell>(),
+        str value_7 = py::format("q", n);  SNK_CHECK(55);
+        py::store(c, c->link, py::init(py::make<Cell>(),
                 std::variant<Int, str, std::monostate>{std::in_place_index<0>, n},
-                std::pair<str, Int>{value_7, n}, "leaf", nullptr));  SNK_DROP(value_7);
+                std::pair<str, Int>{value_7, n}, "leaf", nullptr));
     }
 }
 
@@ -539,9 +539,9 @@ void main()
     bool snk_u_5 = py::py_eq(tmp_1, comp_3);  SNK_DROP(comp_3, tmp_1); SNK_GC();
     py::print(snk_u_4, snk_u_5, xs);  SNK_DROP(xs); SNK_CHECK_GC(128);
 
-    Cell* c = py::init_rooted(py::make<Cell>(),
+    Cell* c = py::init(py::make<Cell>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 0},
-            std::pair<str, Int>{"p0", 0}, "text 0", nullptr);  SNK_KEEP(c); SNK_GC();
+            std::pair<str, Int>{"p0", 0}, "text 0", nullptr);  SNK_KEEP(c);
     ::snk::threading::Event* stop = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(stop); SNK_GC();
     list<str> bad;  SNK_KEEP(bad);

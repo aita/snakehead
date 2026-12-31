@@ -259,16 +259,16 @@ void snk_h_top()
     py::print_in_turn(held47, held47_2, held47_3, held47_4, held47_5);  SNK_CHECK_GC(47);
     // L48: print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
     Any snk_u =
-            py::box(list<Any>{py::box(py::init_rooted(py::make<I>(), 1)),
-            py::box(py::init_rooted(py::make<I>(), 5))});  SNK_KEEP(snk_u); SNK_GC();
+            py::box(list<Any>{py::box(py::init(py::make<I>(), 1)),
+            py::box(py::init(py::make<I>(), 5))});  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_7 = py::dyn::getattr(site_twice_1, py::box(&I::descriptor));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(48);
     Any held48 = py::dyn::run(py::dyn::Op(49), "max/key", {snk_u, tmp_7});
             SNK_KEEP(held48); SNK_CHECK_GC(48);
     Any tmp_8 = py::dyn::method_there(site_twice_2, py::box(&I::descriptor));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(48);
-    Any held48_2 = py::dyn::callmethod(site_twice_3, tmp_8,
-            {py::box(py::init_rooted(py::make<I>(), 4))});  SNK_KEEP(held48_2); SNK_CHECK_GC(48);
+    Any held48_2 = py::dyn::callmethod(site_twice_3, tmp_8, {py::box(py::init(py::make<I>(), 4))});
+            SNK_KEEP(held48_2); SNK_CHECK_GC(48);
     Any tmp_9 = py::dyn::getattr(site_m_2, py::box(&A::descriptor));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(48);
     Any held48_3 = py::dyn::getattr(site_name_1, tmp_9);  SNK_KEEP(held48_3); SNK_CHECK(48);

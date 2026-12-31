@@ -52,9 +52,8 @@ void Work::init_()
             std::in_place_index<2>}));  SNK_GC();
     py::store(this, this->predicate,
             py::stored<fn<bool()>>(this, threads_kept_functions::is_ready));
-    py::store(this, this->holder, py::init_rooted(py::make<Holder>(),
-            threads_kept_functions::by_field,
-            list<fn<void()>>{threads_kept_functions::by_default}));  SNK_GC();
+    py::store(this, this->holder, py::init(py::make<Holder>(), threads_kept_functions::by_field,
+            list<fn<void()>>{threads_kept_functions::by_default}));
     // L82: self.closure = keeps(by_closure)
     fn<void()> keeps_1 = threads_kept_functions::keeps(threads_kept_functions::by_closure);
             SNK_KEEP(keeps_1); SNK_CHECK(82);
