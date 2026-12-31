@@ -10,7 +10,9 @@ _noted = {}
 
 def note(module, docs):
     for name in docs:
-        _noted.setdefault(name, []).append((module, docs[name]))
+        held = _noted.setdefault(name, [])
+        if (module, docs[name]) not in held:  # (each line of the prompt says it again)
+            held.append((module, docs[name]))
 
 
 def doc_of(x):

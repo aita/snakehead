@@ -21,6 +21,8 @@ let hidden n = "_snk_of_class_" ^ n
 
 (* Whether a module of the program asks. Lifetime: one program *)
 let asked = ref false
+(* Whether the module is the prompt's, whose dir() and vars() the engine answers: a line has not all the classes of those before it *)
+let at_prompt = ref false
 
 let attributes = [ ("__mro__", "class_mro"); ("__bases__", "class_bases"); ("__base__", "class_base") ]
 let methods = [ ("mro", "class_mro_list"); ("__subclasses__", "class_subclasses") ]
@@ -61,6 +63,11 @@ let module_ (m : A.module_) : A.module_ =
     e in
   List.iter (fun s -> ignore (Ctxmgr.map_stmt read s)) m.body;
   if (!asks || !dicts) && not !asked then begin asked := true; Several_bases.found := true end;
+  (* (x.__dict__ there is vars(x)) *)
+  let m = if not !at_prompt || Hashtbl.mem tops "vars" then m else
+      let expr (e : A.expr) = match e.desc with
+        | A.Attribute (x, "__dict__") when not (of_class x) -> { e with desc = A.Call (A.mk (A.Name "vars") e.loc, [ x ], []) } | _ -> e in
+      { A.body = List.map (Ctxmgr.map_stmt expr) m.body } in
   if not !asked then m
   else begin
     let used = Hashtbl.create 8 in
@@ -70,8 +77,8 @@ let module_ (m : A.module_) : A.module_ =
         | A.Attribute (x, n) when List.mem_assoc n attributes -> call e.loc (List.assoc n attributes) [ x ]
         | A.Call ({ desc = A.Attribute (x, n); _ }, [], []) when List.mem_assoc n methods && not (Hashtbl.mem defined n) -> call e.loc (List.assoc n methods) [ x ]
         | A.Attribute (x, "__dict__") -> call e.loc "any_dict" [ x ]
-        | A.Call ({ desc = A.Name "vars"; _ }, [ x ], []) when free "vars" -> call e.loc "any_dict" [ x ]
-        | A.Call ({ desc = A.Name "dir"; _ }, [ x ], []) when free "dir" -> call e.loc "any_dir" [ x ]
+        | A.Call ({ desc = A.Name "vars"; _ }, [ x ], []) when free "vars" && not !at_prompt -> call e.loc "any_dict" [ x ]
+        | A.Call ({ desc = A.Name "dir"; _ }, [ x ], []) when free "dir" && not !at_prompt -> call e.loc "any_dir" [ x ]
         | _ -> e in
     let kind (f : A.funcdef) =
       let is n = List.exists (fun (d : A.expr) -> match d.desc with A.Name k | A.Attribute (_, k) -> k = n | _ -> false) f.decorators in

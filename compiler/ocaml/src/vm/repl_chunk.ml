@@ -69,7 +69,13 @@ let compile_chunk (p : program) ~fresh ~again ~shows ~place ~lines ~first ~chunk
   List.iter emit_class (ordered_classes (List.filter_map (fun ((k : module_), (c : cls)) -> if k == m && again c.cloc then None else Some c) classes));
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   let top = List.find_map (function IFunc f when f.name = "$init" -> Some f | _ -> None) m.items in
-  let body = match top with Some f -> List.filter (fun (s : stmt) -> fresh s.sloc) f.body | None -> [] in
+  (* (what makes a module of the standard library ready that a pass imports, not the chunk: it runs once, and has no place in a chunk) *)
+  let starts (s : stmt) = match s.s with
+    | ExprStmt { e = Call (Func f, [], _); _ } -> f.fmod <> m.mod_name && String.starts_with ~prefix:"_dyn_" f.fmod && f.name = "$init"
+    (* (what an earlier chunk defines, which none had asked about until now) *)
+    | ExprStmt { e = Call (Func f, _, _); _ } -> (f.fmod = "_dyn_classes" && f.name = "noted") || (f.fmod = "_dyn_docs" && f.name = "note")
+    | _ -> false in
+  let body = match top with Some f -> List.filter starts f.body @ List.filter (fun (s : stmt) -> fresh s.sloc && not (starts s)) f.body | None -> [] in
   here_mod := m.mod_name;
   cur_file := "<stdin>";
   let fc, n = compile_body ~echo:true ~self:false ~params:[] body in

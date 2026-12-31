@@ -58,7 +58,7 @@ class _lru_cache_wrapper:
         self._snk_results = {}
         self._snk_hits = 0
         self._snk_misses = 0
-        copy_attributes(self, function)
+        _copy_attributes(self, function)
 
     def __call__(self, *args, **kwds):
         # (_make_key: a call's arguments one after the other, a mark before those by keyword)
@@ -260,13 +260,13 @@ def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
         wrapper.__wrapped__ = wrapped
     for attr in ("__dict__",) if updated is None else updated:
         if attr == "__dict__":
-            copy_attributes(wrapper, wrapped)
+            _copy_attributes(wrapper, wrapped)
         else:
             getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
     return wrapper
 
 
-def copy_attributes(wrapper, wrapped):
+def _copy_attributes(wrapper, wrapped):
     """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
     theirs = _attributes(wrapped)
     if theirs is not None:

@@ -3,6 +3,11 @@
 """types for dynamic code: the types of its functions and generators as values, SimpleNamespace and MappingProxyType
 (compiler/ocaml/src/syntax/twins.ml)."""
 
+from _dyn_coroutines import coroutine as _coroutine
+from _dyn_ellipsis import ellipsis as _ellipsis
+from _dyn_functools import update_wrapper
+from _dyn_modules import module as _module
+
 
 def _function():
     pass
@@ -17,6 +22,44 @@ LambdaType = FunctionType
 GeneratorType = type(_generator())
 BuiltinFunctionType = type(len)
 BuiltinMethodType = BuiltinFunctionType
+
+
+class _Object:
+    def method(self):
+        pass
+
+
+MethodType = type(_Object().method)
+NoneType = type(None)
+EllipsisType = _ellipsis
+NotImplementedType = type(NotImplemented)
+CoroutineType = _coroutine
+ModuleType = _module
+UnionType = type(int | str)
+
+
+class _Awaitable(_coroutine):
+    """What a function under types.coroutine gives: a generator that can be awaited"""
+
+    def __iter__(self):
+        return self._snk_gen
+
+    def __next__(self):
+        return self.send(None)
+
+
+def coroutine(func):
+    """Convert regular generator function to a coroutine."""
+    if not callable(func):
+        raise TypeError("types.coroutine() expects a callable")
+
+    def wrapped(*args, **kwargs):
+        made = func(*args, **kwargs)
+        if type(made) is not GeneratorType:
+            return made
+        return _Awaitable(made, func.__qualname__)
+
+    return update_wrapper(wrapped, func)
 
 
 class SimpleNamespace:

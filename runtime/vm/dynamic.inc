@@ -7385,6 +7385,16 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         }
         return made;
     }
+    if (name == "method") {   // types.MethodType(f, o)
+        if (!kws.empty() || npos != 2)
+            return throw_text<TypeError>("method expected 2 arguments, got " + std::to_string(npos)), Word();
+        if (any_kind(x[1]) == A_NONE)
+            return throw_text<TypeError>("instance must not be None"), Word();
+        const Word made = any_kind(x[0]) == A_OBJ ? of_class(x[1], x[0]) : x[0];
+        if (any_kind(made) != A_OBJ || made.p == x[0].p || !is_bound_method(made.p))
+            return throw_refused<TypeError>("a method made of a '" + std::string(any_type_name(x[0])) + "' is not supported in dynamic code yet"), Word();
+        return made;
+    }
     if (name == "wrong_arguments")   // (text, args...): a call whose arguments are not those of the function (Check.wrong_arguments)
         return throw_text<TypeError>(std::string(as_str(x[0]).view())), Word();
     if (name == "defined") {   // a read of the prompt's variable that may not be bound (yet, or any more)

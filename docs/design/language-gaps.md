@@ -61,6 +61,7 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | a name that a `def` or a `class` binds and an assignment, a `for`, an `except` too (`f = cached(f)`) | `syntax/redefined.ml` |
 | `functools.singledispatchmethod`, `partialmethod`; `wraps()` with a function's attributes | `syntax/method_forms.ml`, `stdlib/_dyn_functools.py` |
 | a Decimal, a Fraction, an object with `__float__` or `__index__` as a standard function's number | `semantic/check.ml` (`std_float`), `builtin:real` |
+| names of `types`: `MethodType` (called too), `CoroutineType`, `coroutine`, `NoneType`, `EllipsisType`, `NotImplementedType`, `ModuleType`, `UnionType` | `stdlib/_dyn_types.py` |
 | the rest of `enum`: `Flag` and `IntFlag` as values of dynamic code with every boundary, `__new__`, `_missing_`, `_generate_next_value_`, `_ignore_`, `nonmember()`, `unique()`, `verify()`, members from any expression, `A = B = 1`, `A, B = 1, 2` | `semantic/dynamic.ml` (`enum_class`), `stdlib/_enum.py`, `stdlib/_flags.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
@@ -80,7 +81,7 @@ Async generators wait for an event loop, without which a program can drive one o
 | Feature | Programs | Size |
 |---|---:|---|
 | a class in a function that reads the function's variables, computes a value in its body, has an attribute stored on it, a class inside or a decorator | 130 | large |
-| names of `types`: `GeneratorType`, `FunctionType`, `CoroutineType`, `coroutine`, `SimpleNamespace`, `MappingProxyType`, `new_class` | 140 | small each |
+| names of `types`: `TracebackType`, `CodeType`, `FrameType`, `GenericAlias`, `new_class` | 60 | small each |
 | `def f` twice in a module or a block of it | 34 | small |
 | `from typing import` and `import types` inside a function; `import collections.abc`, its classes as values | 40 | small |
 | `del x` of a variable, `del o.a`, `delattr()` | 36 | medium |

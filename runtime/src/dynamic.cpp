@@ -7303,6 +7303,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             }), Any();
         return attribute_error(x[0], attr), Any();
     }
+    if (is("method")) {   // types.MethodType(f, o)
+        if (!only({}) || npos != 2)
+            return type_error("method expected 2 arguments, got " + std::to_string(npos)), Any();
+        if (x[1].kind() == Kind::None)
+            return type_error("instance must not be None"), Any();
+        if (!binds(x[0]))
+            return not_yet(std::string("a method made of a '") + type_name(x[0]) + "'"), Any();
+        return of_class(x[1], x[0]);
+    }
     if (name == "wrong_arguments")   // (text, args...): a call whose arguments are not those of the function (Check.wrong_arguments)
         return type_error(str_of(x[0]).view()), Any();
     if (is("setattr") || is("__put__")) {

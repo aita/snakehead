@@ -38,7 +38,8 @@ let names = [
   ("snakehead_complex", [ "make"; "imaginary" ]);
   ("cmath", [ "acos"; "acosh"; "asin"; "asinh"; "atan"; "atanh"; "cos"; "cosh"; "exp"; "log10"; "sin"; "sinh"; "sqrt"; "tan"; "tanh"; "phase"; "polar"; "isfinite"; "isnan"; "isinf"; "log"; "rect"; "isclose" ]);
   ("typing", [ "TypeVar" ]);
-  ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType" ]);
+  ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType";
+             "MethodType"; "NoneType"; "EllipsisType"; "NotImplementedType"; "CoroutineType"; "ModuleType"; "UnionType"; "coroutine" ]);
   ("itertools", [ "accumulate"; "chain"; "count"; "cycle"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
 ]
 
@@ -48,7 +49,7 @@ let hidden = [ ("contextlib", "RedirectStream"); ("contextlib", "GeneratorContex
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let n = String.length prefix in
-  if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "snakehead_complex" || m = "snakehead_groups" then "builtins" else   (* (the built-in slice, Ellipsis, complex and exception groups) *)
+  if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "_dyn_coroutines" || m = "_dyn_modules" || m = "snakehead_complex" || m = "snakehead_groups" then "builtins" else   (* (the built-in slice, Ellipsis, complex and exception groups) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)
