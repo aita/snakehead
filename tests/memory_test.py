@@ -19,7 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT_MB = 64
 # 200 deep, what a mark spread over several steps has not freed yet (a safe point a level; 620 without)
-LIMITS = {"recursion": 320}
+# a walk of 16 million characters past ascii, about 500 MB of strs that none holds (the str itself is 36 MB)
+LIMITS = {"recursion": 320, "str_walked": 200}
 
 # name -> (definitions, the statements of a step: i the step, t the total)
 WAYS = {
@@ -99,7 +100,7 @@ MANY = {"str_walked": 1, "character_read": 8000000, "character_compared": 800000
         "int_of_a_float": 2000000, "big_constant": 3000000, "field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
 # what a step uses that is made before the loop
 MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()",
-        "walked": "walked = \"\u00e9\" * 4000000", "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
+        "walked": "walked = \"\u00e9\" * 16000000", "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
         "group": "group = {k for k in range(8000)}", "line": "line = [k for k in range(65536)]", "wide": "wide = \"\u65e5\u672c\u8a9e\u00e9a\""}
 
 
