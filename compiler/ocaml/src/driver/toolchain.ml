@@ -638,8 +638,8 @@ let cpu_key t =
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
    object built with other flags (another profile, link-time optimisation or not, debug
    information or not, the debug checks or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
-let flags_key ?compiler t =
-  let compiler = match compiler with Some c -> c | None -> match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
+let flags_key t =
+  let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
   String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
                        "hash_seed=" ^ (match !hash_seed with Some n -> string_of_int n | None -> "none");
                        "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else "") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_enters then ",host_enters" else ""); profile_name t.profile;

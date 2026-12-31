@@ -96,11 +96,7 @@ bool lists(std::string_view names, std::string_view name)
 void note_modules(const Image* im, const std::string& file)
 {
     // (of the program's images the first alone: another is the standard library's)
-#if SNAKEHEAD_VM_BORDER
-    const bool own = false;
-#else
-    const bool own = im == linker.images.front();
-#endif
+    const bool own = im == linker.images.front() && !standard.loaded;
     if (im->table == nullptr || (file.empty() && !own))
         return;
     Reader r{im->table, im->table_end};

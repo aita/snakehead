@@ -1211,7 +1211,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     let loads_native = loads && (match project.load_native with
         | Some b -> b
         | None -> !Semantic.Context.test_names = None && Loadable.supported t ~modules) in
-    let native_key = if loadable <> None || loads_native then Loadable.key t ~runtime else "" in
+    let native_key = if loadable <> None || loads_native then Loadable.key t ~checks:t.checks ~runtime else "" in
     let g = match loadable with
       | None -> g
       | Some name ->

@@ -19,6 +19,9 @@
 #include <dlfcn.h>
 #include <elf.h>
 #include <link.h>
+#if defined(__x86_64__) || defined(__i386__)
+#include <cpuid.h>
+#endif
 
 // (the program's; written by the build)
 extern const char snakehead_native_key[];
@@ -67,19 +70,75 @@ std::string_view line_of(std::string_view& text)
     return line;
 }
 
-// What differs first in the two texts; "": nothing
+// Whether this processor has what a word of the module's line `cpu` names; one that is not known here counts as missing
+bool processor_has(std::string_view feature)
+{
+#if defined(__x86_64__) || defined(__i386__)
+#define HAS(name) if (feature == name) return __builtin_cpu_supports(name) != 0;
+    HAS("sse3") HAS("ssse3") HAS("sse4.1") HAS("sse4.2") HAS("popcnt") HAS("avx") HAS("avx2") HAS("bmi") HAS("bmi2") HAS("fma") HAS("f16c")
+    HAS("avx512f") HAS("avx512cd") HAS("avx512bw") HAS("avx512dq") HAS("avx512vl") HAS("avx512vnni") HAS("avx512ifma") HAS("avx512vbmi") HAS("avx512vbmi2")
+    HAS("avx512bitalg") HAS("avx512vpopcntdq")
+#undef HAS
+    // (clang 18 has no name for these)
+    unsigned a = 0, b = 0, c = 0, d = 0;
+    if (feature == "movbe")
+        return __get_cpuid(1, &a, &b, &c, &d) != 0 && (c >> 22 & 1) != 0;
+    if (feature == "lzcnt")
+        return __get_cpuid(0x80000001, &a, &b, &c, &d) != 0 && (c >> 5 & 1) != 0;
+#endif
+    (void)feature;
+    return false;
+}
+
+// All in which the module does not go with the program, by their keys (loadable.ml, key); "": nothing
 std::string differs(std::string_view theirs, std::string_view ours)
 {
-    while (!theirs.empty() || !ours.empty()) {
-        const std::string_view a = line_of(theirs), b = line_of(ours);
-        if (a == b)
+    std::string out;
+    const auto say = [&](const std::string& what) { out += (out.empty() ? "" : "; ") + what; };
+    while (!ours.empty()) {
+        const std::string_view b = line_of(ours), a = line_of(theirs);
+        const std::size_t space = b.find(' ');
+        const std::string_view what = b.substr(0, space);
+        if (a.substr(0, a.find(' ')) != what || a.size() <= space)
+            return "it was made by a version of Snakehead whose modules are of another form";
+        const std::string_view its = a.substr(space + 1), own = b.substr(space + 1);
+        if (its == own || (what == "checks" && its == "off"))
             continue;
-        const std::string_view what = b.substr(0, b.find(' '));
-        if (what.empty() || a.substr(0, a.find(' ')) != what)
-            return "it was made by another version of Snakehead";
-        const std::string values = ": " + std::string(a.substr(what.size() + 1)) + ", where the program has " + std::string(b.substr(what.size() + 1));
-        return "it was made with another " + std::string(what) + " than the program" + values;
+        say(std::string(what) + " " + std::string(its) + ", where the program has " + std::string(own));
     }
+    std::string_view cpu = line_of(theirs);
+    if (!cpu.starts_with("cpu"))
+        return "it was made by a version of Snakehead whose modules are of another form";
+    cpu.remove_prefix(3);
+    std::string missing;
+    while (!cpu.empty()) {
+        cpu.remove_prefix(1);
+        const std::string_view feature = cpu.substr(0, cpu.find(' '));
+        if (!processor_has(feature))
+            missing += " " + std::string(feature);
+        cpu.remove_prefix(feature.size());
+    }
+    if (!missing.empty())
+        say("its code is for a processor with" + missing + " (--cpu), which this one has not");
+    return out;
+}
+
+// Why the system could not open the file at all: no library of this processor's
+std::string wrong_file(const std::string& bytes)
+{
+    if (bytes.size() < sizeof(ElfW(Ehdr)) || std::memcmp(bytes.data(), ELFMAG, SELFMAG) != 0)
+        return "it is no compiled module of Snakehead's";
+    ElfW(Ehdr) head;
+    std::memcpy(&head, bytes.data(), sizeof head);
+#if defined(__x86_64__)
+    constexpr int machine = EM_X86_64;
+#elif defined(__aarch64__)
+    constexpr int machine = EM_AARCH64;
+#else
+    const int machine = head.e_machine;
+#endif
+    if (head.e_ident[EI_CLASS] != (sizeof(void*) == 8 ? ELFCLASS64 : ELFCLASS32) || head.e_machine != machine)
+        return "it is for another kind of processor";
     return "";
 }
 
@@ -100,6 +159,8 @@ std::string open_library(const std::string& file, const std::string& name)
         return "it cannot be read";
     const std::string bytes = detail::read_rest(f);
     detail::close_file(f);
+    if (std::string why = wrong_file(bytes); !why.empty())
+        return why;
     const std::string before = mark();
     const std::size_t at = bytes.find(before);
     if (at == std::string::npos)
@@ -109,7 +170,7 @@ std::string open_library(const std::string& file, const std::string& name)
     if (const std::string_view module = line_of(key); module != "module " + name)
         return "it is the " + std::string(module);
     if (std::string why = differs(key, snakehead_native_key); !why.empty())
-        return why + ": build it again with `snakehead build --lib` and the program's options";
+        return "it does not go with this program: " + why + ". Build it again with this Snakehead (`snakehead build --lib`) and the program's options";
     if (is_cut(bytes))
         return "the file is cut";
     // (global: what two libraries have of one template of the runtime's is one, as its address says a type. Their own names are not in it)

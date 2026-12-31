@@ -47,10 +47,16 @@ let supported t ~modules = match check t ~modules with () -> true | exception Fa
 
 let digest text = String.sub (Digest.to_hex (Digest.string text)) 0 16
 
-(* A line for each thing that has to be the same, "NAME VALUE" (native.cpp says which is not) *)
-let key (t : Toolchain.t) ~runtime =
+(* The release, as `snakehead --version` says it (Cli.Main sets it) *)
+let version = ref "?"
+
+(* What the two must agree on, a line for each: "NAME VALUE" (runtime/vm/native.cpp compares them, and says which differ). Not the profile, the
+   optimisation or the debug information: they change no layout, so a module made with the dev profile is one for a release program too, and for
+   the VM, whose Context has more at its end alone. [checks]: the runtime's debug checks, which only stop a program that breaks a rule: a module without
+   them goes with either program, one with them (--debug-checks) with a program that has them *)
+let key (t : Toolchain.t) ~checks ~runtime =
   let compiler = match t.kind with Clang c | Gcc c | Emscripten c -> c | Msvc { cl; _ } -> cl in
-  let version = match String.split_on_char '\n' (try Toolchain.capture compiler [ "--version" ] with Failure _ | Sys_error _ | Unix.Unix_error _ -> "") with l :: _ -> String.trim l | [] -> "" in
+  let compiler = match String.split_on_char '\n' (try Toolchain.capture compiler [ "--version" ] with Failure _ | Sys_error _ | Unix.Unix_error _ -> "") with l :: _ -> String.trim l | [] -> "" in
   let rec files d =
     List.concat_map (fun n ->
         let f = Filename.concat d n in
@@ -58,9 +64,23 @@ let key (t : Toolchain.t) ~runtime =
   let sources = List.concat_map (fun d -> files (Filename.concat runtime d)) [ "include"; "src"; "vm" ] in
   let from = String.length runtime in
   let runtime = String.concat "\n" (List.map (fun f -> String.sub f from (String.length f - from) ^ " " ^ Digest.to_hex (Digest.file f)) sources) in
-  (* (how a profile was counted changes no layout) *)
-  let options = Toolchain.flags_key ~compiler:"" { t with pgo = No_profile } in
-  String.concat "\n" [ "snakehead " ^ digest (Digest.file Sys.executable_name); "compiler " ^ version; "options " ^ options; "runtime " ^ digest runtime ] ^ "\n"
+  let flags = match Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS" with Some f when String.trim f <> "" -> String.trim f | _ -> "none" in
+  String.concat "\n" [ Printf.sprintf "snakehead %s (%s)" !version (digest (Digest.file Sys.executable_name));
+                       "compiler " ^ compiler;
+                       "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
+                       "collector " ^ (if List.mem "-DSNAKEHEAD_GC_MINI" (String.split_on_char ' ' flags) then "mini" else "incremental");
+                       "threads " ^ (if !Syntax.Threads.on then "several" else "one at a time");
+                       "checks " ^ (if checks then "on" else "off");
+                       "flags " ^ flags;
+                       "runtime " ^ digest runtime ] ^ "\n"
+
+(* What the processor must have for the module's code, as the compiler says it by its macros (--cpu): the last line of the module's key *)
+let cpu_line =
+  let features = [ ("SSE3", "sse3"); ("SSSE3", "ssse3"); ("SSE4_1", "sse4.1"); ("SSE4_2", "sse4.2"); ("POPCNT", "popcnt"); ("AVX", "avx"); ("AVX2", "avx2"); ("BMI", "bmi"); ("BMI2", "bmi2");
+                   ("FMA", "fma"); ("F16C", "f16c"); ("LZCNT", "lzcnt"); ("MOVBE", "movbe"); ("AVX512F", "avx512f"); ("AVX512CD", "avx512cd"); ("AVX512BW", "avx512bw"); ("AVX512DQ", "avx512dq");
+                   ("AVX512VL", "avx512vl"); ("AVX512VNNI", "avx512vnni"); ("AVX512IFMA", "avx512ifma"); ("AVX512VBMI", "avx512vbmi"); ("AVX512VBMI2", "avx512vbmi2");
+                   ("AVX512BITALG", "avx512bitalg"); ("AVX512VPOPCNTDQ", "avx512vpopcntdq") ] in
+  "    \"cpu\"\n" ^ String.concat "" (List.map (fun (m, f) -> Printf.sprintf "#if defined(__%s__)\n    \" %s\"\n#endif\n" m f) features) ^ "    \"\\n\""
 
 (* A C++ literal of [text], a line on each of its own *)
 let literal ?(blank = false) ?(line = "\\n") text =
@@ -80,6 +100,7 @@ extern "C" {
 extern const char snakehead_module_key[];
 const char snakehead_module_key[] =
     "\nsnakehead-module-key\n"
+%s
 %s;
 struct snakehead_module_source {
     const char* file;
@@ -91,7 +112,7 @@ const snakehead_module_source snakehead_module_sources[] = {
 };
 void snakehead_module_start() { %s::snk_h_start(); }
 }
-|} name root (literal ("module " ^ name ^ "\n" ^ key))
+|} name root (literal ("module " ^ name ^ "\n" ^ key)) cpu_line
     (String.concat "" (List.map (fun (file, source) -> Printf.sprintf "    {%s,\n%s},\n" (String.trim (literal ~line:"" file)) (text source)) sources)) (Hir.namespace_of root)
 
 let program_key key =

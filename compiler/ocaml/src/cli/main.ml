@@ -487,6 +487,7 @@ let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?(separa
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 let () =
+  Driver.Loadable.version := Version.number;
   let argv = Array.to_list Sys.argv in
   let cmd, rest = match argv with _ :: c :: r -> (c, r) | _ -> prerr_string usage; exit 2 in
   if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ Version.number); exit 0);
@@ -867,6 +868,8 @@ let () =
       compile_with_gc o;
       Syntax.Place.moved := false;
       let t = toolchain ~release:project.release ~small:project.small ~static_cxx:project.static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir in
+      (* (without the runtime's debug checks, which a dev build has else: it goes with programs that have them and with those that have not) *)
+      let t = { t with checks = o.debug_checks } in
       (* (what those options are of is the program) *)
       let project = { project with register = Semantic.Project.Reg_none; load_native = None } in
       Vm_cmd.build_module file (fun ~loadable root ->

@@ -97,6 +97,27 @@ let make_shvm ~building root out opts =
      | _ -> failwith "building shvm failed (runtime/vm/build.py)");
     path
 
+(* A shvm for a program that loads modules takes those compiled to C++ too, where they are supported and the project does not refuse them: the argument
+   of runtime/vm/build.py for it, whose unit with the key is written into [dir] *)
+let native_key_args ?runtime ~(project : Semantic.Project.t) dir =
+  let mini = List.mem "gc=mini" project.vm_options || (match project.vm_profile with Some ("mcu" | "mcu-fast") -> true | _ -> false) in
+  if project.load_native = Some false || mini || Sys.win32 then []
+  else
+    (* (the compiler that runtime/vm/build.py takes) *)
+    let exe = Sys.getenv_opt "CXX" in
+    let gcc = match exe with
+      | None -> false
+      | Some e -> let v = try Driver.Toolchain.capture e [ "--version" ] with Failure _ | Sys_error _ | Unix.Unix_error _ -> "clang" in not (Driver.Build.contains v "clang") in
+    match if gcc then Driver.Toolchain.gcc ?exe ~debug:false () else Driver.Toolchain.clang ?exe ~debug:false () with
+    | exception Failure _ -> []
+    | t when not (Driver.Loadable.supported t ~modules:false) -> []
+    | t ->
+      let text = Driver.Loadable.program_key (Driver.Loadable.key t ~checks:false ~runtime:(Filename.concat (runtime_root ?runtime ()) "runtime")) in
+      let file = Filename.concat dir ("native_key_" ^ String.sub (Digest.to_hex (Digest.string text)) 0 12 ^ ".cpp") in
+      Driver.Toolchain.mkdir_p dir;
+      if not (Sys.file_exists file) then Driver.Toolchain.write_file_atomic file text;
+      [ "--native-key"; file ]
+
 (* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
    build/vm-native-zlib). *)
@@ -116,7 +137,10 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
       | [] -> out
       | needed -> String.concat "-" ((out ^ "-native") :: List.map (fun (l : Driver.Native.t) -> l.name) needed
                                      @ (if libs = Driver.Native.Auto then [] else [ Driver.Native.mode_name libs ])) in
-    let out, opts = if loading then (out ^ "-loading", "--loading" :: opts) else (out, opts) in
+    let out, opts = if not loading then (out, opts) else
+        match native_key_args ?runtime ~project (out ^ "-loading") with
+        | [] -> (out ^ "-loading-bytecode", "--loading" :: opts)
+        | key -> (out ^ "-loading", "--loading" :: key @ opts) in
     make_shvm ~building root out (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
 (* The shvm a bundle is made of: --shvm, SNAKEHEAD_SHVM, or one built to be shipped (build.py --ship) and
