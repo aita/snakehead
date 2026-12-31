@@ -103,7 +103,7 @@ of programs of `tests/cases` and `tests/rejects`, where the answer and the warni
 times slower than the OCaml there, so a program that takes standard modules of many lines may not be done in the test's
 time; those are counted, not compared. The whole
 checker also compiles by Snakehead: optimised (`-O2`), it gives the OCaml's answer for every program of `tests/cases` and
-`tests/rejects` (2,736), in 1.44 times the OCaml's time with `SNAKEHEAD_GC_PACE=8` (0.89 for those the OCaml takes less than 20 ms for, 1.6 for those over 500 ms). Fewer collections (`SNAKEHEAD_GC_PACE`) take less, for more memory. The test does not
+`tests/rejects` (2,737), in 1.3 times the OCaml's time with `SNAKEHEAD_GC_PACE=8` (0.86 for those the OCaml takes less than 20 ms for, 1.4 for those over 500 ms). Fewer collections (`SNAKEHEAD_GC_PACE`) take less, for more memory. The test does not
 build it, for that takes most of an hour on four processors: eight minutes to about 100 MB of C++, the rest to compile it.
 
 The time when compiled (release), against the OCaml and against the port written by hand in `compiler/python/`; the aim
@@ -123,17 +123,18 @@ from 1.67 to 0.95 to the OCaml and `bigint` from 1.97 to 1.79; templates, percen
 
 ### How the checker's time was brought down, and where it is
 
-From 2.8 times the OCaml's to about 1.45 in all (`SNAKEHEAD_GC_PACE=8`), most of it by what the compiler writes for any program:
+From 2.8 times the OCaml's to about 1.3 in all (`SNAKEHEAD_GC_PACE=8`), most of it by what the compiler writes for any program:
 closures that take values for cells, slots of the shadow stack only where a collection may run under them and only in the branch
 that fills them, bodies of small functions in the headers, one loop for a `range()` with a small bound, frames of closures and
 `Some`s; and by the collector: large pages, runs of free cells, marks that look ahead. Here: no text of a table's key, integers
 known to stay in 63 bits with Python's operators, constants `Final`, sorts and searches of integers and strings without a function.
 
 - **To measure**: callgrind's instructions, function by function against the OCaml's (`tests/questions/check_q_main.exe` asks the
-  same questions); the times of a shared machine move by a fifth. In instructions a large program is at 1.45 times the OCaml's; the runtime functions and the
+  same questions); the times of a shared machine move by a fifth. In instructions a large program is at 1.4 times the OCaml's; the runtime functions and the
   collector are then level with OCaml's `List`, `Hashtbl`, `compare` and collector. What is left is in the modules' own
   code (a function's entry counts its depth, 4.3, and tests the stack; a call is followed by a test for an exception) and in
   allocation (20 instructions an object to OCaml's 4).
 - **Tried, and no gain**: a `dict` beside the buckets of a table of strings (small programs a tenth slower); the thread's state read by
-  its segment, not a register; the depth put back by a store; the order of functions; `-O3` with LTO (1 to 2%).
-- **Not adopted, a gain**: clang's profile-guided optimisation, trained on 119 programs: 7 to 9% (1.44 to 1.36 in all), text +20%.
+  its segment, not a register; the depth put back by a store; the places of a tree's nodes (`Loc`) shared, not held whole (memory -5%); the order of functions; `-O3` with LTO (1 to 2%).
+- **Not adopted, a gain**: clang's profile-guided optimisation, trained on 119 programs: 7 to 9%, text +20%. A program that
+  counted no depth would be some 5% faster (specification 4.3 has it counted).
