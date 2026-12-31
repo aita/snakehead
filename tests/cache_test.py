@@ -150,6 +150,10 @@ def build(snakehead: Path, cc: str, src: Path, out: Path, env: dict[str, str], f
     compiled = {ln.split(" ", 1)[1] for ln in lines if ln.startswith("compile ") and not ln.startswith(RUNTIME)}
     if any(ln.startswith(RUNTIME) for ln in lines):
         compiled.add("(runtime)")
+    # the object with the source map's number (PROGRAM_map.cpp) goes with any other of the program's
+    others = {name for name in compiled if not name.endswith("_map.cpp")}
+    if others - {"(runtime)"}:
+        compiled = others
     linked = any(ln.startswith("link ") for ln in lines)
     return compiled, linked, lines[-1], elapsed
 

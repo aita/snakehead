@@ -6122,9 +6122,7 @@ struct FnObj : Object {
     std::uint32_t ncap;
     Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
     Object* attrs = nullptr;   // the attributes it is given, a dict[str, Any], or null
-#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
-    Object* typed = nullptr;   // (of a loaded module's: the function that typed code has for it, made at the first crossing: typed_function)
-#endif
+    Object* typed = nullptr;   // (of dynamic code's: the function that typed code has for it, made at the first crossing: typed_function)
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
 };
@@ -6137,9 +6135,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
     t.edge(o->self_);
     t.edge(o->wraps);
     t.edge(o->attrs);
-#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
     t.edge(o->typed);
-#endif
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
     const auto& rt = o->fn->rtypes;
@@ -6197,9 +6193,7 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->loose = false;
     o->wraps = nullptr;
     o->attrs = nullptr;
-#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_JIT
     o->typed = nullptr;
-#endif
     return o;
 }
 

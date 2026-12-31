@@ -1916,18 +1916,6 @@ bool has_signature(const FnObj* o, const Image* im, std::uint32_t t)
         same = f->ptypes[i] != 0 && (i >= f->params.size() || f->params[i].kind <= 2) && same_type(f->image, f->ptypes[i] - 1, im, d.items[i - skip]);
     return same;
 }
-#if !SNAKEHEAD_VM_LOADING
-// w where dynamic code gives typed code a Callable of type t. One whose values are others (a function without hints: each an Any) would be
-// called with values that it takes for Anys, and what it gives taken for the type's
-bool of_signature(Word w, const Image* im, std::uint32_t t)
-{
-    if (any_kind(w) != A_OBJ || w.p == nullptr || w.p->type != &fn_class_gctype() || static_cast<const FnObj*>(w.p)->loose)
-        return false;
-    if (has_signature(static_cast<const FnObj*>(w.p), im, t))
-        return true;
-    return throw_refused<TypeError>("a function of dynamic code given as " + type_text(im, t) + " is not supported on the register VM yet: give its parameters and its result these hints"), false;
-}
-#endif
 
 #if SNAKEHEAD_VM_LOADING
 extern bool only_read, refused_inside;
@@ -2045,9 +2033,8 @@ bool is_callable_value(Word v)
     const VClass* const c = script_class(v);
     return any_kind(v) == A_OBJ && v.p != nullptr && (v.p->type == &fn_class_gctype() || is_native_bound(v) || is_typebox(v) || (c != nullptr && find_method(c, "__call__") != nullptr));
 }
-#if SNAKEHEAD_VM_LOADING
 // w where typed code takes a Callable[[...], R], type t: a function of typed code's with that signature itself; for another callable one that converts
-// what goes in and out, which the program has for each such type (Driver.Exports.steps)
+// what goes in and out, which the program has for each such type (Driver.Exports.steps, Vmgen.emit_typed_functions)
 bool typed_function(Word w, const Image* im, std::uint32_t t, Word* out)
 {
     if (any_kind(w) != A_OBJ || w.p == nullptr)
@@ -2078,7 +2065,6 @@ bool typed_function(Word w, const Image* im, std::uint32_t t, Word* out)
         }
     return throw_refused<TypeError>("a function of dynamic code given as " + type_text(im, t) + " is not supported here (its types are not all ones that dynamic code can have)"), false;
 }
-#endif
 
 // the list kind of a list[T]'s storage, T of image im
 const snakehead::gc::Type* list_storage(const Image* im, std::uint32_t elem)
@@ -2347,13 +2333,8 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     case T_CLASS: return k == A_OBJ && is_instance(w.p, im->classrefs[d.a].desc);
     case T_EXC: return k == A_OBJ && is_instance(w.p, &BaseException::descriptor);
     case T_FUNC:
-#if SNAKEHEAD_VM_LOADING
         if (d.a != 0)
             return typed_function(w, im, t, out);
-#else
-        if (d.a != 0)
-            return of_signature(w, im, t);
-#endif
         return k == A_OBJ && w.p->type == &fn_class_gctype() && !static_cast<const FnObj*>(w.p)->loose;
     case T_GEN:
 #if SNAKEHEAD_VM_LOADING

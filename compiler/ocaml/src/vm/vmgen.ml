@@ -380,8 +380,11 @@ let shared_types : ty list ref = ref []
 let shared_dicts = ref false
 (* ... and a function's signature is in its type, by which one of a loaded module becomes a function of typed code's as it crosses *)
 let signatures = ref false
-(* ... or only told in its type, in a program with dynamic code: a function of another signature that such code gives typed code is then refused *)
+(* ... and in a program with dynamic code: a function of another signature that such code gives typed code goes in through one that
+   converts (emit_typed_functions) *)
 let signatures_told = ref false
+(* The Callable types of the image being written, last first: each one's index, its parameters and its result *)
+let callables : (int * ty list * ty) list ref = ref []
 
 let rec base_ty (t : ty) =
   match t with
@@ -603,6 +606,7 @@ let param_type_ref : (A.loc -> ty -> int) ref = ref (fun _ _ -> 0)
 
 let rec type_index loc (t : ty) : int =
   let raw = t in
+  let callable = ref None in
   let t = base_ty t in
   let d = match t with
     | _ when !shared_dicts && is_adict raw ->
@@ -645,7 +649,9 @@ let rec type_index loc (t : ty) : int =
     | TIter _ | TGen _ | TCoro _ -> DGen
     | TFunc (ps, r) when !signatures || !signatures_told ->
       (match List.map (read_type loc) ps, read_type loc r with
-       | ps, r -> DFnOf (ps, r)
+       | is, i ->
+         callable := Some (List.map resolve ps, resolve r);
+         DFnOf (is, i)
        | exception Unsupported _ -> DFn)
     | TFunc _ -> DFn
     | TAny -> DAny
@@ -672,7 +678,10 @@ let rec type_index loc (t : ty) : int =
     | DClass c -> Printf.sprintf "c%d" c
     | DOpt e -> Printf.sprintf "o%d" e
     | DTuple ts -> "t" ^ String.concat "," (List.map string_of_int ts) in
-  intern !img.types key (fun () -> d)
+  let made = !img.types.n in
+  let i = intern !img.types key (fun () -> d) in
+  (match !callable with Some (ps, r) when i = made -> callables := (i, ps, r) :: !callables | _ -> ());
+  i
 
 (* an Any that holds one of [ts]: the types of its lists, dicts and tuples (held as ones of Anys)
    where one has something typed inside or is a typed list, which dynamic code holds by its type; else any Any *)
@@ -2431,7 +2440,7 @@ and box_reg fc loc ty r d =
   | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> abc fc "BOX" d r member; word fc (type_index loc ty)
   | TList (TTuple _ | TTupleOf _) when member = 0 -> abc fc "BOX" d r 0; word fc (type_index loc ty)
   | TNone -> abc fc "LOADNIL" d 0 0
-  | TFunc _ | TOptional (TFunc _) when !signatures -> abc fc "BOX" d r 2; word fc (type_index loc ty)   (* (the module's own function again) *)
+  | TFunc _ | TOptional (TFunc _) when !signatures || !signatures_told -> abc fc "BOX" d r 2; word fc (type_index loc ty)   (* (the module's own function again) *)
   | TUnion _ when union_ok ty -> abc fc "MOV" d r 0
   | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
   | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name ty)
@@ -5339,8 +5348,54 @@ let register_closures (p : program) =
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.closures;
       List.iter (fun ((f : func), _) -> Hashtbl.replace closure_keys (func_key f) ()) m.method_closures) p.modules
 
+(* For each Callable[[A, B], R] of the image, what dynamic.inc's typed_function makes of another callable that dynamic code gives as one:
+
+       def _snk_typed(f: Any) -> Callable[[A, B], R]:
+           def _snk_call(x0: A, x1: B) -> R:
+               return f(x0, x1)
+           return _snk_call
+
+   (a program that loads modules has them of its source: Driver.Exports.steps). None of a type with values that dynamic code
+   does not hold. *)
+let emit_typed_functions () =
+  if !signatures_told && not (!signatures || !verified) then begin
+    let was = !cur_mod and loc = A.no_loc in
+    let rec go done_ = match List.filter (fun (i, _, _) -> not (List.mem i done_)) !callables with
+      | [] -> ()
+      | left ->
+        List.iter (fun (i, ps, r) ->
+            let f = Semantic.Context.new_var "f" TAny in
+            let params = List.mapi (fun k t -> let n = Printf.sprintf "x%d" k in
+                                     { pname = n; pty = t; pdefault = None; pvar = Semantic.Context.new_var n t; pkind = Positional }) ps in
+            let link = Printf.sprintf "_snk_typed%d" i in
+            let link = "$image." ^ link and call = "$image." ^ link ^ "._snk_call@" in
+            match
+              let x = Semantic.Types.dyn "call" TAny loc (mk (Local f) TAny loc :: List.map (fun p -> mk (Local p.pvar) p.pty loc) params) in
+              let x = if r = TAny || r = TNone then x else Semantic.Builtin_facts.call (DynTo (r, LKeep)) r loc [ x ] in
+              compile_body ~captures:[ f ] ~ret:r ~self:false ~params [ { s = (if r = TNone then ExprStmt x else Return (Some x)); sloc = loc; id = -1 } ]
+            with
+            | exception (Unsupported _ | Syntax.Diag.Error _) -> ()
+            | inner, n ->
+              emit_func ~link:call ~shown:"_snk_call" ~file:"" ~defloc:loc ~nparams:n ~ptys:ps ~params ~ret:r inner;
+              let fc = new_fc ~echo:false in
+              ignore (temp loc fc);
+              fc.nparams <- 1;
+              let d = temp loc fc in
+              abc fc "FUNC" d 0 1; word fc (funcref call);
+              abc fc "RET" d 0 0;
+              emit_func ~link ~shown:"_snk_typed" ~file:"" ~defloc:loc ~nparams:1 ~ptys:[ TAny ] ~ret:(TFunc (ps, r)) fc) left;
+        go (List.map (fun (i, _, _) -> i) left @ done_) in
+    (* (as the code of a dynamic module, which no typed one is part of) *)
+    let own = "$image" in
+    Fun.protect ~finally:(fun () -> cur_mod := was; Hashtbl.remove Semantic.Types.dynamic_mods own) (fun () ->
+        Hashtbl.replace Semantic.Types.dynamic_mods own ();
+        cur_mod := own;
+        go [])
+  end
+
 let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> string option) (p : program) : string =
   img := new_img ();
+  callables := [];
   reflect_records := false;
   host_calls := [];
   Queue.clear pending_instances;
@@ -5374,6 +5429,7 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
   List.iter emit_class (ordered_classes (List.map snd classes));
   if entry_of () = None && loads_modules () then request_offered ();
   compile_instances ();
+  emit_typed_functions ();
   (* reflect.FieldInfo and dataclasses.Field, where reflection lists fields *)
   if !reflect_records then List.iter emit_class [ Semantic.Reflect_types.field_info; Semantic.Reflect_types.dc_field ];
   (* (of a loaded module: Compile_loaded) *)
