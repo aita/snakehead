@@ -303,3 +303,45 @@ with no jump that depends on how many they are, all read before one is written: 
 - `richards` (1.19): 85% is in the machine code, 33% in `Task.runTask` alone, at the call of `self.fn`: one of four functions, found by object, type, table, function, unit, each load waiting for the one before. A test of the type for the
   four that were met, with a straight call for each, would know sooner where it goes. Some 8% goes to `for i in BUFSIZE_RANGE`, a range in an `Any`: its iterator is made by `mir_outside` and `dyn_exec`.
 - `deltablue` (1.04): nothing has more than 14%. `mir_target` 5%, `"v%s" % i` (`TOSTR`, `JOIN`) and the growing of lists by the VM about 10% together, and many calls of short functions.
+
+## 17. What `richards` and `deltablue` wanted (2026-12-31, on `claude/05-mir-objects`)
+
+The two that section 16 ends with. The times are in [mir-bench.md](mir-bench.md), section 12.
+
+**A method of a few classes is told by the object's type** (`inline.py`, `told_apart`, `cases`; `unit.py`, `call_unit`). Before, the way was object, type, table, function, unit, each load waiting for the one before. Now the type is compared with those of the
+classes that the image makes objects of, at most four, and each has a call of its own. **That by itself gained nothing that could be measured**; what gained is what it makes possible:
+
+- **The method's body goes in for each of these classes** (`Func.cases`, a region of its own for each; the call stays for the others). The class is known in the body, so its fields are. A function is not put into itself, and
+  no more go in once 1,000 words did (`MOST_WORDS`).
+- **A function that calls others may go in too**: those calls stay, and count as 20 instructions each. So `schedule` has `runTask` in it.
+
+**Methods that dynamic code calls by name** (`by_name`; `told_by_type`): most of `deltablue`'s, as `Constraint` does not have what is called on it. The compiler guesses the classes from the methods' names in the image.
+**The VM looks at each guess when it puts the code in place** (`mir_made`, 13): a property, a method that something hides, or one that wants more than its arguments as they are gets a type that no object has, and the call goes the old way. The code also compares `mir_epoch`
+with what it was then, for objects that are given a method of their own later.
+
+**`a or (not b and c)` is one branch** (`snkbe/either.py`), where all are fields of an object that was read already, or other work of a few instructions. It knows nothing of Python. It also says behind a branch what the branch asked, so the same is not asked again.
+
+**`iter()` of a range or a list that is an `Any`** makes the iterator in the code (`iterates`).
+
+**What was met is kept by the function** (`Session.shared`), not by the unit: a function that goes into five others is not learnt five times. `deltablue` has 70 pieces of code where it had 119. **A unit that is left for good within a body that went in
+is made again without that body** (`avoids`). Before that, `CD` took twice its time: one body with an instruction that is refused had taken all of `_RedBlackTree` with it.
+
+**What the tests found**, all mended:
+
+| | |
+|---|---|
+| `x is f` was wrong for a function of a module | an error from before, in `moved`: the mark of `FUNC` that says "a module's" was moved with the registers. Three of the repository's programs showed it once more bodies went in |
+| code that was left behind a body, where its int is made an `Any`, gave the VM a pc that the function does not have | it did not come back, or crashed. `test.py cases` has it |
+| methods within methods within methods | compiling took seven times as long, until a function no longer went into itself |
+
+**What it costs: the compiler's time.** `deltablue` 0.25 to 0.5 s in all, `DeltaBlue` 0.28 to 0.8 s, with two to three times the code; `richards` 30 to 45 ms. A program that runs for less than a second or so gains nothing or loses.
+The registers' allocation walked the same values many times; without that it is 10 to 20% less, the same code to the byte. The thread ([mir-thread.md](mir-thread.md)) is what would help.
+
+**Tested**: `test.py cases` is new, three programs. It and the ten before it in 146 ways each; some 860 random programs, 200 of them on the last code (1 too slow, 1 that does not compile); the repository's 1,800 programs (89,283 pieces of code in 1,603 of them), of which
+two differ that print a set of strs, as they do without any JIT; `tests/vm_jit_test.py` with it and without; `tests/vm_test.py --repl` with it; `cases`, `makes`, `generators` and `mixed` with the stress collector. Not tested: several threads; a program that holds the VM.
+
+**What is left**:
+
+- `richards` calls `runTask` 66,000 times in 0.63 ms: some 20 to 25 cycles for each, with all that it does. Nearly all of it is in the machine code, spread over some hundred places. To be twice as fast as PyPy it would have to
+  take about 0.47. No counter of the processor's can be read on these machines, so how much of it is branches that were foreseen wrongly is not known. `HandlerTask.fn` (17%) is still called: its body with what it calls is too long (`LONGEST_CASE`).
+- `deltablue`: `"v%s" % i` and the lists' growing, about 15% together, and `list.pop(0)` of typed lists, by the VM.

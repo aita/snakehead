@@ -398,3 +398,47 @@ The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), se
 | deltablue | 0.265 | 0.287 | 1.08 | 0.90 |
 
 **The mean is 1.50** (0.89 before): ahead in all six, but twice as fast in `chaos` alone.
+
+## 12. Beside Snakehead's C++, and with methods of a few classes in the code (2026-12-31, `claude/05-mir-objects`)
+
+The owner: 「mirとc++のどちらが速い？」. The same measurement (`rivals.py --aot`), with two columns more: the same Python program by way of C++ (`snakehead build --cc clang --release`, of `4a2f323a9`, `claude/05-next`), without hints and with them;
+and "by hand", `are-we-fast-yet`'s own C++. Another machine of the same kind than section 11's, so its times are not to be compared with those there; "before" is section 16's state (`39f531463`), measured here. MIR is that of section 17 of [mir-functions.md](mir-functions.md) (`6b06fa7bc`).
+Fastest iterations, ms; a ratio above 1: MIR's JIT is ahead. **The time in which the JIT warms up and compiles is not in them.** C++ needs none.
+
+| | MIR before | MIR | MIR, hints | C++ | C++, hints | by hand | PyPy | LuaJIT | PyPy / MIR | LuaJIT / MIR | C++ / MIR | C++ / MIR, hints |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 48.0 | 44.9 | 31.7 | 43.7 | 45.1 | 31.4 | 60.1 | 434.7 | 1.34 | 9.68 | 0.97 | 1.42 |
+| DeltaBlue | 19.5 | 21.5 | – | 25.9 | – | 5.5 | 52.8 | 137.5 | 2.46 | 6.41 | 1.21 | – |
+| Json | 41.4 | 42.9 | – | 23.2 | – | 14.2 | 82.1 | 66.2 | 1.92 | 1.54 | 0.54 | – |
+| CD | 65.8 | 41.9 | 43.5 | 40.5 | 15.8 | 12.5 | 159.1 | 237.6 | 3.80 | 5.67 | 0.97 | 0.36 |
+| Havlak | 509.7 | 495.1 | 472.9 | 306.4 | 267.6 | 83.1 | 539.9 | 2258.1 | 1.09 | 4.56 | 0.62 | 0.57 |
+| Bounce | 45.1 | 44.7 | 43.7 | 31.0 | 25.7 | 20.3 | 51.8 | 119.1 | 1.16 | 2.67 | 0.69 | 0.59 |
+| List | 5.9 | 5.5 | 6.2 | 5.9 | 6.7 | 3.0 | 138.7 | 51.8 | 25.05 | 9.35 | 1.07 | 1.08 |
+| Permute | 10.6 | 10.5 | 9.6 | 21.3 | 18.2 | 3.9 | 135.4 | 12.3 | 12.89 | 1.17 | 2.03 | 1.90 |
+| Queens | 18.1 | 13.1 | 9.9 | 12.1 | 13.3 | 5.1 | 85.5 | 36.5 | 6.52 | 2.79 | 0.92 | 1.35 |
+| Sieve | 25.7 | 28.4 | 28.1 | 23.7 | 23.8 | 17.0 | 57.8 | 47.3 | 2.04 | 1.67 | 0.84 | 0.85 |
+| Storage | 27.5 | 31.3 | 47.1 | 26.2 | 27.8 | 33.9 | 63.7 | 104.5 | 2.03 | 3.34 | 0.84 | 0.59 |
+| Towers | 12.4 | 4.4 | 4.2 | 11.2 | 12.5 | 5.0 | 128.5 | 16.5 | 29.11 | 3.75 | 2.53 | 2.95 |
+| Mandelbrot | 33.1 | 33.4 | 33.3 | 33.0 | 30.3 | 31.4 | 35.6 | 38.2 | 1.07 | 1.15 | 0.99 | 0.91 |
+| NBody | 13.2 | 13.2 | 13.0 | 11.9 | 15.2 | 9.1 | 110.3 | 31.5 | 8.37 | 2.39 | 0.90 | 1.16 |
+
+- **MIR's JIT and Snakehead's C++ are level**: 0.99 without hints and 0.98 with them, in the mean; before this section's work 0.91 and 0.79. Program by program they are not: `Permute` and `Towers` are twice as fast with the JIT,
+  `Json`, `Havlak` and `CD` with hints 1.6 to 2.8 times as fast by C++. **C++ by hand is twice as fast as either** (0.49).
+- PyPy: 3.63 in the mean without hints and 4.06 with them (3.41 and 3.69 before, on this machine). LuaJIT: 3.20 and 3.29. None is behind either.
+
+`pyperformance`, the fastest of five turns:
+
+| | MIR before | MIR | C++ | PyPy | PyPy / MIR | C++ / MIR |
+|---|---:|---:|---:|---:|---:|---:|
+| richards | 0.805 | 0.633 | 0.801 | 0.940 | 1.48 | 1.27 |
+| nqueens | 22.146 | 19.644 | 17.837 | 34.410 | 1.75 | 0.91 |
+| fannkuch | 36.753 | 36.224 | 39.797 | 67.803 | 1.87 | 1.10 |
+| nbody | 4.780 | 4.784 | 3.802 | 6.427 | 1.34 | 0.79 |
+| chaos | 2.317 | 1.798 | 2.315 | 7.079 | 3.94 | 1.29 |
+| deltablue | 0.249 | 0.160 | 0.150 | 0.280 | 1.75 | 0.94 |
+
+- **The mean is 1.89 of PyPy** (1.73 before, on this machine) and 1.03 of C++ (0.90). **So the goal, twice PyPy, is nearly reached in the mean here, and by `chaos` alone** if each is asked for; `nbody` and `richards` are the furthest from it.
+- "Before" is from another run than the rest, an hour and a half apart, so what changed is better seen by turns, the VM from before and this one, the fastest of 4 to 7 runs each: `richards` 0.79 to 0.63, `deltablue` 0.249 to 0.160,
+  `CD` 51 to 40, `DeltaBlue` 24 to 17. **`chaos` did not change** (1.79 and 1.81): the table's difference is noise, and with it some of the mean's.
+- `DeltaBlue` compiles for 0.8 s in all, longer than one of these runs lasts: the table does not show how fast it gets.
+- **The machine is noisy**: the medians are up to 1.4 times the fastest, and the same program by C++ took 3.8 ms once and 4.9 another time (`nbody`). Within 20% nothing is said.
