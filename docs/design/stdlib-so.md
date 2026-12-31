@@ -55,7 +55,24 @@ where the JIT sees the types that come: only typed modules are in the library.
 
 ## 5. Figures
 
-FIGURES
+**Measured** (2026-12-31, 4 cores of a cloud machine that others use too, clang 18, on one CPU by turns, the best of four runs), in µs:
+
+| | bytecode, JIT | library | CPython 3.14 | compiled to C++, `--release` |
+|---|---:|---:|---:|---:|
+| `re.findall`, 6 KB | 218 | 40 | 94 | 27 |
+| `re.sub`, 6 KB | 260 | 92 | 110 | 39 |
+| a short `match` | 0.68 | 0.52 | 0.16 | 0.08 |
+| `json.loads`, 17 KB | 510 | 187 | 129 | 71 |
+| `re.compile`; `json.dumps` | | as before | | |
+
+- **A crossing** costs less than a call of the VM's own: 2 to 7 ns with an int, a str or a list, where a call of a small function in bytecode costs 5 to 24 (of a host's function linked into shvm; the JIT calls one of a shared library, which lies further away,
+  through a helper, and that was not measured apart). By name and with `Any`s, as a loaded module is called, it is 119.
+- **The library**: 9 seconds to make, once; 0.55 MB of code, 0.17 with `re._engine` alone.
+- **Left as bytecode, by measurement**: `json.dumps()` of ints or of a small dict is as fast in both, before its values would be copied; the rest of `bench/stdlib` is 1 to 5 times C++'s time on the VM, mostly in short calls.
+
+**Development builds of C++ do not get a library of this kind.** Linking is 0.09 of the 3.7 seconds of a second build with `re` and `json`, and that is all that a shared library would save: the objects are shared by all programs already ([check-cache.md](check-cache.md), section 7).
+What was slow there was the code, which is not optimised. So `re._parser`, `re._compiler`, `json._scan` and `json._encode` are compiled as `re._engine` was (`Stdmods.engines`, `-O1`): `re.compile` 79 to 14 µs, `json.loads` 1,170 to 340, `json.dumps` of 1,000 ints 480 to 230. The first build on a machine that uses
+`json` takes 3.4 s for 1.5, one with both 9.2 for 7.7. All of the shared library so was tried and not taken: a first build with `pathlib` took 15.5 s for 5.6.
 
 ## 6. Not there yet
 

@@ -110,4 +110,4 @@ def RegexFlag_str_(self: RegexFlag) -> str: may allocate
 def RegexFlag_repr_(self: RegexFlag) -> str: may allocate; escapes self
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise OverflowError, IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, Exception, KeyError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface 953c85efd0b2bb322072d6da1847bdb0
+cpp-interface 66fe9cf275b71c77d86228ec58e264a2

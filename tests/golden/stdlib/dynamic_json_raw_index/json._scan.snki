@@ -23,10 +23,14 @@ class Scanner: heap
   field names: list[str]
   field found: i64
   field end: i64
+  field failed: bool
+  field msg: str
+  field at: int
   def __init__(text: str, strict: bool) -> None: may allocate; escapes text, strict
-  def document() -> Any: may raise json._scan.ScanError, IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate
-  def value_from(place: int) -> Any: may raise json._scan.ScanError, IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes place
-  def string_from(place: int) -> str: may raise json._scan.ScanError, ValueError; may allocate; escapes place
+  def document() -> Any: may raise IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate
+  def value_from(place: int) -> Any: may raise IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes place
+  def string_from(place: int) -> str: may raise ValueError; may allocate; escapes place
+  def fail(e: ScanError) -> None: may allocate
   def stop() -> int: may allocate
   def place(pos: int) -> int: may allocate; escapes pos
   def byte_at(place: int) -> i64: may allocate; escapes place
@@ -44,4 +48,4 @@ class Scanner: heap
   def array(pos: i64) -> list[Any]: may raise json._scan.ScanError, TypeError, ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate; escapes pos
   def object(pos: i64) -> dict[str, Any]: may raise json._scan.ScanError, IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos
 def $init() -> None: may allocate
-cpp-interface 6fbd1d6703cf492a25d1fd7b4bfac3b3
+cpp-interface 05a34e7ad7dde15b95e72dca48a030c2

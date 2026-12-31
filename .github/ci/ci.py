@@ -178,7 +178,7 @@ JOBS = [
         py("tests/escape_forms_test.py", "--programs", "--jobs", "1", sharded=True),
     ], 2),
     # (a machine of its own: it takes every processor)
-    Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed")]),
+    Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed"), py("tests/cpython_lib_test.py", SNAKEHEAD_VM_STD="image")]),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
@@ -232,6 +232,9 @@ JOBS = [
     Job("re", PUSH, LLVM, [
         py("tests/re_test.py", "--random", "50000"),
         py("tests/re_test.py", "--vm", "--build", "build/re_test_vm", "--random", "20000", "--seed", "2"),
+        # (and on the VM with the engine compiled to C++, as `snakehead run` has it: docs/design/stdlib-so.md)
+        py("tests/re_test.py", "--vm", "--build", "build/re_test_std", "--random", "20000", "--seed", "3", SNAKEHEAD_VM_STD="image"),
+        py("tests/std_so_test.py"),
     ]),
     # modules loaded while a program runs: the same as CPython, and damaged images under AddressSanitizer
     Job("loading", PUSH, LLVM, [

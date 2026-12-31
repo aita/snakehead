@@ -100,7 +100,7 @@ inline constexpr py::TypeTable JSONDecodeError_table_{reflect_pool_, JSONDecodeE
 #pragma GCC diagnostic pop
 #endif
 
-// L284: class JSONDecoder:
+// L283: class JSONDecoder:
 // Simple JSON <https://json.org> decoder
 //
 // Performs the following translations in decoding by default:
@@ -229,16 +229,16 @@ Any py_scanstring(Any s, Any end, Any strict = py::box(true));
 
 namespace snk::json::decoder {
 
-// L94: def JSONObject(decoder, s, end):
+// L93: def JSONObject(decoder, s, end):
 Any JSONObject(Any decoder, Any s, Any end);
 
-// L174: def JSONArray(decoder, s, end):
+// L173: def JSONArray(decoder, s, end):
 Any JSONArray(Any decoder, Any s, Any end);
 
-// L214: def _number(s, idx):
+// L213: def _number(s, idx):
 Any _number(Any s, Any idx);
 
-// L247: def _scan_once(decoder, string, idx):
+// L246: def _scan_once(decoder, string, idx):
 Any _scan_once(Any decoder, Any string, Any idx);
 
 }  // namespace snk::json::decoder

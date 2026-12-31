@@ -86,4 +86,4 @@ def _encoded[AnyStr](like: AnyStr, s: str) -> AnyStr: may raise UnicodeEncodeErr
 const _MAXTEMPLATES: int = 512
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise OverflowError, IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, Exception, KeyError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface 0528e51fe9260925199682552d15474f
+cpp-interface 3b3f2944d319e158a2fde0ce85b8daaa

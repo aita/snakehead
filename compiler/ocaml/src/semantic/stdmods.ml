@@ -74,7 +74,7 @@ let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_d
 
 (* The standard modules that are engines, a loop over a program of their own that everything else
    waits for: the dev profile optimises them too (Toolchain.opt_flags ~engine). C++ module names. *)
-let engines = [ "re._engine" ]
+let engines = [ "re._engine"; "re._parser"; "re._compiler"; "json._scan"; "json._encode" ]
 let is_engine m = List.mem m engines && is_std_module m
 
 (* Whether the module being checked is a standard module: it may take Iterable[T] parameters. *)
