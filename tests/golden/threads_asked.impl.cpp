@@ -40,9 +40,9 @@ SNK_SMALL void Cell::init_(Int v)
 // L16: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 16, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 16, void);
 
-    py::store(this, this->xs, py::stored<list<Int>>(this, list<Int>()));  SNK_GC();
+    py::store(this, this->xs, py::stored<list<Int>>(this, list<Int>::to_fill()));  SNK_ROOTS(this);
     py::store(this, this->table, py::stored<dict<Int, Int>>(this, dict<Int, Int>()));  SNK_GC();
     py::store(this, this->cells, py::stored<dict<Int, Cell*>>(this, dict<Int, Cell*>()));  SNK_GC();
     py::store(this->stop, false);
@@ -495,7 +495,7 @@ Int shares_by_start(list<Int> own)
     SNK_DEF("shares_by_start", 131, Int);
 
     std::int64_t good = 0;
-    list<::snk::threading::Thread*> done;
+    list<::snk::threading::Thread*> done = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(own, done, (::snk::threading::Thread*) t, (py::RangeLoop<true>) i_range_1,
                     (Int) i_big_1, (fn<void()>) _call1_1, (fn<void()>) _call1_2,
                     (::snk::threading::Thread*) t_item_1);
@@ -979,20 +979,19 @@ Int with_drain(Int which)
 void main()
 {
     SNK_DEF("main", 256, void);
-    SNK_ROOTS((Int) total_1, (Int) total_2, (list<Cell*>) comp, (list<Int>) shared,
-            (fn<void()>) _call1_1, (::snk::threading::Thread*) t, (set<Int>) tmp_1, (Int) total_3,
-            (dict<Int, Int>) d, (dict<str, Int>) names, (dict<Int, Cell*>) cells, (Int) tables_1,
-            (fn<void()>) _call2_1, (Int) tables_2, (::snk::threading::Event*) go,
-            (fn<void()>) _call1_2, (fn<void()>) _call1_3, (Int) with_drain_1, (Int) with_drain_2,
-            (Int) shares_by_start_1);
+    SNK_ROOTS((Int) total_1, (list<Cell*>) comp, (list<Int>) shared, (fn<void()>) _call1_1,
+            (::snk::threading::Thread*) t, (set<Int>) tmp_1, (Int) total_3, (dict<Int, Int>) d,
+            (dict<str, Int>) names, (dict<Int, Cell*>) cells, (Int) tables_1, (fn<void()>) _call2_1,
+            (Int) tables_2, (::snk::threading::Event*) go, (fn<void()>) _call1_2,
+            (fn<void()>) _call1_3, (Int) with_drain_1, (Int) with_drain_2, (Int) shares_by_start_1);
 
     // L257: print(total([1, 2, 3, 4]), total([]))
     Int total_1 = threads_asked::total(list<Int>{1, 2, 3, 4});
             SNK_KEEP(total_1); SNK_CHECK_GC(257);
-    Int total_2 = threads_asked::total(list<Int>());  SNK_KEEP(total_2); SNK_CHECK_GC(257);
+    Int total_2 = threads_asked::total(list<Int>::to_fill());  SNK_CHECK(257);
     py::print(total_1, total_2);  SNK_CHECK_GC(257);
     // L258: print(nested([Cell(i) for i in range(20)]))
-    list<Cell*> comp;  SNK_KEEP(comp);
+    list<Cell*> comp = list<Cell*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(258);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -1034,8 +1033,8 @@ void main()
     dict<Int, Cell*> cells = dict<Int, Cell*>{{1, py::init(py::make<Cell>(), 1)},
             {4, py::init(py::make<Cell>(), 4)}};  SNK_KEEP(cells);
     // L272: print(tables(d, names, cells, [], 700), len(d), names)
-    Int tables_1 = threads_asked::tables(d, names, cells, list<Int>(), 700);
-            SNK_KEEP(tables_1); SNK_CHECK_GC(272);
+    Int tables_1 = threads_asked::tables(d, names, cells, list<Int>::to_fill(), 700);
+            SNK_KEEP(tables_1); SNK_CHECK(272);
     py::print(tables_1, py::len(d), names);  SNK_DROP(d); SNK_CHECK_GC(272);
     py::store(py::load_global(threads_asked::SHARED)->table,
             py::stored<dict<Int, Int>>(py::load_global(threads_asked::SHARED), dict<Int, Int>()));
@@ -1043,7 +1042,7 @@ void main()
     py::store(py::load_global(threads_asked::SHARED)->cells,
             py::stored<dict<Int, Cell*>>(py::load_global(threads_asked::SHARED), cells));
     py::store(py::load_global(threads_asked::SHARED)->xs,
-            py::stored<list<Int>>(py::load_global(threads_asked::SHARED), list<Int>()));  SNK_GC();
+            py::stored<list<Int>>(py::load_global(threads_asked::SHARED), list<Int>::to_fill()));
     // L276: t = Thread(target=fill, args=(SHARED, 3000))
     fn<void()> _call2_1 = ::snk::threading::_call2<Box*, Int>(threads_asked::fill,
             py::load_global(threads_asked::SHARED), 3000);  SNK_KEEP(_call2_1);
@@ -1083,7 +1082,8 @@ void main()
                     Optional<str>{py::nothing}, "grow");
                     SNK_KEEP(t); SNK_DROP(_call1_3); SNK_CHECK(288);
             t->start();  SNK_CHECK(289);
-            threads_asked::shares_and_grows(list<Int>(), go);  SNK_DROP(go); SNK_CHECK(290);
+            threads_asked::shares_and_grows(list<Int>::to_fill(), go);
+                    SNK_DROP(go); SNK_CHECK(290);
             t->join(Optional<double>{py::nothing});  SNK_CHECK(291);
             py::print(py::len(py::load(py::load_global(threads_asked::SHARED)->xs)));
             // L293: print(with_drain(0), with_drain(1), shares_by_start([7] * 1500),

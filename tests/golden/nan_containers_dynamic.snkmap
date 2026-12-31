@@ -158,16 +158,16 @@ f 142 283 66 lists
 337 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
 f 287 348 83 main
 351 5 from functools import cache, lru_cache
-356 0 
-359 9 class Vec(NamedTuple):
-363 19 calls: list[str] = []
-366 22 @lru_cache(maxsize=2)
+357 0 
+360 9 class Vec(NamedTuple):
+364 19 calls: list[str] = []
+367 22 @lru_cache(maxsize=2)
 g 375
 376 22 @lru_cache(maxsize=2)
-383 28 @cache
-g 389
-390 28 @cache
-f 352 396 1 <module>
-400 5 from functools import cache, lru_cache
-419 83 def main() -> None:
-424 98 main()
+384 28 @cache
+g 390
+391 28 @cache
+f 352 398 1 <module>
+402 5 from functools import cache, lru_cache
+421 83 def main() -> None:
+426 98 main()

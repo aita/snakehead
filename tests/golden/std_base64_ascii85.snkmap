@@ -917,78 +917,80 @@ file std_base64_ascii85.impl.cpp std_base64_ascii85.py
 47 10 samples = [b"", b"a", b"ab", b"abc", b"abcd", b"\0" * 4, b"\0" * 5, b"\0" * 3, b"    ", b"      ", b"\xff" * 9,
 59 11 b"www.python.org", bytes(range(255)), b"\0\0\0\0    \0\0\0\0x", random.randbytes(100)]
 61 10 samples = [b"", b"a", b"ab", b"abc", b"abcd", b"\0" * 4, b"\0" * 5, b"\0" * 3, b"    ", b"      ", b"\xff" * 9,
+63 11 b"www.python.org", bytes(range(255)), b"\0\0\0\0    \0\0\0\0x", random.randbytes(100)]
+64 10 samples = [b"", b"a", b"ab", b"abc", b"abcd", b"\0" * 4, b"\0" * 5, b"\0" * 3, b"    ", b"      ", b"\xff" * 9,
 66 11 b"www.python.org", bytes(range(255)), b"\0\0\0\0    \0\0\0\0x", random.randbytes(100)]
-70 12 for data in samples:
-71 13 for spaces in [False, True]:
-74 14 for pad in [False, True]:
-77 15 for adobe in [False, True]:
-80 16 for wrap in [0, 1, 7]:
-83 17 text = base64.a85encode(data, foldspaces=spaces, wrapcol=wrap, pad=pad, adobe=adobe)
-87 18 back = base64.a85decode(text, foldspaces=spaces, adobe=adobe)
-92 19 if back[: len(data)] != data or len(back) - len(data) != (-len(data) % 4 if pad else 0):
-98 20 print("wrong", data, text, back)
-106 21 print(base64.a85encode(data, foldspaces=spaces, pad=pad))
-115 22 print(base64.a85encode(data, wrapcol=20, adobe=True))
-121 23 print(base64.b85encode(data), base64.z85encode(data), base64.b85encode(bytearray(data), True))
-133 24 print(base64.b85decode(base64.b85encode(data)) == data, base64.z85decode(base64.z85encode(data).decode()) == data)
-154 25 print(base64.a85decode("<~GB\\6`E-ZP=Df.1GEb>~>", adobe=True), base64.a85decode(b"GB\\6`E- ZP=Df.\n1GEb>"))
-166 26 print(base64.a85decode(b"GB\\6`.E.-ZP=Df.1GEb>", ignorechars=b"."), base64.a85decode(b"y+<U", foldspaces=True))
-f 30 177 8 ascii85
-180 29 def errors() -> None:
-189 30 for text in ["malformed", "<~malformed", "malformed~>", "\u00fc", "zz!z", "!!z", "!!y", "s8W-!", "s8W-\"", "x", "ab\x7f", "s8W*"]:
-209 31 for adobe in [False, True]:
-212 32 try:
-214 33 print(text.encode(), adobe, base64.a85decode(text, adobe=adobe))
-l 213 220
-222 35 print(text.encode(), adobe, str(e).encode())
-l 221 226
-231 36 for text in ["|NsC0", "|NsC1", "|NsC", "a b", "\"", "~", "~~", "%nSc0", "%nSc1", "%nSc", "\u00e9", "ab;c"]:
-251 37 try:
-253 38 print(text.encode(), base64.b85decode(text))
-l 252 258
-260 40 print(text.encode(), e)
-l 259 263
-264 41 try:
-266 42 print(text.encode(), base64.z85decode(bytearray(text, "latin-1")))
-l 265 272
-274 44 print(text.encode(), e)
-l 273 277
-f 181 280 29 errors
-283 47 def arguments() -> None:
-293 48 data = bytearray(b"\xfb\xef\xbe\xff snakehead")
-297 49 print(base64.b64encode(data), base64.b64encode(data, None), base64.b64encode(data, bytearray(b"*$")), base64.urlsafe_b64encode(data))
-316 50 print(base64.b64decode("*$*$", "*$"), base64.b64decode("****", b"**"), base64.standard_b64decode("++//"))
-330 51 print(base64.urlsafe_b64decode("--__"), base64.b64decode(bytearray(b"++//"), None, True))
-342 52 print(base64.b32encode(data), base64.b32decode(base64.b32encode(data).decode()) == data, base64.b32decode("M1023456", map01="L"))
-362 53 print(base64.b32hexdecode("64p36d1l", True), base64.b16encode(data), base64.b16decode("0Fab", True))
-374 54 print(base64.encodebytes(data), base64.decodebytes(bytearray(b"QUJD\n")))
-382 55 for bad in [b"", b"a", b"abc"]:
-386 56 try:
-388 57 print(base64.b64encode(b"x", bad))
-l 387 394
-395 59 print("AssertionError", e)
-l 395 396
-397 60 try:
-399 61 print(base64.b64decode(b"eA==", bad))
-l 398 405
-406 63 print("AssertionError", e)
-l 406 407
-410 64 try:
-412 65 print(base64.b64decode("\u00fc"))
-l 411 417
-419 67 print(e)
-l 418 421
-422 68 try:
-424 69 print(base64.b16decode("xy"))
-l 423 428
-430 71 print(e)
-l 429 432
-f 284 433 47 arguments
-436 2 import base64
-441 3 import binascii
-442 4 import random
-444 74 ascii85()
-445 75 errors()
-446 76 arguments()
-f 437 447 1 <module>
-451 2 import base64
+71 12 for data in samples:
+72 13 for spaces in [False, True]:
+75 14 for pad in [False, True]:
+78 15 for adobe in [False, True]:
+81 16 for wrap in [0, 1, 7]:
+84 17 text = base64.a85encode(data, foldspaces=spaces, wrapcol=wrap, pad=pad, adobe=adobe)
+88 18 back = base64.a85decode(text, foldspaces=spaces, adobe=adobe)
+93 19 if back[: len(data)] != data or len(back) - len(data) != (-len(data) % 4 if pad else 0):
+99 20 print("wrong", data, text, back)
+107 21 print(base64.a85encode(data, foldspaces=spaces, pad=pad))
+116 22 print(base64.a85encode(data, wrapcol=20, adobe=True))
+122 23 print(base64.b85encode(data), base64.z85encode(data), base64.b85encode(bytearray(data), True))
+134 24 print(base64.b85decode(base64.b85encode(data)) == data, base64.z85decode(base64.z85encode(data).decode()) == data)
+155 25 print(base64.a85decode("<~GB\\6`E-ZP=Df.1GEb>~>", adobe=True), base64.a85decode(b"GB\\6`E- ZP=Df.\n1GEb>"))
+167 26 print(base64.a85decode(b"GB\\6`.E.-ZP=Df.1GEb>", ignorechars=b"."), base64.a85decode(b"y+<U", foldspaces=True))
+f 30 178 8 ascii85
+181 29 def errors() -> None:
+190 30 for text in ["malformed", "<~malformed", "malformed~>", "\u00fc", "zz!z", "!!z", "!!y", "s8W-!", "s8W-\"", "x", "ab\x7f", "s8W*"]:
+210 31 for adobe in [False, True]:
+213 32 try:
+215 33 print(text.encode(), adobe, base64.a85decode(text, adobe=adobe))
+l 214 221
+223 35 print(text.encode(), adobe, str(e).encode())
+l 222 227
+232 36 for text in ["|NsC0", "|NsC1", "|NsC", "a b", "\"", "~", "~~", "%nSc0", "%nSc1", "%nSc", "\u00e9", "ab;c"]:
+252 37 try:
+254 38 print(text.encode(), base64.b85decode(text))
+l 253 259
+261 40 print(text.encode(), e)
+l 260 264
+265 41 try:
+267 42 print(text.encode(), base64.z85decode(bytearray(text, "latin-1")))
+l 266 273
+275 44 print(text.encode(), e)
+l 274 278
+f 182 281 29 errors
+284 47 def arguments() -> None:
+294 48 data = bytearray(b"\xfb\xef\xbe\xff snakehead")
+298 49 print(base64.b64encode(data), base64.b64encode(data, None), base64.b64encode(data, bytearray(b"*$")), base64.urlsafe_b64encode(data))
+317 50 print(base64.b64decode("*$*$", "*$"), base64.b64decode("****", b"**"), base64.standard_b64decode("++//"))
+331 51 print(base64.urlsafe_b64decode("--__"), base64.b64decode(bytearray(b"++//"), None, True))
+343 52 print(base64.b32encode(data), base64.b32decode(base64.b32encode(data).decode()) == data, base64.b32decode("M1023456", map01="L"))
+363 53 print(base64.b32hexdecode("64p36d1l", True), base64.b16encode(data), base64.b16decode("0Fab", True))
+375 54 print(base64.encodebytes(data), base64.decodebytes(bytearray(b"QUJD\n")))
+383 55 for bad in [b"", b"a", b"abc"]:
+387 56 try:
+389 57 print(base64.b64encode(b"x", bad))
+l 388 395
+396 59 print("AssertionError", e)
+l 396 397
+398 60 try:
+400 61 print(base64.b64decode(b"eA==", bad))
+l 399 406
+407 63 print("AssertionError", e)
+l 407 408
+411 64 try:
+413 65 print(base64.b64decode("\u00fc"))
+l 412 418
+420 67 print(e)
+l 419 422
+423 68 try:
+425 69 print(base64.b16decode("xy"))
+l 424 429
+431 71 print(e)
+l 430 433
+f 285 434 47 arguments
+437 2 import base64
+442 3 import binascii
+443 4 import random
+445 74 ascii85()
+446 75 errors()
+447 76 arguments()
+f 438 448 1 <module>
+452 2 import base64

@@ -136,7 +136,7 @@ void snk_h_top()
             py::line_arg(total_1),
             py::line_arg(tmp_3),
             tmp_4 != 0, generic_base_operators::snk_h_class_BagZd_made);
-            SNK_DROP(comp); SNK_CHECK_GC(53);
+            SNK_DROP(comp); SNK_CHECK_GC(46);
     generic_base_operators::b = py::stored_global<Ints*>(generic_base_operators::a);
     // L57: b += a
     Bag<Int>* _iadd_2 = generic_base_operators::b->snk_u_ZuZuiadd_Zu(generic_base_operators::a);

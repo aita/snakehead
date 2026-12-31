@@ -339,7 +339,8 @@ void sums()
 {
     SNK_DEF("sums", 61, void);
 
-    list<double> empty;  SNK_ROOTS(empty, (list<double>) comp, (py::shadow::ErasedWide) held);
+    list<double> empty = list<double>::to_fill();
+            SNK_ROOTS(empty, (list<double>) comp, (py::shadow::ErasedWide) held);
     // L63: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50,
     //         -1.0, -1e50]))
     double fsum_1 = ::snk::math::fsum(py::iter_list(list<double>::filled(10, 0.1)));
@@ -352,7 +353,7 @@ void sums()
     // L64: print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan,
     //         1.0])), fsum([0.5, 0.25]))
     double fsum_3 = ::snk::math::fsum(py::iter_list(empty));  SNK_DROP(empty); SNK_CHECK_GC(64);
-    double fsum_4 = ::snk::math::fsum(py::iter_list(list<double>()));  SNK_CHECK_GC(64);
+    double fsum_4 = ::snk::math::fsum(py::iter_list(list<double>::to_fill()));  SNK_CHECK_GC(64);
     double fsum_5 = ::snk::math::fsum(py::iter_list(list<double>{::snk::math::inf, 1.0}));
             SNK_CHECK_GC(64);
     double fsum_6 = ::snk::math::fsum(
@@ -372,7 +373,7 @@ void sums()
     SNK_REQUIRE(py::fpow(2.0, static_cast<double>(-100), fpow_2), 65);  SNK_GC();
     double fsum_10 = ::snk::math::fsum(py::iter_list(list<double>{fpow_1, 1.0, fpow_2}));
             SNK_CHECK_GC(65);
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<double>{1.0, 2.0, 3.0};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(65);
@@ -417,7 +418,7 @@ void integers()
     py::print(lcm_1, lcm_2, lcm_3, lcm_4, lcm_5);  SNK_CHECK_GC(72);
     // L73: print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]],
     //         isqrt(2**62), isqrt(9223372036854775807))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = [] {
             static constexpr std::int64_t snk_rows_[] = {
@@ -492,7 +493,7 @@ void arguments()
             SNK_DROP(ints); SNK_CHECK_GC(85);
     double fsum_7 = ::snk::math::fsum(py::iter_list(py::list_as_floats(flags)));
             SNK_DROP(flags); SNK_CHECK_GC(85);
-    double fsum_8 = ::snk::math::fsum(py::iter_list(list<double>()));  SNK_CHECK_GC(85);
+    double fsum_8 = ::snk::math::fsum(py::iter_list(list<double>::to_fill()));  SNK_CHECK_GC(85);
     double nextafter_1 = ::snk::math::nextafter(1.0, 2.0, Optional<Int>{py::some, 1});
             SNK_CHECK(85);
     py::print(fsum_6, fsum_7, fsum_8, nextafter_1);  SNK_GC();
@@ -545,7 +546,7 @@ void values()
     fn<double(double)> f = ::snk::math::sqrt;  SNK_KEEP(f);
     // L98: print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
     double result_1 = f(25.0);  SNK_DROP(f); SNK_CHECK_GC(98);
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     list<double> from2_elt{1.5, -2.5};  SNK_KEEP(from2_elt);
     for (double now1_elt : from2_elt) {  SNK_GC_POLL(98);
         double elt = ::snk::math::fabs(now1_elt);

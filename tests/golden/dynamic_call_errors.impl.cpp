@@ -62,7 +62,7 @@ void lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 46, void);
 
-    snk_h_shorter_fn_46_26(py::box(Int(1)));  SNK_GC();
+    snk_h_shorter_fn_46_26(py::box(Int(1)));  SNK_CHECK_GC(46);
 }
 
 Any lambda_closure_2::operator()(Any z)
@@ -103,7 +103,7 @@ void main()
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"f0", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
-            SNK_KEEP(tmp_1); SNK_GC();
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_call_errors::f1>,
             fn<void(Any, Any, Any, Any)>>(dynamic_call_errors::f1,
@@ -114,7 +114,7 @@ void main()
             [](const fn<void(Any, Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(Int(1))) : a[3]);
             if (py::raised()) return Any(); f(a[0], a[1], a[2], a3_); return Any(); });
-            SNK_KEEP(tmp_2); SNK_GC();
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(46);
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_call_errors::f2>,
             fn<void(Any, tuple_of<Any>, Any, dict<str, Any>)>>(dynamic_call_errors::f2,
@@ -137,7 +137,8 @@ void main()
             static constexpr py::dyn::FuncInfo info{"f3", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
-            if (py::raised()) return Any(); f(a0_); return Any(); });  SNK_KEEP(tmp_4); SNK_GC();
+            if (py::raised()) return Any(); f(a0_); return Any(); });
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_call_errors::f4>,
             fn<void(Any, Any)>>(dynamic_call_errors::f4,
@@ -148,7 +149,7 @@ void main()
              const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
             if (py::raised()) return Any(); f(a0_, a1_); return Any(); });
-            SNK_KEEP(tmp_5); SNK_GC();
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
     Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_call_errors::f5>,
             fn<void(Any, Any, Any, Any)>>(dynamic_call_errors::f5,
@@ -159,7 +160,7 @@ void main()
             [](const fn<void(Any, Any, Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(false)) : a[3]);
             if (py::raised()) return Any(); f(a[0], a[1], a[2], a3_); return Any(); });
-            SNK_KEEP(tmp_6); SNK_GC();
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
     Any tmp_7 = py::dyn::getattr(site_m_1, py::box(a));  SNK_KEEP(tmp_7); SNK_CHECK_GC(46);
     Any tmp_8 = py::dyn::getattr(site_n_1, py::box(a));  SNK_KEEP(tmp_8); SNK_CHECK_GC(46);
     Any tmp_9 = py::dyn::getattr(site_c_1, py::box(a));  SNK_KEEP(tmp_9); SNK_CHECK_GC(46);
@@ -169,13 +170,13 @@ void main()
             static constexpr py::dyn::FuncInfo info{"main.<locals>.inner", ps, 2}; return &info;
             }(),
             [](const fn<void(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0], a[1]);
-            return Any(); });  SNK_KEEP(tmp_10); SNK_GC();
+            return Any(); });  SNK_KEEP(tmp_10); SNK_CHECK_GC(46);
     Any tmp_11 = py::dyn::function(fn<Any(Any)>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"z", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_11); SNK_GC();
+            });  SNK_KEEP(tmp_11); SNK_CHECK_GC(46);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10, tmp_11};  SNK_KEEP(held);

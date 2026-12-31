@@ -102,7 +102,7 @@ void main()
                             std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, "z"}}));
                     SNK_DROP(dirname_1, snk_u, snk_u_1, snk_u_2, snk_u_4, split_1, splitext_1);
-                    SNK_CHECK(18);
+                    SNK_CHECK(17);
             // L19: print("  ", ntpath.split(p), ntpath.splitext(p), ntpath.splitroot(p),
             //         ntpath.normpath(p), ntpath.isabs(p), ntpath.basename(p),
             //            ntpath.splitdrive(p), ntpath.normcase(p), ntpath.expanduser(p),
@@ -237,7 +237,7 @@ void main()
             SNK_CHECK(28);
     py::print(commonpath_4, commonpath_5, commonprefix_2, snk_u_7,
             py::line_arg(isjunction_1));
-            SNK_DROP(commonpath_4, commonpath_5, commonprefix_2); SNK_CHECK_GC(28);
+            SNK_DROP(commonpath_4, commonpath_5, commonprefix_2); SNK_CHECK_GC(27);
     // L29: print(os.path.ALLOW_MISSING, os.path.isjunction("none"))
     ::snk::snakehead_osbase::AllowMissing* print_arg0 = ::snk::snakehead_osbase::ALLOW_MISSING;
             SNK_KEEP(print_arg0);

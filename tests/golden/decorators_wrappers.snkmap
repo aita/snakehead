@@ -91,30 +91,29 @@ f 338 344 51 positive
 351 58 @positive
 353 60 return x % 2 == 0
 361 58 @positive
-365 53 return x > 0 and f(x)
-f 362 366 58 check
-373 71 @timed
-378 73 return f"{args} {names} {k} {g} {f}"
-f 374 381 71 clash
-387 32 g: Callable[[int], int] = lambda k: k + len(names)
-393 71 @timed
-398 31 names = [n for n in ("a", "b")]
-408 32 g: Callable[[int], int] = lambda k: k + len(names)
-409 33 try:
-411 34 return f(*args, **kwargs)
-l 410 414
-415 36 print("after", f.__name__, g(1))
-l 415 416
-417 33 try:
-f 394 418 71 wrapper
-421 24 @retry(times=2)
-431 63 print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
-437 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
-457 65 try:
-458 66 parse("x")
-l 458 459
-460 68 print("gave up", e)
-l 460 461
-464 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
-f 422 468 1 <module>
-472 24 @retry(times=2)
+363 53 return x > 0 and f(x)
+371 71 @timed
+376 73 return f"{args} {names} {k} {g} {f}"
+f 372 379 71 clash
+385 32 g: Callable[[int], int] = lambda k: k + len(names)
+391 71 @timed
+396 31 names = [n for n in ("a", "b")]
+406 32 g: Callable[[int], int] = lambda k: k + len(names)
+407 33 try:
+409 34 return f(*args, **kwargs)
+l 408 412
+413 36 print("after", f.__name__, g(1))
+l 413 414
+415 33 try:
+f 392 416 71 wrapper
+419 24 @retry(times=2)
+429 63 print(parse("12"), total([1, 2]), total([1], start=5), squares(3))
+435 64 print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
+454 65 try:
+455 66 parse("x")
+l 455 456
+457 68 print("gave up", e)
+l 457 458
+461 76 print(clash([1], "n"), clash(names="m", args=[2], f=5))
+f 420 465 1 <module>
+469 24 @retry(times=2)

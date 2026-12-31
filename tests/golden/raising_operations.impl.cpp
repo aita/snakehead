@@ -356,7 +356,8 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
                 }
             }
             if (!seen_of_comp) {
-                Int tmp_35 = py::list_min(list<Int>());  SNK_KEEP(tmp_35); SNK_CHECK_GC(55);
+                Int tmp_35 = py::list_min(list<Int>::to_fill());
+                        SNK_KEEP(tmp_35); SNK_CHECK_GC(55);
                 min_of_comp = tmp_35;
             }
             str tmp_36 = py::to_str(min_of_comp);  SNK_KEEP(tmp_36); SNK_CHECK_GC(55);

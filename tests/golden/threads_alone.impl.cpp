@@ -66,7 +66,7 @@ Int fill(Int n)
                 auto held = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held);
                 SNK_WITH(held, 23, bool) {
                     list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                            i_big_1 % 10, list<Int>());
+                            i_big_1 % 10, list<Int>::to_fill());
                     row.append(i_big_1);
                     py::store_global(threads_alone::LAST,
                             py::stored_own_global<Optional<list<Int>>>(
@@ -87,7 +87,7 @@ Int fill(Int n)
                     auto held_2 = py::load_own_global(threads_alone::LOCK);  SNK_KEEP(held_2);
                     SNK_WITH(held_2, 23, bool) {
                         list<Int> row = py::load_own_global(threads_alone::TABLE).setdefault(
-                                py::small(py::mod64(i, 10)), list<Int>());
+                                py::small(py::mod64(i, 10)), list<Int>::to_fill());
                         row.append(i);
                         py::store_global(threads_alone::LAST,
                                 py::stored_own_global<Optional<list<Int>>>(

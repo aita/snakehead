@@ -770,6 +770,7 @@ struct _genexpr_433_20_gen final : Generator<Any, py::NoneType, py::NoneType> {
     Any k;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
+    Any result_1;
     Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -809,6 +810,7 @@ struct _genexpr_437_22_gen final : Generator<Any, py::NoneType, py::NoneType> {
     fn<Any()> _gen_read_header;
     Any k;
     Iterator<Any>* tmp_1 = nullptr;
+    Any result_1;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

@@ -75,10 +75,10 @@ void Pattern::init_(str pattern, bool fold, str sep)
 
     this->_sep = py::stored<str>(this, sep);
     this->_fold = fold;
+    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (py::shadow::ErasedWide) held,
                     (list<std::pair<str, str>>) none, (list<Piece*>) snk_u,
                     (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
-    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>());
     if (fold) {
         pattern = pattern.lower();  SNK_KEEP(pattern);
     }
@@ -88,7 +88,7 @@ void Pattern::init_(str pattern, bool fold, str sep)
     auto& [before, _, after] = held;  SNK_CHECK(99);
     this->_before = py::stored<str>(this, before);
     this->_after = py::stored<str>(this, after);
-    list<std::pair<str, str>> none;  SNK_KEEP(none);
+    list<std::pair<str, str>> none = list<std::pair<str, str>>::to_fill();  SNK_KEEP(none);
     std::int64_t i = 0;
     std::int64_t n = py::len(pattern).value();
     while (i < n) {
@@ -282,12 +282,12 @@ Piece* _set(str stuff)
     }
     chars_room = 0;
     str chars = "";  SNK_KEEP(chars);
-    list<std::pair<str, str>> ranges;  SNK_KEEP(ranges);
+    list<std::pair<str, str>> ranges = list<std::pair<str, str>>::to_fill();  SNK_KEEP(ranges);
     if (!stuff.contains("-")) {
         chars_room = 0;
         chars = stuff;  SNK_KEEP(chars);
     } else {
-        list<str> chunks;  SNK_KEEP(chunks);
+        list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
         Int i = 0;  SNK_KEEP(i);
         std::int64_t n = py::len(stuff).value();
         Int k = stuff.find("-", 1, n);  SNK_KEEP(k);
@@ -420,7 +420,7 @@ list<str> _chunks(str pat, Int i, Int j)
     if (!pat.slice(i, j).contains("-")) {
         return list<str>{pat.slice(i, j)};
     }
-    list<str> chunks;  SNK_KEEP(chunks);
+    list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
     // L242: k = i + 2 if pat[i] == "!" else i + 1
     char32_t code_1{};
     SNK_REQUIRE(pat.code(i, code_1), 242);
@@ -472,8 +472,8 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
 {
     SNK_LIB_FRAME(std::pair<list<str>, list<Int>>);
 
-    list<str> res;
-    list<Int> star_indices;
+    list<str> res = list<str>::to_fill();
+    list<Int> star_indices = list<Int>::to_fill();
 
     Int i = 0;
     std::int64_t n = py::len(pat).value();
@@ -520,9 +520,9 @@ std::pair<list<str>, list<Int>> translate_part(str pat, str star, str question_m
                     res.append(".");
                 } else {
                     // L302: stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
-                    list<str> comp_2;  SNK_KEEP(comp_2);
+                    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
                     {
-                        auto&& held = stuff.chars();  SNK_KEEP(held);
+                        auto&& held = stuff.each_char();  SNK_KEEP(held);
                         for (str s_2 : held) {  SNK_KEEP(s_2);
                             comp_2.append(py::text_has("&~|", s_2) ? "\\" + s_2 : s_2);
                         }

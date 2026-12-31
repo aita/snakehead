@@ -494,7 +494,7 @@ void main()
     py::print(snk_u_8, snk_u_9, snk_u_10,
             py::line_arg(tmp_1), snk_u_11,
             py::line_arg(py::get_field(b, &Wide::f128, &Wide::fields_set_, 128, "f128")));
-            SNK_CHECK_GC(271);
+            SNK_CHECK_GC(265);
     // L273: print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
     Int f100_of_1 = super_init_skipped_wide::f100_of<Lazy*>(a);
             SNK_KEEP(f100_of_1); SNK_CHECK(273);

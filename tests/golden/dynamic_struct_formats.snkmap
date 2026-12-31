@@ -425,43 +425,43 @@ f 293 315 57 <lambda>
 317 58 lambda: struct.unpack("<Hy", data),
 f 318 327 58 <lambda>
 330 5 import struct
-350 7 HEAD = struct.Struct("<4sHH")
-356 8 FMT = "<hh"
-359 34 data = struct.pack("<4sHHhhhh", b"abcd", 1, 2, -3, 4, 5, -6)
-393 35 print(head(data), pairs(data, 2), many(data, 3), each(data))
-404 36 for n in (3, -1):
-409 37 try:
-411 38 print(many(data, n))
-l 410 416
-418 40 print(e)
-l 417 420
-424 48 for d in (data, bytearray(data)):
-439 50 loose(d, 3),
-442 51 struct.unpack_from("<H", d, offset=4),
-458 52 struct.unpack_from("<H", buffer=d),
-476 49 print(
-477 50 loose(d, 3),
-478 51 struct.unpack_from("<H", d, offset=4),
-479 52 struct.unpack_from("<H", buffer=d),
-492 54 for bad in (
-g 495
-496 54 for bad in (
-g 500
-501 54 for bad in (
-g 505
-506 54 for bad in (
-g 510
-511 54 for bad in (
-519 60 try:
-521 61 print(bad())
-l 520 524
-526 63 print(type(e).__name__, e)
-l 525 529
-534 76 print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
-544 77 try:
-546 78 print(join([(1, 2, 3)], []))
-l 545 550
-552 80 print(e)
-l 551 554
-f 331 555 1 <module>
-559 5 import struct
+349 7 HEAD = struct.Struct("<4sHH")
+355 8 FMT = "<hh"
+358 34 data = struct.pack("<4sHHhhhh", b"abcd", 1, 2, -3, 4, 5, -6)
+392 35 print(head(data), pairs(data, 2), many(data, 3), each(data))
+403 36 for n in (3, -1):
+408 37 try:
+410 38 print(many(data, n))
+l 409 415
+417 40 print(e)
+l 416 419
+423 48 for d in (data, bytearray(data)):
+438 50 loose(d, 3),
+441 51 struct.unpack_from("<H", d, offset=4),
+457 52 struct.unpack_from("<H", buffer=d),
+475 49 print(
+476 50 loose(d, 3),
+477 51 struct.unpack_from("<H", d, offset=4),
+478 52 struct.unpack_from("<H", buffer=d),
+491 54 for bad in (
+g 494
+495 54 for bad in (
+g 499
+500 54 for bad in (
+g 504
+505 54 for bad in (
+g 509
+510 54 for bad in (
+518 60 try:
+520 61 print(bad())
+l 519 523
+525 63 print(type(e).__name__, e)
+l 524 528
+533 76 print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
+543 77 try:
+545 78 print(join([(1, 2, 3)], []))
+l 544 549
+551 80 print(e)
+l 550 553
+f 331 554 1 <module>
+558 5 import struct

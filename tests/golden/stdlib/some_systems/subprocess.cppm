@@ -956,16 +956,20 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
             py::line_arg(_joined_3));  SNK_KEEP(a5); SNK_DROP(_joined_3);
     Int a6 = py::len(given);  SNK_KEEP(a6); SNK_DROP(given);
     py::ffi::CData* a7 = py::ffi::of_bytes(directory);  SNK_KEEP(a7); SNK_DROP(directory);
-    Int a8 = pipes->p2cread;  SNK_KEEP(a8);
-    Int a9 = pipes->c2pwrite;  SNK_KEEP(a9);
-    Int a10 = pipes->errwrite;  SNK_KEEP(a10); SNK_DROP(pipes);
+    Int a8 =
+            pipes->p2cread;  SNK_KEEP(a8);
+    Int a9 =
+            pipes->c2pwrite;  SNK_KEEP(a9);
+    Int a10 =
+            pipes->errwrite;  SNK_KEEP(a10); SNK_DROP(pipes);
     py::ffi::CData* a11 = py::ffi::of_bytes(kept);  SNK_KEEP(a11); SNK_DROP(kept);
     set<Int> tmp_4 = py::set_of(pass_fds);  SNK_DROP(pass_fds); SNK_CHECK(506);
-    Int a12 = py::len(tmp_4);  SNK_KEEP(a12);
+    Int a12 = py::len(
+            py::line_arg(tmp_4));  SNK_KEEP(a12);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_start_, a0, a1, a2, a3,
             a4, a5, a6, a7, a8, a9, a10, a11, a12, how, umask, process_group));
-            SNK_KEEP(r); SNK_DROP(a0, a1, a11, a3, a5, a7, process_group, umask); SNK_CHECK(506);
+            SNK_KEEP(r); SNK_DROP(a0, a1, a11, a3, a5, a7, process_group, umask); SNK_CHECK(505);
     if (r < 0) {
         Int step = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_step_));
                 SNK_KEEP(step); SNK_CHECK(509);

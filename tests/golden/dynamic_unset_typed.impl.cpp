@@ -381,7 +381,7 @@ Any many(Any n)
             py::box(std::pair<Any, Any>{py::box(Int(1)),
             py::box(std::tuple<Any, Any, Any>{py::box(str("x")), py::box(Int(2)),
             py::box(3.0)})})}), n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(60);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(60);
     while (loop_1.next(item60_8)) {  SNK_KEEP(item60_8); SNK_GC_POLL(60);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item60_8, 2));  SNK_KEEP(held);
         auto& [unpacked60, unpacked60_2] = held;  SNK_CHECK(60);

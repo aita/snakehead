@@ -336,7 +336,7 @@ void main()
     bool big_1 = threads_kept_values::big(a);
     Int chain_1 = threads_kept_values::chain(a);  SNK_KEEP(chain_1); SNK_DROP(a); SNK_CHECK(158);
     py::print(two_names_1, two_names_2, through_calls_1, big_1,
-            py::line_arg(chain_1));  SNK_CHECK_GC(158);
+            py::line_arg(chain_1));  SNK_CHECK_GC(157);
     // L160: print([branches(Node(0, 0.0), k) for k in range(5)])
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);

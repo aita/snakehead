@@ -31,7 +31,7 @@ str shown(list<Any> xs)
 
     // L10: return " ".join(x if isinstance(x, str) else "None" if x is None else "tuple" for x in
     //         xs)
-    list<str> comp;  SNK_ROOTS(xs, comp, (Any) x);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(xs, comp, (Any) x);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
         str value_1;
         if (py::any_is_str(x)) {
@@ -121,7 +121,7 @@ void comp(str s)
     str shown_1 = std_re_names::shown(findall_1);  SNK_KEEP(shown_1); SNK_CHECK(36);
     py::print(shown_1);  SNK_CHECK_GC(36);
     // L37: print([len(re.findall(P, s)) for P in ["a", "(a)(b)"]])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = list<str>{"a", "(a)(b)"};  SNK_KEEP(held); SNK_GC();
         for (str P_2 : held) {  SNK_KEEP(P_2); SNK_GC_POLL(37);
@@ -133,7 +133,7 @@ void comp(str s)
     }
     py::print(comp_2);  SNK_CHECK_GC(37);
     // L38: print([len(re.findall(Q, s)) for Q in ["a", "(a)(b)"]])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_2 = list<str>{"a", "(a)(b)"};  SNK_KEEP(held_2); SNK_GC();
         for (str Q : held_2) {  SNK_KEEP(Q); SNK_GC_POLL(38);

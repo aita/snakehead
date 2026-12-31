@@ -194,8 +194,9 @@ void tcp(Any family, str host)
                     (Any) _dyn_with_got_49_13, (Any) f, (Any) held55, (Any) held55_2, (Any) tmp_2,
                     (Any) tmp_3, (Int) connect_ex_1, (Any) r, (Int) held63, (Int) held63_2,
                     (Any) held63_3, (Any) held63_4, (Any) held65_2, (Int) held67, (Any) held67_2,
-                    (bytearray) big, (Int) got, (bytearray) value_3, (Any) tmp_8, (Any) tmp_9,
-                    (::snk::socket::socket*) s, (Any) tmp_10, (Int) connect_ex_2, (Any) snk_u);
+                    (bytearray) big, (Int) got, (bytearray) value_3, (Int) n, (Any) tmp_8,
+                    (Any) tmp_9, (::snk::socket::socket*) s, (Any) tmp_10, (Int) connect_ex_2,
+                    (Any) snk_u);
     ::snk::socket::socket* srv = py::init_rooted(py::make<::snk::socket::socket>(), family,
             py::box(::snk::snakehead_sockets::SOCK_STREAM_), -1, Optional<Int>{py::nothing});
             SNK_KEEP(srv); SNK_CHECK_GC(31);
@@ -362,7 +363,8 @@ void tcp(Any family, str host)
             bytearray tmp_7 = bytearray::of_count(70000);  SNK_CHECK(74);
             value_3 = tmp_7;  SNK_KEEP(value_3);
         }
-        Int n = c->recv_into(py::box(value_3), 70000, 0);  SNK_DROP(value_3); SNK_CHECK(74);
+        Int n = c->recv_into(py::box(value_3), 70000, 0);
+                SNK_KEEP(n); SNK_DROP(value_3); SNK_CHECK(74);
         got += n;  SNK_KEEP(got);
     }
     py::print(got, big.slice(0, 3));  SNK_DROP(big); SNK_CHECK_GC(76);
@@ -483,7 +485,7 @@ void unix()
                     (::snk::socket::socket*) s, (Any) getsockname_1, (Any) getsockname_2,
                     (::snk::socket::socket*) c, (py::shadow::ErasedWide) held, (str) tmp_3,
                     (Any) getpeername_1, (py::shadow::ErasedWide) held_2, (Int) send_fds_1,
-                    (py::shadow::ErasedWide) held_3, (Int) item_1, (Int) fd, (Int) item_2,
+                    (py::shadow::ErasedWide) held_3, (Int) item_1, (Int) fd,
                     (py::shadow::ErasedWide) held_4, (Int) fd_item_1,
                     (py::shadow::ErasedWide) held_5, (::snk::socket::socket*) x,
                     (::snk::socket::socket*) n, (::snk::socket::socket*) socket_1,
@@ -559,7 +561,7 @@ void unix()
     // L130: for fd in (r, w, fds[0]):
     //           os.close(fd)
     Int item_2{};
-    SNK_REQUIRE(fds.item(0, item_2), 130);  SNK_KEEP(item_2);
+    SNK_REQUIRE(fds.item(0, item_2), 130);
     {
         auto held_4 = list<Int>{r, w, item_2};  SNK_KEEP(held_4);
         for (Int fd_item_1 : held_4) {  SNK_KEEP(fd_item_1); SNK_GC();
@@ -1036,7 +1038,7 @@ void snk_h_top()
             SNK_CHECK_GC(215);
     // L216: print("lo" in [n for _, n in socket.if_nameindex()],
     //         socket.if_indextoname(socket.if_nametoindex("lo")))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<std::pair<Int, str>> if_nameindex_1 = ::snk::socket::if_nameindex();
             SNK_KEEP(if_nameindex_1); SNK_CHECK(216);
     for (auto held : if_nameindex_1) {  SNK_KEEP(held); SNK_GC();

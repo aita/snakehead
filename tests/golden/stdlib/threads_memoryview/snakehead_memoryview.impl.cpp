@@ -453,8 +453,10 @@ void memoryview::_put(Int i, Int value)
     if (
             !(kind == 1 ? py::views::store(py::load(this->_data), py::load(this->_where),
             py::load(this->_start), py::load(this->_stop), i, value) : py::views::store_word(
-            py::line_arg(py::load(this->_data)), py::load(this->_where), py::load(this->_start),
-                    py::load(this->_stop), kind, i, value))) {
+            py::line_arg(py::load(this->_data)),
+            py::line_arg(py::load(this->_where)),
+            py::line_arg(py::load(this->_start)),
+            py::line_arg(py::load(this->_stop)), kind, i, value))) {
         _outside(i);  SNK_CHECK(285);
     }
 }

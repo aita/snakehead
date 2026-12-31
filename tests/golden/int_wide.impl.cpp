@@ -115,7 +115,7 @@ void constants(Int x)
                     []() noexcept { static constexpr py::bigint::Constant<3> k{
                     &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 16u}};
                     return py::bigint::constant_int(k); }()), py::add64(a, 1)), Int(a)));
-            SNK_CHECK(41);
+            SNK_CHECK(40);
 }
 
 // L44: def small(x: int, y: int) -> None:

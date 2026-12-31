@@ -147,7 +147,7 @@ void snk_h_top()
             py::line_arg(unique_1),
             py::line_arg(unique_2), comp,
             py::line_arg(unique_4));
-            SNK_DROP(comp, unique_1, unique_2, unique_4); SNK_CHECK_GC(105);
+            SNK_DROP(comp, unique_1, unique_2, unique_4); SNK_CHECK_GC(101);
     // L107: print(
     //           unique([P(1, "p"), P(1, "p"), P(2, "q")]),
     //           ranks(["b", "a"]),
@@ -176,7 +176,7 @@ void snk_h_top()
             SNK_CHECK(110);
     py::print(
             py::line_arg(unique_5),
-            py::line_arg(ranks_1), comp_2);  SNK_DROP(ranks_1, comp_2, unique_5); SNK_CHECK_GC(109);
+            py::line_arg(ranks_1), comp_2);  SNK_DROP(ranks_1, comp_2, unique_5); SNK_CHECK_GC(107);
     // L112: print(top([3, 1, 2]), top([V(1), V(9)]).n)
     Int top_1 = hashable_bound::top<Int>(list<Int>{3, 1, 2});  SNK_KEEP(top_1); SNK_CHECK(112);
     snk_h_type_V* v_6 = py::init_rooted(py::make<snk_h_type_V>(), 1);
@@ -212,7 +212,7 @@ void snk_h_top()
             py::line_arg(buckets_2),
             py::line_arg(buckets_3),
             py::line_arg(buckets_4));
-            SNK_DROP(buckets_1, buckets_2, buckets_3, buckets_4); SNK_CHECK_GC(117);
+            SNK_DROP(buckets_1, buckets_2, buckets_3, buckets_4); SNK_CHECK_GC(113);
     // L119: print(
     //           same_hash(1, 1),
     //           same_hash("ab", "ab"),
@@ -236,7 +236,7 @@ void snk_h_top()
             py::line_arg(same_hash_2),
             py::line_arg(same_hash_3),
             py::line_arg(same_hash_4), py::hash_result(
-            v_13->hash_()));  SNK_DROP(v_13); SNK_CHECK_GC(124);
+            v_13->hash_()));  SNK_DROP(v_13); SNK_CHECK_GC(119);
     // L126: print(names([V(2), V(1), V(2)]))
     snk_h_type_V* v_14 = py::init_rooted(py::make<snk_h_type_V>(), 2);
             SNK_KEEP(v_14); SNK_CHECK_GC(126);

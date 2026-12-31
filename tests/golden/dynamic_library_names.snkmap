@@ -11,12 +11,12 @@ file functools.cppm ../../stdlib/functools.py
 73 55 raise TypeError("reduce() of empty iterable with no initial value")
 76 56 value = first[0]
 82 57 for element in it:
-84 58 value = function(value, element)
-87 59 return value
-95 62 def _take[T](it: Iterable[T]) -> list[T]:
-102 63 for x in it:
-104 64 return [x]
-107 65 return []
+85 58 value = function(value, element)
+89 59 return value
+97 62 def _take[T](it: Iterable[T]) -> list[T]:
+104 63 for x in it:
+106 64 return [x]
+109 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
 72 61 def count(start: int = 0, step: int = 1) -> Iterator[int]:

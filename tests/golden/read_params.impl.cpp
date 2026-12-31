@@ -746,7 +746,7 @@ void snk_h_top()
             py::line_arg(ov2_total_2),
             py::line_arg(ov2_total_3),
             py::line_arg(ov2_total_4),
-            py::line_arg(total_2));  SNK_CHECK_GC(106);
+            py::line_arg(total_2));  SNK_CHECK_GC(99);
     // L108: print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,)))
     std::pair<Int, Int> spread_1 = read_params::spread(list<Int>{3, 1});
             SNK_KEEP(spread_1); SNK_CHECK(108);
@@ -779,7 +779,7 @@ void snk_h_top()
             py::line_arg(ov1_first_1),
             py::line_arg(ov2_first_2),
             py::line_arg(ov2_first_3));
-            SNK_DROP(ov2_first_1, ov2_first_2, ov2_first_3); SNK_CHECK_GC(114);
+            SNK_DROP(ov2_first_1, ov2_first_2, ov2_first_3); SNK_CHECK_GC(109);
     // L116: print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers()))
     list<std::pair<Int, str>> ov2_pairs_1 =
             read_params::snk_h_ov2_pairs<Int, str>(list<Int>{1, 2},
@@ -821,7 +821,7 @@ void snk_h_top()
     py::print(snk_u, snk_u_1,
             py::line_arg(swapped_1),
             py::line_arg(price_1),
-            py::line_arg(price_2));  SNK_DROP(snk_u, snk_u_1, swapped_1); SNK_CHECK_GC(123);
+            py::line_arg(price_2));  SNK_DROP(snk_u, snk_u_1, swapped_1); SNK_CHECK_GC(118);
     // L125: print(
     //           maybe(),
     //           maybe([1, 2]),
@@ -853,7 +853,7 @@ void snk_h_top()
             py::line_arg(ov2_words_1),
             py::line_arg(words_1),
             py::line_arg(ov1_words_1));
-            SNK_DROP(ov1_words_1, ov2_words_1, words_1); SNK_CHECK_GC(132);
+            SNK_DROP(ov1_words_1, ov2_words_1, words_1); SNK_CHECK_GC(125);
     // L134: print(
     //           list(doubled([1, 2])),
     //           list(doubled((3,))),
@@ -897,7 +897,7 @@ void snk_h_top()
     Int ov2_count_1 = read_params::snk_h_ov2_count(xs_1, keep);
             SNK_KEEP(ov2_count_1); SNK_DROP(xs_1); SNK_CHECK(138);
     py::print(comp_4, comp_5, comp_6,
-            py::line_arg(ov2_count_1));  SNK_DROP(comp_4, comp_5, comp_6); SNK_CHECK_GC(138);
+            py::line_arg(ov2_count_1));  SNK_DROP(comp_4, comp_5, comp_6); SNK_CHECK_GC(134);
     // L140: b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6))
     Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK_GC(140);
     Bag* add_all_1 = bag_1->add_all(list<Int>{1, 2});

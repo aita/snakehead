@@ -89,7 +89,9 @@ template <> inline list<std::variant<Int, str>> each<Int>(list<Int> xs, py::fn<I
     list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::with_room(py::room_of(xs));
             SNK_ROOTS(xs, f, out_, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
-        out_.append(std::variant<Int, str>{std::in_place_index<0>, f(x)});
+        // L42: out.append(f(x))
+        Int result_1 = f(x);  SNK_CHECK(42);
+        out_.append(std::variant<Int, str>{std::in_place_index<0>, result_1});
     }
     return out_;
 }
@@ -101,7 +103,9 @@ template <> inline list<std::variant<Int, str>> each<str>(list<str> xs, py::fn<s
     list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::with_room(py::room_of(xs));
             SNK_ROOTS(xs, f, out_, (str) x);
     for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
-        out_.append(std::variant<Int, str>{std::in_place_index<1>, f(x)});
+        // L42: out.append(f(x))
+        str result_1 = f(x);  SNK_CHECK(42);
+        out_.append(std::variant<Int, str>{std::in_place_index<1>, result_1});
     }
     return out_;
 }

@@ -11,9 +11,9 @@ def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise Inde
 def _siftup[T](heap: list[T], pos: int) -> None: may raise IndexError, TypeError; may allocate
 def _siftdown_max[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError, TypeError; noalloc
 def _siftup_max[T](heap: list[T], pos: int) -> None: may raise IndexError, TypeError; may allocate
-def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None: may raise TypeError, IndexError, RuntimeError; may allocate; escapes item
-def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T: may raise IndexError, TypeError, KeyError, RuntimeError; may allocate
-def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
-def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
-def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
-cpp-interface 818fe173f14f5d35eb8c5a592af4c7e1
+def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None: may raise TypeError, IndexError, BaseException, RuntimeError; may allocate; escapes item
+def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T: may raise IndexError, TypeError, KeyError, BaseException, RuntimeError; may allocate
+def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate
+def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate
+def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate
+cpp-interface 6e3036671d78c14a744687e11803d4c4

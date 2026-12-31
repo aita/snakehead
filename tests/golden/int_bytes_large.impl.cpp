@@ -133,13 +133,14 @@ bool there_and_back(bytes data)
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(29);
         bytes tmp_8 = bytes::of_count(9);  SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
         and_1 =
-                tmp_7 == tmp_8 + data;  SNK_DROP(tmp_7, tmp_8); SNK_GC();
+                tmp_7 ==
+                tmp_8 + data;  SNK_DROP(tmp_7, tmp_8); SNK_GC();
     }
     if (and_1) {
         bytes tmp_9 = py::int_to_bytes(high, size + 9, "big", true);
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(30);
         bytes value_1 = (high < 0 ? py::bytes_literal<"\377">() : py::bytes_literal<"\000">()) * 9;
-                SNK_KEEP(value_1); SNK_CHECK_GC(30);
+                SNK_KEEP(value_1); SNK_CHECK_GC(21);
         and_1 =
                 tmp_9 == value_1 + data;  SNK_DROP(tmp_9, value_1); SNK_GC();
     }

@@ -11,6 +11,7 @@ const _APPEND: int = 32
 class UnsupportedOperation(OSError): heap
 def _room(n: int) -> bytes: may allocate
 def _give_back(data: bytes) -> None: noalloc
+def _put(to: bytearray, data: bytes, start: int, n: int) -> None: noalloc
 def _ascii_of(text: str) -> cdata_char_P | None: may allocate
 def _request_collection() -> None: noalloc
 def _claim(file: IOBase) -> bool: noalloc
@@ -310,4 +311,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, binascii.Error, ssl.SSLError, ssl.SSLZeroReturnError, ssl.SSLWantReadError, ssl.SSLWantWriteError, ssl.SSLSyscallError, ssl.SSLEOFError, ssl.SSLCertVerificationError, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, binascii.Error, ssl.SSLError, ssl.SSLZeroReturnError, ssl.SSLWantReadError, ssl.SSLWantWriteError, ssl.SSLSyscallError, ssl.SSLEOFError, ssl.SSLCertVerificationError, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, BaseException; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface a7660ab903ae73f7dd0448a4856a8cd7
+cpp-interface 6ce0f67cfaed7de8deb2bdf23af99a67

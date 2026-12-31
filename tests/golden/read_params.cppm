@@ -256,7 +256,7 @@ template <class S, class T> list<std::pair<S, T>> pairs(list<S> xs, list<T> ys)
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     list<S> from0_1_elt = xs;
     list<T> from1_1_elt = ys;
     for (std::int64_t k1_elt = 0; k1_elt < std::int64_t{1152921504606846975}; k1_elt++) {
@@ -281,7 +281,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov1_pairs(list<S> xs, tu
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     list<S> from0_1_elt = xs;
     list<T> from1_1_elt = ys;
     for (std::int64_t k1_elt = 0; k1_elt < std::int64_t{1152921504606846975}; k1_elt++) {
@@ -306,7 +306,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov2_pairs(list<S> xs, It
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     std::pair<S, T> elt = py::unset<std::pair<S, T>>();
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::borrow(ys));
@@ -324,7 +324,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov3_pairs(tuple_of<S> xs
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     list<S> from0_1_elt = xs;
     list<T> from1_1_elt = ys;
     for (std::int64_t k1_elt = 0; k1_elt < std::int64_t{1152921504606846975}; k1_elt++) {
@@ -349,7 +349,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov4_pairs(tuple_of<S> xs
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     list<S> from0_1_elt = xs;
     list<T> from1_1_elt = ys;
     for (std::int64_t k1_elt = 0; k1_elt < std::int64_t{1152921504606846975}; k1_elt++) {
@@ -374,7 +374,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov5_pairs(tuple_of<S> xs
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     std::pair<S, T> elt = py::unset<std::pair<S, T>>();
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::borrow(ys));
@@ -392,7 +392,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov6_pairs(Iterator<S>* x
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     std::pair<S, T> elt = py::unset<std::pair<S, T>>();
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::iter_list(ys));
@@ -410,7 +410,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov7_pairs(Iterator<S>* x
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     std::pair<S, T> elt = py::unset<std::pair<S, T>>();
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::iter_list(ys));
@@ -428,7 +428,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov8_pairs(Iterator<S>* x
     SNK_DEF("pairs", 32, list<std::pair<S, T>>);
 
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
+    list<std::pair<S, T>> comp = list<std::pair<S, T>>::to_fill();
     std::pair<S, T> elt = py::unset<std::pair<S, T>>();
             SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
     Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::borrow(ys));
@@ -497,7 +497,7 @@ template <class K, class V> list<std::pair<V, K>> swapped(dict<K, V> d)
 {
     SNK_DEF("swapped", 50, list<std::pair<V, K>>);
 
-    list<std::pair<V, K>> comp;
+    list<std::pair<V, K>> comp = list<std::pair<V, K>>::to_fill();
             SNK_ROOTS(d, comp, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     // L51: [(v, k) for k, v in d.items()]
     {

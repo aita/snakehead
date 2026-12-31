@@ -169,22 +169,22 @@ f 128 275 62 slices
 321 109 for k in range(3):
 325 110 OWN.append([fresh(i) for i in range(SIZE)])
 352 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
-363 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
-378 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
-392 114 for t in threads:
-394 115 t.start()
-396 116 for t in threads:
-398 117 t.join()
-402 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
-419 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
-f 279 435 106 main
-438 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
-444 15 SIZE = 600
-445 16 MIDDLE: list[Node] = []
-447 17 OWN: list[list[Node]] = []
-449 18 PAIRS: list[list[tuple[int, Node]]] = []
-452 19 TOTAL: list[int] = []
-454 20 LOCK = Lock()
-458 122 main()
-f 439 459 1 <module>
-463 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+364 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
+380 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
+395 114 for t in threads:
+397 115 t.start()
+399 116 for t in threads:
+401 117 t.join()
+405 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
+422 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
+f 279 438 106 main
+441 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+447 15 SIZE = 600
+448 16 MIDDLE: list[Node] = []
+450 17 OWN: list[list[Node]] = []
+452 18 PAIRS: list[list[tuple[int, Node]]] = []
+455 19 TOTAL: list[int] = []
+456 20 LOCK = Lock()
+460 122 main()
+f 442 461 1 <module>
+465 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through

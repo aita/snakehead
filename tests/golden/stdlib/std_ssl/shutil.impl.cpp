@@ -1805,7 +1805,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, str> path, bool igno
         }
         onexc(what == "u" ? fn<void(str)>(shutil::_unlink) : what == "r"
                 ? fn<void(str)>(shutil::_rmdir) : fn<void(str)>(shutil::_list), failed, e);
-                SNK_DROP(e, failed, tmp_2, what);
+                SNK_DROP(e, failed, tmp_2, what); SNK_CHECK(345);
     }
 }
 

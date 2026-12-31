@@ -241,7 +241,7 @@ void snk_h_top()
                     (list<Any>) comp_5, (str) text_7, (Any) b_7,
                     (::snk::difflib::unified_diff*) unified_diff_1));
 
-    ::snk::difflib::snk_h_init();  SNK_GC();
+    ::snk::difflib::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::random::snk_h_init();  SNK_CHECK(6);
     std_difflib_random::s = py::stored_global<Any>(py::dyn::unbound());
     std_difflib_random::snk_h_set_s = false;
@@ -394,7 +394,7 @@ void snk_h_top()
             bool auto_1 = std_difflib_random::auto_;
             ::snk::difflib::SequenceMatcher* sequencematcher_6 =
                     py::init_rooted(py::make<::snk::difflib::SequenceMatcher>(), isjunk_4, a_9, b_6,
-                    auto_1);  SNK_KEEP(sequencematcher_6); SNK_CHECK(49);
+                    auto_1);  SNK_KEEP(sequencematcher_6); SNK_CHECK(46);
             std_difflib_random::s = py::stored_global<Any>(py::box(sequencematcher_6));
             std_difflib_random::snk_h_set_s = true;
             // L52: print(sorted(s.bpopular), len(s.b2j), look(s)[3:])

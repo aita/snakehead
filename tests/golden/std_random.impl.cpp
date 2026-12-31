@@ -53,9 +53,9 @@ void shared(Int seed)
             (list<Int>) sample_1, (list<Int>) comp_10, (list<Int>) sample_2, (list<str>) sample_3,
             (list<str>) sample_4, (list<Int>) comp_11, (list<Int>) sample_5, (list<Int>) sample_6,
             (list<str>) choices_1, (list<Int>) choices_2, (list<Int>) choices_3,
-            (list<Int>) weights, (list<str>) tmp_1, (list<str>) choices_5, (list<str>) choices_6,
-            (bytes) randbytes_1, (list<double>) comp_12, (str) floats_3, (list<double>) comp_13,
-            (py::shadow::ErasedWide) held_2, (str) floats_5);
+            (list<Int>) choices_4, (list<Int>) weights, (list<str>) tmp_1, (list<str>) choices_5,
+            (list<str>) choices_6, (bytes) randbytes_1, (list<double>) comp_12, (str) floats_3,
+            (list<double>) comp_13, (py::shadow::ErasedWide) held_2, (str) floats_5);
 
     ::snk::random::seed(Optional<Int>{py::some, seed});  SNK_DROP(seed); SNK_GC();
     // L18: print(floats([random.random() for _ in range(5)]))
@@ -151,7 +151,7 @@ void shared(Int seed)
             3, {167772160u, 407897377u, 8673617u}}; return py::bigint::constant_int(k); }()),
             Optional<Int>{py::nothing}, 1);  SNK_KEEP(randrange_4); SNK_CHECK(22);
     py::print(comp_5, comp_6, comp_7,
-            py::line_arg(randrange_4));  SNK_DROP(comp_5, comp_6, comp_7); SNK_CHECK_GC(22);
+            py::line_arg(randrange_4));  SNK_DROP(comp_5, comp_6, comp_7); SNK_CHECK_GC(21);
     // L23: xs = list(range(20))
     list<Int> comp_8 = py::range_list(0, 20, 1);  SNK_KEEP(comp_8); SNK_GC();
     list<Int> xs = comp_8;  SNK_KEEP(xs); SNK_DROP(comp_8);
@@ -185,8 +185,10 @@ void shared(Int seed)
     list<Int> sample_6 = ::snk::random::sample<Int>(py::iter_list(list<Int>{5, 6, 7}), 3);
             SNK_KEEP(sample_6); SNK_CHECK_GC(27);
     py::print(sample_1, sample_2, sample_3,
-            py::line_arg(sample_4), sample_5, sample_6);
-            SNK_DROP(sample_1, sample_2, sample_3, sample_4, sample_5, sample_6); SNK_CHECK_GC(27);
+            py::line_arg(sample_4),
+            py::line_arg(sample_5),
+            py::line_arg(sample_6));
+            SNK_DROP(sample_1, sample_2, sample_3, sample_4, sample_5, sample_6); SNK_CHECK_GC(26);
     // L28: print(random.choices(["x", "y", "z"], k=10), random.choices([1, 2, 3], [1, 5, 2], k=12),
     //            random.choices([1, 2, 3], cum_weights=[0.1, 0.9, 1.0], k=8), random.choices([4]))
     list<str> choices_1 = ::snk::random::choices<str>(list<str>{"x", "y", "z"}, nullptr, nullptr,
@@ -197,10 +199,11 @@ void shared(Int seed)
     list<Int> choices_3 = ::snk::random::choices<Int>(list<Int>{1, 2, 3}, nullptr,
             py::iter_list(list<double>{0.1, 0.9, 1.0}), 8);  SNK_KEEP(choices_3); SNK_CHECK_GC(29);
     list<Int> choices_4 = ::snk::random::choices<Int>(list<Int>{4}, nullptr, nullptr, 1);
-            SNK_CHECK(29);
+            SNK_KEEP(choices_4); SNK_CHECK(29);
     py::print(choices_1, choices_2,
-            py::line_arg(choices_3), choices_4);
-            SNK_DROP(choices_1, choices_2, choices_3); SNK_CHECK_GC(29);
+            py::line_arg(choices_3),
+            py::line_arg(choices_4));
+            SNK_DROP(choices_1, choices_2, choices_3, choices_4); SNK_CHECK_GC(28);
     list<Int> weights{3, 1};  SNK_KEEP(weights);
     // L31: print(random.choices("AB".split("|"), k=2), random.choices(["h", "t"], weights, k=8))
     list<str> tmp_1 = str("AB").split("|");  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
@@ -228,8 +231,10 @@ void shared(Int seed)
     double triangular_4 = ::snk::random::triangular(2.0, 2.0, Optional<double>{py::nothing});
             SNK_CHECK(34);
     str floats_2 = std_random::floats(list<double>{uniform_1, uniform_2, triangular_1,
-            triangular_2, triangular_3, triangular_4});  SNK_CHECK(34);
-    py::print(floats_2);  SNK_CHECK_GC(34);
+            triangular_2,
+            triangular_3,
+            triangular_4});  SNK_CHECK(33);
+    py::print(floats_2);  SNK_CHECK_GC(33);
     // L35: print(floats([random.gauss() for _ in range(5)] + [random.gauss(10, 2.5),
     //         random.normalvariate(),
     //                    random.normalvariate(5, 0.1), random.lognormvariate(0, 0.5)]))
@@ -246,9 +251,9 @@ void shared(Int seed)
     double normalvariate_2 = ::snk::random::normalvariate(5.0, 0.1);  SNK_CHECK(36);
     double lognormvariate_1 = ::snk::random::lognormvariate(0.0, 0.5);  SNK_CHECK(36);
     str floats_3 = std_random::floats(comp_12 + list<double>{gauss_2, normalvariate_1,
-            normalvariate_2, lognormvariate_1});
-            SNK_KEEP(floats_3); SNK_DROP(comp_12); SNK_CHECK_GC(36);
-    py::print(floats_3);  SNK_DROP(floats_3); SNK_CHECK_GC(36);
+            normalvariate_2,
+            lognormvariate_1});  SNK_KEEP(floats_3); SNK_DROP(comp_12); SNK_CHECK_GC(35);
+    py::print(floats_3);  SNK_DROP(floats_3); SNK_CHECK_GC(35);
     // L37: print(floats([random.expovariate(), random.expovariate(3.5), random.vonmisesvariate(0,
     //         4),
     //                    random.vonmisesvariate(1, 0), random.paretovariate(2.5),
@@ -260,8 +265,10 @@ void shared(Int seed)
     double paretovariate_1 = ::snk::random::paretovariate(2.5);  SNK_CHECK(38);
     double weibullvariate_1 = ::snk::random::weibullvariate(1.0, 1.5);  SNK_CHECK(38);
     str floats_4 = std_random::floats(list<double>{expovariate_1, expovariate_2, vonmisesvariate_1,
-            vonmisesvariate_2, paretovariate_1, weibullvariate_1});  SNK_CHECK(38);
-    py::print(floats_4);  SNK_CHECK_GC(38);
+            vonmisesvariate_2,
+            paretovariate_1,
+            weibullvariate_1});  SNK_CHECK(37);
+    py::print(floats_4);  SNK_CHECK_GC(37);
     // L39: print(floats([random.gammavariate(a, 2) for a in [0.3, 1.0, 2.7, 9.0]] +
     //         [random.betavariate(2, 3),
     //                    random.betavariate(0.5, 0.5)]))
@@ -276,8 +283,8 @@ void shared(Int seed)
     double betavariate_1 = ::snk::random::betavariate(2.0, 3.0);  SNK_CHECK(39);
     double betavariate_2 = ::snk::random::betavariate(0.5, 0.5);  SNK_CHECK(40);
     str floats_5 = std_random::floats(comp_13 + list<double>{betavariate_1,
-            betavariate_2});  SNK_KEEP(floats_5); SNK_DROP(comp_13); SNK_CHECK_GC(40);
-    py::print(floats_5);  SNK_DROP(floats_5); SNK_CHECK_GC(40);
+            betavariate_2});  SNK_KEEP(floats_5); SNK_DROP(comp_13); SNK_CHECK_GC(39);
+    py::print(floats_5);  SNK_DROP(floats_5); SNK_CHECK_GC(39);
 }
 
 // L43: def binomial(seed: int) -> None:
@@ -371,7 +378,7 @@ void own(Int seed)
     Int randrange_1 = r->randrange(1, Optional<Int>{py::some, 100}, 2);
             SNK_KEEP(randrange_1); SNK_CHECK(58);
     py::print(floats_1, getrandbits_1, randint_1,
-            py::line_arg(randrange_1));  SNK_DROP(floats_1); SNK_CHECK_GC(58);
+            py::line_arg(randrange_1));  SNK_DROP(floats_1); SNK_CHECK_GC(57);
     list<Int> xs{1, 2, 3, 4, 5, 6, 7};  SNK_KEEP(xs);
     r->shuffle<Int>(xs);  SNK_CHECK(60);
     // L61: print(xs, r.choice(xs), r.sample(range(50), 6), r.choices(xs, k=4), r.randbytes(5))
@@ -396,8 +403,9 @@ void own(Int seed)
     double triangular_1 = r->triangular(1.0, 2.0, Optional<double>{py::nothing});  SNK_CHECK(63);
     str floats_2 = std_random::floats(
             list<double>{uniform_1, gauss_1, gauss_2, normalvariate_1, expovariate_1,
-            betavariate_1, triangular_1});  SNK_CHECK(63);
-    py::print(floats_2);  SNK_CHECK_GC(63);
+            betavariate_1,
+            triangular_1});  SNK_CHECK(62);
+    py::print(floats_2);  SNK_CHECK_GC(62);
     double total = 0.0;
     for (std::int64_t _ = 0; _ < 3000; ) {  SNK_GC_POLL(65);
         const std::int64_t _end_1 = py::range_block_end(_, 3000, 1);

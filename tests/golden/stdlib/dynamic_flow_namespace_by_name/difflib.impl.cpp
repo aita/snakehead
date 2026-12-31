@@ -1566,7 +1566,8 @@ Any decode_closure_0::operator()(Any s)
                 SNK_KEEP(tmp_3); SNK_CHECK(1404);
         str tmp_4 = py::dyn::as_str(py::dyn::repr_text(s));  SNK_KEEP(tmp_4); SNK_CHECK(1404);
         msg = py::box(py::format("all arguments must be bytes, not ",
-                py::line_arg(tmp_3), " (", tmp_4, ")"));  SNK_KEEP(msg); SNK_DROP(tmp_3, tmp_4);
+                py::line_arg(tmp_3), " (",
+                py::line_arg(tmp_4), ")"));  SNK_KEEP(msg); SNK_DROP(tmp_3, tmp_4);
         // L1405: raise TypeError(msg)
         SNK_RAISE(py::exception_with<TypeError>(msg), 1405);
     }
@@ -5198,9 +5199,9 @@ Any SequenceMatcher::_snk_longest(Any alo, Any ahi, Any blo, Any bhi)
             }
             if (and_1) {
                 Int item_2{};
-                SNK_REQUIRE(py::Octets(a).item(besti_2 - 1, item_2), 492);
+                SNK_REQUIRE(py::Octets(a).item(besti_2 - 1, item_2), 491);
                 Int item_3{};
-                SNK_REQUIRE(py::Octets(b).item(bestj_2 - 1, item_3), 492);
+                SNK_REQUIRE(py::Octets(b).item(bestj_2 - 1, item_3), 491);
                 and_1 = item_2 == item_3;
             }
             if (!and_1)
@@ -5294,9 +5295,9 @@ Any SequenceMatcher::_snk_longest(Any alo, Any ahi, Any blo, Any bhi)
             }
             if (and_3) {
                 Int item_5{};
-                SNK_REQUIRE(py::Octets(a).item(besti_3 + bestsize_3, item_5), 496);
+                SNK_REQUIRE(py::Octets(a).item(besti_3 + bestsize_3, item_5), 495);
                 Int item_6{};
-                SNK_REQUIRE(py::Octets(b).item(bestj_3 + bestsize_3, item_6), 496);
+                SNK_REQUIRE(py::Octets(b).item(bestj_3 + bestsize_3, item_6), 495);
                 and_3 = item_5 == item_6;
             }
             if (!and_3)
@@ -5375,9 +5376,9 @@ Any SequenceMatcher::_snk_longest(Any alo, Any ahi, Any blo, Any bhi)
             }
             if (and_5) {
                 Int item_8{};
-                SNK_REQUIRE(py::Octets(a).item(besti_4 - 1, item_8), 508);
+                SNK_REQUIRE(py::Octets(a).item(besti_4 - 1, item_8), 507);
                 Int item_9{};
-                SNK_REQUIRE(py::Octets(b).item(bestj_4 - 1, item_9), 508);
+                SNK_REQUIRE(py::Octets(b).item(bestj_4 - 1, item_9), 507);
                 and_5 = item_8 == item_9;
             }
             if (!and_5)
@@ -5472,9 +5473,9 @@ Any SequenceMatcher::_snk_longest(Any alo, Any ahi, Any blo, Any bhi)
             }
             if (and_7) {
                 Int item_11{};
-                SNK_REQUIRE(py::Octets(a).item(besti_5 + bestsize_5, item_11), 512);
+                SNK_REQUIRE(py::Octets(a).item(besti_5 + bestsize_5, item_11), 511);
                 Int item_12{};
-                SNK_REQUIRE(py::Octets(b).item(bestj_5 + bestsize_5, item_12), 512);
+                SNK_REQUIRE(py::Octets(b).item(bestj_5 + bestsize_5, item_12), 511);
                 and_7 = item_11 == item_12;
             }
             if (!and_7)
@@ -6547,24 +6548,33 @@ Generator<Any, Any, Any>* Differ::_qformat(Any aline, Any bline, Any atags, Any 
 // ndiff() documentation for argument default values and descriptions.
 void HtmlDiff::init_(Int tabsize, Optional<Int> wrapcolumn, Any linejunk, Any charjunk)
 {
-    SNK_ROOTS_IN(py::ctx(), this, tabsize, wrapcolumn, linejunk, charjunk);
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS_IN(py::ctx(), this, tabsize, wrapcolumn, linejunk, charjunk, (Any) value_1);
 
     this->_tabsize = py::stored<Any>(this, py::box(tabsize));
     this->_wrapcolumn = py::stored<Any>(this,
             std::visit([](const auto& v) { return py::box(v); }, wrapcolumn));
     this->_linejunk = py::stored<Any>(this, linejunk);
-    this->_charjunk = py::stored<Any>(this,
-            py::any_is_str(charjunk)
-            ? py::dyn::module_function<py::dyn::FunctionTag<&difflib::IS_CHARACTER_JUNK>,
-            fn<bool(str, str)>>(difflib::IS_CHARACTER_JUNK,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}};
-            static constexpr py::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info; }(),
-            [](const fn<bool(str, str)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_str(a[0]);
-            const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>(" \t")
-            : py::dyn::to_str(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
-            }) : charjunk);
+    // L1833: self._charjunk = IS_CHARACTER_JUNK if isinstance(charjunk, str) else charjunk
+    Any value_1;  SNK_KEEP(value_1);
+    if (py::any_is_str(charjunk)) {
+        Any tmp_1 =
+                py::dyn::module_function<py::dyn::FunctionTag<&difflib::IS_CHARACTER_JUNK>,
+                fn<bool(str, str)>>(difflib::IS_CHARACTER_JUNK,
+                []() -> const py::dyn::FuncInfo* {
+                 static constexpr py::dyn::Param ps[] = {{"ch", 0, false}, {"ws", 0, true}};
+                static constexpr py::dyn::FuncInfo info{"IS_CHARACTER_JUNK", ps, 2}; return &info;
+                }(),
+                [](const fn<bool(str, str)>& f, [[maybe_unused]] const Any* a) -> Any {
+                 const auto a0_ = py::dyn::to_str(a[0]);
+                const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>(" \t")
+                : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+                return py::box(f(a0_, a1_)); });  SNK_CHECK(1833);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
+    } else {
+        value_1 = charjunk;  SNK_KEEP(value_1);
+    }
+    this->_charjunk = py::stored<Any>(this, value_1);
 }
 
 // L1835: def make_file(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
@@ -6615,10 +6625,10 @@ str HtmlDiff::make_file(Any fromlines, Any tolines, str fromdesc, str todesc, bo
             tmp_2,
             tmp_3, snk_u, py::box(charset)});
             SNK_DROP(fromdesc, make_table_1, numlines, snk_u, tmp_2, tmp_3, todesc);
-            SNK_CHECK(1857);
-    Any tmp_5 = py::dyn::mod(tmp_1, tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_1); SNK_CHECK(1857);
-    Any _charrefs_1 = difflib::_charrefs(tmp_5, py::box(charset));  SNK_CHECK(1857);
-    str tmp_6 = py::dyn::to_str(_charrefs_1);  SNK_CHECK(1857);
+            SNK_CHECK(1854);
+    Any tmp_5 = py::dyn::mod(tmp_1, tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_1); SNK_CHECK(1854);
+    Any _charrefs_1 = difflib::_charrefs(tmp_5, py::box(charset));  SNK_CHECK(1854);
+    str tmp_6 = py::dyn::to_str(_charrefs_1);  SNK_CHECK(1854);
     return tmp_6;
 }
 
@@ -7028,11 +7038,13 @@ Any HtmlDiff::_format_line(Any side, Any flag, Any linenum, Any text)
     // L2009: return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \ (end of line)
     //               % (id,linenum,text)
     str tmp_9 = py::dyn::as_str(py::dyn::str_text(id));  SNK_KEEP(tmp_9); SNK_CHECK(2010);
-
     str tmp_10 = py::dyn::as_str(py::dyn::str_text(linenum));  SNK_KEEP(tmp_10); SNK_CHECK(2010);
     str tmp_11 = py::dyn::as_str(py::dyn::str_text(text));  SNK_KEEP(tmp_11); SNK_CHECK(2010);
+
     return py::box(py::format("<td class=\"diff_header\"",
-            py::line_arg(tmp_9), ">", tmp_10, "</td><td nowrap=\"nowrap\">", tmp_11, "</td>"));
+            py::line_arg(tmp_9), ">",
+            py::line_arg(tmp_10), "</td><td nowrap=\"nowrap\">",
+            py::line_arg(tmp_11), "</td>"));
 }
 
 // L2012: def _make_prefix(self):
@@ -7391,10 +7403,10 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
                 Any tmp_10 = py::dyn::getitem(tolist, i);  SNK_KEEP(tmp_10); SNK_CHECK(2126);
                 Any tmp_11 = py::dyn::mod(fmt,
                         py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_6, tmp_7, tmp_8,
-                        tmp_9, tmp_10}));
-                        SNK_DROP(tmp_10, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(2126);
+                        tmp_9,
+                        tmp_10}));  SNK_DROP(tmp_10, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(2125);
                 py::dyn::callmethod(site_append_3, tmp_5, {tmp_11});
-                        SNK_DROP(tmp_5); SNK_CHECK(2126);
+                        SNK_DROP(tmp_5); SNK_CHECK(2125);
             }
                     SNK_DROP(tmp_3);
         }
@@ -7438,8 +7450,8 @@ str HtmlDiff::make_table(Any fromlines, Any tolines, str fromdesc, str todesc, b
             tmp_19});
             SNK_DROP(_collect_lines_1, _convert_flags_1, _tab_newline_replace_1, fromdesc);
             SNK_DROP(numlines, snk_u, tmp_17, tmp_18, tmp_19, todesc, values_1, values_2);
-            SNK_DROP(values_3); SNK_CHECK(2139);
-    table = py::dyn::mod(tmp_16, tmp_20);  SNK_KEEP(table); SNK_DROP(tmp_16); SNK_CHECK(2139);
+            SNK_DROP(values_3); SNK_CHECK(2136);
+    table = py::dyn::mod(tmp_16, tmp_20);  SNK_KEEP(table); SNK_DROP(tmp_16); SNK_CHECK(2136);
 
     // L2141: return table.replace('\0+','<span class="diff_add">'). \ (end of line)
     //                     replace('\0-','<span class="diff_sub">'). \ (end of line)
@@ -7677,7 +7689,7 @@ Any _keep_original_ws(Any s, Any tag_s)
         Any item828_12;  SNK_KEEP(item828_12);
         Any tmp_1 = py::dyn::zip_of(s, tag_s);  SNK_KEEP(tmp_1); SNK_CHECK(828);
         py::dyn::Loop loop_1 = py::dyn::loop(
-                py::line_arg(tmp_1));  SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK(828);
+                py::line_arg(tmp_1));  SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK(826);
         while (loop_1.next(item828_12)) {  SNK_KEEP(item828_12);
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item828_12, 2));  SNK_KEEP(held);
@@ -7693,7 +7705,7 @@ Any _keep_original_ws(Any s, Any tag_s)
             comp.append(
                     py::line_arg(tmp_5));
         }
-                SNK_DROP(loop_1, item828_12); SNK_CHECK(828);
+                SNK_DROP(loop_1, item828_12); SNK_CHECK(826);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS();
@@ -7884,7 +7896,8 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
                     SNK_KEEP(tmp_6); SNK_CHECK(1375);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("lines to compare must be str, not ",
-                    py::line_arg(tmp_4), " (", tmp_6, ")"))), 1374);
+                    py::line_arg(tmp_4), " (",
+                    py::line_arg(tmp_6), ")"))), 1374);
         }
                 SNK_DROP(tmp_2);
     }
@@ -7905,7 +7918,8 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
                     SNK_KEEP(tmp_12); SNK_CHECK(1378);
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("lines to compare must be str, not ",
-                    py::line_arg(tmp_10), " (", tmp_12, ")"))), 1377);
+                    py::line_arg(tmp_10), " (",
+                    py::line_arg(tmp_12), ")"))), 1377);
         }
                 SNK_DROP(tmp_8);
     }
@@ -7916,7 +7930,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
         Any tmp_13 = py::dyn::type_of(a);  SNK_CHECK(1381);
         Any tmp_14 = py::dyn::getattr(site_name_1, tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(1381);
         Any tmp_15 = py::dyn::mod(snk_u,
-                py::line_arg(tmp_14));  SNK_DROP(snk_u, tmp_14); SNK_CHECK(1381);
+                py::line_arg(tmp_14));  SNK_DROP(snk_u, tmp_14); SNK_CHECK(1380);
         SNK_RAISE(py::exception_with<TypeError>(tmp_15), 1380);
     }
     if (py::any_is_str(b)) {
@@ -7927,7 +7941,7 @@ void _check_types(Any a, Any b, tuple_of<Any> _dyn_args)
         Any tmp_16 = py::dyn::type_of(b);  SNK_CHECK(1384);
         Any tmp_17 = py::dyn::getattr(site_name_2, tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(1384);
         Any tmp_18 = py::dyn::mod(snk_u_1,
-                py::line_arg(tmp_17));  SNK_DROP(snk_u_1, tmp_17); SNK_CHECK(1384);
+                py::line_arg(tmp_17));  SNK_DROP(snk_u_1, tmp_17); SNK_CHECK(1383);
         SNK_RAISE(py::exception_with<TypeError>(tmp_18), 1383);
     }
     Any _dyn_arg_1385_4;  SNK_KEEP(_dyn_arg_1385_4);
@@ -8306,6 +8320,8 @@ namespace snk::difflib {
 // ../../stdlib/difflib.py's top, which the initialisation runs.
 void snk_h_top()
 {
+    SNK_LIB_FRAME(void);
+
     difflib::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
     difflib::snk_h_set_ZuZuall_Zu = false;
     difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = py::stored_global<Any>(py::dyn::unbound());
@@ -8320,6 +8336,7 @@ void snk_h_top()
     difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = py::stored_global<Any>(py::dyn::unbound());
     difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix =
             py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
 
     difflib::snk_h_default_diff_bytesZd_fromfile =
             py::stored_global<bytes>(py::bytes_literal<"">());
@@ -8332,8 +8349,8 @@ void snk_h_top()
     difflib::snk_h_default_diff_bytesZd_lineterm =
             py::stored_global<bytes>(py::bytes_literal<"\012">());
 
-    difflib::snk_h_default_ndiffZd_charjunk =
-            py::stored_global<Any>(
+    // L1415: IS_CHARACTER_JUNK
+    Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&difflib::IS_CHARACTER_JUNK>,
             fn<bool(str, str)>>(difflib::IS_CHARACTER_JUNK,
             []() -> const py::dyn::FuncInfo* {
@@ -8343,9 +8360,10 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_str(a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>(" \t")
             : py::dyn::to_str(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
-            }));
-    difflib::snk_u_Zudyndef_ZumdiffZd_charjunk =
-            py::stored_global<Any>(
+            });  SNK_KEEP(tmp_1); SNK_CHECK(1415);
+    difflib::snk_h_default_ndiffZd_charjunk = py::stored_global<Any>(tmp_1);  SNK_CHECK(1415);
+    // L1627: IS_CHARACTER_JUNK
+    Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&difflib::IS_CHARACTER_JUNK>,
             fn<bool(str, str)>>(difflib::IS_CHARACTER_JUNK,
             []() -> const py::dyn::FuncInfo* {
@@ -8355,7 +8373,8 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_str(a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>(" \t")
             : py::dyn::to_str(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
-            }));
+            });  SNK_KEEP(tmp_2); SNK_CHECK(1627);
+    difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = py::stored_global<Any>(tmp_2);  SNK_CHECK(1627);
 
     difflib::_file_template = py::stored_global<Any>(
             py::box(
@@ -8376,6 +8395,7 @@ void snk_h_top()
             py::box(
             str(
             "\n    <table class=\"diff\" summary=\"Legends\">\n        <tr> <th colspan=\"2\"> Legends </th> </tr>\n        <tr> <td> <table border=\"\" summary=\"Colors\">\n                      <tr><th> Colors </th> </tr>\n                      <tr><td class=\"diff_add\">&nbsp;Added&nbsp;</td></tr>\n                      <tr><td class=\"diff_chg\">Changed</td> </tr>\n                      <tr><td class=\"diff_sub\">Deleted</td> </tr>\n                  </table></td>\n             <td> <table border=\"\" summary=\"Links\">\n                      <tr><th colspan=\"2\"> Links </th> </tr>\n                      <tr><td>(f)irst change</td> </tr>\n                      <tr><td>(n)ext change</td> </tr>\n                      <tr><td>(t)op</td> </tr>\n                  </table></td> </tr>\n    </table>")));
+            SNK_DROP(tmp_1, tmp_2);
 
     difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template =
             py::stored_global<Any>(difflib::_file_template);

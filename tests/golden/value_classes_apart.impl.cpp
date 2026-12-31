@@ -512,7 +512,7 @@ void main()
     str longest_1 = value_classes_apart::longest(list<str>{"a", "ccc", "bb"});  SNK_CHECK(223);
     py::print(longest_1);  SNK_CHECK_GC(223);
     SNK_TRY {
-        auto held = value_classes_apart::split(list<str>());  SNK_KEEP(held); SNK_GC();
+        auto held = value_classes_apart::split(list<str>::to_fill());  SNK_KEEP(held);
         auto& [snk_u_sZdhead, snk_u_sZdrest, snk_u_sZdweight] = held;  SNK_CHECK(225);
         py::print(snk_u_sZdhead);  SNK_CHECK_GC(226);
     } SNK_EXCEPT(ValueError, x) {

@@ -148,7 +148,7 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                         }
                     }
                     if (!seen_of_comp) {
-                        Int tmp_7 = py::list_max(list<Int>());  SNK_CHECK(32);
+                        Int tmp_7 = py::list_max(list<Int>::to_fill());  SNK_CHECK(32);
                         max_of_comp = tmp_7;
                     }
                     py::print(max_of_comp);  SNK_CHECK(32);
@@ -168,7 +168,7 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                         }
                     }
                     if (!seen_of_comp_2) {
-                        Int tmp_8 = py::list_max(list<Int>());  SNK_CHECK(34);
+                        Int tmp_8 = py::list_max(list<Int>::to_fill());  SNK_CHECK(34);
                         max_of_comp_2 = tmp_8;  SNK_KEEP(max_of_comp_2);
                     }
                     py::print(max_of_comp_2);  SNK_CHECK(34);
@@ -229,7 +229,8 @@ void main()
     Int d_7 = next_default_order::d(9);  SNK_CHECK(52);
     Int tmp_9 = py::next_or(m, d_7);  SNK_KEEP(tmp_9); SNK_DROP(m); SNK_CHECK_GC(52);
     py::print(tmp_8, tmp_9, next_default_order::LOG);  SNK_CHECK_GC(52);
-    next_default_order::mx(list<Int>(), list<double>(), list<str>());  SNK_CHECK_GC(53);
+    next_default_order::mx(list<Int>::to_fill(), list<double>::to_fill(), list<str>::to_fill());
+            SNK_CHECK(53);
     next_default_order::mx(list<Int>{1, 2}, list<double>{1.5}, list<str>{"a"});  SNK_CHECK(54);
 }
 
@@ -238,9 +239,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    next_default_order::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    next_default_order::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
-    next_default_order::main();  SNK_CHECK(57);
+    next_default_order::main();  SNK_CHECK_GC(57);
 }
 
 // The module's initialisation (next_default_order.py's top): it runs once, at the first import of

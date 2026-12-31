@@ -24,10 +24,10 @@ constexpr const char* snk_file_ = "dict_small_tables.py";
 // L3: def __init__(self) -> None:
 SNK_SMALL void Model::init_()
 {
-    SNK_DEF("__init__", 3, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 3, void);
 
-    this->keys = py::stored<list<str>>(this, list<str>());  SNK_GC();
-    this->values = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->keys = py::stored<list<str>>(this, list<str>::to_fill());
+    this->values = py::stored<list<Int>>(this, list<Int>::to_fill());
 }
 
 // L7: def set(self, k: str, v: int) -> None:
@@ -265,10 +265,10 @@ Int random_ops(Int seed, Int names, Int steps)
                         if (d.setdefault(k, step) == step) {
                             m->set(k, step);  SNK_CHECK(53);
                         }
-                    } else if (Int(step) % 97 == 0) {
+                    } else if (py::small(py::mod64(step, 97)) == 0) {
                         d.clear();
                         m = py::init_rooted(model_obj_1.make());  SNK_KEEP(m); SNK_CHECK(56);
-                    } else if (Int(step) % 7 == 0) {
+                    } else if (py::small(py::mod64(step, 7)) == 0) {
                         d = d.copy();  SNK_KEEP(d);
                     } else {
                         d.add_or(k, 0, 1);
@@ -334,7 +334,7 @@ void literals(Int i, str s)
     SNK_REQUIRE(py::to_float(i, value_1), 80);  SNK_DROP(i);
     dict<double, Int> floats = dict<double, Int>{{0.0, 1}, {-0.0, 2}, {1.0, 3}, {value_1, 4}};
     py::print(floats);  SNK_CHECK_GC(81);
-    list<dict<str, Int>> comp;  SNK_KEEP(comp);
+    list<dict<str, Int>> comp = list<dict<str, Int>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t j = 0; j < 4; j++) {  SNK_GC();
         comp.append(dict<str, Int>{{"n", j}, {s, j * j}});
     }
@@ -384,7 +384,7 @@ void while_iterating()
                         }
                     }
                     dict<Int, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
-                    list<Int> seen;  SNK_KEEP(seen);
+                    list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
                     SNK_TRY {
                         for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(95);
                             seen.append(k);

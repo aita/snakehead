@@ -344,7 +344,7 @@ void run(Int k)
     py::fn<Optional<str>(Int)> g = lambda_closure_2{};  SNK_KEEP(g);
     // L106: print(g(k), [y for y in map(text, [0, 1, k])])
     Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
-    list<Optional<str>> comp;  SNK_KEEP(comp);
+    list<Optional<str>> comp = list<Optional<str>>::to_fill();  SNK_KEEP(comp);
     list<Int> from2_y{0, 1, k};  SNK_KEEP(from2_y);
     for (Int now1_y : from2_y) {  SNK_KEEP(now1_y); SNK_GC_POLL(106);
         Optional<str> y = maybe_none_kinds::text(now1_y);  SNK_CHECK(106);
@@ -366,7 +366,7 @@ void run(Int k)
         t->value = py::stored<Optional<str>>(t, Optional<str>{py::nothing});
     }
     py::print(maybe_none_kinds::union_text_(t->value));  SNK_CHECK_GC(109);
-    list<Optional<str>> xs;  SNK_KEEP(xs);
+    list<Optional<str>> xs = list<Optional<str>>::to_fill();  SNK_KEEP(xs);
     xs.append(t->value);
     xs.append(Optional<str>{py::some, "z"});
     xs.set_unchecked(0, Optional<str>{py::some, "y"});
@@ -385,7 +385,7 @@ void run(Int k)
     Optional<str> text_2 = maybe_none_kinds::text(k);  SNK_DROP(k); SNK_CHECK(117);
     set<Optional<str>> s = set<Optional<str>>{text_2, Optional<str>{py::some, "u"}};  SNK_KEEP(s);
     py::print(py::len(s));  SNK_DROP(s); SNK_GC();
-    list<Optional<str>> comp_2;  SNK_KEEP(comp_2);
+    list<Optional<str>> comp_2 = list<Optional<str>>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
         for (Int i : held_2) {  SNK_KEEP(i); SNK_GC_POLL(119);

@@ -67,7 +67,8 @@ void ServerHandler::close()
         str item_1{};
         SNK_REQUIRE(tmp_4.item(0, item_1), 38);  SNK_KEEP(item_1);
         py::dyn::callmethod(site_log_request_2, tmp_2, {py::box(
-                py::line_arg(item_1)), py::box(py::load(this->bytes_sent))});  SNK_CHECK(38);
+                py::line_arg(item_1)), py::box(
+                py::line_arg(py::load(this->bytes_sent)))});  SNK_CHECK(37);
     } SNK_FINALLY {
         ::snk::wsgiref::handlers::BaseHandler::close();  SNK_CHECK(41);
     } SNK_END_TRY
@@ -327,12 +328,13 @@ void WSGIRequestHandler::handle()
     //       )
     Any stdin_1 = py::box(
             py::line_arg(py::load(this->rfile)));  SNK_KEEP(stdin_1);
-    Any stdout_1 = py::box(py::load(this->wfile));  SNK_KEEP(stdout_1);
+    Any stdout_1 = py::box(
+            py::line_arg(py::load(this->wfile)));  SNK_KEEP(stdout_1);
     Any get_stderr_1 = get_stderr();  SNK_KEEP(get_stderr_1); SNK_CHECK(133);
     Any get_environ_1 = get_environ();  SNK_KEEP(get_environ_1); SNK_CHECK(133);
-    handler =
-            py::box(py::init(py::make<ServerHandler>(), stdin_1, stdout_1, get_stderr_1,
-            get_environ_1, false, false));
+    handler = py::box(py::init(py::make<ServerHandler>(), stdin_1, stdout_1,
+            py::line_arg(get_stderr_1),
+            py::line_arg(get_environ_1), false, false));
             SNK_KEEP(handler); SNK_DROP(get_environ_1, get_stderr_1, stdin_1, stdout_1);
     py::dyn::setattr(site_request_handler_1, handler, py::box(this));  SNK_CHECK(136);
     // L137: handler.run(self.server.get_app())

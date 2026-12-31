@@ -383,9 +383,9 @@ void places()
     Any names = py::dyn::unbound();
     list<Int> ints{1, 3, 5};
             SNK_ROOTS(names, ints, (list<Any>) some, (Any) held99, (Int) held99_2, (Any) held99_3,
-                    (list<Int>) from2_product, (Int) total1_product, (Int) now1_product,
-                    (Int) held100, (Any) held100_2, (list<Int>) from4_product, (Int) total3_product,
-                    (Int) now3_product, (Int) held100_3, (Any) choice_2, (Any) sample_1);
+                    (list<Int>) from2_product, (Int) total1_product, (Int) held100, (Any) held100_2,
+                    (list<Int>) from4_product, (Int) total3_product, (Int) held100_3,
+                    (Any) choice_2, (Any) sample_1);
     ::snk::bisect::insort<Int>(ints, 4, 0, Optional<Int>{py::nothing});  SNK_CHECK_GC(95);
     list<Any> some{py::box(Int(1)), py::box(2.5), py::box(Int(7))};  SNK_KEEP(some); SNK_GC();
     ::snk::_dyn_bisect::insort(py::box(some),
@@ -404,7 +404,7 @@ void places()
     list<Int> from2_product{2, 3};  SNK_KEEP(from2_product);
 
     Int total1_product = 1;  SNK_KEEP(total1_product);
-    for (Int now1_product : from2_product) {  SNK_KEEP(now1_product); SNK_POLL(100);
+    for (Int now1_product : from2_product) {  SNK_POLL(100);
         total1_product = total1_product * now1_product;
                 SNK_KEEP(total1_product); SNK_GC_BIG(total1_product);
     }
@@ -416,7 +416,7 @@ void places()
             SNK_KEEP(held100_2); SNK_DROP(from2_product, held99, held99_3, some); SNK_CHECK_GC(100);
     list<Int> from4_product = ints;  SNK_KEEP(from4_product);
     Int total3_product = 2;  SNK_KEEP(total3_product);
-    for (Int now3_product : from4_product) {  SNK_KEEP(now3_product); SNK_POLL(100);
+    for (Int now3_product : from4_product) {  SNK_POLL(100);
         total3_product = total3_product * now3_product;
                 SNK_KEEP(total3_product); SNK_GC_BIG(total3_product);
     }

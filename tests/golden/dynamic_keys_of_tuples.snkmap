@@ -82,46 +82,46 @@ f 345 390 62 loud
 456 87 print(d)
 457 88 texts = {"a": 1.5, "b": -0.5}
 459 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
-477 90 for t in texts.items():
-480 91 x, y = t
-482 92 print(t, x, y)
-485 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
-491 94 for (p, q), inner in nested.items():
-499 95 for name, xs in inner.items():
-503 96 print(p, q, name, xs)
-508 97 try:
-509 98 for k, v in d.items():
-516 99 if k == 5:
-517 100 del d[k]
-521 98 for k, v in d.items():
-l 509 522
-524 102 print(e, k, v)
-l 523 526
-527 103 try:
-528 104 for k, v in d.items():
-535 105 if k < 100:
-536 106 del d[k]
-537 107 d[k + 100] = v
-541 104 for k, v in d.items():
-l 528 542
-544 109 print(e, len(d))
-l 543 546
-547 110 it = iter(d.items())
-548 111 first = next(it)
-550 112 print(first, len(list(it)))
-558 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
-566 114 for key, value in mixed.items():
-571 115 print(key, value)
-f 394 574 72 pairs
-577 118 plain()
-582 119 mixed()
-583 120 loud()
-584 121 pairs()
-f 578 585 1 <module>
-589 118 plain()
-g 641
-642 118 plain()
-g 647
-648 118 plain()
-g 650
-651 118 plain()
+478 90 for t in texts.items():
+481 91 x, y = t
+483 92 print(t, x, y)
+486 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
+492 94 for (p, q), inner in nested.items():
+500 95 for name, xs in inner.items():
+504 96 print(p, q, name, xs)
+509 97 try:
+510 98 for k, v in d.items():
+517 99 if k == 5:
+518 100 del d[k]
+522 98 for k, v in d.items():
+l 510 523
+525 102 print(e, k, v)
+l 524 527
+528 103 try:
+529 104 for k, v in d.items():
+536 105 if k < 100:
+537 106 del d[k]
+538 107 d[k + 100] = v
+542 104 for k, v in d.items():
+l 529 543
+545 109 print(e, len(d))
+l 544 547
+548 110 it = iter(d.items())
+549 111 first = next(it)
+551 112 print(first, len(list(it)))
+559 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
+567 114 for key, value in mixed.items():
+572 115 print(key, value)
+f 394 575 72 pairs
+578 118 plain()
+583 119 mixed()
+584 120 loud()
+585 121 pairs()
+f 579 586 1 <module>
+590 118 plain()
+g 642
+643 118 plain()
+g 648
+649 118 plain()
+g 651
+652 118 plain()

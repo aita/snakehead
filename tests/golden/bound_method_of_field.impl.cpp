@@ -147,7 +147,7 @@ void main()
     // L53: print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
     bool result_3 = of_item(Int(5));  SNK_CHECK_GC(53);
     bool result_4 = of_value(Int(5));  SNK_CHECK_GC(53);
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     fn<bool(Int)> made1_elt = py::bind_method(inners.unchecked(0), &Inner::ask);
             SNK_KEEP(made1_elt); SNK_DROP(inners); SNK_GC();
     list<Int> from2_elt{0, 1, 1};  SNK_KEEP(from2_elt);

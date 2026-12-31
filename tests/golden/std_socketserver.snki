@@ -6,7 +6,7 @@ class Upper(socketserver.StreamRequestHandler): heap
 class Packet(socketserver.DatagramRequestHandler): heap
   def handle() -> None: may raise ValueError, OverflowError, MemoryError, RecursionError; may allocate
 class Broken(socketserver.BaseRequestHandler): heap
-  def handle() -> None: may raise KeyError, RecursionError; noalloc
+  def handle() -> None: may raise KeyError; noalloc
 class Quiet(socketserver.TCPServer): heap
   def handle_error(request: Any, client_address: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror; may allocate; escapes self
   def verify_request(request: Any, client_address: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror; may allocate; escapes self

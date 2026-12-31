@@ -290,7 +290,7 @@ void snk_h_top()
             py::line_arg(caught_1),
             py::line_arg(caught_2),
             py::line_arg(counted_1));
-            SNK_DROP(caught_1, caught_2, fixed_1, ranged_1, ranged_2); SNK_CHECK_GC(48);
+            SNK_DROP(caught_1, caught_2, fixed_1, ranged_1, ranged_2); SNK_CHECK_GC(42);
 
     int_text_noraise::bounded(
             (

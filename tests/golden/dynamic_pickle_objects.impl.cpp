@@ -258,7 +258,7 @@ void show(str what, Any value, bool load)
                 value_1 = py::box(py::format_int(
                         tmp_1 % std::int64_t{2305843009213693951}, "#x"));
             }
-            py::print(what, p, snk_u, value_1);  SNK_CHECK(77);
+            py::print(what, p, snk_u, value_1);  SNK_CHECK(73);
             // L79: assert not load or type(pickle.loads(data)) is type(value)
             bool or_1 = !load;
             if (!or_1) {
@@ -305,7 +305,8 @@ void typed()
     Any tmp_2 = py::dyn::box_list(ints, "list[int]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(109);
     Any tmp_3 = py::dyn::box_list(ints, "list[int]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
     dict<str, Any> table = dict<str, Any>{{"m",
-            tmp_2}, {"o", tmp_3}};  SNK_KEEP(table);
+            tmp_2}, {"o",
+            tmp_3}};  SNK_KEEP(table);
     Table* held = py::init_rooted(py::make<Table>(), ints, rows, pairs, table);
             SNK_KEEP(held); SNK_GC();
     dynamic_pickle_objects::show("table", py::box(held), false);  SNK_CHECK_GC(111);

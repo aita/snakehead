@@ -437,7 +437,7 @@ void snk_h_top()
             std::int64_t{2305843009213693952});
             SNK_KEEP(pixels_2); SNK_DROP(tmp_3); SNK_CHECK(103);
     py::print(
-            py::line_arg(pixels_2), dynamic_loops_within_bounds::screen.hex());  SNK_CHECK_GC(103);
+            py::line_arg(pixels_2), dynamic_loops_within_bounds::screen.hex());  SNK_CHECK_GC(102);
     {
         auto&& held = list<Int>{0, 1, 5, 40};  SNK_KEEP(held);
         for (Int a_item_1 : held) {  SNK_KEEP(a_item_1); SNK_GC();

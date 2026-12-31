@@ -160,7 +160,7 @@ void snk_h_top()
     // L194: _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
 
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
 
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 33; i < 118; i++) {

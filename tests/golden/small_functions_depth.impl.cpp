@@ -295,7 +295,10 @@ void snk_h_top()
             SNK_KEEP(tmp_12); SNK_CHECK_GC(82);
     {
         auto&& held_2 = list<py::array<Int>>{tmp_3, tmp_4, tmp_5, tmp_6, tmp_7,
-                tmp_8, tmp_9, tmp_10, tmp_11,
+                tmp_8,
+                tmp_9,
+                tmp_10,
+                tmp_11,
                 tmp_12};  SNK_KEEP(held_2);
         for (py::array<Int> whole_item_1 : held_2) {  SNK_KEEP(whole_item_1); SNK_GC();
             small_functions_depth::whole = whole_item_1;  SNK_POLL(80);

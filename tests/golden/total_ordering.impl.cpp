@@ -588,9 +588,9 @@ void snk_h_top()
             (Pre*) part_ordered_25, (Version*) part_ordered_with_25, (Version*) part_ordered_26,
             (Pre*) part_ordered_with_26, (Int) print_arg0_2,
             (fn<Version*(Version*, Version*)>) step1_reduced, (list<Version*>) from1_reduced,
-            (Version*) value_2, (Version*) reduce_1, (Version*) total1_reduced,
-            (Version*) now1_reduced, (Version*) print_arg1_2, (Raises*) part_ordered_27,
-            (Raises*) part_ordered_with_27, (str) tmp_1));
+            (Version*) reduce_1, (Version*) total1_reduced, (Version*) now1_reduced,
+            (Version*) print_arg1_2, (Raises*) part_ordered_27, (Raises*) part_ordered_with_27,
+            (str) tmp_1));
 
     py::stack<ByLt> bylt_obj;  SNK_KEEP(bylt_obj);
     py::stack<ByLt> bylt_obj_1;  SNK_KEEP(bylt_obj_1);
@@ -889,13 +889,13 @@ void snk_h_top()
     Version* value_2;
     if (py::len(from1_reduced) == 0) {
         Version* reduce_1 = ::snk::functools::reduce<Version*>(step1_reduced,
-                py::iter_list(list<Version*>()), tuple_of<Version*>());
+                py::iter_list(list<Version*>::to_fill()), tuple_of<Version*>());
                 SNK_KEEP(reduce_1); SNK_CHECK_GC(149);
-        value_2 = reduce_1;  SNK_KEEP(value_2); SNK_DROP(reduce_1);
+        value_2 = reduce_1;  SNK_DROP(reduce_1);
     } else {
-        value_2 = from1_reduced.unchecked(0);  SNK_KEEP(value_2);
+        value_2 = from1_reduced.unchecked(0);
     }
-    Version* total1_reduced = value_2;  SNK_KEEP(total1_reduced); SNK_DROP(value_2);
+    Version* total1_reduced = value_2;  SNK_KEEP(total1_reduced);
     bool first1_reduced = true;
     for (Version* now1_reduced : from1_reduced) {  SNK_KEEP(now1_reduced); SNK_POLL(149);
         if (first1_reduced) {

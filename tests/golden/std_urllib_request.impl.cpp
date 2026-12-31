@@ -59,7 +59,7 @@ void Handler::reply(Any code, Any body, dict<str, Any> _dyn_headers)
     // L57: for k, v in headers.items():
     //          self.send_header(k.replace("_", "-"), v)
     Any tmp_1 = py::dyn::callmethod(site_items_1, headers, {});  SNK_KEEP(tmp_1); SNK_CHECK(57);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(57);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(57);
     while (loop_1.next(item57_12)) {  SNK_KEEP(item57_12); SNK_GC_POLL(57);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item57_12, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(57);
@@ -233,10 +233,6 @@ SNK_SMALL void Handler::snk_h_own_11_log_message_Handler(Any format, tuple_of<An
     Any args = py::box(_dyn_args);
 }
 
-}  // namespace snk::std_urllib_request
-
-namespace snk::std_urllib_request {
-
 // L109: folder_text(text, folder):
 SNK_SMALL void _snk_threading_Threaded::process_request_thread(Any request, Any client_address)
 {
@@ -261,10 +257,6 @@ SNK_SMALL void _snk_threading_Threaded::server_close()
     ::snk::socketserver::TCPServer::server_close();  SNK_CHECK_GC(116);
     ::snk::socketserver::_snk_join(py::box(this));  SNK_CHECK_GC(117);
 }
-
-}  // namespace snk::std_urllib_request
-
-namespace snk::std_urllib_request {
 
 // L127: def teapot_open(self, req):
 SNK_SMALL Any Teapot::teapot_open(Any req)

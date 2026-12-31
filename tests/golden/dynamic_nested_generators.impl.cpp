@@ -71,7 +71,7 @@ list<Int> Tree::deep(Int limit)
     fn<Iterator<Int>*(Int)> pick = pick_closure_16{_gen_self, limit};
 
     // L48: return list(pick(1))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     Int elt;  SNK_ROOTS(pick, comp, elt, (Iterator<Int>*) result_2, (Iterator<Int>*) generator_1);
 
@@ -1419,7 +1419,7 @@ std::tuple<str, list<str>, str> captured(list<str> words, str sep)
     fn<Iterator<str>*()> joined = joined_closure_1{words, sep};
 
     // L23: return "".join(joined()), list(joined()), max(joined(), default="none")
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
 
     str elt;
             SNK_ROOTS(joined, comp, elt, (Iterator<str>*) result_2, (Iterator<str>*) generator_1,
@@ -1441,7 +1441,7 @@ std::tuple<str, list<str>, str> captured(list<str> words, str sep)
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(23);
     str tmp_1 = str("").join(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_GC();
 
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
 
     Iterator<str>* result_3 = joined();  SNK_KEEP(result_3); SNK_CHECK_GC(23);
@@ -1509,7 +1509,8 @@ std::tuple<list<std::variant<double, Int, str, std::monostate>>,
             std::variant<double, Int, str, std::monostate>)> gen = gen_closure_2{};
 
     // L56: return list(gen(1)), list(gen("a")), list(gen(None if flag else 2.5))
-    list<std::variant<double, Int, str, std::monostate>> comp;
+    list<std::variant<double, Int, str, std::monostate>> comp =
+            list<std::variant<double, Int, str, std::monostate>>::to_fill();
 
     std::variant<double, Int, str, std::monostate> elt;
             SNK_ROOTS(gen, comp, elt,
@@ -1540,7 +1541,8 @@ std::tuple<list<std::variant<double, Int, str, std::monostate>>,
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(56);
 
-    list<std::variant<double, Int, str, std::monostate>> comp_2;  SNK_KEEP(comp_2);
+    list<std::variant<double, Int, str, std::monostate>> comp_2 =
+            list<std::variant<double, Int, str, std::monostate>>::to_fill();  SNK_KEEP(comp_2);
     std::variant<double, Int, str, std::monostate> elt_2;  SNK_KEEP(elt_2);
 
     Iterator<std::variant<double, Int, str, std::monostate>>* result_3 =
@@ -1559,7 +1561,8 @@ std::tuple<list<std::variant<double, Int, str, std::monostate>>,
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_2); SNK_CHECK(56);
 
-    list<std::variant<double, Int, str, std::monostate>> comp_3;  SNK_KEEP(comp_3);
+    list<std::variant<double, Int, str, std::monostate>> comp_3 =
+            list<std::variant<double, Int, str, std::monostate>>::to_fill();  SNK_KEEP(comp_3);
     std::variant<double, Int, str, std::monostate> elt_3;  SNK_KEEP(elt_3);
 
     Iterator<std::variant<double, Int, str, std::monostate>>* result_4 =
@@ -1595,7 +1598,7 @@ list<str> mixed()
 
     fn<Generator<Any, Any, Any>*()> gen = gen_closure_3{};
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any x;
             SNK_ROOTS(gen, comp, x, (Generator<Any, Any, Any>*) result_2,
                     (Generator<Any, Any, Any>*) generator_1);
@@ -1888,7 +1891,7 @@ list<std::variant<Int, str>> fails(Int n)
 
     fn<Iterator<Int>*()> gen = gen_closure_14{n};
 
-    list<std::variant<Int, str>> out_;
+    list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::to_fill();
             SNK_ROOTS(gen, out_, (Int) x, (Iterator<Int>*) result_2, (Iterator<Int>*) generator_1,
                     (str) tmp_1);
     SNK_TRY {
@@ -1917,8 +1920,8 @@ list<std::variant<Int, str>> fails(Int n)
 void main()
 {
     SNK_DEF("main", 173, void);
-    SNK_ROOTS((Int) numbers_1, (std::tuple<str, list<str>, str>) captured_1,
-            (std::tuple<str, list<str>, str>) captured_2, (Tree*) t, (list<Int>) walk_1,
+    SNK_ROOTS((Int) numbers_1, (std::tuple<str, list<str>, str>) captured_1, (Tree*) t,
+            (list<Int>) walk_1,
             (
             std::tuple<list<std::variant<double, Int, str, std::monostate>>,
             list<std::variant<double, Int, str, std::monostate>>,
@@ -1941,9 +1944,8 @@ void main()
             dynamic_nested_generators::captured(list<str>{"a", "", "bc"}, "-");
             SNK_KEEP(captured_1); SNK_CHECK(175);
     std::tuple<str, list<str>, str> captured_2 =
-            dynamic_nested_generators::captured(list<str>(), "+");
-            SNK_KEEP(captured_2); SNK_CHECK_GC(175);
-    py::print(captured_1, captured_2);  SNK_DROP(captured_1, captured_2); SNK_CHECK_GC(175);
+            dynamic_nested_generators::captured(list<str>::to_fill(), "+");  SNK_CHECK(175);
+    py::print(captured_1, captured_2);  SNK_DROP(captured_1); SNK_CHECK_GC(175);
     Tree* t = py::init(py::make<Tree>(), 1,
             py::box(
             list<Any>{
@@ -1972,7 +1974,7 @@ void main()
     // L180: print(sent())
     list<Any> sent_1 = dynamic_nested_generators::sent();  SNK_KEEP(sent_1); SNK_CHECK(180);
     py::print(py::box(sent_1));  SNK_DROP(sent_1); SNK_CHECK_GC(180);
-    list<Int> log;  SNK_KEEP(log);
+    list<Int> log = list<Int>::to_fill();  SNK_KEEP(log);
     // L182: print(closed(log), log)
     std::tuple<Int, Int, std::variant<Int, str>> closed_1 = dynamic_nested_generators::closed(log);
             SNK_CHECK(182);
@@ -1986,7 +1988,7 @@ void main()
     fn<Iterator<std::pair<Int, str>>*()> make = dynamic_nested_generators::given_away(3);
             SNK_KEEP(make); SNK_CHECK(185);
     // L186: print(list(make()), [b for a, b in make()], dict(make()))
-    list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, str>> comp = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp);
     std::pair<Int, str> elt;  SNK_KEEP(elt);
     Iterator<std::pair<Int, str>>* result_3 = make();  SNK_KEEP(result_3); SNK_CHECK_GC(186);
     Iterator<std::pair<Int, str>>* generator_1 = result_3;
@@ -1995,7 +1997,7 @@ void main()
         comp.append(elt);
     }
             SNK_DROP(generator_1, elt); SNK_CHECK(186);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, str> item186_31;  SNK_KEEP(item186_31);
     Iterator<std::pair<Int, str>>* result_4 = make();  SNK_KEEP(result_4); SNK_CHECK_GC(186);
     Iterator<std::pair<Int, str>>* generator_2 = result_4;

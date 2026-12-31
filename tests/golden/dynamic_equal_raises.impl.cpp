@@ -501,14 +501,16 @@ void main()
             tmp_15;
     if (!or_1) {
         bool tmp_16 = py::dyn::eq(in_set, py::box(str("RecursionError")));  SNK_CHECK_GC(64);
-        or_1 = tmp_16;
+        or_1 =
+                tmp_16;
     }
     bool tmp_17 = py::dyn::eq(in_dict, py::box(Int(1)));  SNK_CHECK_GC(65);
     bool or_2 =
             tmp_17;
     if (!or_2) {
         bool tmp_18 = py::dyn::eq(in_dict, py::box(str("RecursionError")));  SNK_CHECK_GC(65);
-        or_2 = tmp_18;
+        or_2 =
+                tmp_18;
     }
     py::print(or_1, or_2);  SNK_GC();
 }

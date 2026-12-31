@@ -100,13 +100,13 @@ f 40 126 14 work
 129 21 def main():
 137 22 xs = [None] * 64
 138 23 ts = [threading.Thread(target=work, args=(xs, k, 300)) for k in range(4)]
-153 24 for t in ts:
-155 25 t.start()
-157 26 for t in ts:
-159 27 t.join()
-163 28 print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
-f 130 178 21 main
-181 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
-187 31 main()
-f 182 188 1 <module>
-192 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
+154 24 for t in ts:
+156 25 t.start()
+158 26 for t in ts:
+160 27 t.join()
+164 28 print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
+f 130 179 21 main
+182 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
+188 31 main()
+f 183 189 1 <module>
+193 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all

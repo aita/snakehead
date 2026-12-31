@@ -127,10 +127,10 @@ list<Int> chain(Int n)
 
     // L29: return [] if n == 0 else [*chain(n - 1), n]
     list<Int> value_1 = py::unset<list<Int>>();
-            SNK_ROOTS(n, value_1, (list<Int>) part_display, (list<Int>) comp, (list<Int>) chain_1,
+            SNK_ROOTS(n, (list<Int>) part_display, (list<Int>) comp, (list<Int>) chain_1,
                     (Int) elt);
     if (n == 0) {
-        value_1 = list<Int>::to_fill();  SNK_KEEP(value_1);
+        value_1 = list<Int>::to_fill();
     } else {
         list<Int> part_display = list<Int>::to_fill();  SNK_KEEP(part_display);
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
@@ -141,7 +141,7 @@ list<Int> chain(Int n)
                 SNK_DROP(chain_1);
         part_display.extend(comp);  SNK_DROP(comp); SNK_GC();
         part_display.extend(list<Int>{n});  SNK_GC();
-        value_1 = part_display;  SNK_KEEP(value_1);
+        value_1 = part_display;
     }
     return value_1;
 }

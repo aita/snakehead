@@ -43,7 +43,7 @@ JSONDecoder.__init__: may raise TypeError, AttributeError, ValueError, IndexErro
 JSONDecoder.decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, JSONDecodeError, _Other, ScanError; may allocate: line 365 allocates a Scanner object (it escapes: passed to a built-in at line 367)
 JSONDecoder.scan_once: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 377 runs a dynamic operation, which may do anything
 JSONDecoder.raw_decode: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 404 calls JSONDecoder.scan_once, which runs a dynamic operation, which may do anything (line 377)
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 19 calls $init, which allocates a list (line 68)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 19 calls $init, which allocates a list (line 68)
 [../../stdlib/json/_encode.py]
 _put: noraise; may allocate: line 28 grows the text
 _quote: noraise; may allocate: line 33 grows the text
@@ -82,9 +82,9 @@ $init: noraise; noalloc
 [../../stdlib/json/__init__.py]
 dump: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 178 runs a dynamic operation, which may do anything
 dumps: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 242 runs a dynamic operation, which may do anything
-load: may raise JSONDecodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other; may allocate: line 273 makes a function value, which allocates
+load: may raise BaseException, JSONDecodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other; may allocate: line 273 makes a function value, which allocates
 loads: may raise JSONDecodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, _Other; may allocate: line 321 runs a dynamic operation, which may do anything
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 112 calls $init, which calls $init, which allocates a list (line 68)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 112 calls $init, which calls $init, which allocates a list (line 68)
 [../../stdlib/collections.py]
 Counter.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 782 allocates a dict
 Counter._dict: noraise; noalloc
@@ -97,14 +97,14 @@ Counter.__getitem__: noraise; noalloc
 Counter.__setitem__: noraise; may allocate: line 808 stores into a dict, which can allocate
 Counter.__delitem__: may raise IndexError, KeyError; noalloc
 Counter.total: noraise; may allocate: line 817 allocates a list
-Counter.most_common: may raise ValueError; may allocate: line 823 allocates a list
+Counter.most_common: may raise BaseException, ValueError; may allocate: line 823 allocates a list
 Counter.elements: noraise; may allocate: line 828 creates a generator, which allocates its frame
 Counter.update: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 840 resumes a generator, which may do anything
 Counter.subtract: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 854 resumes a generator, which may do anything
 Counter.popitem: may raise KeyError; noalloc
 Counter.copy: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 870 allocates a Counter object (it escapes: returned at line 870)
 Counter.__copy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 874 calls Counter.copy, which allocates a Counter object (it escapes: returned at line 870) (line 870)
-Counter.__repr__: may raise ValueError; may allocate: line 879 allocates a dict
+Counter.__repr__: may raise BaseException, ValueError; may allocate: line 879 allocates a dict
 Counter.__eq__: may raise RuntimeError; noalloc
 Counter.__le__: may raise RuntimeError; noalloc
 Counter.__lt__: may raise RuntimeError; noalloc
@@ -124,5 +124,5 @@ Counter.__iand__: may raise RuntimeError, TypeError, IndexError, KeyError; may a
 Counter_elements: may raise RuntimeError; may allocate: line 828 is a generator, whose call allocates its frame
 lambda (line 823): noraise; noalloc
 [counter_with_json.py]
-$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a list (line 68)
-$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other; may allocate: line 2 calls $init, which calls $init, which calls $init, which calls $init, which allocates a list (line 68)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 2 calls $init, which calls $init, which calls $init, which allocates a list (line 68)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, BaseException; may allocate: line 2 calls $init, which calls $init, which calls $init, which calls $init, which allocates a list (line 68)

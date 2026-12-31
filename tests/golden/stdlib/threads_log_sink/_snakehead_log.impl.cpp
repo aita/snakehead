@@ -110,7 +110,8 @@ SNK_SMALL Record* Record::_holding(dict<str, Any> values)
             py::load(this->logger), py::load(this->msg), values, py::load(this->file),
             py::load(this->line), py::load(this->func), py::load(this->thread),
             py::load(this->span),
-            py::line_arg(py::load(this->trace_id)), py::load(this->span_id));
+            py::line_arg(py::load(this->trace_id)),
+            py::line_arg(py::load(this->span_id)));
 }
 
 }  // namespace snk::_snakehead_log

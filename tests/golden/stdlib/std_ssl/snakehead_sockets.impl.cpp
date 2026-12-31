@@ -63,7 +63,7 @@ SNK_SMALL Int Endpoint::fileno()
 // the remote end is closed and all data is read, return the empty string.
 bytes Endpoint::recv(Int bufsize, Int flags)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply, (Int) r);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, bufsize, flags, (Any) reply);
 
     if (bufsize < 0) {
         // L130: raise ValueError("negative buffersize in recv")
@@ -74,7 +74,7 @@ bytes Endpoint::recv(Int bufsize, Int flags)
     while (true) {
         Any reply = py::socket::recv(py::load(this->_snk_fd), bufsize, flags, seconds);
                 SNK_KEEP(reply);
-        Int r = py::socket::left(reply);  SNK_KEEP(r); SNK_CHECK(135);
+        Int r = py::socket::left(reply);  SNK_CHECK(135);
         if (r >= 0) {
             // L137: return _data(reply)
             bytes tmp_1 = py::socket::data(reply);  SNK_CHECK(137);
@@ -183,9 +183,8 @@ void SocketIO::init_(Endpoint* sock, str mode)
             : str("r"), false);  SNK_CHECK(192);
     py::store(this, this->_sock, sock);
     py::store(this, this->_mode, py::stored<str>(this, mode.contains("b") ? mode : mode + "b"));
-            SNK_DROP(mode);
     py::store(this->_timeout_occurred, false);
-    py::store(this, this->_parts, py::stored<list<bytes>>(this, list<bytes>()));
+    py::store(this, this->_parts, py::stored<list<bytes>>(this, list<bytes>::to_fill()));
     py::store(this, this->_waiting, 0);
     py::store(this, this->_size, 0);
 }
@@ -201,18 +200,17 @@ SNK_SMALL str SocketIO::shown_name()
 {
     SNK_LIB_FRAME(str);
 
-    static constinit const py::dyn::Site site_fileno_1{"fileno"};
-            SNK_ROOTS_IN(py::ctx(), this, (Int) value_1);
+    static constinit const py::dyn::Site site_fileno_1{"fileno"};  SNK_ROOTS_IN(py::ctx(), this);
     // L205: return repr(-1 if self.closed else self._sock.fileno())
     bool closed_1 = closed();  SNK_CHECK(205);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (closed_1) {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     } else {
         Any tmp_1 = py::dyn::callmethod(site_fileno_1, py::box(py::load(this->_sock)), {});
                 SNK_CHECK(205);
         Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(205);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     str tmp_3 = py::to_str(value_1);  SNK_CHECK(205);
     return tmp_3;
@@ -223,17 +221,17 @@ str SocketIO::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) value_1, (str) shown_name_1);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) shown_name_1);
     // L208: return "<socket.SocketIO [closed]>" if self.closed else f"<socket.SocketIO
     //         name={self.shown_name()} mode={self._mode!r}>"
     bool closed_1 = closed();  SNK_CHECK(208);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (closed_1) {
-        value_1 = "<socket.SocketIO [closed]>";  SNK_KEEP(value_1);
+        value_1 = "<socket.SocketIO [closed]>";
     } else {
         str shown_name_1 = shown_name();  SNK_KEEP(shown_name_1); SNK_CHECK(208);
         value_1 = py::format("<socket.SocketIO name=", shown_name_1, " mode=",
-                py::repr(py::load(this->_mode)), ">");  SNK_KEEP(value_1);
+                py::repr(py::load(this->_mode)), ">");
     }
     return value_1;
 }
@@ -379,13 +377,13 @@ bytes SocketIO::readall()
     SNK_LIB_FRAME(bytes);
 
     _check_closed();  SNK_CHECK(260);
-    list<bytes> parts;  SNK_ROOTS_IN(py::ctx(), this, parts, (bytes) data);
+    list<bytes> parts = list<bytes>::to_fill();  SNK_ROOTS_IN(py::ctx(), this, parts);
     while (true) {
-        bytes data = _take(65536);  SNK_KEEP(data); SNK_CHECK(263);
+        bytes data = _take(65536);  SNK_CHECK(263);
         if (py::len(data) == 0) {
             return py::bytes_literal<"">().join(parts);
         }
-        parts.append(data);  SNK_DROP(data);
+        parts.append(data);
     }
             SNK_DROP(parts);
     py::unreachable();
@@ -442,11 +440,11 @@ void SocketIO::_put(bytes data)
 // L293: def _flush_pending(self) -> None:
 SNK_SMALL void SocketIO::_flush_pending()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (bytes) data);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (py::load(this->_waiting) != 0) {
-        bytes data = py::bytes_literal<"">().join(py::load(this->_parts));  SNK_KEEP(data);
-        py::store(this, this->_parts, py::stored<list<bytes>>(this, list<bytes>()));
+        bytes data = py::bytes_literal<"">().join(py::load(this->_parts));
+        py::store(this, this->_parts, py::stored<list<bytes>>(this, list<bytes>::to_fill()));
         py::store(this, this->_waiting, 0);
         py::load(this->_sock)->_snk_sendall(data, 0);  SNK_CHECK(298);
     }
@@ -557,7 +555,7 @@ SNK_SMALL double deadline(double seconds)
 // After a call that failed: the time left where a signal interrupted it, or the error.
 double again(Int r, double seconds, double until)
 {
-    SNK_LIB_FRAME(double);  SNK_ROOTS_IN(py::ctx(), r);
+    SNK_LIB_FRAME(double);
 
     if (r == TIMED_OUT) {
         // L100: raise TimeoutError("timed out")
@@ -568,7 +566,6 @@ double again(Int r, double seconds, double until)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(102);
         SNK_RAISE(os_error_1, 102);
     }
-            SNK_DROP(r);
     py::check_signals();  SNK_CHECK(103);
     if (seconds <= 0.0) {
         return seconds;

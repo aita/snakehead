@@ -219,7 +219,7 @@ void snk_h_top()
             SNK_KEEP(islice_1); SNK_CHECK_GC(5);
     Any held5_2 = py::dyn::run(py::dyn::Op(49), "list", {islice_1});
             SNK_KEEP(held5_2); SNK_CHECK_GC(5);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     std::int64_t from2_elt = 3;
     Int k1_elt = 0;  SNK_KEEP(k1_elt);
     Int count2_elt = py::small(from2_elt);  SNK_KEEP(count2_elt);
@@ -234,7 +234,7 @@ void snk_h_top()
         comp.append(elt);
     }
     list<Int> held5_3 = comp;  SNK_KEEP(held5_3);
-    list<std::pair<Int, str>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, str>> comp_2 = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, str> elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* snk_u = py::make<::snk::itertools::count>(0, 1);  SNK_KEEP(snk_u);
     Iterator<std::pair<Int, str>>* generator_1 =
@@ -259,7 +259,7 @@ void snk_h_top()
             SNK_KEEP(pairwise_1); SNK_CHECK_GC(8);
     Any held8 = py::dyn::run(py::dyn::Op(49), "list", {pairwise_1});
             SNK_KEEP(held8); SNK_CHECK_GC(8);
-    list<tuple_of<Any>> comp_3;  SNK_KEEP(comp_3);
+    list<tuple_of<Any>> comp_3 = list<tuple_of<Any>>::to_fill();  SNK_KEEP(comp_3);
     tuple_of<Any> elt_3 = py::unset<tuple_of<Any>>();  SNK_KEEP(elt_3);
     Iterator<tuple_of<Any>>* batched_1 =
             ::snk::itertools::batched<Any>(

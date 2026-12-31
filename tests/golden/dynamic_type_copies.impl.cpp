@@ -783,15 +783,16 @@ void main()
                     (Int) ov200_flat_1, (str) held189, (Any) held189_2, (str) ov200_assigns_1,
                     (str) ov250_assigns_1, (str) ov200_named_1, (str) snk_u, (str) snk_u_1,
                     (str) snk_u_2, (str) ov200_named_2, (str) ov200_named_3, (Any) held192,
-                    (Any) held192_2, (Any) held192_3, (Any) held194, (Any) held194_4, (Any) held195,
-                    (Any) held195_2, (Any) held195_3, (std::variant<Int, str>) result_1,
-                    (std::variant<Int, str>) result_2, (Any) held197, (Any) held197_2,
-                    (Any) held197_3, (Any) held197_4, (fn<std::variant<Int, str>(Int)>) closes_1,
-                    (std::variant<Int, str>) result_3, (fn<std::variant<Int, str>(Int)>) closes_2,
-                    (std::variant<Int, str>) result_4, (list<Int>) comp_3, (Int) elt,
-                    (dynamic_type_copies::yields*) yields_1, (list<Int>) comp_4, (Int) elt_2,
-                    (dynamic_type_copies::yields*) yields_2, (Int) adds_1, (Int) adds_2, (Box*) b,
-                    (Box*) ov250_put_1), ((Box*) ov200_put_1, (Int) snk_u_3, (Int) held203,
+                    (Any) held192_2, (Any) held192_3, (Any) held194, (Any) tmp_1, (Any) held194_4,
+                    (Any) held195, (Any) held195_2, (Any) held195_3,
+                    (std::variant<Int, str>) result_1, (std::variant<Int, str>) result_2,
+                    (Any) held197, (Any) held197_2, (Any) held197_3, (Any) held197_4,
+                    (fn<std::variant<Int, str>(Int)>) closes_1, (std::variant<Int, str>) result_3,
+                    (fn<std::variant<Int, str>(Int)>) closes_2, (std::variant<Int, str>) result_4,
+                    (list<Int>) comp_3, (Int) elt, (dynamic_type_copies::yields*) yields_1,
+                    (list<Int>) comp_4, (Int) elt_2, (dynamic_type_copies::yields*) yields_2,
+                    (Int) adds_1, (Int) adds_2, (Box*) b),
+                    ((Box*) ov250_put_1, (Box*) ov200_put_1, (Int) snk_u_3, (Int) held203,
                     (str) held203_2, (Any) held203_3, (str) held203_4, (Int) held203_5,
                     (str) print_arg0, (list<Any>) comp_5,
                     (list<::snk::traceback::FrameSummary*>) extract_tb_1,
@@ -907,12 +908,13 @@ void main()
             static constexpr py::dyn::FuncInfo info{"as_value", ps, 1}; return &info; }(),
             [](const fn<bool(std::variant<Int, str>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
-            if (py::raised()) return Any(); return py::box(f(a0_)); });  SNK_KEEP(f); SNK_GC();
+            if (py::raised()) return Any(); return py::box(f(a0_)); });
+            SNK_KEEP(f); SNK_CHECK_GC(193);
     // L194: print(f(1), as_value("a"), f is as_value, f.__name__)
     Any held194 = py::dyn::call(f, {py::box(Int(1))});  SNK_KEEP(held194); SNK_CHECK_GC(194);
     bool held194_2 = dynamic_type_copies::as_value(
             std::variant<Int, str>{std::in_place_index<1>, "a"});
-    bool held194_3 = py::dyn::is_same(f,
+    Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_type_copies::as_value>,
             fn<bool(std::variant<Int, str>)>>(dynamic_type_copies::as_value,
             []() -> const py::dyn::FuncInfo* {
@@ -920,7 +922,9 @@ void main()
             static constexpr py::dyn::FuncInfo info{"as_value", ps, 1}; return &info; }(),
             [](const fn<bool(std::variant<Int, str>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
-            if (py::raised()) return Any(); return py::box(f(a0_)); }));  SNK_CHECK_GC(194);
+            if (py::raised()) return Any(); return py::box(f(a0_)); });
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(194);
+    bool held194_3 = py::dyn::is_same(f, tmp_1);  SNK_CHECK_GC(194);
     Any held194_4 = py::dyn::getattr(site_name_1, f);  SNK_KEEP(held194_4); SNK_CHECK(194);
     py::print_in_turn(held194, held194_2, held194_3, held194_4);  SNK_CHECK_GC(194);
     // L195: print(counted(1), counted("abc"), counted.calls)
@@ -1051,8 +1055,8 @@ void main()
             SNK_DROP(held195_2, held195_3, held197, held197_2, held197_3, held197_4, held203_2);
             SNK_DROP(held203_3, held203_4, ov200_assigns_1, ov200_kind_1, ov200_named_1);
             SNK_DROP(ov200_named_2, ov200_named_3, ov200_put_1, ov250_assigns_1, ov250_kind_1);
-            SNK_DROP(ov250_put_1, ov300_kind_1, ov350_kind_1, snk_u, snk_u_1, snk_u_2, yields_1);
-            SNK_DROP(yields_2);
+            SNK_DROP(ov250_put_1, ov300_kind_1, ov350_kind_1, snk_u, snk_u_1, snk_u_2, tmp_1);
+            SNK_DROP(yields_1, yields_2);
     SNK_TRY {
         dynamic_type_copies::snk_h_ov250_fails("x");  SNK_CHECK(210);
     } SNK_EXCEPT(ValueError, e) {

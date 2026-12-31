@@ -5,87 +5,87 @@ file dynamic_tagged_records.impl.cpp dynamic_tagged_records.py
 34 6 def ops(n):
 43 7 out = [("bg", 1.5)]
 55 8 for i in range(n):
-68 9 if i % 3 == 0:
-70 10 out.append(("line", i, i + 1, "red"))
-77 11 elif i % 3 == 1:
-79 12 out.append(("text", "t%d" % i, i * 0.5))
-90 14 out.append(("box", [i, i], (i, b"x")))
-100 15 return out
-f 35 101 6 ops
-104 16 def line(a, b, c):
-106 17 return a + b * 2, c
-110 18 def text(t, s):
-114 19 return t.upper(), s * 2
-f 111 115 18 text
-118 20 def box(p, q):
-125 21 p.append(q[0])
-128 22 return p, q[1]
-f 119 129 20 box
-132 23 def draw(xs):
-136 24 for op in xs:
-156 25 k = op[0]
-158 26 if k == "line":
-160 27 print(line(op[1], op[2], op[3]))
-168 28 elif "text" == k:
-170 29 print(text(op[1], op[2]))
-183 30 elif op[0] in ("box", "bax"):
-189 31 print(box(op[1], op[2]))
-205 33 z = op[1]
-207 34 print(k, z)
-f 133 214 23 draw
-217 35 def one(op):
-221 36 k = op[0]
-222 37 if k != "line":
-223 38 return len(op)
-226 39 return op[1] + op[2]
-f 218 231 35 one
-233 53 vis.sort(key=lambda e: -e[0])
-f 234 242 53 <lambda>
-245 45 def mixed(n):
-255 46 vis = []
-266 47 for i in range(n):
-279 48 if i % 2:
-281 49 vis.append((i * 0.5, 0, [1, 2, i], 1.5))
-293 51 vis.append((i * 1.5, 3, "s%d" % i, 2.5))
-309 52 vis.append((9.5, -1, None, 0.5))
-314 53 vis.sort(key=lambda e: -e[0])
-g 318
-319 53 vis.sort(key=lambda e: -e[0])
-321 54 r = []
-332 55 for depth, kind, t, z in vis:
-342 56 if kind == 0:
-345 57 r.append(t[2] + 1)
-349 58 continue
-356 59 if 3 == kind:
-359 60 u = t.upper()
-362 61 print(u, depth + z)
-365 63 print(t, depth)
-369 64 return r
-f 246 370 45 mixed
-373 69 def both(xs, ys):
-380 70 put = xs.append
-381 71 put(1)
-383 72 return put == xs.append, put == ys.append
-f 374 388 69 both
-391 75 def folded(xs):
-395 76 s = 0
-399 77 for x in xs:
-402 78 s ^= x
-407 79 return s
-f 392 408 75 folded
-411 40 x = 3
-417 41 if len(sys.argv) > 5:
-418 42 x = "a"
-426 43 draw(ops(7))
-429 44 print(one(("line", 1, 2)), one(("text", "a", "b")), x)
-440 65 print(mixed(5))
-444 82 print(both([], []))
-448 83 print(folded([1, 2, 7]))
-453 84 for bad in ([1, 2.5], [1, "a"]):
-459 85 try:
-461 86 print(folded(bad))
-l 460 466
-468 88 print(e)
-l 467 470
-f 412 473 1 <module>
-477 40 x = 3
+67 9 if i % 3 == 0:
+69 10 out.append(("line", i, i + 1, "red"))
+76 11 elif i % 3 == 1:
+78 12 out.append(("text", "t%d" % i, i * 0.5))
+89 14 out.append(("box", [i, i], (i, b"x")))
+99 15 return out
+f 35 100 6 ops
+103 16 def line(a, b, c):
+105 17 return a + b * 2, c
+109 18 def text(t, s):
+113 19 return t.upper(), s * 2
+f 110 114 18 text
+117 20 def box(p, q):
+124 21 p.append(q[0])
+127 22 return p, q[1]
+f 118 128 20 box
+131 23 def draw(xs):
+135 24 for op in xs:
+155 25 k = op[0]
+157 26 if k == "line":
+159 27 print(line(op[1], op[2], op[3]))
+167 28 elif "text" == k:
+169 29 print(text(op[1], op[2]))
+182 30 elif op[0] in ("box", "bax"):
+188 31 print(box(op[1], op[2]))
+204 33 z = op[1]
+206 34 print(k, z)
+f 132 213 23 draw
+216 35 def one(op):
+220 36 k = op[0]
+221 37 if k != "line":
+222 38 return len(op)
+225 39 return op[1] + op[2]
+f 217 230 35 one
+232 53 vis.sort(key=lambda e: -e[0])
+f 233 241 53 <lambda>
+244 45 def mixed(n):
+254 46 vis = []
+265 47 for i in range(n):
+278 48 if i % 2:
+280 49 vis.append((i * 0.5, 0, [1, 2, i], 1.5))
+292 51 vis.append((i * 1.5, 3, "s%d" % i, 2.5))
+308 52 vis.append((9.5, -1, None, 0.5))
+313 53 vis.sort(key=lambda e: -e[0])
+g 317
+318 53 vis.sort(key=lambda e: -e[0])
+320 54 r = []
+331 55 for depth, kind, t, z in vis:
+341 56 if kind == 0:
+344 57 r.append(t[2] + 1)
+348 58 continue
+355 59 if 3 == kind:
+358 60 u = t.upper()
+361 61 print(u, depth + z)
+364 63 print(t, depth)
+368 64 return r
+f 245 369 45 mixed
+372 69 def both(xs, ys):
+379 70 put = xs.append
+380 71 put(1)
+382 72 return put == xs.append, put == ys.append
+f 373 387 69 both
+390 75 def folded(xs):
+394 76 s = 0
+398 77 for x in xs:
+401 78 s ^= x
+406 79 return s
+f 391 407 75 folded
+410 40 x = 3
+416 41 if len(sys.argv) > 5:
+417 42 x = "a"
+425 43 draw(ops(7))
+428 44 print(one(("line", 1, 2)), one(("text", "a", "b")), x)
+439 65 print(mixed(5))
+443 82 print(both([], []))
+447 83 print(folded([1, 2, 7]))
+452 84 for bad in ([1, 2.5], [1, "a"]):
+458 85 try:
+460 86 print(folded(bad))
+l 459 465
+467 88 print(e)
+l 466 469
+f 411 472 1 <module>
+476 40 x = 3

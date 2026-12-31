@@ -2904,7 +2904,8 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
                     tmp_24;
             if (!or_2) {
                 bool tmp_25 = py::dyn::eq(signature, py::box(str("-!='")));  SNK_CHECK(338);
-                or_2 = tmp_25;
+                or_2 =
+                        tmp_25;
             }
             bool and_2 = or_2;
             if (and_2) {

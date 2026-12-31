@@ -471,7 +471,7 @@ void TCPServer::init_(Any server_address, Any RequestHandlerClass, bool bind_and
     ::snk::socket::snk_h_type_socket* socket_1 =
             py::init_rooted(py::make<::snk::socket::snk_h_type_socket>(), tmp_1,
             py::line_arg(tmp_2), -1, Optional<Int>{py::nothing});
-            SNK_KEEP(socket_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(440);
+            SNK_KEEP(socket_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(439);
     py::store(this, this->socket, py::stored<Any>(this, py::box(socket_1)));  SNK_DROP(socket_1);
     if (bind_and_activate) {
         SNK_TRY {

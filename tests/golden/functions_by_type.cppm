@@ -53,9 +53,9 @@ struct Items : Object {
 // L6: def __init__(self) -> None:
 template <class T> SNK_SMALL void Items<T>::init_()
 {
-    SNK_DEF("__init__", 6, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 6, void);
 
-    this->xs = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->xs = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L9: def each(self, f: Callable[[T], None]) -> None:

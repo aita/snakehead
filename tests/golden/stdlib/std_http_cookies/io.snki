@@ -10,6 +10,7 @@ const _APPEND: int = 32
 class UnsupportedOperation(OSError): heap
 def _room(n: int) -> bytes: may allocate
 def _give_back(data: bytes) -> None: noalloc
+def _put(to: bytearray, data: bytes, start: int, n: int) -> None: noalloc
 def _ascii_of(text: str) -> cdata_char_P | None: may allocate
 def _request_collection() -> None: noalloc
 def _claim(file: IOBase) -> bool: noalloc
@@ -287,4 +288,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise ValueError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, ZeroDivisionError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 9c12de6d799679853a693d876ec6a364
+cpp-interface 11fc045bb07ff5f708f5f5f42ff6b8cf

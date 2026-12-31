@@ -400,8 +400,8 @@ void server()
                     (Optional<bytes>) body, (Any) tmp_9, (Int) tmp_10, (Any) tmp_11,
                     (Optional<Int>) port, (::snk::http::client::HTTPConnection*) c,
                     (::snk::http::client::HTTPResponse*) getresponse_1, (bytes) read_1, (str) text,
-                    (str) item_1, (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) value_2,
-                    (Any) tmp_14, (str) getvalue_1, (str) item_2);
+                    (str) item_1, (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_14,
+                    (str) getvalue_1, (str) item_2);
     // L66: with simple_server.make_server("127.0.0.1", 0, validator(app), handler_class=Quiet) as
     //         s:
     //          t = threading.Thread(target=s.serve_forever)
@@ -524,17 +524,17 @@ void server()
             SNK_KEEP(loop_1); SNK_CHECK_GC(82);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(82);
         bool tmp_13 = py::dyn::is_in(py::box(str("demo")), x);  SNK_CHECK(82);
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (tmp_13) {
             Any tmp_14 = py::dyn::callmethod(site_rsplit_1, x,
                     {py::box(str(" ")), py::box(Int(1))});  SNK_KEEP(tmp_14); SNK_CHECK(82);
             Any tmp_15 = py::dyn::getitem(tmp_14, py::box(Int(0)));
                     SNK_DROP(tmp_14); SNK_CHECK(82);
-            value_2 = tmp_15;  SNK_KEEP(value_2);
+            value_2 = tmp_15;
         } else {
-            value_2 = x;  SNK_KEEP(value_2);
+            value_2 = x;
         }
-        comp.append(value_2);  SNK_DROP(value_2); SNK_CHECK(82);
+        comp.append(value_2);  SNK_CHECK(82);
     }
             SNK_DROP(loop_1, x); SNK_CHECK_GC(82);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(82);
@@ -591,7 +591,7 @@ void handler()
                     (::snk::wsgiref::handlers::SimpleHandler*) h, (Any) tmp_1, (bytes) getvalue_1,
                     (str) getvalue_2, (py::shadow::ErasedWide) held, (Any) bad, (Any) stdin_1,
                     (Any) stdout_1, (Any) stderr_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (str) value_3);
+                    (Any) tmp_6);
     ::snk::io::BytesIO* out_ = py::init_rooted(py::make<::snk::io::BytesIO>(),
             py::bytes_literal<"">());  SNK_KEEP(out_); SNK_GC();
     ::snk::io::StringIO* err = py::init_rooted(py::make<::snk::io::StringIO>(),
@@ -680,7 +680,7 @@ void handler()
                     str print_arg0 = py::type_attr_name(py::type_of(e_2));
                     py::print_with(" ", " ", print_arg0);  SNK_CHECK(100);
                     // L100: print(type(e).__name__, e)
-                    str value_3;  SNK_KEEP(value_3);
+                    str value_3;
                     if (py::is<::snk::http::client::IncompleteRead>(e_2)) {
                         SNK_REQUIRE(
                                 (py::narrowed_ok<::snk::http::client::IncompleteRead, Exception>(
@@ -688,12 +688,12 @@ void handler()
                         str _str_1 =
                                 py::narrowed_cast<::snk::http::client::IncompleteRead, Exception>(
                                 e_2)->str_();  SNK_CHECK(100);
-                        value_3 = _str_1;  SNK_KEEP(value_3);
+                        value_3 = _str_1;
                     } else {
                         str tmp_7 = py::exception_own_str(e_2);  SNK_CHECK(100);
-                        value_3 = tmp_7;  SNK_KEEP(value_3);
+                        value_3 = tmp_7;
                     }
-                    str print_text1 = value_3;  SNK_DROP(value_3);
+                    str print_text1 = value_3;
                     py::print(print_text1);  SNK_CHECK(100);
                 } SNK_FINALLY {
                     e = py::dyn::unbound();  SNK_KEEP(e);

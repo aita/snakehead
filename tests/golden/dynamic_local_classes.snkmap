@@ -169,36 +169,36 @@ g 565
 1134 305 slotstate = None
 1136 306 if state is not None:
 1140 307 for key, value in state.items():
-1148 308 __put__(y, key, value)
-1153 309 if slotstate is not None:
-1157 310 for key, value in slotstate.items():
-1166 311 __put__(y, key, value)
-1176 313 if listiter is not None:
-1184 314 if deep:
-1190 315 for item in listiter:
-1193 316 item = _deepcopy(item, memo)
-1194 317 y.append(item)
-1201 319 for item in listiter:
-1204 320 y.append(item)
-1210 321 if dictiter is not None:
-1219 322 if deep:
-1226 323 for key, value in dictiter:
-1232 324 key = _deepcopy(key, memo)
-1233 325 value = _deepcopy(value, memo)
-1234 326 y[key] = value
-1241 328 for key, value in dictiter:
-1247 329 y[key] = value
-1253 330 return y
-1261 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1265 334 """Return a new object replacing specified fields with new values.
-1267 339 func = getattr(obj, '__replace__', None)
-1269 340 if func is None:
-1271 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1278 342 return func(**changes)
-1285 0 
-1291 74 error = Error   # backward compatibility
-1293 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1298 0 
+1149 308 __put__(y, key, value)
+1154 309 if slotstate is not None:
+1158 310 for key, value in slotstate.items():
+1168 311 __put__(y, key, value)
+1178 313 if listiter is not None:
+1186 314 if deep:
+1192 315 for item in listiter:
+1195 316 item = _deepcopy(item, memo)
+1196 317 y.append(item)
+1203 319 for item in listiter:
+1206 320 y.append(item)
+1212 321 if dictiter is not None:
+1221 322 if deep:
+1228 323 for key, value in dictiter:
+1235 324 key = _deepcopy(key, memo)
+1236 325 value = _deepcopy(value, memo)
+1237 326 y[key] = value
+1244 328 for key, value in dictiter:
+1251 329 y[key] = value
+1257 330 return y
+1265 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1269 334 """Return a new object replacing specified fields with new values.
+1271 339 func = getattr(obj, '__replace__', None)
+1273 340 if func is None:
+1275 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1282 342 return func(**changes)
+1289 0 
+1295 74 error = Error   # backward compatibility
+1297 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1302 0 
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 41 24 class _Nothing:
 65 31 class DictBase:
@@ -543,55 +543,55 @@ f 452 502 57 raises
 506 117 return Deep()
 510 111 def outer(k):
 515 112 def inner():
-519 119 return inner().get(k), inner().__class__.__qualname__
-f 511 525 111 outer
-528 125 def walk(n):
-532 137 top = None
-535 138 for i in range(n):
-549 139 top = Node(i, top)
-563 140 return list(top)
-f 529 567 125 walk
-570 4 import copy
-592 0 
-602 17 kind = "c"
-605 32 c, *rest = simple(5)
-630 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
-642 54 print(reduces())
-646 76 print(raises(0), raises(3))
-651 82 __slots__ = ("v",)
-656 105 items, zero, cls = Outer().make("ab")
-672 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
-698 107 p, q = Outer.points()
-706 108 print(p, q)
-711 122 print(outer(4))
-715 143 print(walk(4))
-f 571 717 1 <module>
-721 4 import copy
-g 932
-933 4 import copy
-g 951
-952 4 import copy
-g 956
-957 4 import copy
-g 959
-960 4 import copy
-g 996
-997 4 import copy
-g 999
-1000 4 import copy
-g 1002
-1003 4 import copy
-g 1057
-1058 4 import copy
-g 1060
-1061 4 import copy
-g 1137
-1138 4 import copy
-g 1140
-1141 4 import copy
-g 1155
-1156 4 import copy
-g 1184
-1185 4 import copy
-g 1189
-1190 4 import copy
+521 119 return inner().get(k), inner().__class__.__qualname__
+f 511 532 111 outer
+535 125 def walk(n):
+539 137 top = None
+542 138 for i in range(n):
+556 139 top = Node(i, top)
+570 140 return list(top)
+f 536 574 125 walk
+577 4 import copy
+599 0 
+609 17 kind = "c"
+612 32 c, *rest = simple(5)
+637 33 print(rest, type(c).__qualname__, type(c).__name__, repr(type(c)))
+649 54 print(reduces())
+653 76 print(raises(0), raises(3))
+658 82 __slots__ = ("v",)
+663 105 items, zero, cls = Outer().make("ab")
+679 106 print(items, zero, cls.__qualname__, items[0].name(), isinstance(zero, cls), issubclass(cls, Base))
+705 107 p, q = Outer.points()
+713 108 print(p, q)
+718 122 print(outer(4))
+722 143 print(walk(4))
+f 578 724 1 <module>
+728 4 import copy
+g 939
+940 4 import copy
+g 958
+959 4 import copy
+g 963
+964 4 import copy
+g 966
+967 4 import copy
+g 1003
+1004 4 import copy
+g 1006
+1007 4 import copy
+g 1009
+1010 4 import copy
+g 1064
+1065 4 import copy
+g 1067
+1068 4 import copy
+g 1144
+1145 4 import copy
+g 1147
+1148 4 import copy
+g 1162
+1163 4 import copy
+g 1191
+1192 4 import copy
+g 1196
+1197 4 import copy

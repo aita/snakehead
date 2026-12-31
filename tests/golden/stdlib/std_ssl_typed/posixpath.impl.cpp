@@ -31,7 +31,7 @@ namespace snk::posixpath {
 namespace py = snakehead;
 using py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::str;
 
-// L324: def isfile(path: StrPath | int) -> bool:
+// L330: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
 bool isfile(std::variant<::snk::snakehead_files::PathLike*, Int, str> path)
 {
@@ -42,9 +42,9 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, Int, str> path)
             SNK_ROOTS_IN(py::ctx(), path, (::snk::snakehead_osbase::stat_result*) st);
     ::snk::snakehead_osbase::stat_result* st;
     SNK_TRY {
-        // L327: st = stat(path)
+        // L333: st = stat(path)
         ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(path, true);
-                SNK_CHECK(327);
+                SNK_CHECK(333);
         st = stat_1;  SNK_KEEP(st);
     } SNK_EXCEPT_OF(Exception, (OSError, ValueError)) {
         result = false;
@@ -55,7 +55,7 @@ bool isfile(std::variant<::snk::snakehead_files::PathLike*, Int, str> path)
     return static_cast<std::int64_t>(st->st_mode.low_bits() & 61440ULL) == 32768;
 }
 
-// L333: def isdir(s: StrPath | int) -> bool:
+// L339: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s)
 {
@@ -65,9 +65,9 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s)
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), s, (::snk::snakehead_osbase::stat_result*) st);
     ::snk::snakehead_osbase::stat_result* st;
     SNK_TRY {
-        // L336: st = stat(s)
+        // L342: st = stat(s)
         ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(s, true);
-                SNK_CHECK(336);
+                SNK_CHECK(342);
         st = stat_1;  SNK_KEEP(st);
     } SNK_EXCEPT_OF(Exception, (OSError, ValueError)) {
         result = false;

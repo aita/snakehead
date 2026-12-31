@@ -44,7 +44,7 @@ list<double> numbers(Int n, Int every)
 {
     SNK_DEF("numbers", 12, list<double>);
 
-    list<double> out_;
+    list<double> out_ = list<double>::to_fill();
     // L14: for i in range(n):
     //          out.append(float("nan") if i % every == 0 else float((i * 7919) % 101 - 50))
     Int i_from_1 = Int(0);
@@ -169,7 +169,7 @@ void snk_h_top()
             }
             py::print(snk_u, snk_u_1, comp);
             // L27: print(sorted(x for x in a if x == x) == sorted({x for x in xs if x == x}))
-            list<double> comp_2;  SNK_KEEP(comp_2);
+            list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
             list<double> a_3 = sorted_sets_nan::a;  SNK_KEEP(a_3);
             for (double x_2 : a_3) {  SNK_POLL(27);
                 if (x_2 == x_2) {  SNK_GC();

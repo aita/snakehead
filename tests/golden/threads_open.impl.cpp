@@ -452,7 +452,8 @@ void snk_h_top()
     py::store_global(threads_open::threads,
             py::stored_own_global<list<::snk::threading::Thread*>>(
             list<::snk::threading::Thread*>{thread_1, thread_2,
-            thread_3, thread_4,
+            thread_3,
+            thread_4,
             thread_5}));  SNK_DROP(thread_1, thread_2, thread_3, thread_4, thread_5);
     ::snk::threading::Thread* t_value;
     {

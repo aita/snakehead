@@ -271,7 +271,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     if (!name.contains("$")) {
         return name;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(name).value();
     while (i < py::small(n)) {
@@ -502,7 +502,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         value_1 = fspath_1;
     }
     str begin = value_1;  SNK_KEEP(begin);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     // L279: [x for x in abspath(begin).split("/") if x]
     str abspath_1 = posixpath::abspath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, begin});
@@ -514,7 +514,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         }
     }
     list<str> start_parts = comp;  SNK_KEEP(start_parts); SNK_DROP(comp);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     // L280: [x for x in abspath(name).split("/") if x]
     str abspath_2 = posixpath::abspath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name});

@@ -1762,8 +1762,7 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
 {
     SNK_LIB_FRAME(std::pair<str, str>);
 
-    str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot, (char32_t) code_1);
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot);
     std::int64_t start = py::max_of<Int>(name.rfind("/"), name.rfind("\\")).value() + 1;
     Int dot = name.rfind(".");  SNK_KEEP(dot);
     if (dot >= py::small(start)) {
@@ -1771,12 +1770,11 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
         while (py::small(i) < dot) {
             // L144: if name[i] != ".":
             //           return name[:dot], name[dot:]
-            char32_t code_1{};  SNK_KEEP(code_1);
+            char32_t code_1{};
             SNK_REQUIRE(name.code(i, code_1), 144);
             if (code_1 != U'.') {
                 return {name.slice(0, dot), name.slice(dot, py::len(name))};
             }
-                    SNK_DROP(code_1);
             i += 1;
         }
     }
@@ -1817,19 +1815,19 @@ void snk_h_top()
     //                                   + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}"
     //         for c in "123456789\xb9\xb2\xb3"])
     list<str> tmp_1 = list<str>{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};  SNK_KEEP(tmp_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
     {
-        auto held = str("123456789¹²³").chars();  SNK_KEEP(held);
+        auto held = str("123456789¹²³").each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             comp.append(py::format("COM", c), py::Asked{comp_own_1});
         }
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     py::ListNote comp_own_1_2 = comp_2.look();
     {
-        auto held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
+        auto held_2 = str("123456789¹²³").each_char();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);
             comp_2.append(py::format("LPT", c_2), py::Asked{comp_own_1_2});
         }

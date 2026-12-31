@@ -576,7 +576,7 @@ void Morsel::update(Any values)
     // L340: for key, val in values.items():
     //           self[key] = val
     Any tmp_1 = py::dyn::callmethod(site_items_1, values, {});  SNK_CHECK(340);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(340);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(340);
     while (loop_1.next(item340_12)) {  SNK_KEEP(item340_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item340_12, 2));  SNK_KEEP(held);
         auto& [_dyn_key_340_8, _dyn_val_340_8] = held;  SNK_CHECK(340);
@@ -990,7 +990,7 @@ list<Morsel*> BaseCookie::values()
 {
     SNK_LIB_FRAME(list<Morsel*>);
 
-    list<Morsel*> comp;
+    list<Morsel*> comp = list<Morsel*>::to_fill();
     Any k;  SNK_ROOTS_IN(py::ctx(), this, comp, k, (py::dyn::Loop) loop_1);
     // L520: [self._snk_items[k] for k in self._snk_items]
     py::dyn::Loop loop_1 = py::dyn::loop(py::load(this->_snk_items));
@@ -1010,7 +1010,7 @@ list<std::pair<str, Morsel*>> BaseCookie::items()
 {
     SNK_LIB_FRAME(list<std::pair<str, Morsel*>>);
 
-    list<std::pair<str, Morsel*>> comp;
+    list<std::pair<str, Morsel*>> comp = list<std::pair<str, Morsel*>>::to_fill();
     Any k;  SNK_ROOTS_IN(py::ctx(), this, comp, k, (py::dyn::Loop) loop_1, (str) tmp_1);
     // L523: [(k, self._snk_items[k]) for k in self._snk_items]
     py::dyn::Loop loop_1 = py::dyn::loop(py::load(this->_snk_items));
@@ -1223,7 +1223,7 @@ void BaseCookie::load(Any rawdata)
         // L577: for key, value in rawdata.items():
         //           self[key] = value
         Any tmp_1 = py::dyn::callmethod(site_items_1, rawdata, {});  SNK_CHECK(577);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(577);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(577);
         while (loop_1.next(item577_16)) {  SNK_KEEP(item577_16);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item577_16, 2));  SNK_KEEP(held);
             auto& [_dyn_key_577_12, _dyn_value_577_12] = held;  SNK_CHECK(577);
@@ -1449,7 +1449,7 @@ void BaseCookie::snk_u_ZuBaseCookie_Zuparse_string(Any text)
     //               rval, cval = value
     //               self.__set(key, rval, cval)
     //               M = self._snk_items[key]
-    py::dyn::Loop loop_1 = py::dyn::loop(parsed_items);  SNK_KEEP(loop_1); SNK_CHECK(624);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(parsed_items);  SNK_KEEP(loop_1); SNK_CHECK(624);
     while (loop_1.next(item624_12)) {  SNK_KEEP(item624_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -1531,7 +1531,7 @@ Any _has_control_character(tuple_of<Any> _dyn_values)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), _dyn_values, (Any) values, (Any) v, (Any) c, (Any) _dyn_v_152_4,
-            (py::dyn::Loop) loop_1, (str) tmp_1, (py::shadow::ErasedWide) held, (str) _dyn_c_153_8);
+            (py::dyn::Loop) loop_1, (str) tmp_1, (py::shadow::ErasedWide) held);
 
     Any values = py::box(_dyn_values);  SNK_KEEP(values);
     Any v = py::dyn::unbound();  SNK_KEEP(v);
@@ -1549,8 +1549,8 @@ Any _has_control_character(tuple_of<Any> _dyn_values)
         //               return True
         str tmp_1 = py::dyn::as_str(py::dyn::str_text(v));  SNK_KEEP(tmp_1); SNK_CHECK(153);
         {
-            auto held = tmp_1.chars();  SNK_KEEP(held);
-            for (str _dyn_c_153_8 : held) {  SNK_KEEP(_dyn_c_153_8);
+            auto held = tmp_1.each_char();  SNK_KEEP(held);
+            for (str _dyn_c_153_8 : held) {
                 c = py::box(_dyn_c_153_8);  SNK_KEEP(c);
                 // L154: if c < " " or c == "\x7f":
                 //           return True
@@ -1875,22 +1875,22 @@ Any _date_end(Any text, Any i)
     Any at = py::dyn::unbound();
     Any n = py::dyn::unbound();
     Any rest = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), text, i, comma, day, at, n, rest, (Any) value_1, (Any) tmp_9,
-                    (Int) tmp_12, (py::shadow::ErasedWide) held, (Int) _dyn_n_442_4, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Int) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (str) tmp_22, (Any) tmp_23, (str) tmp_26, (Any) tmp_27, (Any) tmp_29);
+            SNK_ROOTS_IN(py::ctx(), text, i, comma, day, at, n, rest, (Any) tmp_9, (Int) tmp_12,
+                    (py::shadow::ErasedWide) held, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_18, (Any) tmp_19, (str) tmp_22, (Any) tmp_23, (str) tmp_26,
+                    (Any) tmp_27, (Any) tmp_29);
     comma = py::dyn::callmethod(site_find_1, text, {py::box(str(",")), i});
             SNK_KEEP(comma); SNK_CHECK(435);
     // L436: day = text[i:comma] if comma > 0 else ""
     bool tmp_1 = py::dyn::gt(comma, py::box(Int(0)));  SNK_CHECK(436);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1) {
         Any tmp_2 = py::dyn::getslice(text, i, comma, Any());  SNK_CHECK(436);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
-        value_1 = py::box(str(""));  SNK_KEEP(value_1);
+        value_1 = py::box(str(""));
     }
-    day = value_1;  SNK_KEEP(day); SNK_DROP(value_1);
+    day = value_1;  SNK_KEEP(day);
     // L437: if not _all_of(day, _LETTERS + "_") or not (len(day) == 3 or (6 <= len(day) <= 9 and
     //         day.endswith("day"))):
     //           return -1
@@ -1940,7 +1940,7 @@ Any _date_end(Any text, Any i)
     }
     {
         auto held = list<Int>{11, 10, 9};  SNK_KEEP(held);
-        for (Int _dyn_n_442_4 : held) {  SNK_KEEP(_dyn_n_442_4);
+        for (Int _dyn_n_442_4 : held) {
             n = py::box(_dyn_n_442_4);  SNK_KEEP(n);
             // L443: rest = text[at + n : at + n + 13]
             Any tmp_14 = py::dyn::add(at, n);  SNK_KEEP(tmp_14); SNK_CHECK(443);
@@ -1953,7 +1953,7 @@ Any _date_end(Any text, Any i)
             //         and rest[0] in _SPACE and _all_of(rest[1:9], "0123456789:")
             //               and rest[9] in _SPACE and rest[10:] == "GMT"):
             //           return at + n + 13
-            Int tmp_17 = py::dyn::len(rest);  SNK_KEEP(tmp_17); SNK_CHECK(444);
+            Int tmp_17 = py::dyn::len(rest);  SNK_CHECK(444);
             if (tmp_17 == 13) {
                 Any tmp_18 = py::dyn::add(at, n);  SNK_KEEP(tmp_18); SNK_CHECK(444);
                 Any tmp_19 = py::dyn::getslice(text, at, tmp_18, Any());
@@ -1981,7 +1981,8 @@ Any _date_end(Any text, Any i)
                                         Any());  SNK_KEEP(tmp_27); SNK_CHECK(445);
                                 bool tmp_28 = py::dyn::eq(tmp_27, py::box(str("GMT")));
                                         SNK_DROP(tmp_27); SNK_CHECK(445);
-                                if (tmp_28) {
+                                if (
+                                        tmp_28) {
                                     // L446: return at + n + 13
                                     Any tmp_29 = py::dyn::add(at, n);
                                             SNK_KEEP(tmp_29); SNK_CHECK(446);

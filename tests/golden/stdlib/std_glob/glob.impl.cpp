@@ -376,7 +376,8 @@ list<str> _glob_in(str dirname, str basename, bool recursive, bool dironly, bool
             bool matches_1 = pattern->matches(
                     ::snk::os::path::normcase(std::variant<::snk::snakehead_files::PathLike*, str>{
                     std::in_place_index<1>, name}));  SNK_CHECK(124);
-            if (matches_1) {
+            if (
+                    matches_1) {
                 comp.append(name);
             }
         }

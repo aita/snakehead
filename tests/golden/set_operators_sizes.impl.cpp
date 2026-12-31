@@ -293,14 +293,14 @@ set<std::variant<Int, str>> both(Int n, Int start, Int step)
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(44);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                if (Int(i) % 3 == 0) {
+            for (; i < i_end_1; i++) {
+                if (py::small(py::mod64(i, 3)) == 0) {  SNK_GC();
                     // L46: out.add(f"{start + i * step}")
                     str value_2 = py::format(py::own::add<2>(start, Int(i) * step));
                             SNK_KEEP(value_2); SNK_CHECK(46);
                     out_.add(std::variant<Int, str>{std::in_place_index<1>, value_2});
                             SNK_DROP(value_2);
-                } else {
+                } else {  SNK_GC();
                     out_.add(std::variant<Int, str>{std::in_place_index<0>,
                             py::own::add<2>(start, Int(i) * step)});
                 }

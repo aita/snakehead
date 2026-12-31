@@ -359,8 +359,9 @@ void shlex::pop_source()
         //             % (self.instream, self.lineno))
         Any tmp_3 = py::dyn::mod(py::box(str("shlex: popping to %s, line %d")),
                 py::box(std::pair<Any, Any>{
-                this->instream, py::box(this->lineno)}));  SNK_CHECK(142);
-        py::print(tmp_3);  SNK_CHECK(142);
+                this->instream, py::box(
+                py::line_arg(this->lineno))}));  SNK_CHECK(141);
+        py::print(tmp_3);  SNK_CHECK(141);
     }
     this->state_ = py::stored<Any>(this, py::box(str(" ")));
 }
@@ -558,7 +559,7 @@ Optional<str> shlex::read_token()
             str tmp_7 = py::dyn::as_str(py::dyn::repr_text(nextchar));
                     SNK_KEEP(tmp_7); SNK_CHECK(189);
             py::print(py::format("shlex: in state ", tmp_6, " I see character: ",
-                    py::line_arg(tmp_7)));  SNK_DROP(tmp_6, tmp_7); SNK_CHECK(189);
+                    py::line_arg(tmp_7)));  SNK_DROP(tmp_6, tmp_7); SNK_CHECK(188);
         }
         if (this->state_.is_none()) {
             this->token = py::stored<Any>(this, py::box(str("")));
@@ -1215,7 +1216,8 @@ Optional<str> shlex::read_token()
                             if (
                                     tmp_34) {
                                 bool tmp_35 = py::dyn::ne(nextchar, escapedstate);  SNK_CHECK(258);
-                                if (tmp_35) {
+                                if (
+                                        tmp_35) {
                                     Any aug_item259_20 = this->token;  SNK_KEEP(aug_item259_20);
                                     aug_item259_20 = py::dyn::iadd(aug_item259_20, this->state_);
                                             SNK_KEEP(aug_item259_20); SNK_CHECK(259);

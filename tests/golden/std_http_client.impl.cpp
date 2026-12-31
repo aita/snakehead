@@ -40,8 +40,8 @@ void serve()
     static constinit const py::dyn::Site site_close_1{"close"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) f, (py::shadow::ErasedWide) held_2,
                     (bytes) reply, (list<Any>) head, (Any) line, (list<Int>) comp, (Any) h,
-                    (Any) tmp_3, (Any) tmp_6, (list<Int>) n, (Any) value_3, (Any) tmp_9,
-                    (Int) item_1, (Any) body, (Any) held23);
+                    (Any) tmp_3, (Any) tmp_6, (list<Int>) n, (Any) tmp_9, (Int) item_1, (Any) body,
+                    (Any) held23);
     auto held = py::load_global(std_http_client::srv)->accept();  SNK_KEEP(held); SNK_GC();
     auto& [conn, _] = held;  SNK_CHECK(10);
     Any f = conn->makefile("rb", Optional<Int>{py::nothing}, Optional<str>{py::nothing},
@@ -75,7 +75,7 @@ void serve()
                 }
                 head.append(line);  SNK_CHECK(20);
             }
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             for (Any h : head) {  SNK_KEEP(h); SNK_GC_POLL(21);
                 // L21: [int(h.split(b":")[1]) for h in head if
                 //         h.lower().startswith(b"content-length")]
@@ -98,19 +98,19 @@ void serve()
             }
             list<Int> n = comp;  SNK_KEEP(n); SNK_DROP(comp);
             // L22: body = f.read(n[0]) if n else b""
-            Any value_3;  SNK_KEEP(value_3);
+            Any value_3;
             if (py::len(n) != 0) {
                 Any tmp_9 = py::dyn::method_there(site_read_1, f);  SNK_KEEP(tmp_9); SNK_CHECK(22);
                 Int item_1{};
                 SNK_REQUIRE(n.item(0, item_1), 22);  SNK_KEEP(item_1);
                 Any tmp_10 = py::dyn::callmethod(site_read_2, tmp_9, {py::box(item_1)});
                         SNK_DROP(tmp_9); SNK_CHECK(22);
-                value_3 = tmp_10;  SNK_KEEP(value_3);
+                value_3 = tmp_10;
             } else {
-                value_3 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_3);
+                value_3 = py::box(py::bytes_literal<"">());
             }
                     SNK_DROP(n);
-            Any body = value_3;  SNK_KEEP(body); SNK_DROP(value_3);
+            Any body = value_3;  SNK_KEEP(body);
             // L23: print(head, body)
             Any held23 = py::box(head);  SNK_KEEP(held23);
             py::print_in_turn(held23, body);  SNK_DROP(held23); SNK_CHECK(23);

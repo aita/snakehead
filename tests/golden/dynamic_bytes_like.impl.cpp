@@ -279,7 +279,7 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_bytes_taken(a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-            SNK_KEEP(tmp_20); SNK_GC();
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(41);
     Any tmp_21 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::zlib::adler32>,
             fn<Int(bytes, Int)>>(::snk::zlib::adler32,
@@ -290,7 +290,7 @@ void snk_h_top()
              const auto a0_ = py::dyn::to_bytes_taken(a[0]);
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(1) : py::dyn::to_int(a[1]));
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-            SNK_KEEP(tmp_21); SNK_GC();
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(41);
     Any tmp_22 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,

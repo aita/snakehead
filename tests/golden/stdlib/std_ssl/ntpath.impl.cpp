@@ -1872,7 +1872,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     if (!name.contains("$") && !name.contains("%")) {
         return name;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     std::int64_t i = 0;
     std::int64_t n = py::len(name).value();
     py::ListNote parts_own_1 = parts.look();
@@ -1937,7 +1937,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     SNK_LIB_FRAME(str);
     SNK_ROOTS_IN(py::ctx(), path, (py::shadow::ErasedWide) held, (str) prefix, (list<str>) kept,
-            (list<str>) tmp_1, (str) part, (str) item_1);
+            (list<str>) tmp_1);
 
     auto held =
             ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -1945,7 +1945,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
             SNK_KEEP(held);
     auto& [drive, root, tail] = held;
     str prefix = drive + root;  SNK_KEEP(prefix);
-    list<str> kept;  SNK_KEEP(kept);
+    list<str> kept = list<str>::to_fill();  SNK_KEEP(kept);
     py::ListNote kept_own_1 = kept.look();
     // L294: for part in tail.split("\\"):
     //           if not part or part == ".":
@@ -1958,7 +1958,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
     //                   continue
     //           kept.append(part)
     list<str> tmp_1 = tail.split("\\");  SNK_KEEP(tmp_1); SNK_CHECK(294);
-    for (str part : tmp_1) {  SNK_KEEP(part);
+    for (str part : tmp_1) {
         if (py::len(part) == 0 || part == ".") {
             continue;
         }
@@ -1968,12 +1968,11 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
             //           continue
             if (py::len(kept) != 0) {
                 str item_1{};
-                SNK_REQUIRE(kept.item_asked(kept_own_1, -1, item_1), 298);  SNK_KEEP(item_1);
+                SNK_REQUIRE(kept.item_asked(kept_own_1, -1, item_1), 298);
                 if (item_1 != "..") {
                     kept.pop(py::Asked{kept_own_1});  SNK_CHECK(299);
                     continue;
                 }
-                        SNK_DROP(item_1);
             }
             if (py::len(root) != 0) {
                 continue;
@@ -2041,19 +2040,19 @@ void snk_h_top()
     //                                   + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}"
     //         for c in "123456789\xb9\xb2\xb3"])
     list<str> tmp_1 = list<str>{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};  SNK_KEEP(tmp_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
     {
-        auto held = str("123456789¹²³").chars();  SNK_KEEP(held);
+        auto held = str("123456789¹²³").each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             comp.append(py::format("COM", c), py::Asked{comp_own_1});
         }
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     py::ListNote comp_own_1_2 = comp_2.look();
     {
-        auto held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
+        auto held_2 = str("123456789¹²³").each_char();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);
             comp_2.append(py::format("LPT", c_2), py::Asked{comp_own_1_2});
         }

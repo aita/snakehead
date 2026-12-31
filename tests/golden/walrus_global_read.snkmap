@@ -11,17 +11,17 @@ f 36 43 10 two
 51 24 return late
 f 47 54 23 three
 57 14 print([(k := v) for v in range(3)])
-82 15 print(get())
-86 16 if len(sys.argv) > 9 or (last := 4) > 3:
-95 17 print(1)
-98 18 print(two())
-102 19 if len(sys.argv) > 9 and (late := 4) > 3:
-108 20 print(1)
-112 27 try:
-114 28 print(three())
-l 113 116
-118 30 print(e)
-l 117 120
-122 31 print([[(late := a + b) for a in range(2)] for b in range(2)], three())
-f 58 142 1 <module>
-146 14 print([(k := v) for v in range(3)])
+83 15 print(get())
+87 16 if len(sys.argv) > 9 or (last := 4) > 3:
+96 17 print(1)
+99 18 print(two())
+103 19 if len(sys.argv) > 9 and (late := 4) > 3:
+109 20 print(1)
+113 27 try:
+115 28 print(three())
+l 114 117
+119 30 print(e)
+l 118 121
+123 31 print([[(late := a + b) for a in range(2)] for b in range(2)], three())
+f 58 143 1 <module>
+147 14 print([(k := v) for v in range(3)])

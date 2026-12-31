@@ -185,7 +185,7 @@ list<str> texts(fn<str(str, list<Int>)> f, Int n)
 {
     SNK_DEF("texts", 92, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     // L94: for i in range(n):
     //          out.append(f(str(i), [i] * 20))
     Int i_from_1 = Int(0);
@@ -359,7 +359,7 @@ void main()
     Louder* louder_1 = py::init_rooted(louder_obj.make());  SNK_KEEP(louder_1); SNK_CHECK_GC(115);
     Int total_2 = louder_1->total();  SNK_DROP(louder_1); SNK_CHECK(115);
     py::print(has_1, has_2, total_1, total_2);  SNK_CHECK_GC(115);
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
     // L117: h.each(seen.append)
     fn<void(Int)> result_1 = lambda_closure_2{}(seen);  SNK_KEEP(result_1); SNK_CHECK_GC(117);
     h->each(result_1);  SNK_DROP(result_1); SNK_CHECK(117);
@@ -409,7 +409,7 @@ void main()
     Items<str>* names = py::init_rooted(items_obj.make());  SNK_KEEP(names); SNK_CHECK_GC(129);
     names->add("a");
     names->add("b");
-    list<str> joined;  SNK_KEEP(joined);
+    list<str> joined = list<str>::to_fill();  SNK_KEEP(joined);
     names->each(lambda_closure_7{joined});  SNK_CHECK(133);
     // L134: print(joined, names.some(lambda s: s > "a"))
     bool some_1 = names->some(lambda_closure_8{});  SNK_DROP(names); SNK_CHECK(134);

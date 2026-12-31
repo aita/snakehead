@@ -194,9 +194,9 @@ void main()
                     (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_2,
                     (list<Int>) comp_3, (Int) elt_3, (Iterator<Int>*) generator_3, (Int) tmp_4,
                     (Int) v, (Iterator<Int>*) generator_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
-                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) now1_elt, (Any) snk_u_4,
-                    (Any) tmp_8, (Any) tmp_9, (Iterator<Int>*) k, (list<Int>) comp_4, (Int) elt_5,
-                    (Iterator<Int>*) generator_5, (list<Int>) comp_5, (Int) elt_6,
+                    (Int) sum_of_comp, (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt,
+                    (Any) snk_u_4, (Any) tmp_8, (Any) tmp_9, (Iterator<Int>*) k, (list<Int>) comp_4,
+                    (Int) elt_5, (Iterator<Int>*) generator_5, (list<Int>) comp_5, (Int) elt_6,
                     (Iterator<Int>*) generator_6, (list<Int>) comp_6, (Int) elt_7,
                     (Iterator<Int>*) generator_7);
     Iterator<Int>* tmp_1 = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
@@ -213,21 +213,21 @@ void main()
     Iterator<Int>* m = py::map_iter(dynamic_map_function_stops::f,
             py::iter_list(list<Int>{1, 2, 3, 4, 5, 6, 7}));  SNK_KEEP(m); SNK_CHECK_GC(36);
     // L37: print(list(m), list(m), list(m), next(m, -1))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = m;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(37);
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_CHECK(37);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = m;  SNK_KEEP(generator_2);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(37);
         comp_2.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_CHECK(37);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* generator_3 = m;  SNK_KEEP(generator_3);
     while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(37);
@@ -256,13 +256,13 @@ void main()
     list<Int> from2_elt{1, 2, 3, 4};  SNK_KEEP(from2_elt);
     for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
         bool breaking = false;  SNK_POLL(42);
-        Int asked1_elt;
+        Int asked1_elt;  SNK_KEEP(asked1_elt);
         SNK_TRY {
             Int f_1 = dynamic_map_function_stops::f(now1_elt);  SNK_CHECK(42);
-            asked1_elt = f_1;
+            asked1_elt = f_1;  SNK_KEEP(asked1_elt);
         } SNK_EXCEPT(StopIteration) {
             breaking = true;
-        } SNK_END_TRY
+        } SNK_END_GUARD  py::expect_none_left();
         if (breaking)
             break;
         Int elt_4 = asked1_elt;
@@ -289,21 +289,21 @@ void main()
     Iterator<Int>* k = py::filter_iter(dynamic_map_function_stops::keep,
             py::iter_list(list<Int>{1, 2, 3, 4, 6, 7}));  SNK_KEEP(k); SNK_CHECK_GC(43);
     // L44: print(list(k), list(k), list(k))
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int elt_5;  SNK_KEEP(elt_5);
     Iterator<Int>* generator_5 = k;  SNK_KEEP(generator_5);
     while (generator_5->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(44);
         comp_4.append(elt_5);
     }
             SNK_KEEP(elt_5); SNK_DROP(generator_5); SNK_CHECK(44);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_6;  SNK_KEEP(elt_6);
     Iterator<Int>* generator_6 = k;  SNK_KEEP(generator_6);
     while (generator_6->next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(44);
         comp_5.append(elt_6);
     }
             SNK_KEEP(elt_6); SNK_DROP(generator_6); SNK_CHECK(44);
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int elt_7;  SNK_KEEP(elt_7);
     Iterator<Int>* generator_7 = k;  SNK_KEEP(generator_7); SNK_DROP(k);
     while (generator_7->next(elt_7)) {  SNK_KEEP(elt_7); SNK_GC_POLL(44);

@@ -243,7 +243,7 @@ str BaseHandler::get_scheme()
 // Compute Content-Length or switch to chunked encoding if possible
 void BaseHandler::set_content_length()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Int) tmp_3, (str) tmp_4);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_4);
 
     // L212: if hasattr(self.result, '__len__') and len(self.result) == 1:
     //           self.headers['Content-Length'] = str(self.bytes_sent)
@@ -251,7 +251,7 @@ void BaseHandler::set_content_length()
             {py::load(this->result), py::box(str("__len__"))});  SNK_CHECK(212);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(212);
     if (tmp_2) {
-        Int tmp_3 = py::dyn::len(py::load(this->result));  SNK_KEEP(tmp_3); SNK_CHECK(212);
+        Int tmp_3 = py::dyn::len(py::load(this->result));  SNK_CHECK(212);
         if (tmp_3 == 1) {
             // L213: self.headers['Content-Length'] = str(self.bytes_sent)
             str tmp_4 = py::to_str(py::load(this->bytes_sent));  SNK_KEEP(tmp_4); SNK_CHECK(213);
@@ -327,7 +327,7 @@ Any BaseHandler::start_response(Any status, Any headers, Any exc_info)
     //           val = self._convert_string_type(val, "Header value")
     //           if is_hop_by_hop(name):
     //               raise AssertionError(f"Hop-by-hop header, '{name}: {val}', not allowed")
-    py::dyn::Loop loop_1 = py::dyn::loop(headers);  SNK_KEEP(loop_1); SNK_CHECK(239);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(headers);  SNK_KEEP(loop_1); SNK_CHECK(239);
     while (loop_1.next(item239_12)) {  SNK_KEEP(item239_12);
 
         auto held = py::dyn::as_pair(py::dyn::unpacked(item239_12, 2));  SNK_KEEP(held);
@@ -367,7 +367,7 @@ void BaseHandler::_validate_status(Any status)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_isdigit_1{"isdigit"};
-            SNK_ROOTS_IN(py::ctx(), this, status, (Int) tmp_2, (Any) tmp_6);
+            SNK_ROOTS_IN(py::ctx(), this, status, (Any) tmp_6);
     // L248: if _disallowed(status, True):
     //           raise ValueError("Control characters are not allowed in status")
     Any _disallowed_1 = ::snk::wsgiref::headers::_disallowed(status, py::box(true));
@@ -380,7 +380,7 @@ void BaseHandler::_validate_status(Any status)
     }
     // L250: if len(status) < 4:
     //           raise AssertionError("Status must be at least 4 characters")
-    Int tmp_2 = py::dyn::len(status);  SNK_KEEP(tmp_2); SNK_CHECK(250);
+    Int tmp_2 = py::dyn::len(status);  SNK_CHECK(250);
     if (tmp_2 < 4) {
         // L251: raise AssertionError("Status must be at least 4 characters")
         SNK_RAISE(py::exception_with<AssertionError>(
@@ -500,7 +500,7 @@ void BaseHandler::send_preamble()
                         SNK_DROP(tmp_8); SNK_CHECK(272);
                 bytes tmp_10 = py::dyn::to_bytes(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(272);
                 _write(
-                        py::line_arg(tmp_10));  SNK_DROP(tmp_10); SNK_CHECK(272);
+                        py::line_arg(tmp_10));  SNK_DROP(tmp_10); SNK_CHECK(271);
             }
             // L274: if self.server_software and 'Server' not in self.headers:
             //           self._write(('Server: %s\r\n' % self.server_software).encode('iso-8859-1'))

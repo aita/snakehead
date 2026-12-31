@@ -30,7 +30,7 @@ void Rows::init_(Int n)
 {
     SNK_DEF("__init__", 8, void);
 
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L9: [array("d", [i + j * 0.5 for i in range(n)]) for j in range(n)]
     Int j_from_1 = Int(0);
     Int j_to_1 = n;
@@ -47,7 +47,7 @@ void Rows::init_(Int n)
         for (; j_range_1.next(j_big_1); ) {
                     SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(9);
             // L9: [array("d", [i + j * 0.5 for i in range(n)]) for j in range(n)]
-            list<double> comp_2;  SNK_KEEP(comp_2);
+            list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
             Int i_from_1 = Int(0);
             Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
@@ -268,7 +268,7 @@ void snk_h_top()
             SNK_DROP(rows_1); SNK_CHECK(39);
     dynamic_quick_loops_more::step(dynamic_quick_loops_more::r, 1, 0, 4);  SNK_CHECK(40);
     // L41: print([list(row) for row in r.data])
-    list<list<double>> comp;  SNK_KEEP(comp);
+    list<list<double>> comp = list<list<double>>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = dynamic_quick_loops_more::r->data;  SNK_KEEP(held);
         for (py::array<double> row : held) {  SNK_KEEP(row); SNK_GC_POLL(41);
@@ -288,7 +288,7 @@ void snk_h_top()
     dynamic_quick_loops_more::step(dynamic_quick_loops_more::r, 3, 2, 4);  SNK_CHECK(44);
     dynamic_quick_loops_more::step(dynamic_quick_loops_more::r, 2, 2, 4);  SNK_CHECK(45);
     // L46: print([list(row) for row in r.data])
-    list<list<double>> comp_2;  SNK_KEEP(comp_2);
+    list<list<double>> comp_2 = list<list<double>>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = dynamic_quick_loops_more::r->data;  SNK_KEEP(held_2);
         for (py::array<double> row_2 : held_2) {  SNK_KEEP(row_2); SNK_GC_POLL(46);
@@ -323,7 +323,7 @@ void snk_h_top()
         }
     }
     // L52: print([list(row) for row in r.data])
-    list<list<double>> comp_3;  SNK_KEEP(comp_3);
+    list<list<double>> comp_3 = list<list<double>>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_4 = dynamic_quick_loops_more::r->data;  SNK_KEEP(held_4);
         for (py::array<double> row_3 : held_4) {  SNK_KEEP(row_3); SNK_GC_POLL(52);

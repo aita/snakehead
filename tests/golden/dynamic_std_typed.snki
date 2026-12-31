@@ -4,7 +4,7 @@ imports bisect heapq math random _dyn_bisect _dyn_heapq _dyn_math _dyn_random re
 def odd(flag: bool) -> int | str: noalloc
 def shortest(edges: list[list[tuple[int, int]]], start: int, n: int) -> list[int]: may raise MemoryError, IndexError, TypeError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes start
 def mixed_heap(xs: list[float | int]) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, Exception, KeyboardInterrupt; may allocate
-def shadowed(heappush: Callable[[list[int], int], None], h: list[int]) -> list[int]: may raise TypeError, RecursionError; may allocate; escapes h
+def shadowed(heappush: Callable[[list[int], int], None], h: list[int]) -> list[int]: may raise BaseException, TypeError, RecursionError; may allocate; escapes h
 class Task: heap
   field rank: int
   field name: str

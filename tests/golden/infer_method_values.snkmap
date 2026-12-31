@@ -135,30 +135,30 @@ l 277 278
 286 53 print(use(Plain()), use(Double(2)))
 292 54 print(sorted([3, 1, 2], key=Double(-1).go), max([1, -5], key=square), sorted([3, -4, 1], key=square))
 302 55 print(reduce(add, [1, 2, 3]), reduce(Scale(1).both, [1, 2, 3], 2), list(filter(Scale(2).even, [1, 2, 3, 4])))
-l 336 338
-l 339 340
-351 56 print(list(itertools.takewhile(Scale(1).even, [1, 2])), list(itertools.accumulate([1, 2, 3], add)))
-l 359 361
-l 362 363
-389 84 bus = Bus()
-392 85 log = Log("> ")
-394 86 bus.on(log.write)
-396 87 bus.on(show)
-397 88 bus.emit("hi")
-398 89 print(log.lines)
-400 91 table = {"x": Double(2).go, "y": Double(3).go}
-405 92 print(table["x"](4), table["y"](4))
-413 115 b = Button(one)
-415 116 b.click(1)
-416 117 Button().click(2)
-417 118 b.hook = two
-419 119 b.click(3)
-420 123 handlers = {}
-426 133 e = Emitter()
-427 134 e.on("a", one)
-428 135 e.on("a", lambda v: print("lambda", v))
-429 136 e.emit("a", 1)
-430 137 e.emit("b", 2)
-433 150 print(once(), once(inc))
-f 245 436 1 <module>
-440 3 import itertools
+l 337 339
+l 340 341
+352 56 print(list(itertools.takewhile(Scale(1).even, [1, 2])), list(itertools.accumulate([1, 2, 3], add)))
+l 360 362
+l 363 364
+390 84 bus = Bus()
+393 85 log = Log("> ")
+395 86 bus.on(log.write)
+397 87 bus.on(show)
+398 88 bus.emit("hi")
+399 89 print(log.lines)
+401 91 table = {"x": Double(2).go, "y": Double(3).go}
+406 92 print(table["x"](4), table["y"](4))
+414 115 b = Button(one)
+416 116 b.click(1)
+417 117 Button().click(2)
+418 118 b.hook = two
+420 119 b.click(3)
+421 123 handlers = {}
+427 133 e = Emitter()
+428 134 e.on("a", one)
+429 135 e.on("a", lambda v: print("lambda", v))
+430 136 e.emit("a", 1)
+431 137 e.emit("b", 2)
+434 150 print(once(), once(inc))
+f 245 437 1 <module>
+441 3 import itertools

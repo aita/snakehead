@@ -83,7 +83,8 @@ void main()
                         // L17: print(whole, [m.span() for m in p.finditer(text)], p.match(text, 1)
                         //         is not None, p.fullmatch(text) is not None,
                         //            p.search(text, 1, n - 1) is not None)
-                        list<std::pair<Int, Int>> comp;  SNK_KEEP(comp);
+                        list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
+                                SNK_KEEP(comp);
                         ::snk::re::Match<str>* m_2 = nullptr;
                         ::snk::re::Pattern_finditer<str>* Pattern_finditer_1 =
                                 py::make<::snk::re::Pattern_finditer<str>>(p, text, 0,
@@ -108,7 +109,7 @@ void main()
                                 SNK_CHECK(18);
                         bool snk_u_2 =
                                 search_1 != none;
-                        py::print(whole, comp, snk_u, snk_u_1, snk_u_2);  SNK_CHECK(18);
+                        py::print(whole, comp, snk_u, snk_u_1, snk_u_2);  SNK_CHECK(17);
                     }
                 }
             }
@@ -119,7 +120,7 @@ void main()
             py::bytes_literal<"(\?<=\\xe9)[\\x80-\\xff]|(\?<!a)b">()}, 0);
             SNK_KEEP(b); SNK_CHECK_GC(19);
     // L20: print([m.span() for m in b.finditer(b"\xe9\xe9bab")])
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     ::snk::re::Match<bytes>* m_3 = nullptr;
     ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_2 =
             py::make<::snk::re::Pattern_finditer<bytes>>(b, py::bytes_literal<"\351\351bab">(), 0,
@@ -161,7 +162,8 @@ void main()
                                         m->groups(Optional<str>{py::nothing});
                                         SNK_KEEP(groups_1); SNK_CHECK(28);
                                 Optional<Int> snk_u_3 = m->lastindex;  SNK_KEEP(snk_u_3);
-                                list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+                                list<std::pair<Int, Int>> comp_3 =
+                                        list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_3);
                                 Int i_from_1 = Int(0);
                                 Int i_to_1 = p->groups + 1;
                                 std::int64_t i_a_1 = 0;

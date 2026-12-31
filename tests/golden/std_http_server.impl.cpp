@@ -166,7 +166,7 @@ Any shown(Any r)
     //              out.append((k, v.replace(http.server.BaseHTTPRequestHandler.sys_version,
     //         "Python/x")))
     Any tmp_1 = py::dyn::callmethod(site_getheaders_1, r, {});  SNK_CHECK(43);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(43);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(43);
     while (loop_1.next(item43_8)) {  SNK_KEEP(item43_8); SNK_GC_POLL(43);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item43_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(43);
@@ -213,7 +213,7 @@ Any ask(Any c, Any method, Any path, Any body, Any headers)
     Any r = py::dyn::unbound();
             SNK_ROOTS(c, method, path, body, headers, r, (Any) attribute_of_6, (Any) boolop,
                     (::snk::http::client::HTTPResponse*) tmp_3, (Any) held52, (Any) data,
-                    (Int) tmp_4, (Any) value_1, (Int) tmp_5, (Any) tmp_6);
+                    (Any) value_1, (Int) tmp_5, (Any) tmp_6);
     // L50: c.request(method, path, body, headers or {})
     Any attribute_of_6 = py::dyn::method_held(site_request_1, c);
             SNK_KEEP(attribute_of_6); SNK_CHECK_GC(50);
@@ -236,7 +236,7 @@ Any ask(Any c, Any method, Any path, Any body, Any headers)
     py::print_in_turn(method, path, held52);  SNK_DROP(held52); SNK_CHECK_GC(52);
     Any data = py::dyn::callmethod(site_read_1, r, {});  SNK_KEEP(data); SNK_CHECK(53);
     // L54: print("   ", data if len(data) < 900 else (len(data), data[:20]))
-    Int tmp_4 = py::dyn::len(data);  SNK_KEEP(tmp_4); SNK_CHECK(54);
+    Int tmp_4 = py::dyn::len(data);  SNK_CHECK(54);
     Any value_1;  SNK_KEEP(value_1);
     if (tmp_4 < 900) {
         value_1 = data;  SNK_KEEP(value_1);

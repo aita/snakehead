@@ -193,7 +193,7 @@ void main()
     py::print(snk_u_2, snk_u_3, snk_u_4,
             py::line_arg(three_1),
             py::line_arg(three_2));
-            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, three_1, three_2); SNK_CHECK_GC(102);
+            SNK_DROP(snk_u_2, snk_u_3, snk_u_4, three_1, three_2); SNK_CHECK_GC(97);
     py::print(isinstance_generic::not_box(nullptr),
             isinstance_generic::not_box(py::init(box_obj_2.make(), 2.5)),
             isinstance_generic::not_box(other_obj.make()));  SNK_GC();
@@ -221,8 +221,9 @@ void main()
             std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<1>,
             py::init_rooted(py::make<Node<Int>>(), n, n)});  SNK_KEEP(total_3); SNK_CHECK_GC(111);
     py::print(
-            py::line_arg(total_1), total_2, total_3, n.index() == 0, n.index() == 1);
-            SNK_DROP(n); SNK_CHECK_GC(111);
+            py::line_arg(total_1),
+            py::line_arg(total_2),
+            py::line_arg(total_3), n.index() == 0, n.index() == 1);  SNK_DROP(n); SNK_CHECK_GC(110);
 }
 
 // isinstance_generic.py's top, which the initialisation runs.

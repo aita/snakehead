@@ -36,7 +36,7 @@ void main()
         list<Int> from1_x = xs;  SNK_KEEP(from1_x);
         std::int64_t stop1_x = stop;
         if (!(0 <= stop1_x && stop1_x <= std::int64_t{9223372036854775807})) {
-            ::snk::itertools::islice<Int>(py::iter_list(list<Int>()),
+            ::snk::itertools::islice<Int>(py::iter_list(list<Int>::to_fill()),
                     tuple_of<Optional<Int>>{Optional<Int>{py::some, 0},
                     Optional<Int>{py::some, stop1_x}});  SNK_CHECK_GC(11);
         }

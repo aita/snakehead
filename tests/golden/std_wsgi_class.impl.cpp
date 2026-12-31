@@ -48,7 +48,7 @@ SNK_SMALL list<bytes> App::snk_u_ZuZucall_Zu(dict<str, Any> environ_,
 
     start_response("201 Created",
             list<std::pair<str, str>>{std::pair<str, str>{"Content-Type", "text/plain"}});
-            SNK_GC();
+            SNK_CHECK_GC(13);
     // L14: return [self.name.encode(), b"!"]
     bytes tmp_1 = py::encode_utf8(py::load(this->name));  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     return list<bytes>{tmp_1, py::bytes_literal<"!">()};
@@ -100,23 +100,22 @@ void main()
 
     py::Cell<::snk::wsgiref::simple_server::WSGIServer*>* s =
             py::make<py::Cell<::snk::wsgiref::simple_server::WSGIServer*>>();
-            SNK_ROOTS(s, (Any) value_1, (Any) a,
-                    (::snk::wsgiref::simple_server::WSGIServer*) make_server_1,
+            SNK_ROOTS(s, (Any) a, (::snk::wsgiref::simple_server::WSGIServer*) make_server_1,
                     (::snk::socketserver::BaseServer*) self_result, (fn<void()>) _call0_1,
                     (::snk::threading::Thread*) t);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(28);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L29: a: Any = App("me") if i == 0 else validator(App("checked"))
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (i == 0) {
-                value_1 = py::box(py::init(py::make<App>(), "me"));  SNK_KEEP(value_1);
+                value_1 = py::box(py::init(py::make<App>(), "me"));
             } else {
                 Any validator_1 = ::snk::wsgiref::validate::validator(
                         py::box(py::init(py::make<App>(), "checked")));  SNK_CHECK(29);
-                value_1 = validator_1;  SNK_KEEP(value_1);
+                value_1 = validator_1;
             }
-            Any a = value_1;  SNK_KEEP(a); SNK_DROP(value_1);
+            Any a = value_1;  SNK_KEEP(a);
             // L30: with make_server("127.0.0.1", 0, a, handler_class=Quiet) as s:
             //          t = threading.Thread(target=lambda: s.handle_request())
             //          t.start()

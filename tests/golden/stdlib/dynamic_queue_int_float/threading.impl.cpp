@@ -405,7 +405,9 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
 
     Optional<double> waittime = timeout;
     double endtime = -1.0;  SNK_ROOTS_IN(py::ctx(), this, predicate, waittime);
-    bool result = predicate();
+    // L309: result = predicate()
+    bool result_2 = predicate();  SNK_CHECK(309);
+    bool result = result_2;
     while (!result) {
         if (waittime != none) {
             if (endtime < 0) {
@@ -419,7 +421,9 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
             }
         }
         wait(waittime);  SNK_CHECK(318);
-        result = predicate();
+        // L319: result = predicate()
+        bool result_3 = predicate();  SNK_CHECK(319);
+        result = result_3;
     }
     return result;
 }

@@ -139,10 +139,10 @@ struct Table : Object {
 // L20: def __init__(self) -> None:
 template <class T> SNK_SMALL void Table<T>::init_()
 {
-    SNK_DEF("__init__", 20, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 20, void);
 
-    this->nodes = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
-    this->values = py::stored<list<T>>(this, list<T>());  SNK_GC();
+    this->nodes = py::stored<list<Node*>>(this, list<Node*>::to_fill());
+    this->values = py::stored<list<T>>(this, list<T>::to_fill());
 }
 
 // L24: def _find(self, n: int, value: T) -> "Found[T]":

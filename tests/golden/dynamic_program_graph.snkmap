@@ -77,31 +77,31 @@ file heapq.cppm ../../stdlib/heapq.py
 193 447 while pos > startpos:
 194 448 parentpos = (pos - 1) >> 1
 196 449 before = less(heap[pos], heap[parentpos])
-199 450 if len(heap) != size:
-201 451 raise RuntimeError("list changed size during iteration")
-204 452 if not before:
-205 453 break
-207 454 parent = heap[parentpos]
-208 455 heap[parentpos] = heap[pos]
-209 456 heap[pos] = parent
-210 457 pos = parentpos
-215 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-219 461 endpos = len(heap)
-220 462 startpos = pos
-222 463 if pos >= endpos:
-224 464 raise IndexError("index out of range")
-226 465 while pos < endpos >> 1:
-227 466 childpos = 2 * pos + 1
-228 467 if childpos + 1 < endpos:
-231 468 if not less(heap[childpos], heap[childpos + 1]):
-234 469 childpos += 1
-237 470 if len(heap) != endpos:
-239 471 raise RuntimeError("list changed size during iteration")
-244 472 child = heap[childpos]
-247 473 heap[childpos] = heap[pos]
-248 474 heap[pos] = child
-249 475 pos = childpos
-251 476 _siftdown_objects(heap, startpos, pos, less)
+200 450 if len(heap) != size:
+202 451 raise RuntimeError("list changed size during iteration")
+205 452 if not before:
+206 453 break
+208 454 parent = heap[parentpos]
+209 455 heap[parentpos] = heap[pos]
+210 456 heap[pos] = parent
+211 457 pos = parentpos
+216 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+220 461 endpos = len(heap)
+221 462 startpos = pos
+223 463 if pos >= endpos:
+225 464 raise IndexError("index out of range")
+227 465 while pos < endpos >> 1:
+228 466 childpos = 2 * pos + 1
+229 467 if childpos + 1 < endpos:
+232 468 if not less(heap[childpos], heap[childpos + 1]):
+237 469 childpos += 1
+239 470 if len(heap) != endpos:
+241 471 raise RuntimeError("list changed size during iteration")
+246 472 child = heap[childpos]
+249 473 heap[childpos] = heap[pos]
+250 474 heap[pos] = child
+251 475 pos = childpos
+253 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file operator_.cppm ../../stdlib/operator.py
 41 66 def mul[T: (int, float)](a: T, b: T, /) -> T:

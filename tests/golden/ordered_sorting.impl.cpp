@@ -213,7 +213,7 @@ void snk_h_top()
             py::line_arg(ends_1), snk_u_2,
             py::line_arg(larger_2),
             py::line_arg(larger_3));
-            SNK_DROP(ends_1, larger_3, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(105);
+            SNK_DROP(ends_1, larger_3, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(99);
     // L107: print(least(vs[:0], V(9, "dflt")).tag, least([1, 0], 7), least(vs, vs[0]).tag)
     V* least_1 = ordered_sorting::least<V*>(ordered_sorting::vs.slice(0, 0),
             py::init(py::make<V>(), 9, "dflt"));  SNK_KEEP(least_1); SNK_CHECK_GC(107);

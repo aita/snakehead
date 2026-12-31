@@ -256,9 +256,7 @@ void serve(Int n)
     Any _ = py::dyn::unbound();
     Any conn = py::dyn::unbound();
     Any t = py::dyn::unbound();
-            SNK_ROOTS(n, ts, _, conn, t, (Int) snk_u_Zudyn_ZuZu84_4_from_1,
-                    (Int) snk_u_Zudyn_ZuZu84_4_to_1,
-                    (py::RangeLoop<true>) snk_u_Zudyn_ZuZu84_4_range_1,
+            SNK_ROOTS(n, ts, _, conn, t, (py::RangeLoop<true>) snk_u_Zudyn_ZuZu84_4_range_1,
                     (Int) snk_u_Zudyn_ZuZu84_4_big_1,
                     (std::pair<::snk::socket::socket*, Any>) accept_1, (fn<void()>) _call1_1,
                     (std::pair<::snk::socket::socket*, Any>) accept_2, (fn<void()>) _call1_2,
@@ -269,15 +267,14 @@ void serve(Int n)
     //          t = threading.Thread(target=one, args=(conn,))
     //          t.start()
     //          ts.append(t)
-    Int snk_u_Zudyn_ZuZu84_4_from_1 = Int(0);  SNK_KEEP(snk_u_Zudyn_ZuZu84_4_from_1);
-    Int snk_u_Zudyn_ZuZu84_4_to_1 = n;  SNK_KEEP(snk_u_Zudyn_ZuZu84_4_to_1); SNK_DROP(n);
+    Int snk_u_Zudyn_ZuZu84_4_from_1 = Int(0);
+    Int snk_u_Zudyn_ZuZu84_4_to_1 = n;  SNK_DROP(n);
     std::int64_t snk_u_Zudyn_ZuZu84_4_a_1 = 0;
     std::int64_t snk_u_Zudyn_ZuZu84_4_b_1 = 0;
     bool snk_u_Zudyn_ZuZu84_4_cut_1 = false;
     py::range_bounds(snk_u_Zudyn_ZuZu84_4_from_1, snk_u_Zudyn_ZuZu84_4_to_1, 1,
             snk_u_Zudyn_ZuZu84_4_a_1, snk_u_Zudyn_ZuZu84_4_b_1, nullptr,
             &snk_u_Zudyn_ZuZu84_4_cut_1);
-            SNK_KEEP(snk_u_Zudyn_ZuZu84_4_from_1, snk_u_Zudyn_ZuZu84_4_to_1);
     if (snk_u_Zudyn_ZuZu84_4_cut_1) {
         py::RangeLoop<true> snk_u_Zudyn_ZuZu84_4_range_1 =
                 py::RangeLoop<true>(snk_u_Zudyn_ZuZu84_4_from_1, snk_u_Zudyn_ZuZu84_4_to_1, 1);
@@ -494,7 +491,8 @@ void snk_h_top()
     }
     py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.05});  SNK_CHECK_GC(51);
     py::store_global(threads_socket::start, py::time::perf_counter());  SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu53_7 = 0; ZuZu53_7 < 2; ) {  SNK_GC_POLL(53);
         const std::int64_t ZuZu53_7_end_1 = py::range_block_end(ZuZu53_7, 2, 1);
         for (; ZuZu53_7 < ZuZu53_7_end_1; ZuZu53_7++) {  SNK_GC();
@@ -623,7 +621,8 @@ void snk_h_top()
     py::store_global(threads_socket::t, py::stored_global<::snk::threading::Thread*>(thread_5));
             SNK_CHECK(107);
     py::load_global(threads_socket::t)->start();  SNK_CHECK(108);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(109);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

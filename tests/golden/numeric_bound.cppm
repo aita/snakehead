@@ -147,7 +147,7 @@ template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
     SNK_DEF("dot", 17, Int);
 
     // L18: return total([x * y for x, y in zip(a, b)], zero)
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     list<Int> from0_1_item18_28 = a;
     list<Int> from1_1_item18_28 = b;
             SNK_ROOTS(zero, comp, from0_1_item18_28, from1_1_item18_28,
@@ -179,7 +179,7 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
     SNK_DEF("dot", 17, std::int8_t);
 
     // L18: return total([x * y for x, y in zip(a, b)], zero)
-    list<std::int8_t> comp;
+    list<std::int8_t> comp = list<std::int8_t>::to_fill();
     list<std::int8_t> from0_1_item18_28 = a;
     list<std::int8_t> from1_1_item18_28 = b;
             SNK_ROOTS(comp, from0_1_item18_28, from1_1_item18_28, (py::shadow::ErasedWide) held);

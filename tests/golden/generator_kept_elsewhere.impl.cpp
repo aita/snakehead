@@ -262,9 +262,9 @@ list<Int> rest(K* k)
 
     // L20: return [] if k.kept is None else list(k.kept)
     list<Int> value_1 = py::unset<list<Int>>();
-            SNK_ROOTS(k, value_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
+            SNK_ROOTS(k, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
     if (k->kept == none) {
-        value_1 = list<Int>::to_fill();  SNK_KEEP(value_1);
+        value_1 = list<Int>::to_fill();
     } else {
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
@@ -275,7 +275,7 @@ list<Int> rest(K* k)
             comp.append(elt);
         }
                 SNK_KEEP(elt); SNK_CHECK(20);
-        value_1 = comp;  SNK_KEEP(value_1);
+        value_1 = comp;
     }
     return value_1;
 }

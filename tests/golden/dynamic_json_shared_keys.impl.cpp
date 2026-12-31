@@ -56,7 +56,7 @@ void main()
                 for (str form : held_2) {  SNK_KEEP(form); SNK_GC_POLL(14);
                     // L15: one = "{" + ", ".join('"' + key(form, i) + '": ' + str(i) for i in
                     //         range(n)) + "}"
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                     Int i_from_1 = Int(0);
                     Int i_to_1 = n;
                     std::int64_t i_a_1 = 0;

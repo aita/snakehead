@@ -38,20 +38,20 @@ _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
 configure: may raise RuntimeError, ValueError, SystemExit; may allocate: line 360 allocates a list
-_deliver: may raise SystemExit; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_deliver: may raise BaseException, SystemExit; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
 Logger.name: noraise; noalloc
-Logger.debug: may raise TypeError, SystemExit; may allocate: line 482 allocates a dict
-Logger.info: may raise TypeError, SystemExit; may allocate: line 486 allocates a dict
-Logger.warning: may raise TypeError, SystemExit; may allocate: line 490 allocates a dict
-Logger.error: may raise TypeError, SystemExit; may allocate: line 494 allocates a dict
-Logger.log: may raise TypeError, SystemExit; may allocate: line 498 allocates a dict
+Logger.debug: may raise TypeError, BaseException, SystemExit; may allocate: line 482 allocates a dict
+Logger.info: may raise TypeError, BaseException, SystemExit; may allocate: line 486 allocates a dict
+Logger.warning: may raise TypeError, BaseException, SystemExit; may allocate: line 490 allocates a dict
+Logger.error: may raise TypeError, BaseException, SystemExit; may allocate: line 494 allocates a dict
+Logger.log: may raise TypeError, BaseException, SystemExit; may allocate: line 498 allocates a dict
 Logger.enabled: noraise; noalloc
 Logger.bind: may raise RuntimeError; may allocate: line 505 allocates a dict
 Logger._bind: may raise RuntimeError; may allocate: line 511 stores into a dict, which can allocate
 _logger: noraise; may allocate: line 516 allocates a Logger object (it escapes: returned at line 516)
-info: may raise TypeError, SystemExit; may allocate: line 526 allocates a dict
+info: may raise TypeError, BaseException, SystemExit; may allocate: line 526 allocates a dict
 bind: noraise; may allocate: line 549 allocates a dict
 logger: noraise; may allocate: line 553 allocates a dict
 $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
@@ -60,7 +60,7 @@ Leaves.__repr__: may raise SystemExit; noalloc
 Fails.__repr__: may raise ValueError; noalloc
 values: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 22 runs a dynamic operation, which may do anything
 after: noraise; noalloc
-one: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, SystemExit, TypeError; may allocate: line 33 allocates a list
-main: may raise IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 48 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 48)
+one: may raise BaseException, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, SystemExit, TypeError; may allocate: line 33 allocates a list
+main: may raise IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 48 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 48)
 $init: may raise IndexError, KeyError; may allocate: line 8 calls $init, which allocates a list (line 185)
-$start: may raise IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 47 calls $init, which calls $init, which allocates a list (line 185)
+$start: may raise IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 47 calls $init, which calls $init, which allocates a list (line 185)

@@ -48,20 +48,19 @@ SNK_SMALL bytes _base64_data(bytes text)
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet)
 {
-    SNK_ROOTS_IN(py::ctx(), alphabet, (list<Int>) table, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS_IN(py::ctx(), alphabet, (list<Int>) table, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1);
 
     list<Int> table = list<Int>::filled(256, 64);  SNK_KEEP(table);
     py::ListNote table_own_1 = table.look();
     // L65: for i in range(len(alphabet)):
     //          table[alphabet[i]] = i
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(alphabet);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(alphabet);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -94,7 +93,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), data, (bytes) whole, (bytearray) out_, (Int) left, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) c, (Int) v);
+            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     bytes whole = py::binascii::base64_data(data);  SNK_KEEP(whole);
     std::int64_t done = py::floordiv64(py::len(whole).value(), 3) * 4;
@@ -152,7 +151,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            Int c = data.unchecked(i_big_1.value());  SNK_KEEP(c);
+            Int c = data.unchecked(i_big_1.value());
             if (c == 61) {
                 pads += 1;
                 if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
@@ -170,7 +169,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
             // L143: v = _BASE64_VALUES[c]
             Int item_1{};
             SNK_REQUIRE(py::load_global(binascii::BASE64_VALUES_).item(c, item_1), 143);
-            Int v = item_1;  SNK_KEEP(v);
+            Int v = item_1;
             if (v >= 64) {
                 if (strict_mode) {
                     // L146: raise Error("Only base64 data is allowed")
@@ -217,7 +216,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            Int c = data.unchecked(i);  SNK_KEEP(c);
+            Int c = data.unchecked(i);
             if (c == 61) {
                 pads += 1;
                 if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
@@ -235,7 +234,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
             // L143: v = _BASE64_VALUES[c]
             Int item_2{};
             SNK_REQUIRE(py::load_global(binascii::BASE64_VALUES_).item(c, item_2), 143);
-            Int v = item_2;  SNK_KEEP(v);
+            Int v = item_2;
             if (v >= 64) {
                 if (strict_mode) {
                     // L146: raise Error("Only base64 data is allowed")
@@ -304,7 +303,7 @@ namespace snk::binascii {
 // L176: def _crc_table() -> list[int]:
 list<Int> _crc_table()
 {
-    list<Int> table;
+    list<Int> table = list<Int>::to_fill();
     py::ListNote table_own_1 = table.look();
     for (std::int64_t n = 0; n < 256; n++) {
         Int c = py::small(n);

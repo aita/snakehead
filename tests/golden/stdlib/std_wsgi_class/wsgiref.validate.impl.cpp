@@ -791,8 +791,9 @@ void check_environ(Any environ_)
     str tmp_3 = py::dyn::as_str(py::dyn::repr_text(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(284);
     str tmp_4 = py::dyn::as_str(py::dyn::repr_text(environ_));  SNK_KEEP(tmp_4); SNK_CHECK(284);
     Any text = py::box(py::format("Environment is not of the right type: ",
-            py::line_arg(tmp_3), " (environment: ", tmp_4, ")"));  SNK_KEEP(text);
-    validate::assert_(cond, text);  SNK_CHECK(284);
+            py::line_arg(tmp_3), " (environment: ",
+            py::line_arg(tmp_4), ")"));  SNK_KEEP(text);
+    validate::assert_(cond, text);  SNK_CHECK(282);
 
     {
         auto held = list<Any>{py::box(str("REQUEST_METHOD")), py::box(str("SERVER_NAME")),
@@ -811,7 +812,7 @@ void check_environ(Any environ_)
             str tmp_6 = py::dyn::as_str(py::dyn::repr_text(key));  SNK_KEEP(tmp_6); SNK_CHECK(291);
             Any text_1 = py::box(py::format("Environment missing required key: ",
                     py::line_arg(tmp_6)));  SNK_DROP(tmp_6);
-            validate::assert_(cond_1, text_1);  SNK_DROP(cond_1); SNK_CHECK(291);
+            validate::assert_(cond_1, text_1);  SNK_DROP(cond_1); SNK_CHECK(290);
         }
     }
 
@@ -833,9 +834,9 @@ void check_environ(Any environ_)
             str tmp_10 = py::dyn::as_str(py::dyn::str_text(tmp_9));
                     SNK_KEEP(tmp_10); SNK_CHECK(296);
             Any text_2 = py::box(py::format("Environment should not have the key: ",
-                    py::line_arg(tmp_8), " (use ", tmp_10, " instead)"));
-                    SNK_DROP(tmp_10, tmp_8, tmp_9);
-            validate::assert_(cond_2, text_2);  SNK_DROP(cond_2); SNK_CHECK(296);
+                    py::line_arg(tmp_8), " (use ",
+                    py::line_arg(tmp_10), " instead)"));  SNK_DROP(tmp_10, tmp_8, tmp_9);
+            validate::assert_(cond_2, text_2);  SNK_DROP(cond_2); SNK_CHECK(294);
         }
     }
 
@@ -884,9 +885,11 @@ void check_environ(Any environ_)
         Any tmp_18 = py::dyn::getitem(environ_, key);  SNK_KEEP(tmp_18); SNK_CHECK(310);
         str tmp_19 = py::dyn::as_str(py::dyn::repr_text(tmp_18));  SNK_KEEP(tmp_19); SNK_CHECK(310);
         Any text_3 = py::box(py::format("Environmental variable ",
-                py::line_arg(tmp_14), " is not a string: ", tmp_17, " (value: ", tmp_19, ")"));
+                py::line_arg(tmp_14), " is not a string: ",
+                py::line_arg(tmp_17), " (value: ",
+                py::line_arg(tmp_19), ")"));
                 SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
-        validate::assert_(cond_3, text_3);  SNK_DROP(cond_3); SNK_CHECK(310);
+        validate::assert_(cond_3, text_3);  SNK_DROP(cond_3); SNK_CHECK(308);
     }
             SNK_KEEP(_dyn_key_304_4); SNK_CHECK(304);
 
@@ -901,7 +904,7 @@ void check_environ(Any environ_)
     str tmp_23 = py::dyn::as_str(py::dyn::repr_text(tmp_22));  SNK_KEEP(tmp_23); SNK_CHECK(313);
     Any text_4 = py::box(py::format("wsgi.version should be a tuple (",
             py::line_arg(tmp_23), ")"));  SNK_KEEP(text_4);
-    validate::assert_(cond_4, text_4);  SNK_CHECK(313);
+    validate::assert_(cond_4, text_4);  SNK_CHECK(312);
     // L314: assert_(environ['wsgi.url_scheme'] in ('http', 'https'),
     //           "wsgi.url_scheme unknown: %r" % environ['wsgi.url_scheme'])
     Any tmp_24 = py::dyn::getitem(environ_, py::box(str("wsgi.url_scheme")));
@@ -915,7 +918,7 @@ void check_environ(Any environ_)
             SNK_KEEP(tmp_26); SNK_CHECK(315);
     Any tmp_27 = py::dyn::mod(snk_u, tmp_26);  SNK_KEEP(tmp_27); SNK_CHECK(315);
     validate::assert_(cond_5,
-            py::line_arg(tmp_27));  SNK_CHECK(315);
+            py::line_arg(tmp_27));  SNK_CHECK(314);
 
     // L317: check_input(environ['wsgi.input'])
     Any tmp_28 = py::dyn::getitem(environ_, py::box(str("wsgi.input")));
@@ -945,7 +948,7 @@ void check_environ(Any environ_)
         Any tmp_33 = py::dyn::mod(snk_u_1, tmp_32);
                 SNK_KEEP(tmp_33); SNK_DROP(snk_u_1); SNK_CHECK(324);
         validate::_warn(
-                py::line_arg(tmp_33));  SNK_DROP(tmp_33); SNK_CHECK(324);
+                py::line_arg(tmp_33));  SNK_DROP(tmp_33); SNK_CHECK(323);
     }
 
     // L326: assert_(not environ.get('SCRIPT_NAME')
@@ -969,7 +972,7 @@ void check_environ(Any environ_)
     Any tmp_39 = py::dyn::mod(snk_u_2, tmp_38);  SNK_KEEP(tmp_39); SNK_CHECK(328);
 
     validate::assert_(boolop,
-            py::line_arg(tmp_39));  SNK_CHECK(328);
+            py::line_arg(tmp_39));  SNK_CHECK(326);
     // L329: assert_(not environ.get('PATH_INFO')
     //               or environ['PATH_INFO'].startswith('/'),
     //           "PATH_INFO doesn't start with /: %r" % environ['PATH_INFO'])
@@ -989,7 +992,7 @@ void check_environ(Any environ_)
             SNK_KEEP(tmp_44); SNK_CHECK(331);
     Any tmp_45 = py::dyn::mod(snk_u_3, tmp_44);  SNK_KEEP(tmp_45); SNK_CHECK(331);
     validate::assert_(boolop_2,
-            py::line_arg(tmp_45));  SNK_CHECK(331);
+            py::line_arg(tmp_45));  SNK_CHECK(329);
     // L332: if environ.get('CONTENT_LENGTH'):
     //           assert_(int(environ['CONTENT_LENGTH']) >= 0,
     //               "Invalid CONTENT_LENGTH: %r" % environ['CONTENT_LENGTH'])
@@ -1007,7 +1010,7 @@ void check_environ(Any environ_)
         Any tmp_51 = py::dyn::mod(snk_u_4, tmp_50);
                 SNK_KEEP(tmp_51); SNK_DROP(snk_u_4); SNK_CHECK(334);
         validate::assert_(cond_6,
-                py::line_arg(tmp_51));  SNK_DROP(cond_6, tmp_51); SNK_CHECK(334);
+                py::line_arg(tmp_51));  SNK_DROP(cond_6, tmp_51); SNK_CHECK(333);
     }
 
     // L336: if not environ.get('SCRIPT_NAME'):
@@ -1069,8 +1072,8 @@ void check_input(Any wsgi_input)
                     SNK_KEEP(tmp_2); SNK_CHECK(348);
             str tmp_3 = py::dyn::as_str(py::dyn::str_text(attr));  SNK_KEEP(tmp_3); SNK_CHECK(348);
             validate::assert_(tmp_1, py::box(py::format("wsgi.input (",
-                    py::line_arg(tmp_2), ") doesn't have the attribute ", tmp_3)));
-                    SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(348);
+                    py::line_arg(tmp_2), ") doesn't have the attribute ",
+                    py::line_arg(tmp_3))));  SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(346);
         }
     }
 }
@@ -1097,8 +1100,8 @@ void check_errors(Any wsgi_errors)
                     SNK_KEEP(tmp_2); SNK_CHECK(354);
             str tmp_3 = py::dyn::as_str(py::dyn::str_text(attr));  SNK_KEEP(tmp_3); SNK_CHECK(354);
             validate::assert_(tmp_1, py::box(py::format("wsgi.errors (",
-                    py::line_arg(tmp_2), ") doesn't have the attribute ", tmp_3)));
-                    SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(354);
+                    py::line_arg(tmp_2), ") doesn't have the attribute ",
+                    py::line_arg(tmp_3))));  SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK(352);
         }
     }
 }
@@ -1127,7 +1130,7 @@ void check_status(Any status)
     Any tmp_3 = py::dyn::mod(py::box(str("Status codes must be three characters: %r")),
             status_code);  SNK_KEEP(tmp_3); SNK_CHECK(361);
     validate::assert_(cond,
-            py::line_arg(tmp_3));  SNK_CHECK(361);
+            py::line_arg(tmp_3));  SNK_CHECK(360);
     // L362: status_int = int(status_code)
     Int tmp_4 = py::dyn::whole_of(status_code);  SNK_KEEP(tmp_4); SNK_CHECK(362);
     status_int = py::box(tmp_4);  SNK_KEEP(status_int);
@@ -1161,7 +1164,7 @@ void check_status(Any status)
                 "The status string (%r) should be a three-digit integer followed by a single space and a status explanation")),
                 status);  SNK_KEEP(tmp_10); SNK_CHECK(366);
         validate::_warn(
-                py::line_arg(tmp_10));  SNK_CHECK(366);
+                py::line_arg(tmp_10));  SNK_CHECK(365);
     }
 }
 
@@ -1192,8 +1195,9 @@ void check_headers(Any headers)
     Any tmp_2 = py::dyn::type_of(headers);  SNK_KEEP(tmp_2); SNK_CHECK(373);
     str tmp_3 = py::dyn::as_str(py::dyn::repr_text(tmp_2));  SNK_KEEP(tmp_3); SNK_CHECK(373);
     Any text = py::box(py::format("Headers (",
-            py::line_arg(tmp_1), ") must be of type list: ", tmp_3));  SNK_KEEP(text);
-    validate::assert_(cond, text);  SNK_CHECK(373);
+            py::line_arg(tmp_1), ") must be of type list: ",
+            py::line_arg(tmp_3)));  SNK_KEEP(text);
+    validate::assert_(cond, text);  SNK_CHECK(371);
     Any _dyn_item_374_4;  SNK_KEEP(_dyn_item_374_4);
     // L374: for item in headers:
     //           assert_(isinstance(item, tuple),
@@ -1227,8 +1231,9 @@ void check_headers(Any headers)
         Any tmp_6 = py::dyn::type_of(item);  SNK_KEEP(tmp_6); SNK_CHECK(377);
         str tmp_7 = py::dyn::as_str(py::dyn::repr_text(tmp_6));  SNK_KEEP(tmp_7); SNK_CHECK(377);
         Any text_1 = py::box(py::format("Individual headers (",
-                py::line_arg(tmp_5), ") must be of type tuple: ", tmp_7));  SNK_KEEP(text_1);
-        validate::assert_(cond_1, text_1);  SNK_CHECK(377);
+                py::line_arg(tmp_5), ") must be of type tuple: ",
+                py::line_arg(tmp_7)));  SNK_KEEP(text_1);
+        validate::assert_(cond_1, text_1);  SNK_CHECK(375);
         // L378: assert_(len(item) == 2)
         Int tmp_8 = py::dyn::len(item);  SNK_KEEP(tmp_8); SNK_CHECK(378);
         Any cond_2 = py::box(tmp_8 == 2);  SNK_KEEP(cond_2);
@@ -1256,7 +1261,7 @@ void check_headers(Any headers)
                 "The Status header cannot be used; it conflicts with CGI script, and HTTP status is not given through headers (value: %r).")),
                 value);  SNK_KEEP(tmp_11); SNK_CHECK(383);
         validate::assert_(cond_3,
-                py::line_arg(tmp_11));  SNK_CHECK(383);
+                py::line_arg(tmp_11));  SNK_CHECK(382);
         // L386: assert_('\n' not in name and ':' not in name,
         //           "Header names may not contain ':' or '\\n': %r" % name)
         bool tmp_12 = py::dyn::is_not_in(py::box(str("\n")), name);  SNK_CHECK(386);
@@ -1269,7 +1274,7 @@ void check_headers(Any headers)
         Any tmp_14 = py::dyn::mod(py::box(str("Header names may not contain ':' or '\\n': %r")),
                 name);  SNK_KEEP(tmp_14); SNK_CHECK(387);
         validate::assert_(cond_4,
-                py::line_arg(tmp_14));  SNK_CHECK(387);
+                py::line_arg(tmp_14));  SNK_CHECK(386);
         // L388: assert_(_good_name(name), "Bad header name: %r" % name)
         Any _good_name_1 = validate::_good_name(name);  SNK_KEEP(_good_name_1); SNK_CHECK(388);
         Any tmp_15 = py::dyn::mod(py::box(str("Bad header name: %r")), name);
@@ -1291,7 +1296,7 @@ void check_headers(Any headers)
         Any tmp_20 = py::dyn::mod(py::box(str("Names may not end in '-' or '_': %r")), name);
                 SNK_KEEP(tmp_20); SNK_CHECK(390);
         validate::assert_(cond_5,
-                py::line_arg(tmp_20));  SNK_CHECK(390);
+                py::line_arg(tmp_20));  SNK_CHECK(389);
         bad = validate::_bad_character(value);  SNK_KEEP(bad); SNK_CHECK(391);
         if (!bad.is_none()) {
             // L393: assert_(0, "Bad header value: %r (bad char: %r)" % (value, bad))
@@ -1344,7 +1349,7 @@ void check_content_type(Any status, Any headers)
     //                   return
     //               assert_(0, ("Content-Type header found in a %s response, "
     //                           "which must not return content.") % code)
-    py::dyn::Loop loop_1 = py::dyn::loop(headers);  SNK_KEEP(loop_1); SNK_CHECK(401);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(headers);  SNK_KEEP(loop_1); SNK_CHECK(401);
     while (loop_1.next(item401_8)) {  SNK_KEEP(item401_8);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item401_8, 2));  SNK_KEEP(held);
         auto& [_dyn_name_401_4, _dyn_value_401_4] = held;  SNK_CHECK(401);
@@ -1410,8 +1415,9 @@ void check_exc_info(Any exc_info)
     Any tmp_3 = py::dyn::type_of(exc_info);  SNK_KEEP(tmp_3); SNK_CHECK(413);
     str tmp_4 = py::dyn::as_str(py::dyn::repr_text(tmp_3));  SNK_KEEP(tmp_4); SNK_CHECK(413);
     Any text = py::box(py::format("exc_info (",
-            py::line_arg(tmp_2), ") is not a tuple: ", tmp_4));  SNK_DROP(tmp_2, tmp_3, tmp_4);
-    validate::assert_(cond, text);  SNK_CHECK(413);
+            py::line_arg(tmp_2), ") is not a tuple: ",
+            py::line_arg(tmp_4)));  SNK_DROP(tmp_2, tmp_3, tmp_4);
+    validate::assert_(cond, text);  SNK_CHECK(412);
 }
 
 // L416: def check_iterator(iterator):

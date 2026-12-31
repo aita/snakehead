@@ -278,9 +278,9 @@ SNK_SMALL str ArgumentError::str_()
     // L809: return format % dict(message=self.message,
     //                            argument_name=self.argument_name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict/message,argument_name", {this->message,
-            this->argument_name});  SNK_CHECK(810);
-    Any tmp_2 = py::dyn::mod(format, tmp_1);  SNK_CHECK(810);
-    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(810);
+            this->argument_name});  SNK_CHECK(809);
+    Any tmp_2 = py::dyn::mod(format, tmp_1);  SNK_CHECK(809);
+    str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(809);
     return tmp_3;
 }
 
@@ -823,7 +823,7 @@ Any FileType::snk_u_ZuZucall_Zu(Any string)
                 ::snk::io::TextIOWrapper*> open_dynamic_1 =
                 ::snk::io::open_dynamic(tmp_7, tmp_8, tmp_9, tmp_10,
                 py::line_arg(tmp_11), Optional<str>{py::nothing});
-                SNK_KEEP(open_dynamic_1); SNK_CHECK(1365);
+                SNK_KEEP(open_dynamic_1); SNK_CHECK(1364);
         result = std::visit([](const auto& v) { return py::box(v); }, open_dynamic_1);
                 SNK_KEEP(result); SNK_DROP(open_dynamic_1, tmp_10, tmp_11, tmp_6, tmp_7, tmp_8);
         returning = true;
@@ -1431,7 +1431,9 @@ Any Section_::format_help()
                 SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK(188);
         heading = py::box(py::format(
                 py::line_arg(tmp_9),
-                py::line_arg(tmp_11), tmp_12, tmp_14, "\n"));
+                py::line_arg(tmp_11),
+                py::line_arg(tmp_12),
+                py::line_arg(tmp_14), "\n"));
                 SNK_KEEP(heading); SNK_DROP(tmp_11, tmp_12, tmp_14, tmp_9);
     } else {
         heading = py::box(str(""));  SNK_KEEP(heading);
@@ -1527,8 +1529,8 @@ void HelpFormatter::init_(Any prog, Any indent_increment, Any max_help_position,
         Any tmp_4 = py::dyn::greater(tmp_2, tmp_3);
                 SNK_KEEP(tmp_4); SNK_DROP(tmp_2); SNK_CHECK(221);
         Any tmp_5 = py::dyn::lesser(max_help_position,
-                py::line_arg(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(221);
-        value_1 = tmp_5;  SNK_CHECK(221);
+                py::line_arg(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(220);
+        value_1 = tmp_5;  SNK_CHECK(220);
     }
     this->_max_help_position = py::stored<Any>(this, value_1);
     this->_width = py::stored<Any>(this, width);
@@ -1985,7 +1987,8 @@ Any HelpFormatter::_join_parts(Any part_strings)
         if (
                 tmp_1) {
             bool tmp_2 = py::dyn::is_not_same(part, argparse::SUPPRESS);  SNK_CHECK(313);
-            if (tmp_2) {
+            if (
+                    tmp_2) {
                 comp.append(part);  SNK_CHECK(311);
             }
         }
@@ -2075,14 +2078,14 @@ Any HelpFormatter::_format_usage(Any usage, Any actions, Any groups, Any prefix)
                 SNK_KEEP(tmp_9); SNK_DROP(snk_u, snk_u_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
                 SNK_DROP(tmp_8); SNK_CHECK(326);
         Any tmp_10 = py::dyn::mod(usage,
-                py::line_arg(tmp_9));  SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(326);
+                py::line_arg(tmp_9));  SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(325);
         Any tmp_11 = py::dyn::add(tmp_1,
-                py::line_arg(tmp_10));  SNK_KEEP(tmp_11); SNK_DROP(tmp_1, tmp_10); SNK_CHECK(326);
+                py::line_arg(tmp_10));  SNK_KEEP(tmp_11); SNK_DROP(tmp_1, tmp_10); SNK_CHECK(324);
         Any tmp_12 = py::dyn::is_exactly<Theme_>(t) ? py::dyn::as_a<Theme_>(t)->reset
                 : py::dyn::getattr(site_reset_2, t);  SNK_KEEP(tmp_12); SNK_CHECK(327);
         usage = py::dyn::add(
                 py::line_arg(tmp_11),
-                py::line_arg(tmp_12));  SNK_KEEP(usage); SNK_DROP(tmp_11, tmp_12); SNK_CHECK(327);
+                py::line_arg(tmp_12));  SNK_KEEP(usage); SNK_DROP(tmp_11, tmp_12); SNK_CHECK(323);
     } else {
         // L331: elif usage is None and not actions:
         //           usage = f"{t.prog}{self._prog}{t.reset}"
@@ -2610,7 +2613,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                 Any tmp_9 = py::dyn::getattr(site_group_actions_2, group);
                         SNK_KEEP(tmp_9); SNK_CHECK(430);
                 py::dyn::Loop loop_5 = py::dyn::loop(
-                        py::line_arg(tmp_9));  SNK_KEEP(loop_5); SNK_DROP(tmp_9); SNK_CHECK(430);
+                        py::line_arg(tmp_9));  SNK_KEEP(loop_5); SNK_DROP(tmp_9); SNK_CHECK(429);
                 while (loop_5.next(action2)) {  SNK_KEEP(action2);
                     Any tmp_10 = py::dyn::is_a<Action>(action2)
                             ? py::dyn::as_a<Action>(action2)->option_strings
@@ -2627,7 +2630,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                         }
                     }
                 }
-                        SNK_DROP(loop_5, action2); SNK_CHECK(430);
+                        SNK_DROP(loop_5, action2); SNK_CHECK(429);
                 group_actions = py::box(comp_2 + list<Any>{action});
                         SNK_KEEP(group_actions); SNK_DROP(comp_2);
                 // L434: positionals.append((group.required, group_actions))
@@ -2706,7 +2709,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                             SNK_KEEP(tmp_21); SNK_CHECK(445);
                     py::dyn::Loop loop_7 = py::dyn::loop(
                             py::line_arg(tmp_21));
-                            SNK_KEEP(loop_7); SNK_DROP(tmp_21); SNK_CHECK(445);
+                            SNK_KEEP(loop_7); SNK_DROP(tmp_21); SNK_CHECK(444);
                     while (loop_7.next(action2_2)) {  SNK_KEEP(action2_2);
                         Any tmp_22 = py::dyn::is_a<Action>(action2_2)
                                 ? py::dyn::as_a<Action>(action2_2)->option_strings
@@ -2724,7 +2727,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                             }
                         }
                     }
-                            SNK_DROP(loop_7, action2_2); SNK_CHECK(445);
+                            SNK_DROP(loop_7, action2_2); SNK_CHECK(444);
                     group_actions = py::box(tmp_20 + comp_3);
                             SNK_KEEP(group_actions); SNK_DROP(comp_3, tmp_20);
                     // L449: optionals.append((group.required, group_actions))
@@ -3118,8 +3121,11 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                     str tmp_58 = py::dyn::as_str(py::dyn::plain_text(tmp_57));
                             SNK_KEEP(tmp_58); SNK_DROP(tmp_57); SNK_CHECK(494);
                     part = py::box(py::format(
-                            py::line_arg(tmp_52), tmp_53, " ",
-                            py::line_arg(tmp_55), tmp_56, tmp_58));
+                            py::line_arg(tmp_52),
+                            py::line_arg(tmp_53), " ",
+                            py::line_arg(tmp_55),
+                            py::line_arg(tmp_56),
+                            py::line_arg(tmp_58)));
                             SNK_KEEP(part); SNK_DROP(tmp_52, tmp_53, tmp_55, tmp_56, tmp_58);
                 }
 
@@ -3281,7 +3287,7 @@ Any HelpFormatter::_format_action(Any action)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(523);
     help_position = py::dyn::lesser(tmp_1,
             py::line_arg(this->_max_help_position));
-            SNK_KEEP(help_position); SNK_DROP(tmp_1); SNK_CHECK(524);
+            SNK_KEEP(help_position); SNK_DROP(tmp_1); SNK_CHECK(523);
     // L525: help_width = max(self._width - help_position, 11)
     Any tmp_2 = py::dyn::sub(this->_width, help_position);  SNK_KEEP(tmp_2); SNK_CHECK(525);
     help_width = py::dyn::greater(tmp_2, py::box(Int(11)));
@@ -3580,12 +3586,12 @@ Any HelpFormatter::_format_action_invocation(Any action)
         Any _join_1 = argparse::_join(separator, tmp_4);
                 SNK_KEEP(_join_1); SNK_DROP(separator, tmp_4); SNK_CHECK(583);
         Any tmp_5 = py::dyn::add(tmp_3,
-                py::line_arg(_join_1));  SNK_KEEP(tmp_5); SNK_DROP(_join_1, tmp_3); SNK_CHECK(583);
+                py::line_arg(_join_1));  SNK_KEEP(tmp_5); SNK_DROP(_join_1, tmp_3); SNK_CHECK(582);
         Any tmp_6 = py::dyn::is_exactly<Theme_>(t->value) ? py::dyn::as_a<Theme_>(t->value)->reset
                 : py::dyn::getattr(site_reset_1, t->value);  SNK_KEEP(tmp_6); SNK_CHECK(584);
         Any tmp_7 = py::dyn::add(
                 py::line_arg(tmp_5),
-                py::line_arg(tmp_6));  SNK_DROP(tmp_5, tmp_6); SNK_CHECK(584);
+                py::line_arg(tmp_6));  SNK_DROP(tmp_5, tmp_6); SNK_CHECK(581);
         return tmp_7;
     } else {
         fn<Any(Any)> color_option_strings = color_option_strings_closure_2{this, t};
@@ -3645,7 +3651,9 @@ Any HelpFormatter::_format_action_invocation(Any action)
             str tmp_16 = py::dyn::as_str(py::dyn::plain_text(tmp_15));
                     SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK(610);
             args_string = py::box(py::format(
-                    py::line_arg(tmp_13), tmp_14, tmp_16));
+                    py::line_arg(tmp_13),
+                    py::line_arg(tmp_14),
+                    py::line_arg(tmp_16)));
                     SNK_KEEP(args_string); SNK_DROP(tmp_13, tmp_14, tmp_16); SNK_GC();
             // L612: return _join(', ', option_strings) + ' ' + args_string
             Any _join_3 = argparse::_join(py::box(str(", ")), option_strings);
@@ -4148,7 +4156,7 @@ Any HelpFormatter::_fill_text(Any text, Any width, Any indent)
     str fill_1 = ::snk::textwrap::fill(tmp_2, tmp_3,
             py::line_arg(tmp_4),
             py::line_arg(tmp_5), true, true, false, true, true, true, 8, Optional<Int>{py::nothing},
-                    " [...]");  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(693);
+                    " [...]");  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(691);
     return py::box(fill_1);
 }
 
@@ -5208,7 +5216,7 @@ void SubParsersAction_::snk_u_ZuZucall_Zu(Any parser, Any namespace_, Any values
         Any _join_1 = argparse::_join(py::box(str(", ")), this->_name_parser_map);
                 SNK_KEEP(_join_1); SNK_CHECK(1295);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, parser_name, snk_u_1,
-                _join_1});  SNK_KEEP(tmp_3); SNK_CHECK(1295);
+                _join_1});  SNK_KEEP(tmp_3); SNK_CHECK(1294);
         args = tmp_3;  SNK_KEEP(args);
         // L1296: msg = _('unknown parser %(parser_name)r (choices: %(choices)s)') % args
         Any tmp_4 =
@@ -5239,11 +5247,11 @@ void SubParsersAction_::snk_u_ZuZucall_Zu(Any parser, Any namespace_, Any values
         Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
                 {py::box(str("parser_name")), parser_name});  SNK_KEEP(tmp_7); SNK_CHECK(1301);
         Any tmp_8 = py::dyn::mod(snk_u_2,
-                py::line_arg(tmp_7));  SNK_KEEP(tmp_8); SNK_CHECK(1301);
+                py::line_arg(tmp_7));  SNK_KEEP(tmp_8); SNK_CHECK(1300);
         static_cast<void>(py::dyn::is_exactly_plainly<ArgumentParser>(tmp_6)
                 ? (py::dyn::as_a<ArgumentParser>(tmp_6)->_warning(tmp_8) , Any())
                 : py::dyn::callmethod(site_warning_2, tmp_6, {tmp_8}));
-                SNK_DROP(snk_u_2, tmp_6, tmp_7, tmp_8); SNK_CHECK(1301);
+                SNK_DROP(snk_u_2, tmp_6, tmp_7, tmp_8); SNK_CHECK(1300);
     }
 
     // L1310: subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
@@ -6001,10 +6009,10 @@ void ActionsContainer_::_add_container_actions(Any container)
                     tmp_10}, {"conflict_handler",
                     tmp_11}};  SNK_KEEP(_dyn_kwargs); SNK_DROP(tmp_10, tmp_9);
             ArgumentGroup_* add_argument_group_1 = add_argument_group(tuple_of<Any>(), _dyn_kwargs);
-                    SNK_DROP(_dyn_kwargs); SNK_CHECK(1604);
+                    SNK_DROP(_dyn_kwargs); SNK_CHECK(1601);
             Any snk_u = py::box(add_argument_group_1);  SNK_KEEP(snk_u);
-            Any tmp_12 = py::dyn::getattr(site_title_6, group);  SNK_CHECK(1604);
-            py::dyn::setitem(title_group_map, tmp_12, snk_u);  SNK_DROP(snk_u); SNK_CHECK(1604);
+            Any tmp_12 = py::dyn::getattr(site_title_6, group);  SNK_CHECK(1601);
+            py::dyn::setitem(title_group_map, tmp_12, snk_u);  SNK_DROP(snk_u); SNK_CHECK(1601);
         }
         Any _dyn_action_1607_12;  SNK_KEEP(_dyn_action_1607_12);
 
@@ -6066,7 +6074,7 @@ void ActionsContainer_::_add_container_actions(Any container)
                 : py::dyn::getattr(site_required_1, group);  SNK_KEEP(tmp_22); SNK_CHECK(1619);
         mutex_group = py::dyn::run(py::dyn::Op(36), "add_mutually_exclusive_group/required",
                 {tmp_21,
-                tmp_22});  SNK_KEEP(mutex_group); SNK_DROP(tmp_17, tmp_21, tmp_22); SNK_CHECK(1619);
+                tmp_22});  SNK_KEEP(mutex_group); SNK_DROP(tmp_17, tmp_21, tmp_22); SNK_CHECK(1618);
         Any _dyn_action_1622_12;  SNK_KEEP(_dyn_action_1622_12);
 
         // L1622: for action in group._group_actions:
@@ -6391,7 +6399,7 @@ void ActionsContainer_::_handle_conflict_error(Any action, Any conflicting_actio
     Any n = py::box(
             py::line_arg(tmp_1));
     message = argparse::ngettext(singular, plural, n);
-            SNK_KEEP(message); SNK_DROP(plural, singular); SNK_CHECK(1708);
+            SNK_KEEP(message); SNK_DROP(plural, singular); SNK_CHECK(1706);
     // L1709: conflict_string = _join(', ', [option_string
     //                                     for option_string, action
     //                                     in conflicting_actions])
@@ -6666,11 +6674,12 @@ void ArgumentParser::init_(Any prog, Any usage, Any description, Any epilog, Any
                 SNK_KEEP(tmp_10); SNK_CHECK(1878);
         Any tmp_11 = py::dyn::add(tmp_10, py::box(str("help")));  SNK_DROP(tmp_10); SNK_CHECK(1878);
         tuple_of<Any> _dyn_args = tuple_of<Any>{
-                tmp_9, tmp_11};  SNK_KEEP(_dyn_args); SNK_DROP(tmp_9);
+                tmp_9,
+                tmp_11};  SNK_KEEP(_dyn_args); SNK_DROP(tmp_9);
         add_argument(_dyn_args, dict<str, Any>{{"action", py::box(str("help"))},
                 {"default", argparse::SUPPRESS},
                 {"help", argparse::_(py::box(str("show this help message and exit")))}});
-                SNK_DROP(_dyn_args); SNK_CHECK(1878);
+                SNK_DROP(_dyn_args); SNK_CHECK(1877);
     }
     Any _dyn_parent_1883_8;  SNK_KEEP(_dyn_parent_1883_8);
 
@@ -6925,7 +6934,7 @@ Any ArgumentParser::_get_optional_actions()
     //         for action in self._actions
     //         if action.option_strings]
     py::dyn::Loop loop_1 = py::dyn::loop(
-            py::line_arg(this->_actions));  SNK_KEEP(loop_1); SNK_CHECK(1953);
+            py::line_arg(this->_actions));  SNK_KEEP(loop_1); SNK_CHECK(1952);
     while (loop_1.next(action)) {  SNK_KEEP(action);
         // L1952: [action
         //         for action in self._actions
@@ -6938,7 +6947,7 @@ Any ArgumentParser::_get_optional_actions()
             comp.append(action);  SNK_CHECK(1952);
         }
     }
-            SNK_DROP(loop_1, action); SNK_CHECK(1953);
+            SNK_DROP(loop_1, action); SNK_CHECK(1952);
     return py::box(comp);
 }
 
@@ -6954,7 +6963,7 @@ Any ArgumentParser::_get_positional_actions()
     //         for action in self._actions
     //         if not action.option_strings]
     py::dyn::Loop loop_1 = py::dyn::loop(
-            py::line_arg(this->_actions));  SNK_KEEP(loop_1); SNK_CHECK(1958);
+            py::line_arg(this->_actions));  SNK_KEEP(loop_1); SNK_CHECK(1957);
     while (loop_1.next(action)) {  SNK_KEEP(action);
         // L1957: [action
         //         for action in self._actions
@@ -6967,7 +6976,7 @@ Any ArgumentParser::_get_positional_actions()
             comp.append(action);  SNK_CHECK(1957);
         }
     }
-            SNK_DROP(loop_1, action); SNK_CHECK(1958);
+            SNK_DROP(loop_1, action); SNK_CHECK(1957);
     return py::box(comp);
 }
 
@@ -7854,7 +7863,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
                                         SNK_KEEP(_get_value_1); SNK_CHECK(2299);
                                 py::dyn::run(py::dyn::Op(49), "setattr", {namespace_, tmp_50,
                                         _get_value_1});
-                                        SNK_DROP(_get_value_1, tmp_50, tmp_51); SNK_CHECK(2299);
+                                        SNK_DROP(_get_value_1, tmp_50, tmp_51); SNK_CHECK(2298);
                             }
                                     SNK_DROP(tmp_46, tmp_47, tmp_48);
                         }
@@ -7884,12 +7893,12 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
         Any _join_3 = argparse::_join(py::box(str(", ")), required_actions);
                 SNK_KEEP(_join_3); SNK_CHECK(2303);
         Any tmp_53 = py::dyn::mod(snk_u,
-                py::line_arg(_join_3));  SNK_DROP(_join_3, snk_u); SNK_CHECK(2303);
+                py::line_arg(_join_3));  SNK_DROP(_join_3, snk_u); SNK_CHECK(2302);
         Any arg_1 = argument;  SNK_KEEP(arg_1); SNK_DROP(argument);
         Any arg_2 = tmp_53;  SNK_KEEP(arg_2);
         ArgumentError* argumenterror_1 =
                 py::init_rooted(py::exception_new(py::make<ArgumentError>(), py::box(arg_1),
-                py::box(arg_2)), arg_1, arg_2);  SNK_DROP(arg_1, arg_2); SNK_CHECK(2303);
+                py::box(arg_2)), arg_1, arg_2);  SNK_DROP(arg_1, arg_2); SNK_CHECK(2302);
         SNK_RAISE(argumenterror_1, 2302);
     }
     Any _dyn_group_2306_8;  SNK_KEEP(_dyn_group_2306_8);
@@ -7965,7 +7974,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
                         SNK_KEEP(tmp_58); SNK_CHECK(2315);
                 py::dyn::Loop loop_11 = py::dyn::loop(
                         py::line_arg(tmp_58));
-                        SNK_KEEP(loop_11); SNK_DROP(tmp_58); SNK_CHECK(2315);
+                        SNK_KEEP(loop_11); SNK_DROP(tmp_58); SNK_CHECK(2314);
                 while (loop_11.next(action_2)) {  SNK_KEEP(action_2);
                     // L2314: [_get_action_name(action)
                     //         for action in group._group_actions
@@ -7985,7 +7994,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
                         comp_3.append(_get_action_name_2);  SNK_CHECK(2314);
                     }
                 }
-                        SNK_DROP(loop_11, action_2); SNK_CHECK(2315);
+                        SNK_DROP(loop_11, action_2); SNK_CHECK(2314);
                 names = py::box(comp_3);  SNK_KEEP(names); SNK_DROP(comp_3);
                 msg = argparse::_(py::box(str("one of the arguments %s is required")));
                         SNK_KEEP(msg);
@@ -8192,8 +8201,8 @@ Any ArgumentParser::_match_argument(Any action, Any arg_strings_pattern)
             SNK_ROOTS_IN(py::ctx(), this, action, arg_strings_pattern, nargs_pattern, nargs_errors,
                     msg, (str) tmp_1, (std::variant<::snk::re::Pattern<str>*, str>) pattern,
                     (str) tmp_2, (::snk::re::Match<str>*) match, (Any) tmp_3, (Any) singular,
-                    (Any) plural, (Any) tmp_5, (Any) ngettext_1, (Any) arg_1, (Any) arg_2,
-                    (Optional<str>) group_1);
+                    (Any) plural, (Any) tmp_5, (Any) ngettext_1, (Any) tmp_6, (Any) arg_1,
+                    (Any) arg_2, (Optional<str>) group_1);
     nargs_pattern = _get_nargs_pattern(action);  SNK_KEEP(nargs_pattern); SNK_CHECK(2355);
     // L2356: match: _re.Match[str] | None = _re.match(str(nargs_pattern), str(arg_strings_pattern))
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(nargs_pattern));
@@ -8229,11 +8238,12 @@ Any ArgumentParser::_match_argument(Any action, Any arg_strings_pattern)
                     : py::dyn::getattr(site_nargs_2, action);  SNK_KEEP(tmp_5); SNK_CHECK(2369);
             Any ngettext_1 = argparse::ngettext(singular, plural,
                     py::line_arg(tmp_5));
-                    SNK_KEEP(ngettext_1); SNK_DROP(plural, singular, tmp_5); SNK_CHECK(2369);
+                    SNK_KEEP(ngettext_1); SNK_DROP(plural, singular, tmp_5); SNK_CHECK(2367);
             Any tmp_6 = py::dyn::is_a<Action>(action) ? py::dyn::as_a<Action>(action)->nargs
-                    : py::dyn::getattr(site_nargs_3, action);  SNK_CHECK(2369);
-            msg = py::dyn::mod(ngettext_1, tmp_6);
-                    SNK_KEEP(msg); SNK_DROP(ngettext_1); SNK_CHECK(2369);
+                    : py::dyn::getattr(site_nargs_3, action);  SNK_KEEP(tmp_6); SNK_CHECK(2369);
+            msg = py::dyn::mod(ngettext_1,
+                    py::line_arg(tmp_6));
+                    SNK_KEEP(msg); SNK_DROP(ngettext_1, tmp_6); SNK_CHECK(2367);
         }
         // L2370: raise ArgumentError(action, msg)
         Any arg_1 = action;  SNK_KEEP(arg_1);
@@ -9040,7 +9050,7 @@ Any ArgumentParser::parse_known_intermixed_args(Any args, Any namespace_)
                 : py::dyn::getattr(site_nargs_2, tmp_4);
                 SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(2552);
         Any tmp_6 = py::dyn::mod(snk_u,
-                py::line_arg(tmp_5));  SNK_DROP(snk_u, tmp_5); SNK_CHECK(2552);
+                py::line_arg(tmp_5));  SNK_DROP(snk_u, tmp_5); SNK_CHECK(2551);
         SNK_RAISE(py::exception_with<TypeError>(tmp_6), 2551);
     }
 
@@ -9513,7 +9523,7 @@ void ArgumentParser::_check_value(Any action, Any value)
         Any parts = py::box(comp);  SNK_KEEP(parts);
         Any _join_1 = argparse::_join(separator, parts);  SNK_KEEP(_join_1); SNK_CHECK(2642);
         args = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u, snk_u_1, snk_u_2,
-                _join_1});  SNK_KEEP(args); SNK_CHECK(2642);
+                _join_1});  SNK_KEEP(args); SNK_CHECK(2641);
         msg = argparse::_(py::box(str("invalid choice: %(value)r (choose from %(choices)s)")));
                 SNK_KEEP(msg);
 
@@ -9622,7 +9632,7 @@ str ArgumentParser::format_usage()
     py::dyn::callmethod(site_add_usage_2, tmp_1,
             {py::get_field(this, &ArgumentParser::usage, &ArgumentParser::fields_set_, 1, "usage"),
             this->_actions,
-            this->_mutually_exclusive_groups});  SNK_DROP(tmp_1); SNK_CHECK(2662);
+            this->_mutually_exclusive_groups});  SNK_DROP(tmp_1); SNK_CHECK(2661);
     // L2663: return formatter.format_help()
     Any tmp_2 = py::dyn::is_exactly_plainly<Section_>(formatter)
             ? py::dyn::as_a<Section_>(formatter)->format_help()
@@ -9672,7 +9682,7 @@ str ArgumentParser::format_help()
     py::dyn::callmethod(site_add_usage_2, tmp_1,
             {py::get_field(this, &ArgumentParser::usage, &ArgumentParser::fields_set_, 1, "usage"),
             this->_actions,
-            this->_mutually_exclusive_groups});  SNK_CHECK(2670);
+            this->_mutually_exclusive_groups});  SNK_CHECK(2669);
 
     // L2673: formatter.add_text(self.description)
     Any tmp_2 = py::dyn::method_there(site_add_text_1, formatter);
@@ -10739,8 +10749,8 @@ Any consume_optional_closure_5::operator()(Any start_index)
                         {py::box(str("option")), option_string});
                         SNK_KEEP(tmp_33); SNK_CHECK(2178);
                 Any tmp_34 = py::dyn::mod(snk_u_1,
-                        py::line_arg(tmp_33));  SNK_DROP(snk_u_1, tmp_33); SNK_CHECK(2178);
-                self_->_warning(tmp_34);  SNK_CHECK(2178);
+                        py::line_arg(tmp_33));  SNK_DROP(snk_u_1, tmp_33); SNK_CHECK(2177);
+                self_->_warning(tmp_34);  SNK_CHECK(2177);
                 py::dyn::callmethod(site_add_1, warned->value, {option_string});  SNK_CHECK(2179);
             }
         }
@@ -10868,9 +10878,9 @@ Any consume_positionals_closure_6::operator()(Any start_index)
                         SNK_KEEP(tmp_12); SNK_CHECK(2205);
                 Any tmp_13 = py::dyn::callmethod(site_find_2, tmp_11,
                         {py::box(str("-")), start_index,
-                        tmp_12});  SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK(2205);
+                        tmp_12});  SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK(2204);
                 bool tmp_14 = py::dyn::ge(tmp_13, py::box(Int(0)));
-                        SNK_DROP(tmp_13); SNK_CHECK(2205);
+                        SNK_DROP(tmp_13); SNK_CHECK(2204);
                 if (tmp_14) {
                     py::dyn::callmethod(site_remove_2, args, {py::box(str("--"))});
                             SNK_CHECK(2206);
@@ -10906,8 +10916,8 @@ Any consume_positionals_closure_6::operator()(Any start_index)
                     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_2, tmp_20});
                             SNK_KEEP(tmp_21); SNK_DROP(snk_u_2, tmp_20); SNK_CHECK(2210);
                     Any tmp_22 = py::dyn::mod(snk_u_1,
-                            py::line_arg(tmp_21));  SNK_DROP(snk_u_1, tmp_21); SNK_CHECK(2210);
-                    self_->_warning(tmp_22);  SNK_CHECK(2210);
+                            py::line_arg(tmp_21));  SNK_DROP(snk_u_1, tmp_21); SNK_CHECK(2209);
+                    self_->_warning(tmp_22);  SNK_CHECK(2209);
                     // L2211: warned.add(action.dest)
                     Any tmp_23 = py::dyn::method_there(site_add_1, warned->value);
                             SNK_KEEP(tmp_23); SNK_CHECK(2211);
@@ -11291,7 +11301,7 @@ void snk_h_top()
     argparse::snk_u_ZuZuversion_Zu = py::stored_global<Any>(py::box(str("1.1")));
 
     ::snk::copy::snk_h_init();
-    ::snk::difflib::snk_h_init();
+    ::snk::difflib::snk_h_init();  SNK_CHECK(47);
     ::snk::os::snk_h_init();  SNK_CHECK(48);
     ::snk::re::snk_h_init();
     ::snk::shutil::snk_h_init();  SNK_CHECK(50);

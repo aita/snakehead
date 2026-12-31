@@ -76,7 +76,7 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
             py::dyn::item(t, 8), py::dyn::item(t, 9), py::dyn::item(t, 10)};
             }(py::dyn::unpacked(py::box(
             py::line_arg(groups_1)), 11));
-            SNK_KEEP(values_1); SNK_DROP(groups_1, match); SNK_CHECK(72);
+            SNK_KEEP(values_1); SNK_DROP(groups_1, match); SNK_CHECK(60);
     year_str = std::get<0>(values_1);  SNK_KEEP(year_str);
     month_str = std::get<1>(values_1);  SNK_KEEP(month_str);
     day_str = std::get<2>(values_1);  SNK_KEEP(day_str);
@@ -224,9 +224,9 @@ Any cached_tz(Any hour_str, Any minute_str, Any sign_str)
             std::variant<double, Int>{std::in_place_index<1>, 0},
             py::line_arg(tmp_9),
             py::line_arg(tmp_5), std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_DROP(tmp_5, tmp_9); SNK_CHECK(97);
+            SNK_DROP(tmp_5, tmp_9); SNK_CHECK(95);
     ::snk::datetime::timezone* timezone_1 = py::init(py::make<::snk::datetime::timezone>(),
-            py::line_arg(timedelta_1), Optional<str>{py::nothing});  SNK_CHECK(97);
+            py::line_arg(timedelta_1), Optional<str>{py::nothing});  SNK_CHECK(94);
     return py::box(timezone_1);
 }
 

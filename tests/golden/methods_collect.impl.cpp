@@ -1577,12 +1577,14 @@ void main()
     Num* num_32 = py::init_rooted(py::make<Num>(), 2);  SNK_KEEP(num_32); SNK_CHECK_GC(513);
     Num* num_33 = py::init_rooted(py::make<Num>(), 1);  SNK_KEEP(num_33); SNK_CHECK_GC(513);
     std::pair<Num*, Num*> tmp_7 = std::pair<Num*, Num*>{
-            num_32, num_33};  SNK_KEEP(tmp_7); SNK_DROP(num_32, num_33);
+            num_32,
+            num_33};  SNK_KEEP(tmp_7); SNK_DROP(num_32, num_33);
     Num* num_34 = py::init_rooted(py::make<Num>(), 2);  SNK_KEEP(num_34); SNK_CHECK_GC(513);
     Num* num_35 = py::init_rooted(py::make<Num>(), 1);  SNK_KEEP(num_35); SNK_CHECK_GC(513);
-    bool value_4 = !py::py_eq(tmp_7, std::pair<Num*, Num*>{num_34, num_35});
-            SNK_DROP(num_34, num_35, tmp_7); SNK_CHECK_GC(513);
-    py::print(tmp_2, tmp_4, value_2, value_3, value_4);  SNK_DROP(tmp_2); SNK_CHECK_GC(513);
+    bool value_4 = !py::py_eq(tmp_7, std::pair<Num*, Num*>{
+            num_34,
+            num_35});  SNK_DROP(num_34, num_35, tmp_7); SNK_CHECK_GC(512);
+    py::print(tmp_2, tmp_4, value_2, value_3, value_4);  SNK_DROP(tmp_2); SNK_CHECK_GC(512);
     // L514: box = Box([Num(1), Num(2)])
     Num* num_36 = py::init_rooted(py::make<Num>(), 1);  SNK_KEEP(num_36); SNK_CHECK_GC(514);
     Num* num_37 = py::init_rooted(py::make<Num>(), 2);  SNK_KEEP(num_37); SNK_CHECK_GC(514);

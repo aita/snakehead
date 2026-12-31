@@ -38,23 +38,24 @@ void main()
     SNK_DEF("main", 14, void);
 
     list<Int> xs{1, 2};
-    list<Int> ys;
+    list<Int> ys = list<Int>::to_fill();
     // L17: print(reduce(add, xs))
     list<Int> from1_reduced = xs;
     Int value_1;
-            SNK_ROOTS(xs, ys, from1_reduced, value_1, (Int) reduce_1, (Int) total1_reduced,
+            SNK_ROOTS(xs, ys, from1_reduced, (Int) reduce_1, (Int) total1_reduced,
                     (Int) now1_reduced, (list<Int>) from3_reduced, (Int) total2_reduced,
                     (Int) now2_reduced, (list<Int>) from5_reduced, (Int) total4_reduced,
                     (Int) now4_reduced, (list<Int>) from7_reduced, (Int) total6_reduced,
                     (Int) now6_reduced, (list<Int>) from9_reduced, (Int) total8_reduced,
-                    (Int) now8_reduced, (list<Int>) from10_reduced, (Int) value_2, (Int) reduce_2,
+                    (Int) now8_reduced, (list<Int>) from10_reduced, (Int) reduce_2,
                     (Int) total10_reduced, (Int) now10_reduced, (list<Int>) extra, (Int) reduce_3);
     if (py::len(from1_reduced) == 0) {
         Int reduce_1 = ::snk::functools::reduce<Int>(functools_reduce_initial::add,
-                py::iter_list(list<Int>()), tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
-        value_1 = reduce_1;  SNK_KEEP(value_1);
+                py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
+                SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
+        value_1 = reduce_1;
     } else {
-        value_1 = from1_reduced.unchecked(0);  SNK_KEEP(value_1);
+        value_1 = from1_reduced.unchecked(0);
     }
     Int total1_reduced = value_1;  SNK_KEEP(total1_reduced);
     bool first1_reduced = true;
@@ -107,16 +108,16 @@ void main()
     SNK_TRY {
         // L23: print(reduce(add, ys))
         list<Int> from10_reduced = ys;  SNK_KEEP(from10_reduced);
-        Int value_2;  SNK_KEEP(value_2);
+        Int value_2;
         if (py::len(from10_reduced) == 0) {
             Int reduce_2 = ::snk::functools::reduce<Int>(functools_reduce_initial::add,
-                    py::iter_list(list<Int>()), tuple_of<Int>());
+                    py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
                     SNK_KEEP(reduce_2); SNK_CHECK_GC(23);
-            value_2 = reduce_2;  SNK_KEEP(value_2);
+            value_2 = reduce_2;
         } else {
             Int item_1{};
             SNK_REQUIRE(from10_reduced.item(0, item_1), 23);
-            value_2 = item_1;  SNK_KEEP(value_2);
+            value_2 = item_1;
         }
         Int total10_reduced = value_2;  SNK_KEEP(total10_reduced);
         bool first10_reduced = true;

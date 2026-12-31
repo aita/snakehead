@@ -364,7 +364,7 @@ void main()
     //       )
     Int length_2 = threads_first_start::length();  SNK_KEEP(length_2); SNK_CHECK(104);
     Int result_2 = py::load_global(threads_first_start::ADD)(Int(0));
-            SNK_KEEP(result_2); SNK_CHECK_GC(104);
+            SNK_KEEP(result_2); SNK_CHECK_GC(103);
     Int tmp_2 = py::next_or_stop(py::load_own_global(threads_first_start::COUNT));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(106);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
@@ -383,7 +383,7 @@ void main()
                     (
                     []() noexcept { static constexpr py::bigint::Constant<7> k{
                     &py::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                    return py::bigint::constant_int(k); }()));  SNK_CHECK_GC(106);
+                    return py::bigint::constant_int(k); }()));  SNK_CHECK_GC(103);
     // L110: print(len(held), sum(held), len(listed(EITHER)))
     Int snk_u = py::len(held);  SNK_KEEP(snk_u);
     Int snk_u_1 = py::list_sum(held);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -405,7 +405,7 @@ void main()
     Int length_3 = threads_first_start::length();  SNK_KEEP(length_3); SNK_CHECK(116);
     py::print(
             py::line_arg(length_3), py::len(held), kept != none ?
-            py::load(kept->n) : Int(-1));  SNK_DROP(held, kept); SNK_CHECK_GC(118);
+            py::load(kept->n) : Int(-1));  SNK_DROP(held, kept); SNK_CHECK_GC(115);
 }
 
 // threads_first_start.py's top, which the initialisation runs.

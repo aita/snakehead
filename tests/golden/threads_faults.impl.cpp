@@ -161,12 +161,14 @@ void main()
     bool chain_1 = false;
     list<str> item_3 = py::unfilled<list<str>>();
     SNK_REQUIRE(outs.item(1, item_3), 66);  SNK_KEEP(item_3);
-    str tmp_2 = str(" ").join(item_3);  SNK_KEEP(tmp_2); SNK_DROP(item_3); SNK_GC();
+    str tmp_2 = str(" ").join(
+            py::line_arg(item_3));  SNK_KEEP(tmp_2); SNK_DROP(item_3); SNK_GC();
     chain_1 = tmp_1 == tmp_2;  SNK_DROP(tmp_1);
     if (chain_1) {
         list<str> item_4 = py::unfilled<list<str>>();
         SNK_REQUIRE(outs.item(2, item_4), 66);  SNK_KEEP(item_4);
-        chain_1 = tmp_2 == str(" ").join(item_4);  SNK_DROP(item_4); SNK_GC();
+        chain_1 = tmp_2 == str(" ").join(
+                py::line_arg(item_4));  SNK_DROP(item_4); SNK_GC();
     }
             SNK_DROP(outs, tmp_2);
     py::print(chain_1, py::len(py::load_global(threads_faults::LIST)),

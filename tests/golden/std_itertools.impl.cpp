@@ -230,7 +230,7 @@ void main()
     Iterator<Int>* first = ::snk::itertools::islice<Int>(iterable,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 5}});  SNK_KEEP(first); SNK_CHECK(18);
     // L19: print([x for x in first])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int x;  SNK_KEEP(x);
     Iterator<Int>* generator_1 = first;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(19);
@@ -254,7 +254,7 @@ void main()
     }()), tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}, Optional<Int>{py::some, 8},
             Optional<Int>{py::some, 3}});  SNK_KEEP(some); SNK_CHECK_GC(20);
     // L21: print([x for x in some])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int x_2;  SNK_KEEP(x_2);
     Iterator<Int>* generator_2 = some;  SNK_KEEP(generator_2);
     while (generator_2->next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(21);
@@ -266,7 +266,7 @@ void main()
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 4}, Optional<Int>{py::nothing}});
             SNK_KEEP(tail); SNK_CHECK_GC(22);
     // L23: print([x for x in tail])
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str x_3;  SNK_KEEP(x_3);
     Iterator<str>* generator_3 = tail;  SNK_KEEP(generator_3);
     while (generator_3->next(x_3)) {  SNK_KEEP(x_3); SNK_GC_POLL(23);
@@ -277,14 +277,14 @@ void main()
     Iterator<str>* cyc = py::make<::snk::itertools::cycle<str>>(py::iter_list(str("ab").chars()));
             SNK_KEEP(cyc); SNK_GC();
     // L25: print([next(cyc) for _ in range(5)])
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t ZuZu25_10 = 0; ZuZu25_10 < 5; ZuZu25_10++) {  SNK_GC();
         str tmp_4 = py::next_or_stop(cyc);  SNK_CHECK(25);
         comp_4.append(tmp_4);
     }
     py::print(comp_4);  SNK_CHECK_GC(25);
     // L26: print([x for x in itertools.repeat("x", 3)], [x for x in itertools.repeat(1, -2)])
-    list<str> comp_5;  SNK_KEEP(comp_5);
+    list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
     str from1_x = "x";  SNK_KEEP(from1_x);
     std::int64_t times1_x = 3;
     for (std::int64_t k1_x = 0; k1_x < times1_x; ) {  SNK_GC_POLL(26);
@@ -294,7 +294,7 @@ void main()
             comp_5.append(x_4);
         }
     }
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     std::int64_t from2_x = 1;
     std::int64_t times2_x = -2;
     if (!((-std::int64_t{9223372036854775807} - 1) <= times2_x &&
@@ -318,7 +318,7 @@ void main()
     }
     py::print(comp_5, comp_6);  SNK_DROP(comp_5, comp_6); SNK_CHECK_GC(26);
     // L27: print([x for x in chain([1, 2], [3], [4, 5])])
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     list<Int> from0_3_x{1, 2};  SNK_KEEP(from0_3_x);
     list<Int> from1_3_x{3};  SNK_KEEP(from1_3_x);
     list<Int> from2_3_x{4, 5};  SNK_KEEP(from2_3_x);
@@ -336,7 +336,7 @@ void main()
             SNK_DROP(from0_3_x, from1_3_x, from2_3_x);
     py::print(comp_7);  SNK_DROP(comp_7); SNK_CHECK_GC(27);
     // L28: print([x for x in accumulate([1, 2, 3, 4])], [x for x in accumulate([3, 1, 4], larger)])
-    list<Int> comp_8;  SNK_KEEP(comp_8);
+    list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
     list<Int> from5_x{1, 2, 3, 4};  SNK_KEEP(from5_x);
     Int total4_x = 0;  SNK_KEEP(total4_x);
     bool first4_x = true;
@@ -351,7 +351,7 @@ void main()
         comp_8.append(x_7);
     }
             SNK_DROP(from5_x);
-    list<Int> comp_9;  SNK_KEEP(comp_9);
+    list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
     list<Int> from7_x{3, 1, 4};  SNK_KEEP(from7_x);
     Int total6_x = 0;  SNK_KEEP(total6_x);
     bool first6_x = true;
@@ -369,7 +369,7 @@ void main()
     py::print(comp_8, comp_9);  SNK_DROP(comp_8, comp_9); SNK_CHECK_GC(28);
     // L29: print([x for x in accumulate([1.5, 2.5], initial=10.0)], [x for x in accumulate(["a",
     //         "b", "c"])])
-    list<double> comp_10;  SNK_KEEP(comp_10);
+    list<double> comp_10 = list<double>::to_fill();  SNK_KEEP(comp_10);
     double x_9;
     ::snk::itertools::accumulate<double>* accumulate_1 =
             py::make<::snk::itertools::accumulate<double>>(py::iter_list(list<double>{1.5, 2.5}),
@@ -382,7 +382,7 @@ void main()
     } SNK_FINALLY {
         py::close_generator(accumulate_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(accumulate_1); SNK_PASS();
-    list<str> comp_11;  SNK_KEEP(comp_11);
+    list<str> comp_11 = list<str>::to_fill();  SNK_KEEP(comp_11);
     str x_10;  SNK_KEEP(x_10);
     ::snk::itertools::accumulate<str>* accumulate_2 =
             py::make<::snk::itertools::accumulate<str>>(py::iter_list(list<str>{"a", "b", "c"}),
@@ -397,7 +397,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(accumulate_2, x_10); SNK_PASS();
     py::print(comp_10, comp_11);  SNK_DROP(comp_10, comp_11); SNK_CHECK_GC(29);
     // L30: print([x for x in accumulate([1, 2, 3], lambda a, b: a * b)])
-    list<Int> comp_12;  SNK_KEEP(comp_12);
+    list<Int> comp_12 = list<Int>::to_fill();  SNK_KEEP(comp_12);
     list<Int> from12_x{1, 2, 3};  SNK_KEEP(from12_x);
     Int total11_x = 0;  SNK_KEEP(total11_x);
     bool first11_x = true;
@@ -414,7 +414,7 @@ void main()
             SNK_DROP(from12_x);
     py::print(comp_12);  SNK_DROP(comp_12); SNK_CHECK_GC(30);
     // L31: print([p for p in pairwise("abcd")], [p for p in pairwise([1])])
-    list<std::pair<str, str>> comp_13;  SNK_KEEP(comp_13);
+    list<std::pair<str, str>> comp_13 = list<std::pair<str, str>>::to_fill();  SNK_KEEP(comp_13);
     list<str> from13_p = str("abcd").chars();  SNK_KEEP(from13_p); SNK_GC();
     bool first13_p = true;
     str old13_p = "";  SNK_KEEP(old13_p);
@@ -429,7 +429,7 @@ void main()
         }
     }
             SNK_DROP(from13_p, old13_p);
-    list<std::pair<Int, Int>> comp_14;  SNK_KEEP(comp_14);
+    list<std::pair<Int, Int>> comp_14 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_14);
     list<Int> from14_p{1};  SNK_KEEP(from14_p);
     bool first14_p = true;
     Int old14_p = 0;  SNK_KEEP(old14_p);
@@ -446,7 +446,7 @@ void main()
             SNK_DROP(from14_p);
     py::print(comp_13, comp_14);  SNK_DROP(comp_13, comp_14); SNK_CHECK_GC(31);
     // L32: print([b for b in itertools.batched([1, 2, 3, 4, 5], 2)])
-    list<tuple_of<Int>> comp_15;  SNK_KEEP(comp_15);
+    list<tuple_of<Int>> comp_15 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_15);
     tuple_of<Int> b = py::unset<tuple_of<Int>>();  SNK_KEEP(b);
     Iterator<tuple_of<Int>>* batched_1 =
             ::snk::itertools::batched<Int>(py::iter_list(list<Int>{1, 2, 3, 4, 5}), 2, false);
@@ -462,7 +462,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_4, b); SNK_CHECK(32);
     py::print(comp_15);  SNK_DROP(comp_15); SNK_CHECK_GC(32);
     // L33: print([x for x in itertools.takewhile(lambda x: x < 5, [1, 4, 6, 3])])
-    list<Int> comp_16;  SNK_KEEP(comp_16);
+    list<Int> comp_16 = list<Int>::to_fill();  SNK_KEEP(comp_16);
     list<Int> from16_x{1, 4, 6, 3};  SNK_KEEP(from16_x);
     for (Int now15_x : from16_x) {  SNK_KEEP(now15_x); SNK_GC_POLL(33);
         if (!(now15_x < 5)) {
@@ -474,7 +474,7 @@ void main()
             SNK_DROP(from16_x);
     py::print(comp_16);  SNK_DROP(comp_16); SNK_CHECK_GC(33);
     // L34: print([x for x in itertools.dropwhile(lambda x: x < 5, [1, 4, 6, 3])])
-    list<Int> comp_17;  SNK_KEEP(comp_17);
+    list<Int> comp_17 = list<Int>::to_fill();  SNK_KEEP(comp_17);
     Int x_13;  SNK_KEEP(x_13);
     fn<bool(Int)> predicate = lambda_closure_2{};  SNK_KEEP(predicate);
     ::snk::itertools::dropwhile<Int>* dropwhile_1 =
@@ -491,7 +491,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(dropwhile_1); SNK_PASS();
     py::print(comp_17);  SNK_DROP(comp_17); SNK_CHECK_GC(34);
     // L35: print([x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
-    list<Int> comp_18;  SNK_KEEP(comp_18);
+    list<Int> comp_18 = list<Int>::to_fill();  SNK_KEEP(comp_18);
     Int x_14;  SNK_KEEP(x_14);
     fn<bool(Int)> predicate_1 = lambda_closure_3{};  SNK_KEEP(predicate_1);
     list<Int> range_list_1 = std_itertools::range_list(10);  SNK_CHECK(35);
@@ -509,7 +509,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(filterfalse_1); SNK_PASS();
     py::print(comp_18);  SNK_DROP(comp_18); SNK_CHECK_GC(35);
     // L36: print([x for x in itertools.compress("abcdef", [True, False, True, True])])
-    list<str> comp_19;  SNK_KEEP(comp_19);
+    list<str> comp_19 = list<str>::to_fill();  SNK_KEEP(comp_19);
     str x_15;  SNK_KEEP(x_15);
     ::snk::itertools::compress<str>* compress_1 =
             py::make<::snk::itertools::compress<str>>(py::iter_list(str("abcdef").chars()),
@@ -524,7 +524,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(compress_1, x_15); SNK_PASS();
     py::print(comp_19);  SNK_DROP(comp_19); SNK_CHECK_GC(36);
     // L37: print([p for p in permutations([1, 2, 3], 2)])
-    list<tuple_of<Int>> comp_20;  SNK_KEEP(comp_20);
+    list<tuple_of<Int>> comp_20 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_20);
     tuple_of<Int> p_3 = py::unset<tuple_of<Int>>();  SNK_KEEP(p_3);
     Iterator<tuple_of<Int>>* permutations_1 =
             ::snk::itertools::permutations<Int>(py::iter_list(list<Int>{1, 2, 3}),
@@ -541,7 +541,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_5, p_3); SNK_CHECK(37);
     py::print(comp_20);  SNK_DROP(comp_20); SNK_CHECK_GC(37);
     // L38: print([p for p in permutations("abc")])
-    list<tuple_of<str>> comp_21;  SNK_KEEP(comp_21);
+    list<tuple_of<str>> comp_21 = list<tuple_of<str>>::to_fill();  SNK_KEEP(comp_21);
     tuple_of<str> p_4 = py::unset<tuple_of<str>>();  SNK_KEEP(p_4);
     Iterator<tuple_of<str>>* permutations_2 =
             ::snk::itertools::permutations<str>(py::iter_list(str("abc").chars()),
@@ -559,7 +559,7 @@ void main()
     py::print(comp_21);  SNK_DROP(comp_21); SNK_CHECK_GC(38);
     // L39: print([p for p in itertools.combinations("abcd", 2)], [p for p in
     //         itertools.combinations([1], 2)])
-    list<tuple_of<str>> comp_22;  SNK_KEEP(comp_22);
+    list<tuple_of<str>> comp_22 = list<tuple_of<str>>::to_fill();  SNK_KEEP(comp_22);
     tuple_of<str> p_5 = py::unset<tuple_of<str>>();  SNK_KEEP(p_5);
     Iterator<tuple_of<str>>* combinations_1 =
             ::snk::itertools::combinations<str>(py::iter_list(str("abcd").chars()), 2);
@@ -574,7 +574,7 @@ void main()
     } SNK_FINALLY {
         py::close_generator(generator_7);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_7, p_5); SNK_CHECK(39);
-    list<tuple_of<Int>> comp_23;  SNK_KEEP(comp_23);
+    list<tuple_of<Int>> comp_23 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_23);
     tuple_of<Int> p_6 = py::unset<tuple_of<Int>>();  SNK_KEEP(p_6);
     Iterator<tuple_of<Int>>* combinations_2 =
             ::snk::itertools::combinations<Int>(py::iter_list(list<Int>{1}), 2);
@@ -591,7 +591,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_8, p_6); SNK_CHECK(39);
     py::print(comp_22, comp_23);  SNK_DROP(comp_22, comp_23); SNK_CHECK_GC(39);
     // L40: print([p for p in itertools.combinations_with_replacement("abc", 2)])
-    list<tuple_of<str>> comp_24;  SNK_KEEP(comp_24);
+    list<tuple_of<str>> comp_24 = list<tuple_of<str>>::to_fill();  SNK_KEEP(comp_24);
     tuple_of<str> p_7 = py::unset<tuple_of<str>>();  SNK_KEEP(p_7);
     Iterator<tuple_of<str>>* combinations_with_replacement_1 =
             ::snk::itertools::combinations_with_replacement<str>(py::iter_list(str("abc").chars()),
@@ -608,7 +608,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_9, p_7); SNK_CHECK(40);
     py::print(comp_24);  SNK_DROP(comp_24); SNK_CHECK_GC(40);
     // L41: print([p for p in itertools.product([1, 2], [3, 4])])
-    list<tuple_of<Int>> comp_25;  SNK_KEEP(comp_25);
+    list<tuple_of<Int>> comp_25 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_25);
     tuple_of<Int> p_8 = py::unset<tuple_of<Int>>();  SNK_KEEP(p_8);
     Iterator<tuple_of<Int>>* product_1 =
             ::snk::itertools::product<Int>(
@@ -625,7 +625,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_10, p_8); SNK_CHECK(41);
     py::print(comp_25);  SNK_DROP(comp_25); SNK_CHECK_GC(41);
     // L42: print([p for p in itertools.product("ab", repeat=2)])
-    list<tuple_of<str>> comp_26;  SNK_KEEP(comp_26);
+    list<tuple_of<str>> comp_26 = list<tuple_of<str>>::to_fill();  SNK_KEEP(comp_26);
     tuple_of<str> p_9 = py::unset<tuple_of<str>>();  SNK_KEEP(p_9);
     Iterator<tuple_of<str>>* product_2 =
             ::snk::itertools::product<str>(
@@ -648,7 +648,7 @@ void main()
     SNK_REQUIRE(ts.item(0, item_1), 44);
     Int tmp_5 = py::next_or_stop(item_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(44);
     Int tmp_6 = py::next_or_stop(ts[0]);  SNK_KEEP(tmp_6); SNK_CHECK_GC(44);
-    list<Int> comp_27;  SNK_KEEP(comp_27);
+    list<Int> comp_27 = list<Int>::to_fill();  SNK_KEEP(comp_27);
     Int x_16;  SNK_KEEP(x_16);
     Iterator<Int>* item_2 = nullptr;
     SNK_REQUIRE(ts.item(1, item_2), 44);
@@ -658,7 +658,7 @@ void main()
     }
             SNK_KEEP(x_16); SNK_DROP(generator_12); SNK_CHECK(44);
     Int tmp_7 = py::next_or_stop(ts[0]);  SNK_KEEP(tmp_7); SNK_CHECK_GC(44);
-    list<Int> comp_28;  SNK_KEEP(comp_28);
+    list<Int> comp_28 = list<Int>::to_fill();  SNK_KEEP(comp_28);
     Int x_17;  SNK_KEEP(x_17);
     Iterator<Int>* item_3 = nullptr;
     SNK_REQUIRE(ts.item(2, item_3), 44);  SNK_DROP(ts);
@@ -668,9 +668,10 @@ void main()
     }
             SNK_KEEP(x_17); SNK_DROP(generator_13); SNK_CHECK(44);
     py::print(tmp_5, tmp_6, comp_27, tmp_7, comp_28);  SNK_DROP(comp_27, comp_28); SNK_CHECK_GC(44);
-    list<Int> none;  SNK_KEEP(none);
+    list<Int> none = list<Int>::to_fill();  SNK_KEEP(none);
     // L47: print([(k, [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
-    list<std::pair<str, list<str>>> comp_29;  SNK_KEEP(comp_29);
+    list<std::pair<str, list<str>>> comp_29 = list<std::pair<str, list<str>>>::to_fill();
+            SNK_KEEP(comp_29);
     std::pair<str, Iterator<str>*> item47_35;  SNK_KEEP(item47_35);
     Iterator<std::pair<str, Iterator<str>*>>* groupby_1 =
             ::snk::itertools::groupby<str>(py::iter_list(str("aabbbcaa").chars()), nullptr);
@@ -681,7 +682,7 @@ void main()
         while (generator_14->next(item47_35)) {  SNK_KEEP(item47_35); SNK_GC_POLL(47);
             auto held_2 = item47_35;  SNK_KEEP(held_2);
             auto& [k, g] = held_2;
-            list<str> comp_30;  SNK_KEEP(comp_30);
+            list<str> comp_30 = list<str>::to_fill();  SNK_KEEP(comp_30);
             str x_18;  SNK_KEEP(x_18);
             Iterator<str>* generator_15 = g;  SNK_KEEP(generator_15);
             while (generator_15->next(x_18)) {  SNK_KEEP(x_18); SNK_GC_POLL(47);
@@ -697,7 +698,8 @@ void main()
     py::print(comp_29);  SNK_DROP(comp_29); SNK_CHECK_GC(47);
     // L48: print([(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9],
     //         key=lambda x: x % 2)])
-    list<std::pair<Int, list<Int>>> comp_31;  SNK_KEEP(comp_31);
+    list<std::pair<Int, list<Int>>> comp_31 = list<std::pair<Int, list<Int>>>::to_fill();
+            SNK_KEEP(comp_31);
     std::pair<Int, Iterator<Int>*> item48_35;  SNK_KEEP(item48_35);
     Iterator<Int>* iterable_2 = py::iter_list(list<Int>{1, 3, 2, 4, 5, 7, 9});
             SNK_KEEP(iterable_2); SNK_GC();
@@ -709,7 +711,7 @@ void main()
         while (generator_16->next(item48_35)) {  SNK_KEEP(item48_35); SNK_GC_POLL(48);
             auto held_3 = item48_35;  SNK_KEEP(held_3);
             auto& [k_2, g_2] = held_3;
-            list<Int> comp_32;  SNK_KEEP(comp_32);
+            list<Int> comp_32 = list<Int>::to_fill();  SNK_KEEP(comp_32);
             Int x_19;  SNK_KEEP(x_19);
             Iterator<Int>* generator_17 = g_2;  SNK_KEEP(generator_17);
             while (generator_17->next(x_19)) {  SNK_KEEP(x_19); SNK_GC_POLL(48);
@@ -724,7 +726,8 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_16, item48_35); SNK_CHECK(48);
     py::print(comp_31);  SNK_DROP(comp_31); SNK_CHECK_GC(48);
     // L49: print([(k, [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
-    list<std::pair<double, list<double>>> comp_33;  SNK_KEEP(comp_33);
+    list<std::pair<double, list<double>>> comp_33 =
+            list<std::pair<double, list<double>>>::to_fill();  SNK_KEEP(comp_33);
     std::pair<double, Iterator<double>*> item49_35;  SNK_KEEP(item49_35);
     Iterator<std::pair<double, Iterator<double>*>>* groupby_3 =
             ::snk::itertools::groupby<double>(py::iter_list(list<double>{0.0, -0.0, 1.5, 1.5}),
@@ -735,7 +738,7 @@ void main()
         while (generator_18->next(item49_35)) {  SNK_KEEP(item49_35); SNK_GC_POLL(49);
             auto held_4 = item49_35;  SNK_KEEP(held_4);
             auto& [k_3, g_3] = held_4;
-            list<double> comp_34;  SNK_KEEP(comp_34);
+            list<double> comp_34 = list<double>::to_fill();  SNK_KEEP(comp_34);
             double x_20;
             Iterator<double>* generator_19 = g_3;  SNK_KEEP(generator_19);
             while (generator_19->next(x_20)) {  SNK_GC_POLL(49);
@@ -751,7 +754,7 @@ void main()
     py::print(comp_33);  SNK_DROP(comp_33); SNK_CHECK_GC(49);
     // L50: print([k for k, _ in itertools.groupby([(1, "a"), (1, "a"), (2, "b")])], [k for k, _ in
     //         itertools.groupby(none)])
-    list<std::pair<Int, str>> comp_35;  SNK_KEEP(comp_35);
+    list<std::pair<Int, str>> comp_35 = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp_35);
     std::pair<std::pair<Int, str>, Iterator<std::pair<Int, str>>*> item50_17;  SNK_KEEP(item50_17);
     Iterator<std::pair<std::pair<Int, str>, Iterator<std::pair<Int, str>>*>>* groupby_4 =
             ::snk::itertools::groupby<std::pair<Int, str>>(
@@ -770,7 +773,7 @@ void main()
     } SNK_FINALLY {
         py::close_generator(generator_20);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_20, item50_17); SNK_CHECK(50);
-    list<Int> comp_36;  SNK_KEEP(comp_36);
+    list<Int> comp_36 = list<Int>::to_fill();  SNK_KEEP(comp_36);
     std::pair<Int, Iterator<Int>*> item50_84;  SNK_KEEP(item50_84);
     Iterator<std::pair<Int, Iterator<Int>*>>* groupby_5 =
             ::snk::itertools::groupby<Int>(py::iter_list(none), nullptr);
@@ -796,7 +799,7 @@ void main()
     // L54: print(g1[0], [x for x in g1[1]], g2[0], next(g2[1]), [x for x in groups][0][0], [x for x
     //         in g2[1]])
     Int snk_u = std::get<0>(g1);  SNK_KEEP(snk_u); SNK_GC();
-    list<Int> comp_37;  SNK_KEEP(comp_37);
+    list<Int> comp_37 = list<Int>::to_fill();  SNK_KEEP(comp_37);
     Int x_21;  SNK_KEEP(x_21);
     Iterator<Int>* generator_22 = std::get<1>(g1);  SNK_KEEP(generator_22); SNK_DROP(g1); SNK_GC();
     while (generator_22->next(x_21)) {  SNK_KEEP(x_21); SNK_GC_POLL(54);
@@ -805,7 +808,8 @@ void main()
             SNK_KEEP(x_21); SNK_DROP(generator_22); SNK_CHECK(54);
     Int snk_u_1 = std::get<0>(g2);  SNK_KEEP(snk_u_1); SNK_GC();
     Int tmp_8 = py::next_or_stop(std::get<1>(g2));  SNK_KEEP(tmp_8); SNK_CHECK_GC(54);
-    list<std::pair<Int, Iterator<Int>*>> comp_38;  SNK_KEEP(comp_38);
+    list<std::pair<Int, Iterator<Int>*>> comp_38 = list<std::pair<Int, Iterator<Int>*>>::to_fill();
+            SNK_KEEP(comp_38);
     std::pair<Int, Iterator<Int>*> x_22;  SNK_KEEP(x_22);
     Iterator<std::pair<Int, Iterator<Int>*>>* generator_23 = groups;
             SNK_KEEP(generator_23); SNK_DROP(groups);
@@ -815,7 +819,7 @@ void main()
             SNK_DROP(generator_23, x_22); SNK_CHECK(54);
     Int item_4{};
     SNK_REQUIRE(py::item_part<0>(comp_38, 0, item_4), 54);  SNK_KEEP(item_4); SNK_DROP(comp_38);
-    list<Int> comp_39;  SNK_KEEP(comp_39);
+    list<Int> comp_39 = list<Int>::to_fill();  SNK_KEEP(comp_39);
     Int x_23;  SNK_KEEP(x_23);
     Iterator<Int>* generator_24 = std::get<1>(g2);  SNK_KEEP(generator_24); SNK_DROP(g2); SNK_GC();
     while (generator_24->next(x_23)) {  SNK_KEEP(x_23); SNK_GC_POLL(54);
@@ -835,7 +839,7 @@ void main()
     std::pair<str, Iterator<str>*> kb = py::next_or_stop(held);  SNK_KEEP(kb); SNK_CHECK_GC(59);
     // L60: print(kb[0], [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
     str snk_u_3 = std::get<0>(kb);  SNK_KEEP(snk_u_3); SNK_GC();
-    list<str> comp_40;  SNK_KEEP(comp_40);
+    list<str> comp_40 = list<str>::to_fill();  SNK_KEEP(comp_40);
     str x_24;  SNK_KEEP(x_24);
     Iterator<str>* generator_25 = std::get<1>(ka);  SNK_KEEP(generator_25); SNK_GC();
     while (generator_25->next(x_24)) {  SNK_KEEP(x_24); SNK_GC_POLL(60);
@@ -843,14 +847,14 @@ void main()
     }
             SNK_DROP(generator_25, x_24); SNK_CHECK(60);
     str tmp_10 = py::next_or_stop(std::get<1>(kb));  SNK_KEEP(tmp_10); SNK_CHECK_GC(60);
-    list<str> comp_41;  SNK_KEEP(comp_41);
+    list<str> comp_41 = list<str>::to_fill();  SNK_KEEP(comp_41);
     str x_25;  SNK_KEEP(x_25);
     Iterator<str>* generator_26 = std::get<1>(ka);  SNK_KEEP(generator_26); SNK_DROP(ka); SNK_GC();
     while (generator_26->next(x_25)) {  SNK_KEEP(x_25); SNK_GC_POLL(60);
         comp_41.append(x_25);
     }
             SNK_DROP(generator_26, x_25); SNK_CHECK(60);
-    list<str> comp_42;  SNK_KEEP(comp_42);
+    list<str> comp_42 = list<str>::to_fill();  SNK_KEEP(comp_42);
     str x_26;  SNK_KEEP(x_26);
     Iterator<str>* generator_27 = std::get<1>(kb);  SNK_KEEP(generator_27); SNK_GC();
     while (generator_27->next(x_26)) {  SNK_KEEP(x_26); SNK_GC_POLL(60);
@@ -862,21 +866,21 @@ void main()
     std::pair<str, Iterator<str>*> kc = py::next_or_stop(held);  SNK_KEEP(kc); SNK_CHECK_GC(61);
     // L62: print(kc[0], [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
     str snk_u_4 = std::get<0>(kc);  SNK_KEEP(snk_u_4); SNK_GC();
-    list<str> comp_43;  SNK_KEEP(comp_43);
+    list<str> comp_43 = list<str>::to_fill();  SNK_KEEP(comp_43);
     str x_27;  SNK_KEEP(x_27);
     Iterator<str>* generator_28 = std::get<1>(kb);  SNK_KEEP(generator_28); SNK_DROP(kb); SNK_GC();
     while (generator_28->next(x_27)) {  SNK_KEEP(x_27); SNK_GC_POLL(62);
         comp_43.append(x_27);
     }
             SNK_DROP(generator_28, x_27); SNK_CHECK(62);
-    list<str> comp_44;  SNK_KEEP(comp_44);
+    list<str> comp_44 = list<str>::to_fill();  SNK_KEEP(comp_44);
     str x_28;  SNK_KEEP(x_28);
     Iterator<str>* generator_29 = std::get<1>(kc);  SNK_KEEP(generator_29); SNK_DROP(kc); SNK_GC();
     while (generator_29->next(x_28)) {  SNK_KEEP(x_28); SNK_GC_POLL(62);
         comp_44.append(x_28);
     }
             SNK_DROP(generator_29, x_28); SNK_CHECK(62);
-    list<str> comp_45;  SNK_KEEP(comp_45);
+    list<str> comp_45 = list<str>::to_fill();  SNK_KEEP(comp_45);
     std::pair<str, Iterator<str>*> item62_64;  SNK_KEEP(item62_64);
     Iterator<std::pair<str, Iterator<str>*>>* generator_30 = held;
             SNK_KEEP(generator_30); SNK_DROP(held);
@@ -891,7 +895,8 @@ void main()
     double nan = py::parse_float("nan");  SNK_CHECK_GC(64);
     // L65: print([(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan *
     //         0.0, 2.0])])
-    list<std::pair<double, list<double>>> comp_46;  SNK_KEEP(comp_46);
+    list<std::pair<double, list<double>>> comp_46 =
+            list<std::pair<double, list<double>>>::to_fill();  SNK_KEEP(comp_46);
     std::pair<double, Iterator<double>*> item65_35;  SNK_KEEP(item65_35);
     Iterator<std::pair<double, Iterator<double>*>>* groupby_6 =
             ::snk::itertools::groupby<double>(
@@ -903,7 +908,7 @@ void main()
         while (generator_31->next(item65_35)) {  SNK_KEEP(item65_35); SNK_GC_POLL(65);
             auto held_8 = item65_35;  SNK_KEEP(held_8);
             auto& [k_7, g_4] = held_8;
-            list<double> comp_47;  SNK_KEEP(comp_47);
+            list<double> comp_47 = list<double>::to_fill();  SNK_KEEP(comp_47);
             double x_29;
             Iterator<double>* generator_32 = g_4;  SNK_KEEP(generator_32);
             while (generator_32->next(x_29)) {  SNK_GC_POLL(65);
@@ -919,7 +924,8 @@ void main()
     py::print(comp_46);  SNK_DROP(comp_46); SNK_CHECK_GC(65);
     // L67: print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in
     //         itertools.zip_longest("ab", "wxyz")])
-    list<std::pair<Optional<Int>, Optional<Int>>> comp_48;  SNK_KEEP(comp_48);
+    list<std::pair<Optional<Int>, Optional<Int>>> comp_48 =
+            list<std::pair<Optional<Int>, Optional<Int>>>::to_fill();  SNK_KEEP(comp_48);
     std::pair<Optional<Int>, Optional<Int>> p_10;  SNK_KEEP(p_10);
     ::snk::itertools::zip_longest<Int>* zip_longest_1 =
             py::make<::snk::itertools::zip_longest<Int>>(py::iter_list(list<Int>{1, 2, 3}),
@@ -929,7 +935,8 @@ void main()
         comp_48.append(p_10);
     }
             SNK_DROP(p_10, zip_longest_1); SNK_CHECK(67);
-    list<std::pair<Optional<str>, Optional<str>>> comp_49;  SNK_KEEP(comp_49);
+    list<std::pair<Optional<str>, Optional<str>>> comp_49 =
+            list<std::pair<Optional<str>, Optional<str>>>::to_fill();  SNK_KEEP(comp_49);
     std::pair<Optional<str>, Optional<str>> p_11;  SNK_KEEP(p_11);
     ::snk::itertools::zip_longest<str>* zip_longest_2 =
             py::make<::snk::itertools::zip_longest<str>>(py::iter_list(str("ab").chars()),
@@ -942,7 +949,8 @@ void main()
     py::print(comp_48, comp_49);  SNK_DROP(comp_48, comp_49); SNK_CHECK_GC(67);
     // L68: print([p for p in itertools.zip_longest(none, [5])], [p for p in
     //         itertools.zip_longest(none, none)])
-    list<std::pair<Optional<Int>, Optional<Int>>> comp_50;  SNK_KEEP(comp_50);
+    list<std::pair<Optional<Int>, Optional<Int>>> comp_50 =
+            list<std::pair<Optional<Int>, Optional<Int>>>::to_fill();  SNK_KEEP(comp_50);
     std::pair<Optional<Int>, Optional<Int>> p_12;  SNK_KEEP(p_12);
     ::snk::itertools::zip_longest<Int>* zip_longest_3 =
             py::make<::snk::itertools::zip_longest<Int>>(py::iter_list(none),
@@ -952,7 +960,8 @@ void main()
         comp_50.append(p_12);
     }
             SNK_DROP(p_12, zip_longest_3); SNK_CHECK(68);
-    list<std::pair<Optional<Int>, Optional<Int>>> comp_51;  SNK_KEEP(comp_51);
+    list<std::pair<Optional<Int>, Optional<Int>>> comp_51 =
+            list<std::pair<Optional<Int>, Optional<Int>>>::to_fill();  SNK_KEEP(comp_51);
     std::pair<Optional<Int>, Optional<Int>> p_13;  SNK_KEEP(p_13);
     ::snk::itertools::zip_longest<Int>* zip_longest_4 =
             py::make<::snk::itertools::zip_longest<Int>>(py::iter_list(none), py::iter_list(none),
@@ -964,7 +973,8 @@ void main()
     py::print(comp_50, comp_51);  SNK_DROP(comp_50, comp_51); SNK_CHECK_GC(68);
     // L69: print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10],
     //         fillvalue=-1)])
-    list<std::pair<Optional<Int>, Optional<Int>>> comp_52;  SNK_KEEP(comp_52);
+    list<std::pair<Optional<Int>, Optional<Int>>> comp_52 =
+            list<std::pair<Optional<Int>, Optional<Int>>>::to_fill();  SNK_KEEP(comp_52);
     std::pair<Optional<Int>, Optional<Int>> p_14;  SNK_KEEP(p_14);
     Iterator<Int>* iterable_3 = py::make<::snk::itertools::count>(0, 1);
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(iterable_3,

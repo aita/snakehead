@@ -226,10 +226,10 @@ void tees()
     fn<void(::snk::_snakehead_log::Record*)> tee_2 =
             ::snk::_snakehead_log::tee(
             tuple_of<std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>>{tmp_1, tmp_2,
-            tmp_3});  SNK_KEEP(tee_2); SNK_CHECK(50);
+            tmp_3});  SNK_KEEP(tee_2); SNK_CHECK(49);
     ::snk::_snakehead_log::configure(Optional<Int>{py::some, ::snk::_snakehead_log::DEBUG},
             Optional<dict<str, Int>>{py::nothing}, tee_2, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(50);
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(49);
     if (py::log::on<"log_sinks", 10>()) {
         Optional<dict<str, Any>> made_51_18_ =
                 py::log::emit("log_sinks", 10, "d", "", "log_sinks.py", 51, "tees");

@@ -11,36 +11,36 @@ file any_callable_args.impl.cpp any_callable_args.py
 34 23 return g(self.text)
 f 30 36 22 show
 39 7 def twice(f: Callable[[int], int], x: int) -> int:
-43 8 return f(f(x))
-f 40 44 7 twice
-47 11 def maybe(f: Callable[[str], None] | None) -> str:
-51 12 if f is None:
-52 13 return "none"
-55 14 f("called")
-56 15 return "some"
-f 48 57 11 maybe
-59 30 double: Any = lambda n: n * 2
-64 31 show: Any = lambda n: f"<{n}>"
-f 65 69 31 <lambda>
-71 32 say: Any = lambda s: print(s)
-f 72 76 32 <lambda>
-79 26 def main() -> None:
-89 27 t: Any = twice
-90 28 m: Any = maybe
-91 29 b: Any = Box
-92 30 double: Any = lambda n: n * 2
-93 31 show: Any = lambda n: f"<{n}>"
-94 32 say: Any = lambda s: print(s)
-98 33 for r in (t(double, 5), m(None), m(say)):
-107 34 if isinstance(r, (int, str)):
-108 35 print(r)
-114 36 x: Any = b('box')
-127 37 r2: Any = x.show(show)
-128 39 print(r2)
-f 80 129 26 main
-132 42 main()
-f 133 137 1 <module>
-g 188
-189 42 main()
-g 192
-193 42 main()
+44 8 return f(f(x))
+f 40 47 7 twice
+50 11 def maybe(f: Callable[[str], None] | None) -> str:
+54 12 if f is None:
+55 13 return "none"
+58 14 f("called")
+59 15 return "some"
+f 51 60 11 maybe
+62 30 double: Any = lambda n: n * 2
+67 31 show: Any = lambda n: f"<{n}>"
+f 68 72 31 <lambda>
+74 32 say: Any = lambda s: print(s)
+f 75 79 32 <lambda>
+82 26 def main() -> None:
+92 27 t: Any = twice
+93 28 m: Any = maybe
+94 29 b: Any = Box
+95 30 double: Any = lambda n: n * 2
+96 31 show: Any = lambda n: f"<{n}>"
+97 32 say: Any = lambda s: print(s)
+101 33 for r in (t(double, 5), m(None), m(say)):
+110 34 if isinstance(r, (int, str)):
+111 35 print(r)
+117 36 x: Any = b('box')
+130 37 r2: Any = x.show(show)
+131 39 print(r2)
+f 83 132 26 main
+135 42 main()
+f 136 140 1 <module>
+g 191
+192 42 main()
+g 195
+196 42 main()

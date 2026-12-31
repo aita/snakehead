@@ -760,6 +760,7 @@ struct dropwhile final : Generator<T, py::NoneType, py::NoneType> {
     Iterator<T>* iterable = nullptr;
     Iterator<T>* it = nullptr;
     T x = snakehead::unset<T>();
+    bool result_1;
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -803,7 +804,15 @@ template <class T> bool dropwhile<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            if (!predicate(x)) {
+            // L189: if not predicate(x):
+            //           yield x
+            //           break
+            result_1 = predicate(x);
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (!result_1) {
                 // L190: yield x
                 out = x;
                 tstate_1 = 1;
@@ -920,6 +929,7 @@ template <class T> void dropwhile<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->iterable);
     py::trace(t, this->it);
     py::trace(t, this->x);
+    py::trace(t, this->result_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -955,6 +965,7 @@ struct filterfalse final : Generator<T, py::NoneType, py::NoneType> {
     fn<bool(T)> predicate;
     Iterator<T>* iterable = nullptr;
     T x = snakehead::unset<T>();
+    bool result_1;
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -992,7 +1003,14 @@ template <class T> bool filterfalse<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            if (!predicate(x)) {
+            // L204: if not predicate(x):
+            //           yield x
+            result_1 = predicate(x);
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (!result_1) {
                 // L205: yield x
                 out = x;
                 tstate_1 = 1;
@@ -1069,6 +1087,7 @@ template <class T> void filterfalse<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->predicate);
     py::trace(t, this->iterable);
     py::trace(t, this->x);
+    py::trace(t, this->result_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -1575,6 +1594,7 @@ struct takewhile final : Generator<T, py::NoneType, py::NoneType> {
     fn<bool(T)> predicate;
     Iterator<T>* iterable = nullptr;
     T x = snakehead::unset<T>();
+    bool result_1;
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1612,7 +1632,16 @@ template <class T> bool takewhile<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(x)) {
-            if (predicate(x)) {
+            // L508: if predicate(x):
+            //           yield x
+            //       else:
+            //           break
+            result_1 = predicate(x);
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            if (result_1) {
                 // L509: yield x
                 out = x;
                 tstate_1 = 1;
@@ -1691,6 +1720,7 @@ template <class T> void takewhile<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->predicate);
     py::trace(t, this->iterable);
     py::trace(t, this->x);
+    py::trace(t, this->result_1);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

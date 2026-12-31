@@ -506,7 +506,7 @@ str Barrier::repr_()
     str tmp_3 = py::format_int(py::id_of(this), "#x");  SNK_KEEP(tmp_3);
     Int tmp_4 = py::int_text(n_waiting());  SNK_KEEP(tmp_4); SNK_CHECK(438);
     str value_1 = py::format("<", tmp_1, ".", tmp_2, " at ", tmp_3, ": waiters=",
-            py::line_arg(tmp_4), "/", parties(), ">");  SNK_CHECK(438);
+            py::line_arg(tmp_4), "/", parties(), ">");  SNK_CHECK(437);
     return value_1;
 }
 

@@ -475,7 +475,7 @@ void snk_h_top()
             py::print(
                     py::line_arg(loose_1),
                     py::line_arg(tmp_4),
-                    py::line_arg(tmp_7));  SNK_DROP(loose_1, tmp_4, tmp_7); SNK_CHECK(52);
+                    py::line_arg(tmp_7));  SNK_DROP(loose_1, tmp_4, tmp_7); SNK_CHECK(49);
         }
     }
     // L54: for bad in (

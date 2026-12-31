@@ -169,36 +169,36 @@ g 563
 1132 305 slotstate = None
 1134 306 if state is not None:
 1138 307 for key, value in state.items():
-1146 308 __put__(y, key, value)
-1151 309 if slotstate is not None:
-1155 310 for key, value in slotstate.items():
-1164 311 __put__(y, key, value)
-1174 313 if listiter is not None:
-1182 314 if deep:
-1188 315 for item in listiter:
-1191 316 item = _deepcopy(item, memo)
-1192 317 y.append(item)
-1199 319 for item in listiter:
-1202 320 y.append(item)
-1208 321 if dictiter is not None:
-1217 322 if deep:
-1224 323 for key, value in dictiter:
-1230 324 key = _deepcopy(key, memo)
-1231 325 value = _deepcopy(value, memo)
-1232 326 y[key] = value
-1239 328 for key, value in dictiter:
-1245 329 y[key] = value
-1251 330 return y
-1259 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1263 334 """Return a new object replacing specified fields with new values.
-1265 339 func = getattr(obj, '__replace__', None)
-1267 340 if func is None:
-1269 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1276 342 return func(**changes)
-1283 0 
-1289 74 error = Error   # backward compatibility
-1291 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1296 0 
+1147 308 __put__(y, key, value)
+1152 309 if slotstate is not None:
+1156 310 for key, value in slotstate.items():
+1166 311 __put__(y, key, value)
+1176 313 if listiter is not None:
+1184 314 if deep:
+1190 315 for item in listiter:
+1193 316 item = _deepcopy(item, memo)
+1194 317 y.append(item)
+1201 319 for item in listiter:
+1204 320 y.append(item)
+1210 321 if dictiter is not None:
+1219 322 if deep:
+1226 323 for key, value in dictiter:
+1233 324 key = _deepcopy(key, memo)
+1234 325 value = _deepcopy(value, memo)
+1235 326 y[key] = value
+1242 328 for key, value in dictiter:
+1249 329 y[key] = value
+1255 330 return y
+1263 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1267 334 """Return a new object replacing specified fields with new values.
+1269 339 func = getattr(obj, '__replace__', None)
+1271 340 if func is None:
+1273 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1280 342 return func(**changes)
+1287 0 
+1293 74 error = Error   # backward compatibility
+1295 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1300 0 
 file field_ranges.cppm field_ranges.py
 0 346 main()
 27 7 class Edges:
@@ -454,101 +454,101 @@ f 505 523 269 local
 661 314 print(p.n, p.twice(p), p.twice(q), q.n)
 665 315 add = adder(p)
 667 316 print([add(k) for k in (1, 998, 2**70)], p.n)
-680 317 b, d = Base(), Below()
-685 318 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
-705 319 d.kept = 3
-707 320 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
-724 321 o = Operations()
-725 322 for k in (7, 1000, 2**65, 0):
-732 323 try:
-733 324 o.run(k)
-734 325 print(o.v)
-l 733 735
-737 327 print("ZeroDivisionError", z, o.v)
-l 736 740
-743 328 try:
-744 329 o.shift(3)
-745 330 o.shift(-1)
-l 744 746
-748 332 print("ValueError", v, o.v)
-l 747 750
-751 333 o.big(0)
-752 334 print(o.v)
-753 335 con = Constant()
-755 336 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
-773 337 late = Late(False)
-775 338 print(late.bump(), late.bump())
-778 339 try:
-780 340 print(Late(True).bump())
-l 779 783
-785 342 print(a)
-l 784 787
-f 527 788 285 main
-791 3 import copy
-f 792 796 1 <module>
-814 285 def main() -> None:
-819 346 main()
-g 970
-971 346 main()
-g 973
-974 346 main()
-g 976
-977 346 main()
-g 996
-997 346 main()
-g 999
-1000 346 main()
-g 1016
-1017 346 main()
-g 1020
-1021 346 main()
-g 1039
-1040 346 main()
-g 1042
-1043 346 main()
-g 1091
-1092 346 main()
-g 1094
-1095 346 main()
-g 1098
-1099 346 main()
-g 1102
-1103 346 main()
-g 1106
-1107 346 main()
-g 1109
-1110 346 main()
-g 1112
-1113 346 main()
-g 1132
-1133 346 main()
-g 1135
-1136 346 main()
-g 1139
-1140 346 main()
-g 1163
-1164 346 main()
-g 1166
-1167 346 main()
-g 1169
-1170 346 main()
-g 1181
-1182 346 main()
-g 1201
-1202 346 main()
-g 1204
-1205 346 main()
-g 1208
-1209 346 main()
-g 1212
-1213 346 main()
-g 1231
-1232 346 main()
-g 1234
-1235 346 main()
-g 1238
-1239 346 main()
-g 1261
-1262 346 main()
-g 1265
-1266 346 main()
+681 317 b, d = Base(), Below()
+686 318 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
+706 319 d.kept = 3
+708 320 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
+725 321 o = Operations()
+726 322 for k in (7, 1000, 2**65, 0):
+733 323 try:
+734 324 o.run(k)
+735 325 print(o.v)
+l 734 736
+738 327 print("ZeroDivisionError", z, o.v)
+l 737 741
+744 328 try:
+745 329 o.shift(3)
+746 330 o.shift(-1)
+l 745 747
+749 332 print("ValueError", v, o.v)
+l 748 751
+752 333 o.big(0)
+753 334 print(o.v)
+754 335 con = Constant()
+756 336 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
+774 337 late = Late(False)
+776 338 print(late.bump(), late.bump())
+779 339 try:
+781 340 print(Late(True).bump())
+l 780 784
+786 342 print(a)
+l 785 788
+f 527 789 285 main
+792 3 import copy
+f 793 797 1 <module>
+815 285 def main() -> None:
+820 346 main()
+g 971
+972 346 main()
+g 974
+975 346 main()
+g 977
+978 346 main()
+g 997
+998 346 main()
+g 1000
+1001 346 main()
+g 1017
+1018 346 main()
+g 1021
+1022 346 main()
+g 1040
+1041 346 main()
+g 1043
+1044 346 main()
+g 1092
+1093 346 main()
+g 1095
+1096 346 main()
+g 1099
+1100 346 main()
+g 1103
+1104 346 main()
+g 1107
+1108 346 main()
+g 1110
+1111 346 main()
+g 1113
+1114 346 main()
+g 1133
+1134 346 main()
+g 1136
+1137 346 main()
+g 1140
+1141 346 main()
+g 1164
+1165 346 main()
+g 1167
+1168 346 main()
+g 1170
+1171 346 main()
+g 1182
+1183 346 main()
+g 1202
+1203 346 main()
+g 1205
+1206 346 main()
+g 1209
+1210 346 main()
+g 1213
+1214 346 main()
+g 1232
+1233 346 main()
+g 1235
+1236 346 main()
+g 1239
+1240 346 main()
+g 1262
+1263 346 main()
+g 1266
+1267 346 main()

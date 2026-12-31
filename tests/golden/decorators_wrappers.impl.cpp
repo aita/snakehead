@@ -226,7 +226,7 @@ Int total(list<Int> xs, Int start)
     SNK_DEF("wrapper", 41, Int);
 
     Int result = 0;
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(xs, start, result, comp, (py::shadow::ErasedWide) held, (str) n,
                     (fn<Int(Int)>) g);
     {
@@ -256,7 +256,7 @@ list<Int> _decorated_squares(Int n)
 {
     SNK_DEF("squares", 46, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L48: [i * i for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -298,7 +298,7 @@ list<Int> squares(Int n)
     SNK_DEF("wrapper", 46, list<Int>);
 
     list<Int> result = {};
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(n, result, comp, (py::shadow::ErasedWide) held, (str) Zudecorated_n,
                     (fn<Int(Int)>) g, (list<Int>) _decorated_squares_1);
     {
@@ -393,7 +393,7 @@ str clash(list<Int> args, str names, Int k, Int g, Int f)
     SNK_DEF("wrapper", 71, str);
 
     str result = {};
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(args, names, k, g, f, result, comp, (py::shadow::ErasedWide) held, (str) n,
                     (fn<Int(Int)>) _decorated_g, (str) _decorated_clash_1);
     {
@@ -432,7 +432,7 @@ void snk_h_top()
     list<Int> squares_1 = decorators_wrappers::squares(3);  SNK_CHECK(63);
     py::print(parse_1, total_1, total_2, squares_1);  SNK_CHECK_GC(63);
     // L64: print([x for x in [-2, 1, 2] if even(x)], list(filter(even, [1, 2, 4])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Int>{-2, 1, 2};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(64);
@@ -441,7 +441,7 @@ void snk_h_top()
             }
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     list<Int> from2_elt{1, 2, 4};  SNK_KEEP(from2_elt);
     for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_POLL(64);
         if (decorators_wrappers::even(now1_elt)) {  SNK_GC();

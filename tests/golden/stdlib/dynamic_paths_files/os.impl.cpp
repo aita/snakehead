@@ -1788,11 +1788,11 @@ bool walk::snk_h_step(std::tuple<str, list<str>, list<str>>& out)
             case 1:;  SNK_LEAVE_PASS();
                 continue;
             }
-            dirs = list<str>();
-            files = list<str>();
-            below = list<str>();
+            dirs = list<str>::to_fill();
+            files = list<str>::to_fill();
+            below = list<str>::to_fill();
             kinds = "";
-            names = list<str>();
+            names = list<str>::to_fill();
             failed = false;
             SNK_TRY {
                 {
@@ -1807,6 +1807,8 @@ bool walk::snk_h_step(std::tuple<str, list<str>, list<str>>& out)
                 failed = true;
                 if (onerror != none) {
                     onerror(e);
+                    if (py::raised())
+                        return;
                 }
             } SNK_END_GUARD  SNK_LEAVE_PASS();
             if (failed) {
@@ -2036,9 +2038,7 @@ DirEntry* ScandirIterator::snk_u_ZuZunext_Zu()
 // L248: def close(self) -> None:
 void ScandirIterator::close()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
-    this->_entries = py::stored<list<DirEntry*>>(this, list<DirEntry*>());
+    this->_entries = py::stored<list<DirEntry*>>(this, list<DirEntry*>::to_fill());
 }
 
 // L251: def __enter__(self) -> "ScandirIterator":
@@ -2295,7 +2295,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     auto held = os::_entries(p);  SNK_KEEP(held);
     auto& [kinds, names] = held;  SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-    list<DirEntry*> comp;  SNK_KEEP(comp);
+    list<DirEntry*> comp = list<DirEntry*>::to_fill();  SNK_KEEP(comp);
     Int i_from_1 = Int(0);
     Int i_to_1 = py::len(names);
     std::int64_t i_a_1 = 0;

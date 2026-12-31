@@ -231,7 +231,7 @@ SNK_SMALL bytes DecompressReader::_next(Int n)
 bytes DecompressReader::read(Int size)
 {
     SNK_LIB_DEF_RECURSIVE(bytes);
-    SNK_ROOTS(this, size, (Int) have, (list<bytes>) value_1, (bytes) _next_1, (list<bytes>) parts);
+    SNK_ROOTS(this, size, (Int) have, (bytes) _next_1, (list<bytes>) parts);
 
     if (size < -1) {
         // L148: raise ValueError("read length must be non-negative or -1")
@@ -243,14 +243,14 @@ bytes DecompressReader::read(Int size)
         return _next(size);
     }
     // L152: parts: list[bytes] = [self._next(have)] if have else []
-    list<bytes> value_1 = py::unset<list<bytes>>();  SNK_KEEP(value_1);
+    list<bytes> value_1 = py::unset<list<bytes>>();
     if (have != 0) {
         bytes _next_1 = _next(have);  SNK_KEEP(_next_1); SNK_GC();
-        value_1 = list<bytes>{_next_1};  SNK_KEEP(value_1); SNK_DROP(_next_1);
+        value_1 = list<bytes>{_next_1};  SNK_DROP(_next_1);
     } else {
-        value_1 = list<bytes>::to_fill();  SNK_KEEP(value_1);
+        value_1 = list<bytes>::to_fill();
     }
-    list<bytes> parts = value_1;  SNK_KEEP(parts); SNK_DROP(value_1);
+    list<bytes> parts = value_1;  SNK_KEEP(parts);
     this->_data = py::stored<bytes>(this, py::bytes_literal<"">());  SNK_GC();
     this->_at = 0;
     while (size < 0 || have < size) {  SNK_GC_POLL(155);

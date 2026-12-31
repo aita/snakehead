@@ -5,7 +5,7 @@ def isinstance(a: Any, b: Any) -> Any: may raise RecursionError; noalloc
 def str(x: Any) -> Any: may raise RecursionError; noalloc
 class BaseException: heap
 def run(f: Callable[[], Any], exc: type[KeyError]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException; may allocate; escapes exc
-def p(a: tuple[int, ...], sep: str | None, end: str | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes a, sep, end
+def p(a: tuple[int, ...], sep: str | None, end: str | None) -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes a, sep, end
 class Bad: heap
   field s: str | None
   def __init__(s: str | None) -> None: noalloc; escapes s

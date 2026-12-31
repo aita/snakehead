@@ -431,7 +431,7 @@ void main()
             Optional<double>{py::nothing});  SNK_KEEP(barrier_2); SNK_CHECK_GC(149);
     py::print(
             py::line_arg(wait_1), true,
-            barrier_2->parties());  SNK_DROP(barrier_2); SNK_CHECK_GC(149);
+            barrier_2->parties());  SNK_DROP(barrier_2); SNK_CHECK_GC(146);
     SNK_TRY {
         py::init_rooted(py::make<::snk::threading::Barrier>(), 0, nullptr,
                 Optional<double>{py::nothing});  SNK_CHECK_GC(152);

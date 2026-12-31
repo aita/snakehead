@@ -290,7 +290,9 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
                 // L550: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(550);
-                out_.append((*std::get_if<0>(&repl))(_found_1));  SNK_DROP(_found_1);
+                str result_1 = (*std::get_if<0>(&repl))(_found_1);
+                        SNK_DROP(_found_1); SNK_CHECK(550);
+                out_.append(result_1);
             }
         } else {
             // L552: out.append(template.literals[0])
@@ -425,7 +427,9 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
                 // L550: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
                         SNK_KEEP(_found_1); SNK_CHECK(550);
-                out_.append((*std::get_if<0>(&repl))(_found_1));  SNK_DROP(_found_1);
+                bytes result_1 = (*std::get_if<0>(&repl))(_found_1);
+                        SNK_DROP(_found_1); SNK_CHECK(550);
+                out_.append(result_1);
             }
         } else {
             // L552: out.append(template.literals[0])

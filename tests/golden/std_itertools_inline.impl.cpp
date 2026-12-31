@@ -53,7 +53,7 @@ void main()
     SNK_DEF("main", 16, void);
 
     // L17: print(list(itertools.islice([1, 2, 3, 4], 2)))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     list<Int> from1_elt{1, 2, 3, 4};
             SNK_ROOTS(comp, from1_elt, (list<tuple_of<Int>>) comp_2, (tuple_of<Int>) elt_2,
                     (Iterator<tuple_of<Int>>*) combinations_1,
@@ -84,7 +84,7 @@ void main()
             SNK_DROP(from1_elt);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(17);
     // L18: print(list(itertools.combinations([1, 2, 3], 2)))
-    list<tuple_of<Int>> comp_2;  SNK_KEEP(comp_2);
+    list<tuple_of<Int>> comp_2 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_2);
     tuple_of<Int> elt_2 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_2);
     Iterator<tuple_of<Int>>* combinations_1 =
             ::snk::itertools::combinations<Int>(py::iter_list(list<Int>{1, 2, 3}), 2);
@@ -101,7 +101,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_1, elt_2); SNK_CHECK(18);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(18);
     // L19: print(list(itertools.permutations([1, 2, 3], 2)))
-    list<tuple_of<Int>> comp_3;  SNK_KEEP(comp_3);
+    list<tuple_of<Int>> comp_3 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_3);
     tuple_of<Int> elt_3 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_3);
     Iterator<tuple_of<Int>>* permutations_1 =
             ::snk::itertools::permutations<Int>(py::iter_list(list<Int>{1, 2, 3}),
@@ -118,7 +118,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_3); SNK_CHECK(19);
     py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(19);
     // L20: print(list(itertools.batched([1, 2, 3, 4, 5], 2)))
-    list<tuple_of<Int>> comp_4;  SNK_KEEP(comp_4);
+    list<tuple_of<Int>> comp_4 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_4);
     tuple_of<Int> elt_4 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_4);
     Iterator<tuple_of<Int>>* batched_1 =
             ::snk::itertools::batched<Int>(py::iter_list(list<Int>{1, 2, 3, 4, 5}), 2, false);
@@ -134,7 +134,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_3, elt_4); SNK_CHECK(20);
     py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(20);
     // L21: print(list(islice("abcdef", 1, 5, 2)), list(batched("abcde", 3)))
-    list<str> comp_5;  SNK_KEEP(comp_5);
+    list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
     list<str> from2_elt = str("abcdef").chars();  SNK_KEEP(from2_elt); SNK_GC();
     for (std::int64_t k2_elt = 1; k2_elt < 5; k2_elt += 2) {  SNK_GC();
         if (py::small(k2_elt) >= py::len(from2_elt)) {
@@ -144,7 +144,7 @@ void main()
         comp_5.append(elt_5);
     }
             SNK_DROP(from2_elt);
-    list<tuple_of<str>> comp_6;  SNK_KEEP(comp_6);
+    list<tuple_of<str>> comp_6 = list<tuple_of<str>>::to_fill();  SNK_KEEP(comp_6);
     tuple_of<str> elt_6 = py::unset<tuple_of<str>>();  SNK_KEEP(elt_6);
     Iterator<tuple_of<str>>* batched_2 =
             ::snk::itertools::batched<str>(py::iter_list(str("abcde").chars()), 3, false);
@@ -160,7 +160,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(generator_4, elt_6); SNK_CHECK(21);
     py::print(comp_5, comp_6);  SNK_DROP(comp_5, comp_6); SNK_CHECK_GC(21);
     // L22: print(sorted(itertools.permutations([3, 1], 2)), sum(itertools.islice([5, 6, 7], 2)))
-    list<tuple_of<Int>> comp_7;  SNK_KEEP(comp_7);
+    list<tuple_of<Int>> comp_7 = list<tuple_of<Int>>::to_fill();  SNK_KEEP(comp_7);
     tuple_of<Int> elt_7 = py::unset<tuple_of<Int>>();  SNK_KEEP(elt_7);
     Iterator<tuple_of<Int>>* permutations_2 =
             ::snk::itertools::permutations<Int>(py::iter_list(list<Int>{3, 1}),
@@ -188,7 +188,7 @@ void main()
             SNK_DROP(from3_elt);
     py::print(comp_7, sum_of_comp);  SNK_DROP(comp_7); SNK_CHECK_GC(22);
     // L23: print(list(itertools.starmap(add, [(1, 2), (3, 4)])))
-    list<Int> comp_8;  SNK_KEEP(comp_8);
+    list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
     Int elt_9;  SNK_KEEP(elt_9);
     ::snk::itertools::starmap<Int, Int, Int>* starmap_1 =
             py::make<::snk::itertools::starmap<Int, Int, Int>>(std_itertools_inline::add,
@@ -204,7 +204,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(starmap_1); SNK_PASS();
     py::print(comp_8);  SNK_DROP(comp_8); SNK_CHECK_GC(23);
     // L24: print(list(starmap(label, [(2, "ab"), (0, "x"), (1, "y")])))
-    list<str> comp_9;  SNK_KEEP(comp_9);
+    list<str> comp_9 = list<str>::to_fill();  SNK_KEEP(comp_9);
     str elt_10;  SNK_KEEP(elt_10);
     ::snk::itertools::starmap<Int, str, str>* starmap_2 =
             py::make<::snk::itertools::starmap<Int, str, str>>(std_itertools_inline::label,
@@ -221,7 +221,7 @@ void main()
     } SNK_END_GUARD  SNK_DROP(elt_10, starmap_2); SNK_PASS();
     py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(24);
     // L25: print(list(starmap(add, zip([1, 2, 3], [10, 20, 30]))))
-    list<Int> comp_10;  SNK_KEEP(comp_10);
+    list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
     Int elt_11;  SNK_KEEP(elt_11);
     ::snk::itertools::starmap<Int, Int, Int>* starmap_3 =
             py::make<::snk::itertools::starmap<Int, Int, Int>>(std_itertools_inline::add,

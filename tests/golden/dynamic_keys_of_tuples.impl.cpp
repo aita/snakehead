@@ -349,7 +349,7 @@ void loud()
     static constinit const py::dyn::Site site_get_2{"get"};
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
-    list<str> log;
+    list<str> log = list<str>::to_fill();
             SNK_ROOTS(a, b, log, (Any) tmp_1, (std::tuple<Any, Any, Any>) values_1, (Any) c,
                     (Any) d, (Any) held66, (Any) held66_2, (Any) s);
     // L64: a, b, c = Loud(1, log), Loud(2, log), Loud(1, log)
@@ -456,7 +456,8 @@ void pairs()
     py::print(d);  SNK_CHECK_GC(87);
     dict<str, double> texts = dict<str, double>{{"a", 1.5}, {"b", -0.5}};  SNK_KEEP(texts);
     // L89: print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
-    list<std::pair<str, double>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<str, double>> comp_2 = list<std::pair<str, double>>::to_fill();
+            SNK_KEEP(comp_2);
     {
         auto&& held_3 = texts.items();  SNK_KEEP(held_3); SNK_GC();
         for (auto held_4 : held_3) {  SNK_KEEP(held_4); SNK_GC();
@@ -564,7 +565,7 @@ void pairs()
     // L114: for key, value in mixed.items():
     //           print(key, value)
     Any tmp_2 = py::dyn::callmethod(site_items_1, mixed, {});  SNK_DROP(mixed); SNK_CHECK(114);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(114);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(114);
     while (loop_1.next(item114_8)) {  SNK_KEEP(item114_8); SNK_GC_POLL(114);
         auto held_16 = py::dyn::as_pair(py::dyn::unpacked(item114_8, 2));  SNK_KEEP(held_16);
         auto& [key, value] = held_16;  SNK_CHECK(114);

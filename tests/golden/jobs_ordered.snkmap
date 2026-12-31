@@ -32,13 +32,13 @@ f 78 88 24 check
 106 36 bs = [ex.submit(count, f"b{k}", k + 1) for k in range(3)]
 115 37 cs = [ex.submit(check, n) for n in [4, 7, 10]]
 127 38 print("all submitted")
-134 39 for c in reversed(cs):
-137 40 try:
-139 41 print("half", c.result())
-l 138 141
-142 43 print("odd", err.n)
-l 142 143
-146 44 for b in bs:
-148 45 print(sum(b.result()))
-153 46 print(a.result())
-f 92 155 31 main
+128 39 for c in reversed(cs):
+136 40 try:
+138 41 print("half", c.result())
+l 137 140
+141 43 print("odd", err.n)
+l 141 142
+145 44 for b in bs:
+147 45 print(sum(b.result()))
+152 46 print(a.result())
+f 92 154 31 main

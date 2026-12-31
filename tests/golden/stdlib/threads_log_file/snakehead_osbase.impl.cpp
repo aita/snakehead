@@ -1722,9 +1722,9 @@ SNK_SMALL std::tuple<Int, Int, Int, Int, Int, Int, Int, Int, Int, Int> stat_resu
     return {py::load(this->st_mode), py::load(this->st_ino), py::load(this->st_dev),
             py::load(this->st_nlink), py::load(this->st_uid), py::load(this->st_gid),
             py::load(this->st_size), py::floordiv(
-            py::line_arg(py::load(this->st_atime_ns)), Int(1000000000)),
-                    py::floordiv(py::load(this->st_mtime_ns), Int(1000000000)),
-                    py::floordiv(py::load(this->st_ctime_ns), Int(1000000000))};
+            py::line_arg(py::load(this->st_atime_ns)), Int(1000000000)), py::floordiv(
+            py::line_arg(py::load(this->st_mtime_ns)), Int(1000000000)), py::floordiv(
+            py::line_arg(py::load(this->st_ctime_ns)), Int(1000000000))};
 }
 
 // L65: def __eq__(self, other: object) -> bool:
@@ -1766,11 +1766,12 @@ str stat_result::repr_()
             SNK_KEEP(tmp_9); SNK_CHECK(74);
     str value_1 = py::format("os.stat_result(st_mode=", tmp_1, ", st_ino=", tmp_2, ", st_dev=",
             tmp_3, ", st_nlink=", tmp_4, ", st_uid=",
-            py::line_arg(tmp_5), ", st_gid=", tmp_6, ", st_size=", tmp_7, ", st_atime=", tmp_8,
-                    ", st_mtime=",
-            py::line_arg(tmp_9), ", st_ctime=",
-                    py::floordiv(py::load(this->st_ctime_ns), Int(1000000000)), ")");
-            SNK_CHECK(74);
+            py::line_arg(tmp_5), ", st_gid=",
+            py::line_arg(tmp_6), ", st_size=",
+            py::line_arg(tmp_7), ", st_atime=",
+            py::line_arg(tmp_8), ", st_mtime=",
+            py::line_arg(tmp_9), ", st_ctime=", py::floordiv(
+            py::line_arg(py::load(this->st_ctime_ns)), Int(1000000000)), ")");  SNK_CHECK(72);
     return value_1;
 }
 

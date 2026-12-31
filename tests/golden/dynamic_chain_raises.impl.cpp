@@ -130,7 +130,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
 
     Any r = py::dyn::unbound();
     Any value_1;
-    bool quick_1 = false;  SNK_ROOTS(a, b, c, r, value_1);
+    bool quick_1 = false;  SNK_ROOTS(a, b, c, value_1);
     while (!quick_1) {
         bool is_1 = false;
         if (!py::dyn::quick_le(a, b, is_1))
@@ -162,7 +162,7 @@ SNK_SMALL Any k(Any a, Any b, Any c)
         }
         value_1 = py::box(and_1);  SNK_KEEP(value_1); SNK_GC();
     }
-    r = value_1;  SNK_KEEP(r);
+    r = value_1;
     return r;
 }
 

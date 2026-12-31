@@ -38,7 +38,7 @@ using py::operator*;
 // L44: def _encode(s: str, encoding: str, errors: str) -> bytes:
 bytes _encode(str s, str encoding, str errors)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), s, encoding, errors);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), errors);
 
     if (errors == "strict") {
         // L46: return s.encode(encoding)
@@ -65,7 +65,6 @@ bytes _encode(str s, str encoding, str errors)
         bytes tmp_5 = py::encode_named(s, encoding, "surrogatepass");  SNK_CHECK(54);
         return tmp_5;
     }
-            SNK_DROP(encoding, s);
     // L55: raise LookupError(f"unknown error handler name '{errors}'")
     SNK_RAISE(py::exception_with<LookupError>(
             py::box(py::format("unknown error handler name '", errors, "'"))), 55);
@@ -85,7 +84,7 @@ str quote_from_bytes(bytes bs, str safe)
     if (py::len(bs) == 0) {
         return "";
     }
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     // L81: for i in range(len(bs)):
     //          b = bs[i]
     //          c = chr(b)
@@ -99,9 +98,8 @@ str quote_from_bytes(bytes bs, str safe)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) b, (str) c, (str) item_1,
-                    (str) item_2, (str) item_3, (str) item_4);
+            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (Int) b, (str) c, (str) item_1, (str) item_2, (str) item_3, (str) item_4);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);

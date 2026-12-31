@@ -121,7 +121,7 @@ void both(str name, Any typed, Any plain, Any ops)
     //          one = result(f, typed)
     //          two = result(f, plain)
     //          print(name, op, one if one == two else "differs: " + one + " and " + two)
-    py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(47);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(47);
     while (loop_1.next(item47_8)) {  SNK_KEEP(item47_8); SNK_GC_POLL(47);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item47_8, 2));  SNK_KEEP(held);
         auto& [op, f] = held;  SNK_CHECK(47);
@@ -237,7 +237,7 @@ Any matched(Any d)
         Any item83_13;  SNK_KEEP(item83_13);
         // L83: {"a": x, **rest}
         Any tmp_3 = py::dyn::callmethod(site_items_1, d, {});  SNK_CHECK(83);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(83);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_3);  SNK_KEEP(loop_1); SNK_CHECK_GC(83);
         while (loop_1.next(item83_13)) {  SNK_KEEP(item83_13); SNK_GC_POLL(83);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item83_13, 2));  SNK_KEEP(held);
             auto& [rest_key, rest_value] = held;  SNK_CHECK(83);
@@ -1086,7 +1086,7 @@ Any lambda_closure_51::operator()(Any d)
                     (py::shadow::ErasedWide) held);
     // L110: {k: v for k, v in d.items()}
     Any tmp_1 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(110);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);
             SNK_KEEP(loop_1); SNK_DROP(tmp_1); SNK_CHECK_GC(110);
     while (loop_1.next(item110_42)) {  SNK_KEEP(item110_42); SNK_GC_POLL(110);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item110_42, 2));  SNK_KEEP(held);

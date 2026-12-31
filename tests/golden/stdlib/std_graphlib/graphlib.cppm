@@ -62,10 +62,10 @@ struct TopologicalSorter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any _snk_node2number{};
-    list<Any> _snk_nodes{};
-    list<Int> _snk_npredecessors{};
-    list<list<Int>> _snk_successors{};
-    list<list<Any>> _snk_given{};
+    list<Any> _snk_nodes = py::unfilled<list<Any>>();
+    list<Int> _snk_npredecessors = py::unfilled<list<Int>>();
+    list<list<Int>> _snk_successors = py::unfilled<list<list<Int>>>();
+    list<list<Any>> _snk_given = py::unfilled<list<list<Any>>>();
     Optional<list<Any>> _ready_nodes{};
     Int _npassedout{};
     Int _nfinished{};

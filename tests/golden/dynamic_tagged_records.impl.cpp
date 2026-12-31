@@ -41,8 +41,8 @@ Any ops(Int n)
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_append_5{"append"};
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(n, out_, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(n, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     out_ = py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(str("bg")), py::box(1.5)})});
             SNK_KEEP(out_); SNK_GC();
     // L8: for i in range(n):
@@ -52,13 +52,12 @@ Any ops(Int n)
     //             out.append(("text", "t%d" % i, i * 0.5))
     //         else:
     //             out.append(("box", [i, i], (i, b"x")))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -318,7 +317,7 @@ list<Int> mixed(Int n)
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
             });  SNK_KEEP(tmp_6); SNK_CHECK_GC(53);
     py::dyn::run(py::dyn::Op(36), "sort/key", {vis, tmp_6});  SNK_CHECK_GC(53);
-    list<Int> r;  SNK_KEEP(r);
+    list<Int> r = list<Int>::to_fill();  SNK_KEEP(r);
     Any item55_8;  SNK_KEEP(item55_8);
     // L55: for depth, kind, t, z in vis:
     //          if kind == 0:
@@ -329,7 +328,7 @@ list<Int> mixed(Int n)
     //              print(u, depth + z)
     //          else:
     //              print(t, depth)
-    py::dyn::Loop loop_1 = py::dyn::loop(vis);  SNK_KEEP(loop_1); SNK_CHECK_GC(55);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(vis);  SNK_KEEP(loop_1); SNK_CHECK_GC(55);
     while (loop_1.next(item55_8)) {  SNK_KEEP(item55_8); SNK_GC_POLL(55);
         std::tuple<Any, Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any, Any>{py::dyn::item(t, 0),

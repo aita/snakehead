@@ -223,7 +223,8 @@ void pairs()
     py::print(d);  SNK_CHECK_GC(39);
     dict<str, double> texts = dict<str, double>{{"a", 1.5}, {"b", -0.5}};  SNK_KEEP(texts);
     // L41: print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
-    list<std::pair<str, double>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<str, double>> comp_2 = list<std::pair<str, double>>::to_fill();
+            SNK_KEEP(comp_2);
     {
         auto&& held_3 = texts.items();  SNK_KEEP(held_3); SNK_GC();
         for (auto held_4 : held_3) {  SNK_KEEP(held_4); SNK_GC();

@@ -75,7 +75,7 @@ void Statement_::init_(str sql, Any handle, Int flags)
 
     this->sql = py::stored<str>(this, sql);
     this->handle = py::stored<Any>(this, handle);
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // L486: [_parameter_name(handle, i) for i in range(1, _parameter_count(handle) + 1)]
     Int i_from_1 = Int(1);
             SNK_ROOTS_IN(py::ctx(), this, handle, flags, comp, i_from_1,
@@ -163,7 +163,7 @@ void Connection::_snk_check_thread()
                 py::format(
                 "SQLite objects created in a thread can only be used in that same thread. The object was created in thread id ",
                 py::line_arg(tmp_1), " and this is thread id ", py::sqlite3::this_thread(), ".");
-                SNK_KEEP(value_1); SNK_CHECK(837);
+                SNK_KEEP(value_1); SNK_CHECK(836);
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), value_1), 836);
     }
 }
@@ -948,9 +948,9 @@ void Row::init_(Cursor* cursor, tuple_of<Any> data)
     //         described]
     list<str> value_1 = py::unset<list<str>>();
     if (described == none) {
-        value_1 = list<str>();
+        value_1 = list<str>::to_fill();
     } else {
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = *described;  SNK_KEEP(held);
             for (Any d : held) {  SNK_KEEP(d);
@@ -1430,7 +1430,8 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
                 SNK_KEEP(tmp_15); SNK_CHECK(616);
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(),
                 py::format("Incorrect number of bindings supplied. The current statement uses ",
-                py::line_arg(tmp_14), ", and there are ", tmp_15, " supplied.")), 615);
+                py::line_arg(tmp_14), ", and there are ",
+                py::line_arg(tmp_15), " supplied.")), 615);
     }
     i = py::box(Int(0));  SNK_KEEP(i);
     Any _dyn_value_618_8;  SNK_KEEP(_dyn_value_618_8);

@@ -150,20 +150,19 @@ void snk_h_top()
     dynamic_zip_pairs::snk_u_Zudyncls_TwoZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) held17, (Any) held17_2, (Any) held17_3, (Any) tmp_1, (Any) tmp_2,
                     (Any) held17_4, (list<std::tuple<Int, Int, Int, Int, Int>>) comp,
-                    (std::tuple<Int, Int, Int, Int, Int>) elt,
-                    (Iterator<std::tuple<Int, Int, Int, Int, Int>>*) generator_1,
+                    (list<Int>) from0_1_elt, (list<Int>) from1_1_elt, (list<Int>) from2_1_elt,
+                    (list<Int>) from3_1_elt, (list<Int>) from4_1_elt,
                     (list<std::tuple<Int, Int, Int, Int, Int>>) held17_5, (Any) held19,
-                    (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_2,
+                    (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_1,
                     (list<Int>) held19_2, (Any) a, (Any) tmp_3, (Any) held19_3,
-                    (list<std::tuple<Int>>) comp_3, (std::tuple<Int>) elt_3,
-                    (Iterator<std::tuple<Int>>*) generator_3, (list<std::tuple<Int>>) held19_4,
-                    (py::shadow::ErasedWide) held, (Any) item20_4, (Any) a_2, (Any) b, (str) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (Any) item34_4, (py::dyn::Loop) loop_1,
-                    (Any) tmp_11, (Any) a_3, (Any) a_4, (Any) b_2, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (py::shadow::ErasedWide) held_2,
-                    (Any) c_item_1, (std::tuple<bool, bool, bool>) same_1,
-                    (std::tuple<bool, bool, bool>) same_2);
+                    (list<std::tuple<Int>>) comp_3, (list<Int>) from0_2_elt,
+                    (list<std::tuple<Int>>) held19_4, (py::shadow::ErasedWide) held, (Any) item20_4,
+                    (Any) a_2, (Any) b, (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
+                    (Any) item34_4, (py::dyn::Loop) loop_1, (Any) tmp_11, (Any) a_3, (Any) a_4,
+                    (Any) b_2, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
+                    (py::shadow::ErasedWide) held_2, (Any) c_item_1,
+                    (std::tuple<bool, bool, bool>) same_1, (std::tuple<bool, bool, bool>) same_2);
     // L17: print(pairs([1, 2, 3], (4, 5)), pairs("ab", [1]), pairs([], [1]), pairs(range(3), {"x":
     //         1}), list(zip([1], [2], [3], [4], [5])))
 
@@ -187,18 +186,57 @@ void snk_h_top()
     list<std::tuple<Int, Int, Int, Int, Int>> comp =
             list<std::tuple<Int, Int, Int, Int, Int>>::to_fill();  SNK_KEEP(comp);
 
-    std::tuple<Int, Int, Int, Int, Int> elt;  SNK_KEEP(elt);
+    list<Int> from0_1_elt{1};  SNK_KEEP(from0_1_elt);
 
-    Iterator<std::tuple<Int, Int, Int, Int, Int>>* generator_1 =
-            py::zip_iter(py::iter_list(list<Int>{1}), py::iter_list(list<Int>{2}),
-            py::iter_list(list<Int>{3}), py::iter_list(list<Int>{4}), py::iter_list(list<Int>{5}));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(17);
+    list<Int> from1_1_elt{2};  SNK_KEEP(from1_1_elt);
 
+    list<Int> from2_1_elt{3};  SNK_KEEP(from2_1_elt);
+
+    list<Int> from3_1_elt{4};  SNK_KEEP(from3_1_elt);
+
+    list<Int> from4_1_elt{5};  SNK_KEEP(from4_1_elt);
+
+    for (std::int64_t k1_elt = 0; k1_elt < std::int64_t{1152921504606846975}; k1_elt++) {
+                SNK_GC_POLL(17);
+
+
+        if (py::small(k1_elt) >= py::len(from0_1_elt)) {
+            break;
+        }
+
+        Int now0_1_elt = from0_1_elt.unchecked(k1_elt);
+
+        if (py::small(k1_elt) >= py::len(from1_1_elt)) {
+            break;
+        }
+
+        Int now1_1_elt = from1_1_elt.unchecked(k1_elt);
+
+        if (py::small(k1_elt) >= py::len(from2_1_elt)) {
+            break;
+        }
+
+        Int now2_1_elt = from2_1_elt.unchecked(k1_elt);
+
+        if (py::small(k1_elt) >= py::len(from3_1_elt)) {
+            break;
+        }
+
+        Int now3_1_elt = from3_1_elt.unchecked(k1_elt);
+
+        if (py::small(k1_elt) >= py::len(from4_1_elt)) {
+            break;
+        }
+
+        Int now4_1_elt = from4_1_elt.unchecked(k1_elt);
+
+        std::tuple<Int, Int, Int, Int, Int> elt =
+                std::tuple<Int, Int, Int, Int, Int>{now0_1_elt, now1_1_elt, now2_1_elt, now3_1_elt,
+                now4_1_elt};
 
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(17);
+
     list<std::tuple<Int, Int, Int, Int, Int>> held17_5 = comp;  SNK_KEEP(held17_5);
 
     py::print_in_turn(held17, held17_2, held17_3, held17_4, held17_5);  SNK_CHECK_GC(17);
@@ -209,8 +247,8 @@ void snk_h_top()
             py::box(list<Any>{py::box(Int(9))}));  SNK_KEEP(held19); SNK_CHECK_GC(19);
     list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    Iterator<Int>* generator_2 = dynamic_zip_pairs::it;  SNK_KEEP(generator_2);
-    while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(19);
+    Iterator<Int>* generator_1 = dynamic_zip_pairs::it;  SNK_KEEP(generator_1);
+    while (generator_1->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(19);
         comp_2.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_CHECK(19);
@@ -219,13 +257,16 @@ void snk_h_top()
     Any tmp_3 = py::dyn::iterator_of(py::box(str("xyz")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     Any held19_3 = dynamic_zip_pairs::pairs(a, tmp_3);  SNK_KEEP(held19_3); SNK_CHECK(19);
     list<std::tuple<Int>> comp_3 = list<std::tuple<Int>>::to_fill();  SNK_KEEP(comp_3);
-    std::tuple<Int> elt_3;  SNK_KEEP(elt_3);
-    Iterator<std::tuple<Int>>* generator_3 = py::zip_iter(py::iter_list(list<Int>{1, 2}));
-            SNK_KEEP(generator_3); SNK_GC();
-    while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(19);
+    list<Int> from0_2_elt{1, 2};  SNK_KEEP(from0_2_elt);
+    for (std::int64_t k2_elt = 0; k2_elt < std::int64_t{1152921504606846975}; k2_elt++) {
+                SNK_GC_POLL(19);
+        if (py::small(k2_elt) >= py::len(from0_2_elt)) {
+            break;
+        }
+        Int now0_2_elt = from0_2_elt.unchecked(k2_elt);
+        std::tuple<Int> elt_3 = std::tuple<Int>{now0_2_elt};
         comp_3.append(elt_3);
     }
-            SNK_KEEP(elt_3); SNK_CHECK(19);
     list<std::tuple<Int>> held19_4 = comp_3;  SNK_KEEP(held19_4);
     py::print_in_turn(held19, held19_2, held19_3, held19_4);  SNK_CHECK_GC(19);
     {
@@ -282,9 +323,10 @@ void snk_h_top()
         str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(32);
         py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(32);
     } SNK_END_GUARD
-            SNK_DROP(generator_1, generator_2, generator_3, comp, comp_2, comp_3, elt, elt_3);
-            SNK_DROP(held17_2, held17_3, held17_4, held17, held17_5, held19_2, held19_3, held19_4);
-            SNK_DROP(held19, tmp_1, tmp_2, tmp_3); SNK_PASS();
+            SNK_DROP(generator_1, comp, comp_2, comp_3, from0_1_elt, from0_2_elt, from1_1_elt);
+            SNK_DROP(from2_1_elt, from3_1_elt, from4_1_elt, held17_2, held17_3, held17_4, held17);
+            SNK_DROP(held17_5, held19_2, held19_3, held19_4, held19, tmp_1, tmp_2, tmp_3);
+            SNK_PASS();
     dynamic_zip_pairs::xs = py::stored_global<Any>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
     Any item34_4;  SNK_KEEP(item34_4);

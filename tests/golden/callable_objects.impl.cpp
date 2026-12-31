@@ -170,7 +170,7 @@ void main()
             SNK_DROP(hs);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(53);
     // L54: print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     fn<fn<Int(Int)>(Add*)> tmp_1 = lambda_closure_3{};  SNK_KEEP(tmp_1);
     fn<Int(Int)> result_3 = tmp_1(h->a);  SNK_KEEP(result_3); SNK_DROP(h, tmp_1); SNK_CHECK_GC(54);
     fn<Int(Int)> made1_elt = result_3;  SNK_KEEP(made1_elt); SNK_DROP(result_3);
@@ -195,7 +195,7 @@ void main()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(54);
     py::print(comp_2, tmp_2);  SNK_DROP(comp_2, tmp_2); SNK_CHECK_GC(54);
     // L55: print(list(filter(lambda x: x > 1, [1, 2, 3])))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     list<Int> from4_elt{1, 2, 3};  SNK_KEEP(from4_elt);
     for (Int now3_elt : from4_elt) {  SNK_KEEP(now3_elt); SNK_POLL(55);
         if (now3_elt > 1) {  SNK_GC();

@@ -11,6 +11,7 @@ const _APPEND: int = 32
 class UnsupportedOperation(OSError): heap
 def _room(n: int) -> bytes: may allocate
 def _give_back(data: bytes) -> None: noalloc
+def _put(to: bytearray, data: bytes, start: int, n: int) -> None: noalloc
 def _ascii_of(text: str) -> cdata_char_P | None: may allocate
 def _request_collection() -> None: noalloc
 def _claim(file: IOBase) -> bool: noalloc
@@ -305,4 +306,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, http.client.HTTPException, http.client.NotConnected, http.client.InvalidURL, http.client.UnknownProtocol, http.client.UnknownTransferEncoding, http.client.UnimplementedFileMode, http.client.IncompleteRead, http.client.ImproperConnectionState, http.client.CannotSendRequest, http.client.CannotSendHeader, http.client.ResponseNotReady, http.client.BadStatusLine, http.client.LineTooLong, http.client.RemoteDisconnected, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, TimeoutError, BaseException; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, http.client.HTTPException, http.client.NotConnected, http.client.InvalidURL, http.client.UnknownProtocol, http.client.UnknownTransferEncoding, http.client.UnimplementedFileMode, http.client.IncompleteRead, http.client.ImproperConnectionState, http.client.CannotSendRequest, http.client.CannotSendHeader, http.client.ResponseNotReady, http.client.BadStatusLine, http.client.LineTooLong, http.client.RemoteDisconnected, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError, TimeoutError, BaseException; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 4f4b4f08cae8620db3c5b4090ff0b3e8
+cpp-interface 5b84e3f3d59f4f390568d4ac9edc55e6

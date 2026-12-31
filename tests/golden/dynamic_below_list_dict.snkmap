@@ -517,36 +517,36 @@ g 563
 1132 305 slotstate = None
 1134 306 if state is not None:
 1138 307 for key, value in state.items():
-1146 308 __put__(y, key, value)
-1151 309 if slotstate is not None:
-1155 310 for key, value in slotstate.items():
-1164 311 __put__(y, key, value)
-1174 313 if listiter is not None:
-1182 314 if deep:
-1188 315 for item in listiter:
-1191 316 item = _deepcopy(item, memo)
-1192 317 y.append(item)
-1199 319 for item in listiter:
-1202 320 y.append(item)
-1208 321 if dictiter is not None:
-1217 322 if deep:
-1224 323 for key, value in dictiter:
-1230 324 key = _deepcopy(key, memo)
-1231 325 value = _deepcopy(value, memo)
-1232 326 y[key] = value
-1239 328 for key, value in dictiter:
-1245 329 y[key] = value
-1251 330 return y
-1259 333 def replace(obj: Any, /, **changes: Any) -> Any:
-1263 334 """Return a new object replacing specified fields with new values.
-1265 339 func = getattr(obj, '__replace__', None)
-1267 340 if func is None:
-1269 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1276 342 return func(**changes)
-1283 0 
-1289 74 error = Error   # backward compatibility
-1291 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
-1296 0 
+1147 308 __put__(y, key, value)
+1152 309 if slotstate is not None:
+1156 310 for key, value in slotstate.items():
+1166 311 __put__(y, key, value)
+1176 313 if listiter is not None:
+1184 314 if deep:
+1190 315 for item in listiter:
+1193 316 item = _deepcopy(item, memo)
+1194 317 y.append(item)
+1201 319 for item in listiter:
+1204 320 y.append(item)
+1210 321 if dictiter is not None:
+1219 322 if deep:
+1226 323 for key, value in dictiter:
+1233 324 key = _deepcopy(key, memo)
+1234 325 value = _deepcopy(value, memo)
+1235 326 y[key] = value
+1242 328 for key, value in dictiter:
+1249 329 y[key] = value
+1255 330 return y
+1263 333 def replace(obj: Any, /, **changes: Any) -> Any:
+1267 334 """Return a new object replacing specified fields with new values.
+1269 339 func = getattr(obj, '__replace__', None)
+1271 340 if func is None:
+1273 341 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1280 342 return func(**changes)
+1287 0 
+1293 74 error = Error   # backward compatibility
+1295 139 _nil = _Nothing()   # (what no memo holds; an object of a class, which `is` tells at once)
+1300 0 
 file dynamic_below_list_dict.cppm dynamic_below_list_dict.py
 32 4 class L(list):
 40 6 class K(L):
@@ -625,136 +625,136 @@ f 328 342 56 swap
 344 19 show(lambda: (len(k), k.first(), bool(k), list(k)))
 f 345 370 19 <lambda>
 372 20 show(lambda: sorted(k, key=lambda v: v))
-g 396
-397 20 show(lambda: sorted(k, key=lambda v: v))
-f 383 399 20 <lambda>
-401 22 show(lambda: (d["a"], d.get("a"), list(d.values()), dict(d), d))
-f 402 420 22 <lambda>
-422 24 show(lambda: (e, e["y"], len(e), "z" in e))
-f 423 447 24 <lambda>
-449 26 show(lambda: (n, n.a, len(n)))
-f 450 462 26 <lambda>
-464 27 show(lambda: L([1]) + (2,))
-f 465 475 27 <lambda>
-477 28 show(lambda: [1] + L([2]))
-f 478 488 28 <lambda>
-490 29 show(lambda: L([1]) + L([2]))
-f 491 503 29 <lambda>
-505 30 show(lambda: type(L([1]) + [2]).__name__)
-f 506 519 30 <lambda>
-521 31 show(lambda: type(L([1]).copy()).__name__)
-f 522 534 31 <lambda>
-536 32 show(lambda: L([1, 2]) == L([1, 2]))
-f 537 549 32 <lambda>
-551 33 show(lambda: L([1, 2]) == (1, 2))
-f 552 562 33 <lambda>
-564 34 show(lambda: L([[1], [2]]) == [[1], [2]])
-f 565 578 34 <lambda>
-580 35 show(lambda: "%s %r" % (L([1]), L(["a"])))
-f 581 596 35 <lambda>
-598 36 show(lambda: L("abc").index("c"))
-f 599 608 36 <lambda>
-610 37 show(lambda: L([1, 2, 3]).count(2))
-f 611 621 37 <lambda>
-623 38 show(lambda: L([1, 2]) * 2)
-f 624 634 38 <lambda>
-636 39 show(lambda: 2 * L([1, 2]))
-f 637 647 39 <lambda>
-649 40 show(lambda: [isinstance(v, (list, dict)) for v in (L(), 1)])
-f 650 687 40 <lambda>
-689 41 show(lambda: [isinstance(v, (list, dict)) for v in (D(), 1)])
-f 690 727 41 <lambda>
-729 42 show(lambda: [isinstance(v, list) for v in ([], L(), K(), (), D())])
-f 730 765 42 <lambda>
-767 43 show(lambda: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)])
-f 768 806 43 <lambda>
-808 44 show(lambda: [type(v) is list for v in ([], L())])
-f 809 833 44 <lambda>
-835 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
-f 836 867 52 <lambda>
-869 53 show(lambda: L(x * 2 for x in range(3)))
-f 870 874 53 <genexpr>
-f 877 896 53 <lambda>
-898 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
-f 899 907 54 <lambda>
-909 55 xs.reverse(); xs.insert(1, 9); show(lambda: (xs, xs.pop(1), xs)); xs.clear(); show(lambda: xs)
-f 910 924 55 <lambda>
-f 927 935 55 <lambda>
-937 57 z = L([1, 2]); swap(z); show(lambda: z)
-f 938 946 57 <lambda>
-948 58 z += (5, 6); show(lambda: (type(z).__name__, z))
-f 949 961 58 <lambda>
-963 60 show(lambda: copy.deepcopy(z))
-f 964 974 60 <lambda>
-976 61 show(lambda: hash(z))
-f 977 987 61 <lambda>
-989 62 show(lambda: min(z) + max(z) + sum(z, 10))
-f 990 1012 62 <lambda>
-1014 63 show(lambda: enumerate(z) is None)
-f 1015 1025 63 <lambda>
-1027 64 show(lambda: {**E(a=1), **D(b=2)})
-f 1028 1044 64 <lambda>
-1046 65 show(lambda: D([("p", 1)]) | {"q": 2})
-f 1047 1060 65 <lambda>
-1062 66 show(lambda: [v for v in map(str, z)] + list(filter(None, z)))
-f 1063 1095 66 <lambda>
-1097 67 show(lambda: " ".join(L(["a", "b"])))
-f 1098 1115 67 <lambda>
-1117 68 show(lambda: str(L()) + repr(E()))
-f 1118 1133 68 <lambda>
-1136 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
-1145 18 k = K([3, 2, 1])
-1150 19 show(lambda: (len(k), k.first(), bool(k), list(k)))
-1151 20 show(lambda: sorted(k, key=lambda v: v))
-1153 21 d = D(a=1)
-1156 22 show(lambda: (d["a"], d.get("a"), list(d.values()), dict(d), d))
-1158 23 e = E(); e["x"].append(1)
-1169 24 show(lambda: (e, e["y"], len(e), "z" in e))
-1171 25 n = NoInit(1, 2)
-1175 26 show(lambda: (n, n.a, len(n)))
-1176 27 show(lambda: L([1]) + (2,))
-1177 28 show(lambda: [1] + L([2]))
-1178 29 show(lambda: L([1]) + L([2]))
-1179 30 show(lambda: type(L([1]) + [2]).__name__)
-1180 31 show(lambda: type(L([1]).copy()).__name__)
-1181 32 show(lambda: L([1, 2]) == L([1, 2]))
-1182 33 show(lambda: L([1, 2]) == (1, 2))
-1183 34 show(lambda: L([[1], [2]]) == [[1], [2]])
-1184 35 show(lambda: "%s %r" % (L([1]), L(["a"])))
-1185 36 show(lambda: L("abc").index("c"))
-1186 37 show(lambda: L([1, 2, 3]).count(2))
-1187 38 show(lambda: L([1, 2]) * 2)
-1188 39 show(lambda: 2 * L([1, 2]))
-1189 40 show(lambda: [isinstance(v, (list, dict)) for v in (L(), 1)])
-1190 41 show(lambda: [isinstance(v, (list, dict)) for v in (D(), 1)])
-1191 42 show(lambda: [isinstance(v, list) for v in ([], L(), K(), (), D())])
-1192 43 show(lambda: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)])
-1193 44 show(lambda: [type(v) is list for v in ([], L())])
-1194 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
-1196 53 show(lambda: L(x * 2 for x in range(3)))
-1199 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
-1209 55 xs.reverse(); xs.insert(1, 9); show(lambda: (xs, xs.pop(1), xs)); xs.clear(); show(lambda: xs)
-1218 57 z = L([1, 2]); swap(z); show(lambda: z)
-1226 58 z += (5, 6); show(lambda: (type(z).__name__, z))
-1234 59 import copy
-1235 60 show(lambda: copy.deepcopy(z))
-1236 61 show(lambda: hash(z))
-1237 62 show(lambda: min(z) + max(z) + sum(z, 10))
-1238 63 show(lambda: enumerate(z) is None)
-1239 64 show(lambda: {**E(a=1), **D(b=2)})
-1240 65 show(lambda: D([("p", 1)]) | {"q": 2})
-1241 66 show(lambda: [v for v in map(str, z)] + list(filter(None, z)))
-1242 67 show(lambda: " ".join(L(["a", "b"])))
-1243 68 show(lambda: str(L()) + repr(E()))
-f 1137 1244 1 <module>
-1248 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
-g 1449
-1450 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
-g 1452
-1453 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
-g 1468
-1469 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
-g 1484
-1485 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
-g 1507
-1508 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 395
+396 20 show(lambda: sorted(k, key=lambda v: v))
+f 383 400 20 <lambda>
+402 22 show(lambda: (d["a"], d.get("a"), list(d.values()), dict(d), d))
+f 403 421 22 <lambda>
+423 24 show(lambda: (e, e["y"], len(e), "z" in e))
+f 424 448 24 <lambda>
+450 26 show(lambda: (n, n.a, len(n)))
+f 451 463 26 <lambda>
+465 27 show(lambda: L([1]) + (2,))
+f 466 476 27 <lambda>
+478 28 show(lambda: [1] + L([2]))
+f 479 489 28 <lambda>
+491 29 show(lambda: L([1]) + L([2]))
+f 492 504 29 <lambda>
+506 30 show(lambda: type(L([1]) + [2]).__name__)
+f 507 520 30 <lambda>
+522 31 show(lambda: type(L([1]).copy()).__name__)
+f 523 535 31 <lambda>
+537 32 show(lambda: L([1, 2]) == L([1, 2]))
+f 538 550 32 <lambda>
+552 33 show(lambda: L([1, 2]) == (1, 2))
+f 553 563 33 <lambda>
+565 34 show(lambda: L([[1], [2]]) == [[1], [2]])
+f 566 579 34 <lambda>
+581 35 show(lambda: "%s %r" % (L([1]), L(["a"])))
+f 582 597 35 <lambda>
+599 36 show(lambda: L("abc").index("c"))
+f 600 609 36 <lambda>
+611 37 show(lambda: L([1, 2, 3]).count(2))
+f 612 622 37 <lambda>
+624 38 show(lambda: L([1, 2]) * 2)
+f 625 635 38 <lambda>
+637 39 show(lambda: 2 * L([1, 2]))
+f 638 648 39 <lambda>
+650 40 show(lambda: [isinstance(v, (list, dict)) for v in (L(), 1)])
+f 651 688 40 <lambda>
+690 41 show(lambda: [isinstance(v, (list, dict)) for v in (D(), 1)])
+f 691 728 41 <lambda>
+730 42 show(lambda: [isinstance(v, list) for v in ([], L(), K(), (), D())])
+f 731 766 42 <lambda>
+768 43 show(lambda: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)])
+f 769 807 43 <lambda>
+809 44 show(lambda: [type(v) is list for v in ([], L())])
+f 810 834 44 <lambda>
+836 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
+f 837 868 52 <lambda>
+870 53 show(lambda: L(x * 2 for x in range(3)))
+f 871 875 53 <genexpr>
+f 878 897 53 <lambda>
+899 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
+f 900 908 54 <lambda>
+910 55 xs.reverse(); xs.insert(1, 9); show(lambda: (xs, xs.pop(1), xs)); xs.clear(); show(lambda: xs)
+f 911 925 55 <lambda>
+f 928 936 55 <lambda>
+938 57 z = L([1, 2]); swap(z); show(lambda: z)
+f 939 947 57 <lambda>
+949 58 z += (5, 6); show(lambda: (type(z).__name__, z))
+f 950 962 58 <lambda>
+964 60 show(lambda: copy.deepcopy(z))
+f 965 975 60 <lambda>
+977 61 show(lambda: hash(z))
+f 978 988 61 <lambda>
+990 62 show(lambda: min(z) + max(z) + sum(z, 10))
+f 991 1013 62 <lambda>
+1015 63 show(lambda: enumerate(z) is None)
+f 1016 1026 63 <lambda>
+1028 64 show(lambda: {**E(a=1), **D(b=2)})
+f 1029 1045 64 <lambda>
+1047 65 show(lambda: D([("p", 1)]) | {"q": 2})
+f 1048 1061 65 <lambda>
+1063 66 show(lambda: [v for v in map(str, z)] + list(filter(None, z)))
+f 1064 1096 66 <lambda>
+1098 67 show(lambda: " ".join(L(["a", "b"])))
+f 1099 1116 67 <lambda>
+1118 68 show(lambda: str(L()) + repr(E()))
+f 1119 1134 68 <lambda>
+1137 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+1146 18 k = K([3, 2, 1])
+1151 19 show(lambda: (len(k), k.first(), bool(k), list(k)))
+1152 20 show(lambda: sorted(k, key=lambda v: v))
+1154 21 d = D(a=1)
+1157 22 show(lambda: (d["a"], d.get("a"), list(d.values()), dict(d), d))
+1159 23 e = E(); e["x"].append(1)
+1170 24 show(lambda: (e, e["y"], len(e), "z" in e))
+1172 25 n = NoInit(1, 2)
+1176 26 show(lambda: (n, n.a, len(n)))
+1177 27 show(lambda: L([1]) + (2,))
+1178 28 show(lambda: [1] + L([2]))
+1179 29 show(lambda: L([1]) + L([2]))
+1180 30 show(lambda: type(L([1]) + [2]).__name__)
+1181 31 show(lambda: type(L([1]).copy()).__name__)
+1182 32 show(lambda: L([1, 2]) == L([1, 2]))
+1183 33 show(lambda: L([1, 2]) == (1, 2))
+1184 34 show(lambda: L([[1], [2]]) == [[1], [2]])
+1185 35 show(lambda: "%s %r" % (L([1]), L(["a"])))
+1186 36 show(lambda: L("abc").index("c"))
+1187 37 show(lambda: L([1, 2, 3]).count(2))
+1188 38 show(lambda: L([1, 2]) * 2)
+1189 39 show(lambda: 2 * L([1, 2]))
+1190 40 show(lambda: [isinstance(v, (list, dict)) for v in (L(), 1)])
+1191 41 show(lambda: [isinstance(v, (list, dict)) for v in (D(), 1)])
+1192 42 show(lambda: [isinstance(v, list) for v in ([], L(), K(), (), D())])
+1193 43 show(lambda: [isinstance(v, t) for v in ([], L(), D()) for t in (list, dict, tuple, L)])
+1194 44 show(lambda: [type(v) is list for v in ([], L())])
+1195 52 show(lambda: [match(v) for v in (L([1, 2]), L(), E(), D(a=1), [1, 2], (1, 2), 5)])
+1197 53 show(lambda: L(x * 2 for x in range(3)))
+1200 54 xs = L([3, 1, 2]); xs.sort(reverse=True); show(lambda: xs)
+1210 55 xs.reverse(); xs.insert(1, 9); show(lambda: (xs, xs.pop(1), xs)); xs.clear(); show(lambda: xs)
+1219 57 z = L([1, 2]); swap(z); show(lambda: z)
+1227 58 z += (5, 6); show(lambda: (type(z).__name__, z))
+1235 59 import copy
+1236 60 show(lambda: copy.deepcopy(z))
+1237 61 show(lambda: hash(z))
+1238 62 show(lambda: min(z) + max(z) + sum(z, 10))
+1239 63 show(lambda: enumerate(z) is None)
+1240 64 show(lambda: {**E(a=1), **D(b=2)})
+1241 65 show(lambda: D([("p", 1)]) | {"q": 2})
+1242 66 show(lambda: [v for v in map(str, z)] + list(filter(None, z)))
+1243 67 show(lambda: " ".join(L(["a", "b"])))
+1244 68 show(lambda: str(L()) + repr(E()))
+f 1138 1245 1 <module>
+1249 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1450
+1451 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1453
+1454 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1469
+1470 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1485
+1486 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""
+g 1508
+1509 3 """Classes below list and dict: what they have of them, and what CPython reads past the class's own methods."""

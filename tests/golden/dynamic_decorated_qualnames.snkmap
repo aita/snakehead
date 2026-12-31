@@ -26,54 +26,54 @@ f 65 89 10 area
 102 15 @told
 g 111
 112 15 @told
-114 17 return nested(3), nested.__name__
-f 98 118 14 outer
-121 19 def plain(fn): return fn
-127 20 @plain
-129 21 def same(x): return x
-132 26 def inner(*args):
-141 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
-f 133 146 26 inner
-149 25 def names(fn):
-153 26 def inner(*args):
-155 28 return inner
-g 160
-161 28 return inner
-f 150 164 25 names
-167 29 @names
-190 30 def size(w, h): return w * h
-f 168 192 29 size
-194 33 @names
-196 34 def nested(x): return x
-200 32 def around():
-204 33 @names
-g 213
-214 33 @names
-216 35 return nested(3)
-f 201 219 32 around
-221 41 def b(): return 1
-f 222 226 41 b
-229 40 def a():
-233 41 def b(): return 1
-235 42 return b
-g 238
+116 17 return nested(3), nested.__name__
+f 98 120 14 outer
+123 19 def plain(fn): return fn
+129 20 @plain
+131 21 def same(x): return x
+134 26 def inner(*args):
+143 27 return fn.__qualname__, fn.__name__, repr(fn).split(" at ")[0]
+f 135 148 26 inner
+151 25 def names(fn):
+155 26 def inner(*args):
+157 28 return inner
+g 162
+163 28 return inner
+f 152 166 25 names
+169 29 @names
+192 30 def size(w, h): return w * h
+f 170 194 29 size
+196 33 @names
+198 34 def nested(x): return x
+202 32 def around():
+206 33 @names
+g 215
+216 33 @names
+220 35 return nested(3)
+f 203 223 32 around
+225 41 def b(): return 1
+f 226 230 41 b
+233 40 def a():
+237 41 def b(): return 1
 239 42 return b
-f 230 241 40 a
-244 0 
-261 10 @told
-g 267
-268 10 @told
-272 13 print(area(2, 3), area.__name__)
-278 18 print(outer())
-280 20 @plain
-g 287
-288 20 @plain
-290 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
-306 29 @names
-g 312
-313 29 @names
-320 31 print(size(2, 3))
-324 36 print(around())
-327 43 print(a().__qualname__, a().__name__, names(a())())
-f 245 336 1 <module>
-340 0 
+g 242
+243 42 return b
+f 234 245 40 a
+248 0 
+265 10 @told
+g 271
+272 10 @told
+276 13 print(area(2, 3), area.__name__)
+282 18 print(outer())
+285 20 @plain
+g 291
+292 20 @plain
+296 22 print(same.__name__, same(1), [f.__name__ for f in [area, same]])
+312 29 @names
+g 318
+319 29 @names
+326 31 print(size(2, 3))
+330 36 print(around())
+333 43 print(a().__qualname__, a().__name__, names(a())())
+f 249 342 1 <module>
+346 0 

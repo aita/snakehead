@@ -39,7 +39,6 @@ void places()
                     (Int) floordiv_1, (str) value_1, (str) s, (Int) i, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<false>) i_range_1, (Int) i_from_2, (Int) i_to_2,
                     (py::RangeLoop<true>) i_range_2, (Int) part_range_step,
-                    (Int) part_range_at_from_1, (Int) part_range_at_to_1,
                     (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1, (Int) a,
                     (py::shadow::ErasedWide) held_2, (Int) d, (str) part, (Int) sum_of_comp,
                     (py::shadow::ErasedWide) held_3, (str) c_2, (py::shadow::ErasedWide) held_4,
@@ -133,14 +132,13 @@ void places()
             //              part = s[a:a + d]
             //              h = (h * 31 + len(part) + sum(ord(c) for c in part)) % 1000003
             //              h = (h + len(s[a:a + d:1]) + len(s[a:a + d:3])) % 1000003
-            Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-            Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+            Int part_range_at_from_1 = Int(0);
+            Int part_range_at_to_1 = part_range_count;
             std::int64_t part_range_at_a_1 = 0;
             std::int64_t part_range_at_b_1 = 0;
             bool part_range_at_cut_1 = false;
             py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
                     part_range_at_b_1, nullptr, &part_range_at_cut_1);
-                    SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
             if (part_range_at_cut_1) {
                 py::RangeLoop<true> part_range_at_range_1 =
                         py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -394,7 +392,7 @@ Int grows(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (py::shadow::ErasedWide) held, (str) c, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);

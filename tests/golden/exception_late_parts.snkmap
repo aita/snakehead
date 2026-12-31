@@ -84,7 +84,7 @@ l 189 190
 l 191 198
 f 185 199 92 through
 202 3 import traceback
-215 57 kept: list[BaseException] = []
+208 57 kept: list[BaseException] = []
 217 58 for k in range(9):
 222 59 try:
 241 60 if k == 0:

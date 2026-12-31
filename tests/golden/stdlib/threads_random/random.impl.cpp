@@ -109,10 +109,11 @@ namespace snk::random {
 // L106: def __init__(self, x: int | None = None) -> None:
 void Random::init_(Optional<Int> x)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x);
+    SNK_LIB_FRAME(void);
 
-    py::store(this, this->_state, py::stored<list<std::uint32_t>>(this, list<std::uint32_t>()));
-    py::store(this, this->_index, 625);
+    py::store(this, this->_state, py::stored<list<std::uint32_t>>(this,
+            list<std::uint32_t>::to_fill()));
+    py::store(this, this->_index, 625);  SNK_ROOTS_IN(py::ctx(), this, x);
     py::store(this, this->gauss_next, py::stored<Any>(this, Any()));
     _start(x);  SNK_CHECK(110);
 }
@@ -132,7 +133,7 @@ void Random::seed(Optional<Int> a)
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a);
 
     Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_DROP(a);
-    list<std::uint32_t> key;
+    list<std::uint32_t> key = list<std::uint32_t>::to_fill();
     py::ListNote key_own_1 = key.look();
     while (true) {
         key.append(static_cast<std::uint32_t>(static_cast<std::int64_t>(n.low_bits())),
@@ -711,7 +712,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Sample larger than population or is negative"))), 305);
     }
-    list<Int> result;  SNK_KEEP(result);
+    list<Int> result = list<Int>::to_fill();  SNK_KEEP(result);
     Int setsize = 21;  SNK_KEEP(setsize);
     if (k > 5) {
         // L309: setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
@@ -827,7 +828,7 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             double value_1{};
             SNK_REQUIRE(py::to_float(n, value_1), 330);
             double fn = value_1;
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             py::ListNote comp_own_1 = comp.look();
             // L331: [_math.floor(self.random() * fn) for i in range(k)]
             Int i_from_1_2 = Int(0);
@@ -861,7 +862,7 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             }
             return comp;
         }
-        cum = list<double>();  SNK_KEEP(cum);
+        cum = list<double>::to_fill();  SNK_KEEP(cum);
         total = 0.0;
         py::ListNote cum_own_1 = cum.look();
         {
@@ -900,7 +901,7 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     }
             SNK_DROP(weights);
     std::int64_t hi = n.value() - 1;  SNK_DROP(n);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     py::ListNote cum_own_2 = cum.look();
     py::ListNote out_own_1 = out_.look();
     // L350: for i in range(k):
@@ -1000,7 +1001,7 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
     if (weights == none) {
         value_1 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp;  SNK_KEEP(comp);
+        list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
         double elt;
         Iterator<double>* generator_1 = weights;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {
@@ -1015,7 +1016,7 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
     if (cum_weights == none) {
         value_2 = Optional<list<double>>{py::nothing};
     } else {
-        list<double> comp_2;  SNK_KEEP(comp_2);
+        list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
         double elt_2;
         Iterator<double>* generator_2 = cum_weights;  SNK_KEEP(generator_2);
         while (generator_2->next(elt_2)) {
@@ -1026,7 +1027,7 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
     }
             SNK_DROP(cum_weights);
     Optional<list<double>> c = value_2;
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     // L394: [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
     Int _range_length_1 = random::_range_length(start, stop, step);  SNK_DROP(stop); SNK_CHECK(394);
     list<Int> _weighted_1 = _weighted(_range_length_1, w, c, k);  SNK_CHECK(394);

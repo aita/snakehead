@@ -24,7 +24,7 @@ list<dict<str, Int>> make(Int n)
 {
     SNK_DEF("make", 3, list<dict<str, Int>>);
 
-    list<dict<str, Int>> out_;
+    list<dict<str, Int>> out_ = list<dict<str, Int>>::to_fill();
     // L5: for i in range(n):
     //         junk = [str(j) for j in range(i % 7)]
     //         out.append({"a": i, "b": len(junk), "k" + str(i): 3})
@@ -45,7 +45,7 @@ list<dict<str, Int>> make(Int n)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(5);
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             Int j_from_2 = Int(0);
             Int j_to_2 = i_big_1 % 7;
             std::int64_t j_a_2 = 0;
@@ -76,10 +76,10 @@ list<dict<str, Int>> make(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(5);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                list<str> comp;  SNK_KEEP(comp);
+                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                 // L6: [str(j) for j in range(i % 7)]
                 Int j_from_1 = Int(0);
-                Int j_to_1 = Int(i) % 7;
+                Int j_to_1 = py::small(py::mod64(i, 7));
                 std::int64_t j_a_1 = 0;
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
@@ -105,7 +105,7 @@ list<dict<str, Int>> make(Int n)
                 list<str> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
                 out_.append(dict<str, Int>{{"a", i}, {"b", py::len(junk)},
                         {py::format("k", i), 3}});  SNK_DROP(junk);
-                if (Int(i) % 3 == 0) {
+                if (py::small(py::mod64(i, 3)) == 0) {
                     out_.pop();
                 }
             }
@@ -119,7 +119,7 @@ list<list<Int>> make_lists(Int n)
 {
     SNK_DEF("make_lists", 13, list<list<Int>>);
 
-    list<list<Int>> out_;
+    list<list<Int>> out_ = list<list<Int>>::to_fill();
     // L15: for i in range(n):
     //          junk = [str(j) for j in range(i % 7)]
     //          out.append([i, len(junk), 3])
@@ -140,7 +140,7 @@ list<list<Int>> make_lists(Int n)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             Int j_from_2 = Int(0);
             Int j_to_2 = i_big_1 % 7;
             std::int64_t j_a_2 = 0;
@@ -168,9 +168,9 @@ list<list<Int>> make_lists(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(15);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                list<str> comp;  SNK_KEEP(comp);
+                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                 Int j_from_1 = Int(0);
-                Int j_to_1 = Int(i) % 7;
+                Int j_to_1 = py::small(py::mod64(i, 7));
                 std::int64_t j_a_1 = 0;
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
@@ -194,7 +194,7 @@ list<list<Int>> make_lists(Int n)
                 }
                 list<str> junk = comp;  SNK_DROP(comp);
                 out_.append(list<Int>{i, py::len(junk), 3});
-                if (Int(i) % 3 == 0) {
+                if (py::small(py::mod64(i, 3)) == 0) {
                     out_.pop();
                 }
             }
@@ -225,7 +225,7 @@ void snk_h_top()
             list<dict<str, Int>> make_1 = displays_kept::make(150);  SNK_CHECK(24);
             displays_kept::ds = py::stored_global<list<dict<str, Int>>>(make_1);  SNK_CHECK(24);
             displays_kept::snk_h_set_ds = true;
-            list<dict<Int, Int>> comp;  SNK_KEEP(comp);
+            list<dict<Int, Int>> comp = list<dict<Int, Int>>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
                 // L25: [{1: i, 2: i, 3: i, 4: i, 5: i, 6: i, 7: r} for i in range(50)]
                 Int r_1 = displays_kept::r;
@@ -277,7 +277,7 @@ void snk_h_top()
             list<list<Int>> make_lists_1 = displays_kept::make_lists(150);  SNK_CHECK(29);
             displays_kept::ls = py::stored_global<list<list<Int>>>(make_lists_1);  SNK_CHECK(29);
             displays_kept::snk_h_set_ls = true;
-            list<list<Int>> comp_2;  SNK_KEEP(comp_2);
+            list<list<Int>> comp_2 = list<list<Int>>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC();
                 // L30: [[i, i, i, i, i, i, r] for i in range(50)]
                 Int r_2 = displays_kept::r;

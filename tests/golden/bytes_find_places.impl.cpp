@@ -93,7 +93,7 @@ void snk_h_top()
             bytes_find_places::n = py::stored_global<Int>(randrange_1);  SNK_CHECK(19);
             bytes_find_places::snk_h_set_n = true;
             // L20: s = bytes([97 + r.randrange(3) for _ in range(n)])
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             Int ZuZu20_14_from_1 = Int(0);
             Int n_1 = bytes_find_places::n;
             Int ZuZu20_14_to_1 = n_1;
@@ -130,7 +130,7 @@ void snk_h_top()
             bytes_find_places::s = py::stored_global<bytes>(tmp_1);  SNK_CHECK(20);
             bytes_find_places::snk_h_set_s = true;
             // L21: p = bytes([97 + r.randrange(3) for _ in range(r.randrange(5))])
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int ZuZu21_14_from_1 = Int(0);  SNK_KEEP(ZuZu21_14_from_1);
             Int randrange_4 = bytes_find_places::r->randrange(5, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(21);
@@ -251,7 +251,7 @@ void snk_h_top()
             bytes_find_places::_ = _i_2;
             bytes_find_places::snk_h_set_Zu = true;
             // L32: s = bytes([odd[r.randrange(6)] for _ in range(r.randrange(30))])
-            list<Int> comp_3;  SNK_KEEP(comp_3);
+            list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
             Int ZuZu32_14_from_1 = Int(0);  SNK_KEEP(ZuZu32_14_from_1);
             Int randrange_8 = bytes_find_places::r->randrange(30, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(32);
@@ -293,7 +293,7 @@ void snk_h_top()
             bytes_find_places::s = py::stored_global<bytes>(tmp_12);  SNK_CHECK(32);
             bytes_find_places::snk_h_set_s = true;
             // L33: p = bytes([odd[r.randrange(6)] for _ in range(1 + r.randrange(3))])
-            list<Int> comp_4;  SNK_KEEP(comp_4);
+            list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
             Int ZuZu33_14_from_1 = Int(0);  SNK_KEEP(ZuZu33_14_from_1);
             Int randrange_11 = bytes_find_places::r->randrange(3, Optional<Int>{py::nothing}, 1);
                     SNK_CHECK(33);
@@ -352,7 +352,7 @@ void snk_h_top()
             bytes_find_places::n = n_i_1;
             bytes_find_places::snk_h_set_n = true;
             // L36: b = bytes([(i * 37 + n) % 256 for i in range(n)])
-            list<Int> comp_5;  SNK_KEEP(comp_5);
+            list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
             Int i_from_1 = Int(0);
             Int n_3 = bytes_find_places::n;
             Int i_to_1 = n_3;
@@ -396,7 +396,7 @@ void snk_h_top()
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(37);
             }
             // L38: a = "".join([chr(32 + (i * 7 + n) % 90) for i in range(n)])
-            list<str> comp_6;  SNK_KEEP(comp_6);
+            list<str> comp_6 = list<str>::to_fill();  SNK_KEEP(comp_6);
             Int i_from_1_2 = Int(0);
             Int n_6 = bytes_find_places::n;
             Int i_to_1_2 = n_6;
@@ -513,7 +513,7 @@ void snk_h_top()
             bytes_find_places::n = n_item_1;  SNK_POLL(48);
             bytes_find_places::snk_h_set_n = true;
             // L49: s2 = "".join([chr(97 + (i * i) % 7) for i in range(n)])
-            list<str> comp_7;  SNK_KEEP(comp_7);
+            list<str> comp_7 = list<str>::to_fill();  SNK_KEEP(comp_7);
             Int i_from_1_3 = Int(0);
             Int n_11 = bytes_find_places::n;
             Int i_to_1_3 = n_11;

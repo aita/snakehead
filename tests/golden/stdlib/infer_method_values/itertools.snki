@@ -4,4 +4,4 @@ imports
 def accumulate[T](iterable: Iterator[T], func: Callable[[T, T], T] | None, initial: T | None) -> Iterator[T]: generator; may raise ValueError, ZeroDivisionError; may allocate; escapes iterable, func, initial
 def _take[T](it: Iterator[T]) -> list[T]: may raise ValueError, ZeroDivisionError; may allocate
 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise ValueError, ZeroDivisionError; may allocate; escapes predicate, iterable
-cpp-interface 69030cb64c9f7f04a252c6875b09f459
+cpp-interface f26332dae36020cc6855ac1bc83bb84f

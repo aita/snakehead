@@ -42,35 +42,35 @@ f 29 159 2 plain
 223 39 print(d)
 224 40 texts = {"a": 1.5, "b": -0.5}
 226 41 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
-244 42 for t in texts.items():
-247 43 x, y = t
-249 44 print(t, x, y)
-252 45 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
-258 46 for (p, q), inner in nested.items():
-266 47 for name, xs in inner.items():
-270 48 print(p, q, name, xs)
-275 49 try:
-276 50 for k, v in d.items():
-283 51 if k == 5:
-284 52 del d[k]
-288 50 for k, v in d.items():
-l 276 289
-291 54 print(e, k, v)
-l 290 293
-294 55 try:
-295 56 for k, v in d.items():
-302 57 if k < 100:
-303 58 del d[k]
-304 59 d[k + 100] = v
-308 56 for k, v in d.items():
-l 295 309
-311 61 print(e, len(d))
-l 310 313
-314 62 it = iter(d.items())
-315 63 first = next(it)
-317 64 print(first, len(list(it)))
-f 163 325 24 pairs
-328 67 plain()
-333 68 pairs()
-f 329 334 1 <module>
-338 67 plain()
+245 42 for t in texts.items():
+248 43 x, y = t
+250 44 print(t, x, y)
+253 45 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
+259 46 for (p, q), inner in nested.items():
+267 47 for name, xs in inner.items():
+271 48 print(p, q, name, xs)
+276 49 try:
+277 50 for k, v in d.items():
+284 51 if k == 5:
+285 52 del d[k]
+289 50 for k, v in d.items():
+l 277 290
+292 54 print(e, k, v)
+l 291 294
+295 55 try:
+296 56 for k, v in d.items():
+303 57 if k < 100:
+304 58 del d[k]
+305 59 d[k + 100] = v
+309 56 for k, v in d.items():
+l 296 310
+312 61 print(e, len(d))
+l 311 314
+315 62 it = iter(d.items())
+316 63 first = next(it)
+318 64 print(first, len(list(it)))
+f 163 326 24 pairs
+329 67 plain()
+334 68 pairs()
+f 330 335 1 <module>
+339 67 plain()

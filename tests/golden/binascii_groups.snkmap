@@ -244,11 +244,11 @@ f 69 85 21 base16
 267 48 one = bytes([c])
 271 49 print(c, unhexed(b"0" + one), unhexed(one + b"0"), unhexed(b"00ff" + one + b"1"), unhexed(one), base16(b"00" + one + b"A", False),
 280 50 base16(b"00" + one + b"A", True), base16(one, True))
-282 49 print(c, unhexed(b"0" + one), unhexed(one + b"0"), unhexed(b"00ff" + one + b"1"), unhexed(one), base16(b"00" + one + b"A", False),
-284 50 base16(b"00" + one + b"A", True), base16(one, True))
-f 89 289 28 main
-292 3 import base64
-297 4 import binascii
-299 53 main()
-f 293 300 1 <module>
-304 3 import base64
+284 49 print(c, unhexed(b"0" + one), unhexed(one + b"0"), unhexed(b"00ff" + one + b"1"), unhexed(one), base16(b"00" + one + b"A", False),
+285 50 base16(b"00" + one + b"A", True), base16(one, True))
+f 89 291 28 main
+294 3 import base64
+299 4 import binascii
+301 53 main()
+f 295 302 1 <module>
+306 3 import base64

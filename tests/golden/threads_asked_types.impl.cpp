@@ -77,9 +77,9 @@ SNK_SMALL void World::init_()
     py::store(this, this->last, py::init(py::make<Item>(), 0));
     py::store(this, this->shape, py::init(py::make<Shape>(), 0));
     py::store(this, this->small, nullptr);
-    py::store(this, this->link, py::init(py::make<Link>(), nullptr, nullptr));  SNK_ROOTS(this);
+    py::store(this, this->link, py::init(py::make<Link>(), nullptr, nullptr));
     py::store(this, this->pairs, py::stored<list<std::pair<Int, Link*>>>(this,
-            list<std::pair<Int, Link*>>()));  SNK_GC();
+            list<std::pair<Int, Link*>>::to_fill()));  SNK_ROOTS(this);
     py::store(this, this->any, py::stored<Any>(this, Any()));  SNK_GC();
     py::store(this, this->ready, 0);
 }
@@ -564,19 +564,18 @@ Int grid(list<list<Item*>> rows)
 list<Item*> found(Int which)
 {
     SNK_DEF("found", 133, list<Item*>);
-    SNK_ROOTS((Shape*) shape, (SmallBag*) small, (std::pair<Int, Link*>) item_1, (Link*) below,
-            (SmallBag*) bag, (Any) held, (list<Item*>) value_1, (Bag*) tmp_1);
 
     if (which == 0) {
         Shape* shape = py::load(py::load_global(threads_asked_types::WORLD)->shape);
-                SNK_KEEP(shape);
-        return py::is<Bag>(shape) ? py::load(static_cast<Bag*>(shape)->items) : list<Item*>();
+        return py::is<Bag>(shape) ? py::load(static_cast<Bag*>(shape)->items)
+                : list<Item*>::to_fill();
     }
     if (which == 1) {
         SmallBag* small = py::load(py::load_global(threads_asked_types::WORLD)->small);
-                SNK_KEEP(small);
-        return small != none ? py::load(small->items) : list<Item*>();
+        return small != none ? py::load(small->items) : list<Item*>::to_fill();
     }
+            SNK_ROOTS((std::pair<Int, Link*>) item_1, (Link*) below, (Any) held,
+                    (list<Item*>) value_1, (Bag*) tmp_1);
     if (which == 2) {
         // L141: below = WORLD.pairs[-1][1].below
         std::pair<Int, Link*> item_1{};
@@ -585,8 +584,8 @@ list<Item*> found(Int which)
         Link* below = py::load(std::get<1>(item_1)->below);
                 SNK_KEEP(below); SNK_DROP(item_1); SNK_GC();
         SmallBag* bag = below != none ? static_cast<SmallBag*>(py::load(below->bag)) : nullptr;
-                SNK_KEEP(bag); SNK_DROP(below);
-        return bag != none ? py::load(bag->items) : list<Item*>();
+                SNK_DROP(below);
+        return bag != none ? py::load(bag->items) : list<Item*>::to_fill();
     }
     Any held = py::load(py::load_global(threads_asked_types::WORLD)->any);  SNK_KEEP(held);
     // L145: return held.items if isinstance(held, Bag) else []
@@ -595,7 +594,7 @@ list<Item*> found(Int which)
         Bag* tmp_1 = py::unbox_object<Bag>(held, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(145);
         value_1 = py::load(tmp_1->items);  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     } else {
-        value_1 = list<Item*>();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = list<Item*>::to_fill();  SNK_KEEP(value_1);
     }
             SNK_DROP(held); SNK_GC();
     return value_1;
@@ -624,8 +623,8 @@ void main()
 {
     SNK_DEF("main", 156, void);
 
-    list<Item*> comp;
-            SNK_ROOTS(comp, (list<Item*>) items, (Int) picks_1, (Int) grid_1, (fn<void()>) _call2_1,
+    list<Item*> comp = list<Item*>::to_fill();
+            SNK_ROOTS(comp, (list<Item*>) items, (Int) picks_1, (fn<void()>) _call2_1,
                     (::snk::threading::Thread*) t, (list<Item*>) comp_2, (list<Item*>) own,
                     (SmallBag*) bag, (Int) good);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(157);
@@ -637,8 +636,8 @@ void main()
     list<Item*> items = comp;  SNK_KEEP(items); SNK_DROP(comp);
     // L158: print(picks(items), grid([items, items, []]))
     Int picks_1 = threads_asked_types::picks(items);  SNK_KEEP(picks_1); SNK_CHECK_GC(158);
-    Int grid_1 = threads_asked_types::grid(list<list<Item*>>{items, items, list<Item*>()});
-            SNK_KEEP(grid_1); SNK_DROP(items); SNK_CHECK_GC(158);
+    Int grid_1 = threads_asked_types::grid(list<list<Item*>>{items, items, list<Item*>::to_fill()});
+            SNK_DROP(items); SNK_CHECK(158);
     py::print(picks_1, grid_1);  SNK_CHECK_GC(158);
     for (std::int64_t round_ = 0; round_ < 3; ) {  SNK_GC_POLL(159);
         const std::int64_t round_end_1 = py::range_block_end(round_, 3, 1);
@@ -656,7 +655,7 @@ void main()
                             Optional<str>{py::nothing}, "drain");
                             SNK_KEEP(t); SNK_DROP(_call2_1); SNK_CHECK(162);
                     t->start();  SNK_CHECK(163);
-                    list<Item*> comp_2;  SNK_KEEP(comp_2);
+                    list<Item*> comp_2 = list<Item*>::to_fill();  SNK_KEEP(comp_2);
                     for (std::int64_t i_2 = 0; i_2 < 2000; ) {  SNK_GC_POLL(164);
                         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 2000, 1);
                         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();

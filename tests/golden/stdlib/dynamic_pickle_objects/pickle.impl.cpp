@@ -6943,7 +6943,8 @@ void Reader_::check_whole(Any x)
             str tmp_8 = py::dyn::as_str(py::dyn::str_text(_place_1));
                     SNK_KEEP(tmp_8); SNK_DROP(_place_1); SNK_CHECK(1076);
             SNK_RAISE(py::exception_with<UnpicklingError>(py::box(py::format("a ",
-                    py::line_arg(tmp_4), " refers to itself through ", tmp_8,
+                    py::line_arg(tmp_4), " refers to itself through ",
+                    py::line_arg(tmp_8),
                             ", whose hint makes it one of its own: pickle of Snakehead does not load that yet"))),
                             1075);
         }
@@ -7044,7 +7045,7 @@ void Reader_::check_key(Any key)
                     SNK_KEEP(snk_u);
             Any tmp_7 = py::dyn::getattr(site_name_1, kind);  SNK_KEEP(tmp_7); SNK_CHECK(1089);
             Any tmp_8 = py::dyn::mod(snk_u,
-                    py::line_arg(tmp_7));  SNK_DROP(snk_u, tmp_7); SNK_CHECK(1089);
+                    py::line_arg(tmp_7));  SNK_DROP(snk_u, tmp_7); SNK_CHECK(1088);
             SNK_RAISE(py::exception_with<UnpicklingError>(tmp_8), 1088);
         }
         // L1090: self.clean[id(x)] = x
@@ -11202,7 +11203,8 @@ Any _shared(Any value, Any name)
     str tmp_2 = py::dyn::as_str(py::dyn::str_text(_place_1));
             SNK_KEEP(tmp_2); SNK_DROP(_place_1); SNK_CHECK(792);
     return py::box(py::exception_with<UnpicklingError>(py::box(py::format("a ",
-            py::line_arg(tmp_1), " in ", tmp_2,
+            py::line_arg(tmp_1), " in ",
+            py::line_arg(tmp_2),
                     ", whose hint makes it one of its own, is also elsewhere in the stream: pickle of Snakehead does not load that yet"))));
 }
 
@@ -13689,10 +13691,13 @@ void snk_h_top()
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {tmp_1, pickle::INT_, tmp_2, pickle::STR_, tmp_3, pickle::FLOAT_, tmp_4, pickle::BOOL_,
             snk_u, pickle::NONE_, tmp_5, pickle::BYTES_, tmp_6, pickle::LIST_, tmp_7, pickle::DICT_,
-            tmp_8, pickle::TUPLE_, tmp_9, pickle::SET_, tmp_10, pickle::FROZENSET_, tmp_11,
-                    pickle::BYTEARRAY_, tmp_12, pickle::RANGE_, tmp_14, pickle::TYPE_});
-            SNK_KEEP(tmp_15); SNK_CHECK(104);
-    pickle::_kinds = py::stored_global<Any>(tmp_15);  SNK_CHECK(104);
+            tmp_8, pickle::TUPLE_,
+            tmp_9, pickle::SET_,
+            tmp_10, pickle::FROZENSET_,
+            tmp_11, pickle::BYTEARRAY_,
+            tmp_12, pickle::RANGE_,
+            tmp_14, pickle::TYPE_});  SNK_KEEP(tmp_15); SNK_CHECK(103);
+    pickle::_kinds = py::stored_global<Any>(tmp_15);  SNK_CHECK(103);
 
     pickle::ITEMS_ = py::stored_global<Any>(py::box(Int(1)));
     pickle::ONE_BY_ONE_ = py::stored_global<Any>(py::box(Int(2)));
@@ -13883,20 +13888,46 @@ void snk_h_top()
     Any tmp_62 = py::dyn::getattr(site_load_frozenset_1, py::box(&Reader_::descriptor));
             SNK_KEEP(tmp_62); SNK_CHECK(1647);
     Any tmp_63 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_6,
-            tmp_24, snk_u_7, tmp_25, snk_u_8,
-            tmp_26, snk_u_9, tmp_27, snk_u_10, tmp_28, snk_u_11,
-            tmp_29, snk_u_12, tmp_30, snk_u_13, tmp_31, snk_u_14, tmp_32, snk_u_15,
-            tmp_33, snk_u_16, tmp_34, snk_u_17,
-            tmp_35, snk_u_18, tmp_36, snk_u_19, tmp_37, snk_u_20,
-            tmp_38, snk_u_21, tmp_39, snk_u_22, tmp_40, snk_u_23,
-            tmp_41, snk_u_24, tmp_42, snk_u_25, tmp_43, snk_u_26, tmp_44, snk_u_27,
-            tmp_45, snk_u_28, tmp_46, snk_u_29,
-            tmp_47, snk_u_30, tmp_48, snk_u_31, tmp_49, snk_u_32, tmp_50, snk_u_33, tmp_51,
-                    snk_u_34,
-            tmp_52, snk_u_35, tmp_53, snk_u_36, tmp_54, snk_u_37, tmp_55, snk_u_38,
-            tmp_56, snk_u_39, tmp_57, snk_u_40, tmp_58, snk_u_41, tmp_59, snk_u_42,
-            tmp_60, snk_u_43, tmp_61, snk_u_44, tmp_62});  SNK_KEEP(tmp_63); SNK_CHECK(1647);
-    pickle::_opcodes = py::stored_global<Any>(tmp_63);  SNK_CHECK(1647);
+            tmp_24, snk_u_7,
+            tmp_25, snk_u_8,
+            tmp_26, snk_u_9,
+            tmp_27, snk_u_10,
+            tmp_28, snk_u_11,
+            tmp_29, snk_u_12,
+            tmp_30, snk_u_13,
+            tmp_31, snk_u_14,
+            tmp_32, snk_u_15,
+            tmp_33, snk_u_16,
+            tmp_34, snk_u_17,
+            tmp_35, snk_u_18,
+            tmp_36, snk_u_19,
+            tmp_37, snk_u_20,
+            tmp_38, snk_u_21,
+            tmp_39, snk_u_22,
+            tmp_40, snk_u_23,
+            tmp_41, snk_u_24,
+            tmp_42, snk_u_25,
+            tmp_43, snk_u_26,
+            tmp_44, snk_u_27,
+            tmp_45, snk_u_28,
+            tmp_46, snk_u_29,
+            tmp_47, snk_u_30,
+            tmp_48, snk_u_31,
+            tmp_49, snk_u_32,
+            tmp_50, snk_u_33,
+            tmp_51, snk_u_34,
+            tmp_52, snk_u_35,
+            tmp_53, snk_u_36,
+            tmp_54, snk_u_37,
+            tmp_55, snk_u_38,
+            tmp_56, snk_u_39,
+            tmp_57, snk_u_40,
+            tmp_58, snk_u_41,
+            tmp_59, snk_u_42,
+            tmp_60, snk_u_43,
+            tmp_61, snk_u_44,
+            tmp_62});  SNK_KEEP(tmp_63); SNK_CHECK(1635);
+    pickle::_opcodes = py::stored_global<Any>(tmp_63);  SNK_CHECK(1635);
 
     pickle::snk_h_set_Zuopcodes = true;
     // L1649: _opcodes.update({
@@ -13973,14 +14004,27 @@ void snk_h_top()
     Any tmp_84 = py::dyn::getattr(site_load_binpersid_1, py::box(&Reader_::descriptor));
             SNK_KEEP(tmp_84); SNK_CHECK(1654);
     Any tmp_85 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_45,
-            tmp_65, snk_u_46, tmp_66, snk_u_47, tmp_67, snk_u_48,
-            tmp_68, snk_u_49, tmp_69, snk_u_50, tmp_70, snk_u_51, tmp_71, snk_u_52,
-            tmp_72, snk_u_53, tmp_73, snk_u_54, tmp_74, snk_u_55, tmp_75, snk_u_56, tmp_76,
-                    snk_u_57,
-            tmp_77, snk_u_58, tmp_78, snk_u_59, tmp_79, snk_u_60,
-            tmp_80, snk_u_61, tmp_81, snk_u_62, tmp_82, snk_u_63, tmp_83, snk_u_64, tmp_84});
-            SNK_KEEP(tmp_85); SNK_CHECK(1654);
-    py::dyn::callmethod(site_update_2, tmp_64, {tmp_85});  SNK_CHECK(1654);
+            tmp_65, snk_u_46,
+            tmp_66, snk_u_47,
+            tmp_67, snk_u_48,
+            tmp_68, snk_u_49,
+            tmp_69, snk_u_50,
+            tmp_70, snk_u_51,
+            tmp_71, snk_u_52,
+            tmp_72, snk_u_53,
+            tmp_73, snk_u_54,
+            tmp_74, snk_u_55,
+            tmp_75, snk_u_56,
+            tmp_76, snk_u_57,
+            tmp_77, snk_u_58,
+            tmp_78, snk_u_59,
+            tmp_79, snk_u_60,
+            tmp_80, snk_u_61,
+            tmp_81, snk_u_62,
+            tmp_82, snk_u_63,
+            tmp_83, snk_u_64,
+            tmp_84});  SNK_KEEP(tmp_85); SNK_CHECK(1649);
+    py::dyn::callmethod(site_update_2, tmp_64, {tmp_85});  SNK_CHECK(1649);
 
     // L1693: _escapes = {0x5c: 0x5c, 0x27: 0x27, 0x22: 0x22, 0x62: 8, 0x66: 12, 0x74: 9, 0x6e: 10,
     //         0x72: 13, 0x76: 11, 0x61: 7}
@@ -14079,8 +14123,12 @@ void snk_h_top()
     Any tmp_113 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {snk_u_74, tmp_98, snk_u_75, tmp_99, snk_u_76, tmp_100, snk_u_77, tmp_101, snk_u_78,
             tmp_102, snk_u_79, tmp_103, snk_u_80, tmp_104, snk_u_81, tmp_105, snk_u_82,
-            tmp_106, snk_u_83, tmp_107, snk_u_84, tmp_108, snk_u_85, tmp_109, snk_u_86, tmp_111,
-                    snk_u_87, tmp_112});
+            tmp_106, snk_u_83,
+            tmp_107, snk_u_84,
+            tmp_108, snk_u_85,
+            tmp_109, snk_u_86,
+            tmp_111, snk_u_87,
+            tmp_112});
             SNK_DROP(_opcodes_1, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
             SNK_DROP(snk_u_15, snk_u_16, snk_u_17, snk_u_18, snk_u_19, snk_u_2, snk_u_20, snk_u_21);
             SNK_DROP(snk_u_22, snk_u_23, snk_u_24, snk_u_25, snk_u_26, snk_u_27, snk_u_28);
@@ -14106,8 +14154,8 @@ void snk_h_top()
             SNK_DROP(tmp_74, tmp_75, tmp_76, tmp_77, tmp_78, tmp_79, tmp_8, tmp_80);
             SNK_DROP(tmp_81, tmp_82, tmp_83, tmp_84, tmp_85, tmp_86, tmp_87, tmp_88);
             SNK_DROP(tmp_89, tmp_9, tmp_90, tmp_91, tmp_92, tmp_93, tmp_94, tmp_95);
-            SNK_DROP(tmp_96, tmp_97, tmp_98, tmp_99); SNK_CHECK(1767);
-    pickle::_types = py::stored_global<Any>(tmp_113);  SNK_CHECK(1767);
+            SNK_DROP(tmp_96, tmp_97, tmp_98, tmp_99); SNK_CHECK(1766);
+    pickle::_types = py::stored_global<Any>(tmp_113);  SNK_CHECK(1766);
 
     pickle::snk_h_set_Zutypes = true;
 

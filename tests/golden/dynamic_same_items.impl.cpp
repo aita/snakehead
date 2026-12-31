@@ -58,7 +58,7 @@ std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>
     list<Int> comp = list<Int>::same(n, 7);  SNK_KEEP(comp); SNK_GC();
     list<double> comp_2 = list<double>::same(n, 0.5);  SNK_KEEP(comp_2); SNK_GC();
     list<bool> comp_3 = list<bool>::same(n, true);  SNK_KEEP(comp_3); SNK_GC();
-    list<Optional<Int>> comp_4;  SNK_KEEP(comp_4);
+    list<Optional<Int>> comp_4 = list<Optional<Int>>::to_fill();  SNK_KEEP(comp_4);
     Int ZuZu12_89_from_1 = Int(0);
     Int ZuZu12_89_to_1 = n;
     std::int64_t ZuZu12_89_a_1 = 0;
@@ -187,7 +187,7 @@ list<list<Int>> others(Int n)
 {
     SNK_DEF("others", 19, list<list<Int>>);
 
-    list<list<Int>> comp;
+    list<list<Int>> comp = list<list<Int>>::to_fill();
             SNK_ROOTS(n, comp, (list<list<Int>>) rows, (list<Int>) own21, (list<Int>) comp_3,
                     (py::RangeLoop<true>) ZuZu22_19_range_1, (Int) ZuZu22_19_big_1,
                     (list<Int>) comp_4, (py::RangeLoop<true>) ZuZu22_45_range_1,
@@ -207,7 +207,7 @@ list<list<Int>> others(Int n)
     SNK_REQUIRE(own21.put(1, 5), 21);  SNK_DROP(own21); SNK_GC();
     // L22: return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in
     //         range(n) if i != 1]]
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int ZuZu22_19_from_1 = Int(1);
     Int ZuZu22_19_to_1 = n;
     std::int64_t ZuZu22_19_a_1 = 0;
@@ -234,7 +234,7 @@ list<list<Int>> others(Int n)
             }
         }
     }
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int ZuZu22_45_from_1 = Int(0);
     Int ZuZu22_45_to_1 = n;
     std::int64_t ZuZu22_45_a_1 = 0;
@@ -262,7 +262,7 @@ list<list<Int>> others(Int n)
             }
         }
     }
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int i_from_1 = Int(0);
     Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
@@ -340,7 +340,7 @@ void snk_h_top()
     SNK_REQUIRE(dynamic_same_items::root->children.put(1, node_2), 32);  SNK_GC();
     // L33: print(len(root.children), [c is None for c in root.children])
     Int snk_u = py::len(dynamic_same_items::root->children);  SNK_KEEP(snk_u);
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = dynamic_same_items::root->children;  SNK_KEEP(held);
         for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(33);

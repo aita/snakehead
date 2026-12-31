@@ -38,9 +38,12 @@ SNK_SMALL str Box::show(fn<str(str)> g)
 // L7: def twice(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("twice", 7, Int);  SNK_ROOTS(f, x);
+    SNK_DEF("twice", 7, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
 
-    return f(f(x));
+    // L8: return f(f(x))
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(8);
+    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(8);
+    return result_2;
 }
 
 // L11: def maybe(f: Callable[[str], None] | None) -> str:

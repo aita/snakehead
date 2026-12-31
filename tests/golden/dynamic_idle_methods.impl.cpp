@@ -147,7 +147,7 @@ void Rows::copy_data_from(Rows* other)
     //          l1[:] = l2
     Any tmp_1 = py::dyn::zip_of(py::box(this->snk_h_own0_data), py::box(other->snk_h_own0_data));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(66);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(66);
     while (loop_1.next(item66_12)) {  SNK_KEEP(item66_12); SNK_GC_POLL(66);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item66_12, 2));  SNK_KEEP(held);
         auto& [l1, l2] = held;  SNK_CHECK(66);

@@ -65,7 +65,7 @@ void main()
     }
             SNK_DROP(from4_reduced);
     py::print(total3_reduced);  SNK_CHECK_GC(18);
-    list<Int> empty;
+    list<Int> empty = list<Int>::to_fill();
     // L20: print(reduce(add, empty, initial=0))
     list<Int> from6_reduced = empty;  SNK_KEEP(from6_reduced);
     Int total5_reduced = 0;  SNK_KEEP(total5_reduced);

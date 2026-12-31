@@ -74,9 +74,9 @@ SNK_SMALL Int Double::go(Int n)
 // L60: def __init__(self):
 SNK_SMALL void Bus::init_()
 {
-    SNK_DEF("__init__", 60, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 60, void);
 
-    this->listeners = py::stored<list<fn<void(str)>>>(this, list<fn<void(str)>>());  SNK_GC();
+    this->listeners = py::stored<list<fn<void(str)>>>(this, list<fn<void(str)>>::to_fill());
 }
 
 // L63: def on(self, listener):
@@ -102,8 +102,8 @@ SNK_SMALL void Log::init_(str tag)
 {
     SNK_DEF("__init__", 72, void);
 
-    this->tag = py::stored<str>(this, tag);  SNK_ROOTS(this);
-    this->lines = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->tag = py::stored<str>(this, tag);
+    this->lines = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L76: def write(self, line):
@@ -144,7 +144,7 @@ void Emitter::on(str name, fn<void(Int)> f)
     SNK_DEF("on", 125, void);  SNK_ROOTS(this, name, f);
 
     infer_method_values::snk_h_class_EmitterZd_handlers.setdefault(name,
-            list<fn<void(Int)>>()).append(f);  SNK_DROP(f, name); SNK_CHECK_GC(126);
+            list<fn<void(Int)>>::to_fill()).append(f);  SNK_DROP(f, name); SNK_CHECK_GC(126);
 }
 
 // L128: def emit(self, name, x):
@@ -155,7 +155,7 @@ void Emitter::emit(str name, Int x)
 
     {
         auto&& held = infer_method_values::snk_h_class_EmitterZd_handlers.get(name,
-                list<fn<void(Int)>>());  SNK_KEEP(held); SNK_GC();
+                list<fn<void(Int)>>::to_fill());  SNK_KEEP(held); SNK_GC();
         for (fn<void(Int)> f : held) {  SNK_KEEP(f); SNK_GC_POLL(129);
             f(x);  SNK_CHECK(130);
         }
@@ -264,7 +264,7 @@ void snk_h_top()
     Int apply_1 = infer_method_values::apply(
             py::bind_method(py::init(py::make<Scale>(), 3), &Scale::by), 5);
             SNK_KEEP(apply_1); SNK_CHECK_GC(52);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     fn<Int(Int)> made1_elt = py::bind_method(py::init(py::make<Scale>(), 4), &Scale::by);
             SNK_KEEP(made1_elt); SNK_GC();
     list<Int> from2_elt{1, 2};  SNK_KEEP(from2_elt);
@@ -303,7 +303,8 @@ void snk_h_top()
     Int value_1;  SNK_KEEP(value_1);
     if (py::len(from3_reduced) == 0) {
         Int reduce_1 = ::snk::functools::reduce<Int>(infer_method_values::add,
-                py::iter_list(list<Int>()), tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_CHECK_GC(55);
+                py::iter_list(list<Int>::to_fill()), tuple_of<Int>());
+                SNK_KEEP(reduce_1); SNK_CHECK_GC(55);
         value_1 = reduce_1;  SNK_KEEP(value_1);
     } else {
         value_1 = from3_reduced.unchecked(0);  SNK_KEEP(value_1);
@@ -325,7 +326,7 @@ void snk_h_top()
     for (Int now4_reduced : from5_reduced) {  SNK_KEEP(now4_reduced); SNK_GC_POLL(55);
         total4_reduced = step4_reduced(total4_reduced, now4_reduced);  SNK_KEEP(total4_reduced);
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     fn<bool(Int)> test6_elt = py::bind_method(py::init(py::make<Scale>(), 2), &Scale::even);
             SNK_KEEP(test6_elt); SNK_GC();
     list<Int> from7_elt{1, 2, 3, 4};  SNK_KEEP(from7_elt);
@@ -348,7 +349,7 @@ void snk_h_top()
     py::print(total3_reduced, total4_reduced, comp_2);  SNK_CHECK_GC(55);
     // L56: print(list(itertools.takewhile(Scale(1).even, [1, 2])), list(itertools.accumulate([1, 2,
     //         3], add)))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     fn<bool(Int)> test8_elt = py::bind_method(py::init(py::make<Scale>(), 1), &Scale::even);
             SNK_KEEP(test8_elt); SNK_GC();
     list<Int> from9_elt{1, 2};  SNK_KEEP(from9_elt);
@@ -369,7 +370,7 @@ void snk_h_top()
         Int elt_3 = now8_elt;
         comp_3.append(elt_3);
     }
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     list<Int> from11_elt{1, 2, 3};  SNK_KEEP(from11_elt);
     Int total10_elt = 0;  SNK_KEEP(total10_elt);
     bool first10_elt = true;

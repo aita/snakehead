@@ -672,7 +672,8 @@ void main()
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2);
         for (Int k_3 : held_2) {  SNK_KEEP(k_3); SNK_GC_POLL(316);
-            comp_6.append(add(k_3));
+            Int result_1 = add(k_3);  SNK_CHECK(316);
+            comp_6.append(result_1);
         }
     }
             SNK_DROP(add);

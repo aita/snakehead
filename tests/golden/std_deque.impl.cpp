@@ -119,7 +119,7 @@ void mutate(Int how)
             } else if (how == 4) {
                 d->clear();  SNK_CHECK(43);
             } else if (how == 5) {
-                d->extend(py::iter_list(list<Int>()));  SNK_CHECK(45);
+                d->extend(py::iter_list(list<Int>::to_fill()));  SNK_CHECK(45);
             } else if (how == 6) {
                 d->snk_u_ZuZudelitem_Zu(0);  SNK_CHECK(47);
             } else if (how == 7) {
@@ -295,14 +295,12 @@ void main()
             (Iterator<::snk::collections::deque<Int>*>*) tmp_2,
             (::snk::collections::deque<::snk::collections::deque<Int>*>*) n,
             (::snk::collections::deque<Int>*) deque_5, (::snk::collections::deque<double>*) fs,
-            (::snk::collections::deque<double>*) from1_elt, (Int) state1_elt,
-            (::snk::collections::deque<double>*) from2_elt, (Int) state2_elt, (list<double>) comp_2,
+            (::snk::collections::deque<double>*) from1_elt, (Int) state1_elt, (list<double>) comp_2,
             (::snk::collections::deque<double>*) from3_elt, (Int) state3_elt,
             (list<double>) print_arg3_3, (list<str>) comp_3,
             (::snk::collections::deque<double>*) from5_elt, (Int) state5_elt,
             (list<str>) print_arg4, (::snk::collections::deque<str>*) from6_counted180_16,
-            (Int) state6_counted180_16, (str) counted180_16, (Iterator<Int>*) it, (Int) tmp_3,
-            (Int) tmp_4, (str) tmp_5);
+            (Int) state6_counted180_16, (Iterator<Int>*) it, (Int) tmp_3, (Int) tmp_4, (str) tmp_5);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -505,8 +503,8 @@ void main()
     double print_arg1_5 = sum_of_comp;
     double max_of_comp = 0.0;
     bool seen_of_comp = false;
-    ::snk::collections::deque<double>* from2_elt = fs;  SNK_KEEP(from2_elt);
-    Int state2_elt = from2_elt->_state;  SNK_KEEP(state2_elt);
+    ::snk::collections::deque<double>* from2_elt = fs;
+    Int state2_elt = from2_elt->_state;
     std::int64_t n2_elt = py::len(from2_elt->_left).value() + py::len(from2_elt->_right).value();
     for (std::int64_t k2_elt = 0; k2_elt < n2_elt + 1; k2_elt++) {  SNK_POLL(179);
         if (from2_elt->_state != state2_elt) {  SNK_GC();
@@ -531,12 +529,11 @@ void main()
             max_of_comp = elt_2;
         }
     }
-            SNK_DROP(from2_elt);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<double>());  SNK_CHECK_GC(179);
+        max_of_comp = py::list_max(list<double>::to_fill());  SNK_CHECK_GC(179);
     }
     double print_arg2_3 = max_of_comp;
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     ::snk::collections::deque<double>* from3_elt = fs;  SNK_KEEP(from3_elt);
     Int state3_elt = from3_elt->_state;  SNK_KEEP(state3_elt);
     std::int64_t n3_elt = py::len(from3_elt->_left).value() + py::len(from3_elt->_right).value();
@@ -561,7 +558,7 @@ void main()
             SNK_DROP(from3_elt);
     comp_2.sort(true);  SNK_GC();
     list<double> print_arg3_3 = comp_2;  SNK_KEEP(print_arg3_3); SNK_DROP(comp_2);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     ::snk::collections::deque<double>* from5_elt = fs;  SNK_KEEP(from5_elt);
     Int state5_elt = from5_elt->_state;  SNK_KEEP(state5_elt);
     std::int64_t n5_elt = py::len(from5_elt->_left).value() + py::len(from5_elt->_right).value();
@@ -607,17 +604,16 @@ void main()
         }
         std::int64_t i6_counted180_16 = k6_counted180_16;
         std::int64_t left6_counted180_16 = py::len(from6_counted180_16->_left).value();
-        str counted180_16;  SNK_KEEP(counted180_16);
+        str counted180_16;
         if (i6_counted180_16 < left6_counted180_16) {
             counted180_16 = from6_counted180_16->_left.unchecked(left6_counted180_16 - 1 -
-                    i6_counted180_16);  SNK_KEEP(counted180_16);
+                    i6_counted180_16);
         } else {
             counted180_16 = from6_counted180_16->_right.unchecked(i6_counted180_16 -
-                    left6_counted180_16);  SNK_KEEP(counted180_16);
+                    left6_counted180_16);
         }
         // L180: for i, x in enumerate(deque("ab")):
         std::pair<Int, str> values_1 = std::pair<Int, str>{count180_16, counted180_16};
-                SNK_DROP(counted180_16);
         i = values_1.first;  SNK_KEEP(i);
         str x = values_1.second;
         count180_16 += 1;

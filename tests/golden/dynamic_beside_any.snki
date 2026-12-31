@@ -20,20 +20,20 @@ class Maybe: heap
   def __init__(n: int) -> None: noalloc; escapes n
   def __lt__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o
 def less(a: Maybe, b: Maybe | None) -> bool | str: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
-def ordered() -> None: may raise TypeError, IndexError, KeyError, ValueError, KeyboardInterrupt, UnicodeEncodeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def ordered() -> None: may raise TypeError, IndexError, KeyError, BaseException, ValueError, KeyboardInterrupt, UnicodeEncodeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class Countdown: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
   def __iter__() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
-def apply(g: Callable[[int], int], x: int) -> int: may raise RecursionError; may allocate; escapes x
-def loops(a: list[int], b: list[int]) -> int: may raise KeyboardInterrupt, ValueError, TypeError, RecursionError; may allocate; escapes a, b
+def apply(g: Callable[[int], int], x: int) -> int: may raise BaseException, RecursionError; may allocate; escapes x
+def loops(a: list[int], b: list[int]) -> int: may raise KeyboardInterrupt, ValueError, TypeError, BaseException, RecursionError; may allocate; escapes a, b
 class Base: heap
   def __hash__() -> int: noalloc
 class NoHash(Base): heap
   def __eq__(o: Any) -> bool: noalloc
 def hashes() -> None: may raise UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
-def given(xs: list[int]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes xs
+def given(xs: list[int]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate; escapes xs
 def Countdown___iter__(self: Countdown) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
-def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
-def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, MemoryError; may allocate
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, BaseException, MemoryError; may allocate
 cpp-interface 293f22b2f1a49d3fd472a1293caa10da

@@ -125,12 +125,12 @@ void XMLScanner::init_(Optional<str> encoding)
     this->_doctype = false;
     this->_subset = false;
     this->_external = false;
-    this->_open = py::stored<list<Element_*>>(this, list<Element_*>());
-    this->_sources = py::stored<list<Source_*>>(this, list<Source_*>());
+    this->_open = py::stored<list<Element_*>>(this, list<Element_*>::to_fill());
+    this->_sources = py::stored<list<Source_*>>(this, list<Source_*>::to_fill());
     this->_outer = 0;
     this->_cdata = false;
     this->_queue = py::stored<list<std::tuple<Int, str, str>>>(this,
-            list<std::tuple<Int, str, str>>());
+            list<std::tuple<Int, str, str>>::to_fill());
     this->_queued = 0;
     this->_start_attrs = py::stored<dict<str, Any>>(this, dict<str, Any>());
     this->_bound = py::stored<dict<str, str>>(this,
@@ -1132,8 +1132,8 @@ void XMLScanner::_start()
             return;
         }
     }
-    list<bytes> names;  SNK_KEEP(names);
-    list<Int> places;  SNK_KEEP(places);
+    list<bytes> names = list<bytes>::to_fill();  SNK_KEEP(names);
+    list<Int> places = list<Int>::to_fill();  SNK_KEEP(places);
     bool empty = false;
     while (true) {
         Int at = _space(end);  SNK_KEEP(at); SNK_CHECK(705);
@@ -1219,11 +1219,11 @@ void XMLScanner::_start()
             SNK_KEEP(declared);
     this->_root = true;
     dict<str, Any> attrs;  SNK_KEEP(attrs);
-    list<str> prefixes;  SNK_KEEP(prefixes);
-    list<Optional<str>> before;  SNK_KEEP(before);
+    list<str> prefixes = list<str>::to_fill();  SNK_KEEP(prefixes);
+    list<Optional<str>> before = list<Optional<str>>::to_fill();  SNK_KEEP(before);
     if (py::len(names) != 0 || declared != none) {
-        list<str> given;  SNK_KEEP(given);
-        list<str> values;  SNK_KEEP(values);
+        list<str> given = list<str>::to_fill();  SNK_KEEP(given);
+        list<str> values = list<str>::to_fill();  SNK_KEEP(values);
         std::int64_t i;
         str key;  SNK_KEEP(key);
         Attribute_* d;
@@ -1274,7 +1274,7 @@ void XMLScanner::_start()
                             d = d_item_2;  SNK_KEEP(d);
                             if (d->name == key && d->tokens) {
                                 // L764: value = " ".join([x for x in value.split(" ") if x])
-                                list<str> comp;  SNK_KEEP(comp);
+                                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                                 list<str> tmp_1 = value.split(" ");  SNK_CHECK(764);
                                 for (str x : tmp_1) {
                                     if (py::len(x) != 0) {
@@ -1314,7 +1314,7 @@ void XMLScanner::_start()
                             d = d_item_1;  SNK_KEEP(d);
                             if (d->name == key && d->tokens) {
                                 // L764: value = " ".join([x for x in value.split(" ") if x])
-                                list<str> comp;  SNK_KEEP(comp);
+                                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                                 list<str> tmp_2 = value.split(" ");  SNK_CHECK(764);
                                 for (str x : tmp_2) {
                                     if (py::len(x) != 0) {
@@ -2115,7 +2115,7 @@ str XMLScanner::_value(bytes data, Int pos, Int end)
         str tmp_1 = raw.decode_utf8();  SNK_DROP(raw); SNK_CHECK(1002);
         return tmp_1;
     }
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     // L1004: self._put_value(data, pos, end, out, self._at, False)
     Int attribute_value_5;
     if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
@@ -3239,7 +3239,7 @@ bytes XMLScanner::_entity_text(Int pos, Int end)
     if (at < 0) {
         return data.slice(pos, end);
     }
-    list<bytes> out_;  SNK_KEEP(out_);
+    list<bytes> out_ = list<bytes>::to_fill();  SNK_KEEP(out_);
     while (at >= 0) {
         out_.append(data.slice(pos, at));
         Int stop = _reference_end(at);  SNK_KEEP(stop); SNK_CHECK(1437);
@@ -3299,7 +3299,7 @@ Int XMLScanner::_attlist(Int at)
                     (list<str>) comp);
     at = _name_at(pos, false);  SNK_KEEP(at); SNK_CHECK(1456);
     str element = data.slice(pos, at).decode_utf8();  SNK_KEEP(element); SNK_CHECK(1457);
-    list<Attribute_*> found;  SNK_KEEP(found);
+    list<Attribute_*> found = list<Attribute_*>::to_fill();  SNK_KEEP(found);
     while (true) {
         pos = _space(at);  SNK_KEEP(pos); SNK_CHECK(1460);
         if (pos >= py::small(size)) {
@@ -3393,7 +3393,7 @@ Int XMLScanner::_attlist(Int at)
             default_ = Optional<str>{py::some, _value_1};  SNK_KEEP(default_);
             if (tokens) {
                 // L1497: default = " ".join([x for x in default.split(" ") if x])
-                list<str> comp;  SNK_KEEP(comp);
+                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                 list<str> tmp_1 = (*default_).split(" ");  SNK_CHECK(1497);
                 for (str x : tmp_1) {
                     if (py::len(x) != 0) {
@@ -3409,7 +3409,7 @@ Int XMLScanner::_attlist(Int at)
                 SNK_DROP(default_, name);
     }
             SNK_DROP(at, data);
-    list<Attribute_*> known = this->_attributes.setdefault(element, list<Attribute_*>());
+    list<Attribute_*> known = this->_attributes.setdefault(element, list<Attribute_*>::to_fill());
     for (Attribute_* a : found) {
         // L1502: if not any(a.name == b.name for b in known):
         //            known.append(a)
@@ -3673,7 +3673,7 @@ bytes encoded(str text, str encoding)
         bytearray units = bytearray::of_view(low == "utf-16" ? py::bytes_literal<"\377\376">()
                 : py::bytes_literal<"">());  SNK_KEEP(units);
         {
-            auto&& held = text.chars();  SNK_KEEP(held);
+            auto&& held = text.each_char();  SNK_KEEP(held);
             for (str char_ : held) {
                 // L1575: c = ord(char)
                 Int tmp_1 = py::ord(char_);  SNK_CHECK(1575);
@@ -3705,9 +3705,9 @@ bytes encoded(str text, str encoding)
         std::int64_t top = (_codec_of_1 == "ascii" ? Int(128) : Int(256)).value();
         // L1585: return "".join([c if ord(c) < top else f"&#{ord(c)};" for c in
         //         text]).encode(encoding)
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         {
-            auto&& held_2 = text.chars();  SNK_KEEP(held_2);
+            auto&& held_2 = text.each_char();  SNK_KEEP(held_2);
             for (str c_2 : held_2) {
                 Int tmp_3 = py::ord(c_2);  SNK_CHECK(1585);
                 str value_1;
@@ -3736,7 +3736,7 @@ bytes _from_utf16(bytes raw, bool little)
 {
     SNK_LIB_FRAME(bytes);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     std::int64_t i = 0;  SNK_ROOTS_IN(py::ctx(), raw, out_, (bytes) tmp_1);
     while (py::small(i + 1) < py::len(raw)) {
         std::int64_t c = little
@@ -3872,8 +3872,9 @@ void snk_h_top()
     list<Int> _classes_1 = _snakehead_xml::_classes();  SNK_CHECK(129);
     _snakehead_xml::CLASS_ = py::stored_global<list<Int>>(_classes_1);  SNK_CHECK(129);
 
-    _snakehead_xml::NO_NAMES_ = py::stored_global<list<str>>(list<str>());
-    _snakehead_xml::NO_OLD_ = py::stored_global<list<Optional<str>>>(list<Optional<str>>());
+    _snakehead_xml::NO_NAMES_ = py::stored_global<list<str>>(list<str>::to_fill());
+    _snakehead_xml::NO_OLD_ = py::stored_global<list<Optional<str>>>(
+            list<Optional<str>>::to_fill());
     _snakehead_xml::NO_ATTRS_ = py::stored_global<dict<str, Any>>(dict<str, Any>());
 }
 

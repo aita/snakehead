@@ -108,7 +108,8 @@ SNK_SMALL Record* Record::_holding(dict<str, Any> values)
 
     return py::init_rooted(py::make<Record>(), this->time_ns, this->level, this->logger, this->msg,
             values, this->file, this->line, this->func, this->thread, this->span,
-            py::line_arg(this->trace_id), this->span_id);
+            py::line_arg(this->trace_id),
+            py::line_arg(this->span_id));
 }
 
 }  // namespace snk::_snakehead_log
@@ -158,8 +159,11 @@ SNK_SMALL void Streamed_::write(Record* r)
     SupportsWrite* self_1 = this->stream;  SNK_ROOTS_IN(py::ctx(), this, r, self_1);
     str tmp_1 = py::log::format(this->kind, this->color, this->time, r->time_ns, r->level,
             r->logger, r->msg, r->values, r->file, r->line, r->func,
-            py::line_arg(r->thread), r->span, r->trace_id, r->span_id);  SNK_CHECK(235);
-    self_1->write(tmp_1);  SNK_CHECK(235);
+            py::line_arg(r->thread),
+            py::line_arg(r->span),
+            py::line_arg(r->trace_id),
+            py::line_arg(r->span_id));  SNK_CHECK(234);
+    self_1->write(tmp_1);  SNK_CHECK(234);
 }
 
 }  // namespace snk::_snakehead_log

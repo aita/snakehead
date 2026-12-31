@@ -168,7 +168,7 @@ struct _genexpr_379_30_gen final : Generator<Any, py::NoneType, py::NoneType> {
     fn<Any()> _gen_read_key;
     Any i;
     Iterator<Any>* tmp_1 = nullptr;
-    Any snk_u;
+    Any result_1;
     Any tmp_2;
     Any tmp_3;
     Iterator<Any>* generator_1 = nullptr;

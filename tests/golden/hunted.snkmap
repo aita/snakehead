@@ -131,70 +131,70 @@ f 523 530 171 literal_chains
 533 178 def empty_strs() -> None:
 537 182 s = "héllo"
 538 183 parts: list[str] = []
-541 184 print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
-f 534 549 178 empty_strs
-552 198 def empty_into_unions() -> None:
-556 201 t = Tree("r")
-558 202 t.reset()
-559 203 xs: list[int] | None = []
-560 204 ys: list[str] | int = ["q"]
-563 205 print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
-f 553 571 198 empty_into_unions
-574 208 def unicode_decimals() -> None:
-579 211 for s in ["٣٤", " -۱۲ ", "１２３", "𝟘𝟙𝟚", "1٢3", "٣_٤", " ٧　"]:
-584 212 print(repr(s), int(s), float(s))
-591 213 print(float("٣.٥"), float("-١e٢"))
-f 575 594 208 unicode_decimals
-597 216 def converted_with_spec() -> None:
-601 219 t = True
-602 220 n = 5
-603 221 x = 2.5
-604 222 w = 6
-608 223 print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
-f 598 619 216 converted_with_spec
-622 232 def self_holding_dataclass() -> None:
-630 235 a = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
-635 236 b = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
-641 237 print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
-650 238 b.kids[1].kids[0].v = 4
-656 239 print(a == b, a != b)
-f 623 659 232 self_holding_dataclass
-662 256 def none_sent() -> None:
-666 259 g = accumulate()
-667 260 h = accumulate_twice()
-672 261 print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
-f 663 681 256 none_sent
-684 264 def triangle(n: int) -> list[list[int]]:
-688 265 rows: list[list[int]] = [[1]]
-692 266 for _ in range(n - 1):
-703 267 prev = rows[-1]
-705 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-722 267 prev = rows[-1]
-725 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
-740 269 return rows
-f 685 741 264 triangle
-744 272 def negative_literal_index() -> None:
-750 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
-f 745 764 272 negative_literal_index
-767 280 def constant_indexes() -> None:
-773 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
-f 768 787 280 constant_indexes
-790 285 def main() -> None:
-794 286 narrowed_updates()
-795 287 removed_between_reads()
-796 288 repeated_text()
-797 289 zero_padding()
-798 290 smallest_int()
-799 291 flag_updates()
-800 292 narrowed_in_values()
-801 293 subclass_branches()
-802 294 literal_chains()
-803 295 empty_strs()
-804 296 empty_into_unions()
-805 297 unicode_decimals()
-806 298 converted_with_spec()
-807 299 self_holding_dataclass()
-808 300 none_sent()
-809 301 negative_literal_index()
-810 302 constant_indexes()
-f 791 811 285 main
+542 184 print(repr(s[10:]), repr(s[3:1]), repr("".join(parts)), repr(s[::-1][5:]), len(s[2:2] + ""))
+f 534 550 178 empty_strs
+553 198 def empty_into_unions() -> None:
+557 201 t = Tree("r")
+559 202 t.reset()
+560 203 xs: list[int] | None = []
+561 204 ys: list[str] | int = ["q"]
+564 205 print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
+f 554 572 198 empty_into_unions
+575 208 def unicode_decimals() -> None:
+580 211 for s in ["٣٤", " -۱۲ ", "１２３", "𝟘𝟙𝟚", "1٢3", "٣_٤", " ٧　"]:
+585 212 print(repr(s), int(s), float(s))
+592 213 print(float("٣.٥"), float("-١e٢"))
+f 576 595 208 unicode_decimals
+598 216 def converted_with_spec() -> None:
+602 219 t = True
+603 220 n = 5
+604 221 x = 2.5
+605 222 w = 6
+609 223 print(f"[{t!s:>5}] [{t!r:^7}] [{n!r:3}] [{n!s:>4}] [{x!s:<6}] [{x!r:>{w}}] [{Perm.W!s:>8}] [{'é'!r:>5}]")
+f 599 620 216 converted_with_spec
+623 232 def self_holding_dataclass() -> None:
+631 235 a = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
+636 236 b = Twig(0, [Twig(1, []), Twig(2, [Twig(3, [])])])
+642 237 print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
+652 238 b.kids[1].kids[0].v = 4
+658 239 print(a == b, a != b)
+f 624 661 232 self_holding_dataclass
+664 256 def none_sent() -> None:
+668 259 g = accumulate()
+669 260 h = accumulate_twice()
+674 261 print(next(g), g.send(5), g.send(None), g.send(3), next(g), next(h), h.send(4), next(h))
+f 665 683 256 none_sent
+686 264 def triangle(n: int) -> list[list[int]]:
+690 265 rows: list[list[int]] = [[1]]
+694 266 for _ in range(n - 1):
+705 267 prev = rows[-1]
+707 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+724 267 prev = rows[-1]
+727 268 rows.append([1] + [prev[i] + prev[i + 1] for i in range(len(prev) - 1)] + [1])
+742 269 return rows
+f 687 743 264 triangle
+746 272 def negative_literal_index() -> None:
+752 277 print(triangle(6)[-1], triangle(60)[-1][30], triangle(3)[-2][-1])
+f 747 766 272 negative_literal_index
+769 280 def constant_indexes() -> None:
+775 282 print(triangle(5)[1 + 1], triangle(5)[0 - 1][2 * 2 - 5], triangle(4)[7 // 2][-(1)])
+f 770 789 280 constant_indexes
+792 285 def main() -> None:
+796 286 narrowed_updates()
+797 287 removed_between_reads()
+798 288 repeated_text()
+799 289 zero_padding()
+800 290 smallest_int()
+801 291 flag_updates()
+802 292 narrowed_in_values()
+803 293 subclass_branches()
+804 294 literal_chains()
+805 295 empty_strs()
+806 296 empty_into_unions()
+807 297 unicode_decimals()
+808 298 converted_with_spec()
+809 299 self_holding_dataclass()
+810 300 none_sent()
+811 301 negative_literal_index()
+812 302 constant_indexes()
+f 793 813 285 main

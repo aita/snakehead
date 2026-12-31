@@ -71,9 +71,8 @@ namespace snk::concurrent::futures::thread {
 SNK_SMALL void Pools_::init_()
 {
     py::store(this, this->lock, py::init(py::make<::snk::threading::Lock>()));
-            SNK_ROOTS_IN(py::ctx(), this);
     py::store(this, this->open, py::stored<list<ThreadPoolExecutor*>>(this,
-            list<ThreadPoolExecutor*>()));
+            list<ThreadPoolExecutor*>::to_fill()));
     py::store(this, this->made, 0);
     py::store(this->told, false);
     py::store(this->ended, false);
@@ -187,7 +186,7 @@ void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix
             std::in_place_index<0>, py::init(py::make<::snk::threading::Lock>())}));
     py::store(this, this->_idle, 0);
     py::store(this, this->_threads, py::stored<list<::snk::threading::Thread*>>(this,
-            list<::snk::threading::Thread*>()));
+            list<::snk::threading::Thread*>::to_fill()));
     py::store(this->_shutdown, false);
     // L91: self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
     str value_1;
@@ -322,21 +321,18 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
 {
     SNK_LIB_FRAME(void);
 
-    list<Work_*> dropped;
-            SNK_ROOTS_IN(py::ctx(), this, dropped, (py::shadow::ErasedWide) held,
-                    (list<Work_*>) comp, (::snk::collections::deque<Work_*>*) from1_elt,
-                    (Int) state1_elt, (Work_*) work, (py::shadow::ErasedWide) held_2,
-                    (::snk::threading::Thread*) thread);
+    list<Work_*> dropped = list<Work_*>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, dropped, (py::shadow::ErasedWide) held, (Work_*) work,
+                    (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) thread);
     {
         auto held = py::load(this->_changed);  SNK_KEEP(held);
         SNK_WITH(held, 146, bool) {
             py::store(this->_shutdown, true);
             if (cancel_futures) {
                 // L149: dropped = list(self._work)
-                list<Work_*> comp;  SNK_KEEP(comp);
+                list<Work_*> comp = list<Work_*>::to_fill();
                 ::snk::collections::deque<Work_*>* from1_elt = py::load(this->_work);
-                        SNK_KEEP(from1_elt);
-                Int state1_elt = py::load(from1_elt->_state);  SNK_KEEP(state1_elt);
+                Int state1_elt = py::load(from1_elt->_state);
                 std::int64_t n1_elt = py::len(py::load(from1_elt->_left)).value() +
                         py::len(py::load(from1_elt->_right)).value();
                 for (std::int64_t k1_elt = 0; k1_elt < n1_elt + 1; k1_elt++) {
@@ -363,8 +359,7 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
                     }
                     comp.append(elt);
                 }
-                        SNK_DROP(from1_elt);
-                dropped = comp;  SNK_KEEP(dropped); SNK_DROP(comp);
+                dropped = comp;  SNK_KEEP(dropped);
                 py::load(this->_work)->clear();
             }
             py::load(this->_changed)->notify_all();  SNK_CHECK(151);

@@ -958,7 +958,8 @@ Any JSONEncoder::_snk_plain(Any o)
     str tmp_8 = py::dyn::to_str(this->key_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
     Optional<str> encode_1 = py::init_rooted(py::make<::snk::json::_encode::PlainEncoder>(), tmp_3,
             tmp_4, tmp_5, tmp_6,
-            py::line_arg(tmp_7), tmp_8)->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(152);
+            py::line_arg(tmp_7),
+            py::line_arg(tmp_8))->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(151);
     return std::visit([](const auto& v) { return py::box(v); }, encode_1);
 }
 

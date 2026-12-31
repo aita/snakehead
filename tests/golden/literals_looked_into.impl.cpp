@@ -203,7 +203,7 @@ void snk_h_top()
 
     // L78: print([in_set(k) for k in range(8)], [in_list(k) for k in range(8)], in_set(10**20),
     //         in_set(-(10**30)))
-    list<bool> comp;
+    list<bool> comp = list<bool>::to_fill();
             SNK_ROOTS(comp, (list<bool>) comp_2, (Int) item_1, (Int) item_2, (str) name_1,
                     (str) name_2, (Optional<str>) maybe_1, (Optional<str>) maybe_2,
                     (Optional<str>) maybe_3, (Int) twice_1, (Int) twice_2, (Int) called_1,
@@ -222,7 +222,7 @@ void snk_h_top()
         }
     }
 
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
 
     for (std::int64_t k_3 = 0; k_3 < 8; ) {  SNK_GC_POLL(78);
 

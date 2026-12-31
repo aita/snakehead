@@ -29,8 +29,8 @@ import collections;
 namespace snk::dynamic_ways_at_once {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
-        py::UnboundLocalError, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::UnboundLocalError, py::dict,
+        py::fn, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_ways_at_once.py";
 
@@ -43,9 +43,9 @@ SNK_SMALL void Canvas::init_()
 }
 
 // L19: def plot(self, x, y, r, g, b):
-SNK_SMALL Any Canvas::plot(Any x, Any y, Any r, Any g, Any b)
+SNK_SMALL Int Canvas::plot(Any x, Any y, Any r, Any g, Any b)
 {
-    SNK_DEF("plot", 19, Any);
+    SNK_DEF("plot", 19, Int);
 
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, x, y, r, g, b);
     static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(this->seen)
@@ -56,7 +56,7 @@ SNK_SMALL Any Canvas::plot(Any x, Any y, Any r, Any g, Any b)
             SNK_DROP(b, g, r, x, y); SNK_CHECK_GC(20);
     // L21: return len(self.seen)
     Int tmp_1 = py::dyn::len(this->seen);  SNK_CHECK(21);
-    return py::box(tmp_1);
+    return tmp_1;
 }
 
 // L23: def any_number(self, *args):
@@ -99,9 +99,7 @@ SNK_SMALL Int Counting::snk_u_ZuZulen_Zu()
 // L194: def __init__(self, n):
 SNK_SMALL void Item::init_(Int n)
 {
-    SNK_DEF("__init__", 194, void);
-
-    this->n = py::stored<Any>(this, py::box(n));
+    this->n = py::stored<Int>(this, n);
 }
 
 inner::inner(Int n) : n(n) {}
@@ -133,8 +131,8 @@ bool inner::snk_h_step(Any& out)
             tmp_1 = py::dyn::truth(got);  SNK_LEAVE_CHECK(164);
             if (tmp_1) {
                 // L165: print("got", got)
-                snk_h_held165_25_48 = got;
-                py::print_in_turn("got", snk_h_held165_25_48);  SNK_LEAVE_CHECK(165);
+                snk_h_held165_25_37 = got;
+                py::print_in_turn("got", snk_h_held165_25_37);  SNK_LEAVE_CHECK(165);
             }
         }
                 SNK_GC();
@@ -379,10 +377,6 @@ void attempt(Any f, tuple_of<Any> _dyn_args)
     } SNK_END_TRY
 }
 
-}  // namespace snk::dynamic_ways_at_once
-
-namespace snk::dynamic_ways_at_once {
-
 // L37: lot = lambda *args:
 SNK_SMALL Any _snk_lambda_37_9(tuple_of<Any> _dyn_args)
 {
@@ -394,10 +388,6 @@ SNK_SMALL Any _snk_lambda_37_9(tuple_of<Any> _dyn_args)
             SNK_KEEP(tmp_1); SNK_DROP(args); SNK_CHECK(37);
     return py::box("own " + tmp_1);
 }
-
-}  // namespace snk::dynamic_ways_at_once
-
-namespace snk::dynamic_ways_at_once {
 
 // L53: def walk(xs):
 Any walk(::snk::_dyn_bases::ListObject* xs)
@@ -452,11 +442,11 @@ Any lists(Any xs, dict<str, Int> d)
             SNK_ROOTS(xs, d, f, comp, x_2, (py::dyn::Loop) loop_1, (list<std::variant<Int, str>>) a,
                     (list<Int>) b, (Any) x, (py::dyn::Loop) loop_2, (list<Int>) e,
                     (py::dyn::Loop) loop_3, (list<Any>) comp_2, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (list<Int>) g, (Int) item77_8,
+                    (py::shadow::ErasedWide) held_2, (list<Any>) g, (Any) x_item_1,
                     (list<std::variant<Int, str>>) comp_3, (std::variant<Int, str>) x_3,
                     (py::shadow::ErasedWide) held_3, (std::variant<Int, str>) y,
-                    (list<std::variant<Int, str>>) h, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
+                    (list<std::variant<Int, str>>) h, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
     // L66: [x + 1 for x in xs]
     py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(66);
     while (loop_1.next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(66);
@@ -508,12 +498,10 @@ Any lists(Any xs, dict<str, Int> d)
     }
             SNK_CHECK(75);
     f = py::box(comp_2);  SNK_KEEP(f); SNK_GC();
-    list<Int> g = list<Int>::to_fill();  SNK_KEEP(g);
-    for (Int item77_8 : g) {  SNK_KEEP(item77_8); SNK_GC_POLL(77);
-        x = py::box(item77_8);  SNK_KEEP(x);
-        // L78: g.append(x)
-        Int tmp_6 = py::unbox_int(x, nullptr);  SNK_CHECK(78);
-        g.append(tmp_6);
+    list<Any> g = list<Any>::to_fill();  SNK_KEEP(g);
+    for (Any x_item_1 : g) {  SNK_KEEP(x_item_1); SNK_GC();
+        x = x_item_1;  SNK_KEEP(x); SNK_POLL(77);
+        g.append(x);  SNK_CHECK(78);
     }
     list<std::variant<Int, str>> comp_3 = list<std::variant<Int, str>>::to_fill();
             SNK_KEEP(comp_3);
@@ -527,37 +515,37 @@ Any lists(Any xs, dict<str, Int> d)
     }
     list<std::variant<Int, str>> h = comp_3;  SNK_KEEP(h);
     // L80: b.extend(range(20))
-    Any tmp_7 = py::dyn::box_list(b, "list[int]");  SNK_KEEP(tmp_7); SNK_CHECK_GC(80);
-    Any tmp_8 = py::dyn::method_there(site_extend_1, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(80);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(20))});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(80);
-    static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(tmp_8)
-            ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(tmp_8)->extend(tmp_9) , Any())
-            : py::dyn::callmethod(site_extend_2, tmp_8, {tmp_9}));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(80);
+    Any tmp_6 = py::dyn::box_list(b, "list[int]");  SNK_KEEP(tmp_6); SNK_CHECK_GC(80);
+    Any tmp_7 = py::dyn::method_there(site_extend_1, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(80);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(20))});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(80);
+    static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(tmp_7)
+            ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(tmp_7)->extend(tmp_8) , Any())
+            : py::dyn::callmethod(site_extend_2, tmp_7, {tmp_8}));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(80);
     a.append(std::variant<Int, str>{std::in_place_index<1>, "end"});
     // L82: return a, b, e, f, g, h
-    Any tmp_10 = py::dyn::box_list(a, "list[int | str]");  SNK_KEEP(tmp_10); SNK_CHECK_GC(82);
-    Any tmp_11 = py::dyn::box_list(b, "list[int]");  SNK_KEEP(tmp_11); SNK_CHECK_GC(82);
-    Any tmp_12 = py::dyn::box_list(e, "list[int]");  SNK_KEEP(tmp_12); SNK_CHECK_GC(82);
-    Any tmp_13 = py::dyn::box_list(g, "list[int]");  SNK_KEEP(tmp_13); SNK_CHECK_GC(82);
-    Any tmp_14 = py::dyn::box_list(h, "list[int | str]");
-            SNK_KEEP(tmp_14); SNK_DROP(a, b, e, g, h, loop_1, loop_2, loop_3);
-            SNK_DROP(comp, comp_2, comp_3, x_2, tmp_7, tmp_8, tmp_9, x); SNK_DROP(xs);
+    Any tmp_9 = py::dyn::box_list(a, "list[int | str]");  SNK_KEEP(tmp_9); SNK_CHECK_GC(82);
+    Any tmp_10 = py::dyn::box_list(b, "list[int]");  SNK_KEEP(tmp_10); SNK_CHECK_GC(82);
+    Any tmp_11 = py::dyn::box_list(e, "list[int]");  SNK_KEEP(tmp_11); SNK_CHECK_GC(82);
+    Any tmp_12 = py::box(g);  SNK_KEEP(tmp_12); SNK_GC();
+    Any tmp_13 = py::dyn::box_list(h, "list[int | str]");
+            SNK_KEEP(tmp_13); SNK_DROP(a, b, e, g, h, loop_1, loop_2, loop_3);
+            SNK_DROP(comp, comp_2, comp_3, x_2, tmp_6, tmp_7, tmp_8, x); SNK_DROP(xs);
             SNK_CHECK_GC(82);
-    return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_10, tmp_11, tmp_12, f, tmp_13,
-            tmp_14});
+    return py::box(std::tuple<Any, Any, Any, Any, Any, Any>{tmp_9, tmp_10, tmp_11, f, tmp_12,
+            tmp_13});
 }
 
 // L89: def grows(xs):
-Any grows(list<Int> xs)
+list<Int> grows(list<Int> xs)
 {
-    SNK_DEF("grows", 89, Any);
+    SNK_DEF("grows", 89, list<Int>);
 
     // L90: out = [x for x in xs if not xs.append(x) or True] if len(xs) < 0 else []
     list<Int> value_1 = py::unset<list<Int>>();
-            SNK_ROOTS(xs, value_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) x_2,
-                    (list<Int>) out_, (py::shadow::ErasedWide) held_2, (Int) x, (Any) tmp_2);
+            SNK_ROOTS(xs, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) x_2,
+                    (list<Int>) out_, (py::shadow::ErasedWide) held_2, (Int) x);
     if (py::len(xs) < 0) {
         list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
@@ -572,9 +560,9 @@ Any grows(list<Int> xs)
                 }
             }
         }
-        value_1 = comp;  SNK_KEEP(value_1); SNK_DROP(comp);
+        value_1 = comp;  SNK_DROP(comp);
     } else {
-        value_1 = list<Int>::to_fill();  SNK_KEEP(value_1);
+        value_1 = list<Int>::to_fill();
     }
     list<Int> out_ = value_1;  SNK_KEEP(out_);
     {
@@ -587,10 +575,7 @@ Any grows(list<Int> xs)
             }
         }
     }
-    // L95: return out
-    Any tmp_2 = py::dyn::box_list(out_, "list[int]");
-            SNK_KEEP(tmp_2); SNK_DROP(out_, value_1); SNK_CHECK_GC(95);
-    return tmp_2;
+    return out_;
 }
 
 // L101: def sorts():
@@ -858,8 +843,8 @@ Any lambda_closure_4::operator()()
     static constinit const py::dyn::Site site_plot_1{"plot"};  SNK_ROOTS((Any) tmp_1);
     // L38: c.plot(0, 1, *(1, 2, 3))
     Any tmp_1 = py::dyn::is_exactly_plainly<Canvas>(py::box(dynamic_ways_at_once::c))
-            ? static_cast<Canvas*>(dynamic_ways_at_once::c)->plot(py::box(Int(0)), py::box(Int(1)),
-            py::box(Int(1)), py::box(Int(2)), py::box(Int(3)))
+            ? py::box(static_cast<Canvas*>(dynamic_ways_at_once::c)->plot(py::box(Int(0)),
+            py::box(Int(1)), py::box(Int(1)), py::box(Int(2)), py::box(Int(3))))
             : py::dyn::callmethod(site_plot_1, py::box(dynamic_ways_at_once::c),
             {py::box(Int(0)), py::box(Int(1)), py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
@@ -900,24 +885,22 @@ void snk_h_top()
                     (Any) colour_value, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Stack*) stack_1, (Any) held62,
                     (Counting*) counting_1, (Any) held62_2, (Stack*) stack_2, (Any) held62_3,
-                    (Stack*) stack_3, (Any) held62_4, (Any) lists_1, (Any) lists_2, (Any) grows_1,
-                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) g_1,
-                    (Any) held183, (Any) g_2, (Any) held183_2, (Any) g_3, (Any) held183_3,
+                    (Stack*) stack_3, (Any) held62_4, (Any) lists_1, (Any) lists_2,
+                    (list<Int>) grows_1, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Generator<Any, Any, py::NoneType>*) g_1, (Any) held183,
+                    (Generator<Any, Any, py::NoneType>*) g_2, (Any) held183_2,
+                    (Generator<Any, Any, py::NoneType>*) g_3, (Any) held183_3,
                     (::snk::_dyn_collections::Counter*) counter_1, (py::shadow::ErasedWide) held_2,
                     (str) word_item_1, (str) word_1, (Any) aug_item187_4, (str) word_2,
                     (Any) aug_item188_0, (::snk::_dyn_collections::Counter*) print_arg0,
                     (Any) print_arg1, (Any) tmp_17, (Int) print_arg2, (list<Int>) comp,
-                    (std::pair<Int, Int>) item190_17, (Iterator<Int>*) snk_u,
-                    (std::pair<Int, Int>) taken190_40, (list<Int>) taken_items190_40,
-                    (Iterator<Int>*) snk_u_1, (Iterator<std::pair<Int, Int>>*) generator_1,
+                    (list<Int>) from0_1_item190_17, (std::pair<Int, Int>) taken190_40,
+                    (list<Int>) taken_items190_40, (list<Int>) from1_1_item190_17,
                     (py::shadow::ErasedWide) held_3, (list<std::pair<Int, Int>>) comp_2,
-                    (std::pair<Int, Int>) elt, (Iterator<std::pair<Int, Int>>*) generator_2);
+                    (list<Int>) from0_2_elt, (list<Int>) from1_2_elt);
     py::stack<Stack> stack_obj;  SNK_KEEP(stack_obj);
-    static constinit const py::dyn::Site site_send_1{"send"};
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
     ::snk::_dyn_collections::snk_h_init();
-    dynamic_ways_at_once::g = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_ways_at_once::snk_h_set_g = false;
     dynamic_ways_at_once::t = py::stored_global<Any>(py::dyn::unbound());
 
     // L30: c = Canvas()
@@ -1035,7 +1018,8 @@ void snk_h_top()
     py::print(lists_2);  SNK_CHECK_GC(86);
 
     // L98: print(grows([1, 2]))
-    Any grows_1 = dynamic_ways_at_once::grows(list<Int>{1, 2});  SNK_KEEP(grows_1); SNK_CHECK(98);
+    list<Int> grows_1 = dynamic_ways_at_once::grows(list<Int>{1, 2});
+            SNK_KEEP(grows_1); SNK_CHECK(98);
     py::print(grows_1);  SNK_CHECK_GC(98);
 
     dynamic_ways_at_once::sorts();  SNK_CHECK(118);
@@ -1090,18 +1074,17 @@ void snk_h_top()
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(Int(3))})});  SNK_CHECK_GC(157);
 
-    dynamic_ways_at_once::g = py::stored_global<Any>(
-            py::dyn::from_generator(py::make<dynamic_ways_at_once::outer>()));  SNK_GC();
+    dynamic_ways_at_once::g = py::stored_global<Generator<Any, Any, py::NoneType>*>(
+            py::make<dynamic_ways_at_once::outer>());
 
     dynamic_ways_at_once::snk_h_set_g = true;
     // L183: print(next(g), g.send("x"), list(g))
-    Any g_1 = dynamic_ways_at_once::g;  SNK_KEEP(g_1);
-    Any held183 = py::dyn::run(py::dyn::Op(42), "", {g_1});  SNK_KEEP(held183); SNK_CHECK_GC(183);
-    Any g_2 = dynamic_ways_at_once::g;  SNK_KEEP(g_2);
-    Any held183_2 = py::dyn::callmethod(site_send_1, g_2, {py::box(str("x"))});
-            SNK_KEEP(held183_2); SNK_CHECK_GC(183);
-    Any g_3 = dynamic_ways_at_once::g;  SNK_KEEP(g_3);
-    Any held183_3 = py::dyn::run(py::dyn::Op(49), "list", {g_3});
+    Generator<Any, Any, py::NoneType>* g_1 = dynamic_ways_at_once::g;  SNK_KEEP(g_1);
+    Any held183 = py::next_or_stop(g_1);  SNK_KEEP(held183); SNK_CHECK_GC(183);
+    Generator<Any, Any, py::NoneType>* g_2 = dynamic_ways_at_once::g;  SNK_KEEP(g_2);
+    Any held183_2 = py::send(g_2, py::box(str("x")));  SNK_KEEP(held183_2); SNK_CHECK_GC(183);
+    Generator<Any, Any, py::NoneType>* g_3 = dynamic_ways_at_once::g;  SNK_KEEP(g_3);
+    Any held183_3 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(g_3)});
             SNK_KEEP(held183_3);
             SNK_DROP(canvas_1, counting_1, g_1, g_2, g_3, grows_1, lists_1, lists_2);
             SNK_DROP(held62_2, held62_3, held62_4, held62, stack_1, stack_2, stack_3, tmp_10);
@@ -1150,51 +1133,65 @@ void snk_h_top()
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(189);
     // L190: print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
-    std::pair<Int, Int> item190_17;  SNK_KEEP(item190_17);
-    Iterator<Int>* snk_u = py::iter_list(list<Int>{1, 2, 3});  SNK_KEEP(snk_u); SNK_GC();
+    list<Int> from0_1_item190_17{1, 2, 3};  SNK_KEEP(from0_1_item190_17);
     std::pair<Int, Int> taken190_40 = std::pair<Int, Int>{4, 5};  SNK_KEEP(taken190_40);
     list<Int> taken_items190_40{std::get<0>(taken190_40), std::get<1>(taken190_40)};
             SNK_KEEP(taken_items190_40); SNK_DROP(taken190_40); SNK_GC();
-    Iterator<Int>* snk_u_1 = py::iter_list(taken_items190_40);
-            SNK_KEEP(snk_u_1); SNK_DROP(taken_items190_40); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_1 = py::zip_iter(snk_u, snk_u_1);
-            SNK_KEEP(generator_1); SNK_DROP(snk_u, snk_u_1); SNK_GC();
-    while (generator_1->next(item190_17)) {  SNK_KEEP(item190_17); SNK_GC_POLL(190);
+    list<Int> from1_1_item190_17 = taken_items190_40;
+            SNK_KEEP(from1_1_item190_17); SNK_DROP(taken_items190_40);
+    for (std::int64_t k1_item190_17 = 0; k1_item190_17 < std::int64_t{1152921504606846975};
+            k1_item190_17++) {  SNK_GC_POLL(190);
+        if (py::small(k1_item190_17) >= py::len(from0_1_item190_17)) {
+            break;
+        }
+        Int now0_1_item190_17 = from0_1_item190_17.unchecked(k1_item190_17);
+        if (py::small(k1_item190_17) >= py::len(from1_1_item190_17)) {
+            break;
+        }
+        Int now1_1_item190_17 = from1_1_item190_17.unchecked(k1_item190_17);
+        std::pair<Int, Int> item190_17 = std::pair<Int, Int>{now0_1_item190_17, now1_1_item190_17};
         auto held_3 = item190_17;  SNK_KEEP(held_3);
         auto& [a_2, b] = held_3;
         comp.append(a_2 + b);
     }
-            SNK_DROP(generator_1, item190_17); SNK_CHECK(190);
+            SNK_DROP(from0_1_item190_17, from1_1_item190_17);
     list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
-    std::pair<Int, Int> elt;  SNK_KEEP(elt);
-    Iterator<std::pair<Int, Int>>* generator_2 =
-            py::zip_iter(py::iter_list(list<Int>{1}), py::iter_list(list<Int>{2, 3}));
-            SNK_KEEP(generator_2); SNK_GC();
-    while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(190);
+    list<Int> from0_2_elt{1};  SNK_KEEP(from0_2_elt);
+    list<Int> from1_2_elt{2, 3};  SNK_KEEP(from1_2_elt);
+    for (std::int64_t k2_elt = 0; k2_elt < std::int64_t{1152921504606846975}; k2_elt++) {
+                SNK_GC_POLL(190);
+        if (py::small(k2_elt) >= py::len(from0_2_elt)) {
+            break;
+        }
+        Int now0_2_elt = from0_2_elt.unchecked(k2_elt);
+        if (py::small(k2_elt) >= py::len(from1_2_elt)) {
+            break;
+        }
+        Int now1_2_elt = from1_2_elt.unchecked(k2_elt);
+        std::pair<Int, Int> elt = std::pair<Int, Int>{now0_2_elt, now1_2_elt};
         comp_2.append(elt);
     }
-            SNK_DROP(generator_2, elt); SNK_CHECK(190);
+            SNK_DROP(from0_2_elt, from1_2_elt);
     py::print(comp, comp_2);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(190);
 
     // L199: one, two = Item(1), Item(1)
-    Item* item_1 = py::init(py::make<Item>(), 1);  SNK_CHECK(199);
-    Item* item_2 = py::init(py::make<Item>(), 1);  SNK_CHECK(199);
-    std::pair<Item*, Item*> values_1 = std::pair<Item*, Item*>{item_1, item_2};
+    std::pair<Item*, Item*> values_1 =
+            std::pair<Item*, Item*>{py::init(py::make<Item>(), 1), py::init(py::make<Item>(), 1)};
     dynamic_ways_at_once::one = py::stored_global<Item*>(values_1.first);
     dynamic_ways_at_once::two = py::stored_global<Item*>(values_1.second);
     dynamic_ways_at_once::t = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     // L201: print(one is one, one is two, one == one, one == two, t is t, None is None, one is
     //         None, t is not None)
-    bool snk_u_2 = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::one);
-    bool snk_u_3 = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::two);
+    bool snk_u = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::one);
+    bool snk_u_1 = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::two);
     bool tmp_18 = py::dyn::eq(py::box(dynamic_ways_at_once::one),
             py::box(dynamic_ways_at_once::one));  SNK_CHECK_GC(201);
     bool tmp_19 = py::dyn::eq(py::box(dynamic_ways_at_once::one),
             py::box(dynamic_ways_at_once::two));  SNK_CHECK_GC(201);
     bool tmp_20 = py::dyn::is_same(dynamic_ways_at_once::t, dynamic_ways_at_once::t);
             SNK_CHECK_GC(201);
-    py::print(snk_u_2, snk_u_3, tmp_18, tmp_19, tmp_20, nullptr == none,
+    py::print(snk_u, snk_u_1, tmp_18, tmp_19, tmp_20, nullptr == none,
             py::box(dynamic_ways_at_once::one).is_none(), !dynamic_ways_at_once::t.is_none());
             SNK_GC();
 }
@@ -1283,7 +1280,7 @@ void inner::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->got);
     py::trace(t, this->i);
-    py::trace(t, this->snk_h_held165_25_48);
+    py::trace(t, this->snk_h_held165_25_37);
     py::trace(t, this->i_from_1);
     py::trace(t, this->i_to_1);
     py::trace(t, this->i_range_1);
@@ -1344,7 +1341,7 @@ static const py::dyn::Method snk_dyn_Canvas_methods_[] = {
         return Any(); }},
     {"plot", snk_dyn_Canvas_params1_, 5,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Canvas*>(o)->plot(a[0], a[1], a[2], a[3], a[4]); }},
+         return py::box(static_cast<Canvas*>(o)->plot(a[0], a[1], a[2], a[3], a[4])); }},
     {"any_number", snk_dyn_Canvas_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
@@ -1408,7 +1405,9 @@ static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, nullptr, 0
 static const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 // the names of class Item for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Item_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Item*>(o)->n; }),
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Item*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Item*>(o)->n = py::stored<Int>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Item_params0_[] = {{"n", 0, false}};
 static const py::dyn::Method snk_dyn_Item_methods_[] = {

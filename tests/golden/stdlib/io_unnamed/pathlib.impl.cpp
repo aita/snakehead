@@ -60,7 +60,7 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
     this->_drv = py::stored<str>(this, "");
     this->_root = py::stored<str>(this, "");
     this->_str = py::stored<str>(this, ".");
-    list<str> empty;
+    list<str> empty = list<str>::to_fill();
     this->_tail = py::stored<list<str>>(this, empty);
     bool windows = _is_windows();  SNK_CHECK(84);
     this->_windows = windows;
@@ -140,7 +140,7 @@ void PurePath::init_(tuple_of<std::variant<::snk::snakehead_files::PathLike*, Pu
             SNK_DROP(path);
     this->_drv = py::stored<str>(this, drv);
     this->_root = py::stored<str>(this, root);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     // L117: [x for x in rel.split(sep) if x and x != "."]
     list<str> tmp_1 = rel.split(sep);  SNK_DROP(rel, sep); SNK_CHECK(117);
     for (str x : tmp_1) {
@@ -525,7 +525,7 @@ tuple_of<PurePath*> PurePath::parents()
 {
     SNK_LIB_FRAME(tuple_of<PurePath*>);
 
-    list<PurePath*> found;  SNK_ROOTS_IN(py::ctx(), this, found);
+    list<PurePath*> found = list<PurePath*>::to_fill();  SNK_ROOTS_IN(py::ctx(), this, found);
     for (std::int64_t n = py::len(this->_tail).value() - 1; n > -1; n--) {
         // L255: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
         PurePath* _of_parts_1 = _of_parts(this->_drv, this->_root, this->_tail.slice(0, n));
@@ -647,7 +647,7 @@ list<str> PurePath::suffixes()
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, comp, (list<str>) tmp_1, (py::shadow::ErasedWide) held,
                     (str) ext);
     // L323: ["." + ext for ext in self.name.lstrip(".").split(".")[1:]]
@@ -1256,8 +1256,8 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
             case 1:;  SNK_LEAVE_PASS();
                 continue;
             }
-            dirs = list<str>();
-            files = list<str>();
+            dirs = list<str>::to_fill();
+            files = list<str>::to_fill();
             SNK_TRY {
                 {
                     // L639: for entry in os.scandir(here):
@@ -1368,7 +1368,7 @@ tuple_of<Path*> Path::_snk_narrow_parents()
 {
     SNK_LIB_FRAME(tuple_of<Path*>);
 
-    list<Path*> found;  SNK_ROOTS_IN(py::ctx(), this, found);
+    list<Path*> found = list<Path*>::to_fill();  SNK_ROOTS_IN(py::ctx(), this, found);
     for (std::int64_t n = py::len(this->_tail).value() - 1; n > -1; n--) {
         // L455: found.append(self._of_parts(self._drv, self._root, self._tail[:n]))
         PurePath* _of_parts_1 = _of_parts(this->_drv, this->_root, this->_tail.slice(0, n));
@@ -1800,7 +1800,7 @@ Path* Path::_child(str name)
     made->_drv = py::stored<str>(made, this->_drv);
     made->_root = py::stored<str>(made, this->_root);
     // L574: made._tail = [*self._tail, name]
-    list<str> part_display;  SNK_KEEP(part_display);
+    list<str> part_display = list<str>::to_fill();  SNK_KEEP(part_display);
     part_display.extend(this->_tail);
     part_display.extend(list<str>{name});
     made->_tail = py::stored<list<str>>(made, part_display);  SNK_DROP(part_display);
@@ -1820,7 +1820,8 @@ Iterator<Path*>* Path::iterdir()
 {
     SNK_LIB_FRAME(Iterator<Path*>*);
 
-    list<Path*> found;  SNK_ROOTS_IN(py::ctx(), this, found, (list<str>) listdir_1);
+    list<Path*> found = list<Path*>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, found, (list<str>) listdir_1);
     // L585: for name in os.listdir(self._str):
     //           found.append(self._child(name))
     list<str> listdir_1 = ::snk::os::listdir(
@@ -1855,7 +1856,7 @@ list<str> Path::_pattern_parts(str pattern)
     if (this->_windows) {
         rel = rel.replace("/", sep);  SNK_KEEP(held);
     }
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     // L596: [x for x in rel.split(sep) if x and x != "."]
     list<str> tmp_1 = rel.split(sep);  SNK_CHECK(596);
     for (str x : tmp_1) {
@@ -2985,7 +2986,7 @@ str _quoted(str path)
     SNK_LIB_FRAME(str);
 
     str safe = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~/";
-    list<str> found;
+    list<str> found = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), path, safe, found, (bytes) fsencode_1, (Int) b, (str) c);
     // L412: for b in os.fsencode(path):
     //           c = chr(b)

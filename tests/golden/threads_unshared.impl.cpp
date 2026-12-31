@@ -408,14 +408,20 @@ void main()
     //       )
     Int snk_u =
             py::load(g->n);  SNK_DROP(g);
-    Int snk_u_1 = py::load(py::load(h->field)->n);  SNK_DROP(h);
+    Int snk_u_1 =
+            py::load(py::load(h->field)->n);  SNK_DROP(h);
     list<InGlobal*> item_1 = py::unfilled<list<InGlobal*>>();
     SNK_REQUIRE(py::load_global(threads_unshared::table).item("a", item_1), 205);
     InGlobal* item_2 = nullptr;
     SNK_REQUIRE(item_1.item(0, item_2), 205);  SNK_KEEP(item_2);
-    py::print(snk_u, snk_u_1, py::load(item_2->n), py::load(py::load(b_made->inner)->n),
-            py::load(py::load(box->item)->n), py::load(c->n), py::load(bound->n), py::load(arg->n));
-            SNK_DROP(arg, b_made, bound, box, c, item_2); SNK_CHECK_GC(205);
+    py::print(snk_u, snk_u_1,
+            py::line_arg(py::load(item_2->n)),
+            py::line_arg(py::load(py::load(b_made->inner)->n)),
+            py::line_arg(py::load(py::load(box->item)->n)),
+            py::line_arg(py::load(c->n)),
+            py::line_arg(py::load(bound->n)),
+            py::line_arg(py::load(arg->n)));
+            SNK_DROP(arg, b_made, bound, box, c, item_2); SNK_CHECK_GC(204);
     // L207: print(sorted(m.n for m in made), out == [mine + 5] * 3)
     list<Int> comp_4 = list<Int>::with_room(py::room_of(py::load_global(threads_unshared::made)));
             SNK_KEEP(comp_4);

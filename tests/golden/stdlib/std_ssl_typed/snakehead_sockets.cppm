@@ -247,7 +247,7 @@ struct SocketIO : ::snk::io::FileIO {
     py::member<Endpoint> _sock{};
     str _mode{};
     bool _timeout_occurred{};
-    list<bytes> _parts{};
+    list<bytes> _parts = py::unfilled<list<bytes>>();
     Int _waiting{};
     Int _size{};
 

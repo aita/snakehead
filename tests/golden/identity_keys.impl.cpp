@@ -202,8 +202,9 @@ void main()
     SNK_DEF("main", 42, void);
     SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Repo>) repo_obj, (py::shadow::ErasedWide) held,
             (str) cached_RepoZd_load_1, (str) cached_RepoZd_load_2, (str) cached_RepoZd_load_3,
-            (str) cached_RepoZd_load_4, (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3,
-            (dict<Node*, Int>) seen, (list<Node*>) comp, (list<Node*>) nodes, (Node*) counted50_16,
+            (str) cached_RepoZd_load_4, (str) cached_RepoZd_load_5,
+            (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3, (dict<Node*, Int>) seen,
+            (list<Node*>) comp, (list<Node*>) nodes, (Node*) counted50_16,
             (py::shadow::ErasedWide) held_2, (Node*) counted52_39, (py::shadow::ErasedWide) held_3,
             (Int) item_1, (set<Node*>) s, (Int) snk_u_4, (Node*) item_6,
             (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
@@ -223,16 +224,23 @@ void main()
             SNK_KEEP(cached_RepoZd_load_2); SNK_CHECK(45);
     str cached_RepoZd_load_3 = identity_keys::snk_h_cached_RepoZd_load(3, b, 1);
             SNK_KEEP(cached_RepoZd_load_3); SNK_CHECK(45);
-    std::int64_t snk_u = a->loads;
-    std::int64_t snk_u_1 = b->loads;
+    std::int64_t snk_u =
+            a->loads;
+    std::int64_t snk_u_1 =
+            b->loads;
     str cached_RepoZd_load_4 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);
             SNK_KEEP(cached_RepoZd_load_4); SNK_CHECK(45);
-    str cached_RepoZd_load_5 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);  SNK_CHECK(45);
+    str cached_RepoZd_load_5 = identity_keys::snk_h_cached_RepoZd_load(3, c, 1);
+            SNK_KEEP(cached_RepoZd_load_5); SNK_CHECK(45);
     py::print(
-            py::line_arg(cached_RepoZd_load_1), cached_RepoZd_load_2, cached_RepoZd_load_3, snk_u,
-                    snk_u_1, cached_RepoZd_load_4, cached_RepoZd_load_5, c->loads);
+            py::line_arg(cached_RepoZd_load_1),
+            py::line_arg(cached_RepoZd_load_2),
+            py::line_arg(cached_RepoZd_load_3), snk_u, snk_u_1,
+            py::line_arg(cached_RepoZd_load_4),
+            py::line_arg(cached_RepoZd_load_5),
+            py::line_arg(c->loads));
             SNK_DROP(cached_RepoZd_load_1, cached_RepoZd_load_2, cached_RepoZd_load_3);
-            SNK_DROP(cached_RepoZd_load_4); SNK_CHECK_GC(45);
+            SNK_DROP(cached_RepoZd_load_4, cached_RepoZd_load_5); SNK_CHECK_GC(44);
     // L47: print(Repo.load.cache_info(), a.load.cache_info().hits, a.forget())
     ::snk::functools::CacheInfo* snk_u_2 = identity_keys::snk_h_info_RepoZd_load();
             SNK_KEEP(snk_u_2);

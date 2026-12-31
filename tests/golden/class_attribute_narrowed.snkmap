@@ -52,33 +52,33 @@ f 237 250 47 add
 253 5 class Node:
 259 6 next: "Node | None" = None
 264 7 tag: int | str = 0
-273 8 items: list[int] = []
-277 55 a, b = Node(1), Node(9)
-281 56 a.link(b)
-283 57 print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
-315 58 print(a.bad(), a.bad())
-319 59 print(a.tag, b.tag, b.tagged(), b.tag)
-354 60 a.add(3)
-355 61 a.add(4)
-356 62 Node.items.append(100)
-358 63 print(a.items, b.items, Node.items)
-379 64 a.items.append(5)
-390 65 print(a.items, Sub(2).items)
-409 66 n: Node | None = a
-410 67 while n is not None:
-411 68 print(n.v)
-413 69 n = n.next
-427 70 if a.next is None:
-437 71 a.next = Sub(3)
-440 72 print(a.next.v, a.total())
-454 73 nodes = [Node(i) for i in range(4)]
-465 74 for x, y in zip(nodes, nodes[1:]):
-478 75 x.next = y
-484 76 print(nodes[0].total())
-489 87 t = Temp()
-491 88 t.value += 1.0
-502 89 t.unit = "F"
-504 90 u = Temp()
-506 91 print(t, u, t.unit == u.unit)
-f 260 529 1 <module>
-533 6 next: "Node | None" = None
+267 8 items: list[int] = []
+271 55 a, b = Node(1), Node(9)
+280 56 a.link(b)
+282 57 print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
+314 58 print(a.bad(), a.bad())
+318 59 print(a.tag, b.tag, b.tagged(), b.tag)
+353 60 a.add(3)
+354 61 a.add(4)
+355 62 Node.items.append(100)
+357 63 print(a.items, b.items, Node.items)
+378 64 a.items.append(5)
+389 65 print(a.items, Sub(2).items)
+408 66 n: Node | None = a
+409 67 while n is not None:
+410 68 print(n.v)
+412 69 n = n.next
+426 70 if a.next is None:
+436 71 a.next = Sub(3)
+439 72 print(a.next.v, a.total())
+453 73 nodes = [Node(i) for i in range(4)]
+461 74 for x, y in zip(nodes, nodes[1:]):
+484 75 x.next = y
+490 76 print(nodes[0].total())
+493 87 t = Temp()
+495 88 t.value += 1.0
+506 89 t.unit = "F"
+508 90 u = Temp()
+510 91 print(t, u, t.unit == u.unit)
+f 260 533 1 <module>
+537 6 next: "Node | None" = None

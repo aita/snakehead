@@ -252,7 +252,7 @@ void churn(Int count)
 
     Int made = 0;
     Int bad = 0;
-    list<Checked*> kept;
+    list<Checked*> kept = list<Checked*>::to_fill();
             SNK_ROOTS(made, bad, kept, (Checked*) p, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (Int) t);
     Checked* p;

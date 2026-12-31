@@ -181,7 +181,10 @@ void look(Neg* x)
     bool tmp_14 = py::dyn::is_same(std::visit([](const auto& v) { return py::box(v); }, x->mixed),
             std::visit([](const auto& v) { return py::box(v); }, x->mixed));  SNK_CHECK_GC(27);
     py::print(
-            py::line_arg(tmp_8), tmp_11, tmp_13, tmp_14);  SNK_GC();
+            py::line_arg(tmp_8),
+            py::line_arg(tmp_11),
+            py::line_arg(tmp_13),
+            py::line_arg(tmp_14));  SNK_GC();
     py::print(x->of.index() == 1, x->of.index() == 0, x->mixed == none);  SNK_GC();
     // L30: x.more[0].value += 10
     std::variant<Neg*, Num*> item_3{};

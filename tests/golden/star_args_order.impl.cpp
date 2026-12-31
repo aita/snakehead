@@ -138,7 +138,7 @@ void plain_calls(list<str> names)
             py::line_arg(join_1),
             py::line_arg(join_2),
             py::line_arg(join_3),
-            py::line_arg(ended_1));  SNK_DROP(ended_1, join_1, join_2, join_3); SNK_CHECK_GC(54);
+            py::line_arg(ended_1));  SNK_DROP(ended_1, join_1, join_2, join_3); SNK_CHECK_GC(50);
 }
 
 // L58: def renew(row: Row, x: str) -> str:

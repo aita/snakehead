@@ -283,7 +283,7 @@ void main()
                     SNK_KEEP(translate_4); SNK_CHECK(54);
             py::print(translate_1, translate_2, translate_3,
                     py::line_arg(translate_4));
-                    SNK_DROP(translate_1, translate_2, translate_3, translate_4); SNK_CHECK(54);
+                    SNK_DROP(translate_1, translate_2, translate_3, translate_4); SNK_CHECK(53);
         }
     }
             SNK_DROP(pat);

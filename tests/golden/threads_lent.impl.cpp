@@ -493,7 +493,7 @@ void alone(Int me, Int rounds)
                                 const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
                                 for (; i < i_end_1; i++) {  SNK_GC();
                                     xs.append(i, py::Asked{xs_own_1});
-                                    if (Int(i) % 3 != 0) {
+                                    if (py::small(py::mod64(i, 3)) != 0) {
                                         xs.pop(py::Asked{xs_own_1});  SNK_CHECK(69);
                                     }
                                 }

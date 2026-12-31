@@ -29,28 +29,28 @@ g 127
 128 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
 g 138
 139 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 147
-148 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 159
-160 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 171
-172 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-g 177
-178 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
-183 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
-196 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
-228 49 try:
-230 50 f(*args, **kw)
-232 51 print(args, kw, "ok")
-l 229 233
-234 53 print(args, kw, e)
-l 234 236
-f 75 243 41 main
-246 56 main()
-f 247 251 1 <module>
-g 299
-300 56 main()
-g 302
-303 56 main()
-g 305
-306 56 main()
+g 148
+149 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 160
+161 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 172
+173 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+g 178
+179 46 for f in [f0, f1, f2, f3, f4, f5, a.m, a.n, a.c, inner, lambda z: z]:
+184 47 for args in ((), (1,), (1, 2), (1, 2, 3)):
+197 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
+229 49 try:
+231 50 f(*args, **kw)
+233 51 print(args, kw, "ok")
+l 230 234
+235 53 print(args, kw, e)
+l 235 237
+f 75 244 41 main
+247 56 main()
+f 248 252 1 <module>
+g 300
+301 56 main()
+g 303
+304 56 main()
+g 306
+307 56 main()

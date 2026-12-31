@@ -112,7 +112,7 @@ bool same(str s)
         if (!or_1) {
             Int tmp_3 = s.find(chars.unchecked(j), a);  SNK_KEEP(tmp_3);
             Int index_from_1 = str_index_compare::index_from(chars,
-                    py::line_arg(chars.unchecked(j)), a);  SNK_CHECK(40);
+                    py::line_arg(chars.unchecked(j)), a);  SNK_CHECK(39);
             or_1 = tmp_3 != index_from_1;
         }
         if (or_1) {
@@ -560,7 +560,7 @@ void main()
     SNK_REQUIRE((str("a") * 127 + "é").code(127, code_3), 125);  SNK_GC();
     py::print(
             py::line_arg(brackets_1), snk_u_1, code_3 == U'é');
-            SNK_DROP(code_3); SNK_CHECK_GC(125);
+            SNK_DROP(code_3); SNK_CHECK_GC(122);
     {
         auto&& held_3 = list<Int>{200, -201};  SNK_KEEP(held_3);
         for (Int bad : held_3) {  SNK_KEEP(bad); SNK_GC_POLL(127);

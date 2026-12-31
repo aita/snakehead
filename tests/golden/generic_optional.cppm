@@ -214,32 +214,30 @@ struct Vector : Object {
 template <class T> void Vector<T>::init_(Int size)
 {
     SNK_DEF("__init__", 43, void);
-    SNK_ROOTS(this, size, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
-    this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC();
+    this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>::to_fill());
     this->first = 0;
     this->last = 0;
     // L47: for _ in range(size):
     //          self.storage.append(None)
     Int _from_1 = Int(0);
-    Int _to_1 = size;  SNK_DROP(size);
+    Int _to_1 = size;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(47);
+                SNK_GC_WITH(this, _range_1);
+        Int _big_1;
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(this, _range_1, _big_1); SNK_POLL(47);
             this->storage.append(py::none_of<T>());  SNK_CHECK(48);
         }
-                SNK_GC();
+                SNK_GC_WITH(this);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(47);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(this); SNK_POLL(47);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC();
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(this);
                 this->storage.append(py::none_of<T>());  SNK_CHECK(48);
             }
         }
@@ -521,9 +519,9 @@ struct Map : Object {
 // L104: def __init__(self) -> None:
 template <class V> void Map<V>::init_()
 {
-    SNK_DEF("__init__", 104, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 104, void);
 
-    this->buckets = py::stored<list<Entry<V>*>>(this, list<Entry<V>*>());  SNK_GC();
+    this->buckets = py::stored<list<Entry<V>*>>(this, list<Entry<V>*>::to_fill());  SNK_ROOTS(this);
     for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC();
         this->buckets.append(nullptr);  SNK_CHECK(107);
     }
@@ -982,7 +980,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     Optional<T> at_2 = v->at(99);  SNK_KEEP(at_2); SNK_CHECK(200);
     py::print(name, snk_u, count_none_1, snk_u_1, at_2 == none);
             SNK_DROP(at_2, name); SNK_CHECK_GC(200);
-    list<T> seen;  SNK_KEEP(seen);
+    list<T> seen = list<T>::to_fill();  SNK_KEEP(seen);
     // L202: v.for_each(seen.append)
     fn<void(T)> result_1 = lambda_closure_2<T>{}(seen);  SNK_KEEP(result_1); SNK_CHECK_GC(202);
     v->for_each(result_1);  SNK_DROP(result_1); SNK_CHECK(202);
@@ -1090,7 +1088,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     py::print(" first", result_15, result_16, result_17, has_1, has_2);
             SNK_DROP(result_15, result_16, result_17); SNK_CHECK_GC(223);
     // L224: print(" pairs", [(show(x), i) for x, i in pairs(xs)[:3]])
-    list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<str, Int>> comp = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp);
     list<std::pair<Optional<T>, Int>> pairs_1 = generic_optional::pairs<T>(xs);
             SNK_KEEP(pairs_1); SNK_CHECK(224);
     list<std::pair<Optional<T>, Int>> tmp_5 = pairs_1.slice(0, 3);
@@ -1103,7 +1101,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
             SNK_DROP(tmp_5);
     py::print(" pairs", comp);  SNK_DROP(comp); SNK_CHECK_GC(224);
     // L225: print(" spaced", [x is None for x in spaced(xs)])
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     Optional<T> x_3 = py::unset<Optional<T>>();  SNK_KEEP(x_3);
     generic_optional::spaced<T>* spaced_1 = py::make<generic_optional::spaced<T>>(xs);
             SNK_KEEP(spaced_1);

@@ -402,7 +402,9 @@ SNK_SMALL str DefaultVerifyPaths::repr_()
             SNK_KEEP(tmp_6); SNK_CHECK(514);
     return py::format("DefaultVerifyPaths(cafile=", tmp_1, ", capath=", tmp_2,
             ", openssl_cafile_env=", tmp_3, ", openssl_cafile=",
-            py::line_arg(tmp_4), ", openssl_capath_env=", tmp_5, ", openssl_capath=", tmp_6, ")");
+            py::line_arg(tmp_4), ", openssl_capath_env=",
+            py::line_arg(tmp_5), ", openssl_capath=",
+            py::line_arg(tmp_6), ")");
 }
 
 // L540: def __init__(self, handle):
@@ -603,8 +605,7 @@ void SSLContext::_snk_version(Any which, Any value)
 {
     SNK_LIB_FRAME(void);
 
-    Any number = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, which, value, number, (Any) value_4, (Any) value_6);
+    Any number = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, which, value, number);
     // L605: number = int(value)
     Int tmp_1 = py::dyn::whole_of(value);  SNK_CHECK(605);
     number = py::box(tmp_1);  SNK_KEEP(number);
@@ -665,25 +666,25 @@ void SSLContext::_snk_version(Any which, Any value)
     if (tmp_13) {
         // L612: number = 0 if number == -2 else 772 if number == -1 else number
         bool tmp_14 = py::dyn::eq(number, py::box(Int(-2)));  SNK_CHECK(612);
-        Any value_4;  SNK_KEEP(value_4);
+        Any value_4;
         if (tmp_14) {
-            value_4 = py::box(Int(0));  SNK_KEEP(value_4);
+            value_4 = py::box(Int(0));
         } else {
             bool tmp_15 = py::dyn::eq(number, py::box(Int(-1)));  SNK_CHECK(612);
-            value_4 = tmp_15 ? py::box(Int(772)) : number;  SNK_KEEP(value_4);
+            value_4 = tmp_15 ? py::box(Int(772)) : number;
         }
-        number = value_4;  SNK_KEEP(number); SNK_DROP(value_4);
+        number = value_4;  SNK_KEEP(number);
     } else {
         // L614: number = 0 if number == -1 else 769 if number == -2 else number
         bool tmp_16 = py::dyn::eq(number, py::box(Int(-1)));  SNK_CHECK(614);
-        Any value_6;  SNK_KEEP(value_6);
+        Any value_6;
         if (tmp_16) {
-            value_6 = py::box(Int(0));  SNK_KEEP(value_6);
+            value_6 = py::box(Int(0));
         } else {
             bool tmp_17 = py::dyn::eq(number, py::box(Int(-2)));  SNK_CHECK(614);
-            value_6 = tmp_17 ? py::box(Int(769)) : number;  SNK_KEEP(value_6);
+            value_6 = tmp_17 ? py::box(Int(769)) : number;
         }
-        number = value_6;  SNK_KEEP(number); SNK_DROP(value_6);
+        number = value_6;  SNK_KEEP(number);
     }
     // L615: if not _set(self._snk_context, which, number):
     //           raise ValueError("Unsupported protocol version 0x%x" % number)
@@ -762,20 +763,20 @@ void SSLContext::snk_h_set_maximum_version(::snk::snakehead_tls::TLSVersion valu
 {
     SNK_LIB_FRAME(::snk::snakehead_tls::VerifyMode);
 
-    Any n = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, n, (Int) value_2);
+    Any n = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, n);
     // L640: n = _setting(self._snk_context, 3)
     Int tmp_1 = py::ssl::setting(py::load(this->_snk_context), 3);  SNK_CHECK(640);
     n = py::box(tmp_1);  SNK_KEEP(n);
     // L641: return mode_of(0 if not n & 1 else 2 if n & 2 else 1)
     Any tmp_2 = py::dyn::bit_and(n, py::box(Int(1)));  SNK_CHECK(641);
     bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(641);
-    Int value_2;  SNK_KEEP(value_2);
+    Int value_2;
     if (!tmp_3) {
-        value_2 = Int(0);  SNK_KEEP(value_2);
+        value_2 = Int(0);
     } else {
         Any tmp_4 = py::dyn::bit_and(n, py::box(Int(2)));  SNK_CHECK(641);
         bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(641);
-        value_2 = tmp_5 ? Int(2) : Int(1);  SNK_KEEP(value_2);
+        value_2 = tmp_5 ? Int(2) : Int(1);
     }
     ::snk::snakehead_tls::VerifyMode mode_of_1 = ::snk::snakehead_tls::mode_of(value_2);
             SNK_CHECK(641);
@@ -888,22 +889,21 @@ void SSLContext::snk_h_set_hostname_checks_common_name(bool value)
 {
     SNK_LIB_FRAME(void);
 
-    Any flags = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, flags, (Any) snk_u, (Any) value_1);
+    Any flags = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, flags, (Any) snk_u);
     // L676: flags = _setting(self._snk_context, 5)
     Int tmp_1 = py::ssl::setting(py::load(this->_snk_context), 5);  SNK_CHECK(676);
     flags = py::box(tmp_1);  SNK_KEEP(flags);
     // L677: _set(self._snk_context, 5, flags & ~32 if value else flags | 32)
     Any snk_u = py::load(this->_snk_context);  SNK_KEEP(snk_u);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (value) {
         Any tmp_2 = py::dyn::bit_and(flags, py::box(Int(32 ^ -1)));  SNK_CHECK(677);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
         Any tmp_3 = py::dyn::bit_or(flags, py::box(Int(32)));  SNK_CHECK(677);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+        value_1 = tmp_3;
     }
-    Int tmp_4 = py::dyn::to_int(value_1);  SNK_DROP(value_1); SNK_CHECK(677);
+    Int tmp_4 = py::dyn::to_int(value_1);  SNK_CHECK(677);
     py::ssl::set(snk_u, 5, tmp_4);  SNK_CHECK(677);
 }
 
@@ -984,19 +984,19 @@ Any SSLContext::keylog_filename()
 // L712: def keylog_filename(self, value: Any) -> None:
 void SSLContext::snk_h_set_keylog_filename(Any value)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, value, (Any) snk_u, (Any) value_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, value, (Any) snk_u);
 
     py::store(this, this->_snk_keylog, py::stored<Any>(this, Any()));
     // L714: _good(_set_keylog(self._snk_context, b"" if value is None else _path(value)))
     Any snk_u = py::load(this->_snk_context);  SNK_KEEP(snk_u);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (value.is_none()) {
-        value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
+        value_1 = py::box(py::bytes_literal<"">());
     } else {
         Any _path_1 = ssl::_path(value);  SNK_CHECK(714);
-        value_1 = _path_1;  SNK_KEEP(value_1);
+        value_1 = _path_1;
     }
-    bytes tmp_1 = py::dyn::to_bytes(value_1);  SNK_DROP(value_1); SNK_CHECK(714);
+    bytes tmp_1 = py::dyn::to_bytes(value_1);  SNK_CHECK(714);
     Any tmp_2 = py::ssl::set_keylog(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(714);
     ssl::_good(tmp_2);  SNK_CHECK(714);
     py::store(this, this->_snk_keylog, py::stored<Any>(this, value));
@@ -1122,8 +1122,7 @@ void SSLContext::load_cert_chain(Any certfile, Any keyfile, Any password)
 
     Any cert = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, certfile, keyfile, password, cert, (Any) tmp_1,
-                    (Any) snk_u, (bytes) tmp_9, (Any) value_1, (bytes) tmp_10, (Any) boolop,
-                    (bytes) tmp_12);
+                    (Any) snk_u, (bytes) tmp_9, (bytes) tmp_10, (Any) boolop, (bytes) tmp_12);
     // L746: if callable(password):
     //           password = password()
     //           if not isinstance(password, (str, bytes, bytearray)):
@@ -1186,14 +1185,14 @@ void SSLContext::load_cert_chain(Any certfile, Any keyfile, Any password)
     //         _path(keyfile), password or b"", password is not None))
     Any snk_u = py::load(this->_snk_context);  SNK_KEEP(snk_u);
     bytes tmp_9 = py::dyn::to_bytes(cert);  SNK_KEEP(tmp_9); SNK_CHECK(757);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (keyfile.is_none()) {
-        value_1 = cert;  SNK_KEEP(value_1);
+        value_1 = cert;
     } else {
         Any _path_1 = ssl::_path(keyfile);  SNK_CHECK(757);
-        value_1 = _path_1;  SNK_KEEP(value_1);
+        value_1 = _path_1;
     }
-    bytes tmp_10 = py::dyn::to_bytes(value_1);  SNK_KEEP(tmp_10); SNK_DROP(value_1); SNK_CHECK(757);
+    bytes tmp_10 = py::dyn::to_bytes(value_1);  SNK_KEEP(tmp_10); SNK_CHECK(757);
     Any boolop = password;  SNK_KEEP(boolop);
     bool tmp_11 = py::dyn::truth(boolop);  SNK_CHECK(757);
     if (!tmp_11) {
@@ -1214,7 +1213,7 @@ void SSLContext::load_verify_locations(Any cafile, Any capath, Any cadata)
     Any data = py::dyn::unbound();
     Any pem = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, cafile, capath, cadata, data, pem, (Any) snk_u,
-                    (Any) snk_u_1, (Any) value_1, (bytes) tmp_9, (Any) value_2);
+                    (Any) snk_u_1, (bytes) tmp_9);
     if (cafile.is_none() && capath.is_none() && cadata.is_none()) {
         // L761: raise TypeError("cafile, capath and cadata cannot be all omitted")
         SNK_RAISE(py::exception_with<TypeError>(
@@ -1282,23 +1281,22 @@ void SSLContext::load_verify_locations(Any cafile, Any capath, Any cadata)
         // L778: _good(_load_verify_locations(self._snk_context, b"" if cafile is None else
         //         _path(cafile), b"" if capath is None else _path(capath)))
         Any snk_u_1 = py::load(this->_snk_context);  SNK_KEEP(snk_u_1);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (cafile.is_none()) {
-            value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
+            value_1 = py::box(py::bytes_literal<"">());
         } else {
             Any _path_1 = ssl::_path(cafile);  SNK_CHECK(778);
-            value_1 = _path_1;  SNK_KEEP(value_1);
+            value_1 = _path_1;
         }
-        bytes tmp_9 = py::dyn::to_bytes(value_1);
-                SNK_KEEP(tmp_9); SNK_DROP(value_1); SNK_CHECK(778);
-        Any value_2;  SNK_KEEP(value_2);
+        bytes tmp_9 = py::dyn::to_bytes(value_1);  SNK_KEEP(tmp_9); SNK_CHECK(778);
+        Any value_2;
         if (capath.is_none()) {
-            value_2 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_2);
+            value_2 = py::box(py::bytes_literal<"">());
         } else {
             Any _path_2 = ssl::_path(capath);  SNK_CHECK(778);
-            value_2 = _path_2;  SNK_KEEP(value_2);
+            value_2 = _path_2;
         }
-        bytes tmp_10 = py::dyn::to_bytes(value_2);  SNK_DROP(value_2); SNK_CHECK(778);
+        bytes tmp_10 = py::dyn::to_bytes(value_2);  SNK_CHECK(778);
         Any tmp_11 = py::ssl::load_verify_locations(snk_u_1, tmp_9, tmp_10);
                 SNK_DROP(snk_u_1, tmp_9); SNK_CHECK(778);
         ssl::_good(tmp_11);  SNK_CHECK(778);
@@ -1333,8 +1331,7 @@ void SSLContext::load_default_certs(::snk::snakehead_tls::Purpose purpose)
     Any i = py::dyn::unbound();
     Any paths = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, storename, words, i, paths, (py::shadow::ErasedWide) held,
-                    (str) _dyn_storename_785_12, (bytes) tmp_2, (bytes) tmp_3,
-                    (Int) _dyn_i_787_16_from_1, (Int) _dyn_i_787_16_to_1,
+                    (bytes) tmp_2, (bytes) tmp_3, (Int) _dyn_i_787_16_from_1,
                     (py::RangeLoop<true>) _dyn_i_787_16_range_1, (Int) _dyn_i_787_16_big_1,
                     (Any) tmp_5, (Any) tmp_7, (Any) snk_u,
                     (DefaultVerifyPaths*) get_default_verify_paths_1, (str) tmp_16, (Any) tmp_17,
@@ -1343,7 +1340,7 @@ void SSLContext::load_default_certs(::snk::snakehead_tls::Purpose purpose)
     if (py::load_global(::snk::snakehead_sys::_sys_platform) == "win32") {
         {
             auto held = py::list<str>{"CA", "ROOT"};  SNK_KEEP(held);
-            for (str _dyn_storename_785_12 : held) {  SNK_KEEP(_dyn_storename_785_12);
+            for (str _dyn_storename_785_12 : held) {
                 storename = py::box(_dyn_storename_785_12);  SNK_KEEP(storename);
                 // L786: words = _words(_data(_system_certificates(storename.encode())))
                 Any tmp_1 = py::dyn::callmethod(site_encode_1, storename, {});  SNK_CHECK(786);
@@ -1357,13 +1354,13 @@ void SSLContext::load_default_certs(::snk::snakehead_tls::Purpose purpose)
                 //               _add_certificates(self._snk_context, words[i + 2], False)
                 Int _dyn_i_787_16_from_1 = Int(0);  SNK_KEEP(_dyn_i_787_16_from_1);
                 Int tmp_4 = py::dyn::len(words);  SNK_CHECK(787);
-                Int _dyn_i_787_16_to_1 = tmp_4;  SNK_KEEP(_dyn_i_787_16_to_1);
+                Int _dyn_i_787_16_to_1 = tmp_4;
                 std::int64_t _dyn_i_787_16_a_1 = 0;
                 std::int64_t _dyn_i_787_16_b_1 = 0;
                 bool _dyn_i_787_16_cut_1 = false;
                 py::range_bounds(_dyn_i_787_16_from_1, _dyn_i_787_16_to_1, 3, _dyn_i_787_16_a_1,
                         _dyn_i_787_16_b_1, nullptr, &_dyn_i_787_16_cut_1);
-                        SNK_KEEP(_dyn_i_787_16_from_1, _dyn_i_787_16_to_1);
+                        SNK_KEEP(_dyn_i_787_16_from_1);
                 {
                     py::RangeLoop<true> _dyn_i_787_16_range_1 =
                             py::RangeLoop<true>(_dyn_i_787_16_from_1, _dyn_i_787_16_to_1, 3);
@@ -1506,16 +1503,16 @@ py::list<Any> SSLContext::get_ca_certs(bool binary_form)
     SNK_LIB_FRAME(py::list<Any>);
 
     Any words = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, words, (bytes) tmp_2, (Any) value_1, (py::list<Any>) comp,
-                    (Any) w, (py::dyn::Loop) loop_1);
+            SNK_ROOTS_IN(py::ctx(), this, words, (bytes) tmp_2, (py::list<Any>) comp, (Any) w,
+                    (py::dyn::Loop) loop_1);
     // L810: words = _words(_data(_store(self._snk_context, not binary_form, False)))
     Any tmp_1 = py::ssl::store(py::load(this->_snk_context), !binary_form, false);  SNK_CHECK(810);
     bytes tmp_2 = py::ssl::data(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(810);
     words = ssl::_words(py::box(tmp_2));  SNK_KEEP(words); SNK_DROP(tmp_2); SNK_CHECK(810);
     // L811: return words if binary_form else [_certificate(w) for w in words]
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (binary_form) {
-        value_1 = words;  SNK_KEEP(value_1);
+        value_1 = words;
     } else {
         py::list<Any> comp = py::list<Any>::to_fill();  SNK_KEEP(comp);
         Any w;  SNK_KEEP(w);
@@ -1525,7 +1522,7 @@ py::list<Any> SSLContext::get_ca_certs(bool binary_form)
             comp.append(_certificate_1);  SNK_CHECK(811);
         }
                 SNK_DROP(loop_1, w); SNK_CHECK(811);
-        value_1 = py::box(comp);  SNK_KEEP(value_1); SNK_DROP(comp);
+        value_1 = py::box(comp);  SNK_DROP(comp);
     }
     py::list<Any> tmp_3 = py::dyn::to_list(value_1);  SNK_CHECK(811);
     return tmp_3;
@@ -1952,7 +1949,7 @@ Any SSLSocket::session()
 {
     SNK_LIB_FRAME(Any);
 
-    Any handle = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, handle, (Any) value_1);
+    Any handle = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, handle);
     if (py::load(this->_snk_tls).is_none()) {
         return Any();
     }
@@ -1960,14 +1957,14 @@ Any SSLSocket::session()
     Any tmp_1 = py::ssl::session(py::load(this->_snk_tls));  SNK_CHECK(1010);
     handle = py::ssl::made(tmp_1);  SNK_KEEP(handle); SNK_CHECK(1010);
     // L1011: return None if handle is None else SSLSession(handle)
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (handle.is_none()) {
-        value_1 = Any();  SNK_KEEP(value_1);
+        value_1 = Any();
     } else {
         SSLSession* sslsession_1 = py::init_rooted(py::make<SSLSession>(), handle);
                 SNK_CHECK(1011);
         Any tmp_2 = py::box(sslsession_1);  SNK_CHECK(1011);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }
@@ -2020,12 +2017,12 @@ Any SSLSocket::session_reused()
     SNK_LIB_FRAME(Any);
 
     // L1028: return None if self._snk_tls is None else _session_reused(self._snk_tls)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this);
     if (py::load(this->_snk_tls).is_none()) {
-        value_1 = Any();  SNK_KEEP(value_1);
+        value_1 = Any();
     } else {
         bool tmp_1 = py::ssl::session_reused(py::load(this->_snk_tls));  SNK_CHECK(1028);
-        value_1 = py::box(tmp_1);  SNK_KEEP(value_1);
+        value_1 = py::box(tmp_1);
     }
     return value_1;
 }
@@ -2166,8 +2163,7 @@ Any SSLSocket::getpeercert(bool binary_form)
     SNK_LIB_FRAME(Any);
 
     Any reply = py::dyn::unbound();
-    Any state_ = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, reply, state_, (Any) value_2, (bytes) tmp_6);
+    Any state_ = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, reply, state_, (bytes) tmp_6);
     _check_connected();  SNK_CHECK(1078);
     reply = py::ssl::peer(py::load(this->_snk_tls), !binary_form);
             SNK_KEEP(reply); SNK_CHECK(1079);
@@ -2194,14 +2190,14 @@ Any SSLSocket::getpeercert(bool binary_form)
     }
     // L1087: return _certificate(_data(reply)) if state == 3 else {}
     bool tmp_5 = py::dyn::eq(state_, py::box(Int(3)));  SNK_CHECK(1087);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (tmp_5) {
         bytes tmp_6 = py::ssl::data(reply);  SNK_KEEP(tmp_6); SNK_CHECK(1087);
         Any _certificate_1 = ssl::_certificate(py::box(tmp_6));  SNK_CHECK(1087);
-        value_2 = _certificate_1;  SNK_KEEP(value_2);
+        value_2 = _certificate_1;
     } else {
         Any tmp_7 = py::dyn::empty_dict();  SNK_CHECK(1087);
-        value_2 = tmp_7;  SNK_KEEP(value_2);
+        value_2 = tmp_7;
     }
     return value_2;
 }
@@ -2250,16 +2246,16 @@ Any SSLSocket::_snk_about(Any which)
     SNK_LIB_FRAME(Any);
 
     // L1100: return [] if self._snk_tls is None else _words(_data(_about(self._snk_tls, which)))
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, which, value_1, (bytes) tmp_3);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, which, (bytes) tmp_3);
     if (py::load(this->_snk_tls).is_none()) {
-        value_1 = py::box(py::list<Any>::to_fill());  SNK_KEEP(value_1);
+        value_1 = py::box(py::list<Any>::to_fill());
     } else {
         Any snk_u = py::load(this->_snk_tls);
         Int tmp_1 = py::dyn::to_int(which);  SNK_CHECK(1100);
         Any tmp_2 = py::ssl::about(snk_u, tmp_1);  SNK_CHECK(1100);
         bytes tmp_3 = py::ssl::data(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(1100);
         Any _words_1 = ssl::_words(py::box(tmp_3));  SNK_CHECK(1100);
-        value_1 = _words_1;  SNK_KEEP(value_1);
+        value_1 = _words_1;
     }
     return value_1;
 }
@@ -2276,17 +2272,17 @@ Any SSLSocket::selected_alpn_protocol()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
-    Any words = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, words, (Any) value_2);
+    Any words = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, words);
     words = _snk_about(py::box(Int(2)));  SNK_KEEP(words); SNK_CHECK(1107);
     // L1108: return words[0].decode() if words else None
     bool tmp_1 = py::dyn::truth(words);  SNK_CHECK(1108);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (tmp_1) {
         Any tmp_2 = py::dyn::getitem(words, py::box(Int(0)));  SNK_CHECK(1108);
         Any tmp_3 = py::dyn::callmethod(site_decode_1, tmp_2, {});  SNK_CHECK(1108);
-        value_2 = tmp_3;  SNK_KEEP(value_2);
+        value_2 = tmp_3;
     } else {
-        value_2 = Any();  SNK_KEEP(value_2);
+        value_2 = Any();
     }
     return value_2;
 }
@@ -2299,12 +2295,11 @@ Any SSLSocket::cipher()
     static constinit const py::dyn::Site site_decode_1{"decode"};
     static constinit const py::dyn::Site site_decode_2{"decode"};
     Any words = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, words, (Any) value_2, (Any) tmp_3, (Any) tmp_5,
-                    (Int) tmp_7);
+            SNK_ROOTS_IN(py::ctx(), this, words, (Any) tmp_3, (Any) tmp_5, (Int) tmp_7);
     words = _snk_about(py::box(Int(1)));  SNK_KEEP(words); SNK_CHECK(1113);
     // L1114: return (words[0].decode(), words[1].decode(), int(words[2])) if words else None
     bool tmp_1 = py::dyn::truth(words);  SNK_CHECK(1114);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (tmp_1) {
         Any tmp_2 = py::dyn::getitem(words, py::box(Int(0)));  SNK_CHECK(1114);
         Any tmp_3 = py::dyn::callmethod(site_decode_1, tmp_2, {});
@@ -2315,9 +2310,8 @@ Any SSLSocket::cipher()
         Any tmp_6 = py::dyn::getitem(words, py::box(Int(2)));  SNK_CHECK(1114);
         Int tmp_7 = py::dyn::whole_of(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(1114);
         value_2 = py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_5, py::box(tmp_7)});
-                SNK_KEEP(value_2);
     } else {
-        value_2 = Any();  SNK_KEEP(value_2);
+        value_2 = Any();
     }
     return value_2;
 }
@@ -2335,7 +2329,7 @@ Any SSLSocket::shared_ciphers()
     Any out_ = py::dyn::unbound();
     Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, words, out_, i, (py::list<Any>) comp, (Any) w,
-                    (py::dyn::Loop) loop_1, (Int) _dyn_i_1123_8_from_1, (Int) _dyn_i_1123_8_to_1,
+                    (py::dyn::Loop) loop_1, (Int) _dyn_i_1123_8_from_1,
                     (py::RangeLoop<true>) _dyn_i_1123_8_range_1, (Int) _dyn_i_1123_8_big_1,
                     (Any) tmp_5, (Any) tmp_7, (Any) tmp_9, (Int) tmp_12);
     // L1119: if self._snk_tls is None or not self.server_side:
@@ -2366,13 +2360,12 @@ Any SSLSocket::shared_ciphers()
     //            out.append((words[i + 1], words[i + 2], int(words[i + 4])))
     Int _dyn_i_1123_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_1123_8_from_1);
     Int tmp_4 = py::dyn::len(words);  SNK_CHECK(1123);
-    Int _dyn_i_1123_8_to_1 = tmp_4;  SNK_KEEP(_dyn_i_1123_8_to_1);
+    Int _dyn_i_1123_8_to_1 = tmp_4;
     std::int64_t _dyn_i_1123_8_a_1 = 0;
     std::int64_t _dyn_i_1123_8_b_1 = 0;
     bool _dyn_i_1123_8_cut_1 = false;
     py::range_bounds(_dyn_i_1123_8_from_1, _dyn_i_1123_8_to_1, 11, _dyn_i_1123_8_a_1,
-            _dyn_i_1123_8_b_1, nullptr, &_dyn_i_1123_8_cut_1);
-            SNK_KEEP(_dyn_i_1123_8_from_1, _dyn_i_1123_8_to_1);
+            _dyn_i_1123_8_b_1, nullptr, &_dyn_i_1123_8_cut_1);  SNK_KEEP(_dyn_i_1123_8_from_1);
     {
         py::RangeLoop<true> _dyn_i_1123_8_range_1 =
                 py::RangeLoop<true>(_dyn_i_1123_8_from_1, _dyn_i_1123_8_to_1, 11);
@@ -2405,17 +2398,17 @@ Any SSLSocket::compression()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
-    Any words = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, words, (Any) value_2);
+    Any words = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, words);
     words = _snk_about(py::box(Int(3)));  SNK_KEEP(words); SNK_CHECK(1130);
     // L1131: return words[0].decode() if words else None
     bool tmp_1 = py::dyn::truth(words);  SNK_CHECK(1131);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (tmp_1) {
         Any tmp_2 = py::dyn::getitem(words, py::box(Int(0)));  SNK_CHECK(1131);
         Any tmp_3 = py::dyn::callmethod(site_decode_1, tmp_2, {});  SNK_CHECK(1131);
-        value_2 = tmp_3;  SNK_KEEP(value_2);
+        value_2 = tmp_3;
     } else {
-        value_2 = Any();  SNK_KEEP(value_2);
+        value_2 = Any();
     }
     return value_2;
 }
@@ -2426,17 +2419,17 @@ Any SSLSocket::version()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
-    Any words = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, words, (Any) value_2);
+    Any words = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, words);
     words = _snk_about(py::box(Int(0)));  SNK_KEEP(words); SNK_CHECK(1136);
     // L1137: return words[0].decode() if words else None
     bool tmp_1 = py::dyn::truth(words);  SNK_CHECK(1137);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (tmp_1) {
         Any tmp_2 = py::dyn::getitem(words, py::box(Int(0)));  SNK_CHECK(1137);
         Any tmp_3 = py::dyn::callmethod(site_decode_1, tmp_2, {});  SNK_CHECK(1137);
-        value_2 = tmp_3;  SNK_KEEP(value_2);
+        value_2 = tmp_3;
     } else {
-        value_2 = Any();  SNK_KEEP(value_2);
+        value_2 = Any();
     }
     return value_2;
 }
@@ -2448,12 +2441,12 @@ Int SSLSocket::pending()
     SNK_LIB_FRAME(Int);
 
     // L1141: return 0 if self._snk_tls is None else _pending(self._snk_tls)
-    Int value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    Int value_1;  SNK_ROOTS_IN(py::ctx(), this);
     if (py::load(this->_snk_tls).is_none()) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         Int tmp_1 = py::ssl::pending(py::load(this->_snk_tls));  SNK_CHECK(1141);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -3416,7 +3409,7 @@ Any _raised(Any reply)
     Any words = py::dyn::unbound();
     Any e = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), reply, code, message, words, e, (bytes) tmp_9, (Int) tmp_14,
-                    (Int) tmp_19, (Any) boolop, (Any) boolop_2);
+                    (Any) boolop, (Any) boolop_2);
     // L403: code = _left(reply)
     Int tmp_1 = py::ssl::left(reply);  SNK_CHECK(403);
     code = py::box(tmp_1);  SNK_KEEP(code);
@@ -3496,7 +3489,7 @@ Any _raised(Any reply)
     // L422: if len(words) == 4:
     //           e.library = words[0].decode() or None
     //           e.reason = words[1].decode() or None
-    Int tmp_19 = py::dyn::len(words);  SNK_KEEP(tmp_19); SNK_CHECK(422);
+    Int tmp_19 = py::dyn::len(words);  SNK_CHECK(422);
     if (tmp_19 == 4) {
         // L423: e.library = words[0].decode() or None
         Any tmp_20 = py::dyn::getitem(words, py::box(Int(0)));  SNK_CHECK(423);
@@ -3575,8 +3568,7 @@ Any _certificate(Any data)
                     (Int) snk_u_Zudyn_ZuZu481_4_to_1,
                     (py::RangeLoop<true>) snk_u_Zudyn_ZuZu481_4_range_1,
                     (Int) snk_u_Zudyn_ZuZu481_4_big_1, (Any) tmp_10, (Any) value_1, (Any) tmp_14,
-                    (Any) value_2, (Any) tmp_19, (py::shadow::ErasedWide) held,
-                    (str) _dyn_key_486_4);
+                    (Any) value_2, (Any) tmp_19, (py::shadow::ErasedWide) held);
     // L472: r = _Reader(data)
     Reader_* _reader_1 = py::init_rooted(py::make<Reader_>(), data);
             SNK_KEEP(_reader_1); SNK_CHECK(472);
@@ -3677,7 +3669,7 @@ Any _certificate(Any data)
             SNK_DROP(_reader_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(tmp_8);
     {
         auto held = py::list<str>{"OCSP", "caIssuers", "crlDistributionPoints"};  SNK_KEEP(held);
-        for (str _dyn_key_486_4 : held) {  SNK_KEEP(_dyn_key_486_4);
+        for (str _dyn_key_486_4 : held) {
             key = py::box(_dyn_key_486_4);  SNK_KEEP(key);
             uris = py::dyn::callmethod(site_snk_uris_1, r, {});  SNK_KEEP(uris); SNK_CHECK(487);
             // L488: if uris:
@@ -3791,14 +3783,16 @@ Any _ciphers(Any data)
             Any tmp_20 = py::dyn::getitem(w, py::box(Int(10)));  SNK_KEEP(tmp_20); SNK_CHECK(499);
             Any tmp_21 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {snk_u, snk_u_1, snk_u_2, tmp_8, snk_u_3, tmp_9, snk_u_4, tmp_10, snk_u_5,
-                    snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10, snk_u_11, tmp_17, snk_u_12,
-                    boolop, snk_u_13, tmp_19, snk_u_14, tmp_20});
+                    snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10, snk_u_11,
+                    tmp_17, snk_u_12, boolop, snk_u_13,
+                    tmp_19, snk_u_14,
+                    tmp_20});
                     SNK_DROP(loop_1, boolop, comp, x, snk_u, snk_u_1, snk_u_10, snk_u_11);
                     SNK_DROP(snk_u_12, snk_u_13, snk_u_14, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
                     SNK_DROP(snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_10, tmp_11, tmp_13, tmp_15);
                     SNK_DROP(tmp_17, tmp_19, tmp_2, tmp_20, tmp_3, tmp_6, tmp_8, tmp_9);
-                    SNK_CHECK(499);
-            py::dyn::callmethod(site_append_2, tmp_5, {tmp_21});  SNK_DROP(tmp_5); SNK_CHECK(499);
+                    SNK_CHECK(498);
+            py::dyn::callmethod(site_append_2, tmp_5, {tmp_21});  SNK_DROP(tmp_5); SNK_CHECK(498);
         }
     }
     return out_;
@@ -3883,7 +3877,10 @@ DefaultVerifyPaths* get_default_verify_paths()
     Any tmp_17 = py::dyn::getitem(parts, py::box(Int(2)));  SNK_KEEP(tmp_17); SNK_CHECK(525);
     Any tmp_18 = py::dyn::getitem(parts, py::box(Int(3)));  SNK_CHECK(525);
     return py::init(py::make<DefaultVerifyPaths>(), cafile_1, capath_1,
-            py::line_arg(tmp_15), tmp_16, tmp_17, tmp_18);
+            py::line_arg(tmp_15),
+            py::line_arg(tmp_16),
+            py::line_arg(tmp_17),
+            py::line_arg(tmp_18));
 }
 
 }  // namespace snk::ssl
@@ -4361,9 +4358,9 @@ str DER_cert_to_PEM_cert(bytes der_cert_bytes)
     Any ss = py::dyn::unbound();
     Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), der_cert_bytes, f, ss, i, (bytes) b64encode_1,
-                    (Int) _dyn_i_1354_4_from_1, (Int) _dyn_i_1354_4_to_1,
-                    (py::RangeLoop<true>) _dyn_i_1354_4_range_1, (Int) _dyn_i_1354_4_big_1,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7, (Any) tmp_9);
+                    (Int) _dyn_i_1354_4_from_1, (py::RangeLoop<true>) _dyn_i_1354_4_range_1,
+                    (Int) _dyn_i_1354_4_big_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7,
+                    (Any) tmp_9);
     // L1352: f = base64.b64encode(der_cert_bytes).decode("ascii")
     bytes b64encode_1 = ::snk::base64::b64encode(
             std::variant<bytearray, bytes>{std::in_place_index<1>, der_cert_bytes},
@@ -4376,13 +4373,12 @@ str DER_cert_to_PEM_cert(bytes der_cert_bytes)
     //            ss.append(f[i : i + 64])
     Int _dyn_i_1354_4_from_1 = Int(0);  SNK_KEEP(_dyn_i_1354_4_from_1);
     Int tmp_2 = py::dyn::len(f);  SNK_CHECK(1354);
-    Int _dyn_i_1354_4_to_1 = tmp_2;  SNK_KEEP(_dyn_i_1354_4_to_1);
+    Int _dyn_i_1354_4_to_1 = tmp_2;
     std::int64_t _dyn_i_1354_4_a_1 = 0;
     std::int64_t _dyn_i_1354_4_b_1 = 0;
     bool _dyn_i_1354_4_cut_1 = false;
     py::range_bounds(_dyn_i_1354_4_from_1, _dyn_i_1354_4_to_1, 64, _dyn_i_1354_4_a_1,
-            _dyn_i_1354_4_b_1, nullptr, &_dyn_i_1354_4_cut_1);
-            SNK_KEEP(_dyn_i_1354_4_from_1, _dyn_i_1354_4_to_1);
+            _dyn_i_1354_4_b_1, nullptr, &_dyn_i_1354_4_cut_1);  SNK_KEEP(_dyn_i_1354_4_from_1);
     if (_dyn_i_1354_4_cut_1) {
         py::RangeLoop<true> _dyn_i_1354_4_range_1 =
                 py::RangeLoop<true>(_dyn_i_1354_4_from_1, _dyn_i_1354_4_to_1, 64);

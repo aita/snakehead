@@ -74,9 +74,9 @@ file heapq.cppm ../../stdlib/heapq.py
 144 87 for i in reversed(range(n // 2)):
 150 88 _siftup(heap, i)
 160 91 def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-167 102 if n <= 0:
-168 103 return []
-170 104 items = [x for x in iterable]
+164 102 if n <= 0:
+165 103 return []
+167 104 items = [x for x in iterable]
 179 105 if n == 1:
 181 106 return [min(items)] if items else []
 190 107 if n >= len(items):
@@ -97,9 +97,9 @@ file heapq.cppm ../../stdlib/heapq.py
 232 122 order += 1
 238 123 return _sorted_entries(h, values, orders, False)
 249 126 def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-257 137 if n <= 0:
-258 138 return []
-260 139 items = [x for x in iterable]
+253 137 if n <= 0:
+254 138 return []
+256 139 items = [x for x in iterable]
 269 140 if n == 1:
 271 141 return [max(items)] if items else []
 280 142 if n >= len(items):

@@ -513,12 +513,19 @@ Any outer(Int k)
 
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     fn<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*()> inner = inner_closure_0{};
-            SNK_ROOTS(k, inner, (Any) get_1, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(k, inner, (snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*) result_1,
+                    (Any) get_1, (snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*) result_2,
+                    (Any) tmp_1, (Any) tmp_2);
     // L119: return inner().get(k), inner().__class__.__qualname__
 
-    Any get_1 = inner()->get(py::box(k));  SNK_KEEP(get_1); SNK_DROP(k); SNK_CHECK_GC(119);
-    Any tmp_1 = py::dyn::type_of(py::box(inner()));
-            SNK_KEEP(tmp_1); SNK_DROP(inner); SNK_CHECK_GC(119);
+    snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep* result_1 = inner();
+            SNK_KEEP(result_1); SNK_CHECK_GC(119);
+    Any get_1 = result_1->get(py::box(k));
+            SNK_KEEP(get_1); SNK_DROP(k, result_1); SNK_CHECK_GC(119);
+    snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep* result_2 = inner();
+            SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(119);
+    Any tmp_1 = py::dyn::type_of(py::box(result_2));
+            SNK_KEEP(tmp_1); SNK_DROP(result_2); SNK_CHECK_GC(119);
     Any tmp_2 = py::dyn::getattr(site_qualname_1, tmp_1);
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(119);
     return py::box(std::pair<Any, Any>{get_1, tmp_2});

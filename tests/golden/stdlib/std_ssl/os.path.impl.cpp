@@ -61,17 +61,17 @@ str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
+str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     SNK_LIB_FRAME(str);
 
     // L97: return ntpath.dirname(p) if on_windows else posixpath.dirname(p)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), p);
     if (py::load_global(::snk::snakehead_osbase::on_windows)) {
-        value_1 = ::snk::ntpath::dirname(p);  SNK_KEEP(value_1);
+        value_1 = ::snk::ntpath::dirname(p);
     } else {
         str dirname_1 = ::snk::posixpath::dirname(p);  SNK_CHECK(97);
-        value_1 = dirname_1;  SNK_KEEP(value_1);
+        value_1 = dirname_1;
     }
     return value_1;
 }
@@ -93,13 +93,13 @@ SNK_SMALL str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> pa
 SNK_SMALL str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     // L114: return ntpath.expandvars(path) if on_windows else posixpath.expandvars(path)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), path, value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), path);
     if (py::load_global(::snk::snakehead_osbase::on_windows)) {
         str expandvars_1 = ::snk::ntpath::expandvars(path);
-        value_1 = expandvars_1;  SNK_KEEP(value_1);
+        value_1 = expandvars_1;
     } else {
         str expandvars_2 = ::snk::posixpath::expandvars(path);
-        value_1 = expandvars_2;  SNK_KEEP(value_1);
+        value_1 = expandvars_2;
     }
     return value_1;
 }
@@ -111,13 +111,13 @@ SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
     SNK_LIB_FRAME(str);
 
     // L124: return ntpath.abspath(path) if on_windows else posixpath.abspath(path)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), path, value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), path);
     if (py::load_global(::snk::snakehead_osbase::on_windows)) {
         str abspath_1 = ::snk::ntpath::abspath(path);  SNK_CHECK(124);
-        value_1 = abspath_1;  SNK_KEEP(value_1);
+        value_1 = abspath_1;
     } else {
         str abspath_2 = ::snk::posixpath::abspath(path);  SNK_CHECK(124);
-        value_1 = abspath_2;  SNK_KEEP(value_1);
+        value_1 = abspath_2;
     }
     return value_1;
 }

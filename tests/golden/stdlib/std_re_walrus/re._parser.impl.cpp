@@ -1267,7 +1267,7 @@ Item* _escape(Tokenizer* source, str escape, State* state_)
 list<Item*> _uniq(list<Item*> items)
 {
     set<std::tuple<Int, Int, Int, Int>> seen;
-    list<Item*> result;
+    list<Item*> result = list<Item*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), items, seen, result, (Item*) item,
                     (std::tuple<Int, Int, Int, Int>) key);
     for (Item* item : items) {  SNK_KEEP(item);
@@ -1288,10 +1288,10 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
 {
     SNK_LIB_DEF_RECURSIVE(SubPattern*);
 
-    list<SubPattern*> items;
+    list<SubPattern*> items = list<SubPattern*>::to_fill();
             SNK_ROOTS(source, state_, nested, items, (SubPattern*) subpattern, (SubPattern*) p,
                     (SubPattern*) p_item_1, (list<Item*>) charset, (Item*) item,
-                    (list<Item*>) snk_u_1);
+                    (list<Item*>) snk_u_1, (list<Item*>) _uniq_1);
     while (true) {  SNK_GC_POLL(575);
         // L576: items.append(_parse(source, state, verbose, nested + 1, nested == 0 and not items))
         SubPattern* _parse_1 = _parser::_parse(source, state_, verbose, nested + 1,
@@ -1313,8 +1313,8 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
         return items.unchecked(0);
     }
 
-    SubPattern* subpattern = py::init(py::make<SubPattern>(), state_, list<Item*>());
-            SNK_KEEP(subpattern); SNK_DROP(state_); SNK_GC();
+    SubPattern* subpattern = py::init(py::make<SubPattern>(), state_, list<Item*>::to_fill());
+            SNK_KEEP(subpattern); SNK_DROP(state_);
     SubPattern* p;
 
     // L588: while _common_prefix(items):
@@ -1341,7 +1341,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
         }
     }
 
-    list<Item*> charset;  SNK_KEEP(charset);
+    list<Item*> charset = list<Item*>::to_fill();  SNK_KEEP(charset);
     bool broke597_4 = false;
     for (SubPattern* p_item_2 : items) {
         p = p_item_2;  SNK_KEEP(p); SNK_POLL(597);
@@ -1379,7 +1379,7 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, Int neste
     if (!broke597_4) {
         // L610: subpattern.data.append(Item(IN, items=_uniq(charset)))
         list<Item*> snk_u_1 = subpattern->data;  SNK_KEEP(snk_u_1);
-        list<Item*> _uniq_1 = _parser::_uniq(charset);
+        list<Item*> _uniq_1 = _parser::_uniq(charset);  SNK_KEEP(_uniq_1); SNK_GC();
         Item* snk_u_2 = py::init(py::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
                 Optional<list<Item*>>{py::some, _uniq_1}, nullptr, nullptr,
                 Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
@@ -1426,7 +1426,7 @@ Item* _parse_set(Tokenizer* source, Int here)
 {
     SNK_LIB_FRAME(Item*);
 
-    list<Item*> members;
+    list<Item*> members = list<Item*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), source, here, members, (Optional<str>) this_, (Item*) code1,
                     (char32_t) code_1, (Optional<str>) that, (char32_t) code_2);
     bool negate = source->match("^");  SNK_CHECK(630);
@@ -1741,16 +1741,16 @@ Int _repetition(str digits)
 SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, bool first)
 {
     SNK_LIB_DEF_RECURSIVE(SubPattern*);
-    SNK_ROOTS(source, state_, nested, (SubPattern*) subpattern, (Optional<str>) this_,
-            (Optional<str>) skipped, (char32_t) code_1, (list<Item*>) snk_u, (list<Item*>) snk_u_1,
-            (list<Item*>) snk_u_2, (Int) start, (Optional<str>) name, (Int) add_flags,
-            (Int) del_flags, (SubPattern*) p, (Optional<str>) char_, (str) groupname, (str) refname,
-            (Int) gid, (Int) lookbehindgroups, (list<Item*>) snk_u_3,
-            (Optional<std::pair<Int, Int>>) flags, (Int) group, (list<Item*>) data,
-            (py::shadow::ErasedWide) held, (Item*) item, (SubPattern*) get_sub_1);
 
-    SubPattern* subpattern = py::init(py::make<SubPattern>(), state_, list<Item*>());
-            SNK_KEEP(subpattern); SNK_GC();
+    SubPattern* subpattern = py::init(py::make<SubPattern>(), state_, list<Item*>::to_fill());
+            SNK_ROOTS(source, state_, nested, subpattern, (Optional<str>) this_,
+                    (Optional<str>) skipped, (char32_t) code_1, (list<Item*>) snk_u,
+                    (list<Item*>) snk_u_1, (list<Item*>) snk_u_2, (Int) start, (Optional<str>) name,
+                    (Int) add_flags, (Int) del_flags, (SubPattern*) p, (Optional<str>) char_,
+                    (str) groupname, (str) refname, (Int) gid, (Int) lookbehindgroups,
+                    (list<Item*>) snk_u_3, (Optional<std::pair<Int, Int>>) flags, (Int) group,
+                    (list<Item*>) data, (py::shadow::ErasedWide) held, (Item*) item,
+                    (SubPattern*) get_sub_1);
 
     while (true) {  SNK_GC_POLL(748);
 
@@ -2375,7 +2375,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, b
     }
             SNK_DROP(nested, source, state_);
 
-    list<Item*> data;  SNK_KEEP(data);
+    list<Item*> data = list<Item*>::to_fill();  SNK_KEEP(data);
     {
         auto&& held = subpattern->data;  SNK_KEEP(held);
         for (Item* item : held) {  SNK_KEEP(item); SNK_POLL(914);
@@ -2765,9 +2765,9 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
 
     Tokenizer* s = py::init_rooted(py::make<Tokenizer>(), source, istext);
             SNK_KEEP(s); SNK_DROP(source); SNK_CHECK(1066);
-    list<str> literals;  SNK_KEEP(literals);
-    list<Int> indices;  SNK_KEEP(indices);
-    list<str> literal;  SNK_KEEP(literal);
+    list<str> literals = list<str>::to_fill();  SNK_KEEP(literals);
+    list<Int> indices = list<Int>::to_fill();  SNK_KEEP(indices);
+    list<str> literal = list<str>::to_fill();  SNK_KEEP(literal);
     while (true) {
         Optional<str> this_ = s->get();  SNK_KEEP(this_); SNK_CHECK(1071);
         if (this_ == none) {

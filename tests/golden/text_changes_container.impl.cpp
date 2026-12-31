@@ -31,9 +31,9 @@ str Item::str_()
 // L4: def __init__(self) -> None:
 void World::init_()
 {
-    SNK_DEF("__init__", 4, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 4, void);
 
-    this->xs = py::stored<list<Item*>>(this, list<Item*>());  SNK_GC();
+    this->xs = py::stored<list<Item*>>(this, list<Item*>::to_fill());  SNK_ROOTS(this);
     this->d = py::stored<dict<Int, Item*>>(this, dict<Int, Item*>());  SNK_GC();
     this->k = py::stored<dict<Item*, Int>>(this, dict<Item*, Int>());  SNK_GC();
     this->how = 0;
@@ -55,7 +55,7 @@ void World::act()
     } else if (this->how == 2) {
         // L18: self.xs.extend([Item(50 + i) for i in range(40)])
         list<Item*> snk_u = this->xs;  SNK_KEEP(snk_u);
-        list<Item*> comp;  SNK_KEEP(comp);
+        list<Item*> comp = list<Item*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(18);
             const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -73,7 +73,7 @@ void World::act()
     } else if (this->how == 6) {
         this->k.clear();  SNK_GC();
     }
-    list<Item*> comp_2;  SNK_KEEP(comp_2);
+    list<Item*> comp_2 = list<Item*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_POLL(27);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -225,7 +225,7 @@ str attempt(Int k)
     }
     if (k == 6) {
         // L69: return str([x.n for x in sorted(xs, key=lambda x: x.key())])
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         list<Item*> tmp_5 = py::sorted_by(xs, lambda_closure_0{}, false);
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(69);
         for (Item* x : tmp_5) {  SNK_KEEP(x); SNK_GC_POLL(69);
@@ -243,7 +243,7 @@ str attempt(Int k)
     }
     if (k == 8) {
         // L73: return str([y for y in map(lambda x: x.key(), xs)])
-        list<Int> comp_2;  SNK_KEEP(comp_2);
+        list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
         fn<Int(Item*)> made1_y = lambda_closure_2{};  SNK_KEEP(made1_y);
         list<Item*> from2_y = xs;  SNK_KEEP(from2_y);
         for (Item* now1_y : from2_y) {  SNK_KEEP(now1_y); SNK_GC_POLL(73);
@@ -257,7 +257,7 @@ str attempt(Int k)
     }
     if (k == 9) {
         // L75: return str([x.n for x in filter(lambda x: x.key() < 0, xs)])
-        list<Int> comp_3;  SNK_KEEP(comp_3);
+        list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
         fn<bool(Item*)> test3_x = lambda_closure_3{};  SNK_KEEP(test3_x);
         list<Item*> from4_x = xs;  SNK_KEEP(from4_x);
         for (Item* now3_x : from4_x) {  SNK_KEEP(now3_x); SNK_GC_POLL(75);
@@ -331,7 +331,7 @@ str attempt(Int k)
     if (k == 17) {
         // L92: return str([(i, x.key()) for i, x in enumerate(xs)]) + str([(a.key(), b.n) for a, b
         //         in zip(xs, xs)])
-        list<std::pair<Int, Int>> comp_7;  SNK_KEEP(comp_7);
+        list<std::pair<Int, Int>> comp_7 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_7);
         std::int64_t count92_45 = 0;
         for (Item* counted92_45 : xs) {  SNK_KEEP(counted92_45); SNK_GC_POLL(92);
             auto held = std::pair<Int, Item*>{count92_45, counted92_45};  SNK_KEEP(held);
@@ -341,7 +341,7 @@ str attempt(Int k)
             comp_7.append(std::pair<Int, Int>{i, key_4});
         }
         str tmp_16 = str(repr_text(comp_7));  SNK_KEEP(tmp_16); SNK_DROP(comp_7); SNK_CHECK_GC(92);
-        list<std::pair<Int, Int>> comp_8;  SNK_KEEP(comp_8);
+        list<std::pair<Int, Int>> comp_8 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_8);
         list<Item*> from0_5_item92_87 = xs;  SNK_KEEP(from0_5_item92_87);
         list<Item*> from1_5_item92_87 = xs;  SNK_KEEP(from1_5_item92_87);
         for (std::int64_t k5_item92_87 = 0; k5_item92_87 < std::int64_t{1152921504606846975};
@@ -367,14 +367,14 @@ str attempt(Int k)
     }
     if (k == 18) {
         // L94: ys = [x.n for x in xs if x.key()] + [x.n for x in reversed(xs) if x.key()]
-        list<Int> comp_9;  SNK_KEEP(comp_9);
+        list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
         for (Item* x_8 : xs) {  SNK_KEEP(x_8); SNK_GC_POLL(94);
             Int key_6 = x_8->key();  SNK_CHECK(94);
             if (key_6 != 0) {
                 comp_9.append(x_8->n);
             }
         }
-        list<Int> comp_10;  SNK_KEEP(comp_10);
+        list<Int> comp_10 = list<Int>::to_fill();  SNK_KEEP(comp_10);
         list<Item*> from6_x = xs;  SNK_KEEP(from6_x);
         std::int64_t n6_x = py::len(from6_x).value();
         for (std::int64_t k6_x = 0; k6_x < n6_x; k6_x++) {  SNK_GC_POLL(94);
@@ -414,7 +414,7 @@ void main()
                     if (how == 5 && k == 2 || how == 6 && k == 15) {
                         continue;
                     }
-                    list<Item*> comp;  SNK_KEEP(comp);
+                    list<Item*> comp = list<Item*>::to_fill();  SNK_KEEP(comp);
                     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(104);
                         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
                         for (; i < i_end_1; i++) {  SNK_GC();

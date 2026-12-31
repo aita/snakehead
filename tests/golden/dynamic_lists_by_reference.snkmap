@@ -99,69 +99,67 @@ f 225 231 70 srt
 f 234 249 77 walk
 251 87 def back(l):
 270 89 [v for v in reversed(l)],
-271 88 return (
-276 89 [v for v in reversed(l)],
-281 88 return (
-282 91 max(l),
-283 88 return (
-289 98 list(enumerate(l))[:2],
-297 88 return (
-300 91 max(l),
-f 253 301 87 back
-303 103 def clear(l):
-307 104 l.clear()
-309 105 l *= 2
-f 304 310 103 clear
-313 50 def main():
-326 51 t = T()
-327 52 xs: list[int] = [1, 2]
-328 53 r = grow(xs, 7)
-329 54 print(xs, r, r is xs, id(r) == id(xs))
-330 55 xs.append(8)
-331 56 print(r, len(r))
-332 57 grow(t.xs, 9)
-333 58 print(t.xs)
-334 59 all_ways(t.xs, 5)
-335 60 print(t.xs)
-336 61 all_ways(t.fs, 1.5)
-337 62 all_ways(t.ss, "q")
-338 63 c = C(3)
-339 64 all_ways(t.cs, c)
-341 65 print(t.cs, t.cs[0] is c)
-345 66 grow(t.os, None)
-346 67 grow(t.os, c)
-347 68 print(t.os)
-349 70 def srt(l):
-351 74 srt(t.xs)
-352 75 print(t.xs)
-354 77 def walk(l):
-357 85 print(walk(t.xs), t.xs)
-360 87 def back(l):
-365 101 print(back(xs))
-370 103 def clear(l):
-372 107 clear(xs)
-373 108 print(xs)
-f 314 374 50 main
-377 115 def pairs(xs):
-381 116 return [(i, x) for i, x in enumerate(xs)]
-f 378 395 115 pairs
-398 119 def ints(n):
-402 120 return [i for i in range(n)]
-f 399 427 119 ints
-430 0 
-438 111 main()
-441 131 p = pairs("ab")
-443 132 p.append(3)
-446 133 n = ints(3)
-451 134 n.append("x")
-457 135 q = Q(1)
-461 136 q.add(7)
-464 137 q.items[0] = None
-468 138 print(p, n, q.items)
-f 431 471 1 <module>
-475 0 
-g 551
-g 555
-g 611
-g 629
-g 633
+286 88 return (
+287 91 max(l),
+288 88 return (
+294 98 list(enumerate(l))[:2],
+302 88 return (
+305 91 max(l),
+f 253 306 87 back
+308 103 def clear(l):
+312 104 l.clear()
+314 105 l *= 2
+f 309 315 103 clear
+318 50 def main():
+331 51 t = T()
+332 52 xs: list[int] = [1, 2]
+333 53 r = grow(xs, 7)
+334 54 print(xs, r, r is xs, id(r) == id(xs))
+335 55 xs.append(8)
+336 56 print(r, len(r))
+337 57 grow(t.xs, 9)
+338 58 print(t.xs)
+339 59 all_ways(t.xs, 5)
+340 60 print(t.xs)
+341 61 all_ways(t.fs, 1.5)
+342 62 all_ways(t.ss, "q")
+343 63 c = C(3)
+344 64 all_ways(t.cs, c)
+346 65 print(t.cs, t.cs[0] is c)
+350 66 grow(t.os, None)
+351 67 grow(t.os, c)
+352 68 print(t.os)
+354 70 def srt(l):
+356 74 srt(t.xs)
+357 75 print(t.xs)
+359 77 def walk(l):
+362 85 print(walk(t.xs), t.xs)
+365 87 def back(l):
+370 101 print(back(xs))
+375 103 def clear(l):
+377 107 clear(xs)
+378 108 print(xs)
+f 319 379 50 main
+382 115 def pairs(xs):
+386 116 return [(i, x) for i, x in enumerate(xs)]
+f 383 400 115 pairs
+403 119 def ints(n):
+407 120 return [i for i in range(n)]
+f 404 432 119 ints
+435 0 
+443 111 main()
+446 131 p = pairs("ab")
+448 132 p.append(3)
+451 133 n = ints(3)
+456 134 n.append("x")
+462 135 q = Q(1)
+466 136 q.add(7)
+469 137 q.items[0] = None
+473 138 print(p, n, q.items)
+f 436 476 1 <module>
+480 0 
+g 556
+g 560
+g 616
+g 634
+g 638

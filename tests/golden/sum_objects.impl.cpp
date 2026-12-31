@@ -266,7 +266,7 @@ void snk_h_top()
             SNK_DROP(part_sum_items_6);
     Int snk_u_3 =
             part_sum_of_6->n;  SNK_DROP(part_sum_of_6);
-    py::print(snk_u_2, snk_u_3);  SNK_CHECK_GC(54);
+    py::print(snk_u_2, snk_u_3);  SNK_CHECK_GC(52);
     // L56: print(
     //          sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
     //          sum([[1], [2, 3]], []),

@@ -14,4 +14,4 @@ class _TeeData: heap
   def fill(i: int) -> bool: may raise RuntimeError, IndexError, RecursionError, ValueError, UnicodeEncodeError, KeyboardInterrupt; may allocate
   def reader() -> Iterator[T]: may allocate; escapes self
 def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, IndexError, RecursionError, ValueError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes self
-cpp-interface da8b1d5df89196dcf4ae6523513a67eb
+cpp-interface 3b5e343b86cadbf519c78bd49dce2459

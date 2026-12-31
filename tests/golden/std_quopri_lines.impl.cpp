@@ -240,8 +240,10 @@ void snk_h_top()
     list<Int> comp_4 = py::range_list(0, 256, 1);  SNK_KEEP(comp_4); SNK_GC();
     bytes tmp_6 = bytes::of_ints(comp_4);  SNK_KEEP(tmp_6); SNK_DROP(comp_4); SNK_CHECK_GC(55);
     py::print(
-            unhexlify_1 == tmp_5,
-            unhexlify_2 == tmp_6);  SNK_DROP(tmp_5, tmp_6, unhexlify_1, unhexlify_2); SNK_GC();
+            unhexlify_1 ==
+            tmp_5,
+            unhexlify_2 ==
+            tmp_6);  SNK_DROP(tmp_5, tmp_6, unhexlify_1, unhexlify_2); SNK_GC();
     std_quopri_lines::bad = 0;
     Int at_from_1 = Int(0);
     Int at_to_1 = py::len(std_quopri_lines::good);

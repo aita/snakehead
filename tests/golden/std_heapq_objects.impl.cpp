@@ -443,7 +443,7 @@ void snk_h_top()
             py::line_arg(_bisect_right_objects_1),
             py::line_arg(_bisect_left_objects_1),
             py::line_arg(_bisect_right_objects_2),
-            py::line_arg(_bisect_left_objects_2));  SNK_CHECK_GC(65);
+            py::line_arg(_bisect_left_objects_2));  SNK_CHECK_GC(61);
     ::snk::bisect::_insort_right_objects<Job*>(std_heapq_objects::xs, std_heapq_objects::j, 0,
             Optional<Int>{py::nothing}, lambda_closure_10{});  SNK_CHECK(67);
     // L68: insort_left(xs, Job(3, "first"))

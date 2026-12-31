@@ -52,7 +52,7 @@ void Headers::init_(Any headers)
     // L49: for k, v in headers:
     //          self._convert_string_type(k, True)
     //          self._convert_string_type(v, False)
-    py::dyn::Loop loop_1 = py::dyn::loop(headers);  SNK_KEEP(loop_1); SNK_CHECK(49);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(headers);  SNK_KEEP(loop_1); SNK_CHECK(49);
     while (loop_1.next(item49_12)) {  SNK_KEEP(item49_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item49_12, 2));  SNK_KEEP(held);
         auto& [_dyn_k_49_8, _dyn_v_49_8] = held;  SNK_CHECK(49);
@@ -121,7 +121,8 @@ void Headers::snk_u_ZuZusetitem_Zu(str name, str val)
     Any _convert_string_type_2 = _convert_string_type(py::box(val), py::box(false));
             SNK_KEEP(_convert_string_type_2); SNK_DROP(val); SNK_CHECK(70);
     py::dyn::callmethod(site_append_2, tmp_1, {py::box(std::pair<Any, Any>{
-            _convert_string_type_1, _convert_string_type_2})});  SNK_CHECK(70);
+            _convert_string_type_1,
+            _convert_string_type_2})});  SNK_CHECK(69);
 }
 
 // L72: def __delitem__(self, name: str) -> None:
@@ -204,7 +205,7 @@ list<str> Headers::get_all(str name)
     Any _convert_string_type_1 = _convert_string_type(py::box(name.lower()), py::box(true));
             SNK_CHECK(104);
     name = py::dyn::to_str(_convert_string_type_1);  SNK_KEEP(name); SNK_CHECK(104);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any kv;  SNK_KEEP(kv);
     // L105: [kv[1] for kv in self._headers if kv[0].lower()==name]
     py::dyn::Loop loop_1 = py::dyn::loop(py::load(this->_headers));
@@ -243,7 +244,7 @@ Any Headers::get(str name, Any default_)
     // L111: for k,v in self._headers:
     //           if k.lower()==name:
     //               return v
-    py::dyn::Loop loop_1 = py::dyn::loop(py::load(this->_headers));
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(111);
     while (loop_1.next(item111_12)) {  SNK_KEEP(item111_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item111_12, 2));  SNK_KEEP(held);
@@ -273,12 +274,12 @@ list<str> Headers::keys()
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any item125_22;
             SNK_ROOTS_IN(py::ctx(), this, comp, item125_22, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
     // L125: [k for k, v in self._headers]
-    py::dyn::Loop loop_1 = py::dyn::loop(py::load(this->_headers));
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(125);
     while (loop_1.next(item125_22)) {  SNK_KEEP(item125_22);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item125_22, 2));  SNK_KEEP(held);
@@ -302,12 +303,12 @@ list<str> Headers::values()
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any item135_22;
             SNK_ROOTS_IN(py::ctx(), this, comp, item135_22, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
     // L135: [v for k, v in self._headers]
-    py::dyn::Loop loop_1 = py::dyn::loop(py::load(this->_headers));
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(135);
     while (loop_1.next(item135_22)) {  SNK_KEEP(item135_22);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item135_22, 2));  SNK_KEEP(held);
@@ -375,7 +376,7 @@ str Headers::str_()
     Any item154_12;  SNK_KEEP(item154_12);
     // L154: for k, v in self._headers:
     //           text += k + ": " + v + "\r\n"
-    py::dyn::Loop loop_1 = py::dyn::loop(py::load(this->_headers));
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(154);
     while (loop_1.next(item154_12)) {  SNK_KEEP(item154_12);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item154_12, 2));  SNK_KEEP(held);
@@ -428,7 +429,7 @@ str Headers::setdefault(str name, str value)
                 SNK_KEEP(_convert_string_type_2); SNK_CHECK(169);
         py::dyn::callmethod(site_append_2, tmp_1,
                 {py::box(std::pair<Any, Any>{_convert_string_type_1,
-                _convert_string_type_2})});  SNK_CHECK(169);
+                _convert_string_type_2})});  SNK_CHECK(168);
         return value;
     } else {
         // L172: return result

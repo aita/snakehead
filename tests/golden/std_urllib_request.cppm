@@ -59,10 +59,6 @@ struct Handler : ::snk::http::server::BaseHTTPRequestHandler {
     void trace_fields(py::Tracer& t) const;
 };
 
-}  // namespace snk::std_urllib_request
-
-namespace snk::std_urllib_request {
-
 // L104: class Threaded(socketserver.ThreadingMixIn, http.server.HTTPServer):
 struct _snk_threading_Threaded : ::snk::http::server::HTTPServer {
     static const py::GcType gc_type;
@@ -79,10 +75,6 @@ struct _snk_threading_Threaded : ::snk::http::server::HTTPServer {
 
     void trace_fields(py::Tracer& t) const;
 };
-
-}  // namespace snk::std_urllib_request
-
-export namespace snk::std_urllib_request {
 
 // L105: class Threaded(socketserver.ThreadingMixIn, http.server.HTTPServer):
 struct Threaded : _snk_threading_Threaded {

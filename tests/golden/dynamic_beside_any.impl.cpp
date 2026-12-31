@@ -540,9 +540,11 @@ void ordered()
 // L93: def apply(g, x):
 SNK_SMALL Int apply(fn<Int(Int)> g, Int x)
 {
-    SNK_DEF("apply", 93, Int);  SNK_ROOTS(g);
+    SNK_DEF("apply", 93, Int);  SNK_ROOTS(g, (Int) result_1);
 
-    return g(x);
+    // L94: return g(x)
+    Int result_1 = g(x);  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(94);
+    return result_1;
 }
 
 Int lambda_closure_6::operator()(Int n)

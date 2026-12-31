@@ -739,17 +739,17 @@ Int raised(Int n)
             bool missed_2 = false;
             bool missed_3 = false;
             SNK_TRY {
-                if (Int(i) % 5 == 0) {
+                if (py::small(py::mod64(i, 5)) == 0) {
                     // L149: raise ValueError("five")
                     missed = true;
                     return;
                 }
-                if (Int(i) % 5 == 1) {
+                if (py::small(py::mod64(i, 5)) == 1) {
                     // L151: raise Below
                     missed_1 = true;
                     return;
                 }
-                if (Int(i) % 5 == 2) {
+                if (py::small(py::mod64(i, 5)) == 2) {
                     // L153: raise Own(i, "two")
                     missed_2 = true;
                     return;
@@ -1044,7 +1044,7 @@ void context(dict<Int, Int> d)
     } SNK_EXCEPT(Own, e) {
         // L272: print(repr(e), [f.name for f in traceback.extract_tb(e.__traceback__)])
         str tmp_5 = py::exception_repr(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(272);
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(272);
@@ -1080,7 +1080,7 @@ void held(dict<Int, Int> d)
     }
     // L283: print([f.name for f in traceback.extract_tb(kept.__traceback__)],
     //         repr(kept.__context__))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<::snk::traceback::FrameSummary*> extract_tb_1 =
             ::snk::traceback::extract_tb(py::exception_traceback_read(kept),
             Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(283);
@@ -1105,7 +1105,7 @@ void held(dict<Int, Int> d)
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     // L292: print([f.name for f in traceback.extract_tb(other.__traceback__)],
     //         repr(other.__context__))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<::snk::traceback::FrameSummary*> extract_tb_2 =
             ::snk::traceback::extract_tb(py::exception_traceback_read(other),
             Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_2); SNK_CHECK_GC(292);
@@ -1475,7 +1475,7 @@ void main()
     //         digits(10**5000), of_errno())
     Int raised_1 = exception_branches::raised(4);  SNK_KEEP(raised_1); SNK_CHECK(430);
     Int raised_2 = exception_branches::raised(20);  SNK_KEEP(raised_2); SNK_CHECK(430);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 2; ) {  SNK_GC_POLL(430);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 2, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -1557,8 +1557,8 @@ void main()
             SNK_DROP(digits_1, digits_2, comp); SNK_CHECK_GC(430);
     // L431: print(first_clause(d, []), keyed({Key(1): 5}, 1), keyed({Key(1): 5}, 2), keyed({Key(1):
     //         5}, 3))
-    str first_clause_1 = exception_branches::first_clause(d, list<Int>());
-            SNK_KEEP(first_clause_1); SNK_CHECK_GC(431);
+    str first_clause_1 = exception_branches::first_clause(d, list<Int>::to_fill());
+            SNK_KEEP(first_clause_1); SNK_CHECK(431);
     dict<Key*, Int> tmp_1 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(431);
     Int keyed_1 = exception_branches::keyed(tmp_1, 1);  SNK_KEEP(keyed_1); SNK_CHECK(431);
     dict<Key*, Int> tmp_2 = dict<Key*, Int>{{py::init(py::make<Key>(), 1), 5}};  SNK_CHECK(431);
@@ -1572,7 +1572,7 @@ void main()
     exception_branches::held(d);  SNK_CHECK(434);
     // L435: print(looped(d), list(gives(d)), comprehended(d, [1, 2]), comprehended(d, [1, 9]))
     Int looped_1 = exception_branches::looped(d);  SNK_KEEP(looped_1); SNK_CHECK(435);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
     exception_branches::gives* gives_1 = py::make<exception_branches::gives>(d);  SNK_KEEP(gives_1);
     while (gives_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(435);

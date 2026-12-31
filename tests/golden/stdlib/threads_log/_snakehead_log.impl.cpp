@@ -110,7 +110,8 @@ SNK_SMALL Record* Record::_holding(dict<str, Any> values)
             py::load(this->logger), py::load(this->msg), values, py::load(this->file),
             py::load(this->line), py::load(this->func), py::load(this->thread),
             py::load(this->span),
-            py::line_arg(py::load(this->trace_id)), py::load(this->span_id));
+            py::line_arg(py::load(this->trace_id)),
+            py::line_arg(py::load(this->span_id)));
 }
 
 }  // namespace snk::_snakehead_log
@@ -163,8 +164,10 @@ SNK_SMALL void Streamed_::write(Record* r)
     str tmp_1 = py::log::format(py::load(this->kind), py::load(this->color), py::load(this->time),
             py::load(r->time_ns), py::load(r->level), py::load(r->logger), py::load(r->msg),
             py::load(r->values), py::load(r->file), py::load(r->line), py::load(r->func),
-            py::line_arg(py::load(r->thread)), py::load(r->span), py::load(r->trace_id),
-                    py::load(r->span_id));  SNK_DROP(r); SNK_CHECK(235);
+            py::line_arg(py::load(r->thread)),
+            py::line_arg(py::load(r->span)),
+            py::line_arg(py::load(r->trace_id)),
+            py::line_arg(py::load(r->span_id)));  SNK_DROP(r); SNK_CHECK(234);
     self_1->write(tmp_1);
 }
 

@@ -2543,7 +2543,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                         }
                         if (floor >= 0) {
                             if (node->nxt->op == SUCCESS_ && ptr == end && !(toplevel &&
-                                    st->must_advance && ptr == st->start)) {
+                                    st->must_advance && ptr ==
+                                    st->start)) {
                                 ret = true;
                             } else {
                                 if (node->arg >= 0) {
@@ -2570,7 +2571,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                     }
                 } else if (op == SUCCESS_) {
                     ret = !(toplevel && (st->match_all && ptr != end ||
-                            st->must_advance && ptr == st->start));
+                            st->must_advance && ptr ==
+                            st->start));
                 } else if (op == BRANCH_) {
                     i = _engine::_next_alternative(st, node, static_cast<std::int64_t>(0), ptr);
                             SNK_CHECK(1384);
@@ -2673,7 +2675,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                             if (ptr >= 0) {
                                 if (node->nxt->op == SUCCESS_ && !(toplevel && (
                                         st->match_all && ptr != end ||
-                                        st->must_advance && ptr == st->start))) {
+                                        st->must_advance && ptr ==
+                                        st->start))) {
                                     ret = true;
                                 } else {
                                     f = _engine::_wait(st, static_cast<std::int64_t>(3), node, ptr,
@@ -3021,8 +3024,10 @@ bool _match(State* st, Node_* node, bool toplevel)
                         ptr = f->ptr;
                     }
                     if ((ret || jump == J_POSS_REPEAT_1_) && (
-                            f->count < node->hi || node->hi == ::snk::re::_constants::MAXREPEAT) &&
-                                    ptr != f->ptr) {
+                            f->count <
+                            node->hi ||
+                            node->hi == ::snk::re::_constants::MAXREPEAT) && ptr !=
+                            f->ptr) {
                         f->lastmark = st->lastmark;
                         f->lastindex = st->lastindex;
                         _engine::_save_marks(st, st->lastmark);  SNK_CHECK(1766);

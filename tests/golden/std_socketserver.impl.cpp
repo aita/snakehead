@@ -65,7 +65,7 @@ SNK_SMALL void Packet::handle()
 // L22: def handle(self):
 void Broken::handle()
 {
-    SNK_DEF("handle", 22, void);
+    SNK_DEF_LEAF("handle", 22, void);
 
     // L23: raise KeyError("in the handler")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("in the handler"))), 23);

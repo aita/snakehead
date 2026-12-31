@@ -68,7 +68,7 @@ void snk_h_top()
             py::line_arg(total_2), static_cast<std::int64_t>(
             py::line_arg(total_3)),
             py::line_arg(dot_1), static_cast<std::int64_t>(
-            py::line_arg(dot_2)));  SNK_CHECK_GC(57);
+            py::line_arg(dot_2)));  SNK_CHECK_GC(52);
     // L59: print(
     //          clamp(5, 1, 3),
     //          clamp(0.5, 1.0, 3.0),
@@ -92,7 +92,7 @@ void snk_h_top()
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4,
             py::line_arg(flip_1),
             py::line_arg(flip_2), static_cast<std::int64_t>(
-            py::line_arg(flip_3)));  SNK_CHECK_GC(67);
+            py::line_arg(flip_3)));  SNK_CHECK_GC(59);
     // L69: print(scaled(i8(100), 1.5), scaled(2, u8(100)))
     std::pair<std::int8_t, double> scaled_1 =
             numeric_bound::scaled<std::int8_t, double>(static_cast<std::int8_t>(100), 1.5);
@@ -118,7 +118,7 @@ void snk_h_top()
     std::int32_t largest_1 = numeric_bound::largest<std::int32_t>(static_cast<std::int32_t>(4),
             static_cast<std::int32_t>(7));  SNK_CHECK(76);
     py::print(add_1, add_2, static_cast<std::int64_t>(add_3), snk_u_5, static_cast<std::int64_t>(
-            py::line_arg(largest_1)));  SNK_CHECK_GC(76);
+            py::line_arg(largest_1)));  SNK_CHECK_GC(71);
 }
 
 // The module's initialisation (numeric_bound.py's top): it runs once, at the first import of the

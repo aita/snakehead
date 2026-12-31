@@ -690,7 +690,7 @@ void InterpolationDepthError::init_(str option, str section, str rawval)
     str value_1 = py::format("Recursion limit exceeded in value substitution: option ", tmp_1,
             " in section ", tmp_2, " contains an interpolation key which cannot be substituted in ",
             py::line_arg(tmp_3), " steps. Raw value: ", py::repr(rawval));
-            SNK_DROP(rawval, tmp_1, tmp_2); SNK_CHECK(130);
+            SNK_DROP(rawval, tmp_1, tmp_2); SNK_CHECK(128);
     InterpolationError::init_(option, section, value_1);
 }
 

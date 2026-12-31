@@ -619,7 +619,7 @@ void snk_h_top()
             py::print(
                     py::line_arg(up_1),
                     py::line_arg(down_1), comp, sum_of_comp);
-                    SNK_DROP(down_1, comp, up_1); SNK_CHECK(55);
+                    SNK_DROP(down_1, comp, up_1); SNK_CHECK(53);
         }
     }
     // L59: print(list(gen(20, 5)), [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])

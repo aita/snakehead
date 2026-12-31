@@ -36,7 +36,7 @@ SNK_SMALL void Node::init_(Int value)
             3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }()) + value);
             SNK_DROP(value);
     this->any = py::stored<Any>(this, Any());  SNK_GC();
-    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->items = py::stored<list<Int>>(this, list<Int>::to_fill());
 }
 
 // L16: def chain(n: int) -> list[Node]:
@@ -44,7 +44,7 @@ list<Node*> chain(Int n)
 {
     SNK_DEF("chain", 16, list<Node*>);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     // L17: [Node(i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -217,13 +217,13 @@ Int move_fields(list<Node*> nodes, Int rounds)
                 auto& [unpacked43, unpacked43_2] = held_6;
                 a->any = py::stored<Any>(a, unpacked43);
                 b->any = py::stored<Any>(b, unpacked43_2);
-                if (Int(r) % 5 == 0) {
+                if (py::small(py::mod64(r, 5)) == 0) {
                     // L45: a.any = Node(r)
                     Node* node_3 = py::init_rooted(py::make<Node>(), r);
                             SNK_KEEP(node_3); SNK_CHECK(45);
                     a->any = py::stored<Any>(a, py::box(node_3));  SNK_DROP(node_3);
                 }
-                if (Int(r) % 17 == 0) {
+                if (py::small(py::mod64(r, 17)) == 0) {
                     b->any = py::stored<Any>(b, Any());
                 }
                 auto held_7 = std::pair<list<Int>, list<Int>>{b->items, a->items};
@@ -231,7 +231,7 @@ Int move_fields(list<Node*> nodes, Int rounds)
                 auto& [unpacked48, unpacked48_2] = held_7;
                 a->items = py::stored<list<Int>>(a, unpacked48);
                 b->items = py::stored<list<Int>>(b, unpacked48_2);
-                if (Int(r) % 13 == 0) {
+                if (py::small(py::mod64(r, 13)) == 0) {
                     a->items = py::stored<list<Int>>(a, list<Int>{r});
                 }
             }
@@ -264,7 +264,7 @@ Int move_items(Int rounds)
 {
     SNK_DEF("move_items", 61, Int);
 
-    list<list<Node*>> lists;
+    list<list<Node*>> lists = list<list<Node*>>::to_fill();
     dict<Int, Node*> table;
     std::int64_t i;
             SNK_ROOTS(rounds, lists, table, (list<Node*>) row, (list<Node*>) x, (list<Node*>) y,
@@ -273,7 +273,7 @@ Int move_items(Int rounds)
     for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<Node*> row;  SNK_KEEP(row);
+            list<Node*> row = list<Node*>::to_fill();  SNK_KEEP(row);
             for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(66);
                 const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();
@@ -403,15 +403,15 @@ Int move_items(Int rounds)
                     y = values_2.second;  SNK_KEEP(y);
                     // L72: held = x[r % 6]
                     Node* item_7 = nullptr;
-                    SNK_REQUIRE(x.item(Int(r) % 6, item_7), 72);
+                    SNK_REQUIRE(x.item(py::small(py::mod64(r, 6)), item_7), 72);
                     held = item_7;  SNK_KEEP(held);
-                    x.set_unchecked((Int(r) % 6).value(), nullptr);
+                    x.set_unchecked(py::small(py::mod64(r, 6)).value(), nullptr);
                     // L74: kept = y[(r + 2) % 6]
                     Node* item_8 = nullptr;
                     SNK_REQUIRE(y.item(py::own::mod<1>(Int(r) + 2, Int(6)), item_8), 74);
                     kept = item_8;  SNK_KEEP(kept);
                     y.set_unchecked(py::own::mod<1>(Int(r) + 2, Int(6)).value(), held);
-                    x.set_unchecked((Int(r) % 6).value(), kept);
+                    x.set_unchecked(py::small(py::mod64(r, 6)).value(), kept);
                     // L77: in_table = table[r % 8]
                     Node* item_9 = nullptr;
                     SNK_REQUIRE(
@@ -421,7 +421,7 @@ Int move_items(Int rounds)
                     table.set(static_cast<std::int64_t>(static_cast<std::uint64_t>(r) & 7ULL),
                             x.unchecked(0));
                     x.set_unchecked(0, in_table);
-                    if (Int(r) % 9 == 0) {
+                    if (py::small(py::mod64(r, 9)) == 0) {
                         // L81: y.append(y.pop(0))
                         Node* tmp_3 = y.pop(0);  SNK_CHECK(81);
                         y.append(tmp_3);
@@ -502,7 +502,7 @@ Int move_from_closure(Int rounds)
             for (; r < r_end_1; r++) {  SNK_GC();
                 // L105: swap(nodes[r % 9])
                 Node* item_2 = nullptr;
-                SNK_REQUIRE(nodes.item(Int(r) % 9, item_2), 105);
+                SNK_REQUIRE(nodes.item(py::small(py::mod64(r, 9)), item_2), 105);
                 swap(item_2);
             }
         }

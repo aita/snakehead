@@ -398,9 +398,9 @@ str encode_basestring(str s)
     }
     // L77: return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch
     //         for ch in s]) + '"'
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = s.chars();  SNK_KEEP(held);
+        auto&& held = s.each_char();  SNK_KEEP(held);
         for (str ch : held) {
             str value_1;
             if (ch < " " || ch == "\"" || ch == "\\") {
@@ -426,9 +426,9 @@ str encode_basestring_ascii(str s)
     if (_encode::_plain_ascii(s)) {
         return py::format("\"", s, "\"");
     }
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     {
-        auto&& held = s.chars();  SNK_KEEP(held);
+        auto&& held = s.each_char();  SNK_KEEP(held);
         for (str ch : held) {
             // L86: n = ord(ch)
             Int tmp_1 = py::ord(ch);  SNK_CHECK(86);

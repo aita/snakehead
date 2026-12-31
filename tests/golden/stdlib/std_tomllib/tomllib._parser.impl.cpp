@@ -441,8 +441,12 @@ bool _genexpr_379_30_gen::body_1(Any& out)
     case 0:
         while (generator_1->next(i)) {
             // L379: (header + key[:i] for i in range(1, len(key)))
-            snk_u = _gen_read_key();
-            tmp_2 = py::dyn::getslice(snk_u, Any(), i, Any());
+            result_1 = _gen_read_key();
+            if (py::raised()) {
+                tstate_1 = 0;
+                return false;
+            }
+            tmp_2 = py::dyn::getslice(result_1, Any(), i, Any());
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
@@ -727,7 +731,8 @@ py::dict<str, Any> loads(str s, Any parse_float)
             TOMLDecodeError* tomldecodeerror_2 =
                     py::init_rooted(py::make<TOMLDecodeError>(),
                     "Expected newline or end of document after a statement",
-                    py::line_arg(tmp_14), tmp_15);  SNK_DROP(tmp_14); SNK_CHECK(172);
+                    py::line_arg(tmp_14),
+                    py::line_arg(tmp_15));  SNK_DROP(tmp_14); SNK_CHECK(171);
             SNK_RAISE(tomldecodeerror_2, 171);
         }
         pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(174);
@@ -859,7 +864,7 @@ Any skip_comment(Any src, Any pos)
         Any tmp_3 = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK(315);
         Any skip_until_1 = _parser::skip_until(src,
                 py::line_arg(tmp_3), py::box(str("\n")), _parser::ILLEGAL_COMMENT_CHARS,
-                        py::box(false));  SNK_CHECK(315);
+                        py::box(false));  SNK_CHECK(314);
         return skip_until_1;
     }
     return pos;
@@ -996,7 +1001,8 @@ Any create_dict_rule(Any src, Any pos, Any out_)
         TOMLDecodeError* tomldecodeerror_3 =
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Expected ']' at the end of a table declaration",
-                py::line_arg(tmp_19), tmp_20);  SNK_DROP(tmp_19); SNK_CHECK(344);
+                py::line_arg(tmp_19),
+                py::line_arg(tmp_20));  SNK_DROP(tmp_19); SNK_CHECK(343);
         SNK_RAISE(tomldecodeerror_3, 343);
     }
             SNK_DROP(src);
@@ -1110,7 +1116,8 @@ Any create_list_rule(Any src, Any pos, Any out_)
         TOMLDecodeError* tomldecodeerror_3 =
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Expected ']]' at the end of an array declaration",
-                py::line_arg(tmp_16), tmp_17);  SNK_DROP(tmp_16); SNK_CHECK(367);
+                py::line_arg(tmp_16),
+                py::line_arg(tmp_17));  SNK_DROP(tmp_16); SNK_CHECK(366);
         SNK_RAISE(tomldecodeerror_3, 366);
     }
             SNK_DROP(src);
@@ -1163,12 +1170,13 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
                     (Any) parse_key_value_pair_1, (std::tuple<Any, Any, Any>) values_1,
                     (Any) key_value, (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_2,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_379_30, (Any) snk_u,
-                    (Int) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) tmp_5, (Any) genexpr_379_30,
-                    (Any) _dyn_cont_key_380_4, (py::dyn::Loop) loop_1, (Any) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (str) msg, (str) tmp_11, (Int) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (str) tmp_19, (str) msg_1,
-                    (str) tmp_20, (Int) tmp_21, (str) tmp_24, (Int) tmp_25, (str) tmp_27,
-                    (Int) tmp_28, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32);
+                    (Int) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) tmp_5, (Iterator<Any>*) result_1,
+                    (Any) genexpr_379_30, (Any) _dyn_cont_key_380_4, (py::dyn::Loop) loop_1,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (str) msg, (str) tmp_11, (Int) tmp_12,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (str) tmp_19, (str) msg_1, (str) tmp_20, (Int) tmp_21, (str) tmp_24,
+                    (Int) tmp_25, (str) tmp_27, (Int) tmp_28, (Any) tmp_30, (Any) tmp_31,
+                    (Any) tmp_32);
     // L375: pos, key, value = parse_key_value_pair(src, pos, parse_float)
     Any parse_key_value_pair_1 = _parser::parse_key_value_pair(src, pos, parse_float);
             SNK_KEEP(parse_key_value_pair_1); SNK_CHECK(375);
@@ -1199,8 +1207,9 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1});
             SNK_KEEP(tmp_4); SNK_CHECK(379);
     Any tmp_5 = py::dyn::iterator_of(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(379);
-    Any genexpr_379_30 = py::dyn::from_iterator(
-            _genexpr_379_30(tmp_5, header, lambda_closure_1{key}));  SNK_KEEP(genexpr_379_30);
+    Iterator<Any>* result_1 = _genexpr_379_30(tmp_5, header, lambda_closure_1{key});
+            SNK_KEEP(result_1); SNK_CHECK(379);
+    Any genexpr_379_30 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_379_30);
 
     relative_path_cont_keys = genexpr_379_30;  SNK_KEEP(relative_path_cont_keys);
     Any _dyn_cont_key_380_4;  SNK_KEEP(_dyn_cont_key_380_4);
@@ -1284,9 +1293,9 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
                 py::line_arg(tmp_19));  SNK_KEEP(msg_1); SNK_DROP(tmp_19);
         str tmp_20 = py::dyn::to_str(src);  SNK_KEEP(tmp_20); SNK_CHECK(390);
         Int tmp_21 = py::dyn::to_int(pos);  SNK_KEEP(tmp_21); SNK_CHECK(390);
-        TOMLDecodeError* tomldecodeerror_2 =
-                py::init_rooted(py::make<TOMLDecodeError>(), msg_1, tmp_20, tmp_21);
-                SNK_DROP(msg_1, tmp_20); SNK_CHECK(390);
+        TOMLDecodeError* tomldecodeerror_2 = py::init_rooted(py::make<TOMLDecodeError>(), msg_1,
+                py::line_arg(tmp_20),
+                py::line_arg(tmp_21));  SNK_DROP(msg_1, tmp_20); SNK_CHECK(389);
         SNK_RAISE(tomldecodeerror_2, 389);
     }
 
@@ -1341,8 +1350,9 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     }
             SNK_DROP(_dyn_cont_key_380_4, _genexpr_379_30, abs_key_parent, cont_key);
             SNK_DROP(genexpr_379_30, header, key, key_parent, key_value, loop_1, out_, parse_float);
-            SNK_DROP(parse_key_value_pair_1, relative_path_cont_keys, snk_u, snk_u_1, src, tmp_1);
-            SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_2, tmp_4, tmp_5, values_1, values_2);
+            SNK_DROP(parse_key_value_pair_1, relative_path_cont_keys, result_1, snk_u, snk_u_1);
+            SNK_DROP(src, tmp_1, tmp_15, tmp_16, tmp_17, tmp_2, tmp_4, tmp_5);
+            SNK_DROP(values_1, values_2);
     py::dyn::setitem(nest, key_stem, value);  SNK_CHECK(402);
     return pos;
 }
@@ -1974,7 +1984,8 @@ Any parse_hex_char(Any src, Any pos, Any hex_len)
         TOMLDecodeError* tomldecodeerror_2 =
                 py::init_rooted(py::make<TOMLDecodeError>(),
                 "Escaped character is not a Unicode scalar value",
-                py::line_arg(tmp_11), tmp_12);  SNK_DROP(tmp_11); SNK_CHECK(562);
+                py::line_arg(tmp_11),
+                py::line_arg(tmp_12));  SNK_DROP(tmp_11); SNK_CHECK(561);
         SNK_RAISE(tomldecodeerror_2, 561);
     }
     // L564: return pos, chr(hex_int)
@@ -2810,7 +2821,7 @@ void _genexpr_379_30_gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->_gen_read_key);
     py::trace(t, this->i);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->snk_u);
+    py::trace(t, this->result_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
     py::trace(t, this->generator_1);

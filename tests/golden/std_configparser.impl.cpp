@@ -122,8 +122,10 @@ void basics()
     double getfloat_1 = c->getfloat("server", "port", false, Optional<dict<str, str>>{py::nothing},
             Optional<double>{py::nothing});  SNK_CHECK(41);
     py::print(tmp_1, tmp_2 + 1, getboolean_1, std_configparser::union_text_(getint_2),
-            py::line_arg(tmp_3), std_configparser::union_text_(get_2), tmp_4, getfloat_1);
-            SNK_DROP(get_2, getint_2, tmp_1, tmp_4); SNK_CHECK_GC(41);
+            py::line_arg(tmp_3), std_configparser::union_text_(
+            py::line_arg(get_2)),
+            py::line_arg(tmp_4),
+            py::line_arg(getfloat_1));  SNK_DROP(get_2, getint_2, tmp_1, tmp_4); SNK_CHECK_GC(40);
     // L42: print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"),
     //         c.getint("server", "x", fallback=3),
     //            c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
@@ -149,7 +151,8 @@ void basics()
     str tmp_9 = py::overload_member<0>(get_7, "RawConfigParser.get", "str", "str|NoneType");
             SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
     py::print(tmp_5, tmp_6, tmp_7,
-            py::line_arg(tmp_8), tmp_9);  SNK_DROP(tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(43);
+            py::line_arg(tmp_8),
+            py::line_arg(tmp_9));  SNK_DROP(tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(42);
     // L44: print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"),
     //         c.has_section("paths"))
     list<str> options_1 = c->options("server");  SNK_KEEP(options_1); SNK_CHECK(44);

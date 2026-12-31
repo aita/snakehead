@@ -160,17 +160,17 @@ template <class T> void heapify(list<T> heap)
 template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
 {
     SNK_LIB_FRAME(list<T>);
-    SNK_ROOTS_IN(py::ctx(), n, (list<T>) comp, (T) x, (Iterator<T>*) generator_1, (list<T>) items,
-            (list<T>) values, (list<Int>) orders, (list<Int>) h, (Int) i_from_1, (Int) i_to_1,
-            (Int) i_by_1, (T) top, (py::shadow::ErasedWide) held);
 
     if (n <= 0) {
-        return list<T>();
+        return list<T>::to_fill();
     }
-    list<T> comp;  SNK_KEEP(comp);
-    T x = py::unset<T>();  SNK_KEEP(x);
+    list<T> comp = list<T>::to_fill();
+    T x = py::unset<T>();
     // L104: [x for x in iterable]
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1);
+    Iterator<T>* generator_1 = iterable;
+            SNK_ROOTS_IN(py::ctx(), n, comp, x, generator_1, (list<T>) items, (list<T>) values,
+                    (list<Int>) orders, (list<Int>) h, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
+                    (T) top, (py::shadow::ErasedWide) held);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);  SNK_CHECK(104);
     }
@@ -183,7 +183,7 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
             T tmp_1 = py::list_min(items);  SNK_CHECK(106);
             value_1 = list<T>{tmp_1};
         } else {
-            value_1 = list<T>();
+            value_1 = list<T>::to_fill();
         }
         return value_1;
     }
@@ -249,18 +249,18 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
 template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
 {
     SNK_LIB_FRAME(list<T>);
-    SNK_ROOTS_IN(py::ctx(), n, (list<T>) comp, (T) x, (Iterator<T>*) generator_1, (list<T>) items,
-            (list<T>) values, (list<Int>) comp_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (list<Int>) orders, (list<Int>) h, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1, (T) top,
-            (py::shadow::ErasedWide) held);
 
     if (n <= 0) {
-        return list<T>();
+        return list<T>::to_fill();
     }
-    list<T> comp;  SNK_KEEP(comp);
-    T x = py::unset<T>();  SNK_KEEP(x);
+    list<T> comp = list<T>::to_fill();
+    T x = py::unset<T>();
     // L139: [x for x in iterable]
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1);
+    Iterator<T>* generator_1 = iterable;
+            SNK_ROOTS_IN(py::ctx(), n, comp, x, generator_1, (list<T>) items, (list<T>) values,
+                    (list<Int>) comp_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (list<Int>) orders, (list<Int>) h, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
+                    (T) top, (py::shadow::ErasedWide) held);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);  SNK_CHECK(139);
     }
@@ -273,7 +273,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
             T tmp_1 = py::list_max(items);  SNK_CHECK(141);
             value_1 = list<T>{tmp_1};
         } else {
-            value_1 = list<T>();
+            value_1 = list<T>::to_fill();
         }
         return value_1;
     }
@@ -281,7 +281,7 @@ template <class T> list<T> nlargest(Int n, Iterator<T>* iterable)
         return py::sorted(items, true).slice(0, n);
     }
     list<T> values = items.slice(0, n);  SNK_KEEP(values);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     // L145: [-i for i in range(n)]
     Int i_from_1_2 = Int(0);
     Int i_to_1_2 = n;
@@ -418,7 +418,7 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
 
     // L167: ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e],
     //         orders[e]))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS_IN(py::ctx(), h, values, orders, comp, (Int) e, (T) item_1,
                     (list<Int>) ranked, (list<double>) comp_2, (list<double>) rank,
                     (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (list<Int>) entries);

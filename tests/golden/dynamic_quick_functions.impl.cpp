@@ -13,6 +13,8 @@ module;
 
 #include <cmath>
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -25,16 +27,16 @@ import math;
 namespace snk::dynamic_quick_functions {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::fn, py::list, py::none,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_quick_functions.py";
 
 // L9: def __init__(self, x, y):
-SNK_SMALL void Vec::init_(Any x, Any y)
+SNK_SMALL void Vec::init_(Any x, std::variant<double, Int> y)
 {
     this->x = py::stored<Any>(this, x);
-    this->y = py::stored<Any>(this, y);
+    this->y = py::stored<std::variant<double, Int>>(this, y);
 }
 
 // L13: def dot(self, other):
@@ -53,8 +55,8 @@ SNK_SMALL Any Vec::dot(Any other)
                 if (!py::dyn::quick_floats(x_5, x_6, left_1, right_1))
                     break;
                 const double real_18 = left_1 * right_1;
-                const Any y_6 = this->y;
-                const Any y_7 = object_4->y;
+                const Any y_6 = py::dyn::quick_boxed(this->y);
+                const Any y_7 = py::dyn::quick_boxed(object_4->y);
                 double left_2 = 0.0;
                 double right_2 = 0.0;
                 if (!py::dyn::quick_floats(y_6, y_7, left_2, right_2))
@@ -71,8 +73,8 @@ SNK_SMALL Any Vec::dot(Any other)
                 if (!py::dyn::quick_floats(x_5, x_7, left_3, right_3))
                     break;
                 const double real_21 = left_3 * right_3;
-                const Any y_8 = this->y;
-                const Any y_9 = object_5->y;
+                const Any y_8 = py::dyn::quick_boxed(this->y);
+                const Any y_9 = py::dyn::quick_boxed(object_5->y);
                 double left_4 = 0.0;
                 double right_4 = 0.0;
                 if (!py::dyn::quick_floats(y_8, y_9, left_4, right_4))
@@ -92,8 +94,8 @@ SNK_SMALL Any Vec::dot(Any other)
                 Any sum_1 = {};
                 if (!py::dyn::quick_mul(x_9, x_10, sum_1))
                     break;
-                const Any y_11 = this->y;
-                const Any y_12 = object_7->y;
+                const Any y_11 = py::dyn::quick_boxed(this->y);
+                const Any y_12 = py::dyn::quick_boxed(object_7->y);
                 Any sum_2 = {};
                 if (!py::dyn::quick_mul(y_11, y_12, sum_2))
                     break;
@@ -108,8 +110,8 @@ SNK_SMALL Any Vec::dot(Any other)
                 Any sum_4 = {};
                 if (!py::dyn::quick_mul(x_9, x_11, sum_4))
                     break;
-                const Any y_13 = this->y;
-                const Any y_14 = object_8->y;
+                const Any y_13 = py::dyn::quick_boxed(this->y);
+                const Any y_14 = py::dyn::quick_boxed(object_8->y);
                 Any sum_5 = {};
                 if (!py::dyn::quick_mul(y_13, y_14, sum_5))
                     break;
@@ -127,58 +129,33 @@ SNK_SMALL Any Vec::dot(Any other)
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
     // L14: return self.x * other.x + self.y * other.y
-    Any snk_u = this->x;  SNK_ROOTS(this, other, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1);
+    Any snk_u = this->x;
+            SNK_ROOTS(this, other, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3);
     Any tmp_1 = py::dyn::is_exactly<Put>(other) ? py::box(py::dyn::as_a<Put>(other)->x)
             : py::dyn::is_a<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
             : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    Any tmp_2 = py::dyn::mul(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK(14);
-    Any snk_u_1 = this->y;  SNK_KEEP(snk_u_1);
-    Any tmp_3 = py::dyn::is_a<Vec>(other) ? py::dyn::as_a<Vec>(other)->y
-            : py::dyn::getattr(site_y_1, other);  SNK_DROP(other); SNK_CHECK(14);
-    Any tmp_4 = py::dyn::mul(snk_u_1, tmp_3);  SNK_DROP(snk_u_1); SNK_CHECK(14);
+    Any tmp_2 = py::dyn::mul(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(14);
+    Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, this->y);
+            SNK_KEEP(snk_u_1); SNK_DROP(snk_u, tmp_1); SNK_GC();
+    Any tmp_3 = py::dyn::is_a<Vec>(other) ? py::dyn::boxed(py::dyn::as_a<Vec>(other)->y)
+            : py::dyn::getattr(site_y_1, other);
+            SNK_KEEP(tmp_3); SNK_DROP(other); SNK_CHECK_GC(14);
+    Any tmp_4 = py::dyn::mul(snk_u_1, tmp_3);  SNK_DROP(snk_u_1, tmp_3); SNK_CHECK(14);
     Any tmp_5 = py::dyn::add(tmp_2, tmp_4);  SNK_CHECK(14);
     return tmp_5;
 }
 
 // L16: def scale(self, k):
-SNK_SMALL Vec* Vec::scale(Any k)
+Vec* Vec::scale(Any k)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1) && !py::shadow::step_due()) {
-        while (true) {
-            const Any x_2 = this->x;
-            double left_1 = 0.0;
-            double right_1 = 0.0;
-            if (!py::dyn::quick_floats(k, x_2, left_1, right_1))
-                break;
-            const double real_6 = left_1 * right_1;
-            const Any y_2 = this->y;
-            double left_2 = 0.0;
-            double right_2 = 0.0;
-            if (!py::dyn::quick_floats(k, y_2, left_2, right_2))
-                break;
-            const double real_7 = left_2 * right_2;
-            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_6), py::box(real_7));
-        }
-        while (true) {
-            const Any x_3 = this->x;
-            Any sum_1 = {};
-            if (!py::dyn::quick_mul(k, x_3, sum_1))
-                break;
-            const Any y_3 = this->y;
-            Any sum_2 = {};
-            if (!py::dyn::quick_mul(k, y_3, sum_2))
-                break;
-            return py::quick_made<Vec, &Vec::x, &Vec::y>(sum_1, sum_2);
-        }
-    }
-    static constexpr py::Function fn_{"scale", snk_file_, 16};
-    SNK_FRAME(Vec*);
-    SNK_ENTER();  SNK_ROOTS(this, k, (Any) tmp_1);
+    SNK_DEF("scale", 16, Vec*);  SNK_ROOTS(this, k, (Any) tmp_1, (Any) tmp_2);
+
     // L17: return Vec(k * self.x, k * self.y)
     Any tmp_1 = py::dyn::mul(k, this->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    Any tmp_2 = py::dyn::mul(k, this->y);  SNK_CHECK(17);
-    return py::init(py::make<Vec>(), tmp_1, tmp_2);
+    Any tmp_2 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->y));
+            SNK_KEEP(tmp_2); SNK_DROP(k); SNK_CHECK_GC(17);
+    std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(17);
+    return py::init(py::make<Vec>(), tmp_1, tmp_3);
 }
 
 // L19: def length(self):
@@ -194,7 +171,7 @@ double Vec::length()
             const double real_2 = real_1 * real_1;
             if (!py::dyn::quick_product(real_2))
                 break;
-            const Any y_1 = this->y;
+            const Any y_1 = py::dyn::quick_boxed(this->y);
             double real_3 = 0.0;
             if (!py::dyn::quick_real(y_1, real_3))
                 break;
@@ -214,7 +191,7 @@ double Vec::length()
             Any sum_1 = {};
             if (!py::dyn::quick_mul(x_3, x_3, sum_1))
                 break;
-            const Any y_3 = this->y;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
             Any sum_2 = {};
             if (!py::dyn::quick_mul(y_3, y_3, sum_2))
                 break;
@@ -244,71 +221,8 @@ double Vec::length()
 // L22: def unit(self):
 SNK_SMALL Vec* Vec::unit()
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(3) && !py::shadow::step_due()) {
-        while (true) {
-            const Any x_1 = this->x;
-            double real_1 = 0.0;
-            if (!py::dyn::quick_real(x_1, real_1))
-                break;
-            const double real_2 = real_1 * real_1;
-            if (!py::dyn::quick_product(real_2))
-                break;
-            const Any y_1 = this->y;
-            double real_3 = 0.0;
-            if (!py::dyn::quick_real(y_1, real_3))
-                break;
-            const double real_4 = real_3 * real_3;
-            if (!py::dyn::quick_product(real_4))
-                break;
-            const double real_5 = real_2 + real_4;
-            if (!py::dyn::quick_sum(real_5))
-                break;
-            if (!(real_5 >= 0.0))
-                break;
-            const double root_1 = std::sqrt(real_5);
-            if (root_1 == 0.0)
-                break;
-            const double ratio_1 = 1.0 / root_1;
-            const double real_6 = ratio_1 * real_1;
-            const double real_7 = ratio_1 * real_3;
-            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_6), py::box(real_7));
-        }
-        while (true) {
-            const Any x_3 = this->x;
-            Any sum_1 = {};
-            if (!py::dyn::quick_mul(x_3, x_3, sum_1))
-                break;
-            const Any y_3 = this->y;
-            Any sum_2 = {};
-            if (!py::dyn::quick_mul(y_3, y_3, sum_2))
-                break;
-            Any sum_3 = {};
-            if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
-                break;
-            double real_15 = 0.0;
-            if (!py::dyn::quick_real(sum_3, real_15))
-                break;
-            if (!(real_15 >= 0.0))
-                break;
-            const double root_3 = std::sqrt(real_15);
-            if (root_3 == 0.0)
-                break;
-            const double ratio_3 = 1.0 / root_3;
-            double real_16 = 0.0;
-            if (!py::dyn::quick_real(x_3, real_16))
-                break;
-            const double real_17 = ratio_3 * real_16;
-            double real_18 = 0.0;
-            if (!py::dyn::quick_real(y_3, real_18))
-                break;
-            const double real_19 = ratio_3 * real_18;
-            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_17), py::box(real_19));
-        }
-    }
-    static constexpr py::Function fn_{"unit", snk_file_, 22};
-    SNK_FRAME(Vec*);
-    SNK_ENTER();  SNK_ROOTS(this, (Vec*) scale_1);
+    SNK_DEF("unit", 22, Vec*);  SNK_ROOTS(this, (Vec*) scale_1);
+
     // L23: return self.scale(1.0 / self.length())
     double length_1 = length();  SNK_CHECK_GC(23);
     double div_1{};
@@ -318,98 +232,52 @@ SNK_SMALL Vec* Vec::unit()
 }
 
 // L25: def __add__(self, other):
-SNK_SMALL Vec* Vec::operator+(Any other)
+SNK_SMALL Vec* Vec::operator+(Vec* other)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
-            const Any x_5 = this->x;
-            const py::Descriptor* type_2 = other.type();
-            if (type_2 == &Vec::descriptor) {
-                Vec* const object_4 = py::dyn::as_a<Vec>(other);
-                const Any x_6 = object_4->x;
-                double left_1 = 0.0;
-                double right_1 = 0.0;
-                if (!py::dyn::quick_floats(x_5, x_6, left_1, right_1))
-                    break;
-                const double real_16 = left_1 + right_1;
-                const Any y_6 = this->y;
-                const Any y_7 = object_4->y;
-                double left_2 = 0.0;
-                double right_2 = 0.0;
-                if (!py::dyn::quick_floats(y_6, y_7, left_2, right_2))
-                    break;
-                const double real_17 = left_2 + right_2;
-                return py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_16), py::box(real_17));
-            }
-            if (type_2 == &Loud::descriptor) {
-                Loud* const object_5 = py::dyn::as_a<Loud>(other);
-                const Any x_7 = object_5->x;
-                double left_3 = 0.0;
-                double right_3 = 0.0;
-                if (!py::dyn::quick_floats(x_5, x_7, left_3, right_3))
-                    break;
-                const double real_18 = left_3 + right_3;
-                const Any y_8 = this->y;
-                const Any y_9 = object_5->y;
-                double left_4 = 0.0;
-                double right_4 = 0.0;
-                if (!py::dyn::quick_floats(y_8, y_9, left_4, right_4))
-                    break;
-                const double real_19 = left_4 + right_4;
-                return py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_18), py::box(real_19));
-            }
-            break;
+            const Any x_3 = this->x;
+            const Any x_4 = other->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_7 = left_1 + right_1;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            const Any y_4 = py::dyn::quick_boxed(other->y);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_2, right_2))
+                break;
+            const double real_8 = left_2 + right_2;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_7),
+                    py::dyn::quick_num(real_8));
         }
         while (true) {
-            const Any x_9 = this->x;
-            const py::Descriptor* type_3 = other.type();
-            if (type_3 == &Vec::descriptor) {
-                Vec* const object_7 = py::dyn::as_a<Vec>(other);
-                const Any x_10 = object_7->x;
-                Any sum_1 = {};
-                if (!py::dyn::quick_add(x_9, x_10, sum_1))
-                    break;
-                const Any y_11 = this->y;
-                const Any y_12 = object_7->y;
-                Any sum_2 = {};
-                if (!py::dyn::quick_add(y_11, y_12, sum_2))
-                    break;
-                return py::quick_made<Vec, &Vec::x, &Vec::y>(sum_1, sum_2);
-            }
-            if (type_3 == &Loud::descriptor) {
-                Loud* const object_8 = py::dyn::as_a<Loud>(other);
-                const Any x_11 = object_8->x;
-                Any sum_3 = {};
-                if (!py::dyn::quick_add(x_9, x_11, sum_3))
-                    break;
-                const Any y_13 = this->y;
-                const Any y_14 = object_8->y;
-                Any sum_4 = {};
-                if (!py::dyn::quick_add(y_13, y_14, sum_4))
-                    break;
-                return py::quick_made<Vec, &Vec::x, &Vec::y>(sum_3, sum_4);
-            }
-            break;
+            const Any x_5 = this->x;
+            const Any x_6 = other->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_5, x_6, sum_1))
+                break;
+            const Any y_5 = py::dyn::quick_boxed(this->y);
+            const Any y_6 = py::dyn::quick_boxed(other->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_add(y_5, y_6, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(sum_1, py::dyn::quick_num(sum_2));
         }
     }
     static constexpr py::Function fn_{"__add__", snk_file_, 25};
     SNK_FRAME(Vec*);
     SNK_ENTER();
-    py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_x_1{"x"};
-    static constinit const py::dyn::Site site_y_1{"y"};
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_1);
     // L26: return Vec(self.x + other.x, self.y + other.y)
-    Any snk_u = this->x;  SNK_ROOTS(this, other, snk_u, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_1);
-    Any tmp_1 = py::dyn::is_exactly<Put>(other) ? py::box(py::dyn::as_a<Put>(other)->x)
-            : py::dyn::is_a<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
-            : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK(26);
-    Any snk_u_1 = this->y;  SNK_KEEP(snk_u_1);
-    Any tmp_3 = py::dyn::is_a<Vec>(other) ? py::dyn::as_a<Vec>(other)->y
-            : py::dyn::getattr(site_y_1, other);  SNK_DROP(other); SNK_CHECK(26);
-    Any tmp_4 = py::dyn::add(snk_u_1, tmp_3);  SNK_CHECK(26);
-    return py::init(py::make<Vec>(), tmp_2, tmp_4);
+    Any tmp_1 = py::dyn::add(this->x, other->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    std::variant<double, Int> tmp_2 = py::num::add(this->y, other->y);  SNK_CHECK(26);
+    return py::init(py::make<Vec>(), tmp_1, tmp_2);
 }
 
 // L28: def __eq__(self, other):
@@ -427,8 +295,8 @@ SNK_SMALL bool Vec::eq_(Any other)
                 if (!py::dyn::quick_eq(x_1, x_2, is_1))
                     break;
                 if (is_1) {
-                    const Any y_1 = this->y;
-                    const Any y_2 = object_1->y;
+                    const Any y_1 = py::dyn::quick_boxed(this->y);
+                    const Any y_2 = py::dyn::quick_boxed(object_1->y);
                     bool is_2 = false;
                     if (!py::dyn::quick_eq(y_1, y_2, is_2))
                         break;
@@ -446,8 +314,8 @@ SNK_SMALL bool Vec::eq_(Any other)
                 if (!py::dyn::quick_eq(x_1, x_3, is_3))
                     break;
                 if (is_3) {
-                    const Any y_3 = this->y;
-                    const Any y_4 = object_2->y;
+                    const Any y_3 = py::dyn::quick_boxed(this->y);
+                    const Any y_4 = py::dyn::quick_boxed(object_2->y);
                     bool is_4 = false;
                     if (!py::dyn::quick_eq(y_3, y_4, is_4))
                         break;
@@ -480,16 +348,17 @@ SNK_SMALL bool Vec::eq_(Any other)
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_y_1{"y"};
     // L29: return self.x == other.x and self.y == other.y
-    Any snk_u = this->x;  SNK_ROOTS(this, other, snk_u, (Any) tmp_1, (Any) snk_u_1);
+    Any snk_u = this->x;  SNK_ROOTS(this, other, snk_u, (Any) tmp_1, (Any) snk_u_1, (Any) tmp_3);
     Any tmp_1 = py::dyn::is_exactly<Put>(other) ? py::box(py::dyn::as_a<Put>(other)->x)
             : py::dyn::is_a<Vec>(other) ? py::dyn::as_a<Vec>(other)->x
             : py::dyn::getattr(site_x_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-    bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(29);
+    bool tmp_2 = py::dyn::eq(snk_u, tmp_1);  SNK_CHECK(29);
     bool and_1 = tmp_2;
     if (and_1) {
-        Any snk_u_1 = this->y;  SNK_KEEP(snk_u_1);
-        Any tmp_3 = py::dyn::is_a<Vec>(other) ? py::dyn::as_a<Vec>(other)->y
-                : py::dyn::getattr(site_y_1, other);  SNK_CHECK(29);
+        Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, this->y);
+                SNK_KEEP(snk_u_1); SNK_GC();
+        Any tmp_3 = py::dyn::is_a<Vec>(other) ? py::dyn::boxed(py::dyn::as_a<Vec>(other)->y)
+                : py::dyn::getattr(site_y_1, other);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
         bool tmp_4 = py::dyn::eq(snk_u_1, tmp_3);  SNK_CHECK(29);
         and_1 = tmp_4;
     }
@@ -497,7 +366,7 @@ SNK_SMALL bool Vec::eq_(Any other)
 }
 
 // L31: def move(self, dx, dy):
-SNK_SMALL void Vec::move(Int dx, std::variant<Int, str> dy)
+void Vec::move(Int dx, std::variant<Int, str> dy)
 {
     SNK_DEF("move", 31, void);  SNK_ROOTS(this, dx, dy, (Any) tmp_1, (Any) tmp_2);
 
@@ -505,9 +374,11 @@ SNK_SMALL void Vec::move(Int dx, std::variant<Int, str> dy)
     Any tmp_1 = py::dyn::add(this->x, py::box(dx));  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
     this->x = py::stored<Any>(this, tmp_1);
     // L33: self.y = self.y + dy
-    Any tmp_2 = py::dyn::add(this->y, std::visit([](const auto& v) { return py::box(v); }, dy));
+    Any tmp_2 = py::dyn::add(std::visit([](const auto& v) { return py::box(v); }, this->y),
+            std::visit([](const auto& v) { return py::box(v); }, dy));
             SNK_KEEP(tmp_2); SNK_DROP(dx, dy, tmp_1); SNK_CHECK_GC(33);
-    this->y = py::stored<Any>(this, tmp_2);
+    std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(33);
+    this->y = py::stored<std::variant<double, Int>>(this, tmp_3);
 }
 
 // L35: def kind(self):
@@ -546,93 +417,76 @@ SNK_SMALL void Shape::init_(Vec* at, std::variant<double, Int> size)
 }
 
 // L101: def hit(self, p):
-Any Disc::hit(Vec* p)
+std::variant<double, Int> Disc::hit(Vec* p)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2)) {
-        while (true) {
-            const Any x_3 = p->x;
-            Vec* const at_2 = this->at;
-            const Any x_4 = at_2->x;
-            double left_1 = 0.0;
-            double right_1 = 0.0;
-            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
-                break;
-            const double real_13 = left_1 - right_1;
-            const Any y_3 = p->y;
-            const Any y_4 = at_2->y;
-            double left_2 = 0.0;
-            double right_2 = 0.0;
-            if (!py::dyn::quick_floats(y_3, y_4, left_2, right_2))
-                break;
-            const double real_14 = left_2 - right_2;
-            const Any size_2 = py::dyn::quick_boxed(this->size);
+    SNK_DEF("hit", 101, std::variant<double, Int>);
+
+    Vec* value_1 = py::unset<Vec*>();
+    bool quick_1 = false;
+            SNK_ROOTS(this, p, value_1, (Any) tmp_1, (Vec*) d, (std::variant<double, Int>) tmp_3,
+                    (Any) snk_u, (Any) tmp_4);
+    if (!py::shadow::step_due()) {
+        while (!quick_1) {
+            const Any x_9 = p->x;
+            Vec* const at_5 = this->at;
+            const Any x_10 = at_5->x;
             double left_3 = 0.0;
             double right_3 = 0.0;
-            if (!py::dyn::quick_floats(size_2, size_2, left_3, right_3))
+            if (!py::dyn::quick_floats(x_9, x_10, left_3, right_3))
                 break;
-            const double real_15 = left_3 * right_3;
-            const double real_16 = real_13 * real_13;
-            const double real_17 = real_14 * real_14;
-            const double real_18 = real_16 + real_17;
-            const double real_19 = real_15 - real_18;
-            return py::box(real_19);
+            const double real_15 = left_3 - right_3;
+            const Any y_9 = py::dyn::quick_boxed(p->y);
+            const Any y_10 = py::dyn::quick_boxed(at_5->y);
+            double left_4 = 0.0;
+            double right_4 = 0.0;
+            if (!py::dyn::quick_floats(y_9, y_10, left_4, right_4))
+                break;
+            const double real_16 = left_4 - right_4;
+            value_1 = py::quick_made<Vec, &Vec::x, &Vec::y>(py::box(real_15),
+                    py::dyn::quick_num(real_16));
+            quick_1 = true;
+            break;
         }
-        while (true) {
-            const Any x_5 = p->x;
-            Vec* const at_3 = this->at;
-            const Any x_6 = at_3->x;
-            Any sum_1 = {};
-            if (!py::dyn::quick_sub(x_5, x_6, sum_1))
-                break;
-            const Any y_5 = p->y;
-            const Any y_6 = at_3->y;
-            Any sum_2 = {};
-            if (!py::dyn::quick_sub(y_5, y_6, sum_2))
-                break;
-            const Any size_3 = py::dyn::quick_boxed(this->size);
+        while (!quick_1) {
+            const Any x_11 = p->x;
+            Vec* const at_6 = this->at;
+            const Any x_12 = at_6->x;
             Any sum_3 = {};
-            if (!py::dyn::quick_mul(size_3, size_3, sum_3))
+            if (!py::dyn::quick_sub(x_11, x_12, sum_3))
                 break;
-            if (!py::dyn::quick_number(sum_3))
-                break;
+            const Any y_11 = py::dyn::quick_boxed(p->y);
+            const Any y_12 = py::dyn::quick_boxed(at_6->y);
             Any sum_4 = {};
-            if (!py::dyn::quick_mul(sum_1, sum_1, sum_4))
+            if (!py::dyn::quick_sub(y_11, y_12, sum_4))
                 break;
-            Any sum_5 = {};
-            if (!py::dyn::quick_mul(sum_2, sum_2, sum_5))
+            if (!py::dyn::quick_number(sum_4))
                 break;
-            Any sum_6 = {};
-            if (!py::dyn::quick_add(sum_4, sum_5, sum_6))
-                break;
-            Any sum_7 = {};
-            if (!py::dyn::quick_sub(sum_3, sum_6, sum_7))
-                break;
-            return sum_7;
+            value_1 = py::quick_made<Vec, &Vec::x, &Vec::y>(sum_3, py::dyn::quick_num(sum_4));
+            quick_1 = true;
+            break;
         }
     }
-    static constexpr py::Function fn_{"hit", snk_file_, 101};
-    SNK_FRAME(Any);
-    SNK_ENTER();
-            SNK_ROOTS(this, p, (Any) tmp_1, (Any) tmp_2, (Vec*) d,
-                    (std::variant<double, Int>) tmp_3, (Any) snk_u, (Any) tmp_4);
-    // L102: d = Vec(p.x - self.at.x, p.y - self.at.y)
-    Any tmp_1 = py::dyn::sub(p->x, this->at->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(102);
-    Any tmp_2 = py::dyn::sub(p->y, this->at->y);  SNK_KEEP(tmp_2); SNK_CHECK(102);
-    Vec* d = py::init(py::make<Vec>(), tmp_1, tmp_2);  SNK_KEEP(d);
+            SNK_KEEP(value_1); SNK_GC();
+    if (!quick_1) {
+        Any tmp_1 = py::dyn::sub(p->x, this->at->x);  SNK_KEEP(tmp_1); SNK_CHECK(102);
+        std::variant<double, Int> tmp_2 = py::num::sub(p->y, this->at->y);  SNK_CHECK(102);
+        value_1 = py::init(py::make<Vec>(), tmp_1, tmp_2);  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+    }
+    Vec* d = value_1;  SNK_KEEP(d);
     // L103: return self.size * self.size - d.dot(d)
     std::variant<double, Int> tmp_3 = py::num::mul(this->size, this->size);
             SNK_KEEP(tmp_3); SNK_CHECK(103);
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, tmp_3);
-            SNK_KEEP(snk_u); SNK_DROP(p, tmp_1, tmp_2, tmp_3); SNK_GC();
+            SNK_KEEP(snk_u); SNK_DROP(p, tmp_3, value_1); SNK_GC();
     Any tmp_4 = py::box(d);  SNK_KEEP(tmp_4); SNK_CHECK_GC(103);
     Any dot_1 = d->dot(tmp_4);  SNK_DROP(d, tmp_4); SNK_CHECK(103);
-    Any tmp_5 = py::dyn::sub(snk_u, dot_1);  SNK_CHECK(103);
-    return tmp_5;
+    Any tmp_5 = py::dyn::sub(snk_u, dot_1);  SNK_DROP(snk_u); SNK_CHECK(103);
+    std::variant<double, Int> tmp_6 = py::num::read(tmp_5);  SNK_CHECK(103);
+    return tmp_6;
 }
 
 // L107: def hit(self, p):
-Any Box::hit(Vec* p)
+std::variant<double, Int, std::monostate> Box::hit(Vec* p)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
@@ -651,8 +505,8 @@ Any Box::hit(Vec* p)
             if (!py::dyn::quick_real(size_1, real_6))
                 break;
             if (real_5 <= real_6) {
-                const Any y_1 = p->y;
-                const Any y_2 = at_2->y;
+                const Any y_1 = py::dyn::quick_boxed(p->y);
+                const Any y_2 = py::dyn::quick_boxed(at_2->y);
                 double left_2 = 0.0;
                 double right_2 = 0.0;
                 if (!py::dyn::quick_floats(y_1, y_2, left_2, right_2))
@@ -660,9 +514,9 @@ Any Box::hit(Vec* p)
                 const double real_7 = left_2 - right_2;
                 const double real_8 = std::fabs(real_7);
                 const double real_9 = real_6 - real_8;
-                return py::box(real_9);
+                return py::dyn::quick_maybe_num(real_9);
             }
-            return Any();
+            return py::dyn::quick_maybe_num(Any());
         }
         while (true) {
             const Any x_5 = p->x;
@@ -680,10 +534,12 @@ Any Box::hit(Vec* p)
             if (!py::dyn::quick_le(py::box(Int(n_2)), size_2, is_1))
                 break;
             if (is_1) {
-                const Any y_3 = p->y;
-                const Any y_4 = at_3->y;
+                const Any y_3 = py::dyn::quick_boxed(p->y);
+                const Any y_4 = py::dyn::quick_boxed(at_3->y);
                 Any sum_2 = {};
                 if (!py::dyn::quick_sub(y_3, y_4, sum_2))
+                    break;
+                if (!py::dyn::quick_number(sum_2))
                     break;
                 std::int64_t n_3 = 0;
                 if (!py::dyn::quick_small(sum_2, n_3))
@@ -692,14 +548,21 @@ Any Box::hit(Vec* p)
                 Any sum_3 = {};
                 if (!py::dyn::quick_sub(size_2, py::box(Int(n_4)), sum_3))
                     break;
-                return sum_3;
+                if (!py::dyn::quick_number(sum_3))
+                    break;
+                if (!(sum_3.is_none() || py::dyn::quick_number(sum_3)))
+                    break;
+                return py::dyn::quick_maybe_num(sum_3);
             }
-            return Any();
+            return py::dyn::quick_maybe_num(Any());
         }
     }
     static constexpr py::Function fn_{"hit", snk_file_, 107};
-    SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, p, (Any) tmp_1, (Any) tmp_2, (Any) snk_u);
+    SNK_FRAME(std::variant<double, Int, std::monostate>);
+    SNK_ENTER();
+            SNK_ROOTS(this, p, (Any) tmp_1, (Any) tmp_2, (std::variant<double, Int>) snk_u,
+                    (std::variant<double, Int>) tmp_4, (std::variant<double, Int>) tmp_5,
+                    (std::variant<double, Int>) tmp_6);
     // L108: if abs(p.x - self.at.x) <= self.size:
     //           return self.size - abs(p.y - self.at.y)
     Any tmp_1 = py::dyn::sub(p->x, this->at->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(108);
@@ -709,15 +572,18 @@ Any Box::hit(Vec* p)
             SNK_CHECK_GC(108);
     if (tmp_3) {
         // L109: return self.size - abs(p.y - self.at.y)
-        Any snk_u = std::visit([](const auto& v) { return py::box(v); }, this->size);
-                SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_4 = py::dyn::sub(p->y, this->at->y);  SNK_CHECK(109);
-        Any tmp_5 = py::dyn::absolute(tmp_4);  SNK_CHECK(109);
-        Any tmp_6 = py::dyn::sub(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(109);
-        return tmp_6;
+        std::variant<double, Int> snk_u = this->size;  SNK_KEEP(snk_u);
+        std::variant<double, Int> tmp_4 = py::num::sub(p->y, this->at->y);
+                SNK_KEEP(tmp_4); SNK_CHECK(109);
+        std::variant<double, Int> tmp_5 = py::num::absolute(tmp_4);
+                SNK_KEEP(tmp_5); SNK_CHECK(109);
+        std::variant<double, Int> tmp_6 = py::num::sub(snk_u, tmp_5);
+                SNK_KEEP(tmp_6); SNK_CHECK(109);
+        return std::visit([](const auto& x) {
+                 return std::variant<double, Int, std::monostate>{
+                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_6);
     }
-            SNK_DROP(p, tmp_1, tmp_2);
-    return Any();
+    return std::variant<double, Int, std::monostate>{std::in_place_index<2>};
 }
 
 // L114: def hit(self, p):
@@ -856,7 +722,7 @@ void show(Any f, tuple_of<Any> _dyn_args)
 
     bool returning = false;
             SNK_ROOTS(f, _dyn_args, (Any) args, (Any) r, (Any) tmp_1, (Any) tmp_2, (str) print_arg0,
-                    (Vec*) tmp_4, (str) snk_u, (Vec*) tmp_5, (str) tmp_6, (Vec*) tmp_7,
+                    (Vec*) tmp_4, (str) snk_u, (Vec*) tmp_5, (str) tmp_6, (Vec*) tmp_7, (str) tmp_8,
                     (str) tmp_9);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
@@ -885,8 +751,9 @@ void show(Any f, tuple_of<Any> _dyn_args)
         str tmp_6 = py::dyn::as_str(py::dyn::repr_text(tmp_5->x));
                 SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(54);
         Vec* tmp_7 = py::unbox_object<Vec>(r, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(54);
-        str tmp_8 = py::dyn::as_str(py::dyn::repr_text(tmp_7->y));  SNK_DROP(tmp_7); SNK_CHECK(54);
-        py::print(snk_u, tmp_6, tmp_8);  SNK_DROP(snk_u, tmp_6); SNK_CHECK_GC(54);
+        str tmp_8 = str(dynamic_quick_functions::union_repr_(tmp_7->y));
+                SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(54);
+        py::print(snk_u, tmp_6, tmp_8);  SNK_DROP(snk_u, tmp_6, tmp_8); SNK_CHECK_GC(54);
     } else {
         // L56: print(type(r).__name__, repr(r))
         str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {r}));
@@ -915,485 +782,69 @@ Any first(Any shapes, Any p)
     static constinit const py::dyn::Site site_hit_1{"hit"};
     static constinit const py::dyn::Site site_unit_1{"unit"};
     static constinit const py::dyn::Site site_hit_2{"hit"};
-            SNK_ROOTS(shapes, p, (Any) best, (Int) n, (Any) s, (py::dyn::Loop) loop_1, (Any) tmp_1,
-                    (Vec*) tmp_3, (Any) t);
-    Any best = Any();  SNK_KEEP(best); SNK_GC();
-    Int n = 0;  SNK_KEEP(n);
-    Any s;  SNK_KEEP(s);
+    std::variant<double, Int, str, std::monostate> best =
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<3>};
+    Int n = 0;
+    Any s;
+            SNK_ROOTS(shapes, p, best, n, s, (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) tmp_2,
+                    (Vec*) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (std::variant<double, Int, str, std::monostate>) t);
     // L122: for s in shapes:
     //           n += 1
     //           t = s.hit(p.unit())
     //           if t is not None and t > 0:
     //               if best is None or t < best:
     //                   best = t
-    py::dyn::Loop loop_1 = py::dyn::loop(shapes);
-            SNK_KEEP(loop_1); SNK_DROP(shapes); SNK_CHECK_GC(122);
+    py::dyn::Loop loop_1 = py::dyn::loop(shapes);  SNK_KEEP(loop_1); SNK_CHECK_GC(122);
     while (loop_1.next(s)) {  SNK_KEEP(s); SNK_GC_POLL(122);
         n += 1;  SNK_KEEP(n);
-        Any value_1;
-        bool quick_1 = false;
-        if (py::quick_room(3)) {
-            while (!quick_1) {
-                const py::Descriptor* type_1 = p.type();
-                if (type_1 == &Vec::descriptor) {
-                    Vec* const object_1 = py::dyn::as_a<Vec>(p);
-                    if (!py::dyn::quick_plain(object_1))
-                        break;
-                    const Any x_1 = object_1->x;
-                    double real_1 = 0.0;
-                    if (!py::dyn::quick_real(x_1, real_1))
-                        break;
-                    const double real_2 = real_1 * real_1;
-                    if (!py::dyn::quick_product(real_2))
-                        break;
-                    const Any y_1 = object_1->y;
-                    double real_3 = 0.0;
-                    if (!py::dyn::quick_real(y_1, real_3))
-                        break;
-                    const double real_4 = real_3 * real_3;
-                    if (!py::dyn::quick_product(real_4))
-                        break;
-                    const double real_5 = real_2 + real_4;
-                    if (!py::dyn::quick_sum(real_5))
-                        break;
-                    if (!(real_5 >= 0.0))
-                        break;
-                    const double root_1 = std::sqrt(real_5);
-                    if (root_1 == 0.0)
-                        break;
-                    const double ratio_1 = 1.0 / root_1;
-                    const double real_6 = ratio_1 * real_1;
-                    const double real_7 = ratio_1 * real_3;
-                    const py::Descriptor* type_2 = s.type();
-                    if (type_2 == &Disc::descriptor) {
-                        Disc* const object_2 = py::dyn::as_a<Disc>(s);
-                        if (!py::dyn::quick_plain(object_2))
-                            break;
-                        Vec* const at_1 = object_2->at;
-                        const Any x_2 = at_1->x;
-                        double real_8 = 0.0;
-                        if (!py::dyn::quick_real(x_2, real_8))
-                            break;
-                        const double real_9 = real_6 - real_8;
-                        const Any y_2 = at_1->y;
-                        double real_10 = 0.0;
-                        if (!py::dyn::quick_real(y_2, real_10))
-                            break;
-                        const double real_11 = real_7 - real_10;
-                        const Any size_1 = py::dyn::quick_boxed(object_2->size);
-                        double real_12 = 0.0;
-                        if (!py::dyn::quick_real(size_1, real_12))
-                            break;
-                        const double real_13 = real_12 * real_12;
-                        if (!py::dyn::quick_product(real_13))
-                            break;
-                        const double real_14 = real_9 * real_9;
-                        const double real_15 = real_11 * real_11;
-                        const double real_16 = real_14 + real_15;
-                        const double real_17 = real_13 - real_16;
-                        value_1 = py::box(real_17);
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_2 == &Box::descriptor) {
-                        Box* const object_3 = py::dyn::as_a<Box>(s);
-                        if (!py::dyn::quick_plain(object_3))
-                            break;
-                        Vec* const at_2 = object_3->at;
-                        const Any x_3 = at_2->x;
-                        double real_18 = 0.0;
-                        if (!py::dyn::quick_real(x_3, real_18))
-                            break;
-                        const double real_19 = real_6 - real_18;
-                        const double real_20 = std::fabs(real_19);
-                        const Any size_2 = py::dyn::quick_boxed(object_3->size);
-                        double real_21 = 0.0;
-                        if (!py::dyn::quick_real(size_2, real_21))
-                            break;
-                        if (real_20 <= real_21) {
-                            const Any y_3 = at_2->y;
-                            double real_22 = 0.0;
-                            if (!py::dyn::quick_real(y_3, real_22))
-                                break;
-                            const double real_23 = real_7 - real_22;
-                            const double real_24 = std::fabs(real_23);
-                            const double real_25 = real_21 - real_24;
-                            value_1 = py::box(real_25);
-                            quick_1 = true;
-                            break;
-                        }
-                        value_1 = Any();
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_2 == &Odd::descriptor) {
-                        Odd* const object_4 = py::dyn::as_a<Odd>(s);
-                        if (!py::dyn::quick_plain(object_4))
-                            break;
-                        value_1 = py::box(str("odd"));
-                        quick_1 = true;
-                        break;
-                    }
-                    break;
-                }
-                if (type_1 == &Loud::descriptor) {
-                    Loud* const object_5 = py::dyn::as_a<Loud>(p);
-                    if (!py::dyn::quick_plain(object_5))
-                        break;
-                    const Any x_4 = object_5->x;
-                    double real_26 = 0.0;
-                    if (!py::dyn::quick_real(x_4, real_26))
-                        break;
-                    const double real_27 = real_26 * real_26;
-                    if (!py::dyn::quick_product(real_27))
-                        break;
-                    const Any y_4 = object_5->y;
-                    double real_28 = 0.0;
-                    if (!py::dyn::quick_real(y_4, real_28))
-                        break;
-                    const double real_29 = real_28 * real_28;
-                    if (!py::dyn::quick_product(real_29))
-                        break;
-                    const double real_30 = real_27 + real_29;
-                    if (!py::dyn::quick_sum(real_30))
-                        break;
-                    if (!(real_30 >= 0.0))
-                        break;
-                    const double root_2 = std::sqrt(real_30);
-                    if (root_2 == 0.0)
-                        break;
-                    const double ratio_2 = 1.0 / root_2;
-                    const double real_31 = ratio_2 * real_26;
-                    const double real_32 = ratio_2 * real_28;
-                    const py::Descriptor* type_3 = s.type();
-                    if (type_3 == &Disc::descriptor) {
-                        Disc* const object_6 = py::dyn::as_a<Disc>(s);
-                        if (!py::dyn::quick_plain(object_6))
-                            break;
-                        Vec* const at_3 = object_6->at;
-                        const Any x_5 = at_3->x;
-                        double real_33 = 0.0;
-                        if (!py::dyn::quick_real(x_5, real_33))
-                            break;
-                        const double real_34 = real_31 - real_33;
-                        const Any y_5 = at_3->y;
-                        double real_35 = 0.0;
-                        if (!py::dyn::quick_real(y_5, real_35))
-                            break;
-                        const double real_36 = real_32 - real_35;
-                        const Any size_3 = py::dyn::quick_boxed(object_6->size);
-                        double real_37 = 0.0;
-                        if (!py::dyn::quick_real(size_3, real_37))
-                            break;
-                        const double real_38 = real_37 * real_37;
-                        if (!py::dyn::quick_product(real_38))
-                            break;
-                        const double real_39 = real_34 * real_34;
-                        const double real_40 = real_36 * real_36;
-                        const double real_41 = real_39 + real_40;
-                        const double real_42 = real_38 - real_41;
-                        value_1 = py::box(real_42);
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_3 == &Box::descriptor) {
-                        Box* const object_7 = py::dyn::as_a<Box>(s);
-                        if (!py::dyn::quick_plain(object_7))
-                            break;
-                        Vec* const at_4 = object_7->at;
-                        const Any x_6 = at_4->x;
-                        double real_43 = 0.0;
-                        if (!py::dyn::quick_real(x_6, real_43))
-                            break;
-                        const double real_44 = real_31 - real_43;
-                        const double real_45 = std::fabs(real_44);
-                        const Any size_4 = py::dyn::quick_boxed(object_7->size);
-                        double real_46 = 0.0;
-                        if (!py::dyn::quick_real(size_4, real_46))
-                            break;
-                        if (real_45 <= real_46) {
-                            const Any y_6 = at_4->y;
-                            double real_47 = 0.0;
-                            if (!py::dyn::quick_real(y_6, real_47))
-                                break;
-                            const double real_48 = real_32 - real_47;
-                            const double real_49 = std::fabs(real_48);
-                            const double real_50 = real_46 - real_49;
-                            value_1 = py::box(real_50);
-                            quick_1 = true;
-                            break;
-                        }
-                        value_1 = Any();
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_3 == &Odd::descriptor) {
-                        Odd* const object_8 = py::dyn::as_a<Odd>(s);
-                        if (!py::dyn::quick_plain(object_8))
-                            break;
-                        value_1 = py::box(str("odd"));
-                        quick_1 = true;
-                        break;
-                    }
-                    break;
-                }
-                break;
-            }
-            while (!quick_1) {
-                const py::Descriptor* type_7 = p.type();
-                if (type_7 == &Vec::descriptor) {
-                    Vec* const object_17 = py::dyn::as_a<Vec>(p);
-                    if (!py::dyn::quick_plain(object_17))
-                        break;
-                    const Any x_13 = object_17->x;
-                    Any sum_1 = {};
-                    if (!py::dyn::quick_mul(x_13, x_13, sum_1))
-                        break;
-                    const Any y_13 = object_17->y;
-                    Any sum_2 = {};
-                    if (!py::dyn::quick_mul(y_13, y_13, sum_2))
-                        break;
-                    Any sum_3 = {};
-                    if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
-                        break;
-                    double real_99 = 0.0;
-                    if (!py::dyn::quick_real(sum_3, real_99))
-                        break;
-                    if (!(real_99 >= 0.0))
-                        break;
-                    const double root_5 = std::sqrt(real_99);
-                    if (root_5 == 0.0)
-                        break;
-                    const double ratio_5 = 1.0 / root_5;
-                    double real_100 = 0.0;
-                    if (!py::dyn::quick_real(x_13, real_100))
-                        break;
-                    const double real_101 = ratio_5 * real_100;
-                    double real_102 = 0.0;
-                    if (!py::dyn::quick_real(y_13, real_102))
-                        break;
-                    const double real_103 = ratio_5 * real_102;
-                    const py::Descriptor* type_8 = s.type();
-                    if (type_8 == &Disc::descriptor) {
-                        Disc* const object_18 = py::dyn::as_a<Disc>(s);
-                        if (!py::dyn::quick_plain(object_18))
-                            break;
-                        Vec* const at_9 = object_18->at;
-                        const Any x_14 = at_9->x;
-                        double real_104 = 0.0;
-                        if (!py::dyn::quick_real(x_14, real_104))
-                            break;
-                        const double real_105 = real_101 - real_104;
-                        const Any y_14 = at_9->y;
-                        double real_106 = 0.0;
-                        if (!py::dyn::quick_real(y_14, real_106))
-                            break;
-                        const double real_107 = real_103 - real_106;
-                        const Any size_9 = py::dyn::quick_boxed(object_18->size);
-                        Any sum_4 = {};
-                        if (!py::dyn::quick_mul(size_9, size_9, sum_4))
-                            break;
-                        if (!py::dyn::quick_number(sum_4))
-                            break;
-                        const double real_108 = real_105 * real_105;
-                        const double real_109 = real_107 * real_107;
-                        const double real_110 = real_108 + real_109;
-                        double real_111 = 0.0;
-                        if (!py::dyn::quick_real(sum_4, real_111))
-                            break;
-                        const double real_112 = real_111 - real_110;
-                        value_1 = py::box(real_112);
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_8 == &Box::descriptor) {
-                        Box* const object_19 = py::dyn::as_a<Box>(s);
-                        if (!py::dyn::quick_plain(object_19))
-                            break;
-                        Vec* const at_10 = object_19->at;
-                        const Any x_15 = at_10->x;
-                        double real_113 = 0.0;
-                        if (!py::dyn::quick_real(x_15, real_113))
-                            break;
-                        const double real_114 = real_101 - real_113;
-                        const double real_115 = std::fabs(real_114);
-                        const Any size_10 = py::dyn::quick_boxed(object_19->size);
-                        double real_116 = 0.0;
-                        if (!py::dyn::quick_real(size_10, real_116))
-                            break;
-                        if (real_115 <= real_116) {
-                            const Any y_15 = at_10->y;
-                            double real_117 = 0.0;
-                            if (!py::dyn::quick_real(y_15, real_117))
-                                break;
-                            const double real_118 = real_103 - real_117;
-                            const double real_119 = std::fabs(real_118);
-                            const double real_120 = real_116 - real_119;
-                            value_1 = py::box(real_120);
-                            quick_1 = true;
-                            break;
-                        }
-                        value_1 = Any();
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_8 == &Odd::descriptor) {
-                        Odd* const object_20 = py::dyn::as_a<Odd>(s);
-                        if (!py::dyn::quick_plain(object_20))
-                            break;
-                        value_1 = py::box(str("odd"));
-                        quick_1 = true;
-                        break;
-                    }
-                    break;
-                }
-                if (type_7 == &Loud::descriptor) {
-                    Loud* const object_21 = py::dyn::as_a<Loud>(p);
-                    if (!py::dyn::quick_plain(object_21))
-                        break;
-                    const Any x_16 = object_21->x;
-                    Any sum_5 = {};
-                    if (!py::dyn::quick_mul(x_16, x_16, sum_5))
-                        break;
-                    const Any y_16 = object_21->y;
-                    Any sum_6 = {};
-                    if (!py::dyn::quick_mul(y_16, y_16, sum_6))
-                        break;
-                    Any sum_7 = {};
-                    if (!py::dyn::quick_add(sum_5, sum_6, sum_7))
-                        break;
-                    double real_121 = 0.0;
-                    if (!py::dyn::quick_real(sum_7, real_121))
-                        break;
-                    if (!(real_121 >= 0.0))
-                        break;
-                    const double root_6 = std::sqrt(real_121);
-                    if (root_6 == 0.0)
-                        break;
-                    const double ratio_6 = 1.0 / root_6;
-                    double real_122 = 0.0;
-                    if (!py::dyn::quick_real(x_16, real_122))
-                        break;
-                    const double real_123 = ratio_6 * real_122;
-                    double real_124 = 0.0;
-                    if (!py::dyn::quick_real(y_16, real_124))
-                        break;
-                    const double real_125 = ratio_6 * real_124;
-                    const py::Descriptor* type_9 = s.type();
-                    if (type_9 == &Disc::descriptor) {
-                        Disc* const object_22 = py::dyn::as_a<Disc>(s);
-                        if (!py::dyn::quick_plain(object_22))
-                            break;
-                        Vec* const at_11 = object_22->at;
-                        const Any x_17 = at_11->x;
-                        double real_126 = 0.0;
-                        if (!py::dyn::quick_real(x_17, real_126))
-                            break;
-                        const double real_127 = real_123 - real_126;
-                        const Any y_17 = at_11->y;
-                        double real_128 = 0.0;
-                        if (!py::dyn::quick_real(y_17, real_128))
-                            break;
-                        const double real_129 = real_125 - real_128;
-                        const Any size_11 = py::dyn::quick_boxed(object_22->size);
-                        Any sum_8 = {};
-                        if (!py::dyn::quick_mul(size_11, size_11, sum_8))
-                            break;
-                        if (!py::dyn::quick_number(sum_8))
-                            break;
-                        const double real_130 = real_127 * real_127;
-                        const double real_131 = real_129 * real_129;
-                        const double real_132 = real_130 + real_131;
-                        double real_133 = 0.0;
-                        if (!py::dyn::quick_real(sum_8, real_133))
-                            break;
-                        const double real_134 = real_133 - real_132;
-                        value_1 = py::box(real_134);
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_9 == &Box::descriptor) {
-                        Box* const object_23 = py::dyn::as_a<Box>(s);
-                        if (!py::dyn::quick_plain(object_23))
-                            break;
-                        Vec* const at_12 = object_23->at;
-                        const Any x_18 = at_12->x;
-                        double real_135 = 0.0;
-                        if (!py::dyn::quick_real(x_18, real_135))
-                            break;
-                        const double real_136 = real_123 - real_135;
-                        const double real_137 = std::fabs(real_136);
-                        const Any size_12 = py::dyn::quick_boxed(object_23->size);
-                        double real_138 = 0.0;
-                        if (!py::dyn::quick_real(size_12, real_138))
-                            break;
-                        if (real_137 <= real_138) {
-                            const Any y_18 = at_12->y;
-                            double real_139 = 0.0;
-                            if (!py::dyn::quick_real(y_18, real_139))
-                                break;
-                            const double real_140 = real_125 - real_139;
-                            const double real_141 = std::fabs(real_140);
-                            const double real_142 = real_138 - real_141;
-                            value_1 = py::box(real_142);
-                            quick_1 = true;
-                            break;
-                        }
-                        value_1 = Any();
-                        quick_1 = true;
-                        break;
-                    }
-                    if (type_9 == &Odd::descriptor) {
-                        Odd* const object_24 = py::dyn::as_a<Odd>(s);
-                        if (!py::dyn::quick_plain(object_24))
-                            break;
-                        value_1 = py::box(str("odd"));
-                        quick_1 = true;
-                        break;
-                    }
-                    break;
-                }
-                break;
-            }
-        }
-        if (!quick_1) {
-            Any tmp_1 = py::dyn::method_there(site_hit_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(124);
-            Any tmp_2 = py::dyn::is_a_plainly<Vec>(p) ? py::box(py::dyn::as_a<Vec>(p)->unit())
-                    : py::dyn::callmethod(site_unit_1, p, {});  SNK_CHECK(124);
-            Vec* tmp_3 = py::dyn::to_object<Vec>(tmp_2, false);  SNK_KEEP(tmp_3); SNK_CHECK(124);
-            Any tmp_4 = py::dyn::is_exactly_plainly<Disc>(tmp_1)
-                    ? py::dyn::as_a<Disc>(tmp_1)->hit(tmp_3)
-                    : py::dyn::is_exactly_plainly<Box>(tmp_1)
-                    ? py::dyn::as_a<Box>(tmp_1)->hit(tmp_3)
-                    : py::dyn::is_exactly_plainly<Odd>(tmp_1)
-                    ? py::box(py::dyn::as_a<Odd>(tmp_1)->hit(tmp_3))
-                    : py::dyn::callmethod(site_hit_2, tmp_1, {py::box(tmp_3)});
-                    SNK_DROP(tmp_1, tmp_3); SNK_CHECK(124);
-            value_1 = tmp_4;  SNK_CHECK(124);
-        }
-        Any t = value_1;  SNK_KEEP(t);
+        // L124: t = s.hit(p.unit())
+        Any tmp_1 = py::dyn::method_there(site_hit_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(124);
+        Any tmp_2 = py::dyn::is_a_plainly<Vec>(p) ? py::box(py::dyn::as_a<Vec>(p)->unit())
+                : py::dyn::callmethod(site_unit_1, p, {});  SNK_KEEP(tmp_2); SNK_CHECK(124);
+        Vec* tmp_3 = py::dyn::to_object<Vec>(tmp_2, false);  SNK_KEEP(tmp_3); SNK_CHECK(124);
+        Any tmp_4 = py::dyn::is_exactly_plainly<Disc>(tmp_1)
+                ? py::dyn::boxed(py::dyn::as_a<Disc>(tmp_1)->hit(tmp_3))
+                : py::dyn::is_exactly_plainly<Box>(tmp_1)
+                ? py::dyn::boxed(py::dyn::as_a<Box>(tmp_1)->hit(tmp_3))
+                : py::dyn::is_exactly_plainly<Odd>(tmp_1)
+                ? py::box(py::dyn::as_a<Odd>(tmp_1)->hit(tmp_3))
+                : py::dyn::callmethod(site_hit_2, tmp_1, {py::box(tmp_3)});
+                SNK_KEEP(tmp_4, tmp_3); SNK_CHECK(124);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_4, py::box(str("float | int | str | None")), py::box(&py::float_type),
+                py::box(&py::int_type), py::box(&py::StrObject::descriptor),
+                py::box(&py::none_type)});  SNK_KEEP(tmp_5); SNK_CHECK(124);
+        std::variant<double, Int, str, std::monostate> t =
+                py::dyn::to_union<std::variant<double, Int, str, std::monostate>>(tmp_5,
+                "float | int | str | None");  SNK_KEEP(t); SNK_CHECK(124);
         // L125: if t is not None and t > 0:
         //           if best is None or t < best:
         //               best = t
-        if (!t.is_none()) {
-            bool tmp_5 = py::dyn::gt(t, py::box(Int(0)));  SNK_CHECK(125);
-            if (tmp_5) {
+        if (t != none) {
+            bool tmp_6 = py::dyn::gt(std::visit([](const auto& v) { return py::box(v); }, t),
+                    py::box(Int(0)));  SNK_CHECK(125);
+            if (tmp_6) {
                 // L126: if best is None or t < best:
                 //           best = t
-                bool or_1 = best.is_none();
+                bool or_1 = best == none;
                 if (!or_1) {
-                    bool tmp_6 = py::dyn::lt(t, best);  SNK_CHECK(126);
-                    or_1 = tmp_6;
+                    bool tmp_7 =
+                            py::dyn::lt(std::visit([](const auto& v) { return py::box(v); }, t),
+                            std::visit([](const auto& v) { return py::box(v); }, best));
+                            SNK_CHECK(126);
+                    or_1 = tmp_7;
                 }
                 if (or_1) {
                     best = t;  SNK_KEEP(best);
                 }
             }
         }
-                SNK_DROP(t);
+                SNK_DROP(t, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
     }
-            SNK_DROP(loop_1, p, s); SNK_CHECK_GC(122);
-    return py::box(std::pair<Any, Any>{best, py::box(n)});
+            SNK_KEEP(s); SNK_CHECK_GC(122);
+    return py::box(std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, best),
+            py::box(n)});
 }
 
 // L131: def any_hit(shapes, p):
@@ -1405,8 +856,8 @@ Any any_hit(Any shapes, Any p)
     static constinit const py::dyn::Site site_unit_1{"unit"};
     static constinit const py::dyn::Site site_hit_2{"hit"};
     Any item132_8;
-            SNK_ROOTS(p, item132_8, (py::dyn::Loop) loop_1, (Shape*) s, (Any) tmp_1, (Vec*) tmp_3,
-                    (Any) t);
+            SNK_ROOTS(shapes, p, item132_8, (py::dyn::Loop) loop_1, (Shape*) s, (Any) tmp_1,
+                    (Any) tmp_2, (Vec*) tmp_3, (Any) tmp_4);
     // L132: for s in shapes:
     //           t = s.hit(p.unit())
     //           if t is not None and t > 0.5:
@@ -1415,28 +866,35 @@ Any any_hit(Any shapes, Any p)
     while (loop_1.next(item132_8)) {  SNK_KEEP(item132_8); SNK_GC_POLL(132);
         Shape* s = py::dyn::to_object<Shape>(item132_8, false);  SNK_KEEP(s); SNK_CHECK(132);
         // L133: t = s.hit(p.unit())
-        Any tmp_1 = py::dyn::method_there(site_hit_1, py::box(s));
-                SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK(133);
+        Any tmp_1 = py::dyn::method_there(site_hit_1, py::box(s));  SNK_KEEP(tmp_1); SNK_CHECK(133);
         Any tmp_2 = py::dyn::is_a_plainly<Vec>(p) ? py::box(py::dyn::as_a<Vec>(p)->unit())
-                : py::dyn::callmethod(site_unit_1, p, {});  SNK_CHECK(133);
+                : py::dyn::callmethod(site_unit_1, p, {});  SNK_KEEP(tmp_2); SNK_CHECK(133);
         Vec* tmp_3 = py::dyn::to_object<Vec>(tmp_2, false);  SNK_KEEP(tmp_3); SNK_CHECK(133);
-        Any t = py::dyn::is_exactly_plainly<Disc>(tmp_1) ? py::dyn::as_a<Disc>(tmp_1)->hit(tmp_3)
-                : py::dyn::is_exactly_plainly<Box>(tmp_1) ? py::dyn::as_a<Box>(tmp_1)->hit(tmp_3)
+        Any tmp_4 = py::dyn::is_exactly_plainly<Disc>(tmp_1)
+                ? py::dyn::boxed(py::dyn::as_a<Disc>(tmp_1)->hit(tmp_3))
+                : py::dyn::is_exactly_plainly<Box>(tmp_1)
+                ? py::dyn::boxed(py::dyn::as_a<Box>(tmp_1)->hit(tmp_3))
                 : py::dyn::is_exactly_plainly<Odd>(tmp_1)
                 ? py::box(py::dyn::as_a<Odd>(tmp_1)->hit(tmp_3))
                 : py::dyn::callmethod(site_hit_2, tmp_1, {py::box(tmp_3)});
-                SNK_KEEP(t); SNK_DROP(tmp_1, tmp_3); SNK_CHECK(133);
+                SNK_KEEP(tmp_4, tmp_3); SNK_CHECK(133);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_4, py::box(str("float | int | None")), py::box(&py::float_type),
+                py::box(&py::int_type), py::box(&py::none_type)});
+                SNK_DROP(s, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(133);
+        std::variant<double, Int, std::monostate> t =
+                py::dyn::to_union<std::variant<double, Int, std::monostate>>(tmp_5,
+                "float | int | None");  SNK_CHECK(133);
         // L134: if t is not None and t > 0.5:
         //           return True
-        if (!t.is_none()) {
-            bool tmp_4 = py::dyn::gt(t, py::box(0.5));  SNK_CHECK(134);
-            if (tmp_4) {
+        if (t != none) {
+            bool tmp_6 = py::num::gt(t, 0.5);  SNK_CHECK(134);
+            if (tmp_6) {
                 return py::box(true);
             }
         }
-                SNK_DROP(t);
     }
-            SNK_DROP(loop_1, p, item132_8); SNK_CHECK_GC(132);
+            SNK_DROP(loop_1, p, shapes, item132_8); SNK_CHECK_GC(132);
     return py::box(false);
 }
 
@@ -1585,60 +1043,69 @@ std::variant<Int, str> tells(Any f, Put* o)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Vec*) _add_1, (Any) tmp_1);
 
     // L67: v + Vec(1, 0.5)
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_v, py::FaultKind::NameError,
             "name 'v' is not defined"), 67);  SNK_GC();
-    Any tmp_1 = py::box(py::init(py::make<Vec>(), py::box(Int(1)), py::box(0.5)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
-    Vec* _add_1 = dynamic_quick_functions::v->operator+(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(67);
-    Any tmp_2 = py::box(_add_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-    return tmp_2;
+    Vec* _add_1 = dynamic_quick_functions::v->operator+(
+            py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<0>, 0.5}));
+            SNK_KEEP(_add_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::box(_add_1);  SNK_KEEP(tmp_1); SNK_DROP(_add_1); SNK_CHECK_GC(67);
+    return tmp_1;
 }
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Vec*) _add_1, (Any) tmp_1);
 
     // L67: v + Vec(1, 0.5)
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_v, py::FaultKind::NameError,
             "name 'v' is not defined"), 67);  SNK_GC();
-    Any tmp_1 = py::box(py::init(py::make<Vec>(), py::box(Int(1)), py::box(0.5)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
-    Vec* _add_1 = dynamic_quick_functions::v->operator+(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(67);
-    Any tmp_2 = py::box(_add_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-    return tmp_2;
+    Vec* _add_1 = dynamic_quick_functions::v->operator+(
+            py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<0>, 0.5}));
+            SNK_KEEP(_add_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::box(_add_1);  SNK_KEEP(tmp_1); SNK_DROP(_add_1); SNK_CHECK_GC(67);
+    return tmp_1;
 }
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("<lambda>", 67, Any);  SNK_ROOTS((Vec*) _add_1, (Any) tmp_1);
 
     // L67: v + Vec(1, 0.5)
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_v, py::FaultKind::NameError,
             "name 'v' is not defined"), 67);  SNK_GC();
-    Any tmp_1 = py::box(py::init(py::make<Vec>(), py::box(Int(1)), py::box(0.5)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(67);
-    Vec* _add_1 = dynamic_quick_functions::v->operator+(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(67);
-    Any tmp_2 = py::box(_add_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
-    return tmp_2;
+    Vec* _add_1 = dynamic_quick_functions::v->operator+(
+            py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<0>, 0.5}));
+            SNK_KEEP(_add_1); SNK_CHECK_GC(67);
+    Any tmp_1 = py::box(_add_1);  SNK_KEEP(tmp_1); SNK_DROP(_add_1); SNK_CHECK_GC(67);
+    return tmp_1;
 }
 
 Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 68, Any);
+    SNK_ROOTS((Vec*) tmp_1, (Any) x, (std::variant<double, Int>) tmp_2, (Vec*) vec_1);
 
     // L68: v == Vec(x, y)
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_v, py::FaultKind::NameError,
-            "name 'v' is not defined"), 68);
+            "name 'v' is not defined"), 68);  SNK_GC();
+    Vec* tmp_1 = dynamic_quick_functions::v;  SNK_KEEP(tmp_1);
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_x, py::FaultKind::NameError,
             "name 'x' is not defined"), 68);  SNK_GC();
+    Any x = dynamic_quick_functions::x;  SNK_KEEP(x);
     SNK_REQUIRE(py::var_is_set(dynamic_quick_functions::snk_h_set_y, py::FaultKind::NameError,
-            "name 'y' is not defined"), 68);  SNK_GC(); SNK_GC();
-    bool eq_1 = py::reflected(dynamic_quick_functions::v,
-            py::init(py::make<Vec>(), dynamic_quick_functions::x, dynamic_quick_functions::y),
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });  SNK_CHECK_GC(68);
+            "name 'y' is not defined"), 68);  SNK_GC();
+    std::variant<double, Int> tmp_2 = py::num::read(dynamic_quick_functions::y);
+            SNK_KEEP(tmp_2); SNK_CHECK(68);
+    Vec* vec_1 = py::init(py::make<Vec>(), x, tmp_2);  SNK_KEEP(vec_1);
+    bool eq_1 = py::reflected(tmp_1, vec_1,
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
+            SNK_DROP(tmp_1, tmp_2, vec_1, x); SNK_CHECK_GC(68);
     return py::box(eq_1);
 }
 
@@ -1803,23 +1270,24 @@ void snk_h_top()
 
     dynamic_quick_functions::big = py::stored_global<Int>(std::int64_t{2305843009213693952});
             SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (Any) item61_4,
-                    (py::shadow::ErasedWide) held_2, (Any) x_1, (Any) y_1, (Vec*) v_1, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Vec*) v_2, (Any) tmp_4, (Any) tmp_5, (Vec*) v_3,
-                    (Any) tmp_6, (Any) tmp_7, (Vec*) v_4, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
-                    (Any) tmp_11, (Any) tmp_12, (Vec*) v_5, (Any) tmp_13, (Any) tmp_14, (Vec*) v_6,
-                    (Vec*) v_7, (Any) tmp_15, (str) told_1, (str) told_2, (Any) tmp_16,
-                    (Any) tmp_17, (str) told_3, (Any) tmp_18, (Any) tmp_19, (str) told_4,
-                    (str) told_5, (py::shadow::ErasedWide) held_3, (Vec*) p_item_1, (Any) tmp_20,
-                    (Any) tmp_21, (Vec*) p_1, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-                    (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
-                    (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34,
-                    (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) tmp_39,
-                    (Any) tmp_40, (Any) tmp_41, (py::shadow::ErasedWide) held_4, (Any) start_item_1,
-                    (Any) tmp_42), ((Any) tmp_43, (Any) start_1, (Any) tmp_44,
+                    (py::shadow::ErasedWide) held_2, (Any) x_1, (Any) y_1,
+                    (std::variant<double, Int>) tmp_1, (Vec*) v_1, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Vec*) v_2, (Any) tmp_5, (Any) tmp_6, (Vec*) v_3, (Any) tmp_7,
+                    (Any) tmp_8, (Vec*) v_4, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (Any) tmp_13, (Vec*) v_5, (Any) tmp_14, (Any) tmp_15, (Vec*) v_6, (Vec*) v_7,
+                    (Any) tmp_16, (str) told_1, (str) told_2, (Any) tmp_17, (Any) tmp_18,
+                    (str) told_3, (Any) tmp_19, (Any) tmp_20, (str) told_4, (str) told_5,
+                    (py::shadow::ErasedWide) held_3, (Vec*) p_item_1, (Any) tmp_21, (Any) tmp_22,
+                    (Vec*) p_1, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
+                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
+                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
+                    (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41,
+                    (Any) tmp_42, (py::shadow::ErasedWide) held_4, (Any) start_item_1),
+                    ((Any) tmp_43, (Any) tmp_44, (Any) start_1, (Any) tmp_45,
                     (py::shadow::ErasedWide) held_5, (Any) way_item_1, (Edge*) edge_1, (Any) way_1,
-                    (Edge*) e_1, (Edge*) e_2, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47,
-                    (Any) tmp_48, (list<Any>) comp, (Any) tmp_49, (Any) tmp_50, (Any) tmp_51,
-                    (Any) tmp_52, (py::shadow::ErasedWide) held_6, (Any) f_2,
+                    (Edge*) e_1, (Edge*) e_2, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48,
+                    (Any) tmp_49, (list<Any>) comp, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52,
+                    (Any) tmp_53, (py::shadow::ErasedWide) held_6, (Any) f_2,
                     (std::variant<Int, str>) tells_1));
     dynamic_quick_functions::values =
             py::stored_global<list<Any>>(list<Any>{
@@ -1849,77 +1317,83 @@ void snk_h_top()
             // L62: v = Vec(x, y)
             Any x_1 = dynamic_quick_functions::x;  SNK_KEEP(x_1);
             Any y_1 = dynamic_quick_functions::y;  SNK_KEEP(y_1);
+            std::variant<double, Int> tmp_1 = py::num::read(y_1);  SNK_KEEP(tmp_1); SNK_CHECK(62);
             dynamic_quick_functions::v = py::stored_global<Vec*>(
-                    py::init(py::make<Vec>(), x_1, y_1));
+                    py::init(py::make<Vec>(), x_1, tmp_1));
             dynamic_quick_functions::snk_h_set_v = true;
             // L63: show(v.dot, Vec(2, 3))
             Vec* v_1 = dynamic_quick_functions::v;  SNK_KEEP(v_1);
-            Any tmp_1 = py::box(v_1);  SNK_KEEP(tmp_1); SNK_CHECK(63);
-            Any tmp_2 = py::dyn::getattr(site_dot_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(63);
-            Any tmp_3 = py::box(py::init(py::make<Vec>(), py::box(Int(2)), py::box(Int(3))));
-                    SNK_KEEP(tmp_3); SNK_CHECK(63);
-            dynamic_quick_functions::show(tmp_2, tuple_of<Any>{tmp_3});  SNK_CHECK(63);
+            Any tmp_2 = py::box(v_1);  SNK_KEEP(tmp_2); SNK_CHECK(63);
+            Any tmp_3 = py::dyn::getattr(site_dot_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(63);
+            Any tmp_4 =
+                    py::box(py::init(py::make<Vec>(), py::box(Int(2)),
+                    std::variant<double, Int>{std::in_place_index<1>, 3}));
+                    SNK_KEEP(tmp_4); SNK_CHECK(63);
+            dynamic_quick_functions::show(tmp_3, tuple_of<Any>{tmp_4});  SNK_CHECK(63);
             // L64: show(v.scale, 2)
             Vec* v_2 = dynamic_quick_functions::v;  SNK_KEEP(v_2);
-            Any tmp_4 = py::box(v_2);  SNK_KEEP(tmp_4); SNK_CHECK(64);
-            Any tmp_5 = py::dyn::getattr(site_scale_1, tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(64);
-            dynamic_quick_functions::show(tmp_5, tuple_of<Any>{py::box(Int(2))});  SNK_CHECK(64);
+            Any tmp_5 = py::box(v_2);  SNK_KEEP(tmp_5); SNK_CHECK(64);
+            Any tmp_6 = py::dyn::getattr(site_scale_1, tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(64);
+            dynamic_quick_functions::show(tmp_6, tuple_of<Any>{py::box(Int(2))});  SNK_CHECK(64);
             // L65: show(v.length)
             Vec* v_3 = dynamic_quick_functions::v;  SNK_KEEP(v_3);
-            Any tmp_6 = py::box(v_3);  SNK_KEEP(tmp_6); SNK_CHECK(65);
-            Any tmp_7 = py::dyn::getattr(site_length_1, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(65);
-            dynamic_quick_functions::show(tmp_7, tuple_of<Any>());  SNK_CHECK(65);
+            Any tmp_7 = py::box(v_3);  SNK_KEEP(tmp_7); SNK_CHECK(65);
+            Any tmp_8 = py::dyn::getattr(site_length_1, tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(65);
+            dynamic_quick_functions::show(tmp_8, tuple_of<Any>());  SNK_CHECK(65);
             // L66: show(v.unit)
             Vec* v_4 = dynamic_quick_functions::v;  SNK_KEEP(v_4);
-            Any tmp_8 = py::box(v_4);  SNK_KEEP(tmp_8); SNK_CHECK(66);
-            Any tmp_9 = py::dyn::getattr(site_unit_1, tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(66);
-            dynamic_quick_functions::show(tmp_9, tuple_of<Any>());  SNK_CHECK(66);
+            Any tmp_9 = py::box(v_4);  SNK_KEEP(tmp_9); SNK_CHECK(66);
+            Any tmp_10 = py::dyn::getattr(site_unit_1, tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(66);
+            dynamic_quick_functions::show(tmp_10, tuple_of<Any>());  SNK_CHECK(66);
             // L67: show(lambda: v + Vec(1, 0.5))
-            Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+            Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info;
                     }(), [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
-                    });  SNK_KEEP(tmp_10); SNK_CHECK(67);
-            dynamic_quick_functions::show(tmp_10, tuple_of<Any>());  SNK_CHECK(67);
+                    });  SNK_KEEP(tmp_11); SNK_CHECK(67);
+            dynamic_quick_functions::show(tmp_11, tuple_of<Any>());  SNK_CHECK(67);
             // L68: show(lambda: v == Vec(x, y))
-            Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+            Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info;
                     }(), [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
                     });
-                    SNK_KEEP(tmp_11);
-                    SNK_DROP(tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-                    SNK_DROP(tmp_8, tmp_9, v_1, v_2, v_3, v_4, x_1, y_1); SNK_CHECK(68);
-            dynamic_quick_functions::show(tmp_11, tuple_of<Any>());
-                    SNK_DROP(tmp_11); SNK_CHECK(68);
+                    SNK_KEEP(tmp_12);
+                    SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+                    SNK_DROP(tmp_7, tmp_8, tmp_9, v_1, v_2, v_3, v_4, x_1); SNK_DROP(y_1);
+                    SNK_CHECK(68);
+            dynamic_quick_functions::show(tmp_12, tuple_of<Any>());
+                    SNK_DROP(tmp_12); SNK_CHECK(68);
         }
     }
 
     dynamic_quick_functions::v = py::stored_global<Vec*>(
-            py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(2))));  SNK_GC();
+            py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<1>, 2}));  SNK_GC();
 
     dynamic_quick_functions::snk_h_set_v = true;
     // L77: show(fails_late, v)
-    Any tmp_12 =
+    Any tmp_13 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::fails_late>,
             fn<void(Any)>>(dynamic_quick_functions::fails_late,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"fails_late", ps, 1}; return &info; }(),
             [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-            return Any(); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(77);
+            return Any(); });  SNK_KEEP(tmp_13); SNK_CHECK_GC(77);
     Vec* v_5 = dynamic_quick_functions::v;  SNK_KEEP(v_5);
-    Any tmp_13 = py::box(v_5);  SNK_KEEP(tmp_13); SNK_CHECK_GC(77);
-    dynamic_quick_functions::show(tmp_12, tuple_of<Any>{tmp_13});  SNK_CHECK(77);
+    Any tmp_14 = py::box(v_5);  SNK_KEEP(tmp_14); SNK_CHECK_GC(77);
+    dynamic_quick_functions::show(tmp_13, tuple_of<Any>{tmp_14});  SNK_CHECK(77);
     // L78: show(lambda: v)
-    Any tmp_14 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(78);
-    dynamic_quick_functions::show(tmp_14, tuple_of<Any>());  SNK_CHECK_GC(78);
+            SNK_KEEP(tmp_15); SNK_CHECK_GC(78);
+    dynamic_quick_functions::show(tmp_15, tuple_of<Any>());  SNK_CHECK_GC(78);
     dynamic_quick_functions::v = py::stored_global<Vec*>(
-            py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(2))));  SNK_GC();
+            py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<1>, 2}));  SNK_GC();
     dynamic_quick_functions::snk_h_set_v = true;
     // L80: v.move(big, big)
     Vec* v_6 = dynamic_quick_functions::v;  SNK_KEEP(v_6);
@@ -1932,157 +1406,176 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<0>, dynamic_quick_functions::big});
             SNK_CHECK(81);
     // L82: show(lambda: v)
-    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
+    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(82);
-    dynamic_quick_functions::show(tmp_15, tuple_of<Any>());  SNK_CHECK_GC(82);
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(82);
+    dynamic_quick_functions::show(tmp_16, tuple_of<Any>());  SNK_CHECK_GC(82);
 
     dynamic_quick_functions::u = py::stored_global<Vec*>(
-            py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(2))));  SNK_GC();
+            py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<1>, 2}));  SNK_GC();
     // L86: print(u.told(), Loud(1, 2).told())
     str told_1 = dynamic_quick_functions::u->told();  SNK_KEEP(told_1); SNK_CHECK(86);
-    str told_2 = py::init(py::make<Loud>(), py::box(Int(1)), py::box(Int(2)))->told();
+    str told_2 = py::init(py::make<Loud>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<1>, 2})->told();
             SNK_KEEP(told_2); SNK_CHECK_GC(86);
     py::print(told_1, told_2);  SNK_CHECK_GC(86);
     // L87: u.kind = lambda: "own"
-    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
+    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(87);
-    Any tmp_17 = py::box(dynamic_quick_functions::u);  SNK_KEEP(tmp_17); SNK_CHECK_GC(87);
-    py::dyn::setattr(site_kind_1, tmp_17, tmp_16);  SNK_CHECK(87);
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(87);
+    Any tmp_18 = py::box(dynamic_quick_functions::u);  SNK_KEEP(tmp_18); SNK_CHECK_GC(87);
+    py::dyn::setattr(site_kind_1, tmp_18, tmp_17);  SNK_CHECK(87);
     // L88: print(u.told())
     str told_3 = dynamic_quick_functions::u->told();  SNK_KEEP(told_3); SNK_CHECK(88);
     py::print(told_3);  SNK_CHECK_GC(88);
     dynamic_quick_functions::w = py::stored_global<Loud*>(
-            py::init(py::make<Loud>(), py::box(Int(3)), py::box(Int(4))));  SNK_GC();
+            py::init(py::make<Loud>(), py::box(Int(3)),
+            std::variant<double, Int>{std::in_place_index<1>, 4}));  SNK_GC();
     // L90: w.kind = lambda: "own too"
-    Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
+    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(90);
-    Any tmp_19 = py::box(dynamic_quick_functions::w);  SNK_KEEP(tmp_19); SNK_CHECK_GC(90);
-    py::dyn::setattr(site_kind_2, tmp_19, tmp_18);  SNK_CHECK(90);
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(90);
+    Any tmp_20 = py::box(dynamic_quick_functions::w);  SNK_KEEP(tmp_20); SNK_CHECK_GC(90);
+    py::dyn::setattr(site_kind_2, tmp_20, tmp_19);  SNK_CHECK(90);
     // L91: print(w.told(), Loud(3, 4).told())
     str told_4 = dynamic_quick_functions::w->told();  SNK_KEEP(told_4); SNK_CHECK(91);
-    str told_5 = py::init(py::make<Loud>(), py::box(Int(3)), py::box(Int(4)))->told();
+    str told_5 = py::init(py::make<Loud>(), py::box(Int(3)),
+            std::variant<double, Int>{std::in_place_index<1>, 4})->told();
             SNK_KEEP(told_5); SNK_CHECK_GC(91);
     py::print(told_4, told_5);  SNK_CHECK_GC(91);
 
     dynamic_quick_functions::shapes =
             py::stored_global<list<Shape*>>(
             list<Shape*>{py::init(py::make<Disc>(),
-            py::init(py::make<Vec>(), py::box(Int(0)), py::box(Int(0))),
+            py::init(py::make<Vec>(), py::box(Int(0)),
+            std::variant<double, Int>{std::in_place_index<1>, 0}),
             std::variant<double, Int>{std::in_place_index<1>, 2}),
-            py::init(py::make<Box>(), py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(1))),
+            py::init(py::make<Box>(), py::init(py::make<Vec>(), py::box(Int(1)),
             std::variant<double, Int>{std::in_place_index<1>, 1}),
-            py::init(py::make<Disc>(), py::init(py::make<Vec>(), py::box(Int(5)), py::box(Int(5))),
+            std::variant<double, Int>{std::in_place_index<1>, 1}),
+            py::init(py::make<Disc>(), py::init(py::make<Vec>(), py::box(Int(5)),
+            std::variant<double, Int>{std::in_place_index<1>, 5}),
             std::variant<double, Int>{std::in_place_index<0>, 1.5}),
-            py::init(py::make<Box>(), py::init(py::make<Vec>(), py::box(Int(9)), py::box(Int(9))),
+            py::init(py::make<Box>(), py::init(py::make<Vec>(), py::box(Int(9)),
+            std::variant<double, Int>{std::in_place_index<1>, 9}),
             std::variant<double, Int>{std::in_place_index<1>, dynamic_quick_functions::big})});
             SNK_GC();
     {
-        auto&& held_3 = list<Vec*>{py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(1))),
-                py::init(py::make<Vec>(), py::box(3.0), py::box(4.0)),
-                py::init(py::make<Vec>(), py::box(Int(0)), py::box(Int(0)))};
-                SNK_KEEP(held_3); SNK_GC();
+        auto&& held_3 =
+                list<Vec*>{py::init(py::make<Vec>(), py::box(Int(1)),
+                std::variant<double, Int>{std::in_place_index<1>, 1}),
+                py::init(py::make<Vec>(), py::box(3.0),
+                std::variant<double, Int>{std::in_place_index<0>, 4.0}),
+                py::init(py::make<Vec>(), py::box(Int(0)),
+                std::variant<double, Int>{std::in_place_index<1>, 0})};  SNK_KEEP(held_3); SNK_GC();
         for (Vec* p_item_1 : held_3) {  SNK_KEEP(p_item_1); SNK_GC();
             dynamic_quick_functions::p = p_item_1;  SNK_POLL(140);
             dynamic_quick_functions::snk_h_set_p = true;
             // L141: show(first, shapes, p)
-            Any tmp_20 =
+            Any tmp_21 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::first>,
                     fn<Any(Any, Any)>>(dynamic_quick_functions::first,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] = {{"shapes", 0, false}, {"p", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"first", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_20); SNK_CHECK(141);
-            Any tmp_21 = py::dyn::box_list(dynamic_quick_functions::shapes, "list[Shape]");
-                    SNK_KEEP(tmp_21); SNK_CHECK(141);
+                     return f(a[0], a[1]); });  SNK_KEEP(tmp_21); SNK_CHECK(141);
+            Any tmp_22 = py::dyn::box_list(dynamic_quick_functions::shapes, "list[Shape]");
+                    SNK_KEEP(tmp_22); SNK_CHECK(141);
             Vec* p_1 = dynamic_quick_functions::p;  SNK_KEEP(p_1);
-            Any tmp_22 = py::box(p_1);  SNK_KEEP(tmp_22); SNK_CHECK(141);
-            dynamic_quick_functions::show(tmp_20, tuple_of<Any>{tmp_21, tmp_22});  SNK_CHECK(141);
+            Any tmp_23 = py::box(p_1);  SNK_KEEP(tmp_23); SNK_CHECK(141);
+            dynamic_quick_functions::show(tmp_21, tuple_of<Any>{tmp_22, tmp_23});  SNK_CHECK(141);
             // L142: show(any_hit, shapes, p)
-            Any tmp_23 =
+            Any tmp_24 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::any_hit>,
                     fn<Any(Any, Any)>>(dynamic_quick_functions::any_hit,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] = {{"shapes", 0, false}, {"p", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"any_hit", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_23); SNK_CHECK(142);
-            Any tmp_24 = py::dyn::box_list(dynamic_quick_functions::shapes, "list[Shape]");
-                    SNK_KEEP(tmp_24); SNK_DROP(p_1, tmp_20, tmp_21, tmp_22); SNK_CHECK(142);
+                     return f(a[0], a[1]); });  SNK_KEEP(tmp_24); SNK_CHECK(142);
+            Any tmp_25 = py::dyn::box_list(dynamic_quick_functions::shapes, "list[Shape]");
+                    SNK_KEEP(tmp_25); SNK_DROP(p_1, tmp_21, tmp_22, tmp_23); SNK_CHECK(142);
             Vec* p_2 = dynamic_quick_functions::p;
-            Any tmp_25 = py::box(p_2);  SNK_KEEP(tmp_25); SNK_CHECK(142);
-            dynamic_quick_functions::show(tmp_23, tuple_of<Any>{tmp_24, tmp_25});
-                    SNK_DROP(tmp_23, tmp_24, tmp_25); SNK_CHECK(142);
+            Any tmp_26 = py::box(p_2);  SNK_KEEP(tmp_26); SNK_CHECK(142);
+            dynamic_quick_functions::show(tmp_24, tuple_of<Any>{tmp_25, tmp_26});
+                    SNK_DROP(tmp_24, tmp_25, tmp_26); SNK_CHECK(142);
         }
     }
     // L143: show(first, [], Vec(0, 0))
-    Any tmp_26 =
+    Any tmp_27 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::first>,
             fn<Any(Any, Any)>>(dynamic_quick_functions::first,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"shapes", 0, false}, {"p", 0, false}};
             static constexpr py::dyn::FuncInfo info{"first", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_26); SNK_CHECK_GC(143);
-    Any tmp_27 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_27); SNK_GC();
-    Any tmp_28 = py::box(py::init(py::make<Vec>(), py::box(Int(0)), py::box(Int(0))));
-            SNK_KEEP(tmp_28); SNK_CHECK_GC(143);
-    dynamic_quick_functions::show(tmp_26, tuple_of<Any>{tmp_27, tmp_28});  SNK_CHECK(143);
-    // L144: show(any_hit, [], Vec(0, 0))
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_27); SNK_CHECK_GC(143);
+    Any tmp_28 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_28); SNK_GC();
     Any tmp_29 =
+            py::box(py::init(py::make<Vec>(), py::box(Int(0)),
+            std::variant<double, Int>{std::in_place_index<1>, 0}));
+            SNK_KEEP(tmp_29); SNK_CHECK_GC(143);
+    dynamic_quick_functions::show(tmp_27, tuple_of<Any>{tmp_28, tmp_29});  SNK_CHECK(143);
+    // L144: show(any_hit, [], Vec(0, 0))
+    Any tmp_30 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::any_hit>,
             fn<Any(Any, Any)>>(dynamic_quick_functions::any_hit,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"shapes", 0, false}, {"p", 0, false}};
             static constexpr py::dyn::FuncInfo info{"any_hit", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_29); SNK_CHECK_GC(144);
-    Any tmp_30 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_30); SNK_GC();
-    Any tmp_31 = py::box(py::init(py::make<Vec>(), py::box(Int(0)), py::box(Int(0))));
-            SNK_KEEP(tmp_31); SNK_CHECK_GC(144);
-    dynamic_quick_functions::show(tmp_29, tuple_of<Any>{tmp_30, tmp_31});  SNK_CHECK(144);
-    // L145: show(first, shapes + [Odd()], Vec(1, 1))
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_30); SNK_CHECK_GC(144);
+    Any tmp_31 = py::box(list<Any>::to_fill());  SNK_KEEP(tmp_31); SNK_GC();
     Any tmp_32 =
+            py::box(py::init(py::make<Vec>(), py::box(Int(0)),
+            std::variant<double, Int>{std::in_place_index<1>, 0}));
+            SNK_KEEP(tmp_32); SNK_CHECK_GC(144);
+    dynamic_quick_functions::show(tmp_30, tuple_of<Any>{tmp_31, tmp_32});  SNK_CHECK(144);
+    // L145: show(first, shapes + [Odd()], Vec(1, 1))
+    Any tmp_33 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::first>,
             fn<Any(Any, Any)>>(dynamic_quick_functions::first,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"shapes", 0, false}, {"p", 0, false}};
             static constexpr py::dyn::FuncInfo info{"first", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_32); SNK_CHECK_GC(145);
-    Any tmp_33 = py::dyn::box_list(dynamic_quick_functions::shapes, "list[Shape]");
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(145);
-    Any tmp_34 = py::dyn::box_copy(list<Odd*>{py::make<Odd>()});
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_33); SNK_CHECK_GC(145);
+    Any tmp_34 = py::dyn::box_list(dynamic_quick_functions::shapes, "list[Shape]");
             SNK_KEEP(tmp_34); SNK_CHECK_GC(145);
-    Any tmp_35 = py::dyn::add(tmp_33, tmp_34);  SNK_KEEP(tmp_35); SNK_CHECK(145);
-    Any tmp_36 = py::box(py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(1))));
-            SNK_KEEP(tmp_36); SNK_CHECK_GC(145);
-    dynamic_quick_functions::show(tmp_32, tuple_of<Any>{tmp_35, tmp_36});  SNK_CHECK(145);
-    // L146: show(first, shapes[:1] + [3], Vec(1, 1))
+    Any tmp_35 = py::dyn::box_copy(list<Odd*>{py::make<Odd>()});
+            SNK_KEEP(tmp_35); SNK_CHECK_GC(145);
+    Any tmp_36 = py::dyn::add(tmp_34, tmp_35);  SNK_KEEP(tmp_36); SNK_CHECK(145);
     Any tmp_37 =
+            py::box(py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<1>, 1}));
+            SNK_KEEP(tmp_37); SNK_CHECK_GC(145);
+    dynamic_quick_functions::show(tmp_33, tuple_of<Any>{tmp_36, tmp_37});  SNK_CHECK(145);
+    // L146: show(first, shapes[:1] + [3], Vec(1, 1))
+    Any tmp_38 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::first>,
             fn<Any(Any, Any)>>(dynamic_quick_functions::first,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"shapes", 0, false}, {"p", 0, false}};
             static constexpr py::dyn::FuncInfo info{"first", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_37); SNK_CHECK_GC(146);
-    Any tmp_38 = py::dyn::box_copy(dynamic_quick_functions::shapes.slice(0, 1));
-            SNK_KEEP(tmp_38); SNK_CHECK_GC(146);
-    Any tmp_39 = py::dyn::box_copy(list<Int>{3});  SNK_KEEP(tmp_39); SNK_CHECK_GC(146);
-    Any tmp_40 = py::dyn::add(tmp_38, tmp_39);  SNK_KEEP(tmp_40); SNK_CHECK(146);
-    Any tmp_41 = py::box(py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(1))));
-            SNK_KEEP(tmp_41); SNK_CHECK_GC(146);
-    dynamic_quick_functions::show(tmp_37, tuple_of<Any>{tmp_40, tmp_41});  SNK_CHECK(146);
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_38); SNK_CHECK_GC(146);
+    Any tmp_39 = py::dyn::box_copy(dynamic_quick_functions::shapes.slice(0, 1));
+            SNK_KEEP(tmp_39); SNK_CHECK_GC(146);
+    Any tmp_40 = py::dyn::box_copy(list<Int>{3});  SNK_KEEP(tmp_40); SNK_CHECK_GC(146);
+    Any tmp_41 = py::dyn::add(tmp_39, tmp_40);  SNK_KEEP(tmp_41); SNK_CHECK(146);
+    Any tmp_42 =
+            py::box(py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<1>, 1}));
+            SNK_KEEP(tmp_42); SNK_CHECK_GC(146);
+    dynamic_quick_functions::show(tmp_38, tuple_of<Any>{tmp_41, tmp_42});  SNK_CHECK(146);
 
     {
         auto&& held_4 = list<Any>{py::box(Int(0)), py::box(0.5),
@@ -2095,30 +1588,30 @@ void snk_h_top()
 
             dynamic_quick_functions::snk_h_set_start = true;
             // L162: show(counted, 20, start)
-            Any tmp_42 =
+            Any tmp_43 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::counted>,
                     fn<Any(Any, Any)>>(dynamic_quick_functions::counted,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] = {{"n", 0, false}, {"start", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"counted", ps, 2}; return &info; }(),
                     [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return f(a[0], a[1]); });  SNK_KEEP(tmp_42); SNK_CHECK(162);
-            Any tmp_43 = py::box(Int(20));  SNK_KEEP(tmp_43);
+                     return f(a[0], a[1]); });  SNK_KEEP(tmp_43); SNK_CHECK(162);
+            Any tmp_44 = py::box(Int(20));  SNK_KEEP(tmp_44);
             Any start_1 = dynamic_quick_functions::start;  SNK_KEEP(start_1);
-            dynamic_quick_functions::show(tmp_42, tuple_of<Any>{tmp_43, start_1});
-                    SNK_DROP(start_1, tmp_42, tmp_43); SNK_CHECK(162);
+            dynamic_quick_functions::show(tmp_43, tuple_of<Any>{tmp_44, start_1});
+                    SNK_DROP(start_1, tmp_43, tmp_44); SNK_CHECK(162);
         }
     }
     // L163: show(counted, "a", 0)
-    Any tmp_44 =
+    Any tmp_45 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::counted>,
             fn<Any(Any, Any)>>(dynamic_quick_functions::counted,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}, {"start", 0, false}};
             static constexpr py::dyn::FuncInfo info{"counted", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_44); SNK_CHECK_GC(163);
-    dynamic_quick_functions::show(tmp_44, tuple_of<Any>{py::box(str("a")), py::box(Int(0))});
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_45); SNK_CHECK_GC(163);
+    dynamic_quick_functions::show(tmp_45, tuple_of<Any>{py::box(str("a")), py::box(Int(0))});
             SNK_CHECK_GC(163);
 
     {
@@ -2132,8 +1625,10 @@ void snk_h_top()
             dynamic_quick_functions::snk_h_set_way = true;
             // L187: e = Edge(Vec(1, 2), Vec(3, 4))
             Edge* edge_1 = py::init(py::make<Edge>(),
-                    py::init(py::make<Vec>(), py::box(Int(1)), py::box(Int(2))),
-                    py::init(py::make<Vec>(), py::box(Int(3)), py::box(Int(4))));
+                    py::init(py::make<Vec>(), py::box(Int(1)),
+                    std::variant<double, Int>{std::in_place_index<1>, 2}),
+                    py::init(py::make<Vec>(), py::box(Int(3)),
+                    std::variant<double, Int>{std::in_place_index<1>, 4}));
                     SNK_KEEP(edge_1); SNK_CHECK(187);
             dynamic_quick_functions::e = py::stored_global<Edge*>(edge_1);  SNK_CHECK(187);
             dynamic_quick_functions::snk_h_set_e = true;
@@ -2145,50 +1640,52 @@ void snk_h_top()
             Edge* e_2 = dynamic_quick_functions::e;  SNK_KEEP(e_2);
             e_2->carry();  SNK_CHECK(189);
             // L190: show(lambda: e.a)
-            Any tmp_45 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
+            Any tmp_46 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info;
                     }(), [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
-                    });  SNK_KEEP(tmp_45); SNK_CHECK(190);
-            dynamic_quick_functions::show(tmp_45, tuple_of<Any>());  SNK_CHECK(190);
+                    });  SNK_KEEP(tmp_46); SNK_CHECK(190);
+            dynamic_quick_functions::show(tmp_46, tuple_of<Any>());  SNK_CHECK(190);
             // L191: show(lambda: e.b)
-            Any tmp_46 = py::dyn::function(fn<Any()>(lambda_closure_17{}),
+            Any tmp_47 = py::dyn::function(fn<Any()>(lambda_closure_17{}),
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info;
                     }(), [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f();
                     });
-                    SNK_KEEP(tmp_46); SNK_DROP(e_1, e_2, edge_1, tmp_45, way_1); SNK_CHECK(191);
-            dynamic_quick_functions::show(tmp_46, tuple_of<Any>());
-                    SNK_DROP(tmp_46); SNK_CHECK(191);
+                    SNK_KEEP(tmp_47); SNK_DROP(e_1, e_2, edge_1, tmp_46, way_1); SNK_CHECK(191);
+            dynamic_quick_functions::show(tmp_47, tuple_of<Any>());
+                    SNK_DROP(tmp_47); SNK_CHECK(191);
         }
     }
 
     // L200: show(deep, Vec(3, 4), 50)
-    Any tmp_47 =
+    Any tmp_48 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::deep>,
             fn<Any(Any, Any)>>(dynamic_quick_functions::deep,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"v", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"deep", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_47); SNK_CHECK_GC(200);
-    Any tmp_48 = py::box(py::init(py::make<Vec>(), py::box(Int(3)), py::box(Int(4))));
-            SNK_KEEP(tmp_48); SNK_CHECK_GC(200);
-    dynamic_quick_functions::show(tmp_47, tuple_of<Any>{tmp_48, py::box(Int(50))});
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_48); SNK_CHECK_GC(200);
+    Any tmp_49 =
+            py::box(py::init(py::make<Vec>(), py::box(Int(3)),
+            std::variant<double, Int>{std::in_place_index<1>, 4}));
+            SNK_KEEP(tmp_49); SNK_CHECK_GC(200);
+    dynamic_quick_functions::show(tmp_48, tuple_of<Any>{tmp_49, py::box(Int(50))});
             SNK_CHECK_GC(200);
 
     // L238: print([tells(f, Put(5)) for f in (put_two, put_one, get_three, get_two)])
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
-    Any tmp_49 =
+    Any tmp_50 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::put_two>,
             fn<Any(Any)>>(dynamic_quick_functions::put_two,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"put_two", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_49); SNK_CHECK_GC(238);
-    Any tmp_50 =
+            SNK_KEEP(tmp_50); SNK_CHECK_GC(238);
+    Any tmp_51 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::put_one>,
             fn<Int(Put*)>>(dynamic_quick_functions::put_one,
             []() -> const py::dyn::FuncInfo* {
@@ -2196,8 +1693,8 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"put_one", ps, 1}; return &info; }(),
             [](const fn<Int(Put*)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_object<Put>(a[0], false); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_50); SNK_CHECK_GC(238);
-    Any tmp_51 =
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_51); SNK_CHECK_GC(238);
+    Any tmp_52 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::get_three>,
             fn<Int(Put*)>>(dynamic_quick_functions::get_three,
             []() -> const py::dyn::FuncInfo* {
@@ -2205,17 +1702,17 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"get_three", ps, 1}; return &info; }(),
             [](const fn<Int(Put*)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_object<Put>(a[0], false); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_51); SNK_CHECK_GC(238);
-    Any tmp_52 =
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_52); SNK_CHECK_GC(238);
+    Any tmp_53 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_quick_functions::get_two>,
             fn<Any(Any)>>(dynamic_quick_functions::get_two,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"o", 0, false}};
             static constexpr py::dyn::FuncInfo info{"get_two", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(238);
+            SNK_KEEP(tmp_53); SNK_CHECK_GC(238);
     {
-        auto&& held_6 = list<Any>{tmp_49, tmp_50, tmp_51, tmp_52};  SNK_KEEP(held_6);
+        auto&& held_6 = list<Any>{tmp_50, tmp_51, tmp_52, tmp_53};  SNK_KEEP(held_6);
 
         for (Any f_2 : held_6) {  SNK_KEEP(f_2); SNK_GC_POLL(238);
 
@@ -2227,10 +1724,10 @@ void snk_h_top()
                     SNK_DROP(tells_1); SNK_CHECK(238);
         }
     }
-            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
-            SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32, tmp_33);
-            SNK_DROP(tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41);
-            SNK_DROP(tmp_44, tmp_47, tmp_48, told_1, told_2, told_3, told_4, told_5);
+            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20);
+            SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34);
+            SNK_DROP(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41, tmp_42);
+            SNK_DROP(tmp_45, tmp_48, tmp_49, told_1, told_2, told_3, told_4, told_5);
             SNK_DROP(v_5, v_6, v_7);
 
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(238);
@@ -2384,7 +1881,10 @@ void lambda_closure_17::trace_fields(py::Tracer&) const {}
 // the names of class Vec for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Vec_fields_[] = {
     py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Vec*>(o)->x; }),
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Vec*>(o)->y; }),
+    {"y", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Vec*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<std::variant<double, Int>>(v, "float | int"); if (py::raised()) return;
+        static_cast<Vec*>(o)->y = py::stored<std::variant<double, Int>>(o, x); }, true},
 };
 static const py::dyn::Param snk_dyn_Vec_params0_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::Param snk_dyn_Vec_params1_[] = {{"other", 0, false}};
@@ -2395,7 +1895,8 @@ static const py::dyn::Param snk_dyn_Vec_params7_[] = {{"dx", 0, false}, {"dy", 0
 static const py::dyn::Method snk_dyn_Vec_methods_[] = {
     {"__init__", snk_dyn_Vec_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Vec*>(o)->init_(a[0], a[1]); return Any(); }},
+         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+        if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a[0], a1_); return Any(); }},
     {"dot", snk_dyn_Vec_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Vec*>(o)->dot(a[0]); }},
@@ -2410,7 +1911,8 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
          return py::box(static_cast<Vec*>(o)->unit()); }},
     {"__add__", snk_dyn_Vec_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Vec*>(o)->operator+(a[0])); }},
+         const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<Vec*>(o)->operator+(a0_)); }},
     {"__eq__", snk_dyn_Vec_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Vec*>(o)->eq_(a[0])); }},
@@ -2431,8 +1933,10 @@ static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fiel
         snk_dyn_Vec_methods_, 10, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a[0], a[1])));
-        }, "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
+         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a[0], a1_))); },
+        "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
 static const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
 // the names of class Loud for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Loud_methods_[] = {
@@ -2444,8 +1948,10 @@ static const py::dyn::Param snk_dyn_Loud_init_[] = {{"x", 0, false}, {"y", 0, fa
 static const py::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, snk_dyn_Loud_methods_,
         1, nullptr, 0, nullptr, snk_dyn_Loud_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Loud>(), a[0], a[1])));
-        }, "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Loud>};
+         const auto a1_ = py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int");
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Loud>(), a[0], a1_))); },
+        "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Loud>};
 static const bool snk_dyn_Loud_registered_ = py::dyn::register_class(&snk_dyn_Loud_);
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Shape_fields_[] = {
@@ -2483,7 +1989,7 @@ static const py::dyn::Method snk_dyn_Disc_methods_[] = {
     {"hit", snk_dyn_Disc_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
-        return static_cast<Disc*>(o)->hit(a0_); }},
+        return py::dyn::boxed(static_cast<Disc*>(o)->hit(a0_)); }},
 };
 static const py::dyn::Param snk_dyn_Disc_init_[] = {{"at", 0, false}, {"size", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Disc_{&Disc::descriptor, nullptr, 0, snk_dyn_Disc_methods_,
@@ -2501,7 +2007,7 @@ static const py::dyn::Method snk_dyn_Box_methods_[] = {
     {"hit", snk_dyn_Box_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Vec>(a[0], false); if (py::raised()) return Any();
-        return static_cast<Box*>(o)->hit(a0_); }},
+        return py::dyn::boxed(static_cast<Box*>(o)->hit(a0_)); }},
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"at", 0, false}, {"size", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, nullptr, 0, snk_dyn_Box_methods_, 1,

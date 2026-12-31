@@ -204,7 +204,7 @@ void both(str name, Any get, Any plain, Any ops)
     //          two = result(f, own) + " " + repr(own)
     //          print(name, op, one if one == two else "differs: " + one + " and " + two,
     //         repr(get(shop)) in shop.seen(), get(shop) is held)
-    py::dyn::Loop loop_1 = py::dyn::loop(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(ops);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
     while (loop_1.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_2);
         auto& [op, _dyn_f_76_4] = held_2;  SNK_CHECK(76);

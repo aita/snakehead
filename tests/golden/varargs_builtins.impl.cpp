@@ -45,7 +45,7 @@ void describe(tuple_of<Int> xs)
                     (list<Int>) from3_elt, (Int) now2_elt, (list<Int>) comp_2,
                     (list<Int>) from5_elt, (Int) now4_elt);
     list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     list<Int> from1_elt = xs;  SNK_KEEP(from1_elt);
     std::int64_t n1_elt = py::len(from1_elt).value();
     for (std::int64_t k1_elt = 0; k1_elt < n1_elt; k1_elt++) {  SNK_GC_POLL(6);
@@ -71,7 +71,7 @@ void describe(tuple_of<Int> xs)
         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
     }
             SNK_DROP(from3_elt);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     list<Int> from5_elt = xs;  SNK_KEEP(from5_elt);
     for (Int now4_elt : from5_elt) {  SNK_KEEP(now4_elt); SNK_POLL(9);
         if (now4_elt > 0) {  SNK_GC();

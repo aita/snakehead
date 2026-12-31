@@ -22,8 +22,8 @@ g 59
 71 37 self.opened = False
 f 66 72 34 __init__
 75 41 def __init__(self, n: int) -> None:
-81 42 self.boxes: list[Box] = []
-84 43 for i in range(n):
+79 42 self.boxes: list[Box] = []
+82 43 for i in range(n):
 97 44 self.boxes.append(Box(i + 1))
 113 45 self.total = n
 f 76 114 41 __init__

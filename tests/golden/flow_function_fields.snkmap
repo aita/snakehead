@@ -7,16 +7,16 @@ file flow_function_fields.cppm flow_function_fields.py
 85 39 def each(xs, f):
 89 40 out = []
 91 41 for x in xs:
-92 42 out.append(f(x))
-94 43 return out
-f 86 95 39 each
-97 39 def each(xs, f):
-101 40 out = []
-103 41 for x in xs:
-104 42 out.append(f(x))
-106 43 return out
-f 98 107 39 each
-110 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+93 42 out.append(f(x))
+96 43 return out
+f 86 97 39 each
+99 39 def each(xs, f):
+103 40 out = []
+105 41 for x in xs:
+107 42 out.append(f(x))
+110 43 return out
+f 100 111 39 each
+114 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
 file flow_function_fields.impl.cpp flow_function_fields.py
 28 8 def __init__(self):
 30 9 self.count = 0

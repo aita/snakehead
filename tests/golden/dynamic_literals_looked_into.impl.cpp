@@ -257,10 +257,7 @@ void snk_h_top()
                     (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37,
                     (py::shadow::ErasedWide) held_7),
                     ((Any) _dyn_f_73_4_item_1, (Any) tmp_38, (Any) f_4, (Any) tmp_39, (Any) held75,
-                    (Any) held75_2, (Any) held75_3,
-                    (
-                    std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>,
-                    list<str>>) order_1));
+                    (Any) held75_2, (Any) held75_3));
     // L65: values = ["if", "n", "e", 3, 7, 3.0, 7.0, True, None, "", "for", 10**30, (1, 2), b"if",
     //         float("nan"), -4]
 
@@ -572,8 +569,8 @@ void snk_h_top()
 
     // L89: print(order([]))
     std::tuple<bool, std::variant<Int, str>, std::variant<Int, str>, list<str>> order_1 =
-            dynamic_literals_looked_into::order(list<str>());  SNK_KEEP(order_1); SNK_CHECK_GC(89);
-    py::print(order_1);  SNK_DROP(order_1); SNK_CHECK_GC(89);
+            dynamic_literals_looked_into::order(list<str>::to_fill());  SNK_CHECK(89);
+    py::print(order_1);  SNK_CHECK_GC(89);
 }
 
 // The module's initialisation (dynamic_literals_looked_into.py's top): it runs once, at the first

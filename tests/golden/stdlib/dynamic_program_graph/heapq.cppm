@@ -195,7 +195,8 @@ template <class T> void _siftdown_objects(list<T> heap, Int startpos, Int pos, f
         // L449: before = less(heap[pos], heap[parentpos])
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(pos, item_1), 449);
-        bool before = less(item_1, heap[parentpos]);
+        bool result_1 = less(item_1, heap[parentpos]);  SNK_CHECK(449);
+        bool before = result_1;
         if (py::len(heap) != py::small(size)) {
             // L451: raise RuntimeError("list changed size during iteration")
             SNK_RAISE(py::exception_with<RuntimeError>(
@@ -230,10 +231,11 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
             //           childpos += 1
             T item_1 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_1), 468);  SNK_KEEP(item_1);
-            if (!less(item_1, heap[childpos.value() + 1])) {
+            bool result_1 = less(item_1, heap[childpos.value() + 1]);
+                    SNK_DROP(item_1); SNK_CHECK(468);
+            if (!result_1) {
                 childpos += 1;  SNK_KEEP(childpos);
             }
-                    SNK_DROP(item_1);
             if (py::len(heap) != py::small(endpos)) {
                 // L471: raise RuntimeError("list changed size during iteration")
                 SNK_RAISE(py::exception_with<RuntimeError>(

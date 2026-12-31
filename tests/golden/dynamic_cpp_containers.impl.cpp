@@ -205,7 +205,7 @@ void tables()
     // L33: for k, v in d.items():
     //          print(k, v, end="; ")
     Any tmp_2 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_2); SNK_CHECK(33);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(33);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(33);
     while (loop_1.next(item33_8)) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item33_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(33);
@@ -432,7 +432,7 @@ void walks()
             held73_9);  SNK_DROP(held73, held73_3, held73_4, held73_7, held73_8); SNK_CHECK_GC(73);
     std::int64_t count74_17 = 1;
     {
-        auto&& held = str("abc").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("abc").each_char();  SNK_KEEP(held); SNK_GC();
         for (str counted74_17 : held) {  SNK_KEEP(counted74_17); SNK_GC_POLL(74);
             auto held_2 = std::pair<Int, str>{count74_17, counted74_17};  SNK_KEEP(held_2);
             auto& [i, ch] = held_2;
@@ -459,7 +459,7 @@ void walks()
     }
             SNK_DROP(from0_1_item76_8, from1_1_item76_8);
     // L78: print(list(reversed([1, 2, 3])), list(reversed("ab")))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     list<Int> from2_elt{1, 2, 3};  SNK_KEEP(from2_elt);
     std::int64_t n2_elt = py::len(from2_elt).value();
     for (std::int64_t k2_elt = 0; k2_elt < n2_elt; k2_elt++) {  SNK_GC_POLL(78);
@@ -471,7 +471,7 @@ void walks()
         comp_2.append(elt_2);
     }
             SNK_DROP(from2_elt);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     list<str> from3_elt = str("ab").chars();  SNK_KEEP(from3_elt); SNK_GC();
     std::int64_t n3_elt = py::len(from3_elt).value();
     for (std::int64_t k3_elt = 0; k3_elt < n3_elt; k3_elt++) {  SNK_GC_POLL(78);
@@ -492,7 +492,7 @@ void walks()
     std::variant<Int, str> tmp_3 = py::next_or(it,
             std::variant<Int, str>{std::in_place_index<1>, "done"});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
-    list<std::pair<Int, str>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<Int, str>> comp_4 = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp_4);
     std::int64_t count80_53 = 0;
     {
         auto&& held_4 = list<str>{"a", "b"};  SNK_KEEP(held_4);
@@ -534,7 +534,7 @@ void walks()
         comp_5.append(w.upper());
     }
     str snk_u_1 = str(",").join(comp_5);  SNK_KEEP(snk_u_1); SNK_DROP(comp_5); SNK_GC();
-    list<str> comp_6;  SNK_KEEP(comp_6);
+    list<str> comp_6 = list<str>::to_fill();  SNK_KEEP(comp_6);
     for (str w_2 : words) {  SNK_KEEP(w_2); SNK_POLL(89);
         if (py::len(w_2) == 2) {  SNK_GC();
             comp_6.append(w_2);

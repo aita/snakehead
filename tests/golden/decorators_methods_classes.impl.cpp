@@ -259,7 +259,7 @@ void main()
     fn<Int(Int)> g = py::bind_method(py::make<Grand>(), &Grand::go);  SNK_KEEP(g); SNK_GC();
     // L114: print(g(7), list(map(Base().go, [1, 2])))
     Int result_1 = g(Int(7));  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(114);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     fn<Int(Int)> made1_elt = py::bind_method(py::make<Base>(), &Base::go);
             SNK_KEEP(made1_elt); SNK_GC();
     list<Int> from2_elt{1, 2};  SNK_KEEP(from2_elt);

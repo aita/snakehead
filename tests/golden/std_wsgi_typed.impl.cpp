@@ -272,7 +272,7 @@ void main()
     str request_uri_1 = ::snk::wsgiref::util::request_uri(py::box(env), true);
             SNK_KEEP(request_uri_1); SNK_CHECK_GC(50);
     py::print(request_uri_1);  SNK_CHECK_GC(50);
-    list<str> got;  SNK_KEEP(got);
+    list<str> got = list<str>::to_fill();  SNK_KEEP(got);
 
     fn<Any(str, list<std::pair<str, str>>)> start = start_closure_0{got};  SNK_KEEP(start);
 
@@ -401,7 +401,8 @@ void main()
 
         fn<void(Int)> work = work_closure_3{out_, port2};  SNK_KEEP(work);
 
-        list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+        list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                SNK_KEEP(comp);
 
         for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(75);
 

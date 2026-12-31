@@ -1,7 +1,7 @@
 stop: may raise StopIteration; noalloc
 tried: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError; may allocate: line 13 runs a dynamic operation, which may do anything
-$init: may raise RuntimeError, StopIteration, TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 18 allocates a list
-$start: may raise RuntimeError, StopIteration, TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 18 calls $init, which allocates a list (line 18)
+$init: may raise BaseException, RuntimeError, StopIteration, TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 18 allocates a list
+$start: may raise BaseException, RuntimeError, StopIteration, TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 18 calls $init, which allocates a list (line 18)
 lambda (line 20): may raise RuntimeError; may allocate: line 20 allocates a list
 lambda (line 20): may raise RuntimeError; may allocate: line 20 allocates a list
 lambda (line 20): may raise RuntimeError; may allocate: line 20 allocates a list
