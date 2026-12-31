@@ -25,7 +25,7 @@ bool never_marks = false;
 struct Mir {
     std::uint32_t after = 0;   // the rounds of a loop in the baseline's code; 0: off
     long fail = -1, every = 1, regs = 99, lose = 0, only = -1, upto = -1;
-    bool stats = false, why = false;
+    bool stats = false, why = false, code = false;
     std::uint64_t loops = 0, refused = 0, dropped = 0, learnt = 0, guards = 0, bytes = 0, ns = 0, first = 0, opened = 0;
     std::int64_t count = 0;    // the guards met, in a test that lets some fail
     std::vector<std::pair<const Image*, long>> images;
@@ -137,6 +137,281 @@ extern "C" std::uint64_t mir_box(std::uint64_t word)
     w.u = word;
     return box_int(iv(w)).u;
 }
+// -- operations on lists that the code calls with values (unit.py, quick) ------------------------------------------------------
+
+// A list whose items are words. An index comes as an int's word. Each answers 0 where the VM's own way has to do it, with nothing done
+struct WordList {
+    const snakehead::gc::Type* type;
+    std::uint64_t* data;
+    std::int64_t size, room;
+    Object* block;
+};
+static_assert(sizeof(ListObject<Word>) == sizeof(WordList) || sizeof(void*) != 8);
+// A list that is only read by the next operations, all in one block: a slice that is stored into another list, or added to one. No object
+// is made of it, and as nothing between runs the collector or the program it is nobody's
+struct {
+    WordList list;
+    std::vector<std::uint64_t> words;
+} mir_held[4];
+inline bool mir_is_held(const WordList* xs) { return xs >= &mir_held[0].list && xs <= &mir_held[3].list; }
+void mir_hold(WordList* xs, std::size_t n)
+{
+    auto& words = mir_held[reinterpret_cast<decltype(&mir_held[0])>(xs) - &mir_held[0]].words;
+    if (words.size() < n)
+        words.resize(std::max(n * 2, std::size_t{64}));
+    xs->data = words.data();
+}
+[[gnu::always_inline]] inline void mir_words(std::uint64_t* to, const std::uint64_t* from, std::int64_t n)
+{
+    if (n > 16) {
+        std::memmove(to, from, static_cast<std::size_t>(n) * 8);
+        return;
+    }
+    for (std::int64_t i = 0; i < n; i++) {
+        to[i] = from[i];
+        __asm__("" : : : "memory");   // (no call of memmove)
+    }
+}
+// An index as a number: a large one is beyond any list
+inline std::int64_t mir_index(std::uint64_t w)
+{
+    if ((w & 1) == 0)
+        return static_cast<std::int64_t>(w) >> 1;
+    Word x;
+    x.u = w;
+    return iv(x) < Int(0) ? INT64_MIN / 4 : INT64_MAX / 4;
+}
+struct MirRange {
+    std::int64_t start, step, count;
+};
+inline MirRange mir_range(std::int64_t n, std::uint64_t lo, std::uint64_t hi, std::int64_t step, std::uint64_t flags)
+{
+    const std::int64_t low = step < 0 ? -1 : 0, high = step < 0 ? n - 1 : n;
+    const auto bound = [&](std::uint64_t w) {
+        std::int64_t i = mir_index(w);
+        i += i < 0 ? n : 0;
+        return std::min(std::max(i, low), high);
+    };
+    const std::int64_t start = (flags & 1) != 0 ? (step < 0 ? high : low) : bound(lo), stop = (flags & 2) != 0 ? (step < 0 ? low : high) : bound(hi);
+    const std::int64_t far = step < 0 ? start - stop : stop - start, by = step < 0 ? -step : step;
+    return {start, step, far <= 0 ? 0 : by == 1 ? far : (far - 1) / by + 1};
+}
+// A new list with room for n items, which are to be written at once
+WordList* mir_new_list(const snakehead::gc::Type* type, std::int64_t n)
+{
+    void* const p = snakehead::allocate(sizeof(WordList));
+    auto* const out = static_cast<WordList*>(p);
+    out->type = type;
+    adopt_new(p);
+    if (n != 0) {
+        void* const q = snakehead::allocate(snakehead::detail::buffer_header + static_cast<std::size_t>(n) * 8);
+        *static_cast<const snakehead::gc::Type**>(q) = &snakehead::detail::Buffer::gc_type;
+        adopt_new(q);
+        out->data = reinterpret_cast<std::uint64_t*>(static_cast<char*>(q) + snakehead::detail::buffer_header);
+        out->size = out->room = n;
+        out->block = static_cast<Object*>(q);
+    }
+    return out;
+}
+#if defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_MINI_STEPS)
+inline bool mir_marks() { return false; }
+#else
+inline bool mir_marks() { return snakehead::gc::marking(); }
+#endif
+Object* mir_made_real(const WordList* xs)
+{
+    if (!mir_is_held(xs))
+        return reinterpret_cast<Object*>(const_cast<WordList*>(xs));
+    WordList* const out = mir_new_list(xs->type, xs->size);
+    mir_words(out->data, xs->data, xs->size);
+    return reinterpret_cast<Object*>(out);
+}
+// xs[lo:hi:step]. `flags`: 1: no lo, 2: no hi; 256 times 1 and the place of a list that is not made
+extern "C" WordList* mir_slice(const WordList* xs, std::uint64_t lo, std::uint64_t hi, std::uint64_t step, std::uint64_t flags, const snakehead::gc::Type* type)
+{
+    const std::int64_t by = mir_index(step);
+    if (xs->type != type || by == 0 || by < -(std::int64_t{1} << 40) || by > std::int64_t{1} << 40)
+        return nullptr;
+    const MirRange r = mir_range(xs->size, lo, hi, by, flags);
+    WordList* out;
+    if (flags >= 256) {
+        out = &mir_held[(flags >> 8) - 1].list;
+        out->type = type;
+        out->size = r.count;
+        mir_hold(out, static_cast<std::size_t>(r.count));
+    } else {
+        out = mir_new_list(type, r.count);
+    }
+    const std::uint64_t* from = xs->data + r.start;
+    if (by == 1) {
+        mir_words(out->data, from, r.count);
+    } else {
+        for (std::int64_t i = 0; i < r.count; i++, from += by)
+            out->data[i] = *from;
+    }
+    return out;
+}
+extern "C" WordList* mir_copy(WordList* xs, const snakehead::gc::Type* type)
+{
+    if (mir_is_held(xs))   // (nothing reads the first again)
+        return xs;
+    if (xs->type != type)
+        return nullptr;
+    WordList* const out = mir_new_list(type, xs->size);
+    mir_words(out->data, xs->data, xs->size);
+    return out;
+}
+// xs.extend(ys): 0, 1: done
+extern "C" std::uint64_t mir_extend(WordList* xs, const WordList* ys, const snakehead::gc::Type* type)
+{
+    if (mir_is_held(xs)) {
+        if (ys->type != type)
+            return 0;
+        const std::int64_t n = ys->size;
+        mir_hold(xs, static_cast<std::size_t>(xs->size + n));
+        mir_words(xs->data + xs->size, ys->data, n);
+        xs->size += n;
+        return 1;
+    }
+    if (xs->type != type || ys->type != type || xs == ys || mir_marks() || xs->room - xs->size < ys->size)
+        return 0;
+    mir_words(xs->data + xs->size, ys->data, ys->size);
+    xs->size += ys->size;
+    return 1;
+}
+// xs[lo:hi:step] = ys: 0, 1: done, 2: it raised
+extern "C" std::uint64_t mir_set_slice(WordList* xs, std::uint64_t lo, std::uint64_t hi, std::uint64_t step, std::uint64_t flags, const WordList* ys)
+{
+    const std::int64_t by = mir_index(step);
+    if (by == 1 && xs->type == ys->type && xs != ys && !mir_marks()) {
+        MirRange r = mir_range(xs->size, lo, hi, 1, flags);
+        const std::int64_t more = ys->size - r.count, behind = xs->size - r.start - r.count;
+        if (xs->size + more <= xs->room && more >= -16) {
+            std::uint64_t* const at = xs->data + r.start;
+            if (more != 0) {
+                std::memmove(at + ys->size, at + r.count, static_cast<std::size_t>(behind) * 8);
+                xs->size += more;
+                for (std::int64_t i = more; i < 0; i++)
+                    xs->data[xs->size - 1 - i] = 0;
+            }
+            mir_words(at, ys->data, ys->size);
+            return 1;
+        }
+    }
+    if (!mir_is_held(ys))
+        return 0;
+    // (as the VM's native does)
+    Word x, y, low, high, stepped;
+    x.p = reinterpret_cast<Object*>(xs);
+    y.p = mir_made_real(ys);
+    low.u = lo, high.u = hi, stepped.u = step;
+    visit_list(x.p, [&](auto l) {
+        using T = std::remove_cvref_t<decltype(l.pop())>;
+        l.set_slice((flags & 1) != 0 ? Bound(nullptr) : Bound(iv(low)), (flags & 2) != 0 ? Bound(nullptr) : Bound(iv(high)), iv(stepped), list_at<T>(y.p));
+    });
+    return raised() ? 2 : 1;
+}
+struct MirWord {
+    std::uint64_t word, done;
+};
+extern "C" MirWord mir_pop(WordList* xs, std::uint64_t at, const snakehead::gc::Type* type)
+{
+    std::int64_t i = mir_index(at);
+    i += i < 0 ? xs->size : 0;
+    if (xs->type != type || i < 0 || i >= xs->size || mir_marks() || xs->room > 4 * xs->size + 64)
+        return {0, 0};
+    const std::uint64_t x = xs->data[i];
+    xs->size--;
+    mir_words(xs->data + i, xs->data + i + 1, xs->size - i);
+    xs->data[xs->size] = 0;
+    return {x, 1};
+}
+extern "C" std::uint64_t mir_insert(WordList* xs, std::uint64_t at, std::uint64_t x, const snakehead::gc::Type* type)
+{
+    if (xs->type != type || xs->size == xs->room || mir_marks())
+        return 0;
+    std::int64_t i = mir_index(at);
+    i = std::min(std::max(i + (i < 0 ? xs->size : 0), std::int64_t{0}), xs->size);
+    const std::int64_t n = xs->size - i;
+    std::uint64_t* const to = xs->data + i;
+    if (n > 16)
+        std::memmove(to + 1, to, static_cast<std::size_t>(n) * 8);
+    else
+        for (std::int64_t k = n; k > 0; k--) {
+            to[k] = to[k - 1];
+            __asm__("" : : : "memory");
+        }
+    *to = x;
+    xs->size++;
+    return 1;
+}
+// A method of a set or a list of the VM's own (unit.py, METHODS; 256: it has an argument): its result, and whether it was done. No code
+// of the program runs: an element whose hash is the key's, but which is another, is not asked
+extern "C" MirWord mir_method(std::uint64_t of, std::uint64_t with, std::uint64_t which)
+{
+    Word x, y;
+    x.u = of, y.u = with;
+    constexpr MirWord no{0, 0}, none{0, 1};
+    if (!anyw::is_ref(x))
+        return no;
+    if (x.p->type == &ListObject<Word>::gc_type) {
+        auto* const xs = reinterpret_cast<WordList*>(x.p);
+        if (which == 256 + 2) {
+            if (xs->size < xs->room && !mir_marks())
+                xs->data[xs->size++] = with;
+            else
+                list_at<Word>(x.p).append(y);
+            return none;
+        }
+        if ((which & 255) != 3 || (which >= 256 && !anyw::is_int48(y)))
+            return no;
+        return mir_pop(xs, which >= 256 ? static_cast<std::uint64_t>(static_cast<std::int64_t>(with << 16) >> 15) : ~std::uint64_t{1}, x.p->type);
+    }
+    if (which != 256 + 1 || x.p->type != &set_class.gctype)
+        return no;
+    std::int64_t h;
+    const bool text = anyw::is_ref(y) && y.p->type == &StrObject::gc_type;
+    if (anyw::is_int48(y))
+        h = hash_int(any_Int(y)).value();
+    else if (text)
+        h = snakehead::detail::hash_text(as_str(y));
+    else
+        return no;
+    Word* const f = sf(x.p);
+    Word* const t = st(x.p);
+    const std::uint64_t mask = f[SF_MASK].u;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
+    for (;;) {
+        std::uint64_t probes = i + LINEAR_PROBES <= mask ? LINEAR_PROBES : 0, j = i;
+        for (;;) {
+            const Word k = t[2 * j];
+            if (k.u == SLOT_EMPTY) {
+                if (static_cast<std::uint64_t>(f[SF_FILL].i + 1) * 5 >= mask * 3) {
+                    set_add_h(x.p, y, h);
+                    return none;
+                }
+                shade_word(t[2 * j] = y);
+                t[2 * j + 1].i = h;
+                f[SF_FILL].i++;
+                f[SF_USED].i++;
+                return none;
+            }
+            if (k.u == SLOT_DUMMY)
+                return no;
+            if (t[2 * j + 1].i == h) {
+                if (k.u == y.u || (text && anyw::is_ref(k) && k.p->type == y.p->type && mir_same_text(k.p, y.p)))
+                    return none;
+                if (!anyw::is_int48(k) || !anyw::is_int48(y))   // (-1 and -2 have one hash)
+                    return no;
+            }
+            if (probes-- == 0)
+                break;
+            j++;
+        }
+        perturb >>= 5;
+        i = (i * 5 + 1 + perturb) & mask;
+    }
+}
 // An operation of dynamic code, or an Any made another type: 0; 1 if it raised; 2, with nothing done, where the way that runs no code of
 // the program has no answer. The cell learns an attribute's place, as today's JIT has it (h_attr), or a type that DYNTO leaves as it is
 extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
@@ -226,6 +501,20 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
             return answer(true, v);
         }
         return static_cast<std::int64_t>(h_is_any(R, ins, im, ip, cell));
+    case DOp::Len:
+        if (!anyw::is_ref(x[0]))
+            return 2;
+        if (x[0].p->type == &set_class.gctype || is_frozenset_object(x[0].p))
+            v = wi(set_used(x[0].p));
+        else if (script_class(x[0]) == nullptr && is_list_object(x[0].p))
+            v = wi(list_size(x[0].p));
+        else if (is_tuple_object(x[0].p))
+            v = wi(tuple_size(x[0].p));
+        else if (x[0].p->type == &StrObject::gc_type)
+            v = wi(as_str(x[0]).size().value());
+        else
+            return 2;
+        return answer(true, v);
     case DOp::GetItem: known = item_fast(x, &v); return answer(known, v);
     case DOp::SetItem: known = setitem_fast(x); v.u = 0; return answer(known, v);
     case DOp::Truth:
@@ -242,6 +531,16 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         if (const_name(im, w >> 8) == "exact") {
             known = as_str(x[1]).view() == "int" ? any_kind(x[0]) == A_INT : anyw::is_ref(x[0]) && x[0].p->type == &StrObject::gc_type;
             return answer(known, x[0]);
+        }
+        if (const_name(im, w >> 8) == "set")
+            return (ins & 0xff) != DYN2 && opC(ins) == 0 ? answer(true, wp(new_set())) : 2;
+        if (const_name(im, w >> 8) == "tuple_of") {   // (of a list that nothing else has)
+            if (opC(ins) != 1 || !anyw::is_ref(x[0]) || x[0].p->type != &ListObject<Word>::gc_type)
+                return 2;
+            const auto* const xs = reinterpret_cast<const WordList*>(x[0].p);
+            Object* const t = new_tuple(static_cast<std::uint32_t>(xs->size), TREF_ANY);
+            mir_words(reinterpret_cast<std::uint64_t*>(fields_of(t)), xs->data, xs->size);
+            return answer(true, wp(t));
         }
         if (const_name(im, w >> 8) == "union") {   // (as dyn_builtin_kw: what is plainly of a member's type)
             const Word* const all = R + b;
@@ -400,6 +699,39 @@ const Func* mir_bare(const Func* f)
     return bare;
 }
 
+// RESUME of an iterator of dynamic code, for a loop (mode 1 or 6), or as it lets go of it (5)
+void mir_step(Word* R, std::uint32_t ins, std::uint32_t how)
+{
+    const std::uint32_t a = opA(ins);
+    Object* o = R[opB(ins)].p;
+    const bool iterates = o->type == &dyniter_class.gctype;
+    if (iterates && static_cast<DynIter*>(o)->kind == DI_GEN)
+        o = static_cast<DynIter*>(o)->src.p;
+    else if (iterates && (how & 0x7f) != M_DROP) {
+        Word x;
+        x.u = 0;
+        const bool more = dyn_step(static_cast<DynIter*>(o), &x);
+        if (raised())
+            return;
+        R[a].u = more ? x.u : 0;
+        R[a + 1] = wi(more ? 0 : 1);
+        return;
+    }
+    R[a].u = 0;
+    if ((how & 0x7f) == M_DROP) {
+        if (o->type == &gen_class.gctype && static_cast<GenObj*>(o)->state != G_RUNNING)   // (a loop over it inside itself: left alone)
+            close_dropped_gen(static_cast<GenObj*>(o));
+        return;
+    }
+    Word x;
+    x.u = 0;
+    const bool more = gen_next(static_cast<GenObj*>(o), &x);
+    if (raised())
+        return;
+    R[a] = x;   // (at its end: what it returned)
+    R[a + 1] = wi(more ? 0 : 1);
+}
+
 // A call that a unit asks the VM to make, for a function without one: 0, with the result in its register; 1 if it raised; 2, with nothing
 // done, if the unit had better be left. `frame`: where the function's frame would be, had each unit under way written its own
 extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func* f, Frame* frame, MirLoop* loop, const Func* to)
@@ -422,6 +754,19 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
     mir_under_way.depth++;
     Word v;
     v.u = 0;
+    if ((ins & 0xff) == RESUME) {   // (an iterator, whose step may call functions of the program)
+        const Func* const top = mir_bare(f);
+        if (R + f->nregs > regs_used)
+            regs_used = R + f->nregs;
+        frames[nframes++] = Frame{top, ip + 2, R, 0, M_NEXT, nullptr};
+        mir_step(R, ins, ip[1]);
+        nframes--;
+        mir_under_way.depth--;
+        frame_limit += hidden;
+        frame_last += hidden;
+        unit_last = last;
+        return raised() ? 1 : 0;
+    }
     const bool native = (ins & 0xff) == CALLN || (ins & 0xff) == TRUTH;
     if (native || (ins & 0xff) == DYN || (ins & 0xff) == QDYN || (ins & 0xff) == DYN2) {
         // (the arguments are copied behind the top frame's registers: behind this function's)
@@ -554,6 +899,9 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     }
     return none;
 }
+// An iterator of dynamic code as the code reads it (unit.py, steps)
+static_assert(offsetof(DynIter, src) == 8 && offsetof(DynIter, index) == 24 && offsetof(DynIter, stop) == 32 && offsetof(DynIter, step) == 40 && offsetof(DynIter, kind) == 48
+              && offsetof(DynIter, back) == 56 && DI_RANGE == 4 && DI_SEQ == 0);
 // What the code names (unit.py, PLACES)
 const void* mir_place(std::int64_t which, MirLoop* loop)
 {
@@ -616,7 +964,13 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
             const Func* const f = k == 0xFFFFF ? loop->fn : loop->fn->image->funcs[static_cast<std::size_t>(k)];
             return which >= std::int64_t{1} << 41 ? static_cast<const void*>(f->code + (which & 0xFFFFF)) : f;
         }
-        if (which < 100)
+        if (which >= 60 && which < 100) {   // (unit.py, QUICK)
+            static const void* const quick[] = {reinterpret_cast<const void*>(&mir_slice), reinterpret_cast<const void*>(&mir_copy), reinterpret_cast<const void*>(&mir_extend),
+                                                reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
+                                                &dyniter_class.gctype};
+            return quick[which - 60];
+        }
+        if (which < 60)
             return &loop->seen[which - 32];
         if (which >= 1 << 20)
             return &loop->fn->image->consts[static_cast<std::size_t>(which - (1 << 20))];
@@ -877,7 +1231,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         fn->unit = cache.base + loop->at + static_cast<std::uint32_t>(out[1]);   // (behind the way in from the VM)
         fn->any_unit = out[3] != 0 ? cache.base + loop->at + out[3] : nullptr;
     }
-    if (mir.why)   // (for whoever samples where the time goes)
+    if (mir.why || mir.code)   // (for whoever samples where the time goes)
         snakehead::write_line(snakehead::Stream::err, "mir code: " + std::to_string(reinterpret_cast<std::uint64_t>(loop->code)) + " " + std::to_string(size) + " " + std::string(fn->name)
                               + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)));
     if ((out[1] >> 32) != 0) {   // (too small to be worth the way in: for the code of others alone)
@@ -901,7 +1255,7 @@ void print_mir_stats()
                           + std::to_string(mir.first / 1000) + ", reading images " + std::to_string(mir.opened / 1000));
 }
 
-// SNAKEHEAD_VM_MIR: the rounds of a loop in the baseline's code before it is compiled, then any of ,stats ,why (each loop, and why it is
+// SNAKEHEAD_VM_MIR: the rounds of a loop in the baseline's code before it is compiled, then any of ,stats ,code (where each piece is) ,why (each loop, and why it is
 // not taken) and for tests ,fail=K (that guard; -2: all) ,every=N ,regs=N ,only=PC (the loops there) ,upto=N (no more than so many) ,lose (a register is not
 // written back)
 void mir_options(const char* v)
@@ -915,6 +1269,7 @@ void mir_options(const char* v)
     mir.after = static_cast<std::uint32_t>(std::max(0, std::atoi(v)));
     mir.stats = std::strstr(v, "stats") != nullptr;
     mir.why = std::strstr(v, "why") != nullptr;
+    mir.code = std::strstr(v, "code") != nullptr;
     mir.lose = std::strstr(v, "lose") != nullptr ? 1 : 0;
     mir.regs = number("regs=", 99);
     mir.only = number("only=", -1);

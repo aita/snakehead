@@ -89,11 +89,12 @@ for code in [DDEL, *range(JFEQI, JFGEF + 1), LAPPEND, *range(LAPPENDI, LAPPENDR 
 for code in [FORLT, FORGT, DSET, LSET, *range(LSETI, LSETR + 1), LSETV]:
     READS[code] = R_ABC
 # (what is not translated, and may read more than its fields say: any register, for all that is known here)
-for code in [CALLM, GEN, YIELD, RESUME, ECHO, QDYN, HALT]:
+for code in [CALLM, ECHO, QDYN, HALT]:
     READS[code] = R_ANY
+READS[GEN], READS[YIELD] = R_NONE, R_A
 READS[SETF], READS[SETFS], READS[NEWEXC], READS[CHECK] = R_AC, R_AC, R_NEWEXC, R_CHECK
 WRITES = [True] * 256  # its register a
-for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE, SETFS, LSET, LAPPEND, INTO]:
+for code in [NOP, JMP, JT, JF, LOOP, RET, RET0, SETF, DSET, SETG, DDEL, PRINT, NOTNONE, CHECK, RAISE, SETFS, LSET, LAPPEND, INTO, GEN, YIELD]:
     WRITES[code] = False
 for code in [*range(JFEQI, JFGEF + 1), *range(LSETI, LAPPENDR + 1)]:
     WRITES[code] = False

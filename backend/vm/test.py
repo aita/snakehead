@@ -7,7 +7,8 @@
     python backend/vm/test.py ... methods   # methods of several classes, == of all kinds, references stored while the collector marks
     python backend/vm/test.py ... values    # calls of function values, bound methods and closures; what always raises, with a result that nothing uses
     python backend/vm/test.py ... anys      # attributes, methods and calls of values of no known type
-    python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
+    python backend/vm/test.py ... slices    # slices, insert, pop, sets, tuples and iterators by the functions that take values
+python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
 """
@@ -1919,6 +1920,295 @@ class Program:
         self.line(0, "main()")
         return "\n".join(self.out) + "\n"
 
+# Slices, their copies and sums, `insert` and `pop`; sets; tuples of Anys
+SLICES = '''
+from __future__ import annotations
+
+
+class P:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+
+def turned(n: int, xs: list[int]) -> int:
+    s = 0
+    for i in range(n):
+        k = i % (len(xs) + 2)
+        xs[: k + 1] = xs[k::-1]
+        s = (s * 3 + xs[0] - xs[-1] * 5) % 1000003
+    return s
+
+
+def rolled(n: int, xs: list[int]) -> int:
+    s = 0
+    for i in range(n):
+        k = i % len(xs)
+        xs[k:] = xs[k + 1 :] + xs[k : k + 1]
+        s = (s * 7 + xs[k] + len(xs)) % 1000003
+    return s
+
+
+def parts(n: int, xs: list[int], fs: list[float], ps: list[P], big: int) -> int:
+    s = 0
+    for i in range(n):
+        a, b = i % 23 - 11, i % 19 - 9
+        ys = xs[a:b]
+        zs = xs[a:]
+        zs += ys
+        us = xs[::2] if i & 1 else xs[b:a:-3]
+        s += len(ys) * 3 + len(zs) * 5 + len(us) * 7 + sum(zs) + sum(us)
+        gs = fs[a:b]
+        qs = ps[b:a]
+        for q in qs:
+            s += q.x
+        for g in gs:
+            s += int(g * 2)
+        if i % 97 == 0:
+            s += len(xs[:big]) + len(xs[-big : big * 2])
+    return s
+
+
+def sizes(n: int, xs: list[int]) -> int:
+    s = 0
+    for i in range(n):
+        if len(xs) > 40:
+            xs[3:30] = xs[1:2]
+        else:
+            xs[i % 5 : i % 7] = xs[2:9]
+        s = (s * 3 + len(xs) + xs[i % len(xs)]) % 1000003
+    return s
+
+
+def itself(n: int, xs: list[int]) -> int:
+    s = 0
+    for i in range(n):
+        ys = xs[1:4]
+        ys[0:1] = ys
+        xs[0:3] = ys[0:3]
+        s = (s + xs[0] * 3 + xs[1] + len(ys)) % 1000003
+        xs[i % 6] = i
+    return s
+
+
+def moved(n: int, xs: list[int], big: int) -> int:
+    s = 0
+    for i in range(n):
+        x = xs.pop(0)
+        xs.insert(i % 11 - 3, x)
+        y = xs.pop()
+        xs.insert(-2, y)
+        z = xs.pop(-3)
+        xs.append(z)
+        if i % 1001 == 7:
+            xs.insert(2, big + i)
+            s = (s + xs.pop(2)) % 1000003
+        s = (s * 3 + xs[0] + xs[-1]) % 1000003
+    return s
+
+
+def objects(n: int, ps: list[P]) -> int:
+    s = 0
+    for i in range(n):
+        p = ps.pop(i % 3)
+        ps.insert(i % 5, P(p.x + 1) if i % 4 == 0 else p)
+        ps[1:3] = ps[2:0:-1]
+        s += ps[0].x
+    return s
+
+
+def beyond(n: int, xs: list[int]) -> str:
+    out = ""
+    for i in range(n):
+        try:
+            if i % 50 == 49:
+                out += str(xs.pop(i)) + ","
+            elif i % 50 == 48:
+                xs[::2] = xs[:1]
+            elif i % 50 == 47:
+                out += str(len(xs[:: i % 47]))
+            else:
+                xs[1:2] = xs[2:3]
+        except (IndexError, ValueError) as e:
+            out += str(e)[:12] + ";"
+    return out
+
+
+def garbage(n: int) -> int:
+    kept: list[list[int]] = []
+    s = 0
+    for i in range(n):
+        ys = [i, i + 1, i + 2, i + 3]
+        kept.append(ys[1:3] + ys)
+        if len(kept) > 5000:
+            kept[:4000] = kept[4000:4100]
+        s += len(kept[-1])
+        zs = kept[i % len(kept)][:]
+        zs.insert(1, zs.pop(0))
+        s += zs[1]
+    return s
+
+
+def main() -> None:
+    big = 1 << 70
+    print(turned(5000, list(range(9))), rolled(5000, list(range(7))), rolled(300, list(range(40))))
+    print(parts(3000, list(range(15)), [x / 2 for x in range(15)], [P(x) for x in range(15)], big))
+    print(sizes(4000, list(range(12))), itself(3000, list(range(8))), moved(5000, list(range(12)), big))
+    print(objects(4000, [P(x) for x in range(8)]), beyond(400, list(range(12))), garbage(20000))
+    print(turned(100, [big, 1, -big, 3]), moved(100, [big + i for i in range(9)], big) if big else 0)
+
+
+main()
+'''
+SLICES_ANYS = '''
+def sets(n, big):
+    s = 0
+    for i in range(n):
+        a = set()
+        for k in range(i % 13):
+            a.add(k * 7 - 20)
+            a.add(-1)
+            a.add(-2)
+            a.add("w" + str(k % 4))
+        if i % 50 == 0:
+            a.add(big)
+            a.add(None)
+            a.add((i, 1))
+            a.add(1.0)
+            a.add(True)
+            a.add(1)
+        s += len(a) * 3 + (5 in a) + ("w2" in a)
+    return s
+
+
+class Same:
+    def __init__(self, x):
+        self.x = x
+        self.asked = 0
+
+    def __hash__(self):
+        return self.x
+
+    def __eq__(self, o):
+        self.asked += 1
+        return isinstance(o, int) and o == self.x
+
+
+def same(n):
+    s = 0
+    p = Same(5)
+    for i in range(n):
+        a = set()
+        a.add(p)
+        for k in range(8):
+            a.add(k)
+        s += len(a)
+    return s, p.asked
+
+
+def tuples(n, xs):
+    s = 0
+    for i in range(n):
+        t = tuple([x + i for x in xs])
+        for k in range(len(t)):
+            s += t[k] - t[-1]
+        u = (i, "a", 2.5)
+        s += u[i % 2 * 2]
+        try:
+            s += t[i % 9]
+        except IndexError:
+            s += 1
+    return s
+
+
+def lists(n, xs, big):
+    s = 0
+    for i in range(n):
+        xs.append(i)
+        xs.append("a" if i % 7 == 0 else big if i % 11 == 0 else 1.5)
+        x = xs.pop()
+        y = xs.pop(0)
+        xs.insert(i % 4, y)
+        s += len(xs) + (0 if isinstance(x, str) else 1)
+        if len(xs) > 30:
+            xs[2:20] = xs[5:2:-1]
+    return s, xs
+
+
+def steps(n, m):
+    s = 0
+    for i in range(n):
+        for k in range(m):
+            s += k
+        for k in range(i % 5, 40, 7):
+            s += k * 3
+        for k in range(10, i % 5, -3):
+            s += k * 5
+        for c in ["a", 1, 2.5, None]:
+            s += 1 if c is None else 2
+        for c in "xyz":
+            s += len(c)
+        for a, b in zip((1, 2, 3), [4, 5]):
+            s += a * b
+        for a, b in enumerate({"p": 1, "q": 2}):
+            s += a + len(b)
+    return s
+
+
+def ends(n, r):
+    s = 0
+    for i in range(n):
+        it = iter(r)
+        for x in it:
+            s += x
+            if x == 5:
+                break
+        for x in it:
+            s += x * 100
+    return s
+
+
+def changed(n):
+    s = 0
+    for i in range(n):
+        xs = [1, 2, 3]
+        for x in xs:
+            s += x
+            if len(xs) < 9:
+                xs.append(x + 1)
+    return s
+
+
+class Lists:
+    def __init__(self):
+        self.got = []
+
+    def add(self, x):
+        self.got.append(x)
+
+    def pop(self, i=0):
+        return self.got[i]
+
+
+def own(n, some):
+    s = 0
+    for i in range(n):
+        for o in some:
+            o.add(i % 9)
+            s += 1
+    return s, len(some[0].got), len(some[1])
+
+
+def main():
+    big = 1 << 70
+    print(sets(900, big), same(300), tuples(800, [1, 2, 3, 4]), tuples(300, [1.5, 2]))
+    print(lists(3000, [], big), steps(500, 6), ends(400, range(9)), ends(400, [5, 1, 5]), changed(500))
+    print(own(1000, [Lists(), set()]))
+
+
+main()
+'''
+
+
 
 class Runner:
     def __init__(self, shvm: str, snakehead: str, more: str) -> None:
@@ -2045,7 +2335,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -2067,10 +2357,12 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes"]:
-            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES}[a.what])
+        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices"]:
+            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES}[a.what])
             if a.what == "makes":
                 bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
+            if a.what == "slices":
+                bad += one_program(t, d, "slices_anys", SLICES_ANYS, "--dynamic")
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

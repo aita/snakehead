@@ -228,6 +228,11 @@ class Flow(Code):
         return 2 if t[0] in [13, 18, 21] else 3 if t[0] == im.NONE else 0
 
     def step(self, pc: int) -> None:
+        op, _, b, c = self.parts(pc)
+        if op == YIELD:  # (what is sent to it, in b)
+            if c:
+                self.regs[b] = self.typed(self.f.type_at(pc, b)) if self.f.type_at(pc, b) >= 0 else T_ANY if c == 2 else UNKNOWN
+            return
         t = self.result(pc)
         if not t:
             return
@@ -237,7 +242,7 @@ class Flow(Code):
             t = self.typed(declared)
         self.regs[a] = t
         if self.f.code[pc] & 255 == RESUME and self.f.code[pc + 1] & 127 in [1, 6, 7]:
-            self.regs[a + 1] = T_INT
+            self.regs[a + 1] = T_BOOL
 
     def run(self) -> None:
         self.decode()

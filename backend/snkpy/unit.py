@@ -65,9 +65,17 @@ FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFG
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
 for number in [CALL, CALLV, CALLF, RET, RET0, ABSI]:
     ALLOWED[number] = True
+ALLOWED[RESUME] = True
 PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records"]
 INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS = range(30)
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
+# functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
+QUICK = 60
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR = range(QUICK, QUICK + 8)
+NEAR_QUICK = [f"vm {k}" for k in range(QUICK, Q_METHOD + 1)]
+METHODS = {"add": 1, "append": 2, "pop": 3}  # of the VM's own sets and lists
+PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
+MOST_HELD = 4  # such lists at once
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
@@ -156,6 +164,10 @@ class Unit(Front):
         self.general = False  # an operation of Anys whose types were not told may be the VM's: there is no more to learn
         self.wants_general = False  # ... and there is one
         self.returns = False  # it comes to its end
+        self.done_here: list[int] = []  # ways with what a call gives, and a status of 0, where a function of the VM's did it
+        self.redo: Way | None = None  # where the first operation on a list that is not made is left before: the next ones leave there too
+        self.redo_to = -1  # ... up to this instruction
+        self.unmade: dict[int, int] = {}  # by pc: which such list a slice becomes
 
     # ---- which blocks
 
@@ -287,6 +299,9 @@ class Unit(Front):
                 # (a bool or None says little: the next is often another)
                 self.regs[a] = K_SMALL if held == K_INT else K_ANY if held in [K_BOOL, K_NONE] else held
             return
+        if op == RESUME:
+            self.regs[a], self.regs[a + 1] = self.stepped(pc), K_BOOL
+            return
         if op == DYNTO:
             self.fits(self.get(b), self.f.code[pc + 1])
             self.regs[a] = self.get(b)
@@ -401,7 +416,7 @@ class Unit(Front):
             if c == 2 and (name == "method_there" or name == "exact") and first == K_ANY:
                 return K_ANY
             # (the VM does others whose result is known to be an Any's word, or a bool)
-            if str(name) not in ["type", "omitted", "notimplemented", "union", "kwargs*", "kwargs*1", "isinstance_builtin"]:
+            if str(name) not in ["set", "tuple_of", "type", "omitted", "notimplemented", "union", "kwargs*", "kwargs*1", "isinstance_builtin"]:
                 return UNSET
             for i in range(c):
                 have = self.regs[b + i]
@@ -546,8 +561,22 @@ class Unit(Front):
                 left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
                 slow.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
-                left, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
-                slow.append(left)
+                held = self.core("load word", [x])
+                other, on = m.branch(self.core("is set", [held, self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
+                if what == D_ITEM and self.get(i) == K_SMALL and self.header == 16:  # (or a tuple of them)
+                    m.enter([other] if other >= 0 else no, no, 0)
+                    other, same = m.branch(self.core("is set", [held, self.core("word of", [self.need(TUPLE_TYPE, 0)])]), -1, no, -1, no)
+                    m.enter([same] if same >= 0 else no, no, 0)
+                    # (its number of items, and 1 << 32 for that all are Anys)
+                    head, k = self.core("load word in fixed", [self.offset(x, 8)]), self.core("lshr", [self.have(i), m.number(T_I64, 1)])
+                    left, same = m.branch(self.core("is set", [self.core("lshr", [head, m.number(T_I64, 32)]), m.number(T_I64, 1)]), -1, no, -1, no)
+                    slow.append(left)
+                    m.enter([same] if same >= 0 else no, no, 0)
+                    left, same = m.branch(self.core("not under", [k, self.core("and", [head, m.number(T_I64, 0xFFFFFFFF)])]), -1, no, -1, no)
+                    slow.append(left)
+                    m.enter([same] if same >= 0 else no, no, 0)
+                    ways.append(m.go(-1, [self.core("load word in fixed", [self.offset(self.core("ptradd", [x, self.core("shl", [k, m.number(T_I64, 3)])]), 16)])]))
+                slow.append(other)
                 m.enter([on] if on >= 0 else no, no, 0)
                 k = self.have(i)
                 if self.get(i) == K_ANY:
@@ -656,25 +685,7 @@ class Unit(Front):
         if slow or not ways:
             if slow:
                 m.enter(slow, no, 0)
-            self.hand_over(pc)
-            changes = op == DYN and what in [D_SETATTR, D_SETITEM] or what in OF_VM
-            args = [*self.where(pc), self.place(CELL + pc)]
-            if changes:
-                said = self.runtime(f"vm {DYN_CHANGES}", args, [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64])
-            else:
-                said = self.runtime(f"vm {DYNAMIC}", args, [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
-            if op != DYNTO and op != ANYIS:  # (2: what may run code of the program, which the VM does apart)
-                far, on = m.branch(self.core("none of", [said, m.number(T_I64, 2)]), -1, no, -1, no)
-                m.enter([far] if far >= 0 else no, no, 0)
-                more = self.asks_vm(pc, m.number(T_I64, 0))
-                way = self.leaves(pc, self.regs, False)
-                _, off = m.branch(self.core("none of", [more, m.number(T_I64, 2)]), way.block, no, -1, no)
-                m.enter([off] if off >= 0 else no, no, 0)
-                first = m.go(-1, [more])
-                m.enter([on] if on >= 0 else no, no, 0)
-                said = m.enter([e for e in [first, m.go(-1, [said])] if e >= 0], [T_I64], 1)[0]
-            self.raises_if(pc, said)
-            self.dirty |= 1 << a
+            self.dynamic_slow(pc)
             at = self.offset(self.file, 8 * a)
             if gives == K_FLOAT:
                 y = self.core("load float in vm", [at])
@@ -690,6 +701,51 @@ class Unit(Front):
             if exact >= 0:
                 out = m.enter([e for e in [exact, m.go(-1, [out])] if e >= 0], [self.passed(self.regs_after[a])], 1)[0]
         self.env[a] = out
+
+    def dynamic_slow(self, pc: int) -> None:
+        """The VM does a dynamic operation, with its result in its register."""
+        m = self.b
+        op, a, _, _ = self.parts(pc)
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1
+        no: list[int] = []
+        self.hand_over(pc)
+        args = [*self.where(pc), self.place(CELL + pc)]
+        if op == DYN and what in [D_SETATTR, D_SETITEM] or what in OF_VM:
+            said = self.runtime(f"vm {DYN_CHANGES}", args, [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64])
+        else:
+            said = self.runtime(f"vm {DYNAMIC}", args, [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
+        if op != DYNTO and op != ANYIS:  # (2: what may run code of the program, which the VM does apart)
+            far, on = m.branch(self.core("none of", [said, m.number(T_I64, 2)]), -1, no, -1, no)
+            m.enter([far] if far >= 0 else no, no, 0)
+            more = self.asks_vm(pc, m.number(T_I64, 0))
+            way = self.leaves(pc, self.regs, False)
+            _, off = m.branch(self.core("none of", [more, m.number(T_I64, 2)]), way.block, no, -1, no)
+            m.enter([off] if off >= 0 else no, no, 0)
+            first = m.go(-1, [more])
+            m.enter([on] if on >= 0 else no, no, 0)
+            said = m.enter([e for e in [first, m.go(-1, [said])] if e >= 0], [T_I64], 1)[0]
+        self.raises_if(pc, said)
+        self.dirty |= 1 << a
+
+    def length(self, pc: int) -> int:
+        """len() of an Any: of a list of them in the code."""
+        m = self.b
+        _, a, b, _ = self.parts(pc)
+        no: list[int] = []
+        x = self.have(b)
+        self.fails()
+        slow: list[int] = []
+        left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on] if on >= 0 else no, no, 0)
+        left, on = m.branch(self.core("is set", [self.core("load word in fixed", [x]), self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
+        slow.append(left)
+        m.enter([on] if on >= 0 else no, no, 0)
+        ways = [m.go(-1, [self.op("py::list::len", [x])[0]])]
+        m.enter([e for e in slow if e >= 0], no, 0)
+        self.dynamic_slow(pc)
+        ways.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])]))
+        return m.enter([e for e in ways if e >= 0], [T_I64], 1)[0]
 
     def sets_object(self, pc: int, x: int, r: int) -> int:
         """The way with register r stored in a field that is declared for objects of a class, where one of the type that was met is stored in an
@@ -1078,6 +1134,10 @@ class Unit(Front):
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ne")
         if name == "bits of":
             return kit.simple("bitsf", i64, [T_F64], [T_I64])
+        if name == "float of":
+            return kit.simple("fbits", kit.types[T_F64], [T_I64], [T_F64])
+        if name == "ref of":
+            return kit.simple("itop", kit.types[T_PTR], [T_I64], [T_PTR])
         if name == "word of":
             return kit.simple("ptoi", i64, [T_PTR], [T_I64])
         if name == "load byte":
@@ -1146,7 +1206,7 @@ class Unit(Front):
         elif op == SHL or op == SHR:
             self.env[a] = self.tested("py::int::try_shl" if op == SHL else "py::int::try_shr", [self.read(b, self.k.int), self.read(c, self.k.int)])[0]
         elif op == DYN and self.get(b) == K_ANY:
-            self.env[a] = self.op("py::list::len", [self.words_list(b)])[0]
+            self.env[a] = self.length(pc)
         elif op == EQT and self.numbers(self.get(b), self.get(c)) and not self.f.code[pc + 1] >> 30 & 1:
             which = self.f.code[pc + 1] >> 31  # (not equal)
             t, u = self.get(b), self.get(c)
@@ -1255,6 +1315,10 @@ class Unit(Front):
             self.env[a] = m.enter([e for e in done if e >= 0], [T_I8], 1)[0]
         elif (op == NEW or op == NEWLIST) and self.makes(pc):
             pass
+        elif op == RESUME:
+            self.steps(pc)
+        elif (op == CALLN or op == LSLICE) and self.quick(pc):
+            pass
         elif op == CALLN and (self.fills(pc) or self.known_native(pc)):
             pass
         elif op in [FUNC, BIND, BINDV, NEWTUP] and self.makes_other(pc):
@@ -1280,6 +1344,244 @@ class Unit(Front):
         else:
             return False
         return True
+
+    # ---- operations on lists, and steps of iterators
+
+    def held_from(self, pc: int, pcs: list[int]) -> None:
+        """Whether the slice at `pc` is only read by what comes next in its block (`pcs`), up to where it is stored into another list: then
+        no list is made of it, nor of its copies. As nothing is done to any other list before, a guard on the way leaves before the slice."""
+        found: dict[int, int] = {}
+        holds: dict[int, int] = {}  # by register: the number of such a value
+        gone: list[int] = []  # values that were copied or added
+        n = 0
+        for at in pcs:
+            if at < pc:
+                continue
+            op, a, b, c = self.parts(at)
+            some = [r for r in range(self.f.nregs) if self.masks[at] >> r & 1 and r in holds]
+            if any([holds[r] in gone for r in some]):
+                return
+            name = self.image.natives[self.f.code[at + 1]] if op == CALLN else ""
+            if op == LSLICE or name == "slice3":
+                if some or n == MOST_HELD or self.list_kind(a if op == CALLN else b) < 0:
+                    return
+                found[at] = holds[a] = n
+                n += 1
+                continue
+            if op == MOV and some:
+                holds[a] = holds[b]
+                continue
+            if name == "list.copy" and some:
+                gone.append(holds[a])
+                found[at] = holds[a] = n
+                n += 1
+                if n > MOST_HELD:
+                    return
+                continue
+            if name == "list.extend" and a in holds and a + 1 in holds and holds[a] != holds[a + 1]:
+                gone.append(holds[a + 1])
+                holds.pop(a)
+                continue
+            if name == "list.set_slice" and a not in holds and some == [a + 4] and not any([self.stop[p] for p in pcs if pc <= p <= at]):
+                last = self.at[at]
+                if last < len(self.live) and not any([self.live[last] >> r & 1 for r in holds if r != a]):
+                    self.unmade.update(found)
+                    self.redo_to = at
+                return
+            if some or op not in PURE:
+                return
+            if a in holds:
+                holds.pop(a)
+
+    def list_kind(self, r: int) -> int:
+        """The kind of the list in register r, if its items are words; or -1."""
+        t = self.regs[r]
+        if t < 0 or self.k.all[t][0] != im.LIST or self.k.all[t][2] == 3 or self.k.all[t][2] > 4 or self.k.mir[t] != self.k.ref:
+            return -1
+        of = self.k.all[t]
+        if of[2] or not 0 <= of[1] < len(self.image.types):  # (one just made, whose kind is known; the image has 0 for all that is as wide as a word)
+            return of[2]
+        kind = self.k.at(of[1])
+        return [1, 1, 2, -1, -1, 0][kind] if kind < K_OBJECT else 4 if self.k.mir[kind] == self.k.ref else 1 if self.k.mir[kind] == self.k.int and self.k.all[kind][0] == im.ENUM else -1
+
+    def quick(self, pc: int) -> bool:
+        """A slice, a copy and their like, by a function that takes the values themselves; where it has no answer, the VM's way."""
+        op, a, b, c = self.parts(pc)
+        m = self.b
+        name = "slice" if op == LSLICE else self.image.natives[self.f.code[pc + 1]]
+        xs = b if op == LSLICE else a
+        if name not in ["slice", "slice3", "list.copy", "list.extend", "list.set_slice", "list.pop", "list.insert"]:
+            return False
+        kind = self.list_kind(xs)
+        ints = [c, c + 1] if op == LSLICE else [a + 1, a + 2, a + 3] if name in ["slice3", "list.set_slice"] else [a + 1] if name in ["list.pop", "list.insert"] and b > 1 else []
+        if kind < 0 or any([self.regs[r] not in [K_SMALL, K_INT] for r in ints]):
+            return False
+        self.fails()  # (with what the registers hold before)
+        no: list[int] = []
+        p, word, i64 = T_PTR, self.need(MADE_LIST, kind), T_I64
+        given = [self.have(r) for r in ints]
+        lists = self.read(xs, self.k.ref)
+        one = m.number(T_I64, 1)
+        after = self.regs_after[a]
+        if name in ["slice", "slice3"]:
+            if op == LSLICE:
+                given.append(m.number(T_I64, 2))
+                flags = 0
+            else:
+                x = m.find(self.have(a + 4))
+                if m.what[x] != INT:
+                    return False
+                flags = m.num[x] // 2
+            if pc in self.unmade:
+                flags |= self.unmade[pc] + 1 << 8
+            out = self.runtime(f"vm {Q_SLICE}", [lists, *given, m.number(T_I64, flags), word], [p, i64, i64, i64, i64, p], [p], ["writes(vm)"])
+        elif name == "list.copy":
+            out = self.runtime(f"vm {Q_COPY}", [lists, word], [p, p], [p], ["writes(vm)"])
+        elif name == "list.extend":
+            if self.list_kind(a + 1) != kind:
+                return False
+            out = self.runtime(f"vm {Q_EXTEND}", [lists, self.read(a + 1, self.k.ref), word], [p, p, p], [i64])
+        elif name == "list.set_slice":
+            x = m.find(self.have(a + 5))
+            if m.what[x] != INT or self.list_kind(a + 4) != kind:
+                return False
+            out = self.runtime(f"vm {Q_SET_SLICE}", [lists, *given, m.number(T_I64, m.num[x] // 2), self.read(a + 4, self.k.ref)], [p, i64, i64, i64, i64, p], [i64])
+        elif name == "list.pop":
+            at = given[0] if given else m.number(T_I64, -2)
+            out = self.runtime(f"vm {Q_POP}", [lists, at, word], [p, i64, p], [i64, i64]) + 1
+        else:
+            x = self.item_words([a + 2], kind)[0]
+            out = self.runtime(f"vm {Q_INSERT}", [lists, given[0], x, word], [p, i64, i64, p], [i64])
+        slices = name in ["slice", "slice3", "list.copy"]
+        if name == "list.set_slice":
+            way = self.leaves(pc, self.regs, False)
+            way.raises = True
+            _, on = m.branch(self.core("above", [out, one]), way.block, no, -1, no)
+            m.enter([on] if on >= 0 else no, no, 0)
+        gives: list[int] = [self.k.ref] if slices else [self.mir(after)] if name == "list.pop" else []
+        some = [out] if slices else [self.from_word(out - 1, after)] if name == "list.pop" else no
+        far, on = m.branch(self.core("none of", [self.core("word of", [out]) if slices else out, m.number(T_I64, 0)]), -1, no, -1, some)
+        m.enter([far] if far >= 0 else no, no, 0)
+        self.do(pc)
+        if gives:
+            some = [self.core(f"load {'ref' if gives[0] == self.k.ref else 'float' if gives[0] == T_F64 else 'word'} in vm", [self.offset(self.file, 8 * a)])]
+        got = m.enter([e for e in [on, m.go(-1, some)] if e >= 0], gives, len(gives))
+        self.dirty |= 1 << a
+        if gives:
+            self.env[a] = got[0]
+            if name == "list.pop" and self.given(pc) == K_ANY:
+                self.behind(pc, a, got[0], len(self.env))
+                self.env[a] = self.recorded_as(pc, got[0], after)
+        elif after != K_NONE:
+            self.env[a] = self.nothing_of(self.passed(after))
+        return True
+
+    def from_word(self, x: int, t: int) -> int:
+        """The word of a register of the VM's that holds a value of type t, as that."""
+        m = self.mir(t)
+        return self.core("float of", [x]) if m == T_F64 else self.core("ref of", [x]) if m == self.k.ref else self.core("set", [x, self.b.number(T_I64, 0)]) if m == T_I8 else x
+
+    def stepped(self, pc: int) -> int:
+        """RESUME: the type of what it gives."""
+        _, a, b, _ = self.parts(pc)
+        mode = self.f.code[pc + 1] & 127
+        if self.get(b) != K_ANY or mode not in [1, 5, 6] or self.f.code[pc + 1] >> 7:
+            raise Refused("a generator")
+        if mode == 5:
+            return K_NONE
+        # (at the end it is no value: whoever reads it then wants what the iterator gave)
+        test = self.at[pc]
+        op, r, _, _ = self.parts(test)
+        if op != JT or r != a + 1 or self.live[self.jump(test)] >> a & 1 or pc not in self.seen_words:
+            return K_ANY
+        held = self.inside(self.seen_words[pc])[0]
+        return K_SMALL if held == K_INT else K_ANY if held in [K_BOOL, K_NONE] else held
+
+    def steps(self, pc: int) -> None:
+        """RESUME of an iterator of dynamic code: a step over a range or a list in the code, the others by the VM."""
+        m = self.b
+        _, a, b, _ = self.parts(pc)
+        mode = self.f.code[pc + 1] & 127
+        after = self.regs_after[a]
+        no: list[int] = []
+        slow: list[int] = []
+        ways: list[int] = []
+        exact: list[int] = []
+        zero, one = m.number(T_I8, 0), m.number(T_I8, 1)
+        nothing = m.real(T_F64, 0.0) if after == K_FLOAT else m.number(T_I64, 0)
+        self.fails()  # (with what the registers hold before)
+        if mode != 5:
+            x = self.have(b)
+            left, on = m.branch(self.core("is set", [self.core("load word in fixed", [x]), self.core("word of", [self.place(Q_ITERATOR)])]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            kind = self.core("and", [self.core("load word in fixed", [self.offset(x, 48)]), m.number(T_I64, 0xFFFFFFFF)])
+            index = self.core("load word", [self.offset(x, 24)])
+            other, on = m.branch(self.core("is set", [kind, m.number(T_I64, 4)]), -1, no, -1, no)
+            m.enter([on] if on >= 0 else no, no, 0)
+            # a range
+            stop, step = self.core("load word in fixed", [self.offset(x, 32)]), self.core("load word in fixed", [self.offset(x, 40)])
+            left, on = m.branch(self.core("not below", [m.number(T_I64, 0), step]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            left, on = m.branch(self.core("not below", [index, stop]), -1, [m.number(T_I64, 0), one], -1, no)
+            ways.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            left, on = m.branch(self.core("not under", [self.core("add", [index, m.number(T_I64, 1 << 47)]), m.number(T_I64, 1 << 48)]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            more = self.core("above", [self.core("sub", [stop, index]), step])
+            self.core("store word", [self.core("select", [more, self.core("add", [index, step]), stop]), self.offset(x, 24)])
+            small = self.core("shl", [index, m.number(T_I64, 1)])
+            if after == K_SMALL:
+                exact.append(m.go(-1, [small, zero]))
+            else:
+                ways.append(m.go(-1, [self.op("py::any::of_small", [small])[0], zero]))
+            # a list, forwards
+            m.enter([other] if other >= 0 else no, no, 0)
+            back = self.core("and", [self.core("load word in fixed", [self.offset(x, 56)]), m.number(T_I64, 0xFF)])
+            left, on = m.branch(self.core("is set", [self.core("either", [kind, back]), m.number(T_I64, 0)]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            xs = self.core("load word", [self.offset(x, 8)])
+            left, on = m.branch(self.core("is set", [self.core("load word in fixed", [xs]), self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            left, on = m.branch(self.core("not under", [index, self.core("load word in size", [self.offset(xs, 16)])]), -1, no, -1, no)
+            slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            self.core("store word", [self.core("add", [index, m.number(T_I64, 1)]), self.offset(x, 24)])
+            ways.append(m.go(-1, [self.op("py::list::get<any>", [xs, index])[0], zero]))
+            m.enter([e for e in slow if e >= 0], no, 0)
+        self.hand_over(pc)
+        said = self.asks_vm(pc, m.number(T_I64, 0))
+        way = self.leaves(pc, self.regs, False)
+        _, on = m.branch(self.core("none of", [said, m.number(T_I64, 2)]), way.block, no, -1, no)
+        m.enter([on] if on >= 0 else no, no, 0)
+        self.raises_if(pc, said)
+        self.dirty |= 1 << a
+        if mode == 5:
+            return
+        self.dirty |= 2 << a
+        ways.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)]), self.load(a + 1, K_BOOL)]))
+        out, ended = m.enter([e for e in ways if e >= 0], [T_I64, T_I8], 2)
+        if after != K_ANY:  # (the end first: there it is nothing)
+            left, on = m.branch(ended, -1, [nothing, ended], -1, no)
+            m.enter([on] if on >= 0 else no, no, 0)
+            exact.append(left)
+        self.env[a + 1] = ended
+        self.behind(pc, a, out, len(self.env))
+        self.failed_kinds(a + 1)
+        out = self.recorded_as(pc, out, after)
+        if after != K_ANY:
+            exact.append(m.go(-1, [out, zero]))
+            out, ended = m.enter([e for e in exact if e >= 0], [self.passed(after), T_I8], 2)
+        self.env[a], self.env[a + 1] = out, ended
+
+    def failed_kinds(self, r: int) -> None:
+        """Behind a step of an iterator: register r holds whether it ended."""
+        assert self.failed is not None
+        self.failed.kinds[r] = K_BOOL
 
     # ---- new objects
 
@@ -1697,6 +1999,8 @@ class Unit(Front):
             types = ([] if result == K_NONE else [self.passed(result)]) + [T_I64]
             ways = [m.go(-1, [out + i for i in range(len(types))])]
             ways.append(m.go(-1, self.outside(pc, a, result)))
+            ways += self.done_here
+            self.done_here = []
             both = m.enter([e for e in ways if e >= 0], types, len(types))
             out, status = both[0], both[-1]
         way = self.leaves(pc, self.regs, False)
@@ -1809,6 +2113,13 @@ class Unit(Front):
         m.enter([on], no, 0)
         ways = [m.go(-1, [self.core("load word", [self.offset(known, 8)])])]
         m.enter(slow, no, 0)
+        name = str(self.image.constants[(self.f.code[pc + 1] >> 8) - 1]) if method else ""
+        self.done_here = []
+        if name in METHODS and c <= 2:
+            out = self.runtime(f"vm {Q_METHOD}", [x, args[1] if c > 1 else m.number(T_I64, 0), m.number(T_I64, METHODS[name] + (256 if c > 1 else 0))], [T_I64, T_I64, T_I64], [T_I64, T_I64])
+            on, left = m.branch(self.core("is set", [out + 1, m.number(T_I64, 0)]), -1, [out, m.number(T_I64, 0)], -1, no)
+            self.done_here.append(on)
+            m.enter([left] if left >= 0 else no, no, 0)
         self.hand_over(pc)
         found = self.runtime(f"vm {TARGET}", [*self.where(pc), cell, second], [T_PTR, T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
         absent = [self.unless(found, m.number(T_I64, 0))]  # (another way than a function's of the program, taking and giving Anys)
@@ -2312,12 +2623,17 @@ class Unit(Front):
 
     def fill(self, s: int) -> None:
         pcs = self.block(s)
+        self.redo_to = -1
         if self.loops[s]:
             self.pc = s
             self.poll(s)
         for pc in pcs:
             self.pc = pc
-            self.failed = None
+            if pc > self.redo_to and (self.f.code[pc] & 255 == LSLICE or self.f.code[pc] & 255 == CALLN and self.image.natives[self.f.code[pc + 1]] == "slice3"):
+                self.held_from(pc, pcs)
+                if self.redo_to > pc:
+                    self.redo = self.leaves(pc, self.regs, True)
+            self.failed = self.redo if pc <= self.redo_to else None
             if self.stops(pc):
                 # (it counts as a guard does: code that is left all the time is slower than none)
                 # (but for one that is about to raise: that is seldom, and slow anyway)
@@ -2743,7 +3059,7 @@ class Session:
             if not f:
                 continue
             try:
-                near = [x for g in f for x in g.symbols if x in NEAR_PLACES or x.startswith("vm ") and int(x[3:]) >= MADE and int(x[3:]) - MADE >> 40 in [MADE_ROOM, MADE_CLASS, MADE_BLOCK]]
+                near = NEAR_QUICK + [x for g in f for x in g.symbols if x in NEAR_PLACES or x.startswith("vm ") and int(x[3:]) >= MADE and int(x[3:]) - MADE >> 40 in [MADE_ROOM, MADE_CLASS, MADE_BLOCK]]
                 code, starts, symbols = compile_flat(f, registers, near + [f"vm {k}" for k in range(len(PLACES)) if PLACES[k] in NEAR_PLACES])
                 unit = starts[f[1].name] if head < 0 else 0
                 anys = starts[f[2].name] if len(f) > 2 else 0
