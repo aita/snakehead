@@ -359,6 +359,9 @@ struct Records {
      * free cell takes one before it asks for a new page. (listed is 2: no other list, no run and no free list
      * names them.) */
     std::vector<PageHeader *> vacant;
+    /* Vacant pages past what the next cycle has a use for: on their way back to the system, a few a slice. */
+    std::vector<PageHeader *> leaving;
+    std::uint64_t emptied = 0;   /* pages the sweep under way found empty that partial_pages still names (listed is 4) */
     /* Pages of small cells with free ones, by class (PageHeader::listed: a page is here once), and
      * the page allocation is taking runs of, from which cell on. */
     std::vector<PageHeader *> partial_pages[size_classes];
@@ -1172,9 +1175,14 @@ void sweep_bits(Heap &h, Records &r, PageHeader *pg) noexcept
     pg->swept = r.sweep_number;
     const std::size_t k = pg->cell / alignment - 1;
     const detail::SizeClass &c = h.state.classes[k];
-    if (taken == 0 && pg->listed == 0 && c.free == nullptr && r.runs_at[k].page != pg) {
+    /* (an empty page serves another class only where no free list and no run has a cell of it) */
+    const bool vacant = taken == 0 && c.free == nullptr && r.runs_at[k].page != pg;
+    if (vacant && pg->listed == 0) {
         pg->listed = 2;
         r.vacant.push_back(pg);
+    } else if (vacant && pg->listed == 1) {
+        pg->listed = 4;
+        r.emptied += 1;
     } else if (taken < pg->cells)
         list_page(r, pg);
     if (c.cursor != c.limit && detail::page_of(c.cursor) == pg)
@@ -1655,6 +1663,8 @@ std::uint64_t room_base(const Records &r) noexcept
 void start_sweep(Heap &h, Records &r) noexcept
 {
     keep_runs(h);
+    for (detail::SizeClass &c : h.state.classes)
+        c.free = nullptr;  /* (their bits are clear: the sweep finds them again, in every page of the heap) */
     r.room = room_base(r) / 2;
     r.room_end = detail::allocated(h.state) + r.room;
     r.sweep_number += 1;
@@ -1700,10 +1710,16 @@ bool trim_stale(Records &r) noexcept
     return trim_run(pg, pg->run_pages, &pg->used, std::size_t{1} << 19);
 }
 
-/* Up to `budget` stale spares back to the system (-1: all). Returns how many. */
+/* Up to `budget` stale spares, and pages that are leaving, back to the system (-1: all). Returns how many. */
 std::int64_t free_stale(Records &r, std::int64_t budget) noexcept
 {
     std::int64_t n = 0;
+    while (!r.leaving.empty() && n != budget) {
+        n += 1;
+        PageHeader *pg = r.leaving.back();
+        r.leaving.pop_back();
+        release_pages(pg, 1, false);
+    }
     while (!r.stale.empty() && n != budget) {
         n += 1;
         auto [p, size] = r.stale.back();
@@ -1761,10 +1777,44 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
     return n;
 }
 
+std::uint64_t mark_after(const Heap &h, const Records &r) noexcept;
+
+/* The pages that were empty as the sweep came to them, and that allocation did not take since, out of their classes' lists. */
+void vacate_listed(Records &r) noexcept
+{
+    if (r.emptied == 0)
+        return;
+    r.emptied = 0;
+    for (auto &pages : r.partial_pages)
+        pages.erase(std::remove_if(pages.begin(), pages.end(), [&r](PageHeader *pg) {
+            if (pg->listed != 4)
+                return false;
+            pg->listed = 2;
+            r.vacant.push_back(pg);
+            return true;
+        }), pages.end());
+}
+
+/* The vacant pages that the program will not fill before the next mark, taken from the heap's: they go back to the system. (A
+ * program that lets go of a level, or goes from one size of object to another, would keep them for good.) */
+void spare_pages(const Heap &h, Records &r) noexcept
+{
+    const std::size_t wanted = static_cast<std::size_t>(mark_after(h, r) / page_size) + 16;
+    if (r.vacant.size() <= wanted + wanted / 4)
+        return;
+    /* (those freed last stay: they are likelier in the cache, and in memory) */
+    const auto out = static_cast<std::ptrdiff_t>(r.vacant.size() - wanted);
+    for (auto it = r.vacant.begin(); it != r.vacant.begin() + out; ++it)
+        (*it)->listed = 3;
+    r.leaving.insert(r.leaving.end(), r.vacant.begin(), r.vacant.begin() + out);
+    r.vacant.erase(r.vacant.begin(), r.vacant.begin() + out);
+    r.pages.erase(std::remove_if(r.pages.begin(), r.pages.end(), [](const PageHeader *pg) { return pg->listed == 3; }), r.pages.end());
+}
+
 /* Whether the sweep under way is done: its pages, its large objects, the stale spares. */
 bool sweep_done(const Records &r) noexcept
 {
-    return r.sweep_next == r.sweep_end && !r.larges_left && r.stale.empty();
+    return r.sweep_next == r.sweep_end && !r.larges_left && r.stale.empty() && r.leaving.empty();
 }
 
 void end_sweep(Heap &h, Records &r) noexcept
@@ -1792,7 +1842,9 @@ void end_sweep(Heap &h, Records &r) noexcept
             if (blocks.empty())
                 it = r.spares.erase(it);
         }
-        if (r.stale.empty()) {
+        vacate_listed(r);
+        spare_pages(h, r);
+        if (r.stale.empty() && r.leaving.empty()) {
             h.state.sweeping = false;
             release_empty_blocks(r.blocks, r.block_pages, &r.empty_blocks);
         }
@@ -2331,6 +2383,8 @@ Heap::~Heap() noexcept
     if (records == nullptr)
         return;
     Records &r = *records;
+    r.pages.insert(r.pages.end(), r.leaving.begin(), r.leaving.end());
+    r.leaving.clear();
 #if defined(SNAKEHEAD_GC_DEBUG)
     if (detail::current == this)  /* the thread would go on with a heap that is gone */
         std::abort();

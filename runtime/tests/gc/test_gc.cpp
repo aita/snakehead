@@ -17,6 +17,7 @@
 #include <new>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #if defined(__SANITIZE_ADDRESS__)
 #define GC_TEST_ASAN 1
@@ -1146,4 +1147,83 @@ TEST(gc_runs_taken_again_are_zero_and_apart)
                 own = own && at[i][k] == i + 1;
         CHECK(own);
     }
+}
+
+/* An object of Bytes bytes, filled with its number: a cell given out twice shows. */
+template <std::size_t Bytes>
+struct Filled : Object {
+    static const Type info;
+    std::uint64_t at[(Bytes - sizeof(Object)) / 8];
+    explicit Filled(std::uint64_t n) noexcept
+    {
+        for (std::uint64_t &w : at)
+            w = n;
+    }
+};
+void trace_nothing(Object *, Tracer &) noexcept {}
+template <std::size_t Bytes>
+const Type Filled<Bytes>::info{sizeof(Filled<Bytes>), &trace_nothing, nullptr, false, 9};
+
+struct Kept {
+    Object *o;
+    std::uint64_t *at;
+    std::size_t words;
+    std::uint64_t n;
+};
+void trace_kept(Tracer &t, void *kept) noexcept
+{
+    for (const Kept &k : *static_cast<std::vector<Kept> *>(kept))
+        t.mark(k.o);
+}
+template <std::size_t Bytes>
+Kept filled(std::uint64_t n) noexcept
+{
+    auto *o = make<Filled<Bytes>>(n);
+    return {o, o->at, sizeof o->at / 8, n};
+}
+
+/* Pages go from a size to another as they empty, while cells of theirs were in the free lists and runs of the
+ * first: no cell is of two objects. (Few survivors, scattered: short runs, which are what the free lists have.) */
+TEST(gc_pages_that_change_size_give_no_cell_twice)
+{
+    std::vector<Kept> kept;
+    CHECK(snakehead::gc::add_root_tracer(&trace_kept, &kept) == Status::ok);
+    unsigned seed = 7;
+    const auto random = [&seed](unsigned below) {
+        seed = seed * 1103515245u + 12345u;
+        return (seed >> 8) % below;
+    };
+    constexpr Kept (*make_one[])(std::uint64_t) = {&filled<24>, &filled<48>, &filled<96>, &filled<176>, &filled<400>};
+    std::uint64_t n = 0;
+    bool own = true;
+    for (int round = 0; round < 1500 && own; ++round) {
+        const unsigned size = random(5), one_in = 1 + random(4);
+        for (int i = 0; i < 600; ++i) {
+            const Kept k = make_one[random(8) == 0 ? random(5) : size](++n);
+            if (random(one_in) == 0)
+                kept.push_back(k);
+            if (snakehead::gc::step_wanted())
+                CHECK(snakehead::gc::collect_step() == Status::ok);
+        }
+        for (const Kept &k : kept)
+            for (std::size_t w = 0; w < k.words; ++w)
+                own = own && k.at[w] == k.n;
+        /* most of a size goes at once, or some of all */
+        const unsigned leaves = random(3);
+        if (leaves == 0)
+            kept.clear();
+        else
+            std::erase_if(kept, [&](const Kept &) { return random(8) >= leaves; });
+        const unsigned collections = random(4);
+        if (collections != 0)
+            full_collection();
+        if (collections == 2) {   /* (pages listed by the one, empty at the next, with nothing made between) */
+            kept.clear();
+            full_collection();
+        }
+    }
+    CHECK(own);
+    kept.clear();
+    snakehead::gc::remove_root_tracer(&trace_kept, &kept);
+    full_collection();
 }
