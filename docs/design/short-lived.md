@@ -322,3 +322,17 @@ SPEC.md は変えていない。GC の決定で触れるのは 5 節の 2 か所
 - **5、Invariants** の「objects allocated grey while marking」の後に:
   > (with `--gc generational`: not marked, but traced once built, and noted in what refers to them)
 - **5.3、C1** の「Today there are two」の数え方は変えない。世代別は `snakehead::gc` の作り方の 1 つで、3 つ目の実装ではない。
+
+## 13. 検査器は OCaml 版と同等になるか
+
+翻訳器の `4122936c7e` の検査器に、この枝の GC を載せて、`tests/cases` と `tests/rejects` の全 2,736 本で測った。CPU 時間の比 (OCaml 版が 1):
+
+| | 全部の合計 | 時間のかかる 45 本 | 45 本のメモリの合計 |
+|---|---:|---:|---:|
+| 確保の改善だけ | 1.70 | 2.05 | 7.0 GB |
+| 間隔 8 (`SNAKEHEAD_GC_PACE=8`) | **1.50** | **1.61** | 13.0 GB |
+| 刻む世代別 | 1.65 | 1.86 | 6.3 GB |
+| OCaml 版 | 127 秒 | 38.5 秒 | 2.6 GB |
+
+答えは全部一致。20 ミリ秒未満の 1,990 本だけなら 0.96〜1.06。大きい 10 本では、回収の時間を全部引いても 1.28 倍なので、GC だけでは届かない。
+世代別が間隔 8 に勝つのは、速さでなくメモリ。
