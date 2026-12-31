@@ -438,9 +438,11 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
     | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
     | _ ->
       let loc = { A.no_loc with line = 0 } in
+      (* (a generic function's hints are gone, those of its overloads too, whose bodies say nothing of the result) *)
+      let of_overload = List.exists (fun (d : A.expr) -> match d.desc with A.Name "overload" | A.Attribute (_, "overload") -> true | _ -> false) f.decorators in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then "Generator" (* (any may be sent to, and delegated to) *) else if returns_value f.body then "Any" else "None" in
+        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then "Generator" (* (any may be sent to, and delegated to) *) else if returns_value f.body || of_overload then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
