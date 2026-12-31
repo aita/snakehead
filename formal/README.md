@@ -552,7 +552,8 @@ not list yet is checked the same and only told of.
 A build rewrites the HIR before its back end (`compiler/ocaml/src/opt`). `snakehead-formal check --opt` and `interp --opt` read
 the program after that, and `tests/formal_test.py --corpus` does both for each program a rewrite changes: the same checks
 must hold, and the interpreter must do what it does with the program as written. That is a test, program by program, of
-each rewrite against the verified semantics, not a proof of the rewrite.
+each rewrite against the verified semantics, not a proof of the rewrite. Two rewrites are not among them yet: functions put into the
+places of their calls (`inline`), and generators of the library written into the loops over them (`spread`).
 
 A build holds an int field as a machine integer where every value it ever has is proven to be small (`docs/design/program-ranges.md`).
 `snakehead-formal fields` checks the ranges found, body by body, with the rules of `theories/Ranges.v` for locals: each store into a field

@@ -1,5 +1,5 @@
 snakehead-interface 1
-module _dyn_enums_snakehead_tls (../../<snakehead_tls.py> (its Enums in dynamic code))
+module _dyn_enums_snakehead_tls (<snakehead_tls.py> (its Enums in dynamic code))
 imports _enum snakehead_tls
 class _SSLMethod(_enum.IntEnum): heap
 class TLSVersion(_enum.IntEnum): heap

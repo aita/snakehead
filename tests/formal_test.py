@@ -139,6 +139,7 @@ def compared(was: str, now: str) -> tuple[str, str]:
 # Where the verified interpreter does not do what CPython does, and why. One that agrees again fails
 # the test, as one that is not here does.
 INTERP_GAPS = {
+    "tests/cases/exception_branches.py": "an OSError made with an errno is no FileNotFoundError",
     "tests/cases/module_var_never_assigned.py": "the NameError of a module variable that the top left unassigned has no text",
     "tests/cases/walrus_global_read.py": "the NameError of a module variable that the top left unassigned has no text",
     "tests/cases/codec_name_surrogate.py": "a codec's name that holds a surrogate is a LookupError",
@@ -185,10 +186,11 @@ INTERP_GAPS = {
 
 # The functions the verified inference finds no type for, and what it does not know.
 UNTYPED = {
+    **{("tests/cases/dynamic_index_methods.py", f): "an item of a list of values of several types" for f in ("index_any", "store_any")},
+    **{("tests/cases/dynamic_nested_generators.py", f): "a generator made in a generator's body" for f in ("closed", "main")},
     # (one copy for the types of each call: what the name of the function as written, or a copy that nothing calls any more, is given)
     ("tests/cases/dynamic_int_or_float_more.py", "$ov200_first_over"): "xs, lists of ints and floats",
     **{("tests/cases/dynamic_index_methods.py", f"$ov{n}_anything"): "an item of a list of values of several types" for n in (200, 250)},
-    ("tests/cases/dynamic_type_copies.py", "inner (value)"): "a function given as a value, of which each call has its copy",
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
     ("tests/cases/dynamic_generator_held_sent.py", "shown"): "x, a generator from a list that holds an int too: what its send() gives",
@@ -309,6 +311,8 @@ UNTYPED = {
 # one that gives what struct.unpack() does, a tuple of Any, which the compiler has as Any; and
 # a field that starts as None (or a list of None), where the functions that store another value are left to the compiler.
 DISPLAYS = {# (list displays: of values of several types, and of tuples of narrower items than the hint of the list they go to)
+            ("dynamic_genexp_stop.py", "lambda"), *(("dynamic_tagged_records.py", f) for f in ("mixed", "one", "ops")),
+            *(("std_wsgiref.py", f) for f in ("app", "handler", "lambda (value)")),
             # (copies for the types of each call; a list of None or of nothing, stored into later)
             ("dynamic_common_paths.py", "lambda (value)"), ("dynamic_pickle_objects.py", "lambda (value)"), ("dynamic_type_copies.py", "counted"),
             *((f"{f}.py", "SequenceMatcher._SequenceMatcher__chain_b") for f in ("dynamic_flow_namespace_by_name", "std_difflib", "std_difflib_bytes", "std_difflib_random")),
@@ -322,7 +326,7 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             ("dynamic_enum_isinstance.py", "e"),   # (the base that the first two of its values have)
             ("dynamic_method_family_results.py", "Node.value"), ("dynamic_method_family_results.py", "Text.value"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
-            ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_early.py", "field"), ("dynamic_struct_early.py", "field (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
+            ("dynamic_dict_other_keys.py", "lambda (value)"), ("dynamic_infer_late_sets.py", "LateA.__init__"), ("dynamic_optional_text_raises.py", "g"), ("dynamic_optional_text_raises.py", "g (value)"), ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"), ("dynamic_struct_scopes.py", "n"), ("dynamic_struct_scopes.py", "o"), ("dynamic_struct_scopes.py", "p"), ("dynamic_tuple_identity.py", "same"), ("dynamic_unassigned_globals.py", "lambda (value)"),
             # (a lambda that a name or a parameter of the program's holds has its types; its result is an Any where the holder gives one)
             *((f"dynamic_{f}.py", "lambda") for f in ("bytes_errors", "early_reads", "exception_texts", "own_names", "replaced_methods", "slice_objects", "special_results")),
             ("dynamic_quick_functions.py", "lambda"), ("dynamic_quick_functions.py", "lambda (value)"),

@@ -13,6 +13,7 @@ an attribute that a method other than __init__ sets first is there yet, what a f
 whose result is a TypeIs[T] says without being the test itself), which an ordinary module takes for one.
 """
 
+import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -26,6 +27,9 @@ MARKER = "# snakehead: dynamic"
 CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py", "hunt_accepts.py", "union_equal_nested.py"}
 WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "int_large_products.py", "late_attributes.py", "isinstance_members_below.py", "released_int_slots.py", "sequences.py", "std_struct_formats.py", "std_sys.py", "system_exit.py",
             "type_is.py"}
+
+# (the numbers of variables and statements start where the runs of the inference before left them)
+NUMBERS = re.compile(rb'"id":\d+')
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
@@ -42,7 +46,7 @@ def check(path: Path) -> tuple[str, str]:
     marked = hir(path, "--dynamic")
     if marked.returncode:
         return "FAIL", "refused with the marker: " + marked.stderr.decode(errors="replace").strip()
-    same = plain.stdout == marked.stdout
+    same = plain.stdout == marked.stdout or NUMBERS.sub(b"", plain.stdout) == NUMBERS.sub(b"", marked.stdout)
     if same == (path.name in CONVERTS | WHEN_RUN):
         return "FAIL", "another program with the marker" if not same else "the same program now: take it out of CONVERTS or WHEN_RUN"
     return "ok", ""

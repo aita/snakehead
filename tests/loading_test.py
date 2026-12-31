@@ -209,7 +209,7 @@ NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles",
                          "gc_freeze"}   # (gc.freeze() of a loaded module freezes nothing there)
 # ... in a module compiled to C++, whose standard modules are the VM's (docs/usage.md, "Compiled to C++"): json asks a __len__, a tuple is copied, a generic method of
 # a library's object is not found; and what dynamic code in C++ has not
-NOT_THE_SAME_NATIVE = {"dynamic_below_json", "dynamic_copy_shapes", "random_choice_sequences", "mmap_two_maps", "struct_pack_into_mmap"}
+NOT_THE_SAME_NATIVE = {"dynamic_below_json", "dynamic_copy_shapes", "random_choice_sequences", "dynamic_random_choice", "mmap_two_maps", "struct_pack_into_mmap"}
 # A module whose function victim(x) is given other code: whole images that lie
 LIES = """import math
 
