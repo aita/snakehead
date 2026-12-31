@@ -124,7 +124,6 @@ REFUSED: dict[str, str] = {
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
     "cases/typing_self_more": "add_note() of an Any",
-    "cases/union_operations": "an augmented assignment to a narrowed field",
     **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic"), GENERIC),
 }
 # (read by CPython when the program runs)

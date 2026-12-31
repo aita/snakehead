@@ -3,6 +3,8 @@ dynamic_struct_formats.py:11: def head(data: bytes) -> tuple[bytes, int]
 dynamic_struct_formats.py:16: def pairs(data: bytes, n: int) -> list[tuple[int, int]]
 dynamic_struct_formats.py:17: out: list[tuple[int, int]]
 dynamic_struct_formats.py:24: def many(data: bytes, n: int) -> tuple[tuple[int, ...], int]
+dynamic_struct_formats.py:25: xs: tuple[int, ...]
+dynamic_struct_formats.py:26: ys: tuple[int, ...]
 dynamic_struct_formats.py:30: def each(data: bytes) -> list[int]
 dynamic_struct_formats.py:34: data: bytes
 dynamic_struct_formats.py:43: def loose(data: Any, off: int) -> tuple[float, bool]

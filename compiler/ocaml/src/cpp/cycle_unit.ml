@@ -153,9 +153,18 @@ let trim ds = List.rev (trim_blanks (List.rev (trim_blanks ds)))
    while it can be, else from the first member whose next atom has what it needs. [names]
    names the cycle's modules in the error. *)
 let merge_decls ~names (members : (string * decl list) list) : decl list =
+  (* (the explicit specialisation of a generic function for another member's class, `append<::json::Value*>`: its body comes after every class,
+     which it may ask to be complete, and a declaration of it stays in its place) *)
+  let later = ref [] in
+  let declared a =
+    match List.find_opt (function DFunc f -> starts "template <> " f.prefix | _ -> false) a.decls with
+    | Some (DFunc f) ->
+      later := a :: !later;
+      make_atom a.ns a.exported [ DText (Printf.sprintf "%s%s %s(%s)%s;" f.prefix f.ret f.name (String.concat ", " f.params) f.qual) ]
+    | _ -> a in
   let per = Array.of_list (List.map (fun (ns, ds) ->
       (ns, Array.of_list (List.concat_map (function
-           | DNamespace (n, exported, inner) -> atoms n exported inner
+           | DNamespace (n, exported, inner) -> List.map declared (atoms n exported inner)
            | d -> [ make_atom ns false [ d ] ]) ds))) members) in
   let m = Array.length per in
   (* the atom defining each member's name (a class's definition first) *)
@@ -196,7 +205,7 @@ let merge_decls ~names (members : (string * decl list) list) : decl list =
   let ordered = List.rev !out in
   let fwd = List.concat_map (fun (_, ats) ->
       List.filter_map (fun a -> Option.map (fun c -> (a.ns, a.exported, [ DText c ])) a.cls) (Array.to_list ats)) (Array.to_list per) in
-  let body = List.map (fun a -> (a.ns, a.exported, a.decls)) ordered in
+  let body = List.map (fun a -> (a.ns, a.exported, a.decls)) (ordered @ List.rev !later) in
   (* consecutive pieces of one namespace and visibility share one namespace block *)
   let rec group = function
     | [] -> []

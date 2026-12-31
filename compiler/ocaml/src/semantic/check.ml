@@ -14170,7 +14170,13 @@ and number_target fs (target : A.expr) =
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   (* (numbers change in no place: x = x op value, whichever of the two the result is) *)
   let rec binds (e : A.expr) = (match e.desc with A.NamedExpr _ -> true | _ -> false) || List.exists binds (W.children e) in
-  if number_target fs target && not (binds value) then check_stmt fs { A.s = A.Assign ([ target ], A.mk (A.BinOp (target, op, value)) loc); sloc = loc } else
+  if number_target fs target && not (binds value) then begin
+    (* (where the operator may raise, its error is the one of `op=`; the arithmetic of two numbers does not) *)
+    let number (e : A.expr) = match (check_expr_ fs e).ty with TInt | TFloat | TBool -> true | t -> num_union t | exception Syntax.Diag.Error _ -> false in
+    let numbers = List.mem op [ A.Add; A.Sub; A.Mult; A.Div; A.FloorDiv; A.Mod; A.Pow ] && number target && number value in
+    let result = if numbers then A.mk (A.BinOp (target, op, value)) loc else inplace_call loc op target value in
+    check_stmt fs { A.s = A.Assign ([ target ], result); sloc = loc }
+  end else
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match enum_member_set fs loc target (inplace_call loc op target value) with

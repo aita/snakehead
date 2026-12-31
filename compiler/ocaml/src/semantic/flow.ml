@@ -1131,8 +1131,8 @@ let find_derived (units : unit_in list) =
 (* An object of the class: anything where the program may have one of its own, or where dynamic code has another form of it (Twins) *)
 let std_object py c =
   if Hashtbl.mem std_derived c || List.mem_assoc py Syntax.Twins.names && List.mem c (List.assoc py Syntax.Twins.names) || List.mem py [ "typing"; "enum"; "_enum" ]
-     (* (a slice is what an index asks for; one that is called is a function to the program: functools.singledispatch) *)
-     || c = "slice" || std_class py c = None || snd (std_line py c)
+     (* (a slice is what an index asks for, and a view's own index gives an int, which the compiler alone knows; one that is called is a function to the program: functools.singledispatch) *)
+     || c = "slice" || c = "memoryview" || std_class py c = None || snd (std_line py c)
      || List.exists (fun (m, c) -> match std_class m c with
          | Some (_, d) -> List.exists (fun (x : A.stmt) -> match x.s with A.FunctionDef d -> d.fname = "__call__" | _ -> false) d.cbody
          | None -> false) (fst (std_line py c)) then Top
@@ -1818,6 +1818,8 @@ and binop (op : A.binop) l r =
         | _ -> leave_atom a; leave_atom b; Top) (S.elements y)) (S.elements x))
 
 and compare_ (ops : A.cmpop list) (vs : v list) =
+  (* (`xs.append == xs.append`: a method is equal to another read of it, where the list is the one object that an Any holds) *)
+  List.iter (function Of x -> S.iter (function Meth _ as a -> leave_atom a | _ -> ()) x | Top -> ()) vs;
   let vs = List.map as_lists vs in
   (* (two lists or tuples in order give what the items that differ first give) *)
   let equal = List.for_all (function A.Eq | A.NotEq -> true | _ -> false) ops in
@@ -3820,9 +3822,6 @@ and members_text u depth (l : atom list) =
   (* (a few built-in types, or some and objects: an int | str) *)
   (* (a bool is an int to isinstance(): no union of the two) *)
   | _ when unions_kept && of_dynamic_code u && not !with_contexts && not (List.mem Bool l && List.mem Int l)
-           (* (a float and a text are what one place of records of several shapes holds, of which each use wants one: a union costs more there
-              to read than an Any) *)
-           && not (List.mem Float l && (List.mem Str l || List.mem Bytes l))
            && List.length (List.filter (function Lst _ -> false | _ -> true) l) <= (if List.exists (function Lst _ -> true | _ -> false) l then 3 else 4)
            && List.exists (function Lst _ -> false | _ -> true) l
            && List.for_all (function
