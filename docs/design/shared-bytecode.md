@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: [Decided], a module keeps the mode of its build; nothing built** (2026-12-30). It answers the owner's question on section 9 of [types-and-options.md](types-and-options.md) (*TO* below), which had the REPL build an image again from its tree where the two modes differed:
-「バイトコードは共通にできない？」, and the instruction 「共通化を調べて、だめならモジュールのビルドに合わせる」. The answer is no, so the second half of that line decides it. TO's section 9 says so now; "TO 9 as it stood" below is the form before. Questions 1 and 2 of section 7 are with the owner, and its point 3 is **[Proposed]**.
+「バイトコードは共通にできない？」, and the instruction 「共通化を調べて、だめならモジュールのビルドに合わせる」. The answer is no, so the second half of that line decides it. TO's section 9 says so now; "TO 9 as it stood" below is the form before. Points 1 and 2 of section 7 are **[Decided]** too, and its point 3 is **[Proposed]**.
 
 Marks: **measured** (for this page, section 9 says how), **read** (in the code at `b3a50e65`), *est.* (a guess). Pages without a link are on other branches.
 
@@ -15,7 +15,7 @@ Marks: **measured** (for this page, section 9 says how), **read** (in the code a
 - **The price falls on `snakehead` modules, which gain nothing by it.** On the VM they would take **2.3 times as long**, with the JIT and without (geometric mean of 14 programs; from the same time up to 7 times), and up to 28 times where ints are longer than 48 bits (**measured**). Boards pay too, and never have a REPL of the other mode.
 - **"A typed instruction that falls back when it meets something else" is that same form**, not a cheaper one. An int in a register is a bare word today; nothing tells it from an address. To be able to ask, every value has to carry its type, and then nothing is left of the typed form but a guess about which type comes first.
 - **What the choice gives up is small and already accepted in two places**: the standard library keeps its modes in the REPL (TO 12, line 15), and so does every module that a program loads (TO 8). With this it is one rule without exceptions, images carry no tree, and the REPL needs no second lowering.
-- **What it costs the user**: at a `cpython` prompt, a `snakehead` module refuses a value that its hints refuse. The one case that will be met daily is an int for a `float`: `geometry.area(2)`. Section 7 has a proposal for it.
+- **What it costs the user**: at a `cpython` prompt, a `snakehead` module refuses a value that its hints refuse. The one case that would be met daily is an int for a `float`, `geometry.area(2)`: there the literal is converted (section 7).
 
 ## 2. What the one code would have to be
 
@@ -158,12 +158,12 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 
 **What the user loses**: trying a `snakehead` module with values that it was not written for. The way to do that is to build the source as `cpython`, where its text does not say `mode=snakehead`.
 
-**Three things to settle with it** (1 and 2 are TO 13's questions 10 and 11):
+**Three things to settle with it** (1 and 2 were TO 13's questions 10 and 11, now decided):
 
-1. **A module found as source, not as an image, that says no mode.** There the REPL is what builds it, and TO 5.2 has the order already: the file, the project file, `--mode`, whose default in the REPL is `cpython`. **Proposed: leave it so.** A script without hints can then be imported at a `cpython` prompt as in CPython, which keeps most of line 7. The other answer, `snakehead` as in
+1. **A module found as source, not as an image, that says no mode.** There the REPL is what builds it, and TO 5.2 has the order already: the file, the project file, `--mode`, whose default in the REPL is `cpython`. **[Decided]** A source that the REPL imports directly and that says no mode is taken in the REPL's mode. A script without hints can then be imported at a `cpython` prompt as in CPython, which keeps most of line 7. The other answer, `snakehead` as in
    `run`, gives a file one mode in both, but refuses such scripts at a prompt that is there for them.
-2. **An int for a `float`.** `geometry.area(2)` at a `cpython` prompt is a `TypeError` by TO 6 ("at a border there is no literal"), and mypy and CPython both take it. **Proposed**: where the compiler knows the callee and its parameter is a `float`, an integer *literal* takes the place's type, since the place is the `snakehead` module's; `n = 2; area(n)` stays a `TypeError` that says to write
-   `float(n)`. This holds for any `cpython` module that calls a `snakehead` one, not at the prompt alone, and it is needed for the standard library's `float` parameters whatever is chosen here. It touches line 10 (「互換は 0 のまま」), so it is the owner's to say.
+2. **An int for a `float`.** `geometry.area(2)` at a `cpython` prompt is a `TypeError` by TO 6 ("at a border there is no literal"), and mypy and CPython both take it. **[Decided]** Where the compiler knows the callee and its parameter is a `float`, an integer *literal* that a `cpython` caller gives it is converted to a `float`, since the place is the `snakehead` module's; `n = 2; area(n)` stays a `TypeError` that says to write
+   `float(n)`. This holds for any `cpython` module that calls a `snakehead` one, not at the prompt alone, and it is needed for the standard library's `float` parameters whatever is chosen here. It is an exception to the policy of line 10 (「互換は 0 のまま」).
 3. **To see which it is.** The `TypeError` says that the module is `snakehead`, and the REPL shows a module's mode when asked. Without that the rule is right and puzzling.
 
 **What would turn this round**: that running `snakehead` modules freely at the prompt matters more than the size of images. Then S4 for `snakehead` images, not S1: only the size is paid, and only where it is asked for (an option of the build).
@@ -171,7 +171,7 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 ## 8. What would change elsewhere
 
 
-- **types-and-options.md**: changed with this page (1, P2, 9, 10.2, 12, 13, 14). Its sections 6 and 8 wait for the answer on the literal, and 5.2 for the one on sources.
+- **types-and-options.md**: changed with this page (1, P2, 9, 10.2, 12, 13, 14). The decisions on the literal and on sources are in its 1, 5, 6 and 9.
 - **`check-cache.md`** (`claude/05-check-cache`): changed too. Its section 3 has H1 in no image, and its section 8 a loaded module that keeps its mode in the REPL.
 
 ## 9. How it was measured

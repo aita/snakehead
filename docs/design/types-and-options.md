@@ -21,7 +21,7 @@ and by three options named after mechanisms (`dynamic`, `ignore-hints`, `open-co
 
 - **`snakehead`**: a statically typed language over Python's grammar. Every name has a type, written or inferred. A value that does not fit **fails the build**. A `TypeError` for a hint comes as the program
   runs only where no build could decide: at the border to what is bound later (a module that is loaded, a plug-in, a host) or to a module of the other mode. An integer literal takes the type of its place.
-- **`cpython`**: CPython's behaviour. A hint is a comment, a name takes any value, nothing is converted, and no `TypeError` comes from a hint. Types are still inferred, for speed alone, and cannot be seen.
+- **`cpython`**: CPython's behaviour. A hint is a comment, a name takes any value, nothing is converted, and no `TypeError` comes from a hint. Types are still inferred, for speed alone, and cannot be seen. The one exception to "nothing is converted" is an int literal that it gives to a `snakehead` module's `float` parameter (section 6).
 
 A module says its mode in its text; a build only gives the default (`snakehead`) to files that say nothing. What is typed in the REPL has a mode of its own (`cpython` unless told); a module that it loads runs in the
 mode it was built in, as everywhere (section 9). Options of speed and of diagnostics change no meaning.
@@ -123,7 +123,7 @@ mode it was built in, as everywhere (section 9). Options of speed and of diagnos
 | A name without a hint | inferred (SPEC.md 3.5); where no one type, written union or base class fits, the build fails with the hint that settles it | takes anything. Held as what is proved, else as what was seen and widened, else a box; never an error |
 | What inference finds | binds within the build | cannot be seen (P4) |
 | `Any` | only where written; narrowed before use (SPEC.md 3.2), which is what leaves no test inside a build | any name may be one; used freely |
-| An int **literal** where a `float` is wanted | it is the float: `x: float = 0` holds `0.0` (section 6) | stays the int `0` |
+| An int **literal** where a `float` is wanted | it is the float: `x: float = 0` holds `0.0` (section 6) | stays the int `0`; given to a `snakehead` module's `float` parameter it is the float (section 6) |
 | An int **value** for a `float`, a bool for an `int` | the build fails (`write float(n)`, `int(flag)`); at a border a `TypeError`. Today it is converted | kept as it is |
 | A bare `list`, an untyped decorator, a hint that cannot be checked | the build fails | accepted |
 | A function without hints that nothing calls | has no type: not compiled, the warning `never-called` (as today) | compiled |
@@ -144,6 +144,7 @@ All rows but "what it is" and the last are **[Decided]** (lines 2 to 4 and 6 to 
 - **For files that say nothing**: `module("legacy.*", mode="cpython")` in the project file for the modules it names, then `build(mode=)`, then `--mode` of `check`, `build`, `run`, `vm`, `vm --module`,
   `test` and `prebuild`, then the default, **`snakehead`**. None of these can contradict a file.
 - **The REPL**: `repl --mode=...`, and **`cpython`** where nothing is said: the prompt is where names are bound again by hand. What is typed is a module of that mode; `repl --typed` is `--mode=snakehead`.
+  **[Decided]** A source that the REPL imports directly and that says no mode in its text is taken in the REPL's mode (the project file, where it names the module, comes first, as above).
 - A library that was built beforehand, the standard library among them, has the mode of each of its modules in what is kept of it. An image of the VM says its mode.
 - The mode is in the key of everything kept of a module (section 10); the tree as it was read, hints included, is the same for both and is kept once.
 
@@ -177,7 +178,9 @@ size (`2**40 - 1`; `7 // 2` is `3`). A name is never one, whatever it was given:
 - **The other way is an error**: `n: int = 2.0`, though Go allows it; Python's `2.0` is a float that somebody wrote.
 - **An int value for a `float`** (`x: float = n`, `area(len(xs))`, a `list[int]` for a `list[float]`): the build fails and says `float(n)`. **A bool for an `int`** (`n: int = flag`, `count(ok)`, `True` itself):
   the build fails and says `int(flag)`. `n + flag` and `sum(flags)` are operations and stay. An int for a `bool`: fails, as today.
-- **At a border** (section 8), where the value comes as the program runs: an int given to a `snakehead` `float`, or a bool to an `int`, is a `TypeError`, as any misfit is. There is no literal there.
+- **At a border** (section 8), where the value comes as the program runs: an int given to a `snakehead` `float`, or a bool to an `int`, is a `TypeError`, as any misfit is. There is no literal there, with one exception:
+- **[Decided] A literal that a `cpython` caller gives to a `snakehead` `float` parameter** is converted to a `float`, where the compiler knows the callee: `geometry.area(2)` at a `cpython` prompt passes `2.0`. This is an
+  exception to line 10's 「互換は 0 のまま」. An int *value* (`n = 2; area(n)`) stays a `TypeError`.
 - **What is seen.** `x: float = 0; print(x)` prints `0.0` in `snakehead` and `0` in CPython and in `cpython`. That is this rule's meaning and the `snakehead` mode's one listed difference in what this note
   covers (SPEC.md 8.1 item 14, now of literals alone); the warning `cpython-diff` can name each place. The differences of today that came from converting values (the bool that printed as `1`, the int above
   `2**53` that lost digits) are gone.
@@ -244,7 +247,8 @@ The owner had asked first that the REPL run everything in its own mode (section 
 - **A program on the VM, its plug-ins, and a program compiled to C++ that holds the VM** ([loading.md](loading.md), 10) follow the same rule.
 - **What is given up**: trying a `snakehead` module at a `cpython` prompt with values that its hints refuse. Its source can be built as `cpython` for that, where its text does not say `mode=snakehead`.
 - **[Proposed]** The `TypeError` says that the module is `snakehead`, and the REPL shows a module's mode when asked.
-- Open (section 13, 10 and 11): the mode of a source that says none and that the REPL itself builds; an integer literal given to a `snakehead` module's `float`.
+- **[Decided]** A source that says no mode and that the REPL imports directly is taken in the REPL's mode (5.2). An int literal that `cpython` code gives to a `snakehead` module's `float` parameter is converted to a `float`
+  (section 6).
 
 ## 10. Libraries and the build
 
@@ -376,7 +380,7 @@ an unknown value met a hint; lines 6 to 8 replaced it.
 
 ## 13. Still open, with what is proposed
 
-None is urgent, and the owner confirms them together before anything is built. The first five and the last two are this note's; the rest belong to notes it leans on.
+None is urgent, and the owner confirms them together before anything is built. The first five are this note's; the rest belong to notes it leans on.
 
 | | Question | Proposed |
 |---|---|---|
@@ -389,8 +393,6 @@ None is urgent, and the owner confirms them together before anything is built. T
 | 7 | Fixed widths as hints (section 7) | left as a declaration that wraps in `snakehead` and fails a `cpython` module's build; whether they become values of a type is integers.md's |
 | 8 | The unit is a directory (SC 12.2) | yes; with section 8 it is also what decides which names must have written hints, so it should be settled before those errors are built |
 | 9 | A unit built beforehand is always open (10.3) | yes, if check-cache.md's step 1 finds the library's text to be one for all programs |
-| 10 | A module that the REPL finds as source and that says no mode (section 9) | the order of 5.2 as it is: the project file, then `--mode`, which is `cpython` in the REPL. With the owner |
-| 11 | An integer literal that `cpython` code gives to a `float` parameter of a `snakehead` module, `geometry.area(2)` | the literal is a float where the compiler knows the callee; an int value stays a `TypeError`. It touches line 10. With the owner |
 
 Settled by section 8, and no longer open in SC: its 12.1 (an unhinted public class) and its 6 (instances of unhinted public functions on the using side).
 
