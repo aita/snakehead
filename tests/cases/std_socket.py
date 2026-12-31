@@ -35,10 +35,12 @@ def tcp(family, host):
     port = srv.getsockname()[1]
     print(srv.family, repr(srv.family), srv.type, srv.proto, len(srv.getsockname()), srv.getsockname()[0])
 
+    seen = []
+
     def serve():
         for _ in range(3):
             conn, addr = srv.accept()
-            print("from", addr[0], len(addr), conn.gettimeout())
+            seen.append(("from", addr[0], len(addr), conn.gettimeout()))
             echo(conn)
 
     t = threading.Thread(target=serve)
@@ -74,6 +76,7 @@ def tcp(family, host):
     print(got, big[:3])
     c.close()
     t.join()
+    print(seen)
     srv.close()
     show(srv.accept)
     show(c.recv, 3)
