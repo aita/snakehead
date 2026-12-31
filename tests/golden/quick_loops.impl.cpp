@@ -149,7 +149,7 @@ SNK_SMALL void Checked::init_(Int n)
 // L52: def put(self, i: int, v: float) -> None:
 void Checked::put(Int i, double v)
 {
-    SNK_DEF("put", 52, void);
+    SNK_DEF_LEAF("put", 52, void);
 
     if (i < 0 || i == this->n - 2) {
         // L54: raise ValueError("not there")
@@ -687,8 +687,7 @@ void put_two(Checked* c, Int a, Int b)
     // The rounds with small ints and indexes in range; the loop below goes on where this one stops.
     std::int64_t i_quick_1 = 0;
     std::int64_t i_stop_1 = 0;
-    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1) &&
-            py::quick_room(1)) {
+    if (py::quick_int(i_from_1, i_quick_1) && py::quick_int(i_to_1, i_stop_1)) {
         for (; i_quick_1 < i_stop_1; ) {  SNK_POLL(140);
             double* items_1 = nullptr;
             std::int64_t items_len_1 = 0;
@@ -749,7 +748,7 @@ void put_all(Int a, Int b)
 // L185: def deep(n: int, g: Grid) -> int:
 Int deep(Int n, Grid* g)
 {
-    SNK_DEF_RECURSIVE("deep", 185, Int);  SNK_ROOTS(n, g, (Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 185, Int);  SNK_ROOTS(n, (Int) deep_1);
 
     if (n > 0) {
         // L187: return deep(n - 1, g)
@@ -757,7 +756,7 @@ Int deep(Int n, Grid* g)
         return deep_1;
     }
             SNK_DROP(n);
-    quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_DROP(g); SNK_CHECK_GC(188);
+    quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_CHECK_GC(188);
     return 0;
 }
 

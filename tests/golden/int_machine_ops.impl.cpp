@@ -146,8 +146,8 @@ str zero(Int n)
     std::uint64_t out_room = 0;
     out_room = 0;
     str out_ = "";
-            SNK_ROOTS(n, out_, (Int) a_from_1, (Int) a_to_1, (py::RangeLoop<true>) a_range_1,
-                    (Int) a_big_1, (str) tmp_1, (Int) mod_1, (str) tmp_2, (Int) mod_2);
+            SNK_ROOTS(n, out_, (py::RangeLoop<true>) a_range_1, (Int) a_big_1, (str) tmp_1,
+                    (Int) mod_1, (str) tmp_2, (Int) mod_2);
     for (std::int64_t b = -1; b < 2; ) {  SNK_GC_POLL(63);
         const std::int64_t b_end_1 = py::range_block_end(b, 2, 1);
         for (; b < b_end_1; b++) {  SNK_GC();
@@ -156,13 +156,12 @@ str zero(Int n)
             //              out += str(a // b) + str(a % b) + ","
             //          except ZeroDivisionError:
             //              out += "z,"
-            Int a_from_1 = Int(0);  SNK_KEEP(a_from_1);
-            Int a_to_1 = n;  SNK_KEEP(a_to_1);
+            Int a_from_1 = Int(0);
+            Int a_to_1 = n;
             std::int64_t a_a_1 = 0;
             std::int64_t a_b_1 = 0;
             bool a_cut_1 = false;
             py::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr, &a_cut_1);
-                    SNK_KEEP(a_from_1, a_to_1);
             if (a_cut_1) {
                 py::RangeLoop<true> a_range_1 = py::RangeLoop<true>(a_from_1, a_to_1, 1);
                         SNK_KEEP(a_range_1);
@@ -214,8 +213,8 @@ str negative_count(Int n)
     std::uint64_t out_room = 0;
     out_room = 0;
     str out_ = "";
-            SNK_ROOTS(n, out_, (Int) a_from_1, (Int) a_to_1, (py::RangeLoop<true>) a_range_1,
-                    (Int) a_big_1, (str) tmp_1, (str) tmp_3);
+            SNK_ROOTS(n, out_, (py::RangeLoop<true>) a_range_1, (Int) a_big_1, (str) tmp_1,
+                    (str) tmp_3);
     for (std::int64_t c = -2; c < 2; ) {  SNK_GC_POLL(74);
         const std::int64_t c_end_1 = py::range_block_end(c, 2, 1);
         for (; c < c_end_1; c++) {  SNK_GC();
@@ -224,13 +223,12 @@ str negative_count(Int n)
             //              out += str(a << c) + str(a >> c) + ","
             //          except ValueError:
             //              out += "v,"
-            Int a_from_1 = Int(0);  SNK_KEEP(a_from_1);
-            Int a_to_1 = n;  SNK_KEEP(a_to_1);
+            Int a_from_1 = Int(0);
+            Int a_to_1 = n;
             std::int64_t a_a_1 = 0;
             std::int64_t a_b_1 = 0;
             bool a_cut_1 = false;
             py::range_bounds(a_from_1, a_to_1, 1, a_a_1, a_b_1, nullptr, &a_cut_1);
-                    SNK_KEEP(a_from_1, a_to_1);
             if (a_cut_1) {
                 py::RangeLoop<true> a_range_1 = py::RangeLoop<true>(a_from_1, a_to_1, 1);
                         SNK_KEEP(a_range_1);
@@ -283,7 +281,7 @@ str updates(Int n)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "";  SNK_ROOTS(n, out_, (Int) m, (str) tmp_1, (Int) g);
+    str out_ = "";  SNK_ROOTS(n, out_, (str) tmp_1, (Int) g);
     for (std::int64_t a = 1; a < 40; a++) {  SNK_GC();
         std::int64_t h = a * 1000;
         h = py::floordiv64(h, 7);
@@ -303,10 +301,10 @@ str updates(Int n)
     std::int64_t q = 3;
     q = py::lshift64(q, (n % 60).value());
     out_ = py::own::append(out_, out_room, py::to_str(Int(q)), " ");  SNK_KEEP(out_); SNK_GC();
-    Int m = 12345;  SNK_KEEP(m);
+    Int m = 12345;
     Int r_2{};
     SNK_REQUIRE(py::mod(m, n, r_2), 106);  SNK_DROP(n);
-    m = r_2;  SNK_KEEP(m);
+    m = r_2;
     // L107: out += str(m) + " "
     str tmp_1 = py::to_str(m);  SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
     out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_); SNK_DROP(tmp_1); SNK_GC();

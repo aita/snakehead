@@ -600,8 +600,8 @@ void SnkWriter_::write_plain(Element* elem, Any namespaces)
     bool inside = true;
     str end = "";
             SNK_ROOTS(this, elem, namespaces, tag, text, attrib, e, tail, out_, children, end,
-                    (SnkTag_*) value_1, (SnkTag_*) shown, (Any) tmp_6, (Any) tmp_8,
-                    (py::shadow::ErasedWide) held, (Any) _dyn_e_1080_16);
+                    (SnkTag_*) shown, (Any) tmp_6, (Any) tmp_8, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_e_1080_16);
     if (tag.is_none()) {
     } else {
         // L1052: elif tag is self.last or isinstance(tag, str) or isinstance(tag, QName):
@@ -634,12 +634,12 @@ void SnkWriter_::write_plain(Element* elem, Any namespaces)
             bool tmp_2 = py::dyn::is_same(tag, this->last);  SNK_CHECK_GC(1053);
             SnkTag_* value_1;
             if (tmp_2) {
-                value_1 = static_cast<SnkTag_*>(this->last_tag);  SNK_KEEP(value_1);
+                value_1 = static_cast<SnkTag_*>(this->last_tag);
             } else {
                 SnkTag_* find_tag_1 = find_tag(tag);  SNK_CHECK(1053);
-                value_1 = find_tag_1;  SNK_KEEP(value_1);
+                value_1 = find_tag_1;
             }
-            SnkTag_* shown = value_1;  SNK_KEEP(shown); SNK_DROP(value_1);
+            SnkTag_* shown = value_1;  SNK_KEEP(shown);
             // L1054: if text or (children is not None and len(children) > 0) or not self.short:
             //            end = shown.end
             //        else:
@@ -816,8 +816,8 @@ void TreeBuilder::_snk_flush()
     static constinit const py::dyn::Site site_text_1{"text"};
     static constinit const py::dyn::Site site_text_2{"text"};
     Any text = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, text, (Any) parts, (Any) value_1, (Int) tmp_1,
-                    (Any) value_2, (Any) tmp_5, (Any) tmp_6);
+            SNK_ROOTS_IN(py::ctx(), this, text, (Any) parts, (Any) value_1, (Any) tmp_5,
+                    (Any) tmp_6);
     if (py::len(this->_snk_data) != 0) {
         if (!this->_snk_last.is_none()) {
             Any parts = py::box(this->_snk_data);  SNK_KEEP(parts);
@@ -843,18 +843,18 @@ void TreeBuilder::_snk_flush()
             }
                     SNK_KEEP(value_1);
             if (!quick_1) {
-                Int tmp_1 = py::dyn::len(parts);  SNK_KEEP(tmp_1); SNK_CHECK(1623);
-                Any value_2;  SNK_KEEP(value_2);
+                Int tmp_1 = py::dyn::len(parts);  SNK_CHECK(1623);
+                Any value_2;
                 if (tmp_1 == 1) {
                     Any tmp_2 = py::dyn::getitem(parts, py::box(Int(0)));  SNK_CHECK(1623);
-                    value_2 = tmp_2;  SNK_KEEP(value_2);
+                    value_2 = tmp_2;
                 } else {
                     str tmp_3 = py::dyn::as_str(
                             py::dyn::callmethod(site_join_1, py::box(str("")), {parts}));
                             SNK_CHECK(1623);
-                    value_2 = py::box(tmp_3);  SNK_KEEP(value_2);
+                    value_2 = py::box(tmp_3);
                 }
-                value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                value_1 = value_2;  SNK_KEEP(value_1);
             }
             text = value_1;  SNK_KEEP(text);
             // L1624: if self._snk_tail:
@@ -1390,9 +1390,8 @@ Any XMLParser::_snk_run()
     Any kind = py::dyn::unbound();
     Any made = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, scanner, start, end, data, queue, starts, ends, texts,
-                    kind, made, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Int) tmp_12,
-                    (Any) value_1, (Any) tmp_15, (Any) tmp_17, (Any) tmp_18, (Any) tmp_20,
-                    (Any) tmp_22, (Any) tmp_24);
+                    kind, made, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10, (Any) tmp_15,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_20, (Any) tmp_22, (Any) tmp_24);
     // L1790: if self._snk_own:
     //            return self._snk_build()
     bool tmp_1 = py::dyn::truth(this->_snk_own);  SNK_CHECK(1790);
@@ -1461,18 +1460,18 @@ Any XMLParser::_snk_run()
         if (tmp_11) {
             if (!data.is_none()) {
                 // L1812: data(texts[0] if len(texts) == 1 else "".join(texts))
-                Int tmp_12 = py::dyn::len(texts);  SNK_KEEP(tmp_12); SNK_CHECK(1812);
-                Any value_1;  SNK_KEEP(value_1);
+                Int tmp_12 = py::dyn::len(texts);  SNK_CHECK(1812);
+                Any value_1;
                 if (tmp_12 == 1) {
                     Any tmp_13 = py::dyn::getitem(texts, py::box(Int(0)));  SNK_CHECK(1812);
-                    value_1 = tmp_13;  SNK_KEEP(value_1);
+                    value_1 = tmp_13;
                 } else {
                     str tmp_14 = py::dyn::as_str(
                             py::dyn::callmethod(site_join_2, py::box(str("")), {texts}));
                             SNK_CHECK(1812);
-                    value_1 = py::box(tmp_14);  SNK_KEEP(value_1);
+                    value_1 = py::box(tmp_14);
                 }
-                py::dyn::call(data, {value_1});  SNK_DROP(value_1); SNK_CHECK(1812);
+                py::dyn::call(data, {value_1});  SNK_CHECK(1812);
             }
             texts = py::box(list<Any>::to_fill());  SNK_KEEP(texts);
         }
@@ -2995,7 +2994,7 @@ Any Element::findtext(Any path, Any default_, Any namespaces)
     Any e = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, path, default_, namespaces, e,
                     (Optional<list<Any>>) children, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_e_351_16, (Any) tmp_4, (Any) value_1);
+                    (Any) _dyn_e_351_16, (Any) tmp_4);
     // L348: if namespaces is None and _is_tag(path):
     //           children: list[Any] | None = self._snk_children
     //           if children is not None:
@@ -3022,12 +3021,12 @@ Any Element::findtext(Any path, Any default_, Any namespaces)
                             // L353: return "" if e.text is None else e.text
                             Any tmp_4 = py::dyn::getattr(site_text_1, e);
                                     SNK_KEEP(tmp_4); SNK_CHECK(353);
-                            Any value_1;  SNK_KEEP(value_1);
+                            Any value_1;
                             if (tmp_4.is_none()) {
-                                value_1 = py::box(str(""));  SNK_KEEP(value_1);
+                                value_1 = py::box(str(""));
                             } else {
                                 Any tmp_5 = py::dyn::getattr(site_text_2, e);  SNK_CHECK(353);
-                                value_1 = tmp_5;  SNK_KEEP(value_1);
+                                value_1 = tmp_5;
                             }
                                     SNK_DROP(tmp_4);
                             return value_1;
@@ -3058,7 +3057,7 @@ Any Element::findall(Any path, Any namespaces)
 
     static constinit const py::dyn::Site site_tag_1{"tag"};
             SNK_ROOTS_IN(py::ctx(), this, path, namespaces, (Optional<list<Any>>) children,
-                    (list<Any>) value_1, (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) e);
+                    (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) e);
     // L367: if namespaces is None and _is_tag(path):
     //           children: list[Any] | None = self._snk_children
     //           return [] if children is None else [e for e in children if e.tag == path]
@@ -3068,9 +3067,9 @@ Any Element::findall(Any path, Any namespaces)
         if (tmp_1) {
             Optional<list<Any>> children = this->_snk_children;  SNK_KEEP(children);
             // L369: return [] if children is None else [e for e in children if e.tag == path]
-            list<Any> value_1 = py::unset<list<Any>>();  SNK_KEEP(value_1);
+            list<Any> value_1 = py::unset<list<Any>>();
             if (children == none) {
-                value_1 = list<Any>::to_fill();  SNK_KEEP(value_1);
+                value_1 = list<Any>::to_fill();
             } else {
                 list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                 {
@@ -3084,7 +3083,7 @@ Any Element::findall(Any path, Any namespaces)
                         }
                     }
                 }
-                value_1 = comp;  SNK_KEEP(value_1); SNK_DROP(comp);
+                value_1 = comp;  SNK_DROP(comp);
             }
             return py::box(value_1);
         }
@@ -3135,15 +3134,15 @@ Any Element::get(Any key, Any default_)
     Any attrib = py::dyn::unbound();
     attrib = this->_snk_attrib;
     // L407: return default if attrib is None else attrib.get(key, default)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, key, default_, attrib, value_1);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, key, default_, attrib);
     if (attrib.is_none()) {
-        value_1 = default_;  SNK_KEEP(value_1);
+        value_1 = default_;
     } else {
         Any tmp_1 = py::dyn::is_a_plainly<Element>(attrib)
                 ? py::dyn::as_a<Element>(attrib)->get(key, default_)
                 : py::dyn::callmethod(site_get_1, attrib, {key, default_});
                 SNK_KEEP(key, default_); SNK_CHECK(407);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -3609,10 +3608,10 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
                     default_namespace, method, short_empty_elements,
                     (py::stack<SnkWriter_>) _snkwriter_obj, (Any) out_, (Any) write, (Any) target,
                     (Any) declared_encoding, (Any) qnames, (Any) namespaces, (Any) serialize,
-                    (Any) text, (Any) file, (Any) tmp_7, (Any) value_2, (Any) tmp_11, (Any) tmp_13,
-                    (str) tmp_15, (Any) _namespaces_1, (std::pair<Any, Any>) values_1, (Any) tmp_17,
-                    (SnkWriter_*) writer, (list<str>) parts, (Any) value_4, (Int) tmp_19,
-                    (Any) value_5, (str) tmp_23, (::snk::io::BufferedWriter*) tmp_24,
+                    (Any) text, (Any) file, (Any) tmp_7, (Any) tmp_11, (Any) tmp_13, (str) tmp_15,
+                    (Any) _namespaces_1, (std::pair<Any, Any>) values_1, (Any) tmp_17,
+                    (SnkWriter_*) writer, (list<str>) parts, (Any) value_4, (str) tmp_23,
+                    (::snk::io::BufferedWriter*) tmp_24,
                     (::snk::io::BufferedWriter*) _dyn_as_831_49, (Any) tmp_25, (str) tmp_26,
                     (bytes) encoded_1, (Any) tmp_28, (str) tmp_30, (bytes) encoded_2);
     py::stack<SnkWriter_> _snkwriter_obj;  SNK_KEEP(_snkwriter_obj);
@@ -3687,15 +3686,15 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
     bool tmp_8 = py::dyn::eq(tmp_7, py::box(str("unicode")));  SNK_CHECK(808);
     if (tmp_8) {
         // L809: declared_encoding = "utf-8" if target is None else _encoding_of(file_or_filename)
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (target.is_none()) {
-            value_2 = py::box(str("utf-8"));  SNK_KEEP(value_2);
+            value_2 = py::box(str("utf-8"));
         } else {
             Any _encoding_of_1 = ::snk::xml::etree::ElementTree::_encoding_of(file_or_filename);
                     SNK_CHECK(809);
-            value_2 = _encoding_of_1;  SNK_KEEP(value_2);
+            value_2 = _encoding_of_1;
         }
-        declared_encoding = value_2;  SNK_KEEP(declared_encoding); SNK_DROP(value_2);
+        declared_encoding = value_2;  SNK_KEEP(declared_encoding);
     }
     bool value_3;
     bool quick_2 = false;
@@ -3850,18 +3849,18 @@ void ElementTree::write(Any file_or_filename, Any encoding, Any xml_declaration,
     }
             SNK_KEEP(value_4);
     if (!quick_3) {
-        Int tmp_19 = py::dyn::len(out_);  SNK_KEEP(tmp_19); SNK_CHECK(829);
-        Any value_5;  SNK_KEEP(value_5);
+        Int tmp_19 = py::dyn::len(out_);  SNK_CHECK(829);
+        Any value_5;
         if (tmp_19 == 1) {
             Any tmp_20 = py::dyn::getitem(out_, py::box(Int(0)));  SNK_CHECK(829);
-            value_5 = tmp_20;  SNK_KEEP(value_5);
+            value_5 = tmp_20;
         } else {
             str tmp_21 =
                     py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
                     SNK_CHECK(829);
-            value_5 = py::box(tmp_21);  SNK_KEEP(value_5);
+            value_5 = py::box(tmp_21);
         }
-        value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
+        value_4 = value_5;  SNK_KEEP(value_4);
     }
     text = value_4;  SNK_KEEP(text);
     if (target.is_none()) {
@@ -5173,10 +5172,10 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                     (Any) tmp_7, (Any) tmp_8, (py::dyn::Loop) loop_3, (list<Any>) comp_3,
                     (Any) item2122_20, (py::dyn::Loop) loop_4, (py::shadow::ErasedWide) held_2,
                     (Any) value_1, (Any) item2131_16, (Any) tmp_14, (Any) tmp_15,
-                    (py::dyn::Loop) loop_5, (py::shadow::ErasedWide) held_3, (Any) value_2,
-                    (Any) tmp_19, (Any) tmp_21, (std::tuple<Any, Any, Any>) values_1, (Any) tmp_22,
-                    (Any) tmp_24, (Any) value_3, (Any) snk_u, (Any) tmp_28, (Any) tmp_29,
-                    (Any) tmp_30, (list<str>) comp_4, (Any) item2148_66, (py::dyn::Loop) loop_6,
+                    (py::dyn::Loop) loop_5, (py::shadow::ErasedWide) held_3, (Any) tmp_19,
+                    (Any) tmp_21, (std::tuple<Any, Any, Any>) values_1, (Any) tmp_22, (Any) tmp_24,
+                    (Any) value_3, (Any) snk_u, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
+                    (list<str>) comp_4, (Any) item2148_66, (py::dyn::Loop) loop_6,
                     (py::shadow::ErasedWide) held_4, (str) tmp_32, (Any) _escape_attrib_c14n_1,
                     (str) tmp_33, (Any) tmp_35);
     // L2090: if self._exclude_attrs is not None and attrs:
@@ -5368,7 +5367,7 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                 if (tmp_16) {
                     bool tmp_17 = py::dyn::is_in(v, resolved_names);  SNK_CHECK(2132);
                     if (tmp_17) {
-                        Any value_2;  SNK_KEEP(value_2);
+                        Any value_2;
                         bool quick_2 = false;
                         while (!quick_2) {
                             std::int64_t n_1 = 0;
@@ -5402,16 +5401,15 @@ void C14NWriterTarget::_start(Any tag, Any attrs, Any new_namespaces, Any qname_
                             quick_2 = true;
                             break;
                         }
-                                SNK_KEEP(value_2);
                         if (!quick_2) {
                             Any tmp_18 = py::dyn::getitem(resolved_names, v);  SNK_CHECK(2133);
                             Any tmp_19 = py::dyn::getitem(parsed_qnames, tmp_18);
                                     SNK_KEEP(tmp_19); SNK_CHECK(2133);
                             Any tmp_20 = py::dyn::getitem(tmp_19, py::box(Int(0)));
                                     SNK_DROP(tmp_19); SNK_CHECK(2133);
-                            value_2 = tmp_20;  SNK_KEEP(value_2); SNK_CHECK(2133);
+                            value_2 = tmp_20;  SNK_CHECK(2133);
                         }
-                        v = value_2;  SNK_KEEP(v); SNK_DROP(value_2);
+                        v = value_2;  SNK_KEEP(v);
                     }
                 }
             }
@@ -5681,7 +5679,7 @@ void C14NWriterTarget::pi(Any target, Any data)
         break;
     }
     SNK_LIB_FRAME(void);
-            SNK_ROOTS_IN(py::ctx(), this, target, data, (Any) snk_u, (str) value_1, (str) tmp_6,
+            SNK_ROOTS_IN(py::ctx(), this, target, data, (Any) snk_u, (str) tmp_6,
                     (Any) _escape_cdata_c14n_1);
     // L2184: if self._ignored_depth:
     //            return
@@ -5711,7 +5709,7 @@ void C14NWriterTarget::pi(Any target, Any data)
     //            f'<?{target} {_escape_cdata_c14n(data)}?>' if data else f'<?{target}?>')
     Any snk_u = this->_write;  SNK_KEEP(snk_u);
     bool tmp_5 = py::dyn::truth(data);  SNK_CHECK(2191);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (
             tmp_5) {
         str tmp_6 = py::dyn::as_str(py::dyn::plain_text(target));  SNK_KEEP(tmp_6); SNK_CHECK(2191);
@@ -5719,12 +5717,12 @@ void C14NWriterTarget::pi(Any target, Any data)
                 SNK_KEEP(_escape_cdata_c14n_1); SNK_CHECK(2191);
         str tmp_7 = py::dyn::as_str(py::dyn::plain_text(_escape_cdata_c14n_1));
                 SNK_DROP(_escape_cdata_c14n_1); SNK_CHECK(2191);
-        value_1 = py::format("<?", tmp_6, " ", tmp_7, "?>");  SNK_KEEP(value_1); SNK_DROP(tmp_6);
+        value_1 = py::format("<?", tmp_6, " ", tmp_7, "?>");  SNK_DROP(tmp_6);
     } else {
         str tmp_8 = py::dyn::as_str(py::dyn::plain_text(target));  SNK_CHECK(2191);
-        value_1 = py::format("<?", tmp_8, "?>");  SNK_KEEP(value_1);
+        value_1 = py::format("<?", tmp_8, "?>");
     }
-    Any snk_u_1 = py::box(value_1);  SNK_DROP(value_1);
+    Any snk_u_1 = py::box(value_1);
     py::dyn::call(snk_u, {snk_u_1});  SNK_DROP(snk_u); SNK_CHECK(2191);
     // L2192: if not self._root_seen:
     //            self._write('\n')
@@ -5792,7 +5790,7 @@ Any _is_tag(Any path)
     Any outside = py::dyn::unbound();
     Any c = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), path, outside, c, (str) tmp_1, (str) tmp_2, (str) tmp_3,
-                    (py::shadow::ErasedWide) held, (str) _dyn_c_151_4, (str) tmp_7);
+                    (py::shadow::ErasedWide) held);
     if (!py::any_is_str(path)) {
         return py::box(true);
     }
@@ -5818,7 +5816,7 @@ Any _is_tag(Any path)
     str tmp_3 = py::unbox_str(path, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(151);
     {
         auto&& held = tmp_3.chars();  SNK_KEEP(held);
-        for (str _dyn_c_151_4 : held) {  SNK_KEEP(_dyn_c_151_4);
+        for (str _dyn_c_151_4 : held) {
             c = py::box(_dyn_c_151_4);  SNK_KEEP(c);
             // L152: if c == "{":
             //           outside = False
@@ -5842,11 +5840,10 @@ Any _is_tag(Any path)
                     //           return False
                     bool tmp_6 = py::dyn::truth(outside);  SNK_CHECK(156);
                     if (tmp_6) {
-                        str tmp_7 = py::dyn::str_to_find(c);  SNK_KEEP(tmp_7); SNK_CHECK(156);
+                        str tmp_7 = py::dyn::str_to_find(c);  SNK_CHECK(156);
                         if (py::text_has("/*[@.", tmp_7)) {
                             return py::box(false);
                         }
-                                SNK_DROP(tmp_7);
                     }
                 }
             }
@@ -7248,24 +7245,23 @@ Any tostring(Any element, Any encoding, Any method, Any xml_declaration, Any def
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
             short_empty_elements, (py::stack<ElementTree>) elementtree_obj, (Any) stream,
-            (Any) value_2, (ElementTree*) elementtree_1);
+            (ElementTree*) elementtree_1);
 
     py::stack<ElementTree> elementtree_obj;  SNK_KEEP(elementtree_obj);
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
     Any stream = py::dyn::unbound();  SNK_KEEP(stream);
     // L1323: stream = io.StringIO() if encoding == 'unicode' else io.BytesIO()
     bool tmp_1 = py::dyn::eq(encoding, py::box(str("unicode")));  SNK_CHECK(1323);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (tmp_1) {
         ::snk::io::StringIO* stringio_1 =
                 py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
                 Optional<str>{py::some, "\n"});  SNK_CHECK(1323);
-        value_2 = py::box(stringio_1);  SNK_KEEP(value_2);
+        value_2 = py::box(stringio_1);
     } else {
         value_2 = py::box(py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">()));
-                SNK_KEEP(value_2);
     }
-    stream = value_2;  SNK_KEEP(stream); SNK_DROP(value_2);
+    stream = value_2;  SNK_KEEP(stream);
     // L1324: ElementTree(element).write(stream, encoding,
     //                                   xml_declaration=xml_declaration,
     //                                   default_namespace=default_namespace,
@@ -7405,8 +7401,8 @@ void _indent_children_closure_5::operator()(Any elem, Any level)
     Any child_indentation = py::dyn::unbound();
     Any child = py::dyn::unbound();
             SNK_ROOTS(elem, level, child_level, child_indentation, child, (Any) tmp_2, (Any) tmp_3,
-                    (Any) _dyn_child_1394_8, (py::dyn::Loop) loop_1, (Int) tmp_9, (Any) tmp_15,
-                    (Any) tmp_19, (Any) tmp_20);
+                    (Any) _dyn_child_1394_8, (py::dyn::Loop) loop_1, (Any) tmp_15, (Any) tmp_19,
+                    (Any) tmp_20);
     child_level = py::dyn::add(level, py::box(Int(1)));  SNK_KEEP(child_level); SNK_CHECK_GC(1384);
     SNK_TRY {
         // L1386: child_indentation = indentations[child_level]
@@ -7453,7 +7449,7 @@ void _indent_children_closure_5::operator()(Any elem, Any level)
         child = _dyn_child_1394_8;  SNK_KEEP(child);
         // L1395: if len(child):
         //            _indent_children(child, child_level)
-        Int tmp_9 = py::dyn::len(child);  SNK_KEEP(tmp_9); SNK_CHECK(1395);
+        Int tmp_9 = py::dyn::len(child);  SNK_CHECK(1395);
         if (tmp_9 != 0) {
             _indent_children->value(child, child_level);
                     SNK_KEEP(child, child_level); SNK_CHECK(1396);
@@ -7811,8 +7807,7 @@ Any canonicalize(Any xml_data, Any out_, Any from_file, dict<str, Any> _dyn_opti
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
             SNK_ROOTS_IN(py::ctx(), xml_data, out_, from_file, _dyn_options, (Any) options,
                     (Any) sio, (Any) parser, (::snk::io::StringIO*) chained1918_8, (Any) snk_u,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (XMLParser*) xmlparser_1,
-                    (Any) value_1);
+                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (XMLParser*) xmlparser_1);
 
     Any options = py::box(_dyn_options);  SNK_KEEP(options);
     Any sio = py::dyn::unbound();  SNK_KEEP(sio);
@@ -7865,16 +7860,16 @@ Any canonicalize(Any xml_data, Any out_, Any from_file, dict<str, Any> _dyn_opti
             SNK_DROP(snk_u, tmp_1, tmp_2, tmp_3, tmp_4, xmlparser_1);
 
     // L1928: return sio.getvalue() if sio is not None else None
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (!sio.is_none()) {
         Any tmp_5 = py::dyn::is_exactly_plainly<::snk::io::BytesIO>(sio)
                 ? py::box(py::dyn::as_a<::snk::io::BytesIO>(sio)->getvalue())
                 : py::dyn::is_exactly_plainly<::snk::io::StringIO>(sio)
                 ? py::box(py::dyn::as_a<::snk::io::StringIO>(sio)->getvalue())
                 : py::dyn::callmethod(site_getvalue_1, sio, {});  SNK_CHECK(1928);
-        value_1 = tmp_5;  SNK_KEEP(value_1);
+        value_1 = tmp_5;
     } else {
-        value_1 = Any();  SNK_KEEP(value_1);
+        value_1 = Any();
     }
     return value_1;
 }

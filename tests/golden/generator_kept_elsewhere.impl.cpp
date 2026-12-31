@@ -373,7 +373,7 @@ list<Int> by_exception()
 // L55: def bad(x: int) -> int:
 Int bad(Int x)
 {
-    SNK_DEF("bad", 55, Int);
+    SNK_DEF_LEAF("bad", 55, Int);
 
     if (x == 8) {
         // L57: raise ValueError("x")

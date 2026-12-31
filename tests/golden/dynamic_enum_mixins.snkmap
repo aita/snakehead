@@ -56,506 +56,506 @@ g 32
 513 159 def __rsub__(self, other):
 544 160 return other - self._value_ if number(other) else NotImplemented
 559 162 def __mul__(self, other):
-567 163 if other is None or own(other) and hasattr(other, "__rmul__"):
-583 164 return NotImplemented
-586 165 return self._value_ * plain(other)
-633 167 def __rmul__(self, other):
-658 168 return other * self._value_
-667 170 def __truediv__(self, other):
-673 171 return self._value_ / plain(other) if number(other) else NotImplemented
-689 173 def __rtruediv__(self, other):
-712 174 return other / self._value_ if number(other) else NotImplemented
-727 176 def __floordiv__(self, other):
-732 177 return self._value_ // plain(other) if number(other) else NotImplemented
-748 179 def __rfloordiv__(self, other):
-771 180 return other // self._value_ if number(other) else NotImplemented
-786 182 def __mod__(self, other):
-791 183 return self._value_ % plain(other) if number(other) else NotImplemented
-807 185 def __rmod__(self, other):
-830 186 return other % self._value_ if number(other) else NotImplemented
-845 188 def __pow__(self, other):
-850 189 return self._value_ ** plain(other) if number(other) else NotImplemented
-866 191 def __rpow__(self, other):
-871 192 return other**self._value_ if number(other) else NotImplemented
-886 194 def __lshift__(self, other):
-891 195 return self._value_ << plain(other) if number(other) else NotImplemented
-907 197 def __rlshift__(self, other):
-930 198 return other << self._value_ if number(other) else NotImplemented
-945 200 def __rshift__(self, other):
-950 201 return self._value_ >> plain(other) if number(other) else NotImplemented
-966 203 def __rrshift__(self, other):
-989 204 return other >> self._value_ if number(other) else NotImplemented
-1004 206 def __and__(self, other):
-1009 207 return self._value_ & plain(other) if number(other) else NotImplemented
-1025 209 def __rand__(self, other):
-1046 210 return other & self._value_ if number(other) else NotImplemented
-1061 212 def __or__(self, other):
-1066 213 return self._value_ | plain(other) if number(other) else NotImplemented
-1082 215 def __ror__(self, other):
-1103 216 return other | self._value_ if number(other) else NotImplemented
-1118 218 def __xor__(self, other):
-1123 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
-1139 221 def __rxor__(self, other):
-1160 222 return other ^ self._value_ if number(other) else NotImplemented
-1175 224 def __divmod__(self, other):
-1180 225 return divmod(self._value_, plain(other))
-1189 227 def __rdivmod__(self, other):
-1194 228 return divmod(other, self._value_)
-1203 231 def real(self):
-1208 232 return self._value_
-1213 235 def imag(self):
-1215 236 return 0
-1219 239 def numerator(self):
-1224 240 return self._value_
-1229 243 def denominator(self):
-1231 244 return 1
-1235 246 def conjugate(self):
-1241 247 return self._value_.conjugate()
-1250 249 def is_integer(self):
-1256 250 return self._value_.is_integer()
-1265 252 def as_integer_ratio(self):
-1271 253 return self._value_.as_integer_ratio()
-1280 255 def bit_length(self):
-1286 256 return self._value_.bit_length()
-1295 258 def bit_count(self):
-1301 259 return self._value_.bit_count()
-1310 261 def to_bytes(self, *args, **kwds):
-1322 262 return self._value_.to_bytes(*args, **kwds)
-1333 269 def _auto_(members, name, start):
-1339 271 return name.lower()
-1344 273 def __str__(self):
-1349 274 return self._value_
-1357 276 def __format__(self, spec):
-1363 277 return format(self._value_, spec)
-1373 279 def __hash__(self):
-1379 280 return hash(self._value_)
-1389 282 def __len__(self):
-1403 283 return len(self._value_)
-1411 285 def __iter__(self):
-1416 286 return iter(self._value_)
-1424 288 def __contains__(self, part):
-1442 289 return plain(part) in self._value_
-1450 291 def __getitem__(self, key):
-1471 292 return self._value_[key]
-1480 294 def __eq__(self, other):
-1499 295 return self._value_ == plain(other)
-1508 297 def __ne__(self, other):
-1526 298 return self._value_ != plain(other)
-1535 300 def __lt__(self, other):
-1541 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
-1558 303 def __le__(self, other):
-1565 304 return (
-1567 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
-1579 304 return (
-1583 308 def __gt__(self, other):
-1588 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
-1605 311 def __ge__(self, other):
-1612 312 return (
-1614 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
-1626 312 return (
-1630 316 def __add__(self, other):
-1672 317 if own(other) and hasattr(other, "__radd__"):
-1680 318 return NotImplemented
-1687 319 return self._value_ + plain(other)
-1696 321 def __radd__(self, other):
-1701 322 return other + self._value_ if isinstance(other, str) else NotImplemented
-1716 324 def __mul__(self, n):
-1749 325 if own(n) and hasattr(n, "__rmul__"):
-1757 326 return NotImplemented
-1764 327 return self._value_ * n
-1771 329 def __rmul__(self, n):
-1796 330 return n * self._value_
-1805 332 def __mod__(self, args):
-1825 333 return self._value_ % args
-1833 335 def capitalize(self, *args, **kwds):
-1845 336 return self._value_.capitalize(*args, **kwds)
-1856 338 def casefold(self, *args, **kwds):
-1868 339 return self._value_.casefold(*args, **kwds)
-1878 341 def center(self, *args, **kwds):
-1890 342 return self._value_.center(*args, **kwds)
-1900 344 def count(self, *args, **kwds):
-1912 345 return self._value_.count(*args, **kwds)
-1922 347 def encode(self, *args, **kwds):
-1934 348 return self._value_.encode(*args, **kwds)
-1944 350 def endswith(self, *args, **kwds):
-1956 351 return self._value_.endswith(*args, **kwds)
-1966 353 def expandtabs(self, *args, **kwds):
-1978 354 return self._value_.expandtabs(*args, **kwds)
-1989 356 def find(self, *args, **kwds):
-2001 357 return self._value_.find(*args, **kwds)
-2011 359 def format(self, *args, **kwds):
-2023 360 return self._value_.format(*args, **kwds)
-2033 362 def format_map(self, *args, **kwds):
-2045 363 return self._value_.format_map(*args, **kwds)
-2056 365 def index(self, *args, **kwds):
-2068 366 return self._value_.index(*args, **kwds)
-2078 368 def isalnum(self, *args, **kwds):
-2090 369 return self._value_.isalnum(*args, **kwds)
-2100 371 def isalpha(self, *args, **kwds):
-2112 372 return self._value_.isalpha(*args, **kwds)
-2122 374 def isascii(self, *args, **kwds):
-2134 375 return self._value_.isascii(*args, **kwds)
-2144 377 def isdecimal(self, *args, **kwds):
-2156 378 return self._value_.isdecimal(*args, **kwds)
-2166 380 def isdigit(self, *args, **kwds):
-2178 381 return self._value_.isdigit(*args, **kwds)
-2188 383 def isidentifier(self, *args, **kwds):
-2200 384 return self._value_.isidentifier(*args, **kwds)
-2211 386 def islower(self, *args, **kwds):
-2223 387 return self._value_.islower(*args, **kwds)
-2233 389 def isnumeric(self, *args, **kwds):
-2245 390 return self._value_.isnumeric(*args, **kwds)
-2255 392 def isprintable(self, *args, **kwds):
-2267 393 return self._value_.isprintable(*args, **kwds)
-2278 395 def isspace(self, *args, **kwds):
-2290 396 return self._value_.isspace(*args, **kwds)
-2300 398 def istitle(self, *args, **kwds):
-2312 399 return self._value_.istitle(*args, **kwds)
-2322 401 def isupper(self, *args, **kwds):
-2334 402 return self._value_.isupper(*args, **kwds)
-2344 404 def join(self, *args, **kwds):
-2356 405 return self._value_.join(*args, **kwds)
-2366 407 def ljust(self, *args, **kwds):
-2378 408 return self._value_.ljust(*args, **kwds)
-2388 410 def lower(self, *args, **kwds):
-2400 411 return self._value_.lower(*args, **kwds)
-2410 413 def lstrip(self, *args, **kwds):
-2422 414 return self._value_.lstrip(*args, **kwds)
-2432 416 def partition(self, *args, **kwds):
-2444 417 return self._value_.partition(*args, **kwds)
-2454 419 def removeprefix(self, *args, **kwds):
-2466 420 return self._value_.removeprefix(*args, **kwds)
-2477 422 def removesuffix(self, *args, **kwds):
-2489 423 return self._value_.removesuffix(*args, **kwds)
-2500 425 def replace(self, *args, **kwds):
-2512 426 return self._value_.replace(*args, **kwds)
-2522 428 def rfind(self, *args, **kwds):
-2534 429 return self._value_.rfind(*args, **kwds)
-2544 431 def rindex(self, *args, **kwds):
-2556 432 return self._value_.rindex(*args, **kwds)
-2566 434 def rjust(self, *args, **kwds):
-2578 435 return self._value_.rjust(*args, **kwds)
-2588 437 def rpartition(self, *args, **kwds):
-2600 438 return self._value_.rpartition(*args, **kwds)
-2611 440 def rsplit(self, *args, **kwds):
-2623 441 return self._value_.rsplit(*args, **kwds)
-2633 443 def rstrip(self, *args, **kwds):
-2645 444 return self._value_.rstrip(*args, **kwds)
-2655 446 def split(self, *args, **kwds):
-2667 447 return self._value_.split(*args, **kwds)
-2677 449 def splitlines(self, *args, **kwds):
-2689 450 return self._value_.splitlines(*args, **kwds)
-2700 452 def startswith(self, *args, **kwds):
-2712 453 return self._value_.startswith(*args, **kwds)
-2723 455 def strip(self, *args, **kwds):
-2735 456 return self._value_.strip(*args, **kwds)
-2745 458 def swapcase(self, *args, **kwds):
-2757 459 return self._value_.swapcase(*args, **kwds)
-2767 461 def title(self, *args, **kwds):
-2779 462 return self._value_.title(*args, **kwds)
-2789 464 def translate(self, *args, **kwds):
-2801 465 return self._value_.translate(*args, **kwds)
-2811 467 def upper(self, *args, **kwds):
-2823 468 return self._value_.upper(*args, **kwds)
-2833 470 def zfill(self, *args, **kwds):
-2845 471 return self._value_.zfill(*args, **kwds)
-2855 13 def __init__(self, member_name_, member_value_):
-2864 14 if type(self) in (Enum, IntEnum, StrEnum):
-2872 15 raise TypeError(
-2878 18 self._name_ = member_name_
-2880 19 self._value_ = member_value_
-2882 20 self._sort_order_ = 0
-2887 23 def name(self) -> str:
-2892 24 return self._name_
-2900 27 def value(self):
-2905 28 return self._value_
-2910 30 def __repr__(self):
-2916 31 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
-2930 33 def __str__(self):
-2936 34 return f"{type(self).__name__}.{self._name_}"
-2945 36 def __hash__(self):
-2951 37 return hash(self._name_)
-2960 39 def __copy__(self):
-2965 40 return self
-2970 42 def __deepcopy__(self, memo):
-2975 43 return self
-2980 46 def _add_(members, member):
-2991 47 """A new member: the earlier one of its value, where it only gives that another name."""
-3002 48 for m in members.values():
-3009 49 if m._value_ == member._value_:
-3014 50 members[member._name_] = m
-3016 51 return m
-3021 53 m._sort_order_ + 1
-3024 52 member._sort_order_ = (
-3025 53 m._sort_order_ + 1
-3029 55 members[member._name_] = member
-3031 56 return member
-3035 59 def _auto_(members, name, start):
-3044 60 """auto(): one more than the largest value so far, `start` for the first."""
-3049 61 values = []
-3055 62 for m in members.values():
-3061 63 if not isinstance(m._value_, (int, float)):
-3066 64 raise TypeError("unable to sort non-numeric values")
-3070 65 values.append(m._value_)
-3076 66 return max(values) + 1 if values else start
-3091 69 def own(x):
-3097 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
-3146 74 def plain(v):
-3159 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-3170 79 def number(v) -> bool:
-3172 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3250
-3251 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3253
-3254 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3256
-3257 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3259
-3260 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3262
-3263 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3265
-3266 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3268
-3269 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3271
-3272 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3329
-3330 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3332
-3333 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3336
-3337 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3339
-3340 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3342
-3343 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3345
-3346 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3348
-3349 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3351
-3352 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3354
-3355 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3357
-3358 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3360
-3361 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3363
-3364 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3366
-3367 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3369
-3370 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3372
-3373 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3377
-3378 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3380
-3381 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3383
-3384 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3386
-3387 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3389
-3390 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3392
-3393 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3395
-3396 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3398
-3399 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3401
-3402 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3404
-3405 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3407
-3408 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3410
-3411 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3413
-3414 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3416
-3417 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3419
-3420 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3422
-3423 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3425
-3426 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3428
-3429 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3431
-3432 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3434
-3435 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3437
-3438 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3440
-3441 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3443
-3444 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3446
-3447 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3449
-3450 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3452
-3453 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3455
-3456 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3458
-3459 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3461
-3462 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3464
-3465 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3467
-3468 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3470
-3471 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3473
-3474 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3476
-3477 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3479
-3480 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3482
-3483 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3485
-3486 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3488
-3489 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3622
-3623 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3625
-3626 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3628
-3629 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3632
-3633 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3635
-3636 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3638
-3639 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3641
-3642 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3644
-3645 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3647
-3648 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3650
-3651 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3653
-3654 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3656
-3657 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3659
-3660 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3662
-3663 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3665
-3666 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3668
-3669 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3671
-3672 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3674
-3675 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3677
-3678 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3680
-3681 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3684
-3685 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3688
-3689 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3692
-3693 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3696
-3697 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3700
-3701 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3704
-3705 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3708
-3709 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3712
-3713 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3716
-3717 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3720
-3721 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3724
-3725 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3728
-3729 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3732
-3733 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3736
-3737 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3740
-3741 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3744
-3745 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3748
-3749 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3752
-3753 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3756
-3757 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3760
-3761 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3764
-3765 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3768
-3769 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3772
-3773 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3776
-3777 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3780
-3781 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3784
-3785 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3788
-3789 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3792
-3793 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3796
-3797 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3800
-3801 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3804
-3805 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3808
-3809 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3812
-3813 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3816
-3817 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3820
-3821 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3824
-3825 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3828
-3829 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3832
-3833 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3836
-3837 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3840
-3841 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3844
-3845 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3848
-3849 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3852
-3853 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3856
-3857 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-g 3860
-3861 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+566 163 if other is None or own(other) and hasattr(other, "__rmul__"):
+582 164 return NotImplemented
+585 165 return self._value_ * plain(other)
+631 167 def __rmul__(self, other):
+656 168 return other * self._value_
+665 170 def __truediv__(self, other):
+671 171 return self._value_ / plain(other) if number(other) else NotImplemented
+687 173 def __rtruediv__(self, other):
+710 174 return other / self._value_ if number(other) else NotImplemented
+725 176 def __floordiv__(self, other):
+730 177 return self._value_ // plain(other) if number(other) else NotImplemented
+746 179 def __rfloordiv__(self, other):
+769 180 return other // self._value_ if number(other) else NotImplemented
+784 182 def __mod__(self, other):
+789 183 return self._value_ % plain(other) if number(other) else NotImplemented
+805 185 def __rmod__(self, other):
+828 186 return other % self._value_ if number(other) else NotImplemented
+843 188 def __pow__(self, other):
+848 189 return self._value_ ** plain(other) if number(other) else NotImplemented
+864 191 def __rpow__(self, other):
+869 192 return other**self._value_ if number(other) else NotImplemented
+884 194 def __lshift__(self, other):
+889 195 return self._value_ << plain(other) if number(other) else NotImplemented
+905 197 def __rlshift__(self, other):
+928 198 return other << self._value_ if number(other) else NotImplemented
+943 200 def __rshift__(self, other):
+948 201 return self._value_ >> plain(other) if number(other) else NotImplemented
+964 203 def __rrshift__(self, other):
+987 204 return other >> self._value_ if number(other) else NotImplemented
+1002 206 def __and__(self, other):
+1007 207 return self._value_ & plain(other) if number(other) else NotImplemented
+1023 209 def __rand__(self, other):
+1044 210 return other & self._value_ if number(other) else NotImplemented
+1059 212 def __or__(self, other):
+1064 213 return self._value_ | plain(other) if number(other) else NotImplemented
+1080 215 def __ror__(self, other):
+1101 216 return other | self._value_ if number(other) else NotImplemented
+1116 218 def __xor__(self, other):
+1121 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
+1137 221 def __rxor__(self, other):
+1158 222 return other ^ self._value_ if number(other) else NotImplemented
+1173 224 def __divmod__(self, other):
+1178 225 return divmod(self._value_, plain(other))
+1187 227 def __rdivmod__(self, other):
+1192 228 return divmod(other, self._value_)
+1201 231 def real(self):
+1206 232 return self._value_
+1211 235 def imag(self):
+1213 236 return 0
+1217 239 def numerator(self):
+1222 240 return self._value_
+1227 243 def denominator(self):
+1229 244 return 1
+1233 246 def conjugate(self):
+1239 247 return self._value_.conjugate()
+1248 249 def is_integer(self):
+1254 250 return self._value_.is_integer()
+1263 252 def as_integer_ratio(self):
+1269 253 return self._value_.as_integer_ratio()
+1278 255 def bit_length(self):
+1284 256 return self._value_.bit_length()
+1293 258 def bit_count(self):
+1299 259 return self._value_.bit_count()
+1308 261 def to_bytes(self, *args, **kwds):
+1320 262 return self._value_.to_bytes(*args, **kwds)
+1331 269 def _auto_(members, name, start):
+1337 271 return name.lower()
+1342 273 def __str__(self):
+1347 274 return self._value_
+1355 276 def __format__(self, spec):
+1361 277 return format(self._value_, spec)
+1371 279 def __hash__(self):
+1377 280 return hash(self._value_)
+1387 282 def __len__(self):
+1401 283 return len(self._value_)
+1409 285 def __iter__(self):
+1414 286 return iter(self._value_)
+1422 288 def __contains__(self, part):
+1440 289 return plain(part) in self._value_
+1448 291 def __getitem__(self, key):
+1469 292 return self._value_[key]
+1478 294 def __eq__(self, other):
+1497 295 return self._value_ == plain(other)
+1506 297 def __ne__(self, other):
+1524 298 return self._value_ != plain(other)
+1533 300 def __lt__(self, other):
+1539 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+1556 303 def __le__(self, other):
+1563 304 return (
+1565 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+1577 304 return (
+1581 308 def __gt__(self, other):
+1586 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+1603 311 def __ge__(self, other):
+1610 312 return (
+1612 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+1624 312 return (
+1628 316 def __add__(self, other):
+1670 317 if own(other) and hasattr(other, "__radd__"):
+1678 318 return NotImplemented
+1685 319 return self._value_ + plain(other)
+1694 321 def __radd__(self, other):
+1699 322 return other + self._value_ if isinstance(other, str) else NotImplemented
+1714 324 def __mul__(self, n):
+1747 325 if own(n) and hasattr(n, "__rmul__"):
+1755 326 return NotImplemented
+1762 327 return self._value_ * n
+1769 329 def __rmul__(self, n):
+1794 330 return n * self._value_
+1803 332 def __mod__(self, args):
+1823 333 return self._value_ % args
+1831 335 def capitalize(self, *args, **kwds):
+1843 336 return self._value_.capitalize(*args, **kwds)
+1854 338 def casefold(self, *args, **kwds):
+1866 339 return self._value_.casefold(*args, **kwds)
+1876 341 def center(self, *args, **kwds):
+1888 342 return self._value_.center(*args, **kwds)
+1898 344 def count(self, *args, **kwds):
+1910 345 return self._value_.count(*args, **kwds)
+1920 347 def encode(self, *args, **kwds):
+1932 348 return self._value_.encode(*args, **kwds)
+1942 350 def endswith(self, *args, **kwds):
+1954 351 return self._value_.endswith(*args, **kwds)
+1964 353 def expandtabs(self, *args, **kwds):
+1976 354 return self._value_.expandtabs(*args, **kwds)
+1987 356 def find(self, *args, **kwds):
+1999 357 return self._value_.find(*args, **kwds)
+2009 359 def format(self, *args, **kwds):
+2021 360 return self._value_.format(*args, **kwds)
+2031 362 def format_map(self, *args, **kwds):
+2043 363 return self._value_.format_map(*args, **kwds)
+2054 365 def index(self, *args, **kwds):
+2066 366 return self._value_.index(*args, **kwds)
+2076 368 def isalnum(self, *args, **kwds):
+2088 369 return self._value_.isalnum(*args, **kwds)
+2098 371 def isalpha(self, *args, **kwds):
+2110 372 return self._value_.isalpha(*args, **kwds)
+2120 374 def isascii(self, *args, **kwds):
+2132 375 return self._value_.isascii(*args, **kwds)
+2142 377 def isdecimal(self, *args, **kwds):
+2154 378 return self._value_.isdecimal(*args, **kwds)
+2164 380 def isdigit(self, *args, **kwds):
+2176 381 return self._value_.isdigit(*args, **kwds)
+2186 383 def isidentifier(self, *args, **kwds):
+2198 384 return self._value_.isidentifier(*args, **kwds)
+2209 386 def islower(self, *args, **kwds):
+2221 387 return self._value_.islower(*args, **kwds)
+2231 389 def isnumeric(self, *args, **kwds):
+2243 390 return self._value_.isnumeric(*args, **kwds)
+2253 392 def isprintable(self, *args, **kwds):
+2265 393 return self._value_.isprintable(*args, **kwds)
+2276 395 def isspace(self, *args, **kwds):
+2288 396 return self._value_.isspace(*args, **kwds)
+2298 398 def istitle(self, *args, **kwds):
+2310 399 return self._value_.istitle(*args, **kwds)
+2320 401 def isupper(self, *args, **kwds):
+2332 402 return self._value_.isupper(*args, **kwds)
+2342 404 def join(self, *args, **kwds):
+2354 405 return self._value_.join(*args, **kwds)
+2364 407 def ljust(self, *args, **kwds):
+2376 408 return self._value_.ljust(*args, **kwds)
+2386 410 def lower(self, *args, **kwds):
+2398 411 return self._value_.lower(*args, **kwds)
+2408 413 def lstrip(self, *args, **kwds):
+2420 414 return self._value_.lstrip(*args, **kwds)
+2430 416 def partition(self, *args, **kwds):
+2442 417 return self._value_.partition(*args, **kwds)
+2452 419 def removeprefix(self, *args, **kwds):
+2464 420 return self._value_.removeprefix(*args, **kwds)
+2475 422 def removesuffix(self, *args, **kwds):
+2487 423 return self._value_.removesuffix(*args, **kwds)
+2498 425 def replace(self, *args, **kwds):
+2510 426 return self._value_.replace(*args, **kwds)
+2520 428 def rfind(self, *args, **kwds):
+2532 429 return self._value_.rfind(*args, **kwds)
+2542 431 def rindex(self, *args, **kwds):
+2554 432 return self._value_.rindex(*args, **kwds)
+2564 434 def rjust(self, *args, **kwds):
+2576 435 return self._value_.rjust(*args, **kwds)
+2586 437 def rpartition(self, *args, **kwds):
+2598 438 return self._value_.rpartition(*args, **kwds)
+2609 440 def rsplit(self, *args, **kwds):
+2621 441 return self._value_.rsplit(*args, **kwds)
+2631 443 def rstrip(self, *args, **kwds):
+2643 444 return self._value_.rstrip(*args, **kwds)
+2653 446 def split(self, *args, **kwds):
+2665 447 return self._value_.split(*args, **kwds)
+2675 449 def splitlines(self, *args, **kwds):
+2687 450 return self._value_.splitlines(*args, **kwds)
+2698 452 def startswith(self, *args, **kwds):
+2710 453 return self._value_.startswith(*args, **kwds)
+2721 455 def strip(self, *args, **kwds):
+2733 456 return self._value_.strip(*args, **kwds)
+2743 458 def swapcase(self, *args, **kwds):
+2755 459 return self._value_.swapcase(*args, **kwds)
+2765 461 def title(self, *args, **kwds):
+2777 462 return self._value_.title(*args, **kwds)
+2787 464 def translate(self, *args, **kwds):
+2799 465 return self._value_.translate(*args, **kwds)
+2809 467 def upper(self, *args, **kwds):
+2821 468 return self._value_.upper(*args, **kwds)
+2831 470 def zfill(self, *args, **kwds):
+2843 471 return self._value_.zfill(*args, **kwds)
+2853 13 def __init__(self, member_name_, member_value_):
+2862 14 if type(self) in (Enum, IntEnum, StrEnum):
+2870 15 raise TypeError(
+2876 18 self._name_ = member_name_
+2878 19 self._value_ = member_value_
+2880 20 self._sort_order_ = 0
+2885 23 def name(self) -> str:
+2890 24 return self._name_
+2898 27 def value(self):
+2903 28 return self._value_
+2908 30 def __repr__(self):
+2914 31 return f"<{type(self).__name__}.{self._name_}: {self._value_!r}>"
+2928 33 def __str__(self):
+2934 34 return f"{type(self).__name__}.{self._name_}"
+2943 36 def __hash__(self):
+2949 37 return hash(self._name_)
+2958 39 def __copy__(self):
+2963 40 return self
+2968 42 def __deepcopy__(self, memo):
+2973 43 return self
+2978 46 def _add_(members, member):
+2989 47 """A new member: the earlier one of its value, where it only gives that another name."""
+3000 48 for m in members.values():
+3007 49 if m._value_ == member._value_:
+3012 50 members[member._name_] = m
+3014 51 return m
+3019 53 m._sort_order_ + 1
+3022 52 member._sort_order_ = (
+3023 53 m._sort_order_ + 1
+3027 55 members[member._name_] = member
+3029 56 return member
+3033 59 def _auto_(members, name, start):
+3042 60 """auto(): one more than the largest value so far, `start` for the first."""
+3047 61 values = []
+3053 62 for m in members.values():
+3059 63 if not isinstance(m._value_, (int, float)):
+3064 64 raise TypeError("unable to sort non-numeric values")
+3068 65 values.append(m._value_)
+3074 66 return max(values) + 1 if values else start
+3089 69 def own(x):
+3095 71 return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+3144 74 def plain(v):
+3157 76 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+3168 79 def number(v) -> bool:
+3170 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3248
+3249 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3251
+3252 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3254
+3255 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3257
+3258 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3260
+3261 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3263
+3264 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3266
+3267 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3269
+3270 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3327
+3328 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3330
+3331 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3334
+3335 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3337
+3338 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3340
+3341 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3343
+3344 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3346
+3347 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3349
+3350 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3352
+3353 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3355
+3356 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3358
+3359 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3361
+3362 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3364
+3365 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3367
+3368 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3370
+3371 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3375
+3376 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3378
+3379 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3381
+3382 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3384
+3385 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3387
+3388 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3390
+3391 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3393
+3394 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3396
+3397 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3399
+3400 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3402
+3403 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3405
+3406 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3408
+3409 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3411
+3412 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3414
+3415 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3417
+3418 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3420
+3421 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3423
+3424 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3426
+3427 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3429
+3430 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3432
+3433 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3435
+3436 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3438
+3439 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3441
+3442 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3444
+3445 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3447
+3448 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3450
+3451 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3453
+3454 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3456
+3457 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3459
+3460 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3462
+3463 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3465
+3466 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3468
+3469 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3471
+3472 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3474
+3475 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3477
+3478 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3480
+3481 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3483
+3484 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3486
+3487 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3620
+3621 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3623
+3624 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3626
+3627 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3630
+3631 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3633
+3634 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3636
+3637 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3639
+3640 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3642
+3643 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3645
+3646 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3648
+3649 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3651
+3652 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3654
+3655 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3657
+3658 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3660
+3661 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3663
+3664 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3666
+3667 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3669
+3670 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3672
+3673 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3675
+3676 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3678
+3679 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3682
+3683 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3686
+3687 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3690
+3691 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3694
+3695 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3698
+3699 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3702
+3703 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3706
+3707 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3710
+3711 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3714
+3715 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3718
+3719 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3722
+3723 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3726
+3727 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3730
+3731 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3734
+3735 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3738
+3739 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3742
+3743 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3746
+3747 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3750
+3751 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3754
+3755 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3758
+3759 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3762
+3763 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3766
+3767 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3770
+3771 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3774
+3775 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3778
+3779 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3782
+3783 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3786
+3787 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3790
+3791 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3794
+3795 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3798
+3799 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3802
+3803 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3806
+3807 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3810
+3811 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3814
+3815 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3818
+3819 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3822
+3823 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3826
+3827 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3830
+3831 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3834
+3835 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3838
+3839 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3842
+3843 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3846
+3847 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3850
+3851 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3854
+3855 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+g 3858
+3859 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 89 class ScanError(Exception):
 60 109 class Scanner:
@@ -590,341 +590,341 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 110 145 return pos
 112 146 n = 0
 116 147 for i in range(min(pos, size)):
-129 148 if _at(self.text, i64(i)) & 0xC0 != 0x80:
-132 149 n += 1
-137 148 if _at(self.text, i64(i)) & 0xC0 != 0x80:
-139 149 n += 1
-143 150 return n + max(pos - size, 0)
-148 152 def byte_at(self, place: int) -> i64:
-150 154 if self.ascii:
-151 155 return i64(place)
-153 156 n = 0
-154 157 size = int(self.size)
-155 158 for i in range(size):
-156 159 if _at(self.text, i64(i)) & 0xC0 != 0x80:
-158 160 if n == place:
-159 161 return i64(i)
-161 162 n += 1
-164 163 return i64(size + place - n)
-170 165 def slice(self, start: i64, stop: i64) -> str:
-174 167 return _part_of(self.text, start, stop)
-179 169 def space(self, pos: i64) -> i64:
-181 171 text = self.text
-182 172 while True:
-183 173 c = _at(text, pos)
-184 174 if c != 32 and c != 10 and c != 13 and c != 9:
-185 175 return pos
-187 176 pos += 1
-196 178 def value(self, pos: i64, missing: str = "") -> Any:
-200 181 if pos >= self.size:
-202 182 raise ScanError(missing, pos)
-204 183 c = _at(self.text, pos)
-205 184 if c == 34:   # "
-207 185 return self.string(pos + 1)
-211 186 if c == 123:   # {
-213 187 return self.object(pos + 1)
-217 188 if c == 91:   # [
-219 189 return self.array(pos + 1)
-223 190 if c == 45 or 48 <= c <= 57:
-225 191 return self.number(pos, missing)
-228 192 if c == 110 and _says(self.text, pos, "null"):
-229 193 self.end = pos + 4
-230 194 return None
-232 195 if c == 116 and _says(self.text, pos, "true"):
-233 196 self.end = pos + 4
-234 197 return True
-236 198 if c == 102 and _says(self.text, pos, "false"):
-237 199 self.end = pos + 5
-238 200 return False
-240 201 if c == 78 and _says(self.text, pos, "NaN"):
-241 202 self.end = pos + 3
-243 203 return float("nan")
-246 204 if c == 73 and _says(self.text, pos, "Infinity"):
-247 205 self.end = pos + 8
-249 206 return float("inf")
-253 207 raise ScanError(missing, pos)
-257 209 def digits(self, pos: i64) -> i64:
-259 210 text = self.text
-262 211 while 48 <= _at(text, pos) <= 57:
-266 212 pos += 1
-268 213 return pos
-272 215 def number(self, start: i64, missing: str) -> Any:
-276 216 text = self.text
-277 218 pos = start + 1 if _at(text, start) == 45 else start
-279 219 c = _at(text, pos)
-280 220 n = i64(0)
-281 221 most = pos + _DIGITS
-283 222 if 48 < c <= 57:
-284 223 while 48 <= c <= 57 and pos < most:
-285 224 n = n * 10 + (c - 48)
-288 225 pos += 1
-289 226 c = _at(text, pos)
-291 227 if c != 46 and c != 101 and c != 69 and not 48 <= c <= 57:
-292 228 self.end = pos
-293 229 return int(-n if _at(text, start) == 45 else n)
-297 230 pos = start
-298 231 if _at(text, pos) == 45:
-299 232 pos += 1
-300 233 if _says(self.text, pos, "Infinity"):
-301 234 self.end = pos + 8
-303 235 return float("-inf")
-309 236 if not 48 <= _at(text, pos) <= 57:
-312 237 raise ScanError(missing, start)
-315 238 pos = pos + 1 if _at(text, pos) == 48 else self.digits(pos)
-317 239 real = False
-321 240 if _at(text, pos) == 46 and 48 <= _at(text, pos + 1) <= 57:
-325 241 real = True
-326 242 pos = self.digits(pos + 1)
-329 243 if _at(text, pos) == 101 or _at(text, pos) == 69:
-330 244 at = pos + 1
-331 245 if _at(text, at) == 43 or _at(text, at) == 45:
-332 246 at += 1
-337 247 if 48 <= _at(text, at) <= 57:
-339 248 real = True
-340 249 pos = self.digits(at)
-344 250 self.end = pos
-345 251 digits = self.slice(start, pos)
-346 252 if real:
-348 253 return float(digits)
-352 254 return int(digits)
-358 256 def string(self, pos: i64) -> str:
-362 258 stop = _plain_end(self.text, pos, self.strict)
-363 259 if _at(self.text, stop) == 34:
-364 260 self.end = stop + 1
-365 261 return _part_of(self.text, pos, stop)
-368 262 return self.escaped(pos, self.plain(pos, pos - 1))
-377 264 def key(self, pos: i64) -> str:
-381 266 text = self.text
-382 267 stop = _plain_end(text, pos, self.strict)
-383 268 written = _at(text, stop) == 34   # (as it is, without an escape)
-384 269 if written:
-385 270 self.end = stop + 1
-388 272 text = self.escaped(pos, self.plain(pos, pos - 1))
-391 273 pos = i64(0)
-392 274 stop = _size(text)
-394 276 if _plain_end(text, pos, True) == stop:
-395 277 self.found = _place(text, pos, stop, _shared)
-396 278 if self.found >= 0:
-398 279 key = _shared[int(self.found)]
-401 281 if _is_name(text, pos, key) if written else key == text:
-402 282 return key
-407 283 self.found = i64(-1)
-408 284 if not self.names:
-409 285 self.names = [""] * 16
-411 286 return _name(text, pos, stop, self.names)
-416 288 def plain(self, pos: i64, begin: i64) -> i64:
-420 290 pos = _plain_end(self.text, pos, self.strict)
-421 291 if pos < self.size:
-422 292 if _at(self.text, pos) < 32:
-424 293 raise ScanError("Invalid control character at", pos)
-427 294 return pos
-430 295 raise ScanError("Unterminated string starting at", begin)
-436 297 def escaped(self, start: i64, stop: i64) -> str:
-440 299 begin = start - 1
-441 300 chunks: list[str] = []
-442 301 while True:
-443 302 if stop > start:
-444 303 chunks.append(self.slice(start, stop))
-446 304 if _at(self.text, stop) == 34:
-447 305 self.end = stop + 1
-448 306 return "".join(chunks)
-451 307 chunks.append(self.escape(stop + 1, begin))
-454 308 start = self.end
-455 309 stop = self.plain(start, begin)
-463 311 def escape(self, pos: i64, begin: i64) -> str:
-467 313 text = self.text
-468 314 if pos >= self.size:
-470 315 raise ScanError("Unterminated string starting at", begin)
-473 316 c = _at(text, pos)
-474 317 self.end = pos + 1
-475 318 if c == 110:
-476 319 return "\n"
-478 320 if c == 34:
-479 321 return '"'
-481 322 if c == 92:
-482 323 return "\\"
-484 324 if c == 47:
-485 325 return "/"
-487 326 if c == 116:
-488 327 return "\t"
-490 328 if c == 114:
-491 329 return "\r"
-493 330 if c == 98:
-494 331 return "\b"
-496 332 if c == 102:
-497 333 return "\f"
-499 334 if c != 117:
-501 335 raise ScanError("Invalid \\escape", pos - 1)
-504 336 code = self.hex4(pos)
-505 337 pos += 5
-506 338 if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and _at(text, pos) == 92 and _at(text, pos + 1) == 117:
-511 339 low = self.hex4(pos + 1)
-513 340 if 0xDC00 <= low <= 0xDFFF:
-514 341 code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
-517 342 pos += 6
-521 343 self.end = pos
-523 344 return chr(code)
-529 346 def hex4(self, pos: i64) -> int:
-533 348 if pos + 5 >= self.size:
-535 349 raise ScanError("Invalid \\uXXXX escape", pos)
-537 350 code = 0
-543 351 for i in range(pos + 1, pos + 5):
-546 352 d = _hex_digit(int(_at(self.text, i64(i))))
-547 353 if d < 0:
-549 354 raise ScanError("Invalid \\uXXXX escape", pos)
-551 355 code = code * 16 + d
-553 356 return code
-557 358 def array(self, pos: i64) -> list[Any]:
-561 359 text = self.text
-562 360 values: list[Any] = []
-565 361 pos = self.space(pos)
-566 362 c = _at(text, pos)
-567 363 if c == 93:
-568 364 self.end = pos + 1
-569 365 return values
-571 366 while True:
-572 368 if c == 34:
-574 369 values.append(self.string(pos + 1))
-577 370 elif c == 91:
-579 371 values.append(self.array(pos + 1))
-583 372 elif c == 123:
-585 373 values.append(self.object(pos + 1))
-591 375 values.append(self.value(pos, "Expecting value"))
-594 376 pos = self.end
-595 377 c = _at(text, pos)
-596 378 if c <= 32:
-597 379 pos = self.space(pos)
-598 380 c = _at(text, pos)
-600 381 if c == 93:
-601 382 self.end = pos + 1
-602 383 return values
-604 384 if c != 44:
-606 385 raise ScanError("Expecting ',' delimiter", pos)
-608 386 comma = pos
-609 387 pos += 1
-610 388 c = _at(text, pos)
-611 389 if c == 32:
-612 390 pos += 1
-613 391 c = _at(text, pos)
-615 392 if c <= 32:
-616 393 pos = self.space(pos)
-617 394 c = _at(text, pos)
-619 395 if c == 93:
-621 396 raise ScanError("Illegal trailing comma before end of array", comma)
-630 398 def object(self, pos: i64) -> dict[str, Any]:
-634 399 text = self.text
-635 400 pairs: dict[str, Any] = {}
-638 401 pos = self.space(pos)
-639 402 c = _at(text, pos)
-640 403 if c == 125:
-641 404 self.end = pos + 1
-642 405 return pairs
-644 406 if c != 34:
-646 407 raise ScanError("Expecting property name enclosed in double quotes", pos)
-649 408 first = i64(-1)   # the place in _shared of the first key, or -1
-650 409 last = i64(-1)    # of the key before
-651 410 while True:
-653 411 at = i64(0) if last < 0 else _after[int(last)]
-663 412 key = _shared[int(at)]
-667 413 if last >= 0 and _is_name(text, pos + 1, key):
-669 414 pos += _size(key) + 2
-672 415 last = at
-674 417 key = self.key(pos + 1)
-676 418 pos = self.end
-677 419 at = self.found
-678 420 if last >= 0 and at >= 0:
-679 421 _after[int(last)] = at
-680 422 elif not pairs and at >= 0:
-681 423 first = at
-683 424 count = _counts[int(at)]
-686 425 if count > 5:
-687 426 _room(pairs, i64(count))
-690 427 last = at
-692 428 if _at(text, pos) != 58:
-693 429 pos = self.space(pos)
-694 430 if _at(text, pos) != 58:
-696 431 raise ScanError("Expecting ':' delimiter", pos)
-700 432 pos += 1
-701 433 c = _at(text, pos)
-702 434 if c == 32:
-703 435 pos += 1
-704 436 c = _at(text, pos)
-706 437 if c <= 32:
-707 438 pos = self.space(pos)
-708 439 c = _at(text, pos)
-710 440 if c == 34:
-712 441 pairs[key] = self.string(pos + 1)
-715 442 elif c == 91:
-717 443 pairs[key] = self.array(pos + 1)
-721 444 elif c == 123:
-723 445 pairs[key] = self.object(pos + 1)
-729 447 pairs[key] = self.value(pos, "Expecting value")
-733 448 pos = self.end
-734 449 c = _at(text, pos)
-735 450 if c <= 32:
-736 451 pos = self.space(pos)
-737 452 c = _at(text, pos)
-739 453 if c == 125:
-740 454 self.end = pos + 1
-741 455 if first >= 0:
-742 456 count = len(pairs)
-743 457 _counts[int(first)] = count if count <= 64 else 0   # (a large one's room is not made for a guess)
-745 458 return pairs
-747 459 if c != 44:
-749 460 raise ScanError("Expecting ',' delimiter", pos)
-751 461 comma = pos
-752 462 pos += 1
-753 463 c = _at(text, pos)
-754 464 if c == 32:
-755 465 pos += 1
-756 466 c = _at(text, pos)
-758 467 if c <= 32:
-759 468 pos = self.space(pos)
-760 469 c = _at(text, pos)
-762 470 if c == 125:
-764 471 raise ScanError("Illegal trailing comma before end of object", comma)
-767 472 if c != 34:
-769 473 raise ScanError("Expecting property name enclosed in double quotes", pos)
-782 33 def _part_of(s: str, a: i64, b: i64, /) -> str: ...
-788 39 def _plain_end(s: str, at: i64, controls: bool, /) -> i64: ...
-794 44 def _at(s: str, at: i64, /) -> i64: ...
-800 49 def _name(s: str, a: i64, b: i64, names: list[str], /) -> str: ...
-806 54 def _place(s: str, a: i64, b: i64, shared: list[str], /) -> i64: ...
-812 59 def _is_name(s: str, at: i64, name: str, /) -> bool: ...
-818 63 def _size(s: str, /) -> i64: ...
-824 74 def _room(d: dict[str, Any], n: i64, /) -> None: ...
-831 81 def _says(text: str, pos: i64, word: str) -> bool:
-836 83 for i in range(len(word)):
-851 84 if _at(text, pos + i) != _at(word, i64(i)):
-857 85 return False
-864 84 if _at(text, pos + i) != _at(word, i64(i)):
-867 85 return False
-871 86 return True
-875 99 def _hex_digit(c: int) -> int:
-877 100 if 48 <= c <= 57:
-878 101 return c - 48
-880 102 if 97 <= c <= 102:
-881 103 return c - 87
-883 104 if 65 <= c <= 70:
-884 105 return c - 55
-886 106 return -1
-894 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-899 68 _shared: Final[list[str]] = [""] * 4096
-900 69 _after: Final[list[i64]] = [i64(0)] * 4096
-903 78 _counts: Final[list[int]] = [0] * 4096
-908 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1022
-1023 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1026
-1027 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1029
-1030 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1033
-1034 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1037
-1038 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1040
-1041 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+128 148 if _at(self.text, i64(i)) & 0xC0 != 0x80:
+131 149 n += 1
+136 148 if _at(self.text, i64(i)) & 0xC0 != 0x80:
+138 149 n += 1
+142 150 return n + max(pos - size, 0)
+147 152 def byte_at(self, place: int) -> i64:
+149 154 if self.ascii:
+150 155 return i64(place)
+152 156 n = 0
+153 157 size = int(self.size)
+154 158 for i in range(size):
+155 159 if _at(self.text, i64(i)) & 0xC0 != 0x80:
+157 160 if n == place:
+158 161 return i64(i)
+160 162 n += 1
+163 163 return i64(size + place - n)
+169 165 def slice(self, start: i64, stop: i64) -> str:
+173 167 return _part_of(self.text, start, stop)
+178 169 def space(self, pos: i64) -> i64:
+180 171 text = self.text
+181 172 while True:
+182 173 c = _at(text, pos)
+183 174 if c != 32 and c != 10 and c != 13 and c != 9:
+184 175 return pos
+186 176 pos += 1
+195 178 def value(self, pos: i64, missing: str = "") -> Any:
+199 181 if pos >= self.size:
+201 182 raise ScanError(missing, pos)
+203 183 c = _at(self.text, pos)
+204 184 if c == 34:   # "
+206 185 return self.string(pos + 1)
+210 186 if c == 123:   # {
+212 187 return self.object(pos + 1)
+216 188 if c == 91:   # [
+218 189 return self.array(pos + 1)
+222 190 if c == 45 or 48 <= c <= 57:
+224 191 return self.number(pos, missing)
+227 192 if c == 110 and _says(self.text, pos, "null"):
+228 193 self.end = pos + 4
+229 194 return None
+231 195 if c == 116 and _says(self.text, pos, "true"):
+232 196 self.end = pos + 4
+233 197 return True
+235 198 if c == 102 and _says(self.text, pos, "false"):
+236 199 self.end = pos + 5
+237 200 return False
+239 201 if c == 78 and _says(self.text, pos, "NaN"):
+240 202 self.end = pos + 3
+242 203 return float("nan")
+245 204 if c == 73 and _says(self.text, pos, "Infinity"):
+246 205 self.end = pos + 8
+248 206 return float("inf")
+252 207 raise ScanError(missing, pos)
+256 209 def digits(self, pos: i64) -> i64:
+258 210 text = self.text
+261 211 while 48 <= _at(text, pos) <= 57:
+265 212 pos += 1
+267 213 return pos
+271 215 def number(self, start: i64, missing: str) -> Any:
+275 216 text = self.text
+276 218 pos = start + 1 if _at(text, start) == 45 else start
+278 219 c = _at(text, pos)
+279 220 n = i64(0)
+280 221 most = pos + _DIGITS
+282 222 if 48 < c <= 57:
+283 223 while 48 <= c <= 57 and pos < most:
+284 224 n = n * 10 + (c - 48)
+287 225 pos += 1
+288 226 c = _at(text, pos)
+290 227 if c != 46 and c != 101 and c != 69 and not 48 <= c <= 57:
+291 228 self.end = pos
+292 229 return int(-n if _at(text, start) == 45 else n)
+296 230 pos = start
+297 231 if _at(text, pos) == 45:
+298 232 pos += 1
+299 233 if _says(self.text, pos, "Infinity"):
+300 234 self.end = pos + 8
+302 235 return float("-inf")
+308 236 if not 48 <= _at(text, pos) <= 57:
+311 237 raise ScanError(missing, start)
+314 238 pos = pos + 1 if _at(text, pos) == 48 else self.digits(pos)
+316 239 real = False
+320 240 if _at(text, pos) == 46 and 48 <= _at(text, pos + 1) <= 57:
+324 241 real = True
+325 242 pos = self.digits(pos + 1)
+328 243 if _at(text, pos) == 101 or _at(text, pos) == 69:
+329 244 at = pos + 1
+330 245 if _at(text, at) == 43 or _at(text, at) == 45:
+331 246 at += 1
+336 247 if 48 <= _at(text, at) <= 57:
+338 248 real = True
+339 249 pos = self.digits(at)
+343 250 self.end = pos
+344 251 digits = self.slice(start, pos)
+345 252 if real:
+347 253 return float(digits)
+351 254 return int(digits)
+357 256 def string(self, pos: i64) -> str:
+361 258 stop = _plain_end(self.text, pos, self.strict)
+362 259 if _at(self.text, stop) == 34:
+363 260 self.end = stop + 1
+364 261 return _part_of(self.text, pos, stop)
+367 262 return self.escaped(pos, self.plain(pos, pos - 1))
+376 264 def key(self, pos: i64) -> str:
+380 266 text = self.text
+381 267 stop = _plain_end(text, pos, self.strict)
+382 268 written = _at(text, stop) == 34   # (as it is, without an escape)
+383 269 if written:
+384 270 self.end = stop + 1
+387 272 text = self.escaped(pos, self.plain(pos, pos - 1))
+390 273 pos = i64(0)
+391 274 stop = _size(text)
+393 276 if _plain_end(text, pos, True) == stop:
+394 277 self.found = _place(text, pos, stop, _shared)
+395 278 if self.found >= 0:
+397 279 key = _shared[int(self.found)]
+400 281 if _is_name(text, pos, key) if written else key == text:
+401 282 return key
+406 283 self.found = i64(-1)
+407 284 if not self.names:
+408 285 self.names = [""] * 16
+410 286 return _name(text, pos, stop, self.names)
+415 288 def plain(self, pos: i64, begin: i64) -> i64:
+419 290 pos = _plain_end(self.text, pos, self.strict)
+420 291 if pos < self.size:
+421 292 if _at(self.text, pos) < 32:
+423 293 raise ScanError("Invalid control character at", pos)
+426 294 return pos
+429 295 raise ScanError("Unterminated string starting at", begin)
+435 297 def escaped(self, start: i64, stop: i64) -> str:
+439 299 begin = start - 1
+440 300 chunks: list[str] = []
+441 301 while True:
+442 302 if stop > start:
+443 303 chunks.append(self.slice(start, stop))
+445 304 if _at(self.text, stop) == 34:
+446 305 self.end = stop + 1
+447 306 return "".join(chunks)
+450 307 chunks.append(self.escape(stop + 1, begin))
+453 308 start = self.end
+454 309 stop = self.plain(start, begin)
+462 311 def escape(self, pos: i64, begin: i64) -> str:
+466 313 text = self.text
+467 314 if pos >= self.size:
+469 315 raise ScanError("Unterminated string starting at", begin)
+472 316 c = _at(text, pos)
+473 317 self.end = pos + 1
+474 318 if c == 110:
+475 319 return "\n"
+477 320 if c == 34:
+478 321 return '"'
+480 322 if c == 92:
+481 323 return "\\"
+483 324 if c == 47:
+484 325 return "/"
+486 326 if c == 116:
+487 327 return "\t"
+489 328 if c == 114:
+490 329 return "\r"
+492 330 if c == 98:
+493 331 return "\b"
+495 332 if c == 102:
+496 333 return "\f"
+498 334 if c != 117:
+500 335 raise ScanError("Invalid \\escape", pos - 1)
+503 336 code = self.hex4(pos)
+504 337 pos += 5
+505 338 if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and _at(text, pos) == 92 and _at(text, pos + 1) == 117:
+510 339 low = self.hex4(pos + 1)
+512 340 if 0xDC00 <= low <= 0xDFFF:
+513 341 code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
+516 342 pos += 6
+520 343 self.end = pos
+522 344 return chr(code)
+528 346 def hex4(self, pos: i64) -> int:
+532 348 if pos + 5 >= self.size:
+534 349 raise ScanError("Invalid \\uXXXX escape", pos)
+536 350 code = 0
+542 351 for i in range(pos + 1, pos + 5):
+545 352 d = _hex_digit(int(_at(self.text, i64(i))))
+546 353 if d < 0:
+548 354 raise ScanError("Invalid \\uXXXX escape", pos)
+550 355 code = code * 16 + d
+552 356 return code
+556 358 def array(self, pos: i64) -> list[Any]:
+560 359 text = self.text
+561 360 values: list[Any] = []
+564 361 pos = self.space(pos)
+565 362 c = _at(text, pos)
+566 363 if c == 93:
+567 364 self.end = pos + 1
+568 365 return values
+570 366 while True:
+571 368 if c == 34:
+573 369 values.append(self.string(pos + 1))
+576 370 elif c == 91:
+578 371 values.append(self.array(pos + 1))
+582 372 elif c == 123:
+584 373 values.append(self.object(pos + 1))
+590 375 values.append(self.value(pos, "Expecting value"))
+593 376 pos = self.end
+594 377 c = _at(text, pos)
+595 378 if c <= 32:
+596 379 pos = self.space(pos)
+597 380 c = _at(text, pos)
+599 381 if c == 93:
+600 382 self.end = pos + 1
+601 383 return values
+603 384 if c != 44:
+605 385 raise ScanError("Expecting ',' delimiter", pos)
+607 386 comma = pos
+608 387 pos += 1
+609 388 c = _at(text, pos)
+610 389 if c == 32:
+611 390 pos += 1
+612 391 c = _at(text, pos)
+614 392 if c <= 32:
+615 393 pos = self.space(pos)
+616 394 c = _at(text, pos)
+618 395 if c == 93:
+620 396 raise ScanError("Illegal trailing comma before end of array", comma)
+629 398 def object(self, pos: i64) -> dict[str, Any]:
+633 399 text = self.text
+634 400 pairs: dict[str, Any] = {}
+637 401 pos = self.space(pos)
+638 402 c = _at(text, pos)
+639 403 if c == 125:
+640 404 self.end = pos + 1
+641 405 return pairs
+643 406 if c != 34:
+645 407 raise ScanError("Expecting property name enclosed in double quotes", pos)
+648 408 first = i64(-1)   # the place in _shared of the first key, or -1
+649 409 last = i64(-1)    # of the key before
+650 410 while True:
+652 411 at = i64(0) if last < 0 else _after[int(last)]
+662 412 key = _shared[int(at)]
+666 413 if last >= 0 and _is_name(text, pos + 1, key):
+668 414 pos += _size(key) + 2
+671 415 last = at
+673 417 key = self.key(pos + 1)
+675 418 pos = self.end
+676 419 at = self.found
+677 420 if last >= 0 and at >= 0:
+678 421 _after[int(last)] = at
+679 422 elif not pairs and at >= 0:
+680 423 first = at
+682 424 count = _counts[int(at)]
+685 425 if count > 5:
+686 426 _room(pairs, i64(count))
+689 427 last = at
+691 428 if _at(text, pos) != 58:
+692 429 pos = self.space(pos)
+693 430 if _at(text, pos) != 58:
+695 431 raise ScanError("Expecting ':' delimiter", pos)
+699 432 pos += 1
+700 433 c = _at(text, pos)
+701 434 if c == 32:
+702 435 pos += 1
+703 436 c = _at(text, pos)
+705 437 if c <= 32:
+706 438 pos = self.space(pos)
+707 439 c = _at(text, pos)
+709 440 if c == 34:
+711 441 pairs[key] = self.string(pos + 1)
+714 442 elif c == 91:
+716 443 pairs[key] = self.array(pos + 1)
+720 444 elif c == 123:
+722 445 pairs[key] = self.object(pos + 1)
+728 447 pairs[key] = self.value(pos, "Expecting value")
+732 448 pos = self.end
+733 449 c = _at(text, pos)
+734 450 if c <= 32:
+735 451 pos = self.space(pos)
+736 452 c = _at(text, pos)
+738 453 if c == 125:
+739 454 self.end = pos + 1
+740 455 if first >= 0:
+741 456 count = len(pairs)
+742 457 _counts[int(first)] = count if count <= 64 else 0   # (a large one's room is not made for a guess)
+744 458 return pairs
+746 459 if c != 44:
+748 460 raise ScanError("Expecting ',' delimiter", pos)
+750 461 comma = pos
+751 462 pos += 1
+752 463 c = _at(text, pos)
+753 464 if c == 32:
+754 465 pos += 1
+755 466 c = _at(text, pos)
+757 467 if c <= 32:
+758 468 pos = self.space(pos)
+759 469 c = _at(text, pos)
+761 470 if c == 125:
+763 471 raise ScanError("Illegal trailing comma before end of object", comma)
+766 472 if c != 34:
+768 473 raise ScanError("Expecting property name enclosed in double quotes", pos)
+781 33 def _part_of(s: str, a: i64, b: i64, /) -> str: ...
+787 39 def _plain_end(s: str, at: i64, controls: bool, /) -> i64: ...
+793 44 def _at(s: str, at: i64, /) -> i64: ...
+799 49 def _name(s: str, a: i64, b: i64, names: list[str], /) -> str: ...
+805 54 def _place(s: str, a: i64, b: i64, shared: list[str], /) -> i64: ...
+811 59 def _is_name(s: str, at: i64, name: str, /) -> bool: ...
+817 63 def _size(s: str, /) -> i64: ...
+823 74 def _room(d: dict[str, Any], n: i64, /) -> None: ...
+830 81 def _says(text: str, pos: i64, word: str) -> bool:
+835 83 for i in range(len(word)):
+849 84 if _at(text, pos + i) != _at(word, i64(i)):
+855 85 return False
+862 84 if _at(text, pos + i) != _at(word, i64(i)):
+865 85 return False
+869 86 return True
+873 99 def _hex_digit(c: int) -> int:
+875 100 if 48 <= c <= 57:
+876 101 return c - 48
+878 102 if 97 <= c <= 102:
+879 103 return c - 87
+881 104 if 65 <= c <= 70:
+882 105 return c - 55
+884 106 return -1
+892 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+897 68 _shared: Final[list[str]] = [""] * 4096
+898 69 _after: Final[list[i64]] = [i64(0)] * 4096
+901 78 _counts: Final[list[int]] = [0] * 4096
+906 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1020
+1021 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1024
+1025 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1027
+1028 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1031
+1032 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1035
+1036 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1038
+1039 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
 91 284 class JSONDecoder:
@@ -1224,143 +1224,143 @@ l 61 63
 66 129 return _text(self.out)
 70 131 def value(self, o: Any, level: int) -> None:
 74 132 out = self.out
-78 133 if isinstance(o, str):
-80 134 _quote(out, o, self.ensure_ascii)
-83 135 elif o is None:
-84 136 _put(out, "null")
-86 137 elif isinstance(o, bool):
-88 138 _put(out, "true" if o else "false")
-91 139 elif isinstance(o, int):
-93 140 _put(out, str(o))
-97 141 elif isinstance(o, float):
-101 142 if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
-117 143 raise _Other   # json.encoder's notes name where it is
-122 145 _put(out, "NaN" if o != o else "Infinity" if o == float("inf") else "-Infinity" if o == float("-inf") else repr(o))
-149 146 elif isinstance(o, list):
-151 147 self.array(o, level)
-155 148 elif isinstance(o, dict):
-158 149 try:
-160 150 items: dict[str, Any] = o
-l 159 163
-165 152 raise _Other from None
-l 164 166
-167 153 self.object(items, level)
-170 155 raise _Other
-188 157 def array(self, items: list[Any], level: int) -> None:
-193 158 out = self.out
-196 159 if not items:
-197 160 _put(out, "[]")
-198 161 return
-200 162 if level >= _DEPTH:
-202 163 raise _Other
-204 164 _put(out, "[")
-205 165 separator = self.item_separator
-207 166 indent = self.indent
-208 167 if indent is not None:
-210 168 newline = "\n" + indent * (level + 1)
-212 169 separator += newline
-214 170 _put(out, newline)
-216 171 first = True
-217 172 for o in items:
-218 173 if first:
-219 174 first = False
-221 176 _put(out, separator)
-223 177 self.value(o, level + 1)
-226 178 if indent is not None:
-228 179 _put(out, "\n" + indent * level)
-232 180 _put(out, "]")
-236 182 def object(self, items: dict[str, Any], level: int) -> None:
-241 183 out = self.out
-246 184 if not items:
-247 185 _put(out, "{}")
-248 186 return
-250 187 if level >= _DEPTH:
-252 188 raise _Other
-254 189 _put(out, "{")
-255 190 separator = self.item_separator
-257 191 indent = self.indent
-258 192 if indent is not None:
-260 193 newline = "\n" + indent * (level + 1)
-262 194 separator += newline
-264 195 _put(out, newline)
-266 196 first = True
-267 197 if self.sort_keys:
-268 198 items = {k: items[k] for k in sorted(items)}
-281 199 for k, v in items.items():
-285 200 if first:
-286 201 first = False
-288 203 _put(out, separator)
-290 204 _quote(out, k, self.ensure_ascii)
-291 205 _put(out, self.key_separator)
-292 206 self.value(v, level + 1)
-296 207 if indent is not None:
-298 208 _put(out, "\n" + indent * level)
-302 209 _put(out, "}")
-310 28 def _put(out: bytearray, s: str, /) -> None: ...
-316 33 def _quote(out: bytearray, s: str, ascii: bool, /) -> None: ...
-322 38 def _text(out: bytearray, /) -> str: ...
-328 45 def _escape(c: int) -> str:
-332 46 if c == 34:
-333 47 return '\\"'
-335 48 if c == 92:
-336 49 return "\\\\"
-338 50 if c == 10:
-339 51 return "\\n"
-341 52 if c == 13:
-342 53 return "\\r"
-344 54 if c == 9:
-345 55 return "\\t"
-347 56 if c == 12:
-348 57 return "\\f"
-350 58 if c == 8:
-351 59 return "\\b"
-354 60 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
-374 63 def _plain(s: str) -> bool:
-376 66 return s.isprintable() and '"' not in s and "\\" not in s
-380 69 def _plain_ascii(s: str) -> bool:
-382 70 return s.isascii() and _plain(s)
-391 73 def encode_basestring(s: str) -> str:
-397 75 if _plain(s):
-398 76 return '"' + s + '"'
-402 77 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
-422 80 def encode_basestring_ascii(s: str) -> str:
-427 82 if _plain_ascii(s):
-428 83 return '"' + s + '"'
-430 84 out: list[str] = []
-431 85 for ch in s:
-435 86 n = ord(ch)
-437 87 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
-439 88 out.append(_escape(n))
-441 89 elif n < 127:
-442 90 out.append(ch)
-444 92 n -= 0x10000
-446 93 out.append(_escape(0xD800 | n >> 10))
-450 94 out.append(_escape(0xDC00 | n & 0x3FF))
-455 95 return '"' + "".join(out) + '"'
-459 98 def float_text(o: float, allow_nan: bool) -> str:
-464 99 if o != o:
-465 100 text = "NaN"
-473 101 elif o == float("inf"):
-475 102 text = "Infinity"
-481 103 elif o == float("-inf"):
-483 104 text = "-Infinity"
-485 106 return repr(o)
-489 107 if not allow_nan:
-491 108 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-494 109 return text
-498 20 _HEX = "0123456789abcdef"
-501 23 _DEPTH = 50
-506 20 _HEX = "0123456789abcdef"
-g 600
-601 20 _HEX = "0123456789abcdef"
-g 608
-609 20 _HEX = "0123456789abcdef"
-g 611
-612 20 _HEX = "0123456789abcdef"
-g 615
-616 20 _HEX = "0123456789abcdef"
-g 620
-621 20 _HEX = "0123456789abcdef"
+77 133 if isinstance(o, str):
+79 134 _quote(out, o, self.ensure_ascii)
+82 135 elif o is None:
+83 136 _put(out, "null")
+85 137 elif isinstance(o, bool):
+87 138 _put(out, "true" if o else "false")
+90 139 elif isinstance(o, int):
+92 140 _put(out, str(o))
+96 141 elif isinstance(o, float):
+100 142 if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
+116 143 raise _Other   # json.encoder's notes name where it is
+121 145 _put(out, "NaN" if o != o else "Infinity" if o == float("inf") else "-Infinity" if o == float("-inf") else repr(o))
+148 146 elif isinstance(o, list):
+150 147 self.array(o, level)
+154 148 elif isinstance(o, dict):
+157 149 try:
+159 150 items: dict[str, Any] = o
+l 158 162
+164 152 raise _Other from None
+l 163 165
+166 153 self.object(items, level)
+169 155 raise _Other
+187 157 def array(self, items: list[Any], level: int) -> None:
+192 158 out = self.out
+195 159 if not items:
+196 160 _put(out, "[]")
+197 161 return
+199 162 if level >= _DEPTH:
+201 163 raise _Other
+203 164 _put(out, "[")
+204 165 separator = self.item_separator
+206 166 indent = self.indent
+207 167 if indent is not None:
+209 168 newline = "\n" + indent * (level + 1)
+211 169 separator += newline
+213 170 _put(out, newline)
+215 171 first = True
+216 172 for o in items:
+217 173 if first:
+218 174 first = False
+220 176 _put(out, separator)
+222 177 self.value(o, level + 1)
+225 178 if indent is not None:
+227 179 _put(out, "\n" + indent * level)
+231 180 _put(out, "]")
+235 182 def object(self, items: dict[str, Any], level: int) -> None:
+240 183 out = self.out
+245 184 if not items:
+246 185 _put(out, "{}")
+247 186 return
+249 187 if level >= _DEPTH:
+251 188 raise _Other
+253 189 _put(out, "{")
+254 190 separator = self.item_separator
+256 191 indent = self.indent
+257 192 if indent is not None:
+259 193 newline = "\n" + indent * (level + 1)
+261 194 separator += newline
+263 195 _put(out, newline)
+265 196 first = True
+266 197 if self.sort_keys:
+267 198 items = {k: items[k] for k in sorted(items)}
+280 199 for k, v in items.items():
+284 200 if first:
+285 201 first = False
+287 203 _put(out, separator)
+289 204 _quote(out, k, self.ensure_ascii)
+290 205 _put(out, self.key_separator)
+291 206 self.value(v, level + 1)
+295 207 if indent is not None:
+297 208 _put(out, "\n" + indent * level)
+301 209 _put(out, "}")
+309 28 def _put(out: bytearray, s: str, /) -> None: ...
+315 33 def _quote(out: bytearray, s: str, ascii: bool, /) -> None: ...
+321 38 def _text(out: bytearray, /) -> str: ...
+327 45 def _escape(c: int) -> str:
+331 46 if c == 34:
+332 47 return '\\"'
+334 48 if c == 92:
+335 49 return "\\\\"
+337 50 if c == 10:
+338 51 return "\\n"
+340 52 if c == 13:
+341 53 return "\\r"
+343 54 if c == 9:
+344 55 return "\\t"
+346 56 if c == 12:
+347 57 return "\\f"
+349 58 if c == 8:
+350 59 return "\\b"
+353 60 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+373 63 def _plain(s: str) -> bool:
+375 66 return s.isprintable() and '"' not in s and "\\" not in s
+379 69 def _plain_ascii(s: str) -> bool:
+381 70 return s.isascii() and _plain(s)
+390 73 def encode_basestring(s: str) -> str:
+395 75 if _plain(s):
+396 76 return '"' + s + '"'
+400 77 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
+420 80 def encode_basestring_ascii(s: str) -> str:
+425 82 if _plain_ascii(s):
+426 83 return '"' + s + '"'
+428 84 out: list[str] = []
+429 85 for ch in s:
+433 86 n = ord(ch)
+435 87 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
+437 88 out.append(_escape(n))
+439 89 elif n < 127:
+440 90 out.append(ch)
+442 92 n -= 0x10000
+444 93 out.append(_escape(0xD800 | n >> 10))
+448 94 out.append(_escape(0xDC00 | n & 0x3FF))
+453 95 return '"' + "".join(out) + '"'
+457 98 def float_text(o: float, allow_nan: bool) -> str:
+462 99 if o != o:
+463 100 text = "NaN"
+471 101 elif o == float("inf"):
+473 102 text = "Infinity"
+479 103 elif o == float("-inf"):
+481 104 text = "-Infinity"
+483 106 return repr(o)
+487 107 if not allow_nan:
+489 108 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+492 109 return text
+496 20 _HEX = "0123456789abcdef"
+499 23 _DEPTH = 50
+504 20 _HEX = "0123456789abcdef"
+g 598
+599 20 _HEX = "0123456789abcdef"
+g 606
+607 20 _HEX = "0123456789abcdef"
+g 609
+610 20 _HEX = "0123456789abcdef"
+g 613
+614 20 _HEX = "0123456789abcdef"
+g 618
+619 20 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 77 25 class JSONEncoder:
 118 194 class _Writer:
@@ -1369,215 +1369,215 @@ file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 37 198 def __init__(self, encoder, whole):
 43 199 self.whole = whole
 44 200 self.encoder = encoder
-47 201 self.markers = {} if encoder.check_circular else None
-60 202 self.indent = encoder._snk_indent_text()
-65 203 self.out = []
-69 205 def string(self, s):
-77 206 return encode_basestring_ascii(s) if self.encoder.ensure_ascii else encode_basestring(s)
-99 208 def floatstr(self, o):
-106 209 return float_text(float(o), bool(self.encoder.allow_nan))
-118 211 def mark(self, o):
-122 212 if self.markers is None:
-124 213 return None
-126 214 markerid = id(o)
-129 215 if markerid in self.markers:
-132 216 raise ValueError("Circular reference detected")
-134 217 self.markers[markerid] = o
-135 218 return markerid
-139 220 def unmark(self, markerid):
-143 221 if self.markers is not None:
-144 222 del self.markers[markerid]
-149 224 def array(self, lst, level):
-161 225 out = self.out
-175 226 if not (_size(lst) if self.whole else lst):
-185 227 out.append('[]')
-186 228 return
-188 229 markerid = self.mark(lst)
-189 230 out.append('[')
-190 231 separator = self.encoder.item_separator
-196 232 if self.indent is not None:
-198 233 newline_indent = '\n' + self.indent * (level + 1)
-204 234 separator = separator + newline_indent
-205 235 out.append(newline_indent)
-208 236 for i, value in enumerate(lst):
-227 237 if i:
-229 238 out.append(separator)
-231 239 try:
-233 240 self.value(value, level + 1)
-l 232 235
-237 242 exc.add_note(f'when serializing {type(lst).__name__} item {i}')
-243 243 raise
-l 236 244
-248 244 if self.indent is not None:
-250 245 out.append('\n' + self.indent * level)
-257 246 out.append(']')
-259 247 self.unmark(markerid)
-263 249 def object(self, dct, level):
-284 250 out = self.out
-302 251 if not (_size(dct) if self.whole else dct):
-312 252 out.append('{}')
-313 253 return
-315 254 markerid = self.mark(dct)
-316 255 out.append('{')
-317 256 item_separator = self.encoder.item_separator
-323 257 newline_indent = None
-324 258 if self.indent is not None:
-326 259 newline_indent = '\n' + self.indent * (level + 1)
-332 260 item_separator = item_separator + newline_indent
-336 261 first = True
-341 262 if self.encoder.sort_keys:
-350 263 items = sorted(dct.items())
-354 265 items = dct.items()
-390 266 for key, value in items:
-396 267 if isinstance(key, str):
-397 271 elif isinstance(key, float):
-398 272 key = self.floatstr(key)
-413 273 elif key is True:
-415 274 key = 'true'
-428 275 elif key is False:
-430 276 key = 'false'
-431 277 elif key is None:
-432 278 key = 'null'
-433 279 elif isinstance(key, int):
-435 280 key = str(int(key))
-444 281 elif self.encoder.skipkeys:
-450 282 continue
-454 285 f'not {type(key).__name__}')
-457 284 raise TypeError(f'keys must be str, int, float, bool or None, '
-460 285 f'not {type(key).__name__}')
-472 286 if first:
-474 287 first = False
-475 288 if newline_indent is not None:
-476 289 out.append(newline_indent)
-479 291 out.append(item_separator)
-482 292 out.append(self.string(key))
-486 293 out.append(self.encoder.key_separator)
-494 294 try:
-496 295 self.value(value, level + 1)
-l 495 498
-500 297 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-507 298 raise
-l 499 508
-514 299 if not first and newline_indent is not None:
-517 300 out.append('\n' + self.indent * level)
-524 301 out.append('}')
-526 302 self.unmark(markerid)
-530 304 def value(self, o, level):
-546 305 if isinstance(o, str):
-552 306 self.out.append(self.string(o))
-557 307 elif o is None:
-558 308 self.out.append('null')
-589 309 elif o is True:
-591 310 self.out.append('true')
-620 311 elif o is False:
-622 312 self.out.append('false')
-625 313 elif isinstance(o, int):
-627 317 self.out.append(str(int(o)))
-634 318 elif isinstance(o, float):
-636 320 self.out.append(self.floatstr(o))
-659 321 elif isinstance(o, (list, tuple)):
-665 322 self.array(o, level)
-682 323 elif isinstance(o, dict):
-690 324 self.object(o, level)
-692 326 markerid = self.mark(o)
-697 327 if self.encoder._snk_default is not None:
-703 328 newobj = self.encoder._snk_default(o)
-707 330 newobj = self.encoder.default(o)
-715 331 try:
-716 332 self.value(newobj, level)
-l 716 717
-720 334 exc.add_note(f'when serializing {type(o).__name__} object')
-727 335 raise
-l 718 728
-729 336 self.unmark(markerid)
-761 178 for chunk in self._snk_chunks(o, False):
-763 179 yield chunk
-795 168 """Encode the given object and yield each string
-797 178 for chunk in self._snk_chunks(o, False):
-840 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-845 57 """Constructor for JSONEncoder, with sensible defaults.
-850 99 self.skipkeys = skipkeys
-851 100 self.ensure_ascii = ensure_ascii
-852 101 self.check_circular = check_circular
-853 102 self.allow_nan = allow_nan
-854 103 self.sort_keys = sort_keys
-855 104 self.indent = indent
-856 105 self.item_separator = ', '
-857 106 self.key_separator = ': '
-858 107 if separators is not None:
-860 108 item_separator, key_separator = separators
-864 109 self.item_separator = item_separator
-865 110 self.key_separator = key_separator
-866 111 elif indent is not None:
-867 112 self.item_separator = ','
-869 114 self._snk_default = default
-889 116 def default(self, o: Any) -> Any:
-895 135 raise TypeError(f'Object of type {type(o).__name__} '
-902 138 def _snk_indent_text(self):
-906 139 if self.indent is None or isinstance(self.indent, str):
-907 140 return self.indent
-910 141 return ' ' * self.indent
-915 143 def _snk_plain(self, o):
-919 144 """o's text where json._encode can make it, else None."""
-924 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-931 146 if option is not True and option is not False:
-935 147 return None
-940 148 for option in (self.item_separator, self.key_separator):
-944 149 if not isinstance(option, str):
-945 150 return None
-952 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-958 152 self.item_separator, self.key_separator).encode(o)
-959 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-962 152 self.item_separator, self.key_separator).encode(o)
-963 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-967 154 def encode(self, o: Any) -> str:
-972 155 """Return a JSON string representation of a Python data structure.
-974 162 text = self._snk_plain(o)
-975 163 if text is None:
-977 164 text = ''.join(self._snk_chunks(o, True))
-984 165 return text
-989 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-995 181 def _snk_chunks(self, o, whole):
-1001 182 writer = _Writer(self, whole)
-1007 183 writer.value(o, 0)
-1014 184 return writer.out
-1027 187 def _size(x):
-1036 189 if isinstance(x, dict):
-1045 190 return dict.__len__(x)
-1050 191 return list.__len__(x) if isinstance(x, list) else len(x)
-1067 19 from json._encode import PlainEncoder, float_text
-1070 0 
-1076 19 from json._encode import PlainEncoder, float_text
-g 1188
-1189 19 from json._encode import PlainEncoder, float_text
-g 1204
-1205 19 from json._encode import PlainEncoder, float_text
-g 1207
-1208 19 from json._encode import PlainEncoder, float_text
-g 1210
-1211 19 from json._encode import PlainEncoder, float_text
-g 1213
-1214 19 from json._encode import PlainEncoder, float_text
-g 1216
-1217 19 from json._encode import PlainEncoder, float_text
-g 1221
-1222 19 from json._encode import PlainEncoder, float_text
-g 1271
-1272 19 from json._encode import PlainEncoder, float_text
-g 1274
-1275 19 from json._encode import PlainEncoder, float_text
-g 1277
-1278 19 from json._encode import PlainEncoder, float_text
-g 1280
-1281 19 from json._encode import PlainEncoder, float_text
-g 1283
-1284 19 from json._encode import PlainEncoder, float_text
-g 1286
-1287 19 from json._encode import PlainEncoder, float_text
-g 1289
-1290 19 from json._encode import PlainEncoder, float_text
-g 1292
-1293 19 from json._encode import PlainEncoder, float_text
+46 201 self.markers = {} if encoder.check_circular else None
+59 202 self.indent = encoder._snk_indent_text()
+64 203 self.out = []
+68 205 def string(self, s):
+76 206 return encode_basestring_ascii(s) if self.encoder.ensure_ascii else encode_basestring(s)
+98 208 def floatstr(self, o):
+105 209 return float_text(float(o), bool(self.encoder.allow_nan))
+117 211 def mark(self, o):
+121 212 if self.markers is None:
+123 213 return None
+125 214 markerid = id(o)
+128 215 if markerid in self.markers:
+131 216 raise ValueError("Circular reference detected")
+133 217 self.markers[markerid] = o
+134 218 return markerid
+138 220 def unmark(self, markerid):
+142 221 if self.markers is not None:
+143 222 del self.markers[markerid]
+148 224 def array(self, lst, level):
+160 225 out = self.out
+174 226 if not (_size(lst) if self.whole else lst):
+184 227 out.append('[]')
+185 228 return
+187 229 markerid = self.mark(lst)
+188 230 out.append('[')
+189 231 separator = self.encoder.item_separator
+195 232 if self.indent is not None:
+197 233 newline_indent = '\n' + self.indent * (level + 1)
+203 234 separator = separator + newline_indent
+204 235 out.append(newline_indent)
+207 236 for i, value in enumerate(lst):
+226 237 if i:
+228 238 out.append(separator)
+230 239 try:
+232 240 self.value(value, level + 1)
+l 231 234
+236 242 exc.add_note(f'when serializing {type(lst).__name__} item {i}')
+242 243 raise
+l 235 243
+247 244 if self.indent is not None:
+249 245 out.append('\n' + self.indent * level)
+256 246 out.append(']')
+258 247 self.unmark(markerid)
+262 249 def object(self, dct, level):
+283 250 out = self.out
+301 251 if not (_size(dct) if self.whole else dct):
+311 252 out.append('{}')
+312 253 return
+314 254 markerid = self.mark(dct)
+315 255 out.append('{')
+316 256 item_separator = self.encoder.item_separator
+322 257 newline_indent = None
+323 258 if self.indent is not None:
+325 259 newline_indent = '\n' + self.indent * (level + 1)
+331 260 item_separator = item_separator + newline_indent
+335 261 first = True
+340 262 if self.encoder.sort_keys:
+349 263 items = sorted(dct.items())
+353 265 items = dct.items()
+389 266 for key, value in items:
+395 267 if isinstance(key, str):
+396 271 elif isinstance(key, float):
+397 272 key = self.floatstr(key)
+412 273 elif key is True:
+414 274 key = 'true'
+427 275 elif key is False:
+429 276 key = 'false'
+430 277 elif key is None:
+431 278 key = 'null'
+432 279 elif isinstance(key, int):
+434 280 key = str(int(key))
+443 281 elif self.encoder.skipkeys:
+449 282 continue
+453 285 f'not {type(key).__name__}')
+456 284 raise TypeError(f'keys must be str, int, float, bool or None, '
+459 285 f'not {type(key).__name__}')
+471 286 if first:
+473 287 first = False
+474 288 if newline_indent is not None:
+475 289 out.append(newline_indent)
+478 291 out.append(item_separator)
+481 292 out.append(self.string(key))
+485 293 out.append(self.encoder.key_separator)
+493 294 try:
+495 295 self.value(value, level + 1)
+l 494 497
+499 297 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+506 298 raise
+l 498 507
+513 299 if not first and newline_indent is not None:
+516 300 out.append('\n' + self.indent * level)
+523 301 out.append('}')
+525 302 self.unmark(markerid)
+529 304 def value(self, o, level):
+545 305 if isinstance(o, str):
+551 306 self.out.append(self.string(o))
+556 307 elif o is None:
+557 308 self.out.append('null')
+588 309 elif o is True:
+590 310 self.out.append('true')
+619 311 elif o is False:
+621 312 self.out.append('false')
+624 313 elif isinstance(o, int):
+626 317 self.out.append(str(int(o)))
+633 318 elif isinstance(o, float):
+635 320 self.out.append(self.floatstr(o))
+658 321 elif isinstance(o, (list, tuple)):
+664 322 self.array(o, level)
+681 323 elif isinstance(o, dict):
+689 324 self.object(o, level)
+691 326 markerid = self.mark(o)
+696 327 if self.encoder._snk_default is not None:
+702 328 newobj = self.encoder._snk_default(o)
+706 330 newobj = self.encoder.default(o)
+714 331 try:
+715 332 self.value(newobj, level)
+l 715 716
+719 334 exc.add_note(f'when serializing {type(o).__name__} object')
+726 335 raise
+l 717 727
+728 336 self.unmark(markerid)
+760 178 for chunk in self._snk_chunks(o, False):
+762 179 yield chunk
+794 168 """Encode the given object and yield each string
+796 178 for chunk in self._snk_chunks(o, False):
+839 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+844 57 """Constructor for JSONEncoder, with sensible defaults.
+848 99 self.skipkeys = skipkeys
+849 100 self.ensure_ascii = ensure_ascii
+850 101 self.check_circular = check_circular
+851 102 self.allow_nan = allow_nan
+852 103 self.sort_keys = sort_keys
+853 104 self.indent = indent
+854 105 self.item_separator = ', '
+855 106 self.key_separator = ': '
+856 107 if separators is not None:
+858 108 item_separator, key_separator = separators
+862 109 self.item_separator = item_separator
+863 110 self.key_separator = key_separator
+864 111 elif indent is not None:
+865 112 self.item_separator = ','
+867 114 self._snk_default = default
+887 116 def default(self, o: Any) -> Any:
+893 135 raise TypeError(f'Object of type {type(o).__name__} '
+900 138 def _snk_indent_text(self):
+904 139 if self.indent is None or isinstance(self.indent, str):
+905 140 return self.indent
+908 141 return ' ' * self.indent
+913 143 def _snk_plain(self, o):
+917 144 """o's text where json._encode can make it, else None."""
+921 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+928 146 if option is not True and option is not False:
+932 147 return None
+937 148 for option in (self.item_separator, self.key_separator):
+941 149 if not isinstance(option, str):
+942 150 return None
+949 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+955 152 self.item_separator, self.key_separator).encode(o)
+956 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+959 152 self.item_separator, self.key_separator).encode(o)
+960 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+964 154 def encode(self, o: Any) -> str:
+969 155 """Return a JSON string representation of a Python data structure.
+971 162 text = self._snk_plain(o)
+972 163 if text is None:
+974 164 text = ''.join(self._snk_chunks(o, True))
+981 165 return text
+986 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+992 181 def _snk_chunks(self, o, whole):
+998 182 writer = _Writer(self, whole)
+1004 183 writer.value(o, 0)
+1011 184 return writer.out
+1024 187 def _size(x):
+1032 189 if isinstance(x, dict):
+1041 190 return dict.__len__(x)
+1046 191 return list.__len__(x) if isinstance(x, list) else len(x)
+1063 19 from json._encode import PlainEncoder, float_text
+1066 0 
+1072 19 from json._encode import PlainEncoder, float_text
+g 1184
+1185 19 from json._encode import PlainEncoder, float_text
+g 1200
+1201 19 from json._encode import PlainEncoder, float_text
+g 1203
+1204 19 from json._encode import PlainEncoder, float_text
+g 1206
+1207 19 from json._encode import PlainEncoder, float_text
+g 1209
+1210 19 from json._encode import PlainEncoder, float_text
+g 1212
+1213 19 from json._encode import PlainEncoder, float_text
+g 1217
+1218 19 from json._encode import PlainEncoder, float_text
+g 1267
+1268 19 from json._encode import PlainEncoder, float_text
+g 1270
+1271 19 from json._encode import PlainEncoder, float_text
+g 1273
+1274 19 from json._encode import PlainEncoder, float_text
+g 1276
+1277 19 from json._encode import PlainEncoder, float_text
+g 1279
+1280 19 from json._encode import PlainEncoder, float_text
+g 1282
+1283 19 from json._encode import PlainEncoder, float_text
+g 1285
+1286 19 from json._encode import PlainEncoder, float_text
+g 1288
+1289 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,

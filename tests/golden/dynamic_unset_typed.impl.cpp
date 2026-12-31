@@ -123,16 +123,14 @@ Int loop(Any n)
     // L7: for i in range(n):
     //         v = i * 2
     Int i_from_1 = Int(0);
-            SNK_ROOTS(n, v, i_from_1, (Any) tmp_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(n, v, i_from_1, (Any) tmp_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(7);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -449,7 +447,7 @@ void snk_h_top()
                     (std::pair<Any, Any>) item81_4, (std::pair<Any, Any>) values_1,
                     (Any) _dyn_f_81_0_1, (Any) args_1, (py::dyn::Loop) loop_1, (Any) f_1, (Any) a_1,
                     (Any) tmp_17, (Any) f_2, (Any) tmp_18, (Any) value_1, (Any) r_1, (Any) f_3,
-                    (Any) value_2, (str) print_arg0, (Int) loop_2, (Int) aug_1);
+                    (str) print_arg0, (Int) loop_2, (Int) aug_1);
     // L81: for f, args in [(loop, (3, 0)), (walrus, ([1, 5], [1], [])), (closed, (1, 0)), (with_,
     //         (True, False)), (aug, (2, 0)), (many, (1, 0)), (gen, (1, 0)), (wh, (2, 0))]:
     //          for a in args:
@@ -624,14 +622,14 @@ void snk_h_top()
                                  return f(a[0]); });  SNK_CHECK(85);
                         bool tmp_22 = py::dyn::is_not_same(f_3, tmp_21);
                                 SNK_DROP(f_3); SNK_CHECK(85);
-                        Any value_2;  SNK_KEEP(value_2);
+                        Any value_2;
                         if (tmp_22) {
                             Any r_2 = dynamic_unset_typed::r;
-                            value_2 = r_2;  SNK_KEEP(value_2);
+                            value_2 = r_2;
                         } else {
-                            value_2 = py::box(str("g"));  SNK_KEEP(value_2);
+                            value_2 = py::box(str("g"));
                         }
-                        value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+                        value_1 = value_2;  SNK_KEEP(value_1);
                     }
                             SNK_DROP(a_1, f_1, f_2, tmp_17, tmp_18);
                     py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(85);

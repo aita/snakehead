@@ -99,7 +99,7 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(v, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(v, n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -232,6 +232,7 @@ void reads()
                     (py::shadow::ErasedWide) held_2, (Int) n,
                     (::snk::snakehead_memoryview::memoryview*) _part_11,
                     (::snk::snakehead_memoryview::memoryview*) _part_12,
+                    (::snk::snakehead_slice::slice*) k,
                     (::snk::snakehead_memoryview::memoryview*) _getitem_1, (bytes) tobytes_10,
                     (::snk::snakehead_memoryview::memoryview*) _getitem_2);
     bytes b = py::bytes_literal<"abcdef">();  SNK_KEEP(b); SNK_GC();
@@ -444,7 +445,7 @@ void reads()
     memoryview_bytes::error("hex", lambda_closure_7{v});  SNK_CHECK(45);
     ::snk::snakehead_slice::slice* k =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
-            tuple_of<Optional<Int>>{Optional<Int>{py::some, -1}});  SNK_CHECK(46);
+            tuple_of<Optional<Int>>{Optional<Int>{py::some, -1}});  SNK_KEEP(k); SNK_CHECK(46);
     // L47: print(v[k].tobytes(), v[slice(None, 2)].tobytes())
     ::snk::snakehead_memoryview::memoryview* _getitem_1 = v->snk_u_ZuZugetitem_Zu(k);
             SNK_KEEP(_getitem_1); SNK_CHECK(47);
@@ -684,7 +685,7 @@ void stores()
                     (::snk::snakehead_memoryview::memoryview*) _part_3,
                     (
                     std::variant<bytearray, bytes, ::snk::snakehead_memoryview::memoryview*>) value,
-                    (::snk::snakehead_memoryview::memoryview*) part, (Int) aug_item84_4,
+                    (::snk::snakehead_memoryview::memoryview*) part,
                     (fn<Int(::snk::snakehead_memoryview::memoryview*, Int, Int)>) put,
                     (fn<Int(::snk::snakehead_memoryview::memoryview*, Int, Int, bytes)>) put_part,
                     (::snk::snakehead_memoryview::memoryview*) ro,
@@ -775,8 +776,8 @@ void stores()
     Int aug_item83_4 = part->_item(0);  SNK_CHECK(83);
     aug_item83_4 += 1;
     part->_put(0, aug_item83_4);  SNK_CHECK(83);
-    Int aug_item84_4 = part->_item(1);  SNK_KEEP(aug_item84_4); SNK_CHECK(84);
-    aug_item84_4 = aug_item84_4 ^ Int(255);  SNK_KEEP(aug_item84_4);
+    Int aug_item84_4 = part->_item(1);  SNK_CHECK(84);
+    aug_item84_4 = aug_item84_4 ^ Int(255);
     part->_put(1, aug_item84_4);  SNK_CHECK(84);
     // L85: print(a, part.tolist())
     list<Int> tolist_1 = part->tolist();  SNK_DROP(part); SNK_CHECK(85);

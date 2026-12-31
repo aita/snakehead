@@ -8,7 +8,7 @@ class Box: heap
 class Key: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-  def __hash__() -> int: may raise ValueError, RecursionError; noalloc
+  def __hash__() -> int: may raise ValueError; noalloc
   def __eq__(other: Key) -> bool: noalloc
 def missing() -> str: may raise RecursionError; noalloc
 def values() -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate

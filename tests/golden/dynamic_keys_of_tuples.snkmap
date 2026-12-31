@@ -1,0 +1,127 @@
+snakehead-sourcemap 1
+file dynamic_keys_of_tuples.cppm dynamic_keys_of_tuples.py
+55 7 class Loud:
+file dynamic_keys_of_tuples.impl.cpp dynamic_keys_of_tuples.py
+30 8 def __init__(self, n: int, log: list[str]) -> None:
+32 9 self.n = n
+33 10 self.log = log
+37 12 def __hash__(self) -> int:
+42 13 self.log.append(f"hash {self.n}")
+47 14 return 7
+f 38 48 12 __hash__
+51 16 def __eq__(self, other: object) -> bool:
+58 17 self.log.append(f"eq {self.n}")
+64 18 return isinstance(other, Loud) and other.n == self.n
+f 52 71 16 __eq__
+74 21 def plain() -> None:
+78 22 s = {(i, i * 7) for i in range(100)}
+91 23 print(sum(1 for i in range(200) if (i, i * 7) in s), (3, 22) in s, (3, 21) not in s, (-1, -2) in s)
+100 24 d = {(x, str(y)): x * y for x in range(-3, 4) for y in range(3)}
+111 25 print(d, d[(-1, "2")], d.get((9, "0")), d.get((-3, "1"), 5), d.get((9, "1"), 5))
+117 26 d[(-1, "2")] = 100
+118 27 d[(2**70, "big")] = 1
+124 28 d[(2**70, "big")] += 1
+130 29 d[(-(2**47), "edge")] = 3
+133 30 print(d[(-1, "2")], d[(2**70, "big")], d.get((-(2**47), "edge")), d.get((2**47, "edge")), len(d))
+149 31 deep: dict[Any, int] = {((1, 2), (3, ("a", None))): 1, ((1, 2), (3, ("b", None))): 2}
+161 32 print(deep[((1, 2), (3, ("b", None)))], ((1, 2), (3, ("c", None))) in deep)
+173 33 deeper: dict[Any, str] = {((((((1,),),),),),): "x"}
+186 34 print(deeper[((((((1,),),),),),)], ((((((2,),),),),),) in deeper)
+205 35 order = {(3, 1.5), (1, 2.5), (2, 0.0), (0, -0.0), (5, 1e300)}
+211 36 print([x for x in order], (2, -0.0) in order)
+225 37 try:
+227 38 print(d[(77, "none")])
+l 226 230
+231 40 print("KeyError", e)
+l 231 232
+f 75 233 21 plain
+236 43 def mixed() -> None:
+250 44 nan = float("nan")
+257 45 d: dict[Any, Any] = {(1, 2): "ints", (nan, 1): "nan", (None, True): "none", ("a", 1.0): "str"}
+265 46 print(d.get((1.0, 2)), d.get((True, 2.0)), d.get((nan, 1)), d.get((None, 1)), d.get(("a", True)), d.get((1, 2, 3)), d.get(()))
+288 47 d[(1.0, 2.0)] = "changed"
+291 48 print(d, len(d))
+293 49 s: set[Any] = {(1, 2), 1.0, (1, (2, 3))}
+300 50 print((True, 2) in s, 1 in s, True in s, (1, (2.0, 3)) in s, "1" in s, None in s)
+310 51 s.add((1.0, 2.0))
+312 52 s.add((1, 2, 3))
+316 53 s.discard((1, 2))
+319 54 print(len(s), (1, 2) in s)
+327 55 for bad in ([1], ([1], 2)):
+332 56 try:
+334 57 print(bad in s)
+l 333 336
+337 59 print("TypeError", e)
+l 337 338
+f 237 341 43 mixed
+344 62 def loud() -> None:
+350 63 log: list[str] = []
+356 64 a, b, c = Loud(1, log), Loud(2, log), Loud(1, log)
+367 65 d: dict[Any, int] = {(1, a): 1, (1, b): 2}
+372 66 print(d.get((1, c)), d.get((1, a)), (1, c) in d, log)
+380 67 log.clear()
+381 68 s: set[Any] = {(1, a), (2, b)}
+386 69 print((1, c) in s, (2, c) in s, log)
+f 345 390 62 loud
+393 72 def pairs() -> None:
+398 73 d = {i: i * i for i in range(12)}
+420 74 total = 0
+421 75 k = v = 0
+423 76 for k, v in d.items():
+431 77 if k == 3:
+432 78 continue
+434 79 if k == 9:
+435 80 break
+438 81 total += k * v
+441 76 for k, v in d.items():
+442 83 print("no break")
+444 84 print(total, k, v)
+445 85 for k, v in d.items():
+452 86 d[k] = v + 1
+455 85 for k, v in d.items():
+456 87 print(d)
+457 88 texts = {"a": 1.5, "b": -0.5}
+459 89 print([(k, v) for k, v in texts.items()], {v: k for k, v in texts.items()})
+477 90 for t in texts.items():
+480 91 x, y = t
+482 92 print(t, x, y)
+485 93 nested = {(1, 2): {"x": [1]}, (3, 4): {"y": [2, 3]}}
+491 94 for (p, q), inner in nested.items():
+499 95 for name, xs in inner.items():
+503 96 print(p, q, name, xs)
+508 97 try:
+509 98 for k, v in d.items():
+516 99 if k == 5:
+517 100 del d[k]
+521 98 for k, v in d.items():
+l 509 522
+524 102 print(e, k, v)
+l 523 526
+527 103 try:
+528 104 for k, v in d.items():
+535 105 if k < 100:
+536 106 del d[k]
+537 107 d[k + 100] = v
+541 104 for k, v in d.items():
+l 528 542
+544 109 print(e, len(d))
+l 543 546
+547 110 it = iter(d.items())
+548 111 first = next(it)
+550 112 print(first, len(list(it)))
+558 113 mixed: dict[Any, Any] = {1: "a", "b": 2.5, None: [1]}
+566 114 for key, value in mixed.items():
+571 115 print(key, value)
+f 394 574 72 pairs
+577 118 plain()
+582 119 mixed()
+583 120 loud()
+584 121 pairs()
+f 578 585 1 <module>
+589 118 plain()
+g 641
+642 118 plain()
+g 647
+648 118 plain()
+g 650
+651 118 plain()

@@ -36,7 +36,7 @@ bool B::snk_u_ZuZubool_Zu()
 // L5: def __len__(self):
 Int B::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 5, Int);
+    SNK_DEF_LEAF("__len__", 5, Int);
 
     // L5: raise ValueError("len")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("len"))), 5);
@@ -45,7 +45,7 @@ Int B::snk_u_ZuZulen_Zu()
 // L6: def __eq__(self, o):
 bool B::eq_(Any o)
 {
-    SNK_DEF("__eq__", 6, bool);
+    SNK_DEF_LEAF("__eq__", 6, bool);
 
     // L6: raise ValueError("eq")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("eq"))), 6);
@@ -60,7 +60,7 @@ SNK_SMALL Int B::hash_()
 // L8: def __iter__(self):
 void B::snk_u_ZuZuiter_Zu()
 {
-    SNK_DEF("__iter__", 8, void);
+    SNK_DEF_LEAF("__iter__", 8, void);
 
     // L8: raise ValueError("iter")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("iter"))), 8);
@@ -69,7 +69,7 @@ void B::snk_u_ZuZuiter_Zu()
 // L9: def __contains__(self, x):
 bool B::snk_u_ZuZucontains_Zu(Any x)
 {
-    SNK_DEF("__contains__", 9, bool);
+    SNK_DEF_LEAF("__contains__", 9, bool);
 
     // L9: raise ValueError("contains")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("contains"))), 9);
@@ -78,7 +78,7 @@ bool B::snk_u_ZuZucontains_Zu(Any x)
 // L10: def __str__(self):
 str B::str_()
 {
-    SNK_DEF("__str__", 10, str);
+    SNK_DEF_LEAF("__str__", 10, str);
 
     // L10: raise ValueError("str")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("str"))), 10);
@@ -87,7 +87,7 @@ str B::str_()
 // L11: def __repr__(self):
 str B::repr_()
 {
-    SNK_DEF("__repr__", 11, str);
+    SNK_DEF_LEAF("__repr__", 11, str);
 
     // L11: raise ValueError("repr")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("repr"))), 11);
@@ -96,7 +96,7 @@ str B::repr_()
 // L12: def __index__(self):
 Int B::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 12, Int);
+    SNK_DEF_LEAF("__index__", 12, Int);
 
     // L12: raise ValueError("index")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("index"))), 12);
@@ -105,7 +105,7 @@ Int B::snk_u_ZuZuindex_Zu()
 // L13: def __getitem__(self, i):
 void B::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 13, void);
+    SNK_DEF_LEAF("__getitem__", 13, void);
 
     // L13: raise ValueError("getitem")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("getitem"))), 13);
@@ -114,7 +114,7 @@ void B::snk_u_ZuZugetitem_Zu(Any i)
 // L14: def __neg__(self):
 void B::snk_u_ZuZuneg_Zu()
 {
-    SNK_DEF("__neg__", 14, void);
+    SNK_DEF_LEAF("__neg__", 14, void);
 
     // L14: raise ValueError("neg")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("neg"))), 14);
@@ -123,7 +123,7 @@ void B::snk_u_ZuZuneg_Zu()
 // L15: def __lt__(self, o):
 bool B::snk_u_ZuZult_Zu(Any o)
 {
-    SNK_DEF("__lt__", 15, bool);
+    SNK_DEF_LEAF("__lt__", 15, bool);
 
     // L15: raise ValueError("lt")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("lt"))), 15);
@@ -132,7 +132,7 @@ bool B::snk_u_ZuZult_Zu(Any o)
 // L16: def __call__(self):
 void B::snk_u_ZuZucall_Zu()
 {
-    SNK_DEF("__call__", 16, void);
+    SNK_DEF_LEAF("__call__", 16, void);
 
     // L16: raise ValueError("call")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("call"))), 16);
@@ -141,7 +141,7 @@ void B::snk_u_ZuZucall_Zu()
 // L17: def __float__(self):
 double B::snk_u_ZuZufloat_Zu()
 {
-    SNK_DEF("__float__", 17, double);
+    SNK_DEF_LEAF("__float__", 17, double);
 
     // L17: raise ValueError("float")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("float"))), 17);

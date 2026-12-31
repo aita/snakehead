@@ -4036,13 +4036,12 @@ void snk_h_top()
                     ((Iterator<Any>*) part_settled_result_24, (Any) first_or_2, (Any) tmp_109,
                     (Any) tmp_110, (Any) tmp_111, (Any) tmp_112, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (Any) x_2, (Any) part_settled_25, (Any) tmp_113,
-                    (str) tmp_115, (Iterator<Any>*) value_6,
-                    (fn<Iterator<Any>*(Any)>) Zugenexpr_122_11, (Int) two_4, (list<Any>) comp_2,
-                    (Any) tmp_117, (Any) tmp_118, (Any) tmp_119, (py::shadow::ErasedWide) held_2,
-                    (Any) x_3, (Any) part_settled_26, (Any) tmp_120, (str) tmp_122,
-                    (fn<Iterator<Any>*(Any)>) Zugenexpr_123_16, (Any) tmp_124, (Any) tmp_125,
-                    (list<Any>) comp_3, (Any) part_settled_27, (Any) tmp_126, (str) tmp_128,
-                    (fn<Iterator<Any>*(Any)>) Zugenexpr_125_16));
+                    (str) tmp_115, (fn<Iterator<Any>*(Any)>) Zugenexpr_122_11, (Int) two_4,
+                    (list<Any>) comp_2, (Any) tmp_117, (Any) tmp_118, (Any) tmp_119,
+                    (py::shadow::ErasedWide) held_2, (Any) x_3, (Any) part_settled_26,
+                    (Any) tmp_120, (str) tmp_122, (fn<Iterator<Any>*(Any)>) Zugenexpr_123_16,
+                    (Any) tmp_124, (Any) tmp_125, (list<Any>) comp_3, (Any) part_settled_27,
+                    (Any) tmp_126, (str) tmp_128, (fn<Iterator<Any>*(Any)>) Zugenexpr_125_16));
     // L23: print(total(iter([1])))
 
     Any part_settled = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(1))}));
@@ -4740,7 +4739,7 @@ void snk_h_top()
             }
             Iterator<Any>* value_6;
             if (part_settled_25.is_none()) {
-                value_6 = none;  SNK_KEEP(value_6);
+                value_6 = none;
             } else {
                 fn<Iterator<Any>*(Any)> Zugenexpr_122_11 = _genexpr_122_11_closure_30{};
                         SNK_KEEP(Zugenexpr_122_11);
@@ -4748,10 +4747,10 @@ void snk_h_top()
                 Iterator<Any>* result_26 = Zugenexpr_122_11(tmp_116);
                         SNK_DROP(Zugenexpr_122_11); SNK_CHECK(122);
                 Iterator<Any>* part_settled_walk_26 = result_26;
-                value_6 = part_settled_walk_26;  SNK_KEEP(value_6);
+                value_6 = part_settled_walk_26;
             }
                     SNK_DROP(part_settled_25);
-            Iterator<Any>* part_settled_iter_26 = value_6;  SNK_DROP(value_6);
+            Iterator<Any>* part_settled_iter_26 = value_6;
             Iterator<Any>* part_settled_result_25 = part_settled_iter_26;
             Int two_4 = dynamic_iterator_any::two(part_settled_result_25);
                     SNK_KEEP(two_4); SNK_CHECK(122);

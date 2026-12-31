@@ -13,61 +13,61 @@ f 36 44 11 last
 47 18 def rounds(n):
 51 19 t = 0
 56 20 for i in range(n):
-70 21 part = [i] * 2
-71 22 t += sum(part)
-78 21 part = [i] * 2
-79 22 t += sum(part)
-83 24 return t
-f 48 84 18 rounds
-87 27 def branch(n):
-89 28 y = n
-90 29 if n > 1:
-91 30 y = 5
-92 32 y = 6
-94 33 return y
-98 36 def read_after(n):
-104 37 x = n
-107 38 del x
-108 39 try:
-110 40 return x
-l 109 113
-116 42 return str(e)
-l 114 119
-120 39 try:
-f 99 123 36 read_after
-126 45 def maybe(n):
-132 46 if n:
-137 47 x = 1
-139 48 try:
-141 49 del x
-l 140 143
-145 51 return str(e)
-l 144 148
-149 48 try:
-151 52 return "gone"
-f 127 152 45 maybe
-155 55 def again(n):
-162 56 out = []
-175 57 for i in range(n):
-190 58 if i:
-191 59 try:
-193 60 out.append(x)
-l 192 195
-197 62 out.append(str(e))
-l 196 202
-204 63 x = i
-206 64 del x
-210 65 return out
-f 156 211 55 again
-214 68 def twice(n):
-220 69 x = n
-223 70 del x
-224 71 try:
-226 72 del x
-l 225 228
-230 74 return str(e)
-l 229 233
-234 71 try:
-f 215 237 68 twice
-240 77 print(f(3), last(4), rounds(3), branch(1), branch(2), read_after(1), maybe(0), maybe(1), again(3), twice(1))
-f 241 274 1 <module>
+69 21 part = [i] * 2
+70 22 t += sum(part)
+77 21 part = [i] * 2
+78 22 t += sum(part)
+82 24 return t
+f 48 83 18 rounds
+86 27 def branch(n):
+88 28 y = n
+89 29 if n > 1:
+90 30 y = 5
+91 32 y = 6
+93 33 return y
+97 36 def read_after(n):
+103 37 x = n
+106 38 del x
+107 39 try:
+109 40 return x
+l 108 112
+115 42 return str(e)
+l 113 118
+119 39 try:
+f 98 122 36 read_after
+125 45 def maybe(n):
+131 46 if n:
+136 47 x = 1
+138 48 try:
+140 49 del x
+l 139 142
+144 51 return str(e)
+l 143 147
+148 48 try:
+150 52 return "gone"
+f 126 151 45 maybe
+154 55 def again(n):
+161 56 out = []
+174 57 for i in range(n):
+188 58 if i:
+189 59 try:
+191 60 out.append(x)
+l 190 193
+195 62 out.append(str(e))
+l 194 200
+202 63 x = i
+204 64 del x
+208 65 return out
+f 155 209 55 again
+212 68 def twice(n):
+218 69 x = n
+221 70 del x
+222 71 try:
+224 72 del x
+l 223 226
+228 74 return str(e)
+l 227 231
+232 71 try:
+f 213 235 68 twice
+238 77 print(f(3), last(4), rounds(3), branch(1), branch(2), read_after(1), maybe(0), maybe(1), again(3), twice(1))
+f 239 272 1 <module>

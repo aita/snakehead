@@ -37,7 +37,7 @@ SNK_SMALL bool no()
 // L9: def bad(text: str) -> bool:
 bool bad(str text)
 {
-    SNK_DEF("bad", 9, bool);
+    SNK_DEF_LEAF("bad", 9, bool);
 
     // L10: raise ValueError(text)
     SNK_RAISE(py::exception_with<ValueError>(py::box(text)), 10);
@@ -124,14 +124,14 @@ void nested(bool r, bool s, Int n)
 {
     SNK_DEF("nested", 58, void);
 
-    r = (assign_reads_itself::no() || r) && s;  SNK_ROOTS(n, (Int) m, (str) t);
+    r = (assign_reads_itself::no() || r) && s;  SNK_ROOTS(n, (str) t);
     py::print(r);  SNK_GC();
     r = !assign_reads_itself::no() && r || s;
     py::print(r);  SNK_GC();
     r = (0 < n && n < 9 && r) == s;
     py::print(r);  SNK_GC();
-    Int m = n;  SNK_KEEP(m);
-    m = Int(assign_reads_itself::no() || m > 3);  SNK_KEEP(m);
+    Int m = n;
+    m = Int(assign_reads_itself::no() || m > 3);
     py::print(m);  SNK_CHECK_GC(67);
     n = Int(0 < n && n < 5 && 5 < n + 3);  SNK_KEEP(n);
     py::print(n);  SNK_DROP(n); SNK_CHECK_GC(69);

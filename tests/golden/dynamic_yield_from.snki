@@ -9,7 +9,7 @@ class It: heap
   field n: int
   def __init__() -> None: noalloc
   def __iter__() -> It: noalloc; escapes self
-  def __next__() -> int: may raise StopIteration, RecursionError; may allocate
+  def __next__() -> int: may raise StopIteration; may allocate
   def _snk_iterate() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 class It2(It): heap
   def send(v: Any) -> Any: may raise RecursionError; may allocate; escapes v

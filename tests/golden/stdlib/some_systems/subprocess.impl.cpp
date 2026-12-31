@@ -2237,7 +2237,7 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
 
     Optional<str> out_ = Optional<str>{py::nothing};
     Optional<str> err = Optional<str>{py::nothing};
-            SNK_ROOTS_IN(py::ctx(), this, input, timeout, out_, err, (bytes) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, input, timeout, out_, err);
     // L896: if self._simple(input is not None and len(input) > 0, timeout):
     //           if self.stdin is not None:
     //               if input is not None and len(input) > 0:
@@ -2296,14 +2296,14 @@ std::pair<str, str> _snk_class_Popen_str::communicate(Optional<str> input,
     } else {
         // L912: data = b"" if input is None else input.encode(self.encoding, self.errors)  #
         //         snakehead: ignore[cpython-may-diff]
-        bytes value_1;  SNK_KEEP(value_1);
+        bytes value_1;
         if (input == none) {
-            value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+            value_1 = py::bytes_literal<"">();
         } else {
             bytes tmp_1 = py::encode_named(*input, this->encoding, this->errors);  SNK_CHECK(912);
-            value_1 = tmp_1;  SNK_KEEP(value_1);
+            value_1 = tmp_1;
         }
-        bytes data = value_1;  SNK_DROP(value_1);
+        bytes data = value_1;
         _exchange(data, timeout);  SNK_CHECK(913);
         // L914: out = self._text(self._outs)
         str _text_1 = _text(this->_outs);  SNK_CHECK(914);
@@ -2484,11 +2484,11 @@ SNK_SMALL void _close(Int fd)
 // What a pipe has now, once it is known to have something, or its end.
 bytes _part(Int fd)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd, (Int) r);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), fd);
 
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_read_, fd, Int(65536),
-            Int(0)));  SNK_KEEP(r); SNK_DROP(fd); SNK_CHECK(382);
+            Int(0)));  SNK_DROP(fd); SNK_CHECK(382);
     if (r < 0) {
         // L384: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(384);

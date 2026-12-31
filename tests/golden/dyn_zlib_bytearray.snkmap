@@ -176,56 +176,56 @@ l 450 451
 618 420 i += 1
 619 421 elif code != "x":
 637 422 for k in range(count):
-651 423 value = values[i]
-654 424 i += 1
-655 425 if code == "c":
-657 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-660 427 elif code == "?":
-662 428 bit = 1 if _truth(value) else 0
-664 429 _unchanged(out, length)
-665 430 _write_int(out, at + k, 1, little, bit)
-666 431 elif code in "efd":
-667 432 real = _as_float(value)
-668 433 _unchanged(out, length)
-669 434 _write_float(out, at + k * size, size, little, real)
-673 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
-677 437 _unchanged(out, length)
-678 438 _write_int(out, at + k * size, size, little, whole)
-686 423 value = values[i]
-689 424 i += 1
-690 425 if code == "c":
-692 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-697 427 elif code == "?":
-699 428 bit = 1 if _truth(value) else 0
-701 429 _unchanged(out, length)
-702 430 _write_int(out, at + k, 1, little, bit)
-703 431 elif code in "efd":
-704 432 real = _as_float(value)
-705 433 _unchanged(out, length)
-706 434 _write_float(out, at + k * size, size, little, real)
-710 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
-714 437 _unchanged(out, length)
-715 438 _write_int(out, at + k * size, size, little, whole)
-728 441 def _expected(format: str) -> int:
-732 443 n = 0
-741 444 for code, count, _offset, _size in _groups(format)[0]:
-747 445 if code in "sp":
-748 446 n += 1
-749 447 elif code != "x":
-750 448 n += count
-754 449 return n
-763 488 def pack(format: str | bytes, /, *values: Any) -> bytes:
-769 490 text = _text(format)
-771 491 out = bytearray(_groups(text)[1])
-776 492 _count("pack", _expected(text), len(values))
-778 493 _fill(text, out, 0, values)
-779 494 return bytes(out)
-783 115 _AS_INT = 0  # its __index__()
-786 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-787 117 _AS_BOOL = 2  # bool() of it, and of any value
-788 118 _TYPE_NAME = 3  # the name of any value's type
-790 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-797 115 _AS_INT = 0  # its __index__()
+650 423 value = values[i]
+653 424 i += 1
+654 425 if code == "c":
+656 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+659 427 elif code == "?":
+661 428 bit = 1 if _truth(value) else 0
+663 429 _unchanged(out, length)
+664 430 _write_int(out, at + k, 1, little, bit)
+665 431 elif code in "efd":
+666 432 real = _as_float(value)
+667 433 _unchanged(out, length)
+668 434 _write_float(out, at + k * size, size, little, real)
+672 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
+676 437 _unchanged(out, length)
+677 438 _write_int(out, at + k * size, size, little, whole)
+684 423 value = values[i]
+687 424 i += 1
+688 425 if code == "c":
+690 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+695 427 elif code == "?":
+697 428 bit = 1 if _truth(value) else 0
+699 429 _unchanged(out, length)
+700 430 _write_int(out, at + k, 1, little, bit)
+701 431 elif code in "efd":
+702 432 real = _as_float(value)
+703 433 _unchanged(out, length)
+704 434 _write_float(out, at + k * size, size, little, real)
+708 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
+712 437 _unchanged(out, length)
+713 438 _write_int(out, at + k * size, size, little, whole)
+725 441 def _expected(format: str) -> int:
+729 443 n = 0
+738 444 for code, count, _offset, _size in _groups(format)[0]:
+744 445 if code in "sp":
+745 446 n += 1
+746 447 elif code != "x":
+747 448 n += count
+751 449 return n
+760 488 def pack(format: str | bytes, /, *values: Any) -> bytes:
+766 490 text = _text(format)
+768 491 out = bytearray(_groups(text)[1])
+773 492 _count("pack", _expected(text), len(values))
+775 493 _fill(text, out, 0, values)
+776 494 return bytes(out)
+780 115 _AS_INT = 0  # its __index__()
+783 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+784 117 _AS_BOOL = 2  # bool() of it, and of any value
+785 118 _TYPE_NAME = 3  # the name of any value's type
+787 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+794 115 _AS_INT = 0  # its __index__()
 file zlib.cppm ../../stdlib/zlib.py
 58 131 class error(Exception):
 66 167 class _Compress:
@@ -238,79 +238,79 @@ file zlib.impl.cpp ../../stdlib/zlib.py
 71 183 return _data(reply)
 83 185 def flush(self, mode: int = 4, /) -> bytes:
 89 196 if _c_int(mode) == Z_NO_FLUSH:
-92 197 return b""
-94 198 reply = _deflate(self._stream, b"", mode)
-96 199 _check(reply)
-98 200 return _data(reply)
-104 202 def copy(self) -> _Compress:
-108 204 reply = _copy(self._stream)
-109 205 _check(reply)
-111 206 return _Compress(_made(reply))
-116 208 def __copy__(self) -> _Compress:
-121 209 return self.copy()
-126 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
-131 212 return self.copy()
-140 44 def _failure(reply: Any) -> int: ...
-150 48 def _message(reply: Any) -> str: ...
-160 52 def _data(reply: Any) -> bytes: ...
-170 64 def _made(reply: Any) -> Any: ...
-180 72 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
-187 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
-194 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
-204 92 def _copy(stream: Any) -> Any: ...
-214 96 def _crc32(data: bytes, value: int) -> int: ...
-220 100 def _adler32(data: bytes, value: int) -> int: ...
-226 104 def _version(runtime: bool) -> str: ...
-233 139 def _check(reply: Any) -> None:
-237 141 failure = _failure(reply)
-238 142 if failure == 1:
-240 143 raise error(_message(reply))
-243 144 if failure == 2:
-245 145 raise ValueError(_message(reply))
-248 146 if failure == 3:
-250 147 raise MemoryError(_message(reply))
-256 150 def _c_int(value: int) -> int:
-260 151 if value > 2147483647 or value < -2147483648:
-262 152 raise OverflowError("Python int too large to convert to C int")
-265 153 return value
-269 156 def _c_ssize_t(value: int) -> int:
-273 157 if value > 9223372036854775807 or value < -9223372036854775808:
-276 158 raise OverflowError("Python int too large to convert to C ssize_t")
-279 159 return value
-283 162 def _check_zdict(zdict: bytes) -> None:
-287 163 if len(zdict) > 4294967295:
-289 164 raise OverflowError("zdict length does not fit in an unsigned int")
-307 367 def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
-311 377 _c_int(wbits)
-314 378 if _c_ssize_t(bufsize) < 0:
-318 379 raise ValueError("bufsize must be non-negative")
-321 380 reply = _decompress(data, wbits, bufsize)
-322 381 _check(reply)
-324 382 return _data(reply)
-353 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
-357 411 _check_zdict(zdict)
-360 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
-366 413 _check(reply)
-368 414 return _Compress(_made(reply))
-379 432 def crc32(data: bytes, value: int = 0, /) -> int:
-381 440 return _crc32(data, value & 0xFFFFFFFF)
-391 443 def adler32(data: bytes, value: int = 1, /) -> int:
-393 451 return _adler32(data, value & 0xFFFFFFFF)
-397 127 ZLIB_VERSION: str = _version(False)
-400 128 ZLIB_RUNTIME_VERSION: str = _version(True)
-405 127 ZLIB_VERSION: str = _version(False)
-g 457
-458 127 ZLIB_VERSION: str = _version(False)
-g 460
-461 127 ZLIB_VERSION: str = _version(False)
-g 464
-465 127 ZLIB_VERSION: str = _version(False)
-g 468
-469 127 ZLIB_VERSION: str = _version(False)
-g 471
-472 127 ZLIB_VERSION: str = _version(False)
-g 474
-475 127 ZLIB_VERSION: str = _version(False)
+91 197 return b""
+93 198 reply = _deflate(self._stream, b"", mode)
+95 199 _check(reply)
+97 200 return _data(reply)
+103 202 def copy(self) -> _Compress:
+107 204 reply = _copy(self._stream)
+108 205 _check(reply)
+110 206 return _Compress(_made(reply))
+115 208 def __copy__(self) -> _Compress:
+120 209 return self.copy()
+125 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
+130 212 return self.copy()
+139 44 def _failure(reply: Any) -> int: ...
+149 48 def _message(reply: Any) -> str: ...
+159 52 def _data(reply: Any) -> bytes: ...
+169 64 def _made(reply: Any) -> Any: ...
+179 72 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
+186 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
+193 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
+203 92 def _copy(stream: Any) -> Any: ...
+213 96 def _crc32(data: bytes, value: int) -> int: ...
+219 100 def _adler32(data: bytes, value: int) -> int: ...
+225 104 def _version(runtime: bool) -> str: ...
+232 139 def _check(reply: Any) -> None:
+236 141 failure = _failure(reply)
+237 142 if failure == 1:
+239 143 raise error(_message(reply))
+242 144 if failure == 2:
+244 145 raise ValueError(_message(reply))
+247 146 if failure == 3:
+249 147 raise MemoryError(_message(reply))
+255 150 def _c_int(value: int) -> int:
+259 151 if value > 2147483647 or value < -2147483648:
+261 152 raise OverflowError("Python int too large to convert to C int")
+264 153 return value
+268 156 def _c_ssize_t(value: int) -> int:
+272 157 if value > 9223372036854775807 or value < -9223372036854775808:
+275 158 raise OverflowError("Python int too large to convert to C ssize_t")
+278 159 return value
+282 162 def _check_zdict(zdict: bytes) -> None:
+286 163 if len(zdict) > 4294967295:
+288 164 raise OverflowError("zdict length does not fit in an unsigned int")
+306 367 def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
+310 377 _c_int(wbits)
+313 378 if _c_ssize_t(bufsize) < 0:
+317 379 raise ValueError("bufsize must be non-negative")
+320 380 reply = _decompress(data, wbits, bufsize)
+321 381 _check(reply)
+323 382 return _data(reply)
+352 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
+356 411 _check_zdict(zdict)
+359 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
+365 413 _check(reply)
+367 414 return _Compress(_made(reply))
+378 432 def crc32(data: bytes, value: int = 0, /) -> int:
+380 440 return _crc32(data, value & 0xFFFFFFFF)
+390 443 def adler32(data: bytes, value: int = 1, /) -> int:
+392 451 return _adler32(data, value & 0xFFFFFFFF)
+396 127 ZLIB_VERSION: str = _version(False)
+399 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+404 127 ZLIB_VERSION: str = _version(False)
+g 456
+457 127 ZLIB_VERSION: str = _version(False)
+g 459
+460 127 ZLIB_VERSION: str = _version(False)
+g 463
+464 127 ZLIB_VERSION: str = _version(False)
+g 467
+468 127 ZLIB_VERSION: str = _version(False)
+g 470
+471 127 ZLIB_VERSION: str = _version(False)
+g 473
+474 127 ZLIB_VERSION: str = _version(False)
 file dyn_zlib_bytearray.cppm dyn_zlib_bytearray.py
 32 9 class Png:
 56 14 def chunk(self, tag, data):

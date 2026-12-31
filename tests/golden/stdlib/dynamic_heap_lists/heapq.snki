@@ -5,4 +5,4 @@ def heappush[T](heap: list[T], item: T) -> None: may raise IndexError; may alloc
 def heappop[T](heap: list[T]) -> T: may raise IndexError; may allocate
 def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError; noalloc
 def _siftup[T](heap: list[T], pos: int) -> None: may raise IndexError; may allocate
-cpp-interface bfef558815c7b30232f07b86f2236dfb
+cpp-interface 782929b518b6918ad74b2a41df677963

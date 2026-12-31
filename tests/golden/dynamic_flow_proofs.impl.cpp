@@ -194,7 +194,7 @@ void numbers()
             (py::stack<Box>) box_obj_12, (py::stack<Box>) box_obj_13, (py::stack<Box>) box_obj_14,
             (py::stack<Box>) box_obj_15, (Any) flag, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
             (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Int) tmp_6, (Int) tmp_7, (Int) tmp_9,
-            (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
+            (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -211,7 +211,6 @@ void numbers()
     py::stack<Box> box_obj_12;  SNK_KEEP(box_obj_12);
     py::stack<Box> box_obj_13;  SNK_KEEP(box_obj_13);
     py::stack<Box> box_obj_14;  SNK_KEEP(box_obj_14);
-    static constinit const py::dyn::Site site_get_1{"get"};
     py::stack<Box> box_obj_15;  SNK_KEEP(box_obj_15);
     Any flag = py::dyn::unbound();  SNK_KEEP(flag);
     // L88: show(an_int(Box(sum([], start=IE.A)).v))
@@ -281,22 +280,21 @@ void numbers()
             SNK_CHECK_GC(102);
     // L103: show(an_int(Box(max([], default=2.5)).v))
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "max/default",
-            {py::box(list<Any>::to_fill()), py::box(2.5)});  SNK_KEEP(tmp_10); SNK_CHECK_GC(103);
-    dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_13.make(), tmp_10)->v));
+            {py::box(list<Any>::to_fill()), py::box(2.5)});
+            SNK_KEEP(tmp_10); SNK_DROP(flag, snk_u, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_CHECK_GC(103);
+    dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_13.make(), tmp_10)->v));
+            SNK_DROP(tmp_10); SNK_CHECK_GC(103);
     // L104: show(an_int(Box(min(True, 3)).v))
     Any tmp_11 = py::dyn::lesser(py::box(true), py::box(Int(3)));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(104);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_14.make(), tmp_11)->v));
-            SNK_CHECK_GC(104);
+            SNK_DROP(tmp_11); SNK_CHECK_GC(104);
     // L105: show(an_int(Box({1: 2}.get(5, "none")).v))
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_12); SNK_DROP(flag, snk_u, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5); SNK_CHECK_GC(105);
-    Any tmp_13 = py::dyn::callmethod(site_get_1, tmp_12, {py::box(Int(5)), py::box(str("none"))});
-            SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK_GC(105);
-    dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_15.make(), tmp_13)->v));
-            SNK_DROP(tmp_13); SNK_CHECK_GC(105);
+    Any tmp_12 = py::dyn::literal_get(py::box(Int(5)), py::box(str("none")), 1, 2);
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(105);
+    dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_15.make(), tmp_12)->v));
+            SNK_DROP(tmp_12); SNK_CHECK_GC(105);
 }
 
 // L108: def iterators():

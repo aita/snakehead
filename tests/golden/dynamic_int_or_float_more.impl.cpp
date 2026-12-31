@@ -137,16 +137,15 @@ std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::mo
     if (x == none) {
         return std::variant<double, Int, std::monostate>{std::in_place_index<2>};
     }
-            SNK_ROOTS(x, (std::variant<double, Int, std::monostate>) value_2);
+            SNK_ROOTS(x);
     // L25: return x / 2 if x > 1 else x
     bool tmp_1 = py::num::gt(x, 1);  SNK_CHECK_GC(25);
-    std::variant<double, Int, std::monostate> value_2;  SNK_KEEP(value_2);
+    std::variant<double, Int, std::monostate> value_2;
     if (tmp_1) {
         double tmp_2 = py::num::truediv(x, 2);  SNK_CHECK(25);
         value_2 = std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_2};
-                SNK_KEEP(value_2);
     } else {
-        value_2 = x;  SNK_KEEP(value_2);
+        value_2 = x;
     }
     return value_2;
 }

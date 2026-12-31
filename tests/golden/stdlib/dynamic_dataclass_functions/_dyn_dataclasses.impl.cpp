@@ -127,7 +127,7 @@ Any _names(Any obj)
 {
     SNK_LIB_FRAME(Any);
 
-    Any found = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), obj, found, (Any) value_1);
+    Any found = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), obj, found);
     // L37: if isinstance(obj, type):
     //          return None
     bool tmp_1 =
@@ -138,12 +138,12 @@ Any _names(Any obj)
     }
     found = _dyn_dataclasses::_found(obj);  SNK_KEEP(found); SNK_DROP(obj); SNK_CHECK(39);
     // L40: return None if found is None else found[::2]
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (found.is_none()) {
-        value_1 = Any();  SNK_KEEP(value_1);
+        value_1 = Any();
     } else {
         Any tmp_2 = py::dyn::getslice(found, Any(), Any(), py::box(Int(2)));  SNK_CHECK(40);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }

@@ -50,7 +50,7 @@ SNK_SMALL bool V::snk_u_ZuZuge_Zu(V* o)
 // L28: def __lt__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZult_Zu(Bad* o)
 {
-    SNK_DEF("__lt__", 28, bool);
+    SNK_DEF_LEAF("__lt__", 28, bool);
 
     // L29: raise ValueError("no lt")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no lt"))), 29);
@@ -59,7 +59,7 @@ bool Bad::snk_u_ZuZult_Zu(Bad* o)
 // L31: def __le__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZule_Zu(Bad* o)
 {
-    SNK_DEF("__le__", 31, bool);
+    SNK_DEF_LEAF("__le__", 31, bool);
 
     // L32: raise ValueError("no le")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no le"))), 32);
@@ -68,7 +68,7 @@ bool Bad::snk_u_ZuZule_Zu(Bad* o)
 // L34: def __gt__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZugt_Zu(Bad* o)
 {
-    SNK_DEF("__gt__", 34, bool);
+    SNK_DEF_LEAF("__gt__", 34, bool);
 
     // L35: raise ValueError("no gt")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no gt"))), 35);
@@ -77,7 +77,7 @@ bool Bad::snk_u_ZuZugt_Zu(Bad* o)
 // L37: def __ge__(self, o: "Bad") -> bool:
 bool Bad::snk_u_ZuZuge_Zu(Bad* o)
 {
-    SNK_DEF("__ge__", 37, bool);
+    SNK_DEF_LEAF("__ge__", 37, bool);
 
     // L38: raise ValueError("no ge")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no ge"))), 38);

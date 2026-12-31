@@ -52,9 +52,7 @@ SNK_SMALL void Box::reset()
 // L30: def fill(self, n: int) -> int:
 Int Box::fill(Int n)
 {
-    SNK_DEF("fill", 30, Int);
-    SNK_ROOTS(this, n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
+    SNK_DEF("fill", 30, Int);  SNK_ROOTS(this, n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (this->kids == none) {
         this->kids = py::stored<Optional<list<Int>>>(this,
@@ -67,13 +65,12 @@ Int Box::fill(Int n)
     }
     // L36: for i in range(n):
     //          self.kids.append(i)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -488,7 +485,7 @@ void empty_branches()
     SNK_DEF("empty_branches", 165, void);
     SNK_ROOTS((list<Int>) pick_1, (dict<str, Int>) table_1, (dict<str, Int>) table_2,
             (list<Int>) ys, (list<double>) zs, (set<str>) ws, (dict<str, list<Int>>) ds,
-            (list<str>) value_1, (list<str>) row);
+            (list<str>) row);
 
     // L167: print(pick(3), pick(0))
     list<Int> pick_1 = decided::pick(3);  SNK_KEEP(pick_1); SNK_CHECK_GC(167);
@@ -509,14 +506,14 @@ void empty_branches()
     py::print(ys, zs, ws.sorted(), ds);  SNK_DROP(ds, ws, ys, zs); SNK_CHECK_GC(175);
     for (std::int64_t k = 0; k < 3; k++) {  SNK_GC();
         // L177: row = [] if k == 0 else [str(k)] * k
-        list<str> value_1 = py::unset<list<str>>();  SNK_KEEP(value_1);
+        list<str> value_1 = py::unset<list<str>>();
         if (k == 0) {
-            value_1 = list<str>();  SNK_KEEP(value_1);
+            value_1 = list<str>();
         } else {
             list<str> value_2 = list<str>{py::to_str(Int(k))} * k;  SNK_CHECK(177);
-            value_1 = value_2;  SNK_KEEP(value_1);
+            value_1 = value_2;
         }
-        list<str> row = value_1;  SNK_KEEP(row); SNK_DROP(value_1);
+        list<str> row = value_1;  SNK_KEEP(row);
         py::print(row, py::len(row));  SNK_DROP(row); SNK_CHECK(178);
     }
 }

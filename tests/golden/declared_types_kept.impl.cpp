@@ -38,8 +38,7 @@ void Grid::init_(Int w, Int h)
     bool ZuZu6_37_cut_1 = false;
     py::range_bounds(ZuZu6_37_from_1, ZuZu6_37_to_1, 1, ZuZu6_37_a_1, ZuZu6_37_b_1, nullptr,
             &ZuZu6_37_cut_1);
-            SNK_ROOTS(this, w, comp, ZuZu6_37_from_1, ZuZu6_37_to_1,
-                    (py::RangeLoop<true>) ZuZu6_37_range_1, (Int) ZuZu6_37_big_1);
+            SNK_ROOTS(this, w, comp, (py::RangeLoop<true>) ZuZu6_37_range_1, (Int) ZuZu6_37_big_1);
     if (ZuZu6_37_cut_1) {
         py::RangeLoop<true> ZuZu6_37_range_1 =
                 py::RangeLoop<true>(ZuZu6_37_from_1, ZuZu6_37_to_1, 1);
@@ -80,13 +79,10 @@ void Grid::reset(Int n)
     bool ZuZu14_20_cut_1 = false;
     py::range_bounds(ZuZu14_20_from_1, ZuZu14_20_to_1, 1, ZuZu14_20_a_1, ZuZu14_20_b_1, nullptr,
             &ZuZu14_20_cut_1);
-            SNK_ROOTS(this, n, comp, ZuZu14_20_from_1, ZuZu14_20_to_1,
-                    (py::RangeLoop<true>) ZuZu14_20_range_1, (Int) ZuZu14_20_big_1,
-                    (dict<str, list<Int>>) comp_2, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
-                    (list<double>) comp_3, (Int) i_from_1_2, (Int) i_to_1_2,
-                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) comp_4,
-                    (list<set<Int>>) comp_5, (Int) ZuZu18_20_from_1, (Int) ZuZu18_20_to_1,
+            SNK_ROOTS(this, n, comp, (py::RangeLoop<true>) ZuZu14_20_range_1, (Int) ZuZu14_20_big_1,
+                    (dict<str, list<Int>>) comp_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) tmp_1, (list<double>) comp_3, (py::RangeLoop<true>) i_range_1_2,
+                    (Int) i_big_1_2, (list<Int>) comp_4, (list<set<Int>>) comp_5,
                     (py::RangeLoop<true>) ZuZu18_20_range_1, (Int) ZuZu18_20_big_1);
     if (ZuZu14_20_cut_1) {
         py::RangeLoop<true> ZuZu14_20_range_1 =
@@ -110,13 +106,12 @@ void Grid::reset(Int n)
     this->rows = py::stored<list<list<Int>>>(this, comp);  SNK_DROP(comp);
     dict<str, list<Int>> comp_2;  SNK_KEEP(comp_2);
     // L15: {str(i): [] for i in range(n)}
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -139,13 +134,12 @@ void Grid::reset(Int n)
     this->by = py::stored<dict<str, list<Int>>>(this, comp_2);  SNK_DROP(comp_2);
     list<double> comp_3;  SNK_KEEP(comp_3);
     // L16: [i * 0.5 for i in range(n)]
-    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
+    Int i_from_1_2 = Int(0);
+    Int i_to_1_2 = n;
     std::int64_t i_a_1_2 = 0;
     std::int64_t i_b_1_2 = 0;
     bool i_cut_1_2 = false;
     py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-            SNK_KEEP(i_from_1_2, i_to_1_2);
     if (i_cut_1_2) {
         py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                 SNK_KEEP(i_range_1_2); SNK_GC();
@@ -172,13 +166,13 @@ void Grid::reset(Int n)
             SNK_DROP(comp_4);
     list<set<Int>> comp_5;  SNK_KEEP(comp_5);
     // L18: [set() for _ in range(n)]
-    Int ZuZu18_20_from_1 = Int(0);  SNK_KEEP(ZuZu18_20_from_1);
-    Int ZuZu18_20_to_1 = n;  SNK_KEEP(ZuZu18_20_to_1); SNK_DROP(n);
+    Int ZuZu18_20_from_1 = Int(0);
+    Int ZuZu18_20_to_1 = n;  SNK_DROP(n);
     std::int64_t ZuZu18_20_a_1 = 0;
     std::int64_t ZuZu18_20_b_1 = 0;
     bool ZuZu18_20_cut_1 = false;
     py::range_bounds(ZuZu18_20_from_1, ZuZu18_20_to_1, 1, ZuZu18_20_a_1, ZuZu18_20_b_1, nullptr,
-            &ZuZu18_20_cut_1);  SNK_KEEP(ZuZu18_20_from_1, ZuZu18_20_to_1);
+            &ZuZu18_20_cut_1);
     if (ZuZu18_20_cut_1) {
         py::RangeLoop<true> ZuZu18_20_range_1 =
                 py::RangeLoop<true>(ZuZu18_20_from_1, ZuZu18_20_to_1, 1);

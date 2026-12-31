@@ -129,15 +129,15 @@ void Random::_start(Optional<Int> x)
 // Initialize internal state from a seed.
 void Random::seed(Optional<Int> a)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a, (Int) n);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, a);
 
-    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_KEEP(n); SNK_DROP(a);
+    Int n = a == none ? py::random::entropy() : py::abs_int(*a);  SNK_DROP(a);
     list<std::uint32_t> key;
     py::ListNote key_own_1 = key.look();
     while (true) {
         key.append(static_cast<std::uint32_t>(static_cast<std::int64_t>(n.low_bits())),
                 py::Asked{key_own_1});
-        n = py::rshift(n, Int(32));  SNK_KEEP(n);
+        n = py::rshift(n, Int(32));
         if (n == 0 || n == -1) {
             break;
         }
@@ -189,8 +189,8 @@ void Random::_init_by_array(list<std::uint32_t> key)
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, key, mt, i, k_from_1, k_to_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, key, mt, i, (py::RangeLoop<true>) k_range_1,
+                    (Int) k_big_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1);
@@ -475,8 +475,7 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
 
     Int k = 0;
     std::uint64_t n = py::fixed_add<std::uint64_t>(last, static_cast<std::uint64_t>(1));
-            SNK_ROOTS_IN(py::ctx(), this, start, k, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, start, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (py::cmp_eq(n, 0)) {
         k = 65;  SNK_KEEP(k);
     }
@@ -495,13 +494,12 @@ Int Random::_step_below(Int start, std::uint64_t last, std::uint64_t step)
         //               r |= w << i
         //           elif w != 0:
         //               fits = False
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = k;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = k;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 32, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 32);
                     SNK_KEEP(i_range_1);
@@ -553,10 +551,10 @@ Int Random::_randbelow(Int n)
 {
     SNK_LIB_FRAME(Int);
 
-    Int k = py::int_bit_length(n);  SNK_ROOTS_IN(py::ctx(), this, n, k, (Int) r);
-    Int r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(251);
+    Int k = py::int_bit_length(n);  SNK_ROOTS_IN(py::ctx(), this, n, k);
+    Int r = getrandbits(k);  SNK_CHECK(251);
     while (r >= n) {
-        r = getrandbits(k);  SNK_KEEP(r); SNK_CHECK(253);
+        r = getrandbits(k);  SNK_CHECK(253);
     }
     return r;
 }
@@ -661,7 +659,7 @@ Int Random::randrange(Int start, Optional<Int> stop, Int step)
 // Return random integer in range [a, b], including both end points.
 Int Random::randint(Int a, Int b)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, a, b, (str) value_1, (Int) n);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, a, b, (str) value_1);
 
     if (b < a) {
         // L290: raise ValueError(f"empty range in randint({a}, {b})")
@@ -669,7 +667,7 @@ Int Random::randint(Int a, Int b)
                 SNK_KEEP(value_1); SNK_CHECK(290);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 290);
     }
-    Int n = py::own::add<1>(b - a, Int(1));  SNK_KEEP(n);
+    Int n = py::own::add<1>(b - a, Int(1));
     if (n <= 0) {
         // L293: return self._step_below(a, u64(b) - u64(a), u64(1))
         Int _step_below_1 = _step_below(a,
@@ -688,7 +686,7 @@ Int Random::randint(Int a, Int b)
 // L298: def _index_below(self, n: int) -> int:
 Int Random::_index_below(Int n)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, n);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (!(n != 0)) {
         // L300: raise IndexError("Cannot choose from an empty sequence")
@@ -705,9 +703,8 @@ list<Int> Random::_sample_indices(Int n, Int k)
 {
     SNK_LIB_FRAME(list<Int>);
     SNK_ROOTS_IN(py::ctx(), this, n, k, (list<Int>) result, (Int) setsize, (Int) ceil_1,
-            (Int) ipow_1, (Int) j, (list<Int>) pool, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (set<Int>) selected, (Int) i_from_2,
-            (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
+            (Int) ipow_1, (Int) j, (list<Int>) pool, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (set<Int>) selected, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
 
     if (!(0 <= k && k <= n)) {
         // L305: raise ValueError("Sample larger than population or is negative")
@@ -737,13 +734,12 @@ list<Int> Random::_sample_indices(Int n, Int k)
         //           j = self._randbelow(n - i)
         //           result.append(pool[j])
         //           pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = k;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = k;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1);
@@ -780,13 +776,12 @@ list<Int> Random::_sample_indices(Int n, Int k)
         //               j = self._randbelow(n)
         //           selected.add(j)
         //           result.append(j)
-        Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-        Int i_to_2 = k;  SNK_KEEP(i_to_2);
+        Int i_from_2 = Int(0);
+        Int i_to_2 = k;
         std::int64_t i_a_2 = 0;
         std::int64_t i_b_2 = 0;
         bool i_cut_2 = false;
         py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-                SNK_KEEP(i_from_2, i_to_2);
         if (i_cut_2) {
             py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                     SNK_KEEP(i_range_2);
@@ -823,9 +818,9 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     list<double> cum = py::unset<list<double>>();
     double total;
             SNK_ROOTS_IN(py::ctx(), this, n, weights, cum_weights, k, cum, (list<Int>) comp,
-                    (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2,
-                    (Int) i_big_1_2, (py::shadow::ErasedWide) held, (list<Int>) out_,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
+                    (py::shadow::ErasedWide) held, (list<Int>) out_,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (cum_weights == none) {
         if (weights == none) {
             // L330: fn = float(n)
@@ -835,13 +830,12 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
             list<Int> comp;  SNK_KEEP(comp);
             py::ListNote comp_own_1 = comp.look();
             // L331: [_math.floor(self.random() * fn) for i in range(k)]
-            Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-            Int i_to_1_2 = k;  SNK_KEEP(i_to_1_2);
+            Int i_from_1_2 = Int(0);
+            Int i_to_1_2 = k;
             std::int64_t i_a_1_2 = 0;
             std::int64_t i_b_1_2 = 0;
             bool i_cut_1_2 = false;
             py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-                    SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                         SNK_KEEP(i_range_1_2);
@@ -920,13 +914,12 @@ list<Int> Random::_weighted(Int n, Optional<list<double>> weights,
     //               else:
     //                   lo = mid + 1
     //           out.append(lo)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = k;  SNK_KEEP(i_to_1); SNK_DROP(k);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = k;  SNK_DROP(k);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1001,12 +994,11 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
 
     // L392: w = None if weights is None else list(weights)
     Optional<list<double>> value_1 = py::unset<Optional<list<double>>>();
-            SNK_ROOTS_IN(py::ctx(), this, start, stop, step, weights, cum_weights, k, value_1,
-                    (list<double>) comp, (Iterator<double>*) generator_1,
-                    (Optional<list<double>>) w, (Optional<list<double>>) value_2,
+            SNK_ROOTS_IN(py::ctx(), this, start, stop, step, cum_weights, k, (list<double>) comp,
+                    (Iterator<double>*) generator_1, (Optional<list<double>>) w,
                     (list<double>) comp_2, (Iterator<double>*) generator_2, (list<Int>) comp_3);
     if (weights == none) {
-        value_1 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<list<double>>{py::nothing};
     } else {
         list<double> comp;  SNK_KEEP(comp);
         double elt;
@@ -1015,14 +1007,13 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
             comp.append(elt);
         }
                 SNK_DROP(generator_1); SNK_CHECK(392);
-        value_1 = Optional<list<double>>{py::some, comp};  SNK_KEEP(value_1); SNK_DROP(comp);
+        value_1 = Optional<list<double>>{py::some, comp};  SNK_DROP(comp);
     }
-            SNK_DROP(weights);
-    Optional<list<double>> w = value_1;  SNK_KEEP(w); SNK_DROP(value_1);
+    Optional<list<double>> w = value_1;  SNK_KEEP(w);
     // L393: c = None if cum_weights is None else list(cum_weights)
-    Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();  SNK_KEEP(value_2);
+    Optional<list<double>> value_2 = py::unset<Optional<list<double>>>();
     if (cum_weights == none) {
-        value_2 = Optional<list<double>>{py::nothing};  SNK_KEEP(value_2);
+        value_2 = Optional<list<double>>{py::nothing};
     } else {
         list<double> comp_2;  SNK_KEEP(comp_2);
         double elt_2;
@@ -1031,10 +1022,10 @@ list<Int> Random::_choices_of_range(Int start, Int stop, Int step, Iterator<doub
             comp_2.append(elt_2);
         }
                 SNK_DROP(generator_2); SNK_CHECK(393);
-        value_2 = Optional<list<double>>{py::some, comp_2};  SNK_KEEP(value_2); SNK_DROP(comp_2);
+        value_2 = Optional<list<double>>{py::some, comp_2};  SNK_DROP(comp_2);
     }
             SNK_DROP(cum_weights);
-    Optional<list<double>> c = value_2;  SNK_DROP(value_2);
+    Optional<list<double>> c = value_2;
     list<Int> comp_3;  SNK_KEEP(comp_3);
     // L394: [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
     Int _range_length_1 = random::_range_length(start, stop, step);  SNK_DROP(stop); SNK_CHECK(394);

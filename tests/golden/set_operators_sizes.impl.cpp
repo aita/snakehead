@@ -40,13 +40,11 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
     set<Int> out_;
     std::int64_t i;
             SNK_ROOTS(n, start, step, form, out_, (set<Int>) comp, (Int) part_range_start,
-                    (Int) part_range_stop, (Int) part_range_step, (Int) part_range_at_16_18_from_1,
-                    (Int) part_range_at_16_18_to_1,
+                    (Int) part_range_stop, (Int) part_range_step,
                     (py::RangeLoop<true>) part_range_at_16_18_range_1,
-                    (Int) part_range_at_16_18_big_1, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) i_from_2, (Int) i_to_2,
-                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (Int) i_from_3, (Int) i_to_3,
-                    (py::RangeLoop<true>) i_range_3, (Int) i_big_3);
+                    (Int) part_range_at_16_18_big_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (py::RangeLoop<true>) i_range_3,
+                    (Int) i_big_3);
     if (form == 0) {
         // L16: out = set(range(start, start + n * step, step))
         set<Int> comp;  SNK_KEEP(comp);
@@ -63,15 +61,14 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
                 part_range_step), part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step,
                 floordiv_1), 16);
         Int part_range_count = floordiv_1;
-        Int part_range_at_16_18_from_1 = Int(0);  SNK_KEEP(part_range_at_16_18_from_1);
-        Int part_range_at_16_18_to_1 = part_range_count;  SNK_KEEP(part_range_at_16_18_to_1);
+        Int part_range_at_16_18_from_1 = Int(0);
+        Int part_range_at_16_18_to_1 = part_range_count;
         std::int64_t part_range_at_16_18_a_1 = 0;
         std::int64_t part_range_at_16_18_b_1 = 0;
         bool part_range_at_16_18_cut_1 = false;
         py::range_bounds(part_range_at_16_18_from_1, part_range_at_16_18_to_1, 1,
                 part_range_at_16_18_a_1, part_range_at_16_18_b_1, nullptr,
                 &part_range_at_16_18_cut_1);
-                SNK_KEEP(part_range_at_16_18_from_1, part_range_at_16_18_to_1);
         if (part_range_at_16_18_cut_1) {
             py::RangeLoop<true> part_range_at_16_18_range_1 =
                     py::RangeLoop<true>(part_range_at_16_18_from_1, part_range_at_16_18_to_1, 1);
@@ -102,13 +99,12 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
     } else {
         // L18: for i in range(n):
         //          out.add(start + i * step)
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = n;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();
@@ -130,13 +126,12 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
     if (form == 2) {
         // L21: for i in range(0, n, 3):
         //          out.discard(start + i * step)
-        Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-        Int i_to_2 = n;  SNK_KEEP(i_to_2);
+        Int i_from_2 = Int(0);
+        Int i_to_2 = n;
         std::int64_t i_a_2 = 0;
         std::int64_t i_b_2 = 0;
         bool i_cut_2 = false;
         py::range_bounds(i_from_2, i_to_2, 3, i_a_2, i_b_2, nullptr, &i_cut_2);
-                SNK_KEEP(i_from_2, i_to_2);
         if (i_cut_2) {
             py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 3);
                     SNK_KEEP(i_range_2); SNK_GC();
@@ -156,13 +151,12 @@ set<Int> numbers(Int n, Int start, Int step, Int form)
         }
         // L23: for i in range(0, n, 9):
         //          out.add(-1 - i)
-        Int i_from_3 = Int(0);  SNK_KEEP(i_from_3);
-        Int i_to_3 = n;  SNK_KEEP(i_to_3);
+        Int i_from_3 = Int(0);
+        Int i_to_3 = n;
         std::int64_t i_a_3 = 0;
         std::int64_t i_b_3 = 0;
         bool i_cut_3 = false;
         py::range_bounds(i_from_3, i_to_3, 9, i_a_3, i_b_3, nullptr, &i_cut_3);
-                SNK_KEEP(i_from_3, i_to_3);
         if (i_cut_3) {
             py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_3, i_to_3, 9);
                     SNK_KEEP(i_range_3); SNK_GC();
@@ -198,8 +192,7 @@ set<str> words(Int n, Int start, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(start, step, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(start, step, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -239,8 +232,7 @@ set<std::pair<Int, str>> pairs(Int n, Int start, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(start, step, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(start, step, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -278,8 +270,8 @@ set<std::variant<Int, str>> both(Int n, Int start, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(start, step, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (str) value_1, (str) value_2);
+            SNK_ROOTS(start, step, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (str) value_1, (str) value_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

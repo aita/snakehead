@@ -272,8 +272,7 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1);
+            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -546,9 +545,8 @@ Int dead(Int n, Resource* first)
     SNK_DEF("dead", 143, Int);
 
     Int total = py::len(first->name);
-            SNK_ROOTS(n, total, (list<Int>) before, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) a, (list<Int>) b,
-                    (list<Int>) c);
+            SNK_ROOTS(n, total, (list<Int>) before, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (list<Int>) a, (list<Int>) b, (list<Int>) c);
     list<Int> before = shadow_roots::made(n);  SNK_KEEP(before); SNK_CHECK_GC(146);
     total += py::len(before);  SNK_KEEP(total);
     // L148: for i in range(n):
@@ -562,13 +560,12 @@ Int dead(Int n, Resource* first)
     //           churn(1)
     //           c = b if i % 2 == 0 else a
     //           total += churn(1) + len(c)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -627,7 +624,7 @@ str nested(Quiet* q, Mgr* m, bool flag)
     SNK_DEF("nested", 189, str);
 
     str result = {};
-    std::int64_t t = 0;  SNK_ROOTS(q, m, result, (Res*) r);
+    std::int64_t t = 0;  SNK_ROOTS(m, result, (Res*) r);
     if (flag) {
         py::with_(q, [&](str) {
             t = 1;
@@ -647,7 +644,7 @@ str text_first(Quiet* q, Mgr* m, bool flag)
     SNK_DEF("text_first", 211, str);
 
     str result = {};
-    str out_ = "";  SNK_ROOTS(q, m, result, out_, (str) x, (Res*) r);
+    str out_ = "";  SNK_ROOTS(m, result, out_, (str) x, (Res*) r);
     if (flag) {
         py::with_(q, [&](str x) {
                     SNK_KEEP(x);

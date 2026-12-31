@@ -233,7 +233,7 @@ void held::snk_h_release()
 // L6: def f(x: int) -> int:
 Int f(Int x)
 {
-    SNK_DEF("f", 6, Int);
+    SNK_DEF_LEAF("f", 6, Int);
 
     if (x == 2) {
         // L8: raise StopIteration
@@ -249,7 +249,7 @@ Int f(Int x)
 // L14: def big(x: int) -> bool:
 bool big(Int x)
 {
-    SNK_DEF("big", 14, bool);
+    SNK_DEF_LEAF("big", 14, bool);
 
     if (x == 3) {
         // L16: raise ValueError("three")

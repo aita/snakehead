@@ -52,7 +52,7 @@ list<Node*> chain(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -83,13 +83,12 @@ Int move_fields(list<Node*> nodes, Int rounds)
     SNK_DEF("move_fields", 20, Int);
 
     std::int64_t n = py::len(nodes).value();
-            SNK_ROOTS(nodes, rounds, (Node*) node, (Node*) node_item_1, (Int) r_from_1,
-                    (Int) r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-                    (Node*) node_2, (py::shadow::ErasedWide) held_4,
-                    (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6,
-                    (Node*) node_3, (py::shadow::ErasedWide) held_7, (Int) total,
-                    (Node*) node_item_2);
+            SNK_ROOTS(nodes, rounds, (Node*) node, (Node*) node_item_1,
+                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (Node*) node_2,
+                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
+                    (py::shadow::ErasedWide) held_6, (Node*) node_3,
+                    (py::shadow::ErasedWide) held_7, (Int) total, (Node*) node_item_2);
     Node* node;
     for (Node* node_item_1 : nodes) {  SNK_KEEP(node_item_1); SNK_GC();
         node = node_item_1;  SNK_KEEP(node); SNK_POLL(22);
@@ -124,13 +123,12 @@ Int move_fields(list<Node*> nodes, Int rounds)
     //          a.items, b.items = b.items, a.items
     //          if r % 13 == 0:
     //              a.items = [r]
-    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-    Int r_to_1 = rounds;  SNK_KEEP(r_to_1); SNK_DROP(rounds);
+    Int r_from_1 = Int(0);
+    Int r_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();
@@ -270,9 +268,8 @@ Int move_items(Int rounds)
     dict<Int, Node*> table;
     std::int64_t i;
             SNK_ROOTS(rounds, lists, table, (list<Node*>) row, (list<Node*>) x, (list<Node*>) y,
-                    (Node*) held, (Node*) kept, (Node*) in_table, (Int) r_from_1, (Int) r_to_1,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Int) total,
-                    (list<Node*>) items, (Node*) node, (Node*) found);
+                    (Node*) held, (Node*) kept, (Node*) in_table, (py::RangeLoop<true>) r_range_1,
+                    (Int) r_big_1, (Int) total, (list<Node*>) items, (Node*) node, (Node*) found);
     for (std::int64_t i = 0; i < 8; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 8, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -346,13 +343,12 @@ Int move_items(Int rounds)
         //          x[0] = in_table
         //          if r % 9 == 0:
         //              y.append(y.pop(0))
-        Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-        Int r_to_1 = rounds;  SNK_KEEP(r_to_1);
+        Int r_from_1 = Int(0);
+        Int r_to_1 = rounds;
         std::int64_t r_a_1 = 0;
         std::int64_t r_b_1 = 0;
         bool r_cut_1 = false;
         py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-                SNK_KEEP(r_from_1, r_to_1);
         if (r_cut_1) {
             py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                     SNK_KEEP(r_range_1); SNK_GC();
@@ -471,8 +467,8 @@ Int move_from_closure(Int rounds)
 
     py::Cell<Node*>* held = py::make<py::Cell<Node*>>();
             SNK_ROOTS(rounds, held, (Node*) node_1, (fn<void(Node*)>) swap, (list<Node*>) nodes,
-                    (Int) r_from_1, (Int) r_to_1, (py::RangeLoop<true>) r_range_1, (Int) r_big_1,
-                    (Int) sum_of_comp, (Node*) node);
+                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Int) sum_of_comp,
+                    (Node*) node);
     // L95: held: Node | None = Node(1)
     Node* node_1 = py::init_rooted(py::make<Node>(), 1);  SNK_KEEP(node_1); SNK_CHECK_GC(95);
     held->value = py::stored<Node*>(held, node_1);  SNK_DROP(node_1); SNK_CHECK(95);
@@ -482,13 +478,12 @@ Int move_from_closure(Int rounds)
     list<Node*> nodes = barrier_moves::chain(9);  SNK_KEEP(nodes); SNK_CHECK(103);
     // L104: for r in range(rounds):
     //           swap(nodes[r % 9])
-    Int r_from_1 = Int(0);  SNK_KEEP(r_from_1);
-    Int r_to_1 = rounds;  SNK_KEEP(r_to_1); SNK_DROP(rounds);
+    Int r_from_1 = Int(0);
+    Int r_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t r_a_1 = 0;
     std::int64_t r_b_1 = 0;
     bool r_cut_1 = false;
     py::range_bounds(r_from_1, r_to_1, 1, r_a_1, r_b_1, nullptr, &r_cut_1);
-            SNK_KEEP(r_from_1, r_to_1);
     if (r_cut_1) {
         py::RangeLoop<true> r_range_1 = py::RangeLoop<true>(r_from_1, r_to_1, 1);
                 SNK_KEEP(r_range_1); SNK_GC();

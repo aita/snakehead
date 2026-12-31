@@ -58,10 +58,10 @@ f 140 167 46 local
 206 64 c.row(1, 2, (7, 8, 9))
 209 65 print(c.col(0, 5), c.buf)
 214 66 print(c.col(0, 5) is c.buf)
-223 67 b = B()
-225 68 fill(b, 1, [7, 8])
-227 69 for x in (1, 2):
-232 70 for v in (5, 4):
-238 71 local(x, v)
-f 171 245 1 <module>
-249 61 for c in (Canvas(), None):
+222 67 b = B()
+224 68 fill(b, 1, [7, 8])
+226 69 for x in (1, 2):
+231 70 for v in (5, 4):
+237 71 local(x, v)
+f 171 244 1 <module>
+248 61 for c in (Canvas(), None):

@@ -93,7 +93,7 @@ Int Shape::sides()
 // L54: def unit(cls) -> Self:
 Shape* Shape::snk_h_new_1_Shape_0()
 {
-    SNK_LIB_DEF(Shape*);
+    SNK_LIB_FRAME(Shape*);
 
     // L54: def unit(cls) -> Self:
     //          return cls()

@@ -49,20 +49,19 @@ fn<Int(Int)> twice(fn<Int(Int)> f)
 Int inner_closure_1::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("inner", 22, Int);
-    SNK_ROOTS((Int) result_1, (Int) total, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1);
+    SNK_ROOTS((Int) result_1, (Int) total, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     // L23: total = f(x)
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(23);
     Int total = result_1;  SNK_KEEP(total);
     // L24: for _ in range(m):
     //          total += n
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = m;  SNK_KEEP(_to_1);
+    Int _from_1 = Int(0);
+    Int _to_1 = m;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -289,12 +288,12 @@ Int _decorated_down(Int n)
     SNK_DEF_RECURSIVE("down", 81, Int);
 
     // L83: return 0 if n <= 0 else down(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    Int value_1;  SNK_ROOTS(n, (Int) down_1);
     if (n <= 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         Int down_1 = decorators_expanded::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(83);
-        value_1 = down_1;  SNK_KEEP(value_1);
+        value_1 = down_1;
     }
     return value_1;
 }

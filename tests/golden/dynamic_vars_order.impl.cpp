@@ -170,7 +170,7 @@ SNK_SMALL void Few::init_(Int k)
 {
     SNK_DEF("__init__", 52, void);
 
-    static constinit const py::dyn::Site site_p_1{"p"};  SNK_ROOTS(this, k);
+    static constinit const py::dyn::Site site_p_1{"p"};  SNK_ROOTS(this);
     if (k != 0) {
         py::dyn::setattr_value(site_p_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(53);
     }

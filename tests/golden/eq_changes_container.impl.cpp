@@ -45,8 +45,7 @@ bool Item::eq_(Item* other)
 
     py::Unrooted unrooted_;
     eq_changes_container::W->calls = py::counted(eq_changes_container::W->calls, 1, "World.calls");
-            SNK_ROOTS(this, other, (list<Item*>) snk_u, (list<Item*>) comp, (list<Item*>) comp_2,
-                    (Int) tmp_1);
+            SNK_ROOTS(this, other, (list<Item*>) snk_u, (list<Item*>) comp, (list<Item*>) comp_2);
     if (eq_changes_container::W->calls == 2) {
         if (eq_changes_container::W->how == 1) {
             eq_changes_container::W->xs.clear();  SNK_GC();
@@ -85,7 +84,7 @@ bool Item::eq_(Item* other)
         }
         list<Item*> junk = comp_2;  SNK_DROP(comp_2);
         // L33: assert len(junk) == 200
-        Int tmp_1 = py::len(junk);  SNK_KEEP(tmp_1); SNK_CHECK(33);
+        Int tmp_1 = py::len(junk);  SNK_CHECK(33);
         if (!(tmp_1 == 200)) {
             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(33);
         }

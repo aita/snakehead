@@ -50,8 +50,8 @@ std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>
     SNK_DEF("typed", 11,
             std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>>);
     SNK_ROOTS(n, (list<Int>) comp, (list<double>) comp_2, (list<bool>) comp_3,
-            (list<Optional<Int>>) comp_4, (Int) ZuZu12_89_from_1, (Int) ZuZu12_89_to_1,
-            (py::RangeLoop<true>) ZuZu12_89_range_1, (Int) ZuZu12_89_big_1, (list<Node*>) comp_5);
+            (list<Optional<Int>>) comp_4, (py::RangeLoop<true>) ZuZu12_89_range_1,
+            (Int) ZuZu12_89_big_1, (list<Node*>) comp_5);
 
     // L12: return ([7 for _ in range(n)], [0.5 for _ in range(n)], [True for _ in range(0, n)],
     //         [None for _ in range(n)], [None for _ in range(n)])
@@ -59,13 +59,13 @@ std::tuple<list<Int>, list<double>, list<bool>, list<Optional<Int>>, list<Node*>
     list<double> comp_2 = list<double>::same(n, 0.5);  SNK_KEEP(comp_2); SNK_GC();
     list<bool> comp_3 = list<bool>::same(n, true);  SNK_KEEP(comp_3); SNK_GC();
     list<Optional<Int>> comp_4;  SNK_KEEP(comp_4);
-    Int ZuZu12_89_from_1 = Int(0);  SNK_KEEP(ZuZu12_89_from_1);
-    Int ZuZu12_89_to_1 = n;  SNK_KEEP(ZuZu12_89_to_1);
+    Int ZuZu12_89_from_1 = Int(0);
+    Int ZuZu12_89_to_1 = n;
     std::int64_t ZuZu12_89_a_1 = 0;
     std::int64_t ZuZu12_89_b_1 = 0;
     bool ZuZu12_89_cut_1 = false;
     py::range_bounds(ZuZu12_89_from_1, ZuZu12_89_to_1, 1, ZuZu12_89_a_1, ZuZu12_89_b_1, nullptr,
-            &ZuZu12_89_cut_1);  SNK_KEEP(ZuZu12_89_from_1, ZuZu12_89_to_1);
+            &ZuZu12_89_cut_1);
     if (ZuZu12_89_cut_1) {
         py::RangeLoop<true> ZuZu12_89_range_1 =
                 py::RangeLoop<true>(ZuZu12_89_from_1, ZuZu12_89_to_1, 1);
@@ -94,11 +94,10 @@ Any loose(Any n)
 {
     SNK_DEF("loose", 15, Any);
     SNK_ROOTS(n, (Any) tmp_1, (Int) tmp_2, (list<Any>) comp, (Any) tmp_3, (list<Any>) comp_2,
-            (Int) ZuZu16_37_from_1, (Any) tmp_4, (Int) ZuZu16_37_to_1,
-            (py::RangeLoop<true>) ZuZu16_37_range_1, (Int) ZuZu16_37_big_1, (Any) tmp_6,
-            (list<Any>) comp_3, (Int) ZuZu16_64_from_1, (Any) tmp_7, (Int) ZuZu16_64_to_1,
-            (py::RangeLoop<true>) ZuZu16_64_range_1, (Int) ZuZu16_64_big_1, (Any) tmp_9,
-            (Any) tmp_10, (Int) tmp_11, (list<Any>) comp_4, (Any) tmp_12);
+            (Int) ZuZu16_37_from_1, (Any) tmp_4, (py::RangeLoop<true>) ZuZu16_37_range_1,
+            (Int) ZuZu16_37_big_1, (Any) tmp_6, (list<Any>) comp_3, (Int) ZuZu16_64_from_1,
+            (Any) tmp_7, (py::RangeLoop<true>) ZuZu16_64_range_1, (Int) ZuZu16_64_big_1,
+            (Any) tmp_9, (Any) tmp_10, (Int) tmp_11, (list<Any>) comp_4, (Any) tmp_12);
 
     // L16: return [None for _ in range(n)], [2**70 for _ in range(n)], ["ab" for _ in range(n)],
     //         [-1 for _ in range(n)]
@@ -110,12 +109,12 @@ Any loose(Any n)
     Int ZuZu16_37_from_1 = Int(0);  SNK_KEEP(ZuZu16_37_from_1);
     Any tmp_4 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
     Int tmp_5 = py::dyn::to_int(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(16);
-    Int ZuZu16_37_to_1 = tmp_5;  SNK_KEEP(ZuZu16_37_to_1);
+    Int ZuZu16_37_to_1 = tmp_5;
     std::int64_t ZuZu16_37_a_1 = 0;
     std::int64_t ZuZu16_37_b_1 = 0;
     bool ZuZu16_37_cut_1 = false;
     py::range_bounds(ZuZu16_37_from_1, ZuZu16_37_to_1, 1, ZuZu16_37_a_1, ZuZu16_37_b_1, nullptr,
-            &ZuZu16_37_cut_1);  SNK_KEEP(ZuZu16_37_from_1, ZuZu16_37_to_1);
+            &ZuZu16_37_cut_1);  SNK_KEEP(ZuZu16_37_from_1);
     if (ZuZu16_37_cut_1) {
         py::RangeLoop<true> ZuZu16_37_range_1 =
                 py::RangeLoop<true>(ZuZu16_37_from_1, ZuZu16_37_to_1, 1);
@@ -150,12 +149,12 @@ Any loose(Any n)
     Int ZuZu16_64_from_1 = Int(0);  SNK_KEEP(ZuZu16_64_from_1);
     Any tmp_7 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_7); SNK_CHECK_GC(16);
     Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(16);
-    Int ZuZu16_64_to_1 = tmp_8;  SNK_KEEP(ZuZu16_64_to_1);
+    Int ZuZu16_64_to_1 = tmp_8;
     std::int64_t ZuZu16_64_a_1 = 0;
     std::int64_t ZuZu16_64_b_1 = 0;
     bool ZuZu16_64_cut_1 = false;
     py::range_bounds(ZuZu16_64_from_1, ZuZu16_64_to_1, 1, ZuZu16_64_a_1, ZuZu16_64_b_1, nullptr,
-            &ZuZu16_64_cut_1);  SNK_KEEP(ZuZu16_64_from_1, ZuZu16_64_to_1);
+            &ZuZu16_64_cut_1);  SNK_KEEP(ZuZu16_64_from_1);
     if (ZuZu16_64_cut_1) {
         py::RangeLoop<true> ZuZu16_64_range_1 =
                 py::RangeLoop<true>(ZuZu16_64_from_1, ZuZu16_64_to_1, 1);
@@ -190,12 +189,10 @@ list<list<Int>> others(Int n)
 
     list<list<Int>> comp;
             SNK_ROOTS(n, comp, (list<list<Int>>) rows, (list<Int>) own21, (list<Int>) comp_3,
-                    (Int) ZuZu22_19_from_1, (Int) ZuZu22_19_to_1,
                     (py::RangeLoop<true>) ZuZu22_19_range_1, (Int) ZuZu22_19_big_1,
-                    (list<Int>) comp_4, (Int) ZuZu22_45_from_1, (Int) ZuZu22_45_to_1,
-                    (py::RangeLoop<true>) ZuZu22_45_range_1, (Int) ZuZu22_45_big_1,
-                    (list<Int>) comp_5, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (list<Int>) comp_4, (py::RangeLoop<true>) ZuZu22_45_range_1,
+                    (Int) ZuZu22_45_big_1, (list<Int>) comp_5, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     for (std::int64_t ZuZu20_11 = 0; ZuZu20_11 < 2; ) {  SNK_GC_POLL(20);
         const std::int64_t ZuZu20_11_end_1 = py::range_block_end(ZuZu20_11, 2, 1);
         for (; ZuZu20_11 < ZuZu20_11_end_1; ZuZu20_11++) {  SNK_GC();
@@ -211,13 +208,13 @@ list<list<Int>> others(Int n)
     // L22: return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in
     //         range(n) if i != 1]]
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    Int ZuZu22_19_from_1 = Int(1);  SNK_KEEP(ZuZu22_19_from_1);
-    Int ZuZu22_19_to_1 = n;  SNK_KEEP(ZuZu22_19_to_1);
+    Int ZuZu22_19_from_1 = Int(1);
+    Int ZuZu22_19_to_1 = n;
     std::int64_t ZuZu22_19_a_1 = 0;
     std::int64_t ZuZu22_19_b_1 = 0;
     bool ZuZu22_19_cut_1 = false;
     py::range_bounds(ZuZu22_19_from_1, ZuZu22_19_to_1, 1, ZuZu22_19_a_1, ZuZu22_19_b_1, nullptr,
-            &ZuZu22_19_cut_1);  SNK_KEEP(ZuZu22_19_from_1, ZuZu22_19_to_1);
+            &ZuZu22_19_cut_1);
     if (ZuZu22_19_cut_1) {
         py::RangeLoop<true> ZuZu22_19_range_1 =
                 py::RangeLoop<true>(ZuZu22_19_from_1, ZuZu22_19_to_1, 1);
@@ -238,13 +235,13 @@ list<list<Int>> others(Int n)
         }
     }
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    Int ZuZu22_45_from_1 = Int(0);  SNK_KEEP(ZuZu22_45_from_1);
-    Int ZuZu22_45_to_1 = n;  SNK_KEEP(ZuZu22_45_to_1);
+    Int ZuZu22_45_from_1 = Int(0);
+    Int ZuZu22_45_to_1 = n;
     std::int64_t ZuZu22_45_a_1 = 0;
     std::int64_t ZuZu22_45_b_1 = 0;
     bool ZuZu22_45_cut_1 = false;
     py::range_bounds(ZuZu22_45_from_1, ZuZu22_45_to_1, 2, ZuZu22_45_a_1, ZuZu22_45_b_1, nullptr,
-            &ZuZu22_45_cut_1);  SNK_KEEP(ZuZu22_45_from_1, ZuZu22_45_to_1);
+            &ZuZu22_45_cut_1);
     if (ZuZu22_45_cut_1) {
         py::RangeLoop<true> ZuZu22_45_range_1 =
                 py::RangeLoop<true>(ZuZu22_45_from_1, ZuZu22_45_to_1, 2);
@@ -266,13 +263,12 @@ list<list<Int>> others(Int n)
         }
     }
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

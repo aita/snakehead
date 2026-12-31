@@ -75,8 +75,7 @@ list<list<str>> grid(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1);
+            SNK_ROOTS(comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -133,9 +132,9 @@ void main()
             (std::pair<str, Int>) tmp_5, (str) snk_u, (py::Future<std::pair<str, Int>>*) item_2,
             (list<py::Future<list<list<str>>>*>) comp_2, (list<py::Future<list<list<str>>>*>) grids,
             (list<list<list<str>>>) comp_3, (py::Future<list<list<str>>>*) j_3,
-            (list<list<list<str>>>) kept, (Int) sum_of_comp_2, (list<list<str>>) g,
-            (list<list<str>>) item_3, (list<str>) item_4, (py::Future<list<list<str>>>*) item_5,
-            (list<list<str>>) tmp_8, (list<list<str>>) item_6, (Int) seen, (py::Future<Int>*) j);
+            (list<list<list<str>>>) kept, (Int) sum_of_comp_2, (list<list<str>>) item_3,
+            (list<str>) item_4, (py::Future<list<list<str>>>*) item_5, (list<list<str>>) tmp_8,
+            (list<list<str>>) item_6, (Int) seen, (py::Future<Int>*) j);
 
     py::Executor* ex = py::make_executor();  SNK_KEEP(ex); SNK_CHECK_GC(39);
     std::int64_t total = 0;
@@ -215,7 +214,7 @@ void main()
     list<list<list<str>>> kept = comp_3;  SNK_KEEP(kept);
     // L54: print("grids", sum(len(g) for g in kept), kept[-1][-1], grids[0].result() == kept[0])
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    for (list<list<str>> g : kept) {  SNK_KEEP(g); SNK_POLL(54);
+    for (list<list<str>> g : kept) {  SNK_POLL(54);
         sum_of_comp_2 += py::len(g);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
     list<list<str>> item_3 = py::unfilled<list<list<str>>>();

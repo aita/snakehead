@@ -58,12 +58,11 @@ void f()
                     (py::shadow::ErasedWide) held_6, (Int) counted10_25, (std::pair<Int, Int>) p_3,
                     (py::shadow::ErasedWide) held_7, (str) counted10_52,
                     (list<list<std::pair<Int, Int>>>) comp_7, (list<Int>) enumerate_lens_1, (Int) k,
-                    (list<std::pair<Int, Int>>) comp_8, (Int) count11_23, (Int) counted11_23_from_1,
-                    (Int) counted11_23_to_1, (py::RangeLoop<true>) counted11_23_range_1,
-                    (Int) counted11_23_big_1, (list<std::pair<Int, Int>>) comp_9,
-                    (py::shadow::ErasedWide) held_8, (Int) counted12_14,
-                    (std::pair<Int, Int>) tmp_2, (py::shadow::ErasedWide) held_9,
-                    (str) counted12_79, (std::pair<Int, str>) p_5);
+                    (list<std::pair<Int, Int>>) comp_8, (Int) count11_23,
+                    (py::RangeLoop<true>) counted11_23_range_1, (Int) counted11_23_big_1,
+                    (list<std::pair<Int, Int>>) comp_9, (py::shadow::ErasedWide) held_8,
+                    (Int) counted12_14, (std::pair<Int, Int>) tmp_2,
+                    (py::shadow::ErasedWide) held_9, (str) counted12_79, (std::pair<Int, str>) p_5);
     {
         auto&& held = list<Int>{7};  SNK_KEEP(held);
         for (Int counted5_21 : held) {  SNK_KEEP(counted5_21); SNK_GC_POLL(5);
@@ -150,14 +149,13 @@ void f()
     for (Int k : enumerate_lens_1) {  SNK_KEEP(k); SNK_GC_POLL(11);
         list<std::pair<Int, Int>> comp_8;  SNK_KEEP(comp_8);
         Int count11_23 = 0;  SNK_KEEP(count11_23);
-        Int counted11_23_from_1 = Int(0);  SNK_KEEP(counted11_23_from_1);
-        Int counted11_23_to_1 = k;  SNK_KEEP(counted11_23_to_1);
+        Int counted11_23_from_1 = Int(0);
+        Int counted11_23_to_1 = k;
         std::int64_t counted11_23_a_1 = 0;
         std::int64_t counted11_23_b_1 = 0;
         bool counted11_23_cut_1 = false;
         py::range_bounds(counted11_23_from_1, counted11_23_to_1, 1, counted11_23_a_1,
                 counted11_23_b_1, nullptr, &counted11_23_cut_1);
-                SNK_KEEP(counted11_23_from_1, counted11_23_to_1);
         if (counted11_23_cut_1) {
             py::RangeLoop<true> counted11_23_range_1 =
                     py::RangeLoop<true>(counted11_23_from_1, counted11_23_to_1, 1);

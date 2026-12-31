@@ -915,8 +915,8 @@ Any first(Any shapes, Any p)
     static constinit const py::dyn::Site site_hit_1{"hit"};
     static constinit const py::dyn::Site site_unit_1{"unit"};
     static constinit const py::dyn::Site site_hit_2{"hit"};
-            SNK_ROOTS(shapes, p, (Any) best, (Int) n, (Any) s, (py::dyn::Loop) loop_1,
-                    (Any) value_1, (Any) tmp_1, (Vec*) tmp_3, (Any) t);
+            SNK_ROOTS(shapes, p, (Any) best, (Int) n, (Any) s, (py::dyn::Loop) loop_1, (Any) tmp_1,
+                    (Vec*) tmp_3, (Any) t);
     Any best = Any();  SNK_KEEP(best); SNK_GC();
     Int n = 0;  SNK_KEEP(n);
     Any s;  SNK_KEEP(s);
@@ -930,7 +930,7 @@ Any first(Any shapes, Any p)
             SNK_KEEP(loop_1); SNK_DROP(shapes); SNK_CHECK_GC(122);
     while (loop_1.next(s)) {  SNK_KEEP(s); SNK_GC_POLL(122);
         n += 1;  SNK_KEEP(n);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         bool quick_1 = false;
         if (py::quick_room(3)) {
             while (!quick_1) {
@@ -1356,7 +1356,6 @@ Any first(Any shapes, Any p)
                 break;
             }
         }
-                SNK_KEEP(value_1);
         if (!quick_1) {
             Any tmp_1 = py::dyn::method_there(site_hit_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(124);
             Any tmp_2 = py::dyn::is_a_plainly<Vec>(p) ? py::box(py::dyn::as_a<Vec>(p)->unit())
@@ -1370,9 +1369,9 @@ Any first(Any shapes, Any p)
                     ? py::box(py::dyn::as_a<Odd>(tmp_1)->hit(tmp_3))
                     : py::dyn::callmethod(site_hit_2, tmp_1, {py::box(tmp_3)});
                     SNK_DROP(tmp_1, tmp_3); SNK_CHECK(124);
-            value_1 = tmp_4;  SNK_KEEP(value_1); SNK_CHECK(124);
+            value_1 = tmp_4;  SNK_CHECK(124);
         }
-        Any t = value_1;  SNK_KEEP(t); SNK_DROP(value_1);
+        Any t = value_1;  SNK_KEEP(t);
         // L125: if t is not None and t > 0:
         //           if best is None or t < best:
         //               best = t

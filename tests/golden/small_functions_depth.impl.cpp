@@ -42,7 +42,7 @@ SNK_SMALL void Table::init_(Int w, Int h)
 // L14: def index(self, x: int, y: int) -> int:
 Int Table::index(Int x, Int y)
 {
-    SNK_DEF("index", 14, Int);
+    SNK_DEF_LEAF("index", 14, Int);
 
     if (0 <= x && x < this->w && (0 <= y && y < this->h)) {
         return py::own::add<1>(y * this->w, x);
@@ -54,7 +54,7 @@ Int Table::index(Int x, Int y)
 // L19: def get(self, xy: tuple[int, int]) -> float:
 SNK_SMALL double Table::get(std::pair<Int, Int> xy)
 {
-    SNK_DEF("get", 19, double);
+    SNK_DEF_LEAF("get", 19, double);
 
     auto [x, y] = xy;
     // L21: return self.data[self.index(x, y)]
@@ -68,7 +68,7 @@ SNK_SMALL double Table::get(std::pair<Int, Int> xy)
 // L23: def put(self, x: int, y: int, v: float) -> None:
 SNK_SMALL void Table::put(Int x, Int y, double v)
 {
-    SNK_DEF("put", 23, void);
+    SNK_DEF_LEAF("put", 23, void);
 
     // L24: self.data[self.index(x, y)] = v
     py::array<double> tmp_1 = this->data;
@@ -79,7 +79,7 @@ SNK_SMALL void Table::put(Int x, Int y, double v)
 // L26: def add(self, x: int, y: int, v: float) -> float:
 double Table::add(Int x, Int y, double v)
 {
-    SNK_DEF("add", 26, double);
+    SNK_DEF_LEAF("add", 26, double);
 
     // L27: self.put(x, y, self.get((x, y)) + v)
     double get_1 = get(std::pair<Int, Int>{x, y});  SNK_CHECK(27);

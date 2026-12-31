@@ -68,8 +68,8 @@ g 163
 164 23 print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
 172 24 a, b = [9, 3.0]
 177 25 print(math.log(a, b), math.log(b, a), math.log(a, a), math.log(a))
-f 50 358 14 main
-365 15 h, two, ten = [math.log, math.log2, math.log10]
+f 50 359 14 main
+366 15 h, two, ten = [math.log, math.log2, math.log10]
 519 4 import math
 525 28 main()
 f 520 526 1 <module>

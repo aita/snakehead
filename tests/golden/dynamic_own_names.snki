@@ -9,7 +9,7 @@ def p(a: tuple[int, ...], sep: str | None, end: str | None) -> None: may raise T
 class Bad: heap
   field s: str | None
   def __init__(s: str | None) -> None: noalloc; escapes s
-  def __str__() -> str: may raise RuntimeError, TypeError, RecursionError; noalloc
+  def __str__() -> str: may raise RuntimeError, TypeError; noalloc
 def f(x: str) -> str: may raise NameError, TypeError, RecursionError; may allocate; escapes x
 class T: heap
   def __str__() -> str: may raise NameError, TypeError, RecursionError; may allocate

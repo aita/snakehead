@@ -36,8 +36,8 @@ void Grid::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) tmp_2);
+            SNK_ROOTS(this, w, comp, (py::RangeLoop<true>) y_range_1, (Int) y_big_1,
+                    (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
                 SNK_KEEP(y_range_1); SNK_GC();
@@ -119,7 +119,7 @@ double run(Int n, double scale)
 {
     SNK_DEF("run", 26, double);
     SNK_ROOTS(n, (py::stack<Grid>) grid_obj, (py::stack<Grid>) grid_obj_1, (Grid*) g, (Grid*) h,
-            (Int) x_from_1, (Int) x_to_1, (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
+            (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
 
     py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
     py::stack<Grid> grid_obj_1;  SNK_KEEP(grid_obj_1);
@@ -127,13 +127,12 @@ double run(Int n, double scale)
     Grid* h = py::init_rooted(grid_obj_1.make(), n, 2);  SNK_KEEP(h); SNK_CHECK_GC(28);
     // L29: for x in range(n):
     //          g[x, 1] = x * scale
-    Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
-    Int x_to_1 = n;  SNK_KEEP(x_to_1);
+    Int x_from_1 = Int(0);
+    Int x_to_1 = n;
     std::int64_t x_a_1 = 0;
     std::int64_t x_b_1 = 0;
     bool x_cut_1 = false;
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-            SNK_KEEP(x_from_1, x_to_1);
     if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
                 SNK_KEEP(x_range_1); SNK_GC();

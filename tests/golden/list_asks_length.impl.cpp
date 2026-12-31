@@ -64,11 +64,11 @@ void snk_h_top()
             (Int) elt_5, (L*) part_sized_3, (Iterator<Int>*) part_sized_iter_3,
             (Iterator<Int>*) generator_5, (Int) k_7, (L*) x_6, (L*) unpacked39_16,
             (list<Int>) comp_6, (Int) elt_6, (Iterator<Int>*) _iter_3, (Iterator<Int>*) generator_6,
-            (list<Int>) items39_16, (Int) k_8, (list<Int>) comp_7, (Int) elt_7, (L*) part_sized_4,
-            (Iterator<Int>*) part_sized_iter_4, (Iterator<Int>*) generator_7, (Int) k_9,
-            (Int) sum_of_comp, (Int) elt_8, (L*) x_8, (Iterator<Int>*) generator_8,
-            (Int) max_of_comp, (Int) elt_9, (L*) x_9, (Iterator<Int>*) generator_9,
-            (list<str>) comp_8, (Int) i, (L*) x_10, (Iterator<Int>*) generator_10, (str) snk_u);
+            (list<Int>) items39_16, (list<Int>) comp_7, (Int) elt_7, (L*) part_sized_4,
+            (Iterator<Int>*) part_sized_iter_4, (Iterator<Int>*) generator_7, (Int) sum_of_comp,
+            (Int) elt_8, (L*) x_8, (Iterator<Int>*) generator_8, (Int) max_of_comp, (Int) elt_9,
+            (L*) x_9, (Iterator<Int>*) generator_9, (list<str>) comp_8, (Int) i, (L*) x_10,
+            (Iterator<Int>*) generator_10, (str) snk_u);
 
     {
         auto&& held = list<Int>{2, -1};  SNK_KEEP(held);
@@ -358,7 +358,7 @@ void snk_h_top()
                                                 //      else:
                                                 //          print(",".join(str(i) for i in x),
                                                 //         len(x))
-                                                Int k_8 = list_asks_length::k;  SNK_KEEP(k_8);
+                                                Int k_8 = list_asks_length::k;
                                                 if (k_8 == 6) {
                                                     // L42: print(list(x) + [5])
                                                     list<Int> comp_7;  SNK_KEEP(comp_7);
@@ -389,7 +389,7 @@ void snk_h_top()
                                                     //      else:
                                                     //          print(",".join(str(i) for i in x),
                                                     //         len(x))
-                                                    Int k_9 = list_asks_length::k;  SNK_KEEP(k_9);
+                                                    Int k_9 = list_asks_length::k;
                                                     if (k_9 == 7) {
                                                         // L44: print(sum(x), max(x))
                                                         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);

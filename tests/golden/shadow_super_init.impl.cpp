@@ -86,7 +86,7 @@ void Checked::init_(Int k)
 {
     SNK_DEF("__init__", 69, void);
 
-    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, k, (str) text_1);
+    this->k = py::stored<Int>(this, k);  SNK_ROOTS(this, (str) text_1);
     if (k < 0) {
         // L72: raise ValueError(text(k))
         str text_1 = shadow_super_init::text(k);  SNK_KEEP(text_1); SNK_CHECK_GC(72);

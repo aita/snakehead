@@ -130,16 +130,16 @@ SNK_SMALL Any _number(Any value, Int kind)
 // L167: def _name(value: Any) -> str:
 SNK_SMALL str _name(Any value)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), (Any) name, (str) value_1);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), (Any) name);
 
     Any name = py::structs::number(value, struct_::TYPE_NAME_);  SNK_KEEP(name); SNK_CHECK(168);
     // L169: return name if isinstance(name, str) else "object"
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (py::any_is_str(name)) {
         str tmp_1 = py::unbox_str(name, nullptr);  SNK_CHECK(169);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = "object";  SNK_KEEP(value_1);
+        value_1 = "object";
     }
     return value_1;
 }
@@ -362,7 +362,7 @@ list<Any> _items(str format, bytes buffer, Int start)
     SNK_ROOTS_IN(py::ctx(), format, buffer, start, (list<Any>) out_,
             (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
-            (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
@@ -407,13 +407,12 @@ list<Any> _items(str format, bytes buffer, Int start)
                 //               out.append(_read_int(buffer, at + k * size, size, little))
                 //           else:
                 //               out.append(_read_uint(buffer, at + k * size, size, little))
-                Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-                Int k_to_1 = count;  SNK_KEEP(k_to_1);
+                Int k_from_1 = Int(0);
+                Int k_to_1 = count;
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;
                 py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                        SNK_KEEP(k_from_1, k_to_1);
                 if (k_cut_1) {
                     py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                             SNK_KEEP(k_range_1);

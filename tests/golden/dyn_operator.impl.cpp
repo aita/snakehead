@@ -151,15 +151,15 @@ SNK_SMALL V* V::snk_u_ZuZuabs_Zu()
     }
     static constexpr py::Function fn_{"__abs__", snk_file_, 21};
     SNK_FRAME(V*);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) value_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L22: return V(-self.x if self.x < 0 else self.x)
     bool tmp_1 = py::dyn::lt(this->x, py::box(Int(0)));  SNK_CHECK_GC(22);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1) {
         Any tmp_2 = py::dyn::neg(this->x);  SNK_CHECK(22);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
-        value_1 = this->x;  SNK_KEEP(value_1);
+        value_1 = this->x;
     }
     return py::init(py::make<V>(), value_1);
 }

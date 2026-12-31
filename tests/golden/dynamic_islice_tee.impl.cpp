@@ -36,7 +36,7 @@ SNK_SMALL void Place::init_(Int n)
 // L11: def __index__(self):
 Int Place::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 11, Int);
+    SNK_DEF_LEAF("__index__", 11, Int);
 
     if (this->n < 0) {
         // L13: raise RuntimeError("no place")

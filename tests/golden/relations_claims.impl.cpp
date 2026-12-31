@@ -254,7 +254,7 @@ Int changed(list<Int> xs, list<Int> ys)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, ys, t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(xs, ys, t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -262,14 +262,19 @@ Int changed(list<Int> xs, list<Int> ys)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(101);
             xs.pop();  SNK_CHECK(102);
+            bool missed_1 = false;
             SNK_TRY {
                 // L104: t += ys[i]
+                SNK_MISSED(py::reaches(ys, i_big_1), missed_1);
                 Int item_1{};
                 SNK_REQUIRE(ys.item(i_big_1, item_1), 104);
                 t = py::own::add<1>(t, item_1);  SNK_KEEP(t);
             } SNK_EXCEPT(IndexError) {
-                t = py::own::add<1>(t, Int(100));  SNK_KEEP(t);
+                missed_1 = true;
             } SNK_END_GUARD  py::expect_none_left();
+            if (missed_1) {
+                t = py::own::add<1>(t, Int(100));  SNK_KEEP(t);
+            }
         }
                 SNK_GC();
     } else {
@@ -277,14 +282,19 @@ Int changed(list<Int> xs, list<Int> ys)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 xs.pop();  SNK_CHECK(102);
+                bool missed = false;
                 SNK_TRY {
                     // L104: t += ys[i]
+                    SNK_MISSED(py::reaches(ys, i), missed);
                     Int item_2{};
                     SNK_REQUIRE(ys.item(i, item_2), 104);
                     t = py::own::add<1>(t, item_2);  SNK_KEEP(t);
                 } SNK_EXCEPT(IndexError) {
-                    t = py::own::add<1>(t, Int(100));  SNK_KEEP(t);
+                    missed = true;
                 } SNK_END_GUARD  py::expect_none_left();
+                if (missed) {
+                    t = py::own::add<1>(t, Int(100));  SNK_KEEP(t);
+                }
             }
         }
     }

@@ -93,12 +93,12 @@ str nested(list<list<Int>> rows, Int n)
     SNK_DEF("nested", 24, str);
 
     bool broke25_4 = false;
-    str found;  SNK_ROOTS(rows, n, found, (list<Int>) row, (py::shadow::ErasedWide) held, (Int) v);
+    str found;  SNK_ROOTS(rows, n, found, (list<Int>) row, (py::shadow::ErasedWide) held);
     for (list<Int> row : rows) {  SNK_KEEP(row); SNK_GC_POLL(25);
         bool broke26_8 = false;
         {
             auto&& held = row;  SNK_KEEP(held);
-            for (Int v : held) {  SNK_KEEP(v); SNK_POLL(26);
+            for (Int v : held) {  SNK_POLL(26);
                 if (v == n) {  SNK_GC();
                     // L28: found = f"in {row}"
                     str value_1 = py::format("in ", row);  SNK_CHECK(28);

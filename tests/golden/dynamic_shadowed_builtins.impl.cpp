@@ -773,7 +773,7 @@ Any mm(Any x)
 // L77: def bad(x):
 bool bad(Int x)
 {
-    SNK_DEF("bad", 77, bool);
+    SNK_DEF_LEAF("bad", 77, bool);
 
     if (x == 2) {
         // L78: raise ValueError("two")

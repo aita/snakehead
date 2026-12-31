@@ -33,7 +33,7 @@ SNK_SMALL void Job::init_(str name, Optional<Int> pri)
 // L12: def __lt__(self, other: "Job") -> bool:
 bool Job::snk_u_ZuZult_Zu(Job* other)
 {
-    SNK_DEF("__lt__", 12, bool);
+    SNK_DEF_LEAF("__lt__", 12, bool);
 
     if (this->pri == none || other->pri == none) {
         // L14: raise ValueError("no priority")

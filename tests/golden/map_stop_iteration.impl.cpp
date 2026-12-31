@@ -223,7 +223,7 @@ SNK_SMALL Int f(Int x)
 // L12: def p(x: int) -> bool:
 bool p(Int x)
 {
-    SNK_DEF("p", 12, bool);
+    SNK_DEF_LEAF("p", 12, bool);
 
     if (x == 2) {
         // L14: raise StopIteration("p")

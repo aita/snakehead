@@ -124,7 +124,7 @@ Any m(Any v)
     static constinit const py::dyn::Site site_items_1{"items"};
     Any x = py::dyn::unbound();
     Any rest = py::dyn::unbound();
-            SNK_ROOTS(v, x, rest, (Int) tmp_2, (Any) comp, (Any) item14_13, (py::dyn::Loop) loop_1,
+            SNK_ROOTS(v, x, rest, (Any) comp, (Any) item14_13, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held);
     // L14: {"a": x, **rest}
     bool or_1 = py::any_is_dict(v);  SNK_GC();
@@ -135,7 +135,7 @@ Any m(Any v)
         or_1 = tmp_1;
     }
     if (or_1) {
-        Int tmp_2 = py::dyn::len(v);  SNK_KEEP(tmp_2); SNK_CHECK(14);
+        Int tmp_2 = py::dyn::len(v);  SNK_CHECK(14);
         if (tmp_2 >= 1) {
             bool tmp_3 = py::dyn::is_in(py::box(str("a")), v);  SNK_CHECK_GC(14);
             if (tmp_3) {

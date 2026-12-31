@@ -430,7 +430,7 @@ str snk_h_ov350_kind(bool x)
 // L43: def outer(x, n):
 str outer(Any x, Int n)
 {
-    SNK_DEF_RECURSIVE("outer", 43, str);  SNK_ROOTS(x, n, (str) kind_1, (str) outer_1);
+    SNK_DEF_RECURSIVE("outer", 43, str);  SNK_ROOTS(n, (str) kind_1, (str) outer_1);
 
     if (n == 0) {
         // L45: return kind(x)
@@ -439,7 +439,7 @@ str outer(Any x, Int n)
     }
     // L46: return outer(x, n - 1) + "."
     str outer_1 = dynamic_type_copies::outer(x, n - 1);
-            SNK_KEEP(outer_1); SNK_DROP(n, x); SNK_CHECK_GC(46);
+            SNK_KEEP(outer_1); SNK_DROP(n); SNK_CHECK_GC(46);
     return outer_1 + ".";
 }
 
@@ -508,25 +508,25 @@ Any binds(Int x)
         is_set_only = true;
     }
             SNK_DROP(x); SNK_GC();
+    bool missed = false;
     SNK_TRY {
         // L67: return only
         if (!is_set_only) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'only' where it is not associated with a value"))),
-                    67);
+            missed = true;
+            return;
         }
         Int read67 = only;
         result = py::box(read67);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = py::box(str("unbound"));  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  py::expect_none_left();
+        missed = true;
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return py::box(str("unbound"));
+    }
     if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
+        return result;  SNK_DROP(result);
     return Any();
 }
 
@@ -807,7 +807,7 @@ void main()
                     (dynamic_type_copies::yields*) yields_2, (Int) adds_1, (Int) adds_2, (Box*) b,
                     (Box*) ov250_put_1), ((Box*) ov200_put_1, (Int) snk_u_3, (Int) held203,
                     (str) held203_2, (Any) held203_3, (str) held203_4, (Int) held203_5,
-                    (Int) value_2, (str) print_arg0, (list<Any>) comp_5,
+                    (str) print_arg0, (list<Any>) comp_5,
                     (list<::snk::traceback::FrameSummary*>) extract_tb_1,
                     (::snk::traceback::FrameSummary*) s, (Any) print_arg2,
                     (list<std::pair<str, Optional<Int>>>) comp_6,
@@ -1024,14 +1024,14 @@ void main()
         for (; x < x_end_1; x++) {  SNK_GC();
             SNK_TRY {
                 // L206: print(fails(x) if x else fails(0))
-                Int value_2;  SNK_KEEP(value_2);
+                Int value_2;
                 if (x != 0) {
                     Int ov200_fails_1 = dynamic_type_copies::snk_h_ov200_fails(py::small(x));
                             SNK_CHECK(206);
-                    value_2 = ov200_fails_1;  SNK_KEEP(value_2);
+                    value_2 = ov200_fails_1;
                 } else {
                     Int ov200_fails_2 = dynamic_type_copies::snk_h_ov200_fails(0);  SNK_CHECK(206);
-                    value_2 = ov200_fails_2;  SNK_KEEP(value_2);
+                    value_2 = ov200_fails_2;
                 }
                 py::print(value_2);  SNK_CHECK(206);
             } SNK_EXCEPT(ZeroDivisionError, e) {

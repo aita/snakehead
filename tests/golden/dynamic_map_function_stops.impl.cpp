@@ -115,7 +115,7 @@ void gen::snk_h_release()
 // L3: def f(x):
 Int f(Int x)
 {
-    SNK_DEF("f", 3, Int);
+    SNK_DEF_LEAF("f", 3, Int);
 
     if (x % 3 == 0) {
         // L5: raise StopIteration(x, "why")
@@ -132,7 +132,7 @@ Int f(Int x)
 SNK_SMALL bool keep(Int x)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(2)) {
+    if (py::quick_room(1)) {
         while (true) {
             std::int64_t x_1 = 0;
             if (!py::quick_int(x, x_1))

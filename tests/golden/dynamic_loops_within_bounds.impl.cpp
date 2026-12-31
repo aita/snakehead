@@ -94,7 +94,7 @@ std::tuple<Int, Int, Int> after(Int n, Int k)
         t = py::small(t_2);
     }
     if (rest) {
-        while (i < n) {  SNK_GC_WITH(n, k, i, y, t); SNK_POLL(28);
+        while (i < n) {  SNK_GC_WITH(n, k, i, t); SNK_POLL(28);
             y = py::own::add<1>(i * k, Int(1));
             t += py::own::add<3>(py::own::sub<3>(y * 5, py::rshift(y, Int(2))), i * i);
             i += 1;

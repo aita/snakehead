@@ -155,8 +155,8 @@ file itertools.cppm ../../stdlib/itertools.py
 1724 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
 1762 713 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
 1768 718 if _size(r) < 0:
-1773 719 raise ValueError("r must be non-negative")
-1776 720 return _combinations([x for x in iterable], r)
+1772 719 raise ValueError("r must be non-negative")
+1775 720 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 67 71 n = start
 68 72 while True:

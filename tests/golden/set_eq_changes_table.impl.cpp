@@ -39,7 +39,7 @@ bool K::eq_(K* o)
     SNK_DEF_RECURSIVE("__eq__", 11, bool);
 
     py::Unrooted unrooted_;
-    set_eq_changes_table::LOG.append(this->n);  SNK_ROOTS(this, o);
+    set_eq_changes_table::LOG.append(this->n);
     if (this->act == 1) {
         this->act = 0;
         set_eq_changes_table::S.clear();  SNK_GC();

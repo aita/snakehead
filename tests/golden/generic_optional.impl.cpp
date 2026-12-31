@@ -276,12 +276,12 @@ str lambda_closure_16::operator()(Eq* x)
     SNK_DEF("<lambda>", 282, str);
 
     // L282: "none" if x is None else str(x.v)
-    str value_1;  SNK_ROOTS(x, value_1, (str) tmp_1);
+    str value_1;  SNK_ROOTS(x, (str) tmp_1);
     if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(x->v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(282);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -291,12 +291,12 @@ str lambda_closure_17::operator()(Optional<Int> x)
     SNK_DEF("<lambda>", 282, str);
 
     // L282: "none" if x is None else str(x)
-    str value_1;  SNK_ROOTS(x, value_1, (str) tmp_1);
+    str value_1;  SNK_ROOTS(x, (str) tmp_1);
     if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(*x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(282);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

@@ -34,8 +34,8 @@ str all_of(str name)
     SNK_DEF("all_of", 10, str);
     SNK_ROOTS(name, (::snk::hashlib::Hash_*) total, (Int) n, (::snk::hashlib::Hash_*) new_1,
             (py::shadow::ErasedWide) held, (Int) n_item_1, (::snk::hashlib::Hash_*) h,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (bytes) digest_2, (::snk::hashlib::Hash_*) new_2, (bytes) digest_3);
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (bytes) digest_2,
+            (::snk::hashlib::Hash_*) new_2);
 
     ::snk::hashlib::Hash_* total = ::snk::hashlib::new_(name, py::bytes_literal<"">(), true);
             SNK_KEEP(total); SNK_CHECK_GC(11);
@@ -61,13 +61,12 @@ str all_of(str name)
                     SNK_KEEP(h); SNK_CHECK(15);
             // L16: for i in range(0, n, 77):
             //          h.update(DATA[i : min(i + 77, n)])
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = n;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = n;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 77, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 77);
                         SNK_KEEP(i_range_1);
@@ -93,11 +92,11 @@ str all_of(str name)
                     ::snk::hashlib::new_(name, std_hashlib_blocks::DATA.slice(0, n), true);
                     SNK_KEEP(new_2); SNK_CHECK(18);
             bytes digest_3 = new_2->digest(Optional<Int>{py::nothing});
-                    SNK_KEEP(digest_3); SNK_DROP(new_2); SNK_CHECK(18);
+                    SNK_DROP(new_2); SNK_CHECK(18);
             if (!(digest_2 == digest_3)) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(18);
             }
-                    SNK_DROP(digest_2, digest_3);
+                    SNK_DROP(digest_2);
             // L19: total.update(h.digest())
             bytes digest_4 = h->digest(Optional<Int>{py::nothing});  SNK_DROP(h); SNK_CHECK(19);
             total->update(digest_4);  SNK_CHECK(19);

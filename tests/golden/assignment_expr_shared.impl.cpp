@@ -155,9 +155,9 @@ SNK_SMALL Node* make(Int k)
 // L29: def use_global(k: int) -> int:
 Int use_global(Int k)
 {
-    SNK_DEF("use_global", 29, Int);  SNK_ROOTS(k, (Node*) n, (Node*) make_1);
+    SNK_DEF("use_global", 29, Int);
 
-    Node* n;
+    Node* n;  SNK_ROOTS(k, (Node*) make_1);
     // L31: if (cur := make(k)) is not None and (n := cur.next) is not None:
     //          return cur.v + n.v + cur.twice
     Node* make_1 = assignment_expr_shared::make(k);  SNK_KEEP(make_1); SNK_CHECK_GC(31);
@@ -166,7 +166,7 @@ Int use_global(Int k)
     Node* bound_value31 = assignment_expr_shared::cur;
     if (bound_value31 != none) {
         SNK_REQUIRE(py::not_none_attr_ok(assignment_expr_shared::cur, "next"), 31);
-        n = py::not_none(assignment_expr_shared::cur)->next;  SNK_KEEP(n);
+        n = py::not_none(assignment_expr_shared::cur)->next;
         if (n != none) {
             // L32: return cur.v + n.v + cur.twice
             SNK_REQUIRE(py::not_none_attr_ok(assignment_expr_shared::cur, "v"), 32);
@@ -175,7 +175,6 @@ Int use_global(Int k)
             return py::own::add<1>(tmp_1, py::not_none(assignment_expr_shared::cur)->twice());
         }
     }
-            SNK_DROP(n);
     // L33: if (cur := make(k + 1)) is None:
     //          return -1
     Node* make_2 = assignment_expr_shared::make(k + 1);  SNK_CHECK(33);

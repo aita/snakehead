@@ -462,8 +462,8 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), iterable, _dyn_args, (Any) args, (Any) count, (Any) first, (Any) last,
             (Any) stop, (Any) step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5, (Any) value_1,
-            (Any) tmp_7, (Int) value_2, (Any) value_3, (Any) value_4, (Int) value_5, (Any) value_7,
-            (Any) tmp_16, (Int) value_8, (Any) tmp_19, (Int) tmp_20, (Int) tmp_21, (Int) tmp_22);
+            (Any) tmp_7, (Any) value_3, (Int) value_5, (Any) value_7, (Any) tmp_16, (Any) tmp_19,
+            (Int) tmp_20, (Int) tmp_21, (Int) tmp_22);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any count = py::dyn::unbound();  SNK_KEEP(count);
@@ -526,13 +526,13 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
             Any tmp_7 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_7); SNK_CHECK(207);
             or_1 = tmp_7.is_none();  SNK_DROP(tmp_7);
         }
-        Int value_2;  SNK_KEEP(value_2);
+        Int value_2;
         if (or_1) {
-            value_2 = Int(0);  SNK_KEEP(value_2);
+            value_2 = Int(0);
         } else {
             Any tmp_8 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(207);
             Int _size_1 = _dyn_itertools::_size(tmp_8);  SNK_CHECK(207);
-            value_2 = _size_1;  SNK_KEEP(value_2);
+            value_2 = _size_1;
         }
         value_1 = py::box(value_2);  SNK_KEEP(value_1);
     }
@@ -569,15 +569,15 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
             SNK_KEEP(value_3);
     if (!quick_2) {
         bool tmp_9 = py::dyn::eq(count, py::box(Int(1)));  SNK_CHECK(208);
-        Any value_4;  SNK_KEEP(value_4);
+        Any value_4;
         if (tmp_9) {
             Any tmp_10 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(208);
-            value_4 = tmp_10;  SNK_KEEP(value_4);
+            value_4 = tmp_10;
         } else {
             Any tmp_11 = py::dyn::getitem(args, py::box(Int(1)));  SNK_CHECK(208);
-            value_4 = tmp_11;  SNK_KEEP(value_4);
+            value_4 = tmp_11;
         }
-        value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+        value_3 = value_4;  SNK_KEEP(value_3);
     }
     last = value_3;  SNK_KEEP(last);
     // L209: stop = -1 if last is None else _size(last)
@@ -678,13 +678,13 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
             Any tmp_16 = py::dyn::getitem(args, py::box(Int(2)));  SNK_KEEP(tmp_16); SNK_CHECK(214);
             or_3 = tmp_16.is_none();  SNK_DROP(tmp_16);
         }
-        Int value_8;  SNK_KEEP(value_8);
+        Int value_8;
         if (or_3) {
-            value_8 = Int(1);  SNK_KEEP(value_8);
+            value_8 = Int(1);
         } else {
             Any tmp_17 = py::dyn::getitem(args, py::box(Int(2)));  SNK_CHECK(214);
             Int _size_3 = _dyn_itertools::_size(tmp_17);  SNK_CHECK(214);
-            value_8 = _size_3;  SNK_KEEP(value_8);
+            value_8 = _size_3;
         }
         value_7 = py::box(value_8);  SNK_KEEP(value_7);
     }

@@ -30,7 +30,7 @@ struct Node : Object {
     str text{};
     Int big{};
     Any any{};
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
 
     // L7: def __init__(self, value: int) -> None:
     SNK_SMALL void init_(Int value);

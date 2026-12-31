@@ -152,18 +152,18 @@ g 323
 1172 1084 def __contains__(self, item: tuple[K, V], /) -> bool:
 1176 1085 key, value = item
 1179 1086 return key in self._cm and value in [self._cm[key]]
-1190 1088 def __repr__(self) -> str:
-1196 1089 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
-1199 1090 for m in self._cm.maps:
-1202 1091 if text:
-1203 1092 text += ", "
-1206 1093 text += repr(m)
-1210 1094 return f"ItemsView(ChainMap({text}))"
-1219 1006 def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
-1223 1008 d: dict[K, V] = {}
-1228 1009 for mapping in reversed(maps):
-1230 1010 d.update(mapping)
-1233 1011 return d
+1189 1088 def __repr__(self) -> str:
+1195 1089 text = ""  # (ChainMap's repr, written here: only a __repr__ may show a K or a V)
+1198 1090 for m in self._cm.maps:
+1201 1091 if text:
+1202 1092 text += ", "
+1205 1093 text += repr(m)
+1209 1094 return f"ItemsView(ChainMap({text}))"
+1218 1006 def _merged[K, V](maps: list[dict[K, V]]) -> dict[K, V]:
+1222 1008 d: dict[K, V] = {}
+1227 1009 for mapping in reversed(maps):
+1229 1010 d.update(mapping)
+1232 1011 return d
 file collections.impl.cpp ../../stdlib/collections.py
 file std_chainmap.cppm std_chainmap.py
 file std_chainmap.impl.cpp std_chainmap.py

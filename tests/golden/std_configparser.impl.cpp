@@ -247,8 +247,7 @@ void edit()
             (::snk::configparser::SectionProxy*) _getitem_1, (list<str>) snk_u,
             (list<std::pair<str, str>>) items_1, (::snk::configparser::SectionProxy*) _getitem_2,
             (::snk::configparser::SectionProxy*) _getitem_4, (list<str>) held80,
-            (std::pair<str, ::snk::configparser::SectionProxy*>) held80_2, (list<str>) held80_3,
-            (str) value_1);
+            (std::pair<str, ::snk::configparser::SectionProxy*>) held80_2, (list<str>) held80_3);
 
     ::snk::configparser::ConfigParser* c =
             py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
@@ -319,18 +318,17 @@ void edit()
                 str print_arg0 = py::type_attr_name(py::type_of(e));
                 py::print_with(" ", " ", print_arg0);  SNK_CHECK(93);
                 // L93: print(type(e).__name__, e)
-                str value_1;  SNK_KEEP(value_1);
+                str value_1;
                 if (py::is<::snk::configparser::Error>(e)) {
                     SNK_REQUIRE(
                             (py::narrowed_ok<::snk::configparser::Error, Exception>(e, nullptr)),
                             93);
                     value_1 = py::narrowed_cast<::snk::configparser::Error, Exception>(e)->str_();
-                            SNK_KEEP(value_1);
                 } else {
                     str tmp_1 = py::exception_own_str(e);  SNK_CHECK(93);
-                    value_1 = tmp_1;  SNK_KEEP(value_1);
+                    value_1 = tmp_1;
                 }
-                str print_text1 = value_1;  SNK_DROP(value_1);
+                str print_text1 = value_1;
                 py::print(print_text1);  SNK_CHECK(93);
             } SNK_END_TRY
         }

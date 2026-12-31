@@ -214,19 +214,19 @@ struct Vector : Object {
 template <class T> void Vector<T>::init_(Int size)
 {
     SNK_DEF("__init__", 43, void);
-    SNK_ROOTS(this, size, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+    SNK_ROOTS(this, size, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>());  SNK_GC();
     this->first = 0;
     this->last = 0;
     // L47: for _ in range(size):
     //          self.storage.append(None)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = size;  SNK_KEEP(_to_1); SNK_DROP(size);
+    Int _from_1 = Int(0);
+    Int _to_1 = size;  SNK_DROP(size);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

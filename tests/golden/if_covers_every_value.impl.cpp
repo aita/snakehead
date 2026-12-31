@@ -208,7 +208,7 @@ SNK_SMALL str assigned(Color c)
 // L125: def never(what: str) -> Never:
 void never(str what)
 {
-    SNK_DEF("never", 125, void);
+    SNK_DEF_LEAF("never", 125, void);
 
     // L126: raise AssertionError(what)
     SNK_RAISE(py::exception_with<AssertionError>(py::box(what)), 126);

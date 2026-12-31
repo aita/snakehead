@@ -188,7 +188,7 @@ void snk_h_top()
             (::snk::collections::defaultdict<str, ::snk::collections::deque<str>*>*) defaultdict_1,
             (py::shadow::ErasedWide) held_2, (str) w_item_2,
             (::snk::collections::deque<str>*) self_2,
-            (dict<str, ::snk::collections::deque<str>*>) tmp_1, (Int) _len_1, (str) _getitem_4,
+            (dict<str, ::snk::collections::deque<str>*>) tmp_1, (str) _getitem_4,
             (::snk::collections::deque<Int>*) print_arg0_6, (Iterator<str>*) _iter_2,
             (::snk::collections::deque<str>*) print_arg1_6, (list<str>) comp, (str) elt_2,
             (Iterator<str>*) generator_2, (::snk::collections::deque<str>*) print_arg2_2,
@@ -370,7 +370,7 @@ void snk_h_top()
     // L70: if HISTORY:
     //          a, b = HISTORY[0], HISTORY[-1]
     //          print(a, b)
-    Int _len_1 = std_collections::HISTORY->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(70);
+    Int _len_1 = std_collections::HISTORY->snk_u_ZuZulen_Zu();  SNK_CHECK(70);
     if (_len_1 != 0) {
         // L71: a, b = HISTORY[0], HISTORY[-1]
         str _getitem_4 = std_collections::HISTORY->snk_u_ZuZugetitem_Zu(0);

@@ -271,7 +271,7 @@ bool Template_Zusnk_pieces::next(Any& out)
 // L26: def __init__(self, template):
 void Template::init_(Any template_)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, template_);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (py::type_of(this) != &Template::descriptor) {
         // L28: raise TypeError("a class derived from string.Template is not supported by Snakehead
@@ -282,7 +282,7 @@ void Template::init_(Any template_)
                 28);
     }
     py::set_field(this, &Template::template_, &Template::fields_set_, 0) =
-            py::stored<Any>(this, template_);  SNK_DROP(template_);
+            py::stored<Any>(this, template_);
     py::set_field(this, &Template::_snk_read, &Template::fields_set_, 1) =
             py::stored<Any>(this, Any());
     py::set_field(this, &Template::_snk_parts, &Template::fields_set_, 2) =

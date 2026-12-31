@@ -138,7 +138,7 @@ double ratio(double a, double b)
 // L59: def check(n: int) -> int:
 Int check(Int n)
 {
-    SNK_DEF("check", 59, Int);
+    SNK_DEF_LEAF("check", 59, Int);
 
     if (n < 0) {
         // L61: raise ValueError("negative")

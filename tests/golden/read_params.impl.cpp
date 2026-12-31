@@ -587,10 +587,9 @@ Int snk_h_ov2_maybe(Iterator<Int>* xs)
     SNK_DEF("maybe", 58, Int);
 
     // L59: return -1 if xs is None else sum(xs)
-    Int value_1;
-            SNK_ROOTS(xs, value_1, (Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_1);
+    Int value_1;  SNK_ROOTS((Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_1);
     if (xs == none) {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     } else {
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         Int elt;  SNK_KEEP(elt);
@@ -599,7 +598,7 @@ Int snk_h_ov2_maybe(Iterator<Int>* xs)
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
         }
                 SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(59);
-        value_1 = sum_of_comp;  SNK_KEEP(value_1);
+        value_1 = sum_of_comp;
     }
     return value_1;
 }

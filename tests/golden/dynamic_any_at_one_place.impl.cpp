@@ -171,14 +171,14 @@ SNK_SMALL Any Buf::put1(Any v)
     SNK_DEF("put1", 46, Any);
 
     // L47: self.b[1] = v
-    Int value_1;  SNK_ROOTS(this, v, value_1, (Any) tmp_2);
+    Int value_1;  SNK_ROOTS(this, v, (Any) tmp_2);
     if (py::any_is_int(v)) {
         Int tmp_1 = py::dyn::to_int(v);  SNK_CHECK(47);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
         Any tmp_2 = py::box(py::dyn::index_value(v));  SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
         Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(47);
-        value_1 = tmp_3;  SNK_KEEP(value_1);
+        value_1 = tmp_3;
     }
             SNK_DROP(v);
     SNK_REQUIRE(this->b.put(1, value_1), 47);  SNK_GC();

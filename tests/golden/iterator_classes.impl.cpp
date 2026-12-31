@@ -423,7 +423,7 @@ Broken* Broken::snk_u_ZuZuiter_Zu()
 // L56: def __next__(self) -> int:
 Int Broken::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 56, Int);
+    SNK_DEF_LEAF("__next__", 56, Int);
 
     // L57: raise ValueError("broken")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("broken"))), 57);

@@ -43,7 +43,7 @@ double checked_sqrt(double x)
 // L19: def kind(n: int) -> str:
 str kind(Int n)
 {
-    SNK_DEF("kind", 19, str);
+    SNK_DEF_LEAF("kind", 19, str);
 
     if (n == 0) {
         return "zero";

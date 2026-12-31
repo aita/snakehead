@@ -908,8 +908,7 @@ list<std::variant<double, Int>> grows(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(a, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (std::variant<double, Int>) value_1);
+            SNK_ROOTS(a, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -917,16 +916,15 @@ list<std::variant<double, Int>> grows(Int k)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
             // L88: a = a * 1000003 if i % 40 else a * 1.5
-            std::variant<double, Int> value_1;  SNK_KEEP(value_1);
+            std::variant<double, Int> value_1;
             if (i_big_1 % 40 != 0) {
                 std::variant<double, Int> tmp_1 = py::num::mul(a, 1000003);  SNK_CHECK(88);
-                value_1 = tmp_1;  SNK_KEEP(value_1);
+                value_1 = tmp_1;
             } else {
                 double tmp_2 = py::num::to_float(a);  SNK_CHECK(88);
                 value_1 = std::variant<double, Int>{std::in_place_index<0>, tmp_2 * 1.5};
-                        SNK_KEEP(value_1);
             }
-            a = value_1;  SNK_KEEP(a); SNK_DROP(value_1);
+            a = value_1;  SNK_KEEP(a);
             // L89: a = 3 if a > 1e30 else a
             bool tmp_3 = py::num::gt(a, 1e30);  SNK_CHECK(89);
             a = tmp_3 ? std::variant<double, Int>{std::in_place_index<1>, 3} : a;  SNK_KEEP(a);

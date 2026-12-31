@@ -91,7 +91,7 @@ list<Int> shortest(list<list<std::pair<Int, Int>>> edges, Int start, Int n)
     SNK_DEF("shortest", 23, list<Int>);
     SNK_ROOTS(edges, start, n, (list<Int>) value_1, (list<Int>) dist,
             (list<std::pair<Int, Int>>) heap, (py::shadow::ErasedWide) held,
-            (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2, (Int) item_3);
+            (list<std::pair<Int, Int>>) item_2, (py::shadow::ErasedWide) held_2);
 
     // L24: dist = [10**9] * n
     list<Int> value_1 = list<Int>{1000000000} * n;
@@ -121,7 +121,7 @@ list<Int> shortest(list<list<std::pair<Int, Int>>> edges, Int start, Int n)
             //          dist[v] = d + w
             //          heapq.heappush(heap, (d + w, v))
             Int item_3{};
-            SNK_REQUIRE(dist.item(v, item_3), 32);  SNK_KEEP(item_3);
+            SNK_REQUIRE(dist.item(v, item_3), 32);
             if (d + w < item_3) {
                 dist.set(v, d + w);
                 ::snk::heapq::heappush<std::pair<Int, Int>>(heap, std::pair<Int, Int>{d + w, v});

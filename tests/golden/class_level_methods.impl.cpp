@@ -51,7 +51,7 @@ str Temperature::names(Int n, str sep)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(sep, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(sep, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -112,7 +112,7 @@ list<Temperature*> Temperature::many(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            SNK_ROOTS(this, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (Temperature*) self, (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
@@ -241,7 +241,7 @@ SNK_SMALL void Strict::init_(double degrees, str label, Int extra)
 // L52: class Strict(Temperature):
 Temperature* Strict::snk_h_new_0_Temperature_1_label(double maker_arg0, str maker_arg1)
 {
-    SNK_LIB_DEF(Temperature*);
+    SNK_LIB_FRAME(Temperature*);
 
     // L52: class Strict(Temperature):
     //          """its __init__ takes another argument, which the class methods of the base do not
@@ -257,7 +257,7 @@ Temperature* Strict::snk_h_new_0_Temperature_1_label(double maker_arg0, str make
 // L52: class Strict(Temperature):
 Temperature* Strict::snk_h_new_0_Temperature_1(double maker_arg0)
 {
-    SNK_LIB_DEF(Temperature*);
+    SNK_LIB_FRAME(Temperature*);
 
     // L52: class Strict(Temperature):
     //          """its __init__ takes another argument, which the class methods of the base do not
@@ -283,7 +283,7 @@ SNK_SMALL void NoKeyword::init_(double degrees)
 // L60: class NoKeyword(Temperature):
 Temperature* NoKeyword::snk_h_new_0_Temperature_1_label(double maker_arg0, str maker_arg1)
 {
-    SNK_LIB_DEF(Temperature*);
+    SNK_LIB_FRAME(Temperature*);
 
     // L60: class NoKeyword(Temperature):
     //          def __init__(self, degrees: float) -> None:

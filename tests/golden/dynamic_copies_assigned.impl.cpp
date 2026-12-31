@@ -101,7 +101,7 @@ Any collatz(Any a, Int n)
     SNK_DEF("collatz", 7, Any);
 
     Any b = py::dyn::unbound();
-    Int steps = 0;  SNK_ROOTS(a, n, b, steps, (Any) tmp_3, (Any) value_2, (Any) tmp_5);
+    Int steps = 0;  SNK_ROOTS(a, n, b, steps, (Any) tmp_3, (Any) tmp_5);
     // L9: while a < n:
     //         b = a
     //         while b > 1:
@@ -147,7 +147,7 @@ Any collatz(Any a, Int n)
             if (value_1) {
                 b = py::dyn::floordiv(b, py::box(Int(2)));  SNK_KEEP(b); SNK_CHECK(13);
             } else {
-                Any value_2;  SNK_KEEP(value_2);
+                Any value_2;
                 bool quick_2 = false;
                 while (!quick_2) {
                     double real_4 = 0.0;
@@ -170,14 +170,13 @@ Any collatz(Any a, Int n)
                     quick_2 = true;
                     break;
                 }
-                        SNK_KEEP(value_2);
                 if (!quick_2) {
                     Any tmp_5 = py::dyn::mul(b, py::box(Int(3)));  SNK_KEEP(tmp_5); SNK_CHECK(15);
                     Any tmp_6 = py::dyn::add(tmp_5, py::box(Int(1)));
                             SNK_DROP(tmp_5); SNK_CHECK(15);
-                    value_2 = tmp_6;  SNK_KEEP(value_2); SNK_CHECK(15);
+                    value_2 = tmp_6;  SNK_CHECK(15);
                 }
-                b = value_2;  SNK_KEEP(b); SNK_DROP(value_2);
+                b = value_2;  SNK_KEEP(b);
             }
             steps = steps + 1;  SNK_KEEP(steps);
         }

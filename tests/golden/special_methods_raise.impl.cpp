@@ -35,7 +35,7 @@ SNK_SMALL void Plain::init_(Int x)
 // L14: def __eq__(self, o: object) -> bool:
 bool Plain::eq_(Plain* o)
 {
-    SNK_DEF("__eq__", 14, bool);
+    SNK_DEF_LEAF("__eq__", 14, bool);
 
     if (this->x > 1) {
         // L16: raise ValueError("__eq__")
@@ -47,7 +47,7 @@ bool Plain::eq_(Plain* o)
 // L19: def __hash__(self) -> int:
 Int Plain::hash_()
 {
-    SNK_DEF("__hash__", 19, Int);
+    SNK_DEF_LEAF("__hash__", 19, Int);
 
     if (this->x > 1) {
         // L21: raise ValueError("__hash__")
@@ -59,7 +59,7 @@ Int Plain::hash_()
 // L24: def __str__(self) -> str:
 str Plain::str_()
 {
-    SNK_DEF("__str__", 24, str);
+    SNK_DEF_LEAF("__str__", 24, str);
 
     if (this->x > 1) {
         // L26: raise ValueError("__str__")
@@ -71,7 +71,7 @@ str Plain::str_()
 // L29: def __repr__(self) -> str:
 str Plain::repr_()
 {
-    SNK_DEF("__repr__", 29, str);
+    SNK_DEF_LEAF("__repr__", 29, str);
 
     if (this->x > 1) {
         // L31: raise ValueError("__repr__")
@@ -83,7 +83,7 @@ str Plain::repr_()
 // L34: def __lt__(self, o: "Plain") -> bool:
 bool Plain::snk_u_ZuZult_Zu(Plain* o)
 {
-    SNK_DEF("__lt__", 34, bool);
+    SNK_DEF_LEAF("__lt__", 34, bool);
 
     if (this->x > 1) {
         // L36: raise ValueError("__lt__")
@@ -95,7 +95,7 @@ bool Plain::snk_u_ZuZult_Zu(Plain* o)
 // L39: def __neg__(self) -> int:
 Int Plain::snk_u_ZuZuneg_Zu()
 {
-    SNK_DEF("__neg__", 39, Int);
+    SNK_DEF_LEAF("__neg__", 39, Int);
 
     if (this->x > 1) {
         // L41: raise ValueError("__neg__")
@@ -107,7 +107,7 @@ Int Plain::snk_u_ZuZuneg_Zu()
 // L44: def __abs__(self) -> int:
 Int Plain::snk_u_ZuZuabs_Zu()
 {
-    SNK_DEF("__abs__", 44, Int);
+    SNK_DEF_LEAF("__abs__", 44, Int);
 
     if (this->x > 1) {
         // L46: raise ValueError("__abs__")
@@ -119,7 +119,7 @@ Int Plain::snk_u_ZuZuabs_Zu()
 // L49: def __invert__(self) -> int:
 Int Plain::snk_u_ZuZuinvert_Zu()
 {
-    SNK_DEF("__invert__", 49, Int);
+    SNK_DEF_LEAF("__invert__", 49, Int);
 
     if (this->x > 1) {
         // L51: raise ValueError("__invert__")
@@ -131,7 +131,7 @@ Int Plain::snk_u_ZuZuinvert_Zu()
 // L54: def __radd__(self, o: int) -> int:
 Int Plain::snk_u_ZuZuradd_Zu(Int o)
 {
-    SNK_DEF("__radd__", 54, Int);
+    SNK_DEF_LEAF("__radd__", 54, Int);
 
     if (this->x > 1) {
         // L56: raise ValueError("__radd__")
@@ -143,7 +143,7 @@ Int Plain::snk_u_ZuZuradd_Zu(Int o)
 // L59: def __mul__(self, o: "Plain") -> "Plain":
 Plain* Plain::operator*(Plain* o)
 {
-    SNK_DEF("__mul__", 59, Plain*);
+    SNK_DEF_LEAF("__mul__", 59, Plain*);
 
     if (this->x > 1) {
         // L61: raise ValueError("__mul__")
@@ -155,7 +155,7 @@ Plain* Plain::operator*(Plain* o)
 // L64: def __bool__(self) -> bool:
 bool Plain::snk_u_ZuZubool_Zu()
 {
-    SNK_DEF("__bool__", 64, bool);
+    SNK_DEF_LEAF("__bool__", 64, bool);
 
     if (this->x > 1) {
         // L66: raise ValueError("__bool__")
@@ -167,7 +167,7 @@ bool Plain::snk_u_ZuZubool_Zu()
 // L69: def __len__(self) -> int:
 Int Plain::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 69, Int);
+    SNK_DEF_LEAF("__len__", 69, Int);
 
     if (this->x > 1) {
         // L71: raise ValueError("__len__")
@@ -179,7 +179,7 @@ Int Plain::snk_u_ZuZulen_Zu()
 // L74: def __contains__(self, i: int) -> bool:
 bool Plain::snk_u_ZuZucontains_Zu(Int i)
 {
-    SNK_DEF("__contains__", 74, bool);
+    SNK_DEF_LEAF("__contains__", 74, bool);
 
     if (this->x > 1) {
         // L76: raise ValueError("__contains__")
@@ -191,7 +191,7 @@ bool Plain::snk_u_ZuZucontains_Zu(Int i)
 // L79: def __getitem__(self, i: int) -> int:
 Int Plain::snk_u_ZuZugetitem_Zu(Int i)
 {
-    SNK_DEF("__getitem__", 79, Int);
+    SNK_DEF_LEAF("__getitem__", 79, Int);
 
     if (this->x > 1) {
         // L81: raise ValueError("__getitem__")
@@ -215,7 +215,7 @@ Iterator<Int>* Plain::snk_u_ZuZuiter_Zu()
 // L89: def __int__(self) -> int:
 Int Plain::snk_u_ZuZuint_Zu()
 {
-    SNK_DEF("__int__", 89, Int);
+    SNK_DEF_LEAF("__int__", 89, Int);
 
     if (this->x > 1) {
         // L91: raise ValueError("__int__")
@@ -227,7 +227,7 @@ Int Plain::snk_u_ZuZuint_Zu()
 // L94: def __float__(self) -> float:
 double Plain::snk_u_ZuZufloat_Zu()
 {
-    SNK_DEF("__float__", 94, double);
+    SNK_DEF_LEAF("__float__", 94, double);
 
     if (this->x > 1) {
         // L96: raise ValueError("__float__")
@@ -239,7 +239,7 @@ double Plain::snk_u_ZuZufloat_Zu()
 // L99: def __call__(self, i: int) -> int:
 Int Plain::snk_u_ZuZucall_Zu(Int i)
 {
-    SNK_DEF("__call__", 99, Int);
+    SNK_DEF_LEAF("__call__", 99, Int);
 
     if (this->x > 1) {
         // L101: raise ValueError("__call__")
@@ -251,7 +251,7 @@ Int Plain::snk_u_ZuZucall_Zu(Int i)
 // L104: def __format__(self, spec: str) -> str:
 str Plain::format_(str spec)
 {
-    SNK_DEF("__format__", 104, str);
+    SNK_DEF_LEAF("__format__", 104, str);
 
     if (this->x > 1) {
         // L106: raise ValueError("__format__")
@@ -269,7 +269,7 @@ void Frozen::init_(Int x)
 // L114: def __eq__(self, o: object) -> bool:
 bool Frozen::eq_(Frozen* o)
 {
-    SNK_DEF("__eq__", 114, bool);
+    SNK_DEF_LEAF("__eq__", 114, bool);
 
     if (this->x > 1) {
         // L116: raise ValueError("__eq__")
@@ -281,7 +281,7 @@ bool Frozen::eq_(Frozen* o)
 // L119: def __hash__(self) -> int:
 Int Frozen::hash_()
 {
-    SNK_DEF("__hash__", 119, Int);
+    SNK_DEF_LEAF("__hash__", 119, Int);
 
     if (this->x > 1) {
         // L121: raise ValueError("__hash__")
@@ -293,7 +293,7 @@ Int Frozen::hash_()
 // L124: def __str__(self) -> str:
 str Frozen::str_()
 {
-    SNK_DEF("__str__", 124, str);
+    SNK_DEF_LEAF("__str__", 124, str);
 
     if (this->x > 1) {
         // L126: raise ValueError("__str__")
@@ -305,7 +305,7 @@ str Frozen::str_()
 // L129: def __repr__(self) -> str:
 str Frozen::repr_()
 {
-    SNK_DEF("__repr__", 129, str);
+    SNK_DEF_LEAF("__repr__", 129, str);
 
     if (this->x > 1) {
         // L131: raise ValueError("__repr__")
@@ -317,7 +317,7 @@ str Frozen::repr_()
 // L134: def __lt__(self, o: "Frozen") -> bool:
 bool Frozen::snk_u_ZuZult_Zu(Frozen* o)
 {
-    SNK_DEF("__lt__", 134, bool);
+    SNK_DEF_LEAF("__lt__", 134, bool);
 
     if (this->x > 1) {
         // L136: raise ValueError("__lt__")
@@ -329,7 +329,7 @@ bool Frozen::snk_u_ZuZult_Zu(Frozen* o)
 // L139: def __neg__(self) -> int:
 Int Frozen::snk_u_ZuZuneg_Zu()
 {
-    SNK_DEF("__neg__", 139, Int);
+    SNK_DEF_LEAF("__neg__", 139, Int);
 
     if (this->x > 1) {
         // L141: raise ValueError("__neg__")
@@ -341,7 +341,7 @@ Int Frozen::snk_u_ZuZuneg_Zu()
 // L144: def __abs__(self) -> int:
 Int Frozen::snk_u_ZuZuabs_Zu()
 {
-    SNK_DEF("__abs__", 144, Int);
+    SNK_DEF_LEAF("__abs__", 144, Int);
 
     if (this->x > 1) {
         // L146: raise ValueError("__abs__")
@@ -353,7 +353,7 @@ Int Frozen::snk_u_ZuZuabs_Zu()
 // L149: def __invert__(self) -> int:
 Int Frozen::snk_u_ZuZuinvert_Zu()
 {
-    SNK_DEF("__invert__", 149, Int);
+    SNK_DEF_LEAF("__invert__", 149, Int);
 
     if (this->x > 1) {
         // L151: raise ValueError("__invert__")
@@ -365,7 +365,7 @@ Int Frozen::snk_u_ZuZuinvert_Zu()
 // L154: def __radd__(self, o: int) -> int:
 Int Frozen::snk_u_ZuZuradd_Zu(Int o)
 {
-    SNK_DEF("__radd__", 154, Int);
+    SNK_DEF_LEAF("__radd__", 154, Int);
 
     if (this->x > 1) {
         // L156: raise ValueError("__radd__")
@@ -377,7 +377,7 @@ Int Frozen::snk_u_ZuZuradd_Zu(Int o)
 // L159: def __mul__(self, o: "Frozen") -> "Frozen":
 Frozen* Frozen::operator*(Frozen* o)
 {
-    SNK_DEF("__mul__", 159, Frozen*);
+    SNK_DEF_LEAF("__mul__", 159, Frozen*);
 
     if (this->x > 1) {
         // L161: raise ValueError("__mul__")
@@ -389,7 +389,7 @@ Frozen* Frozen::operator*(Frozen* o)
 // L164: def __bool__(self) -> bool:
 bool Frozen::snk_u_ZuZubool_Zu()
 {
-    SNK_DEF("__bool__", 164, bool);
+    SNK_DEF_LEAF("__bool__", 164, bool);
 
     if (this->x > 1) {
         // L166: raise ValueError("__bool__")
@@ -401,7 +401,7 @@ bool Frozen::snk_u_ZuZubool_Zu()
 // L169: def __len__(self) -> int:
 Int Frozen::snk_u_ZuZulen_Zu()
 {
-    SNK_DEF("__len__", 169, Int);
+    SNK_DEF_LEAF("__len__", 169, Int);
 
     if (this->x > 1) {
         // L171: raise ValueError("__len__")
@@ -413,7 +413,7 @@ Int Frozen::snk_u_ZuZulen_Zu()
 // L174: def __contains__(self, i: int) -> bool:
 bool Frozen::snk_u_ZuZucontains_Zu(Int i)
 {
-    SNK_DEF("__contains__", 174, bool);
+    SNK_DEF_LEAF("__contains__", 174, bool);
 
     if (this->x > 1) {
         // L176: raise ValueError("__contains__")
@@ -425,7 +425,7 @@ bool Frozen::snk_u_ZuZucontains_Zu(Int i)
 // L179: def __getitem__(self, i: int) -> int:
 Int Frozen::snk_u_ZuZugetitem_Zu(Int i)
 {
-    SNK_DEF("__getitem__", 179, Int);
+    SNK_DEF_LEAF("__getitem__", 179, Int);
 
     if (this->x > 1) {
         // L181: raise ValueError("__getitem__")
@@ -449,7 +449,7 @@ Iterator<Int>* Frozen::snk_u_ZuZuiter_Zu()
 // L189: def __int__(self) -> int:
 Int Frozen::snk_u_ZuZuint_Zu()
 {
-    SNK_DEF("__int__", 189, Int);
+    SNK_DEF_LEAF("__int__", 189, Int);
 
     if (this->x > 1) {
         // L191: raise ValueError("__int__")
@@ -461,7 +461,7 @@ Int Frozen::snk_u_ZuZuint_Zu()
 // L194: def __float__(self) -> float:
 double Frozen::snk_u_ZuZufloat_Zu()
 {
-    SNK_DEF("__float__", 194, double);
+    SNK_DEF_LEAF("__float__", 194, double);
 
     if (this->x > 1) {
         // L196: raise ValueError("__float__")
@@ -473,7 +473,7 @@ double Frozen::snk_u_ZuZufloat_Zu()
 // L199: def __call__(self, i: int) -> int:
 Int Frozen::snk_u_ZuZucall_Zu(Int i)
 {
-    SNK_DEF("__call__", 199, Int);
+    SNK_DEF_LEAF("__call__", 199, Int);
 
     if (this->x > 1) {
         // L201: raise ValueError("__call__")
@@ -485,7 +485,7 @@ Int Frozen::snk_u_ZuZucall_Zu(Int i)
 // L204: def __format__(self, spec: str) -> str:
 str Frozen::format_(str spec)
 {
-    SNK_DEF("__format__", 204, str);
+    SNK_DEF_LEAF("__format__", 204, str);
 
     if (this->x > 1) {
         // L206: raise ValueError("__format__")
@@ -503,7 +503,7 @@ void Named::init_(Int x)
 // L213: def __eq__(self, o: object) -> bool:
 bool Named::eq_(Named* o)
 {
-    SNK_DEF("__eq__", 213, bool);
+    SNK_DEF_LEAF("__eq__", 213, bool);
 
     if (this->x > 1) {
         // L215: raise ValueError("__eq__")
@@ -515,7 +515,7 @@ bool Named::eq_(Named* o)
 // L218: def __hash__(self) -> int:
 Int Named::hash_()
 {
-    SNK_DEF("__hash__", 218, Int);
+    SNK_DEF_LEAF("__hash__", 218, Int);
 
     if (this->x > 1) {
         // L220: raise ValueError("__hash__")
@@ -527,7 +527,7 @@ Int Named::hash_()
 // L223: def __str__(self) -> str:
 str Named::str_()
 {
-    SNK_DEF("__str__", 223, str);
+    SNK_DEF_LEAF("__str__", 223, str);
 
     if (this->x > 1) {
         // L225: raise ValueError("__str__")
@@ -539,7 +539,7 @@ str Named::str_()
 // L228: def __repr__(self) -> str:
 str Named::repr_()
 {
-    SNK_DEF("__repr__", 228, str);
+    SNK_DEF_LEAF("__repr__", 228, str);
 
     if (this->x > 1) {
         // L230: raise ValueError("__repr__")
@@ -600,7 +600,7 @@ bool Differs::eq_(const Differs* other) const
 // L265: def __ne__(self, o: object) -> bool:
 bool Differs::ne_(Any o)
 {
-    SNK_DEF("__ne__", 265, bool);
+    SNK_DEF_LEAF("__ne__", 265, bool);
 
     if (this->x > 1) {
         // L267: raise ValueError("__ne__")
@@ -612,7 +612,7 @@ bool Differs::ne_(Any o)
 // L270: def __enter__(self) -> int:
 Int Differs::enter_()
 {
-    SNK_DEF("__enter__", 270, Int);
+    SNK_DEF_LEAF("__enter__", 270, Int);
 
     if (this->x > 2) {
         // L272: raise ValueError("__enter__")
@@ -624,7 +624,7 @@ Int Differs::enter_()
 // L275: def __exit__(self, a: object, b: object, c: object) -> None:
 bool Differs::exit_(BaseException*)
 {
-    SNK_DEF("__exit__", 275, bool);
+    SNK_DEF_LEAF("__exit__", 275, bool);
 
     if (this->x > 1) {
         // L277: raise ValueError("__exit__")
@@ -1879,7 +1879,7 @@ void main()
 // L238: def __str__(self) -> str:
 str Color_str_(Color self)
 {
-    SNK_DEF("Color_str_", 238, str);
+    SNK_DEF_LEAF("Color_str_", 238, str);
 
     if (self == Color::BLUE) {
         // L240: raise ValueError("Color.__str__")
@@ -1891,7 +1891,7 @@ str Color_str_(Color self)
 // L243: def __repr__(self) -> str:
 str Color_repr_(Color self)
 {
-    SNK_DEF("Color_repr_", 243, str);
+    SNK_DEF_LEAF("Color_repr_", 243, str);
 
     if (self == Color::BLUE) {
         // L245: raise ValueError("Color.__repr__")

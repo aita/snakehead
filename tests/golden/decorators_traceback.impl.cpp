@@ -24,14 +24,14 @@ constexpr const char* snk_file_ = "decorators_traceback.py";
 
 Int checked_closure_0::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("checked", 8, Int);  SNK_ROOTS(x, (Int) result_1);
+    SNK_DEF_RECURSIVE("checked", 8, Int);  SNK_ROOTS((Int) result_1);
 
     if (x < 0) {
         // L10: raise ValueError("negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 10);
     }
     // L11: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(x); SNK_CHECK_GC(11);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(11);
     return result_1;
 }
 
@@ -77,7 +77,7 @@ namespace snk::decorators_traceback {
 // L26: @guard def root(x: int) -> int:
 Int _decorated_root(Int x)
 {
-    SNK_DEF("root", 26, Int);
+    SNK_DEF_LEAF("root", 26, Int);
 
     if (x > 100) {
         // L29: raise KeyError(x)

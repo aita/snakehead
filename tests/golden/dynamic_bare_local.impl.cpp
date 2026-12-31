@@ -141,7 +141,7 @@ void sometimes(bool c)
         is_set_l = true;
     }
             SNK_ROOTS(l, s, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
-                    (Any) read, (str) read34_2, (str) tmp_5);
+                    (Any) read, (str) tmp_5);
     // L28: for read in [lambda: n, lambda: s, lambda: l]:
     //          try:
     //              print(read())
@@ -194,7 +194,7 @@ void sometimes(bool c)
                     "cannot access local variable 's' where it is not associated with a value"))),
                     34);
         }
-        str read34_2 = s;  SNK_KEEP(read34_2);
+        str read34_2 = s;
         if (!is_set_l) {
             SNK_RAISE(py::exception_with<UnboundLocalError>(
                     py::box(
@@ -203,7 +203,7 @@ void sometimes(bool c)
                     34);
         }
         list<Int> read34_3 = l;
-        py::print(read34, read34_2, read34_3);  SNK_DROP(read34_2); SNK_CHECK_GC(34);
+        py::print(read34, read34_2, read34_3);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L36: print(e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);

@@ -167,7 +167,7 @@ void changed()
     static constinit const py::dyn::Site site_append_2{"append"};
     Any xs = py::dyn::unbound();
             SNK_ROOTS(xs, (Int) tmp_1, (list<Any>) out_, (Any) x, (Any) islice_1,
-                    (py::dyn::Loop) loop_1, (Int) tmp_2, (Any) tmp_3);
+                    (py::dyn::Loop) loop_1, (Any) tmp_3);
     xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(xs); SNK_GC();
     // L33: xs = xs if len(xs) else None
     Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK(33);
@@ -186,7 +186,7 @@ void changed()
         out_.append(x);  SNK_CHECK(36);
         // L37: if len(xs) < 5:
         //          xs.append(x * 10)
-        Int tmp_2 = py::dyn::len(xs);  SNK_KEEP(tmp_2); SNK_CHECK(37);
+        Int tmp_2 = py::dyn::len(xs);  SNK_CHECK(37);
         if (tmp_2 < 5) {
             // L38: xs.append(x * 10)
             Any tmp_3 = py::dyn::method_there(site_append_1, xs);  SNK_KEEP(tmp_3); SNK_CHECK(38);

@@ -32,7 +32,7 @@ constexpr const char* snk_file_ = "io_read_left.py";
 void fill(str path, Int n, str how)
 {
     SNK_DEF("fill", 8, void);
-    SNK_ROOTS(path, n, how, (::snk::io::BufferedWriter*) value_1,
+    SNK_ROOTS(path, n, (::snk::io::BufferedWriter*) value_1,
             (
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
@@ -73,7 +73,7 @@ void fill(str path, Int n, str how)
                 SNK_KEEP(tmp_2); SNK_DROP(open_2); SNK_CHECK_GC(9);
         value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
     }
-            SNK_DROP(how, path);
+            SNK_DROP(path);
     SNK_WITH(value_1, 9, ::snk::io::BufferedWriter* f) {
                 SNK_KEEP(f);
         // L10: f.write((bytes(range(251)) * (n // 251 + 1))[:n])
@@ -90,8 +90,8 @@ str look(str path, Int size, Int first, Int change, Int step)
 {
     SNK_DEF("look", 13, str);
     SNK_ROOTS(path, first, change, step, (list<Int>) out_, (::snk::io::BufferedReader*) tmp_1,
-            (::snk::io::BufferedReader*) f, (bytes) rest, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) tmp_2, (str) value_1);
+            (::snk::io::BufferedReader*) f, (bytes) rest, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (Int) tmp_2, (str) value_1);
 
     io_read_left::fill(path, size, "wb");  SNK_CHECK_GC(14);
     list<Int> out_;  SNK_KEEP(out_);
@@ -144,13 +144,12 @@ str look(str path, Int size, Int first, Int change, Int step)
         out_.append(py::len(rest));
         // L29: out.append(sum([rest[i] for i in range(0, len(rest), 5003)]) % 1000)
         std::int64_t sum_of_comp = 0;
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = py::len(rest);  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = py::len(rest);
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 5003, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 5003);
                     SNK_KEEP(i_range_1); SNK_GC();

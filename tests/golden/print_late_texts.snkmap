@@ -20,35 +20,35 @@ f 32 44 9 __str__
 f 48 70 17 __str__
 73 25 def show(a: Loud) -> None:
 77 26 n = a.n
-80 27 try:
-81 28 print("a", n, a)
-83 29 print([n, 2], a)
-85 30 print("a", a, "b")
-86 31 print("e", a, file=sys.stderr)
-l 81 87
-89 33 print("caught", e)
-103 34 print("caught", e, file=sys.stderr)
-117 35 print("caught", e, sep="-")
-l 88 130
-f 74 131 25 show
-134 38 def own(two: bool) -> None:
-138 39 try:
-140 40 raise Own(1, 2) if two else Own(1)
-l 139 142
-144 42 print("v", e)
-l 143 157
-f 135 158 38 own
-161 45 show(Loud(1))
-173 46 show(Loud(-1))
-174 47 own(False)
-175 48 try:
-176 49 own(True)
+78 27 try:
+79 28 print("a", n, a)
+81 29 print([n, 2], a)
+83 30 print("a", a, "b")
+84 31 print("e", a, file=sys.stderr)
+l 79 85
+87 33 print("caught", e)
+101 34 print("caught", e, file=sys.stderr)
+115 35 print("caught", e, sep="-")
+l 86 128
+f 74 129 25 show
+132 38 def own(two: bool) -> None:
+136 39 try:
+138 40 raise Own(1, 2) if two else Own(1)
+l 137 140
+142 42 print("v", e)
+l 141 155
+f 133 156 38 own
+159 45 show(Loud(1))
+171 46 show(Loud(-1))
+172 47 own(False)
+173 48 try:
+174 49 own(True)
+l 174 175
+176 51 print("key", k)
 l 176 177
-178 51 print("key", k)
-l 178 179
-181 52 print("s", Loud(3))
-183 53 kept = [Loud(5), Loud(6)]
-185 54 for at, one in enumerate(kept):
-197 55 print(at, [str(i) for i in range(3)], one)
-f 162 210 1 <module>
-214 45 show(Loud(1))
+179 52 print("s", Loud(3))
+181 53 kept = [Loud(5), Loud(6)]
+183 54 for at, one in enumerate(kept):
+195 55 print(at, [str(i) for i in range(3)], one)
+f 160 208 1 <module>
+212 45 show(Loud(1))

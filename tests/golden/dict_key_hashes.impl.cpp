@@ -46,7 +46,7 @@ bool Key::eq_(Key* other)
 // L23: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 23, Int);
+    SNK_DEF_LEAF("__hash__", 23, Int);
 
     dict_key_hashes::LOG->hashes = py::counted(dict_key_hashes::LOG->hashes, 1, "Log.hashes");
     if (dict_key_hashes::LOG->hashes == dict_key_hashes::LOG->fail_at) {

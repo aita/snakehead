@@ -184,13 +184,13 @@ void main()
             (::snk::collections::deque<Node*>*) line, (Iterator<Node*>*) gen, (fn<Node*()>) step,
             (Node*) node_4, (Node*) item_2, (str) value_1, (Node*) item_3, (Node*) node_9,
             (Node*) tmp_1, (Node*) tmp_2, (py::shadow::ErasedWide) held, (Node*) result_1,
-            (Node*) result_2, (py::shadow::ErasedWide) held_2, (Int) sum_of_comp, (Node*) k_2,
-            (Node*) item_5, (list<list<str>>) comp_4, (Node*) k_3, (list<list<str>>) comp_5,
-            (Node*) k_4, (list<Int>) comp_6, (Node*) k_5, (Int) snk_u_2, (Int) snk_u_3,
-            (Int) snk_u_4, (Int) item_7, (Int) sum_of_comp_2, (py::shadow::ErasedWide) held_3,
-            (Node*) k_6, (Int) sum_of_comp_3, (Node*) k_7, (Iterator<Node*>*) generator_1,
-            (Node*) _getitem_1, (Node*) first, (Node*) node_10, (list<str>) comp_7, (Node*) k_8,
-            (list<str>) names_3, (Node*) _getitem_2);
+            (Node*) result_2, (py::shadow::ErasedWide) held_2, (Int) sum_of_comp, (Node*) item_5,
+            (list<list<str>>) comp_4, (Node*) k_3, (list<list<str>>) comp_5, (Node*) k_4,
+            (list<Int>) comp_6, (Node*) k_5, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4,
+            (Int) item_7, (Int) sum_of_comp_2, (py::shadow::ErasedWide) held_3, (Int) sum_of_comp_3,
+            (Node*) k_7, (Iterator<Node*>*) generator_1, (Node*) _getitem_1, (Node*) first,
+            (Node*) node_10, (list<str>) comp_7, (Node*) k_8, (list<str>) names_3,
+            (Node*) _getitem_2);
 
     py::print(::snk::gc::get_freeze_count());  SNK_CHECK_GC(54);
     list<Node*> comp;  SNK_KEEP(comp);
@@ -311,7 +311,7 @@ void main()
     gc_freeze::churn();  SNK_CHECK(89);
     // L90: print(sum(k.n for k in nodes), len(nodes), nodes[0].name, nodes[-1].name)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Node* k_2 : nodes) {  SNK_KEEP(k_2); SNK_POLL(90);
+    for (Node* k_2 : nodes) {  SNK_POLL(90);
         sum_of_comp += k_2->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int snk_u = py::len(nodes);
@@ -356,7 +356,7 @@ void main()
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     {
         auto&& held_3 = table.values();  SNK_KEEP(held_3); SNK_GC();
-        for (Node* k_6 : held_3) {  SNK_KEEP(k_6); SNK_POLL(93);
+        for (Node* k_6 : held_3) {  SNK_POLL(93);
             sum_of_comp_2 += k_6->n;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
         }
     }

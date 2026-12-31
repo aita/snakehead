@@ -107,7 +107,7 @@ void empty()
 
 Int key_closure_5::operator()(Int x)
 {
-    SNK_DEF("key", 34, Int);
+    SNK_DEF_LEAF("key", 34, Int);
 
     xs.append(x);
     if (x == 2) {

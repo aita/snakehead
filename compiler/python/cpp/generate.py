@@ -7,22 +7,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 from cpp.cpp import File
-from cpp.cycle_unit import (
-    CycleMember,
-    forwarding_header,
-    forwarding_module,
-    line_namespaces,
-    merge,
-)
-from cpp.emit import (
-    FuncRecord,
-    LambdaRecord,
-    Printed,
-    Record,
-    StmtRecord,
-    print_file,
-    record_line,
-)
+from cpp.cycle_unit import CycleMember, forwarding_header, forwarding_module, line_namespaces, merge
+from cpp.emit import FuncRecord, LambdaRecord, Printed, Record, StmtRecord, print_file, record_line
 from cpp.spelling import give, mentions, names_of
 from cpp.split import entry_point, hide_closures, split, split_module
 from cpp.tree_json import Cycle, Module, Program
@@ -58,9 +44,7 @@ def is_thunk(line: str) -> bool:
     i = line.find(start)
     while i >= 0:
         k = skip_qualifier(line, i + len(start))
-        if line.startswith(middle, k) and line.startswith(
-            "Any {", skip_qualifier(line, k + len(middle))
-        ):
+        if line.startswith(middle, k) and line.startswith("Any {", skip_qualifier(line, k + len(middle))):
             return True
         i = line.find(start, i + 1)
     return False
@@ -71,9 +55,7 @@ def thunk_lines(text: str) -> list[int]:
     return [i + 1 for i, line in enumerate(text.split("\n")) if is_thunk(line)]
 
 
-def source_map(
-    p: Program, m: Module, cpp_name: str, thunks: list[int], records: list[Record]
-) -> str:
+def source_map(p: Program, m: Module, cpp_name: str, thunks: list[int], records: list[Record]) -> str:
     """`file <C++ file> <Python file>`, then `<C++ line> <Python line> <Python source>` records, and
     the frame records: `f` for a function of the program, `c` for a generator's machine function,
     `l` for a guard's lambda, `g` for a generated method and for a thunk's line."""
@@ -89,9 +71,7 @@ def source_map(
             k += 1
         match rec:
             case FuncRecord(line, end, def_line, name, machine):
-                out.append(
-                    f"{'c' if machine else 'f'} {line} {end} {def_line} {name}\n"
-                )
+                out.append(f"{'c' if machine else 'f'} {line} {end} {def_line} {name}\n")
             case LambdaRecord(line, end):
                 out.append(f"l {line} {end}\n")
             case StmtRecord(line, id):
@@ -154,12 +134,9 @@ class Generator:
             ):
                 needed.append(i)
         includes = f.includes
-        if not any(
-            "int" + w + "_t" in printed.text
-            for w in ["8", "16", "32", "64", "ptr", "max"]
-        ):
+        if not any("int" + w + "_t" in printed.text for w in ["8", "16", "32", "64", "ptr", "max"]):
             includes = [h for h in includes if h != "cstdint"]
-        elif "cstdint" not in includes:  # a generator's field
+        elif "cstdint" not in includes:   # a generator's field
             includes = sorted(set(includes + ["cstdint"]))
         if needed == f.imports and includes == f.includes:
             return printed
@@ -169,46 +146,20 @@ class Generator:
         u = self.owner.get(m.name)
         if self.p.modules:
             if u is None:
-                two = give(
-                    self.all_names,
-                    self.spelled[m.name],
-                    split_module(m.tree, self.p.split_members),
-                )
-                return Unit(
-                    self.print_interface(m.name, two.header),
-                    print_file(two.source, True),
-                    None,
-                )
+                two = give(self.all_names, self.spelled[m.name], split_module(m.tree, self.p.split_members))
+                return Unit(self.print_interface(m.name, two.header), print_file(two.source, True), None)
             two = give(self.all_names, self.spelled[m.name], split_module(m.tree, True))
             inside = self.cycles[u].members + [u]
             source = two.source
-            source = replace(
-                source,
-                module_name=u,
-                imports=[i for i in source.imports if i not in inside],
-            )
+            source = replace(source, module_name=u, imports=[i for i in source.imports if i not in inside])
             return Unit(None, print_file(source, True), two.header)
         if u is None:
-            two = hide_closures(
-                split(
-                    m.tree,
-                    self.p.split_members,
-                    m.name + ".hpp",
-                    [i + ".hpp" for i in m.imports],
-                    m.closure,
-                )
-            )
+            two = hide_closures(split(m.tree, self.p.split_members, m.name + ".hpp", [i + ".hpp" for i in m.imports], m.closure))
             two = give(self.all_names, self.spelled[m.name], two)
-            return Unit(
-                print_file(with_cstdint(two.header)), print_file(two.source), None
-            )
+            return Unit(print_file(with_cstdint(two.header)), print_file(two.source), None)
         c = self.cycles[u]
         imports = [i + ".hpp" for i in m.imports if i not in c.members]
-        two = give(
-            self.all_names,
-            self.spelled[m.name],
-            split(m.tree, True, u + ".hpp", imports, c.closure),
-        )
+        two = give(self.all_names, self.spelled[m.name], split(m.tree, True, u + ".hpp", imports, c.closure))
         return Unit(None, print_file(two.source), with_cstdint(two.header))
 
     def cycle_unit(self, c: Cycle, units: dict[str, Unit]) -> Printed:
@@ -218,9 +169,7 @@ class Generator:
         header = [
             "Snakehead source: " + files,
             "",
-            "Generated by Snakehead: the C++ of the import cycle of the modules "
-            + ", ".join(c.members)
-            + ",",
+            "Generated by Snakehead: the C++ of the import cycle of the modules " + ", ".join(c.members) + ",",
             "one unit for them all (each in its own namespace), since C++ cannot import in a cycle. Each module",
             "keeps its name through a forwarding "
             + ("module" if modules else "header")
@@ -253,64 +202,28 @@ class Generator:
             if u.interface is not None:
                 out.append(OutFile(n + interface_end, u.interface.text))
             elif p.modules:
-                out.append(
-                    OutFile(
-                        n + interface_end, forwarding_module(n, self.owner[n], m.file)
-                    )
-                )
+                out.append(OutFile(n + interface_end, forwarding_module(n, self.owner[n], m.file)))
             else:
-                out.append(
-                    OutFile(
-                        n + interface_end, forwarding_header(n, self.owner[n], m.file)
-                    )
-                )
+                out.append(OutFile(n + interface_end, forwarding_header(n, self.owner[n], m.file)))
             out.append(OutFile(n + source_end, u.source.text))
         for m in p.mods:
             if m.main is not None:
-                main = (
-                    m.main
-                    if p.modules
-                    else entry_point(
-                        m.main, p.root + ".hpp", self.by_name[p.root].closure
-                    )
-                )
+                main = m.main if p.modules else entry_point(m.main, p.root + ".hpp", self.by_name[p.root].closure)
                 out.append(OutFile(p.name + "_main.cpp", print_file(main).text))
         # one source map: a `file` section per generated file; a cycle's unit has one per module
         sections = ["snakehead-sourcemap 1\n"]
         for m in p.mods:
             u = units[m.name]
             if u.interface is not None:
-                sections.append(
-                    source_map(
-                        p,
-                        m,
-                        m.name + interface_end,
-                        thunk_lines(u.interface.text),
-                        u.interface.records,
-                    )
-                )
-            sections.append(
-                source_map(
-                    p,
-                    m,
-                    m.name + source_end,
-                    thunk_lines(u.source.text),
-                    u.source.records,
-                )
-            )
+                sections.append(source_map(p, m, m.name + interface_end, thunk_lines(u.interface.text), u.interface.records))
+            sections.append(source_map(p, m, m.name + source_end, thunk_lines(u.source.text), u.source.records))
         for c in p.cycles:
             printed = cycle_units[c.unit]
             spaces = line_namespaces(printed.text)
             for n in c.members:
                 m = self.by_name[n]
-                own = [
-                    r for r in printed.records if spaces[record_line(r)] == m.namespace
-                ]
-                thunks = [
-                    n
-                    for n in thunk_lines(printed.text)
-                    if n < len(spaces) and spaces[n] == m.namespace
-                ]
+                own = [r for r in printed.records if spaces[record_line(r)] == m.namespace]
+                thunks = [n for n in thunk_lines(printed.text) if n < len(spaces) and spaces[n] == m.namespace]
                 sections.append(source_map(p, m, c.unit + interface_end, thunks, own))
         out.append(OutFile(p.name + ".snkmap", "".join(sections)))
         return out

@@ -45,7 +45,7 @@ SNK_SMALL str kind(double x)
 // L20: def raises(x: float) -> None:
 void raises(double x)
 {
-    SNK_DEF("raises", 20, void);
+    SNK_DEF_LEAF("raises", 20, void);
 
     if (x != x) {
         // L22: raise ValueError("nan")
@@ -95,7 +95,7 @@ Int steps(double x)
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (Box*) b, (str) print_arg0,
+    SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (str) print_arg0,
             (py::shadow::ErasedWide) held_2);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
@@ -121,11 +121,10 @@ void main()
             str snk_u = float_nan_branches::kind(x);
             Int steps_1 = float_nan_branches::steps(x);  SNK_CHECK(54);
             py::print(x, snk_u, steps_1);  SNK_CHECK(54);
-            Box* b = py::init(box_obj.make(), x);  SNK_KEEP(b);
+            Box* b = py::init(box_obj.make(), x);
             if (b->x != b->x) {
                 py::print("a nan field");
             }
-                    SNK_DROP(b);
             SNK_TRY {
                 float_nan_branches::raises(x);  SNK_CHECK(59);
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {

@@ -42,26 +42,26 @@ str shown(tuple_of<Any> args)
     SNK_DEF("shown", 17, str);
 
     std::uint64_t out_room = 0;
-    out_room = 0;  SNK_ROOTS(args, (str) out_, (Any) a, (str) value_1, (str) value_2);
+    out_room = 0;  SNK_ROOTS(args, (str) out_, (Any) a);
     str out_ = "(";  SNK_KEEP(out_); SNK_GC();
     for (Any a : args) {  SNK_KEEP(a); SNK_GC_POLL(19);
         // L20: text = repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?"
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (py::any_is_str(a)) {
             str tmp_1 = py::unbox_str(a, nullptr);  SNK_CHECK(20);
-            value_1 = py::repr(tmp_1);  SNK_KEEP(value_1);
+            value_1 = py::repr(tmp_1);
         } else {
-            str value_2;  SNK_KEEP(value_2);
+            str value_2;
             if (py::any_is_int(a)) {
                 Int tmp_2 = py::unbox_int(a, nullptr);  SNK_CHECK(20);
                 str tmp_3 = py::to_str(tmp_2);  SNK_CHECK(20);
-                value_2 = tmp_3;  SNK_KEEP(value_2);
+                value_2 = tmp_3;
             } else {
-                value_2 = "?";  SNK_KEEP(value_2);
+                value_2 = "?";
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
-        str text = value_1;  SNK_DROP(value_1);
+        str text = value_1;
         out_ = py::own::append(out_, out_room, text, ",");  SNK_KEEP(out_);
     }
             SNK_DROP(args);
@@ -204,13 +204,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::traceback::snk_h_init();
-            SNK_ROOTS((Int) k_1, (Int) k_2, (Int) k_3, (Int) k_4, (Int) k_5, (Int) k_6, (Int) k_7,
-                    (Int) k_9, (py::shadow::ErasedWide) held, (BaseException*) one_item_1,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (BaseException*) one_item_1,
                     (BaseException*) one_1, (str) snk_u, (BaseException*) one_2, (str) shown_1,
                     (py::shadow::ErasedWide) held_2, (list<std::pair<str, Int>>) lines_3,
                     (list<std::pair<str, Int>>) lines_4, (str) shown_3, (str) tmp_1, (str) tmp_2,
-                    (BaseException*) c_2, (Optional<str>) value_1, (BaseException*) c_3,
-                    (str) shown_4, (BaseException*) c_4,
+                    (Optional<str>) value_1, (BaseException*) c_3, (str) shown_4,
                     (Optional<list<std::pair<str, Int>>>) value_2, (str) print_arg1, (str) tmp_3,
                     (str) shown_5);
 
@@ -240,7 +238,7 @@ void snk_h_top()
                 //          raise ValueError("")
                 //      else:
                 //          deep(4)
-                Int k_1 = exception_late_parts::k;  SNK_KEEP(k_1);
+                Int k_1 = exception_late_parts::k;
                 if (k_1 == 0) {
                     exception_late_parts::index(7);  SNK_CHECK(61);
                 } else {
@@ -260,7 +258,7 @@ void snk_h_top()
                     //          raise ValueError("")
                     //      else:
                     //          deep(4)
-                    Int k_2 = exception_late_parts::k;  SNK_KEEP(k_2);
+                    Int k_2 = exception_late_parts::k;
                     if (k_2 == 1) {
                         exception_late_parts::lookup(dict<Int, Int>{{1, 2}}, -5);  SNK_CHECK(63);
                     } else {
@@ -278,7 +276,7 @@ void snk_h_top()
                         //          raise ValueError("")
                         //      else:
                         //          deep(4)
-                        Int k_3 = exception_late_parts::k;  SNK_KEEP(k_3);
+                        Int k_3 = exception_late_parts::k;
                         if (k_3 == 2) {
                             exception_late_parts::lookup(dict<Int, Int>{{1, 2}},
                                     (
@@ -299,7 +297,7 @@ void snk_h_top()
                             //          raise ValueError("")
                             //      else:
                             //          deep(4)
-                            Int k_4 = exception_late_parts::k;  SNK_KEEP(k_4);
+                            Int k_4 = exception_late_parts::k;
                             if (k_4 == 3) {
                                 exception_late_parts::named(dict<str, Int>{{"a", 1}},
                                         "it's \"é\"\n");  SNK_CHECK(67);
@@ -314,7 +312,7 @@ void snk_h_top()
                                 //          raise ValueError("")
                                 //      else:
                                 //          deep(4)
-                                Int k_5 = exception_late_parts::k;  SNK_KEEP(k_5);
+                                Int k_5 = exception_late_parts::k;
                                 if (k_5 == 4) {
                                     exception_late_parts::named(dict<str, Int>{{"a", 1}}, "");
                                             SNK_CHECK(69);
@@ -327,7 +325,7 @@ void snk_h_top()
                                     //          raise ValueError("")
                                     //      else:
                                     //          deep(4)
-                                    Int k_6 = exception_late_parts::k;  SNK_KEEP(k_6);
+                                    Int k_6 = exception_late_parts::k;
                                     if (k_6 == 5) {
                                         // L71: raise Twice("two")
                                         Twice* twice_1 = py::init_rooted(py::make<Twice>(), "two");
@@ -340,7 +338,7 @@ void snk_h_top()
                                         //          raise ValueError("")
                                         //      else:
                                         //          deep(4)
-                                        Int k_7 = exception_late_parts::k;  SNK_KEEP(k_7);
+                                        Int k_7 = exception_late_parts::k;
                                         if (k_7 == 6) {
                                             // L73: print(1 // (k - 6))
                                             Int k_8 = exception_late_parts::k;
@@ -353,7 +351,7 @@ void snk_h_top()
                                             //          raise ValueError("")
                                             //      else:
                                             //          deep(4)
-                                            Int k_9 = exception_late_parts::k;  SNK_KEEP(k_9);
+                                            Int k_9 = exception_late_parts::k;
                                             if (k_9 == 7) {
                                                 // L75: raise ValueError("")
                                                 SNK_RAISE(py::exception_with<ValueError>(
@@ -451,7 +449,7 @@ void snk_h_top()
         str tmp_1 = py::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
         BaseException* c_1 = exception_late_parts::c;
         str tmp_2 = py::exception_own_repr_or_none(c_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(120);
-        BaseException* c_2 = exception_late_parts::c;  SNK_KEEP(c_2);
+        BaseException* c_2 = exception_late_parts::c;
         Optional<str> value_1;  SNK_KEEP(value_1);
         if (c_2 != none) {
             BaseException* c_3 = exception_late_parts::c;  SNK_KEEP(c_3);
@@ -462,8 +460,7 @@ void snk_h_top()
         } else {
             value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
         }
-                SNK_DROP(c_2);
-        BaseException* c_4 = exception_late_parts::c;  SNK_KEEP(c_4);
+        BaseException* c_4 = exception_late_parts::c;
         Optional<list<std::pair<str, Int>>> value_2 =
                 py::unset<Optional<list<std::pair<str, Int>>>>();  SNK_KEEP(value_2);
         if (c_4 != none) {
@@ -474,7 +471,6 @@ void snk_h_top()
         } else {
             value_2 = Optional<list<std::pair<str, Int>>>{py::nothing};  SNK_KEEP(value_2);
         }
-                SNK_DROP(c_4);
         py::print(
                 py::line_arg(shown_3), tmp_1, tmp_2, exception_late_parts::union_text_(value_1),
                         exception_late_parts::union_text_(value_2));

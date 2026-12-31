@@ -42,7 +42,7 @@ SNK_SMALL void Key::init_(Int n)
 // L21: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 21, Int);
+    SNK_DEF_LEAF("__hash__", 21, Int);
 
     if (this->n < 0) {
         // L23: raise ValueError("no hash")

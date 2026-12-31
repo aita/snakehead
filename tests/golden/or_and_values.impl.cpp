@@ -65,15 +65,15 @@ SNK_SMALL Int num(Optional<Int> n)
 // L35: def node(c: C | None) -> C:
 SNK_SMALL C* node(C* c)
 {
-    SNK_DEF("node", 35, C*);  SNK_ROOTS(c, (C*) value_1, (C*) c_1);
+    SNK_DEF("node", 35, C*);
 
     // L36: return c or C(99)
-    C* value_1;
+    C* value_1;  SNK_ROOTS((C*) c_1);
     if (c != none && c != none) {
-        value_1 = c;  SNK_KEEP(value_1);
+        value_1 = c;
     } else {
         C* c_1 = py::init_rooted(py::make<C>(), 99, nullptr);  SNK_KEEP(c_1); SNK_CHECK_GC(36);
-        value_1 = c_1;  SNK_KEEP(value_1);
+        value_1 = c_1;
     }
     return value_1;
 }
@@ -129,11 +129,11 @@ void main()
             (py::stack<Sized>) sized_obj_2, (py::stack<Sized>) sized_obj_3, (C*) k, (Int) snk_u,
             (C*) node_2, (Int) name_len_1, (Int) name_len_2, (C*) c_1, (C*) c_2, (Int) sized_1,
             (Int) sized_2, (list<Int>) part_operand, (list<Int>) part_chosen,
-            (list<Int>) part_operand_2, (list<Int>) value_1, (list<Int>) part_operand_3,
-            (list<Int>) part_chosen_3, (list<Int>) xs, (dict<str, Int>) d, (dict<str, Int>) e,
-            (list<str>) old_1, (list<str>) part_chosen_5, (list<str>) snk_u_1, (list<Int>) comp,
-            (py::shadow::ErasedWide) held, (Int) x, (dict<str, str>) comp_2,
-            (py::shadow::ErasedWide) held_2, (str) n);
+            (list<Int>) part_operand_3, (list<Int>) part_chosen_3, (list<Int>) xs,
+            (dict<str, Int>) d, (dict<str, Int>) e, (list<str>) old_1, (list<str>) part_chosen_5,
+            (list<str>) snk_u_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) x,
+            (dict<str, str>) comp_2, (py::shadow::ErasedWide) held_2, (str) n,
+            (std::pair<Int, Int>) t);
 
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     py::stack<Sized> sized_obj;  SNK_KEEP(sized_obj);
@@ -179,16 +179,15 @@ void main()
     list<Int> part_operand = or_and_values::get(list<Int>());  SNK_KEEP(part_operand); SNK_GC();
     list<Int> part_chosen = py::len(part_operand) != 0 ? part_operand : list<Int>{8};
             SNK_KEEP(part_chosen); SNK_DROP(part_operand);
-    list<Int> part_operand_2 = or_and_values::get(list<Int>{4});  SNK_KEEP(part_operand_2);
-    list<Int> value_1 = py::unset<list<Int>>();  SNK_KEEP(value_1);
+    list<Int> part_operand_2 = or_and_values::get(list<Int>{4});
+    list<Int> value_1 = py::unset<list<Int>>();
     if (py::len(part_operand_2) != 0) {
-        value_1 = part_operand_2;  SNK_KEEP(value_1);
+        value_1 = part_operand_2;
     } else {
         list<Int> get_1 = or_and_values::get(list<Int>{5});
-        value_1 = get_1;  SNK_KEEP(value_1);
+        value_1 = get_1;
     }
-            SNK_DROP(part_operand_2);
-    list<Int> part_chosen_2 = value_1;  SNK_DROP(value_1);
+    list<Int> part_chosen_2 = value_1;
     py::print(part_chosen, part_chosen_2, or_and_values::calls);
             SNK_DROP(part_chosen); SNK_CHECK_GC(75);
     // L76: xs = get([]) or []
@@ -232,8 +231,8 @@ void main()
     }
     py::print(snk_u_1, comp, comp_2);  SNK_DROP(comp, comp_2, snk_u_1); SNK_CHECK_GC(85);
     std::pair<Int, Int> t = py::len(k->tags) != 0 || py::len(d) != 0 ? std::pair<Int, Int>{1, 2}
-            : std::pair<Int, Int>{3, 4};
-    py::print(t);  SNK_CHECK_GC(87);
+            : std::pair<Int, Int>{3, 4};  SNK_KEEP(t);
+    py::print(t);  SNK_DROP(t); SNK_CHECK_GC(87);
     if (!(py::len(xs) != 0 || py::len(d) != 0) || k->n != 0 && py::len(xs) != 0) {
         py::print("cond");  SNK_GC();
     }

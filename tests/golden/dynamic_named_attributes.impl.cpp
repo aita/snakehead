@@ -72,7 +72,7 @@ SNK_SMALL Any P::twice()
 // L22: def none(self):
 void P::none()
 {
-    SNK_DEF("none", 22, void);
+    SNK_DEF_LEAF("none", 22, void);
 
     // L23: raise AttributeError("none here")
     SNK_RAISE(py::exception_with<AttributeError>(py::box(str("none here"))), 23);

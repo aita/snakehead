@@ -72,7 +72,7 @@ SNK_SMALL bool snk_h_type_V::snk_u_ZuZuge_Zu(snk_h_type_V* other)
 // L48: def __hash__(self) -> int:
 Int Strict::hash_()
 {
-    SNK_DEF("__hash__", 48, Int);
+    SNK_DEF_LEAF("__hash__", 48, Int);
 
     // L49: raise ValueError("no hash")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no hash"))), 49);

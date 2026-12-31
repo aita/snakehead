@@ -46,39 +46,39 @@ f 104 124 35 scale
 161 40 t = 0
 163 41 for s in shapes:
 164 42 t += s.area()
-235 43 return t
-f 158 236 39 total
-239 8 class Shape(ABC):
-262 46 print(total([Square(2), Circle(1)]))
-268 47 print([s.scale(2).area() for s in [Square(2), Circle(1)]])
-282 48 try:
-285 49 Shape()
-l 283 291
-293 51 print(e)
-l 292 295
-297 75 nodes = [Node(), Text(), Other()]
-301 76 print([n.value() for n in nodes], Text().put(1), Other().put("q"), Node().put(2.5))
-f 240 319 1 <module>
-323 8 class Shape(ABC):
-g 438
-439 8 class Shape(ABC):
-g 442
-443 8 class Shape(ABC):
-g 445
-446 8 class Shape(ABC):
-g 467
-468 8 class Shape(ABC):
-g 471
-472 8 class Shape(ABC):
-g 474
-475 8 class Shape(ABC):
-g 490
-491 8 class Shape(ABC):
-g 493
-494 8 class Shape(ABC):
-g 508
-509 8 class Shape(ABC):
-g 511
-512 8 class Shape(ABC):
-g 525
-526 8 class Shape(ABC):
+233 43 return t
+f 158 234 39 total
+237 8 class Shape(ABC):
+260 46 print(total([Square(2), Circle(1)]))
+266 47 print([s.scale(2).area() for s in [Square(2), Circle(1)]])
+280 48 try:
+283 49 Shape()
+l 281 289
+291 51 print(e)
+l 290 293
+295 75 nodes = [Node(), Text(), Other()]
+299 76 print([n.value() for n in nodes], Text().put(1), Other().put("q"), Node().put(2.5))
+f 238 317 1 <module>
+321 8 class Shape(ABC):
+g 436
+437 8 class Shape(ABC):
+g 440
+441 8 class Shape(ABC):
+g 443
+444 8 class Shape(ABC):
+g 465
+466 8 class Shape(ABC):
+g 469
+470 8 class Shape(ABC):
+g 472
+473 8 class Shape(ABC):
+g 488
+489 8 class Shape(ABC):
+g 491
+492 8 class Shape(ABC):
+g 506
+507 8 class Shape(ABC):
+g 509
+510 8 class Shape(ABC):
+g 523
+524 8 class Shape(ABC):

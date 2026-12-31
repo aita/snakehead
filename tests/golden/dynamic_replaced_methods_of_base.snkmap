@@ -29,41 +29,41 @@ file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 176 44 raise ValueError("slice step cannot be zero")
 179 45 lower = -1 if step < 0 else 0
 181 46 upper = length - 1 if step < 0 else length
-223 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-229 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-234 49 return start, stop, step
-238 51 def _snk_get(self, of, /):
-243 52 return of[self.start:self.stop:self.step]
-248 54 def _snk_set(self, of, values, /):
-252 55 of[self.start:self.stop:self.step] = values
-256 57 def _snk_del(self, of, /):
-260 58 del of[self.start:self.stop:self.step]
-268 61 def _index(x):
-273 62 if isinstance(x, int):
-274 63 return x
-278 64 if hasattr(x, "__index__"):
-283 65 return x.__index__()
-288 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
-294 69 def _bound(x, length, lower, upper, default):
-298 70 if x is None:
-300 71 return default
-303 72 at = _index(x)
-306 73 if at < 0:
-309 74 return max(at + length, lower)
-315 75 return min(at, upper)
-324 0 
-336 8 _none_given = object()
-339 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
-344 12 __slots__ = ("start", "stop", "step")
-352 0 
-g 398
-g 406
-g 409
-g 412
-g 415
-g 418
-g 421
-g 424
+222 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+228 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+233 49 return start, stop, step
+237 51 def _snk_get(self, of, /):
+242 52 return of[self.start:self.stop:self.step]
+247 54 def _snk_set(self, of, values, /):
+251 55 of[self.start:self.stop:self.step] = values
+255 57 def _snk_del(self, of, /):
+259 58 del of[self.start:self.stop:self.step]
+267 61 def _index(x):
+272 62 if isinstance(x, int):
+273 63 return x
+277 64 if hasattr(x, "__index__"):
+282 65 return x.__index__()
+287 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+293 69 def _bound(x, length, lower, upper, default):
+297 70 if x is None:
+299 71 return default
+302 72 at = _index(x)
+305 73 if at < 0:
+308 74 return max(at + length, lower)
+314 75 return min(at, upper)
+323 0 
+335 8 _none_given = object()
+338 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+343 12 __slots__ = ("start", "stop", "step")
+351 0 
+g 397
+g 405
+g 408
+g 411
+g 414
+g 417
+g 420
+g 423
 file dynamic_replaced_methods_of_base.cppm dynamic_replaced_methods_of_base.py
 59 7 class Flat:
 81 30 class Rows(Flat):

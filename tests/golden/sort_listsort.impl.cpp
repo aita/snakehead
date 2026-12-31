@@ -85,7 +85,7 @@ list<double> make(str kind, Int n, Int seed)
 {
     SNK_DEF("make", 40, list<double>);
     SNK_ROOTS(kind, n, seed, (py::stack<Lcg>) lcg_obj, (Lcg*) rng, (list<double>) out_,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
     Lcg* rng = py::init(lcg_obj.make(), seed);  SNK_KEEP(rng); SNK_DROP(seed); SNK_GC();
@@ -107,13 +107,12 @@ list<double> make(str kind, Int n, Int seed)
     //              out.append(nan if r % 9 == 0 else float(r % 1000))
     //          else:  # nan_dups
     //              out.append(nan if r % 3 == 0 else float(r % 4))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -436,8 +435,7 @@ void heapq_cases()
             (list<double>) nlargest_1, (list<double>) nsmallest_2, (list<double>) nlargest_2,
             (list<double>) nsmallest_3, (list<double>) nlargest_3, (list<double>) nsmallest_4,
             (list<double>) ys, (list<double>) nsmallest_5, (list<double>) nlargest_4,
-            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs, (Int) next_2,
-            (Int) small);
+            (list<Int>) nsmallest_6, (Lcg*) g, (Int) _, (list<double>) zs, (Int) small);
 
     py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(125);
@@ -491,7 +489,7 @@ void heapq_cases()
                 for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
                     _ = _i_1;  SNK_KEEP(_);
                     // L139: zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-                    Int next_2 = g->next();  SNK_KEEP(next_2);
+                    Int next_2 = g->next();
                     double value_1;
                     if (next_2 % 10 == 0) {
                         double tmp_2 = py::parse_float("nan");  SNK_CHECK(139);

@@ -81,7 +81,7 @@ str Branches::str_()
 // L23: def __post_init__(self) -> None:
 void Branches::post_init_()
 {
-    SNK_DEF("__post_init__", 23, void);
+    SNK_DEF_LEAF("__post_init__", 23, void);
 
     if (this->n < 0) {
         // L25: raise ValueError("negative")

@@ -178,7 +178,7 @@ namespace snk::decorators_closures {
 // L61: @wrap def bad(x: float) -> float:
 double _decorated_bad(double x)
 {
-    SNK_DEF("bad", 61, double);
+    SNK_DEF_LEAF("bad", 61, double);
 
     if (x > 1) {
         // L64: raise ValueError(x)

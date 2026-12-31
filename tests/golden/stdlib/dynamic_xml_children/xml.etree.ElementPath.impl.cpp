@@ -2642,11 +2642,11 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
     list<str> signs;
     list<str> predicate;
             SNK_ROOTS_IN(py::ctx(), tokens, token, steps, kind, value, signature, index, signs,
-                    predicate, (str) tmp_6, (str) value_2, (Any) tmp_11, (Any) tmp_12, (str) item_1,
-                    (Any) tmp_14, (Any) tmp_15, (str) item_2, (Any) tmp_17, (Any) tmp_18,
-                    (str) item_3, (str) item_4, (::snk::re::Match<str>*) match_1, (Any) tmp_20,
-                    (Any) tmp_21, (Any) tmp_26, (Any) tmp_28, (str) item_6, (Int) tmp_33,
-                    (str) item_8, (Int) tmp_36, (Any) tmp_38);
+                    predicate, (Any) tmp_11, (Any) tmp_12, (str) item_1, (Any) tmp_14, (Any) tmp_15,
+                    (str) item_2, (Any) tmp_17, (Any) tmp_18, (str) item_3, (str) item_4,
+                    (::snk::re::Match<str>*) match_1, (Any) tmp_20, (Any) tmp_21, (Any) tmp_26,
+                    (Any) tmp_28, (str) item_6, (Int) tmp_33, (str) item_8, (Int) tmp_36,
+                    (Any) tmp_38);
     while (true) {
         token = py::dyn::is_exactly_plainly<Tokens_>(tokens)
                 ? py::dyn::as_a<Tokens_>(tokens)->next()
@@ -2703,24 +2703,23 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
         bool tmp_4 = py::dyn::truth(kind);  SNK_CHECK(314);
         if (tmp_4) {
             Any tmp_5 = py::dyn::getslice(kind, Any(), py::box(Int(1)), Any());  SNK_CHECK(314);
-            str tmp_6 = py::dyn::str_to_find(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(314);
+            str tmp_6 = py::dyn::str_to_find(tmp_5);  SNK_CHECK(314);
             if (py::text_has("'\"", tmp_6)) {
                 value = py::dyn::getslice(kind, py::box(Int(1)), py::box(Int(-1)), Any());
                         SNK_KEEP(value); SNK_CHECK(315);
                 kind = py::box(str("'"));  SNK_KEEP(kind);
             }
-                    SNK_DROP(tmp_6);
         }
         // L317: signs.append(str(kind) if kind else "-")
         bool tmp_7 = py::dyn::truth(kind);  SNK_CHECK(317);
-        str value_2;  SNK_KEEP(value_2);
+        str value_2;
         if (tmp_7) {
             str tmp_8 = py::dyn::as_str(py::dyn::str_text(kind));  SNK_CHECK(317);
-            value_2 = tmp_8;  SNK_KEEP(value_2);
+            value_2 = tmp_8;
         } else {
-            value_2 = "-";  SNK_KEEP(value_2);
+            value_2 = "-";
         }
-        signs.append(value_2);  SNK_DROP(value_2);
+        signs.append(value_2);
         // L318: predicate.append(str(value))
         str tmp_9 = py::dyn::as_str(py::dyn::str_text(value));  SNK_CHECK(318);
         predicate.append(tmp_9);
@@ -3326,8 +3325,8 @@ Any iterfind(Any elem, Any path, Any namespaces)
     Any a = py::dyn::unbound();
     Any b = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), elem, path, namespaces, cache_key, steps, result, context,
-                    select, a, b, (Any) tmp_1, (Any) tmp_4, (Any) tmp_5, (Int) tmp_7,
-                    (Any) item437_8, (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held);
+                    select, a, b, (Any) tmp_1, (Any) tmp_4, (Any) tmp_5, (Any) item437_8,
+                    (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held);
     // L419: if path[-1:] == "/":
     //           path = path + "*" # implicit all (FIXME: keep this?)
     Any tmp_1 = py::dyn::getslice(path, py::box(Int(-1)), Any(), Any());
@@ -3357,7 +3356,7 @@ Any iterfind(Any elem, Any path, Any namespaces)
     if (steps.is_none()) {
         // L428: if len(_cache) > 100:
         //           _cache.clear()
-        Int tmp_7 = py::dyn::len(ElementPath::_cache);  SNK_KEEP(tmp_7); SNK_CHECK(428);
+        Int tmp_7 = py::dyn::len(ElementPath::_cache);  SNK_CHECK(428);
         if (tmp_7 > 100) {
             py::dyn::callmethod(site_clear_1, ElementPath::_cache, {});  SNK_CHECK(429);
         }

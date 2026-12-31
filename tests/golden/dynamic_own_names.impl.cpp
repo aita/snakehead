@@ -33,7 +33,7 @@ SNK_SMALL void Bad::init_(Optional<py::str> s)
 // L18: def __str__(self):
 py::str Bad::str_()
 {
-    SNK_DEF("__str__", 18, py::str);
+    SNK_DEF_LEAF("__str__", 18, py::str);
 
     if (this->s == none) {
         // L19: raise RuntimeError("no text")
@@ -198,8 +198,7 @@ Any m(Any v)
     static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_x_4{"x"};
     bool matched = false;
-            SNK_ROOTS(v, (Any) part_object, (Any) tmp_1, (Int) tmp_3, (Any) part_object_2,
-                    (Any) tmp_4);
+            SNK_ROOTS(v, (Any) part_object, (Any) tmp_1, (Any) part_object_2, (Any) tmp_4);
     if (py::any_is_object<Pt>(v)) {
         Any part_object = v;  SNK_KEEP(part_object);
         // L38: Pt(1)
@@ -208,7 +207,7 @@ Any m(Any v)
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(38);
         if (tmp_2) {
             Int tmp_3 = py::dyn::is_exactly<Pt>(part_object) ? py::dyn::as_a<Pt>(part_object)->x
-                    : py::dyn::attr_as<Int>(site_x_2, part_object);  SNK_KEEP(tmp_3); SNK_CHECK(38);
+                    : py::dyn::attr_as<Int>(site_x_2, part_object);  SNK_CHECK(38);
             if (tmp_3 == 1) {
                 matched = true;
                 return py::box(py::str("one"));

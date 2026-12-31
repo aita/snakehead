@@ -54,19 +54,19 @@ str runs(Int k)
 
     list<Int> xs{1, 2, 3};
     list<str> ss{"a", "b"};
-            SNK_ROOTS(k, xs, (Int) sum_of_comp, (Int) x, (str) tmp_1, (Int) min_of_comp,
-                    (str) tmp_2, (list<Int>) comp_3, (Int) x_5, (str) tmp_3, (list<Int>) comp_4,
-                    (Int) x_6, (str) tmp_4, (set<Int>) comp_5, (Int) x_7, (str) tmp_5,
-                    (list<str>) comp_6, (Int) x_8, (list<Int>) part_display, (list<Int>) comp_7,
-                    (Int) x_9, (str) tmp_7, (list<Int>) comp_8, (Int) x_10, (str) tmp_8,
-                    (Int) sum_of_comp_2, (list<Int>) fail_list_1, (Int) x_11, (str) tmp_9,
-                    (Int) sum_of_comp_3, (Int) x_12, (list<Int>) fail_list_2, (Int) y, (str) tmp_10,
-                    (Int) max_of_comp, (str) tmp_11, (Int) sum_of_comp_4, (Int) x_14, (str) tmp_12);
+            SNK_ROOTS(xs, (Int) sum_of_comp, (str) tmp_1, (Int) min_of_comp, (str) tmp_2,
+                    (list<Int>) comp_3, (Int) x_5, (str) tmp_3, (list<Int>) comp_4, (Int) x_6,
+                    (str) tmp_4, (set<Int>) comp_5, (Int) x_7, (str) tmp_5, (list<str>) comp_6,
+                    (Int) x_8, (list<Int>) part_display, (list<Int>) comp_7, (Int) x_9, (str) tmp_7,
+                    (list<Int>) comp_8, (Int) x_10, (str) tmp_8, (Int) sum_of_comp_2,
+                    (list<Int>) fail_list_1, (Int) x_11, (str) tmp_9, (Int) sum_of_comp_3,
+                    (Int) x_12, (list<Int>) fail_list_2, (Int) y, (str) tmp_10, (Int) max_of_comp,
+                    (str) tmp_11, (Int) sum_of_comp_4, (Int) x_14, (str) tmp_12);
     if (k == 0) {
         // L23: return str(sum(fail(x) for x in xs))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         SNK_TRY {
-            for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(23);
+            for (Int x : xs) {  SNK_POLL(23);
                 Int fail_1 = genexp_stop_iteration::fail(x);  SNK_CHECK(23);
                 sum_of_comp += fail_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
             }
@@ -323,7 +323,7 @@ Int none_raised(list<Int> xs)
     // L61: return next((x for x in xs if big(x)), 0)
     list<Int> comp;
     for (Int x : xs) {  SNK_POLL(61);
-        if (genexp_stop_iteration::big(x)) {  SNK_GC_WITH(xs, comp, x);
+        if (genexp_stop_iteration::big(x)) {  SNK_GC_WITH(comp, x);
             comp.append(x);
             break;
         }
@@ -344,7 +344,7 @@ double half(list<double> xs, Int n)
     Int part_default = n;
     list<double> comp;
     for (double x : xs) {  SNK_POLL(65);
-        if (x > 1) {  SNK_GC_WITH(xs, part_default, comp);
+        if (x > 1) {  SNK_GC_WITH(part_default, comp);
             comp.append(x);
             break;
         }

@@ -206,7 +206,7 @@ Any edited(Any e, str what)
 Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);
-    SNK_ROOTS((::snk::xml::etree::ElementTree::Element*) element_1, (Any) e);
+    SNK_ROOTS((::snk::xml::etree::ElementTree::Element*) element_1, (Any) e, (str) what);
 
     // L40: edited(ET.Element("a"), what)
     ::snk::xml::etree::ElementTree::Element* element_1 =
@@ -215,7 +215,7 @@ Any lambda_closure_0::operator()()
     Any e = py::box(element_1);  SNK_KEEP(e); SNK_DROP(element_1);
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_what, py::FaultKind::NameError,
             "name 'what' is not defined"), 40);  SNK_GC(); SNK_GC();
-    str what = dynamic_xml_children::what;
+    str what = dynamic_xml_children::what;  SNK_KEEP(what);
     Any edited_1 = dynamic_xml_children::edited(e, what);  SNK_CHECK(40);
     return edited_1;
 }
@@ -339,17 +339,16 @@ void snk_h_top()
                     (Any) tmp_5, (::snk::xml::etree::ElementTree::Element*) element_3, (Int) held57,
                     (::snk::xml::etree::ElementTree::Element*) a_14, (Any) held57_2, (Int) held59,
                     (::snk::xml::etree::ElementTree::Element*) a_15, (Any) held59_2,
-                    (::snk::xml::etree::ElementTree::Element*) element_4, (Int) i_1, (Any) value_1,
-                    (Any) parent, (Any) tag, (str) tmp_6),
-                    ((Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held_2, (Any) tag_item_1,
-                    (Any) row_1, (Any) tag_1, (Int) i_3, (Any) snk_u, (Any) tag_2, (Int) i_4,
-                    (Int) i_5, (Any) cell_2, (Int) i_6, (Any) cell_3, (Any) cell_4, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (py::shadow::ErasedWide) held_3,
-                    (Any) kw_item_1, (Any) tmp_19, (Any) tmp_20, (Any) shown_1,
-                    (::snk::xml::etree::ElementTree::Element*) element_5, (Any) parent_1,
-                    (Any) tag_3, (Any) tmp_23, (Any) tostring_1, (Longer*) longer_1, (Int) held90,
-                    (Any) held90_2, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_24,
+                    (::snk::xml::etree::ElementTree::Element*) element_4, (Any) parent, (Any) tag,
+                    (str) tmp_6, (Any) tmp_7, (Any) tmp_8),
+                    ((Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
+                    (py::shadow::ErasedWide) held_2, (Any) tag_item_1, (Any) row_1, (Any) tag_1,
+                    (Any) snk_u, (Any) tag_2, (Int) i_4, (Any) cell_2, (Any) cell_3, (Any) cell_4,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+                    (py::shadow::ErasedWide) held_3, (Any) kw_item_1, (Any) tmp_19, (Any) tmp_20,
+                    (Any) shown_1, (::snk::xml::etree::ElementTree::Element*) element_5,
+                    (Any) parent_1, (Any) tag_3, (Any) tmp_23, (Any) tostring_1, (Longer*) longer_1,
+                    (Int) held90, (Any) held90_2, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_24,
                     (Any) held90_3, (Any) held90_4, (Any) SubElement_5,
                     (::snk::xml::etree::ElementTree::Element*) element_6,
                     (::snk::xml::etree::ElementTree::Element*) element_7,
@@ -548,8 +547,8 @@ void snk_h_top()
             dynamic_xml_children::snk_h_set_i = true;
             // L64: row = ET.SubElement(rows, "row", n=str(i)) if i % 2 else ET.SubElement(rows,
             //         "row")
-            Int i_1 = dynamic_xml_children::i;  SNK_KEEP(i_1);
-            Any value_1;  SNK_KEEP(value_1);
+            Int i_1 = dynamic_xml_children::i;
+            Any value_1;
             if (static_cast<std::int64_t>(i_1.low_bits() & 1ULL) != 0) {
                 Any parent = py::box(dynamic_xml_children::rows);  SNK_KEEP(parent);
                 Any tag = py::box(str("row"));  SNK_KEEP(tag);
@@ -558,14 +557,14 @@ void snk_h_top()
                 Any SubElement_2 = ::snk::xml::etree::ElementTree::SubElement(parent, tag,
                         py::dyn::omitted_value(), dict<str, Any>{{"n", py::box(tmp_6)}});
                         SNK_DROP(parent, tag, tmp_6); SNK_CHECK(64);
-                value_1 = SubElement_2;  SNK_KEEP(value_1);
+                value_1 = SubElement_2;
             } else {
                 Any SubElement_3 = ::snk::xml::etree::ElementTree::SubElement(
                         py::box(dynamic_xml_children::rows), py::box(str("row")),
                         py::dyn::omitted_value(), dict<str, Any>());  SNK_CHECK(64);
-                value_1 = SubElement_3;  SNK_KEEP(value_1);
+                value_1 = SubElement_3;
             }
-            dynamic_xml_children::row = py::stored_global<Any>(value_1);  SNK_DROP(value_1);
+            dynamic_xml_children::row = py::stored_global<Any>(value_1);
             dynamic_xml_children::snk_h_set_row = true;
             // L65: for tag in ("a", "b", "a", "a", "{http://a.example/ns}a", ET.QName("a"),
             //         ET.QName("http://a.example/ns", "a"), "row"):
@@ -606,7 +605,7 @@ void snk_h_top()
                     dynamic_xml_children::snk_h_set_cell = true;
                     // L67: if i % 3:
                     //          cell.text = "%s<%d" % (tag, i)
-                    Int i_3 = dynamic_xml_children::i;  SNK_KEEP(i_3);
+                    Int i_3 = dynamic_xml_children::i;
                     if (i_3 % 3 != 0) {
                         // L68: cell.text = "%s<%d" % (tag, i)
                         Any snk_u = py::box(str("%s<%d"));  SNK_KEEP(snk_u);
@@ -619,7 +618,7 @@ void snk_h_top()
                     }
                     // L69: if i == 4:
                     //          cell.tail = " & "
-                    Int i_5 = dynamic_xml_children::i;  SNK_KEEP(i_5);
+                    Int i_5 = dynamic_xml_children::i;
                     if (i_5 == 4) {
                         // L70: cell.tail = " & "
                         Any cell_2 = dynamic_xml_children::cell;  SNK_KEEP(cell_2);
@@ -634,7 +633,7 @@ void snk_h_top()
                     }
                     // L71: if i == 5:
                     //          cell.text = cell.tail = ""
-                    Int i_6 = dynamic_xml_children::i;  SNK_KEEP(i_6);
+                    Int i_6 = dynamic_xml_children::i;
                     if (i_6 == 5) {
                         // L72: cell.text = cell.tail = ""
                         Any cell_3 = dynamic_xml_children::cell;  SNK_KEEP(cell_3);

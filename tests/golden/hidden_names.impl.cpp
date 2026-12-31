@@ -395,8 +395,8 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
 {
     SNK_DEF("subject_and_parts", 83, void);
     SNK_ROOTS(p, q, d, (py::stack<Point>) point_obj, (str) _subject_89_4, (str) _matched_89_4,
-            (str) _subject0_96_4, (str) _value, (Point*) subject, (Int) yy, (Int) subject0,
-            (Int) subject1, (Int) b, (dict<str, Int>) comp, (py::shadow::ErasedWide) held,
+            (str) _subject0_96_4, (str) _value, (Point*) subject, (Int) subject0, (Int) subject1,
+            (Int) a, (dict<str, Int>) comp, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2);
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
@@ -408,7 +408,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
             SNK_KEEP(subject); SNK_DROP(p); SNK_GC();
     bool matched = false;
     if (subject->x == 1) {
-        Int yy = subject->y;  SNK_KEEP(yy);
+        Int yy = subject->y;
         if (yy > 0) {
             matched = true;
             py::print("first", yy);  SNK_CHECK_GC(91);
@@ -425,13 +425,13 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
             SNK_DROP(subject);
     Int subject0 = std::get<0>(q);  SNK_KEEP(subject0); SNK_GC();
     Int subject1 = std::get<1>(q);  SNK_KEEP(subject1); SNK_DROP(q); SNK_GC();
-    Int b;  SNK_KEEP(b);
+    Int b;
     if (subject0 == 0) {
-        b = subject1;  SNK_KEEP(b);
+        b = subject1;
         py::print("zero", b);  SNK_CHECK_GC(98);
     } else {
-        Int a = subject0;
-        b = subject1;  SNK_KEEP(b);
+        Int a = subject0;  SNK_KEEP(a);
+        b = subject1;
         py::print("pair", a, b);  SNK_CHECK_GC(100);
     }
     // L102: {"a": 1, **rest}

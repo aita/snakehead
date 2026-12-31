@@ -236,7 +236,7 @@ void show(str what, Any value, bool load)
 {
     SNK_DEF("show", 70, void);
     SNK_ROOTS(what, value, (py::shadow::ErasedWide) held, (Int) p, (bytes) data, (Int) snk_u,
-            (Any) value_1, (Int) tmp_1, (Any) tmp_2);
+            (Int) tmp_1, (Any) tmp_2);
 
     {
         auto&& held = list<Int>{4, 5};  SNK_KEEP(held);
@@ -250,15 +250,15 @@ void show(str what, Any value, bool load)
             //          data if len(data) < 400 else hex(int.from_bytes(data, "big") % (2**61 - 1)),
             //      )
             Int snk_u = py::len(data);  SNK_KEEP(snk_u);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (py::len(data) < 400) {
-                value_1 = py::box(data);  SNK_KEEP(value_1);
+                value_1 = py::box(data);
             } else {
                 Int tmp_1 = py::int_from_bytes(data, "big", false);  SNK_KEEP(tmp_1); SNK_CHECK(77);
                 value_1 = py::box(py::format_int(
-                        tmp_1 % std::int64_t{2305843009213693951}, "#x"));  SNK_KEEP(value_1);
+                        tmp_1 % std::int64_t{2305843009213693951}, "#x"));
             }
-            py::print(what, p, snk_u, value_1);  SNK_DROP(value_1); SNK_CHECK(77);
+            py::print(what, p, snk_u, value_1);  SNK_CHECK(77);
             // L79: assert not load or type(pickle.loads(data)) is type(value)
             bool or_1 = !load;
             if (!or_1) {

@@ -353,12 +353,12 @@ file itertools.cppm ../../stdlib/itertools.py
 3241 676 return _permutations(pool, k)
 3248 713 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
 3254 718 if _size(r) < 0:
-3259 719 raise ValueError("r must be non-negative")
-3262 720 return _combinations([x for x in iterable], r)
-3279 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-3286 751 if _size(r) < 0:
-3291 752 raise ValueError("r must be non-negative")
-3294 753 return _combinations_with_replacement([x for x in iterable], r)
+3258 719 raise ValueError("r must be non-negative")
+3261 720 return _combinations([x for x in iterable], r)
+3278 746 def combinations_with_replacement[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+3285 751 if _size(r) < 0:
+3289 752 raise ValueError("r must be non-negative")
+3292 753 return _combinations_with_replacement([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 67 71 n = start
 68 72 while True:

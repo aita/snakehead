@@ -645,8 +645,8 @@ void iterators()
                     (Iterator<Int>*) g, (Iterator<Int>*) generator_28, (Int) tmp_12,
                     (list<Int>) comp_21, (Int) elt_21, (Iterator<Int>*) generator_29,
                     (Iterator<Int>*) rs), ((list<Int>) comp_22, (Int) elt_22,
-                    (Iterator<Int>*) generator_30, (list<Int>) grow, (Int) v_item_1,
-                    (list<Int>) comp_23, (Int) elt_23, (Iterator<Int>*) generator_31));
+                    (Iterator<Int>*) generator_30, (list<Int>) grow, (list<Int>) comp_23,
+                    (Int) elt_23, (Iterator<Int>*) generator_31));
     // L116: for x in reversed(xs):
     //           seen.append(x)
     Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1); SNK_GC();
@@ -1116,7 +1116,7 @@ void iterators()
             SNK_KEEP(elt_22); SNK_DROP(generator_30); SNK_CHECK(163);
     py::print(comp_22);  SNK_DROP(comp_22); SNK_CHECK_GC(163);
     list<Int> grow{1, 2};  SNK_KEEP(grow);
-    for (Int v_item_1 : grow) {  SNK_KEEP(v_item_1);
+    for (Int v_item_1 : grow) {
         v = v_item_1;  SNK_KEEP(v); SNK_POLL(165);
         if (v < 4) {  SNK_GC();
             grow.append(v + 2);

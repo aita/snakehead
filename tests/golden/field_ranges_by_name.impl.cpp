@@ -76,7 +76,6 @@ void snk_h_top()
             SNK_ROOTS((py::shadow::ErasedWide) held, (Int) held_value31_17,
                     (std::variant<Box*, Other*>) part_union_object, (Box*) part_union_member0,
                     (Other*) part_union_member1, (py::shadow::ErasedWide) held_2,
-                    (std::variant<Box*, Other*>) o_item_2, (std::variant<Box*, Other*>) o_2,
                     (std::variant<Box*, Other*>) o_3, (std::variant<Box*, Other*>) o_4,
                     (Int) held34_2, (std::variant<Box*, Other*>) o_5, (Int) held34_3,
                     (std::variant<Box*, Other*>) o_6, (Any) held34_4,
@@ -126,14 +125,14 @@ void snk_h_top()
     }
     {
         auto&& held_2 = field_ranges_by_name::boxes;  SNK_KEEP(held_2);
-        for (std::variant<Box*, Other*> o_item_2 : held_2) {  SNK_KEEP(o_item_2);
+        for (std::variant<Box*, Other*> o_item_2 : held_2) {
             field_ranges_by_name::o = o_item_2;  SNK_POLL(32);
             field_ranges_by_name::snk_h_set_o = true;
             // L33: if isinstance(o, Box):
             //          print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
             //      else:
             //          print(o.given)
-            std::variant<Box*, Other*> o_2 = field_ranges_by_name::o;  SNK_KEEP(o_2);
+            std::variant<Box*, Other*> o_2 = field_ranges_by_name::o;
             if (o_2.index() == 0) {  SNK_GC();
                 // L34: print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
                 std::variant<Box*, Other*> o_3 = field_ranges_by_name::o;  SNK_KEEP(o_3);
@@ -157,7 +156,6 @@ void snk_h_top()
                 py::print(field_ranges_by_name::union_text_((*std::get_if<1>(&o_9))->given));
                         SNK_DROP(o_9); SNK_CHECK(36);
             }
-                    SNK_DROP(o_2);
         }
     }
     // L37: c: Box = copy.copy(boxes[0])

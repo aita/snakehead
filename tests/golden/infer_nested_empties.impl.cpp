@@ -66,7 +66,7 @@ SNK_SMALL void G::add(Int a, str b)
 // L6: def f(n):
 SNK_SMALL list<Int> f(Int n)
 {
-    SNK_DEF("f", 6, list<Int>);  SNK_ROOTS(n);
+    SNK_DEF("f", 6, list<Int>);
 
     if (!(n != 0)) {
         return list<Int>();
@@ -119,8 +119,7 @@ list<list<Int>> buckets(list<Int> xs, Int n)
     bool ZuZu40_8_cut_1 = false;
     py::range_bounds(ZuZu40_8_from_1, ZuZu40_8_to_1, 1, ZuZu40_8_a_1, ZuZu40_8_b_1, nullptr,
             &ZuZu40_8_cut_1);
-            SNK_ROOTS(xs, n, comp, ZuZu40_8_from_1, ZuZu40_8_to_1,
-                    (py::RangeLoop<true>) ZuZu40_8_range_1, (Int) ZuZu40_8_big_1,
+            SNK_ROOTS(xs, n, comp, (py::RangeLoop<true>) ZuZu40_8_range_1, (Int) ZuZu40_8_big_1,
                     (list<list<Int>>) g, (Int) x);
     if (ZuZu40_8_cut_1) {
         py::RangeLoop<true> ZuZu40_8_range_1 =
@@ -186,8 +185,8 @@ list<list<Int>> rows(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(m, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) j_from_2, (Int) j_to_2, (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
+            SNK_ROOTS(m, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -197,13 +196,12 @@ list<list<Int>> rows(Int n)
             m.append(list<Int>());
             // L61: for j in range(i):
             //          m[i].append(j)
-            Int j_from_2 = Int(0);  SNK_KEEP(j_from_2);
-            Int j_to_2 = i_big_1;  SNK_KEEP(j_to_2);
+            Int j_from_2 = Int(0);
+            Int j_to_2 = i_big_1;
             std::int64_t j_a_1 = 0;
             std::int64_t j_b_1 = 0;
             bool j_cut_1 = false;
             py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                    SNK_KEEP(j_from_2, j_to_2);
             {
                 py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
                         SNK_KEEP(j_range_1);
@@ -264,7 +262,7 @@ SNK_SMALL std::pair<Int, list<str>> pair(Int n)
 // L81: def table(n):
 SNK_SMALL dict<Int, str> table(Int n)
 {
-    SNK_DEF("table", 81, dict<Int, str>);  SNK_ROOTS(n);
+    SNK_DEF("table", 81, dict<Int, str>);
 
     if (n < 0) {
         return dict<Int, str>();
@@ -334,10 +332,10 @@ std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, comp_2, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (dict<Int, list<str>>) d, (dict<Int, set<double>>) comp_3, (Int) i_from_1_2,
-                    (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
-                    (dict<Int, set<double>>) e, (set<double>) item_2);
+            SNK_ROOTS(n, comp_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (dict<Int, list<str>>) d, (dict<Int, set<double>>) comp_3,
+                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (dict<Int, set<double>>) e,
+                    (set<double>) item_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -362,13 +360,12 @@ std::pair<dict<Int, list<str>>, dict<Int, set<double>>> comp(Int n)
     item_1.append("s");
     dict<Int, set<double>> comp_3;  SNK_KEEP(comp_3);
     // L134: {i: set() for i in range(n)}
-    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2); SNK_DROP(n);
+    Int i_from_1_2 = Int(0);
+    Int i_to_1_2 = n;  SNK_DROP(n);
     std::int64_t i_a_1_2 = 0;
     std::int64_t i_b_1_2 = 0;
     bool i_cut_1_2 = false;
     py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-            SNK_KEEP(i_from_1_2, i_to_1_2);
     if (i_cut_1_2) {
         py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                 SNK_KEEP(i_range_1_2); SNK_GC();

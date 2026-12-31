@@ -405,8 +405,8 @@ Any walk(::snk::_dyn_bases::ListObject* xs)
     SNK_DEF("walk", 53, Any);
 
     Any total = py::dyn::unbound();
-            SNK_ROOTS(xs, total, (Any) x, (py::dyn::Loop) loop_1, (Int) tmp_3, (Any) tmp_4,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_9);
+            SNK_ROOTS(xs, total, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_9);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     Any x;  SNK_KEEP(x);
     // L55: for x in xs:
@@ -422,7 +422,7 @@ Any walk(::snk::_dyn_bases::ListObject* xs)
         bool tmp_1 = py::dyn::eq(x, py::box(Int(2)));  SNK_CHECK(57);
         if (tmp_1) {
             Any tmp_2 = py::box(xs);  SNK_CHECK(57);
-            Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(57);
+            Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(57);
             if (tmp_3 < 6) {
                 xs->append(py::box(Int(10)));  SNK_CHECK(58);
             }

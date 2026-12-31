@@ -35,7 +35,7 @@ SNK_SMALL Int Bad::hash_()
 // L26: def __eq__(self, other):
 bool Bad::eq_(Any other)
 {
-    SNK_DEF("__eq__", 26, bool);
+    SNK_DEF_LEAF("__eq__", 26, bool);
 
     // L27: raise ValueError("no ==")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no =="))), 27);
@@ -399,8 +399,7 @@ void mixed(Int n)
             SNK_ROOTS(n, d, seen, k, out_, (Int) i_from_1, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1, (Int) held92,
                     (Any) held92_2, (Any) tmp_5, (Any) held92_3, (Any) tmp_6, (Any) tmp_7,
-                    (Any) held92_4, (Any) _dyn_k_95_8, (py::dyn::Loop) loop_1, (Int) tmp_8,
-                    (Int) print_arg1);
+                    (Any) held92_4, (Any) _dyn_k_95_8, (py::dyn::Loop) loop_1, (Int) print_arg1);
     seen = py::box(Int(0));  SNK_KEEP(seen); SNK_GC();
     // L73: for i in range(n):
     //          seed = (seed * 1103515245 + 12345) % 2147483648
@@ -495,7 +494,7 @@ void mixed(Int n)
             py::dyn::callmethod(site_append_1, out_, {k});  SNK_CHECK(96);
             // L97: if len(out) == 3:
             //          d["new"] = 1
-            Int tmp_8 = py::dyn::len(out_);  SNK_KEEP(tmp_8); SNK_CHECK(97);
+            Int tmp_8 = py::dyn::len(out_);  SNK_CHECK(97);
             if (tmp_8 == 3) {
                 py::dyn::setitem(d, py::box(str("new")), py::box(Int(1)));  SNK_CHECK(98);
             }

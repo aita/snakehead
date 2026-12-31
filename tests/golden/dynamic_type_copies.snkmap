@@ -264,10 +264,11 @@ f 474 489 50 flat
 505 64 if isinstance(x, str):
 507 65 only = x
 511 66 try:
-513 67 return only
-l 512 523
-525 69 return "unbound"
-l 524 527
+514 67 return only
+l 513 521
+l 522 524
+525 66 try:
+526 69 return "unbound"
 528 66 try:
 f 499 531 63 binds
 534 63 def binds(x):

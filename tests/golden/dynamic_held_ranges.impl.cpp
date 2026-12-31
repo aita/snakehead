@@ -36,8 +36,7 @@ SNK_SMALL Int I::snk_u_ZuZuindex_Zu()
 Int a(Any n)
 {
     SNK_DEF("a", 5, Int);
-    SNK_ROOTS(n, (Any) tmp_1, (Int) r, (Int) k, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS(n, (Any) tmp_1, (Int) r, (Int) k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     // L6: r = range(n)
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(6);
@@ -46,13 +45,12 @@ Int a(Any n)
     Int k = 0;  SNK_KEEP(k);
     // L9: for i in r:
     //         k += i
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = r;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = r;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -104,9 +102,7 @@ Int snk_h_ov200_c(std::variant<Int, str> n)
 {
     SNK_DEF("c", 18, Int);
 
-    Int t = 0;
-            SNK_ROOTS(n, t, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+    Int t = 0;  SNK_ROOTS(n, t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     for (std::int64_t j = 0; j < 2; ) {  SNK_GC_POLL(20);
         const std::int64_t j_end_1 = py::range_block_end(j, 2, 1);
         for (; j < j_end_1; j++) {  SNK_GC();
@@ -119,13 +115,12 @@ Int snk_h_ov200_c(std::variant<Int, str> n)
                     : std::variant<Int, str>{std::in_place_index<0>, 5};  SNK_KEEP(n);
             // L23: for i in r:
             //          t += i
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = r;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = r;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);

@@ -15,12 +15,12 @@ f 37 51 11 kind
 54 19 def many(vs, n):
 58 20 total = 0
 62 21 for _ in range(n):
-76 22 for v in vs:
-78 23 total += after(v)
-86 24 return total
-f 55 87 19 many
-90 27 for x in [1, True, False]:
-107 28 print(after(x), kind(x))
-125 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
-f 91 137 1 <module>
-141 27 for x in [1, True, False]:
+75 22 for v in vs:
+77 23 total += after(v)
+85 24 return total
+f 55 86 19 many
+89 27 for x in [1, True, False]:
+106 28 print(after(x), kind(x))
+124 29 print(after("a"), kind(2.5), kind(None), many([True, 2, "a", False], 3000))
+f 90 136 1 <module>
+140 27 for x in [1, True, False]:

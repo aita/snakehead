@@ -17,80 +17,80 @@ f 41 45 41 __init__
 54 14 def widgets(n):
 58 15 made = []
 62 16 for i in range(n):
-77 17 before = [w.number for w in made]
-83 18 made.append(Widget(i, before, [w for w in made if w.number % 2]))
-94 19 return made
-f 55 95 14 widgets
-98 32 def nodes(n):
-102 33 made = []
-105 34 for i in range(n):
-117 35 made.append(Node(i, [x.name for x in made]))
-125 36 made.append(Leaf(n, []))
-126 37 return made
-f 99 127 32 nodes
-130 48 def ints(n):
-134 49 xs = []
-137 50 for _ in range(n):
-148 51 xs.append(xs[-1] + 1 if xs else 0)
-159 52 return xs
-f 131 160 48 ints
-163 56 def numbers(n):
-167 57 xs = []
-170 58 for _ in range(n):
-185 59 xs.append(xs[-1] * 1.5 if xs else 2)
-214 60 xs.append(4)
-215 61 return xs
-f 164 216 56 numbers
-219 64 def halves(n):
-223 65 xs = []
-226 66 for _ in range(n):
-240 67 xs.append(xs[-1] / 2 if xs else 8.0)
-266 68 xs.append(4)
-267 69 return xs
-f 220 268 64 halves
-271 73 def later(n):
-281 74 xs = []
-288 75 for _ in range(n):
-301 76 xs.append(xs[-1] - 1 if xs else 0)
-338 77 xs.append(2.5)
-339 78 xs.append("end")
-340 79 return xs
-f 272 341 73 later
-344 82 def flags(n):
-353 83 xs = []
-359 84 for _ in range(n):
-372 85 xs.append(not xs[-1] if xs else True)
-407 86 xs.append(3)
-408 87 return xs
-f 345 409 82 flags
-411 93 seen.add(max(seen) + 2 if seen else 1)
-f 412 419 93 <lambda>
-422 90 def reached(n):
-426 91 seen = set()
-429 92 for _ in range(n):
-445 93 seen.add(max(seen) + 2 if seen else 1)
-481 94 return sorted(seen)
-f 423 482 90 reached
-485 97 def texts(n):
-489 98 out = []
-492 99 for _ in range(n):
-503 100 out.append(out[-1] + "b" if out else "a")
-514 101 return out
-f 486 515 97 texts
-518 104 for w in widgets(4):
-539 105 print(w.number, w.before, [p.number for p in w.parts])
-558 106 for x in nodes(3):
-563 107 print(type(x).__name__, x.name, x.seen)
-572 108 c = Counter()
-576 109 for _ in range(3):
-581 110 c.step()
-585 111 print(c.items, ints(4), numbers(3), halves(3))
-593 112 print(later(3), flags(3), reached(3), texts(3))
-f 519 600 1 <module>
-604 104 for w in widgets(4):
-g 732
-733 104 for w in widgets(4):
-g 768
-769 104 for w in widgets(4):
-g 771
-772 104 for w in widgets(4):
+76 17 before = [w.number for w in made]
+82 18 made.append(Widget(i, before, [w for w in made if w.number % 2]))
+93 19 return made
+f 55 94 14 widgets
+97 32 def nodes(n):
+101 33 made = []
+104 34 for i in range(n):
+116 35 made.append(Node(i, [x.name for x in made]))
+124 36 made.append(Leaf(n, []))
+125 37 return made
+f 98 126 32 nodes
+129 48 def ints(n):
+133 49 xs = []
+136 50 for _ in range(n):
+147 51 xs.append(xs[-1] + 1 if xs else 0)
+158 52 return xs
+f 130 159 48 ints
+162 56 def numbers(n):
+166 57 xs = []
+169 58 for _ in range(n):
+183 59 xs.append(xs[-1] * 1.5 if xs else 2)
+209 60 xs.append(4)
+210 61 return xs
+f 163 211 56 numbers
+214 64 def halves(n):
+218 65 xs = []
+221 66 for _ in range(n):
+235 67 xs.append(xs[-1] / 2 if xs else 8.0)
+261 68 xs.append(4)
+262 69 return xs
+f 215 263 64 halves
+266 73 def later(n):
+276 74 xs = []
+282 75 for _ in range(n):
+295 76 xs.append(xs[-1] - 1 if xs else 0)
+331 77 xs.append(2.5)
+332 78 xs.append("end")
+333 79 return xs
+f 267 334 73 later
+337 82 def flags(n):
+346 83 xs = []
+352 84 for _ in range(n):
+365 85 xs.append(not xs[-1] if xs else True)
+400 86 xs.append(3)
+401 87 return xs
+f 338 402 82 flags
+404 93 seen.add(max(seen) + 2 if seen else 1)
+f 405 412 93 <lambda>
+415 90 def reached(n):
+419 91 seen = set()
+422 92 for _ in range(n):
+438 93 seen.add(max(seen) + 2 if seen else 1)
+474 94 return sorted(seen)
+f 416 475 90 reached
+478 97 def texts(n):
+482 98 out = []
+485 99 for _ in range(n):
+496 100 out.append(out[-1] + "b" if out else "a")
+507 101 return out
+f 479 508 97 texts
+511 104 for w in widgets(4):
+532 105 print(w.number, w.before, [p.number for p in w.parts])
+551 106 for x in nodes(3):
+556 107 print(type(x).__name__, x.name, x.seen)
+565 108 c = Counter()
+569 109 for _ in range(3):
+574 110 c.step()
+578 111 print(c.items, ints(4), numbers(3), halves(3))
+586 112 print(later(3), flags(3), reached(3), texts(3))
+f 512 593 1 <module>
+597 104 for w in widgets(4):
+g 725
+726 104 for w in widgets(4):
+g 761
+762 104 for w in widgets(4):
+g 764
+765 104 for w in widgets(4):

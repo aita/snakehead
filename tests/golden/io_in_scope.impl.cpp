@@ -380,7 +380,7 @@ void held()
             (
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_4,
-            (::snk::io::TextIOWrapper*) maybe, (Int) value_1, (Int) fourth, (list<Int>) comp_2,
+            (::snk::io::TextIOWrapper*) maybe, (Int) fourth, (list<Int>) comp_2,
             (py::shadow::ErasedWide) held_3, (Int) n);
 
     py::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
@@ -443,12 +443,12 @@ void held()
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(maybe); SNK_DROP(open_4); SNK_CHECK_GC(77);
     // L78: fourth = maybe.fileno() if maybe is not None else -1
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (maybe != none) {
         Int fileno_2 = maybe->fileno();  SNK_CHECK(78);
-        value_1 = fileno_2;  SNK_KEEP(value_1);
+        value_1 = fileno_2;
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
     Int fourth = value_1;  SNK_KEEP(fourth);
     io_in_scope::work();  SNK_CHECK(79);

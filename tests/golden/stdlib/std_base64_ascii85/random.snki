@@ -53,4 +53,4 @@ class _Shared(Random): heap
 def seed(a: int | None) -> None: may allocate
 def randbytes(n: int) -> bytes: may raise ValueError, OverflowError, IndexError, MemoryError; may allocate; escapes n
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface 4ef0e3cddaa3bec816e6b66d2d78ccf9
+cpp-interface 37cd0bcdf109cb32e1e807d6928e4ea6

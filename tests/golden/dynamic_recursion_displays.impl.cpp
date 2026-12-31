@@ -43,8 +43,8 @@ Int queens(Int n, Int row, list<Int> cols)
     std::int64_t c_b_1 = 0;
     bool c_cut_1 = false;
     py::range_bounds(c_from_1, c_to_1, 1, c_a_1, c_b_1, nullptr, &c_cut_1);
-            SNK_ROOTS(n, row, cols, count, c_from_1, c_to_1, (py::RangeLoop<true>) c_range_1,
-                    (Int) c_big_1, (Int) counted9_60, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(n, row, cols, count, (py::RangeLoop<true>) c_range_1, (Int) c_big_1,
+                    (Int) counted9_60, (py::shadow::ErasedWide) held);
     {
         py::RangeLoop<true> c_range_1 = py::RangeLoop<true>(c_from_1, c_to_1, 1);
                 SNK_KEEP(c_range_1); SNK_GC();

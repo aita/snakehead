@@ -45,7 +45,7 @@ SNK_SMALL void Key::init_(Int n)
 // L26: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 26, Int);
+    SNK_DEF_LEAF("__hash__", 26, Int);
 
     if (this->n == 3) {
         // L28: raise KeyError("in the hash")
@@ -669,7 +669,7 @@ Int raised(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -941,7 +941,7 @@ Int keyed(dict<Key*, Int> d, Int n)
         result = item_1;  SNK_KEEP(result);
     } SNK_EXCEPT(KeyError) {
         result = -n;  SNK_KEEP(result);
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(d, n); py::expect_none_left(); SNK_GC();
     return result;
 }
 
@@ -1241,11 +1241,11 @@ Int comprehended(dict<Int, Int> d, list<Int> ks)
     SNK_DEF("comprehended", 372, Int);
 
     Int result = 0;
-    bool missed = false;  SNK_ROOTS(d, ks, result, (Int) sum_of_comp, (Int) k);
+    bool missed = false;  SNK_ROOTS(d, ks, result, (Int) sum_of_comp);
     SNK_TRY {
         // L374: return sum([d[k] for k in ks])
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (Int k : ks) {  SNK_KEEP(k); SNK_POLL(374);
+        for (Int k : ks) {  SNK_POLL(374);
             Int item_1{};
             SNK_MISSED(d.found(k, item_1), missed);
             sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);

@@ -150,8 +150,7 @@ Node* Tree::deepest()
 // L50: def build(values: list[int]) -> Tree:
 Tree* build(list<Int> values)
 {
-    SNK_DEF("build", 50, Tree*);
-    SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v, (Node*) value_1);
+    SNK_DEF("build", 50, Tree*);  SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v);
 
     Tree* tree = py::init_rooted(py::make<Tree>(), 0);  SNK_KEEP(tree); SNK_CHECK_GC(51);
     Node* node = tree->root;  SNK_KEEP(node);
@@ -160,12 +159,12 @@ Tree* build(list<Int> values)
         Node* value_1;
         if (static_cast<std::int64_t>(v.low_bits() & 1ULL) == 0) {
             Node* add_1 = node->add(v);  SNK_CHECK(54);
-            value_1 = add_1;  SNK_KEEP(value_1);
+            value_1 = add_1;
         } else {
             Node* add_2 = tree->root->add(v);  SNK_CHECK(54);
-            value_1 = add_2;  SNK_KEEP(value_1);
+            value_1 = add_2;
         }
-        node = value_1;  SNK_KEEP(node); SNK_DROP(value_1);
+        node = value_1;  SNK_KEEP(node);
     }
     return tree;
 }

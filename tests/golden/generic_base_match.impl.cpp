@@ -30,7 +30,7 @@ SNK_SMALL Int IntBox::twice()
 // L19: def f(b: Box[int] | None) -> str:
 SNK_SMALL str f(Box<Int>* b)
 {
-    SNK_DEF("f", 19, str);  SNK_ROOTS(b, (IntBox*) i, (str) value_1, (str) value_2);
+    SNK_DEF("f", 19, str);  SNK_ROOTS((IntBox*) i, (str) value_1, (str) value_2);
 
     if (py::is<Big>(b)) {
         return "big";

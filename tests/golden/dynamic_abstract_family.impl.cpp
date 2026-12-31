@@ -246,24 +246,23 @@ list<str> names(list<std::variant<Circle*, Other*, Square*>> items)
     SNK_DEF("names", 69, list<str>);
 
     list<str> comp = list<str>::with_room(py::room_of(items));
-            SNK_ROOTS(items, comp, (std::variant<Circle*, Other*, Square*>) it, (str) value_1,
-                    (str) value_2);
+            SNK_ROOTS(items, comp, (std::variant<Circle*, Other*, Square*>) it);
     for (std::variant<Circle*, Other*, Square*> it : items) {  SNK_KEEP(it); SNK_GC_POLL(70);
         // L70: [it.describe("a ") for it in items]
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (it.index() == 0) {
-            value_1 = (*std::get_if<0>(&it))->describe("a ");  SNK_KEEP(value_1);
+            value_1 = (*std::get_if<0>(&it))->describe("a ");
         } else {
-            str value_2;  SNK_KEEP(value_2);
+            str value_2;
             if (it.index() == 1) {
-                value_2 = (*std::get_if<1>(&it))->describe("a ");  SNK_KEEP(value_2);
+                value_2 = (*std::get_if<1>(&it))->describe("a ");
             } else {
                 str describe_1 = (*std::get_if<2>(&it))->describe("a ");  SNK_CHECK(70);
-                value_2 = describe_1;  SNK_KEEP(value_2);
+                value_2 = describe_1;
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
-        comp.append(value_1);  SNK_DROP(value_1);
+        comp.append(value_1);
     }
     return comp;
 }
@@ -291,8 +290,7 @@ void main()
             SNK_ROOTS(square_1, tmp_1, circle_1, tmp_2, dot_1, tmp_3, square_2, items, (Any) tmp_4,
                     (Int) total_1, (list<str>) names_1, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (std::variant<Circle*, Other*, Square*>) s,
-                    (Any) value_2, (Any) value_3, (Square*) square_3,
-                    (list<std::variant<Square*, Int>>) mixed, (Any) tmp_6);
+                    (Square*) square_3, (list<std::variant<Square*, Int>>) mixed, (Any) tmp_6);
     // L75: print(total(items), names(items))
     Any tmp_4 = py::dyn::box_list(items, "list[Circle | Other | Square]");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(75);
@@ -304,23 +302,23 @@ void main()
     {
         auto&& held = items.slice(0, 4);  SNK_KEEP(held); SNK_GC();
         for (std::variant<Circle*, Other*, Square*> s : held) {  SNK_KEEP(s); SNK_GC_POLL(76);
-            Any value_2;  SNK_KEEP(value_2);
+            Any value_2;
             if (s.index() == 0) {
                 Int twice_1 = (*std::get_if<0>(&s))->twice();  SNK_CHECK(76);
-                value_2 = py::box(twice_1);  SNK_KEEP(value_2);
+                value_2 = py::box(twice_1);
             } else {
-                Any value_3;  SNK_KEEP(value_3);
+                Any value_3;
                 if (s.index() == 1) {
                     Any tmp_5 = py::dyn::callmethod(site_twice_1, py::box(*std::get_if<1>(&s)), {});
                             SNK_CHECK(76);
-                    value_3 = tmp_5;  SNK_KEEP(value_3);
+                    value_3 = tmp_5;
                 } else {
                     Int twice_2 = (*std::get_if<2>(&s))->twice();  SNK_CHECK(76);
-                    value_3 = py::box(twice_2);  SNK_KEEP(value_3);
+                    value_3 = py::box(twice_2);
                 }
-                value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+                value_2 = value_3;
             }
-            comp.append(value_2);  SNK_DROP(value_2); SNK_CHECK(76);
+            comp.append(value_2);  SNK_CHECK(76);
         }
     }
     py::print(py::box(comp));  SNK_CHECK_GC(76);

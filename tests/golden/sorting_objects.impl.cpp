@@ -74,7 +74,7 @@ SNK_SMALL void Picky::init_(Int n)
 // L40: def __gt__(self, other: "Picky") -> bool:
 bool Picky::snk_u_ZuZugt_Zu(Picky* other)
 {
-    SNK_DEF("__gt__", 40, bool);
+    SNK_DEF_LEAF("__gt__", 40, bool);
 
     if (this->n == 13 || other->n == 13) {
         // L42: raise ValueError("unlucky")

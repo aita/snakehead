@@ -80,12 +80,12 @@ list<str> C::snk_h_dflt_m(Int mask, Int x, list<str> names)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         names = default_values_computed::snk_h_default_CZd_mZd_names;
     }
-            SNK_ROOTS(this, x, names, (list<str>) m_1);
+            SNK_ROOTS(this, (list<str>) m_1);
     // L52: def m(self, x: int = noisy(2), names: list[str] = ["first"]) -> list[str]:
     //          names.append(str(x))
     //          return names
 
-    list<str> m_1 = m(x, names);  SNK_KEEP(m_1); SNK_DROP(names, x); SNK_CHECK_GC(52);
+    list<str> m_1 = m(x, names);  SNK_KEEP(m_1); SNK_CHECK_GC(52);
     return m_1;
 }
 
@@ -112,10 +112,10 @@ list<str> D::snk_h_dflt_m(Int mask, Int x, list<str> names)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         names = default_values_computed::snk_h_default_DZd_mZd_names;
     }
-            SNK_ROOTS(this, x, names, (list<str>) m_1);
+            SNK_ROOTS(this, (list<str>) m_1);
     // L62: def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
     //          return super().m(x, names) + super().m()
-    list<str> m_1 = m(x, names);  SNK_KEEP(m_1); SNK_DROP(names, x); SNK_CHECK_GC(62);
+    list<str> m_1 = m(x, names);  SNK_KEEP(m_1); SNK_CHECK_GC(62);
     return m_1;
 }
 

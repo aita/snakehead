@@ -297,10 +297,9 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                     (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5,
                     (list<Any>) comp_4, (Int) count249_46, (Any) counted249_46,
                     (py::dyn::Loop) loop_9, (py::shadow::ErasedWide) held_6, (Any) tmp_49,
-                    (str) tmp_50, (Any) value_6, (Int) tmp_52, (Any) value_7, (Int) tmp_54,
-                    (Any) value_8, (Any) snk_u_4, (Any) tmp_56, (str) tmp_57, (Any) snk_u_5,
-                    (str) tmp_60, (Int) tmp_61, (Int) tmp_62, (str) tmp_63, (Int) tmp_64,
-                    (str) tmp_65, (str) tmp_66, (str) value_9));
+                    (str) tmp_50, (Any) value_6, (Any) snk_u_4, (Any) tmp_56, (str) tmp_57,
+                    (Any) snk_u_5, (str) tmp_60, (Int) tmp_61, (Int) tmp_62, (str) tmp_63,
+                    (Int) tmp_64, (str) tmp_65, (str) tmp_66, (str) value_9));
     // L216: for part in keywords:
     //           for key in part:
     //               if key in kwds:
@@ -679,19 +678,19 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                 }
                         SNK_KEEP(value_6);
                 if (!quick_8) {
-                    Int tmp_52 = py::dyn::len(missing);  SNK_KEEP(tmp_52); SNK_CHECK(251);
-                    Any value_7;  SNK_KEEP(value_7);
+                    Int tmp_52 = py::dyn::len(missing);  SNK_CHECK(251);
+                    Any value_7;
                     if (tmp_52 == 1) {
                         Any tmp_53 = py::dyn::getitem(missing, py::box(Int(0)));  SNK_CHECK(251);
-                        value_7 = tmp_53;  SNK_KEEP(value_7);
+                        value_7 = tmp_53;
                     } else {
-                        Int tmp_54 = py::dyn::len(missing);  SNK_KEEP(tmp_54); SNK_CHECK(251);
-                        Any value_8;  SNK_KEEP(value_8);
+                        Int tmp_54 = py::dyn::len(missing);  SNK_CHECK(251);
+                        Any value_8;
                         if (tmp_54 == 2) {
                             str tmp_55 = py::dyn::as_str(
                                     py::dyn::callmethod(site_join_1, py::box(str(" and ")),
                                     {missing}));  SNK_CHECK(251);
-                            value_8 = py::box(tmp_55);  SNK_KEEP(value_8);
+                            value_8 = py::box(tmp_55);
                         } else {
                             Any snk_u_4 = py::box(str(", "));  SNK_KEEP(snk_u_4);
                             Any tmp_56 = py::dyn::getslice(missing, Any(), py::box(Int(-1)), Any());
@@ -705,11 +704,11 @@ Any bind_(Any name, Any names, Any kinds, Any given, Any defaults, Any args, Any
                                     SNK_CHECK(251);
                             Any tmp_59 = py::dyn::add(snk_u_5, tmp_58);
                                     SNK_DROP(snk_u_5); SNK_CHECK(251);
-                            value_8 = tmp_59;  SNK_KEEP(value_8);
+                            value_8 = tmp_59;
                         }
-                        value_7 = value_8;  SNK_KEEP(value_7); SNK_DROP(value_8);
+                        value_7 = value_8;
                     }
-                    value_6 = value_7;  SNK_KEEP(value_6); SNK_DROP(value_7);
+                    value_6 = value_7;  SNK_KEEP(value_6);
                 }
                 shown = value_6;  SNK_KEEP(shown);
                 // L252: raise TypeError(f"{name}() missing {len(missing)} required {what}

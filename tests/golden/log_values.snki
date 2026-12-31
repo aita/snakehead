@@ -16,7 +16,7 @@ class Named: heap
   def __init__(name: str) -> None: noalloc; escapes name
   def __repr__() -> str: may raise RecursionError; may allocate
 class Broken: heap
-  def __repr__() -> str: may raise ValueError, RecursionError; noalloc
+  def __repr__() -> str: may raise ValueError; noalloc
 class Quiet: heap
   def __repr__() -> str: may raise KeyError; noalloc
 def optional(n: int) -> int | None: noalloc; escapes n

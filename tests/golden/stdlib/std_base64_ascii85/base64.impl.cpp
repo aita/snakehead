@@ -188,8 +188,8 @@ bytes _b32encode(bytes alphabet, std::variant<bytearray, bytes> data)
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), alphabet, (bytes) s, (bytes) value_1, (bytearray) encoded,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::RangeLoop<true>) i_range_2,
+            (Int) i_big_2);
 
     bytes s = base64::_plain(data);  SNK_KEEP(s);
     std::int64_t leftover = py::mod64(py::len(s).value(), 5);
@@ -205,13 +205,12 @@ bytes _b32encode(bytes alphabet, std::variant<bytearray, bytes> data)
     //           c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
     //           for shift in range(35, -1, -5):
     //               encoded.append(alphabet[(c >> shift) & 31])
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(s);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(s);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 5, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 5);
                 SNK_KEEP(i_range_1);
@@ -267,13 +266,12 @@ bytes _b32encode(bytes alphabet, std::variant<bytearray, bytes> data)
             : leftover == 3 ? Int(3) : Int(1)).value();
     // L107: for i in range(len(encoded) - pad, len(encoded)):
     //           encoded[i] = 61
-    Int i_from_2 = Int(py::len(encoded).value() - pad);  SNK_KEEP(i_from_2);
-    Int i_to_2 = py::len(encoded);  SNK_KEEP(i_to_2);
+    Int i_from_2 = Int(py::len(encoded).value() - pad);
+    Int i_to_2 = py::len(encoded);
     std::int64_t i_a_2 = 0;
     std::int64_t i_b_2 = 0;
     bool i_cut_2 = false;
     py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-            SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_2) {
         py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                 SNK_KEEP(i_range_2);
@@ -296,10 +294,9 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), alphabet, map01, (bytes) s, (list<Int>) rev, (bytes) one,
-            (bytearray) decoded, (Int) acc, (Int) i_from_2, (Int) i_to_2,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) k_from_2, (Int) k_to_2,
-            (py::RangeLoop<true>) k_range_2, (Int) k_big_2, (Int) v, (Int) k_from_1, (Int) k_to_1,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            (bytearray) decoded, (Int) acc, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (py::RangeLoop<true>) k_range_2, (Int) k_big_2, (py::RangeLoop<true>) k_range_1,
+            (Int) k_big_1);
 
     bytes s = base64::_bytes_from_decode_data(data);  SNK_KEEP(s); SNK_CHECK(113);
     list<Int> rev = list<Int>::filled(256, -1);  SNK_KEEP(rev);
@@ -344,13 +341,12 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
     //               acc = (acc << 5) + v
     //           for shift in range(32, -1, -8):
     //               decoded.append((acc >> shift) & 255)
-    Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-    Int i_to_2 = py::len(s);  SNK_KEEP(i_to_2);
+    Int i_from_2 = Int(0);
+    Int i_to_2 = py::len(s);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_2, i_to_2, 8, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 8);
                 SNK_KEEP(i_range_1);
@@ -362,19 +358,18 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
             //           if v < 0:
             //               raise binascii.Error("Non-base32 digit found")
             //           acc = (acc << 5) + v
-            Int k_from_2 = i_big_1;  SNK_KEEP(k_from_2);
-            Int k_to_2 = py::min_of<Int>(i_big_1.value() + 8, py::len(s));  SNK_KEEP(k_to_2);
+            Int k_from_2 = i_big_1;
+            Int k_to_2 = py::min_of<Int>(i_big_1.value() + 8, py::len(s));
             std::int64_t k_a_2 = 0;
             std::int64_t k_b_2 = 0;
             bool k_cut_2 = false;
             py::range_bounds(k_from_2, k_to_2, 1, k_a_2, k_b_2, nullptr, &k_cut_2);
-                    SNK_KEEP(k_from_2, k_to_2);
             {
                 py::RangeLoop<true> k_range_2 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
                         SNK_KEEP(k_range_2);
                 Int k_big_2;  SNK_KEEP(k_big_2);
                 for (; k_range_2.next(k_big_2); ) {  SNK_KEEP(k_big_2); SNK_KEEP_MOVED(k_range_2);
-                    Int v = rev.unchecked(s.unchecked(k_big_2.value()).value());  SNK_KEEP(v);
+                    Int v = rev.unchecked(s.unchecked(k_big_2.value()).value());
                     if (v < 0) {
                         // L138: raise binascii.Error("Non-base32 digit found")
                         SNK_RAISE(py::exception_with<::snk::binascii::Error>(
@@ -398,19 +393,18 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
             //           if v < 0:
             //               raise binascii.Error("Non-base32 digit found")
             //           acc = (acc << 5) + v
-            Int k_from_1 = Int(i);  SNK_KEEP(k_from_1);
-            Int k_to_1 = py::min_of<Int>(i + 8, py::len(s));  SNK_KEEP(k_to_1);
+            Int k_from_1 = Int(i);
+            Int k_to_1 = py::min_of<Int>(i + 8, py::len(s));
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
             py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    SNK_KEEP(k_from_1, k_to_1);
             if (k_cut_1) {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                         SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                    Int v = rev.unchecked(s.unchecked(k_big_1.value()).value());  SNK_KEEP(v);
+                    Int v = rev.unchecked(s.unchecked(k_big_1.value()).value());
                     if (v < 0) {
                         // L138: raise binascii.Error("Non-base32 digit found")
                         SNK_RAISE(py::exception_with<::snk::binascii::Error>(
@@ -420,7 +414,7 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                    Int v = rev.unchecked(s.unchecked(k).value());  SNK_KEEP(v);
+                    Int v = rev.unchecked(s.unchecked(k).value());
                     if (v < 0) {
                         // L138: raise binascii.Error("Non-base32 digit found")
                         SNK_RAISE(py::exception_with<::snk::binascii::Error>(
@@ -549,8 +543,8 @@ bytes _85encode(bytes b, bytes chars, bool pad, bool foldnuls, bool foldspaces)
     SNK_LIB_FRAME(bytes);
 
     std::int64_t padding = py::mod64(-py::len(b).value(), 4);
-            SNK_ROOTS_IN(py::ctx(), b, chars, (bytes) value_1, (bytearray) out_, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), b, chars, (bytes) value_1, (bytearray) out_,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (padding != 0) {
         // L208: b = b + b"\0" * padding
         bytes value_1 = py::bytes_literal<"\000">() * padding;  SNK_KEEP(value_1); SNK_CHECK(208);
@@ -571,13 +565,12 @@ bytes _85encode(bytes b, bytes chars, bool pad, bool foldnuls, bool foldspaces)
     //               out.append(chars[word // 7225 % 85])
     //               out.append(chars[word // 85 % 85])
     //               out.append(chars[word % 85])
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(b);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(b);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 4, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 4);
                 SNK_KEEP(i_range_1);
@@ -701,9 +694,8 @@ bytes a85encode(std::variant<bytearray, bytes> b, bool foldspaces, Int wrapcol, 
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), b, wrapcol, (bytes) result, (Int) width, (list<bytes>) comp,
-            (Int) part_range_step, (Int) part_range_at_253_47_from_1,
-            (Int) part_range_at_253_47_to_1, (py::RangeLoop<true>) part_range_at_253_47_range_1,
-            (Int) part_range_at_253_47_big_1, (Int) i, (list<bytes>) chunks, (bytes) item_1);
+            (Int) part_range_step, (py::RangeLoop<true>) part_range_at_253_47_range_1,
+            (Int) part_range_at_253_47_big_1, (Int) i, (list<bytes>) chunks);
 
     bytes result = base64::_85encode(base64::_plain(b), base64::_a85alphabet, pad, true,
             foldspaces);  SNK_KEEP(result); SNK_CHECK(248);
@@ -726,15 +718,14 @@ bytes a85encode(std::variant<bytearray, bytes> b, bool foldspaces, Int wrapcol, 
                 part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step);
                 SNK_KEEP(part_range_step);
         // L253: [result[i:i + width] for i in range(0, len(result), width)]
-        Int part_range_at_253_47_from_1 = Int(0);  SNK_KEEP(part_range_at_253_47_from_1);
-        Int part_range_at_253_47_to_1 = part_range_count;  SNK_KEEP(part_range_at_253_47_to_1);
+        Int part_range_at_253_47_from_1 = Int(0);
+        Int part_range_at_253_47_to_1 = part_range_count;
         std::int64_t part_range_at_253_47_a_1 = 0;
         std::int64_t part_range_at_253_47_b_1 = 0;
         bool part_range_at_253_47_cut_1 = false;
         py::range_bounds(part_range_at_253_47_from_1, part_range_at_253_47_to_1, 1,
                 part_range_at_253_47_a_1, part_range_at_253_47_b_1, nullptr,
                 &part_range_at_253_47_cut_1);
-                SNK_KEEP(part_range_at_253_47_from_1, part_range_at_253_47_to_1);
         if (part_range_at_253_47_cut_1) {
             py::RangeLoop<true> part_range_at_253_47_range_1 =
                     py::RangeLoop<true>(part_range_at_253_47_from_1, part_range_at_253_47_to_1, 1);
@@ -760,11 +751,10 @@ bytes a85encode(std::variant<bytearray, bytes> b, bool foldspaces, Int wrapcol, 
             // L255: if len(chunks[-1]) + 2 > width:
             //           chunks.append(b"")
             bytes item_1{};
-            SNK_REQUIRE(chunks.item(-1, item_1), 255);  SNK_KEEP(item_1);
+            SNK_REQUIRE(chunks.item(-1, item_1), 255);
             if (py::small(py::len(item_1).value() + 2) > width) {
                 chunks.append(py::bytes_literal<"">());
             }
-                    SNK_DROP(item_1);
         }
         result = py::bytes_literal<"\012">().join(chunks);  SNK_KEEP(result);
     }
@@ -922,9 +912,8 @@ bytes _85decode(bytes data, bytes alphabet, str name)
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), data, alphabet, name, (list<Int>) rev, (bytes) value_1,
-            (bytearray) out_, (Int) acc, (Int) i_from_2, (Int) i_to_2,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) k_from_2, (Int) k_to_2,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) v, (str) value_2, (str) value_3);
+            (bytearray) out_, (Int) acc, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (str) value_2, (str) value_3);
 
     list<Int> rev = list<Int>::filled(256, -1);  SNK_KEEP(rev);
     std::int64_t i;
@@ -954,13 +943,12 @@ bytes _85decode(bytes data, bytes alphabet, str name)
     //           out.append(acc >> 16 & 255)
     //           out.append(acc >> 8 & 255)
     //           out.append(acc & 255)
-    Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-    Int i_to_2 = py::len(data);  SNK_KEEP(i_to_2);
+    Int i_from_2 = Int(0);
+    Int i_to_2 = py::len(data);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_2, i_to_2, 5, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 5);
                 SNK_KEEP(i_range_1);
@@ -972,13 +960,12 @@ bytes _85decode(bytes data, bytes alphabet, str name)
             //           if v < 0:
             //               raise ValueError(f"bad {name} character at position {k}")
             //           acc = acc * 85 + v
-            Int k_from_2 = i_big_1;  SNK_KEEP(k_from_2);
-            Int k_to_2 = Int(i_big_1.value() + 5);  SNK_KEEP(k_to_2);
+            Int k_from_2 = i_big_1;
+            Int k_to_2 = Int(i_big_1.value() + 5);
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
             py::range_bounds(k_from_2, k_to_2, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    SNK_KEEP(k_from_2, k_to_2);
             {
                 py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
                         SNK_KEEP(k_range_1);
@@ -987,7 +974,7 @@ bytes _85decode(bytes data, bytes alphabet, str name)
                     // L344: v = rev[data[k]]
                     Int item_2{};
                     SNK_REQUIRE(data.item(k_big_1, item_2), 344);
-                    Int v = rev.unchecked(item_2.value());  SNK_KEEP(v);
+                    Int v = rev.unchecked(item_2.value());
                     if (v < 0) {
                         // L346: raise ValueError(f"bad {name} character at position {k}")
                         str value_2 = py::format("bad ", name, " character at position ", k_big_1);
@@ -1020,7 +1007,7 @@ bytes _85decode(bytes data, bytes alphabet, str name)
                 // L344: v = rev[data[k]]
                 Int item_3{};
                 SNK_REQUIRE(data.item(k, item_3), 344);
-                Int v = rev.unchecked(item_3.value());  SNK_KEEP(v);
+                Int v = rev.unchecked(item_3.value());
                 if (v < 0) {
                     // L346: raise ValueError(f"bad {name} character at position {k}")
                     SNK_RAISE(py::exception_with<ValueError>(
@@ -1101,20 +1088,19 @@ SNK_SMALL bytes z85decode(std::variant<bytearray, bytes, str> s)
 // Encode a bytestring into a bytes object containing multiple lines of base-64 data.
 bytes encodebytes(std::variant<bytearray, bytes> s)
 {
-    SNK_ROOTS_IN(py::ctx(), (bytes) data, (bytearray) out_, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS_IN(py::ctx(), (bytes) data, (bytearray) out_, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1);
 
     bytes data = base64::_plain(s);  SNK_KEEP(data);
     bytearray out_ = bytearray();  SNK_KEEP(out_);
     // L389: for i in range(0, len(data), _MAXBINSIZE):
     //           out.extend(binascii.b2a_base64(data[i:i + _MAXBINSIZE]))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(data);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 57, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 57);
                 SNK_KEEP(i_range_1);

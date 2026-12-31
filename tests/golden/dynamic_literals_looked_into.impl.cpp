@@ -70,7 +70,7 @@ SNK_SMALL bool NoHash::eq_(Any other)
 // L26: def __hash__(self):
 Int Broken::hash_()
 {
-    SNK_DEF("__hash__", 26, Int);
+    SNK_DEF_LEAF("__hash__", 26, Int);
 
     // L27: raise ValueError("no hash today")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no hash today"))), 27);

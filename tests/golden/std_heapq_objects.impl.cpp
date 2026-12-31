@@ -53,7 +53,7 @@ SNK_SMALL str Job::repr_()
 // L18: def __lt__(self, other: "Job") -> bool:
 bool Job::snk_u_ZuZult_Zu(Job* other)
 {
-    SNK_DEF("__lt__", 18, bool);
+    SNK_DEF_LEAF("__lt__", 18, bool);
 
     if (this->at < 0) {
         // L20: raise ValueError("no time")
@@ -329,7 +329,7 @@ void snk_h_top()
             (list<Job*>) comp_2, (Job*) print_arg0, (Job*) print_arg1, (Job*) print_arg2,
             (Job*) print_arg0_2, (list<Job*>) comp_3, (py::shadow::ErasedWide) held, (Int) n,
             (list<Job*>) tmp_2, (Int) _bisect_right_objects_1, (Int) _bisect_left_objects_1,
-            (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2,
+            (Int) _bisect_right_objects_2, (Int) _bisect_left_objects_2, (Job*) x,
             (py::shadow::ErasedWide) held_2, (Task*) t_item_1);
 
     // L41: q = Queue()
@@ -447,10 +447,10 @@ void snk_h_top()
     ::snk::bisect::_insort_right_objects<Job*>(std_heapq_objects::xs, std_heapq_objects::j, 0,
             Optional<Int>{py::nothing}, lambda_closure_10{});  SNK_CHECK(67);
     // L68: insort_left(xs, Job(3, "first"))
-    Job* x = py::init(py::make<Job>(), 3, "first");
+    Job* x = py::init(py::make<Job>(), 3, "first");  SNK_KEEP(x);
     fn<bool(Job*, Job*)> less_4 = lambda_closure_11{};
     ::snk::bisect::_insort_left_objects<Job*>(std_heapq_objects::xs, x, 0,
-            Optional<Int>{py::nothing}, less_4);  SNK_CHECK(68);
+            Optional<Int>{py::nothing}, less_4);  SNK_DROP(x); SNK_CHECK(68);
     py::print(std_heapq_objects::xs);  SNK_CHECK_GC(69);
     std_heapq_objects::tasks = py::stored_global<list<Task*>>(list<Task*>());  SNK_GC();
     {

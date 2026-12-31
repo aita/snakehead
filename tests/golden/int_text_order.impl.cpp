@@ -31,7 +31,7 @@ SNK_SMALL str note(str s)
 // L9: def bad() -> int:
 Int bad()
 {
-    SNK_DEF("bad", 9, Int);
+    SNK_DEF_LEAF("bad", 9, Int);
 
     int_text_order::log.append("bad");
     // L11: raise KeyError("k")
@@ -42,7 +42,7 @@ Int bad()
 str f(Int k, Int n, Int z)
 {
     SNK_DEF("f", 14, str);
-    SNK_ROOTS(k, n, z, (Int) tmp_1, (str) value_1, (str) note_2, (Int) tmp_2, (str) value_2,
+    SNK_ROOTS(n, z, (Int) tmp_1, (str) value_1, (str) note_2, (Int) tmp_2, (str) value_2,
             (Int) tmp_3, (str) value_3, (str) tmp_4, (str) value_4, (str) value_5, (Int) arg1,
             (str) value_6, (str) tmp_5, (str) value_7, (str) tmp_6, (str) value_8, (str) value_9);
 
@@ -109,7 +109,6 @@ str f(Int k, Int n, Int z)
                 SNK_KEEP(value_8); SNK_DROP(tmp_6); SNK_CHECK_GC(30);
         return value_8;
     }
-            SNK_DROP(k);
     // L31: return f"{n}{z}"
     str value_9 = py::format(n, z);  SNK_KEEP(value_9); SNK_DROP(n, z); SNK_CHECK_GC(31);
     return value_9;

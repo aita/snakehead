@@ -124,7 +124,7 @@ void one(Int n, list<Int> xs, Int big, dict<str, Int> d, dict<str, list<Int>> e,
 {
     SNK_DEF("one", 43, void);
 
-    dict<std::pair<Int, double>, str> none;  SNK_ROOTS(n, xs, big, d, e, b, none, (bytes) tmp_2);
+    dict<std::pair<Int, double>, str> none;  SNK_ROOTS(xs, none, (bytes) tmp_2);
     if (n == 1) {
         element_errors::get(xs, 5);  SNK_CHECK(54);
     } else if (n == 2) {

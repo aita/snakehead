@@ -42,8 +42,8 @@ str text(Int n, str letters)
     bool ZuZu13_18_cut_1 = false;
     py::range_bounds(ZuZu13_18_from_1, ZuZu13_18_to_1, 1, ZuZu13_18_a_1, ZuZu13_18_b_1, nullptr,
             &ZuZu13_18_cut_1);
-            SNK_ROOTS(letters, comp, ZuZu13_18_from_1, ZuZu13_18_to_1,
-                    (py::RangeLoop<true>) ZuZu13_18_range_1, (Int) ZuZu13_18_big_1);
+            SNK_ROOTS(letters, comp, (py::RangeLoop<true>) ZuZu13_18_range_1,
+                    (Int) ZuZu13_18_big_1);
     if (ZuZu13_18_cut_1) {
         py::RangeLoop<true> ZuZu13_18_range_1 =
                 py::RangeLoop<true>(ZuZu13_18_from_1, ZuZu13_18_to_1, 1);
@@ -226,19 +226,18 @@ void snk_h_top()
                     (Any) isjunk_3, (list<Any>) comp, (str) a_7, (py::shadow::ErasedWide) held,
                     (str) c, (Int) tmp_4, (Any) a_8, (list<Any>) comp_2, (str) b_5,
                     (py::shadow::ErasedWide) held_2, (str) c_2, (Int) tmp_5, (Any) b,
-                    (::snk::difflib::SequenceMatcher*) sequencematcher_5, (Int) i_1,
+                    (::snk::difflib::SequenceMatcher*) sequencematcher_5,
                     (py::shadow::ErasedWide) held_3, (Any) isjunk_4, (str) text_3, (Any) a_9,
                     (str) text_4, (Any) b_6, (::snk::difflib::SequenceMatcher*) sequencematcher_6,
                     (Any) s_1, (Any) tmp_6, (Any) held52, (Any) s_2, (Any) tmp_7, (Int) held52_2,
                     (Any) s_3, (Any) look_6, (Any) held52_3, (Any) s_4, (Any) tmp_8, (str) text_5,
                     (Any) look_7, (::snk::difflib::SequenceMatcher*) sequencematcher_7,
-                    (list<Any>) comp_3, (Any) m),
-                    ((Any) s_6, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) s_7,
-                    (Any) tmp_13, (Any) tmp_15,
-                    (::snk::difflib::SequenceMatcher*) sequencematcher_8, (Any) s_8, (Any) held59,
-                    (Any) s_9, (Any) held59_2, (Any) s_10, (Any) held59_3, (Any) s_11, (Any) tmp_16,
-                    (Any) held59_4, (list<str>) get_close_matches_1, (Int) sum_of_comp,
-                    (str) ZuZu62_7, (list<Any>) comp_4, (str) text_6, (Any) a_10,
+                    (list<Any>) comp_3, (Any) m, (Any) s_6),
+                    ((Any) tmp_11, (py::dyn::Loop) loop_1, (Any) snk_u, (Any) s_7, (Any) tmp_13,
+                    (Any) tmp_15, (::snk::difflib::SequenceMatcher*) sequencematcher_8, (Any) s_8,
+                    (Any) held59, (Any) s_9, (Any) held59_2, (Any) s_10, (Any) held59_3, (Any) s_11,
+                    (Any) tmp_16, (Any) held59_4, (list<str>) get_close_matches_1,
+                    (Int) sum_of_comp, (str) ZuZu62_7, (list<Any>) comp_4, (str) text_6, (Any) a_10,
                     (list<Any>) comp_5, (str) text_7, (Any) b_7,
                     (::snk::difflib::unified_diff*) unified_diff_1));
 
@@ -364,7 +363,7 @@ void snk_h_top()
             std_difflib_random::note(look_5);  SNK_CHECK(42);
             // L43: if i % 100 == 0:
             //          print(i, total)
-            Int i_1 = std_difflib_random::i;  SNK_KEEP(i_1);
+            Int i_1 = std_difflib_random::i;
             if (i_1 % 100 == 0) {
                 // L44: print(i, total)
                 Int i_2 = std_difflib_random::i;

@@ -261,8 +261,8 @@ Any snk_h_ov250_z(str x)
 Any y(Any a, Any b)
 {
     SNK_DEF("y", 26, Any);
-    SNK_ROOTS(a, b, (Any) part_chained_0, (Int) ov200_z_2, (Any) value_2, (Any) value_3,
-            (list<Any>) comp, (Any) part_chained_1, (Any) tmp_9, (Any) tmp_12);
+    SNK_ROOTS(a, b, (Any) part_chained_0, (Int) ov200_z_2, (list<Any>) comp, (Any) part_chained_1,
+            (Any) tmp_9, (Any) tmp_12);
 
     // L27: while z(a) < b <= z(10): a += 1; b = b + 1 if b < 9 else 0
     while (true) {  SNK_GC();
@@ -299,7 +299,7 @@ Any y(Any a, Any b)
         if (!part_chained_0_result)
             break;  SNK_POLL(27);
         a = py::dyn::iadd(a, py::box(Int(1)));  SNK_KEEP(a); SNK_CHECK(27);
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         bool quick_2 = false;
         while (!quick_2) {
             bool is_2 = false;
@@ -327,19 +327,18 @@ Any y(Any a, Any b)
             quick_2 = true;
             break;
         }
-                SNK_KEEP(value_2);
         if (!quick_2) {
             bool tmp_4 = py::dyn::lt(b, py::box(Int(9)));  SNK_CHECK(27);
-            Any value_3;  SNK_KEEP(value_3);
+            Any value_3;
             if (tmp_4) {
                 Any tmp_5 = py::dyn::add(b, py::box(Int(1)));  SNK_CHECK(27);
-                value_3 = tmp_5;  SNK_KEEP(value_3);
+                value_3 = tmp_5;
             } else {
-                value_3 = py::box(Int(0));  SNK_KEEP(value_3);
+                value_3 = py::box(Int(0));
             }
-            value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+            value_2 = value_3;
         }
-        b = value_2;  SNK_KEEP(b); SNK_DROP(value_2);
+        b = value_2;  SNK_KEEP(b);
     }
     // L28: return [i for i in range(9) if a < i <= b + 6], a if 0 < a < 100 else b
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);

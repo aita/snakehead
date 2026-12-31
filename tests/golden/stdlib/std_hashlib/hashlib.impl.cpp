@@ -560,7 +560,7 @@ bytes pbkdf2_hmac(str hash_name, bytes password, bytes salt, Int iterations, Opt
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), hash_name, password, salt, iterations, dklen, (Int) algorithm,
-            (Int) value_1, (Int) length);
+            (Int) length);
 
     Int algorithm = hashlib::_number_of(hash_name);  SNK_KEEP(algorithm); SNK_CHECK(294);
     if (algorithm >= SHAKE_128_) {
@@ -580,13 +580,13 @@ bytes pbkdf2_hmac(str hash_name, bytes password, bytes salt, Int iterations, Opt
                 py::box(str("iteration value must be greater than 0."))), 300);
     }
     // L301: length = _DIGEST_SIZES[algorithm] if dklen is None else dklen
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (dklen == none) {
         Int item_1{};
         SNK_REQUIRE(hashlib::DIGEST_SIZES_.item(algorithm, item_1), 301);
-        value_1 = item_1;  SNK_KEEP(value_1);
+        value_1 = item_1;
     } else {
-        value_1 = *dklen;  SNK_KEEP(value_1);
+        value_1 = *dklen;
     }
             SNK_DROP(dklen);
     Int length = value_1;  SNK_KEEP(length);

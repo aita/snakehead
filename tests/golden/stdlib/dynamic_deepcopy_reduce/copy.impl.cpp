@@ -215,8 +215,8 @@ Any _reduced(Any x, Any how)
     Any reductor = py::dyn::unbound();
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (Any) tmp_3, (Any) value_1, (Any) tmp_4,
-                    (Any) value_2, (Any) tmp_5, (Any) value_3, (Any) tmp_6, (Any) value_4,
-                    (Any) tmp_7, (str) tmp_8, (Any) tmp_9, (str) tmp_10, (str) tmp_11);
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (Any) tmp_9, (str) tmp_10,
+                    (str) tmp_11);
     reductor = py::dyn::getattr_or(site_reduce_ex_1, x, Any());  SNK_KEEP(reductor); SNK_CHECK(110);
     if (!reductor.is_none()) {
         // L112: return reductor(4)
@@ -242,39 +242,39 @@ Any _reduced(Any x, Any how)
     } else {
         Any tmp_4 = py::dyn::getattr_or(site_setstate_1, x, Any());
                 SNK_KEEP(tmp_4); SNK_CHECK(118);
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (!
                 tmp_4.is_none()) {
-            value_2 = py::box(str("__setstate__"));  SNK_KEEP(value_2);
+            value_2 = py::box(str("__setstate__"));
         } else {
             Any tmp_5 = py::dyn::getattr_or(site_getnewargs_1, x, Any());
                     SNK_KEEP(tmp_5); SNK_CHECK(119);
-            Any value_3;  SNK_KEEP(value_3);
+            Any value_3;
             if (!
                     tmp_5.is_none()) {
-                value_3 = py::box(str("__getnewargs__"));  SNK_KEEP(value_3);
+                value_3 = py::box(str("__getnewargs__"));
             } else {
                 Any tmp_6 = py::dyn::getattr_or(site_getnewargs_ex_1, x, Any());
                         SNK_KEEP(tmp_6); SNK_CHECK(120);
-                Any value_4;  SNK_KEEP(value_4);
+                Any value_4;
                 if (!
                         tmp_6.is_none()) {
-                    value_4 = py::box(str("__getnewargs_ex__"));  SNK_KEEP(value_4);
+                    value_4 = py::box(str("__getnewargs_ex__"));
                 } else {
                     Any tmp_7 = py::dyn::getattr_or(site_getinitargs_1, x, Any());
                             SNK_KEEP(tmp_7); SNK_CHECK(121);
                     value_4 = !
                             tmp_7.is_none() ? py::box(str("__getinitargs__")) : Any();
-                            SNK_KEEP(value_4); SNK_DROP(tmp_7);
+                            SNK_DROP(tmp_7);
                 }
                         SNK_DROP(tmp_6);
-                value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+                value_3 = value_4;
             }
                     SNK_DROP(tmp_5);
-            value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+            value_2 = value_3;
         }
                 SNK_DROP(tmp_4);
-        value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+        value_1 = value_2;  SNK_KEEP(value_1);
     }
     name = value_1;  SNK_KEEP(name);
     if (!name.is_none()) {
@@ -305,12 +305,12 @@ SNK_SMALL Any deepcopy(Any x, Any memo)
     SNK_LIB_FRAME(Any);
 
     // L132: return _deepcopy(x, {} if memo is None else memo)
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo, value_1);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo);
     if (memo.is_none()) {
         Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(132);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = memo;  SNK_KEEP(value_1);
+        value_1 = memo;
     }
             SNK_DROP(memo);
     Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(132);
@@ -491,9 +491,8 @@ Any _deepcopy_other(Any x, Any cls, Any memo)
     static constinit const py::dyn::Site site_deepcopy_1{"__deepcopy__"};
     Any copier = py::dyn::unbound();
     Any rv = py::dyn::unbound();
-            SNK_ROOTS(x, cls, memo, copier, rv, (Any) snk_u, (Any) tmp_3, (Int) tmp_6, (Any) tmp_7,
-                    (Any) tmp_8, (Any) tmp_9, (Any) _reconstruct_1, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12);
+            SNK_ROOTS(x, cls, memo, copier, rv, (Any) snk_u, (Any) tmp_3, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) _reconstruct_1, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
     if (py::any_is_object<BaseException>(x)) {
         // L175: raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" %
         //         cls.__name__)
@@ -541,7 +540,7 @@ Any _deepcopy_other(Any x, Any cls, Any memo)
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {rv, py::box(str("tuple"))}));
             SNK_CHECK_GC(188);
     if (tmp_5) {
-        Int tmp_6 = py::dyn::len(rv);  SNK_KEEP(tmp_6); SNK_CHECK(188);
+        Int tmp_6 = py::dyn::len(rv);  SNK_CHECK(188);
         if (tmp_6 == 3) {
             // L189: return _reconstruct(x, memo, rv[0], rv[1], rv[2])
             Any tmp_7 = py::dyn::getitem(rv, py::box(Int(0)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(189);
@@ -585,8 +584,7 @@ Any _deepcopy_list(Any x, Any memo)
     Any a = py::dyn::unbound();
     Any cls = py::dyn::unbound();
     list<Any> y = list<Any>::to_fill();
-            SNK_ROOTS(x, memo, a, cls, y, (Any) snk_u, (Any) _dyn_a_196_4, (py::dyn::Loop) loop_1,
-                    (Any) value_1);
+            SNK_ROOTS(x, memo, a, cls, y, (Any) snk_u, (Any) _dyn_a_196_4, (py::dyn::Loop) loop_1);
     // L195: memo[id(x)] = y
     Any snk_u = py::box(y);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::id_of(x);  SNK_CHECK(195);
@@ -621,14 +619,14 @@ Any _deepcopy_list(Any x, Any memo)
         if (!or_1) {
             or_1 = a.is_none();
         }
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (or_1) {
-            value_1 = a;  SNK_KEEP(value_1);
+            value_1 = a;
         } else {
             Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(199);
-            value_1 = _deepcopy_1;  SNK_KEEP(value_1);
+            value_1 = _deepcopy_1;
         }
-        y.append(value_1);  SNK_DROP(value_1); SNK_CHECK(199);
+        y.append(value_1);  SNK_CHECK(199);
     }
             SNK_DROP(_dyn_a_196_4, a, cls, loop_1, memo); SNK_CHECK_GC(196);
     return py::box(y);

@@ -36,7 +36,7 @@ SNK_SMALL void E::init_(Int n)
 // L10: def __eq__(self, other):
 bool E::eq_(Any other)
 {
-    SNK_DEF("__eq__", 10, bool);
+    SNK_DEF_LEAF("__eq__", 10, bool);
 
     // L11: raise KeyError("eq")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("eq"))), 11);
@@ -54,18 +54,16 @@ Any nest(Int n, Any make)
     SNK_DEF("nest", 17, Any);
 
     Any x = py::dyn::unbound();
-            SNK_ROOTS(n, make, x, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(n, make, x, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     x = py::dyn::call(make, {Any()});  SNK_KEEP(x); SNK_CHECK_GC(18);
     // L19: for i in range(n):
     //          x = make(x)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

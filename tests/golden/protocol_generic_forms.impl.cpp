@@ -122,13 +122,13 @@ SNK_SMALL Int Holder::both()
 
     // L93: return self.s.get() + (len(self.t.get()) if self.t is not None else 0)
     Int get_1 = this->s->get();  SNK_CHECK(93);
-    Int value_1;  SNK_ROOTS(this, get_1, value_1, (list<Int>) get_2);
+    Int value_1;  SNK_ROOTS(this, get_1, (list<Int>) get_2);
     if (this->t != none) {
         SNK_REQUIRE(py::not_none_attr_ok(this->t, "get"), 93);
         list<Int> get_2 = py::not_none(this->t)->get();  SNK_KEEP(get_2); SNK_CHECK_GC(93);
-        value_1 = py::len(get_2);  SNK_KEEP(value_1);
+        value_1 = py::len(get_2);
     } else {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     }
     return get_1 + value_1;
 }

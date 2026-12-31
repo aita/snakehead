@@ -6,7 +6,7 @@ class P: heap
   def __init__(x: Any) -> None: noalloc; escapes x
   def m() -> Any: noalloc
   def twice() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def none() -> None: may raise AttributeError, RecursionError; noalloc
+  def none() -> None: may raise AttributeError; noalloc
 class F: heap dataclass frozen
   field x: int
   dataclass eq hash repr; init(x: int)

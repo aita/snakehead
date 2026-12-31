@@ -664,7 +664,7 @@ void blocks()
 
 void bad_closure_7::operator()(::snk::_snakehead_log::Record* r)
 {
-    SNK_DEF("bad", 105, void);
+    SNK_DEF_LEAF("bad", 105, void);
 
     // L106: raise ValueError("no room for " + r.msg)
     SNK_RAISE(py::exception_with<ValueError>(py::box("no room for " + r->msg)), 106);

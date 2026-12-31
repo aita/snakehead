@@ -89,7 +89,7 @@ str first(str path)
 // L22: def fails(n: int) -> str:
 str fails(Int n)
 {
-    SNK_DEF("fails", 22, str);
+    SNK_DEF_LEAF("fails", 22, str);
 
     if (n > 0) {
         // L24: raise ValueError(n)

@@ -81,7 +81,7 @@ Any which(Any o)
 
     static constinit const py::dyn::Site site_v_1{"v"};
     static constinit const py::dyn::Site site_v_2{"v"};
-    Any x = py::dyn::unbound();  SNK_ROOTS(o, x, (Any) part_object, (Any) tmp_1);
+    Any x = py::dyn::unbound();  SNK_ROOTS(o, (Any) part_object, (Any) tmp_1);
     if (py::any_is_object<B>(o)) {
         Any part_object = o;  SNK_KEEP(part_object);
         // L37: B(v=x)
@@ -90,12 +90,12 @@ Any which(Any o)
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(37);
         if (tmp_2) {
             x = py::dyn::is_a<A>(part_object) ? py::dyn::as_a<A>(part_object)->v
-                    : py::dyn::getattr(site_v_2, part_object);  SNK_KEEP(x); SNK_CHECK(37);
+                    : py::dyn::getattr(site_v_2, part_object);  SNK_CHECK(37);
             return x;
         }
                 SNK_DROP(part_object);
     }
-            SNK_DROP(o, x); SNK_GC();
+            SNK_DROP(o); SNK_GC();
     return py::box(str("no B"));
 }
 

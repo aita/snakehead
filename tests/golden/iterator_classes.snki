@@ -23,13 +23,13 @@ class Bag: heap
   def __iter__() -> Count: may raise RecursionError; may allocate
 class Broken: heap
   def __iter__() -> Broken: noalloc; escapes self
-  def __next__() -> int: may raise ValueError, RecursionError; noalloc
+  def __next__() -> int: may raise ValueError; noalloc
   def _snk_iterate() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 def main() -> None: may raise StopIteration, RecursionError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate
 def Count__snk_iterate(self: Count) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
 def Doubled__snk_iterate(self: Doubled) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
 def Lines__snk_iterate(self: Lines) -> Iterator[str]: generator; may raise IndexError, KeyError, RecursionError, KeyboardInterrupt; noalloc; escapes self
-def Broken__snk_iterate(self: Broken) -> Iterator[int]: generator; may raise ValueError, RecursionError, KeyboardInterrupt; noalloc; escapes self
+def Broken__snk_iterate(self: Broken) -> Iterator[int]: generator; may raise ValueError, KeyboardInterrupt, RecursionError; noalloc; escapes self
 def $init() -> None: may raise StopIteration, RecursionError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate
 def $start() -> None: may raise StopIteration, RecursionError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, KeyError, TypeError; may allocate
 cpp-interface c5a99b21e3232cdf09e3cd67866ca611

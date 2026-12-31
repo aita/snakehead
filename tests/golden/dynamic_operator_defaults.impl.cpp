@@ -192,12 +192,11 @@ Any Money::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
         }
     }
     SNK_LIB_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, mask, o, (Any) _sub_1);
+    SNK_ENTER();  SNK_ROOTS(this, o, (Any) _sub_1);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         o = py::box(Int(1));  SNK_KEEP(o); SNK_GC();
     }
-            SNK_DROP(mask);
 
     // L14: def __sub__(self, o=1):
     //          return ("sub", self.n, o)
@@ -294,12 +293,11 @@ SNK_SMALL Any Coin::snk_h_dflt_ZuZusub_Zu(Int mask, Any o)
         }
     }
     SNK_LIB_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, mask, o, (Any) _sub_1);
+    SNK_ENTER();  SNK_ROOTS(this, o, (Any) _sub_1);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) != 0) {
         o = py::box(Int(2));  SNK_KEEP(o); SNK_GC();
     }
-            SNK_DROP(mask);
 
     // L28: def __sub__(self, o=2):
     //          return ("coin sub", self.n, o)
