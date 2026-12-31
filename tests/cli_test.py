@@ -72,7 +72,7 @@ WRONG = [
     (["check", "x.py", "--release"], "snakehead check: --release is no option of check, but of run, build or test"),
     (["check", "x.py", "--shvm", "shvm"], "snakehead check: --shvm is no option of check, but of run, build, test or repl"),
     (["run", "x.py", "--pgo"], "snakehead run: --pgo is no option of run, but of build"),
-    (["run", "x.py", "-o", "y"], "snakehead run: -o is no option of run, but of build or emit"),
+    (["run", "x.py", "-o", "y"], "snakehead run: -o is no option of run, but of build, merge-pgo or emit"),
     (["emit", "cpp", "x.py", "--no-interrupt-checks"], "snakehead emit: --no-interrupt-checks is no option of emit, but of run or build"),
     (["build", "x.py", "--size", "tiny"], "snakehead build: --size takes small or normal, not tiny"),
     (["build", "x.py", "--pedantic=no"], "snakehead build: --pedantic takes on or off, not no"),
