@@ -985,6 +985,10 @@ instructions are callgrind's at depth 14, which repeat from run to run.
   up to 96 KB (591 MB): 10,033 calls to 231, the time within the noise (1.680 s to 1.651 s; system
   0.29 to 0.32 s), as here the system's time is the first touch of each page, 150,000 faults, which
   memory that is kept must pay.
+- **Large pages.** Past the heap's first 4 MiB the range is committed in pieces of 2 MiB, for which Linux is asked for
+  large pages (`MADV_HUGEPAGE`; where the system's setting refuses them nothing changes). The checker compiled from
+  Python (python_of_ocaml), whose heap reaches 440 MB: 3.44 s to 3.20 s and 2.68 s to 2.39 s, 41,500 page faults to 2,300, and
+  as much memory. A heap that stays small keeps to small pages, which take memory only as they are touched: 73 ms before and after.
 - **Rejected: a longer released run cut to serve a shorter object.** Up to twice as long as what is
   asked, the rest kept for another: pixels' peak went from 222 to 240 MB, as the pieces fit no later
   run and are not joined while they are kept. A released run serves its own length only, as before.
