@@ -704,12 +704,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       | C.Lined (k, c) -> Option.map (fun c -> C.Lined (k, c)) (one_at_a_time c)
       | C.Call (C.Dot (s, "chars"), []) -> Some (C.Call (C.Dot (s, "each_char"), []))
       | _ -> None in
-    let cl, lazy_chars = match l.e with
+    let cl = match l.e with
       | Call (Builtin { bk = Runtime; info = { bcall = CMethod "chars"; _ }; _ }, [ { ty = TStr; _ } ], _) when fx.gen = None ->
-        (match one_at_a_time cl with Some c -> (c, true) | None -> (cl, false))
-      | _ -> (cl, false) in
-    if lazy_chars && Shadow.enabled () then Hashtbl.replace Shadow.steps_make s.id ();
-    let each t n cl body = C.s ?src:(if lazy_chars then Some s.id else None) (C.ForEach (t, n, cl, body)) in
+        Option.value (one_at_a_time cl) ~default:cl
+      | _ -> cl in
     (* a dict that may change meanwhile: the loop ends with the RuntimeError pending, tested after it *)
     let after = if Semantic.Effects.loop_may_change l b then [ check_stmt fx sx ] else [] in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in
@@ -759,10 +757,10 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       let elem_ty = match v.vty with
         | TClass c when c.value && not (Analysis.assigns_var b v) -> "const " ^ cls_cpp c ^ "&"
         | t -> cty t in
-      if header then split pre (each elem_ty v.cname_ cl body :: after)
+      if header then split pre (C.s (C.ForEach (elem_ty, v.cname_, cl, body)) :: after)
       else begin
         let it = fresh fx (v.cname_ ^ "_item") in
-        split pre (each (cty v.vty) it cl (C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body) :: after)
+        split pre (C.s (C.ForEach (cty v.vty, it, cl, C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id it))) :: body)) :: after)
       end)
   | ForIter (v, g, b) when direct_gen g = None -> lfor_value fx sx s v g b
   | ForIter (v, g, b) when fx.gen <> None && has_yield b && gen_closes (iterated g) -> lgen_for_closing fx sx s v (snd (Option.get (direct_gen g))) b

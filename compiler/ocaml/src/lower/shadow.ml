@@ -333,9 +333,6 @@ let rec allocates_any (e : C.expr) =
 (* The program's statements whose own operation allocates something other than an int, by id
    (Effects.stmt_makes): noted as they are lowered, so that a form this pass does not see in the C++ counts *)
 let makes : (int, unit) Hashtbl.t = Hashtbl.create 64
-(* The `for` statements, by id, whose own step makes a value: `for c in s` (Lstmt), which needs a safe point
-   in each step whatever its body does *)
-let steps_make : (int, unit) Hashtbl.t = Hashtbl.create 16
 let note_makes ranges (s : Hir.stmt) =
   if enabled () then if Semantic.Effects.stmt_makes ranges s then Hashtbl.replace makes s.id () else Hashtbl.remove makes s.id
 (* whether a collection may run in it: any call but those that reach no safe point *)
@@ -686,10 +683,7 @@ and safe_points ~in_loop ~linear ~passed (xs : C.stmt list) : C.stmt list * bool
           C.If (c, a', d')
         | C.While (c, a) -> C.While (c, body ~head:[ c ] a)
         | C.For (h, a) -> C.For (h, body ~head:[ h.fcond; h.fstep ] a)
-        | C.ForEach (t, n, r, a) ->
-          if match x.C.src with Some id -> Hashtbl.mem steps_make id | None -> false
-          then C.ForEach (t, n, r, safe_point () :: with_safe_points ~in_loop:true a)
-          else C.ForEach (t, n, r, body a)
+        | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, body a)
         | C.Block a ->
           let a, p = safe_points ~in_loop ~linear ~passed:before a in
           after := p; C.Block a
