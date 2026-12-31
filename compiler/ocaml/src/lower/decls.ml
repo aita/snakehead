@@ -1097,6 +1097,7 @@ let repr_method (c : cls) : C.member =
   let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
   (* the object's own class's name, as CPython's __qualname__, where a subclass may inherit it *)
   let named = (generic_of c).subclasses <> [] in
+  let own = if is_namedtuple c then Syntax.Nested.own_name c.cname else c.cname in   (* (a NamedTuple's: its __name__) *)
   (* a field's text that may run the program's code: made before, and nothing more after one that raised *)
   let before = ref [] in
   let first (f : field) c =
@@ -1106,7 +1107,7 @@ let repr_method (c : cls) : C.member =
   let parts = List.concat (List.mapi (fun i (f : field) ->
       let v = C.Id (Semantic.Names.cpp f.fname) in
       let label = (if i = 0 then "(" else ", ") ^ f.fname ^ "=" in
-      [ (if i = 0 && named then C.Id (c_string label) else C.Id (c_string ((if i = 0 then c.cname else "") ^ label)));
+      [ (if i = 0 && named then C.Id (c_string label) else C.Id (c_string ((if i = 0 then own else "") ^ label)));
         (match base_ty f.fty with
          | TStr -> C.Call (C.Id "snakehead::repr", [ v ])
          | TEnum { erepr = Some _; _ } -> first f (C.Call (C.Id "repr_text", [ v ]))   (* its own *)
@@ -1126,11 +1127,11 @@ let repr_method (c : cls) : C.member =
   let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | t -> open_optional t <> None) fields
     then [ C.s (C.ExprS (C.Id "using snakehead::repr_text")) ] else [] in
   let parts = match fields with
-    | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
+    | [] -> [ C.Id (c_string (if named then "()" else own ^ "()")) ]
     | _ -> parts @ [ C.Id (c_string ")") ] in
   (* __qualname__: the descriptor's name without the module that names a class of an imported
      module (snakehead::type_qual_name) *)
-  let parts = if named then C.Call (C.Id "snakehead::type_qual_name", [ C.Id "type" ]) :: parts else parts in
+  let parts = if named then C.Call (C.Id (if is_namedtuple c then "snakehead::type_short_name" else "snakehead::type_qual_name"), [ C.Id "type" ]) :: parts else parts in
   let prefix = if repr_above c then "" else if named then "virtual " else "" in
   C.MFunc { comment = [ "(the __repr__ @dataclass generates)" ]; ret = "snakehead::str"; name = "repr_"; params = [];
             qual = (if repr_above c then " const override" else " const"); inits = [];

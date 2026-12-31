@@ -684,10 +684,34 @@ functions, methods and functions of functions, in typed and in dynamic code. The
 the function, by the name CPython calls it: `__qualname__` is `f.<locals>.C`.
 
 CPython makes a new class each time the statement runs; here it is one for all the calls, so `is` and `isinstance` take the classes of two
-calls for the same ([differences.md](differences.md)). A class of which more could be seen is an error at compile time: one that reads a
+calls for the same ([differences.md](differences.md)).
+
+**In dynamic code** a class may depend on the call: its methods read (or by `nonlocal` set) the function's variables, its body computes values
+(`xs = []`, a loop, a dataclass's default value), something stores its attributes, a function decorates it, or its statement is in an `if`,
+a loop, a `with` or a `try`. `compiler/ocaml/src/syntax/class_scopes.ml` leaves in the class of the module what is the same in each call, and puts
+the rest where the statement was. A variable that changes once the class has it is in a cell that both have (`syntax/cells.ml`). Such a class is one of two:
+
+- **It is only made and asked for in the function** (`C(...)`, `isinstance(x, C)`, `type(x) is C`, `C.f`, a base of another such class), and what it has of the call
+  is variables alone. Each object then has the variables of the call it was made in, a hidden first argument of `__init__`; the function may run any number of times, and
+  an object of one call is no instance of another call's class, as in CPython. So a decorator that gives `Wrap(f)` works.
+- **Any other**: the class itself is a value (`return C`), has a computed body, a decorator, `__new__`, `__slots__`, a static or class method that
+  reads the variables, or a base such as an exception. What it reads is in variables of the module. A second run of its statement would make another class with
+  other values, so it is a `TypeError` that says so ("... is made a second time, with other values"), unless what the class reads is the same as before.
+
+A class that does not depend on the call has neither, and may be made any number of times. Of an object of the first kind, `type(x)(...)` outside the class's methods is a
+`TypeError`, and the count in the error of a wrong number of arguments is one higher. Cases: `tests/vm/cases/dynamic_function_class*.py`,
+`tests/expect/dynamic/function_class_twice.py`.
+
+Errors at compile time in dynamic code: a base that is a variable of the function; a body that computes `__slots__` or another special name, a default
+value of a method, or has a `del`, a method given another name (`g = f`) or a name that it may leave without a value; `x = x`, where CPython reads
+the module's `x`; an Enum or a NamedTuple with a computed value.
+
+**In typed code** a class of which more than `is` could be seen is an error at compile time: one that reads a
 variable of the function, whose body computes a value (`xs = []`, a call; a dataclass's `field()` may), or whose own attributes the
 function stores (`C.n += 1`). So are: a class in an `if`, a loop, a `with` or a `try` of the function; an Enum, a NamedTuple, a TypedDict or a Protocol; type parameters; a
-class inside the class; a base that the module defines after the function; and the class's name used for anything else in the function.
+class inside the class; and the class's name used for anything else in the function.
+
+In both, so is a base that the module defines after the function.
 
 ## Runtime type information
 

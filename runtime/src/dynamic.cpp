@@ -2561,7 +2561,7 @@ bool generated_dunder(const Any& v, std::string_view name, const Any* rest, Any&
             out = of_str(str("..."));
             return true;
         }
-        std::string s = type_attr_qualname(v.type()).text() + "(";
+        std::string s = ((t->generated & data_tuple_bit) != 0 ? type_attr_name(v.type()) : type_attr_qualname(v.type())).text() + "(";
         const char* sep = "";
         for (std::uint16_t i = 0; i < t->ndata; i++)
             if ((t->data[i].in & data_repr) != 0) {

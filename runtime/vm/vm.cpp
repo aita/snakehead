@@ -3851,7 +3851,7 @@ std::string object_text(Object* o, bool as_str)
         snakehead::repr_guard guard(o);
         if (guard.running())
             return "...";
-        std::string s = c->name + "(";
+        std::string s = (c->namedtuple ? short_name(c) : c->name) + "(";
         Word* fl = fields_of(o);
         for (std::size_t j = 0; j < c->repr_fields.size(); j++) {
             const std::uint32_t i = c->repr_fields[j];

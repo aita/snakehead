@@ -47,7 +47,8 @@ exception Stays
 
 let cell_name x = "_snk_cell_" ^ x
 
-let convert x (f : A.funcdef) : A.funcdef =
+(* [classes]: the methods of classes in the function read it too (Class_scopes) *)
+let convert ?(classes = false) x (f : A.funcdef) : A.funcdef =
   let value loc = A.mk (A.Attribute (A.mk (A.Name (cell_name x)) loc, "v")) loc in
   let walrus = ref false in
   let expr e =
@@ -72,6 +73,21 @@ let convert x (f : A.funcdef) : A.funcdef =
         [ { s with s = A.FunctionDef { g' with fname = full } }; { A.sloc = at; s = A.Assign ([ value at ], A.mk (A.Name full) at) } ]
       end
       else one (A.FunctionDef g')
+    | A.ClassDef c when classes ->
+      if own && c.cname = x then raise Stays;
+      (* (a name that the class's body binds is the class's there, not in its methods) *)
+      let mine = Hashtbl.mem (W.assigned_names c.cbody) x || List.exists (fun (b : A.stmt) -> match b.s with A.ClassDef k -> k.cname = x | _ -> false) c.cbody in
+      let expr' e = if mine then e else expr e in
+      let cbody = List.concat_map (fun (b : A.stmt) -> match b.s with
+          | A.FunctionDef g ->
+            let fargs (a : A.arguments) = { a with A.defaults = List.map expr' a.defaults; kw_defaults = List.map (Option.map expr') a.kw_defaults } in
+            let body = if binds_own g x then g.body else (match List.concat_map (stmt ~own:false) g.body with [] -> [ { b with s = A.Pass } ] | l -> l) in
+            [ { b with s = A.FunctionDef { g with decorators = List.map expr' g.decorators; fargs = fargs g.fargs; body } } ]
+          | A.ClassDef _ -> stmt ~own:false b
+          | _ -> if mine then [ b ] else stmt ~own:false b) c.cbody in
+      one (A.ClassDef { c with bases = List.map expr c.bases; cdecorators = List.map expr c.cdecorators;
+                               keywords = List.map (fun (k : A.keyword) -> { k with value = expr k.value }) c.keywords;
+                               cbody = if cbody = [] then [ { s with s = A.Pass } ] else cbody })
     | A.ClassDef c -> if captured ~gen:false ~inside:true x s || (own && c.cname = x) then raise Stays else [ s ]
     | A.Nonlocal ns -> (match List.filter (( <> ) x) ns with [] -> [] | ns -> one (A.Nonlocal ns))
     | A.Global ns when List.mem x ns -> raise Stays
@@ -113,30 +129,39 @@ let convert x (f : A.funcdef) : A.funcdef =
     | b -> ([], b) in
   { f with body = doc @ (made :: given) @ rest }
 
+(* Where the variable [x] of [f] is bound: how many times, whether in a loop, and the first line (0 of a parameter) *)
+let bindings (f : A.funcdef) x =
+  let param = List.exists (fun (a : A.arg) -> a.name = x) (args_of f.fargs) in
+  let n = ref (if param then 1 else 0) and looped = ref false and first = ref (if param then 0 else max_int) in
+  let rec stmt ~loop (s : A.stmt) =
+    let here = match s.s with
+      | A.FunctionDef g -> g.fname = x
+      | A.ClassDef c -> c.cname = x
+      | A.Assign (ts, _) -> List.exists (fun t -> List.mem x (W.target_names t)) ts
+      | A.AugAssign (t, _, _) | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> List.mem x (W.target_names t)
+      | A.With (items, _) -> List.exists (fun (i : A.withitem) -> Option.fold ~none:false ~some:(fun t -> List.mem x (W.target_names t)) i.optional_vars) items
+      | _ -> false in
+    if here then (incr n; first := min !first s.sloc.line; if loop || (match s.s with A.For _ -> true | _ -> false) then looped := true);
+    match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> ()
+    | A.For _ | A.While _ -> List.iter (List.iter (stmt ~loop:true)) (W.blocks s)
+    | _ -> List.iter (List.iter (stmt ~loop)) (W.blocks s) in
+  List.iter (stmt ~loop:false) f.body;
+  (!n, !looped, !first)
+
+(* Whether the statement [d] of the function that has [x] sets it in a nested function *)
+let rec sets x (s : A.stmt) = match s.s with
+  | A.FunctionDef g -> List.mem x (W.nonlocal_names g.body) || (not (binds_own g x) && List.exists (sets x) g.body)
+  | A.ClassDef c -> List.exists (sets x) c.cbody
+  | _ -> List.exists (List.exists (sets x)) (W.blocks s)
+
 (* The variables of [f] to keep so *)
 let shared (f : A.funcdef) =
   let params = List.map (fun (a : A.arg) -> a.name) (args_of f.fargs) in
   let own = Hashtbl.copy (W.own_names f) in
   List.iter (fun n -> Hashtbl.replace own n ()) params;
   List.iter (Hashtbl.remove own) (W.nonlocal_names f.body @ List.map fst (W.global_decls f.body));
-  (* where [x] is bound: how many times, whether in a loop, and first *)
-  let bindings x =
-    let n = ref (if List.mem x params then 1 else 0) and looped = ref false and first = ref (if List.mem x params then 0 else max_int) in
-    let rec stmt ~loop (s : A.stmt) =
-      let here = match s.s with
-        | A.FunctionDef g -> g.fname = x
-        | A.ClassDef c -> c.cname = x
-        | A.Assign (ts, _) -> List.exists (fun t -> List.mem x (W.target_names t)) ts
-        | A.AugAssign (t, _, _) | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> List.mem x (W.target_names t)
-        | A.With (items, _) -> List.exists (fun (i : A.withitem) -> Option.fold ~none:false ~some:(fun t -> List.mem x (W.target_names t)) i.optional_vars) items
-        | _ -> false in
-      if here then (incr n; first := min !first s.sloc.line; if loop || (match s.s with A.For _ -> true | _ -> false) then looped := true);
-      match s.s with
-      | A.FunctionDef _ | A.ClassDef _ -> ()
-      | A.For _ | A.While _ -> List.iter (List.iter (stmt ~loop:true)) (W.blocks s)
-      | _ -> List.iter (List.iter (stmt ~loop)) (W.blocks s) in
-    List.iter (stmt ~loop:false) f.body;
-    (!n, !looped, !first) in
+  let bindings = bindings f in
   (* the defs, each with the functions in the function's own blocks *)
   let rec defs (s : A.stmt) = match s.s with
     | A.FunctionDef _ -> [ s ]
@@ -150,10 +175,7 @@ let shared (f : A.funcdef) =
         | [] -> acc
         | by ->
           let n, looped, first = bindings x in
-          let set = List.exists (fun (d : A.stmt) -> let rec sets (s : A.stmt) = match s.s with
-              | A.FunctionDef g -> List.mem x (W.nonlocal_names g.body) || (not (binds_own g x) && List.exists sets g.body)
-              | A.ClassDef c -> List.exists sets c.cbody
-              | _ -> List.exists (List.exists sets) (W.blocks s) in sets d) defs in
+          let set = List.exists (sets x) defs in
           if n > 0 && (n > 1 || looped || set || List.exists (fun (d : A.stmt) -> d.sloc.line <= first) by) then x :: acc else acc) own []
     |> List.sort compare
 

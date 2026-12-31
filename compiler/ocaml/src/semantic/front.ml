@@ -958,7 +958,10 @@ and load_unit ?(again = false) st (u : unit_) =
         (* the functions and classes defined more than once (Syntax.Redefined); the REPL names its definitions itself *)
         let ast = if not (Stdmods.in_dir u.path) && not (List.mem u.path !Dynamic.forced)
                      && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path)
-          then Syntax.Cells.module_ (Syntax.Redefined.module_ ast) else ast in
+          then begin
+            Syntax.Local_classes.marks := true;
+            Syntax.Cells.module_ (Syntax.Class_scopes.module_ (Syntax.Redefined.module_ ast))
+          end else ast in
         (* the classes defined inside functions (Syntax.Local_classes), and inside classes (Syntax.Nested) *)
         Syntax.Local_classes.marks := not (Stdmods.in_dir u.path) && (is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path);
         let ast = Syntax.Nested.module_ (Syntax.Local_classes.module_ ast) in

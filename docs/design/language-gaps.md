@@ -43,6 +43,7 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | `__new__` | `syntax/new_method.ml` |
 | `del x` at a module's top, `del o.x`, `delattr()`, statements of a class's body | `semantic/before_dynamic.ml` |
 | variables that nested generators share | `syntax/cells.ml` |
+| classes in functions that depend on the call: variables, computed bodies, stored attributes, decorators, Enums and the like, class statements in blocks; a second run with other values is an error when it happens | `syntax/class_scopes.ml` |
 | docstrings as values (`__doc__` of the module in typed code too) | `syntax/docs.ml` |
 | `x: int = 1` in a class, where something stores `x` | `semantic/decl.ml`, `semantic/hint_conflicts.ml` |
 

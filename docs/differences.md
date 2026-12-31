@@ -325,6 +325,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
 - A class defined in a function is one class for all the calls of the function, where CPython makes one in each: of `def f(): class C: ...; return C()`,
   `type(f()) is type(f())` is True, and `isinstance()` in one call takes an object made in another ([classes.md](classes.md), "Classes defined inside functions").
+  Where the two classes would differ, dynamic code tells their objects apart, or the second run of the class statement is a `TypeError`
+  (`the class C, defined in a function, is made a second time, with other values`), and the class is an error at compile time in typed code. A class of the function
+  that is read before its statement ran is found where another class's method reads it, not CPython's `NameError`; and such a dataclass's computed default value is no
+  attribute of the class.
 - In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
   key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
   class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.

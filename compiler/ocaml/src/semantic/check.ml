@@ -2823,7 +2823,7 @@ and check_attribute fs loc (base : A.expr) attr =
     | Some (GModule _) -> error loc "%s.%s is not supported" m attr
     | Some (GClass c) when lookup_local fs m = None && List.mem attr [ "__name__"; "__qualname__"; "__module__" ] ->
       (* a class's names, known when compiling *)
-      mk (Str (match attr with "__module__" -> py_module_of c | "__name__" -> Syntax.Nested.own_name c.cname | _ -> c.cname)) TStr loc
+      mk (Str (match attr with "__module__" -> py_module_of c | "__name__" -> Syntax.Made.written_name (Syntax.Nested.own_name c.cname) | _ -> Syntax.Made.written_name c.cname)) TStr loc
     | Some (GClass c) when const_owner c attr <> None -> class_constant fs loc c attr None
     (* C.x of a class attribute of dynamic code: its module variable, of C or the nearest base *)
     | Some (GClass c) when dynamic_now () && lookup_local fs m = None && class_attr_owner fs c attr <> None ->
@@ -17669,7 +17669,11 @@ let rec runs_nothing (s : stmt) =
 let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Hashtbl.t) ~(tops : loc list) ~mod_name ?init (stmts : stmt list) (vars : var list) =
   (* the statement of the module's top a statement of the initialisation comes from (one of a
      main block's): the scope its uses are recorded under *)
-  let top_of (l : loc) = List.fold_left (fun acc (t : loc) -> if t.line <= l.line then t else acc) l tops in
+  let top_of (l : loc) =
+    let above = List.fold_left (fun acc (t : loc) -> if t.line <= l.line then t else acc) l tops in
+    (* (a class of a function comes before the function, whose line is above its own) *)
+    List.fold_left (fun (acc : loc) (t : loc) ->
+        if Syntax.Local_classes.is_lifted t && t.line <= l.line && (if acc = l then false else (t.line, t.col) = (l.line, l.col) || t.line >= acc.line) then t else acc) above tops in
   let py_name md = Option.value (Hashtbl.find_opt mod_pynames md) ~default:md in
   let mine (v : var) = List.memq v vars in
   let assigned = ref [] in

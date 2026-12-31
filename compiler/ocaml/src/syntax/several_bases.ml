@@ -304,6 +304,9 @@ let always x (body : A.stmt list) =
       let there = all known (b @ o) && List.for_all (fun (h : A.handler) -> h.hname <> Some x && all (known && all known b) h.hbody) hs in
       all there fin
     | A.For (t, { desc = A.Call ({ desc = A.Name "range"; _ }, [ { desc = A.Constant (A.Int n); _ } ], []); _ }, b, _) when n <> "0" -> all (known || target t) b
+    | A.For (t, ({ desc = A.Constant (A.Str _) | A.List _ | A.Tuple _; _ } as over), b, _)
+      when (match over.desc with A.Constant (A.Str s) -> s <> "" | A.List xs | A.Tuple xs -> List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> false | _ -> true) xs | _ -> false) ->
+      all (known || target t) b
     | A.For (_, _, b, o) | A.While (_, b, o) -> known && all true b && all true o
     | A.Match (_, cases) -> known && List.for_all (fun (c : A.match_case) -> all true c.mbody) cases
     | _ -> known

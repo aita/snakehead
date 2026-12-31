@@ -3,6 +3,7 @@
 
        x = ...                                the one object of stdlib/_dyn_ellipsis.py
        __class__ (in a method of C)           C
+       x.__class__(a)                         type(x)(a)
        __hash__ = None (in a class's body)    def __hash__(self): raise TypeError(f"unhashable type: '{type(self).__name__}'")
        x = property(_get, _set) (the same)    @property
                                               def x(self): return C._get(self)
@@ -186,7 +187,10 @@ let module_ (m : A.module_) : A.module_ =
      | _ -> ());
     List.iter (List.iter note) (W.blocks s) in
   List.iter note m.body;
+  let type_free = lazy (not (own "type") && not (Hashtbl.mem (W.inner_names ~functions:true m.body) "type")) in
   let value (e : A.expr) = match e.desc with
+    | A.Call (({ desc = A.Attribute (x, "__class__"); _ } as g), xs, kws) when Lazy.force type_free ->
+      { e with desc = A.Call ({ g with desc = A.Call ({ g with desc = A.Name "type" }, [ x ], []) }, xs, kws) }
     | A.Constant A.Ellipsis when not (Hashtbl.mem stubs e.loc) -> used := true; { e with desc = A.Name ellipsis_name }
     | A.Name "Ellipsis" when not (own "Ellipsis") -> used := true; { e with desc = A.Name ellipsis_name }
     | _ -> e in
