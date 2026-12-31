@@ -338,6 +338,7 @@ let field_ty (t : ty) =
 (* A raw local's machine integer (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then raw_int ()
+  else if Hashtbl.mem Semantic.Direct_fns.locals v.vid then closure_struct (Hashtbl.find Semantic.Direct_fns.locals v.vid)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 

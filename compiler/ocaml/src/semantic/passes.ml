@@ -603,6 +603,8 @@ let analyse_once ~trial ~again (p : program) =
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
+  Extras.program p;
+  Direct_fns.program p;
   judged Restrictions.program;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p

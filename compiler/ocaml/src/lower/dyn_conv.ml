@@ -339,11 +339,12 @@ let () = function_box := fun t c ->
   | _ -> None
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the first class of dynamic code
-   in a chain of plain classes and exceptions (no dataclass that is frozen or has slots, not all with __slots__), as Vmgen.carries_attrs. *)
+   in a chain of plain classes and exceptions (no dataclass that is frozen or has slots, not all with __slots__), as Vmgen.carries_attrs. Not one
+   that never has any (Semantic.Extras). *)
 let rec carries_extras (c : cls) =
   let rec plain (c : cls) = match c.base with
     | None -> true
     | Some b when b.cbuiltin -> subclass b Semantic.Exceptions.base_exc
     | Some b -> b.chost = None && b.tparams = [] && b.targs = [] && not (carries_extras b) && plain b in
   Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = [] && c.chost = None
-  && Semantic.Decl.family_has_dict c && plain c
+  && Semantic.Decl.family_has_dict c && plain c && not (Semantic.Extras.never c)
