@@ -261,19 +261,8 @@ def awfy(tmp: str) -> list[tuple[Path, list[str]]]:
     sys.path.insert(0, str(ROOT / "bench" / "awfy"))
     import measure   # noqa: PLC0415
 
-    source = measure.python_files()
-    out = []
-    for name in measure.PROGRAMS:
-        copy = Path(tmp) / "awfy" / name
-        for p in source.rglob("*.py"):
-            text = p.read_text(encoding="utf-8")
-            if p == source / "run.py":
-                text = text.replace(measure.LOAD, f"    from {name.lower()} import {name}\n\n    return {name}\n")
-            to = copy / p.relative_to(source)
-            to.parent.mkdir(parents=True, exist_ok=True)
-            to.write_text(text, encoding="utf-8")
-        out.append((copy / "harness.py", [name, "1", "10" if name == "CD" else "1"]))
-    return out
+    suite = measure.Suite({})
+    return [(suite.copy(name, False, Path(tmp) / "awfy" / name), [name, "1", "10" if name == "CD" else "1"]) for name in measure.PROGRAMS]
 
 
 def main() -> int:

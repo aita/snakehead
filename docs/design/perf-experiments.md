@@ -7,6 +7,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 The programs edited for this page are not kept. The compiler was not changed.
 
+**The programs with hints here were rewritten, not only hinted**: `bench/awfy` then had asserts, other tests of None and in CD and Havlak other containers beside the hints, and `bench/instructions.py` ran Havlak's search once more and not 50 times. Since 2026-12-31 a benchmark's
+program with hints is the original and its hints, no more ([bench/ORIGINALS.md](../../bench/ORIGINALS.md)), and its figures are in
+[bench/README.md](../../bench/README.md); those below are of the older programs.
+
 ## The verdicts
 
 | Idea | At most, instructions | Verdict |

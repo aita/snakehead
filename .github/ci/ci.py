@@ -146,7 +146,7 @@ JOBS = [
     Job("front-end", PUSH, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "bench_originals_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "infer_random_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         # (a part of them: the rest every night)
         py("tests/check_again_test.py", "--shard", "1/20"),
         py("tests/check_cache_test.py", "--shard", "1/20"),
