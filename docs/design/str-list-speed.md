@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: measured** (2026-12-31, commit 812dbb70; nothing is changed). Programs: `bench/str_list/`.
+**Status: built** (fixes 1 to 5 of section 3, on 812dbb70). Sections 1 to 3 are the measurements before
+them, section 4 what they changed. Programs: `bench/str_list/`.
 x86-64 Linux, 4 cores, clang 18 release build, the VM with its JIT, CPython 3.14.6, PyPy 7.3.23.
 Times are ns per operation, the least of 15 timings on one core. PyPy removes some of these loops'
 work (`rand` ascii at 0.9 ns), so its column is a bound, not a like-for-like figure.
@@ -91,3 +92,31 @@ Measured trials were made in a copy of the tree with the one line changed; "esti
 
 Not worth changing: `len`, ascii indexing, compiled tuples. Unexplained: a VM tuple of 5 or more takes 18 ns
 where 4 take 7.
+
+## 4. What was built
+
+ns per operation, before → after; strs of 1000 characters.
+
+| operation | C++ | VM |
+|---|---|---|
+| `ord(s[i])` in order, ja / ascii | 37.9 → 12.6 / 3.7 → 1.1 | 34.7 → 26.5 / 10.7 → 10.7 |
+| `ord(s[i])` random, ja / ascii | 46.4 → 13.8 / 5.5 → 2.2 | 43.7 → 35.0 / 11.4 → 11.3 |
+| `s[i] == "a"`, ja | 26.4 → 12.0 | 32.3 → 24.0 |
+| `for c in s`, ja / ascii | 15.2 → 13.0 / 5.0 → 1.9 | unchanged |
+| `s[i:i+8]`, ja | 86.8 → 45.9 | 69.2 → 48.9 |
+| list literal of 1 / 5 / 8 | unchanged | 26 → 19 / 56 → 35 / 75 → 44 |
+| `[]` and 1 / 4 / 8 appends | 17 → 8 / 22 → 10 / 42 → 32 | 28 → 16 / 31 → 24 / 56 → 47 |
+| `[]` left empty, or a literal `[]` | 6 → 7 | 12 → 15 |
+
+Memory:
+
+- A str past ascii: the offsets are 4 bytes per 16 characters, from 32. A str of 1000 of 2 and 3 bytes takes
+  2776 bytes for 2588 (7% more); of 64, 204 for 185. A board keeps 64.
+- `for c in s` makes no list (26 bytes a character before), and `ord(s[i])` no str (28 bytes).
+- A list from `[]`: 1 to 4 appends 88 → 72 bytes in one object, 5 to 8 168 → 152. **One that stays empty: 40 → 72
+  bytes**, which a program with many empty lists (a field `[]` of many objects) pays. Items past 16 bytes
+  get no room.
+- A VM list literal of 1 to 8 items is one object (88 bytes for 1 item → 48).
+
+Not done: `ord(s[i])` and `for c in s` on the VM, which has no instruction that reads a code point, and whose
+`for` walks a list; a generator's `for c in s`, which keeps the list; a cursor for `s[i]` in a loop.
