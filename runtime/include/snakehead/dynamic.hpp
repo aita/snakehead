@@ -3797,6 +3797,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_error(const Any& a, std::string_v
 // Whether Dynamic.unordered's names have the class `name` ("C "), or with `gives` "+C "
 bool vars_unordered(std::string_view names, std::string_view name, bool gives);
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void attribute_store_error(const Any& a, std::string_view name);
+bool of_built_in_type(std::string_view type);
 // CPython's AttributeError for setting a read-only property: "property 'n' of 'C' object has no setter"
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_setter(const Any& a, std::string_view name);
 // A class table's set for a property (listed with the class attributes): it is never called; a

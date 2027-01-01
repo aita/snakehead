@@ -88,7 +88,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIGURES = ROOT / "tests" / "formal" / "corpus.txt"
 RELATIONS = ROOT / "tests" / "formal" / "relations_left.txt"
 README = ROOT / "formal" / "README.md"
-MODES = {"": [], "--int 64": ["--config=build.int=64"], "--int 32": ["--config=build.int=32"]}
+MODES = {"": [], "--int 64": ["--int", "64"], "--int 32": ["--int", "32"]}
 KINDS = {"indexes": "an index inside its container", "divisors": "a divisor not 0", "shift counts": "a shift's count not negative",
          "pop()s": "a `pop()` of a list not empty", "bounds": "an int between two bounds"}
 PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts",
@@ -727,7 +727,7 @@ def controls(exe: Path, update: bool) -> int:
     said to be lent that a function keeps."""
     failed = 0
     programs = sorted((ROOT / "tests" / "formal").glob("*.py")) + sorted((ROOT / "tests" / "ranges").glob("*.py"))
-    for mode in ([], ["--config=build.int=64"], ["--config=build.int=32"]):
+    for mode in ([], ["--int", "64"], ["--int", "32"]):
         total: Counter[str] = Counter()
         for f in programs:
             r = formal(exe, "narrow", f, None, *mode)

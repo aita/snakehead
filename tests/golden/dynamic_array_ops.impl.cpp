@@ -335,24 +335,26 @@ std::tuple<Any, bool, Any, Any> bx()
     SNK_DEF("bx", 204, std::tuple<Any, bool, Any, Any>);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
-    static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_find_1{"find"};
     static constinit const py::dyn::Site site_find_2{"find"};
     static constinit const py::dyn::Site site_replace_1{"replace"};
     static constinit const py::dyn::Site site_replace_2{"replace"};
     Any b = py::dyn::unbound();
-            SNK_ROOTS((Any) b, (Any) tmp_1, (Any) A_3, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) A_6);
+            SNK_ROOTS((Any) b, (Any) attribute_of_1, (Any) A_3, (Any) attribute_of_3,
+                    (Any) attribute_value_3, (Any) attribute_of_5, (Any) A_6);
     b = py::box(bytearray::of_view(py::bytes_literal<"ab">()));  SNK_KEEP(b); SNK_GC();
     // L206: b += A("b", [1])
     Any A_1 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1))})});  SNK_CHECK(206); SNK_GC_WITH(A_1);
     b = py::dyn::iadd(b, A_1);  SNK_KEEP(b); SNK_CHECK(206);
     // L207: b.extend(A("h", [2]))
-    Any tmp_1 = py::dyn::method_there(site_extend_1, b);  SNK_KEEP(tmp_1); SNK_CHECK(207);
+    Any attribute_of_1 = py::dyn::method_held(site_extend_1, b);
+            SNK_KEEP(attribute_of_1); SNK_CHECK(207);
+    // L207: b.extend(A("h", [2]))
     Any A_2 = dynamic_array_ops::A(py::box(str("h")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(2))})});  SNK_CHECK(207); SNK_GC_WITH(A_2);
-    py::dyn::callmethod(site_extend_2, tmp_1, {A_2});  SNK_DROP(tmp_1); SNK_CHECK(207);
+    Any attribute_value_1 = py::dyn::call(attribute_of_1, {A_2});
+            SNK_DROP(attribute_of_1); SNK_CHECK(207);
     // L208: b[0:1] = A("b", [7, 7])
     Any A_3 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(7)), py::box(Int(7))})});
@@ -363,19 +365,21 @@ std::tuple<Any, bool, Any, Any> bx()
     Any A_4 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(7)), py::box(Int(7))})});
             SNK_CHECK(209); SNK_GC_WITH(A_4);
-    bool tmp_2 = py::dyn::is_in(A_4, b);  SNK_CHECK(209);
-    Any tmp_3 = py::dyn::method_there(site_find_1, b);  SNK_KEEP(tmp_3); SNK_CHECK(209);
+    bool tmp_1 = py::dyn::is_in(A_4, b);  SNK_CHECK(209);
+    Any attribute_of_3 = py::dyn::method_kept(site_find_1, b);
+            SNK_KEEP(attribute_of_3); SNK_CHECK(209);
     Any A_5 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1))})});  SNK_CHECK(209); SNK_GC_WITH(A_5);
-    Any tmp_4 = py::dyn::callmethod(site_find_2, tmp_3, {A_5});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(209);
-    Any tmp_5 = py::dyn::method_there(site_replace_1, b);  SNK_KEEP(tmp_5); SNK_CHECK(209);
+    Any attribute_value_3 = py::dyn::call_kept(site_find_2, attribute_of_3, {A_5});
+            SNK_KEEP(attribute_value_3); SNK_DROP(attribute_of_3); SNK_CHECK(209);
+    Any attribute_of_5 = py::dyn::method_kept(site_replace_1, b);
+            SNK_KEEP(attribute_of_5); SNK_CHECK(209);
     Any A_6 = dynamic_array_ops::A(py::box(str("b")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(7))})});  SNK_KEEP(A_6); SNK_CHECK_GC(209);
-    Any tmp_6 = py::dyn::callmethod(site_replace_2, tmp_5,
+    Any attribute_value_5 = py::dyn::call_kept(site_replace_2, attribute_of_5,
             {A_6, py::box(py::bytes_literal<"Q">())});
-            SNK_DROP(A_6, tmp_5); SNK_CHECK(209); SNK_GC_WITH(tmp_6);
-    return {b, tmp_2, tmp_4, tmp_6};
+            SNK_DROP(A_6, attribute_of_5); SNK_CHECK(209); SNK_GC_WITH(attribute_value_5);
+    return {b, tmp_1, attribute_value_3, attribute_value_5};
 }
 
 // L215: def two():
@@ -412,9 +416,9 @@ std::pair<list<Any>, Any> growing()
     SNK_DEF("growing", 224, std::pair<list<Any>, Any>);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
     Any b = py::dyn::unbound();
-            SNK_ROOTS((Any) b, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_2);
+            SNK_ROOTS((Any) b, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1,
+                    (Any) attribute_of_3);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(b); SNK_CHECK_GC(225);
@@ -432,9 +436,12 @@ std::pair<list<Any>, Any> growing()
         Int tmp_1 = py::dyn::len(b);  SNK_CHECK(229);
         if (tmp_1 < 5) {
             // L230: b.append(x * 2)
-            Any tmp_2 = py::dyn::method_there(site_append_1, b);  SNK_KEEP(tmp_2); SNK_CHECK(230);
-            Any tmp_3 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(230);
-            py::dyn::callmethod(site_append_2, tmp_2, {tmp_3});  SNK_DROP(tmp_2); SNK_CHECK(230);
+            Any attribute_of_3 = py::dyn::method_held(site_append_1, b);
+                    SNK_KEEP(attribute_of_3); SNK_CHECK(230);
+            // L230: b.append(x * 2)
+            Any tmp_2 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(230);
+            Any attribute_value_3 = py::dyn::call(attribute_of_3, {tmp_2});
+                    SNK_DROP(attribute_of_3); SNK_CHECK(230);
         }
     }
             SNK_DROP(loop_1, x); SNK_CHECK_GC(227);
@@ -454,11 +461,10 @@ Optional<std::pair<Any, KeyError*>> partial()
     SNK_DEF("partial", 237, Optional<std::pair<Any, KeyError*>>);
 
     static constinit const py::dyn::Site site_extend_1{"extend"};
-    static constinit const py::dyn::Site site_extend_2{"extend"};
     Optional<std::pair<Any, KeyError*>> result = {};
     bool returning = false;
     Any b = py::dyn::unbound();
-            SNK_ROOTS(result, b, (fn<Generator<Any, Any, Any>*()>) g, (Any) tmp_1,
+            SNK_ROOTS(result, b, (fn<Generator<Any, Any, Any>*()>) g, (Any) attribute_of_2,
                     (Generator<Any, Any, Any>*) result_1);
     fn<Generator<Any, Any, Any>*()> g = fn<Generator<Any, Any, Any>*()>::anew(g_closure_71{});
             SNK_KEEP(g); SNK_GC();
@@ -466,10 +472,12 @@ Optional<std::pair<Any, KeyError*>> partial()
     b = dynamic_array_ops::A(py::box(str("i")), tuple_of<Any>());  SNK_KEEP(b); SNK_CHECK_GC(243);
     SNK_TRY {
         // L245: b.extend(g())
-        Any tmp_1 = py::dyn::method_there(site_extend_1, b);  SNK_KEEP(tmp_1); SNK_CHECK(245);
+        Any attribute_of_2 = py::dyn::method_held(site_extend_1, b);
+                SNK_KEEP(attribute_of_2); SNK_CHECK(245);
+        // L245: b.extend(g())
         Generator<Any, Any, Any>* result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(245);
-        py::dyn::callmethod(site_extend_2, tmp_1, {py::dyn::from_generator(result_1)});
-                SNK_DROP(result_1, tmp_1); SNK_CHECK_GC(245);
+        Any attribute_value_2 = py::dyn::call(attribute_of_2, {py::dyn::from_generator(result_1)});
+                SNK_DROP(result_1, attribute_of_2); SNK_CHECK_GC(245);
     } SNK_EXCEPT(KeyError, e) {
         result = Optional<std::pair<Any, KeyError*>>{py::some, std::pair<Any, KeyError*>{b, e}};
         returning = true;
@@ -1281,17 +1289,21 @@ Any lambda_closure_60::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
     static constinit const py::dyn::Site site_from_bytes_2{"from_bytes"};
-            SNK_ROOTS((Any) tmp_2, (Any) A_1);
+            SNK_ROOTS((Any) attribute_of_0, (Any) A_1);
+    // L186: int.from_bytes(A("B", [1, 2]), "little")
     // L186: int.from_bytes(A("B", [1, 2]), "little")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_CHECK(186); SNK_GC_WITH(tmp_1);
-    Any tmp_2 = py::dyn::method_there(site_from_bytes_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(186);
+    Any attribute_of_0 = py::dyn::method_kept(site_from_bytes_1, tmp_1);
+            SNK_KEEP(attribute_of_0); SNK_CHECK(186);
+    // L186: int.from_bytes(A("B", [1, 2]), "little")
     Any A_1 = dynamic_array_ops::A(py::box(str("B")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(A_1); SNK_CHECK_GC(186);
-    Any tmp_3 = py::dyn::callmethod(site_from_bytes_2, tmp_2, {A_1, py::box(str("little"))});
-            SNK_DROP(A_1, tmp_2); SNK_CHECK(186); SNK_GC_WITH(tmp_3);
-    return tmp_3;
+    Any attribute_value_0 = py::dyn::call_kept(site_from_bytes_2, attribute_of_0,
+            {A_1, py::box(str("little"))});
+            SNK_DROP(A_1, attribute_of_0); SNK_CHECK(186); SNK_GC_WITH(attribute_value_0);
+    return attribute_value_0;
 }
 
 Any lambda_closure_61::operator()()
@@ -1432,26 +1444,33 @@ Any lambda_closure_68::operator()()
     static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS((Any) attribute_of_0, (Any) attribute_value_0, (Any) attribute_of_2,
+                    (Any) attribute_value_2, (Any) tmp_1);
     // L261: (a.index(E()), a.count(E()), E() in a)
 
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 261);  SNK_GC();
-    Any tmp_1 = py::dyn::method_there(site_index_1, dynamic_array_ops::a);
-            SNK_KEEP(tmp_1); SNK_CHECK(261);
-    Any tmp_2 = py::dyn::callmethod(site_index_2, tmp_1, {py::box(py::make<E>())});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(261);
+    Any attribute_of_0 = py::dyn::method_kept(site_index_1, dynamic_array_ops::a);
+            SNK_KEEP(attribute_of_0); SNK_CHECK(261);
+
+    Any attribute_value_0 = py::dyn::call_kept(site_index_2, attribute_of_0,
+            {py::box(py::make<E>())});
+            SNK_KEEP(attribute_value_0); SNK_DROP(attribute_of_0); SNK_CHECK_GC(261);
+
+    SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
+            "name 'a' is not defined"), 261);  SNK_GC();
+    Any attribute_of_2 = py::dyn::method_kept(site_count_1, dynamic_array_ops::a);
+            SNK_KEEP(attribute_of_2); SNK_CHECK(261);
+
+    Any attribute_value_2 = py::dyn::call_kept(site_count_2, attribute_of_2,
+            {py::box(py::make<E>())});
+            SNK_KEEP(attribute_value_2); SNK_DROP(attribute_of_2); SNK_CHECK_GC(261);
+
+    Any tmp_1 = py::box(py::make<E>());  SNK_KEEP(tmp_1); SNK_CHECK(261);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 261);  SNK_GC(); SNK_GC();
-    Any tmp_3 = py::dyn::method_there(site_count_1, dynamic_array_ops::a);
-            SNK_KEEP(tmp_3); SNK_CHECK(261);
-    Any tmp_4 = py::dyn::callmethod(site_count_2, tmp_3, {py::box(py::make<E>())});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(261);
-    Any tmp_5 = py::box(py::make<E>());  SNK_KEEP(tmp_5); SNK_CHECK(261);
-    SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
-            "name 'a' is not defined"), 261);  SNK_GC(); SNK_GC();
-    bool tmp_6 = py::dyn::is_in(tmp_5, dynamic_array_ops::a);  SNK_CHECK(261);
-    return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_4, py::box(tmp_6)});
+    bool tmp_2 = py::dyn::is_in(tmp_1, dynamic_array_ops::a);  SNK_CHECK(261);
+    return py::box(std::tuple<Any, Any, Any>{attribute_value_0, attribute_value_2, py::box(tmp_2)});
 }
 
 Any lambda_closure_69::operator()()

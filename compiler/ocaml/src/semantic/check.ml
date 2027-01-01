@@ -1328,7 +1328,13 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
     | Some (TOptional (TList _ as l)) -> Some l
     | Some (TUnion ts) when op = A.Mult -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
     | _ -> expected in
-  let held e = match wanted with Some (TList t) when op = A.Mult && repeated_display e && (if t = TAny then not (dynamic_now ()) else dynamic_now () || takes_none t) -> wanted | _ -> None in
+  (* ([v] + [f() for f in fs] likewise: each makes a list, and none of them is another name's) *)
+  let rec makes_list (e : A.expr) = match e.desc with
+    | A.Comp (`List, _, _) -> true
+    | A.BinOp (a, A.Add, b) -> makes_list a && makes_list b
+    | _ -> list_display e in
+  let both_made = op = A.Add && dynamic_now () && makes_list a && makes_list b in
+  let held e = match wanted with Some (TList t) when both_made && t <> TAny -> wanted | Some (TList t) when op = A.Mult && repeated_display e && (if t = TAny then not (dynamic_now ()) else dynamic_now () || takes_none t) -> wanted | _ -> None in
   let y = check_expr fs ?expected:(held b) b in
   let x = check_expr fs ?expected:(held a) a in
   let y = beside_any fs x b y in

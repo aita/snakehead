@@ -870,7 +870,7 @@ export namespace snk::socket {
 
 // L1667: def ntohs(x: int, /) -> int:
 // Convert a 16-bit unsigned integer from network to host byte order.
-inline SNK_SMALL Int ntohs(Int x)
+inline SNK_SMALL Int ntohs_(Int x)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
 
@@ -882,7 +882,7 @@ inline SNK_SMALL Int ntohs(Int x)
 
 // L1672: def ntohl(x: int, /) -> int:
 // Convert a 32-bit unsigned integer from network to host byte order.
-inline SNK_SMALL Int ntohl(Int x)
+inline SNK_SMALL Int ntohl_(Int x)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
 
@@ -894,7 +894,7 @@ inline SNK_SMALL Int ntohl(Int x)
 
 // L1677: def htons(x: int, /) -> int:
 // Convert a 16-bit unsigned integer from host to network byte order.
-inline SNK_SMALL Int htons(Int x)
+inline SNK_SMALL Int htons_(Int x)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
 
@@ -906,7 +906,7 @@ inline SNK_SMALL Int htons(Int x)
 
 // L1682: def htonl(x: int, /) -> int:
 // Convert a 32-bit unsigned integer from host to network byte order.
-inline SNK_SMALL Int htonl(Int x)
+inline SNK_SMALL Int htonl_(Int x)
 {
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), x);
 

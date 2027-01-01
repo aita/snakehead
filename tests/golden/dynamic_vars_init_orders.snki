@@ -1,0 +1,17 @@
+snakehead-interface 1
+module dynamic_vars_init_orders (dynamic_vars_init_orders.py)
+imports _dyn_vars
+class Point: heap
+  field x: Any
+  field label: Any
+  field y: Any
+  def __init__(x: int) -> None: may raise RecursionError; noalloc; escapes x
+class Twice(Point): heap
+  field k: Any
+  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, k
+class Other(Point): heap
+  field k: Any
+  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, k
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
+cpp-interface 011cafd47f22602bbb5f66edb98cbdac

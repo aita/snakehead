@@ -38,8 +38,8 @@ OWN_MODULES = {"std_colorsys.py", "std_random.py"}
 # a constant's name as its value, `except*` by a list of classes)
 REWRITTEN = {"fields_and_defaults.py", "exception_groups.py"}
 OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN
-# (the numbers of variables and statements start where the runs of the inference before left them; a module's mode is the marker itself)
-NUMBERS = re.compile(rb'"id":\d+|"mode":"(?:python|snakehead)"')
+# (the numbers of variables, statements and the places that make an object start where the runs of the inference before left them; a module's mode is the marker itself)
+NUMBERS = re.compile(rb'"id":\d+|"site":\d+|"mode":"(?:python|snakehead)"')
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
