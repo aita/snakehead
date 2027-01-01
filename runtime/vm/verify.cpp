@@ -1267,9 +1267,20 @@ struct Verifier {
     }
     // ... of one of a fixed width, whose kind the instruction names (a tuple's type says none)
     // (LGETV's and LSETV's of an Any)
-    std::uint32_t number_item(std::uint32_t word) const
+    // (numbers, strs and None, each as an Any has it: a register holds any Any then)
+    bool plain_union(std::uint32_t t) const
+    {
+        const Shape& s = of(t);
+        return s.tag == T_UNION && !s.items.empty() && std::all_of(s.items.begin(), s.items.end(), [&](std::uint32_t m) {
+            const std::uint8_t k = of(m).tag;
+            return k == T_INT || k == T_FLOAT || k == T_BOOL || k == T_STR || k == T_NONE;
+        });
+    }
+    std::uint32_t number_item(std::uint32_t word, bool read = false) const
     {
         const std::uint32_t t = type_of_word(word & ~any_list);
+        if (read && plain_union(t))
+            return t;   // (an `int | None`)
         need(of(t).tag == T_INT || of(t).tag == T_FLOAT, "an item of another type than an int or a float");
         return t;
     }
@@ -2216,7 +2227,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
         want(c, T_INT);
         if ((w & any_list) != 0) {
             want_any(b);
-            write(a, value_of(number_item(w)));
+            write(a, value_of(number_item(w, true)));
             return true;
         }
         write(a, value_of(narrow_elements(b, w)));
@@ -2462,7 +2473,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     case DYNTO: {
         want_any(b);
         const std::uint32_t t = type_of_word(w);
-        need(converts(t) && c <= given_ways,   // (the last: a loop's)
+        need((converts(t) || plain_union(t)) && c <= given_ways,   // (the last: a loop's)
              "an Any read as a type that proves too little");
         // (a loaded module's conversion takes no generator but one whose values are Anys: dynamic.inc, dyn_to)
         write(a, of(t).tag == T_GEN ? Val{V_GEN, s_any + 1, std::int64_t{s_any} + 1} : value_of(t));

@@ -5732,7 +5732,7 @@ let may_come m =
 (* Whether a dynamic operation of the module [origin] (its C++ name; "" of the program) may be given an object of the class [name] of the module at
    [path] (Anys.reaches). [computed]: getattr() or setattr() of a name that is computed *)
 let reach_known : (state * (string, (int, unit) Hashtbl.t option) Hashtbl.t) option ref = ref None
-let may_reach ~origin ~computed path name =
+let may_reach ~origin ~(computed : [ `Reads | `Stores ] option) path name =
   match !full_state with
   | Some s when !solved ->
     let was = !st in

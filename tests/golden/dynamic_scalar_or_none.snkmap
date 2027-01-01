@@ -1,0 +1,71 @@
+snakehead-sourcemap 1
+file dynamic_scalar_or_none.cppm dynamic_scalar_or_none.py
+53 4 class Held:
+file dynamic_scalar_or_none.impl.cpp dynamic_scalar_or_none.py
+30 5 def __init__(self, v):
+32 6 self.v = v
+33 7 self.xs = v
+37 9 def an_int(self) -> int | None:
+42 10 return self.v
+f 38 45 9 an_int
+48 12 def a_float(self) -> float | None:
+53 13 return self.v
+f 49 59 12 a_float
+62 15 def a_bool(self) -> bool | None:
+67 16 return self.v
+f 63 70 15 a_bool
+73 18 def a_str(self) -> str | None:
+78 19 return self.v
+f 74 81 18 a_str
+84 21 def at(self, i: int) -> int | None:
+110 22 return self.xs[i]
+f 85 115 21 at
+118 25 def main():
+125 26 i, f, b, s, n = Held(3), Held(0.5), Held(True), Held("ab"), Held(None)
+138 27 xs = Held([1, None, 2])
+140 28 total = 0
+142 29 found = 0
+144 30 for k in range(3000):
+149 31 total += i.an_int() + f.a_float() * 2
+167 32 if b.a_bool():
+170 33 found += 1
+174 34 if s.a_str() == "ab" and n.a_str() is None:
+178 35 found += 1
+181 36 if n.an_int() is None and n.a_float() is None and n.a_bool() is None:
+211 37 found += 1
+213 38 x = xs.at(k % 3)
+214 39 if x is not None:
+216 40 total += x
+223 41 print(total, found)
+224 42 for v in (7, None, 10**30, -(10**15)):
+236 43 print(Held(v).an_int(), end=" ")
+242 44 print()
+251 45 for v in ([10**20, None], (4, 5), {0: 1, 1: None}):
+268 46 h = Held(v)
+269 47 for k in (0, 1, -1, 5):
+273 48 try:
+275 49 print(h.at(k), end=" ")
+l 274 278
+280 51 print(type(e).__name__, e, end=" ")
+l 279 283
+286 52 print()
+289 53 try:
+291 54 print(1 + n.an_int())
+l 290 295
+297 56 print(e)
+l 296 299
+f 119 300 25 main
+303 59 main()
+f 304 308 1 <module>
+g 351
+352 59 main()
+g 354
+355 59 main()
+g 357
+358 59 main()
+g 360
+361 59 main()
+g 363
+364 59 main()
+g 366
+367 59 main()

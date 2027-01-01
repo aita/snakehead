@@ -2662,6 +2662,9 @@ void Compiler::instruction(std::uint32_t pc)
             if (im->types[w & ~any_list].tag == T_INT) {
                 kept(emit(t ? ST_ITEM_INT_T : ST_ITEM_INT_M, pc), &h_lget_any);
                 wrote_t(a);
+            } else if (im->types[w & ~any_list].tag == T_UNION) {
+                kept(emit(t ? ST_ITEM_NUM_T : ST_ITEM_NUM_M, pc), &h_lget_any);
+                wrote_t(a);
             } else {
                 kept(emit(t ? ST_ITEM_FLOAT_T : ST_ITEM_FLOAT_M, pc), &h_lget_any, ST_KEEPF);
                 wrote_f(a);
@@ -2767,6 +2770,24 @@ void Compiler::instruction(std::uint32_t pc)
             wrote_t(a);
             break;
         }
+        case T_UNION:
+            {
+                const bool t = now.in_t(b);
+                bool one = true;
+                StencilId id{};
+                switch (im->types[w].items.size() == 2 ? im->types[w].as_is : 0) {   // (`T | None`)
+                case 1 << A_NONE | 1 << A_INT | 1 << A_BOOL: id = t ? ST_TO_NUM_T : ST_TO_NUM_M; break;
+                case 1 << A_NONE | 1 << A_FLOAT: id = t ? ST_TO_FLOAT_OR_T : ST_TO_FLOAT_OR_M; break;
+                case 1 << A_NONE | 1 << A_BOOL: id = t ? ST_TO_BOOL_OR_T : ST_TO_BOOL_OR_M; break;
+                case 1 << A_NONE | 1 << A_OBJ: id = t ? ST_TO_STR_OR_T : ST_TO_STR_OR_M; break;
+                default: helper(pc, &h_dynto, a); one = false;
+                }
+                if (one) {
+                    kept(emit(id, pc), &h_dynto);
+                    wrote_t(a);
+                }
+            }
+            break;
         default: helper(pc, &h_dynto, a); break;
         }
         break;

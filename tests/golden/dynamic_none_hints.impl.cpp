@@ -42,8 +42,25 @@ SNK_SMALL void P::init_(Int n)
 // L13: def next(self, by: int) -> int:
 SNK_SMALL Optional<Int> P::next(Int by)
 {
-    SNK_DEF("next", 13, Optional<Int>);  SNK_ROOTS(this, by);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t by_3 = 0;
+            if (!py::quick_int(by, by_3))
+                break;
+            const Any n_3 = this->n;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(n_3, py::box(Int(by_3)), sum_1))
+                break;
+            if (!(sum_1.is_none() || sum_1.type() == &py::int_type))
+                break;
+            return sum_1.is_none() ? Optional<Int>{py::nothing}
+                    : Optional<Int>{py::some, sum_1.int_value()};
+        }
+    }
+    static constexpr py::Function fn_{"next", snk_file_, 13};
+    SNK_FRAME(Optional<Int>);
+    SNK_ENTER();  SNK_ROOTS(this, by);
     // L14: return self.n + by
     Any tmp_1 = py::dyn::add(this->n, py::box(by));
             SNK_DROP(by); SNK_CHECK(14); SNK_GC_WITH(tmp_1);
@@ -369,8 +386,24 @@ Optional<Int> many(tuple_of<P*> ps)
 // L82: def local(i: int) -> int:
 Optional<Int> local(Int i)
 {
-    SNK_DEF("local", 82, Optional<Int>);  SNK_ROOTS((P*) p);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(3)) {
+        while (true) {
+            std::int64_t i_1 = 0;
+            if (!py::quick_int(i, i_1))
+                break;
+            if (i_1 > 0) {
+                std::int64_t n_1 = 0;
+                if (!py::quick_add(i_1, 1, n_1))
+                    break;
+                return Optional<Int>{py::some, Int(n_1)};
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"local", snk_file_, 82};
+    SNK_FRAME(Optional<Int>);
+    SNK_ENTER();  SNK_ROOTS((P*) p);
     P* p = dynamic_none_hints::pick(i);  SNK_KEEP(p); SNK_CHECK(83);
     if (p == none) {
         py::print("none here");  SNK_GC();

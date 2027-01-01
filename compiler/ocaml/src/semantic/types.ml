@@ -2464,16 +2464,6 @@ let as_none (x : expr) = match x.e with
   | Local { vglobal = Some m; vname; vty = TOptional (TClass _); _ } when types_looked_for () && !only_none m vname -> mk None_ TNone x.loc
   | _ -> x
 
-(* Whether the program loads modules while it runs: Effects.loads *)
-let loads = ref false
-(* An item that dynamic code reads of a container whose hint gives the items a type without None, in a program that loads modules. The hint of the
-   container itself counts as none there, as a module may come to have it (Dropped_hints), so nothing is known of any item: the hint is taken at its
-   word, and a None that a module puts there is a TypeError where the item comes to a hint. One that the program is seen to put there is let through *)
-let item_as_hinted (e : expr) = !loads && (match e.e with
-    | Call (Builtin { bk = Dyn ("getitem" | "callmethod:pop" | "callmethod:popleft"); _ }, ([ x ] | [ x; _ ]), _) ->
-      (match Option.bind (place_hint x) Wider_hints.item with Some i -> not (Wider_hints.says_none i.part) | None -> false)
-    | _ -> false)
-
 (* None where a [target] is expected *)
 let none_where target = Printf.sprintf "expected %s, got NoneType" (ty_name target)
 
@@ -2497,7 +2487,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if e.ty = TNone && (!into_hinted = Hinted || !hint_there <> None) && (dynamic_now () || Hashtbl.mem marked_mods !cur_mod) && not (takes_none target) then (Wider_hints.note_written (); hint_too_narrow target);
   if !into_hinted <> Hinted && !hint_there <> None && dynamic_now () && fits_but_none ~target e && not (!proved !cur_mod e.loc target) then hint_too_narrow target;
   if !into_hinted = Hinted && !hint_there <> None && dynamic_now () && not (takes_none target)
-     && (if e.ty = TAny then (if item_as_hinted e then Wider_hints.seen_alone else Fun.id) (fun () -> !none_comes !cur_mod e.loc target) () else but_none e.ty <> None && not (mixed_now ())) then hint_too_narrow target;
+     && (if e.ty = TAny then !none_comes !cur_mod e.loc target else but_none e.ty <> None && not (mixed_now ())) then hint_too_narrow target;
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.mentions_placeholder e.ty) then expect_placeholder loc ~target e
   else
   match (target, e.e) with

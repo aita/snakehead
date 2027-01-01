@@ -1541,6 +1541,38 @@ STENCIL(RESUME_FOR)
     STENCIL(ITEM_INT_##B_) ITEM_OF(U_##B_(B), J_loose_ints, is_int48, x.i = payload(v) * 2, t = x.i; REG(A).i = t) \
     STENCIL(ITEM_FLOAT_##B_) ITEM_OF(U_##B_(B), J_loose_floats, is_float, x.f = as_double(v), f = x.f; REG(A).f = f)
 ITEM(M) ITEM(T)
+// ... as an `int | None`: an Any's word, of a list of ints made here
+#define ITEM_NUM(B_) \
+    STENCIL(ITEM_NUM_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        const i64 i = REG(C).i; \
+        if (unlikely(!is_ref(b) || (i & 1) != 0)) \
+            SLOW; \
+        const L* const l = reinterpret_cast<const L*>(b); \
+        const u64 type = reinterpret_cast<u64>(l->type); \
+        i64 at; \
+        u64 v; \
+        if (type == NEAR(J_loose_ints)) { \
+            if (unlikely(!place_in(l, i >> 1, &at))) \
+                SLOW; \
+            const i64 x = static_cast<const W*>(l->data)[at].i; \
+            i64 h; \
+            if (unlikely((x & 1) != 0 || __builtin_mul_overflow(x, i64{1} << 15, &h))) \
+                SLOW; \
+            v = int_word(h); \
+        } else { \
+            if (type != NEAR(J_list_word_type) || !place_in(l, i >> 1, &at)) \
+                SLOW; \
+            v = static_cast<const u64*>(l->data)[at]; \
+            if (unlikely(!is_int48(v) && v != 0)) \
+                SLOW; \
+        } \
+        t = static_cast<i64>(v); \
+        REG(A).i = t; \
+        NEXT; \
+    }
+ITEM_NUM(M) ITEM_NUM(T)
 // ... and x[i] = v (LSETV: the list R[A], the index R[B], the value R[C], an int or a float)
 #define ITEM_SET_OF(THE, LOOSE, RAW, WORD) \
     { \
@@ -1973,6 +2005,42 @@ STENCIL(DCALLF_MORE)
         if (unlikely(!is_int48(b))) \
             SLOW; \
         t = payload(b) * 2; \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(TO_NUM_##B_)   /* an `int | None`: the Any's word as it is */ \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_int48(b) && b != 0)) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(TO_FLOAT_OR_##B_)   /* ... a `float | None` */ \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_float(b) && b != 0)) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(TO_BOOL_OR_##B_)   /* ... a `bool | None` */ \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely((b & ~u64{1}) != 6 && b != 0)) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(TO_STR_OR_##B_)   /* ... a `str | None` */ \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(b != 0 && (!is_ref(b) || *reinterpret_cast<const u64*>(b) != NEAR(J_str_type)))) \
+            SLOW; \
+        t = static_cast<i64>(b); \
         REG(A).i = t; \
         NEXT; \
     } \
