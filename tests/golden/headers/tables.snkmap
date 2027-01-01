@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file registry.hpp registry.py
-21 4 class Player:
+23 4 class Player:
+41 10 def log(what: str) -> int:
+43 11 EVENTS.append(what)
+44 12 return len(EVENTS)
+48 23 def bump() -> None:
+53 24 items.append(len(items) + LEVELS[2])
+f 49 57 23 bump
 file registry.cpp registry.py
-15 5 def __init__(self, name: str) -> None:
-17 6 self.name = name
-18 7 REGISTRY.append(self)
-22 10 def log(what: str) -> int:
-24 11 EVENTS.append(what)
-25 12 return len(EVENTS)
-29 23 def bump() -> None:
-34 24 items.append(len(items) + LEVELS[2])
-f 30 38 23 bump
-41 15 EVENTS: list[str] = []
-46 16 REGISTRY: list[Player] = []
-47 17 LEVELS: tuple[int, ...] = (1, 2, 3)
-48 18 items: list[int] = [1, 2]
-49 19 HERO = Player("hero")
-51 20 FIRST = log("registry")
-f 42 53 1 <module>
-57 15 EVENTS: list[str] = []
+13 5 def __init__(self, name: str) -> None:
+15 6 self.name = name
+16 7 REGISTRY.append(self)
+20 15 EVENTS: list[str] = []
+25 16 REGISTRY: list[Player] = []
+26 17 LEVELS: tuple[int, ...] = (1, 2, 3)
+27 18 items: list[int] = [1, 2]
+28 19 HERO = Player("hero")
+30 20 FIRST = log("registry")
+f 21 32 1 <module>
+36 15 EVENTS: list[str] = []
 file rules.hpp rules.py
+25 8 def rule_count() -> int:
+27 9 return len(RULES) + DONE
 file rules.cpp rules.py
-16 8 def rule_count() -> int:
-18 9 return len(RULES) + DONE
-22 2 import registry
-28 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
-32 5 DONE = registry.log("rules")
-f 23 34 1 <module>
-38 2 import registry
+16 2 import registry
+22 4 RULES = {"levels": len(registry.LEVELS), "players": len(registry.REGISTRY)}
+26 5 DONE = registry.log("rules")
+f 17 28 1 <module>
+32 2 import registry
 file lazy.hpp lazy.py
 file lazy.cpp lazy.py
 16 5 def made() -> list[int]:

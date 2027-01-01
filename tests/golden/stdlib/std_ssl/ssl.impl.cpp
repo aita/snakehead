@@ -4121,19 +4121,6 @@ SSLContext* _create_unverified_context(Any protocol, Any cert_reqs, bool check_h
     return tmp_7;
 }
 
-// L879: def _create_default_https_context() -> SSLContext:
-SNK_SMALL SSLContext* _create_default_https_context()
-{
-    SNK_LIB_FRAME(SSLContext*);
-
-    // L880: return create_default_context()
-    SSLContext* create_default_context_1 =
-            ssl::create_default_context(py::load_global(
-            ssl::snk_h_default_create_default_contextZd_purpose), Any(), Any(), Any());
-            SNK_CHECK(880);
-    return create_default_context_1;
-}
-
 // L883: def _create_stdlib_context(protocol: Any = None, *, cert_reqs: Any = 0, cafile: Any = None)
 //         -> SSLContext:
 SNK_SMALL SSLContext* _create_stdlib_context(Any protocol, Any cert_reqs, Any cafile)
@@ -4163,16 +4150,6 @@ bytes RAND_bytes(Int n)
     Any _good_1 = ssl::_good(py::ssl::random(n));  SNK_DROP(n); SNK_CHECK(1295);
     bytes tmp_1 = py::ssl::data(_good_1);  SNK_CHECK(1295);
     return tmp_1;
-}
-
-// L1298: def RAND_status() -> bool:
-// Returns True if the OpenSSL PRNG has been seeded with enough data and False if not.
-//
-// It is necessary to seed the PRNG with RAND_add() on some platforms before
-// using the ssl() function.
-SNK_SMALL bool RAND_status()
-{
-    return py::ssl::random_ready();
 }
 
 // L1306: def RAND_add(string: Any, entropy: float, /) -> None:
@@ -4208,22 +4185,21 @@ Int cert_time_to_seconds(str cert_time)
     static constinit const py::dyn::Site site_upper_1{"upper"};
     static constinit const py::dyn::Site site_isdigit_1{"isdigit"};
     static constinit const py::dyn::Site site_index_1{"index"};
+    py::stack<::snk::datetime::snk_h_type_date> date_obj;
+    Any words = py::dyn::unbound();
+    Any clock = py::dyn::unbound();
+    Any month = py::dyn::unbound();
+    Any day = py::dyn::unbound();
+    Any hour = py::dyn::unbound();
+    Any minute = py::dyn::unbound();
+    Any second = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), cert_time,
-                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj, (Any) words,
-                    (Any) clock, (Any) month, (Any) day, (Any) hour, (Any) minute, (Any) second,
-                    (Int) tmp_1, (Any) value_2, (Any) tmp_2, (Int) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (py::list<Any>) comp, (Any) w, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (py::dyn::Loop) loop_1, (Any) attribute_of_9, (Any) attribute_value_9,
-                    (Int) tmp_16, (Int) tmp_17, (Any) tmp_22, (Any) tmp_25, (Any) tmp_33,
-                    (Any) tmp_35);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj;  SNK_KEEP(date_obj);
-    Any words = py::dyn::unbound();  SNK_KEEP(words);
-    Any clock = py::dyn::unbound();  SNK_KEEP(clock);
-    Any month = py::dyn::unbound();  SNK_KEEP(month);
-    Any day = py::dyn::unbound();  SNK_KEEP(day);
-    Any hour = py::dyn::unbound();  SNK_KEEP(hour);
-    Any minute = py::dyn::unbound();  SNK_KEEP(minute);
-    Any second = py::dyn::unbound();  SNK_KEEP(second);
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj, words, clock, month,
+                    day, hour, minute, second, (Int) tmp_1, (Any) value_2, (Any) tmp_2, (Int) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (py::list<Any>) comp, (Any) w, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (py::dyn::Loop) loop_1, (Any) attribute_of_9,
+                    (Any) attribute_value_9, (Int) tmp_16, (Int) tmp_17, (Any) tmp_22, (Any) tmp_25,
+                    (Any) tmp_33, (Any) tmp_35);
     ::snk::datetime::snk_h_init();  SNK_CHECK(1327);
 
     words = py::dyn::box_copy(cert_time.slice(3, py::len(cert_time)).split());
@@ -4294,7 +4270,8 @@ Int cert_time_to_seconds(str cert_time)
                         Int tmp_16 = py::dyn::whole_of(tmp_15);  SNK_KEEP(tmp_16); SNK_CHECK(1334);
                         Int tmp_17 = py::dyn::to_int(month);  SNK_KEEP(tmp_17); SNK_CHECK(1334);
                         Any tmp_18 = py::dyn::getitem(words, py::box(Int(0)));  SNK_CHECK(1334);
-                        Int tmp_19 = py::dyn::whole_of(tmp_18);  SNK_CHECK(1334);
+                        Int tmp_19 = py::dyn::whole_of(tmp_18);
+                                SNK_CHECK(1334); SNK_KEEP(date_obj);
                         ::snk::datetime::snk_h_type_date* date_1 =
                                 py::init(date_obj.make(), tmp_16, tmp_17, tmp_19);  SNK_CHECK(1334);
                         Int toordinal_1 = date_1->toordinal();  SNK_CHECK(1334);

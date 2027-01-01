@@ -198,30 +198,31 @@ Any lambda_closure_8::operator()()
 Any look(Any o)
 {
     SNK_DEF("look", 45, Any);
-    SNK_ROOTS(o, (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_1,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_2,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_3,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_4,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_5,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_6,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_7, (Any) tried_1,
-            (Any) tried_2, (Any) tried_3, (Any) tried_4, (Any) tried_5, (Any) tried_6,
-            (Any) tried_7, (Any) tried_8, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_5;  SNK_KEEP(lambda_frame_5);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_6;  SNK_KEEP(lambda_frame_6);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_7;  SNK_KEEP(lambda_frame_7);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_1;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_2;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_3;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_4;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_5;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_6;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_7;
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_none_1{"none"};
     static constinit const py::dyn::Site site_gone_1{"gone"};
+            SNK_ROOTS(o, lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_4,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_5,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_6,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_7,
+                    (Any) tried_1, (Any) tried_2, (Any) tried_3, (Any) tried_4, (Any) tried_5,
+                    (Any) tried_6, (Any) tried_7, (Any) tried_8, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4);
     // L46: return [
     //          tried(lambda: getattr(o, "x")),
     //          tried(lambda: getattr(o, "kind")),
@@ -241,25 +242,25 @@ Any look(Any o)
     //      ]
     Any tried_1 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame.make(lambda_closure_1{o})));
-            SNK_KEEP(tried_1); SNK_CHECK_GC(47);
+            SNK_KEEP(tried_1); SNK_CHECK_GC(47); SNK_KEEP(lambda_frame_1);
     Any tried_2 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame_1.make(lambda_closure_2{o})));
-            SNK_KEEP(tried_2); SNK_CHECK(48);
+            SNK_KEEP(tried_2); SNK_CHECK(48); SNK_KEEP(lambda_frame_2);
     Any tried_3 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame_2.make(lambda_closure_3{o})));
-            SNK_KEEP(tried_3); SNK_CHECK(49);
+            SNK_KEEP(tried_3); SNK_CHECK(49); SNK_KEEP(lambda_frame_3);
     Any tried_4 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame_3.make(lambda_closure_4{o})));
-            SNK_KEEP(tried_4); SNK_CHECK(50);
+            SNK_KEEP(tried_4); SNK_CHECK(50); SNK_KEEP(lambda_frame_4);
     Any tried_5 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame_4.make(lambda_closure_5{o})));
-            SNK_KEEP(tried_5); SNK_CHECK(51);
+            SNK_KEEP(tried_5); SNK_CHECK(51); SNK_KEEP(lambda_frame_5);
     Any tried_6 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame_5.make(lambda_closure_6{o})));
-            SNK_KEEP(tried_6); SNK_CHECK(52);
+            SNK_KEEP(tried_6); SNK_CHECK(52); SNK_KEEP(lambda_frame_6);
     Any tried_7 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame_6.make(lambda_closure_7{o})));
-            SNK_KEEP(tried_7); SNK_CHECK(53);
+            SNK_KEEP(tried_7); SNK_CHECK(53); SNK_KEEP(lambda_frame_7);
     Any tried_8 = dynamic_named_attributes::tried(
             py::in_frame(lambda_frame_7.make(lambda_closure_8{o})));
             SNK_KEEP(tried_8); SNK_CHECK(54);

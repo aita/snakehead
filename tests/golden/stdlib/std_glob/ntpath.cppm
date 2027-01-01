@@ -472,7 +472,15 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> path,
 // L82: def splitdrive(p: StrPath) -> tuple[str, str]:
 // Split a pathname into drive/UNC sharepoint and relative path specifiers.
 // Returns a 2-tuple (drive_or_unc, path); either part may be empty.
-SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::PathLike*, str> p);
+inline SNK_SMALL std::pair<str, str> splitdrive(
+        std::variant<::snk::snakehead_files::PathLike*, str> p)
+{
+    SNK_ROOTS_IN(py::ctx(), p);
+
+    auto held = ntpath::splitroot(p);
+    auto& [drive, root, tail] = held;
+    return {drive, root + tail};
+}
 
 // L89: def splitroot(p: StrPath) -> tuple[str, str, str]:
 // Split a pathname into drive, root and tail.
@@ -489,7 +497,12 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
 
 // L155: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
+inline SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
+{
+    SNK_ROOTS_IN(py::ctx(), p);
+
+    return std::get<0>(ntpath::split(p));
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

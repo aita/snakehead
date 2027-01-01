@@ -208,25 +208,25 @@ SNK_SMALL Any mode_of(str m)
 void main()
 {
     SNK_DEF("main", 90, void);
-    SNK_ROOTS((py::stack<Release>) release_obj, (py::stack<Release>) release_obj_1,
-            (list<Any>) things, (Any) t, (str) shape_name_1, (str) shape_name_2, (Any) keep,
-            (Any) first, (Polygon*) tmp_2, (Any) v, (Int) snk_u, (list<str>) snk_u_1,
-            (Version*) tmp_5, (Any) m, (Int) n, (str) s);
 
-    py::stack<Release> release_obj;  SNK_KEEP(release_obj);
-    py::stack<Release> release_obj_1;  SNK_KEEP(release_obj_1);
+    py::stack<Release> release_obj;
+    py::stack<Release> release_obj_1;
     // L91: things: list[Any] = [Square(), Polygon("tri", 3), Shape("dot"), Version(1, 2),
     //         Release(2, 0, ["x"], "big"),
     //                           Span("s", [1, 2, 3]), Oops(), "text", 4]
     Square* square_1 = py::init(py::make<Square>());  SNK_CHECK(91);
-    Any tmp_1 = py::box(square_1);  SNK_GC_WITH(tmp_1);
+    Any tmp_1 = py::box(square_1);  SNK_GC_WITH(square_1, tmp_1);
     Polygon* polygon_1 = py::init(py::make<Polygon>(), "tri", 3);  SNK_CHECK(91);
     list<Any> things{tmp_1, py::box(polygon_1), py::box(py::init(py::make<Shape>(), "dot")),
             py::box(py::init(py::make<Version>(), 1, 2, list<str>::to_fill())),
             py::box(py::init(py::make<Release>(), 2, 0, list<str>{"x"}, "big")),
             py::box(py::init_fresh(py::make<Span>(), "s", list<Int>{1, 2, 3})),
             py::box(py::make<Oops>()), py::box(str("text")), py::box(Int(4))};
-            SNK_KEEP(things); SNK_GC();
+            SNK_GC_WITH(square_1, tmp_1, polygon_1, things);
+            SNK_ROOTS((py::stack<Release>) release_obj, (py::stack<Release>) release_obj_1, things,
+                    (Any) t, (str) shape_name_1, (str) shape_name_2, (Any) keep, (Any) first,
+                    (Polygon*) tmp_2, (Any) v, (Int) snk_u, (list<str>) snk_u_1, (Version*) tmp_5,
+                    (Any) m, (Int) n, (str) s);
     for (Any t : things) {  SNK_KEEP(t); SNK_GC_POLL(93);
         // L94: print(classify(t))
         str classify_1 = any_structural::classify(t);  SNK_CHECK(94);
@@ -253,7 +253,7 @@ void main()
             SNK_DROP(first); SNK_GC();
     // L102: print(classify(keep))
     str classify_2 = any_structural::classify(keep);  SNK_DROP(keep); SNK_CHECK(102);
-    py::print(classify_2);  SNK_CHECK_GC(102);
+    py::print(classify_2);  SNK_CHECK_GC(102); SNK_KEEP(release_obj);
 
     Any v = py::box(py::init(release_obj.make(), 3, 1, list<str>::to_fill(), ""));
             SNK_KEEP(v); SNK_GC();
@@ -263,7 +263,8 @@ void main()
         Int snk_u = tmp_3->major;  SNK_KEEP(snk_u);
         Version* tmp_4 = py::unbox_object<Version>(v, nullptr);  SNK_CHECK(106); SNK_GC_WITH(tmp_4);
         list<str> snk_u_1 = tmp_4->tags;  SNK_KEEP(snk_u_1);
-        Version* tmp_5 = py::unbox_object<Version>(v, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(106);
+        Version* tmp_5 = py::unbox_object<Version>(v, nullptr);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(106); SNK_KEEP(release_obj_1);
         py::print(snk_u, snk_u_1,
                 tmp_5->eq_(py::init(release_obj_1.make(), 3, 1, list<str>::to_fill(), "")));
                 SNK_DROP(snk_u_1, tmp_5); SNK_CHECK_GC(106);

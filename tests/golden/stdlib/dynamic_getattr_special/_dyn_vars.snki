@@ -38,4 +38,4 @@ def attributes_to_sort(of: Any) -> Any: may raise TypeError, AttributeError, Val
 def object_dict(of: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes of
 def object_dict_or(of: Any, default: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception; may allocate; escapes of, default
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 0d41d95626e3b15f33f4839c11650c44
+cpp-interface 7be509802719ff1bf832d2f3ee32037e

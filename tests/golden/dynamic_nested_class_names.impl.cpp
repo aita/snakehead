@@ -94,25 +94,25 @@ Any lambda_closure_2::operator()()
 void main()
 {
     SNK_DEF("main", 41, void);
-    SNK_ROOTS((py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
-            (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame, (Any) color,
-            (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (py::shadow::ErasedWide) held, (Any) x, (Any) held43, (Any) held43_2, (str) tmp_6,
-            (str) held43_3, (Any) held43_4, (str) held43_5, (str) held43_6, (str) print_arg0,
-            (str) print_arg1);
 
-    py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;  SNK_KEEP(outer_item_deep_obj);
+    py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
-    py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;  SNK_KEEP(outer_item_deep_obj_1);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
-    Any color = py::dyn::unbound();  SNK_KEEP(color);
+    py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;
+    Any color = py::dyn::unbound();
     // L42: for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"),
     //         Outer.Item.Deep(1).v]:
     //          print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
     Any tmp_1 = py::box(py::init_fresh(py::make<snk_u_OuterZpItem>(), 1, 0));
-            SNK_KEEP(tmp_1); SNK_GC();
-    Any tmp_2 = py::box(py::init_fresh(py::make<Sub>(), 1, 0, 5));  SNK_KEEP(tmp_2);
+            SNK_GC_WITH(color, tmp_1);
+    Any tmp_2 = py::box(py::init_fresh(py::make<Sub>(), 1, 0, 5));
+            SNK_ROOTS((py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
+                    (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame, color,
+                    tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held, (Any) x, (Any) held43, (Any) held43_2,
+                    (str) tmp_6, (str) held43_3, (Any) held43_4, (str) held43_5, (str) held43_6,
+                    (str) print_arg0, (str) print_arg1);
     SNK_REQUIRE(py::var_is_set(dynamic_nested_class_names::snk_h_set_Zudyncls_OuterZpColorZd_RED,
             py::FaultKind::NameError, "name '_dyncls_Outer.Color$_RED' is not defined"), 42);
             SNK_GC(); SNK_GC();
@@ -124,7 +124,7 @@ void main()
     Any tmp_4 = py::box(dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(42);
     Any tmp_5 = py::box(py::exception_with<snk_u_OuterZpError>(py::box(str("q"))));
-            SNK_KEEP(tmp_5); SNK_GC();
+            SNK_KEEP(tmp_5); SNK_GC(); SNK_KEEP(outer_item_deep_obj);
     snk_u_OuterZpItemZpDeep* outer_item_deep_1 = py::init(outer_item_deep_obj.make(), 1);
             SNK_CHECK_GC(42);
     {
@@ -147,13 +147,15 @@ void main()
                     SNK_CHECK(43);
         }
     }
+            SNK_KEEP(outer_item_deep_obj_1);
     // L44: print(type(Outer.Item.Deep(1)).__qualname__)
     snk_u_OuterZpItemZpDeep* outer_item_deep_2 = py::init(outer_item_deep_obj_1.make(), 1);
             SNK_CHECK_GC(44);
     py::print(py::type_attr_qualname(py::type_of(outer_item_deep_2)));  SNK_CHECK_GC(44);
     color = py::box(list<const py::Descriptor*>{&snk_u_OuterZpColor::descriptor}.unchecked(0));
             SNK_KEEP(color); SNK_GC();
-    dynamic_nested_class_names::attempt(fn<Any()>::anew(lambda_closure_0{}));  SNK_CHECK_GC(46);
+    dynamic_nested_class_names::attempt(fn<Any()>::anew(lambda_closure_0{}));
+            SNK_CHECK_GC(46); SNK_KEEP(lambda_frame);
     dynamic_nested_class_names::attempt(py::in_frame(lambda_frame.make(lambda_closure_1{color})));
             SNK_CHECK(47);
     dynamic_nested_class_names::attempt(fn<Any()>::anew(lambda_closure_2{}));

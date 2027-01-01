@@ -99,10 +99,11 @@ Int b(Int w)
 // L36: def c(w: int) -> int:
 Int c(Int w)
 {
-    SNK_DEF("c", 36, Int);  SNK_ROOTS((py::stack<N>) n_obj);
+    SNK_DEF("c", 36, Int);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
+    py::stack<N> n_obj;
     global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
+            SNK_ROOTS(n_obj);
     N* o = py::init(n_obj.make(), 2);  SNK_GC();
     Int t = 0;
     if (global_narrowed_loops::cur != none) {

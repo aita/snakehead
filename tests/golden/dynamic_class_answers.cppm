@@ -140,6 +140,7 @@ struct Own;
 
 // L66: lambda:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()();
     void trace_fields(py::Tracer&) const;
 };
@@ -179,6 +180,7 @@ void tried(fn<Vec*()> f);
 
 // L96: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Vec* operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -186,6 +188,7 @@ struct lambda_closure_0 {
 
 // L98: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Vec* operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -193,6 +196,7 @@ struct lambda_closure_1 {
 
 // L99: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Vec* operator()();
 
     void trace_fields(py::Tracer&) const;

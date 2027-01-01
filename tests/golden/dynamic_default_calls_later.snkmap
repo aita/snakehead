@@ -22,7 +22,7 @@ f 121 170 15 deep
 173 15 def deep(o, f):
 175 18 return o
 179 0 
-190 3 def a(x, f=[]):
+187 3 def a(x, f=[]):
 193 6 print(a(1), a("a"))
 202 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
 205 9 c = C()

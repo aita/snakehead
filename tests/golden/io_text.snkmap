@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 513 55 class UnsupportedOperation(OSError):
 526 115 class IOBase:
@@ -56,6 +56,8 @@ file io.cppm ../../stdlib/io.py
 1815 1821 def __next__(self) -> str:
 1841 2288 def __iter__(self) -> Iterator[str]:
 1869 2308 def __next__(self) -> str:
+2027 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+2038 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1612 126 def __init__(self) -> None:
 1614 127 self._closed = False
@@ -1968,51 +1970,49 @@ l 7384 7388
 7421 2879 for i, c in enumerate(mode):
 7431 2880 if c not in "rwxabt+" or c in mode[:i]:
 7433 2881 raise ValueError(f"invalid mode: {mode!r}")
-7438 2882 binary = "b" in mode
-7439 2883 if binary and "t" in mode:
-7441 2884 raise ValueError("can't have text and binary mode at once")
-7446 2885 if len([c for c in mode if c in "rwxa"]) > 1:
-7457 2886 raise ValueError("must have exactly one of create/read/write/append mode")
-7460 2887 if binary and encoding is not None:
-7462 2888 raise ValueError("binary mode doesn't take an encoding argument")
-7465 2889 if binary and errors is not None:
-7467 2890 raise ValueError("binary mode doesn't take an errors argument")
-7470 2891 if binary and newline is not None:
-7472 2892 raise ValueError("binary mode doesn't take a newline argument")
-7475 2893 if buffering == 0 and not binary:
-7477 2894 raise ValueError("can't have unbuffered text I/O")
-7480 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
-7482 2896 if buffering == 0:
-7483 2897 return raw
-7486 2898 if not binary:
-7489 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
-7503 2900 try:
-7506 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 7504 7512
-7513 2903 raw.close()
-7515 2904 raise
-l 7513 7516
-7517 2905 f.mode = mode
-7518 2906 return f
-7522 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-7524 2908 if "+" in mode:
-7526 2909 return BufferedRandom(raw, size)
-7531 2910 if "r" in mode:
-7533 2911 return BufferedReader(raw, size)
-7539 2912 return BufferedWriter(raw, size)
-7549 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7558 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
-7588 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7597 2965 if closefd and isinstance(file, str):
-7600 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-7608 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-7615 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7617 2721 _stdin: TextIOWrapper | None = None
-7618 2722 _stdout: TextIOWrapper | None = None
-7619 2723 _stderr: TextIOWrapper | None = None
-7621 2774 _stdout_now: TextIOBase | None = None
-7622 2775 _stderr_now: TextIOBase | None = None
-7627 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7439 2882 binary = "b" in mode
+7440 2883 if binary and "t" in mode:
+7442 2884 raise ValueError("can't have text and binary mode at once")
+7447 2885 if len([c for c in mode if c in "rwxa"]) > 1:
+7458 2886 raise ValueError("must have exactly one of create/read/write/append mode")
+7461 2887 if binary and encoding is not None:
+7463 2888 raise ValueError("binary mode doesn't take an encoding argument")
+7466 2889 if binary and errors is not None:
+7468 2890 raise ValueError("binary mode doesn't take an errors argument")
+7471 2891 if binary and newline is not None:
+7473 2892 raise ValueError("binary mode doesn't take a newline argument")
+7476 2893 if buffering == 0 and not binary:
+7478 2894 raise ValueError("can't have unbuffered text I/O")
+7481 2895 raw = FileIO(file, mode.replace("t", ""), closefd)
+7483 2896 if buffering == 0:
+7484 2897 return raw
+7487 2898 if not binary:
+7490 2899 line_buffering = buffering == 1 or (buffering < 0 and raw._waits != 0 and raw.isatty())
+7504 2900 try:
+7507 2901 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 7505 7513
+7514 2903 raw.close()
+7516 2904 raise
+l 7514 7517
+7518 2905 f.mode = mode
+7519 2906 return f
+7523 2907 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+7525 2908 if "+" in mode:
+7527 2909 return BufferedRandom(raw, size)
+7532 2910 if "r" in mode:
+7534 2911 return BufferedReader(raw, size)
+7540 2912 return BufferedWriter(raw, size)
+7569 2942 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7578 2965 if closefd and isinstance(file, str):
+7581 2966 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+7589 2967 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+7596 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7598 2721 _stdin: TextIOWrapper | None = None
+7599 2722 _stdout: TextIOWrapper | None = None
+7600 2723 _stderr: TextIOWrapper | None = None
+7602 2774 _stdout_now: TextIOBase | None = None
+7603 2775 _stderr_now: TextIOBase | None = None
+7608 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -2041,78 +2041,78 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 96 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1594 21 EPERM = lib.sys_errno(0)
-1606 22 ENOENT = lib.sys_errno(1)
-1610 23 ESRCH = lib.sys_errno(2)
-1614 24 EINTR = lib.sys_errno(3)
-1618 25 EIO = lib.sys_errno(4)
-1622 26 ENXIO = lib.sys_errno(5)
-1626 27 E2BIG = lib.sys_errno(6)
-1630 28 ENOEXEC = lib.sys_errno(7)
-1634 29 EBADF = lib.sys_errno(8)
-1638 30 ECHILD = lib.sys_errno(9)
-1642 31 EAGAIN = lib.sys_errno(10)
-1646 32 ENOMEM = lib.sys_errno(11)
-1650 33 EACCES = lib.sys_errno(12)
-1654 34 EFAULT = lib.sys_errno(13)
-1658 35 EBUSY = lib.sys_errno(14)
-1662 36 EEXIST = lib.sys_errno(15)
-1666 37 EXDEV = lib.sys_errno(16)
-1670 38 ENODEV = lib.sys_errno(17)
-1674 39 ENOTDIR = lib.sys_errno(18)
-1678 40 EISDIR = lib.sys_errno(19)
-1682 41 EINVAL = lib.sys_errno(20)
-1686 42 ENFILE = lib.sys_errno(21)
-1690 43 EMFILE = lib.sys_errno(22)
-1694 44 ENOTTY = lib.sys_errno(23)
-1698 45 EFBIG = lib.sys_errno(24)
-1702 46 ENOSPC = lib.sys_errno(25)
-1706 47 ESPIPE = lib.sys_errno(26)
-1710 48 EROFS = lib.sys_errno(27)
-1714 49 EMLINK = lib.sys_errno(28)
-1718 50 EPIPE = lib.sys_errno(29)
-1722 51 EDOM = lib.sys_errno(30)
-1726 52 ERANGE = lib.sys_errno(31)
-1730 53 EDEADLK = lib.sys_errno(32)
-1734 54 ENAMETOOLONG = lib.sys_errno(33)
-1738 55 ENOLCK = lib.sys_errno(34)
-1742 56 ENOSYS = lib.sys_errno(35)
-1746 57 ENOTEMPTY = lib.sys_errno(36)
-1750 58 EILSEQ = lib.sys_errno(37)
-1754 59 EWOULDBLOCK = lib.sys_errno(38)
-1758 60 EINPROGRESS = lib.sys_errno(39)
-1762 61 EALREADY = lib.sys_errno(40)
-1766 62 ENOTSOCK = lib.sys_errno(41)
-1770 63 EDESTADDRREQ = lib.sys_errno(42)
-1774 64 EMSGSIZE = lib.sys_errno(43)
-1778 65 EPROTOTYPE = lib.sys_errno(44)
-1782 66 ENOPROTOOPT = lib.sys_errno(45)
-1786 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1790 68 EOPNOTSUPP = lib.sys_errno(47)
-1794 69 EAFNOSUPPORT = lib.sys_errno(48)
-1798 70 EADDRINUSE = lib.sys_errno(49)
-1802 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1806 72 ENETDOWN = lib.sys_errno(51)
-1810 73 ENETUNREACH = lib.sys_errno(52)
-1814 74 ENETRESET = lib.sys_errno(53)
-1818 75 ECONNABORTED = lib.sys_errno(54)
-1822 76 ECONNRESET = lib.sys_errno(55)
-1826 77 ENOBUFS = lib.sys_errno(56)
-1830 78 EISCONN = lib.sys_errno(57)
-1834 79 ENOTCONN = lib.sys_errno(58)
-1838 80 ETIMEDOUT = lib.sys_errno(59)
-1842 81 ECONNREFUSED = lib.sys_errno(60)
-1846 82 ELOOP = lib.sys_errno(61)
-1850 83 EHOSTUNREACH = lib.sys_errno(62)
-1854 84 ECANCELED = lib.sys_errno(63)
-1858 85 EOVERFLOW = lib.sys_errno(64)
-1862 86 ENOTSUP = lib.sys_errno(65)
-1866 87 EPROTO = lib.sys_errno(66)
-1870 88 EIDRM = lib.sys_errno(67)
-1874 89 ENOMSG = lib.sys_errno(68)
-1878 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1883 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1908 21 EPERM = lib.sys_errno(0)
+1593 21 EPERM = lib.sys_errno(0)
+1605 22 ENOENT = lib.sys_errno(1)
+1609 23 ESRCH = lib.sys_errno(2)
+1613 24 EINTR = lib.sys_errno(3)
+1617 25 EIO = lib.sys_errno(4)
+1621 26 ENXIO = lib.sys_errno(5)
+1625 27 E2BIG = lib.sys_errno(6)
+1629 28 ENOEXEC = lib.sys_errno(7)
+1633 29 EBADF = lib.sys_errno(8)
+1637 30 ECHILD = lib.sys_errno(9)
+1641 31 EAGAIN = lib.sys_errno(10)
+1645 32 ENOMEM = lib.sys_errno(11)
+1649 33 EACCES = lib.sys_errno(12)
+1653 34 EFAULT = lib.sys_errno(13)
+1657 35 EBUSY = lib.sys_errno(14)
+1661 36 EEXIST = lib.sys_errno(15)
+1665 37 EXDEV = lib.sys_errno(16)
+1669 38 ENODEV = lib.sys_errno(17)
+1673 39 ENOTDIR = lib.sys_errno(18)
+1677 40 EISDIR = lib.sys_errno(19)
+1681 41 EINVAL = lib.sys_errno(20)
+1685 42 ENFILE = lib.sys_errno(21)
+1689 43 EMFILE = lib.sys_errno(22)
+1693 44 ENOTTY = lib.sys_errno(23)
+1697 45 EFBIG = lib.sys_errno(24)
+1701 46 ENOSPC = lib.sys_errno(25)
+1705 47 ESPIPE = lib.sys_errno(26)
+1709 48 EROFS = lib.sys_errno(27)
+1713 49 EMLINK = lib.sys_errno(28)
+1717 50 EPIPE = lib.sys_errno(29)
+1721 51 EDOM = lib.sys_errno(30)
+1725 52 ERANGE = lib.sys_errno(31)
+1729 53 EDEADLK = lib.sys_errno(32)
+1733 54 ENAMETOOLONG = lib.sys_errno(33)
+1737 55 ENOLCK = lib.sys_errno(34)
+1741 56 ENOSYS = lib.sys_errno(35)
+1745 57 ENOTEMPTY = lib.sys_errno(36)
+1749 58 EILSEQ = lib.sys_errno(37)
+1753 59 EWOULDBLOCK = lib.sys_errno(38)
+1757 60 EINPROGRESS = lib.sys_errno(39)
+1761 61 EALREADY = lib.sys_errno(40)
+1765 62 ENOTSOCK = lib.sys_errno(41)
+1769 63 EDESTADDRREQ = lib.sys_errno(42)
+1773 64 EMSGSIZE = lib.sys_errno(43)
+1777 65 EPROTOTYPE = lib.sys_errno(44)
+1781 66 ENOPROTOOPT = lib.sys_errno(45)
+1785 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1789 68 EOPNOTSUPP = lib.sys_errno(47)
+1793 69 EAFNOSUPPORT = lib.sys_errno(48)
+1797 70 EADDRINUSE = lib.sys_errno(49)
+1801 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1805 72 ENETDOWN = lib.sys_errno(51)
+1809 73 ENETUNREACH = lib.sys_errno(52)
+1813 74 ENETRESET = lib.sys_errno(53)
+1817 75 ECONNABORTED = lib.sys_errno(54)
+1821 76 ECONNRESET = lib.sys_errno(55)
+1825 77 ENOBUFS = lib.sys_errno(56)
+1829 78 EISCONN = lib.sys_errno(57)
+1833 79 ENOTCONN = lib.sys_errno(58)
+1837 80 ETIMEDOUT = lib.sys_errno(59)
+1841 81 ECONNREFUSED = lib.sys_errno(60)
+1845 82 ELOOP = lib.sys_errno(61)
+1849 83 EHOSTUNREACH = lib.sys_errno(62)
+1853 84 ECANCELED = lib.sys_errno(63)
+1857 85 EOVERFLOW = lib.sys_errno(64)
+1861 86 ENOTSUP = lib.sys_errno(65)
+1865 87 EPROTO = lib.sys_errno(66)
+1869 88 EIDRM = lib.sys_errno(67)
+1873 89 ENOMSG = lib.sys_errno(68)
+1877 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1882 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1907 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:
@@ -2351,6 +2351,8 @@ file os.path.impl.cpp ../../stdlib/os/path.py
 78 42 devnull = "nul" if on_windows else "/dev/null"
 84 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
+490 377 def remove(path: StrPath) -> None:
+494 379 unlink(path)
 file os.impl.cpp ../../stdlib/os/__init__.py
 1602 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
 1606 93 p = fspath(path)
@@ -2380,26 +2382,24 @@ l 1675 1688
 1700 372 r = lib.sys_unlink(encode_path(p))
 1706 373 if r < 0:
 1708 374 raise path_error(r, p)
-1715 377 def remove(path: StrPath) -> None:
-1719 379 unlink(path)
-1723 19 from io import open as fdopen
-1728 20 from os import path as path
-1729 32 from snakehead_osbase import environ as environ
-1731 53 name = "nt" if on_windows else "posix"
-1733 54 linesep = "\r\n" if on_windows else "\n"
-1737 66 O_RDONLY = lib.sys_open_flag(0)
-1741 67 O_WRONLY = lib.sys_open_flag(1)
-1745 68 O_RDWR = lib.sys_open_flag(2)
-1749 69 O_APPEND = lib.sys_open_flag(3)
-1753 70 O_CREAT = lib.sys_open_flag(4)
-1757 71 O_EXCL = lib.sys_open_flag(5)
-1761 72 O_TRUNC = lib.sys_open_flag(6)
-1766 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1770 74 O_CLOEXEC = lib.sys_open_flag(8)
-1774 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1778 76 O_DIRECTORY = lib.sys_open_flag(10)
-1782 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1789 19 from io import open as fdopen
+1714 19 from io import open as fdopen
+1719 20 from os import path as path
+1720 32 from snakehead_osbase import environ as environ
+1722 53 name = "nt" if on_windows else "posix"
+1724 54 linesep = "\r\n" if on_windows else "\n"
+1728 66 O_RDONLY = lib.sys_open_flag(0)
+1732 67 O_WRONLY = lib.sys_open_flag(1)
+1736 68 O_RDWR = lib.sys_open_flag(2)
+1740 69 O_APPEND = lib.sys_open_flag(3)
+1744 70 O_CREAT = lib.sys_open_flag(4)
+1748 71 O_EXCL = lib.sys_open_flag(5)
+1752 72 O_TRUNC = lib.sys_open_flag(6)
+1757 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1761 74 O_CLOEXEC = lib.sys_open_flag(8)
+1765 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1769 76 O_DIRECTORY = lib.sys_open_flag(10)
+1773 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1780 19 from io import open as fdopen
 file io_text.cppm io_text.py
 file io_text.impl.cpp io_text.py
 35 11 def fails(what: str, e: BaseException) -> None:
@@ -2629,85 +2629,85 @@ l 1117 1127
 l 1140 1149
 f 875 1150 162 positions
 1153 202 def memory() -> None:
-1168 203 s = io.StringIO("line 1\nline 2\nrest")
-1173 204 print(s.read(3), s.tell(), repr(s.readline()), s.readlines(), s.seek(2), s.write("XY"), repr(s.getvalue()), s.tell(), s.seek(0, 2), s.write("!"))
-1190 205 print(s.truncate(4), s.tell(), repr(s.getvalue()), s.write("far"), repr(s.getvalue()), s.closed, s.readable(), s.writable(), s.seekable())
-1203 206 t = io.StringIO()
-1206 207 for i in range(5):
-1209 208 print("item", i, sep="=", file=t)
-1213 209 print(repr(t.getvalue()), t.seek(5), repr(t.read(4)), [x for x in t], repr(t.read()))
-l 1223 1226
-l 1227 1228
-1233 210 for newline in (None, "", "\n", "\r", "\r\n"):
-1238 211 u = io.StringIO("a\r\nb\rc\nd", newline=newline)
-1242 212 print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"), repr(u.getvalue()))
-1254 213 try:
-1255 214 s.seek(-1)
-l 1255 1256
-1257 216 fails("seek", e)
+1169 203 s = io.StringIO("line 1\nline 2\nrest")
+1174 204 print(s.read(3), s.tell(), repr(s.readline()), s.readlines(), s.seek(2), s.write("XY"), repr(s.getvalue()), s.tell(), s.seek(0, 2), s.write("!"))
+1191 205 print(s.truncate(4), s.tell(), repr(s.getvalue()), s.write("far"), repr(s.getvalue()), s.closed, s.readable(), s.writable(), s.seekable())
+1204 206 t = io.StringIO()
+1207 207 for i in range(5):
+1210 208 print("item", i, sep="=", file=t)
+1214 209 print(repr(t.getvalue()), t.seek(5), repr(t.read(4)), [x for x in t], repr(t.read()))
+l 1224 1227
+l 1228 1229
+1234 210 for newline in (None, "", "\n", "\r", "\r\n"):
+1240 211 u = io.StringIO("a\r\nb\rc\nd", newline=newline)
+1244 212 print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"), repr(u.getvalue()))
+1256 213 try:
+1257 214 s.seek(-1)
 l 1257 1258
-1259 217 try:
-1260 218 s.seek(1, 1)
-l 1260 1261
-1262 220 fails("seek", e)
+1259 216 fails("seek", e)
+l 1259 1260
+1261 217 try:
+1262 218 s.seek(1, 1)
 l 1262 1263
-1264 221 try:
-1265 222 s.fileno()
-l 1265 1266
-1267 224 fails("fileno", e)
+1264 220 fails("seek", e)
+l 1264 1265
+1266 221 try:
+1267 222 s.fileno()
 l 1267 1268
-1269 225 with s:
+1269 224 fails("fileno", e)
 l 1269 1270
-1271 227 try:
-1272 228 s.getvalue()
-l 1272 1273
-1274 230 fails("closed", e)
+1271 225 with s:
+l 1271 1272
+1273 227 try:
+1274 228 s.getvalue()
 l 1274 1275
-1276 231 b = io.BytesIO()
-1278 232 w = io.TextIOWrapper(b, encoding="latin-1", newline="\r\n", write_through=True)
-1282 233 print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
-f 1154 1287 202 memory
-1290 236 def count(f: TextIO) -> int:
-1295 237 return sum(len(line) for line in f)
-l 1300 1303
-l 1304 1305
-f 1291 1307 236 count
-1310 240 def shout(f: IO[str], text: str) -> None:
-1314 241 f.write(text.upper() + "\n")
-f 1311 1315 240 shout
-1318 244 def main() -> None:
-1331 245 os.makedirs("build", exist_ok=True)
-1333 246 writing()
-1334 247 encodings()
-1335 248 line_ends()
-1336 249 positions()
-1337 250 memory()
-1338 251 put(b"ab\ncd\n")
-1342 252 with open(PATH) as f:
-1355 253 print(count(f), count(io.StringIO("xyz\n")))
-l 1351 1361
-1363 254 shout(sys.stdout, "loud")
-1365 255 print("between")
-1367 256 sys.stdout.write("no newline;")
-1371 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
-1375 258 sys.stdout.buffer.write(b" bytes\n")
-1379 259 print("flushed", flush=True)
-1383 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
-1399 261 out = sys.stdout
-1400 262 print("to a name", file=out)
-1401 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
-1405 264 with open(PATH, newline="\r\n") as f:
-1418 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 1414 1424
-1425 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
-1429 267 with open(PATH, newline="\r\n") as f:
-1442 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 1438 1448
-1449 269 os.remove(PATH)
-f 1319 1451 244 main
-1454 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
-1459 4 import os
-1461 8 PATH = "build/io_text.tmp"
-1463 272 main()
-f 1455 1464 1 <module>
-1468 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+1276 230 fails("closed", e)
+l 1276 1277
+1278 231 b = io.BytesIO()
+1280 232 w = io.TextIOWrapper(b, encoding="latin-1", newline="\r\n", write_through=True)
+1284 233 print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
+f 1154 1289 202 memory
+1292 236 def count(f: TextIO) -> int:
+1297 237 return sum(len(line) for line in f)
+l 1302 1305
+l 1306 1307
+f 1293 1309 236 count
+1312 240 def shout(f: IO[str], text: str) -> None:
+1316 241 f.write(text.upper() + "\n")
+f 1313 1317 240 shout
+1320 244 def main() -> None:
+1333 245 os.makedirs("build", exist_ok=True)
+1335 246 writing()
+1336 247 encodings()
+1337 248 line_ends()
+1338 249 positions()
+1339 250 memory()
+1340 251 put(b"ab\ncd\n")
+1344 252 with open(PATH) as f:
+1357 253 print(count(f), count(io.StringIO("xyz\n")))
+l 1353 1363
+1365 254 shout(sys.stdout, "loud")
+1367 255 print("between")
+1369 256 sys.stdout.write("no newline;")
+1373 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
+1377 258 sys.stdout.buffer.write(b" bytes\n")
+1381 259 print("flushed", flush=True)
+1385 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
+1401 261 out = sys.stdout
+1402 262 print("to a name", file=out)
+1403 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
+1407 264 with open(PATH, newline="\r\n") as f:
+1420 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 1416 1426
+1427 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
+1431 267 with open(PATH, newline="\r\n") as f:
+1444 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 1440 1450
+1451 269 os.remove(PATH)
+f 1321 1453 244 main
+1456 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+1461 4 import os
+1463 8 PATH = "build/io_text.tmp"
+1465 272 main()
+f 1457 1466 1 <module>
+1470 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""

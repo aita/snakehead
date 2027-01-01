@@ -82,6 +82,7 @@ struct W : Object {
 
 // L10: ax(V(1), V(3)).p
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     bool operator()(V* snk_h_left, V* snk_h_right);
 
     void trace_fields(py::Tracer&) const;

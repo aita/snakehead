@@ -49,7 +49,7 @@ SNK_SMALL str Sheets::get(str k)
 
     // L17: if k not in self.cache:
     //          self.cache[k] = self.parts[k]
-    SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 17);  SNK_ROOTS(this, k);
+    SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 17);
     if (!py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache").contains(k)) {
         // L18: self.cache[k] = self.parts[k]
         SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 0, "parts"), 18);
@@ -59,7 +59,6 @@ SNK_SMALL str Sheets::get(str k)
         SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 18);
         py::get_field(this, &Sheets::cache, &Sheets::fields_set_, 2, "cache").set(k, item_1);
     }
-            SNK_GC();
     // L19: return self.cache[k]
     SNK_REQUIRE(py::field_set_ok(this, &Sheets::fields_set_, 2, "cache"), 19);
     str item_2{};
@@ -111,11 +110,11 @@ void main()
 
     static constinit const py::dyn::Site site_cache_1{"cache"};
     static constinit const py::dyn::Site site_other_1{"other"};
+    py::stack<Sheets> sheets_obj;
             SNK_ROOTS((py::stack<Sheets>) sheets_obj, (Sheets*) t, (str) held40,
                     (dict<str, str>) held40_2, (Any) held40_3, (Any) held40_4,
                     (py::shadow::ErasedWide) held, (fn<fn<Int(Int)>(list<Int>)>) make,
                     (list<Int>) xs);
-    py::stack<Sheets> sheets_obj;  SNK_KEEP(sheets_obj);
     Sheets* t = py::init_rooted(py::make<Sheets>(), dict<str, str>{{"A", "a"}, {"B", "b"}}, false);
             SNK_KEEP(t); SNK_CHECK(39);
     // L40: print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
@@ -130,6 +129,7 @@ void main()
     py::print_in_turn(held40, held40_2, held40_3, held40_4);
             SNK_DROP(held40, held40_2, held40_3, held40_4); SNK_CHECK_GC(40);
     SNK_TRY {
+                SNK_KEEP(sheets_obj);
         py::init_rooted(sheets_obj.make(), dict<str, str>{{"A", "a"}, {"B", "b"}}, true);
                 SNK_CHECK_GC(42);
     } SNK_EXCEPT(AttributeError, e) {

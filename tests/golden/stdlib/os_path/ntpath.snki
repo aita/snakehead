@@ -23,4 +23,4 @@ def realpath(path: PathLike | str, strict: AllowMissing | bool) -> str: may rais
 def relpath(path: PathLike | str, start: PathLike | str | None) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path, start
 def commonpath(paths: Iterator[str]) -> str: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 135d0789cb135a3bd74474ba1cbe1c2b
+cpp-interface 7d0022d922f925e62dafa277cf80540d

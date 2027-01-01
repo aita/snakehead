@@ -766,11 +766,13 @@ void factor(Rows* A)
 double rows(Int loops, Int n)
 {
     SNK_DEF("rows", 100, double);
-    SNK_ROOTS(loops, n, (py::stack<Rows>) rows_obj, (Rows*) A, (std::pair<Int, Int>) item102_8,
-            (dynamic_idle_methods::Flat_indexes*) Flat_indexes_1, (py::shadow::ErasedWide) held,
-            (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
-    py::stack<Rows> rows_obj;  SNK_KEEP(rows_obj);
+    py::stack<Rows> rows_obj;
+            SNK_ROOTS(loops, n, (py::stack<Rows>) rows_obj, (Rows*) A,
+                    (std::pair<Int, Int>) item102_8,
+                    (dynamic_idle_methods::Flat_indexes*) Flat_indexes_1,
+                    (py::shadow::ErasedWide) held, (Int) _from_1, (Int) _to_1,
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
     Rows* A = py::init_rooted(py::make<Rows>(), py::box(n), py::box(n), Any());
             SNK_KEEP(A); SNK_CHECK_GC(101);
     std::pair<Int, Int> item102_8;  SNK_KEEP(item102_8);
@@ -787,7 +789,7 @@ double rows(Int loops, Int n)
         A->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{x, y}, div_1 + (x == y ? 2.0 : 0.0));
                 SNK_CHECK(103);
     }
-            SNK_DROP(Flat_indexes_1, item102_8); SNK_CHECK(102);
+            SNK_DROP(Flat_indexes_1, item102_8); SNK_CHECK(102); SNK_KEEP(rows_obj);
     Rows* lu = py::init_rooted(rows_obj.make(), py::box(n), py::box(n), Any());  SNK_CHECK_GC(104);
     // L105: for _ in range(loops):
     //           lu.copy_data_from(A)

@@ -71,7 +71,7 @@ Record* Record::_with_values(dict<str, Any> values)
 
     dict<str, Any> merged;
     str k;
-    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v, (py::shadow::ErasedWide) held_2);
+    Any v;  SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v);
     {
         auto&& held = values.items();
         for (std::pair<str, Any> item151_12 : held) {
@@ -84,12 +84,12 @@ Record* Record::_with_values(dict<str, Any> values)
     }
             SNK_CHECK(151);
     {
-        auto&& held_2 = this->values.items();  SNK_KEEP(held_2);
+        auto&& held_2 = this->values.items();
         for (std::pair<str, Any> item153_12 : held_2) {
             // L153: for k, v in self.values.items():
             std::pair<str, Any> values_2 = item153_12;
-            k = values_2.first;  SNK_KEEP(k);
-            v = values_2.second;  SNK_KEEP(v);
+            k = values_2.first;
+            v = values_2.second;
             if (!merged.contains(k)) {
                 merged.set(k, v);
             }
@@ -305,11 +305,9 @@ Logger* Logger::_bind(dict<str, Any> values)
     SNK_LIB_FRAME(Logger*);
 
     // L509: for k, v in self._values.items():
-    {
-                SNK_ROOTS_IN(py::ctx(), this, values, (py::shadow::ErasedWide) held,
-                        (py::shadow::ErasedWide) held_2);
-        auto&& held = this->_values.items();  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+    {  SNK_ROOTS_IN(py::ctx(), this, values);
+        auto&& held = this->_values.items();
+        for (auto held_2 : held) {
             auto& [k, v] = held_2;
             if (!values.contains(k)) {
                 values.set(k, v);
@@ -522,17 +520,6 @@ fn<void(Record*)> _sink_of(Int plan)
 
 namespace snk::_snakehead_log {
 
-// L248: def stderr() -> Sink:
-// What a program has before any configure(): text where stderr is a terminal, JSON lines elsewhere.
-SNK_SMALL fn<void(Record*)> stderr_()
-{
-    SNK_LIB_FRAME(fn<void(Record*)>);
-
-    // L250: return _planned(1, 2, False, True)
-    fn<void(Record*)> _planned_1 = _snakehead_log::_planned(1, 2, false, true);  SNK_CHECK(250);
-    return _planned_1;
-}
-
 // L253: def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
 // Lines for a person, each given to stream.write() whole.
 SNK_SMALL fn<void(Record*)> Text(SupportsWrite* stream, bool color, bool time)
@@ -572,11 +559,10 @@ namespace snk::_snakehead_log {
 // L280: def _said(e: Exception) -> str:
 SNK_SMALL str _said(Exception* e)
 {
-    SNK_ROOTS_IN(py::ctx(), e, (py::shadow::ErasedWide) held);
+    SNK_ROOTS_IN(py::ctx(), e, (str) name, (str) text);
 
-    auto held = std::pair<str, str>{py::type_attr_name(py::type_of(e)),
-            py::exception_report_str(e)};  SNK_KEEP(held); SNK_DROP(e);
-    auto& [name, text] = held;
+    str name = py::type_attr_name(py::type_of(e));  SNK_KEEP(name);
+    str text = py::exception_report_str(e);  SNK_KEEP(text); SNK_DROP(e);
     return py::len(text) != 0 ? py::format(name, ": ", text) : name;
 }
 
@@ -757,32 +743,6 @@ namespace snk::_snakehead_log {
 SNK_SMALL Logger* _logger(str name, dict<str, Any> values)
 {
     return py::init(py::make<Logger>(), name, values);
-}
-
-// L524: def info(msg: str, /) -> None:
-SNK_SMALL void info(str msg)
-{
-    SNK_LIB_FRAME(void);
-
-    _snakehead_log::_untyped();  SNK_CHECK(525);  SNK_ROOTS_IN(py::ctx(), msg);
-    _snakehead_log::_deliver(dict<str, Any>(), "", INFO, msg, "", 0, "");  SNK_CHECK(526);
-}
-
-// L534: def error(msg: str, /) -> None:
-SNK_SMALL void error(str msg)
-{
-    SNK_LIB_FRAME(void);
-
-    _snakehead_log::_untyped();  SNK_CHECK(535);  SNK_ROOTS_IN(py::ctx(), msg);
-    _snakehead_log::_deliver(dict<str, Any>(), "", ERROR_, msg, "", 0, "");  SNK_CHECK(536);
-}
-
-// L552: def logger(name: str, /) -> Logger:
-SNK_SMALL Logger* logger(str name)
-{
-    SNK_ROOTS_IN(py::ctx(), name);
-
-    return _snakehead_log::_logger(name, dict<str, Any>());
 }
 
 // ../../stdlib/_snakehead_log.py's top, which the initialisation runs.

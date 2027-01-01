@@ -56,7 +56,7 @@ namespace snk::html {
 // The character of the reference &#num;
 SNK_SMALL str _number(Int num)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), num);
+    SNK_LIB_FRAME(str);
 
     if (html::_invalid_charrefs.contains(num)) {
         // L101: return _invalid_charrefs[num]
@@ -79,7 +79,7 @@ SNK_SMALL str _number(Int num)
 // What &s stands for
 str _name(str s)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), s);
+    SNK_LIB_FRAME(str);
 
     if (html::entities::html5.contains(s)) {
         // L112: return _html5[s]

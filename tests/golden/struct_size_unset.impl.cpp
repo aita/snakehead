@@ -58,11 +58,11 @@ void S::init_(str x)
 void main()
 {
     SNK_DEF("main", 13, void);
-    SNK_ROOTS((py::stack<S>) s_obj, (py::stack<::snk::struct_::Struct>) struct_obj,
-            (Int) attribute_value_1, (bytes) pack_1, (Int) attribute_value_2);
 
-    py::stack<S> s_obj;  SNK_KEEP(s_obj);
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<S> s_obj;
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS(s_obj, (py::stack<::snk::struct_::Struct>) struct_obj,
+                    (Int) attribute_value_1, (bytes) pack_1, (Int) attribute_value_2);
     S* s = py::init_rooted(s_obj.make(), "ih");  SNK_CHECK_GC(14);
     // L15: print(s.size, s.pack(1, 2), struct.Struct("i").size)
     Int attribute_value_1;
@@ -74,7 +74,7 @@ void main()
         attribute_value_1 = ::snk::struct_::snk_h_class_StructZd_size;  SNK_KEEP(attribute_value_1);
     }
     bytes pack_1 = s->pack(tuple_of<Any>{py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(pack_1); SNK_CHECK_GC(15);
+            SNK_KEEP(pack_1); SNK_CHECK_GC(15); SNK_KEEP(struct_obj);
     ::snk::struct_::Struct* attribute_of_2 =
             py::init_rooted(struct_obj.make(),
             std::variant<bytes, str>{std::in_place_index<1>, "i"});  SNK_CHECK_GC(15);

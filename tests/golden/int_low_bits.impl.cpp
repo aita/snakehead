@@ -129,11 +129,12 @@ SNK_SMALL Int one_value(Int a)
 void main()
 {
     SNK_DEF("main", 58, void);
-    SNK_ROOTS((py::stack<Rng>) rng_obj, (py::shadow::ErasedWide) held, (Int) a,
-            (py::shadow::ErasedWide) held_2, (Int) b, (list<Int>) masked_1,
-            (std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>) widths_1);
 
-    py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
+    py::stack<Rng> rng_obj;
+            SNK_ROOTS((py::stack<Rng>) rng_obj, (py::shadow::ErasedWide) held, (Int) a,
+                    (py::shadow::ErasedWide) held_2, (Int) b, (list<Int>) masked_1,
+                    (
+                    std::tuple<std::uint8_t, std::int32_t, std::uint32_t, std::uint64_t>) widths_1);
     {
         auto&& held = int_low_bits::VALUES;  SNK_KEEP(held);
         for (Int a : held) {  SNK_KEEP(a); SNK_GC_POLL(59);
@@ -179,7 +180,7 @@ void main()
         py::print(shifted_3);  SNK_CHECK_GC(65);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(67);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(rng_obj);
     Rng* rng = py::init(rng_obj.make(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,

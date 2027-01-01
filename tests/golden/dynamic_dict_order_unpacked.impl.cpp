@@ -40,7 +40,8 @@ void R::init_(Int w, Optional<Int> h)
 
     this->w = py::stored<Any>(this, Any());
     this->h = py::stored<Any>(this, Any());
-    auto [unpacked6, unpacked6_2] = std::pair<Int, Int>{w, py::truthy(h) ? *h : w};
+    Int unpacked6 = w;
+    Int unpacked6_2 = py::truthy(h) ? *h : w;
     this->w = py::stored<Any>(this, py::box(unpacked6));
     this->h = py::stored<Any>(this, py::box(unpacked6_2));
     this->z = py::stored<Any>(this, Any());
@@ -49,7 +50,8 @@ void R::init_(Int w, Optional<Int> h)
         this->z = py::stored<Any>(this, py::box(Int(1)));
         this->k = py::stored<Any>(this, py::box(Int(1)));
     } else {
-        auto [unpacked10, unpacked10_2] = std::pair<Int, Int>{2, 3};
+        Int unpacked10 = 2;
+        Int unpacked10_2 = 3;
         this->z = py::stored<Any>(this, py::box(unpacked10));
         this->k = py::stored<Any>(this, py::box(unpacked10_2));
     }

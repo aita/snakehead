@@ -80,20 +80,20 @@ Int K::hash_()
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<F>) f_obj, (py::stack<F>) f_obj_1, (py::stack<G>) g_obj,
-            (py::stack<G>) g_obj_1, (K*) a, (K*) b, (set<F*>) s, (set<F*>) tmp_9, (set<G*>) comp,
-            (set<G*>) many, (Int) tmp_11);
 
-    py::stack<F> f_obj;  SNK_KEEP(f_obj);
-    py::stack<F> f_obj_1;  SNK_KEEP(f_obj_1);
-    py::stack<G> g_obj;  SNK_KEEP(g_obj);
-    py::stack<G> g_obj_1;  SNK_KEEP(g_obj_1);
-    K* a = py::init(py::make<K>(), 1);  SNK_KEEP(a);
-    K* b = py::init(py::make<K>(), 2);  SNK_KEEP(b);
+    py::stack<F> f_obj;
+    py::stack<F> f_obj_1;
+    py::stack<G> g_obj;
+    py::stack<G> g_obj_1;
+    K* a = py::init(py::make<K>(), 1);
+    K* b = py::init(py::make<K>(), 2);
     set<F*> s = set<F*>{py::init_fresh(py::make<F>(), a), py::init_fresh(py::make<F>(), b)};
-            SNK_KEEP(s); SNK_CHECK(36);
+            SNK_CHECK(36);
     // L37: print(len(s), LOG)
     Int tmp_1 = py::len(s);  SNK_CHECK(37);
+            SNK_ROOTS((py::stack<F>) f_obj, (py::stack<F>) f_obj_1, (py::stack<G>) g_obj,
+                    (py::stack<G>) g_obj_1, a, b, s, (set<F*>) tmp_9, (set<G*>) comp,
+                    (set<G*>) many, (Int) tmp_11);
     py::print(tmp_1, dataclass_key_object_field::LOG);  SNK_CHECK_GC(37);
     dataclass_key_object_field::LOG.clear();  SNK_GC();
     dict<F*, Int> d = dict<F*, Int>{{py::init_fresh(py::make<F>(), a), 1},
@@ -119,9 +119,10 @@ void main()
     set<F*> tmp_7 = set<F*>{py::init_fresh(py::make<F>(), b)};  SNK_CHECK(46);
     bool value_2 = py::py_eq(tmp_6, tmp_7);  SNK_CHECK_GC(46);
     py::print(value_2, dataclass_key_object_field::LOG);  SNK_CHECK_GC(46);
-    dataclass_key_object_field::LOG.clear();  SNK_GC();
+    dataclass_key_object_field::LOG.clear();  SNK_GC(); SNK_KEEP(f_obj);
     // L48: print(F(a) in s, F(b) in {F(a)}, LOG)
-    bool tmp_8 = s.contains(py::init_fresh(f_obj.make(), a));  SNK_DROP(s); SNK_CHECK_GC(48);
+    bool tmp_8 = s.contains(py::init_fresh(f_obj.make(), a));
+            SNK_DROP(s); SNK_CHECK_GC(48); SNK_KEEP(f_obj_1);
     F* snk_u = py::init_fresh(f_obj_1.make(), b);  SNK_DROP(b); SNK_GC_WITH(snk_u);
     set<F*> tmp_9 = set<F*>{py::init_fresh(py::make<F>(), a)};  SNK_KEEP(tmp_9); SNK_CHECK(48);
     bool tmp_10 = tmp_9.contains(snk_u);  SNK_DROP(tmp_9); SNK_CHECK_GC(48);
@@ -136,9 +137,9 @@ void main()
     }
     set<G*> many = comp;  SNK_KEEP(many); SNK_DROP(comp);
     // L50: print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-    Int tmp_11 = py::len(many);  SNK_KEEP(tmp_11); SNK_CHECK(50);
+    Int tmp_11 = py::len(many);  SNK_KEEP(tmp_11); SNK_CHECK(50); SNK_KEEP(g_obj);
     bool tmp_12 = many.contains(py::init_fresh(g_obj.make(), 3, py::init_fresh(py::make<F>(), a)));
-            SNK_CHECK_GC(50);
+            SNK_CHECK_GC(50); SNK_KEEP(g_obj_1);
     bool tmp_13 =
             many.contains(py::init_fresh(g_obj_1.make(), -1, py::init_fresh(py::make<F>(), a)));
             SNK_DROP(a, many); SNK_CHECK_GC(50);

@@ -310,17 +310,17 @@ void snk_h_top()
                     (Any) tmp_42, (Any) tmp_43, (py::shadow::ErasedWide) held_10, (Any) bad_item_1,
                     (Any) bad_1, (str) print_arg0, (Any) comp_12, (py::shadow::ErasedWide) held_11,
                     (Int) k_2, (Any) comp_13, (py::shadow::ErasedWide) held_12, (str) k_3,
-                    (Any) held185, (list<Int>) comp_14, (Int) i_from_1_4, (Int) n_4, (Int) i_to_1_4,
-                    (list<Int>) ys_1, (py::set<Int>) tmp_44, (Any) tmp_45, (Any) held188,
-                    (list<Int>) ys_2, (list<Int>) ys_3, (Any) tmp_46, (Any) held188_2,
-                    (list<Int>) ys_4, (Int) held188_3, (Int) n_5, (str) held188_4, (Int) n_6,
-                    (str) held188_5, (Int) n_7, (str) held188_6, (list<Int>) comp_15,
-                    (list<Int>) ys_5, (py::set<Int>) tmp_47, (Any) tmp_48, (Any) tmp_49,
-                    (tuple_of<Int>) tmp_50), ((list<Int>) ys_9, (Int) held190, (Any) held190_2,
-                    (Any) held190_3, (str) held190_4, (str) held190_5, (str) held190_6,
-                    (list<str>) comp_18, (py::shadow::ErasedWide) held_13, (Int) v_2,
-                    (list<Any>) comp_19, (py::shadow::ErasedWide) held_14, (Int) n, (Any) held192,
-                    (Any) held192_2, (Any) comp_21, (py::shadow::ErasedWide) held_15,
+                    (Any) held185, (list<Int>) comp_14, (Int) n_4, (list<Int>) ys_1,
+                    (py::set<Int>) tmp_44, (Any) tmp_45, (Any) held188, (list<Int>) ys_2,
+                    (list<Int>) ys_3, (Any) tmp_46, (Any) held188_2, (list<Int>) ys_4,
+                    (Int) held188_3, (Int) n_5, (str) held188_4, (Int) n_6, (str) held188_5,
+                    (Int) n_7, (str) held188_6, (list<Int>) comp_15, (list<Int>) ys_5,
+                    (py::set<Int>) tmp_47, (Any) tmp_48, (Any) tmp_49, (tuple_of<Int>) tmp_50,
+                    (list<Int>) ys_9, (Int) held190),
+                    ((Any) held190_2, (Any) held190_3, (str) held190_4, (str) held190_5,
+                    (str) held190_6, (list<str>) comp_18, (py::shadow::ErasedWide) held_13,
+                    (Int) v_2, (list<Any>) comp_19, (py::shadow::ErasedWide) held_14, (Int) n,
+                    (Any) held192, (Any) held192_2, (Any) comp_21, (py::shadow::ErasedWide) held_15,
                     (Any) item193_16, (py::shadow::ErasedWide) held_16, (Any) comp_22,
                     (Any) comp_23, (py::shadow::ErasedWide) held_17, (list<Int>) k_5,
                     (Any) tmp_52));
@@ -812,29 +812,12 @@ void snk_h_top()
             dynamic_short_lists::snk_h_set_n = true;
             list<Int> comp_14 = list<Int>::to_fill();  SNK_KEEP(comp_14);
             // L187: [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
-            Int i_from_1_4 = Int(0);
             Int n_4 = dynamic_short_lists::n;  SNK_KEEP(n_4);
-            Int i_to_1_4 = n_4;
-            std::int64_t i_a_1_4 = 0;
-            std::int64_t i_b_1_4 = 0;
-            bool i_cut_1_4 = false;
-            py::range_bounds(i_from_1_4, i_to_1_4, 1, i_a_1_4, i_b_1_4, nullptr, &i_cut_1_4);
-                    SNK_KEEP(i_from_1_4, i_to_1_4);
-            if (i_cut_1_4) {
-                py::RangeLoop<true> i_range_1_4 = py::RangeLoop<true>(i_from_1_4, i_to_1_4, 1);
-                Int i_big_1_4;
-                for (; i_range_1_4.next(i_big_1_4); ) {
-                            SNK_GC_WITH(i_range_1_4, i_big_1_4); SNK_POLL(187);
-                    comp_14.append(py::small((i_big_1_4.value() * 13 - 20) *
-                            (py::mod64(i_big_1_4.value(), 2) != 0 ? Int(1) : Int(8)).value()));
-                }
-            } else {
-                for (std::int64_t i_4 = i_a_1_4; i_4 < i_b_1_4; ) {  SNK_GC_POLL(187);
-                    const std::int64_t i_end_1_4 = py::range_block_end(i_4, i_b_1_4, 1);
-                    for (; i_4 < i_end_1_4; i_4++) {  SNK_GC();
-                        comp_14.append(py::small((i_4 * 13 - 20) *
-                                (py::mod64(i_4, 2) != 0 ? Int(1) : Int(8)).value()));
-                    }
+            for (std::int64_t i_4 = 0; i_4 < n_4.value(); ) {  SNK_GC_POLL(187);
+                const std::int64_t i_end_1_4 = py::range_block_end(i_4, n_4.value(), 1);
+                for (; i_4 < i_end_1_4; i_4++) {  SNK_GC();
+                    comp_14.append(py::small((i_4 * 13 - 20) *
+                            (py::mod64(i_4, 2) != 0 ? Int(1) : Int(8)).value()));
                 }
             }
             dynamic_short_lists::ys = py::stored_global<list<Int>>(comp_14);

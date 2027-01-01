@@ -109,9 +109,9 @@ f 253 264 150 object_tested
 277 163 assert_never(a)
 f 268 279 158 number_tested
 282 188 def main() -> None:
-293 189 c = Circle(2.0)
-294 190 r = Rect(3.0, 4.0)
-296 191 print(area(c), area(r), keywords(c), keywords(r))
+288 189 c = Circle(2.0)
+289 190 r = Rect(3.0, 4.0)
+291 191 print(area(c), area(r), keywords(c), keywords(r))
 304 192 subjects: list[Circle | Rect | None] = [Rect(1.0, 7.0), Rect(200.0, 1.0), r, None, Circle(0.0), c]
 316 193 print([nested(s) for s in subjects])
 325 194 print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))

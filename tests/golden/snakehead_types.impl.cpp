@@ -51,15 +51,13 @@ SNK_SMALL std::variant<Int, str> pick(Int n)
 void main()
 {
     SNK_DEF("main", 36, void);
-    SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Int) largest_1, (str) largest_2, (str) tmp_1,
-            (list<std::int32_t>) heap);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
+    py::stack<Quiet> quiet_obj;
     // L37: print(largest([3, 9, 4]), largest(["b", "a"]), f32(0.1) + 1)
-    Int largest_1 = snakehead_types::largest<Int>(list<Int>{3, 9, 4});
-            SNK_KEEP(largest_1); SNK_CHECK(37);
-    str largest_2 = snakehead_types::largest<str>(list<str>{"b", "a"});
-            SNK_KEEP(largest_2); SNK_CHECK(37);
+    Int largest_1 = snakehead_types::largest<Int>(list<Int>{3, 9, 4});  SNK_CHECK(37);
+    str largest_2 = snakehead_types::largest<str>(list<str>{"b", "a"});  SNK_CHECK(37);
+            SNK_ROOTS((py::stack<Quiet>) quiet_obj, largest_1, largest_2, (str) tmp_1,
+                    (list<std::int32_t>) heap);
     py::print(largest_1, largest_2, static_cast<double>(static_cast<float>(0.1)) + 1.0);
             SNK_DROP(largest_2); SNK_CHECK_GC(37);
     py::print(static_cast<std::int64_t>(
@@ -68,7 +66,7 @@ void main()
             static_cast<std::int32_t>(1))),
             static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(static_cast<std::uint8_t>(255),
             static_cast<std::uint8_t>(1))));  SNK_GC();
-    {
+    {  SNK_KEEP(quiet_obj);
         auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 39, std::int32_t n) {
             py::print(static_cast<std::int64_t>(n));  SNK_GC();

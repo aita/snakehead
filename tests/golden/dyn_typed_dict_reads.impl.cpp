@@ -295,13 +295,13 @@ Any lambda_closure_92::operator()(Any _value)
 
 Any lambda_closure_93::operator()()
 {
-    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
+    SNK_DEF("<lambda>", 143, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L143: [shop.nums, next(each)][1] in s
     Any tmp_1 = py::dyn::boxed(shop->nums);  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {each});  SNK_KEEP(tmp_2); SNK_CHECK_GC(143);
     Int tmp_3 = py::unbox_int(list<Any>{tmp_1, tmp_2}.unchecked(1), nullptr);
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(143);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(143); SNK_GC_WITH(tmp_3);
     return py::box(s.contains(tmp_3));
 }
 
@@ -320,9 +320,9 @@ void main()
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (Any) tmp_11, (Any) snk_u, (Any) tmp_12, (Any) snk_u_1,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (py::shadow::ErasedWide) held,
-                    (Any) tmp_21, (dict<str, Int>) tmp_23, (Any) snk_u_3, (Any) tmp_24,
-                    (Any) tmp_26, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
+                    (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (dict<str, Int>) unpacked135,
+                    (set<Int>) s, (Any) tmp_21, (dict<str, Int>) tmp_23, (Any) snk_u_3,
+                    (Any) tmp_24, (Any) tmp_26, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
                     (std::tuple<Any, Any, Any>) values_1, (Int) held140, (Any) held140_2,
                     (Any) held140_3, (Any) tmp_31, (Any) held140_4, (Any) tmp_32, (str) result_2,
                     (Any) tmp_33, (Any) each, (Any) tmp_34, (list<Int>) own145, (Item*) item_7);
@@ -389,8 +389,8 @@ void main()
     Any tmp_20 = py::dyn::empty_dict();  SNK_KEEP(tmp_20); SNK_CHECK(133);
     dyn_typed_dict_reads::both("empty", tmp_19, tmp_20, dyn_typed_dict_reads::DICT);
             SNK_CHECK(133);
-    auto held = std::pair<dict<str, Int>, set<Int>>{shop->words, shop->nums};  SNK_KEEP(held);
-    auto& [unpacked135, s] = held;
+    dict<str, Int> unpacked135 = shop->words;  SNK_KEEP(unpacked135);
+    set<Int> s = shop->nums;  SNK_KEEP(s);
     d = py::dyn::boxed(unpacked135);  SNK_KEEP(d); SNK_CHECK_GC(135);
     // L136: print(shop.words is d, shop.nums is s, shop.same(d), id(shop.words) == id(d), d is
     //         shop.empty)
@@ -430,7 +430,7 @@ void main()
             SNK_KEEP(tmp_31); SNK_CHECK_GC(140);
     Any held140_4 = py::dyn::getitem(tmp_31, py::box(Int(-1)));
             SNK_KEEP(held140_4); SNK_CHECK_GC(140);
-    bool held140_5 = s.contains(100);  SNK_GC();
+    bool held140_5 = s.contains(100);
     std::int64_t held140_6 = py::len(s).value();
     py::print_in_turn(held140, held140_2, held140_3, held140_4, held140_5, held140_6);
             SNK_CHECK_GC(140);
@@ -453,13 +453,12 @@ void main()
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_34);
-            SNK_DROP(d, each, items, keys, result_2, held140_2, held140_3, held140_4);
-            SNK_DROP(snk_u, snk_u_1, snk_u_3, steps, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_23, tmp_24, tmp_26, tmp_28, tmp_29, tmp_3);
-            SNK_DROP(tmp_30, tmp_31, tmp_32, tmp_33, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, values_1); SNK_CHECK_GC(143);
+            SNK_KEEP(tmp_34); SNK_DROP(d, each, items, keys, result_2, s, held140_2, held140_3);
+            SNK_DROP(held140_4, unpacked135, snk_u, snk_u_1, snk_u_3, steps, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
+            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_21, tmp_23, tmp_24, tmp_26, tmp_28);
+            SNK_DROP(tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, values_1); SNK_CHECK_GC(143);
     str result_3 = dyn_typed_dict_reads::result(tmp_34, tuple_of<Any>());
             SNK_DROP(tmp_34); SNK_CHECK(143); SNK_GC_WITH(result_3);
     py::print(result_3);  SNK_CHECK_GC(143);

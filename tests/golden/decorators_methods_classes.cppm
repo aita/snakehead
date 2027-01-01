@@ -11,7 +11,6 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module decorators_methods_classes;

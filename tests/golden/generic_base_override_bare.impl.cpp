@@ -52,11 +52,11 @@ SNK_SMALL str Own::shown(str key, Int value)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Own>) own_obj, (list<Int>) snk_u, (list<str>) snk_u_1);
 
-    py::stack<Own> own_obj;  SNK_KEEP(own_obj);
-
+    py::stack<Own> own_obj;
+            SNK_ROOTS((py::stack<Own>) own_obj, (list<Int>) snk_u, (list<str>) snk_u_1);
     // L45: n = Numbers()
+
     Numbers* numbers_1 = py::init_rooted(py::make<Numbers>());  SNK_CHECK(45);
     generic_base_override_bare::n = py::stored_global<Numbers*>(numbers_1);  SNK_CHECK(45);
     generic_base_override_bare::n->put(1);  SNK_CHECK(46);
@@ -66,7 +66,7 @@ void snk_h_top()
     generic_base_override_bare::t->put("a");  SNK_CHECK(48);
     // L49: print(n.xs, t.xs, Own().text("k", 1))
     list<Int> snk_u = generic_base_override_bare::n->xs;  SNK_KEEP(snk_u);
-    list<str> snk_u_1 = generic_base_override_bare::t->xs;  SNK_KEEP(snk_u_1);
+    list<str> snk_u_1 = generic_base_override_bare::t->xs;  SNK_KEEP(snk_u_1, own_obj);
     str text_1 = own_obj.make()->text("k", 1);  SNK_CHECK(49); SNK_GC_WITH(text_1);
     py::print(snk_u, snk_u_1, text_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(49);
 }

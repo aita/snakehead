@@ -132,6 +132,7 @@ SNK_SMALL Any lengths(::snk::sqlite3::Cursor* cursor, tuple_of<Any> row);
 
 // L361: lambda cursor, row:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any cursor, Any row);
 
     void trace_fields(py::Tracer&) const;

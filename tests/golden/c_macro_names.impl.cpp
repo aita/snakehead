@@ -103,27 +103,28 @@ namespace snk::c_macro_names {
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((py::stack<Based_>) _based_obj, (py::stack<CLOCK_REALTIME_>) clock_realtime_obj,
-            (py::stack<INTPTR_MAX_>) intptr_max_obj, (py::stack<snk_u_PATH_MAX_>) path_max_obj,
-            (Int) snk_u, (Int) snk_u_1, (list<Int>) STDIN_FILENO_);
 
-    py::stack<Based_> _based_obj;  SNK_KEEP(_based_obj);
-    py::stack<CLOCK_REALTIME_> clock_realtime_obj;  SNK_KEEP(clock_realtime_obj);
-    py::stack<INTPTR_MAX_> intptr_max_obj;  SNK_KEEP(intptr_max_obj);
-    py::stack<snk_u_PATH_MAX_> path_max_obj;  SNK_KEEP(path_max_obj);
+    py::stack<Based_> _based_obj;
+    py::stack<CLOCK_REALTIME_> clock_realtime_obj;
+    py::stack<INTPTR_MAX_> intptr_max_obj;
+    py::stack<snk_u_PATH_MAX_> path_max_obj;
     // L55: print(_leave(1), _leave(1, _finally=5), _Based(3)._raise(4))
-    Int snk_u = c_macro_names::snk_u_Zuleave(1, 2);  SNK_KEEP(snk_u);
-    Int snk_u_1 = c_macro_names::snk_u_Zuleave(1, 5);  SNK_KEEP(snk_u_1);
+    Int snk_u = c_macro_names::snk_u_Zuleave(1, 2);
+    Int snk_u_1 = c_macro_names::snk_u_Zuleave(1, 5);
+            SNK_ROOTS(_based_obj, (py::stack<CLOCK_REALTIME_>) clock_realtime_obj,
+                    (py::stack<INTPTR_MAX_>) intptr_max_obj,
+                    (py::stack<snk_u_PATH_MAX_>) path_max_obj, snk_u, snk_u_1,
+                    (list<Int>) STDIN_FILENO_);
     Based_* _based_1 = py::init_rooted(_based_obj.make(), 3);  SNK_CHECK_GC(55);
     Int _raise_1 = _based_1->snk_u_Zuraise(4);  SNK_CHECK(55);
     py::print(snk_u, snk_u_1, _raise_1);  SNK_CHECK_GC(55);
     py::print(c_macro_names::M_PI_, c_macro_names::DBL_MAX_, c_macro_names::EINVAL_,
             c_macro_names::SEEK_SET_, c_macro_names::PATH_MAX_);  SNK_CHECK_GC(56);
     py::print(c_macro_names::FLT_MAX_(1, 7), c_macro_names::FLT_MAX_(1, 2),
-            c_macro_names::errno_(21));  SNK_CHECK_GC(57);
+            c_macro_names::errno_(21));  SNK_CHECK_GC(57); SNK_KEEP(clock_realtime_obj);
     CLOCK_REALTIME_* c = py::init(clock_realtime_obj.make(), 5);  SNK_GC();
-    py::print(c->EACCES_, c->M_E_, c->stdout_(10));  SNK_CHECK_GC(59);
-    INTPTR_MAX_* d = py::init(intptr_max_obj.make(), 1);  SNK_GC();
+    py::print(c->EACCES_, c->M_E_, c->stdout_(10));  SNK_CHECK_GC(59); SNK_KEEP(intptr_max_obj);
+    INTPTR_MAX_* d = py::init(intptr_max_obj.make(), 1);  SNK_GC(); SNK_KEEP(path_max_obj);
     py::print(d->EACCES_, py::init(path_max_obj.make())->LC_ALL_);  SNK_CHECK_GC(61);
     std::int64_t snk_u_Zuenviron = 1;
     std::int64_t snk_u_Zudoserrno = snk_u_Zuenviron + 1;

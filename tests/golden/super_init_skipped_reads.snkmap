@@ -21,29 +21,29 @@ f 46 53 19 __init__
 64 30 self.extra = 7
 f 57 65 26 __init__
 68 33 def main() -> None:
-80 34 a = Lazy(True)
-81 35 b = Lazy(False)
-82 36 print(hasattr(a, "n"), hasattr(b, "n"), hasattr(b, "ready"), hasattr(b, "label"))
-86 37 print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
-108 38 b.label = "direct"
-111 39 print(hasattr(b, "label"), getattr(b, "label", "none"))
-120 40 x: Base = Late(1)
-121 41 y: Base = Late(0)
-124 42 print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
-165 44 name = "la" + "bel"
-166 45 ok = Base(1)
-167 46 v = getattr(ok, name)
-168 47 if isinstance(v, str):
-170 48 print(v)
-176 49 for k, w in vars(ok).items():
-181 50 print(k)
-184 49 for k, w in vars(ok).items():
-185 51 c = Lazy(False)
-186 52 u = getattr(c, "n" + "", -1)
-188 53 if isinstance(u, int):
-190 54 print(hasattr(c, name), u)
-195 55 setattr(c, "n", 9)
-197 56 print(c.n, hasattr(c, "n"))
-200 57 setattr(c, name, "dyn")
-202 58 print(c.label, hasattr(c, "label"))
-f 69 205 33 main
+81 34 a = Lazy(True)
+82 35 b = Lazy(False)
+83 36 print(hasattr(a, "n"), hasattr(b, "n"), hasattr(b, "ready"), hasattr(b, "label"))
+87 37 print(getattr(a, "n", -1), getattr(b, "n", -1), getattr(b, "label", "none"))
+109 38 b.label = "direct"
+112 39 print(hasattr(b, "label"), getattr(b, "label", "none"))
+121 40 x: Base = Late(1)
+122 41 y: Base = Late(0)
+125 42 print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y, "extra", -1))
+166 44 name = "la" + "bel"
+167 45 ok = Base(1)
+168 46 v = getattr(ok, name)
+169 47 if isinstance(v, str):
+171 48 print(v)
+177 49 for k, w in vars(ok).items():
+182 50 print(k)
+185 49 for k, w in vars(ok).items():
+186 51 c = Lazy(False)
+187 52 u = getattr(c, "n" + "", -1)
+189 53 if isinstance(u, int):
+191 54 print(hasattr(c, name), u)
+196 55 setattr(c, "n", 9)
+198 56 print(c.n, hasattr(c, "n"))
+201 57 setattr(c, name, "dyn")
+203 58 print(c.label, hasattr(c, "label"))
+f 69 206 33 main

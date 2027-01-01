@@ -135,9 +135,9 @@ def version_of(compiler: Path) -> str:
 
 
 def vm(out: Path) -> Path:
-    """shvm as a bundle is made of, with what a program that loads modules needs."""
+    """shvm as a bundle is made of, with what a program that loads modules needs. (--jit: no release without it where there is one)"""
     print("dist.py: building the register VM", file=sys.stderr, flush=True)
-    return Path(out_of(sys.executable, "runtime/vm/build.py", "--ship", "--loading", "-o", str(out)).splitlines()[-1])
+    return Path(out_of(sys.executable, "runtime/vm/build.py", "--ship", "--loading", *(["--jit"] if os.name != "nt" else []), "-o", str(out)).splitlines()[-1])
 
 
 def standard_image(compiler: Path, out: Path) -> bytes:

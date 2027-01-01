@@ -300,12 +300,13 @@ void attribute(A* a, str name)
 void main()
 {
     SNK_DEF("main", 124, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (list<Int>) empty, (Int) first_1,
-            (Int) third_1, (Int) guarded_1, (Int) sign_1, (str) not_str_1, (Int) call_val_1);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    list<Int> empty{4};  SNK_KEEP(empty);
+    py::stack<A> a_obj;
+    py::stack<B> b_obj;
+    list<Int> empty{4};
+            SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, empty, (Int) first_1,
+                    (Int) third_1, (Int) guarded_1, (Int) sign_1, (str) not_str_1,
+                    (Int) call_val_1);
     empty.clear();  SNK_GC();
     // L127: print(first(empty), first([4]))
     Int first_1 = catch_fault_model::first(empty);
@@ -338,10 +339,10 @@ void main()
     // L135: print(not_str(3), two_args(4))
     str not_str_1 = catch_fault_model::not_str(3);  SNK_KEEP(not_str_1); SNK_CHECK(135);
     str two_args_1 = catch_fault_model::two_args(4);  SNK_CHECK(135);
-    py::print(not_str_1, two_args_1);  SNK_DROP(not_str_1); SNK_CHECK_GC(135);
+    py::print(not_str_1, two_args_1);  SNK_DROP(not_str_1); SNK_CHECK_GC(135); SNK_KEEP(a_obj);
     // L136: print(call_val(A()), call_val(B()))
     Int call_val_1 = catch_fault_model::call_val(py::init(a_obj.make()));
-            SNK_KEEP(call_val_1); SNK_CHECK_GC(136);
+            SNK_KEEP(call_val_1); SNK_CHECK_GC(136); SNK_KEEP(b_obj);
     Int call_val_2 = catch_fault_model::call_val(py::init(b_obj.make()));
             SNK_CHECK(136); SNK_GC_WITH(call_val_2);
     py::print(call_val_1, call_val_2);  SNK_CHECK_GC(136);

@@ -16,32 +16,30 @@ file dynamic_fall_off.impl.cpp dynamic_fall_off.py
 47 9 return "minus"
 49 6 if x > 0:
 53 12 def find(xs, y):
-60 13 for i in range(len(xs)):
-70 14 if xs[i] == y:
-71 15 return i
-78 14 if xs[i] == y:
-79 15 return i
-84 13 for i in range(len(xs)):
-f 54 85 12 find
-88 18 def tried(s):
-94 19 try:
-96 20 return int(s)
-l 95 99
-101 22 print("not a number:", s)
-l 100 102
-103 19 try:
-f 89 106 18 tried
-108 35 def inner(m):
-110 36 if m:
-111 37 return n
-113 36 if m:
-117 34 def outer(n):
-125 35 def inner(m):
-128 39 return [inner(0), inner(1)]
-f 118 131 34 outer
-134 42 print(sign(2), sign(-1), sign(0))
-148 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
-155 44 print(tried("12"), tried("x"))
-160 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 135 165 1 <module>
-169 42 print(sign(2), sign(-1), sign(0))
+57 13 for i in range(len(xs)):
+60 14 if xs[i] == y:
+61 15 return i
+65 13 for i in range(len(xs)):
+f 54 66 12 find
+69 18 def tried(s):
+75 19 try:
+77 20 return int(s)
+l 76 80
+82 22 print("not a number:", s)
+l 81 83
+84 19 try:
+f 70 87 18 tried
+89 35 def inner(m):
+91 36 if m:
+92 37 return n
+94 36 if m:
+98 34 def outer(n):
+104 35 def inner(m):
+107 39 return [inner(0), inner(1)]
+f 99 110 34 outer
+113 42 print(sign(2), sign(-1), sign(0))
+127 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
+134 44 print(tried("12"), tried("x"))
+139 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 114 145 1 <module>
+149 42 print(sign(2), sign(-1), sign(0))

@@ -60,9 +60,8 @@ SNK_SMALL void grow()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj, (Int) opened_1);
 
-    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;  SNK_KEEP(nullcontext_obj);
+    py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;
 
     if (py::len("abc") > 5) {
         module_var_declared::size = 1;
@@ -71,6 +70,8 @@ void snk_h_top()
     }
     module_var_declared::current = py::stored_global<Node*>(nullptr);
     module_var_declared::ratio = 2.0;
+            SNK_ROOTS((py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
+                    (Int) opened_1);
     SNK_TRY {
         // L27: cache = {"a": [int("7")]}
         Int tmp_1 = py::parse_int("7");  SNK_CHECK(27); SNK_GC_WITH(tmp_1);
@@ -93,7 +94,7 @@ void snk_h_top()
     std::pair<Int, str> values_1 = std::pair<Int, str>{1, "s"};
     module_var_declared::left = py::stored_global<Int>(values_1.first);
     module_var_declared::right = py::stored_global<str>(values_1.second);
-    {
+    {  SNK_KEEP(nullcontext_obj);
         auto&& held = py::init(nullcontext_obj.make(), 3);  SNK_GC();
         SNK_WITH(held, 34, Int opened_1) {
                     SNK_KEEP(opened_1);

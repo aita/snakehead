@@ -58,13 +58,12 @@ Int fib(Int n, Optional<dict<Int, Int>> memo)
         SNK_REQUIRE((*memo).item(n, item_1), 9);
         return item_1;
     }
-            SNK_GC();
     // L10: memo[n] = n if n < 2 else fib(n - 1, memo) + fib(n - 2, memo)
     Int value_1;  SNK_KEEP(value_1);
     if (n < 2) {
         value_1 = n;
     } else {
-        Int fib_1 = infer_none_defaults::fib(n - 1, memo);  SNK_KEEP(fib_1); SNK_CHECK(10);
+        Int fib_1 = infer_none_defaults::fib(n - 1, memo);  SNK_KEEP(fib_1); SNK_CHECK_GC(10);
         Int fib_2 = infer_none_defaults::fib(n - 2, memo);  SNK_CHECK(10);
         value_1 = fib_1 + fib_2;
     }

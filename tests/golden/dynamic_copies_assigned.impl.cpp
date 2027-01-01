@@ -1164,18 +1164,18 @@ SNK_SMALL void told(str name, Any x)
 void main()
 {
     SNK_DEF("main", 76, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (std::pair<Int, Int>) ov200_collatz_1,
-            (std::pair<Int, double>) ov250_collatz_1, (Any) ov200_becomes_1, (Any) ov250_becomes_1,
-            (std::variant<Int, str>) ov200_texts_1, (Any) tmp_1, (str) ov250_texts_1, (Any) tmp_2,
-            (std::variant<double, str>) ov300_texts_1,
-            (std::variant<double, Int, str>) ov200_passes_1, (Any) tmp_3,
-            (std::variant<double, Int, str>) ov200_passes_2, (Any) tmp_4,
-            (std::variant<double, str>) ov250_passes_1, (Any) ov200_halves_1, (Any) ov200_halves_2,
-            (std::variant<double, Int>) ov250_halves_1, (Any) tmp_5, (Any) ov200_halves_3,
-            (Any) tmp_6, (Int) ov250_mandel_1, (Any) tmp_7, (std::pair<Int, str>) ov300_collatz_1,
-            (str) print_arg0);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
+            SNK_ROOTS((py::stack<Box>) box_obj, (std::pair<Int, Int>) ov200_collatz_1,
+                    (std::pair<Int, double>) ov250_collatz_1, (Any) ov200_becomes_1,
+                    (Any) ov250_becomes_1, (std::variant<Int, str>) ov200_texts_1, (Any) tmp_1,
+                    (str) ov250_texts_1, (Any) tmp_2, (std::variant<double, str>) ov300_texts_1,
+                    (std::variant<double, Int, str>) ov200_passes_1, (Any) tmp_3,
+                    (std::variant<double, Int, str>) ov200_passes_2, (Any) tmp_4,
+                    (std::variant<double, str>) ov250_passes_1, (Any) ov200_halves_1,
+                    (Any) ov200_halves_2, (std::variant<double, Int>) ov250_halves_1, (Any) tmp_5,
+                    (Any) ov200_halves_3, (Any) tmp_6, (Int) ov250_mandel_1, (Any) tmp_7,
+                    (std::pair<Int, str>) ov300_collatz_1, (str) print_arg0);
     // L77: told("collatz", collatz(1, 30))
     std::pair<Int, Int> ov200_collatz_1 = dynamic_copies_assigned::snk_h_ov200_collatz(1, 30);
             SNK_KEEP(ov200_collatz_1); SNK_CHECK(77);
@@ -1256,7 +1256,7 @@ void main()
     Int ov250_mandel_1 = dynamic_copies_assigned::snk_h_ov250_mandel(4, 4.0, 2);
             SNK_KEEP(ov250_mandel_1); SNK_CHECK(84);
     dynamic_copies_assigned::told("mandel", py::box(list<Any>{tmp_6, py::box(ov250_mandel_1)}));
-            SNK_DROP(tmp_6); SNK_CHECK_GC(84);
+            SNK_DROP(tmp_6); SNK_CHECK_GC(84); SNK_KEEP(box_obj);
     Box* b = py::init(box_obj.make(), 3);  SNK_GC();
     // L86: told("scaled", [b.scaled(2), b.scaled(0.5)])
     Any tmp_7 = py::box(b->snk_h_ov200_scaled(2));  SNK_KEEP(tmp_7); SNK_GC();

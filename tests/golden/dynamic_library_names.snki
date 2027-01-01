@@ -4,4 +4,4 @@ imports functools itertools _dyn_itertools math _dyn_functools
 def first(n: int) -> list[int]: may raise TypeError, ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, Exception, UnicodeEncodeError; may allocate
-cpp-interface 600a530e96a4c472c24b21b0a2372114
+cpp-interface 8b234cb591f3ece9e17983953b534d7b

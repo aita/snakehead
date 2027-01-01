@@ -373,9 +373,9 @@ SNK_SMALL Int field_or_local(Link* head, bool fresh)
 // L137: def with_plain() -> int:
 Int with_plain()
 {
-    SNK_DEF("with_plain", 137, Int);  SNK_ROOTS((py::stack<Plain>) plain_obj);
+    SNK_DEF("with_plain", 137, Int);
 
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Plain> plain_obj;  SNK_ROOTS(plain_obj);
     Plain* p = py::init(plain_obj.make());  SNK_GC();
     std::int64_t inside;
     py::with_(p, [&](void) {
@@ -393,25 +393,27 @@ Int lambda_closure_0::operator()(Int x)
 void main()
 {
     SNK_DEF("main", 144, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (py::stack<Link>) link_obj,
-            (py::stack<Grabber>) grabber_obj, (py::stack<Relay>) relay_obj, (str) snk_u_1,
-            (str) snk_u_2, (Int) g, (regressions::generator_with_check*) generator_with_check_1,
-            (str) literal_choice_1);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-    py::stack<Link> link_obj;  SNK_KEEP(link_obj);
-    py::stack<Grabber> grabber_obj;  SNK_KEEP(grabber_obj);
-    py::stack<Relay> relay_obj;  SNK_KEEP(relay_obj);
+    py::stack<B> b_obj;
+    py::stack<B> b_obj_1;
+    py::stack<Link> link_obj;
+    py::stack<Grabber> grabber_obj;
+    py::stack<Relay> relay_obj;
+            SNK_ROOTS(b_obj, (py::stack<B>) b_obj_1, (py::stack<Link>) link_obj,
+                    (py::stack<Grabber>) grabber_obj, (py::stack<Relay>) relay_obj, (str) snk_u_1,
+                    (str) snk_u_2, (Int) g,
+                    (regressions::generator_with_check*) generator_with_check_1,
+                    (str) literal_choice_1);
     // L145: print(B().name(), uses_later())
     str snk_u = b_obj.make()->name();  SNK_GC_WITH(snk_u);
     Int uses_later_1 = regressions::uses_later();  SNK_CHECK(145);
-    py::print(snk_u, uses_later_1);  SNK_CHECK_GC(145);
+    py::print(snk_u, uses_later_1);  SNK_CHECK_GC(145); SNK_KEEP(b_obj_1);
     // L146: print(narrowed_branch(B()), narrowed_branch(None), with_plain())
     str snk_u_1 = regressions::narrowed_branch(b_obj_1.make());  SNK_KEEP(snk_u_1); SNK_GC();
     str snk_u_2 = regressions::narrowed_branch(nullptr);  SNK_KEEP(snk_u_2);
     Int with_plain_1 = regressions::with_plain();  SNK_CHECK(146);
-    py::print(snk_u_1, snk_u_2, with_plain_1);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(146);
+    py::print(snk_u_1, snk_u_2, with_plain_1);
+            SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(146); SNK_KEEP(link_obj);
     Link* chain = py::init(link_obj.make(), 2, py::init(py::make<Link>(), 1, nullptr));  SNK_GC();
     // L148: print(field_or_local(chain, True), field_or_local(chain, False))
     Int field_or_local_1 = regressions::field_or_local(chain, true);  SNK_CHECK(148);
@@ -445,10 +447,10 @@ void main()
             SNK_KEEP(literal_choice_1); SNK_CHECK(162);
     str literal_choice_2 = regressions::literal_choice(false);  SNK_CHECK(162);
     py::print(literal_choice_1, literal_choice_2);  SNK_DROP(literal_choice_1); SNK_CHECK_GC(162);
-    regressions::checked_once();  SNK_CHECK(163);
+    regressions::checked_once();  SNK_CHECK(163); SNK_KEEP(grabber_obj);
     // L164: print(Grabber().grab(Runner()))
     Int grab_1 = grabber_obj.make()->grab(py::make<Runner>());  SNK_CHECK(164); SNK_GC_WITH(grab_1);
-    py::print(grab_1);  SNK_CHECK_GC(164);
+    py::print(grab_1);  SNK_CHECK_GC(164); SNK_KEEP(relay_obj);
     Relay* relay = py::init_rooted(relay_obj.make(), lambda_closure_0{}, 4);  SNK_CHECK_GC(165);
     py::print(relay->y, relay->z);  SNK_CHECK_GC(166);
 }
@@ -500,10 +502,11 @@ Int lambda_closure_7::operator()(Int v)
 void checked_once()
 {
     SNK_DEF("checked_once", 181, void);
-    SNK_ROOTS((py::stack<Bag>) bag_obj, (Int) y, (list<Int>) xs, (Int) apply_int_3,
-            (dict<Int, Int>) d, (set<Int>) s, (Int) total, (Int) apply_int_6, (Int) apply_int_7);
 
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Bag> bag_obj;
+            SNK_ROOTS((py::stack<Bag>) bag_obj, (Int) y, (list<Int>) xs, (Int) apply_int_3,
+                    (dict<Int, Int>) d, (set<Int>) s, (Int) total, (Int) apply_int_6,
+                    (Int) apply_int_7);
     // L185: y = apply_int(lambda v: v + 1, 3) | 4
     Int apply_int_1 = regressions::apply_int(lambda_closure_1{}, 3);  SNK_CHECK(185);
     Int y = apply_int_1 | 4;  SNK_KEEP(y);
@@ -533,7 +536,7 @@ void checked_once()
     // L192: for n in Bag(apply_int(lambda v: v * 10, 1)).items():
     //           total += n
     Int apply_int_7 = regressions::apply_int(lambda_closure_7{}, 1);
-            SNK_KEEP(apply_int_7); SNK_CHECK(192);
+            SNK_KEEP(apply_int_7); SNK_CHECK(192); SNK_KEEP(bag_obj);
     list<Int> items_1 = py::init(bag_obj.make(), apply_int_7)->items();
             SNK_CHECK(192); SNK_GC_WITH(items_1);
     for (Int n : items_1) {  SNK_GC_WITH(items_1, n); SNK_POLL(192);

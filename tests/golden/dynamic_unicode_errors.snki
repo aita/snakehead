@@ -4,4 +4,4 @@ imports snakehead_sys traceback
 def show[T](e: T) -> None: may raise UnicodeEncodeError, RecursionError, ValueError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeDecodeError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, UnicodeDecodeError, UnicodeEncodeError; may allocate
-cpp-interface afad56425984c4070d2f208c17d85f51
+cpp-interface 0b1d10974c1c83c78c7db9add76e9f3e

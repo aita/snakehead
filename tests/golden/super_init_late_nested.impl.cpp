@@ -164,12 +164,12 @@ SNK_SMALL void Tested::show()
 void main()
 {
     SNK_DEF("main", 70, void);
-    SNK_ROOTS((py::stack<Tried>) tried_obj, (py::stack<Named>) named_obj,
-            (py::stack<Tested>) tested_obj);
 
-    py::stack<Tried> tried_obj;  SNK_KEEP(tried_obj);
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Tested> tested_obj;  SNK_KEEP(tested_obj);
+    py::stack<Tried> tried_obj;
+    py::stack<Named> named_obj;
+    py::stack<Tested> tested_obj;
+            SNK_ROOTS((py::stack<Tried>) tried_obj, (py::stack<Named>) named_obj,
+                    (py::stack<Tested>) tested_obj);
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(71);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -181,9 +181,11 @@ void main()
             } SNK_END_TRY
         }
     }
+            SNK_KEEP(tried_obj);
     Tried* t = py::init_rooted(tried_obj.make());  SNK_CHECK_GC(77);
     t->show();  SNK_CHECK(78);
     SNK_TRY {
+                SNK_KEEP(named_obj);
         py::init(named_obj.make());  SNK_CHECK_GC(80);
     } SNK_EXCEPT(AttributeError, e) {
         // L82: print(e)
@@ -191,6 +193,7 @@ void main()
         py::print(tmp_1);  SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(tested_obj);
         py::init(tested_obj.make());  SNK_CHECK_GC(84);
     } SNK_EXCEPT(AttributeError, e) {
         // L86: print(e)

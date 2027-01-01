@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module int_text_noraise;
@@ -90,14 +89,15 @@ str caught(Int n)
 Int counted(std::int64_t k)
 {
     SNK_DEF("counted", 33, Int);
-    SNK_ROOTS((py::stack<D>) d_obj, (D*) print_arg0, (list<std::int64_t>) print_arg1);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<D> d_obj;
     std::int64_t t = 0;
+            SNK_ROOTS((py::stack<D>) d_obj, (D*) print_arg0, (list<std::int64_t>) print_arg1);
     for (std::int64_t i = 0; i < 10; i++) {  SNK_GC();
         py::print_with(" ", " ", i);
         t += py::len(py::to_str(Int(i))).value();
     }
+            SNK_KEEP(d_obj);
     // L38: print(D(k, "a"), [k])
     D* print_arg0 = py::init_fresh(d_obj.make(), k, "a");  SNK_KEEP(print_arg0); SNK_GC();
     list<std::int64_t> print_arg1{k};  SNK_KEEP(print_arg1);
@@ -110,16 +110,15 @@ Int counted(std::int64_t k)
 // L53: def bounded(n: int, xs: list[int], s: str) -> None:
 void bounded(Int n, list<Int> xs, str s)
 {
-    SNK_DEF("bounded", 53, void);
-    SNK_ROOTS(n, xs, s, (Int) counted55_16, (py::shadow::ErasedWide) held);
+    SNK_DEF("bounded", 53, void);  SNK_ROOTS(n, xs, s, (Int) counted55_16, (Int) i, (Int) x);
 
     py::print(py::format_int(n, "x").slice(0, 5), py::format_int(n, "#b").slice(0, 5),
             py::format_int(n, "#x").slice(0, 5), xs.count(1), s.find("b"));
             SNK_DROP(s); SNK_CHECK_GC(54);
     std::int64_t count55_16 = 1;
     for (Int counted55_16 : xs) {  SNK_KEEP(counted55_16); SNK_GC_POLL(55);
-        auto held = std::pair<Int, Int>{count55_16, counted55_16};  SNK_KEEP(held);
-        auto& [i, x] = held;
+        Int i = py::small(count55_16);  SNK_KEEP(i);
+        Int x = counted55_16;  SNK_KEEP(x);
         count55_16 += 1;
         py::print(i, i.value() + 1, x == n);  SNK_CHECK(56);
     }

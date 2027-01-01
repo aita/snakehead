@@ -6,6 +6,8 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 67 104 def takewhile(predicate, iterable, /):
 111 220 def _islice(it, start: int, stop: int, step: int):
 153 389 def _pairs(iterator):
+206 398 def pairwise(iterable, /):
+211 400 return _pairs(iter(iterable))
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 45 90 """Return a count object whose .__next__() method returns consecutive values."""
 46 91 n = start
@@ -76,11 +78,9 @@ l 444 446
 695 215 if step < 1:
 698 216 raise ValueError("Step for islice() must be a positive integer or None.")
 703 217 return _islice(iter(iterable), first, stop, step)
-714 398 def pairwise(iterable, /):
-719 400 return _pairs(iter(iterable))
-724 0 
-731 17 _missing = object()
-737 0 
+713 0 
+720 17 _missing = object()
+726 0 
 file dynamic_itertools_given.cppm dynamic_itertools_given.py
 26 5 class Bag:
 42 13 class Row:

@@ -53,6 +53,7 @@ void note(Any value);
 
 // L39: lambda c:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any c);
 
     void trace_fields(py::Tracer&) const;
@@ -60,6 +61,7 @@ struct lambda_closure_0 {
 
 // L58: lambda x:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;

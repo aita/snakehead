@@ -40,13 +40,13 @@ g 269
 g 274
 g 279
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 11 def abs_(x, /):
+44 12 return abs(x)
+49 73 def max_(*args, **kwds):
+58 74 return max(*args, **kwds)
+64 97 def pow_(base, exp, mod=None):
+69 98 return pow(base, exp) if mod is None else pow(base, exp, mod)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-29 11 def abs_(x, /):
-41 12 return abs(x)
-46 73 def max_(*args, **kwds):
-55 74 return max(*args, **kwds)
-61 97 def pow_(base, exp, mod=None):
-66 98 return pow(base, exp) if mod is None else pow(base, exp, mod)
 file dynamic_partial_calls.cppm dynamic_partial_calls.py
 31 46 class Adder:
 file dynamic_partial_calls.impl.cpp dynamic_partial_calls.py

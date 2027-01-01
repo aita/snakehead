@@ -164,20 +164,17 @@ SNK_SMALL str InTuple::repr_()
 void main()
 {
     SNK_DEF("main", 48, void);
-    SNK_ROOTS((py::stack<InList>) inlist_obj, (InList*) inlist_1, (InList*) inlist_2,
-            (py::shadow::ErasedWide) held, (list<InList*>) print_arg1, (str) _str_1,
-            (list<list<InList*>>) print_arg0, (str) value_1, (str) print_text0, (InDict*) d,
-            (InDict*) indict_1, (dict<str, InDict*>) print_arg1_3, (InSet*) s, (Any) print_arg1_4,
-            (Nested*) n, (list<Nested*>) own66, (list<list<Nested*>>) print_arg1_5, (InTuple*) t,
-            (Any) tmp_2, (Any) print_arg1_6);
 
-    py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
+    py::stack<InList> inlist_obj;
     static constinit const py::dyn::Site site_add_1{"add"};
-    // L49: a, b = InList(1), InList(2)
-    InList* inlist_1 = py::init_rooted(py::make<InList>(), 1);  SNK_KEEP(inlist_1); SNK_CHECK(49);
-    InList* inlist_2 = py::init_rooted(py::make<InList>(), 2);  SNK_KEEP(inlist_2); SNK_CHECK(49);
-    auto held = std::pair<InList*, InList*>{inlist_1, inlist_2};  SNK_KEEP(held);
-    auto& [a, b] = held;
+            SNK_ROOTS((py::stack<InList>) inlist_obj, (InList*) a, (InList*) b,
+                    (list<InList*>) print_arg1, (str) _str_1, (list<list<InList*>>) print_arg0,
+                    (str) value_1, (str) print_text0, (InDict*) d, (InDict*) indict_1,
+                    (dict<str, InDict*>) print_arg1_3, (InSet*) s, (Any) print_arg1_4, (Nested*) n,
+                    (list<Nested*>) own66, (list<list<Nested*>>) print_arg1_5, (InTuple*) t,
+                    (Any) tmp_2, (Any) print_arg1_6);
+    InList* a = py::init_rooted(py::make<InList>(), 1);  SNK_KEEP(a); SNK_CHECK(49);
+    InList* b = py::init_rooted(py::make<InList>(), 2);  SNK_KEEP(b); SNK_CHECK(49);
     a->items.append(a);
     a->items.append(b);
     b->items.append(a);
@@ -188,7 +185,7 @@ void main()
     str _str_1 = b->str_();  SNK_KEEP(_str_1); SNK_CHECK(54);
     py::print(_str_1);  SNK_CHECK_GC(54);
     // L55: print([a.items, a.items], InList(3))
-    list<list<InList*>> print_arg0{a->items, a->items};  SNK_KEEP(print_arg0);
+    list<list<InList*>> print_arg0{a->items, a->items};  SNK_KEEP(print_arg0, inlist_obj);
     InList* print_arg1_2 = py::init_rooted(inlist_obj.make(), 3);  SNK_CHECK_GC(55);
     // L55: print([a.items, a.items], InList(3))
     str value_1 = py::format(print_arg0);  SNK_KEEP(value_1); SNK_CHECK_GC(55);
@@ -209,7 +206,7 @@ void main()
     py::print_in_turn(py::text_of(s), print_arg1_4);  SNK_CHECK_GC(62);
     // L63: s.kept = frozenset([s])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(s)})});
-            SNK_DROP(_str_1, d, indict_1, inlist_1, inlist_2, print_arg0, print_arg1, print_arg1_3);
+            SNK_DROP(_str_1, a, b, d, indict_1, print_arg0, print_arg1, print_arg1_3);
             SNK_DROP(print_arg1_4, print_text0, value_1); SNK_CHECK(63); SNK_GC_WITH(tmp_1);
     s->kept = py::stored<Any>(s, tmp_1);
     py::print(s->kept);  SNK_DROP(s); SNK_CHECK_GC(64);

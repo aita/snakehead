@@ -1,25 +1,25 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
+77 399 def floor(x: int | float, /) -> int:
+81 404 if isinstance(x, int):
+82 405 return x
+85 406 return _floor(x)
+93 413 def ceil(x: int | float, /) -> int:
+97 418 if isinstance(x, int):
+98 419 return x
+101 420 return _ceil(x)
+109 427 def trunc(x: int | float, /) -> int:
+113 432 if isinstance(x, int):
+114 433 return x
+117 434 return _trunc(x)
 file math.impl.cpp ../../stdlib/math.py
 50 380 def _floor(x: float, /) -> int: ...
 60 384 def _ceil(x: float, /) -> int: ...
 70 388 def _trunc(x: float, /) -> int: ...
-87 399 def floor(x: int | float, /) -> int:
-91 404 if isinstance(x, int):
-92 405 return x
-95 406 return _floor(x)
-103 413 def ceil(x: int | float, /) -> int:
-107 418 if isinstance(x, int):
-108 419 return x
-111 420 return _ceil(x)
-119 427 def trunc(x: int | float, /) -> int:
-123 432 if isinstance(x, int):
-124 433 return x
-127 434 return _trunc(x)
-132 46 inf: Final = float("inf")
-140 47 nan: Final = float("nan")
-143 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-148 46 inf: Final = float("inf")
+84 46 inf: Final = float("inf")
+92 47 nan: Final = float("nan")
+95 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+100 46 inf: Final = float("inf")
 file dynamic_math_floor.cppm dynamic_math_floor.py
 31 7 class Half:
 47 15 class Index:

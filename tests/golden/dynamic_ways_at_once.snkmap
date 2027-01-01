@@ -558,12 +558,12 @@ file dynamic_ways_at_once.cppm dynamic_ways_at_once.py
 117 160 def inner(n):
 148 174 def outer():
 208 32 attempt(lambda: c.plot(0, 1, *colour))
-215 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-222 35 attempt(lambda: c.with_default(1, *(2,)))
-229 36 attempt(lambda: c.with_default(1, *(2, 3)))
-236 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-243 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-250 119 attempt(lambda: ["b", 1, "a"].sort())
+216 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+224 35 attempt(lambda: c.with_default(1, *(2,)))
+232 36 attempt(lambda: c.with_default(1, *(2, 3)))
+240 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+248 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+256 119 attempt(lambda: ["b", 1, "a"].sort())
 file dynamic_ways_at_once.impl.cpp dynamic_ways_at_once.py
 38 16 def __init__(self):
 42 17 self.seen = []
@@ -686,96 +686,96 @@ f 630 740 122 deletes
 743 147 def unread(pairs):
 748 148 n = 0
 751 149 for i, (a, b) in enumerate(pairs):
-766 150 n += a
+767 150 n += a
 770 151 x, y = n, i
-779 152 return x
-f 744 780 147 unread
-782 32 attempt(lambda: c.plot(0, 1, *colour))
-f 783 797 32 <lambda>
-799 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-f 800 808 34 <lambda>
-810 35 attempt(lambda: c.with_default(1, *(2,)))
-f 811 818 35 <lambda>
-820 36 attempt(lambda: c.with_default(1, *(2, 3)))
-f 821 828 36 <lambda>
-830 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-f 831 843 38 <lambda>
-845 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-f 846 853 40 <lambda>
-855 119 attempt(lambda: ["b", 1, "a"].sort())
-f 856 865 119 <lambda>
-868 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-890 5 import collections
-891 0 
-894 30 c = Canvas()
-899 31 for colour in ((1, 2, 3), [4, 5, 6], range(3), "abc", {7: 1, 8: 2, 9: 3}, (1, 2), (1, 2, 3, 4), 5):
-919 32 attempt(lambda: c.plot(0, 1, *colour))
-g 922
-923 32 attempt(lambda: c.plot(0, 1, *colour))
-927 33 print(c.seen)
-929 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-g 932
-933 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
-936 35 attempt(lambda: c.with_default(1, *(2,)))
-g 939
-940 35 attempt(lambda: c.with_default(1, *(2,)))
-943 36 attempt(lambda: c.with_default(1, *(2, 3)))
-g 946
-947 36 attempt(lambda: c.with_default(1, *(2, 3)))
-950 37 c.plot = lambda *args: "own " + str(args)
-g 956
-957 37 c.plot = lambda *args: "own " + str(args)
-961 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-g 964
-965 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
-967 39 c.other = 5
-970 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-g 973
-974 40 attempt(lambda: c.with_default(*(1, 2, 3)))
-978 62 print(walk(Stack([1, 2, 3])), walk(Counting([5])), walk(Stack()), Stack([4]).top())
-998 85 print(lists([1, 2, 3], {"a": 1}))
-1003 86 print(lists((), {}))
-1008 98 print(grows([1, 2]))
-1012 118 sorts()
-1014 119 attempt(lambda: ["b", 1, "a"].sort())
-g 1017
-1018 119 attempt(lambda: ["b", 1, "a"].sort())
-1021 144 deletes()
-1024 155 attempt(unread, [(1, 2), (3, 4)])
-g 1030
-1031 155 attempt(unread, [(1, 2), (3, 4)])
-1037 156 attempt(unread, [(1, 2), (3, 4, 5)])
-g 1043
-1044 156 attempt(unread, [(1, 2), (3, 4, 5)])
-1051 157 attempt(unread, [(1, 2), 3])
-g 1057
-1058 157 attempt(unread, [(1, 2), 3])
-1064 182 g = outer()
-1069 183 print(next(g), g.send("x"), list(g))
-1084 185 counter = collections.Counter()
-1089 186 for word in "a b a c b a".split():
-1095 187 counter[word] += 1
-1106 188 counter["z"] += 0
-1113 189 print(counter, counter["none"], len(counter))
-1122 190 print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
-1162 199 one, two = Item(1), Item(1)
-1166 200 t = (1, 2)
-1170 201 print(one is one, one is two, one == one, one == two, t is t, None is None, one is None, t is not None)
-f 869 1181 1 <module>
-1185 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1324
-1325 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1327
-1328 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1330
-1331 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1334
-1335 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1350
-1351 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1365
-1366 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1380
-1381 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
-g 1399
-1400 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+780 152 return x
+f 744 781 147 unread
+783 32 attempt(lambda: c.plot(0, 1, *colour))
+f 784 798 32 <lambda>
+800 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+f 801 809 34 <lambda>
+811 35 attempt(lambda: c.with_default(1, *(2,)))
+f 812 819 35 <lambda>
+821 36 attempt(lambda: c.with_default(1, *(2, 3)))
+f 822 829 36 <lambda>
+831 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+f 832 844 38 <lambda>
+846 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+f 847 854 40 <lambda>
+856 119 attempt(lambda: ["b", 1, "a"].sort())
+f 857 866 119 <lambda>
+869 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+891 5 import collections
+892 0 
+895 30 c = Canvas()
+900 31 for colour in ((1, 2, 3), [4, 5, 6], range(3), "abc", {7: 1, 8: 2, 9: 3}, (1, 2), (1, 2, 3, 4), 5):
+920 32 attempt(lambda: c.plot(0, 1, *colour))
+g 923
+924 32 attempt(lambda: c.plot(0, 1, *colour))
+928 33 print(c.seen)
+930 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+g 933
+934 34 attempt(lambda: c.any_number(1, *(2, 3), *[4]))
+937 35 attempt(lambda: c.with_default(1, *(2,)))
+g 940
+941 35 attempt(lambda: c.with_default(1, *(2,)))
+944 36 attempt(lambda: c.with_default(1, *(2, 3)))
+g 947
+948 36 attempt(lambda: c.with_default(1, *(2, 3)))
+951 37 c.plot = lambda *args: "own " + str(args)
+g 957
+958 37 c.plot = lambda *args: "own " + str(args)
+962 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+g 965
+966 38 attempt(lambda: c.plot(0, 1, *(1, 2, 3)))
+968 39 c.other = 5
+971 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+g 974
+975 40 attempt(lambda: c.with_default(*(1, 2, 3)))
+979 62 print(walk(Stack([1, 2, 3])), walk(Counting([5])), walk(Stack()), Stack([4]).top())
+1000 85 print(lists([1, 2, 3], {"a": 1}))
+1005 86 print(lists((), {}))
+1010 98 print(grows([1, 2]))
+1014 118 sorts()
+1016 119 attempt(lambda: ["b", 1, "a"].sort())
+g 1019
+1020 119 attempt(lambda: ["b", 1, "a"].sort())
+1023 144 deletes()
+1026 155 attempt(unread, [(1, 2), (3, 4)])
+g 1032
+1033 155 attempt(unread, [(1, 2), (3, 4)])
+1039 156 attempt(unread, [(1, 2), (3, 4, 5)])
+g 1045
+1046 156 attempt(unread, [(1, 2), (3, 4, 5)])
+1053 157 attempt(unread, [(1, 2), 3])
+g 1059
+1060 157 attempt(unread, [(1, 2), 3])
+1066 182 g = outer()
+1071 183 print(next(g), g.send("x"), list(g))
+1086 185 counter = collections.Counter()
+1091 186 for word in "a b a c b a".split():
+1097 187 counter[word] += 1
+1108 188 counter["z"] += 0
+1115 189 print(counter, counter["none"], len(counter))
+1124 190 print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
+1164 199 one, two = Item(1), Item(1)
+1168 200 t = (1, 2)
+1172 201 print(one is one, one is two, one == one, one == two, t is t, None is None, one is None, t is not None)
+f 870 1183 1 <module>
+1187 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1326
+1327 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1329
+1330 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1332
+1333 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1336
+1337 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1352
+1353 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1367
+1368 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1382
+1383 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over
+g 1401
+1402 3 """What dynamic code does at once where it is as nearly always, and the same where it is not: calls with spread arguments, loops over

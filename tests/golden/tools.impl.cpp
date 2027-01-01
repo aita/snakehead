@@ -16,9 +16,7 @@ import snakehead;
 namespace snk::tools {
 
 namespace py = snakehead;
-using py::Int, py::dict, py::str;
-
-constexpr const char* snk_file_ = "tools.py";
+using py::Int;
 
 // L18: def __init__(self, n: int) -> None:
 SNK_SMALL void Counter::init_(Int n)
@@ -33,18 +31,6 @@ SNK_SMALL Int Counter::bump()
     return this->n;
 }
 
-// L5: def double(n: int) -> int:
-SNK_SMALL Int double_(Int n)
-{
-    return n * 2;
-}
-
-// L9: def triple(n: int) -> int:
-SNK_SMALL Int triple(Int n)
-{
-    return n * 3;
-}
-
 }  // namespace snk::tools
 
 namespace snk::tools {
@@ -53,22 +39,6 @@ namespace snk::tools {
 SNK_SMALL Int helper(Int n)
 {
     return n + 1;
-}
-
-}  // namespace snk::tools
-
-namespace snk::tools {
-
-// L26: def lookup(key: str) -> int:
-SNK_SMALL Int lookup(str key)
-{
-    SNK_DEF("lookup", 26, Int);
-
-    dict<str, Int> table = dict<str, Int>{{"one", 1}, {"two", 2}};
-    // L28: return table[key]
-    Int item_1{};
-    SNK_REQUIRE(table.item(key, item_1), 28);
-    return item_1;
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

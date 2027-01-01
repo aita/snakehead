@@ -45,16 +45,16 @@ file int_big_containers.impl.cpp int_big_containers.py
 171 42 elif k == 18: print(divmod(a, 7), pow(a, 3, 1000), pow(3, abs(a), a) if a > 0 else 0, a**2, a << 3, a >> 60)
 185 43 elif k == 19:
 186 44 for i, v in enumerate(xs, a):
-192 45 print(i, v)
-f 41 195 3 attempt
-198 48 def main() -> None:
-202 49 for a in (5, 2**62, -(2**62) - 1, 2**64 + 7, -(2**100)):
-215 50 for k in range(20):
-218 51 try:
-219 52 attempt(k, a)
-l 219 220
-223 54 print(k, a, type(e).__name__, e)
-l 222 226
-f 199 231 48 main
-234 57 main()
-f 235 239 1 <module>
+191 45 print(i, v)
+f 41 194 3 attempt
+197 48 def main() -> None:
+201 49 for a in (5, 2**62, -(2**62) - 1, 2**64 + 7, -(2**100)):
+214 50 for k in range(20):
+217 51 try:
+218 52 attempt(k, a)
+l 218 219
+222 54 print(k, a, type(e).__name__, e)
+l 221 225
+f 198 230 48 main
+233 57 main()
+f 234 238 1 <module>

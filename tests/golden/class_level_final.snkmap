@@ -52,7 +52,7 @@ f 157 163 25 copy
 174 7 class A:
 180 33 class Last(A):
 194 3 from abc import ABC, abstractmethod
-204 8 names = ["a"]
+200 8 names = ["a"]
 207 29 print(type(A.make(1)).__name__, A.count())
 212 34 names = ["l", "m"]
 215 70 print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
@@ -64,6 +64,6 @@ f 157 163 25 copy
 246 76 for a in kept:
 252 77 c = a.copy()
 257 78 print(type(c).__name__, c.x)
-264 79 print(Mid(4).copy().twice(), Low(1).copy().twice())
-f 195 270 1 <module>
-274 3 from abc import ABC, abstractmethod
+265 79 print(Mid(4).copy().twice(), Low(1).copy().twice())
+f 195 271 1 <module>
+275 3 from abc import ABC, abstractmethod

@@ -109,13 +109,14 @@ SNK_SMALL str seen()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Node*) node_value, (Node*) node_2, (Node*) node_3,
-            (py::shadow::ErasedWide) held, (Node*) node_value_item_1, (Int) number_value,
-            (py::RangeLoop<true>) number_value_range_1, (Node*) node_5,
-            (py::shadow::ErasedWide) held_2, (Node*) counted43_20, (Node*) node_7, (str) word_value,
-            (Node*) node_value_1, (str) snk_u, (list<str>) comp, (str) word_value_item_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Node*) node_value, (Node*) node_2,
+                    (Node*) node_3, (py::shadow::ErasedWide) held, (Node*) node_value_item_1,
+                    (Int) number_value, (py::RangeLoop<true>) number_value_range_1, (Node*) node_5,
+                    (py::shadow::ErasedWide) held_2, (Node*) counted43_20, (Node*) node_7,
+                    (str) word_value, (Node*) node_value_1, (str) snk_u, (list<str>) comp,
+                    (str) word_value_item_1);
 
     ::snk::threading::snk_h_init();
 
@@ -202,7 +203,7 @@ void snk_h_top()
     threads_top_targets::churn(400);  SNK_CHECK(47);
     // L48: print(seen())
     str seen_2 = threads_top_targets::seen();  SNK_CHECK(48);
-    py::print(seen_2);  SNK_CHECK_GC(48);
+    py::print(seen_2);  SNK_CHECK_GC(48); SNK_KEEP(node_obj);
     // L49: with Node(7) as node:
     //          churn(400)
     //          print(node.text)

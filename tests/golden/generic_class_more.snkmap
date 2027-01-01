@@ -56,20 +56,20 @@ g 57
 65 34 self.n = 1
 69 64 def main() -> None:
 97 65 a = Pair(1, "a")
-99 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
-103 67 nested = Pair([1, 2], Pair("x", 2.5))
-107 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
-115 69 p = Point(1.5, 2.5)
-117 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
-119 71 q = Point("a", "b")
-120 72 print(q, q.y)
-121 73 br = Branch("top", [Leaf("l1")])
-123 74 br.leaves.append(Leaf("l2"))
-124 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
-128 76 h = Holder()
-130 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
-138 78 b = Box("x")
-139 79 g = b.getter()
-140 80 b.item = "y"
-142 81 print(g(), b.pair_with(3)())
-f 70 147 64 main
+100 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
+106 67 nested = Pair([1, 2], Pair("x", 2.5))
+111 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
+120 69 p = Point(1.5, 2.5)
+123 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
+125 71 q = Point("a", "b")
+126 72 print(q, q.y)
+127 73 br = Branch("top", [Leaf("l1")])
+129 74 br.leaves.append(Leaf("l2"))
+130 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
+134 76 h = Holder()
+136 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
+144 78 b = Box("x")
+145 79 g = b.getter()
+146 80 b.item = "y"
+148 81 print(g(), b.pair_with(3)())
+f 70 153 64 main

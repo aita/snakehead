@@ -158,22 +158,22 @@ void own(bool two)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Loud>) loud_obj, (py::stack<Loud>) loud_obj_1,
-            (py::stack<Loud>) loud_obj_2, (py::shadow::ErasedWide) held, (Loud*) counted54_15,
-            (Int) print_arg0, (list<str>) comp, (Loud*) one_1);
 
-    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
-    py::stack<Loud> loud_obj_1;  SNK_KEEP(loud_obj_1);
-    py::stack<Loud> loud_obj_2;  SNK_KEEP(loud_obj_2);
+    py::stack<Loud> loud_obj;
+    py::stack<Loud> loud_obj_1;
+    py::stack<Loud> loud_obj_2;
+            SNK_ROOTS(loud_obj, (py::stack<Loud>) loud_obj_1, (py::stack<Loud>) loud_obj_2,
+                    (py::shadow::ErasedWide) held, (Loud*) counted54_15, (Int) print_arg0,
+                    (list<str>) comp, (Loud*) one_1);
 
-    print_late_texts::show(py::init(loud_obj.make(), 1));  SNK_CHECK_GC(45);
+    print_late_texts::show(py::init(loud_obj.make(), 1));  SNK_CHECK_GC(45); SNK_KEEP(loud_obj_1);
     print_late_texts::show(py::init(loud_obj_1.make(), -1));  SNK_CHECK_GC(46);
     print_late_texts::own(false);  SNK_CHECK(47);
     SNK_TRY {
         print_late_texts::own(true);  SNK_CHECK(49);
     } SNK_EXCEPT(KeyError, k) {
         py::print("key", py::text_of_exception(k));  SNK_CHECK_GC(51);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(loud_obj_2);
     // L52: print("s", Loud(3))
     Loud* print_arg1 = py::init(loud_obj_2.make(), 3);  SNK_GC();
     py::print("s", py::text_of(print_arg1));  SNK_CHECK_GC(52);

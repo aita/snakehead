@@ -5,7 +5,7 @@
  * runtime uses it.
  *
  * - **The heap.** Small objects (up to small_max bytes) come from 64 KiB pages
- *   of one cell size each, in steps of `alignment` bytes; larger ones (large
+ *   of one cell size each, in steps of `cell_step` bytes; larger ones (large
  *   objects, recorded apart) from pages of a medium size class or from runs of
  *   pages. A page is aligned to its size and starts with bitmaps: which cells
  *   hold an object, which the last mark reached, and which hold an object whose
@@ -105,6 +105,10 @@
  *     5). On with SNAKEHEAD_GC_DEBUG; =0 turns it off there, =1 on in a
  *     release build; defined as nothing, it is an error. Off, none of it is
  *     compiled.
+ *   - SNAKEHEAD_GC_NO_RUNS: without the runs of free cells (SNAKEHEAD_GC_RUNS): the sweep of a page of small cells
+ *     only writes its bitmaps, and allocation takes runs of free cells from them. The headers' allocate() differs, so
+ *     all that link together are built with it or without it.
+ *   - SNAKEHEAD_GC_AHEAD=N: a mark asks memory for the N objects it traces next (8). Read by gc.cpp alone.
  *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
  *     leave out, to show that it fails without them (tests/gc/
  *     test_gc_promotion.cpp).
@@ -191,6 +195,10 @@
 #define SNAKEHEAD_GC_STORE_ENTRY 1
 #endif
 
+#if !defined(SNAKEHEAD_GC_NO_RUNS)
+#define SNAKEHEAD_GC_RUNS 1
+#endif
+
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
@@ -203,6 +211,12 @@
 #define SNAKEHEAD_GC_INLINE __forceinline
 #else
 #define SNAKEHEAD_GC_INLINE __attribute__((always_inline)) inline
+#endif
+/* What the optimiser may take as so. */
+#if defined(_MSC_VER) && !defined(__clang__)
+#define SNAKEHEAD_GC_ASSUME(...) __assume(__VA_ARGS__)
+#else
+#define SNAKEHEAD_GC_ASSUME(...) static_cast<void>((__VA_ARGS__) ? static_cast<void>(0) : __builtin_unreachable())
 #endif
 
 namespace snakehead {
@@ -303,7 +317,8 @@ struct Type {
 };
 
 /* The heap's layout. */
-inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
+inline constexpr std::size_t alignment = 16;   /* the least cell, and what a page's header and its large cells are multiples of */
+inline constexpr std::size_t cell_step = 8;    /* between the sizes of small cells: the alignment of every object */
 inline constexpr std::size_t small_max = 2048;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
@@ -311,7 +326,9 @@ inline constexpr std::size_t small_max = 2048;  /* larger objects are recorded a
  * its own. */
 inline constexpr std::size_t medium_max = 15984;
 inline constexpr std::size_t medium_classes = 44;
-inline constexpr std::size_t size_classes = small_max / alignment;
+inline constexpr std::size_t size_classes = small_max / cell_step;
+/* The class of a small object of so many bytes: cells of (small_class(bytes) + 1) * cell_step. */
+constexpr std::size_t small_class(std::size_t bytes) noexcept { return ((bytes < alignment ? alignment : bytes) - 1) / cell_step; }
 inline constexpr std::size_t page_size = 64 * 1024;
 inline constexpr std::size_t bitmap_words = page_size / alignment / 64;
 
@@ -449,6 +466,10 @@ SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell
     }
     char *at = static_cast<char *>(p);
     char *const end = at + cell;
+    if ((cell & cell_step) != 0) {
+        std::memset(at, 0, cell_step);
+        at += cell_step;
+    }
     do {
         std::memset(at, 0, alignment);
         at += alignment;
@@ -1047,7 +1068,7 @@ struct CellInverses {
     constexpr CellInverses() noexcept : of{}
     {
         for (std::size_t k = 0; k < size_classes; ++k) {
-            const std::uint64_t cell = (k + 1) * alignment;
+            const std::uint64_t cell = (k + 1) * cell_step;
             of[k] = static_cast<std::uint32_t>(((std::uint64_t{1} << 32) + cell - 1) / cell);
         }
     }
@@ -1060,16 +1081,22 @@ inline constexpr CellInverses cell_inverses;
 SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
 {
     State &s = heap.state;
-    const std::size_t k = (bytes - 1) / alignment;
-    const std::size_t cell = (k + 1) * alignment;
+    const std::size_t k = small_class(bytes);
+    const std::size_t cell = (k + 1) * cell_step;
     SizeClass &h = s.classes[k];
     void *p;
-    if (h.free != nullptr) {
+    if (h.free != nullptr) {   /* (first: one just released is in the cache) */
         p = h.free;
         h.free = *static_cast<void **>(p);
     } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
         p = h.cursor;
         h.cursor += cell;
+        SNAKEHEAD_GC_ASSUME(p != nullptr);
+#if defined(SNAKEHEAD_GC_RUNS)
+        /* (the bits of a run's cells were set as it was taken) */
+        count_allocated(heap, bytes);
+        return p;
+#endif
     } else {
         return nullptr;
     }
@@ -1123,7 +1150,7 @@ template <bool Zeroed = true>
     if (p == nullptr) [[unlikely]]
         return detail::allocate_slow(heap, bytes, out);
     if constexpr (Zeroed)
-        detail::clear_cell(p, bytes, ((bytes - 1) / alignment + 1) * alignment);
+        detail::clear_cell(p, bytes, (small_class(bytes) + 1) * cell_step);
     else
         std::memset(p, 0, head);
     *out = p;

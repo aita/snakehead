@@ -5,11 +5,12 @@ file threading.cppm ../../stdlib/threading.py
 147 192 class Condition:
 224 349 class Event:
 270 577 class Thread:
-377 658 def run() -> None:
-390 659 function(a)
-400 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-402 658 def run() -> None:
-403 660 return run
+330 34 def get_ident() -> int:
+380 658 def run() -> None:
+393 659 function(a)
+403 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+405 658 def run() -> None:
+406 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -212,122 +213,121 @@ l 535 543
 638 640 return ident if ident != 0 else None
 643 642 def is_alive(self) -> bool:
 645 644 return self._started != 0 and not _thread_done(self)
-651 34 def get_ident() -> int:
-661 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-671 49 def _lock_release(lock: Lock) -> None: ...
-679 53 def _lock_locked(lock: Lock) -> bool: ...
-685 58 def _lock_restore(lock: Lock) -> None: ...
-691 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-699 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-709 70 def _thread_done(thread: Thread) -> bool: ...
-715 74 def _isnan(x: float) -> bool: ...
-721 77 def _check_range(timeout: float) -> None:
-725 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-727 79 raise ValueError("Invalid value NaN (not a number)")
-730 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-733 81 raise OverflowError("timestamp out of range for platform time_t")
-739 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-743 85 _check_range(timeout)
-744 86 if not blocking and timeout != -1.0:
-746 87 raise ValueError("can't specify a timeout for a non-blocking call")
-749 88 if timeout < 0 and timeout != -1.0:
-751 89 raise ValueError("timeout value must be a non-negative number")
-757 346 def _time() -> float: ...
-763 567 def _newname(target: str) -> str:
+653 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+663 49 def _lock_release(lock: Lock) -> None: ...
+671 53 def _lock_locked(lock: Lock) -> bool: ...
+677 58 def _lock_restore(lock: Lock) -> None: ...
+683 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+691 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+701 70 def _thread_done(thread: Thread) -> bool: ...
+707 74 def _isnan(x: float) -> bool: ...
+713 77 def _check_range(timeout: float) -> None:
+717 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+719 79 raise ValueError("Invalid value NaN (not a number)")
+722 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+725 81 raise OverflowError("timestamp out of range for platform time_t")
+731 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+735 85 _check_range(timeout)
+736 86 if not blocking and timeout != -1.0:
+738 87 raise ValueError("can't specify a timeout for a non-blocking call")
+741 88 if timeout < 0 and timeout != -1.0:
+743 89 raise ValueError("timeout value must be a non-negative number")
+749 346 def _time() -> float: ...
+755 567 def _newname(target: str) -> str:
+760 569 with _counter_lock:
+763 570 _counter += 1
+765 571 n = _counter
+l 762 766
 768 569 with _counter_lock:
-771 570 _counter += 1
-773 571 n = _counter
-l 770 774
-776 569 with _counter_lock:
-777 572 if target != "":
-779 573 return f"Thread-{n} ({target})"
-784 574 return f"Thread-{n}"
-793 30 TIMEOUT_MAX: float = 9223372036.0
-797 400 _counter_lock = Lock()
-799 401 _counter: int = 0
-804 30 TIMEOUT_MAX: float = 9223372036.0
+769 572 if target != "":
+771 573 return f"Thread-{n} ({target})"
+776 574 return f"Thread-{n}"
+785 30 TIMEOUT_MAX: float = 9223372036.0
+789 400 _counter_lock = Lock()
+791 401 _counter: int = 0
+796 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_republish.cppm threads_republish.py
-32 7 class Point:
-45 13 class Node:
-60 21 class Data:
+31 7 class Point:
+44 13 class Node:
+59 21 class Data:
 file threads_republish.impl.cpp threads_republish.py
-31 8 def __init__(self, x: float, y: float) -> None:
-33 9 self.x = x
-34 10 self.y = y
-38 14 def __init__(self, n: int, at: Point) -> None:
-42 15 self.n = n
-43 16 self.at = at
-44 17 self.next: Node | None = None
-45 18 self.names: list[str] = []
-f 39 46 14 __init__
-49 22 def __init__(self) -> None:
-53 23 self.nodes: list[Node] = []
-54 24 self.maybe: list[Node | None] = []
-55 25 self.groups: list[list[Node]] = []
-57 26 self.round = 0
-f 50 58 22 __init__
-61 34 def new_node(n: int) -> Node:
-66 35 node = Node(n, Point(n * 1.0, n * 2.0))
-74 36 node.next = Node(-n, Point(0.0, n * 1.0))
-80 37 node.names.append(f"node {n}")
-83 38 return node
-f 62 84 34 new_node
-87 41 def look(node: Node) -> None:
-91 42 below = node.next
-94 43 if node.at.y != 2.0 * node.n or node.at.x != 1.0 * node.n:
-105 44 WRONG.append("a place")
-109 45 if below is None or below.n != -node.n or below.at.y != 1.0 * node.n:
-120 46 WRONG.append("what is below")
-124 47 if node.names[0] != f"node {node.n}":
-129 48 WRONG.append("a name")
-f 88 131 41 look
-134 51 def read(d: Data) -> None:
-141 52 while not STOP.is_set():
-143 53 for node in d.nodes:
-147 54 look(node)
-150 55 for maybe in d.maybe:
-153 56 if maybe is not None:
-154 57 look(maybe)
-158 58 for group in d.groups:
-161 59 for node in group:
-165 60 look(node)
-f 135 171 51 read
-174 63 def renew(d: Data, rounds: int) -> None:
-192 64 for r in range(rounds):
-207 65 kept: list[Node] = []
-208 66 for i, node in enumerate(d.nodes):
-217 67 if (i + r) % 5 != 0:
-218 68 kept.append(node)
-222 69 at = r % 7
-223 70 for k in range(12):
-227 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
-233 72 d.nodes = kept
-234 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
-258 74 d.groups = [kept[i::4] for i in range(4)]
-267 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
-276 76 d.round = r
-286 65 kept: list[Node] = []
-287 66 for i, node in enumerate(d.nodes):
-296 67 if (i + r) % 5 != 0:
-297 68 kept.append(node)
-301 69 at = r % 7
-302 70 for k in range(12):
-306 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
-312 72 d.nodes = kept
-313 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
-338 74 d.groups = [kept[i::4] for i in range(4)]
-347 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
-357 76 d.round = r
-f 175 361 63 renew
-364 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
-373 29 DATA = Data()
-375 30 WRONG: list[str] = []
-376 31 STOP = threading.Event()
-381 79 t = threading.Thread(target=read, args=(DATA,))
-388 80 t.start()
-389 81 renew(DATA, 300)
-390 82 STOP.set()
-391 83 t.join()
-393 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
-f 365 406 1 <module>
-410 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
+30 8 def __init__(self, x: float, y: float) -> None:
+32 9 self.x = x
+33 10 self.y = y
+37 14 def __init__(self, n: int, at: Point) -> None:
+41 15 self.n = n
+42 16 self.at = at
+43 17 self.next: Node | None = None
+44 18 self.names: list[str] = []
+f 38 45 14 __init__
+48 22 def __init__(self) -> None:
+52 23 self.nodes: list[Node] = []
+53 24 self.maybe: list[Node | None] = []
+54 25 self.groups: list[list[Node]] = []
+56 26 self.round = 0
+f 49 57 22 __init__
+60 34 def new_node(n: int) -> Node:
+65 35 node = Node(n, Point(n * 1.0, n * 2.0))
+73 36 node.next = Node(-n, Point(0.0, n * 1.0))
+79 37 node.names.append(f"node {n}")
+82 38 return node
+f 61 83 34 new_node
+86 41 def look(node: Node) -> None:
+90 42 below = node.next
+93 43 if node.at.y != 2.0 * node.n or node.at.x != 1.0 * node.n:
+104 44 WRONG.append("a place")
+108 45 if below is None or below.n != -node.n or below.at.y != 1.0 * node.n:
+119 46 WRONG.append("what is below")
+123 47 if node.names[0] != f"node {node.n}":
+128 48 WRONG.append("a name")
+f 87 130 41 look
+133 51 def read(d: Data) -> None:
+140 52 while not STOP.is_set():
+142 53 for node in d.nodes:
+146 54 look(node)
+149 55 for maybe in d.maybe:
+152 56 if maybe is not None:
+153 57 look(maybe)
+157 58 for group in d.groups:
+160 59 for node in group:
+164 60 look(node)
+f 134 170 51 read
+173 63 def renew(d: Data, rounds: int) -> None:
+191 64 for r in range(rounds):
+206 65 kept: list[Node] = []
+207 66 for i, node in enumerate(d.nodes):
+216 67 if (i + r) % 5 != 0:
+217 68 kept.append(node)
+221 69 at = r % 7
+222 70 for k in range(12):
+226 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
+232 72 d.nodes = kept
+233 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
+257 74 d.groups = [kept[i::4] for i in range(4)]
+266 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
+275 76 d.round = r
+284 65 kept: list[Node] = []
+285 66 for i, node in enumerate(d.nodes):
+294 67 if (i + r) % 5 != 0:
+295 68 kept.append(node)
+299 69 at = r % 7
+300 70 for k in range(12):
+304 71 kept.insert(min(at * k, len(kept)), new_node(r * 20 + k))
+310 72 d.nodes = kept
+311 73 d.maybe = [None if i % 3 == 0 else node if i % 3 == 1 else new_node(i) for i, node in enumerate(kept)]
+335 74 d.groups = [kept[i::4] for i in range(4)]
+344 75 d.groups[r % 4] = [new_node(r), kept[0], new_node(r + 1)]
+354 76 d.round = r
+f 174 358 63 renew
+361 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
+370 29 DATA = Data()
+372 30 WRONG: list[str] = []
+373 31 STOP = threading.Event()
+378 79 t = threading.Thread(target=read, args=(DATA,))
+385 80 t.start()
+386 81 renew(DATA, 300)
+387 82 STOP.set()
+388 83 t.join()
+390 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
+f 362 403 1 <module>
+407 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them

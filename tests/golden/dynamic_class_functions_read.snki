@@ -11,4 +11,4 @@ class A: heap
 class B(A): heap
 def $init() -> None: may raise BaseException, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise BaseException, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface d3038808239639bc906deab30b435ef6
+cpp-interface 79e1445ad8c8c6a1f45d5ae2424c87e2

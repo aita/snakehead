@@ -23,6 +23,8 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 405 813 class Connection:
 548 504 def __iter__(self) -> Iterator[Any]:
 585 775 def __iter__(self) -> Iterator[Any]:
+757 1090 def complete_statement(statement: str) -> bool:
+759 1092 return _complete(statement)
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 390 def __init__(self, message: str = "") -> None:
 62 391 super().__init__(message)
@@ -568,66 +570,64 @@ l 1842 1846
 2658 810 return upper
 2673 1079 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
 2682 1086 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
-2689 1090 def complete_statement(statement: str) -> bool:
-2691 1092 return _complete(statement)
-2695 0 
-2702 346 sqlite_version: str = _version()
-2705 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2716 349 _ERROR_NAMES: dict[int, str] = {
-2827 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2830 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2836 0 
-g 3231
-g 3267
-g 3272
-g 3275
-g 3278
-g 3281
-g 3284
-g 3287
+2688 0 
+2695 346 sqlite_version: str = _version()
+2698 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2709 349 _ERROR_NAMES: dict[int, str] = {
+2820 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2823 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2829 0 
+g 3224
+g 3260
+g 3265
+g 3268
+g 3271
+g 3274
+g 3277
+g 3280
+g 3350
+g 3354
 g 3357
-g 3361
-g 3364
-g 3367
-g 3370
-g 3375
-g 3380
-g 3385
+g 3360
+g 3363
+g 3368
+g 3373
+g 3378
+g 3383
 g 3390
-g 3397
+g 3394
+g 3398
 g 3401
 g 3405
 g 3408
-g 3412
-g 3415
-g 3421
-g 3424
-g 3427
-g 3430
-g 3433
-g 3436
-g 3526
-g 3539
+g 3414
+g 3417
+g 3420
+g 3423
+g 3426
+g 3429
+g 3519
+g 3532
+g 3535
+g 3538
 g 3542
-g 3545
-g 3549
-g 3554
+g 3547
+g 3550
 g 3557
-g 3564
-g 3568
-g 3572
-g 3578
-g 3583
-g 3589
-g 3594
-g 3597
-g 3600
-g 3603
+g 3561
+g 3565
+g 3571
+g 3576
+g 3582
+g 3587
+g 3590
+g 3593
+g 3596
+g 3599
+g 3602
 g 3606
-g 3609
-g 3613
-g 3618
-g 3621
+g 3611
+g 3614
 file std_sqlite3_functions.cppm std_sqlite3_functions.py
 34 38 class S:
 53 43 class I:
@@ -639,12 +639,12 @@ file std_sqlite3_functions.cppm std_sqlite3_functions.py
 144 16 def q(s, *p): return show(lambda: con.execute(s, p).fetchall())
 171 32 return lambda: v
 185 71 show(lambda: con.create_function("typ", 1, bad)); return 1
-201 17 con.create_function("typ", 1, lambda x: type(x).__name__)
-208 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
-215 37 show(lambda: con.create_function("n" * 300, 1, bad))
-222 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
-229 74 con.close(); show(lambda: con.create_function("x", 1, bad)); show(lambda: con.create_aggregate("x", 1, S))
-243 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
+202 17 con.create_function("typ", 1, lambda x: type(x).__name__)
+210 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
+218 37 show(lambda: con.create_function("n" * 300, 1, bad))
+226 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
+234 74 con.close(); show(lambda: con.create_function("x", 1, bad)); show(lambda: con.create_aggregate("x", 1, S))
+250 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
 file std_sqlite3_functions.impl.cpp std_sqlite3_functions.py
 36 39 def __init__(self): self.n = 0; print("init")
 f 37 42 39 __init__

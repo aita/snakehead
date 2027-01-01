@@ -120,28 +120,10 @@ Int weighted(list<Int> xs)
     SNK_DEF("weighted", 35, Int);
 
     Int s = 0;
-    // L37: for i in range(len(xs)):
-    //          s += (i + 1) * xs[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, s, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, s, i_range_1, i_big_1); SNK_POLL(37);
-            s = py::own::add<3>(s, py::small(i_big_1.value() + 1) * xs.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(s);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, s); SNK_POLL(37);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, s);
-                s = py::own::add<3>(s, py::small(i + 1) * xs.unchecked(i));
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, s); SNK_POLL(37);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, s);
+            s = py::own::add<3>(s, py::small(i + 1) * xs.unchecked(i));
         }
     }
     return s;
@@ -153,30 +135,11 @@ Int last_index(list<Int> xs, Int target)
     SNK_DEF("last_index", 42, Int);
 
     std::int64_t found = -1;
-    // L44: for i in range(len(xs)):
-    //          if xs[i] == target:
-    //              found = i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(44);
-            if (xs.unchecked(i_big_1.value()) == target) {
-                found = i_big_1.value();
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(44);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (xs.unchecked(i) == target) {
-                    found = i;
-                }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_POLL(44);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {
+            if (xs.unchecked(i) == target) {
+                found = i;
             }
         }
     }

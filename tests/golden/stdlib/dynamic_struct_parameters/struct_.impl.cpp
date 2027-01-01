@@ -59,52 +59,6 @@ using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::Option
         py::str, py::tuple_of;
 using py::operator*;
 
-// L59: def _snapshot(buffer: bytearray, /) -> bytearray:
-SNK_SMALL bytearray _snapshot(bytearray buffer)
-{
-    return py::structs::snapshot(buffer);
-}
-
-// L63: def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL Int _read_uint(bytes buffer, Int at, Int size, bool little)
-{
-    return py::structs::read_uint(buffer, at, size, little);
-}
-
-// L67: def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL Int _read_int(bytes buffer, Int at, Int size, bool little)
-{
-    return py::structs::read_int(buffer, at, size, little);
-}
-
-// L71: def _read_bool(buffer: bytes, at: int, /) -> bool:
-SNK_SMALL bool _read_bool(bytes buffer, Int at)
-{
-    return py::structs::read_bool(buffer, at);
-}
-
-// L75: def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float:
-SNK_SMALL double _read_float(bytes buffer, Int at, Int size, bool little)
-{
-    return py::structs::read_float(buffer, at, size, little);
-}
-
-// L79: def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL bytes _read_bytes(bytes buffer, Int at, Int n)
-{
-    return py::structs::read_bytes(buffer, at, n);
-}
-
-// L83: def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL bytes _read_pascal(bytes buffer, Int at, Int n)
-{
-    return py::structs::read_pascal(buffer, at, n);
-}
-
-}  // namespace snk::struct_
-
-namespace snk::struct_ {
-
 // L103: def _native_long() -> int:
 SNK_SMALL Int _native_long()
 {
@@ -239,12 +193,12 @@ Int _item_size(str code, bool native)
 SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str format)
 {
     SNK_LIB_FRAME(std::pair<list<std::tuple<str, Int, Int, Int>>, Int>);
-    SNK_ROOTS_IN(py::ctx(), format,
-            (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
 
     Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> known =
             struct_::_known.get_or_none(format);
     if (known == none) {
+                SNK_ROOTS_IN(py::ctx(), format,
+                        (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
         // L248: known = _read_groups(format)
         std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups_1 =
                 struct_::_read_groups(format);  SNK_CHECK(248);
@@ -336,16 +290,16 @@ str _text(std::variant<bytes, str> format)
 {
     SNK_LIB_FRAME(str);
 
-    str text;  SNK_ROOTS_IN(py::ctx(), format, (str) text);
+    str text;
     if (format.index() == 0) {
-        text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text);
+        text = (*std::get_if<0>(&format)).decode_latin1();
     } else if (struct_::_known.contains(*std::get_if<1>(&format))) {
         return *std::get_if<1>(&format);
     } else {
         py::encode_ascii(*std::get_if<1>(&format));  SNK_CHECK(301);
-        text = *std::get_if<1>(&format);  SNK_KEEP(text);
+        text = *std::get_if<1>(&format);
     }
-            SNK_DROP(format);
+            SNK_ROOTS_IN(py::ctx(), text);
     if (text.contains(str(std::string_view("\000", 1)))) {
         // L304: raise error("embedded null character")
         SNK_RAISE(py::exception_with<error>(py::box(str("embedded null character"))), 304);

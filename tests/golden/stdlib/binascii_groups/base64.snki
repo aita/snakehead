@@ -13,4 +13,4 @@ def b16decode(s: bytearray | bytes | str, casefold: bool) -> bytes: may raise Va
 const _MAXBINSIZE: int = 57
 def encodebytes(s: bytearray | bytes) -> bytes: may allocate; escapes s
 def $init() -> None: may raise ValueError; may allocate
-cpp-interface dd56c6da2dc316000c620a67d3b9d233
+cpp-interface c5439e2fe8aec6384a69d5795f14a5df

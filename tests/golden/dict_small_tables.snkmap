@@ -11,141 +11,141 @@ f 26 31 3 __init__
 40 9 self.values[self.keys.index(k)] = v
 44 11 self.keys.append(k)
 45 12 self.values.append(v)
-f 35 48 7 set
-51 14 def drop(self, k: str) -> None:
-55 15 i = self.keys.index(k)
-56 16 del self.keys[i]
-57 17 del self.values[i]
-f 52 58 14 drop
-61 20 def check(d: dict[str, int], m: Model) -> None:
-67 21 assert list(d) == m.keys and list(d.values()) == m.values and len(d) == len(m.keys)
-72 22 for i, k in enumerate(m.keys):
-80 23 assert d[k] == m.values[i] and k in d
-f 62 89 20 check
-92 26 def random_ops(seed: int, names: int, steps: int) -> int:
-102 27 d: dict[str, int] = {}
-103 28 m = Model()
-104 29 x = seed
-105 30 total = 0
-138 31 for step in range(steps):
-151 32 x = (x * 1103515245 + 12345) & 0x7FFFFFFF
-155 33 k = "key" + str((x >> 8) % names)
-159 34 what = (x >> 20) % 10
-160 35 if what < 4:
-161 36 d[k] = step
-162 37 m.set(k, step)
-165 38 elif what < 7:
-166 39 assert (k in d) == (k in m.keys)
-169 40 if k in d:
-170 41 v = d.pop(k)
-171 42 m.drop(k)
-172 43 total += v
-173 44 if what == 6:
-174 45 d[k] = v
-175 46 m.set(k, v)
-178 47 elif what == 7 and len(d) > 0:
-180 48 k, v = d.popitem()
-184 49 assert k == m.keys[-1] and v == m.values[-1]
-195 50 m.drop(k)
-196 51 elif what == 8:
-197 52 if d.setdefault(k, step) == step:
-198 53 m.set(k, step)
-200 54 elif step % 97 == 0:
-201 55 d.clear()
-202 56 m = Model()
-203 57 elif step % 7 == 0:
-204 58 d = d.copy()
-206 60 d[k] = d.get(k, 0) + 1
-208 61 m.set(k, d[k])
-214 62 check(d, m)
-221 32 x = (x * 1103515245 + 12345) & 0x7FFFFFFF
-225 33 k = "key" + str((x >> 8) % names)
-229 34 what = (x >> 20) % 10
-230 35 if what < 4:
-231 36 d[k] = step
-232 37 m.set(k, step)
-235 38 elif what < 7:
-236 39 assert (k in d) == (k in m.keys)
-239 40 if k in d:
-240 41 v = d.pop(k)
-241 42 m.drop(k)
-242 43 total += v
-243 44 if what == 6:
-244 45 d[k] = v
-245 46 m.set(k, v)
-248 47 elif what == 7 and len(d) > 0:
-250 48 k, v = d.popitem()
-254 49 assert k == m.keys[-1] and v == m.values[-1]
-265 50 m.drop(k)
-266 51 elif what == 8:
-267 52 if d.setdefault(k, step) == step:
-268 53 m.set(k, step)
-270 54 elif step % 97 == 0:
-271 55 d.clear()
-272 56 m = Model()
-273 57 elif step % 7 == 0:
-274 58 d = d.copy()
-276 60 d[k] = d.get(k, 0) + 1
-278 61 m.set(k, d[k])
-284 62 check(d, m)
-288 63 return total
-f 93 289 26 random_ops
-292 66 def literals(i: int, s: str) -> None:
-298 67 print({i: 1}, {i: 1, 2: 2}, {"a": i, "b": 2}, {s: 1, "a": 2, s + "": 3})
-301 68 print({"a": 1, "b": 2, "c": 3, "d": 4, s: 5})
-302 69 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, s: i})
-304 70 print({1: 1, 2: 2, 3: 3, 4: 4, 5: 5, i: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11})
-306 71 d = {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8, "i": 9, "j": 10, "k": 11, "l": 12, "m": 13, "n": 14, s: 15}
-310 72 print(d, len(d), d[s])
-314 73 small = {"a": 1.5, s: 2.5}
-315 74 for k in range(20):
-316 75 small[str(k)] = k / 2
-318 76 assert small[s] == 2.5 and len(small) == k + (2 if s == "a" else 3)
-325 77 print(small)
-326 78 pairs = {(i, 1): "x", (i, 2): "y", (3, 1): "z"}
-330 79 print(pairs, pairs[(i, 2)], pairs.get((i, 3), "none"))
-335 80 floats = {0.0: 1, -0.0: 2, 1.0: 3, float(i): 4}
-338 81 print(floats)
-339 82 several = [{"n": j, s: j * j} for j in range(4)]
-345 83 several[1]["n"] = 7
-346 84 several[2]["new"] = 8
-347 85 print(several)
-f 293 348 66 literals
-351 88 def while_iterating() -> None:
-355 90 for start in (3, 4, 5, 6, 10, 11):
-361 91 for changes in range(1, 9):
-364 92 d = {j: j for j in range(start)}
-389 93 seen: list[int] = []
-390 94 try:
-391 95 for k in d:
-392 96 seen.append(k)
-393 97 if len(seen) <= changes:
-394 98 del d[k]
-395 99 d[k + 100] = k
-398 95 for k in d:
-l 391 399
-400 101 seen.append(-1)
-401 102 print(start, changes, seen, e)
-l 400 402
-403 104 print(start, changes, seen)
-l 403 404
-f 352 409 88 while_iterating
-412 107 def same_key_again() -> int:
-416 108 d = {j: j for j in range(200)}
-422 109 for j in range(200000):
-426 110 d[7] = d.pop(7) + 1
-430 111 for j in range(200000):
-433 112 d[-1] = j
-434 113 d.popitem()
-438 114 return d[7] + len(d)
-f 413 441 107 same_key_again
-444 117 n = 0
-449 118 for seed in range(12):
-455 119 n += random_ops(seed, 3 + seed * 2, 400)
-463 120 print(n)
-464 121 literals(6, "a")
-465 122 literals(2, "zz")
-466 123 while_iterating()
-468 124 print(same_key_again())
-f 445 470 1 <module>
-474 117 n = 0
+f 35 47 7 set
+50 14 def drop(self, k: str) -> None:
+54 15 i = self.keys.index(k)
+55 16 del self.keys[i]
+56 17 del self.values[i]
+f 51 57 14 drop
+60 20 def check(d: dict[str, int], m: Model) -> None:
+65 21 assert list(d) == m.keys and list(d.values()) == m.values and len(d) == len(m.keys)
+70 22 for i, k in enumerate(m.keys):
+78 23 assert d[k] == m.values[i] and k in d
+f 61 87 20 check
+90 26 def random_ops(seed: int, names: int, steps: int) -> int:
+96 27 d: dict[str, int] = {}
+100 28 m = Model()
+101 29 x = seed
+102 30 total = 0
+135 31 for step in range(steps):
+148 32 x = (x * 1103515245 + 12345) & 0x7FFFFFFF
+152 33 k = "key" + str((x >> 8) % names)
+156 34 what = (x >> 20) % 10
+157 35 if what < 4:
+158 36 d[k] = step
+159 37 m.set(k, step)
+162 38 elif what < 7:
+163 39 assert (k in d) == (k in m.keys)
+166 40 if k in d:
+167 41 v = d.pop(k)
+168 42 m.drop(k)
+169 43 total += v
+170 44 if what == 6:
+171 45 d[k] = v
+172 46 m.set(k, v)
+175 47 elif what == 7 and len(d) > 0:
+177 48 k, v = d.popitem()
+181 49 assert k == m.keys[-1] and v == m.values[-1]
+192 50 m.drop(k)
+193 51 elif what == 8:
+194 52 if d.setdefault(k, step) == step:
+195 53 m.set(k, step)
+197 54 elif step % 97 == 0:
+198 55 d.clear()
+199 56 m = Model()
+200 57 elif step % 7 == 0:
+201 58 d = d.copy()
+203 60 d[k] = d.get(k, 0) + 1
+205 61 m.set(k, d[k])
+211 62 check(d, m)
+218 32 x = (x * 1103515245 + 12345) & 0x7FFFFFFF
+222 33 k = "key" + str((x >> 8) % names)
+226 34 what = (x >> 20) % 10
+227 35 if what < 4:
+228 36 d[k] = step
+229 37 m.set(k, step)
+232 38 elif what < 7:
+233 39 assert (k in d) == (k in m.keys)
+236 40 if k in d:
+237 41 v = d.pop(k)
+238 42 m.drop(k)
+239 43 total += v
+240 44 if what == 6:
+241 45 d[k] = v
+242 46 m.set(k, v)
+245 47 elif what == 7 and len(d) > 0:
+247 48 k, v = d.popitem()
+251 49 assert k == m.keys[-1] and v == m.values[-1]
+262 50 m.drop(k)
+263 51 elif what == 8:
+264 52 if d.setdefault(k, step) == step:
+265 53 m.set(k, step)
+267 54 elif step % 97 == 0:
+268 55 d.clear()
+269 56 m = Model()
+270 57 elif step % 7 == 0:
+271 58 d = d.copy()
+273 60 d[k] = d.get(k, 0) + 1
+275 61 m.set(k, d[k])
+281 62 check(d, m)
+285 63 return total
+f 91 286 26 random_ops
+289 66 def literals(i: int, s: str) -> None:
+295 67 print({i: 1}, {i: 1, 2: 2}, {"a": i, "b": 2}, {s: 1, "a": 2, s + "": 3})
+298 68 print({"a": 1, "b": 2, "c": 3, "d": 4, s: 5})
+299 69 print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, s: i})
+301 70 print({1: 1, 2: 2, 3: 3, 4: 4, 5: 5, i: 6, 7: 7, 8: 8, 9: 9, 10: 10, 11: 11})
+303 71 d = {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8, "i": 9, "j": 10, "k": 11, "l": 12, "m": 13, "n": 14, s: 15}
+307 72 print(d, len(d), d[s])
+311 73 small = {"a": 1.5, s: 2.5}
+312 74 for k in range(20):
+313 75 small[str(k)] = k / 2
+315 76 assert small[s] == 2.5 and len(small) == k + (2 if s == "a" else 3)
+322 77 print(small)
+323 78 pairs = {(i, 1): "x", (i, 2): "y", (3, 1): "z"}
+327 79 print(pairs, pairs[(i, 2)], pairs.get((i, 3), "none"))
+332 80 floats = {0.0: 1, -0.0: 2, 1.0: 3, float(i): 4}
+335 81 print(floats)
+336 82 several = [{"n": j, s: j * j} for j in range(4)]
+342 83 several[1]["n"] = 7
+343 84 several[2]["new"] = 8
+344 85 print(several)
+f 290 345 66 literals
+348 88 def while_iterating() -> None:
+352 90 for start in (3, 4, 5, 6, 10, 11):
+358 91 for changes in range(1, 9):
+361 92 d = {j: j for j in range(start)}
+386 93 seen: list[int] = []
+387 94 try:
+388 95 for k in d:
+389 96 seen.append(k)
+390 97 if len(seen) <= changes:
+391 98 del d[k]
+392 99 d[k + 100] = k
+395 95 for k in d:
+l 388 396
+397 101 seen.append(-1)
+398 102 print(start, changes, seen, e)
+l 397 399
+400 104 print(start, changes, seen)
+l 400 401
+f 349 406 88 while_iterating
+409 107 def same_key_again() -> int:
+413 108 d = {j: j for j in range(200)}
+419 109 for j in range(200000):
+423 110 d[7] = d.pop(7) + 1
+427 111 for j in range(200000):
+430 112 d[-1] = j
+431 113 d.popitem()
+435 114 return d[7] + len(d)
+f 410 438 107 same_key_again
+441 117 n = 0
+446 118 for seed in range(12):
+452 119 n += random_ops(seed, 3 + seed * 2, 400)
+460 120 print(n)
+461 121 literals(6, "a")
+462 122 literals(2, "zz")
+463 123 while_iterating()
+465 124 print(same_key_again())
+f 442 467 1 <module>
+471 117 n = 0

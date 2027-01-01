@@ -152,7 +152,6 @@ void main()
     } else {
         value_1 = Optional<bytes>{py::nothing};  SNK_KEEP(value_1);
     }
-            SNK_GC();
     Optional<bytes> u = value_1;  SNK_KEEP(u);
     Any x = std::visit([](const auto& v) { return py::box(v); }, u);
             SNK_KEEP(x); SNK_DROP(b, ba, d, item_1, item_2, item_3, item_4, item_5);

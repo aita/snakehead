@@ -317,10 +317,8 @@ std::pair<Int, double> Stored::read()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Made>) made_obj, (Any) tmp_2, (list<Any>) comp, (Any) v,
-            (py::dyn::Loop) loop_1, (std::tuple<Int, Int, Int, double>) read_1);
 
-    py::stack<Made> made_obj;  SNK_KEEP(made_obj);
+    py::stack<Made> made_obj;
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one =
@@ -380,6 +378,8 @@ void snk_h_top()
             SNK_GC();
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_one = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
+            SNK_ROOTS((py::stack<Made>) made_obj, (Any) tmp_2, (list<Any>) comp, (Any) v,
+                    (py::dyn::Loop) loop_1, (std::tuple<Int, Int, Int, double>) read_1);
     // L9: top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
     Any tmp_1 = py::dyn::sub(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits, py::box(Int(2)));
             SNK_CHECK(9); SNK_GC_WITH(tmp_1);
@@ -494,9 +494,9 @@ void snk_h_top()
     Any tmp_14 = py::dyn::truediv(dynamic_class_numbers::snk_u_Zudyncls_StoredZd_limit,
             py::box(Int(2)));  SNK_CHECK(58); SNK_GC_WITH(tmp_14);
     dynamic_class_numbers::snk_u_Zudyncls_StoredZd_half = py::stored_global<Any>(tmp_14);
-            SNK_CHECK(58);
-
+            SNK_CHECK(58); SNK_KEEP(made_obj);
     // L64: print(Made().read(), Stored().read())
+
     std::tuple<Int, Int, Int, double> read_1 = made_obj.make()->read();
             SNK_KEEP(read_1); SNK_CHECK_GC(64);
     std::pair<Int, double> read_2 = py::make<Stored>()->read();  SNK_CHECK(64);

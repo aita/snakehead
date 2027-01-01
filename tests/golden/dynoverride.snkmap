@@ -186,7 +186,7 @@ f 732 736 99 names
 756 103 return None
 f 753 757 102 off
 760 6 import bases
-805 0 
+791 0 
 814 47 bases.run(A())
 815 48 a = A()
 826 50 a.count(2),
@@ -215,56 +215,56 @@ f 753 757 102 off
 930 111 bases.same(V(13), V(2))
 933 112 bases.same(u, bases.U())
 938 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
-958 114 try:
-959 115 [u][0].off(1, 2)
-l 959 961
-963 117 print(e)
-l 962 965
-966 118 try:
-968 119 [V(1)][0].off(1, 2, 3)
-l 967 973
-975 121 print(e)
-l 974 977
-978 122 x = X()
-981 123 print(x.pair(1), x.names(), x.off())
-992 124 bases.show(x)
-f 761 996 1 <module>
-1000 6 import bases
-g 1096
-1097 6 import bases
-g 1099
-1100 6 import bases
-g 1105
-1106 6 import bases
-g 1108
-1109 6 import bases
-g 1111
-1112 6 import bases
-g 1133
-1134 6 import bases
-g 1139
-1140 6 import bases
-g 1153
-1154 6 import bases
-g 1156
-1157 6 import bases
-g 1176
-1177 6 import bases
-g 1179
-1180 6 import bases
-g 1184
-1185 6 import bases
-g 1187
-1188 6 import bases
-g 1190
-1191 6 import bases
-g 1193
-1194 6 import bases
-g 1196
-1197 6 import bases
-g 1211
-1212 6 import bases
-g 1214
-1215 6 import bases
-g 1217
-1218 6 import bases
+959 114 try:
+960 115 [u][0].off(1, 2)
+l 960 962
+964 117 print(e)
+l 963 966
+967 118 try:
+969 119 [V(1)][0].off(1, 2, 3)
+l 968 974
+976 121 print(e)
+l 975 978
+979 122 x = X()
+982 123 print(x.pair(1), x.names(), x.off())
+993 124 bases.show(x)
+f 761 997 1 <module>
+1001 6 import bases
+g 1097
+1098 6 import bases
+g 1100
+1101 6 import bases
+g 1106
+1107 6 import bases
+g 1109
+1110 6 import bases
+g 1112
+1113 6 import bases
+g 1134
+1135 6 import bases
+g 1140
+1141 6 import bases
+g 1154
+1155 6 import bases
+g 1157
+1158 6 import bases
+g 1177
+1178 6 import bases
+g 1180
+1181 6 import bases
+g 1185
+1186 6 import bases
+g 1188
+1189 6 import bases
+g 1191
+1192 6 import bases
+g 1194
+1195 6 import bases
+g 1197
+1198 6 import bases
+g 1212
+1213 6 import bases
+g 1215
+1216 6 import bases
+g 1218
+1219 6 import bases

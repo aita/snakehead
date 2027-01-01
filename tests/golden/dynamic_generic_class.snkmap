@@ -11,4 +11,4 @@ file dynamic_generic_class.impl.cpp dynamic_generic_class.py
 29 19 def inside(box: Box[Any]) -> Any:
 31 20 return box.get()
 35 23 print(second(Box(1), 2), inside(Box("text")), Box(3).get() + 1)
-f 36 48 1 <module>
+f 36 46 1 <module>

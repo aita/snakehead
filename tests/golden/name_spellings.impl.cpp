@@ -176,11 +176,10 @@ Int inner_closure_0::operator()()
 void nested()
 {
     SNK_DEF("nested", 44, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, inner_closure_0>>) inner_frame);
 
-    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<py::fn_object<fn<Int()>, inner_closure_0>> inner_frame;
     std::int64_t snk_u_ZuZun = 1;
-    std::int64_t snk_u_n_Zu = 2;
+    std::int64_t snk_u_n_Zu = 2;  SNK_ROOTS(inner_frame);
 
     fn<Int()> inner = py::in_frame(inner_frame.make(inner_closure_0{snk_u_n_Zu, snk_u_ZuZun}));
 

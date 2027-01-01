@@ -179,16 +179,16 @@ str snk_h_ov200_deep(str o, Any f)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (std::variant<Int, str>) a_1, (std::variant<Int, str>) a_2,
-            (Any) tmp_1, (Int) m_1, (Int) m_2, (Int) m_3, (Any) tmp_2, (Any) tmp_3, (Any) x,
-            (Any) held19, (Any) held19_2);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f =
             py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
+            SNK_ROOTS((py::stack<C>) c_obj, (std::variant<Int, str>) a_1,
+                    (std::variant<Int, str>) a_2, (Any) tmp_1, (Int) m_1, (Int) m_2, (Int) m_3,
+                    (Any) tmp_2, (Any) tmp_3, (Any) x, (Any) held19, (Any) held19_2);
     // L6: print(a(1), a("a"))
     std::variant<Int, str> a_1 = dynamic_default_calls_later::a(
             std::variant<Int, str>{std::in_place_index<0>, 1}, py::dyn::omitted_value());
@@ -207,7 +207,7 @@ void snk_h_top()
     Int m_1 = dynamic_default_calls_later::c->m(std::variant<Int, str>{std::in_place_index<0>, 1},
             py::dyn::omitted_value());  SNK_KEEP(m_1); SNK_CHECK_GC(11);
     Int m_2 = dynamic_default_calls_later::c->m(std::variant<Int, str>{std::in_place_index<1>, "a"},
-            py::dyn::omitted_value());  SNK_KEEP(m_2); SNK_CHECK_GC(11);
+            py::dyn::omitted_value());  SNK_KEEP(m_2); SNK_CHECK_GC(11); SNK_KEEP(c_obj);
     Int m_3 = c_obj.make()->m(std::variant<Int, str>{std::in_place_index<0>, 2},
             py::dyn::omitted_value());  SNK_KEEP(m_3); SNK_CHECK_GC(11);
     py::print(m_1, m_2, m_3);  SNK_CHECK_GC(11);

@@ -31,6 +31,7 @@ list<Int> first(Int n);
 
 // L19: lambda a, b:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(Int a, Int b);
 
     void trace_fields(py::Tracer&) const;

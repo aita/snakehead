@@ -156,15 +156,16 @@ SNK_SMALL str renew(Row* row, str x)
 void keywords(list<str> names)
 {
     SNK_DEF("keywords", 65, void);
-    SNK_ROOTS(names, (py::stack<Row>) row_obj, (str) grow_1, (list<str>) held68, (str) held68_2,
-            (list<str>) held69, (str) held69_2, (str) renew_1, (tuple_of<str>) held70);
 
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
+    py::stack<Row> row_obj;
+            SNK_ROOTS(names, (py::stack<Row>) row_obj, (str) grow_1, (list<str>) held68,
+                    (str) held68_2, (list<str>) held69, (str) held69_2, (str) renew_1,
+                    (tuple_of<str>) held70);
     // L66: print(only(*names, end=grow(names, "p")), names)
     str grow_1 = star_args_order::grow(names, "p");  SNK_KEEP(grow_1);
     str only_1 = star_args_order::only(tuple_of<str>::of(py::spread(names)), "", grow_1);
             SNK_DROP(grow_1); SNK_CHECK(66); SNK_GC_WITH(only_1);
-    py::print(only_1, names);  SNK_CHECK_GC(66);
+    py::print(only_1, names);  SNK_CHECK_GC(66); SNK_KEEP(row_obj);
     Row* row = py::init_rooted(row_obj.make(), tuple_of<str>{"a", "b"}, "");  SNK_CHECK_GC(67);
     list<str> held68 = py::unset<list<str>>();
     // L68: print(only(*row.cells, end=renew(row, "q")), row.cells)
@@ -192,20 +193,22 @@ void keywords(list<str> names)
 void main()
 {
     SNK_DEF("main", 73, void);
-    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1, (py::stack<Wide>) wide_obj,
-            (list<str>) names, (tuple_of<str>) held76, (str) grow_1, (tuple_of<str>) held77,
-            (str) grow_3, (tuple_of<str>) held79, (tuple_of<str>) held79_2, (str) grow_4,
-            (tuple_of<str>) held80, (list<str>) comp, (py::shadow::ErasedWide) held, (str) k_2,
-            (tuple_of<str>) held81, (tuple_of<str>) held81_2, (str) grow_6, (str) join_4,
-            (str) join_5, (list<Int>) ns, (tuple_of<Int>) held83, (Int) pop_1, (Int) total_1,
-            (tuple_of<Int>) held83_2, (Int) pop_2, (list<str>) held84, (str) held84_2,
-            (tuple_of<str>) held85, (str) grow_7, (str) grow_8, (tuple_of<str>) held90,
-            (str) grow_9, (tuple_of<str>) held91, (str) grow_10, (str) join_7);
 
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
-    py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
-    py::stack<Wide> wide_obj;  SNK_KEEP(wide_obj);
-    list<str> names{"up", "down"};  SNK_KEEP(names);
+    py::stack<Row> row_obj;
+    py::stack<Row> row_obj_1;
+    py::stack<Wide> wide_obj;
+    list<str> names{"up", "down"};
+            SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Row>) row_obj_1,
+                    (py::stack<Wide>) wide_obj, names, (tuple_of<str>) held76, (str) grow_1,
+                    (tuple_of<str>) held77, (str) grow_3, (tuple_of<str>) held79,
+                    (tuple_of<str>) held79_2, (str) grow_4, (tuple_of<str>) held80,
+                    (list<str>) comp, (py::shadow::ErasedWide) held, (str) k_2,
+                    (tuple_of<str>) held81, (tuple_of<str>) held81_2, (str) grow_6, (str) join_4,
+                    (str) join_5, (list<Int>) ns, (tuple_of<Int>) held83, (Int) pop_1,
+                    (Int) total_1, (tuple_of<Int>) held83_2, (Int) pop_2, (list<str>) held84,
+                    (str) held84_2, (tuple_of<str>) held85, (str) grow_7, (str) grow_8,
+                    (tuple_of<str>) held90, (str) grow_9, (tuple_of<str>) held91, (str) grow_10,
+                    (str) join_7);
     star_args_order::plain_calls(names);  SNK_CHECK(75);
     // L76: print(join(*names, grow(names, "a")), names)
     tuple_of<str> held76 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held76); SNK_GC();
@@ -272,7 +275,7 @@ void main()
     list<str> held84 = py::unset<list<str>>();
     // L84: row = Row(*names[:2], last=grow(names, "j"))
     held84 = names.slice(0, 2);  SNK_KEEP(held84); SNK_GC();
-    str held84_2 = star_args_order::grow(names, "j");  SNK_KEEP(held84_2);
+    str held84_2 = star_args_order::grow(names, "j");  SNK_KEEP(held84_2, row_obj);
     Row* row = py::init_rooted(row_obj.make(), tuple_of<str>::of(py::spread(held84)), held84_2);
             SNK_DROP(held84, held84_2); SNK_CHECK_GC(84);
     // L85: print(row.with_(*names, grow(row.cells, "k")), row.cells)
@@ -282,10 +285,10 @@ void main()
             SNK_DROP(grow_7, held85); SNK_CHECK(85); SNK_GC_WITH(with_1);
     py::print(with_1, row->cells);  SNK_CHECK_GC(85);
     // L86: print(Row(*names, last=grow(names, "l")).cells == names)
-    str grow_8 = star_args_order::grow(names, "l");  SNK_KEEP(grow_8);
+    str grow_8 = star_args_order::grow(names, "l");  SNK_KEEP(grow_8, row_obj_1);
     Row* row_1 = py::init_rooted(row_obj_1.make(), tuple_of<str>::of(py::spread(names)), grow_8);
             SNK_DROP(grow_8); SNK_CHECK_GC(86);
-    py::print(py::py_eq(row_1->cells, names));  SNK_GC();
+    py::print(py::py_eq(row_1->cells, names));  SNK_GC(); SNK_KEEP(wide_obj);
     // L87: print(Wide(names).cells[-2:], names[-1])
     Wide* wide_1 = py::init_rooted(wide_obj.make(), names);  SNK_CHECK_GC(87);
     list<str> snk_u = wide_1->cells.slice(-2,

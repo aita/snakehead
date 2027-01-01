@@ -114,14 +114,14 @@ Int churn(Int n)
 SNK_SMALL void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<Joiner<str>>) joiner_obj, (py::stack<Joiner<bytes>>) joiner_obj_1);
 
-    py::stack<Joiner<str>> joiner_obj;  SNK_KEEP(joiner_obj);
-    py::stack<Joiner<bytes>> joiner_obj_1;  SNK_KEEP(joiner_obj_1);
+    py::stack<Joiner<str>> joiner_obj;
+    py::stack<Joiner<bytes>> joiner_obj_1;
+            SNK_ROOTS(joiner_obj, (py::stack<Joiner<bytes>>) joiner_obj_1);
     // L43: print(Joiner("-").length("abc", 12))
     Int length_1 = py::init(joiner_obj.make(), "-")->length("abc", 12);
             SNK_CHECK(43); SNK_GC_WITH(length_1);
-    py::print(length_1);  SNK_CHECK_GC(43);
+    py::print(length_1);  SNK_CHECK_GC(43); SNK_KEEP(joiner_obj_1);
     // L44: print(Joiner(b"-").length(b"abc", 12))
     Int length_2 = py::init(joiner_obj_1.make(),
             py::bytes_literal<"-">())->length(py::bytes_literal<"abc">(), 12);

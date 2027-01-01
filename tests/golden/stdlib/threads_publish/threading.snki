@@ -17,4 +17,4 @@ class Lock: heap
   def __enter__() -> bool: may raise KeyboardInterrupt; noalloc
   def __exit__(t: type[BaseException] | None, v: BaseException | None, tb: Any) -> None: may raise RuntimeError; noalloc
 def $init() -> None: may allocate
-cpp-interface a764badc95712b98a94c6014e1e208f7
+cpp-interface 9097fdc5e32bd989bcd8fae7183b7e4e

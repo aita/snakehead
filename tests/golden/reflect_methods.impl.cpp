@@ -144,7 +144,7 @@ void call0(Shape* s, str name)
 // L47: def main() -> None:
 void main()
 {
-    SNK_LARGE_FRAME(289528, void);
+    SNK_LARGE_FRAME_DEV(289528, void);
     SNK_DEF("main", 47, void);
 
     Shape* s = py::init(py::make<Square>(), 3);

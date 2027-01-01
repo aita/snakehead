@@ -132,16 +132,15 @@ list<str> names(Root* o)
 void main()
 {
     SNK_DEF("main", 63, void);
-    SNK_ROOTS((py::stack<Skips>) skips_obj, (py::stack<Skips>) skips_obj_1,
-            (py::stack<Skips>) skips_obj_2, (Leaf*) a, (Leaf*) b, (list<str>) names_1,
-            (list<str>) names_2, (list<str>) names_4, (list<str>) names_5, (str) tmp_1,
-            (str) tmp_2);
 
-    py::stack<Skips> skips_obj;  SNK_KEEP(skips_obj);
-    py::stack<Skips> skips_obj_1;  SNK_KEEP(skips_obj_1);
-    py::stack<Skips> skips_obj_2;  SNK_KEEP(skips_obj_2);
-    Leaf* a = py::init(py::make<Leaf>(), true);  SNK_KEEP(a); SNK_CHECK(64);
-    Leaf* b = py::init(py::make<Leaf>(), false);  SNK_KEEP(b); SNK_CHECK(65);
+    py::stack<Skips> skips_obj;
+    py::stack<Skips> skips_obj_1;
+    py::stack<Skips> skips_obj_2;
+    Leaf* a = py::init(py::make<Leaf>(), true);  SNK_CHECK(64);
+    Leaf* b = py::init(py::make<Leaf>(), false);  SNK_CHECK(65);
+            SNK_ROOTS((py::stack<Skips>) skips_obj, (py::stack<Skips>) skips_obj_1,
+                    (py::stack<Skips>) skips_obj_2, a, b, (list<str>) names_1, (list<str>) names_2,
+                    (list<str>) names_4, (list<str>) names_5, (str) tmp_1, (str) tmp_2);
     // L66: print(names(a), names(b), names(Root()))
     list<str> names_1 = vars_assignment_order_mixed::names(a);  SNK_KEEP(names_1); SNK_CHECK(66);
     list<str> names_2 = vars_assignment_order_mixed::names(b);  SNK_KEEP(names_2); SNK_CHECK(66);
@@ -159,11 +158,11 @@ void main()
     list<str> names_5 = vars_assignment_order_mixed::names(a);  SNK_KEEP(names_5); SNK_CHECK(70);
     SNK_REQUIRE(py::field_set_ok(a, &Root::fields_set_, 0, "tag"), 70);
     py::print(names_5, py::get_field(a, &Root::tag, &Root::fields_set_, 0, "tag"));
-            SNK_DROP(names_5); SNK_CHECK_GC(70);
-    Slot* s = py::init(skips_obj.make(), true);  SNK_CHECK_GC(71);
+            SNK_DROP(names_5); SNK_CHECK_GC(70); SNK_KEEP(skips_obj);
+    Slot* s = py::init(skips_obj.make(), true);  SNK_CHECK_GC(71); SNK_KEEP(skips_obj_1);
     Slot* t = py::init(skips_obj_1.make(), false);  SNK_CHECK_GC(72);
     // L73: print(repr(s), s == Skips(True), hasattr(t, "a"))
-    str tmp_1 = str(repr_text(s));  SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
+    str tmp_1 = str(repr_text(s));  SNK_KEEP(tmp_1); SNK_CHECK_GC(73); SNK_KEEP(skips_obj_2);
     Slot* skips_1 = py::init(skips_obj_2.make(), true);  SNK_CHECK_GC(73);
     bool eq_1 = s->eq_(skips_1);  SNK_CHECK(73);
     py::print(tmp_1, eq_1, py::field_is_set(t, &Slot::fields_set_, 0));

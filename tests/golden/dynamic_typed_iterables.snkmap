@@ -14,6 +14,8 @@ file bisect.cppm ../../stdlib/bisect.py
 103 120 return bisect_right(a, x, lo, hi)
 file bisect.impl.cpp ../../stdlib/bisect.py
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
+36 119 def bisect(a, x, lo=0, hi=None, *, key=None):
+41 120 return bisect_right(a, x, lo, hi, key=key)
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
 30 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):
 34 30 """Return the index where to insert item x in list a, assuming a is sorted.
@@ -33,9 +35,11 @@ file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
 163 59 hi = mid
 165 61 lo = mid + 1
 169 62 return lo
-173 119 def bisect(a, x, lo=0, hi=None, *, key=None):
-178 120 return bisect_right(a, x, lo, hi, key=key)
 file math.cppm ../../stdlib/math.py
+79 438 def fabs(x: float, /) -> float:
+86 552 def isnan(x: float, /) -> bool:
+93 558 def isinf(x: float, /) -> bool:
+100 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
 57 320 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
 62 329 ps = list(p)
@@ -46,132 +50,113 @@ file math.impl.cpp ../../stdlib/math.py
 87 334 biggest = 0.0
 88 335 found_nan = False
 95 336 for i in range(len(ps)):
-105 337 x = fabs(ps[i] - qs[i])
-107 338 vec.append(x)
-108 339 found_nan = found_nan or isnan(x)
-109 340 if x > biggest:
-110 341 biggest = x
-115 337 x = fabs(ps[i] - qs[i])
-116 338 vec.append(x)
-117 339 found_nan = found_nan or isnan(x)
-118 340 if x > biggest:
-119 341 biggest = x
-124 342 return _vector_norm(vec, biggest, found_nan)
-132 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
-143 438 def fabs(x: float, /) -> float:
-150 552 def isnan(x: float, /) -> bool:
-157 558 def isinf(x: float, /) -> bool:
-164 564 def isfinite(x: float, /) -> bool:
-173 612 def fsum(seq: Iterable[float], /) -> float:
-177 617 partials: list[float] = []
-178 618 special_sum = 0.0
-179 619 inf_sum = 0.0
-220 620 for item in seq:
-222 621 x = item
-223 622 xsave = x
-224 623 i = 0
-236 624 for j in range(len(partials)):
-246 625 y = partials[j]
-247 626 if fabs(x) < fabs(y):
-249 627 x, y = y, x
-253 628 hi = x + y
-254 629 yr = hi - x
-255 630 lo = y - yr
-256 631 if lo != 0.0:
-257 632 partials[i] = lo
-258 633 i += 1
-260 634 x = hi
-264 625 y = partials[j]
-265 626 if fabs(x) < fabs(y):
-267 627 x, y = y, x
-271 628 hi = x + y
-272 629 yr = hi - x
-273 630 lo = y - yr
-274 631 if lo != 0.0:
-275 632 partials[i] = lo
-276 633 i += 1
-278 634 x = hi
-281 635 n = i
-282 636 if x != 0.0:
-283 637 if not isfinite(x):
-284 639 if isfinite(xsave):
-286 640 raise OverflowError("intermediate overflow in fsum")
-289 641 if isinf(xsave):
-290 642 inf_sum += xsave
-292 643 special_sum += xsave
-293 644 n = 0
-295 646 if n < len(partials):
-296 647 partials[n] = x
-298 649 partials.append(x)
-300 650 n += 1
-303 651 if n < len(partials):
-304 652 del partials[n:]
-307 620 for item in seq:
-308 653 if special_sum != 0.0:
-309 654 if isnan(inf_sum):
-311 655 raise ValueError("-inf + inf in fsum")
-313 656 return special_sum
-315 657 n = len(partials)
-316 658 hi = 0.0
-317 659 if n > 0:
-318 660 n -= 1
-319 661 hi = partials[n]
-320 662 lo = 0.0
-321 664 while n > 0:
-322 665 x = hi
-323 666 n -= 1
-324 667 y = partials[n]
-325 668 hi = x + y
-326 669 yr = hi - x
-327 670 lo = y - yr
-328 671 if lo != 0.0:
-329 672 break
-332 674 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-334 675 y = lo * 2.0
-335 676 x = hi + y
-336 677 yr = x - hi
-337 678 if y == yr:
-338 679 hi = x
-342 680 return hi
-350 699 def _gcd2(a: int, b: int, /) -> int: ...
-361 702 def gcd(*integers: int) -> int:
-363 705 g = 0
-364 706 for a in integers:
-365 707 g = _gcd2(g, a)
-367 708 return g
-371 46 inf: Final = float("inf")
-379 47 nan: Final = float("nan")
-382 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
-387 46 inf: Final = float("inf")
+97 337 x = fabs(ps[i] - qs[i])
+98 338 vec.append(x)
+99 339 found_nan = found_nan or isnan(x)
+100 340 if x > biggest:
+101 341 biggest = x
+105 342 return _vector_norm(vec, biggest, found_nan)
+113 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
+126 612 def fsum(seq: Iterable[float], /) -> float:
+130 617 partials: list[float] = []
+131 618 special_sum = 0.0
+132 619 inf_sum = 0.0
+173 620 for item in seq:
+175 621 x = item
+176 622 xsave = x
+177 623 i = 0
+178 624 for j in range(len(partials)):
+179 625 y = partials[j]
+180 626 if fabs(x) < fabs(y):
+182 627 x, y = y, x
+186 628 hi = x + y
+187 629 yr = hi - x
+188 630 lo = y - yr
+189 631 if lo != 0.0:
+190 632 partials[i] = lo
+191 633 i += 1
+193 634 x = hi
+195 635 n = i
+196 636 if x != 0.0:
+197 637 if not isfinite(x):
+198 639 if isfinite(xsave):
+200 640 raise OverflowError("intermediate overflow in fsum")
+203 641 if isinf(xsave):
+204 642 inf_sum += xsave
+206 643 special_sum += xsave
+207 644 n = 0
+209 646 if n < len(partials):
+210 647 partials[n] = x
+212 649 partials.append(x)
+214 650 n += 1
+217 651 if n < len(partials):
+218 652 del partials[n:]
+221 620 for item in seq:
+222 653 if special_sum != 0.0:
+223 654 if isnan(inf_sum):
+225 655 raise ValueError("-inf + inf in fsum")
+227 656 return special_sum
+229 657 n = len(partials)
+230 658 hi = 0.0
+231 659 if n > 0:
+232 660 n -= 1
+233 661 hi = partials[n]
+234 662 lo = 0.0
+235 664 while n > 0:
+236 665 x = hi
+237 666 n -= 1
+238 667 y = partials[n]
+239 668 hi = x + y
+240 669 yr = hi - x
+241 670 lo = y - yr
+242 671 if lo != 0.0:
+243 672 break
+246 674 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+248 675 y = lo * 2.0
+249 676 x = hi + y
+250 677 yr = x - hi
+251 678 if y == yr:
+252 679 hi = x
+256 680 return hi
+264 699 def _gcd2(a: int, b: int, /) -> int: ...
+275 702 def gcd(*integers: int) -> int:
+277 705 g = 0
+278 706 for a in integers:
+279 707 g = _gcd2(g, a)
+281 708 return g
+285 46 inf: Final = float("inf")
+293 47 nan: Final = float("nan")
+296 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+301 46 inf: Final = float("inf")
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 115 class IOBase:
@@ -1621,78 +1606,78 @@ g 179
 180 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1594 21 EPERM = lib.sys_errno(0)
-1606 22 ENOENT = lib.sys_errno(1)
-1610 23 ESRCH = lib.sys_errno(2)
-1614 24 EINTR = lib.sys_errno(3)
-1618 25 EIO = lib.sys_errno(4)
-1622 26 ENXIO = lib.sys_errno(5)
-1626 27 E2BIG = lib.sys_errno(6)
-1630 28 ENOEXEC = lib.sys_errno(7)
-1634 29 EBADF = lib.sys_errno(8)
-1638 30 ECHILD = lib.sys_errno(9)
-1642 31 EAGAIN = lib.sys_errno(10)
-1646 32 ENOMEM = lib.sys_errno(11)
-1650 33 EACCES = lib.sys_errno(12)
-1654 34 EFAULT = lib.sys_errno(13)
-1658 35 EBUSY = lib.sys_errno(14)
-1662 36 EEXIST = lib.sys_errno(15)
-1666 37 EXDEV = lib.sys_errno(16)
-1670 38 ENODEV = lib.sys_errno(17)
-1674 39 ENOTDIR = lib.sys_errno(18)
-1678 40 EISDIR = lib.sys_errno(19)
-1682 41 EINVAL = lib.sys_errno(20)
-1686 42 ENFILE = lib.sys_errno(21)
-1690 43 EMFILE = lib.sys_errno(22)
-1694 44 ENOTTY = lib.sys_errno(23)
-1698 45 EFBIG = lib.sys_errno(24)
-1702 46 ENOSPC = lib.sys_errno(25)
-1706 47 ESPIPE = lib.sys_errno(26)
-1710 48 EROFS = lib.sys_errno(27)
-1714 49 EMLINK = lib.sys_errno(28)
-1718 50 EPIPE = lib.sys_errno(29)
-1722 51 EDOM = lib.sys_errno(30)
-1726 52 ERANGE = lib.sys_errno(31)
-1730 53 EDEADLK = lib.sys_errno(32)
-1734 54 ENAMETOOLONG = lib.sys_errno(33)
-1738 55 ENOLCK = lib.sys_errno(34)
-1742 56 ENOSYS = lib.sys_errno(35)
-1746 57 ENOTEMPTY = lib.sys_errno(36)
-1750 58 EILSEQ = lib.sys_errno(37)
-1754 59 EWOULDBLOCK = lib.sys_errno(38)
-1758 60 EINPROGRESS = lib.sys_errno(39)
-1762 61 EALREADY = lib.sys_errno(40)
-1766 62 ENOTSOCK = lib.sys_errno(41)
-1770 63 EDESTADDRREQ = lib.sys_errno(42)
-1774 64 EMSGSIZE = lib.sys_errno(43)
-1778 65 EPROTOTYPE = lib.sys_errno(44)
-1782 66 ENOPROTOOPT = lib.sys_errno(45)
-1786 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1790 68 EOPNOTSUPP = lib.sys_errno(47)
-1794 69 EAFNOSUPPORT = lib.sys_errno(48)
-1798 70 EADDRINUSE = lib.sys_errno(49)
-1802 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1806 72 ENETDOWN = lib.sys_errno(51)
-1810 73 ENETUNREACH = lib.sys_errno(52)
-1814 74 ENETRESET = lib.sys_errno(53)
-1818 75 ECONNABORTED = lib.sys_errno(54)
-1822 76 ECONNRESET = lib.sys_errno(55)
-1826 77 ENOBUFS = lib.sys_errno(56)
-1830 78 EISCONN = lib.sys_errno(57)
-1834 79 ENOTCONN = lib.sys_errno(58)
-1838 80 ETIMEDOUT = lib.sys_errno(59)
-1842 81 ECONNREFUSED = lib.sys_errno(60)
-1846 82 ELOOP = lib.sys_errno(61)
-1850 83 EHOSTUNREACH = lib.sys_errno(62)
-1854 84 ECANCELED = lib.sys_errno(63)
-1858 85 EOVERFLOW = lib.sys_errno(64)
-1862 86 ENOTSUP = lib.sys_errno(65)
-1866 87 EPROTO = lib.sys_errno(66)
-1870 88 EIDRM = lib.sys_errno(67)
-1874 89 ENOMSG = lib.sys_errno(68)
-1878 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1883 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1908 21 EPERM = lib.sys_errno(0)
+1593 21 EPERM = lib.sys_errno(0)
+1605 22 ENOENT = lib.sys_errno(1)
+1609 23 ESRCH = lib.sys_errno(2)
+1613 24 EINTR = lib.sys_errno(3)
+1617 25 EIO = lib.sys_errno(4)
+1621 26 ENXIO = lib.sys_errno(5)
+1625 27 E2BIG = lib.sys_errno(6)
+1629 28 ENOEXEC = lib.sys_errno(7)
+1633 29 EBADF = lib.sys_errno(8)
+1637 30 ECHILD = lib.sys_errno(9)
+1641 31 EAGAIN = lib.sys_errno(10)
+1645 32 ENOMEM = lib.sys_errno(11)
+1649 33 EACCES = lib.sys_errno(12)
+1653 34 EFAULT = lib.sys_errno(13)
+1657 35 EBUSY = lib.sys_errno(14)
+1661 36 EEXIST = lib.sys_errno(15)
+1665 37 EXDEV = lib.sys_errno(16)
+1669 38 ENODEV = lib.sys_errno(17)
+1673 39 ENOTDIR = lib.sys_errno(18)
+1677 40 EISDIR = lib.sys_errno(19)
+1681 41 EINVAL = lib.sys_errno(20)
+1685 42 ENFILE = lib.sys_errno(21)
+1689 43 EMFILE = lib.sys_errno(22)
+1693 44 ENOTTY = lib.sys_errno(23)
+1697 45 EFBIG = lib.sys_errno(24)
+1701 46 ENOSPC = lib.sys_errno(25)
+1705 47 ESPIPE = lib.sys_errno(26)
+1709 48 EROFS = lib.sys_errno(27)
+1713 49 EMLINK = lib.sys_errno(28)
+1717 50 EPIPE = lib.sys_errno(29)
+1721 51 EDOM = lib.sys_errno(30)
+1725 52 ERANGE = lib.sys_errno(31)
+1729 53 EDEADLK = lib.sys_errno(32)
+1733 54 ENAMETOOLONG = lib.sys_errno(33)
+1737 55 ENOLCK = lib.sys_errno(34)
+1741 56 ENOSYS = lib.sys_errno(35)
+1745 57 ENOTEMPTY = lib.sys_errno(36)
+1749 58 EILSEQ = lib.sys_errno(37)
+1753 59 EWOULDBLOCK = lib.sys_errno(38)
+1757 60 EINPROGRESS = lib.sys_errno(39)
+1761 61 EALREADY = lib.sys_errno(40)
+1765 62 ENOTSOCK = lib.sys_errno(41)
+1769 63 EDESTADDRREQ = lib.sys_errno(42)
+1773 64 EMSGSIZE = lib.sys_errno(43)
+1777 65 EPROTOTYPE = lib.sys_errno(44)
+1781 66 ENOPROTOOPT = lib.sys_errno(45)
+1785 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1789 68 EOPNOTSUPP = lib.sys_errno(47)
+1793 69 EAFNOSUPPORT = lib.sys_errno(48)
+1797 70 EADDRINUSE = lib.sys_errno(49)
+1801 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1805 72 ENETDOWN = lib.sys_errno(51)
+1809 73 ENETUNREACH = lib.sys_errno(52)
+1813 74 ENETRESET = lib.sys_errno(53)
+1817 75 ECONNABORTED = lib.sys_errno(54)
+1821 76 ECONNRESET = lib.sys_errno(55)
+1825 77 ENOBUFS = lib.sys_errno(56)
+1829 78 EISCONN = lib.sys_errno(57)
+1833 79 ENOTCONN = lib.sys_errno(58)
+1837 80 ETIMEDOUT = lib.sys_errno(59)
+1841 81 ECONNREFUSED = lib.sys_errno(60)
+1845 82 ELOOP = lib.sys_errno(61)
+1849 83 EHOSTUNREACH = lib.sys_errno(62)
+1853 84 ECANCELED = lib.sys_errno(63)
+1857 85 EOVERFLOW = lib.sys_errno(64)
+1861 86 ENOTSUP = lib.sys_errno(65)
+1865 87 EPROTO = lib.sys_errno(66)
+1869 88 EIDRM = lib.sys_errno(67)
+1873 89 ENOMSG = lib.sys_errno(68)
+1877 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1882 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1907 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 455 22 class AllowMissing:
 467 134 class Environ:
@@ -1898,54 +1883,54 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1797 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
-40 46 def join(a: StrPath, *p: StrPath) -> str:
-44 51 path = fspath(a)
-46 52 for part in p:
-47 53 b = fspath(part)
-48 54 if b.startswith("/") or not path:
-49 55 path = b
-51 56 elif path.endswith("/"):
-52 57 path += b
-54 59 path += "/" + b
-57 60 return path
-66 286 def _common(a: list[str], b: list[str]) -> int:
-68 288 i = 0
-69 289 while i < len(a) and i < len(b) and a[i] == b[i]:
-71 290 i += 1
-73 291 return i
-82 294 def commonpath(paths: Iterable[str]) -> str:
-87 296 names = list(paths)
-98 297 if not names:
-100 298 raise ValueError("commonpath() arg is an empty sequence")
-104 299 absolute = names[0].startswith("/")
-106 300 for path in names:
-108 301 if path.startswith("/") != absolute:
-110 302 raise ValueError("Can't mix absolute and relative paths")
-114 303 common = [c for c in names[0].split("/") if c and c != "."]
-123 304 for path in names[1:]:
-130 305 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
-142 306 return ("/" if absolute else "") + "/".join(common)
-147 403 def commonprefix(m: Iterable[str]) -> str:
-152 405 names = list(m)
-162 406 if not names:
-163 407 return ""
-165 408 s1 = min(names)
-166 409 s2 = max(names)
-167 410 for i, c in enumerate(s1):
-174 411 if i >= len(s2) or c != s2[i]:
-175 412 return s1[:i]
-179 413 return s1
-183 13 from errno import ELOOP, ENOENT, ENOTDIR
-188 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-190 26 curdir = "."
-191 27 pardir = ".."
-192 28 extsep = "."
-193 29 sep = "/"
-194 30 pathsep = ":"
-195 31 defpath = "/bin:/usr/bin"
-196 32 altsep: str | None = None
-197 33 devnull = "/dev/null"
-202 13 from errno import ELOOP, ENOENT, ENOTDIR
+39 46 def join(a: StrPath, *p: StrPath) -> str:
+43 51 path = fspath(a)
+45 52 for part in p:
+46 53 b = fspath(part)
+47 54 if b.startswith("/") or not path:
+48 55 path = b
+50 56 elif path.endswith("/"):
+51 57 path += b
+53 59 path += "/" + b
+56 60 return path
+65 286 def _common(a: list[str], b: list[str]) -> int:
+67 288 i = 0
+68 289 while i < len(a) and i < len(b) and a[i] == b[i]:
+70 290 i += 1
+72 291 return i
+81 294 def commonpath(paths: Iterable[str]) -> str:
+86 296 names = list(paths)
+97 297 if not names:
+99 298 raise ValueError("commonpath() arg is an empty sequence")
+103 299 absolute = names[0].startswith("/")
+105 300 for path in names:
+107 301 if path.startswith("/") != absolute:
+109 302 raise ValueError("Can't mix absolute and relative paths")
+113 303 common = [c for c in names[0].split("/") if c and c != "."]
+122 304 for path in names[1:]:
+129 305 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
+141 306 return ("/" if absolute else "") + "/".join(common)
+146 403 def commonprefix(m: Iterable[str]) -> str:
+151 405 names = list(m)
+161 406 if not names:
+162 407 return ""
+164 408 s1 = min(names)
+165 409 s2 = max(names)
+166 410 for i, c in enumerate(s1):
+173 411 if i >= len(s2) or c != s2[i]:
+174 412 return s1[:i]
+178 413 return s1
+182 13 from errno import ELOOP, ENOENT, ENOTDIR
+187 17 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+189 26 curdir = "."
+190 27 pardir = ".."
+191 28 extsep = "."
+192 29 sep = "/"
+193 30 pathsep = ":"
+194 31 defpath = "/bin:/usr/bin"
+195 32 altsep: str | None = None
+196 33 devnull = "/dev/null"
+201 13 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 43 55 def join(a: StrPath, *p: StrPath) -> str:

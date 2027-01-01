@@ -111,31 +111,31 @@ f 486 490 93 lines
 495 100 self.log.append(s)
 496 101 return len(s)
 500 138 def main() -> None:
-516 139 c = Circle().set_scale(2.0).set_radius(5)
-520 140 print(c.show(), c.radius, c.grow().radius, c.show())
-527 141 d = Dot.make("dot").set_radius(9)
-532 142 print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
-541 143 found = d.find("x")
-550 144 if found is not None:
-552 145 print(found.radius, found.show())
-558 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
-574 147 s: Shape = d
-576 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
-585 149 a = Shape("a").under(Shape("b").under(Shape("c")))
-590 150 print([n.name for n in a.chain()], len(a.twins()))
-603 151 with File() as f:
-610 152 print(f.write("hello"))
-l 604 612
-613 153 print(f.log)
-619 154 with File() as g, Resource() as h:
-633 155 g.write("x")
-634 156 h.log.append("y")
-l 630 635
-l 620 636
-638 157 print(g.log, h.log, [x for x in g.lines()])
-l 645 649
-l 650 651
-653 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
-654 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
-660 160 print(t.total(), t.copy())
-f 501 663 138 main
+506 139 c = Circle().set_scale(2.0).set_radius(5)
+521 140 print(c.show(), c.radius, c.grow().radius, c.show())
+528 141 d = Dot.make("dot").set_radius(9)
+533 142 print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
+542 143 found = d.find("x")
+551 144 if found is not None:
+553 145 print(found.radius, found.show())
+559 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
+575 147 s: Shape = d
+577 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
+586 149 a = Shape("a").under(Shape("b").under(Shape("c")))
+591 150 print([n.name for n in a.chain()], len(a.twins()))
+604 151 with File() as f:
+611 152 print(f.write("hello"))
+l 605 613
+614 153 print(f.log)
+620 154 with File() as g, Resource() as h:
+634 155 g.write("x")
+635 156 h.log.append("y")
+l 631 636
+l 621 637
+639 157 print(g.log, h.log, [x for x in g.lines()])
+l 646 650
+l 651 652
+654 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
+656 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
+662 160 print(t.total(), t.copy())
+f 501 665 138 main

@@ -602,6 +602,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         if Eager.moved_out vs xs v then C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id t)))
         else C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); C.Id t ])))) vs items in
     split (List.concat_map snd items) stores
+  | Unpack (vs, { e = TupleLit xs; _ }) when Semantic.Cpp_shape.declares_apart ~generator:(fx.gen <> None) fx.place.decisions s vs xs ->
+    List.concat (List.map2 (fun v x -> lstmt_ fx sx { s with s = Assign (v, x) }) vs xs)
   | Unpack (vs, x) ->
     need_parts x.ty;
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in
@@ -1143,6 +1145,11 @@ and lfor_range fx sx (s : stmt) v start stop step b =
      a base, or, for a counter that is the variable itself, cuts it at the 64-bit edge with a
      flag the loop's condition raises on there (snakehead::range_cut) *)
   let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
+  (* a bound that is an Int and is proven small (a len(), a sum of some) is read as the machine integer it is: one loop *)
+  let read_small (x : expr) c k =
+    if k = KInt && Semantic.Ranges.in_small (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x) then (C.Call (C.Dot (c, "value"), []), KRaw) else (c, k) in
+  let ca, ka = if reversed = None && !Syntax.Int_mode.bigint then read_small start ca ka else (ca, ka) in
+  let cb, kb = if reversed = None && !Syntax.Int_mode.bigint then read_small stop cb kb else (cb, kb) in
   let cut_name = lazy (fresh fx (v.cname_ ^ "_cut")) in
   let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
   (* a counter that is not the variable itself, with such a bound: a snakehead::RangeLoop

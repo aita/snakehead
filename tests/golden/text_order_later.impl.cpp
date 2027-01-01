@@ -86,35 +86,38 @@ SNK_SMALL Int grow()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Pop>) pop_obj, (py::stack<Pop>) pop_obj_1, (py::stack<Pop>) pop_obj_2,
-            (py::stack<Pop>) pop_obj_3, (py::stack<Pop>) pop_obj_4, (py::stack<Pop>) pop_obj_5,
-            (py::stack<Pop>) pop_obj_6, (py::stack<Pop>) pop_obj_7, (py::stack<Pop>) pop_obj_8,
-            (py::stack<Pop>) pop_obj_9, (py::stack<Pop>) pop_obj_10, (py::stack<Pop>) pop_obj_11,
-            (str) tmp_1, (str) _format_1, (str) tmp_2, (str) _format_2, (str) tmp_3,
-            (str) _format_3, (str) tmp_4, (str) _format_4, (str) tmp_5, (str) _format_5,
-            (str) tmp_6, (str) _format_6, (str) tmp_7, (str) _format_7, (str) tmp_8, (str) tmp_9,
-            (str) _format_8, (str) tmp_10, (str) _format_9, (str) _format_10, (str) _format_11,
-            (str) _format_12, (str) tmp_11, (Int) tmp_12, (str) _format_13, (str) tmp_13,
-            (str) tmp_14, (str) tmp_15, (str) tmp_16, (str) tmp_17, (str) tmp_18);
 
-    py::stack<Pop> pop_obj;  SNK_KEEP(pop_obj);
-    py::stack<Pop> pop_obj_1;  SNK_KEEP(pop_obj_1);
-    py::stack<Pop> pop_obj_2;  SNK_KEEP(pop_obj_2);
-    py::stack<Pop> pop_obj_3;  SNK_KEEP(pop_obj_3);
-    py::stack<Pop> pop_obj_4;  SNK_KEEP(pop_obj_4);
-    py::stack<Pop> pop_obj_5;  SNK_KEEP(pop_obj_5);
-    py::stack<Pop> pop_obj_6;  SNK_KEEP(pop_obj_6);
-    py::stack<Pop> pop_obj_7;  SNK_KEEP(pop_obj_7);
-    py::stack<Pop> pop_obj_8;  SNK_KEEP(pop_obj_8);
-    py::stack<Pop> pop_obj_9;  SNK_KEEP(pop_obj_9);
-    py::stack<Pop> pop_obj_10;  SNK_KEEP(pop_obj_10);
-    py::stack<Pop> pop_obj_11;  SNK_KEEP(pop_obj_11);
+    py::stack<Pop> pop_obj;
+    py::stack<Pop> pop_obj_1;
+    py::stack<Pop> pop_obj_2;
+    py::stack<Pop> pop_obj_3;
+    py::stack<Pop> pop_obj_4;
+    py::stack<Pop> pop_obj_5;
+    py::stack<Pop> pop_obj_6;
+    py::stack<Pop> pop_obj_7;
+    py::stack<Pop> pop_obj_8;
+    py::stack<Pop> pop_obj_9;
+    py::stack<Pop> pop_obj_10;
+    py::stack<Pop> pop_obj_11;
 
     text_order_later::xs = py::stored_global<list<str>>(list<str>{"a"});
     text_order_later::fs = py::stored_global<list<double>>(list<double>{1.5});
     text_order_later::bs = py::stored_global<list<bool>>(list<bool>{true});
     text_order_later::ns = py::stored_global<list<Int>>(list<Int>{1});
     text_order_later::ls = py::stored_global<list<list<Int>>>(list<list<Int>>{list<Int>{1}});
+            SNK_ROOTS((py::stack<Pop>) pop_obj, (py::stack<Pop>) pop_obj_1,
+                    (py::stack<Pop>) pop_obj_2, (py::stack<Pop>) pop_obj_3,
+                    (py::stack<Pop>) pop_obj_4, (py::stack<Pop>) pop_obj_5,
+                    (py::stack<Pop>) pop_obj_6, (py::stack<Pop>) pop_obj_7,
+                    (py::stack<Pop>) pop_obj_8, (py::stack<Pop>) pop_obj_9,
+                    (py::stack<Pop>) pop_obj_10, (py::stack<Pop>) pop_obj_11, (str) tmp_1,
+                    (str) _format_1, (str) tmp_2, (str) _format_2, (str) tmp_3, (str) _format_3,
+                    (str) tmp_4, (str) _format_4, (str) tmp_5, (str) _format_5, (str) tmp_6,
+                    (str) _format_6, (str) tmp_7, (str) _format_7, (str) tmp_8, (str) tmp_9,
+                    (str) _format_8, (str) tmp_10, (str) _format_9, (str) _format_10,
+                    (str) _format_11, (str) _format_12, (str) tmp_11, (Int) tmp_12,
+                    (str) _format_13, (str) tmp_13, (str) tmp_14, (str) tmp_15, (str) tmp_16,
+                    (str) tmp_17, (str) tmp_18);
     text_order_later::ba = py::stored_global<bytearray>(
             bytearray::of_view(py::bytes_literal<"x">()));  SNK_GC();
     text_order_later::d = py::stored_global<dict<str, Int>>(dict<str, Int>{{"a", 1}});
@@ -126,45 +129,51 @@ void snk_h_top()
             Optional<list<str>>{py::some, text_order_later::xs});
 
     // L38: print(f"{xs} {Pop()}")
-    str tmp_1 = py::format(text_order_later::xs);  SNK_KEEP(tmp_1); SNK_GC();
+    str tmp_1 = py::format(text_order_later::xs);  SNK_KEEP(tmp_1); SNK_GC(); SNK_KEEP(pop_obj);
     str _format_1 = pop_obj.make()->format_("");  SNK_KEEP(_format_1); SNK_CHECK_GC(38);
     py::print(py::format(tmp_1, " ", _format_1));  SNK_DROP(_format_1, tmp_1); SNK_CHECK_GC(38);
     // L39: print(f"{fs} {Pop()}")
-    str tmp_2 = py::format(text_order_later::fs);  SNK_KEEP(tmp_2); SNK_GC();
+    str tmp_2 = py::format(text_order_later::fs);  SNK_KEEP(tmp_2); SNK_GC(); SNK_KEEP(pop_obj_1);
     str _format_2 = pop_obj_1.make()->format_("");  SNK_KEEP(_format_2); SNK_CHECK_GC(39);
     py::print(py::format(tmp_2, " ", _format_2));  SNK_DROP(_format_2, tmp_2); SNK_CHECK_GC(39);
     // L40: print(f"{bs} {Pop()}")
-    str tmp_3 = py::format(text_order_later::bs);  SNK_KEEP(tmp_3); SNK_GC();
+    str tmp_3 = py::format(text_order_later::bs);  SNK_KEEP(tmp_3); SNK_GC(); SNK_KEEP(pop_obj_2);
     str _format_3 = pop_obj_2.make()->format_("");  SNK_KEEP(_format_3); SNK_CHECK_GC(40);
     py::print(py::format(tmp_3, " ", _format_3));  SNK_DROP(_format_3, tmp_3); SNK_CHECK_GC(40);
     // L41: print(f"{ns} {Pop()}")
-    str tmp_4 = str(repr_text(text_order_later::ns));  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
+    str tmp_4 = str(repr_text(text_order_later::ns));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(41); SNK_KEEP(pop_obj_3);
     str _format_4 = pop_obj_3.make()->format_("");  SNK_KEEP(_format_4); SNK_CHECK_GC(41);
     py::print(py::format(tmp_4, " ", _format_4));  SNK_DROP(_format_4, tmp_4); SNK_CHECK_GC(41);
     // L42: print(f"{ls} {Pop()}")
-    str tmp_5 = str(repr_text(text_order_later::ls));  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
+    str tmp_5 = str(repr_text(text_order_later::ls));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(42); SNK_KEEP(pop_obj_4);
     str _format_5 = pop_obj_4.make()->format_("");  SNK_KEEP(_format_5); SNK_CHECK_GC(42);
     py::print(py::format(tmp_5, " ", _format_5));  SNK_DROP(_format_5, tmp_5); SNK_CHECK_GC(42);
     // L43: print(f"{ba} {Pop()}")
-    str tmp_6 = py::format(text_order_later::ba);  SNK_KEEP(tmp_6); SNK_GC();
+    str tmp_6 = py::format(text_order_later::ba);  SNK_KEEP(tmp_6); SNK_GC(); SNK_KEEP(pop_obj_5);
     str _format_6 = pop_obj_5.make()->format_("");  SNK_KEEP(_format_6); SNK_CHECK_GC(43);
     py::print(py::format(tmp_6, " ", _format_6));  SNK_DROP(_format_6, tmp_6); SNK_CHECK_GC(43);
     // L44: print(f"{d} {Pop()}")
-    str tmp_7 = str(repr_text(text_order_later::d));  SNK_KEEP(tmp_7); SNK_CHECK_GC(44);
+    str tmp_7 = str(repr_text(text_order_later::d));
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(44); SNK_KEEP(pop_obj_6);
     str _format_7 = pop_obj_6.make()->format_("");  SNK_KEEP(_format_7); SNK_CHECK_GC(44);
     py::print(py::format(tmp_7, " ", _format_7));  SNK_DROP(_format_7, tmp_7); SNK_CHECK_GC(44);
     // L45: print(f"{sorted(s)} {s} {Pop()}")
     str tmp_8 = str(repr_text(text_order_later::s.sorted()));  SNK_KEEP(tmp_8); SNK_CHECK_GC(45);
-    str tmp_9 = str(repr_text(text_order_later::s));  SNK_KEEP(tmp_9); SNK_CHECK_GC(45);
+    str tmp_9 = str(repr_text(text_order_later::s));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(45); SNK_KEEP(pop_obj_7);
     str _format_8 = pop_obj_7.make()->format_("");  SNK_KEEP(_format_8); SNK_CHECK_GC(45);
     py::print(py::format(tmp_8, " ", tmp_9, " ", _format_8));
             SNK_DROP(_format_8, tmp_8, tmp_9); SNK_CHECK_GC(45);
     // L46: print(f"{t} {Pop()}")
-    str tmp_10 = str(py::repr_text(text_order_later::t));  SNK_KEEP(tmp_10); SNK_CHECK_GC(46);
+    str tmp_10 = str(py::repr_text(text_order_later::t));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(46); SNK_KEEP(pop_obj_8);
     str _format_9 = pop_obj_8.make()->format_("");  SNK_KEEP(_format_9); SNK_CHECK_GC(46);
     py::print(py::format(tmp_10, " ", _format_9));  SNK_DROP(_format_9, tmp_10); SNK_CHECK_GC(46);
     // L47: print(f"{box} {Pop()} {box}")
-    str _format_10 = text_order_later::box->format_("");  SNK_KEEP(_format_10); SNK_CHECK(47);
+    str _format_10 = text_order_later::box->format_("");
+            SNK_KEEP(_format_10); SNK_CHECK(47); SNK_KEEP(pop_obj_9);
     str _format_11 = pop_obj_9.make()->format_("");  SNK_KEEP(_format_11); SNK_CHECK_GC(47);
     str _format_12 = text_order_later::box->format_("");  SNK_KEEP(_format_12); SNK_CHECK(47);
     py::print(py::format(_format_10, " ", _format_11, " ", _format_12));
@@ -172,13 +181,13 @@ void snk_h_top()
     // L48: print(f"{opt} {len(xs)} {Pop()} {len(xs)}")
     str tmp_11 = py::format(text_order_later::union_text_(text_order_later::opt));
             SNK_KEEP(tmp_11); SNK_GC();
-    Int tmp_12 = py::len(text_order_later::xs);  SNK_KEEP(tmp_12);
+    Int tmp_12 = py::len(text_order_later::xs);  SNK_KEEP(tmp_12, pop_obj_10);
     str _format_13 = pop_obj_10.make()->format_("");  SNK_KEEP(_format_13); SNK_CHECK_GC(48);
     py::print(py::format(tmp_11, " ", tmp_12, " ", _format_13, " ", py::len(text_order_later::xs)));
             SNK_DROP(_format_13, tmp_11); SNK_CHECK_GC(48);
     // L49: print(f"{xs!r:>40} {Pop()!s:>3} {xs}")
     str tmp_13 = py::format_str(str(repr_text(text_order_later::xs)), ">40");
-            SNK_KEEP(tmp_13); SNK_GC();
+            SNK_KEEP(tmp_13); SNK_GC(); SNK_KEEP(pop_obj_11);
     str _str_1 = pop_obj_11.make()->str_();  SNK_CHECK(49); SNK_GC_WITH(_str_1);
     str tmp_14 = py::format_str(_str_1, ">3");  SNK_KEEP(tmp_14); SNK_GC();
     py::print(py::format(tmp_13, " ", tmp_14, " ", text_order_later::xs));

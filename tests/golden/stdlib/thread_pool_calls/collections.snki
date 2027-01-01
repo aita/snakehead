@@ -46,4 +46,4 @@ class deque: heap
   def __mul__(value: int) -> deque[T]: may raise ValueError, OverflowError, RecursionError, KeyboardInterrupt, io.UnsupportedOperation, RuntimeError, TimeoutError, KeyError, IndexError, AssertionError, TypeError, concurrent.futures._base.CancelledError, BaseException, Exception, UnicodeEncodeError, LookupError, MemoryError, UnicodeDecodeError, OSError; may allocate
   def __imul__(value: int) -> deque[T]: may raise ValueError, IndexError, KeyError; may allocate; escapes self
   def __eq__(other: deque[T]) -> bool: may raise ValueError; may allocate
-cpp-interface fb1b886a2dbbaa0565184bacbbb7afa2
+cpp-interface abcebd05fab34e7f65b5f279899a784d

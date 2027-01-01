@@ -28,20 +28,20 @@ constexpr const char* snk_file_ = "tcheck_main.py";
 void main()
 {
     SNK_DEF("main", 10, void);
-    SNK_ROOTS((py::stack<::snk::tcheck_shapes::Shape>) shape_obj,
-            (py::stack<::snk::tcheck_b::B>) b_obj, (py::stack<::snk::tcheck_b::B>) b_obj_1);
 
-    py::stack<::snk::tcheck_shapes::Shape> shape_obj;  SNK_KEEP(shape_obj);
-    py::stack<::snk::tcheck_b::B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<::snk::tcheck_b::B> b_obj_1;  SNK_KEEP(b_obj_1);
+    py::stack<::snk::tcheck_shapes::Shape> shape_obj;
+    py::stack<::snk::tcheck_b::B> b_obj;
+    py::stack<::snk::tcheck_b::B> b_obj_1;
+            SNK_ROOTS(shape_obj, (py::stack<::snk::tcheck_b::B>) b_obj,
+                    (py::stack<::snk::tcheck_b::B>) b_obj_1);
     // L11: print(tcheck_a.describe(Shape(3)))
     str describe_1 = ::snk::tcheck_a::describe(py::init(shape_obj.make(), 3));
             SNK_CHECK(11); SNK_GC_WITH(describe_1);
-    py::print(describe_1);  SNK_CHECK_GC(11);
+    py::print(describe_1);  SNK_CHECK_GC(11); SNK_KEEP(b_obj);
     // L12: print(tcheck_b.B(7).text())
     ::snk::tcheck_b::B* b_1 = py::init(b_obj.make(), 7);  SNK_CHECK_GC(12);
     str text_1 = b_1->text();  SNK_CHECK(12);
-    py::print(text_1);  SNK_CHECK_GC(12);
+    py::print(text_1);  SNK_CHECK_GC(12); SNK_KEEP(b_obj_1);
     // L13: print(tcheck_a.named(tcheck_b.B(5)))
     ::snk::tcheck_b::B* b_2 = py::init(b_obj_1.make(), 5);  SNK_CHECK_GC(13);
     str named_1 = ::snk::tcheck_a::named(b_2);  SNK_CHECK(13);

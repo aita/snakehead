@@ -473,8 +473,14 @@ std::int64_t spawn(std::string_view program, std::string_view arguments, std::st
         return -ENOENT;
     path.resize(n);
     std::wstring line;
-    for (const std::string& a : texts(arguments))
-        add_argument(line, wide(a));
+    const std::vector<std::string> given_arguments = texts(arguments);
+    // (cmd.exe /c: what it reads by rules of its own is given as it is, ocaml_rt's filename_quote_command)
+    const bool shell = given_arguments.size() == 3 && given_arguments[0] == "cmd.exe" && given_arguments[1] == "/c";
+    if (shell)
+        line = L"cmd.exe /c " + wide(given_arguments[2]);
+    else
+        for (const std::string& a : given_arguments)
+            add_argument(line, wide(a));
     // (sorted without regard to case, as Windows has it)
     std::vector<std::wstring> variables;
     for (const std::string& v : texts(environment))

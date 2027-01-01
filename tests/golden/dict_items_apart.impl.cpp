@@ -417,13 +417,13 @@ void snk_h_top()
                     (Int) how_item_1, (list<Any>) comp, (Int) count71_21, (Any) counted71_21,
                     (Any) tmp_6, (py::dyn::Loop) loop_1, (Any) held71, (list<Any>) comp_2,
                     (Int) count71_69, (Any) counted71_69, (Any) tmp_7, (py::dyn::Loop) loop_2,
-                    (py::shadow::ErasedWide) held_3, (Int) i, (Any) held71_2, (Any) comp_3,
-                    (Any) tmp_8, (str) value_1, (Any) hide_3, (Any) held73, (Any) held73_2,
-                    (Any) held73_3, (Any) held73_4, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (py::shadow::ErasedWide) held_5, (Any) bad_item_1, (Any) tmp_13,
-                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (py::shadow::ErasedWide) held_6, (Any) f_item_1, (Any) print_arg2, (Any) held85,
-                    (Any) held85_2, (Int) held85_3, (Any) tmp_20, (Any) held85_4);
+                    (Any) unpacked71_59_1, (Int) i, (Any) held71_2, (Any) comp_3, (Any) tmp_8,
+                    (str) value_1, (Any) hide_3, (Any) held73, (Any) held73_2, (Any) held73_3,
+                    (Any) held73_4, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (py::shadow::ErasedWide) held_3, (Any) bad_item_1, (Any) tmp_13, (Any) tmp_14,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (py::shadow::ErasedWide) held_4,
+                    (Any) f_item_1, (Any) print_arg2, (Any) held85, (Any) held85_2, (Int) held85_3,
+                    (Any) tmp_20, (Any) held85_4);
     Any snk_u_5 = Any();  SNK_KEEP(snk_u_5); SNK_GC();
     Any snk_u_6 = py::box(Int(7));  SNK_KEEP(snk_u_6); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("x")), py::box(Int(1))});
@@ -480,8 +480,8 @@ void snk_h_top()
             SNK_KEEP(tmp_6); SNK_CHECK(71);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_1); SNK_CHECK_GC(71);
     while (loop_1.next(counted71_21)) {  SNK_KEEP(counted71_21); SNK_GC_POLL(71);
-        auto held_2 = std::pair<Int, Any>{count71_21, counted71_21};
-        auto& [k, v] = held_2;
+        Int k = count71_21;
+        Any v = counted71_21;
         count71_21 += 1;  SNK_KEEP(count71_21);
         comp.append(py::box(k));  SNK_CHECK(71);
     }
@@ -494,11 +494,12 @@ void snk_h_top()
             SNK_KEEP(tmp_7); SNK_CHECK(71);
     py::dyn::Loop loop_2 = py::dyn::loop(tmp_7);  SNK_KEEP(loop_2); SNK_CHECK_GC(71);
     while (loop_2.next(counted71_69)) {  SNK_KEEP(counted71_69); SNK_GC_POLL(71);
-        auto held_3 = std::pair<Int, Any>{count71_69, counted71_69};  SNK_KEEP(held_3);
-        auto& [unpacked71_56_0, unpacked71_59_1] = held_3;
+        Int unpacked71_56_0 = count71_69;
+        Any unpacked71_59_1 = counted71_69;  SNK_KEEP(unpacked71_59_1);
         Int i = unpacked71_56_0;  SNK_KEEP(i);
-        auto held_4 = py::dyn::as_pair(py::dyn::unpacked(unpacked71_59_1, 2));
-        auto& [k_2, v_2] = held_4;  SNK_CHECK(71);
+        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked71_59_1, 2));
+                SNK_DROP(unpacked71_59_1);
+        auto& [k_2, v_2] = held_2;  SNK_CHECK(71);
         count71_69 += 1;  SNK_KEEP(count71_69);
         comp_2.append(py::box(std::pair<Any, Any>{py::box(i), k_2}));  SNK_CHECK(71);
     }
@@ -552,8 +553,8 @@ void snk_h_top()
     Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(74);
     Any tmp_12 = py::box(std::tuple<Any>{tmp_11});  SNK_KEEP(tmp_12); SNK_GC();
     {
-        auto&& held_5 = list<Any>{tmp_9, tmp_10, tmp_12};  SNK_KEEP(held_5);
-        for (Any bad_item_1 : held_5) {  SNK_KEEP(bad_item_1); SNK_GC();
+        auto&& held_3 = list<Any>{tmp_9, tmp_10, tmp_12};  SNK_KEEP(held_3);
+        for (Any bad_item_1 : held_3) {  SNK_KEEP(bad_item_1); SNK_GC();
             dict_items_apart::bad = bad_item_1;  SNK_POLL(74);
             dict_items_apart::snk_h_set_bad = true;
             // L75: for f in (lambda k: t[k], lambda k: t.get(k), lambda k: k in t, lambda k:
@@ -593,9 +594,9 @@ void snk_h_top()
                     [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                      return f(a[0]); });  SNK_KEEP(tmp_17); SNK_CHECK(75);
             {
-                auto&& held_6 = list<Any>{tmp_13, tmp_14, tmp_15, tmp_16, tmp_17};
-                        SNK_KEEP(held_6);
-                for (Any f_item_1 : held_6) {  SNK_KEEP(f_item_1); SNK_GC();
+                auto&& held_4 = list<Any>{tmp_13, tmp_14, tmp_15, tmp_16, tmp_17};
+                        SNK_KEEP(held_4);
+                for (Any f_item_1 : held_4) {  SNK_KEEP(f_item_1); SNK_GC();
                     dict_items_apart::f = f_item_1;  SNK_POLL(75);
                     dict_items_apart::snk_h_set_f = true;
                     SNK_TRY {

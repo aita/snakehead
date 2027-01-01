@@ -331,7 +331,7 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
 
     def write(doc: Path) -> bool:
         """The compiler's image, if it makes one."""
-        r = run([str(snakehead), "build", "--vm", "-X", "no-opt", "-X", "from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
+        r = run([str(snakehead), "build", "--vm", "-X", "no-opt", "-X", "host-glue", "-X", "from-hir", str(doc), "-o", str(doc.with_suffix(".want"))])
         if r.returncode != 0 and "not supported by the VM yet" not in r.stderr:
             print(f"FAIL snakehead build --vm {doc.stem}: {r.stderr.strip()}")
         return r.returncode == 0

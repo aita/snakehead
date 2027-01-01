@@ -103,14 +103,13 @@ fn<fn<Int(Int)>(fn<Int(Int)>)> repeat(Int n)
 
 Int wrapper_closure_3::operator()(Int n)
 {
-    SNK_DEF_RECURSIVE("wrapper", 34, Int);  SNK_ROOTS(n);
+    SNK_DEF_RECURSIVE("wrapper", 34, Int);
 
-    if (!cache.contains(n)) {
+    if (!cache.contains(n)) {  SNK_ROOTS(n);
         // L36: cache[n] = f(n)
         Int result_1 = f(n);  SNK_CHECK(36); SNK_GC_WITH(result_1);
         cache.set(n, result_1);
     }
-            SNK_GC();
     // L37: return cache[n]
     Int item_1{};
     SNK_REQUIRE(cache.item(n, item_1), 37);

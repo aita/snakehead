@@ -52,15 +52,15 @@ list<Int> Row::snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* k)
 void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((py::stack<Row>) row_obj, (::snk::snakehead_slice::slice*) slice_1,
-            (list<Int>) _getitem_1, (::snk::snakehead_slice::slice*) slice_2,
-            (list<Int>) _getitem_2, (::snk::snakehead_slice::slice*) slice_3,
-            (list<Int>) _getitem_3, (std::pair<Int, Int>) pair, (std::pair<Int, Int>) part_range,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i,
-            (list<Int>) comp, (std::tuple<Int, Int, Int>) part_range_2, (Int) part_range_start,
-            (Int) part_range_stop, (Int) part_range_step);
 
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
+    py::stack<Row> row_obj;
+            SNK_ROOTS(row_obj, (::snk::snakehead_slice::slice*) slice_1, (list<Int>) _getitem_1,
+                    (::snk::snakehead_slice::slice*) slice_2, (list<Int>) _getitem_2,
+                    (::snk::snakehead_slice::slice*) slice_3, (list<Int>) _getitem_3,
+                    (std::pair<Int, Int>) pair, (std::pair<Int, Int>) part_range, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i, (list<Int>) comp,
+                    (std::tuple<Int, Int, Int>) part_range_2, (Int) part_range_start,
+                    (Int) part_range_stop, (Int) part_range_step);
     Row* r = py::init(row_obj.make(), list<Int>{1, 2, 3});  SNK_GC();
     // L14: print(r[1:], r[::-1], r[5:])
     ::snk::snakehead_slice::slice* slice_1 =

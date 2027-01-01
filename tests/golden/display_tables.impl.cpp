@@ -194,8 +194,8 @@ void main()
 {
     SNK_DEF("main", 85, void);
     SNK_ROOTS((dict<std::pair<Int, Int>, str>) grid_1, (dict<std::pair<Int, Int>, str>) grid_2,
-            (std::pair<Int, Int>) item_1, (Table*) table_1, (py::shadow::ErasedWide) held_3,
-            (Int) noisy_2, (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5);
+            (std::pair<Int, Int>) item_1, (Table*) a, (Table*) b, (Int) noisy_2,
+            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4);
 
     py::print(display_tables::CODES, py::len(display_tables::CODES));  SNK_CHECK_GC(86);
     py::print(display_tables::WIDE, display_tables::BIG);  SNK_CHECK_GC(87);
@@ -235,11 +235,8 @@ void main()
     std::tuple<list<std::int32_t>, list<std::uint8_t>, list<std::uint64_t>> fixed_1 =
             display_tables::fixed();  SNK_CHECK(93);
     py::print(fixed_1);  SNK_CHECK_GC(93);
-    // L94: a, b = Table(), Table()
-    Table* table_1 = py::init_rooted(py::make<Table>());  SNK_KEEP(table_1); SNK_CHECK(94);
-    Table* table_2 = py::init_rooted(py::make<Table>());  SNK_CHECK(94);
-    auto held_3 = std::pair<Table*, Table*>{table_1, table_2};  SNK_KEEP(held_3); SNK_DROP(table_1);
-    auto& [a, b] = held_3;
+    Table* a = py::init_rooted(py::make<Table>());  SNK_KEEP(a); SNK_CHECK(94);
+    Table* b = py::init_rooted(py::make<Table>());  SNK_KEEP(b); SNK_CHECK(94);
     a->primes.append(23);
     a->names.set("x", 0);
     // L97: print(a.primes, b.primes, a.names["x"], b.names["x"])
@@ -330,7 +327,7 @@ void main()
     }());  SNK_CHECK_GC(111);
     // L114: for n, name in [
     {
-        auto&& held_4 = [] {
+        auto&& held_3 = [] {
             static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {
                 {1, "a"},
                 {2, "b"},
@@ -342,9 +339,9 @@ void main()
                 {8, "h"},
             };
             return py::of_rows<list<std::pair<Int, str>>>(snk_rows_);
-        }();  SNK_KEEP(held_4);
-        for (auto held_5 : held_4) {  SNK_KEEP(held_5); SNK_GC();
-            auto& [n, name] = held_5;  SNK_POLL(114);
+        }();  SNK_KEEP(held_3);
+        for (auto held_4 : held_3) {  SNK_KEEP(held_4); SNK_GC();
+            auto& [n, name] = held_4;  SNK_POLL(114);
             if (n % 3 == 0) {
                 py::print(n, name);  SNK_CHECK(125);
             }
@@ -352,7 +349,7 @@ void main()
     }
     // L126: print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
     Int tmp_1 = py::literal_item("d", "a", 1, "b", 2, "c", 3, "d", 4, "e", 5, "f", 6, "g", 7, "h",
-            8);  SNK_CHECK(126); SNK_GC_WITH(tmp_1);
+            8);  SNK_DROP(a, b); SNK_CHECK(126); SNK_GC_WITH(tmp_1);
     py::print(tmp_1);  SNK_CHECK_GC(126);
     // L127: print(rows_of_words())
     list<list<str>> rows_of_words_1 = display_tables::rows_of_words();  SNK_CHECK(127);

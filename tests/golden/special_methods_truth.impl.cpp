@@ -94,28 +94,27 @@ double lambda_closure_1::operator()()
 void main()
 {
     SNK_DEF("main", 34, void);
-    SNK_ROOTS((py::stack<::snk::collections::deque<Int>>) deque_obj,
-            (py::stack<::snk::collections::deque<Int>>) deque_obj_1,
-            (py::stack<::snk::collections::deque<Int>>) deque_obj_2,
-            (py::stack<::snk::collections::defaultdict<std::pair<Int, Int>, Int>>) defaultdict_obj,
-            (py::stack<::snk::collections::defaultdict<str, double>>) defaultdict_obj_1,
-            (py::stack<::snk::collections::Counter<Int>>) counter_obj, (list<A*>) xs,
-            (list<Int>) comp, (A*) x_2, (Int) snk_u, (Int) tmp_3, (A*) x, (Int) tmp_4, (Int) tmp_5,
-            (str) snk_u_1, (str) snk_u_2, (std::pair<Int, Int>) key50_9,
-            (std::pair<Int, Int>) key51_9, (Int) _getitem_1, (list<Int>) comp_3, (Int) print_arg0);
 
-    py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
-    py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
-    py::stack<::snk::collections::deque<Int>> deque_obj_2;  SNK_KEEP(deque_obj_2);
+    py::stack<::snk::collections::deque<Int>> deque_obj;
+    py::stack<::snk::collections::deque<Int>> deque_obj_1;
+    py::stack<::snk::collections::deque<Int>> deque_obj_2;
     py::stack<::snk::collections::defaultdict<std::pair<Int, Int>, Int>> defaultdict_obj;
-            SNK_KEEP(defaultdict_obj);
     py::stack<::snk::collections::defaultdict<str, double>> defaultdict_obj_1;
-            SNK_KEEP(defaultdict_obj_1);
-    py::stack<::snk::collections::Counter<Int>> counter_obj;  SNK_KEEP(counter_obj);
+    py::stack<::snk::collections::Counter<Int>> counter_obj;
     list<A*> xs{py::init(py::make<A>(), 1), py::init(py::make<B>(), 2), py::init(py::make<A>(), 0)};
-            SNK_KEEP(xs);
     // L36: print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
-    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
+            SNK_ROOTS((py::stack<::snk::collections::deque<Int>>) deque_obj,
+                    (py::stack<::snk::collections::deque<Int>>) deque_obj_1,
+                    (py::stack<::snk::collections::deque<Int>>) deque_obj_2,
+                    (
+                    py::stack<::snk::collections::defaultdict<std::pair<Int, Int>,
+                    Int>>) defaultdict_obj,
+                    (py::stack<::snk::collections::defaultdict<str, double>>) defaultdict_obj_1,
+                    (py::stack<::snk::collections::Counter<Int>>) counter_obj, xs, comp, (A*) x_2,
+                    (Int) snk_u, (Int) tmp_3, (A*) x, (Int) tmp_4, (Int) tmp_5, (str) snk_u_1,
+                    (str) snk_u_2, (std::pair<Int, Int>) key50_9, (std::pair<Int, Int>) key51_9,
+                    (Int) _getitem_1, (list<Int>) comp_3, (Int) print_arg0);
     for (A* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(36);
         Int _len_1 = x_2->snk_u_ZuZulen_Zu();
         Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(36);
@@ -160,16 +159,17 @@ void main()
     }
             SNK_DROP(x);
     // L43: print(opt(None), opt(deque()), opt(deque([1])))
-    str snk_u_1 = special_methods_truth::opt(nullptr);  SNK_KEEP(snk_u_1);
+    str snk_u_1 = special_methods_truth::opt(nullptr);  SNK_KEEP(snk_u_1, deque_obj);
     ::snk::collections::deque<Int>* deque_1 =
             py::init_rooted(deque_obj.make(), nullptr, Optional<Int>{py::nothing});
             SNK_CHECK_GC(43);
-    str snk_u_2 = special_methods_truth::opt(deque_1);  SNK_KEEP(snk_u_2);
+    str snk_u_2 = special_methods_truth::opt(deque_1);  SNK_KEEP(snk_u_2, deque_obj_1);
     ::snk::collections::deque<Int>* deque_2 =
             py::init_rooted(deque_obj_1.make(), py::iter_list(list<Int>{1}),
             Optional<Int>{py::nothing});  SNK_CHECK_GC(43);
     str snk_u_3 = special_methods_truth::opt(deque_2);
-    py::print(snk_u_1, snk_u_2, snk_u_3);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(43);
+    py::print(snk_u_1, snk_u_2, snk_u_3);
+            SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(43); SNK_KEEP(deque_obj_2);
     ::snk::collections::deque<Int>* d =
             py::init_rooted(deque_obj_2.make(), nullptr, Optional<Int>{py::some, 2});
             SNK_CHECK_GC(44);
@@ -184,7 +184,7 @@ void main()
     }
     // L48: print(d)
     str _str_1 = d->str_();  SNK_CHECK(48);
-    py::print(_str_1);  SNK_CHECK_GC(48);
+    py::print(_str_1);  SNK_CHECK_GC(48); SNK_KEEP(defaultdict_obj);
     ::snk::collections::defaultdict<std::pair<Int, Int>, Int>* grid =
             py::init_rooted(defaultdict_obj.make(), lambda_closure_0{}, nullptr,
             Optional<dict<std::pair<Int, Int>, Int>>{py::nothing}, "<class 'int'>");
@@ -201,7 +201,8 @@ void main()
     Int _getitem_1 = grid->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{0, 1});
             SNK_KEEP(_getitem_1); SNK_CHECK(52);
     py::print(_getitem_1, grid->snk_u_ZuZucontains_Zu(std::pair<Int, Int>{0, 1}),
-            grid->snk_u_ZuZucontains_Zu(std::pair<Int, Int>{9, 9}));  SNK_CHECK_GC(52);
+            grid->snk_u_ZuZucontains_Zu(std::pair<Int, Int>{9, 9}));
+            SNK_CHECK_GC(52); SNK_KEEP(defaultdict_obj_1);
     ::snk::collections::defaultdict<str, double>* f =
             py::init_rooted(defaultdict_obj_1.make(), lambda_closure_1{}, nullptr,
             Optional<dict<str, double>>{py::nothing}, "<class 'float'>");  SNK_CHECK_GC(53);
@@ -219,6 +220,7 @@ void main()
             comp_3.append(py::len(w));
         }
     }
+            SNK_KEEP(counter_obj);
     ::snk::collections::Counter<Int>* c =
             py::init_rooted(counter_obj.make(), py::iter_list(comp_3),
             Optional<dict<Int, Int>>{py::nothing});  SNK_DROP(comp_3); SNK_CHECK_GC(56);

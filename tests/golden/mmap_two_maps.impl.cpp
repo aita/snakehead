@@ -35,20 +35,19 @@ constexpr const char* snk_file_ = "mmap_two_maps.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj, (str) d,
-            (str) path, (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) out_,
-            (::snk::io::BufferedRandom*) tmp_2, (::snk::io::BufferedRandom*) f, (Int) fileno_1,
-            (::snk::mmap::mmap*) a, (Int) fileno_2, (::snk::mmap::mmap*) b, (Int) fileno_3,
-            (::snk::mmap::mmap*) c, (Int) tmp_3, (Int) tmp_4, (Int) tmp_6, (Int) tmp_7,
-            (::snk::snakehead_memoryview::memoryview*) memoryview_1,
-            (::snk::snakehead_memoryview::memoryview*) v,
-            (::snk::snakehead_memoryview::memoryview*) memoryview_2,
-            (::snk::snakehead_memoryview::memoryview*) w, (Int) _item_1,
-            (::snk::snakehead_slice::slice*) slice_1, (bytes) tmp_9, (py::shadow::ErasedWide) held,
-            (::snk::mmap::mmap*) m);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
+            SNK_ROOTS(temporarydirectory_obj, (str) d, (str) path,
+                    (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) out_,
+                    (::snk::io::BufferedRandom*) tmp_2, (::snk::io::BufferedRandom*) f,
+                    (Int) fileno_1, (::snk::mmap::mmap*) a, (Int) fileno_2, (::snk::mmap::mmap*) b,
+                    (Int) fileno_3, (::snk::mmap::mmap*) c, (Int) tmp_3, (Int) tmp_4, (Int) tmp_6,
+                    (Int) tmp_7, (::snk::snakehead_memoryview::memoryview*) memoryview_1,
+                    (::snk::snakehead_memoryview::memoryview*) v,
+                    (::snk::snakehead_memoryview::memoryview*) memoryview_2,
+                    (::snk::snakehead_memoryview::memoryview*) w, (Int) _item_1,
+                    (::snk::snakehead_slice::slice*) slice_1, (bytes) tmp_9,
+                    (py::shadow::ErasedWide) held, (::snk::mmap::mmap*) m);
     // L8: with tempfile.TemporaryDirectory() as d:
     //         path = os.path.join(d, "x")
     //         with open(path, "wb") as out:

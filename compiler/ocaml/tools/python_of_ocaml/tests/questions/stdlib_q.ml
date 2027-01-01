@@ -426,4 +426,63 @@ let () =
   let filled = found_by (fun () -> found := 1 :: !found; inner := found_by (fun () -> found := [ 5; 6 ]); found := 2 :: !found) in
   print_endline ("place.ref " ^ show_ints filled ^ " " ^ show_ints !inner ^ " " ^ show_ints !found);
   let count, last = noted { words = [ "x" ]; last = Some 1 } (fun n -> n.words <- "a" :: "b" :: n.words; n.last <- Some 3) in
-  print_endline ("place.field " ^ show_ints [ count; last ])
+  print_endline ("place.field " ^ show_ints [ count; last ]);
+  (* the edges of an int and of an int64: the runtime is compiled with ints of 64 bits that wrap too *)
+  let edges = [ 0; 1; -1; 2; -2; 7; -7; 10; 1000003; 0xFFFF_FFFF; -0x1_0000_0001; 1 lsl 61; max_int; max_int - 1; min_int; min_int + 1 ] in
+  let edges64 = [ 0L; 1L; -1L; 3L; -3L; 0xFFFF_FFFFL; Int64.max_int; Int64.sub Int64.max_int 1L; Int64.min_int; Int64.add Int64.min_int 1L ] in
+  let tried f = try string_of_int (f ()) with Division_by_zero -> "/0" in
+  let tried64 f = try Int64.to_string (f ()) with Division_by_zero -> "/0" in
+  List.iter (fun a ->
+      print_endline ("int.edge " ^ string_of_int a ^ " " ^ show_ints [ -a; abs a; succ a; pred a; lnot a; a lsl 1; a lsl 62; a lsr 1; a lsr 62; a asr 1; a asr 62; Hashtbl.hash a ]
+                     ^ Printf.sprintf " %d %x %X %o %u" a a a a a);
+      List.iter (fun b ->
+          print_endline (show_ints [ a + b; a - b; a * b; a land b; a lor b; a lxor b; compare a b ] ^ tried (fun () -> a / b) ^ " " ^ tried (fun () -> a mod b))) edges) edges;
+  List.iter (fun a ->
+      print_endline ("int64.edge " ^ Printf.sprintf "%Ld %Lx %LX %Lo %Lu %020Lx " a a a a a a
+                     ^ String.concat " " (List.map Int64.to_string [ Int64.neg a; Int64.lognot a; Int64.shift_left a 1; Int64.shift_left a 63; Int64.shift_right a 1; Int64.shift_right_logical a 1; Int64.shift_right_logical a 63; Int64.shift_right_logical a 0 ]));
+      List.iter (fun b ->
+          print_endline (String.concat " " (List.map Int64.to_string [ Int64.add a b; Int64.sub a b; Int64.mul a b; Int64.logand a b; Int64.logor a b; Int64.logxor a b ])
+                         ^ " " ^ tried64 (fun () -> Int64.div a b) ^ " " ^ tried64 (fun () -> Int64.rem a b) ^ " " ^ string_of_int (Int64.compare a b))) edges64) edges64;
+  List.iter (fun s ->
+      print_endline ("number " ^ s ^ " " ^ show_opt string_of_int (int_of_string_opt s) ^ " " ^ show_opt Int64.to_string (Int64.of_string_opt s)))
+    [ "0"; "-0"; "+7"; "1_000"; "_1"; ""; "-"; "0x"; "4611686018427387903"; "4611686018427387904"; "-4611686018427387904"; "-4611686018427387905"; "9223372036854775807";
+      "9223372036854775808"; "-9223372036854775808"; "-9223372036854775809"; "18446744073709551615"; "18446744073709551616"; "99999999999999999999999"; "0x7fffffffffffffff"; "0x8000000000000000";
+      "0xffffffffffffffff"; "-0xffffffffffffffff"; "0x10000000000000000"; "0x3fffffffffffffff"; "0x4000000000000000"; "0o777777777777777777777"; "0o1777777777777777777777"; "0o2000000000000000000000";
+      "0b101"; "0u12"; "0u9223372036854775807"; "0u9223372036854775808"; "0u18446744073709551615"; "0u18446744073709551616"; "-0u5"; "0u92233720368547758080"; "0xg"; "12a"; "0b2" ];
+  List.iter (fun x ->
+      print_endline ("float.bits " ^ Int64.to_string (Int64.bits_of_float x) ^ " " ^ string_of_int (Hashtbl.hash x) ^ Printf.sprintf " %h %.3h" x x))
+    [ 0.0; -0.0; 1.0; -1.5; 1e300; -1e-300; 5e-324; infinity; neg_infinity; 0.1 ];
+  (* library functions given a function written there: each is a loop in the Python, whose variables are the function's around it *)
+  let rows = [ [ 1; 2; 3 ]; []; [ 4 ]; [ 5; 6 ] ] in
+  let body = List.map (fun l -> match l with x :: body when x > 1 -> List.length body | body -> 10 * List.length body) rows in
+  let body = List.map (fun n -> let body = [ n; n ] in List.fold_left ( + ) 1 body) body in
+  print_endline ("loop.names " ^ show_ints body);
+  let seen = ref [] and n = ref 0 in
+  List.iter (fun l -> List.iter (fun x -> incr n; if List.exists (fun y -> y > x) l && not (List.mem x !seen) then seen := x :: !seen) l) rows;
+  print_endline ("loop.refs " ^ show_ints (!n :: !seen));
+  seen := List.filter (fun x -> List.for_all (fun y -> y <= 2 || x = y) !seen) [ 1; 2; 3; 4 ];
+  print_endline ("loop.own " ^ show_ints !seen);
+  let adders = List.map (fun x -> let y = x * 2 in (x, fun z -> y + z)) [ 1; 2; 3 ] in
+  print_endline ("loop.kept " ^ show_ints (List.map (fun (x, f) -> f (100 * x)) adders));
+  let firsts l = List.filter_map (function x :: _ when List.exists (fun y -> y = x + 1) l -> Some x | [ x ] -> if x > 3 then Some (-x) else None | _ -> None) rows in
+  print_endline ("loop.case " ^ show_ints (firsts [ 2; 6 ]) ^ " " ^ show_ints (firsts []));
+  let pairs = List.concat_map (fun l -> match l with [] -> [ (0, 0) ] | [ x ] -> [ (x, x); (x, -x) ] | l -> List.mapi (fun i x -> (i, x)) l) rows in
+  print_endline ("loop.pairs " ^ show_ints (List.map (fun (a, b) -> (10 * a) + b) pairs));
+  let lo, hi = List.fold_left (fun (lo, hi) (a, b) -> (min lo a, max hi b)) (100, -100) pairs in
+  print_endline ("loop.fold " ^ show_ints [ lo; hi ]);
+  let some l = Option.map (fun x -> x + List.length l) (List.find_opt (fun x -> x > 2) l) in
+  print_endline ("loop.some " ^ String.concat "," (List.map (fun l -> show_opt string_of_int (some l)) rows));
+  let rec deep n = if List.exists (fun x -> x = n) [ 1; 2 ] then n else if n > 50 then deep (n - 50) else Option.value (Option.bind (List.find_map (fun l -> if List.mem n l then Some (List.length l) else None) rows) (fun k -> if k > 1 then Some (k * 100) else None)) ~default:0 in
+  print_endline ("loop.deep " ^ show_ints (List.map deep [ 1; 3; 4; 5; 52; 103; 7 ]));
+  let order = Buffer.create 16 in
+  let say s x = Buffer.add_string order s; x in
+  ignore (List.fold_left (fun a x -> say (string_of_int x) (a + x)) (say "init " 0) (say "list " [ 1; 2; 3 ]));
+  (try List.iteri (fun i x -> if i = 2 then raise Exit else ignore (say "-" x)) [ 7; 8; 9; 10 ] with Exit -> ignore (say " exit" 0));
+  ignore (List.for_all (fun x -> say "f" x < 2) [ 1; 2; 3 ]);
+  print_endline ("loop.order " ^ Buffer.contents order);
+  let b = Buffer.create 16 in
+  let p fmt = Printf.bprintf b fmt in
+  p "%s of %d%%, " "50%d" 3; p "100%%";
+  print_endline ("printf.own " ^ Buffer.contents b);
+  let missing f = match f "no/such/directory" with _ -> "there" | exception Sys_error m -> m in
+  print_endline ("sys.missing " ^ missing Sys.readdir ^ "; " ^ missing (fun d -> [| string_of_bool (Sys.is_directory d) |]))

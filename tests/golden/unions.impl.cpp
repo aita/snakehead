@@ -128,14 +128,15 @@ SNK_SMALL Optional<str> first_word(list<str> words)
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Circle>) circle_obj, (str) describe_1,
-            (str) describe_2, (py::shadow::ErasedWide) held, (str) t, (std::variant<Int, str>) p,
-            (str) tmp_1, (str) tmp_2, (str) value_1, (Optional<str>) w, (Slot*) s,
-            (list<std::variant<Int, str>>) items, (Int) total, (std::variant<Int, str>) it,
-            (dict<str, Optional<Kind>>) names, (str) k, (Optional<Kind>) v, (Optional<Int>) n);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
+    py::stack<Point> point_obj;
+    py::stack<Circle> circle_obj;
+            SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Circle>) circle_obj,
+                    (str) describe_1, (str) describe_2, (py::shadow::ErasedWide) held, (str) t,
+                    (std::variant<Int, str>) p, (str) tmp_1, (str) tmp_2, (str) value_1,
+                    (Optional<str>) w, (Slot*) s, (list<std::variant<Int, str>>) items, (Int) total,
+                    (std::variant<Int, str>) it, (dict<str, Optional<Kind>>) names, (str) k,
+                    (Optional<Kind>) v, (Optional<Int>) n);
     // L65: print(describe(None), describe(41), describe("hi"))
     str describe_1 = unions::describe(
             std::variant<Int, str, std::monostate>{std::in_place_index<2>});
@@ -146,11 +147,11 @@ void main()
     str describe_3 = unions::describe(
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "hi"});  SNK_CHECK(65);
     py::print(describe_1, describe_2, describe_3);
-            SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(65);
+            SNK_DROP(describe_1, describe_2); SNK_CHECK_GC(65); SNK_KEEP(point_obj);
     // L66: print(size(Point(2, 3)), size(Circle(1.0)))
     double size_1 =
             unions::size(std::variant<Circle*, Point*>{std::in_place_index<1>,
-            py::init_fresh(point_obj.make(), 2, 3)});  SNK_CHECK_GC(66);
+            py::init_fresh(point_obj.make(), 2, 3)});  SNK_CHECK_GC(66); SNK_KEEP(circle_obj);
     double size_2 =
             unions::size(std::variant<Circle*, Point*>{std::in_place_index<0>,
             py::init(circle_obj.make(), 1.0)});  SNK_CHECK_GC(66);

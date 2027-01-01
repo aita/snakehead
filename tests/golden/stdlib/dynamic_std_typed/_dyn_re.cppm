@@ -337,7 +337,16 @@ Any compile(Any pattern, Int flags = 0);
 // L380: def match(pattern, string, flags: int = 0):
 // Try to apply the pattern at the start of the string, returning
 // a Match object, or None if no match was found.
-SNK_SMALL Any match(Any pattern, Any string, Int flags = 0);
+inline SNK_SMALL Any match(Any pattern, Any string, Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_match_1{"match"};  SNK_ROOTS_IN(py::ctx(), string);
+    // L383: return compile(pattern, flags).match(string)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(383);
+    Any tmp_1 = py::dyn::callmethod(site_match_1, compile_1, {string});  SNK_CHECK(383);
+    return tmp_1;
+}
 
 // L431: def findall(pattern, string, flags: int = 0):
 // Return a list of all non-overlapping matches in the string.
@@ -347,7 +356,17 @@ SNK_SMALL Any match(Any pattern, Any string, Int flags = 0);
 // has more than one group.
 //
 // Empty matches are included in the result.
-SNK_SMALL Any findall(Any pattern, Any string, Int flags = 0);
+inline SNK_SMALL Any findall(Any pattern, Any string, Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_findall_1{"findall"};
+            SNK_ROOTS_IN(py::ctx(), string);
+    // L439: return compile(pattern, flags).findall(string)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(439);
+    Any tmp_1 = py::dyn::callmethod(site_findall_1, compile_1, {string});  SNK_CHECK(439);
+    return tmp_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

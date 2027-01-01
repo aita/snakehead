@@ -254,19 +254,20 @@ void defaults(list<S*> ss, T* t)
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((py::stack<T>) t_obj, (py::stack<Box>) box_obj, (Int) part_next, (Int) part_next_2,
-            (Int) part_next_3, (Int) part_next_4, (Int) part_next_5, (Int) part_next_6,
-            (Int) part_next_7, (Int) pick_1, (dict<str, Int>) part_iterable_7, (str) part_default_7,
-            (list<str>) comp_8, (list<Int>) part_iterable_8, (Int) part_next_9, (str) print_arg2,
-            (str) print_arg3, (list<Int>) comp_11, (Int) part_next_11, (list<Int>) comp_12,
-            (py::shadow::ErasedWide) held_7, (Int) x_8, (Int) y,
-            (next_genexp_order::fail_gen*) fail_gen_1, (Int) part_next_12, (list<Int>) comp_13,
-            (py::shadow::ErasedWide) held_8, (Int) x_9, (Int) part_next_13);
 
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<T> t_obj;
+    py::stack<Box> box_obj;
+            SNK_ROOTS(t_obj, (py::stack<Box>) box_obj, (Int) part_next, (Int) part_next_2,
+                    (Int) part_next_3, (Int) part_next_4, (Int) part_next_5, (Int) part_next_6,
+                    (Int) part_next_7, (Int) pick_1, (dict<str, Int>) part_iterable_7,
+                    (str) part_default_7, (list<str>) comp_8, (list<Int>) part_iterable_8,
+                    (Int) part_next_9, (str) print_arg2, (str) print_arg3, (list<Int>) comp_11,
+                    (Int) part_next_11, (list<Int>) comp_12, (py::shadow::ErasedWide) held_6,
+                    (Int) x_8, (Int) y, (next_genexp_order::fail_gen*) fail_gen_1,
+                    (Int) part_next_12, (list<Int>) comp_13, (py::shadow::ErasedWide) held_7,
+                    (Int) x_9, (Int) part_next_13);
     next_genexp_order::defaults(list<S*>{py::init(py::make<S>(), 1)}, py::init(t_obj.make(), 7));
-            SNK_CHECK_GC(76);
+            SNK_CHECK_GC(76); SNK_KEEP(box_obj);
     Box* b = py::init_rooted(box_obj.make());  SNK_CHECK_GC(78);
     // L79: print(next((x for x in b.changing), total), total)
     list<Int> part_iterable = b->changing();  SNK_CHECK(79);
@@ -384,11 +385,11 @@ void main()
     std::int64_t count90_32 = 0;
     {
         auto held = b->xs;
-        for (Int counted90_32 : held) {  SNK_GC_WITH(comp_7, held, counted90_32); SNK_POLL(90);
-            auto held_2 = std::pair<Int, Int>{count90_32, counted90_32};
-            auto& [i_2, v] = held_2;
+        for (Int counted90_32 : held) {  SNK_POLL(90);
+            Int i_2 = py::small(count90_32);
+            Int v = counted90_32;
             count90_32 += 1;
-            if (v == 2) {
+            if (v == 2) {  SNK_GC_WITH(comp_7, held, i_2, v);
                 comp_7.append(py::small(i_2.value() + v.value()));
                 break;
             }
@@ -404,10 +405,10 @@ void main()
             SNK_KEEP(part_default_7); SNK_CHECK_GC(92);
     list<str> comp_8 = list<str>::to_fill();  SNK_KEEP(comp_8);
     {
-        auto held_3 = part_iterable_7.items();  SNK_GC_WITH(held_3);
-        for (auto held_4 : held_3) {
-            auto& [k, v_2] = held_4;  SNK_POLL(92);
-            if (v_2 > 1) {  SNK_GC_WITH(held_3, held_4);
+        auto held_2 = part_iterable_7.items();  SNK_GC_WITH(held_2);
+        for (auto held_3 : held_2) {
+            auto& [k, v_2] = held_3;  SNK_POLL(92);
+            if (v_2 > 1) {  SNK_GC_WITH(held_2, held_3);
                 comp_8.append(k);
                 break;
             }
@@ -440,8 +441,8 @@ void main()
         }
         Int now1_1_item94_22 = from1_1_item94_22.unchecked(k1_item94_22);
         std::pair<Int, Int> item94_22 = std::pair<Int, Int>{now0_1_item94_22, now1_1_item94_22};
-        auto held_5 = item94_22;
-        auto& [a, c] = held_5;
+        auto held_4 = item94_22;
+        auto& [a, c] = held_4;
         if (a == c) {
             comp_9.append(a);
             break;
@@ -461,8 +462,8 @@ void main()
                 list<Int> comp_10 = list<Int>::to_fill();
                 SNK_TRY {
                     {
-                        auto held_6 = list<Int>{1, 2, 3};
-                        for (Int x_6 : held_6) {  SNK_GC_WITH(comp_10, held_6, x_6); SNK_POLL(97);
+                        auto held_5 = list<Int>{1, 2, 3};
+                        for (Int x_6 : held_5) {  SNK_GC_WITH(comp_10, held_5, x_6); SNK_POLL(97);
                             Int fail_1 = next_genexp_order::fail(x_6);  SNK_CHECK(97);
                             if (fail_1 > py::small(n)) {
                                 comp_10.append(x_6);
@@ -535,8 +536,8 @@ void main()
     // L111: print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
     list<Int> comp_12 = list<Int>::to_fill();  SNK_KEEP(comp_12);
     {
-        auto&& held_7 = list<Int>{5, 6};  SNK_KEEP(held_7);
-        for (Int x_8 : held_7) {  SNK_KEEP(x_8); SNK_GC_POLL(111);
+        auto&& held_6 = list<Int>{5, 6};  SNK_KEEP(held_6);
+        for (Int x_8 : held_6) {  SNK_KEEP(x_8); SNK_GC_POLL(111);
             Int y;  SNK_KEEP(y);
             next_genexp_order::fail_gen* fail_gen_1 = py::make<next_genexp_order::fail_gen>(1);
                     SNK_KEEP(fail_gen_1);
@@ -563,8 +564,8 @@ void main()
         list<Int> comp_13 = list<Int>::to_fill();  SNK_KEEP(comp_13);
         SNK_TRY {
             {
-                auto&& held_8 = list<Int>{5, 6};  SNK_KEEP(held_8);
-                for (Int x_9 : held_8) {  SNK_KEEP(x_9); SNK_GC_POLL(113);
+                auto&& held_7 = list<Int>{5, 6};  SNK_KEEP(held_7);
+                for (Int x_9 : held_7) {  SNK_KEEP(x_9); SNK_GC_POLL(113);
                     list<Int> fail_list_2 = next_genexp_order::fail_list(1);  SNK_CHECK(113);
                     for (Int y_2 : fail_list_2) {  SNK_GC_WITH(fail_list_2, y_2); SNK_POLL(113);
                         if (y_2 + x_9 > 7) {
@@ -595,8 +596,8 @@ void main()
     // L117: g: float = next((x for x in [f] if x > 1), 0.0)
     list<double> comp_14 = list<double>::to_fill();
     {
-        auto held_9 = list<double>{f};
-        for (double x_10 : held_9) {  SNK_GC_WITH(comp_14, held_9); SNK_POLL(117);
+        auto held_8 = list<double>{f};
+        for (double x_10 : held_8) {  SNK_GC_WITH(comp_14, held_8); SNK_POLL(117);
             if (x_10 > 1) {
                 comp_14.append(x_10);
                 break;

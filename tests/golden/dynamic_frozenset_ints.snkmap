@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+31 144 def repr_(obj, /):
+36 145 return repr(obj)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 144 def repr_(obj, /):
-32 145 return repr(obj)
 file dynamic_frozenset_ints.cppm dynamic_frozenset_ints.py
 28 6 class Dice(object):
 77 55 print(f <= s, f & s, f - s, s - f, f <= frozenset(s), min(f), min(s))
-91 59 print(min(f - f))
+93 59 print(min(f - f))
 file dynamic_frozenset_ints.impl.cpp dynamic_frozenset_ints.py
 29 7 def __init__(self, seed):
 31 8 self.seed = seed

@@ -494,6 +494,7 @@ SNK_SMALL Any local();
 
 // L134: (x for x in "ab")
 struct _genexpr_134_32_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -501,6 +502,7 @@ struct _genexpr_134_32_closure_0 {
 
 // L134: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

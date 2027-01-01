@@ -472,11 +472,11 @@ fn<fn<str(C*)>(fn<str(C*)>)> note(Optional<str> n)
 void main()
 {
     SNK_DEF("main", 110, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<C>) c_obj, (py::shadow::ErasedWide) held, (C*) c,
-            (Int) m_1, (Int) both_1, (str) name_1, (str) plain_1, (str) print_arg1);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<B> b_obj;
+    py::stack<C> c_obj;
+            SNK_ROOTS((py::stack<B>) b_obj, (py::stack<C>) c_obj, (py::shadow::ErasedWide) held,
+                    (C*) c, (Int) m_1, (Int) both_1, (str) name_1, (str) plain_1, (str) print_arg1);
     {
         auto&& held = list<C*>{py::init(py::make<C>(), 1), py::init(py::make<D>(), 2)};
                 SNK_KEEP(held);
@@ -502,9 +502,10 @@ void main()
             py::print(py::text_of(c), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK(116);
         }
     }
+            SNK_KEEP(b_obj);
     // L117: print(B().go())
     Int go_1 = b_obj.make()->go();  SNK_CHECK(117); SNK_GC_WITH(go_1);
-    py::print(go_1);  SNK_CHECK_GC(117);
+    py::print(go_1);  SNK_CHECK_GC(117); SNK_KEEP(c_obj);
     // L118: print(C(1).add(y=1, x=2))
     Int add_3 = py::init(c_obj.make(), 1)->add(2, 1, 3);  SNK_CHECK(118); SNK_GC_WITH(add_3);
     py::print(add_3);  SNK_CHECK_GC(118);

@@ -70,16 +70,15 @@ str find(dict<Int, User*> us, Int u)
     SNK_DEF("find", 35, str);
 
     // L36: return us[u].name if u in us else Name("?")
-    str value_1;  SNK_ROOTS(us, u, (str) value_1);
+    str value_1;
     if (us.contains(u)) {
         User* item_1 = nullptr;
         SNK_REQUIRE(us.item(u, item_1), 36);
-        value_1 = item_1->name;  SNK_KEEP(value_1);
+        value_1 = item_1->name;
     } else {
         str taken36_38 = "?";
-        value_1 = taken36_38;  SNK_KEEP(value_1);
+        value_1 = taken36_38;
     }
-            SNK_DROP(u, us); SNK_GC();
     return value_1;
 }
 

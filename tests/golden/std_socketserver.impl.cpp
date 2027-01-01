@@ -106,7 +106,6 @@ void snk_h_top()
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_serve_forever_1{"serve_forever"};
     static constinit const py::dyn::Site site_server_address_1{"server_address"};
-    static constinit const py::dyn::Site site_server_address_2{"server_address"};
     static constinit const py::dyn::Site site_sendall_1{"sendall"};
     static constinit const py::dyn::Site site_sendall_2{"sendall"};
     static constinit const py::dyn::Site site_recv_1{"recv"};
@@ -116,14 +115,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
     static constinit const py::dyn::Site site_exit_3{"__exit__"};
     static constinit const py::dyn::Site site_sendto_1{"sendto"};
-    static constinit const py::dyn::Site site_server_address_3{"server_address"};
+    static constinit const py::dyn::Site site_server_address_2{"server_address"};
     static constinit const py::dyn::Site site_sendto_2{"sendto"};
     static constinit const py::dyn::Site site_handle_request_1{"handle_request"};
     static constinit const py::dyn::Site site_recv_2{"recv"};
     static constinit const py::dyn::Site site_timeout_1{"timeout"};
     static constinit const py::dyn::Site site_handle_request_2{"handle_request"};
     static constinit const py::dyn::Site site_close_2{"close"};
-    static constinit const py::dyn::Site site_server_address_4{"server_address"};
+    static constinit const py::dyn::Site site_server_address_3{"server_address"};
     static constinit const py::dyn::Site site_handle_request_3{"handle_request"};
     static constinit const py::dyn::Site site_recv_3{"recv"};
     static constinit const py::dyn::Site site_errors_1{"errors"};
@@ -134,16 +133,14 @@ void snk_h_top()
                     (const py::Descriptor*) _dyn_cls_37_0_1, (Any) cls_1, (Any) _dyn_with_mgr_38_9,
                     (Any) _dyn_with_got_38_9, (Any) tmp_1, (fn<void()>) tmp_2,
                     (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
-                    (::snk::threading::Thread*) t_1, (list<Any>) comp, (Int) ZuZu41_18_from_1,
-                    (Any) cls_2, (Int) ZuZu41_18_to_1, (py::RangeLoop<true>) ZuZu41_18_range_1,
-                    (Int) ZuZu41_18_big_1, (Any) tmp_3, (Any) tmp_4, (Int) count42_20,
-                    (Any) counted42_20, (Any) c_value, (Any) clients_1, (py::dyn::Loop) loop_1,
-                    (Any) tmp_6, (str) tmp_7, (bytes) tmp_8, (py::dyn::Loop) loop_2,
-                    (::snk::threading::Thread*) t_2, (Any) tmp_11,
+                    (::snk::threading::Thread*) t_1, (list<Any>) comp, (Any) cls_2, (Any) tmp_3,
+                    (Int) count42_20, (Any) counted42_20, (Any) c_value, (Any) clients_1,
+                    (py::dyn::Loop) loop_1, (Any) tmp_5, (str) tmp_6, (bytes) tmp_7,
+                    (py::dyn::Loop) loop_2, (::snk::threading::Thread*) t_2, (Any) tmp_10,
                     (::snk::socketserver::UDPServer*) udpserver_1,
                     (::snk::socketserver::BaseServer*) self_result,
-                    (::snk::socketserver::UDPServer*) _dyn_as_49_57, (Any) tmp_14, (bytes) snk_u,
-                    (Any) tmp_15, (Any) tmp_19, (bytes) held61, (Any) held61_2);
+                    (::snk::socketserver::UDPServer*) _dyn_as_49_57, (Any) tmp_13, (bytes) snk_u,
+                    (Any) tmp_14, (Any) tmp_18, (bytes) held61, (Any) held61_2);
     ::snk::threading::snk_h_init();
     ::snk::socket::snk_h_init();  SNK_CHECK(2);
     py::store_global(std_socketserver::snk_u_Zudyncls_QuietZd_allow_reuse_address,
@@ -228,28 +225,20 @@ void snk_h_top()
                     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                     // L41: [socket.create_connection(server.server_address) for _ in range(3 if cls
                     //         is socketserver.ThreadingTCPServer else 1)]
-                    Int ZuZu41_18_from_1 = Int(0);  SNK_KEEP(ZuZu41_18_from_1);
                     Any cls_2 = py::load_global(std_socketserver::cls);  SNK_KEEP(cls_2);
-                    Int ZuZu41_18_to_1 = py::any_is(cls_2,
+                    std::int64_t ZuZu41_18_stop_1 =
+                            (
+                            py::any_is(cls_2,
                             py::box(&::snk::socketserver::ThreadingTCPServer::descriptor)) ? Int(3)
-                            : Int(1);  SNK_KEEP(ZuZu41_18_to_1);
-                    std::int64_t ZuZu41_18_a_1 = 0;
-                    std::int64_t ZuZu41_18_b_1 = 0;
-                    bool ZuZu41_18_cut_1 = false;
-                    py::range_bounds(ZuZu41_18_from_1, ZuZu41_18_to_1, 1, ZuZu41_18_a_1,
-                            ZuZu41_18_b_1, nullptr, &ZuZu41_18_cut_1);
-                            SNK_KEEP(ZuZu41_18_from_1, ZuZu41_18_to_1);
-                    if (ZuZu41_18_cut_1) {
-                        py::RangeLoop<true> ZuZu41_18_range_1 =
-                                py::RangeLoop<true>(ZuZu41_18_from_1, ZuZu41_18_to_1, 1);
-                                SNK_KEEP(ZuZu41_18_range_1);
-                        Int ZuZu41_18_big_1;  SNK_KEEP(ZuZu41_18_big_1);
-                        for (; ZuZu41_18_range_1.next(ZuZu41_18_big_1); ) {
-                                    SNK_KEEP(ZuZu41_18_big_1); SNK_KEEP_MOVED(ZuZu41_18_range_1);
-                                    SNK_GC_POLL(41);
+                            : Int(1)).value();
+                    for (std::int64_t ZuZu41_18 = 0; ZuZu41_18 < ZuZu41_18_stop_1; ) {
+                                SNK_GC_POLL(41);
+                        const std::int64_t ZuZu41_18_end_1 =
+                                py::range_block_end(ZuZu41_18, ZuZu41_18_stop_1, 1);
+                        for (; ZuZu41_18 < ZuZu41_18_end_1; ZuZu41_18++) {  SNK_GC();
                             // L41: [socket.create_connection(server.server_address) for _ in
                             //         range(3 if cls is socketserver.ThreadingTCPServer else 1)]
-                            Any tmp_3 = py::dyn::getattr(site_server_address_2,
+                            Any tmp_3 = py::dyn::getattr(site_server_address_1,
                                     py::load_global(std_socketserver::server));
                                     SNK_KEEP(tmp_3); SNK_CHECK(41);
                             ::snk::socket::snk_h_type_socket* create_connection_1 =
@@ -258,26 +247,6 @@ void snk_h_top()
                                     ::snk::socket::snk_h_default_create_connectionZd_timeout),
                                     Any(), false);  SNK_DROP(tmp_3); SNK_CHECK(41);
                             comp.append(py::box(create_connection_1));  SNK_CHECK(41);
-                        }
-                    } else {
-                        for (std::int64_t ZuZu41_18 = ZuZu41_18_a_1; ZuZu41_18 < ZuZu41_18_b_1; ) {
-                                    SNK_GC_POLL(41);
-                            const std::int64_t ZuZu41_18_end_1 =
-                                    py::range_block_end(ZuZu41_18, ZuZu41_18_b_1, 1);
-                            for (; ZuZu41_18 < ZuZu41_18_end_1; ZuZu41_18++) {  SNK_GC();
-                                // L41: [socket.create_connection(server.server_address) for _ in
-                                //         range(3 if cls is socketserver.ThreadingTCPServer else
-                                //         1)]
-                                Any tmp_4 = py::dyn::getattr(site_server_address_1,
-                                        py::load_global(std_socketserver::server));
-                                        SNK_KEEP(tmp_4); SNK_CHECK(41);
-                                ::snk::socket::snk_h_type_socket* create_connection_2 =
-                                        ::snk::socket::create_connection(tmp_4,
-                                        py::load_global(
-                                        ::snk::socket::snk_h_default_create_connectionZd_timeout),
-                                        Any(), false);  SNK_DROP(tmp_4); SNK_CHECK(41);
-                                comp.append(py::box(create_connection_2));  SNK_CHECK(41);
-                            }
                         }
                     }
                     py::store_global(std_socketserver::clients,
@@ -291,10 +260,10 @@ void snk_h_top()
                     //          print(c.recv(100))
                     Any clients_1 = py::load_global(std_socketserver::clients);
                             SNK_KEEP(clients_1);
-                    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "reversed", {clients_1});
+                    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "reversed", {clients_1});
                             SNK_DROP(_call0_1, clients_1, cls_2, comp, t_1, thread_1, tmp_1, tmp_2);
                             SNK_CHECK(42);
-                    py::dyn::Loop loop_1 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_1); SNK_CHECK(42);
+                    py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK(42);
                     while (loop_1.next(counted42_20)) {  SNK_KEEP(counted42_20); SNK_GC_POLL(42);
                         // L42: for i, c in enumerate(reversed(clients)):
                         std::pair<Int, Any> values_1 =
@@ -306,21 +275,21 @@ void snk_h_top()
                         py::store_global(std_socketserver::c, py::stored_global<Any>(c_value));
                         count42_20 += 1;  SNK_KEEP(count42_20);
                         // L43: c.sendall(("line %d\n" % i).encode())
-                        Any tmp_6 = py::dyn::method_there(site_sendall_1,
+                        Any tmp_5 = py::dyn::method_there(site_sendall_1,
                                 py::load_global(std_socketserver::c));
-                                SNK_KEEP(tmp_6); SNK_CHECK(43);
+                                SNK_KEEP(tmp_5); SNK_CHECK(43);
                         Int i_1 = py::load_global(std_socketserver::i);
-                        str tmp_7 = py::format_int(i_1, "d");  SNK_KEEP(tmp_7); SNK_CHECK(43);
-                        bytes tmp_8 = py::encode_utf8(py::format("line ", tmp_7, "\n"));
-                                SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(43);
-                        py::dyn::callmethod(site_sendall_2, tmp_6, {py::box(tmp_8)});
-                                SNK_DROP(tmp_6, tmp_8); SNK_CHECK(43);
+                        str tmp_6 = py::format_int(i_1, "d");  SNK_KEEP(tmp_6); SNK_CHECK(43);
+                        bytes tmp_7 = py::encode_utf8(py::format("line ", tmp_6, "\n"));
+                                SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(43);
+                        py::dyn::callmethod(site_sendall_2, tmp_5, {py::box(tmp_7)});
+                                SNK_DROP(tmp_5, tmp_7); SNK_CHECK(43);
                         // L44: print(c.recv(100))
-                        Any tmp_9 = py::dyn::callmethod(site_recv_1,
+                        Any tmp_8 = py::dyn::callmethod(site_recv_1,
                                 py::load_global(std_socketserver::c), {py::box(Int(100))});
                                 SNK_CHECK(44);
-                        bytes tmp_10 = py::dyn::to_bytes(tmp_9);  SNK_CHECK(44);
-                        py::print(tmp_10);
+                        bytes tmp_9 = py::dyn::to_bytes(tmp_8);  SNK_CHECK(44);
+                        py::print(tmp_9);
                     }
                             SNK_DROP(loop_1, counted42_20); SNK_CHECK(42);
                     // L45: for c in clients:
@@ -354,13 +323,13 @@ void snk_h_top()
                     //              c.close()
                     //          server.shutdown()
                     //          t.join()
-                    Any tmp_11 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_38_9);
-                            SNK_KEEP(tmp_11); SNK_CHECK(38);
-                    Any tmp_12 = py::dyn::callmethod(site_exit_2, tmp_11,
+                    Any tmp_10 = py::dyn::method_there(site_exit_1, _dyn_with_mgr_38_9);
+                            SNK_KEEP(tmp_10); SNK_CHECK(38);
+                    Any tmp_11 = py::dyn::callmethod(site_exit_2, tmp_10,
                             {py::box(py::type_of(_dyn_with_e_38_9)), py::box(_dyn_with_e_38_9),
-                            Any()});  SNK_DROP(tmp_11); SNK_CHECK(38);
-                    bool tmp_13 = py::dyn::truth(tmp_12);  SNK_CHECK(38);
-                    if (!tmp_13) {
+                            Any()});  SNK_DROP(tmp_10); SNK_CHECK(38);
+                    bool tmp_12 = py::dyn::truth(tmp_11);  SNK_CHECK(38);
+                    if (!tmp_12) {
                         // L38: with cls(("127.0.0.1", 0), Upper) as server:
                         //          t = threading.Thread(target=server.serve_forever)
                         //          t.start()
@@ -411,21 +380,21 @@ void snk_h_top()
                 SNK_CHECK(50); SNK_GC_WITH(socket_1);
         py::store_global(std_socketserver::c, py::stored_global<Any>(py::box(socket_1)));  SNK_GC();
         // L51: c.sendto(b"abc", server.server_address)
-        Any tmp_14 = py::dyn::method_there(site_sendto_1, py::load_global(std_socketserver::c));
-                SNK_KEEP(tmp_14); SNK_CHECK(51);
+        Any tmp_13 = py::dyn::method_there(site_sendto_1, py::load_global(std_socketserver::c));
+                SNK_KEEP(tmp_13); SNK_CHECK(51);
         bytes snk_u = py::bytes_literal<"abc">();  SNK_KEEP(snk_u);
-        Any tmp_15 = py::dyn::getattr(site_server_address_3,
-                py::load_global(std_socketserver::server));  SNK_KEEP(tmp_15); SNK_CHECK(51);
-        Any tmp_16 = py::dyn::callmethod(site_sendto_2, tmp_14, {py::box(snk_u), tmp_15});
-                SNK_DROP(snk_u, tmp_14, tmp_15); SNK_CHECK(51); SNK_GC_WITH(tmp_16);
-        py::dyn::to_int(tmp_16);  SNK_CHECK(51);
+        Any tmp_14 = py::dyn::getattr(site_server_address_2,
+                py::load_global(std_socketserver::server));  SNK_KEEP(tmp_14); SNK_CHECK(51);
+        Any tmp_15 = py::dyn::callmethod(site_sendto_2, tmp_13, {py::box(snk_u), tmp_14});
+                SNK_DROP(snk_u, tmp_13, tmp_14); SNK_CHECK(51); SNK_GC_WITH(tmp_15);
+        py::dyn::to_int(tmp_15);  SNK_CHECK(51);
         py::dyn::callmethod(site_handle_request_1, py::load_global(std_socketserver::server), {});
                 SNK_CHECK(52);
         // L53: print(c.recv(10))
-        Any tmp_17 = py::dyn::callmethod(site_recv_2, py::load_global(std_socketserver::c),
-                {py::box(Int(10))});  SNK_CHECK(53); SNK_GC_WITH(tmp_17);
-        bytes tmp_18 = py::dyn::to_bytes(tmp_17);  SNK_CHECK(53); SNK_GC_WITH(tmp_18);
-        py::print(tmp_18);  SNK_GC();
+        Any tmp_16 = py::dyn::callmethod(site_recv_2, py::load_global(std_socketserver::c),
+                {py::box(Int(10))});  SNK_CHECK(53); SNK_GC_WITH(tmp_16);
+        bytes tmp_17 = py::dyn::to_bytes(tmp_16);  SNK_CHECK(53); SNK_GC_WITH(tmp_17);
+        py::print(tmp_17);  SNK_GC();
         py::dyn::setattr(site_timeout_1, py::load_global(std_socketserver::server), py::box(0.01));
                 SNK_CHECK_GC(54);
         py::dyn::callmethod(site_handle_request_2, py::load_global(std_socketserver::server), {});
@@ -443,20 +412,20 @@ void snk_h_top()
             py::store_global(std_socketserver::_, py::stored_global<Int>(snk_u_ZuZuvalue));
             py::store_global(std_socketserver::snk_h_set_Zu, true);
             // L59: c = socket.create_connection(server.server_address)
-            Any tmp_19 = py::dyn::getattr(site_server_address_4,
-                    py::load_global(std_socketserver::server));  SNK_KEEP(tmp_19); SNK_CHECK(59);
-            ::snk::socket::snk_h_type_socket* create_connection_3 =
-                    ::snk::socket::create_connection(tmp_19,
+            Any tmp_18 = py::dyn::getattr(site_server_address_3,
+                    py::load_global(std_socketserver::server));  SNK_KEEP(tmp_18); SNK_CHECK(59);
+            ::snk::socket::snk_h_type_socket* create_connection_2 =
+                    ::snk::socket::create_connection(tmp_18,
                     py::load_global(::snk::socket::snk_h_default_create_connectionZd_timeout),
-                    Any(), false);  SNK_DROP(tmp_19); SNK_CHECK(59);
+                    Any(), false);  SNK_DROP(tmp_18); SNK_CHECK(59);
             py::store_global(std_socketserver::c,
-                    py::stored_global<Any>(py::box(create_connection_3)));
+                    py::stored_global<Any>(py::box(create_connection_2)));
             py::dyn::callmethod(site_handle_request_3, py::load_global(std_socketserver::server),
                     {});  SNK_CHECK(60);
             // L61: print(c.recv(5), server.errors)
-            Any tmp_20 = py::dyn::callmethod(site_recv_3, py::load_global(std_socketserver::c),
+            Any tmp_19 = py::dyn::callmethod(site_recv_3, py::load_global(std_socketserver::c),
                     {py::box(Int(5))});  SNK_CHECK(61);
-            bytes held61 = py::dyn::to_bytes(tmp_20);  SNK_KEEP(held61); SNK_CHECK(61);
+            bytes held61 = py::dyn::to_bytes(tmp_19);  SNK_KEEP(held61); SNK_CHECK(61);
             Any held61_2 = py::dyn::getattr(site_errors_1,
                     py::load_global(std_socketserver::server));  SNK_KEEP(held61_2); SNK_CHECK(61);
             py::print_in_turn(held61, held61_2);  SNK_DROP(held61, held61_2); SNK_CHECK(61);
@@ -467,9 +436,9 @@ void snk_h_top()
     py::dyn::callmethod(site_server_close_1, py::load_global(std_socketserver::server), {});
             SNK_CHECK(63);
     // L64: print(server.fileno())
-    Any tmp_21 = py::dyn::callmethod(site_fileno_1, py::load_global(std_socketserver::server), {});
+    Any tmp_20 = py::dyn::callmethod(site_fileno_1, py::load_global(std_socketserver::server), {});
             SNK_CHECK(64);
-    py::print(tmp_21);  SNK_CHECK_GC(64);
+    py::print(tmp_20);  SNK_CHECK_GC(64);
 }
 
 // The module's initialisation (std_socketserver.py's top): it runs once, at the first import of the

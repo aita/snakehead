@@ -149,33 +149,14 @@ void Pattern::init_(str pattern, bool fold, str sep)
         //                   self._star = -1
         //                   break
         //               self._star = k
-        Int k_from_1 = Int(0);
-        Int k_to_1 = py::len(this->_pieces);
-        std::int64_t k_a_1 = 0;
-        std::int64_t k_b_1 = 0;
-        bool k_cut_1 = false;
-        py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-        if (k_cut_1) {
-            py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-            Int k_big_1;
-            for (; k_range_1.next(k_big_1); ) {
-                if (this->_pieces.unchecked(k_big_1.value())->kind == snakehead_pattern::STAR) {
-                    if (this->_star >= 0) {
-                        this->_star = py::stored<Int>(this, -1);
-                        break;
-                    }
-                    this->_star = py::stored<Int>(this, k_big_1);
+        std::int64_t k_stop_1 = py::len(this->_pieces).value();
+        for (std::int64_t k = 0; k < k_stop_1; k++) {
+            if (this->_pieces.unchecked(k)->kind == snakehead_pattern::STAR) {
+                if (this->_star >= 0) {
+                    this->_star = py::stored<Int>(this, -1);
+                    break;
                 }
-            }
-        } else {
-            for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                if (this->_pieces.unchecked(k)->kind == snakehead_pattern::STAR) {
-                    if (this->_star >= 0) {
-                        this->_star = py::stored<Int>(this, -1);
-                        break;
-                    }
-                    this->_star = py::small(k);
-                }
+                this->_star = py::small(k);
             }
         }
     }
@@ -328,10 +309,9 @@ Piece* _set(str stuff)
                 chunks.erase(k);  SNK_CHECK(74);
             }
         }
-        Int k_from_2 = Int(0);
-        Int k_to_2 = py::len(chunks);
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
-        for (; k_range_1.next(k); ) {
+        std::int64_t k_stop_1 = py::len(chunks).value();
+        for (std::int64_t k_i_2 = 0; k_i_2 < k_stop_1; k_i_2++) {
+            k = k_i_2;
             str chunk = chunks.unchecked(k.value());
             std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
             std::int64_t end = k < py::small(py::len(chunks).value() - 1)
@@ -361,12 +341,6 @@ Piece* _set(str stuff)
 
 namespace snk::snakehead_pattern {
 
-// L181: def has_magic(s: str) -> bool:
-SNK_SMALL bool has_magic(str s)
-{
-    return s.contains("*") || s.contains("?") || s.contains("[");
-}
-
 // L194: def match_from(names: list[str], i: int, parts: list[Segment], k: int) -> bool:
 bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
 {
@@ -383,7 +357,7 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
                 return i < py::len(names);
             }
             Int j_from_1 = i;
-            Int j_to_1 = py::len(names);
+            Int j_to_1 = Int(py::len(names).value());
             py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                     SNK_KEEP(j_range_1);
             {

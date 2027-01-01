@@ -118,6 +118,7 @@ Any reads(Any c, Any o);
 
 // L71: lambda o:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any o);
 
     void trace_fields(py::Tracer&) const;
@@ -125,6 +126,7 @@ struct lambda_closure_0 {
 
 // L71: lambda o:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any o);
 
     void trace_fields(py::Tracer&) const;

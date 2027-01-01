@@ -582,19 +582,17 @@ Int lambda_closure_8::operator()(Int n)
 Int loops(list<Int> a, list<Int> b)
 {
     SNK_DEF("loops", 97, Int);
-    SNK_ROOTS(a, b, (py::stack<py::fn_object<fn<Int()>, lambda_closure_7>>) lambda_frame,
-            (Int) total, (list<Int>) from0_1_counted99_21, (list<Int>) from1_1_counted99_21,
-            (Int) x, (dynamic_beside_any::Countdown_ZuZuiter_Zu*) Countdown_iter_1,
-            (fn<Int(Int)>) add, (Int) apply_1, (Int) tmp_1, (Int) tmp_2);
 
-    py::stack<py::fn_object<fn<Int()>, lambda_closure_7>> lambda_frame;  SNK_KEEP(lambda_frame);
-    Int total = 0;  SNK_KEEP(total);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_7>> lambda_frame;
+    Int total = 0;
     std::int64_t count99_21 = 0;
-    list<Int> from0_1_counted99_21 = a;  SNK_KEEP(from0_1_counted99_21);
-    list<Int> from1_1_counted99_21 = b;  SNK_KEEP(from1_1_counted99_21);
-    Int x;  SNK_KEEP(x);
+    list<Int> from0_1_counted99_21 = a;
+    list<Int> from1_1_counted99_21 = b;
+    Int x;
     for (std::int64_t k1_counted99_21 = 0; k1_counted99_21 < std::int64_t{1152921504606846975};
-            k1_counted99_21++) {  SNK_GC_POLL(99);
+            k1_counted99_21++) {
+                SNK_GC_WITH(a, b, total, from0_1_counted99_21, from1_1_counted99_21, x);
+                SNK_POLL(99);
         if (py::small(k1_counted99_21) >= py::len(from0_1_counted99_21)) {
             break;
         }
@@ -605,19 +603,21 @@ Int loops(list<Int> a, list<Int> b)
         Int now1_1_counted99_21 = from1_1_counted99_21.unchecked(k1_counted99_21);
         std::pair<Int, Int> counted99_21 =
                 std::pair<Int, Int>{now0_1_counted99_21, now1_1_counted99_21};
-        auto held = std::pair<Int, std::pair<Int, Int>>{count99_21, counted99_21};
-        auto& [unpacked99, unpacked99_2] = held;
+        Int unpacked99 = py::small(count99_21);
+        std::pair<Int, Int> unpacked99_2 = counted99_21;
         Int i = unpacked99;
         // L99: for i, (x, y) in enumerate(zip(a, b)):
         std::pair<Int, Int> values_1 = unpacked99_2;
-        x = values_1.first;  SNK_KEEP(x);
+        x = values_1.first;
         Int y = values_1.second;
         count99_21 += 1;
-        total = py::own::add<3>(total, py::own::mul<1>(i * x, y));  SNK_KEEP(total);
+        total = py::own::add<3>(total, py::own::mul<1>(i * x, y));
     }
     dynamic_beside_any::Countdown_ZuZuiter_Zu* Countdown_iter_1 =
             py::make<dynamic_beside_any::Countdown_ZuZuiter_Zu>(py::init(py::make<Countdown>(), 4));
-            SNK_KEEP(Countdown_iter_1);
+            SNK_ROOTS(a, b, (py::stack<py::fn_object<fn<Int()>, lambda_closure_7>>) lambda_frame,
+                    total, from0_1_counted99_21, from1_1_counted99_21, x, Countdown_iter_1,
+                    (fn<Int(Int)>) add, (Int) apply_1, (Int) tmp_1, (Int) tmp_2);
     while (Countdown_iter_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(101);
         total = py::own::add<1>(total, x);  SNK_KEEP(total);
     }
@@ -625,7 +625,7 @@ Int loops(list<Int> a, list<Int> b)
     fn<Int(Int)> add = fn<Int(Int)>::anew(lambda_closure_6{});  SNK_KEEP(add); SNK_GC();
     py::dyn::own_list(a);  SNK_CHECK_GC(104);
     a.set_slice(1, 2, list<Int>{7, 8});  SNK_CHECK_GC(104);
-    std::int64_t v = 10;
+    std::int64_t v = 10;  SNK_KEEP(lambda_frame);
     fn<Int()> f = py::in_frame(lambda_frame.make(lambda_closure_7{a, b}));
     // L107: return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
     Int apply_1 = dynamic_beside_any::apply(add, 3);  SNK_KEEP(apply_1); SNK_CHECK(107);

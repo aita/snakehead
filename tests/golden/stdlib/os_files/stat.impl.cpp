@@ -28,36 +28,6 @@ namespace snk::stat {
 namespace py = snakehead;
 using py::Int, py::dict, py::list, py::str;
 
-// L52: def S_IMODE(mode: int, /) -> int:
-// Return the portion of the file's mode that can be set by
-// os.chmod().
-SNK_SMALL Int S_IMODE(Int mode)
-{
-    return py::small(static_cast<std::int64_t>(mode.low_bits() & 4095ULL));
-}
-
-// L59: def S_IFMT(mode: int, /) -> int:
-// Return the portion of the file's mode that describes the
-// file type.
-SNK_SMALL Int S_IFMT_(Int mode)
-{
-    return py::small(static_cast<std::int64_t>(mode.low_bits() & 61440ULL));
-}
-
-// L66: def S_ISDIR(mode: int, /) -> bool:
-// Return True if mode is from a directory.
-SNK_SMALL bool S_ISDIR_(Int mode)
-{
-    return stat::S_IFMT_(mode) == S_IFDIR_;
-}
-
-// L81: def S_ISREG(mode: int, /) -> bool:
-// Return True if mode is from a regular file.
-SNK_SMALL bool S_ISREG_(Int mode)
-{
-    return stat::S_IFMT_(mode) == S_IFREG_;
-}
-
 // L101: def filemode(mode: int, /) -> str:
 // Convert a file's mode to a string of the form '-rwxrwxrwx'.
 str filemode(Int mode)

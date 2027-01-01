@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 510 55 class UnsupportedOperation(OSError):
 523 115 class IOBase:
@@ -1610,78 +1610,78 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 96 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1594 21 EPERM = lib.sys_errno(0)
-1606 22 ENOENT = lib.sys_errno(1)
-1610 23 ESRCH = lib.sys_errno(2)
-1614 24 EINTR = lib.sys_errno(3)
-1618 25 EIO = lib.sys_errno(4)
-1622 26 ENXIO = lib.sys_errno(5)
-1626 27 E2BIG = lib.sys_errno(6)
-1630 28 ENOEXEC = lib.sys_errno(7)
-1634 29 EBADF = lib.sys_errno(8)
-1638 30 ECHILD = lib.sys_errno(9)
-1642 31 EAGAIN = lib.sys_errno(10)
-1646 32 ENOMEM = lib.sys_errno(11)
-1650 33 EACCES = lib.sys_errno(12)
-1654 34 EFAULT = lib.sys_errno(13)
-1658 35 EBUSY = lib.sys_errno(14)
-1662 36 EEXIST = lib.sys_errno(15)
-1666 37 EXDEV = lib.sys_errno(16)
-1670 38 ENODEV = lib.sys_errno(17)
-1674 39 ENOTDIR = lib.sys_errno(18)
-1678 40 EISDIR = lib.sys_errno(19)
-1682 41 EINVAL = lib.sys_errno(20)
-1686 42 ENFILE = lib.sys_errno(21)
-1690 43 EMFILE = lib.sys_errno(22)
-1694 44 ENOTTY = lib.sys_errno(23)
-1698 45 EFBIG = lib.sys_errno(24)
-1702 46 ENOSPC = lib.sys_errno(25)
-1706 47 ESPIPE = lib.sys_errno(26)
-1710 48 EROFS = lib.sys_errno(27)
-1714 49 EMLINK = lib.sys_errno(28)
-1718 50 EPIPE = lib.sys_errno(29)
-1722 51 EDOM = lib.sys_errno(30)
-1726 52 ERANGE = lib.sys_errno(31)
-1730 53 EDEADLK = lib.sys_errno(32)
-1734 54 ENAMETOOLONG = lib.sys_errno(33)
-1738 55 ENOLCK = lib.sys_errno(34)
-1742 56 ENOSYS = lib.sys_errno(35)
-1746 57 ENOTEMPTY = lib.sys_errno(36)
-1750 58 EILSEQ = lib.sys_errno(37)
-1754 59 EWOULDBLOCK = lib.sys_errno(38)
-1758 60 EINPROGRESS = lib.sys_errno(39)
-1762 61 EALREADY = lib.sys_errno(40)
-1766 62 ENOTSOCK = lib.sys_errno(41)
-1770 63 EDESTADDRREQ = lib.sys_errno(42)
-1774 64 EMSGSIZE = lib.sys_errno(43)
-1778 65 EPROTOTYPE = lib.sys_errno(44)
-1782 66 ENOPROTOOPT = lib.sys_errno(45)
-1786 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1790 68 EOPNOTSUPP = lib.sys_errno(47)
-1794 69 EAFNOSUPPORT = lib.sys_errno(48)
-1798 70 EADDRINUSE = lib.sys_errno(49)
-1802 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1806 72 ENETDOWN = lib.sys_errno(51)
-1810 73 ENETUNREACH = lib.sys_errno(52)
-1814 74 ENETRESET = lib.sys_errno(53)
-1818 75 ECONNABORTED = lib.sys_errno(54)
-1822 76 ECONNRESET = lib.sys_errno(55)
-1826 77 ENOBUFS = lib.sys_errno(56)
-1830 78 EISCONN = lib.sys_errno(57)
-1834 79 ENOTCONN = lib.sys_errno(58)
-1838 80 ETIMEDOUT = lib.sys_errno(59)
-1842 81 ECONNREFUSED = lib.sys_errno(60)
-1846 82 ELOOP = lib.sys_errno(61)
-1850 83 EHOSTUNREACH = lib.sys_errno(62)
-1854 84 ECANCELED = lib.sys_errno(63)
-1858 85 EOVERFLOW = lib.sys_errno(64)
-1862 86 ENOTSUP = lib.sys_errno(65)
-1866 87 EPROTO = lib.sys_errno(66)
-1870 88 EIDRM = lib.sys_errno(67)
-1874 89 ENOMSG = lib.sys_errno(68)
-1878 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1883 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1908 21 EPERM = lib.sys_errno(0)
+1593 21 EPERM = lib.sys_errno(0)
+1605 22 ENOENT = lib.sys_errno(1)
+1609 23 ESRCH = lib.sys_errno(2)
+1613 24 EINTR = lib.sys_errno(3)
+1617 25 EIO = lib.sys_errno(4)
+1621 26 ENXIO = lib.sys_errno(5)
+1625 27 E2BIG = lib.sys_errno(6)
+1629 28 ENOEXEC = lib.sys_errno(7)
+1633 29 EBADF = lib.sys_errno(8)
+1637 30 ECHILD = lib.sys_errno(9)
+1641 31 EAGAIN = lib.sys_errno(10)
+1645 32 ENOMEM = lib.sys_errno(11)
+1649 33 EACCES = lib.sys_errno(12)
+1653 34 EFAULT = lib.sys_errno(13)
+1657 35 EBUSY = lib.sys_errno(14)
+1661 36 EEXIST = lib.sys_errno(15)
+1665 37 EXDEV = lib.sys_errno(16)
+1669 38 ENODEV = lib.sys_errno(17)
+1673 39 ENOTDIR = lib.sys_errno(18)
+1677 40 EISDIR = lib.sys_errno(19)
+1681 41 EINVAL = lib.sys_errno(20)
+1685 42 ENFILE = lib.sys_errno(21)
+1689 43 EMFILE = lib.sys_errno(22)
+1693 44 ENOTTY = lib.sys_errno(23)
+1697 45 EFBIG = lib.sys_errno(24)
+1701 46 ENOSPC = lib.sys_errno(25)
+1705 47 ESPIPE = lib.sys_errno(26)
+1709 48 EROFS = lib.sys_errno(27)
+1713 49 EMLINK = lib.sys_errno(28)
+1717 50 EPIPE = lib.sys_errno(29)
+1721 51 EDOM = lib.sys_errno(30)
+1725 52 ERANGE = lib.sys_errno(31)
+1729 53 EDEADLK = lib.sys_errno(32)
+1733 54 ENAMETOOLONG = lib.sys_errno(33)
+1737 55 ENOLCK = lib.sys_errno(34)
+1741 56 ENOSYS = lib.sys_errno(35)
+1745 57 ENOTEMPTY = lib.sys_errno(36)
+1749 58 EILSEQ = lib.sys_errno(37)
+1753 59 EWOULDBLOCK = lib.sys_errno(38)
+1757 60 EINPROGRESS = lib.sys_errno(39)
+1761 61 EALREADY = lib.sys_errno(40)
+1765 62 ENOTSOCK = lib.sys_errno(41)
+1769 63 EDESTADDRREQ = lib.sys_errno(42)
+1773 64 EMSGSIZE = lib.sys_errno(43)
+1777 65 EPROTOTYPE = lib.sys_errno(44)
+1781 66 ENOPROTOOPT = lib.sys_errno(45)
+1785 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1789 68 EOPNOTSUPP = lib.sys_errno(47)
+1793 69 EAFNOSUPPORT = lib.sys_errno(48)
+1797 70 EADDRINUSE = lib.sys_errno(49)
+1801 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1805 72 ENETDOWN = lib.sys_errno(51)
+1809 73 ENETUNREACH = lib.sys_errno(52)
+1813 74 ENETRESET = lib.sys_errno(53)
+1817 75 ECONNABORTED = lib.sys_errno(54)
+1821 76 ECONNRESET = lib.sys_errno(55)
+1825 77 ENOBUFS = lib.sys_errno(56)
+1829 78 EISCONN = lib.sys_errno(57)
+1833 79 ENOTCONN = lib.sys_errno(58)
+1837 80 ETIMEDOUT = lib.sys_errno(59)
+1841 81 ECONNREFUSED = lib.sys_errno(60)
+1845 82 ELOOP = lib.sys_errno(61)
+1849 83 EHOSTUNREACH = lib.sys_errno(62)
+1853 84 ECANCELED = lib.sys_errno(63)
+1857 85 EOVERFLOW = lib.sys_errno(64)
+1861 86 ENOTSUP = lib.sys_errno(65)
+1865 87 EPROTO = lib.sys_errno(66)
+1869 88 EIDRM = lib.sys_errno(67)
+1873 89 ENOMSG = lib.sys_errno(68)
+1877 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1882 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1907 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:
@@ -1822,6 +1822,8 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2114 237 environ = Environ()
 2120 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+481 155 def dirname(p: StrPath) -> str:
+485 157 return split(p)[0]
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1595 51 def join(path: StrPath, *paths: StrPath) -> str:
 1602 53 drive, root, tail = splitroot(path)
@@ -1871,24 +1873,22 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1683 127 while i > 0 and tail[i - 1] not in "\\/":
 1684 128 i -= 1
 1686 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1691 155 def dirname(p: StrPath) -> str:
-1695 157 return split(p)[0]
-1699 12 from errno import ENOENT
-1707 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-1709 27 curdir = "."
-1710 28 pardir = ".."
-1711 29 extsep = "."
-1712 30 sep = "\\"
-1713 31 pathsep = ";"
-1714 32 defpath = ".;C:\\bin"
-1715 33 altsep: str | None = "/"
-1716 34 devnull = "nul"
-1721 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1722 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1729 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1730 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1737 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1742 12 from errno import ENOENT
+1690 12 from errno import ENOENT
+1698 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+1700 27 curdir = "."
+1701 28 pardir = ".."
+1702 29 extsep = "."
+1703 30 sep = "\\"
+1704 31 pathsep = ";"
+1705 32 defpath = ".;C:\\bin"
+1706 33 altsep: str | None = "/"
+1707 34 devnull = "nul"
+1712 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1713 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1720 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1721 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1728 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1733 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 39 46 def join(a: StrPath, *p: StrPath) -> str:
@@ -1987,8 +1987,8 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1754 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 1761 19 from io import open as fdopen
 file time.cppm ../../stdlib/time.py
+40 41 def monotonic() -> float:
 file time.impl.cpp ../../stdlib/time.py
-36 41 def monotonic() -> float:
 file subprocess.cppm ../../stdlib/subprocess.py
 555 85 class SubprocessError(Exception):
 568 89 class CalledProcessError(SubprocessError):
@@ -2347,7 +2347,7 @@ file subprocess.impl.cpp ../../stdlib/subprocess.py
 1896 372 if fd != -1:
 1897 373 _close(fd)
 1911 717 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
-1929 721 super().__init__(_command(args, shell), "", "")
+1925 721 super().__init__(_command(args, shell), "", "")
 1931 722 self.stdin: IO[bytes] | None = None
 1932 723 self.stdout: IO[bytes] | None = None
 1933 724 self.stderr: IO[bytes] | None = None
@@ -2415,202 +2415,202 @@ l 2082 2082
 2113 815 err = b"".join(self._errs)
 2115 816 return b"" if out is None else out, b"" if err is None else err
 2124 820 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
-2143 824 super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
-2148 825 self.stdin: IO[str] | None = None
-2149 826 self.stdout: IO[str] | None = None
-2150 827 self.stderr: IO[str] | None = None
-2151 828 pipes = _Pipes()
-2152 829 try:
-2153 830 pipes.open(stdin, stdout, stderr)
-2154 831 if pipes.p2cwrite != -1:
-2156 832 raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
-2160 833 into = io.TextIOWrapper(raw, self.encoding, self.errors, None, bufsize == 1, bufsize == 0)
-2165 834 self.stdin = into
-2166 835 self._in = into
-2169 836 if pipes.c2pread != -1:
-2171 837 outof = self._reader(pipes.take_output(), bufsize)
-2174 838 self.stdout = outof
-2175 839 self._out = outof
-2177 840 if pipes.errread != -1:
-2179 841 outof = self._reader(pipes.take_errors(), bufsize)
-2182 842 self.stderr = outof
-2183 843 self._err = outof
-2185 844 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
-l 2153 2188
-2189 847 self._failed(pipes)
-2191 848 raise
-l 2189 2192
-2193 849 pipes.close_childs()
-2197 851 def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
-2202 853 size = 1 if bufsize == 0 else bufsize if bufsize > 1 else 131072
-2204 854 return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
-2215 857 def text_mode(self) -> bool:
-2217 858 return True
-2221 861 def universal_newlines(self) -> bool:
-2223 862 return True
-2227 864 def __enter__(self) -> "Popen[str]":
-2229 865 return self
-2234 867 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
-2239 868 self._leave(isinstance(value, KeyboardInterrupt))
-2245 870 def _text(self, parts: list[bytes]) -> str:
-2254 872 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
-2263 873 return f.read()
-l 2260 2265
-2266 872 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
-2288 875 def communicate(self, input: str | None = None, timeout: int | float | None = None) -> tuple[str, str]:
-2293 894 out: str | None = None
-2294 895 err: str | None = None
-2316 896 if self._simple(input is not None and len(input) > 0, timeout):
-2318 897 if self.stdin is not None:
-2319 898 if input is not None and len(input) > 0:
-2320 899 try:
-2322 900 self.stdin.write(input)
-l 2321 2324
-l 2325 2325
-2327 903 self._close_in()
-2330 904 if self.stdout is not None:
-2332 905 out = self.stdout.read()
-2337 906 self.stdout.close()
-2340 907 if self.stderr is not None:
-2342 908 err = self.stderr.read()
-2347 909 self.stderr.close()
-2350 910 self.wait()
-2354 912 data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
-2363 913 self._exchange(data, timeout)
-2365 914 out = self._text(self._outs)
-2368 915 err = self._text(self._errs)
-2371 916 return "" if out is None else out, "" if err is None else err
-2376 78 def _snk_on_this_system() -> None:
-2380 80 missing = lib.sys_no_children()
-2382 81 if missing:
-2385 82 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
-2396 118 def _float(seconds: int | float) -> float:
-2401 119 return seconds if isinstance(seconds, float) else float(seconds)
-2414 146 def _argument(cmd: _Command) -> Any:
-2416 148 if isinstance(cmd, str):
-2417 149 return cmd
-2419 150 words: list[Any] = [word for word in cmd]
-2424 151 return words
-2428 154 def _shown(cmd: _Command) -> str:
-2432 155 return cmd if isinstance(cmd, str) else str(cmd)
-2436 376 def _close(fd: int) -> None:
-2440 377 lib.sys_close(fd)   # (an error of it tells nothing here)
-2445 380 def _part(fd: int) -> bytes:
-2449 382 r = lib.sys_read(fd, 65536, 0)
-2452 383 if r < 0:
-2454 384 raise os_error(r)
-2458 385 return taken(r)
-2464 388 def _joined(texts: list[bytes]) -> bytes:
-2468 390 for t in texts:
-2469 391 if b"\0" in t:
-2471 392 raise ValueError("embedded null byte")
-2474 393 return b"\0".join(texts) + b"\0"
-2478 396 def _exec_path(env: dict[str, str] | None) -> list[str]:
-2482 397 path = os.environ.get("PATH") if env is None else env.get("PATH")
-2486 398 return (os.defpath if path is None else path).split(os.pathsep)
-2492 701 def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
-2497 702 if isinstance(stdout, int) and stdout == STDOUT:
-2499 703 raise ValueError("STDOUT can only be used for stderr")
-2502 704 if creationflags != 0 and os.name != "nt":
-2504 705 raise ValueError("creationflags is only supported on Windows platforms")
-2511 708 def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
-2516 709 if text is not None and universal_newlines is not None and universal_newlines != text:
-2519 710 raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
-2525 711 if (encoding is not None and encoding != "") or (errors is not None and errors != ""):
-2526 712 return True
-2528 713 return (text is not None and text) or (universal_newlines is not None and universal_newlines)
-2533 919 def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
-2538 921 if isinstance(args, str):
-2539 922 return args
-2541 923 if isinstance(args, list):
-2542 924 return args
-2544 925 if shell:
-2546 926 raise TypeError("path-like args is not allowed when shell is true")
-2549 927 return fspath(args)
-2569 984 def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2585 993 _checked(stdout, startupinfo, creationflags)
-2591 994 if _text_mode(encoding, errors, text, universal_newlines):
-2600 995 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2613 997 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2628 1001 def _finished(check: bool, returncode: int, args: _Command, out: _Output, err: _Output) -> None:
-2633 1002 if check and returncode:
-2635 1003 raise CalledProcessError(returncode, args, out, err)
-2682 1062 def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None,
-2700 1099 if input is not None:
-2701 1100 if stdin is not None:
-2703 1101 raise ValueError("stdin and input arguments may not both be used.")
-2706 1102 stdin = PIPE
-2709 1103 if capture_output:
-2710 1104 if stdout is not None or stderr is not None:
-2713 1105 raise ValueError("stdout and stderr arguments may not be used with capture_output.")
-2718 1106 stdout = PIPE
-2720 1107 stderr = PIPE
-2723 1108 _checked(stdout, startupinfo, creationflags)
-2732 1109 if _text_mode(encoding, errors, text, universal_newlines):
-2735 1110 if isinstance(input, bytes):
-2737 1111 raise TypeError("input is bytes, and the files are of text")
-2748 1112 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2760 1115 if isinstance(input, str):
-2762 1116 raise TypeError("a bytes-like object is required, not 'str'")
-2773 1117 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2792 1122 def _run_str(process: Popen[str], input: str | None, timeout: int | float | None, check: bool) -> CompletedProcess[str]:
-2802 1123 with process:
-2805 1124 try:
-2807 1125 out, err = process.communicate(input, timeout)
-l 2806 2810
-2811 1127 process.kill()
-2812 1128 process.wait()
-2815 1129 raise
-l 2811 2816
-2817 1131 process.kill()
-2819 1133 raise
-l 2817 2820
-2822 1134 retcode = process.wait()
-2826 1135 stdout = None if process.stdout is None else out
-2828 1136 stderr = None if process.stderr is None else err
-2830 1137 _finished(check, retcode, process.args, stdout, stderr)
-l 2802 2838
-2839 1138 done = CompletedProcess(process.args, retcode, stdout, stderr)
-2841 1139 done._output = stdout
-2845 1140 done._errors = stderr
-2849 1141 return done
-2854 1144 def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: int | float | None, check: bool) -> CompletedProcess[bytes]:
-2864 1145 with process:
-2867 1146 try:
-2869 1147 out, err = process.communicate(input, timeout)
-l 2868 2873
-2874 1149 process.kill()
-2875 1150 process.wait()
-2878 1151 raise
-l 2874 2879
-2880 1153 process.kill()
-2882 1155 raise
-l 2880 2883
-2885 1156 retcode = process.wait()
-2889 1157 stdout = None if process.stdout is None else out
-2891 1158 stderr = None if process.stderr is None else err
-2893 1159 _finished(check, retcode, process.args, stdout, stderr)
-l 2864 2901
-2902 1160 done = CompletedProcess(process.args, retcode, stdout, stderr)
-2904 1161 done._output = stdout
-2908 1162 done._errors = stderr
-2912 1163 return done
-2934 1166 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2952 1181 _checked(stdout, startupinfo, creationflags)
-2953 1182 _text_mode(encoding, errors, text, universal_newlines)
-2968 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2976 1185 try:
-2978 1186 return p.wait(timeout)
-l 2977 2981
-2983 1188 p.kill()
-2985 1190 raise
-l 2982 2986
-2987 1185 try:
-l 2974 2989
-2990 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2994 8 """Subprocesses with accessible I/O streams
-2999 48 import os
-3004 8 """Subprocesses with accessible I/O streams
+2139 824 super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
+2147 825 self.stdin: IO[str] | None = None
+2148 826 self.stdout: IO[str] | None = None
+2149 827 self.stderr: IO[str] | None = None
+2150 828 pipes = _Pipes()
+2151 829 try:
+2152 830 pipes.open(stdin, stdout, stderr)
+2153 831 if pipes.p2cwrite != -1:
+2155 832 raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
+2159 833 into = io.TextIOWrapper(raw, self.encoding, self.errors, None, bufsize == 1, bufsize == 0)
+2164 834 self.stdin = into
+2165 835 self._in = into
+2168 836 if pipes.c2pread != -1:
+2170 837 outof = self._reader(pipes.take_output(), bufsize)
+2173 838 self.stdout = outof
+2174 839 self._out = outof
+2176 840 if pipes.errread != -1:
+2178 841 outof = self._reader(pipes.take_errors(), bufsize)
+2181 842 self.stderr = outof
+2182 843 self._err = outof
+2184 844 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
+l 2152 2187
+2188 847 self._failed(pipes)
+2190 848 raise
+l 2188 2191
+2192 849 pipes.close_childs()
+2196 851 def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
+2201 853 size = 1 if bufsize == 0 else bufsize if bufsize > 1 else 131072
+2203 854 return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
+2214 857 def text_mode(self) -> bool:
+2216 858 return True
+2220 861 def universal_newlines(self) -> bool:
+2222 862 return True
+2226 864 def __enter__(self) -> "Popen[str]":
+2228 865 return self
+2233 867 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
+2238 868 self._leave(isinstance(value, KeyboardInterrupt))
+2244 870 def _text(self, parts: list[bytes]) -> str:
+2253 872 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
+2262 873 return f.read()
+l 2259 2264
+2265 872 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
+2287 875 def communicate(self, input: str | None = None, timeout: int | float | None = None) -> tuple[str, str]:
+2292 894 out: str | None = None
+2293 895 err: str | None = None
+2315 896 if self._simple(input is not None and len(input) > 0, timeout):
+2317 897 if self.stdin is not None:
+2318 898 if input is not None and len(input) > 0:
+2319 899 try:
+2321 900 self.stdin.write(input)
+l 2320 2323
+l 2324 2324
+2326 903 self._close_in()
+2329 904 if self.stdout is not None:
+2331 905 out = self.stdout.read()
+2336 906 self.stdout.close()
+2339 907 if self.stderr is not None:
+2341 908 err = self.stderr.read()
+2346 909 self.stderr.close()
+2349 910 self.wait()
+2353 912 data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
+2362 913 self._exchange(data, timeout)
+2364 914 out = self._text(self._outs)
+2367 915 err = self._text(self._errs)
+2370 916 return "" if out is None else out, "" if err is None else err
+2375 78 def _snk_on_this_system() -> None:
+2379 80 missing = lib.sys_no_children()
+2381 81 if missing:
+2384 82 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
+2395 118 def _float(seconds: int | float) -> float:
+2400 119 return seconds if isinstance(seconds, float) else float(seconds)
+2413 146 def _argument(cmd: _Command) -> Any:
+2415 148 if isinstance(cmd, str):
+2416 149 return cmd
+2418 150 words: list[Any] = [word for word in cmd]
+2423 151 return words
+2427 154 def _shown(cmd: _Command) -> str:
+2431 155 return cmd if isinstance(cmd, str) else str(cmd)
+2435 376 def _close(fd: int) -> None:
+2439 377 lib.sys_close(fd)   # (an error of it tells nothing here)
+2444 380 def _part(fd: int) -> bytes:
+2448 382 r = lib.sys_read(fd, 65536, 0)
+2451 383 if r < 0:
+2453 384 raise os_error(r)
+2457 385 return taken(r)
+2463 388 def _joined(texts: list[bytes]) -> bytes:
+2467 390 for t in texts:
+2468 391 if b"\0" in t:
+2470 392 raise ValueError("embedded null byte")
+2473 393 return b"\0".join(texts) + b"\0"
+2477 396 def _exec_path(env: dict[str, str] | None) -> list[str]:
+2481 397 path = os.environ.get("PATH") if env is None else env.get("PATH")
+2485 398 return (os.defpath if path is None else path).split(os.pathsep)
+2491 701 def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
+2496 702 if isinstance(stdout, int) and stdout == STDOUT:
+2498 703 raise ValueError("STDOUT can only be used for stderr")
+2501 704 if creationflags != 0 and os.name != "nt":
+2503 705 raise ValueError("creationflags is only supported on Windows platforms")
+2510 708 def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
+2515 709 if text is not None and universal_newlines is not None and universal_newlines != text:
+2518 710 raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
+2524 711 if (encoding is not None and encoding != "") or (errors is not None and errors != ""):
+2525 712 return True
+2527 713 return (text is not None and text) or (universal_newlines is not None and universal_newlines)
+2532 919 def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
+2537 921 if isinstance(args, str):
+2538 922 return args
+2540 923 if isinstance(args, list):
+2541 924 return args
+2543 925 if shell:
+2545 926 raise TypeError("path-like args is not allowed when shell is true")
+2548 927 return fspath(args)
+2568 984 def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2584 993 _checked(stdout, startupinfo, creationflags)
+2590 994 if _text_mode(encoding, errors, text, universal_newlines):
+2599 995 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2612 997 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2627 1001 def _finished(check: bool, returncode: int, args: _Command, out: _Output, err: _Output) -> None:
+2632 1002 if check and returncode:
+2634 1003 raise CalledProcessError(returncode, args, out, err)
+2681 1062 def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None,
+2699 1099 if input is not None:
+2700 1100 if stdin is not None:
+2702 1101 raise ValueError("stdin and input arguments may not both be used.")
+2705 1102 stdin = PIPE
+2708 1103 if capture_output:
+2709 1104 if stdout is not None or stderr is not None:
+2712 1105 raise ValueError("stdout and stderr arguments may not be used with capture_output.")
+2717 1106 stdout = PIPE
+2719 1107 stderr = PIPE
+2722 1108 _checked(stdout, startupinfo, creationflags)
+2731 1109 if _text_mode(encoding, errors, text, universal_newlines):
+2734 1110 if isinstance(input, bytes):
+2736 1111 raise TypeError("input is bytes, and the files are of text")
+2747 1112 return _run_str(_snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2759 1115 if isinstance(input, str):
+2761 1116 raise TypeError("a bytes-like object is required, not 'str'")
+2772 1117 return _run_bytes(_snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2791 1122 def _run_str(process: Popen[str], input: str | None, timeout: int | float | None, check: bool) -> CompletedProcess[str]:
+2801 1123 with process:
+2804 1124 try:
+2806 1125 out, err = process.communicate(input, timeout)
+l 2805 2809
+2810 1127 process.kill()
+2811 1128 process.wait()
+2814 1129 raise
+l 2810 2815
+2816 1131 process.kill()
+2818 1133 raise
+l 2816 2819
+2821 1134 retcode = process.wait()
+2825 1135 stdout = None if process.stdout is None else out
+2827 1136 stderr = None if process.stderr is None else err
+2829 1137 _finished(check, retcode, process.args, stdout, stderr)
+l 2801 2837
+2838 1138 done = CompletedProcess(process.args, retcode, stdout, stderr)
+2840 1139 done._output = stdout
+2844 1140 done._errors = stderr
+2848 1141 return done
+2853 1144 def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: int | float | None, check: bool) -> CompletedProcess[bytes]:
+2863 1145 with process:
+2866 1146 try:
+2868 1147 out, err = process.communicate(input, timeout)
+l 2867 2872
+2873 1149 process.kill()
+2874 1150 process.wait()
+2877 1151 raise
+l 2873 2878
+2879 1153 process.kill()
+2881 1155 raise
+l 2879 2882
+2884 1156 retcode = process.wait()
+2888 1157 stdout = None if process.stdout is None else out
+2890 1158 stderr = None if process.stderr is None else err
+2892 1159 _finished(check, retcode, process.args, stdout, stderr)
+l 2863 2900
+2901 1160 done = CompletedProcess(process.args, retcode, stdout, stderr)
+2903 1161 done._output = stdout
+2907 1162 done._errors = stderr
+2911 1163 return done
+2933 1166 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2951 1181 _checked(stdout, startupinfo, creationflags)
+2952 1182 _text_mode(encoding, errors, text, universal_newlines)
+2967 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2975 1185 try:
+2977 1186 return p.wait(timeout)
+l 2976 2980
+2982 1188 p.kill()
+2984 1190 raise
+l 2981 2985
+2986 1185 try:
+l 2973 2988
+2989 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2993 8 """Subprocesses with accessible I/O streams
+2998 48 import os
+3003 8 """Subprocesses with accessible I/O streams
 file std_subprocess_types.cppm std_subprocess_types.py
 62 10 class Tool:
 file std_subprocess_types.impl.cpp std_subprocess_types.py
@@ -2651,36 +2651,36 @@ f 157 172 36 open_files
 183 49 Popen(["sleep", "0.01"])
 f 176 205 47 let_go
 208 52 def main() -> None:
-221 53 tool = Tool("cat")
-223 54 print(tool.ask("one"), tool.ask("two"), tool.end())
-228 55 print(sizes([subprocess.run(["echo", "x" * n], stdout=PIPE) for n in range(3)]))
-265 56 p = Popen[bytes](["echo", "written out"], stdout=PIPE)
-288 57 print(p.communicate()[0], p.returncode, isinstance(p.returncode, int))
-295 58 before = open_files()
-296 59 failed = 0
-297 60 late = 0
-298 61 for i in range(60):
-301 62 if i % 3 == 0:
-303 63 subprocess.run(["true"], capture_output=True, input=b"x")
-331 64 elif i % 3 == 1:
-332 65 try:
-334 66 subprocess.run(["no-such-program"], capture_output=True)
-l 333 359
-360 68 failed += 1
-l 360 361
-363 70 try:
-365 71 subprocess.run(["sleep", "5"], capture_output=True, timeout=0.01)
-l 364 390
-391 73 late += 1
-l 391 392
-398 74 print(failed, late, open_files() == before)
-400 75 let_go()
-402 76 print(subprocess.call(["true"]))
-f 209 420 52 main
-423 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
-430 4 import os
-431 5 import subprocess
-432 6 from subprocess import PIPE, CompletedProcess, Popen
-434 79 main()
-f 424 435 1 <module>
-439 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
+222 53 tool = Tool("cat")
+224 54 print(tool.ask("one"), tool.ask("two"), tool.end())
+229 55 print(sizes([subprocess.run(["echo", "x" * n], stdout=PIPE) for n in range(3)]))
+266 56 p = Popen[bytes](["echo", "written out"], stdout=PIPE)
+289 57 print(p.communicate()[0], p.returncode, isinstance(p.returncode, int))
+296 58 before = open_files()
+297 59 failed = 0
+298 60 late = 0
+299 61 for i in range(60):
+302 62 if i % 3 == 0:
+304 63 subprocess.run(["true"], capture_output=True, input=b"x")
+332 64 elif i % 3 == 1:
+333 65 try:
+335 66 subprocess.run(["no-such-program"], capture_output=True)
+l 334 360
+361 68 failed += 1
+l 361 362
+364 70 try:
+366 71 subprocess.run(["sleep", "5"], capture_output=True, timeout=0.01)
+l 365 391
+392 73 late += 1
+l 392 393
+399 74 print(failed, late, open_files() == before)
+401 75 let_go()
+403 76 print(subprocess.call(["true"]))
+f 209 421 52 main
+424 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that
+431 4 import os
+432 5 import subprocess
+433 6 from subprocess import PIPE, CompletedProcess, Popen
+435 79 main()
+f 425 436 1 <module>
+440 1 """Popen[str] and Popen[bytes] by name: in annotations, in fields, written out in a call; a status that

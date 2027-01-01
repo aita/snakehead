@@ -6,7 +6,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module str_hash_kept;
@@ -105,10 +104,9 @@ void main()
     str s = "alphabet";
             SNK_ROOTS(d, s, (Int) first, (Int) snk_u, (Int) snk_u_1, (str) item_1,
                     (py::shadow::ErasedWide) held, (str) t, (Int) h,
-                    (py::shadow::ErasedWide) held_2, (str) counted39_16,
-                    (py::shadow::ErasedWide) held_3, (Any) tmp_1, (Any) tmp_2, (Any) held43,
-                    (Any) held43_2, (Int) held43_3, (set<str>) tmp_6, (set<str>) tmp_7,
-                    (::snk::io::TextIOWrapper*) _sys_stdout_1);
+                    (py::shadow::ErasedWide) held_2, (str) counted39_16, (Int) i, (str) w,
+                    (Any) tmp_1, (Any) tmp_2, (Any) held43, (Any) held43_2, (Int) held43_3,
+                    (set<str>) tmp_6, (set<str>) tmp_7, (::snk::io::TextIOWrapper*) _sys_stdout_1);
     Int first = py::hash_str(s);  SNK_KEEP(first); SNK_GC();
     py::print(first == py::hash_str(s), first == py::hash_str(str("alpha") + str("bet")),
             py::hash_str(s.slice(0, 5)) == py::hash_str("alpha"),
@@ -140,15 +138,15 @@ void main()
         auto&& held_2 = str("one two three two one naïve naïve").split();
                 SNK_KEEP(held_2); SNK_GC();
         for (str counted39_16 : held_2) {  SNK_KEEP(counted39_16); SNK_GC_POLL(39);
-            auto held_3 = std::pair<Int, str>{count39_16, counted39_16};  SNK_KEEP(held_3);
-            auto& [i, w] = held_3;
+            Int i = py::small(count39_16);  SNK_KEEP(i);
+            str w = counted39_16;  SNK_KEEP(w);
             count39_16 += 1;
             // L40: d[w] = d.get(w, 0) + i
             Any tmp_1 = py::dyn::callmethod(site_get_1, d, {py::box(w), py::box(Int(0))});
                     SNK_KEEP(tmp_1); SNK_CHECK(40);
             Any tmp_2 = py::dyn::add(tmp_1, py::box(i));
                     SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(40);
-            py::dyn::setitem(d, py::box(w), tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(40);
+            py::dyn::setitem(d, py::box(w), tmp_2);  SNK_DROP(tmp_2, w); SNK_CHECK(40);
         }
     }
     py::print(d);  SNK_CHECK_GC(41);

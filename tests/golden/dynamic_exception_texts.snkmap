@@ -56,9 +56,9 @@ f 507 526 4 show
 536 5 print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
 f 529 548 4 show
 554 36 t(lambda: {}["z"])
-561 37 t(lambda: int("x"))
-582 38 t(lambda: [][1])
-589 39 t(lambda: 1 / 0)
+562 37 t(lambda: int("x"))
+586 38 t(lambda: [][1])
+594 39 t(lambda: 1 / 0)
 file dynamic_exception_texts.impl.cpp dynamic_exception_texts.py
 26 9 def __str__(self): return "mine!"
 32 13 def __init__(self, a, b): super().__init__(a, b); self.a = a

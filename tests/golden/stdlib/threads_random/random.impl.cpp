@@ -184,92 +184,50 @@ void Random::_init_by_array(list<std::uint32_t> key)
     //               i = 1
     //           if j >= len(key):
     //               j = 0
-    Int k_from_1 = Int(0);
-    Int k_to_1 = py::max_of<Int>(624, key.size_asked(key_own_1));
-    std::int64_t k_a_1 = 0;
-    std::int64_t k_b_1 = 0;
-    bool k_cut_1 = false;
-    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-    if (k_cut_1) {
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-        Int k_big_1;
-        for (; k_range_1.next(k_big_1); ) {
-            // L135: prev = mt[i - 1]
-            std::uint32_t item_2{};
-            SNK_REQUIRE(mt.item_asked(mt_own_2, i.value() - 1, item_2), 135);
-            prev = item_2;
-            // L136: mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-            std::uint32_t item_3{};
-            SNK_REQUIRE(mt.item_asked(mt_own_2, i, item_3), 136);
-            std::uint32_t tmp_1 = py::fixed_xor<std::uint32_t>(item_3,
-                    py::fixed_mul<std::uint32_t>(
-                    py::fixed_xor<std::uint32_t>(prev, py::fixed_rshift<std::uint32_t>(prev, 30)),
-                    static_cast<std::uint32_t>(1664525)));
-            std::uint32_t item_4{};
-            SNK_REQUIRE(key.item_asked(key_own_1, j, item_4), 136);
-            SNK_REQUIRE(
-                    mt.put(i,
-                    py::fixed_add<std::uint32_t>(py::fixed_add<std::uint32_t>(tmp_1, item_4),
-                    static_cast<std::uint32_t>(j)), py::Asked{mt_own_2}), 136);
-            i += 1;
-            j += 1;
-            if (i >= 624) {
-                // L140: mt[0] = mt[623]
-                std::uint32_t item_5{};
-                SNK_REQUIRE(mt.item_asked(mt_own_2, 623, item_5), 140);
-                SNK_REQUIRE(mt.put(0, item_5, py::Asked{mt_own_2}), 140);
-                i = 1;
-            }
-            if (py::small(j) >= key.size_asked(key_own_1)) {
-                j = 0;
-            }
+    std::int64_t k_stop_1 = py::max_of<Int>(624, key.size_asked(key_own_1)).value();
+    for (std::int64_t k = 0; k < k_stop_1; k++) {
+        // L135: prev = mt[i - 1]
+        std::uint32_t item_2{};
+        SNK_REQUIRE(mt.item_asked(mt_own_2, i.value() - 1, item_2), 135);
+        prev = item_2;
+        // L136: mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+        std::uint32_t item_3{};
+        SNK_REQUIRE(mt.item_asked(mt_own_2, i, item_3), 136);
+        std::uint32_t tmp_1 = py::fixed_xor<std::uint32_t>(item_3,
+                py::fixed_mul<std::uint32_t>(
+                py::fixed_xor<std::uint32_t>(prev, py::fixed_rshift<std::uint32_t>(prev, 30)),
+                static_cast<std::uint32_t>(1664525)));
+        std::uint32_t item_4{};
+        SNK_REQUIRE(key.item_asked(key_own_1, j, item_4), 136);
+        SNK_REQUIRE(
+                mt.put(i, py::fixed_add<std::uint32_t>(py::fixed_add<std::uint32_t>(tmp_1, item_4),
+                static_cast<std::uint32_t>(j)), py::Asked{mt_own_2}), 136);
+        i += 1;
+        j += 1;
+        if (i >= 624) {
+            // L140: mt[0] = mt[623]
+            std::uint32_t item_5{};
+            SNK_REQUIRE(mt.item_asked(mt_own_2, 623, item_5), 140);
+            SNK_REQUIRE(mt.put(0, item_5, py::Asked{mt_own_2}), 140);
+            i = 1;
         }
-    } else {
-        for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-            // L135: prev = mt[i - 1]
-            std::uint32_t item_6{};
-            SNK_REQUIRE(mt.item_asked(mt_own_2, i.value() - 1, item_6), 135);
-            prev = item_6;
-            // L136: mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-            std::uint32_t item_7{};
-            SNK_REQUIRE(mt.item_asked(mt_own_2, i, item_7), 136);
-            std::uint32_t tmp_2 = py::fixed_xor<std::uint32_t>(item_7,
-                    py::fixed_mul<std::uint32_t>(
-                    py::fixed_xor<std::uint32_t>(prev, py::fixed_rshift<std::uint32_t>(prev, 30)),
-                    static_cast<std::uint32_t>(1664525)));
-            std::uint32_t item_8{};
-            SNK_REQUIRE(key.item_asked(key_own_1, j, item_8), 136);
-            SNK_REQUIRE(
-                    mt.put(i,
-                    py::fixed_add<std::uint32_t>(py::fixed_add<std::uint32_t>(tmp_2, item_8),
-                    static_cast<std::uint32_t>(j)), py::Asked{mt_own_2}), 136);
-            i += 1;
-            j += 1;
-            if (i >= 624) {
-                // L140: mt[0] = mt[623]
-                std::uint32_t item_9{};
-                SNK_REQUIRE(mt.item_asked(mt_own_2, 623, item_9), 140);
-                SNK_REQUIRE(mt.put(0, item_9, py::Asked{mt_own_2}), 140);
-                i = 1;
-            }
-            if (py::small(j) >= key.size_asked(key_own_1)) {
-                j = 0;
-            }
+        if (py::small(j) >= key.size_asked(key_own_1)) {
+            j = 0;
         }
     }
     py::ListNote mt_own_3 = mt.look();
     for (std::int64_t k = 0; k < 623; k++) {
         // L145: prev = mt[i - 1]
-        std::uint32_t item_10{};
-        SNK_REQUIRE(mt.item_asked(mt_own_3, i.value() - 1, item_10), 145);
-        prev = item_10;
+        std::uint32_t item_6{};
+        SNK_REQUIRE(mt.item_asked(mt_own_3, i.value() - 1, item_6), 145);
+        prev = item_6;
         // L146: mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
-        std::uint32_t item_11{};
-        SNK_REQUIRE(mt.item_asked(mt_own_3, i, item_11), 146);
+        std::uint32_t item_7{};
+        SNK_REQUIRE(mt.item_asked(mt_own_3, i, item_7), 146);
         SNK_REQUIRE(
                 mt.put(i,
                 py::fixed_sub<std::uint32_t>(
-                py::fixed_xor<std::uint32_t>(item_11,
+                py::fixed_xor<std::uint32_t>(item_7,
                 py::fixed_mul<std::uint32_t>(
                 py::fixed_xor<std::uint32_t>(prev, py::fixed_rshift<std::uint32_t>(prev, 30)),
                 static_cast<std::uint32_t>(1566083941))),
@@ -278,9 +236,9 @@ void Random::_init_by_array(list<std::uint32_t> key)
         i += 1;
         if (i >= 624) {
             // L149: mt[0] = mt[623]
-            std::uint32_t item_12{};
-            SNK_REQUIRE(mt.item_asked(mt_own_3, 623, item_12), 149);
-            SNK_REQUIRE(mt.put(0, item_12, py::Asked{mt_own_3}), 149);
+            std::uint32_t item_8{};
+            SNK_REQUIRE(mt.item_asked(mt_own_3, 623, item_8), 149);
+            SNK_REQUIRE(mt.put(0, item_8, py::Asked{mt_own_3}), 149);
             i = 1;
         }
     }
@@ -442,7 +400,7 @@ bytes Random::_bytes_of_bits(Int k)
             r = py::fixed_rshift<std::uint32_t>(r, Int(32 - k.value()).clamped());
         }
         Int i_from_1 = at;
-        Int i_to_1 = py::min_of<Int>(at + 4, py::len(out_));
+        Int i_to_1 = Int(py::min_of<Int>(at + 4, py::len(out_)).value());
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         {
             Int i;
@@ -1576,17 +1534,6 @@ namespace snk::random {
 SNK_SMALL void _seed(Int n)
 {
     py::random::seed(n);
-}
-
-}  // namespace snk::random
-
-namespace snk::random {
-
-// L81: def random() -> float:
-// random() -> x in the interval [0, 1).
-SNK_SMALL double random()
-{
-    return py::random::random();
 }
 
 }  // namespace snk::random

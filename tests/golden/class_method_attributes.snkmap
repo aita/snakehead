@@ -1,30 +1,30 @@
 snakehead-sourcemap 1
 file class_method_attributes.cppm class_method_attributes.py
 0 71 main()
-30 5 class Counter:
-43 20 class Single:
-56 30 class Registry:
-74 47 class Shares(Registry):
-82 51 class Own(Registry):
+29 5 class Counter:
+42 20 class Single:
+55 30 class Registry:
+73 47 class Shares(Registry):
+81 51 class Own(Registry):
 file class_method_attributes.impl.cpp class_method_attributes.py
 0 71 main()
-28 35 def add(cls, key):
-36 36 cls.entries[key] = cls.tag
-f 29 41 35 add
-44 39 def show(cls):
-54 40 return cls.__name__, cls.tag, sorted(cls.entries.items())
-f 45 64 39 show
-67 43 def missing(cls):
-73 44 return cls.nothing
-f 68 76 43 missing
-79 10 def add(cls, by=1):
-86 11 cls.total += by
-91 12 cls.label = cls.label + "+"
-98 13 return cls.total
-f 80 102 10 add
-105 16 def reset(cls):
-109 17 cls.total, cls.label = 0, "again"
-f 106 114 16 reset
+27 35 def add(cls, key):
+35 36 cls.entries[key] = cls.tag
+f 28 40 35 add
+43 39 def show(cls):
+53 40 return cls.__name__, cls.tag, sorted(cls.entries.items())
+f 44 63 39 show
+66 43 def missing(cls):
+72 44 return cls.nothing
+f 67 75 43 missing
+78 10 def add(cls, by=1):
+85 11 cls.total += by
+90 12 cls.label = cls.label + "+"
+97 13 return cls.total
+f 79 101 10 add
+104 16 def reset(cls):
+108 17 cls.total, cls.label = 0, "again"
+f 105 114 16 reset
 117 24 def get(cls):
 125 25 if cls._one is None:
 128 26 cls._one = cls()

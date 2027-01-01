@@ -72,13 +72,13 @@ SNK_SMALL Any h(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<N>) n_obj, (Int) n_1, (str) f_1, (str) f_2, (str) f_3, (Int) snk_u,
-            (str) f_4);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
+    py::stack<N> n_obj;
 
     object_annotation::y = py::stored_global<Any>(py::box(Int(3)));  SNK_GC();
-    {
+            SNK_ROOTS((py::stack<N>) n_obj, (Int) n_1, (str) f_1, (str) f_2, (str) f_3, (Int) snk_u,
+                    (str) f_4);
+    {  SNK_KEEP(n_obj);
         auto&& held = n_obj.make();  SNK_GC();
         SNK_WITH(held, 31, Int n_1) {
                     SNK_KEEP(n_1);

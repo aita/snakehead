@@ -53,15 +53,15 @@ Sized2::Sized2(str& unit) : unit(unit) {}
 void main()
 {
     SNK_DEF("main", 49, void);
-    SNK_ROOTS((py::stack<Rope>) rope_obj, (py::stack<Rope>) rope_obj_1,
-            (py::stack<Rope>) rope_obj_2, (py::stack<Rope>) rope_obj_3, (Bag*) b, (Int) measure_1,
-            (Int) measure_2, (str) units_1);
 
-    py::stack<Rope> rope_obj;  SNK_KEEP(rope_obj);
-    py::stack<Rope> rope_obj_1;  SNK_KEEP(rope_obj_1);
-    py::stack<Rope> rope_obj_2;  SNK_KEEP(rope_obj_2);
-    py::stack<Rope> rope_obj_3;  SNK_KEEP(rope_obj_3);
-    Bag* b = py::init(py::make<Bag>(), list<Int>{1, 2});  SNK_KEEP(b);
+    py::stack<Rope> rope_obj;
+    py::stack<Rope> rope_obj_1;
+    py::stack<Rope> rope_obj_2;
+    py::stack<Rope> rope_obj_3;
+    Bag* b = py::init(py::make<Bag>(), list<Int>{1, 2});
+            SNK_ROOTS((py::stack<Rope>) rope_obj, (py::stack<Rope>) rope_obj_1,
+                    (py::stack<Rope>) rope_obj_2, (py::stack<Rope>) rope_obj_3, b, (Int) measure_1,
+                    (Int) measure_2, (str) units_1);
     // L51: print(measure([b, Rope("abc")], b), measure([Rope("abc"), b], b), measure([b,
     //         Rope("abc")], Rope("")))
     Int measure_1 = protocol_two_ways::measure<Bag*>(
@@ -70,7 +70,8 @@ void main()
             SNK_KEEP(measure_1); SNK_CHECK(51);
     Int measure_2 = protocol_two_ways::measure<Bag*>(
             list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc")),
-            py::make<Sized2_of<Bag*>>(b)}, b);  SNK_KEEP(measure_2); SNK_CHECK(51);
+            py::make<Sized2_of<Bag*>>(b)}, b);
+            SNK_KEEP(measure_2); SNK_CHECK(51); SNK_KEEP(rope_obj);
     Int measure_3 = protocol_two_ways::measure<Rope*>(
             list<Sized2*>{py::make<Sized2_of<Bag*>>(b),
             py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))},
@@ -80,7 +81,7 @@ void main()
     str units_1 = protocol_two_ways::units<Bag*>(
             list<Sized2*>{py::make<Sized2_of<Bag*>>(b),
             py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))}, b);
-            SNK_KEEP(units_1); SNK_CHECK(52);
+            SNK_KEEP(units_1); SNK_CHECK(52); SNK_KEEP(rope_obj_1);
     str units_2 = protocol_two_ways::units<Rope*>(
             list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc")),
             py::make<Sized2_of<Bag*>>(b)}, py::init(rope_obj_1.make(), ""));
@@ -89,11 +90,11 @@ void main()
     // L53: print(first([Rope("abc")], b), first([b], Rope("abc")))
     std::pair<Int, str> first_1 = protocol_two_ways::first<Bag*>(
             list<Sized2*>{py::make<Sized2_of<Rope*>>(py::init(py::make<Rope>(), "abc"))}, b);
-            SNK_CHECK(53);
+            SNK_CHECK(53); SNK_KEEP(rope_obj_2);
     std::pair<Int, str> first_2 = protocol_two_ways::first<Rope*>(
             list<Sized2*>{py::make<Sized2_of<Bag*>>(b)}, py::init(rope_obj_2.make(), "abc"));
             SNK_CHECK(53); SNK_GC_WITH(first_1, first_2);
-    py::print(first_1, first_2);  SNK_CHECK_GC(53);
+    py::print(first_1, first_2);  SNK_CHECK_GC(53); SNK_KEEP(rope_obj_3);
     // L54: print(larger([b, Bag([])], Rope("x")), larger([Rope("abc")], b))
     Int larger_1 = protocol_two_ways::larger<Bag*, Rope*>(
             list<Bag*>{b, py::init(py::make<Bag>(), list<Int>::to_fill())},

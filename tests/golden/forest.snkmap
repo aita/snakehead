@@ -152,9 +152,7 @@ f 446 495 178 boundary
 504 197 xs = [10, 20, 30, 40, 50, 60]
 505 198 total = 0
 509 199 for i in range(len(xs)):
-522 200 total += xs[i]
-525 201 take_last(xs)
-533 200 total += xs[i]
-536 201 take_last(xs)
-540 202 return total
-f 501 541 194 shrinking
+514 200 total += xs[i]
+517 201 take_last(xs)
+520 202 return total
+f 501 521 194 shrinking

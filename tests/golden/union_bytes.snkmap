@@ -36,8 +36,8 @@ f 65 80 9 many
 147 39 print(xs, [repr(x) if x is not None else "-" for x in xs])
 155 40 e: dict[int, bytearray] = {1: bytearray(b"z")}
 157 41 w = e.get(1)
-159 42 if w is not None:
-160 43 w.append(33)
-162 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
-f 84 167 1 <module>
-171 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}
+158 42 if w is not None:
+159 43 w.append(33)
+161 44 print(e, e.get(2), d.get(b"e") == b"", d.get(b"n") == None)
+f 84 166 1 <module>
+170 27 d: dict[bytes, bytes] = {b"a": b"x", b"e": b""}

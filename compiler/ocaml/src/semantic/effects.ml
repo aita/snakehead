@@ -59,6 +59,9 @@ let operation_bytes = 640
 (* A frame that may be larger than what is kept free: its function tests the stack with room for it before
    it has it, and its body is a function of its own (Decls.with_frame, SNK_LARGE_FRAME) *)
 let large_frame = 256 * 1024
+(* One whose count is no more than this is small in an optimised build (an eighth of it: frame_room, errors.hpp), which
+   tests nothing and keeps the function whole (SNK_LARGE_FRAME_DEV) *)
+let large_frame_dev = 1536 * 1024
 (* (counted no further than where the body's kind is known, unless [whole]) *)
 let frame_bytes ?(whole = true) (params : param list) (body : stmt list) =
   let n = ref (List.fold_left (fun n (p : param) -> n + value_bytes p.pty) 0 params) in

@@ -68,8 +68,8 @@ bool Bag::has_all(list<Int> xs)
     SNK_DEF("has_all", 83, bool);
 
     // L84: return all(x in self.items for x in xs) and len(xs) <= len(self.items)
-    bool comp = true;  SNK_ROOTS(this, xs, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(84);
+    bool comp = true;
+    for (Int x : xs) {  SNK_POLL(84);
         if (!this->items.contains(x)) {
             comp = false;
             break;
@@ -84,8 +84,8 @@ bool Bag::snk_h_ov1_has_all(tuple_of<Int> xs)
     SNK_DEF("has_all", 83, bool);
 
     // L84: return all(x in self.items for x in xs) and len(xs) <= len(self.items)
-    bool comp = true;  SNK_ROOTS(this, xs, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(84);
+    bool comp = true;
+    for (Int x : xs) {  SNK_POLL(84);
         if (!this->items.contains(x)) {
             comp = false;
             break;

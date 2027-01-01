@@ -199,11 +199,16 @@ std::tuple<Int, Int, Int> Places::longest(Int alo, Int ahi, Int blo, Int bhi)
 {
     SNK_LIB_FRAME(std::tuple<Int, Int, Int>);
 
-    auto [a, b, junk, sought, following] =
-            std::tuple<list<Int>, list<Int>, list<bool>, list<bool>, list<Int>>{this->_a, this->b,
-            this->_junk, this->sought, this->_next};
-    auto [was, now] = std::pair<list<Int>, list<Int>>{this->_was, this->_now};
-    auto [besti, bestj, bestsize] = std::tuple<Int, Int, Int>{alo, blo, 0};
+    list<Int> a = this->_a;
+    list<Int> b = this->b;
+    list<bool> junk = this->_junk;
+    list<bool> sought = this->sought;
+    list<Int> following = this->_next;
+    list<Int> was = this->_was;
+    list<Int> now = this->_now;
+    Int besti = alo;
+    Int bestj = blo;
+    Int bestsize = 0;
     Int before = -1;
     Int i_from_1 = alo;
     Int i_to_1 = ahi;

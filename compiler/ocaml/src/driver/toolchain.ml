@@ -232,7 +232,9 @@ let in_file prog args use =
       Buffer.add_char b '"';
       Buffer.contents b in
     let file = Filename.temp_file "snakehead" ".rsp" in
-    Out_channel.with_open_bin file (fun oc -> List.iter (fun a -> output_string oc (quoted a ^ "\n")) args);
+    let oc = open_out_bin file in
+    output_string oc (String.concat "\n" (List.map quoted args) ^ "\n");
+    close_out oc;
     Fun.protect ~finally:(fun () -> Sys.remove file) (fun () -> use [ "@" ^ file ])
   end
 

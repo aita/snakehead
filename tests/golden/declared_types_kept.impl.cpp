@@ -270,11 +270,11 @@ void loops(Optional<str> v, std::variant<Int, str> x, Shape* s)
 // declared_types_kept.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Shape>) shape_obj, (set<Int>) item_4);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
-
+    py::stack<Shape> shape_obj;  SNK_ROOTS((py::stack<Shape>) shape_obj, (set<Int>) item_4);
     // L52: g = Grid(1, 2)
+
     Grid* grid_1 = py::init_rooted(py::make<Grid>(), 1, 2);  SNK_CHECK(52);
     declared_types_kept::g = py::stored_global<Grid*>(grid_1);  SNK_CHECK(52);
     // L53: g.rows[0].append(5)
@@ -297,7 +297,7 @@ void snk_h_top()
     item_4.add(1);  SNK_DROP(item_4); SNK_GC();
     py::print(declared_types_kept::g->rows, declared_types_kept::g->by, declared_types_kept::g->fs,
             declared_types_kept::union_text_(declared_types_kept::g->opt),
-            declared_types_kept::g->sets);  SNK_CHECK_GC(59);
+            declared_types_kept::g->sets);  SNK_CHECK_GC(59); SNK_KEEP(shape_obj);
     declared_types_kept::loops(Optional<str>{py::nothing},
             std::variant<Int, str>{std::in_place_index<0>, 5}, shape_obj.make());  SNK_CHECK_GC(60);
 }

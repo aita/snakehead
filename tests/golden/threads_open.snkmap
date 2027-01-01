@@ -8,16 +8,17 @@ file threading.cppm ../../stdlib/threading.py
 276 496 if not self._cond.wait_for(lambda: self._state != 0, timeout):
 288 408 class Barrier:
 371 577 class Thread:
-478 658 def run() -> None:
-491 659 function(a)
-501 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-503 658 def run() -> None:
-504 660 return run
-508 664 def run() -> None:
-522 665 function(a, b)
-533 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-535 664 def run() -> None:
-536 666 return run
+431 34 def get_ident() -> int:
+481 658 def run() -> None:
+494 659 function(a)
+504 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+506 658 def run() -> None:
+507 660 return run
+511 664 def run() -> None:
+525 665 function(a, b)
+536 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+538 664 def run() -> None:
+539 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -314,40 +315,39 @@ l 760 762
 894 642 def is_alive(self) -> bool:
 896 644 return self._started != 0 and not _thread_done(self)
 900 496 if not self._cond.wait_for(lambda: self._state != 0, timeout):
-908 34 def get_ident() -> int:
-918 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-928 49 def _lock_release(lock: Lock) -> None: ...
-936 53 def _lock_locked(lock: Lock) -> bool: ...
-942 58 def _lock_restore(lock: Lock) -> None: ...
-948 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-956 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-966 70 def _thread_done(thread: Thread) -> bool: ...
-972 74 def _isnan(x: float) -> bool: ...
-978 77 def _check_range(timeout: float) -> None:
-982 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-984 79 raise ValueError("Invalid value NaN (not a number)")
-987 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-990 81 raise OverflowError("timestamp out of range for platform time_t")
-996 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-1000 85 _check_range(timeout)
-1001 86 if not blocking and timeout != -1.0:
-1003 87 raise ValueError("can't specify a timeout for a non-blocking call")
-1006 88 if timeout < 0 and timeout != -1.0:
-1008 89 raise ValueError("timeout value must be a non-negative number")
-1014 346 def _time() -> float: ...
-1020 567 def _newname(target: str) -> str:
+910 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+920 49 def _lock_release(lock: Lock) -> None: ...
+928 53 def _lock_locked(lock: Lock) -> bool: ...
+934 58 def _lock_restore(lock: Lock) -> None: ...
+940 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+948 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+958 70 def _thread_done(thread: Thread) -> bool: ...
+964 74 def _isnan(x: float) -> bool: ...
+970 77 def _check_range(timeout: float) -> None:
+974 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+976 79 raise ValueError("Invalid value NaN (not a number)")
+979 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+982 81 raise OverflowError("timestamp out of range for platform time_t")
+988 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+992 85 _check_range(timeout)
+993 86 if not blocking and timeout != -1.0:
+995 87 raise ValueError("can't specify a timeout for a non-blocking call")
+998 88 if timeout < 0 and timeout != -1.0:
+1000 89 raise ValueError("timeout value must be a non-negative number")
+1006 346 def _time() -> float: ...
+1012 567 def _newname(target: str) -> str:
+1017 569 with _counter_lock:
+1020 570 _counter += 1
+1022 571 n = _counter
+l 1019 1023
 1025 569 with _counter_lock:
-1028 570 _counter += 1
-1030 571 n = _counter
-l 1027 1031
-1033 569 with _counter_lock:
-1034 572 if target != "":
-1036 573 return f"Thread-{n} ({target})"
-1041 574 return f"Thread-{n}"
-1050 30 TIMEOUT_MAX: float = 9223372036.0
-1054 400 _counter_lock = Lock()
-1056 401 _counter: int = 0
-1061 30 TIMEOUT_MAX: float = 9223372036.0
+1026 572 if target != "":
+1028 573 return f"Thread-{n} ({target})"
+1033 574 return f"Thread-{n}"
+1042 30 TIMEOUT_MAX: float = 9223372036.0
+1046 400 _counter_lock = Lock()
+1048 401 _counter: int = 0
+1053 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_open.cppm threads_open.py
 36 12 class Data:
 file threads_open.impl.cpp threads_open.py
@@ -389,109 +389,109 @@ f 70 81 35 raise_all
 145 60 wrong("a sort")
 f 86 152 45 whole
 156 63 def own_places(d: Data, me: int) -> None:
-162 65 GO.wait()
-164 66 for r in range(ROUNDS * 6):
-168 67 for i in range(me, SIZE, 2):
-173 68 d.own[i] = r * 100 + i
-174 69 d.reals[i] = r + 0.5
-176 70 big = 2**70 + r
-181 71 d.own[me] = big
-184 72 if d.own[me] != big:
-187 73 wrong("a big int")
-189 74 d.own[me] = r * 100 + me
-190 75 for i in range(me, SIZE, 2):
-197 76 if d.own[i] != r * 100 + i or d.reals[i] != r + 0.5:
-206 77 wrong("a store that is gone")
-209 78 a = d.left if me == 0 else d.right
-210 79 b = d.right if me == 0 else d.left
-211 80 if r % 40 == 0:
-212 82 a.extend(b)
-213 83 del a[SIZE:]
-215 84 s = 0
-216 85 for i in range(SIZE):
-221 86 s += a[i] + b[i]
-228 87 if s != SIZE * (SIZE - 1):
-229 88 wrong("the two lists")
-f 157 233 63 own_places
-238 91 def lengths(d: Data) -> None:
-243 93 GO.wait()
-245 94 for r in range(ROUNDS * 2):
-248 95 if r % 8 == 0:
-249 96 for k in range(200):
-250 97 d.own.append(-k)
-251 98 d.reals.append(-1.0)
-253 99 del d.own[SIZE:]
-254 100 while len(d.reals) > SIZE:
-255 101 d.reals.pop()
-258 102 total = 0
-259 103 for _ in range(10):
-262 104 for y in range(8):
-265 105 for x in range(SIZE):
-267 106 total += d.rows[y][x]
-277 107 if total != 10 * SIZE * 28:
-278 108 wrong("the rows")
-280 109 if r % 16 == 5:
-281 110 row = d.rows.pop()
-282 111 d.rows.append([7] * SIZE)
-285 112 if row[0] != 7:
-288 113 wrong("a row")
-293 114 for i in range(SIZE):
-295 115 d.names[i] = d.names[(i + 1) % SIZE] if r % 2 else str(r)
-305 116 text = ""
-306 117 for i in range(SIZE):
-308 118 text = d.names[i]
-312 119 if not text:
-313 120 wrong("a name")
-f 239 317 91 lengths
-320 136 def alone(d: Data) -> int:
-324 137 xs = d.left
-325 138 total = 0
-326 139 for r in range(400):
-332 140 for i in range(len(xs)):
-344 141 total += xs[i]
-359 142 if r % 50 == 0:
-360 143 xs.append(r)
-362 144 if r % 50 == 25:
-363 145 xs.pop()
-365 146 if r % 100 == 99:
-366 147 xs.reverse()
-370 148 for x in xs:
-373 149 total += x
-374 150 if len(xs) < 300:
-375 151 xs.append(x)
-378 152 return total + len(xs)
-f 321 379 136 alone
-382 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
-402 24 DATA = Data()
-404 25 WRONG: list[str] = []
-405 26 STOP = threading.Event()
-409 27 GO = threading.Barrier(5)
-420 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
+161 65 GO.wait()
+163 66 for r in range(ROUNDS * 6):
+167 67 for i in range(me, SIZE, 2):
+172 68 d.own[i] = r * 100 + i
+173 69 d.reals[i] = r + 0.5
+175 70 big = 2**70 + r
+180 71 d.own[me] = big
+183 72 if d.own[me] != big:
+186 73 wrong("a big int")
+188 74 d.own[me] = r * 100 + me
+189 75 for i in range(me, SIZE, 2):
+195 76 if d.own[i] != r * 100 + i or d.reals[i] != r + 0.5:
+204 77 wrong("a store that is gone")
+208 78 a = d.left if me == 0 else d.right
+209 79 b = d.right if me == 0 else d.left
+210 80 if r % 40 == 0:
+211 82 a.extend(b)
+212 83 del a[SIZE:]
+214 84 s = 0
+215 85 for i in range(SIZE):
+220 86 s += a[i] + b[i]
+227 87 if s != SIZE * (SIZE - 1):
+228 88 wrong("the two lists")
+f 157 232 63 own_places
+237 91 def lengths(d: Data) -> None:
+242 93 GO.wait()
+244 94 for r in range(ROUNDS * 2):
+247 95 if r % 8 == 0:
+248 96 for k in range(200):
+249 97 d.own.append(-k)
+250 98 d.reals.append(-1.0)
+252 99 del d.own[SIZE:]
+253 100 while len(d.reals) > SIZE:
+254 101 d.reals.pop()
+257 102 total = 0
+258 103 for _ in range(10):
+261 104 for y in range(8):
+264 105 for x in range(SIZE):
+266 106 total += d.rows[y][x]
+276 107 if total != 10 * SIZE * 28:
+277 108 wrong("the rows")
+279 109 if r % 16 == 5:
+280 110 row = d.rows.pop()
+281 111 d.rows.append([7] * SIZE)
+284 112 if row[0] != 7:
+287 113 wrong("a row")
+292 114 for i in range(SIZE):
+294 115 d.names[i] = d.names[(i + 1) % SIZE] if r % 2 else str(r)
+304 116 text = ""
+305 117 for i in range(SIZE):
+307 118 text = d.names[i]
+311 119 if not text:
+312 120 wrong("a name")
+f 238 316 91 lengths
+319 136 def alone(d: Data) -> int:
+323 137 xs = d.left
+324 138 total = 0
+325 139 for r in range(400):
+329 140 for i in range(len(xs)):
+334 141 total += xs[i]
+339 142 if r % 50 == 0:
+340 143 xs.append(r)
+342 144 if r % 50 == 25:
+343 145 xs.pop()
+345 146 if r % 100 == 99:
+346 147 xs.reverse()
+350 148 for x in xs:
+353 149 total += x
+354 150 if len(xs) < 300:
+355 151 xs.append(x)
+358 152 return total + len(xs)
+f 320 359 136 alone
+362 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
+382 24 DATA = Data()
+384 25 WRONG: list[str] = []
+385 26 STOP = threading.Event()
+389 27 GO = threading.Barrier(5)
+400 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
+412 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
+424 125 threading.Thread(target=lengths, args=(DATA,))]
+429 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
 432 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-444 125 threading.Thread(target=lengths, args=(DATA,))]
-449 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
-452 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-454 125 threading.Thread(target=lengths, args=(DATA,))]
-456 126 for t in threads:
-464 127 t.start()
-468 128 for t in threads[1:]:
-478 129 t.join()
-482 130 STOP.set()
-484 131 threads[0].join()
-489 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
-499 155 print(alone(DATA))
-502 158 for i in range(SIZE):
-507 159 DATA.rising[i] = 0
-511 160 if DATA.rising.count(0) != SIZE:
-512 161 wrong("a count")
-515 162 STOP.clear()
-517 163 GO = threading.Barrier(2)
-524 164 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,))]
-538 165 for t in threads:
-547 166 t.start()
-553 167 threads[1].join()
-556 168 STOP.set()
-558 169 threads[0].join()
-561 170 print(WRONG)
-f 383 562 1 <module>
-566 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
+434 125 threading.Thread(target=lengths, args=(DATA,))]
+436 126 for t in threads:
+444 127 t.start()
+448 128 for t in threads[1:]:
+458 129 t.join()
+462 130 STOP.set()
+464 131 threads[0].join()
+469 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
+479 155 print(alone(DATA))
+482 158 for i in range(SIZE):
+487 159 DATA.rising[i] = 0
+491 160 if DATA.rising.count(0) != SIZE:
+492 161 wrong("a count")
+495 162 STOP.clear()
+497 163 GO = threading.Barrier(2)
+504 164 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,))]
+518 165 for t in threads:
+527 166 t.start()
+533 167 threads[1].join()
+536 168 STOP.set()
+538 169 threads[0].join()
+541 170 print(WRONG)
+f 363 542 1 <module>
+546 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and

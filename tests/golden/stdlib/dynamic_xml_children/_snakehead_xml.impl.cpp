@@ -1111,13 +1111,8 @@ void XMLScanner::_start()
                     (list<Int>) places, (Int) at, (Int) c, (Int) quote, (str) name,
                     (Optional<list<Attribute_*>>) declared, (dict<str, Any>) attrs,
                     (list<str>) prefixes, (list<Optional<str>>) before, (list<str>) given,
-                    (list<str>) values, (str) key, (Attribute_*) d, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) value,
-                    (py::shadow::ErasedWide) held, (list<str>) comp,
-                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-                    (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
-                    (str) prefix, (str) item_11, (str) item_12, (Int) i_from_4, (Int) i_to_4,
-                    (py::RangeLoop<true>) i_range_4, (Int) i_big_4);
+                    (list<str>) values, (str) key, (Attribute_*) d, (str) value,
+                    (py::shadow::ErasedWide) held, (list<str>) comp, (str) prefix, (str) item_8);
     Int end = _name_at(pos, true);  SNK_KEEP(end); SNK_CHECK(696);
     bytes raw = data.slice(pos, end);  SNK_KEEP(raw);
     // L698: if not self._attributes and self._start_plain(data, raw, end):
@@ -1236,102 +1231,51 @@ void XMLScanner::_start()
         //                       value = " ".join([x for x in value.split(" ") if x])
         //           given.append(key)
         //           values.append(value)
-        Int i_from_1 = Int(0);
-        Int i_to_1 = py::len(names);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1);
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                key = _decoded(names.unchecked(i_big_1.value()));  SNK_KEEP(key); SNK_CHECK(755);
-                if (given.contains(key)) {
-                    // L757: raise _Wrong(DUPLICATE_ATTRIBUTE, places[3 * i])
-                    Int item_5{};
-                    SNK_REQUIRE(places.item(3 * i_big_1.value(), item_5), 757);
-                    SNK_RAISE(py::init(py::make<Wrong_>(), DUPLICATE_ATTRIBUTE, item_5), 757);
-                }
-                // L758: a = places[3 * i + 1]
-                Int item_6{};
-                SNK_REQUIRE(places.item(3 * i_big_1.value() + 1, item_6), 758);
-                Int a = item_6;
-                // L759: b = places[3 * i + 2]
-                Int item_7{};
-                SNK_REQUIRE(places.item(3 * i_big_1.value() + 2, item_7), 759);
-                Int b = item_7;
-                str value = _value(data, a, b);  SNK_KEEP(value); SNK_CHECK(760);
-                if (declared != none) {
-                    {
-                        auto&& held = *declared;  SNK_KEEP(held);
-                        for (Attribute_* d_item_2 : held) {
-                            d = d_item_2;  SNK_KEEP(d);
-                            if (d->name == key && d->tokens) {
-                                // L764: value = " ".join([x for x in value.split(" ") if x])
-                                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-                                list<str> tmp_1 = value.split(" ");  SNK_CHECK(764);
-                                for (str x : tmp_1) {
-                                    if (py::len(x) != 0) {
-                                        comp.append(x);
-                                    }
+        std::int64_t i_stop_1 = py::len(names).value();
+        for (std::int64_t i = 0; i < i_stop_1; i++) {
+            key = _decoded(names.unchecked(i));  SNK_KEEP(key); SNK_CHECK(755);
+            if (given.contains(key)) {
+                // L757: raise _Wrong(DUPLICATE_ATTRIBUTE, places[3 * i])
+                Int item_5{};
+                SNK_REQUIRE(places.item(3 * i, item_5), 757);
+                SNK_RAISE(py::init(py::make<Wrong_>(), DUPLICATE_ATTRIBUTE, item_5), 757);
+            }
+            // L758: a = places[3 * i + 1]
+            Int item_6{};
+            SNK_REQUIRE(places.item(3 * i + 1, item_6), 758);
+            Int a = item_6;
+            // L759: b = places[3 * i + 2]
+            Int item_7{};
+            SNK_REQUIRE(places.item(3 * i + 2, item_7), 759);
+            Int b = item_7;
+            str value = _value(data, a, b);  SNK_KEEP(value); SNK_CHECK(760);
+            if (declared != none) {
+                {
+                    auto&& held = *declared;  SNK_KEEP(held);
+                    for (Attribute_* d_item_1 : held) {
+                        d = d_item_1;  SNK_KEEP(d);
+                        if (d->name == key && d->tokens) {
+                            // L764: value = " ".join([x for x in value.split(" ") if x])
+                            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
+                            list<str> tmp_1 = value.split(" ");  SNK_CHECK(764);
+                            for (str x : tmp_1) {
+                                if (py::len(x) != 0) {
+                                    comp.append(x);
                                 }
-                                value = str(" ").join(comp);  SNK_KEEP(value); SNK_DROP(comp);
                             }
+                            value = str(" ").join(comp);  SNK_KEEP(value); SNK_DROP(comp);
                         }
                     }
                 }
-                given.append(key);
-                values.append(value);  SNK_DROP(value);
             }
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                key = _decoded(names.unchecked(i));  SNK_KEEP(key); SNK_CHECK(755);
-                if (given.contains(key)) {
-                    // L757: raise _Wrong(DUPLICATE_ATTRIBUTE, places[3 * i])
-                    Int item_8{};
-                    SNK_REQUIRE(places.item(3 * i, item_8), 757);
-                    SNK_RAISE(py::init(py::make<Wrong_>(), DUPLICATE_ATTRIBUTE, item_8), 757);
-                }
-                // L758: a = places[3 * i + 1]
-                Int item_9{};
-                SNK_REQUIRE(places.item(3 * i + 1, item_9), 758);
-                Int a = item_9;
-                // L759: b = places[3 * i + 2]
-                Int item_10{};
-                SNK_REQUIRE(places.item(3 * i + 2, item_10), 759);
-                Int b = item_10;
-                str value = _value(data, a, b);  SNK_KEEP(value); SNK_CHECK(760);
-                if (declared != none) {
-                    {
-                        auto&& held_2 = *declared;  SNK_KEEP(held_2);
-                        for (Attribute_* d_item_1 : held_2) {
-                            d = d_item_1;  SNK_KEEP(d);
-                            if (d->name == key && d->tokens) {
-                                // L764: value = " ".join([x for x in value.split(" ") if x])
-                                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-                                list<str> tmp_2 = value.split(" ");  SNK_CHECK(764);
-                                for (str x : tmp_2) {
-                                    if (py::len(x) != 0) {
-                                        comp.append(x);
-                                    }
-                                }
-                                value = str(" ").join(comp);  SNK_KEEP(value); SNK_DROP(comp);
-                            }
-                        }
-                    }
-                }
-                given.append(key);
-                values.append(value);  SNK_DROP(value);
-            }
+            given.append(key);
+            values.append(value);  SNK_DROP(value);
         }
         if (declared != none) {
             {
-                auto&& held_3 = *declared;  SNK_KEEP(held_3);
-                for (Attribute_* d_item_3 : held_3) {
-                    d = d_item_3;  SNK_KEEP(d);
+                auto&& held_2 = *declared;
+                for (Attribute_* d_item_2 : held_2) {
+                    d = d_item_2;
                     if (d->default_ != none && !given.contains(d->name)) {
                         given.append(d->name);
                         // L771: values.append(d.default)
@@ -1356,120 +1300,54 @@ void XMLScanner::_start()
         //               self._queue.append((START_NS, prefix, values[i]))
         //           elif ":" in key:
         //               plain = False
-        Int i_from_2 = Int(0);
-        Int i_to_2 = py::len(given);
-        std::int64_t i_a_2 = 0;
-        std::int64_t i_b_2 = 0;
-        bool i_cut_2 = false;
-        py::range_bounds(i_from_2, i_to_2, 1, i_a_2, i_b_2, nullptr, &i_cut_2);
-                SNK_KEEP(i_from_2, i_to_2);
-        if (i_cut_2) {
-            py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
-                    SNK_KEEP(i_range_2);
-            Int i_big_2;  SNK_KEEP(i_big_2);
-            for (; i_range_2.next(i_big_2); ) {  SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2);
-                key = given.unchecked(i_big_2.value());  SNK_KEEP(key);
-                // L775: if key.startswith("xmlns") and (len(key) == 5 or key[5] == ":"):
-                //           plain = False
-                //           prefix = key[6:]
-                //           self._bind(prefix, values[i], len(key) > 5)
-                //           prefixes.append(prefix)
-                //           before.append(self._bound.get(prefix))
-                //           self._bound[prefix] = values[i]
-                //           self._queue.append((START_NS, prefix, values[i]))
-                //       elif ":" in key:
-                //           plain = False
-                bool and_1 = key.startswith("xmlns");
-                if (and_1) {
-                    bool or_1 = py::len(key) == 5;
-                    if (!or_1) {
-                        char32_t code_1{};
-                        SNK_REQUIRE(key.code(5, code_1), 775);
-                        or_1 = code_1 == U':';
-                    }
-                    and_1 = or_1;
+        std::int64_t i_stop_2 = py::len(given).value();
+        for (std::int64_t i = 0; i < i_stop_2; i++) {
+            key = given.unchecked(i);  SNK_KEEP(key);
+            // L775: if key.startswith("xmlns") and (len(key) == 5 or key[5] == ":"):
+            //           plain = False
+            //           prefix = key[6:]
+            //           self._bind(prefix, values[i], len(key) > 5)
+            //           prefixes.append(prefix)
+            //           before.append(self._bound.get(prefix))
+            //           self._bound[prefix] = values[i]
+            //           self._queue.append((START_NS, prefix, values[i]))
+            //       elif ":" in key:
+            //           plain = False
+            bool and_1 = key.startswith("xmlns");
+            if (and_1) {
+                bool or_1 = py::len(key) == 5;
+                if (!or_1) {
+                    char32_t code_1{};
+                    SNK_REQUIRE(key.code(5, code_1), 775);
+                    or_1 = code_1 == U':';
                 }
-                if (and_1) {
-                    plain = false;
-                    str prefix = key.slice(6, py::len(key));  SNK_KEEP(prefix);
-                    // L778: self._bind(prefix, values[i], len(key) > 5)
-                    str item_11{};
-                    SNK_REQUIRE(values.item(i_big_2, item_11), 778);  SNK_KEEP(item_11);
-                    _bind(prefix, item_11, py::len(key) > 5);  SNK_DROP(item_11); SNK_CHECK(778);
-                    prefixes.append(prefix);
-                    before.append(this->_bound.get_or_none(prefix));
-                    this->_bound.set(prefix, values.unchecked(i_big_2.value()));
-                    this->_queue.append(std::tuple<Int, str, str>{START_NS, prefix,
-                            values.unchecked(i_big_2.value())});  SNK_DROP(prefix);
-                } else if (key.contains(":")) {
-                    plain = false;
-                }
+                and_1 = or_1;
             }
-        } else {
-            for (std::int64_t i = i_a_2; i < i_b_2; i++) {
-                key = given.unchecked(i);  SNK_KEEP(key);
-                // L775: if key.startswith("xmlns") and (len(key) == 5 or key[5] == ":"):
-                //           plain = False
-                //           prefix = key[6:]
-                //           self._bind(prefix, values[i], len(key) > 5)
-                //           prefixes.append(prefix)
-                //           before.append(self._bound.get(prefix))
-                //           self._bound[prefix] = values[i]
-                //           self._queue.append((START_NS, prefix, values[i]))
-                //       elif ":" in key:
-                //           plain = False
-                bool and_2 = key.startswith("xmlns");
-                if (and_2) {
-                    bool or_2 = py::len(key) == 5;
-                    if (!or_2) {
-                        char32_t code_2{};
-                        SNK_REQUIRE(key.code(5, code_2), 775);
-                        or_2 = code_2 == U':';
-                    }
-                    and_2 = or_2;
-                }
-                if (and_2) {
-                    plain = false;
-                    str prefix = key.slice(6, py::len(key));  SNK_KEEP(prefix);
-                    // L778: self._bind(prefix, values[i], len(key) > 5)
-                    str item_12{};
-                    SNK_REQUIRE(values.item(i, item_12), 778);  SNK_KEEP(item_12);
-                    _bind(prefix, item_12, py::len(key) > 5);  SNK_DROP(item_12); SNK_CHECK(778);
-                    prefixes.append(prefix);
-                    before.append(this->_bound.get_or_none(prefix));
-                    this->_bound.set(prefix, values.unchecked(i));
-                    this->_queue.append(std::tuple<Int, str, str>{START_NS, prefix,
-                            values.unchecked(i)});  SNK_DROP(prefix);
-                } else if (key.contains(":")) {
-                    plain = false;
-                }
+            if (and_1) {
+                plain = false;
+                str prefix = key.slice(6, py::len(key));  SNK_KEEP(prefix);
+                // L778: self._bind(prefix, values[i], len(key) > 5)
+                str item_8{};
+                SNK_REQUIRE(values.item(i, item_8), 778);  SNK_KEEP(item_8);
+                _bind(prefix, item_8, py::len(key) > 5);  SNK_DROP(item_8); SNK_CHECK(778);
+                prefixes.append(prefix);
+                before.append(this->_bound.get_or_none(prefix));
+                this->_bound.set(prefix, values.unchecked(i));
+                this->_queue.append(std::tuple<Int, str, str>{START_NS, prefix,
+                        values.unchecked(i)});  SNK_DROP(prefix);
+            } else if (key.contains(":")) {
+                plain = false;
             }
         }
         if (plain) {
             // L786: for i in range(len(given)):
             //           attrs[given[i]] = values[i]
-            Int i_from_3 = Int(0);
-            Int i_to_3 = py::len(given);
-            std::int64_t i_a_3 = 0;
-            std::int64_t i_b_3 = 0;
-            bool i_cut_3 = false;
-            py::range_bounds(i_from_3, i_to_3, 1, i_a_3, i_b_3, nullptr, &i_cut_3);
-            if (i_cut_3) {
-                py::RangeLoop<true> i_range_3 = py::RangeLoop<true>(i_from_3, i_to_3, 1);
-                Int i_big_3;
-                for (; i_range_3.next(i_big_3); ) {
-                    // L787: attrs[given[i]] = values[i]
-                    str item_13{};
-                    SNK_REQUIRE(values.item(i_big_3, item_13), 787);
-                    attrs.set(given.unchecked(i_big_3.value()), py::box(item_13));
-                }
-            } else {
-                for (std::int64_t i = i_a_3; i < i_b_3; i++) {
-                    // L787: attrs[given[i]] = values[i]
-                    str item_14{};
-                    SNK_REQUIRE(values.item(i, item_14), 787);
-                    attrs.set(given.unchecked(i), py::box(item_14));
-                }
+            std::int64_t i_stop_3 = py::len(given).value();
+            for (std::int64_t i = 0; i < i_stop_3; i++) {
+                // L787: attrs[given[i]] = values[i]
+                str item_9{};
+                SNK_REQUIRE(values.item(i, item_9), 787);
+                attrs.set(given.unchecked(i), py::box(item_9));
             }
         } else {
             // L789: for i in range(len(given)):
@@ -1482,110 +1360,51 @@ void XMLScanner::_start()
             //                   raise _Wrong(DUPLICATE_ATTRIBUTE, places[3 * i] if i < len(names)
             //         else self._at)
             //           attrs[key] = values[i]
-            Int i_from_4 = Int(0);
-            Int i_to_4 = py::len(given);
-            std::int64_t i_a_4 = 0;
-            std::int64_t i_b_4 = 0;
-            bool i_cut_4 = false;
-            py::range_bounds(i_from_4, i_to_4, 1, i_a_4, i_b_4, nullptr, &i_cut_4);
-                    SNK_KEEP(i_from_4, i_to_4);
-            if (i_cut_4) {
-                py::RangeLoop<true> i_range_4 = py::RangeLoop<true>(i_from_4, i_to_4, 1);
-                        SNK_KEEP(i_range_4);
-                Int i_big_4;  SNK_KEEP(i_big_4);
-                for (; i_range_4.next(i_big_4); ) {  SNK_KEEP(i_big_4); SNK_KEEP_MOVED(i_range_4);
-                    key = given.unchecked(i_big_4.value());  SNK_KEEP(key);
-                    // L791: if key.startswith("xmlns") and (len(key) == 5 or key[5] == ":"):
-                    //           continue
-                    if (key.startswith("xmlns")) {
-                        bool or_3 = py::len(key) == 5;
-                        if (!or_3) {
-                            char32_t code_3{};
-                            SNK_REQUIRE(key.code(5, code_3), 791);
-                            or_3 = code_3 == U':';
-                        }
-                        if (or_3) {
-                            continue;
-                        }
+            std::int64_t i_stop_4 = py::len(given).value();
+            for (std::int64_t i = 0; i < i_stop_4; i++) {
+                key = given.unchecked(i);  SNK_KEEP(key);
+                // L791: if key.startswith("xmlns") and (len(key) == 5 or key[5] == ":"):
+                //           continue
+                if (key.startswith("xmlns")) {
+                    bool or_2 = py::len(key) == 5;
+                    if (!or_2) {
+                        char32_t code_2{};
+                        SNK_REQUIRE(key.code(5, code_2), 791);
+                        or_2 = code_2 == U':';
                     }
-                    if (key.contains(":")) {
-                        key = _expanded(key);  SNK_KEEP(key); SNK_CHECK(794);
-                        if (attrs.contains(key)) {
-                            // L796: raise _Wrong(DUPLICATE_ATTRIBUTE, places[3 * i] if i <
-                            //         len(names) else self._at)
-                            Int value_1;
-                            if (i_big_4 < py::len(names)) {
-                                Int item_15{};
-                                SNK_REQUIRE(places.item(3 * i_big_4.value(), item_15), 796);
-                                value_1 = item_15;
-                            } else {
-                                Int attribute_value_28;
-                                if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
-                                    SNK_REQUIRE(py::field_set_ok(this, &XMLScanner::fields_set_, 0,
-                                            "_at"), 796);
-                                    attribute_value_28 = py::get_field(this, &XMLScanner::_at,
-                                            &XMLScanner::fields_set_, 0, "_at");
-                                } else {
-                                    attribute_value_28 = snk_h_class_XMLScannerZd_Zuat;
-                                }
-                                value_1 = attribute_value_28;
-                            }
-                            SNK_RAISE(py::init(py::make<Wrong_>(), DUPLICATE_ATTRIBUTE, value_1),
-                                    796);
-                        }
+                    if (or_2) {
+                        continue;
                     }
-                    // L797: attrs[key] = values[i]
-                    str item_16{};
-                    SNK_REQUIRE(values.item(i_big_4, item_16), 797);
-                    attrs.set(key, py::box(item_16));
                 }
-            } else {
-                for (std::int64_t i = i_a_4; i < i_b_4; i++) {
-                    key = given.unchecked(i);  SNK_KEEP(key);
-                    // L791: if key.startswith("xmlns") and (len(key) == 5 or key[5] == ":"):
-                    //           continue
-                    if (key.startswith("xmlns")) {
-                        bool or_4 = py::len(key) == 5;
-                        if (!or_4) {
-                            char32_t code_4{};
-                            SNK_REQUIRE(key.code(5, code_4), 791);
-                            or_4 = code_4 == U':';
-                        }
-                        if (or_4) {
-                            continue;
-                        }
-                    }
-                    if (key.contains(":")) {
-                        key = _expanded(key);  SNK_KEEP(key); SNK_CHECK(794);
-                        if (attrs.contains(key)) {
-                            // L796: raise _Wrong(DUPLICATE_ATTRIBUTE, places[3 * i] if i <
-                            //         len(names) else self._at)
-                            Int value_2;
-                            if (py::small(i) < py::len(names)) {
-                                Int item_17{};
-                                SNK_REQUIRE(places.item(3 * i, item_17), 796);
-                                value_2 = item_17;
+                if (key.contains(":")) {
+                    key = _expanded(key);  SNK_KEEP(key); SNK_CHECK(794);
+                    if (attrs.contains(key)) {
+                        // L796: raise _Wrong(DUPLICATE_ATTRIBUTE, places[3 * i] if i < len(names)
+                        //         else self._at)
+                        Int value_1;
+                        if (py::small(i) < py::len(names)) {
+                            Int item_10{};
+                            SNK_REQUIRE(places.item(3 * i, item_10), 796);
+                            value_1 = item_10;
+                        } else {
+                            Int attribute_value_28;
+                            if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
+                                SNK_REQUIRE(py::field_set_ok(this, &XMLScanner::fields_set_, 0,
+                                        "_at"), 796);
+                                attribute_value_28 = py::get_field(this, &XMLScanner::_at,
+                                        &XMLScanner::fields_set_, 0, "_at");
                             } else {
-                                Int attribute_value_28;
-                                if (py::field_is_set(this, &XMLScanner::fields_set_, 0)) {
-                                    SNK_REQUIRE(py::field_set_ok(this, &XMLScanner::fields_set_, 0,
-                                            "_at"), 796);
-                                    attribute_value_28 = py::get_field(this, &XMLScanner::_at,
-                                            &XMLScanner::fields_set_, 0, "_at");
-                                } else {
-                                    attribute_value_28 = snk_h_class_XMLScannerZd_Zuat;
-                                }
-                                value_2 = attribute_value_28;
+                                attribute_value_28 = snk_h_class_XMLScannerZd_Zuat;
                             }
-                            SNK_RAISE(py::init(py::make<Wrong_>(), DUPLICATE_ATTRIBUTE, value_2),
-                                    796);
+                            value_1 = attribute_value_28;
                         }
+                        SNK_RAISE(py::init(py::make<Wrong_>(), DUPLICATE_ATTRIBUTE, value_1), 796);
                     }
-                    // L797: attrs[key] = values[i]
-                    str item_18{};
-                    SNK_REQUIRE(values.item(i, item_18), 797);
-                    attrs.set(key, py::box(item_18));
                 }
+                // L797: attrs[key] = values[i]
+                str item_11{};
+                SNK_REQUIRE(values.item(i, item_11), 797);
+                attrs.set(key, py::box(item_11));
             }
         }
                 SNK_DROP(given, key, values);
@@ -1593,24 +1412,24 @@ void XMLScanner::_start()
             SNK_DROP(data, names, places);
     // L798: if ":" in name or self._bound.get(""):
     //           name = self._expanded(name) if ":" in name else "{" + self._bound[""] + "}" + name
-    bool or_5 = name.contains(":");
-    if (!or_5) {
+    bool or_3 = name.contains(":");
+    if (!or_3) {
         Optional<str> tested798_26 = this->_bound.get_or_none("");
         bool test_answer798_26 = py::truthy(tested798_26);
-        or_5 = test_answer798_26;
+        or_3 = test_answer798_26;
     }
-    if (or_5) {
+    if (or_3) {
         // L799: name = self._expanded(name) if ":" in name else "{" + self._bound[""] + "}" + name
-        str value_3;
+        str value_2;
         if (name.contains(":")) {
             str _expanded_1 = _expanded(name);  SNK_CHECK(799);
-            value_3 = _expanded_1;
+            value_2 = _expanded_1;
         } else {
-            str item_19{};
-            SNK_REQUIRE(this->_bound.item("", item_19), 799);
-            value_3 = py::format("{", item_19, "}", name);
+            str item_12{};
+            SNK_REQUIRE(this->_bound.item("", item_12), 799);
+            value_2 = py::format("{", item_12, "}", name);
         }
-        name = value_3;
+        name = value_2;
     }
     this->_pos = py::stored<Int>(this, end);
     if (!empty) {
@@ -1625,10 +1444,10 @@ void XMLScanner::_start()
             _unbind(prefixes, before);  SNK_CHECK(808);
         }
         // L809: self.kind, self.name, self.text = self._queue[0]
-        std::tuple<Int, str, str> item_20{};
-        SNK_REQUIRE(this->_queue.item(0, item_20), 809);
-        auto held_4 = item_20;
-        auto& [unpacked809, unpacked809_2, unpacked809_3] = held_4;
+        std::tuple<Int, str, str> item_13{};
+        SNK_REQUIRE(this->_queue.item(0, item_13), 809);
+        auto held_3 = item_13;
+        auto& [unpacked809, unpacked809_2, unpacked809_3] = held_3;
         this->kind = py::stored<Int>(this, unpacked809);
         this->name = py::stored<str>(this, unpacked809_2);
         this->text = py::stored<str>(this, unpacked809_3);
@@ -1954,10 +1773,10 @@ Int XMLScanner::_space(Int pos)
 // L927: def _decoded(self, raw: bytes) -> str:
 str XMLScanner::_decoded(bytes raw)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, raw);
+    SNK_LIB_FRAME(str);
 
     Optional<str> found = this->_names.get_or_none(raw);
-    if (found == none) {
+    if (found == none) {  SNK_ROOTS_IN(py::ctx(), this, raw);
         // L930: found = raw.decode("utf-8")
         str tmp_1 = raw.decode_utf8();  SNK_CHECK(930);
         found = Optional<str>{py::some, tmp_1};
@@ -2448,45 +2267,20 @@ void XMLScanner::_keyword(bytes word, Int pos)
     //                raise _Cut
     //            if data[pos + i] != word[i]:
     //                raise _Wrong(INVALID_TOKEN, pos + i)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(word);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            if (pos + i_big_1 >= py::len(data)) {
-                // L1130: raise _Cut
-                SNK_RAISE(py::make<Cut_>(), 1130);
-            }
-            // L1131: if data[pos + i] != word[i]:
-            //            raise _Wrong(INVALID_TOKEN, pos + i)
-            Int item_1{};
-            SNK_REQUIRE(data.item(pos + i_big_1, item_1), 1131);
-            if (item_1 != word.unchecked(i_big_1.value())) {
-                // L1132: raise _Wrong(INVALID_TOKEN, pos + i)
-                SNK_RAISE(py::init(py::make<Wrong_>(), INVALID_TOKEN,
-                        py::small(pos.value() + i_big_1.value())), 1132);
-            }
+    std::int64_t i_stop_1 = py::len(word).value();
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        if (pos + py::small(i) >= py::len(data)) {
+            // L1130: raise _Cut
+            SNK_RAISE(py::make<Cut_>(), 1130);
         }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            if (pos + py::small(i) >= py::len(data)) {
-                // L1130: raise _Cut
-                SNK_RAISE(py::make<Cut_>(), 1130);
-            }
-            // L1131: if data[pos + i] != word[i]:
-            //            raise _Wrong(INVALID_TOKEN, pos + i)
-            Int item_2{};
-            SNK_REQUIRE(data.item(pos + py::small(i), item_2), 1131);
-            if (item_2 != word.unchecked(i)) {
-                // L1132: raise _Wrong(INVALID_TOKEN, pos + i)
-                SNK_RAISE(py::init(py::make<Wrong_>(), INVALID_TOKEN, py::small(pos.value() + i)),
-                        1132);
-            }
+        // L1131: if data[pos + i] != word[i]:
+        //            raise _Wrong(INVALID_TOKEN, pos + i)
+        Int item_1{};
+        SNK_REQUIRE(data.item(pos + py::small(i), item_1), 1131);
+        if (item_1 != word.unchecked(i)) {
+            // L1132: raise _Wrong(INVALID_TOKEN, pos + i)
+            SNK_RAISE(py::init(py::make<Wrong_>(), INVALID_TOKEN, py::small(pos.value() + i)),
+                    1132);
         }
     }
 }
@@ -3204,7 +2998,7 @@ Int XMLScanner::_entity(Int at)
         }
     }
             SNK_DROP(data);
-    at = _close_declaration(at);  SNK_KEEP(at); SNK_CHECK(1420);
+    at = _close_declaration(at);  SNK_CHECK(1420);
     if (!parameter && !this->_entities.contains(name) &&
             py::len(_snakehead_xml::_predefined(name)) == 0) {
         this->_entities.set(name, py::init(py::make<Entity_>(), text, external));

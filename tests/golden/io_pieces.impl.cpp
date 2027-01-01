@@ -73,38 +73,41 @@ void lines(Int size)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS_GROUPS(((py::stack<::snk::io::BytesIO>) bytesio_obj,
-            (py::stack<::snk::io::StringIO>) stringio_obj, (::snk::io::BufferedWriter*) w,
-            (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) w_1, (Int) size,
-            (py::shadow::ErasedWide) held, (Int) size_item_1, (::snk::io::BufferedWriter*) tmp_2,
-            (::snk::io::BufferedWriter*) w_2, (::snk::io::TextIOWrapper*) t,
-            (py::shadow::ErasedWide) held_2, (Int) size_item_2, (::snk::io::BufferedReader*) below,
-            (::snk::io::TextIOWrapper*) textiowrapper_1, (::snk::io::TextIOWrapper*) t_1,
-            (str) snk_u, (Int) tell_1, (::snk::io::BufferedReader*) f,
-            (::snk::io::BufferedRandom*) g, (py::shadow::ErasedWide) held_3, (Int) n,
-            (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) f_1, (Int) snk_u_1,
-            (Int) snk_u_2, (::snk::io::BufferedReader*) tmp_4, (::snk::io::BufferedReader*) f_2,
-            (bytes) read_4, (bytes) read_5, (::snk::io::FileIO*) fileio_2, (::snk::io::FileIO*) raw,
-            (bytes) read_6, (::snk::io::BufferedRandom*) tmp_5, (::snk::io::BufferedRandom*) g_1,
-            (Int) snk_u_3, (Int) write_1, (py::shadow::ErasedWide) held_4,
-            (::snk::io::BufferedWriter*) tmp_6, (::snk::io::BufferedWriter*) w_3,
-            (::snk::io::BufferedReader*) tmp_7, (::snk::io::BufferedReader*) p, (bytes) read_8,
-            (::snk::io::BufferedWriter*) tmp_8, (::snk::io::BufferedWriter*) w_4,
-            (::snk::io::BufferedReader*) tmp_9, (::snk::io::BufferedReader*) f_3,
-            (::snk::io::TextIOWrapper*) tmp_10, (::snk::io::TextIOWrapper*) t_2, (Int) snk_u_4,
-            (Int) snk_u_5, (Int) snk_u_6, (::snk::io::BufferedWriter*) tmp_11,
-            (::snk::io::BufferedWriter*) w_5, (::snk::io::BufferedRandom*) bufferedrandom_1,
-            (::snk::io::BufferedRandom*) g_2, (Int) snk_u_8, (Int) seek_1, (Int) snk_u_9,
-            (Int) readinto_1, (Int) seek_2, (Int) snk_u_10, (::snk::io::TextIOWrapper*) tmp_13,
-            (::snk::io::TextIOWrapper*) t_3),
-            ((str) read_10, (str) read_11, (Int) at, (str) snk_u_11,
-            (::snk::io::BufferedReader*) tmp_14, (::snk::io::BufferedReader*) f_4,
-            (::snk::io::TextIOWrapper*) tmp_15, (::snk::io::TextIOWrapper*) t_4,
-            (::snk::io::BufferedReader*) tmp_16, (::snk::io::BufferedReader*) f_5));
 
-    py::stack<::snk::io::BytesIO> bytesio_obj;  SNK_KEEP(bytesio_obj);
-    py::stack<::snk::io::StringIO> stringio_obj;  SNK_KEEP(stringio_obj);
-    ::snk::io::BufferedWriter* w;
+    py::stack<::snk::io::BytesIO> bytesio_obj;
+    py::stack<::snk::io::StringIO> stringio_obj;
+    ::snk::io::BufferedWriter* w = nullptr;
+            SNK_ROOTS_GROUPS(((py::stack<::snk::io::BytesIO>) bytesio_obj,
+                    (py::stack<::snk::io::StringIO>) stringio_obj, w,
+                    (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) w_1,
+                    (Int) size, (py::shadow::ErasedWide) held, (Int) size_item_1,
+                    (::snk::io::BufferedWriter*) tmp_2, (::snk::io::BufferedWriter*) w_2,
+                    (::snk::io::TextIOWrapper*) t, (py::shadow::ErasedWide) held_2,
+                    (Int) size_item_2, (::snk::io::BufferedReader*) below,
+                    (::snk::io::TextIOWrapper*) textiowrapper_1, (::snk::io::TextIOWrapper*) t_1,
+                    (str) snk_u, (Int) tell_1, (::snk::io::BufferedReader*) f,
+                    (::snk::io::BufferedRandom*) g, (py::shadow::ErasedWide) held_3, (Int) n,
+                    (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) f_1,
+                    (Int) snk_u_1, (Int) snk_u_2, (::snk::io::BufferedReader*) tmp_4,
+                    (::snk::io::BufferedReader*) f_2, (bytes) read_4, (bytes) read_5,
+                    (::snk::io::FileIO*) fileio_2, (::snk::io::FileIO*) raw, (bytes) read_6,
+                    (::snk::io::BufferedRandom*) tmp_5, (::snk::io::BufferedRandom*) g_1,
+                    (Int) snk_u_3, (Int) write_1, (py::shadow::ErasedWide) held_4,
+                    (::snk::io::BufferedWriter*) tmp_6, (::snk::io::BufferedWriter*) w_3,
+                    (::snk::io::BufferedReader*) tmp_7, (::snk::io::BufferedReader*) p,
+                    (bytes) read_8, (::snk::io::BufferedWriter*) tmp_8,
+                    (::snk::io::BufferedWriter*) w_4, (::snk::io::BufferedReader*) tmp_9,
+                    (::snk::io::BufferedReader*) f_3, (::snk::io::TextIOWrapper*) tmp_10,
+                    (::snk::io::TextIOWrapper*) t_2, (Int) snk_u_4, (Int) snk_u_5, (Int) snk_u_6,
+                    (::snk::io::BufferedWriter*) tmp_11, (::snk::io::BufferedWriter*) w_5,
+                    (::snk::io::BufferedRandom*) bufferedrandom_1, (::snk::io::BufferedRandom*) g_2,
+                    (Int) snk_u_8, (Int) seek_1, (Int) snk_u_9, (Int) readinto_1, (Int) seek_2,
+                    (Int) snk_u_10, (::snk::io::TextIOWrapper*) tmp_13,
+                    (::snk::io::TextIOWrapper*) t_3),
+                    ((str) read_10, (str) read_11, (Int) at, (str) snk_u_11,
+                    (::snk::io::BufferedReader*) tmp_14, (::snk::io::BufferedReader*) f_4,
+                    (::snk::io::TextIOWrapper*) tmp_15, (::snk::io::TextIOWrapper*) t_4,
+                    (::snk::io::BufferedReader*) tmp_16, (::snk::io::BufferedReader*) f_5));
     // L22: with open(PATH, "wb") as w:
     //          w.write(b"ok line\n" * 2900 + b"\xff bad\n" + b"ok line\n" * 900)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -365,11 +368,11 @@ void main()
                     Int snk_u_4 = py::len(readlines_1);  SNK_KEEP(snk_u_4);
                     list<str> readlines_2 = t->readlines(Optional<Int>{py::some, hint});
                             SNK_CHECK(51);
-                    Int snk_u_5 = py::len(readlines_2);  SNK_KEEP(snk_u_5);
+                    Int snk_u_5 = py::len(readlines_2);  SNK_KEEP(snk_u_5, bytesio_obj);
                     list<bytes> readlines_3 = py::init_rooted(bytesio_obj.make(),
                             py::bytes_literal<"ab\012cd\012\012efgh\012ij">())->readlines(
                             Optional<Int>{py::some, hint});  SNK_CHECK(51);
-                    Int snk_u_6 = py::len(readlines_3);  SNK_KEEP(snk_u_6);
+                    Int snk_u_6 = py::len(readlines_3);  SNK_KEEP(snk_u_6, stringio_obj);
                     ::snk::io::StringIO* stringio_1 =
                             py::init_rooted(stringio_obj.make(),
                             Optional<str>{py::some, "ab\ncd\n\nefgh\nij"},

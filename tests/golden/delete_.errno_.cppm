@@ -21,6 +21,9 @@ using py::Int;
 export namespace snk::delete_::errno_ {
 
 // L1: def code() -> int:
-SNK_SMALL Int code();
+inline SNK_SMALL Int code()
+{
+    return 5;
+}
 
 }  // namespace snk::delete_::errno_

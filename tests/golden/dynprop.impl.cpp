@@ -29,9 +29,8 @@ constexpr const char* snk_file_ = "dynprop.py";
 str shown(Any v)
 {
     SNK_DEF("shown", 8, str);
-    SNK_ROOTS(v, (list<Any>) tmp_1, (list<str>) out_, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) x, (str) tmp_5, (str) tmp_8,
-            (str) tmp_9, (list<Any>) tmp_10, (str) value_3, (tuple_of<Any>) tmp_11);
+    SNK_ROOTS(v, (list<Any>) tmp_1, (list<str>) out_, (Any) x, (str) tmp_5, (str) tmp_6,
+            (list<Any>) tmp_7, (str) value_2, (tuple_of<Any>) tmp_8);
 
     if (py::any_is_tuple(v)) {
         // L10: out = [f"{len(v)}"]
@@ -43,24 +42,15 @@ str shown(Any v)
         //              out.append(f"int {x}")
         //          elif isinstance(x, str):
         //              out.append(f"str {x}")
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
         list<Any> tmp_2 = py::unbox_tuple(v, nullptr);  SNK_CHECK(11); SNK_GC_WITH(tmp_2);
-        Int i_to_1 = py::len(tmp_2);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1); SNK_GC();
-            Int i_big_1;  SNK_KEEP(i_big_1);
-            for (; i_range_1.next(i_big_1); ) {
-                        SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
+        std::int64_t i_stop_1 = py::len(tmp_2).value();
+        for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(11);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+            for (; i < i_end_1; i++) {  SNK_GC();
                 // L12: x = v[i]
                 tuple_of<Any> tmp_3 = py::unbox_tuple(v, nullptr);  SNK_CHECK(12);
                 Any item_1{};
-                SNK_REQUIRE(tmp_3.item(i_big_1, item_1), 12);
+                SNK_REQUIRE(tmp_3.item(i, item_1), 12);
                 Any x = item_1;  SNK_KEEP(x);
                 if (py::any_is_int(x)) {
                     // L14: out.append(f"int {x}")
@@ -74,42 +64,19 @@ str shown(Any v)
                 }
                         SNK_DROP(x);
             }
-                    SNK_GC();
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(11);
-                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                for (; i < i_end_1; i++) {  SNK_GC();
-                    // L12: x = v[i]
-                    tuple_of<Any> tmp_6 = py::unbox_tuple(v, nullptr);  SNK_CHECK(12);
-                    Any item_2{};
-                    SNK_REQUIRE(tmp_6.item(i, item_2), 12);
-                    Any x = item_2;  SNK_KEEP(x);
-                    if (py::any_is_int(x)) {
-                        // L14: out.append(f"int {x}")
-                        Int tmp_7 = py::unbox_int(x, nullptr);  SNK_CHECK(14);
-                        str value_2 = py::format("int ", tmp_7);  SNK_CHECK(14);
-                        out_.append(value_2);
-                    } else if (py::any_is_str(x)) {
-                        // L16: out.append(f"str {x}")
-                        str tmp_8 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_8); SNK_CHECK(16);
-                        out_.append(py::format("str ", tmp_8));  SNK_DROP(tmp_8);
-                    }
-                            SNK_DROP(x);
-                }
-            }
         }
         // L17: return " ".join(out) + (" " + str(len(v[1:3])) if len(v) > 1 else "")
-        str tmp_9 = str(" ").join(out_);  SNK_KEEP(tmp_9); SNK_DROP(out_); SNK_GC();
-        list<Any> tmp_10 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_10); SNK_CHECK_GC(17);
-        str value_3;
-        if (py::len(tmp_10) > 1) {
-            tuple_of<Any> tmp_11 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_11); SNK_CHECK_GC(17);
-            value_3 = py::format(" ", py::len(tmp_11.slice(1, 3)));
-                    SNK_KEEP(value_3); SNK_DROP(tmp_11); SNK_GC();
+        str tmp_6 = str(" ").join(out_);  SNK_KEEP(tmp_6); SNK_DROP(out_); SNK_GC();
+        list<Any> tmp_7 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(17);
+        str value_2;
+        if (py::len(tmp_7) > 1) {
+            tuple_of<Any> tmp_8 = py::unbox_tuple(v, nullptr);  SNK_KEEP(tmp_8); SNK_CHECK_GC(17);
+            value_2 = py::format(" ", py::len(tmp_8.slice(1, 3)));
+                    SNK_KEEP(value_2); SNK_DROP(tmp_8); SNK_GC();
         } else {
-            value_3 = "";
+            value_2 = "";
         }
-        return tmp_9 + value_3;
+        return tmp_6 + value_2;
     }
             SNK_GC();
     if (py::any_is_list(v)) {

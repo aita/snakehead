@@ -35,7 +35,7 @@ f 76 84 21 forget
 87 12 @cache
 145 17 @cache
 198 42 def main() -> None:
-212 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
+204 43 a, b, c = Repo("a"), Repo("a"), Sub("s")
 218 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
 224 44 print(
 225 45 a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
@@ -49,14 +49,14 @@ f 76 84 21 forget
 256 50 for i, n in enumerate(nodes):
 261 51 seen[n] = i
 264 52 print(all(seen[n] == i for i, n in enumerate(nodes)), Node() in seen, len(seen))
-279 53 s = {nodes[0], nodes[1], nodes[0]}
-285 54 s.discard(nodes[1])
-289 55 print(len(s), nodes[0] in s, nodes[1] in s)
-296 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
-298 57 pairs: set[Repo] = {a, b, c}
-300 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
-306 59 boxes: dict[Box[int], str] = {}
-307 60 x, y = Box(1), Box(1)
+280 53 s = {nodes[0], nodes[1], nodes[0]}
+286 54 s.discard(nodes[1])
+290 55 print(len(s), nodes[0] in s, nodes[1] in s)
+297 56 t: dict[tuple[int, str], int] = {(1, "a"): 2}
+299 57 pairs: set[Repo] = {a, b, c}
+301 58 print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
+307 59 boxes: dict[Box[int], str] = {}
+308 60 x, y = Box(1), Box(1)
 310 61 boxes[x] = "x"
 311 62 print(x in boxes, y in boxes, boxes.get(y, "none"))
 313 63 try:

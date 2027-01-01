@@ -349,30 +349,30 @@ g 1381
 g 1384
 1385 10 from _dyn_collections import DictBase
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 512 55 class UnsupportedOperation(OSError):
 535 115 class IOBase:
@@ -2306,36 +2306,34 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 816 74 def _room(d: dict[str, Any], n: i64, /) -> None: ...
 825 81 def _says(text: str, pos: i64, word: str) -> bool:
 830 83 for i in range(len(word)):
-842 84 if _at(text, pos + i) != _at(word, i64(i)):
-848 85 return False
-855 84 if _at(text, pos + i) != _at(word, i64(i)):
-858 85 return False
-862 86 return True
-866 99 def _hex_digit(c: int) -> int:
-868 100 if 48 <= c <= 57:
-869 101 return c - 48
-871 102 if 97 <= c <= 102:
-872 103 return c - 87
-874 104 if 65 <= c <= 70:
-875 105 return c - 55
-877 106 return -1
-885 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-890 68 _shared: Final[list[str]] = [""] * 4096
-891 69 _after: Final[list[i64]] = [i64(0)] * 4096
-894 78 _counts: Final[list[int]] = [0] * 4096
-899 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1014
-1015 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1018
-1019 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1021
-1022 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1025
-1026 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1029
-1030 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
-g 1032
-1033 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+834 84 if _at(text, pos + i) != _at(word, i64(i)):
+837 85 return False
+840 86 return True
+844 99 def _hex_digit(c: int) -> int:
+846 100 if 48 <= c <= 57:
+847 101 return c - 48
+849 102 if 97 <= c <= 102:
+850 103 return c - 87
+852 104 if 65 <= c <= 70:
+853 105 return c - 55
+855 106 return -1
+863 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+868 68 _shared: Final[list[str]] = [""] * 4096
+869 69 _after: Final[list[i64]] = [i64(0)] * 4096
+872 78 _counts: Final[list[int]] = [0] * 4096
+877 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 992
+993 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 996
+997 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 999
+1000 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1003
+1004 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1007
+1008 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1010
+1011 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../stdlib/json/decoder.py
 53 29 class JSONDecodeError(ValueError):
 130 284 class JSONDecoder:

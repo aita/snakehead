@@ -103,12 +103,12 @@ Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, Int n)
     list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
     std::int64_t count26_37 = 0;
     for (list<Int> counted26_37 : xs) {  SNK_GC_WITH(xs, n, comp, counted26_37); SNK_POLL(26);
-        auto held = std::pair<Int, list<Int>>{count26_37, counted26_37};
-        auto& [i, ys] = held;
+        Int i = py::small(count26_37);
+        list<Int> ys = counted26_37;
         count26_37 += 1;
         for (Int x : ys) {  SNK_POLL(26);
             Int seen_1 = next_genexp::seen(x);  SNK_CHECK(26);
-            if (seen_1 == n) {  SNK_GC_WITH(xs, n, comp, held, x);
+            if (seen_1 == n) {  SNK_GC_WITH(xs, n, comp, i, ys, x);
                 comp.append(std::pair<Int, Int>{i, x});
                 break;
             }
@@ -144,15 +144,15 @@ void main()
 {
     SNK_DEF("main", 38, void);
 
+    py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>> inc_frame;
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
-            SNK_ROOTS(n, (py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>>) inc_frame,
-                    (Int) part_next, (list<Int>) part_iterable_2, (Int) part_default_2,
-                    (list<Int>) comp_2, (Int) x_2, (Int) part_next_2, (list<K*>) ks, (K*) held54,
-                    (K*) held54_2, (Optional<std::pair<Int, Int>>) pair_1,
-                    (Optional<std::pair<Int, Int>>) pair_2, (Int) part_next_3, (Int) part_next_4,
-                    (str) part_next_5, (Optional<Int>) part_next_6);
-    py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>> inc_frame;  SNK_KEEP(inc_frame);
     n->value = 0;
+            SNK_ROOTS(inc_frame, n, (Int) part_next, (list<Int>) part_iterable_2,
+                    (Int) part_default_2, (list<Int>) comp_2, (Int) x_2, (Int) part_next_2,
+                    (list<K*>) ks, (K*) held54, (K*) held54_2,
+                    (Optional<std::pair<Int, Int>>) pair_1, (Optional<std::pair<Int, Int>>) pair_2,
+                    (Int) part_next_3, (Int) part_next_4, (str) part_next_5,
+                    (Optional<Int>) part_next_6);
 
     fn<bool(Int)> inc = py::in_frame(inc_frame.make(inc_closure_0{n}));
 

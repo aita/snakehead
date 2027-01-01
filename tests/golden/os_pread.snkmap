@@ -27,107 +27,107 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 96 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1594 21 EPERM = lib.sys_errno(0)
-1606 22 ENOENT = lib.sys_errno(1)
-1610 23 ESRCH = lib.sys_errno(2)
-1614 24 EINTR = lib.sys_errno(3)
-1618 25 EIO = lib.sys_errno(4)
-1622 26 ENXIO = lib.sys_errno(5)
-1626 27 E2BIG = lib.sys_errno(6)
-1630 28 ENOEXEC = lib.sys_errno(7)
-1634 29 EBADF = lib.sys_errno(8)
-1638 30 ECHILD = lib.sys_errno(9)
-1642 31 EAGAIN = lib.sys_errno(10)
-1646 32 ENOMEM = lib.sys_errno(11)
-1650 33 EACCES = lib.sys_errno(12)
-1654 34 EFAULT = lib.sys_errno(13)
-1658 35 EBUSY = lib.sys_errno(14)
-1662 36 EEXIST = lib.sys_errno(15)
-1666 37 EXDEV = lib.sys_errno(16)
-1670 38 ENODEV = lib.sys_errno(17)
-1674 39 ENOTDIR = lib.sys_errno(18)
-1678 40 EISDIR = lib.sys_errno(19)
-1682 41 EINVAL = lib.sys_errno(20)
-1686 42 ENFILE = lib.sys_errno(21)
-1690 43 EMFILE = lib.sys_errno(22)
-1694 44 ENOTTY = lib.sys_errno(23)
-1698 45 EFBIG = lib.sys_errno(24)
-1702 46 ENOSPC = lib.sys_errno(25)
-1706 47 ESPIPE = lib.sys_errno(26)
-1710 48 EROFS = lib.sys_errno(27)
-1714 49 EMLINK = lib.sys_errno(28)
-1718 50 EPIPE = lib.sys_errno(29)
-1722 51 EDOM = lib.sys_errno(30)
-1726 52 ERANGE = lib.sys_errno(31)
-1730 53 EDEADLK = lib.sys_errno(32)
-1734 54 ENAMETOOLONG = lib.sys_errno(33)
-1738 55 ENOLCK = lib.sys_errno(34)
-1742 56 ENOSYS = lib.sys_errno(35)
-1746 57 ENOTEMPTY = lib.sys_errno(36)
-1750 58 EILSEQ = lib.sys_errno(37)
-1754 59 EWOULDBLOCK = lib.sys_errno(38)
-1758 60 EINPROGRESS = lib.sys_errno(39)
-1762 61 EALREADY = lib.sys_errno(40)
-1766 62 ENOTSOCK = lib.sys_errno(41)
-1770 63 EDESTADDRREQ = lib.sys_errno(42)
-1774 64 EMSGSIZE = lib.sys_errno(43)
-1778 65 EPROTOTYPE = lib.sys_errno(44)
-1782 66 ENOPROTOOPT = lib.sys_errno(45)
-1786 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1790 68 EOPNOTSUPP = lib.sys_errno(47)
-1794 69 EAFNOSUPPORT = lib.sys_errno(48)
-1798 70 EADDRINUSE = lib.sys_errno(49)
-1802 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1806 72 ENETDOWN = lib.sys_errno(51)
-1810 73 ENETUNREACH = lib.sys_errno(52)
-1814 74 ENETRESET = lib.sys_errno(53)
-1818 75 ECONNABORTED = lib.sys_errno(54)
-1822 76 ECONNRESET = lib.sys_errno(55)
-1826 77 ENOBUFS = lib.sys_errno(56)
-1830 78 EISCONN = lib.sys_errno(57)
-1834 79 ENOTCONN = lib.sys_errno(58)
-1838 80 ETIMEDOUT = lib.sys_errno(59)
-1842 81 ECONNREFUSED = lib.sys_errno(60)
-1846 82 ELOOP = lib.sys_errno(61)
-1850 83 EHOSTUNREACH = lib.sys_errno(62)
-1854 84 ECANCELED = lib.sys_errno(63)
-1858 85 EOVERFLOW = lib.sys_errno(64)
-1862 86 ENOTSUP = lib.sys_errno(65)
-1866 87 EPROTO = lib.sys_errno(66)
-1870 88 EIDRM = lib.sys_errno(67)
-1874 89 ENOMSG = lib.sys_errno(68)
-1878 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1883 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1908 21 EPERM = lib.sys_errno(0)
+1593 21 EPERM = lib.sys_errno(0)
+1605 22 ENOENT = lib.sys_errno(1)
+1609 23 ESRCH = lib.sys_errno(2)
+1613 24 EINTR = lib.sys_errno(3)
+1617 25 EIO = lib.sys_errno(4)
+1621 26 ENXIO = lib.sys_errno(5)
+1625 27 E2BIG = lib.sys_errno(6)
+1629 28 ENOEXEC = lib.sys_errno(7)
+1633 29 EBADF = lib.sys_errno(8)
+1637 30 ECHILD = lib.sys_errno(9)
+1641 31 EAGAIN = lib.sys_errno(10)
+1645 32 ENOMEM = lib.sys_errno(11)
+1649 33 EACCES = lib.sys_errno(12)
+1653 34 EFAULT = lib.sys_errno(13)
+1657 35 EBUSY = lib.sys_errno(14)
+1661 36 EEXIST = lib.sys_errno(15)
+1665 37 EXDEV = lib.sys_errno(16)
+1669 38 ENODEV = lib.sys_errno(17)
+1673 39 ENOTDIR = lib.sys_errno(18)
+1677 40 EISDIR = lib.sys_errno(19)
+1681 41 EINVAL = lib.sys_errno(20)
+1685 42 ENFILE = lib.sys_errno(21)
+1689 43 EMFILE = lib.sys_errno(22)
+1693 44 ENOTTY = lib.sys_errno(23)
+1697 45 EFBIG = lib.sys_errno(24)
+1701 46 ENOSPC = lib.sys_errno(25)
+1705 47 ESPIPE = lib.sys_errno(26)
+1709 48 EROFS = lib.sys_errno(27)
+1713 49 EMLINK = lib.sys_errno(28)
+1717 50 EPIPE = lib.sys_errno(29)
+1721 51 EDOM = lib.sys_errno(30)
+1725 52 ERANGE = lib.sys_errno(31)
+1729 53 EDEADLK = lib.sys_errno(32)
+1733 54 ENAMETOOLONG = lib.sys_errno(33)
+1737 55 ENOLCK = lib.sys_errno(34)
+1741 56 ENOSYS = lib.sys_errno(35)
+1745 57 ENOTEMPTY = lib.sys_errno(36)
+1749 58 EILSEQ = lib.sys_errno(37)
+1753 59 EWOULDBLOCK = lib.sys_errno(38)
+1757 60 EINPROGRESS = lib.sys_errno(39)
+1761 61 EALREADY = lib.sys_errno(40)
+1765 62 ENOTSOCK = lib.sys_errno(41)
+1769 63 EDESTADDRREQ = lib.sys_errno(42)
+1773 64 EMSGSIZE = lib.sys_errno(43)
+1777 65 EPROTOTYPE = lib.sys_errno(44)
+1781 66 ENOPROTOOPT = lib.sys_errno(45)
+1785 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1789 68 EOPNOTSUPP = lib.sys_errno(47)
+1793 69 EAFNOSUPPORT = lib.sys_errno(48)
+1797 70 EADDRINUSE = lib.sys_errno(49)
+1801 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1805 72 ENETDOWN = lib.sys_errno(51)
+1809 73 ENETUNREACH = lib.sys_errno(52)
+1813 74 ENETRESET = lib.sys_errno(53)
+1817 75 ECONNABORTED = lib.sys_errno(54)
+1821 76 ECONNRESET = lib.sys_errno(55)
+1825 77 ENOBUFS = lib.sys_errno(56)
+1829 78 EISCONN = lib.sys_errno(57)
+1833 79 ENOTCONN = lib.sys_errno(58)
+1837 80 ETIMEDOUT = lib.sys_errno(59)
+1841 81 ECONNREFUSED = lib.sys_errno(60)
+1845 82 ELOOP = lib.sys_errno(61)
+1849 83 EHOSTUNREACH = lib.sys_errno(62)
+1853 84 ECANCELED = lib.sys_errno(63)
+1857 85 EOVERFLOW = lib.sys_errno(64)
+1861 86 ENOTSUP = lib.sys_errno(65)
+1865 87 EPROTO = lib.sys_errno(66)
+1869 88 EIDRM = lib.sys_errno(67)
+1873 89 ENOMSG = lib.sys_errno(68)
+1877 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1882 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1907 21 EPERM = lib.sys_errno(0)
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+510 48 def check_signals() -> None:
+519 53 def taken(n: int) -> bytes:
+524 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1594 34 def fspath(path: StrPath) -> str:
 1596 42 if isinstance(path, str):
 1597 43 return path
 1599 44 return path.__fspath__()
-1604 48 def check_signals() -> None:
-1613 53 def taken(n: int) -> bytes:
-1618 55 return ffi.buffer(lib.sys_data(), n)[:]
-1630 58 def _text(code: int) -> str:
-1635 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1649 62 def os_error(code: int) -> OSError:
-1653 64 if code <= -65536:
-1655 65 return OSError(0, _text(code), None, -code - 65536)
-1662 66 return OSError(-code, _text(code))
-1669 69 def path_error(code: int, path: str) -> OSError:
-1673 70 if code <= -65536:
-1675 71 return OSError(0, _text(code), path, -code - 65536)
-1682 72 return OSError(-code, _text(code), path)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1607 58 def _text(code: int) -> str:
+1612 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1626 62 def os_error(code: int) -> OSError:
+1630 64 if code <= -65536:
+1632 65 return OSError(0, _text(code), None, -code - 65536)
+1639 66 return OSError(-code, _text(code))
+1646 69 def path_error(code: int, path: str) -> OSError:
+1650 70 if code <= -65536:
+1652 71 return OSError(0, _text(code), path, -code - 65536)
+1659 72 return OSError(-code, _text(code), path)
+1668 81 def encode_path(path: str) -> bytes:
+1672 84 if "\0" in path:
+1675 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1683 86 if lib.sys_is_windows():
+1688 87 return path.encode("utf-8", "surrogatepass")
+1692 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 115 class IOBase:
@@ -1602,6 +1602,8 @@ file os.path.impl.cpp ../../stdlib/os/path.py
 92 42 devnull = "nul" if on_windows else "/dev/null"
 98 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
+493 377 def remove(path: StrPath) -> None:
+497 379 unlink(path)
 file os.impl.cpp ../../stdlib/os/__init__.py
 1602 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
 1606 93 p = fspath(path)
@@ -1631,89 +1633,87 @@ l 1675 1688
 1700 372 r = lib.sys_unlink(encode_path(p))
 1706 373 if r < 0:
 1708 374 raise path_error(r, p)
-1715 377 def remove(path: StrPath) -> None:
-1719 379 unlink(path)
-1724 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
-1728 503 p = fspath(path)
-1730 504 encoded = encode_path(p)
-1731 505 r = lib.sys_open_as(encoded, flags, mode)
-1734 506 while r == EINTR:
-1735 507 check_signals()
-1736 508 r = lib.sys_open_as(encoded, flags, mode)
-1741 509 if r < 0:
-1743 510 raise path_error(r, p)
-1746 511 return r
-1751 514 def close(fd: int) -> None:
-1755 516 r = lib.sys_close(fd)
-1757 517 if r < 0:
-1759 518 raise os_error(r)
-1766 521 def read(fd: int, length: int, /) -> bytes:
-1770 523 waits = lib.sys_check(fd)
-1772 524 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
-1775 525 while n == EINTR:
-1776 526 check_signals()
-1777 527 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
-1782 528 if n < 0:
-1784 529 raise os_error(n)
-1788 530 return taken(n)
-1794 533 def write(fd: int, data: bytes, /) -> int:
-1800 535 n = lib.sys_write_fd(fd, data, len(data))
-1804 536 while n == EINTR:
-1805 537 check_signals()
-1807 538 n = lib.sys_write_fd(fd, data, len(data))
-1813 539 if n < 0:
-1815 540 raise os_error(n)
-1818 541 if n < len(data):
-1819 542 check_signals()   # (interrupted after some of them)
-1821 543 return n
-1829 546 def pread(fd: int, length: int, offset: int, /) -> bytes:
-1833 551 if on_windows:
-1835 552 raise AttributeError("module 'os' has no attribute 'pread'")
-1839 553 n = lib.sys_pread(fd, length, offset)
-1842 554 while n == EINTR:
-1843 555 check_signals()
-1844 556 n = lib.sys_pread(fd, length, offset)
-1849 557 if n < 0:
-1851 558 raise os_error(n)
-1855 559 return taken(n)
-1865 562 def pwrite(fd: int, data: bytes, offset: int, /) -> int:
-1869 568 if on_windows:
-1871 569 raise AttributeError("module 'os' has no attribute 'pwrite'")
-1877 570 n = lib.sys_pwrite(fd, data, len(data), offset)
-1881 571 while n == EINTR:
-1882 572 check_signals()
-1884 573 n = lib.sys_pwrite(fd, data, len(data), offset)
-1890 574 if n < 0:
-1892 575 raise os_error(n)
-1895 576 return n
-1903 579 def lseek(fd: int, position: int, whence: int, /) -> int:
-1907 584 r = lib.sys_seek(fd, position, whence)
-1910 585 if r < 0:
-1912 586 raise os_error(r)
-1915 587 return r
-1923 617 def pipe() -> tuple[int, int]:
-1927 623 r = lib.sys_pipe()
-1929 624 if r < 0:
-1931 625 raise os_error(r)
-1934 626 return r >> 32, r & 0xFFFFFFFF
-1938 19 from io import open as fdopen
-1943 20 from os import path as path
-1944 32 from snakehead_osbase import environ as environ
-1946 53 name = "nt" if on_windows else "posix"
-1948 54 linesep = "\r\n" if on_windows else "\n"
-1952 66 O_RDONLY = lib.sys_open_flag(0)
-1956 67 O_WRONLY = lib.sys_open_flag(1)
-1960 68 O_RDWR = lib.sys_open_flag(2)
-1964 69 O_APPEND = lib.sys_open_flag(3)
-1968 70 O_CREAT = lib.sys_open_flag(4)
-1972 71 O_EXCL = lib.sys_open_flag(5)
-1976 72 O_TRUNC = lib.sys_open_flag(6)
-1981 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1985 74 O_CLOEXEC = lib.sys_open_flag(8)
-1989 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1993 76 O_DIRECTORY = lib.sys_open_flag(10)
-1997 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2004 19 from io import open as fdopen
+1715 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+1719 503 p = fspath(path)
+1721 504 encoded = encode_path(p)
+1722 505 r = lib.sys_open_as(encoded, flags, mode)
+1725 506 while r == EINTR:
+1726 507 check_signals()
+1727 508 r = lib.sys_open_as(encoded, flags, mode)
+1732 509 if r < 0:
+1734 510 raise path_error(r, p)
+1737 511 return r
+1742 514 def close(fd: int) -> None:
+1746 516 r = lib.sys_close(fd)
+1748 517 if r < 0:
+1750 518 raise os_error(r)
+1757 521 def read(fd: int, length: int, /) -> bytes:
+1761 523 waits = lib.sys_check(fd)
+1763 524 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
+1766 525 while n == EINTR:
+1767 526 check_signals()
+1768 527 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
+1773 528 if n < 0:
+1775 529 raise os_error(n)
+1779 530 return taken(n)
+1785 533 def write(fd: int, data: bytes, /) -> int:
+1791 535 n = lib.sys_write_fd(fd, data, len(data))
+1795 536 while n == EINTR:
+1796 537 check_signals()
+1798 538 n = lib.sys_write_fd(fd, data, len(data))
+1804 539 if n < 0:
+1806 540 raise os_error(n)
+1809 541 if n < len(data):
+1810 542 check_signals()   # (interrupted after some of them)
+1812 543 return n
+1820 546 def pread(fd: int, length: int, offset: int, /) -> bytes:
+1824 551 if on_windows:
+1826 552 raise AttributeError("module 'os' has no attribute 'pread'")
+1830 553 n = lib.sys_pread(fd, length, offset)
+1833 554 while n == EINTR:
+1834 555 check_signals()
+1835 556 n = lib.sys_pread(fd, length, offset)
+1840 557 if n < 0:
+1842 558 raise os_error(n)
+1846 559 return taken(n)
+1856 562 def pwrite(fd: int, data: bytes, offset: int, /) -> int:
+1860 568 if on_windows:
+1862 569 raise AttributeError("module 'os' has no attribute 'pwrite'")
+1868 570 n = lib.sys_pwrite(fd, data, len(data), offset)
+1872 571 while n == EINTR:
+1873 572 check_signals()
+1875 573 n = lib.sys_pwrite(fd, data, len(data), offset)
+1881 574 if n < 0:
+1883 575 raise os_error(n)
+1886 576 return n
+1894 579 def lseek(fd: int, position: int, whence: int, /) -> int:
+1898 584 r = lib.sys_seek(fd, position, whence)
+1901 585 if r < 0:
+1903 586 raise os_error(r)
+1906 587 return r
+1914 617 def pipe() -> tuple[int, int]:
+1918 623 r = lib.sys_pipe()
+1920 624 if r < 0:
+1922 625 raise os_error(r)
+1925 626 return r >> 32, r & 0xFFFFFFFF
+1929 19 from io import open as fdopen
+1934 20 from os import path as path
+1935 32 from snakehead_osbase import environ as environ
+1937 53 name = "nt" if on_windows else "posix"
+1939 54 linesep = "\r\n" if on_windows else "\n"
+1943 66 O_RDONLY = lib.sys_open_flag(0)
+1947 67 O_WRONLY = lib.sys_open_flag(1)
+1951 68 O_RDWR = lib.sys_open_flag(2)
+1955 69 O_APPEND = lib.sys_open_flag(3)
+1959 70 O_CREAT = lib.sys_open_flag(4)
+1963 71 O_EXCL = lib.sys_open_flag(5)
+1967 72 O_TRUNC = lib.sys_open_flag(6)
+1972 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1976 74 O_CLOEXEC = lib.sys_open_flag(8)
+1980 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1984 76 O_DIRECTORY = lib.sys_open_flag(10)
+1988 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1995 19 from io import open as fdopen
 file os_pread.cppm os_pread.py
 62 25 shown("some", lambda: os.pread(fd, 4, 2))
 70 26 shown("past the end", lambda: os.pread(fd, 100, 7))
@@ -1763,42 +1763,42 @@ f 158 164 41 <lambda>
 166 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
 f 167 174 42 <lambda>
 177 21 def main() -> None:
-248 22 os.makedirs("build", exist_ok=True)
-250 23 fd = os.open(PATH, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)
-256 24 print(os.write(fd, b"0123456789"), os.lseek(fd, 3, os.SEEK_SET))
-260 25 shown("some", lambda: os.pread(fd, 4, 2))
-261 26 shown("past the end", lambda: os.pread(fd, 100, 7))
-263 27 shown("at the end", lambda: os.pread(fd, 5, 10))
-265 28 shown("none", lambda: os.pread(fd, 0, 0))
-267 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
-269 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
-271 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
-274 32 print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
-278 33 print(os.pread(fd, 1 << 20, 0))
-280 34 shown("negative length", lambda: os.pread(fd, -1, 0))
-282 35 shown("negative length of read", lambda: os.read(fd, -1))
-284 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
-286 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
-289 38 big = bytes(range(256)) * 4096
-294 39 print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)
-299 40 os.close(fd)
-300 41 shown("closed", lambda: os.pread(fd, 1, 0))
-302 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
-304 43 r, w = os.pipe()
-306 44 try:
-307 45 os.pread(r, 1, 0)
-l 307 308
-310 47 print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
-l 309 313
-314 48 os.close(r)
-315 49 os.close(w)
-316 50 os.remove(PATH)
-f 178 318 21 main
-321 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
-327 6 import errno
-328 7 import os
-330 11 PATH = os.path.join("build", "os_pread.bin")
-337 53 if __name__ == "__main__" and sys.platform != "win32":
-338 54 main()
-f 322 341 1 <module>
-345 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+235 22 os.makedirs("build", exist_ok=True)
+237 23 fd = os.open(PATH, os.O_RDWR | os.O_CREAT | os.O_TRUNC, 0o600)
+243 24 print(os.write(fd, b"0123456789"), os.lseek(fd, 3, os.SEEK_SET))
+247 25 shown("some", lambda: os.pread(fd, 4, 2))
+249 26 shown("past the end", lambda: os.pread(fd, 100, 7))
+251 27 shown("at the end", lambda: os.pread(fd, 5, 10))
+253 28 shown("none", lambda: os.pread(fd, 0, 0))
+255 29 shown("write", lambda: os.pwrite(fd, b"ab\0cd", 1))
+257 30 shown("write nothing", lambda: os.pwrite(fd, b"", 1))
+259 31 shown("write past the end", lambda: os.pwrite(fd, b"Z", 12))
+262 32 print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
+266 33 print(os.pread(fd, 1 << 20, 0))
+268 34 shown("negative length", lambda: os.pread(fd, -1, 0))
+270 35 shown("negative length of read", lambda: os.read(fd, -1))
+273 36 shown("negative offset", lambda: os.pread(fd, 1, -1))
+275 37 shown("write at a negative offset", lambda: os.pwrite(fd, b"x", -1))
+278 38 big = bytes(range(256)) * 4096
+283 39 print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)
+288 40 os.close(fd)
+289 41 shown("closed", lambda: os.pread(fd, 1, 0))
+291 42 shown("write closed", lambda: os.pwrite(fd, b"x", 0))
+293 43 r, w = os.pipe()
+295 44 try:
+296 45 os.pread(r, 1, 0)
+l 296 297
+299 47 print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
+l 298 302
+303 48 os.close(r)
+304 49 os.close(w)
+305 50 os.remove(PATH)
+f 178 307 21 main
+310 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on
+316 6 import errno
+317 7 import os
+319 11 PATH = os.path.join("build", "os_pread.bin")
+326 53 if __name__ == "__main__" and sys.platform != "win32":
+327 54 main()
+f 311 330 1 <module>
+334 2 """os.pread() and os.pwrite(): at an offset, the descriptor's own position left where it is; their errors. (POSIX: on

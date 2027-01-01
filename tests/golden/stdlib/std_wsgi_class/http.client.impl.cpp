@@ -3362,8 +3362,9 @@ void HTTPConnection::putheader(Any header, tuple_of<Any> values)
     SNK_REQUIRE(py::field_set_ok(this, &HTTPConnection::fields_set_, 6, "_HTTPConnection__state"),
             1369);
             SNK_ROOTS_IN(py::ctx(), this, header, values, words, i, one_value, value,
-                    (Any) _is_legal_header_name_1, (str) tmp_5, (bytes) tmp_7, (bytes) tmp_10,
-                    (Any) tmp_13, (str) tmp_14);
+                    (Any) _is_legal_header_name_1, (str) tmp_5, (Any) _dyn_i_1379_8,
+                    (Any) _dyn_one_value_1379_8, (bytes) tmp_7, (bytes) tmp_10, (Any) tmp_13,
+                    (str) tmp_14);
     bool tmp_1 =
             py::dyn::ne(
             py::load(py::get_field(this, &HTTPConnection::snk_u_ZuHTTPConnection_Zustate,
@@ -3397,8 +3398,8 @@ void HTTPConnection::putheader(Any header, tuple_of<Any> values)
             SNK_KEEP(words); SNK_DROP(_is_legal_header_name_1); SNK_CHECK(1378);
     std::int64_t count1379_28 = 0;
     for (Any counted1379_28 : values) {
-        auto held = std::pair<Any, Any>{py::box(Int(count1379_28)), counted1379_28};
-        auto& [_dyn_i_1379_8, _dyn_one_value_1379_8] = held;
+        Any _dyn_i_1379_8 = py::box(Int(count1379_28));  SNK_KEEP(_dyn_i_1379_8);
+        Any _dyn_one_value_1379_8 = counted1379_28;  SNK_KEEP(_dyn_one_value_1379_8);
         count1379_28 += 1;
         i = _dyn_i_1379_8;  SNK_KEEP(i);
         one_value = _dyn_one_value_1379_8;  SNK_KEEP(one_value);

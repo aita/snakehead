@@ -9,4 +9,4 @@ def _islice(it: Any, start: int, stop: int, step: int) -> Generator[Any, Any, An
 def _pairs(iterator: Any) -> Generator[Any, Any, Any]: generator; may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes iterator
 def pairwise(iterable: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 4c4f6c15fbefdaf03c334b5ce79ba8f6
+cpp-interface 12320a73a9c707aafa900dcb47d320de

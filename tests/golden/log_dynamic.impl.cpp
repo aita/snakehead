@@ -255,16 +255,17 @@ Optional<double> snk_h_ov250_work(Int a, double b)
 void main()
 {
     SNK_DEF("main", 34, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (Any) d, (fn<void(::snk::_snakehead_log::Record*)>) Json_1,
-            (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (py::shadow::ErasedWide) held, (Any) v,
-            (Optional<dict<str, Any>>) made_40_30_, (Optional<dict<str, Any>>) made_45_28_, (Any) f,
-            (Optional<dict<str, Any>>) made_49_25_, (::snk::_snakehead_log::Logger*) x,
-            (dict<str, list<P*>>) more_51_42_, (Optional<dict<str, Any>>) made_51_42_,
-            (Optional<dict<str, Any>>) made_53_23_, (Optional<dict<str, Any>>) made_54_18_);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    Any d = py::dyn::unbound();  SNK_KEEP(d);
+    py::stack<P> p_obj;
+    Any d = py::dyn::unbound();
+            SNK_ROOTS((py::stack<P>) p_obj, d, (fn<void(::snk::_snakehead_log::Record*)>) Json_1,
+                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (py::shadow::ErasedWide) held, (Any) v,
+                    (Optional<dict<str, Any>>) made_40_30_, (Optional<dict<str, Any>>) made_45_28_,
+                    (Any) f, (Optional<dict<str, Any>>) made_49_25_,
+                    (::snk::_snakehead_log::Logger*) x, (dict<str, list<P*>>) more_51_42_,
+                    (Optional<dict<str, Any>>) made_51_42_, (Optional<dict<str, Any>>) made_53_23_,
+                    (Optional<dict<str, Any>>) made_54_18_);
     // L35: log.configure(sink=log.Json(Out()))
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
@@ -343,7 +344,7 @@ void main()
         }
                 SNK_DROP(made_49_25_);
     }
-            SNK_DROP(f); SNK_GC();
+            SNK_DROP(f); SNK_GC(); SNK_KEEP(p_obj);
     // L50: x: log.Logger = log.bind(who=P(1))
     P* who_50_38_ = py::init(p_obj.make(), 1);  SNK_GC();
     ::snk::_snakehead_log::Logger* part_log_made =

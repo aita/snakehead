@@ -59,63 +59,61 @@ f 171 192 84 load
 f 196 223 92 names
 226 100 def main() -> None:
 230 101 d = Drone()
-241 102 inspect_rows(d)
-242 103 load(d, {"speed": 3, "hp": 4, "colour": "red", "label": "x1"})
-244 104 print(d.speed, d.hp, d.label)
-246 107 for n in ["hp", "LIMIT", "describe", "nothing"]:
-252 108 print(n, hasattr(d, n))
-256 109 lim: Any = getattr(d, ["LIMIT"][0])
-258 110 if isinstance(lim, int):
-260 111 print("LIMIT", lim)
-264 112 absent_name = "nothing"
-265 113 missing: Any = getattr(d, absent_name, "fallback")
-267 114 if isinstance(missing, str):
-269 115 print("default", missing)
-273 116 key = "hp"
-274 117 setattr(d, key, 7)
-275 118 print("hp", d.hp)
-276 119 hp_box: Any = getattr(d, key)
-277 120 if isinstance(hp_box, int):
-279 121 print("hp boxed", hp_box + 1)
-288 124 for f in fields(Drone):
-292 125 doc: Any = f.metadata.get("doc", "-")
-293 126 if isinstance(doc, str):
-295 127 print(f.name, f.init, f.repr, f.compare, f.kw_only, len(f.metadata), doc)
-308 128 s = Scout(target=d)
-311 129 print([f.name for f in fields(s)])
-319 130 print(len(reflect.fields(Scout)), reflect.get(s, "range_km", float))
-325 131 t = reflect.get_optional(s, "target", Drone)
-327 132 if t is not None:
-328 133 print("target", t.label)
-331 134 reflect.set(s, "target", None)
-333 135 print("target now", reflect.get_optional(s, "target", Drone) is None)
-337 136 print("armour", reflect.get(d, "armour", int), reflect.get(d, "armour", float))
-342 137 reflect.set(d, "armour", 70000)
-343 138 print("armour", d.armour)
-345 141 base: Drone = s
-347 142 print([hasattr(base, n) for n in ["range_km", "fuel"]])
-356 143 rk: Any = getattr(base, "range_" + "km")
-358 144 if isinstance(rk, float):
-360 145 print("range_km", rk)
-365 148 print("Point")
-366 149 names(Point(1, 2))
-367 150 print("Point3")
-369 151 names(Point3(1, 2, 3))
-371 153 sc = Secret()
-373 154 print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
-382 155 pin: Any = getattr(sc, "_Secret" + "__pin")
-384 156 if isinstance(pin, int):
-386 157 print("pin", pin)
-390 160 xs = [10, 20, 30]
-391 161 total = 0
-395 162 for i in range(len(xs)):
-408 163 setattr(d, key, xs[i])
-409 164 total += xs[i] + d.hp
-416 163 setattr(d, key, xs[i])
-417 164 total += xs[i] + d.hp
-422 165 print("total", total)
-424 167 cargo: Any = getattr(d, "cargo")
-425 168 if isinstance(cargo, list):
-427 169 cargo.append(1)
-431 170 print("cargo", len(d.cargo))
-f 227 432 100 main
+240 102 inspect_rows(d)
+241 103 load(d, {"speed": 3, "hp": 4, "colour": "red", "label": "x1"})
+243 104 print(d.speed, d.hp, d.label)
+245 107 for n in ["hp", "LIMIT", "describe", "nothing"]:
+251 108 print(n, hasattr(d, n))
+255 109 lim: Any = getattr(d, ["LIMIT"][0])
+257 110 if isinstance(lim, int):
+259 111 print("LIMIT", lim)
+263 112 absent_name = "nothing"
+264 113 missing: Any = getattr(d, absent_name, "fallback")
+266 114 if isinstance(missing, str):
+268 115 print("default", missing)
+272 116 key = "hp"
+273 117 setattr(d, key, 7)
+274 118 print("hp", d.hp)
+275 119 hp_box: Any = getattr(d, key)
+276 120 if isinstance(hp_box, int):
+278 121 print("hp boxed", hp_box + 1)
+287 124 for f in fields(Drone):
+291 125 doc: Any = f.metadata.get("doc", "-")
+292 126 if isinstance(doc, str):
+294 127 print(f.name, f.init, f.repr, f.compare, f.kw_only, len(f.metadata), doc)
+307 128 s = Scout(target=d)
+310 129 print([f.name for f in fields(s)])
+318 130 print(len(reflect.fields(Scout)), reflect.get(s, "range_km", float))
+324 131 t = reflect.get_optional(s, "target", Drone)
+326 132 if t is not None:
+327 133 print("target", t.label)
+330 134 reflect.set(s, "target", None)
+332 135 print("target now", reflect.get_optional(s, "target", Drone) is None)
+336 136 print("armour", reflect.get(d, "armour", int), reflect.get(d, "armour", float))
+341 137 reflect.set(d, "armour", 70000)
+342 138 print("armour", d.armour)
+344 141 base: Drone = s
+346 142 print([hasattr(base, n) for n in ["range_km", "fuel"]])
+355 143 rk: Any = getattr(base, "range_" + "km")
+357 144 if isinstance(rk, float):
+359 145 print("range_km", rk)
+364 148 print("Point")
+365 149 names(Point(1, 2))
+366 150 print("Point3")
+368 151 names(Point3(1, 2, 3))
+370 153 sc = Secret()
+372 154 print([hasattr(sc, n) for n in ["_Secret__pin", "__pin", "_hint", "pin"]], sc.pin())
+381 155 pin: Any = getattr(sc, "_Secret" + "__pin")
+383 156 if isinstance(pin, int):
+385 157 print("pin", pin)
+389 160 xs = [10, 20, 30]
+390 161 total = 0
+394 162 for i in range(len(xs)):
+398 163 setattr(d, key, xs[i])
+399 164 total += xs[i] + d.hp
+403 165 print("total", total)
+405 167 cargo: Any = getattr(d, "cargo")
+406 168 if isinstance(cargo, list):
+408 169 cargo.append(1)
+412 170 print("cargo", len(d.cargo))
+f 227 413 100 main

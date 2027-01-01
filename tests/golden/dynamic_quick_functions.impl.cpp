@@ -595,7 +595,8 @@ SNK_SMALL void Edge::init_(Vec* a, Vec* b)
 {
     SNK_DEF("__init__", 168, void);
 
-    auto [unpacked169, unpacked169_2] = std::pair<Vec*, Vec*>{a, b};
+    Vec* unpacked169 = a;
+    Vec* unpacked169_2 = b;
     this->a = unpacked169;
     this->b = unpacked169_2;
     this->way = py::stored<Any>(this, py::box(Int(1)));

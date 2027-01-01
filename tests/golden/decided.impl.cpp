@@ -404,17 +404,18 @@ void sorted_without_key()
 void optional_fields_printed()
 {
     SNK_DEF("optional_fields_printed", 136, void);
-    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Holder>) holder_obj,
-            (py::stack<Holder>) holder_obj_1, (Tree*) a, (Tree*) b, (str) _format_1, (Tree*) snk_u,
-            (Tree*) snk_u_1, (str) tmp_3, (Pair*) p, (Holder*) print_arg0, (Holder*) print_arg1);
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
-    Tree* a = py::init_fresh(py::make<Tree>(), 1, nullptr);  SNK_KEEP(a);
-    Tree* b = py::init_fresh(py::make<Tree>(), 2, a);  SNK_KEEP(b);
+    py::stack<Pair> pair_obj;
+    py::stack<Holder> holder_obj;
+    py::stack<Holder> holder_obj_1;
+    Tree* a = py::init_fresh(py::make<Tree>(), 1, nullptr);
+    Tree* b = py::init_fresh(py::make<Tree>(), 2, a);
     // L140: print(a)
     str _str_1 = a->str_();  SNK_CHECK(140);
+            SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Holder>) holder_obj,
+                    (py::stack<Holder>) holder_obj_1, a, b, (str) _format_1, (Tree*) snk_u,
+                    (Tree*) snk_u_1, (str) tmp_3, (Pair*) p, (Holder*) print_arg0,
+                    (Holder*) print_arg1);
     py::print(_str_1);  SNK_CHECK_GC(140);
     // L141: print(b)
     str _str_2 = b->str_();  SNK_CHECK(141);
@@ -434,17 +435,19 @@ void optional_fields_printed()
     Tree* snk_u_1 = a->parent;  SNK_KEEP(snk_u_1);
     str tmp_3 = py::to_str(a->parent);  SNK_KEEP(tmp_3); SNK_CHECK_GC(144);
     str tmp_4 = str(repr_text(b->parent));  SNK_CHECK(144); SNK_GC_WITH(tmp_4);
-    py::print(snk_u, snk_u_1, tmp_3, tmp_4);  SNK_DROP(snk_u, snk_u_1, tmp_3); SNK_CHECK_GC(144);
+    py::print(snk_u, snk_u_1, tmp_3, tmp_4);
+            SNK_DROP(snk_u, snk_u_1, tmp_3); SNK_CHECK_GC(144); SNK_KEEP(pair_obj);
     Pair* p = py::init_fresh(pair_obj.make(), a,
             py::init_fresh(py::make<Pair>(), nullptr, nullptr, list<Tree*>{nullptr, b}),
             list<Tree*>::to_fill());  SNK_KEEP(p); SNK_GC();
     // L146: print(p)
     str _str_4 = p->str_();  SNK_CHECK(146);
     py::print(_str_4);  SNK_CHECK_GC(146);
-    py::print(list<Tree*>{a->parent, b->parent}, p->kids);  SNK_DROP(b, p); SNK_CHECK_GC(147);
+    py::print(list<Tree*>{a->parent, b->parent}, p->kids);
+            SNK_DROP(b, p); SNK_CHECK_GC(147); SNK_KEEP(holder_obj);
     // L148: print(Holder(Named("x")), Holder(None))
     Holder* print_arg0 = py::init_fresh(holder_obj.make(), py::init(py::make<Named>(), "x"));
-            SNK_KEEP(print_arg0); SNK_GC();
+            SNK_KEEP(print_arg0); SNK_GC(); SNK_KEEP(holder_obj_1);
     Holder* print_arg1 = py::init_fresh(holder_obj_1.make(), nullptr);
             SNK_KEEP(print_arg1); SNK_GC();
     py::print(py::text_of(print_arg0), py::text_of(print_arg1));

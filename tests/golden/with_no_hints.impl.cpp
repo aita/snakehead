@@ -93,16 +93,16 @@ Int f()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::stack<Swallow>) swallow_obj_1, (Int) k_1,
-            (py::shadow::ErasedWide) held_2, (M*) s_1, (Int) z_1);
 
-    py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
-    py::stack<Swallow> swallow_obj_1;  SNK_KEEP(swallow_obj_1);
-
+    py::stack<Swallow> swallow_obj;
+    py::stack<Swallow> swallow_obj_1;
+            SNK_ROOTS((py::stack<Swallow>) swallow_obj, (py::stack<Swallow>) swallow_obj_1,
+                    (Int) k_1, (py::shadow::ErasedWide) held_2, (M*) s_1, (Int) z_1);
     // L34: print(f())
+
     Int f_1 = with_no_hints::f();  SNK_CHECK(34);
     py::print(f_1);  SNK_CHECK_GC(34);
-    {
+    {  SNK_KEEP(swallow_obj);
         auto&& held = swallow_obj.make();  SNK_GC();
         SNK_WITH(held, 35, Int k_1) {
                     SNK_KEEP(k_1);
@@ -118,7 +118,7 @@ void snk_h_top()
         SNK_WITH(held_2, 38, M* s_1) {
                     SNK_KEEP(s_1);
             with_no_hints::s = py::stored_global<M*>(s_1);
-            {
+            {  SNK_KEEP(swallow_obj_1);
                 auto&& held_3 = swallow_obj_1.make();  SNK_GC();
                 SNK_WITH(held_3, 38, Int z_1) {
                             SNK_KEEP(z_1);

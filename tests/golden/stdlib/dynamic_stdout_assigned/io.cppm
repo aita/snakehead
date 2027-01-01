@@ -48,7 +48,7 @@ namespace snk::io {
 
 namespace py = snakehead;
 using py::BaseException, py::Generator, py::Int, py::Iterator, py::OSError, py::Object,
-        py::Optional, py::bytearray, py::bytes, py::list, py::str;
+        py::Optional, py::bytearray, py::bytes, py::list, py::none, py::str;
 
 // snakehead.ffi: the C types of the module's cdata
 constexpr py::ffi::CType ffi_type_char_{"char", py::ffi::CKind::number, sizeof(char), nullptr, -1,
@@ -1749,7 +1749,21 @@ TextIOBase* _now_sys_stdout();
 
 // L2784: def _now_sys_stderr() -> TextIOBase:
 // sys.stderr, in a module that assigns it
-SNK_SMALL TextIOBase* _now_sys_stderr();
+inline SNK_SMALL TextIOBase* _now_sys_stderr()
+{
+    SNK_LIB_FRAME(TextIOBase*);
+
+    TextIOBase* now = io::_stderr_now;
+    // L2787: return _sys_stderr() if now is None else now
+    TextIOBase* value_1 = nullptr;
+    if (now == none) {  SNK_ROOTS_IN(py::ctx(), now);
+        TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2787);
+        value_1 = static_cast<TextIOBase*>(_sys_stderr_1);
+    } else {
+        value_1 = now;
+    }
+    return value_1;
+}
 
 }  // namespace snk::io
 
@@ -1763,18 +1777,46 @@ TextIOBase* _assigned(Int which, TextIOBase* old, TextIOBase* f);
 export namespace snk::io {
 
 // L2808: def _set_sys_stdout(f: TextIOBase) -> None:
-SNK_SMALL void _set_sys_stdout(TextIOBase* f);
+inline SNK_SMALL void _set_sys_stdout(TextIOBase* f)
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), f);
+
+    // L2810: _stdout_now = _assigned(1, _stdout_now, f)
+    TextIOBase* _assigned_1 = io::_assigned(1, io::_stdout_now, f);  SNK_CHECK(2810);
+    io::_stdout_now = py::stored_global<TextIOBase*>(_assigned_1);  SNK_CHECK(2810);
+}
 
 // L2813: def _set_sys_stderr(f: TextIOBase) -> None:
-SNK_SMALL void _set_sys_stderr(TextIOBase* f);
+inline SNK_SMALL void _set_sys_stderr(TextIOBase* f)
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), f);
+
+    // L2815: _stderr_now = _assigned(2, _stderr_now, f)
+    TextIOBase* _assigned_1 = io::_assigned(2, io::_stderr_now, f);  SNK_CHECK(2815);
+    io::_stderr_now = py::stored_global<TextIOBase*>(_assigned_1);  SNK_CHECK(2815);
+}
 
 // L2818: def _own_sys_stdout() -> TextIOWrapper:
 // sys.__stdout__
-SNK_SMALL TextIOWrapper* _own_sys_stdout();
+inline SNK_SMALL TextIOWrapper* _own_sys_stdout()
+{
+    SNK_LIB_FRAME(TextIOWrapper*);
+
+    // L2820: return _sys_stdout()
+    TextIOWrapper* _sys_stdout_1 = io::_sys_stdout();  SNK_CHECK(2820);
+    return _sys_stdout_1;
+}
 
 // L2823: def _own_sys_stderr() -> TextIOWrapper:
 // sys.__stderr__
-SNK_SMALL TextIOWrapper* _own_sys_stderr();
+inline SNK_SMALL TextIOWrapper* _own_sys_stderr()
+{
+    SNK_LIB_FRAME(TextIOWrapper*);
+
+    // L2825: return _sys_stderr()
+    TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2825);
+    return _sys_stderr_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

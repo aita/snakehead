@@ -57,7 +57,7 @@ f 25 37 19 plain
 70 44 def b(self) -> T:
 72 45 return self.x * 2
 76 34 later = Later()
-86 56 k = K()
-89 57 print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1), f(0.5))
+85 56 k = K()
+88 57 print(k.plain(), k.go(1), k.go(1.5), k.lo(2), k.lo(2.5), V(3).a(), V(1.5).a(), f(1), f(0.5))
 f 77 99 1 <module>
 103 34 later = Later()

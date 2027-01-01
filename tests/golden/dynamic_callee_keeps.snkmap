@@ -7,7 +7,7 @@ file dynamic_callee_keeps.cppm dynamic_callee_keeps.py
 109 95 def run(holder, x):
 123 113 def run(x):
 134 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-141 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+142 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
 file dynamic_callee_keeps.impl.cpp dynamic_callee_keeps.py
 32 79 def __init__(self):
 34 80 self.f = None

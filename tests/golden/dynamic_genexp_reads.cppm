@@ -30,6 +30,7 @@ struct C;
 
 // L112: (x + self.n + k for x in [1, 2]) self.n = 50 k = 500 return list(g) def exhausted():
 struct _genexpr_112_12_closure_44 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_k, Any _gen_self);
     void trace_fields(py::Tracer&) const;
 };
@@ -63,6 +64,7 @@ inline Any top{};
 // L148: (x + n for x in [1, 2]) n = 100 yield list(g) h = (x + n + k for x in [1, 2]) n = 7 yield
 //         list(h) def handler():
 struct _genexpr_148_8_closure_37 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -79,6 +81,7 @@ struct lambda_closure_38 {
 
 // L151: (x + n + k for x in [1, 2]) n = 7 yield list(h) def handler():
 struct _genexpr_151_8_closure_39 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any k, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1050,6 +1053,7 @@ export namespace snk::dynamic_genexp_reads {
 
 // L14: (x + n for x in xs) n = 100 xs = [5, 6, 7] print(list(g)) def step():
 struct _genexpr_14_8_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1068,6 +1072,7 @@ void after();
 
 // L22: (x * n for x in range(5)) out = [] for v in g:
 struct _genexpr_22_8_closure_3 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1086,6 +1091,7 @@ void step();
 
 // L31: (x + a + b for x in [1, 2]) a = 10 print(list(g)) def by_nonlocal():
 struct _genexpr_31_8_closure_5 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_a, Any b);
 
     void trace_fields(py::Tracer&) const;
@@ -1113,6 +1119,7 @@ struct bump_closure_7 {
 // L44: (x + n for x in [10, 20, 30]) print(next(g), bump(), next(g), bump(), next(g)) h = (n * 100
 //         + bump() + n for _ in range(3)) print(list(h), n) def loop():
 struct _genexpr_44_8_closure_8 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1129,6 +1136,7 @@ struct lambda_closure_9 {
 
 // L46: (n * 100 + bump() + n for _ in range(3)) print(list(h), n) def loop():
 struct _genexpr_46_8_closure_10 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any bump, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1147,6 +1155,7 @@ void by_nonlocal();
 
 // L54: (x + i + k for x in [1, 2])
 struct _genexpr_54_18_closure_12 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_i, fn<Any()> _gen_read_k);
 
     void trace_fields(py::Tracer&) const;
@@ -1174,6 +1183,7 @@ void loop();
 // L61: ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo) lo = 3 m = 4
 //         print(list(g)) def inside():
 struct _genexpr_61_8_closure_15 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_lo, fn<Any()> _gen_read_m);
 
     void trace_fields(py::Tracer&) const;
@@ -1202,6 +1212,7 @@ void clauses();
 
 // L70: lambda n:
 struct lambda_closure_18 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -1219,6 +1230,7 @@ struct lambda_closure_19 {
 //         (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 struct _genexpr_69_8_closure_20 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1237,6 +1249,7 @@ struct lambda_closure_21 {
 // L73: (sum(x * n for x in range(k)) for k in [3, 4]) p = (dict(n=n, m=k) for k in [1]) n = 7
 //         print(list(g), list(h), list(p)) def nested():
 struct _genexpr_73_8_closure_22 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1253,6 +1266,7 @@ struct lambda_closure_23 {
 
 // L74: (dict(n=n, m=k) for k in [1]) n = 7 print(list(g), list(h), list(p)) def nested():
 struct _genexpr_74_8_closure_24 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1271,6 +1285,7 @@ void inside();
 
 // L81: (tuple(x + n + k for x in [1, 2]) for k in [10, 20]) n = 3 print(list(g)) def later():
 struct _genexpr_81_8_closure_26 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1289,6 +1304,7 @@ void nested();
 
 // L87: (x + late for x in [1]) late = 5 print(list(g)) def unpacked():
 struct _genexpr_87_8_closure_28 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_late);
 
     void trace_fields(py::Tracer&) const;
@@ -1307,6 +1323,7 @@ void later();
 
 // L94: (x + a * b for x in [0]) a
 struct _genexpr_94_8_closure_30 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_a, fn<Any()> _gen_read_b);
 
     void trace_fields(py::Tracer&) const;
@@ -1333,6 +1350,7 @@ void unpacked();
 
 // L104: (x + i for x in [1, 2])
 struct _genexpr_104_40_closure_33 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any i);
 
     void trace_fields(py::Tracer&) const;
@@ -1344,6 +1362,7 @@ void used_at_once();
 // L120: (x + n for x in [1]) print(next(g), next(g, "end")) n = 2 print(next(g, "end")) def
 //         made(n):
 struct _genexpr_120_8_closure_34 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1365,6 +1384,7 @@ void exhausted();
 //         inside() nested() later() unpacked() used_at_once() print(C(1).go(2)) exhausted()
 //         print(list(made(1)), list(made(2))) def generator(k):
 struct _genexpr_127_11_closure_36 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -1375,6 +1395,7 @@ Any made(Int n);
 
 // L160: (str(e) + x for x in "bc") print(list(g)) n = 3 for q in (n + x for x in [1, 2]):
 struct _genexpr_160_12_closure_41 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any e);
 
     void trace_fields(py::Tracer&) const;
@@ -1382,6 +1403,7 @@ struct _genexpr_160_12_closure_41 {
 
 // L163: (n + x for x in [1, 2]):
 struct _genexpr_163_13_closure_42 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_n);
 
     void trace_fields(py::Tracer&) const;
@@ -1400,6 +1422,7 @@ void handler();
 
 // L6: (x + n for x in [1, 2]) n = 100 print(list(top)) def after():
 struct _genexpr_6_6_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

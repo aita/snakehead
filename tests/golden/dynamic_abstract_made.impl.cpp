@@ -76,9 +76,9 @@ SNK_SMALL str Circle::name()
 // dynamic_abstract_made.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Circle>) circle_obj);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
+    py::stack<Circle> circle_obj;  SNK_ROOTS((py::stack<Circle>) circle_obj);
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&Shape::descriptor),
             py::box(
@@ -90,7 +90,7 @@ void snk_h_top()
             py::box(
             str(
             "Can't instantiate abstract class Bad without an implementation for abstract methods 'area', 'name'"))});
-            SNK_CHECK_GC(16);
+            SNK_CHECK_GC(16); SNK_KEEP(circle_obj);
     // L17: print(Circle(2).describe())
     str describe_1 = py::init(circle_obj.make(), 2)->describe();
             SNK_CHECK(17); SNK_GC_WITH(describe_1);

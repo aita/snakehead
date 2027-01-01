@@ -247,10 +247,7 @@ void main()
             125280,
         };
         return py::of_rows<list<Int>>(snk_rows_);
-    }();
-            SNK_ROOTS(words, digits, starts, stops, (str) w, (Int) flags_1, (str) d, (Int) k_from_1,
-                    (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) snk_u_5,
-                    (Int) snk_u_6);
+    }();  SNK_ROOTS(words, digits, starts, stops, (str) w, (Int) flags_1, (str) d, (Int) snk_u_5);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(67);
         py::print(py::repr(w), w.upper(), w.lower(), w.title(), w.capitalize(), w.swapcase(),
                 w.casefold());  SNK_CHECK(68);
@@ -283,36 +280,14 @@ void main()
     py::print(py::repr(" ­ ​󰀀͸﷐ é ✓ 字"));  SNK_GC();
     // L77: for k in range(len(starts)):
     //          print(starts[k], block(starts[k], stops[k]))
-    Int k_from_1 = Int(0);
-    Int k_to_1 = py::len(starts);
-    std::int64_t k_a_1 = 0;
-    std::int64_t k_b_1 = 0;
-    bool k_cut_1 = false;
-    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
-    if (k_cut_1) {
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1); SNK_GC();
-        Int k_big_1;  SNK_KEEP(k_big_1);
-        for (; k_range_1.next(k_big_1); ) {
-                    SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(77);
+    std::int64_t k_stop_1 = py::len(starts).value();
+    for (std::int64_t k = 0; k < k_stop_1; ) {  SNK_GC_POLL(77);
+        const std::int64_t k_end_1 = py::range_block_end(k, k_stop_1, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
             // L78: print(starts[k], block(starts[k], stops[k]))
-            Int snk_u_5 = starts.unchecked(k_big_1.value());  SNK_KEEP(snk_u_5);
-            Int block_1 = unicode::block(starts.unchecked(k_big_1.value()),
-                    stops.unchecked(k_big_1.value()));  SNK_CHECK(78);
+            Int snk_u_5 = starts.unchecked(k);  SNK_KEEP(snk_u_5);
+            Int block_1 = unicode::block(starts.unchecked(k), stops.unchecked(k));  SNK_CHECK(78);
             py::print(snk_u_5, block_1);  SNK_CHECK(78);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(77);
-            const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
-            for (; k < k_end_1; k++) {  SNK_GC();
-                // L78: print(starts[k], block(starts[k], stops[k]))
-                Int snk_u_6 = starts.unchecked(k);  SNK_KEEP(snk_u_6);
-                Int block_2 = unicode::block(starts.unchecked(k), stops.unchecked(k));
-                        SNK_CHECK(78);
-                py::print(snk_u_6, block_2);  SNK_CHECK(78);
-            }
         }
     }
 }

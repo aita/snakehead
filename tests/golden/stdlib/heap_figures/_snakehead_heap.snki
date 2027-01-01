@@ -19,4 +19,4 @@ def _last_pause() -> float: noalloc
 def _longest_pause() -> float: noalloc
 def heap_info() -> HeapInfo: noalloc
 def collect_for(us: int) -> bool: may raise KeyboardInterrupt; noalloc
-cpp-interface 1b3a72eadb72f3fbf5661333c141b338
+cpp-interface 135188b9eb6971e40c5550a7c1bf40be

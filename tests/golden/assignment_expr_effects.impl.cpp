@@ -87,11 +87,9 @@ void late()
 {
     SNK_DEF("late", 28, void);
 
-    py::Cell<Int>* value = py::make<py::Cell<Int>>();
+    py::stack<py::fn_object<fn<Int()>, show_closure_0>> show_frame;
     py::Cell<bool>* bound_value = py::make<py::Cell<bool>>();
-            SNK_ROOTS(value, bound_value,
-                    (py::stack<py::fn_object<fn<Int()>, show_closure_0>>) show_frame);
-    py::stack<py::fn_object<fn<Int()>, show_closure_0>> show_frame;  SNK_KEEP(show_frame);
+    py::Cell<Int>* value = py::make<py::Cell<Int>>();  SNK_ROOTS(show_frame, bound_value, value);
     fn<Int()> show = py::in_frame(show_frame.make(show_closure_0{value, bound_value}));
 
     SNK_TRY {
@@ -117,14 +115,13 @@ void late()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Later>) later_obj, (Int) low_1, (Int) low_2);
 
-    py::stack<Later> later_obj;  SNK_KEEP(later_obj);
-
+    py::stack<Later> later_obj;  SNK_ROOTS((py::stack<Later>) later_obj, (Int) low_1, (Int) low_2);
     // L40: print(low(6), low(3), sm(1.5), Later().run())
+
     Int low_1 = assignment_expr_effects::low(6);  SNK_KEEP(low_1); SNK_CHECK(40);
     Int low_2 = assignment_expr_effects::low(3);  SNK_KEEP(low_2); SNK_CHECK(40);
-    double sm_1 = assignment_expr_effects::sm(1.5);  SNK_CHECK(40);
+    double sm_1 = assignment_expr_effects::sm(1.5);  SNK_CHECK(40); SNK_KEEP(later_obj);
     Int run_1 = py::init(later_obj.make())->run();  SNK_CHECK(40); SNK_GC_WITH(run_1);
     py::print(low_1, low_2, sm_1, run_1);  SNK_CHECK_GC(40);
     assignment_expr_effects::late();  SNK_CHECK(41);

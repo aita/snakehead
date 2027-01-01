@@ -216,28 +216,29 @@ void note_closure_1::operator()(Any v)
 void main()
 {
     SNK_DEF("main", 84, void);
-    SNK_ROOTS((py::stack<Event>) event_obj, (py::stack<Event>) event_obj_1,
-            (py::stack<Node>) node_obj,
-            (py::stack<py::fn_object<fn<void(Any)>, note_closure_1>>) note_frame,
-            (py::stack<Holder<Any>>) holder_obj, (Event*) e, (str) snk_u, (str) kind_of_1,
-            (str) kind_of_2, (Int) tmp_1, (Int) data_or_1, (Int) data_or_2, (Node*) node_1,
-            (Node*) tmp_2, (std::pair<str, Any>) pair, (py::shadow::ErasedWide) held_2,
-            (fn<str(Any)>) f, (fn<str(Any)>) g, (str) result_1, (str) result_2, (str) result_3,
-            (str) result_4, (str) result_5, (list<str>) seen, (Any) v,
-            (any_features::values*) values_1, (Any) k, (Any) held, (Any) tag_1, (str) kind_of_3,
-            (Any) tag_2, (str) kind_of_4, (py::shadow::ErasedWide) held_3, (Int) i,
-            (list<Any>) flags, (Int) ints, (Any) x, (dict<str, Any>) m, (str) kind_of_6,
-            (str) kind_of_7, (list<Any>) mixed, (list<Int>) comp, (Any) x_2, (list<Int>) small);
 
-    py::stack<Event> event_obj;  SNK_KEEP(event_obj);
-    py::stack<Event> event_obj_1;  SNK_KEEP(event_obj_1);
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<py::fn_object<fn<void(Any)>, note_closure_1>> note_frame;  SNK_KEEP(note_frame);
-    py::stack<Holder<Any>> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Event> event_obj;
+    py::stack<Event> event_obj_1;
+    py::stack<Node> node_obj;
+    py::stack<py::fn_object<fn<void(Any)>, note_closure_1>> note_frame;
+    py::stack<Holder<Any>> holder_obj;
+            SNK_ROOTS(event_obj, (py::stack<Event>) event_obj_1, (py::stack<Node>) node_obj,
+                    (py::stack<py::fn_object<fn<void(Any)>, note_closure_1>>) note_frame,
+                    (py::stack<Holder<Any>>) holder_obj, (Event*) e, (str) snk_u, (str) kind_of_1,
+                    (str) kind_of_2, (Int) tmp_1, (Int) data_or_1, (Int) data_or_2, (Node*) node_1,
+                    (Node*) tmp_2, (std::pair<str, Any>) pair, (py::shadow::ErasedWide) held_2,
+                    (fn<str(Any)>) f, (fn<str(Any)>) g, (str) result_1, (str) result_2,
+                    (str) result_3, (str) result_4, (str) result_5, (list<str>) seen, (Any) v,
+                    (any_features::values*) values_1, (Any) k, (Any) held, (Any) tag_1,
+                    (str) kind_of_3, (Any) tag_2, (str) kind_of_4, (py::shadow::ErasedWide) held_3,
+                    (Int) i, (list<Any>) flags, (Int) ints, (Any) x, (dict<str, Any>) m,
+                    (str) kind_of_6, (str) kind_of_7, (list<Any>) mixed, (list<Int>) comp,
+                    (Any) x_2, (list<Int>) small);
     Event* e = py::init_fresh(event_obj.make(), "click", py::box(Int(3)));  SNK_KEEP(e); SNK_GC();
     // L86: print(e.kind, kind_of(e.payload), kind_of(Event("none").payload))
     str snk_u = e->kind;  SNK_KEEP(snk_u);
-    str kind_of_1 = any_features::kind_of(e->payload);  SNK_KEEP(kind_of_1); SNK_CHECK(86);
+    str kind_of_1 = any_features::kind_of(e->payload);
+            SNK_KEEP(kind_of_1); SNK_CHECK(86); SNK_KEEP(event_obj_1);
     str kind_of_2 = any_features::kind_of(
             py::init_fresh(event_obj_1.make(), "none", Any())->payload);
             SNK_KEEP(kind_of_2); SNK_CHECK_GC(86);
@@ -248,6 +249,7 @@ void main()
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
         py::print("payload", tmp_1 * 7);  SNK_CHECK_GC(88);
     }
+            SNK_KEEP(node_obj);
 
     Node* n = py::init(node_obj.make(), "root");  SNK_CHECK_GC(90);
     // L91: print(n.data_or(-1))
@@ -288,7 +290,7 @@ void main()
     str result_5 = g(Any());  SNK_KEEP(result_5); SNK_CHECK_GC(105);
     py::print(result_1, result_2, result_3, result_4, result_5);  SNK_CHECK_GC(105);
 
-    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
+    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen, note_frame);
 
     fn<void(Any)> note = py::in_frame(note_frame.make(note_closure_1{seen}));
     Any v;  SNK_KEEP(v);
@@ -307,6 +309,7 @@ void main()
         Int tmp_4 = py::unbox_int(k, nullptr);  SNK_CHECK(118); SNK_GC_WITH(tmp_4);
         py::print("kept", tmp_4);  SNK_CHECK_GC(118);
     }
+            SNK_KEEP(holder_obj);
     Holder<Any>* h = py::init(holder_obj.make(), py::box(str("held")));  SNK_GC();
     Any held = h->get();  SNK_KEEP(held);
     if (py::any_is_str(held)) {

@@ -23,7 +23,10 @@ using py::Int;
 export namespace snk::fast {
 
 // L6: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n);
+inline SNK_SMALL Int twice(Int n)
+{
+    return n * 2;
+}
 
 // fast.py's top, which the initialisation runs.
 void snk_h_top();

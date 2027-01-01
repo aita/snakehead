@@ -8,7 +8,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module tee_again;
@@ -178,7 +177,7 @@ bool again::next(Int& out)
 void main()
 {
     SNK_DEF("main", 22, void);
-    SNK_ROOTS((Iterator<str>*) a, (py::shadow::ErasedWide) held_2, (str) tmp_1, (str) tmp_2,
+    SNK_ROOTS((Iterator<str>*) a, (Iterator<str>*) b, (Iterator<str>*) c, (str) tmp_1, (str) tmp_2,
             (Iterator<str>*) d, (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
             (str) tmp_4, (list<str>) comp_2, (str) elt_2, (Iterator<str>*) generator_2,
             (list<str>) comp_3, (str) elt_3, (Iterator<str>*) generator_3, (list<str>) comp_4,
@@ -205,10 +204,11 @@ void main()
     // L25: b, c = t[0], t[1]
     Iterator<str>* item_2 = nullptr;
     SNK_REQUIRE(t.item(0, item_2), 25);
+    Iterator<str>* b = item_2;  SNK_KEEP(b);
+    // L25: b, c = t[0], t[1]
     Iterator<str>* item_3 = nullptr;
     SNK_REQUIRE(t.item(1, item_3), 25);
-    auto held_2 = std::pair<Iterator<str>*, Iterator<str>*>{item_2, item_3};  SNK_KEEP(held_2);
-    auto& [b, c] = held_2;
+    Iterator<str>* c = item_3;  SNK_KEEP(c);
     // L26: print(next(a), next(b), next(c))
     str tmp_1 = py::next_or_stop(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     str tmp_2 = py::next_or_stop(b);  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
@@ -237,14 +237,14 @@ void main()
             SNK_DROP(generator_2, elt_2); SNK_CHECK(28);
     list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
-    Iterator<str>* generator_3 = b;  SNK_KEEP(generator_3);
+    Iterator<str>* generator_3 = b;  SNK_KEEP(generator_3); SNK_DROP(b);
     while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(28);
         comp_3.append(elt_3);
     }
             SNK_DROP(generator_3, elt_3); SNK_CHECK(28);
     list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt_4;  SNK_KEEP(elt_4);
-    Iterator<str>* generator_4 = c;  SNK_KEEP(generator_4);
+    Iterator<str>* generator_4 = c;  SNK_KEEP(generator_4); SNK_DROP(c);
     while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(28);
         comp_4.append(elt_4);
     }

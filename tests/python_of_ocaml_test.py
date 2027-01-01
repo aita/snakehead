@@ -164,17 +164,19 @@ def main() -> int:
             return 1
         sides = {"cpython": {p: [sys.executable, str(python / f"{p}.py")] for p in PROGRAMS}}
         if args.compiled:
-            def build(p: str) -> list[str]:
-                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"),
-                                    "--build-dir", str(out / "build" / p), str(python / f"{p}.py")], cwd=ROOT, capture_output=True, text=True)
+            def build(p: str, bits: str) -> list[str]:
+                r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--int", bits, "--runtime", str(ROOT / "runtime"),
+                                    "--build-dir", str(out / "build" / bits / p), str(stdlib / f"{p}.py" if p == "stdlib_q" else python / f"{p}.py")], cwd=ROOT, capture_output=True, text=True)
                 if r.returncode != 0:
                     print(f"FAIL snakehead build {p}: {r.stdout}{r.stderr}")
                     return []
                 return [str(ROOT / r.stdout.splitlines()[-1])]
 
-            sides["compiled"] = dict(zip(PROGRAMS, pool.map(build, PROGRAMS)))
-            if not all(sides["compiled"].values()):
-                return 1
+            # (with ints of 64 bits that wrap too: how the compiler translated is built)
+            for bits in ("big", "64"):
+                sides["compiled " + bits] = dict(zip((*PROGRAMS, "stdlib_q"), pool.map(lambda p: build(p, bits), (*PROGRAMS, "stdlib_q"))))
+                if not all(sides["compiled " + bits].values()):
+                    return 1
 
         questions = {"run_format": format_questions(args.random), "run_big": big_questions(args.random * 3)}
         ocaml = {"run_format": BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "format.exe", "run_big": BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "big.exe"}
@@ -194,13 +196,7 @@ def main() -> int:
         oracle = subprocess.run([str(BUILD / "tools" / "python_of_ocaml" / "tests" / "questions" / "stdlib_q_main.exe")], capture_output=True)
         stdlib_sides = {"cpython": [sys.executable, str(stdlib / "stdlib_q.py")]}
         if args.compiled:
-            r = subprocess.run([str(BUILD / "src" / "cli" / "main.exe"), "build", "--release", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"),
-                                "--build-dir", str(out / "build" / "stdlib_q"), str(stdlib / "stdlib_q.py")], cwd=ROOT, capture_output=True, text=True)
-            if r.returncode != 0:
-                print(f"FAIL snakehead build stdlib_q: {r.stdout}{r.stderr}")
-                ok = False
-            else:
-                stdlib_sides["compiled"] = [str(ROOT / r.stdout.splitlines()[-1])]
+            stdlib_sides.update({side: cmds["stdlib_q"] for side, cmds in sides.items() if side != "cpython"})
         for side, cmd in stdlib_sides.items():
             r = subprocess.run(cmd, cwd=stdlib, capture_output=True)
             want, got = oracle.stdout.split(b"\n"), r.stdout.split(b"\n")

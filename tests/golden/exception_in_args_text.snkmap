@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
+95 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+100 228 return _exception_only(exc)
 file traceback.impl.cpp ../../stdlib/traceback.py
 55 67 def _type_name(exc: BaseException, /) -> str:
 62 73 def _safe_str(exc: BaseException, /) -> str:
-87 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
-92 228 return _exception_only(exc)
-102 231 def _exception_only(exc: BaseException | None) -> list[str]:
-106 233 if exc is None:
-107 234 return ["NoneType: None\n"]
-111 235 text = _safe_str(exc)
-112 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-115 237 try:
-117 238 notes = exc.__notes__
-l 116 119
-120 240 notes = []
-l 120 121
-122 241 for note in notes:
-125 242 for part in note.split("\n"):
-127 243 lines.append(part + "\n")
-130 244 return lines
-138 45 _RECURSIVE_CUTOFF = 3
-142 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-144 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-150 45 _RECURSIVE_CUTOFF = 3
+73 231 def _exception_only(exc: BaseException | None) -> list[str]:
+77 233 if exc is None:
+78 234 return ["NoneType: None\n"]
+82 235 text = _safe_str(exc)
+83 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+86 237 try:
+88 238 notes = exc.__notes__
+l 87 90
+91 240 notes = []
+l 91 92
+93 241 for note in notes:
+96 242 for part in note.split("\n"):
+98 243 lines.append(part + "\n")
+101 244 return lines
+109 45 _RECURSIVE_CUTOFF = 3
+113 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+115 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+121 45 _RECURSIVE_CUTOFF = 3
 file exception_in_args_text.cppm exception_in_args_text.py
 25 4 class Loud(Exception):
 39 12 class Bad(Exception):

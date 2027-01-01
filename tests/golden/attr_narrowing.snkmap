@@ -165,5 +165,5 @@ f 422 441 213 more
 454 219 for t in [Top(Leaf(3), "walk"), Top(None, "run"), Top(Leaf(7), "swim")]:
 462 220 show(t)
 463 221 more(t)
-467 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
-f 445 472 218 main
+468 222 print(Cursor(Node(1, Node(2, Node(3, None)))).walk_to_end())
+f 445 473 218 main

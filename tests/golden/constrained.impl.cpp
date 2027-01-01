@@ -28,32 +28,33 @@ constexpr const char* snk_file_ = "constrained.py";
 void main()
 {
     SNK_DEF("main", 8, void);
-    SNK_ROOTS((py::stack<::snk::boxes::Box<Int>>) box_obj,
-            (py::stack<::snk::boxes::Box<double>>) box_obj_1,
-            (py::stack<::snk::boxes::Grid<Int, Int>>) grid_obj,
-            (py::stack<::snk::boxes::Grid<double, Int>>) grid_obj_1, (Int) snk_u, (Int) snk_u_1,
-            (Int) bump_1, (Int) scale_1, (::snk::boxes::Point<Int>) p,
-            (::snk::boxes::Point<double>) q, (Int) scaled_1, (Int) tagged_1);
 
-    py::stack<::snk::boxes::Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<::snk::boxes::Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<::snk::boxes::Grid<Int, Int>> grid_obj;  SNK_KEEP(grid_obj);
-    py::stack<::snk::boxes::Grid<double, Int>> grid_obj_1;  SNK_KEEP(grid_obj_1);
-    ::snk::boxes::local_use();  SNK_CHECK(9);
+    py::stack<::snk::boxes::Box<Int>> box_obj;
+    py::stack<::snk::boxes::Box<double>> box_obj_1;
+    py::stack<::snk::boxes::Grid<Int, Int>> grid_obj;
+    py::stack<::snk::boxes::Grid<double, Int>> grid_obj_1;
+            SNK_ROOTS((py::stack<::snk::boxes::Box<Int>>) box_obj,
+                    (py::stack<::snk::boxes::Box<double>>) box_obj_1,
+                    (py::stack<::snk::boxes::Grid<Int, Int>>) grid_obj,
+                    (py::stack<::snk::boxes::Grid<double, Int>>) grid_obj_1, (Int) snk_u,
+                    (Int) snk_u_1, (Int) bump_1, (Int) scale_1, (::snk::boxes::Point<Int>) p,
+                    (::snk::boxes::Point<double>) q, (Int) scaled_1, (Int) tagged_1);
+    ::snk::boxes::local_use();  SNK_CHECK(9); SNK_KEEP(box_obj);
     ::snk::boxes::Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     // L11: print(b.x, b.twice(), b.bump([1, 2]), b.label())
     Int snk_u = b->x;  SNK_KEEP(snk_u);
     Int snk_u_1 = b->twice();  SNK_KEEP(snk_u_1);
     Int bump_1 = b->bump<list<Int>>(list<Int>{1, 2});  SNK_KEEP(bump_1); SNK_CHECK(11);
-    py::print(snk_u, snk_u_1, bump_1, b->label());  SNK_CHECK_GC(11);
+    py::print(snk_u, snk_u_1, bump_1, b->label());  SNK_CHECK_GC(11); SNK_KEEP(box_obj_1);
     ::snk::boxes::Box<double>* f = py::init(box_obj_1.make(), 1.5);  SNK_GC();
     // L13: print(f.x, f.twice(), f.bump(7), f.bump("t"))
     double snk_u_2 = f->x;
     double snk_u_3 = f->twice();
     double bump_2 = f->bump<Int>(7);  SNK_CHECK(13);
     double bump_3 = f->bump<py::str>("t");  SNK_CHECK(13);
-    py::print(snk_u_2, snk_u_3, bump_2, bump_3);  SNK_GC();
-    ::snk::boxes::Grid<Int, Int>* g = py::init(grid_obj.make(), 2, 3);  SNK_GC();
+    py::print(snk_u_2, snk_u_3, bump_2, bump_3);  SNK_GC(); SNK_KEEP(grid_obj);
+    ::snk::boxes::Grid<Int, Int>* g = py::init(grid_obj.make(), 2, 3);
+            SNK_GC(); SNK_KEEP(grid_obj_1);
     ::snk::boxes::Grid<double, Int>* h = py::init(grid_obj_1.make(), 0.5, 4);  SNK_GC();
     // L16: print(g.total(), h.total())
     double total_1 = g->total();  SNK_CHECK(16);

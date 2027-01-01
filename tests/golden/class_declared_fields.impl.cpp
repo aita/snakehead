@@ -184,24 +184,25 @@ str listed(Point* p)
 void main()
 {
     SNK_DEF("main", 115, void);
-    SNK_ROOTS((py::stack<Shape>) shape_obj, (py::stack<Square>) square_obj,
-            (py::stack<Bare>) bare_obj, (py::stack<Bare>) bare_obj_1, (py::stack<Box<str>>) box_obj,
-            (py::stack<Counted>) counted_obj, (py::stack<Named>) named_obj, (Add*) a,
-            (py::shadow::ErasedWide) held, (Expr*) e, (str) shown_1, (Bare*) b, (Int) print_arg1,
-            (Point*) p, (str) snk_u, (Int) print_arg1_2);
 
-    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
-    py::stack<Bare> bare_obj;  SNK_KEEP(bare_obj);
-    py::stack<Bare> bare_obj_1;  SNK_KEEP(bare_obj_1);
-    py::stack<Box<str>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
+    py::stack<Shape> shape_obj;
+    py::stack<Square> square_obj;
+    py::stack<Bare> bare_obj;
+    py::stack<Bare> bare_obj_1;
+    py::stack<Box<str>> box_obj;
+    py::stack<Counted> counted_obj;
+    py::stack<Named> named_obj;
     Add* a = py::init(py::make<Add>(), py::init(py::make<Num>(), 1, 10),
-            py::init(py::make<Num>(), 2, 20), 30);  SNK_KEEP(a);
+            py::init(py::make<Num>(), 2, 20), 30);
     // L117: print(where(a), where(a.left))
     Int where_1 = class_declared_fields::where(a);  SNK_CHECK(117);
     Int where_2 = class_declared_fields::where(a->left);  SNK_CHECK(117);
+            SNK_ROOTS((py::stack<Shape>) shape_obj, (py::stack<Square>) square_obj,
+                    (py::stack<Bare>) bare_obj, (py::stack<Bare>) bare_obj_1,
+                    (py::stack<Box<str>>) box_obj, (py::stack<Counted>) counted_obj,
+                    (py::stack<Named>) named_obj, a, (py::shadow::ErasedWide) held, (Expr*) e,
+                    (str) shown_1, (Bare*) b, (Int) print_arg1, (Point*) p, (str) snk_u,
+                    (Int) print_arg1_2);
     py::print(where_1, where_2);  SNK_CHECK_GC(117);
     {
         auto&& held = list<Expr*>{py::init_fresh(py::make<Bare>(), "b"),
@@ -212,11 +213,14 @@ void main()
             py::print(try_where_1);  SNK_CHECK(119);
         }
     }
+            SNK_KEEP(shape_obj);
     // L120: print(Shape().shown(), Square().shown(), Square.sides)
-    str shown_1 = shape_obj.make()->shown();  SNK_KEEP(shown_1); SNK_CHECK_GC(120);
+    str shown_1 = shape_obj.make()->shown();
+            SNK_KEEP(shown_1); SNK_CHECK_GC(120); SNK_KEEP(square_obj);
     str shown_2 = square_obj.make()->shown();  SNK_CHECK(120); SNK_GC_WITH(shown_2);
-    py::print(shown_1, shown_2, Square::sides);  SNK_DROP(shown_1); SNK_CHECK_GC(120);
-    Bare* b = py::init_fresh(bare_obj.make(), "c");  SNK_KEEP(b); SNK_GC();
+    py::print(shown_1, shown_2, Square::sides);
+            SNK_DROP(shown_1); SNK_CHECK_GC(120); SNK_KEEP(bare_obj);
+    Bare* b = py::init_fresh(bare_obj.make(), "c");  SNK_KEEP(b); SNK_GC(); SNK_KEEP(bare_obj_1);
     Bare* d = py::init_fresh(bare_obj_1.make(), "d");  SNK_GC_WITH(d);
     py::set_field(b, &Expr::loc, &Expr::fields_set_, 0, &Expr::fields_order_, 0) = 7;
     // L124: print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
@@ -245,7 +249,7 @@ void main()
     SNK_REQUIRE(py::field_set_ok(p, &Point::fields_set_, 0, "name"), 133);
     str snk_u = py::get_field(p, &Point::name, &Point::fields_set_, 0, "name");  SNK_KEEP(snk_u);
     str listed_2 = class_declared_fields::listed(p);  SNK_DROP(p); SNK_CHECK(133);
-    py::print(snk_u, listed_2);  SNK_DROP(snk_u); SNK_CHECK_GC(133);
+    py::print(snk_u, listed_2);  SNK_DROP(snk_u); SNK_CHECK_GC(133); SNK_KEEP(box_obj);
     Box<str>* b2 = py::init(box_obj.make(), "s");  SNK_GC();
     py::print(b2->item, py::field_is_set(b2, &Box<str>::fields_set_, 0));  SNK_CHECK_GC(135);
     py::set_field(b2, &Box<str>::size, &Box<str>::fields_set_, 0, &Box<str>::fields_order_, 1) =
@@ -253,7 +257,7 @@ void main()
     // L137: print(b2.size)
     SNK_REQUIRE(py::field_set_ok(b2, &Box<str>::fields_set_, 0, "size"), 137);
     py::print(py::get_field(b2, &Box<str>::size, &Box<str>::fields_set_, 0, "size"));
-            SNK_CHECK_GC(137);
+            SNK_CHECK_GC(137); SNK_KEEP(counted_obj);
     Counted* c = py::init(counted_obj.make(), 5, 6);  SNK_GC();
     SNK_TRY {
         // L140: c.count += 1
@@ -269,7 +273,7 @@ void main()
     // L144: print(c.count)
     SNK_REQUIRE(py::field_set_ok(c, &Counted::fields_set_, 0, "count"), 144);
     py::print(py::get_field(c, &Counted::count, &Counted::fields_set_, 0, "count"));
-            SNK_CHECK_GC(144);
+            SNK_CHECK_GC(144); SNK_KEEP(named_obj);
     Named* n = py::init_rooted(named_obj.make());  SNK_CHECK_GC(145);
     py::print(n->total(), n->extra);  SNK_CHECK_GC(146);
     SNK_TRY {

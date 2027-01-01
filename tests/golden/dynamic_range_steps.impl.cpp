@@ -659,11 +659,11 @@ Int say_closure_0::operator()(Int x)
 list<Int> order(list<Int> log)
 {
     SNK_DEF("order", 54, list<Int>);
-    SNK_ROOTS(log, (py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>>) say_frame,
-            (Int) result_1, (Int) part_range_start, (Int) result_2, (Int) part_range_stop,
-            (Int) result_3, (Int) part_range_step, (Int) part_range_count);
 
-    py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>> say_frame;  SNK_KEEP(say_frame);
+    py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>> say_frame;
+            SNK_ROOTS(log, say_frame, (Int) result_1, (Int) part_range_start, (Int) result_2,
+                    (Int) part_range_stop, (Int) result_3, (Int) part_range_step,
+                    (Int) part_range_count);
     fn<Int(Int)> say = py::in_frame(say_frame.make(say_closure_0{log}));
 
     // L59: for i in range(say(1), say(9), say(3)):

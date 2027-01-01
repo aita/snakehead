@@ -87,9 +87,8 @@ template <> double Box<double>::nested()
 template <> Int Box<Int>::from_self()
 {
     SNK_DEF("from_self", 46, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, lambda_closure_12>>) lambda_frame);
 
-    py::stack<py::fn_object<fn<Int()>, lambda_closure_12>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_12>> lambda_frame;  SNK_ROOTS(lambda_frame);
     fn<Int()> h = py::in_frame(lambda_frame.make(lambda_closure_12{this}));
     return h();
 }
@@ -98,9 +97,9 @@ template <> Int Box<Int>::from_self()
 template <> double Box<double>::from_self()
 {
     SNK_DEF("from_self", 46, double);
-    SNK_ROOTS((py::stack<py::fn_object<fn<double()>, lambda_closure_13>>) lambda_frame);
 
-    py::stack<py::fn_object<fn<double()>, lambda_closure_13>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<double()>, lambda_closure_13>> lambda_frame;
+            SNK_ROOTS(lambda_frame);
     fn<double()> h = py::in_frame(lambda_frame.make(lambda_closure_13{this}));
     return h();
 }
@@ -165,10 +164,10 @@ Int by_closure_3::operator()(Int k)
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((py::stack<Calc>) calc_obj, (Int) scaled_1, (Int) scaled_3, (Box<Int>*) b,
-            (Int) scaled_5, (Int) nested_1, (Box<double>*) d);
 
-    py::stack<Calc> calc_obj;  SNK_KEEP(calc_obj);
+    py::stack<Calc> calc_obj;
+            SNK_ROOTS((py::stack<Calc>) calc_obj, (Int) scaled_1, (Int) scaled_3, (Box<Int>*) b,
+                    (Int) scaled_5, (Int) nested_1, (Box<double>*) d);
     // L52: print(doubled([1, 2, 3]))
     list<Int> doubled_1 = generic_constrained_closure::doubled<Int>(list<Int>{1, 2, 3});
             SNK_CHECK(52);
@@ -180,7 +179,7 @@ void main()
     // L54: print(scaled(2), scaled(1.5))
     Int scaled_1 = generic_constrained_closure::scaled<Int>(2);  SNK_KEEP(scaled_1); SNK_CHECK(54);
     double scaled_2 = generic_constrained_closure::scaled<double>(1.5);  SNK_CHECK(54);
-    py::print(scaled_1, scaled_2);  SNK_CHECK_GC(54);
+    py::print(scaled_1, scaled_2);  SNK_CHECK_GC(54); SNK_KEEP(calc_obj);
     Calc* c = calc_obj.make();  SNK_GC();
     // L56: print(c.scaled(2), c.scaled(1.5))
     Int scaled_3 = c->scaled<Int>(2);  SNK_KEEP(scaled_3); SNK_CHECK(56);

@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module bound_method_of_field;

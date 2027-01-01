@@ -26,7 +26,7 @@ f 65 71 21 twice
 79 28 return len(self.items)
 f 75 80 26 grown
 83 31 def main() -> None:
-92 32 h = Holder()
+90 32 h = Holder()
 94 33 h.node = Node(h, "a")
 97 34 print(h.node.leave())
 101 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())

@@ -83,9 +83,9 @@ Int index_signature(list<Int> idx)
 // L40: def make(kind: str, n: int, seed: int) -> list[float]:
 list<double> make(str kind, Int n, Int seed)
 {
-    SNK_DEF("make", 40, list<double>);  SNK_ROOTS(kind, n, (py::stack<Lcg>) lcg_obj);
+    SNK_DEF("make", 40, list<double>);
 
-    py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
+    py::stack<Lcg> lcg_obj;  SNK_ROOTS(kind, n, lcg_obj);
     Lcg* rng = py::init(lcg_obj.make(), seed);  SNK_GC();
     double nan = py::parse_float("nan");  SNK_CHECK_GC(42);
     list<double> out_ = list<double>::to_fill();
@@ -349,7 +349,6 @@ void big_cases()
 {
     SNK_DEF("big_cases", 103, void);
 
-    py::Cell<list<double>>* xs = py::make<py::Cell<list<double>>>();
     list<Int> sizes = [] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
@@ -378,10 +377,11 @@ void big_cases()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }();
+    py::Cell<list<double>>* xs = py::make<py::Cell<list<double>>>();
     {
         auto&& held = list<str>{"random", "dups", "sorted", "reversed", "sawtooth", "nan",
                 "nan_dups"};
-                SNK_ROOTS(xs, sizes, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
+                SNK_ROOTS(sizes, xs, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
                         (Int) n, (list<Int>) idx, (list<double>) ys);
                 SNK_KEEP(held);
         for (str kind : held) {  SNK_KEEP(kind); SNK_GC_POLL(106);
@@ -427,12 +427,13 @@ void big_cases()
 void heapq_cases()
 {
     SNK_DEF("heapq_cases", 124, void);
-    SNK_ROOTS((py::stack<Lcg>) lcg_obj, (list<double>) xs, (list<double>) nsmallest_1,
-            (list<double>) nlargest_1, (list<double>) nsmallest_2, (list<double>) nsmallest_3,
-            (list<double>) nlargest_3, (list<double>) ys, (list<double>) nsmallest_5,
-            (list<double>) nlargest_4, (Int) _, (list<double>) zs, (Int) next_2, (Int) small);
 
-    py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
+    py::stack<Lcg> lcg_obj;
+            SNK_ROOTS((py::stack<Lcg>) lcg_obj, (list<double>) xs, (list<double>) nsmallest_1,
+                    (list<double>) nlargest_1, (list<double>) nsmallest_2,
+                    (list<double>) nsmallest_3, (list<double>) nlargest_3, (list<double>) ys,
+                    (list<double>) nsmallest_5, (list<double>) nlargest_4, (Int) _,
+                    (list<double>) zs, (Int) next_2, (Int) small);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(125);
     list<double> xs{3.0, nan, 1.0, 2.0, nan, 0.5};  SNK_KEEP(xs);
     // L127: print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs),
@@ -467,7 +468,7 @@ void heapq_cases()
     list<Int> nsmallest_6 = ::snk::heapq::nsmallest<Int>(3, py::iter_list(list<Int>{2, 1, 2, 1}));
             SNK_CHECK(132); SNK_GC_WITH(nsmallest_6);
     py::print(nsmallest_5, nlargest_4, nsmallest_6);
-            SNK_DROP(nlargest_4, nsmallest_5); SNK_CHECK_GC(132);
+            SNK_DROP(nlargest_4, nsmallest_5); SNK_CHECK_GC(132); SNK_KEEP(lcg_obj);
     Lcg* g = py::init(lcg_obj.make(), 11);  SNK_GC();
     std::int64_t total = 0;
     for (std::int64_t _i_2 = 0; _i_2 < 2000; ) {  SNK_GC_POLL(135);

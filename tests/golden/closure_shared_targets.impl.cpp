@@ -117,11 +117,11 @@ fn<str()> loop_pairs(list<std::pair<str, Int>> pairs)
 {
     SNK_DEF("loop_pairs", 22, fn<str()>);
 
-    py::Cell<str>* name = py::make<py::Cell<str>>();
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     fn<str()> last = lambda_closure_2{};
     // L24: for name, n in pairs:
-    for (auto held : pairs) {  SNK_GC_WITH(pairs, name, n, last, held);
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
+    py::Cell<str>* name = py::make<py::Cell<str>>();
+    for (auto held : pairs) {  SNK_GC_WITH(pairs, last, n, name, held);
         auto& [name_value, n_value] = held;  SNK_POLL(24);
         name->value = py::stored<str>(name, name_value);
         n->value = py::stored<Int>(n, n_value);
@@ -140,15 +140,14 @@ list<Int> seen_while_looping()
 {
     SNK_DEF("seen_while_looping", 29, list<Int>);
 
+    py::stack<py::fn_object<fn<Int()>, peek_closure_4>> peek_frame;
+    list<Int> got = list<Int>::to_fill();
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
-            SNK_ROOTS(i, (py::stack<py::fn_object<fn<Int()>, peek_closure_4>>) peek_frame,
-                    (list<Int>) got);
-    py::stack<py::fn_object<fn<Int()>, peek_closure_4>> peek_frame;  SNK_KEEP(peek_frame);
-    list<Int> got = list<Int>::to_fill();  SNK_KEEP(got);
+            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, peek_closure_4>>) peek_frame, got, i);
     for (std::int64_t i_value = 0; i_value < 4; ) {  SNK_GC_POLL(31);
         const std::int64_t i_value_end_1 = py::range_block_end(i_value, 4, 1);
         for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
-            i->value = py::stored<Int>(i, i_value);
+            i->value = py::stored<Int>(i, i_value);  SNK_KEEP(peek_frame);
             fn<Int()> peek = py::in_frame(peek_frame.make(peek_closure_4{i}));
             // L34: got.append(peek())
             Int result_1 = peek();  SNK_CHECK(34);
@@ -202,11 +201,11 @@ fn<Int()> unpacked()
 {
     SNK_DEF("unpacked", 52, fn<Int()>);
 
+    Int a_value = 1;
+    Int b_value = 2;
     py::Cell<Int>* a = py::make<py::Cell<Int>>();
-    py::Cell<Int>* b = py::make<py::Cell<Int>>();
-    auto held = std::pair<Int, Int>{1, 2};
-    auto& [a_value, b_value] = held;
     a->value = py::stored<Int>(a, a_value);
+    py::Cell<Int>* b = py::make<py::Cell<Int>>();
     b->value = py::stored<Int>(b, b_value);
     fn<Int()> get = lambda_closure_7{b, a};
     // L55: a, b = 10, 20
@@ -233,11 +232,11 @@ fn<str()> with_targets()
 {
     SNK_DEF("with_targets", 72, fn<str()>);
 
-    py::Cell<Box*>* b = py::make<py::Cell<Box*>>();
     fn<str()> get = lambda_closure_8{};
+    py::Cell<Box*>* b = py::make<py::Cell<Box*>>();
     {
         auto&& held = list<str>{"a", "b"};
-                SNK_ROOTS(b, get, (py::shadow::ErasedWide) held, (str) label,
+                SNK_ROOTS(get, b, (py::shadow::ErasedWide) held, (str) label,
                         (py::shadow::ErasedWide) held_2, (Box*) b_value);
                 SNK_KEEP(held);
         for (str label : held) {  SNK_KEEP(label); SNK_GC_POLL(74);
@@ -279,13 +278,12 @@ list<Int> except_targets()
 {
     SNK_DEF("except_targets", 90, list<Int>);
 
-    py::Cell<Oops*>* e = py::make<py::Cell<Oops*>>();
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_10>> lambda_frame;
+    list<Int> got = list<Int>::to_fill();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
-            SNK_ROOTS(e, clause_e,
-                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_10>>) lambda_frame,
-                    (list<Int>) got);
-    py::stack<py::fn_object<fn<Int()>, lambda_closure_10>> lambda_frame;  SNK_KEEP(lambda_frame);
-    list<Int> got = list<Int>::to_fill();  SNK_KEEP(got);
+    py::Cell<Oops*>* e = py::make<py::Cell<Oops*>>();
+            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, lambda_closure_10>>) lambda_frame, got,
+                    clause_e, e);
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(92);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -295,6 +293,7 @@ list<Int> except_targets()
                 e->value = py::stored<Oops*>(e, e_value);
                 clause_e->value = true;
                 SNK_TRY {
+                            SNK_KEEP(lambda_frame);
                     fn<Int()> read = py::in_frame(
                             lambda_frame.make(lambda_closure_10{e, clause_e}));
                     // L97: got.append(read())
@@ -319,10 +318,9 @@ Int counted()
 {
     SNK_DEF("counted", 101, Int);
 
+    py::stack<py::fn_object<fn<void(Int)>, add_closure_11>> add_frame;
     py::Cell<Int>* total = py::make<py::Cell<Int>>();
-            SNK_ROOTS(total, (py::stack<py::fn_object<fn<void(Int)>, add_closure_11>>) add_frame);
-    py::stack<py::fn_object<fn<void(Int)>, add_closure_11>> add_frame;  SNK_KEEP(add_frame);
-    total->value = 0;
+    total->value = 0;  SNK_ROOTS(add_frame, total);
     fn<void(Int)> add = py::in_frame(add_frame.make(add_closure_11{total}));
     for (std::int64_t j = 0; j < 5; j++) {  SNK_GC_POLL(106);
         add(Int(j));

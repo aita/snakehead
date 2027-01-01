@@ -91,41 +91,41 @@ f 338 343 116 order
 349 125 return base + sum(xs) + extra
 f 346 350 124 add
 353 121 def nested() -> None:
-361 122 base = 100
-363 124 def add(*xs: int, extra: int = 0) -> int:
-366 127 print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
-f 354 371 121 nested
-374 130 def main() -> None:
-392 131 print(total(), total(1), total(1, 2, 3))
-396 132 nums = [4, 5, 6]
-398 133 print(total(*nums), total(1, *nums), total(*nums, 1), total(*nums, *nums))
-407 134 pair = (7, 8)
-409 135 print(total(*pair), total(*(1, 2, 3)))
-415 136 print(describe("plain"), describe("v", 1.0, 2.5), describe("s", 1.0, 2.0, sep=" | ", scale=2.0))
-423 137 show()
-424 138 show("a")
-425 139 show("a", "b", "c")
-427 140 print(clamp(15), clamp(-3), clamp(5, 6), clamp(5, hi=4), clamp(12, lo=1, hi=11))
-433 141 print(window(width=3), window(height=5, width=2))
-436 142 print(stats(3, 1, 2), rest(1, 2, 3), rest(1), rest(), every_other("a", "b", "c", "d", "e"))
-446 143 print(forward(1, 2), forward())
-450 144 print(counts("b", "a", "b", "c", "b"))
-453 145 print(pick((1, 2, 3), -1), pick(rest(9, 8, 7), 0))
-457 146 t: tuple[int, ...] = (10, 20, 30)
-459 147 print(t, len(t), list(t), sorted(t, reverse=True), 20 in t, [x * 2 for x in t])
-469 148 lg = Logger("[x]", "net", "io")
-470 149 lg.log(Part("hello"), Part("world"), level=2)
-472 150 lg.log()
-475 151 print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)], [q for q in squares()])
-505 152 print(biggest(3), biggest(3, 9, 4), biggest("pear", "apple", "zoo"))
-510 153 print(count_all(1.5, 2.5), count_all(*["a", "b", "c"]))
-512 154 nested()
-513 155 xy = (3, 4)
-514 156 xyz = (1, 2, 3)
-516 157 print(point(*xy), point(*xyz), point(*xy, z=9), point(*(5, 6)), point(*[7, 8]))
-528 158 print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
-542 159 shapes: list[Base] = [Base(), Child()]
-544 160 print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
-557 162 print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
-570 163 print(pick((1, 2), 2))
-f 375 572 130 main
+358 122 base = 100
+360 124 def add(*xs: int, extra: int = 0) -> int:
+363 127 print(add(), add(1, 2), add(1, 2, extra=3), add(*[4, 5]))
+f 354 368 121 nested
+371 130 def main() -> None:
+390 131 print(total(), total(1), total(1, 2, 3))
+394 132 nums = [4, 5, 6]
+396 133 print(total(*nums), total(1, *nums), total(*nums, 1), total(*nums, *nums))
+405 134 pair = (7, 8)
+407 135 print(total(*pair), total(*(1, 2, 3)))
+413 136 print(describe("plain"), describe("v", 1.0, 2.5), describe("s", 1.0, 2.0, sep=" | ", scale=2.0))
+421 137 show()
+422 138 show("a")
+423 139 show("a", "b", "c")
+425 140 print(clamp(15), clamp(-3), clamp(5, 6), clamp(5, hi=4), clamp(12, lo=1, hi=11))
+431 141 print(window(width=3), window(height=5, width=2))
+434 142 print(stats(3, 1, 2), rest(1, 2, 3), rest(1), rest(), every_other("a", "b", "c", "d", "e"))
+444 143 print(forward(1, 2), forward())
+448 144 print(counts("b", "a", "b", "c", "b"))
+451 145 print(pick((1, 2, 3), -1), pick(rest(9, 8, 7), 0))
+455 146 t: tuple[int, ...] = (10, 20, 30)
+457 147 print(t, len(t), list(t), sorted(t, reverse=True), 20 in t, [x * 2 for x in t])
+466 148 lg = Logger("[x]", "net", "io")
+467 149 lg.log(Part("hello"), Part("world"), level=2)
+469 150 lg.log()
+472 151 print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)], [q for q in squares()])
+502 152 print(biggest(3), biggest(3, 9, 4), biggest("pear", "apple", "zoo"))
+507 153 print(count_all(1.5, 2.5), count_all(*["a", "b", "c"]))
+509 154 nested()
+510 155 xy = (3, 4)
+511 156 xyz = (1, 2, 3)
+513 157 print(point(*xy), point(*xyz), point(*xy, z=9), point(*(5, 6)), point(*[7, 8]))
+525 158 print(head_tail(*xy), head_tail(*xyz), head_tail(*xy, *nums), head_tail(0, *xy), head_tail(*[1]))
+539 159 shapes: list[Base] = [Base(), Child()]
+541 160 print([b.area() for b in shapes], [b.area(scale=3) for b in shapes])
+554 162 print(describe("order", float(order("ab")), float(order("cde")), scale=float(order("f"))))
+567 163 print(pick((1, 2), 2))
+f 372 569 130 main
