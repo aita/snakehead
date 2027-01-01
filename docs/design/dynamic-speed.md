@@ -446,7 +446,7 @@ the name another value, so the names it stores are collected before anything is 
   Protocol that has the method. For a name that only a computed `setattr` may be, the method itself is taken there (docs/differences.md).
 - **`setattr` with a computed name** may store any name, of the objects that it is used on alone: the next section. `setattr` as a value, which anything
   may call, stores to any object: then every method is looked up. argparse's own such stores count only where the program gives `parse_args` an object of
-  its own. The prompt, which has not seen what comes, looks every method up.
+  its own, and then for that object's class ([flow-types.md](flow-types.md), 22). The prompt, which has not seen what comes, looks every method up.
 - **Before the arguments**: `o.step(f(o))` reads `o.step` and then runs `f`, for such a name. Where the arguments run nothing it is one call by name.
   Where they do, the C++ holds the object itself in place of the method, if the method is its class's, and calls it as any other
   (`Lexpr.kept_method`, `dyn::method_kept`): no method object is made.

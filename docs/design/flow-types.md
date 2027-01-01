@@ -90,8 +90,8 @@ Where the solver stops following, it must take everything as possible:
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
 | `getattr(o, n)`, `hasattr(o, n)`, `setattr(o, n, v)` of a name that is computed | followed: the attributes of the classes that `o` may be of (section 22) |
 | `vars(o)`, `o.__dict__` | the fields of those classes hold anything, and leave |
-| the program lists names in another way (`locals()`, `vars()` of nothing), takes one by `attrgetter` or `setattr` on a class, uses `delattr` as a value or `snakehead.reflect`, has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`); `check --report=types` says which, and where |
-| a standard module computes a name | that of an object that the program gives it (section 22). A program that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str is not solved |
+| the program lists names in another way (`vars()` of nothing, `locals()` outside a function), takes one by `attrgetter`, uses `delattr` as a value or `snakehead.reflect`, has a host, `modules` in `[exports]`, or loads modules | **nothing is solved** (the conditions of `Unreached`); `check --report=types` says which, and where |
+| a standard module computes a name | that of an object that the program gives it (section 22). What `argparse` stores into an object that the program gives `parse_args()`, and what an action of the program's own does, is followed (section 22) |
 
 An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
 one type; anything else that `Enum` itself gives them is anything. An
@@ -923,7 +923,11 @@ What else may break a type goes the same way:
 | `vars(C)`, `C.__dict__` of a class | what the class holds leaves; nothing can be stored |
 | `globals()[n]`, `globals().get(n)` | the variables of that module leave; `globals()["n"] = v` is a store into `n` |
 | `eval(t)`, `exec(t)` of a text written in the program | the expression or the statements, in their place (`Syntax.Const_eval`) |
-| `setattr(C, n, v)` of a class, `delattr` as a value, `attrgetter(n)` computed, `snakehead.reflect` | **nothing is solved** |
+| `setattr(C, n, v)` of a class | the attributes that `n` may name, of that class, of those below it and of their objects (`class_star`) |
+| `o.__setattr__(n, v)`, `o.__getattribute__(n)`, `o.__delattr__(n)`, and `object.`'s | what `setattr`, `getattr` and `delattr` do |
+| `getattr(*a)` and the like | any name, of the object that the spread tuple begins with, or of what may be anything |
+| `locals()` in a function | a dict of what its variables and those of the functions around it hold |
+| `delattr` as a value, `attrgetter(n)` computed, `snakehead.reflect` | **nothing is solved** |
 | `locals()` beyond what `Syntax.Locals_read` has, `o.__class__ = C`, `type(name, bases, dict)`, another `eval()` or `exec()` | no program: an error when it is compiled |
 
 **What a standard module does** (`Flow.reach_of`). The solver notes what the program gives each of them: the arguments of its functions, of its classes and of the methods of
@@ -948,7 +952,23 @@ need nothing of their own. Only numbers, texts, `bool` and `None` are told: `nar
 - stores into an action or a parser, also by what may be anything, or takes its private parts;
 - stores into `vars(args)` or `setattr(args, n, v)` by a computed name, or gives the result to a standard module that does.
 
-Reading `vars(args)` is no store (`note_only_read`). A program that gives `parse_args` a namespace is not solved at all.
+Reading `vars(args)` is no store (`note_only_read`).
+
+**An object of the program's that `parse_args()` fills** (`Flow.fills`): `parse_args(argv, ns)`, `namespace=ns`, by the method as a value, by `getattr(p, "parse_args")`. Each name that an `add_argument()`,
+`set_defaults()` or `add_subparsers()` of the program says is stored into the class of `ns` alone, with what argparse puts there: the default as it is written, for a command line that is wrong leaves it so, and what is read.
+Where every object of the class surely has the name (`has_surely`: its class body gives it, or its `__init__` stores it before it does anything else with `self`), the default is not stored. `count` adds to what is there, `append`
+copies it. The result is that object. Where a name of an argument is not known, any attribute of that class holds anything; where the object may be anything, that is done to the classes of which one is in such a place. The checker
+asks the same sets (`Dynamic.stores_so`, `Flow.names_known`).
+
+**An action of the program's own** (`Flow.acts`), `class Up(argparse.Action)`: argparse makes its object with what `add_argument()` is given, and calls it with the parser, what is filled, the value and the option. `self.dest` is the names of the
+arguments that have it for an action, as long as `__init__` hands `dest` on and nothing stores another (`keeps_given`). So its parameters and the names that it stores are `Any`s, and no more. What argparse's own code reads
+of the object, by the names in it, goes there.
+
+Not followed, and then all that `parse_args()` gives is an `Any` and what it fills has left: a class below `ArgumentParser` or below two classes of which one is `Action`, an action that is registered or that is chosen by what is not seen to be such a class.
+
+**Which classes a standard module reaches** is asked for each class (`lib_of`) where `reach_of` knows it; only where anything may come to the module are its names taken as done to every class of which an object has left.
+
+**A class with `@dataclass`** is not followed itself, but what the decorator writes does nothing but with the fields of its objects. So the class is no value that may be anything, and its use opens no other class.
 
 **`copy.deepcopy`** stores lists and dicts that it makes itself into the copy. A typed field made one of dynamic code's list a copy that refused the next `append`, so the fields of lists and dicts of a class that is copied so are
 `Any`s (`Front.dynamic_copies`), and those alone.
@@ -987,4 +1007,5 @@ Names of the program that are `Any`s, before and after:
 
 Tests: `tests/import_types_test.py` checks that programs have the types with an import of `argparse`, `copy`, `functools` and others that they have without; `tests/computed_reach_random_test.py` and `computed_names_random_test.py` write programs that read and store by computed names
 and compare them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `dynamic_deepcopy_lists.py`, `tests/corpus/dynamic_argparse_given.py`, `dynamic_argparse_types.py`, `dynamic_argparse_changed.py`,
-`tests/vm/cases/dynamic_argparse_action.py`, and `tests/argparse_types_random_test.py`, which writes random parsers and compares them with CPython.
+`tests/vm/cases/dynamic_argparse_action.py`, and `tests/argparse_types_random_test.py`, which writes random parsers and compares them with CPython. `tests/argparse_fills_random_test.py` does so for objects
+that `parse_args()` fills and for actions, `tests/open_forms_random_test.py` for the other forms of the table and for objects that go through a library. Two cases keep the types: `tests/flow/shape_fills.py`.
