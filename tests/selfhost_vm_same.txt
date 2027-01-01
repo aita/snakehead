@@ -238,7 +238,6 @@ dyn_percent_order
 dyn_slice_texts
 dyn_sys_exit
 dyn_typed_dict_changes
-dyn_typed_dict_reads
 dyn_typed_dict_steps
 dyn_typed_none
 dyn_typed_none_sets
@@ -319,6 +318,7 @@ dynamic_deque_items
 dynamic_deque_match
 dynamic_deque_reversed
 dynamic_deque_values
+dynamic_dict_by_name
 dynamic_dict_changed_in_loop
 dynamic_dict_or
 dynamic_dict_order_unpacked
@@ -382,6 +382,7 @@ dynamic_hash_of_large
 dynamic_hash_secret
 dynamic_heap_lists
 dynamic_heapq_no_list
+dynamic_held_items
 dynamic_hint_fits
 dynamic_hint_guarded
 dynamic_hints_dropped
