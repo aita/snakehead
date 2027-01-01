@@ -29,7 +29,7 @@ DIRS = ("tests/cases", "tests/rejects", "tests/ffi", "tests/pedantic", "tests/mo
 # (@ is a directory of the run's own, whose files are compared; each program is asked all of them)
 COMMANDS = {
     "cpp": ["emit", "cpp", "-o", "@"],
-    "modules": ["emit", "cpp", "--cxx-modules", "-o", "@"],
+    "modules": ["emit", "cpp", "--config=build.cxx-modules=true", "-o", "@"],
     "vm": ["build", "--vm", "-o", "@/image.shbc"],
     "check": ["check", "-X", "no-ast-compare", "--report=effects,ranges,bounds,escapes,rewrites,types"],
     "hir": ["emit", "hir", "-o", "@/hir.json"],

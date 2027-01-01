@@ -30,14 +30,14 @@ and a job run it in steps at the safe points of their compiled code, whose refer
 0: an idle point, where no compiled frame is live. The C++ stack is never scanned.
 
 A second implementation of the same API, the mini collector, is selected with
-`-DSNAKEHEAD_GC_MINI` (`snakehead run --native --gc mini`). It is for microcontrollers. At a safe point of compiled
+`-DSNAKEHEAD_GC_MINI` (`snakehead run --native --config 'build.gc="mini"'`). It is for microcontrollers. At a safe point of compiled
 code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
 an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
 the rest of this section, but for the comparison that follows, describes the default collector, a compiled program's.
 
 ### The two collectors
 
-A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead run`,
+A program compiled to C++ has the default one, `incremental`, unless `gc = "mini"` is given; so has the register VM on this machine (`snakehead run`,
 `repl`, a bundle) ([usage.md](usage.md), "The register VM and the REPL"). A board's VM has `mini`. The answers of a program are the same with both.
 
 `gc.disable()` holds the automatic collections off with both. The mini collector's memory has an end: an allocation that finds no room takes more where there is some, and where there
@@ -106,7 +106,7 @@ every heap class
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
-  (the dev profile, and `--release --debug-checks`).
+  (the dev profile, and `--release --config profile.release.debug-checks=true`).
 
 - A mark starts once twice as much was allocated as is live, and at least 8 MiB ("When a mark starts", below), and advances a part
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
@@ -206,7 +206,7 @@ every heap class
   finalized once and dropped from the record, so the sweep never visits a dead object's type.
   A script class deriving from a host class inherits its finalizer. A
   finalizer may only free what its object owns outside the heap: in debug builds
-  (`SNAKEHEAD_DEBUG`: the dev profile, and `--debug-checks`) allocating, faulting, making a Handle or
+  (`SNAKEHEAD_DEBUG`: the dev profile, and `debug-checks = true`) allocating, faulting, making a Handle or
   running script code there stops the program (`tests/expect/finalizer`). `tests/hosts/churn`
   counts the releases of its host's `pool::Resource` and of a script subclass.
 
@@ -226,7 +226,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
 - **May stop.** A loop's interrupt check is a stopping point, so the effects pass computes which
   functions reach one, and gives those that hold references a frame, also where nothing allocates.
   A function's entry check is not one: its arguments may be in no slot there.
-- **Synchronisation points for the analyses** (SPEC.md 5.3 T3; under `--threads=racy`
+- **Synchronisation points for the analyses** (SPEC.md 5.3 T3; under `threads = "racy"`
   only, T7's rule below holds otherwise). The compiler may
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
@@ -339,7 +339,7 @@ The same program with each part of the table under a lock of its own (`locked`),
 | racy | 3 | 0.20–0.21 | 0.36–0.46 | 0.14 | 0.04–0.06 |
 | racy | 4 | 0.21–0.24 | 0.59–0.72 | 0.16–0.20 | 0.04–0.05 |
 
-The full stop takes 218 to 234 ms with 1 million nodes. `--threads=racy` marks beside the threads too, with stops as
+The full stop takes 218 to 234 ms with 1 million nodes. `threads = "racy"` marks beside the threads too, with stops as
 short (design/threads-gc.md section 12). Not measured: 8 threads on 8 cores.
 
 What makes them so:
@@ -375,9 +375,9 @@ inner loop without its safe points takes the same time.
 
 **What threads cost the work of one thread** (clang 18, Linux, 4 cores; the least of several runs, which move by several per cent). A
 stand-alone program that imports `threading` and makes no `Thread` is built as one of one thread. Here a thread that
-does nothing was started and ended first, and shares nothing (`--release --debug=none`):
+does nothing was started and ended first, and shares nothing (`--release --config 'profile.release.debug="none"'`):
 
-| program | default (T7) | `--threads=racy` |
+| program | default (T7) | `threads = "racy"` |
 |---|---|---|
 | nbody, 3 million steps | +6% | +1% |
 | aobench, 256 by 2 | +35 to +41% | +14 to +16% |
@@ -861,7 +861,7 @@ what is live from one collection's end to the next, whatever the clock says
 (`tests/runtime/steps_in_pieces.cpp`); in practice the peak is two to two and a half times what is live
 (`tests/memory_rounds_test.py`).
 
-Measured on a virtual machine of 4 cores, clang 18, `--release --debug=none`: a list of N nodes of which one
+Measured on a virtual machine of 4 cores, clang 18, `--release --config 'profile.release.debug="none"'`: a list of N nodes of which one
 after another is replaced (three runs or more), then other programs (one run). Longest step in ms
 of CPU time, before and after:
 

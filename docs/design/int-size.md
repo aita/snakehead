@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 This note extends
 "Turning big integers off" of [integers.md](integers.md); the rules are SPEC.md 3.3 and 8.1 item 20.
 
-`--int big | native | 64 | 32`, and `int = "big" | "native" | 64 | 32` in `[build]` of the project file:
+`int = "big" | "native" | 64 | 32` in `[build]` of the project file:
 
 | value | `int` is |
 |---|---|
@@ -91,7 +91,7 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
   what it was made for, and the VM's registers are 64 bits, shared with floats, so 32 would save it no
   RAM.
 - **`-X assert-ranges`** is of `big`. The range rules themselves are verified for every size: the theorem behind them
-  (`ranges_sound`, formal/theories/Ranges.v) has the number of bits as a parameter, and `snakehead-formal check --int 32`
+  (`ranges_sound`, formal/theories/Ranges.v) has the number of bits as a parameter, and `snakehead-formal check --config build.int=32`
   checks each function's ranges by it, as CI does for every test program. The formal interpreter has `big` and 64 only.
 
 ## 5. Tests

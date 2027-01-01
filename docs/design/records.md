@@ -185,7 +185,7 @@ its owner. On a machine of 32 KiB an array sized at start-up makes no garbage pe
 **Threads.** One field of a word or less is read and written whole. A copy of a whole record
 (`ps[i] = p`, `.copy()`, reading a frozen element) is several words: for an array other threads can
 reach it is done under the owner's lock in the default mode (SPEC.md 5.3 T7), and is a data race
-under `--threads=racy` (T2), as a list's element is. Threads working on different elements need no
+under `threads = "racy"` (T2), as a list's element is. Threads working on different elements need no
 lock in either mode. A job (5.3 J1) is sent a copy.
 
 **C, hosts and GPUs.** `ffi.from_buffer("T[]", ps)` and `ffi.from_buffer("T *", p)` give the

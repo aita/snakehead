@@ -41,7 +41,7 @@
 Snakehead: typed, over the runtime's Mersenne Twister (the same sequences as CPython's for the same
 int seed).  seed() takes an int of up to 64 bits or nothing; choice(), sample() and choices() take
 a list or a str (sample() a range's start and stop through randrange()); no getstate()/setstate(),
-SystemRandom; counts= of sample() is not there yet.  With an int of a fixed size (--int 64, 32)
+SystemRandom; counts= of sample() is not there yet.  With an int of a fixed size (int = 64, 32)
 getrandbits(k) raises an OverflowError for more bits than an int holds without its sign.
 
 This is CPython 3.14's Lib/random.py, with getrandbits() and the Mersenne Twister of

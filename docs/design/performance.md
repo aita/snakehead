@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built in part** (checked 2026-12-25). The direction is decided (section 11). Built are the words in bytes of section 3,
-`--cpu` of section 4, and `memoryview` and `mmap` ([span.md](span.md)). The rest is proposed. It is written against the branch `0.3` (e7c603593), whose
+`cpu` of section 4, and `memoryview` and `mmap` ([span.md](span.md)). The rest is proposed. It is written against the branch `0.3` (e7c603593), whose
 notes `docs/design/records.md`, `memoryview.md`, `relations.md` and `threads-owner.md` it uses.
 
 **Goal.** Any program can be written in Snakehead, those included that are written in C++ or Rust
@@ -80,7 +80,7 @@ Added to it:
 - **`simd[T, N]`**: a value of N lanes, over the vector types of clang and GCC: arithmetic, comparisons
   to masks, `select`, shuffles, `load`/`store` of a `Span`, gathers, reductions, `movemask`. Lanes the
   CPU lacks are split. Under CPython a tuple of N.
-- **`--cpu x86-64-v3 | native | ...`**, `cpu` in `[profile.release]` (built; docs/usage.md): the first loop of section 1, proven, goes
+- **`cpu = "x86-64-v3" | "native" | ...`**, `cpu` in `[profile.release]` (built; docs/usage.md): the first loop of section 1, proven, goes
   from 0.050 to 0.036 s. Proposed beside it: `@target("avx2", "avx512f", default)` for one function, compiled once
   per CPU and chosen at start.
 
@@ -186,7 +186,7 @@ Each step ends with a program that is measured, not with an API.
 
 | | Step | Done when |
 |---|---|---|
-| 1 | words in bytes and `--cpu` (built), `Span`, `mmap`, `int.bit_count` | an ELF reader lists symbols as fast as the C++ one |
+| 1 | words in bytes and `cpu` (built), `Span`, `mmap`, `int.bit_count` | an ELF reader lists symbols as fast as the C++ one |
 | 2 | records and `Array` (0.4's proposal) | n-body and aobench over arrays within 1.05 times C++ |
 | 3 | `snakehead.unsafe`, `fastmath`, one test before a loop, vectorising in `--checks` | the unproven loops of section 1 within 1.1 times C++ |
 | 4 | `parallel`, `atomic`, `ConcurrentMap`, `gc.disable`, `Arena` | a static x86-64 linker that links clang; its time against mold's, by step |

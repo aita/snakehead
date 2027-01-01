@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""A program that keeps the types in its containers, as every one without --open-exports."""
+"""A program that keeps the types in its containers, as every one without open in [exports]."""
 import importlib
 import sys
 

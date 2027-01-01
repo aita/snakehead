@@ -80,7 +80,7 @@ struct Task : snakehead::Awaitable {
 };
 
 // Runs the coroutine as a task from the next frame on (a new task is resumed first in the
-// frame after the one it was spawned in). Allocates the Task: @allocates (mockcore.snkstub).
+// frame after the one it was spawned in). Allocates the Task: @allocates (mockcore.stubgen.py).
 Task* spawn(snakehead::Coroutine<snakehead::NoneType>* coroutine) noexcept;
 
 // Waits until `frames` frames later (0: ready now). @allocates.

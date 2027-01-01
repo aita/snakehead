@@ -298,7 +298,7 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
             expect_run("a compiled program that loads a module", run("run", "loads.py", "--native", "--cc", "clang", *jobs, env=clean), "42\n")
             expect_run("run from inside another Snakehead's tree", run("run", "program.py", "--native", "--cc", "clang", *jobs, env=clean, cwd=other))
             # (python: the one that runs this)
-            expect_run("a VM of its own options is built in the user's cache", run("run", "program.py", "--gc", "mini", env={**clean, "PYTHON": sys.executable}))
+            expect_run("a VM of its own options is built in the user's cache", run("run", "program.py", '--config=build.gc="mini"', env={**clean, "PYTHON": sys.executable}))
             expect(any(p for p in (top / "user" / "cache").rglob(f"shvm{EXE}")), "and is there")
             if sys.platform == "linux":   # (the release's VM loads bytecode alone)
                 (work / "native").mkdir()
@@ -309,7 +309,7 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
                 (work / "native" / "compiled.py").unlink()
                 own = run("run", "compiles.py", env=clean)
                 expect(own[0] != 0 and "native = true there builds one that has" in own[2], f"the release's VM says that it does not load that: {own}")
-                expect_run("a VM that loads it is built in the user's cache", run("run", "compiles.py", "--project", "compiles.toml", env={**clean, "PYTHON": sys.executable}), "43\n")
+                expect_run("a VM that loads it is built in the user's cache", run("run", "compiles.py", "--manifest-path", "compiles.toml", env={**clean, "PYTHON": sys.executable}), "43\n")
 
         after = tree(home)
         expect(after == before, f"no file of the release changed: {sorted(set(after.items()) ^ set(before.items()))[:6]}")

@@ -63,7 +63,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").
 
-- After `gc.disable()`, a program with the mini collector (a board, `--gc mini`) is still collected when its memory is all taken, rather than end. CPython goes on
+- After `gc.disable()`, a program with the mini collector (a board, `gc = "mini"`) is still collected when its memory is all taken, rather than end. CPython goes on
   freeing by its reference counts and makes no such collection.
 
 - A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
@@ -297,7 +297,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
   shows the bytearray as it is then. A program that drops its views before it resizes, as CPython asks, gives the same result. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
 - `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
-  released view). In a `--no-interrupt-checks` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
+  released view). In an `interrupt-checks = false` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
 - On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
   registers conservatively. After `release()` it does not; a compiled program knows exactly.
 - On WebAssembly a map of a file is a copy of its bytes, which goes back to the file at `flush()` and `close()`: two maps of one file, and a
@@ -464,7 +464,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
   and is tried again, so it goes through; another *process* waits until this one collects or closes the
   connection. `Cursor.close()`, or reading the rows to the end, lets it go at once. On the register VM and in a build with
-  `--gc mini`, whose collector scans the stack in some collections
+  `gc = "mini"`, whose collector scans the stack in some collections
   ([design/microcontroller.md](design/microcontroller.md)), a leftover word there may keep one for longer.
 
 - **A function that `sqlite3` calls** (`create_function()`, `create_aggregate()`) may use its connection, but not close it: `close()` in it is a

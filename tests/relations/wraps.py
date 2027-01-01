@@ -1,5 +1,5 @@
 """Constants and results past 64 bits: with ints of any size (wraps.txt), and as 64 bits that wrap
-(wraps.wrap64.txt, `--int=native`), where abs(-2**63) is below 0 and x + 1 may be."""
+(wraps.wrap64.txt, `int = "native"`), where abs(-2**63) is below 0 and x + 1 may be."""
 
 
 def product(x: int, xs: list[int]) -> int:

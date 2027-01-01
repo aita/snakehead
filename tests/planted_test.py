@@ -92,7 +92,7 @@ FAULTS = [
 
 def build_and_run(snakehead: Path, runtime: Path, program: Path, out: Path, flags: str, options: list[str]) -> tuple[int, str, str]:
     env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": flags, "SNAKEHEAD_NO_CACHE": "1"}
-    b = subprocess.run([str(snakehead), "build", str(program), "--cc", "clang", "--runtime", str(runtime), "--build-dir", str(out), *options],
+    b = subprocess.run([str(snakehead), "build", str(program), "--cc", "clang", "-X", f"runtime={str(runtime)}", "--build-dir", str(out), *options],
                        capture_output=True, text=True, env=env)
     if b.returncode != 0:
         raise SystemExit(f"planted_test: {program.name} does not build:\n{b.stdout[-1000:]}{b.stderr[-3000:]}")

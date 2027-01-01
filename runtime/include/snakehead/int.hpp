@@ -18,7 +18,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // -- snakehead::Int: Python's int ------------------------------------------------------------
 //
 // Of any size (the word below, SNAKEHEAD_INT_BITS 0, the default), or with SNAKEHEAD_INT_BITS N
-// (--int 64, --int 32) N bits whose arithmetic wraps modulo 2**N as iN's does (the specification,
+// (int = 64, int = 32) N bits whose arithmetic wraps modulo 2**N as iN's does (the specification,
 // sections 3.3 and 8.1 item 20). Where the compiler proves a value's range it writes
 // a machine integer instead. There is no implicit conversion back to std::int64_t, so no signed C++
 // arithmetic, whose overflow is undefined, happens by accident.
@@ -130,7 +130,7 @@ SNAKEHEAD_INLINE constexpr std::int64_t i128_hi(i128 v) { return static_cast<std
 // is the word. One form per value: a result in the small range is always the small word, so a
 // small Int never equals a big one (two Bigs compare by their digits). The fast paths below work on small words; every
 // other case goes to the library (bigint.hpp, bigint.cpp). With SNAKEHEAD_BIGINT 0 an Int is
-// SNAKEHEAD_INT_BITS bits that wrap (the build option --int; the specification, sections 3.3 and 8.1 item 20).
+// SNAKEHEAD_INT_BITS bits that wrap (int in [build]; the specification, sections 3.3 and 8.1 item 20).
 
 namespace bigint {
 using word = std::int64_t;
@@ -1951,7 +1951,7 @@ SNAKEHEAD_INLINE std::int64_t host_int(Int n)
 SNAKEHEAD_INLINE std::int64_t host_int(Int n) { return n.value(); }
 #endif
 
-// An int a host function gave: one that the program's int (--int 32) does not hold is an OverflowError,
+// An int a host function gave: one that the program's int (int = 32) does not hold is an OverflowError,
 // pending as what the host raises is.
 SNAKEHEAD_INLINE Int host_int_result(Int v) { return v; }
 SNAKEHEAD_INLINE Int host_int_result(std::int64_t v)

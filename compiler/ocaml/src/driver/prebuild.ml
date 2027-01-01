@@ -126,7 +126,7 @@ let run ~project ~root ~jobs ~objects ~out ~words names =
   let library = List.filter_map (fun k ->
       if out = None && Library_files.find k <> None then None
       else Option.map (fun d -> [ "prebuild"; "-X"; "library-cpp=" ^ Library_files.kind_name k; "-o"; d ]) (ship k)) Library_files.kinds in
-  if library = [] && Library_files.cached () = None && out = None then prerr_endline "note: there is no cache to keep the library's C++ in (SNAKEHEAD_CACHE_DIR, SNAKEHEAD_NO_CACHE)";
+  if library = [] && Library_files.cached () = None && out = None then Syntax.Diag.notice "note: there is no cache to keep the library's C++ in (SNAKEHEAD_CACHE_DIR, SNAKEHEAD_NO_CACHE)";
   let failed = run_all ~jobs library in
   if failed > 0 then failwith "prebuild: the library's C++ was not made";
   let units = if out <> None && names = [] then [] else if names = [] then all_names project ~root else names in

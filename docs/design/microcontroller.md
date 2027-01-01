@@ -25,7 +25,7 @@ Built so far (section 9 has the measurements):
   `ffi.cpp`.
 - The FreeRTOS glue, and two boards: QEMU's `mps2-an385` (Cortex-M3) and FreeRTOS's POSIX
   simulator.
-- `snakehead run --gc mini`.
+- `snakehead run --config 'build.gc="mini"'`.
 - The register VM (`runtime/vm`), its bytecode backend in the OCaml compiler (`compiler/ocaml/src/vm`,
   `snakehead build --vm`), and the tethered REPL (`snakehead repl`). The VM runs on desktops (`shvm`), on
   QEMU's Cortex-M3 under FreeRTOS with the REPL on the serial line, and builds for the Pico.
@@ -49,7 +49,7 @@ later parts of section 9 what came since. `runtime/vm/opcodes.def` has the instr
 
 Source files: `runtime/include/snakehead/gc/mini.hpp`, `runtime/src/gc/mini.cpp`, and
 `runtime/src/gc/mini_host_malloc.inc` (desktops only). Build with
-`-DSNAKEHEAD_GC_MINI`, or `snakehead run --gc mini`. That build compiles `mini.cpp` instead of
+`-DSNAKEHEAD_GC_MINI`, or `snakehead run --config 'build.gc="mini"'`. That build compiles `mini.cpp` instead of
 `gc.cpp`.
 
 ### Layout
@@ -325,7 +325,7 @@ We do **not** split the registers physically into separate banks for ints, float
     §4.2a): an int register, an int field, a `list[int]` element, a dict's int value and an
     `IntBox` are all traced so, and moved when the arena compacts.
   - The word is the only change: the bytecode, the images and the opcodes are as before.
-  - `--int 64`, `32` and `native` are of programs compiled to C++: with the VM they
+  - `int = 64`, `32` and `native` are of programs compiled to C++: with the VM they
     are an error.
   - On a Cortex-M0+, a 64-bit add is two instructions; multiply and divide are library calls
     (`__aeabi_lmul`, `__aeabi_ldivmod`). The big-int code adds about 23 KB of text on the Pico.
@@ -520,7 +520,7 @@ stdio, or a serial port through `socat`. The design as first written:
 
 **Boards.** In `runtime/mcu/`:
 
-- `boards/qemu-mps2`: QEMU's mps2-an385 (Cortex-M3). With `--cpu cortex-m0plus`, everything is
+- `boards/qemu-mps2`: QEMU's mps2-an385 (Cortex-M3). With `cpu = "cortex-m0plus"`, everything is
   built for ARMv6-M, the RP2040's instruction set, which the M3 runs too, with FreeRTOS's CM0 port
   (section 9.14).
 - `boards/posix`: FreeRTOS on Linux threads.
@@ -536,7 +536,7 @@ the runtime, the collector, FreeRTOS and the board, links them and runs the resu
 | same, arena 184 KiB (bss 240,736 B) | right output (`37566500 6 748500`, as CPython) |
 | both, POSIX simulator, arena 256 KiB | right output |
 | `churn.py`, Linux host, 256 KiB arena | right output, 127 collections, pauses 107–189 µs |
-| `snakehead run --gc mini` (8 MiB arena) | right output |
+| `snakehead run --config 'build.gc="mini"'` (8 MiB arena) | right output |
 
 **The corpus** (`tests/corpus_test.py`, clang, header form) was run twice: once with
 `SNAKEHEAD_CLANG_FLAGS="-DSNAKEHEAD_GC_MINI -DSNAKEHEAD_GC_MINI_ARENA=524288"` (a 512 KiB arena),
@@ -595,7 +595,7 @@ added: `Any` and dynamic code (sections 9.7, 9.8), `with`, typed sets and the fi
 types (section 9.9), modules (section 9.5), `u64`, frozensets, frozen dataclasses, named tuples and
 fields that may be read before they are set (sections 9.11 and 9.12), and coroutines (section 9.13).
 Open point 5 has what is left. `runtime/vm/build.py --sanitize address` builds a
-shvm under AddressSanitizer that these suites run on (`--shvm`): a read or a write of a freed
+shvm under AddressSanitizer that these suites run on (`path`): a read or a write of a freed
 block, of the C heap or of the collector's arenas, or past the end of a C heap block is reported.
 
 **Where the first prototype differed from sections 3 to 7.**
@@ -1763,7 +1763,7 @@ with the project's host sources, include directories and defines, into `<image>.
 runtime's objects are shared between such builds (`build/vm/`), so a second program's shvm
 compiles only its glue and its hosts.
 
-A host given as C++ modules (`.cppm`) is built with the runtime as a module as well (`--cxx-modules`:
+A host given as C++ modules (`.cppm`) is built with the runtime as a module as well (`cxx-modules = true`:
 the runtime's `snakehead` module, its implementation units, and the VM importing it); the VM
 itself compiles both ways, its containers' tracing being an overload found by ADL rather than a
 specialization of the runtime's templates. Conversions between words and the host's parameter
@@ -1940,7 +1940,7 @@ compiles `std::atomic`'s read-modify-writes, and every 8-byte access, to calls o
 functions. On the Pico, pico-sdk's `pico_atomic` gives them (with its hardware spinlock, for two
 cores). For any other ARMv6-M board, `runtime/mcu/freertos/atomic_armv6m.c` gives them with the
 core's interrupts masked (PRIMASK) around each: atomic on one core, which is where the program's
-tasks run. `runtime/mcu/build.py --board qemu-mps2 --cpu cortex-m0plus` builds the runtime, the
+tasks run. `runtime/mcu/build.py --board qemu-mps2 --config 'profile.release.cpu="cortex-m0plus"'` builds the runtime, the
 VM, FreeRTOS (its CM0 port) and newlib's ARMv6-M variant (`Tag_CPU_arch: v6S-M`, and no
 ARMv7-M instruction in the binary) and runs it on QEMU's M3, which runs ARMv6-M code as it is.
 Only `__atomic_fetch_and_4` is called (the interrupt flag's clear, `interrupt.hpp`); the jobs,
@@ -1979,7 +1979,7 @@ written, and neither compiled nor tested.
 2. Done (section 9.14): 8 bytes with 4 spare, which a derived type's 4-byte field already takes;
    strs, objects of script classes and enum boxes are 8 bytes smaller on a 32-bit core.
 3. Done (section 9.14): `pico_atomic` on the Pico, `runtime/mcu/freertos/atomic_armv6m.c`
-   (PRIMASK) on other ARMv6-M boards, run on QEMU with `--cpu cortex-m0plus`.
+   (PRIMASK) on other ARMv6-M boards, run on QEMU with `cpu = "cortex-m0plus"`.
 4. The Pico build is done (section 9.2) but not run on hardware: the next step is a Pico with
    the Debug Probe's UART, `snakehead repl --device "socat - /dev/ttyACM0,raw,echo=0"`. Needs the
    board. What QEMU can stand in for is done: the same code for ARMv6-M (section 9.14) and the

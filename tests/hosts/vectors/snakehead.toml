@@ -1,4 +1,4 @@
 # The vectors test (tests/corpus_test.py, tests/vm_test.py): host classes with operators.
 
 [host]
-stubs = ["vectors.snkstub"]
+stubs = ["vectors.stubgen.py"]

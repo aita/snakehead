@@ -332,7 +332,7 @@ def main() -> int:
     toolchains = args.cc or default_toolchains()
     # where dlopen.py finds the library, which it says to neither side by itself
     os.environ["TINY_LIBRARY"] = str(BUILD / {"win32": "tiny.dll", "darwin": "libtiny.dylib"}.get(sys.platform, "libtiny.so"))
-    form = ["--cxx-modules"] if args.modules else []
+    form = ["--config=build.cxx-modules=true"] if args.modules else []
     why = build_tiny()
     if why is None and "wasm" in toolchains:
         why = build_tiny_wasm()
@@ -471,7 +471,7 @@ def main() -> int:
                     row(f"{program} (stress)", cc, s == want, "same, collecting at every safe point" if s == want else "DIFFERENT",
                         f"--- stress: {s}\n{b.stderr}")
                     if program in ("handles", "slices", "destructors", "destructor_calls", "dlopen"):
-                        b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-stress-mini", "--gc", "mini", *form], env=env)
+                        b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-stress-mini", '--config=build.gc="mini"', *form], env=env)
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}
                         row(f"{program} (stress, mini)", cc, s == want, "same, with the mini collector" if s == want else "DIFFERENT",
                             f"--- stress, mini: {s}\n{b.stderr}")
@@ -507,7 +507,7 @@ def main() -> int:
                 row(program, cc, good, "refused, an address that is no handle's" if good else "DIFFERENT", f"--- compiled\n{got}\n")
                 if cc == "clang":
                     # a handle that nothing keeps is collected, by either collector
-                    for name, gc in (("stress", []), ("stress, mini", ["--gc", "mini"])):
+                    for name, gc in (("stress", []), ("stress, mini", ['--config=build.gc="mini"'])):
                         env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": (os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " " + STRESS).strip()}
                         b = run([str(args.snakehead), "build", str(src), *compiled_by(cc), "--build-dir", str(out) + "-stress" + ("-mini" if gc else ""), *gc, *form], env=env)
                         s = outcome(run([b.stdout.strip().splitlines()[-1]]), program) if b.returncode == 0 else {}

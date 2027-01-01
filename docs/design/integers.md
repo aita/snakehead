@@ -11,7 +11,7 @@ arithmetic wraps modulo 2**64, as `i64`'s does, with no OverflowError (SPEC.md 3
 `snakehead::Int`'s `+ - *` are unsigned 64-bit operations, `<<` keeps the low bits, `//` and
 `%` define the most negative int `// -1` as itself and `% -1` as 0; a constant expression folds
 the same way, `Types.fold_int`, with a cpython-diff warning where its value is not CPython's);
-that is `--int 64` now ([int-size.md](int-size.md)). Below, "today"
+that is `int = 64` now ([int-size.md](int-size.md)). Below, "today"
 predates both: `Int` then checked for overflow and faulted.
 
 Built:
@@ -87,7 +87,7 @@ raw results are attached to the pull request that added this section):
   multiply-add), `gcd_sum` (calls with `int` arguments, `%` in a `while`), `matmul`
   (`list[list[int]]`), `histogram` (a `dict[int, int]`), `units` (10,000 objects with three
   `int` fields, a method of three integer statements called 6 million times). Its output is
-  the same under CPython 3.14.4 and in every variant. Compiled by `snakehead emit cpp --cxx-modules=off`
+  the same under CPython 3.14.4 and in every variant. Compiled by `snakehead emit cpp --config build.cxx-modules=false`
   once; every toolchain builds that C++.
 - **The corpus**: `aobench.py` (128 x 128, 2 x 2 subsamples)
   and `tests/hosts/reentry` in a one-file form (10,000 objects, 600 frames; its driver
@@ -507,7 +507,7 @@ a missing bound, except that 0 times anything is 0.
 <= P - 1`. A division or shift that would raise (`ZeroDivisionError`, a negative count) has
 the range of the cases that do not.
 
-Without big integers (`--int=native`) an int wraps modulo 2**64, so a result of `+ - * // << **`, unary
+Without big integers (`int = "native"`) an int wraps modulo 2**64, so a result of `+ - * // << **`, unary
 minus, `abs` or rule 3's sum that is not proven inside 64 bits has no range there, nor one bound of one:
 `x + 1` of an `x` that is at least 0 may be -2**63. Nothing the compiler does hangs on a range in that
 mode; `--report=ranges` prints them.
@@ -1381,7 +1381,7 @@ Instructions a frame (valgrind; `bench/host_frames/speed.py`) and the median fra
 (`speed.py --time`): where it starts, which the environment's length moves, changes a loop's time by a quarter, 0.1's too. Those
 of the other two are the best of 7 runs at one position:
 
-| load | before (instructions, time) | now | now, no frames or safe points | before, `--int=native`, no frames |
+| load | before (instructions, time) | now | now, no frames or safe points | before, `int = "native"`, no frames |
 |---|---|---|---|---|
 | lcg | 3.57, 3.56 | 1.35, 1.16 | 1.27, 1.11 | 1.00, 1.00 |
 | entities | 2.80, 2.30 | 1.20, 1.10 | 1.60, 1.07 | 1.47, 1.04 |
@@ -1573,11 +1573,11 @@ for reloadable modules), the debugger views. It needs I3; C9a then needs I3 only
 
 ## Turning big integers off
 
-(Now one choice of `--int`, which also has 32 bits: [int-size.md](int-size.md).)
+(Now one choice of `int`, which also has 32 bits: [int-size.md](int-size.md).)
 
 Decided after this note (SPEC.md 3.3): a build option keeps Snakehead 0.1's `int`, 64 bits that
 wrap, for a program that wants no tag test and no allocation in its integer arithmetic. Its
-name is `--int=native`, and `int = "native"` in `[build]` of the project file. What it means for the
+name is `int = "native"` in `[build]` of the project file. What it means for the
 tasks:
 
 - **The runtime** chooses `Int` by a macro (`SNAKEHEAD_INT_BITS`, 0 by default): 0 is the word
@@ -1696,7 +1696,7 @@ takes their place: a native OCaml `int` where the value fits (63 bits, exactly t
 integers of the runtime's tagged word), limbs otherwise, one form per value, with Python's
 operations. Folding, ranges and the HIR then have one path, and the port of the compiler to
 Snakehead writes plain `int`. A width is applied only where a type has one: `i64`, `u64` and the
-others, and `--int=native`, wrap by a function that names the width; `Int64` stays inside the
+others, and `int = "native"`, wrap by a function that names the width; `Int64` stays inside the
 code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does not change.
 
 ## Not measured, not verified

@@ -88,7 +88,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIGURES = ROOT / "tests" / "formal" / "corpus.txt"
 RELATIONS = ROOT / "tests" / "formal" / "relations_left.txt"
 README = ROOT / "formal" / "README.md"
-MODES = {"": [], "--int 64": ["--int", "64"], "--int 32": ["--int", "32"]}
+MODES = {"": [], "--int 64": ["--config=build.int=64"], "--int 32": ["--config=build.int=32"]}
 KINDS = {"indexes": "an index inside its container", "divisors": "a divisor not 0", "shift counts": "a shift's count not negative",
          "pop()s": "a `pop()` of a list not empty", "bounds": "an int between two bounds"}
 PINNED = {"accepted": "functions accepted", "opaque": "of them with opaque parts",
@@ -444,7 +444,7 @@ def interp(exe: Path, f: Path, *options: str) -> subprocess.CompletedProcess:
     part from it (its run then carries the compiled program's output and exit status)."""
     r = subprocess.run([str(exe), "interp", str(f), *options], capture_output=True, text=True, timeout=120,
                        env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
-    if r.returncode == 2 and not options and any(f.parent.glob("*.snkstub")):
+    if r.returncode == 2 and not options and any(f.parent.glob("*.stubgen.py")):
         return replayed(exe, f) or r
     return r
 
@@ -727,7 +727,7 @@ def controls(exe: Path, update: bool) -> int:
     said to be lent that a function keeps."""
     failed = 0
     programs = sorted((ROOT / "tests" / "formal").glob("*.py")) + sorted((ROOT / "tests" / "ranges").glob("*.py"))
-    for mode in ([], ["--int", "64"], ["--int", "32"]):
+    for mode in ([], ["--config=build.int=64"], ["--config=build.int=32"]):
         total: Counter[str] = Counter()
         for f in programs:
             r = formal(exe, "narrow", f, None, *mode)
@@ -1258,7 +1258,7 @@ def main() -> int:
         failed += verified_infer(args.formal, args.update)
         failed += controls(args.formal, args.update)
     if args.corpus:
-        corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
+        corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted(p for p in (ROOT / "tests" / "expect").glob("*/*.py") if not p.name.endswith(".stubgen.py"))
         corpus += sorted((ROOT / "tests" / "ranges").rglob("*.py")) + sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
         corpus = args.shard.of(corpus)
         n: Counter[str] = Counter()

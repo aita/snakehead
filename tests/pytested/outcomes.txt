@@ -447,9 +447,9 @@ $ 2 bad/twice_test.py
 $ 2 bad/unknown_test.py
 $ 2 bad/yields_test.py
 $ 2 bad/yields_in_class_test.py
-$ 1 bad/yields_in_class_test.py	--continue-on-collection-errors
+$ 1 bad/yields_in_class_test.py	--config=test.continue-on-collection-errors=true
 ok	bad/yields_in_class_test.py::test_beside
-$ 1 bad/yields_test.py	tests/sub/words_test.py	--continue-on-collection-errors
+$ 1 bad/yields_test.py	tests/sub/words_test.py	--config=test.continue-on-collection-errors=true
 ok	tests/sub/words_test.py::test_slow
 FAILED	tests/sub/words_test.py::test_slow_fails
 ok	tests/sub/words_test.py::test_quick
