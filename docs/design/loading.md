@@ -445,8 +445,13 @@ where a module may have it too, and leaves all others as they are:
    into a `list[float]` stays an `int`. Once typed code holds the list by its type, it stays typed: such a value is a `TypeError`.
 6. **On the VM** a typed function of `list[Any]` (`random.shuffle(xs)`) takes a list that a compiled module has too as it is. It was given a copy.
 
-The JIT has the single operations on a list by reference in its stencils (`TYPED_GET`, `TYPED_SET`, `RESUME_TYPED`, `DLEN`, `DAPPEND`, `DPOP`: the first three in the cold code, so that those on a list of Anys are as long as before), and the runtime at the place
-(`plain_list`, dynamic.hpp).
+Single operations (`self.items[i]`, `self.items[i] = x`, `append`, `pop`, `len`, a step of a loop) ask one thing more than where the types say what the list is: its kind, as it is now.
+
+- **On the VM** such a list (`LooseList`, vm.cpp) has its items itself, where a typed list has them, so that the way to an item is as long as in a typed list. A loop that is written for its items gets a list of theirs with the block exchanged
+  (`ref_list`), and the next operation of dynamic code takes the block back (`ref_own`); once typed code may have the list any time, it stays there. `LGETV` and `LSETV` with a type in their word (image version 37) read and store an item of an
+  `Any` by an int of typed code, with no `Any` made of the index and the item; they are made in a program whose list hints went, for an `int` or a `float`. The JIT has all of it in stencils. And a method that returns `None`, a str or an object
+  is called from dynamic code with no conversion of its result.
+- **Compiled**, a `FieldList` says at the place what its items are (`plain`), and quick functions ([quick-functions.md](quick-functions.md)) store an item, append one and take the last: a change waits to the end as a store of a field does, and no list is read after it.
 
 `tests/loading/shares_app.py` has the forms, on the VM and compiled, with modules of both kinds.
 

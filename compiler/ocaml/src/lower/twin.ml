@@ -296,6 +296,8 @@ and as_type st env (t : ty) (v : value) : C.expr =
 (* -- numbers ---------------------------------------------------------------------- *)
 
 let change env f args k = k { env with changes = line (C.ExprS (dyn f args)) :: env.changes }
+(* (only where a loaded module may have the program's lists: elsewhere a list has its type) *)
+let changes_here st = !Semantic.Dropped_hints.lists_dropped && not (Semantic.Stdmods.is_std_module st.mine.mod_name)
 let no_class_has name = match Known_classes.families name with None | Some [] -> true | Some _ -> false
 
 let sign = function A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | _ -> raise No
@@ -879,20 +881,20 @@ and builtin st env (x : expr) (b : builtin) args k =
          | _, Omitted | Omitted, _ -> boo (id "false")
          | _ -> raise No))
      (* the changes of a list: what it has room for, and takes as it is *)
-     | "setitem", _, [ o; i; v ] when x.ty = TNone -> eval st env o (fun env o -> eval st env i (fun env i -> eval st env v (fun env v ->
+     | "setitem", _, [ o; i; v ] when x.ty = TNone && changes_here st -> eval st env o (fun env o -> eval st env i (fun env i -> eval st env v (fun env v ->
          match known env o, known env i with
          | Dyn c, Num i ->
            st.worth <- true;
            let v = any st env v in
            test st env (C.Un ("!", dyn "quick_can_put" [ c; i; v ])) (fun env -> change env "quick_put" [ c; i; v ] (fun env -> k env Nil))
          | _ -> raise No)))
-     | "callmethod", "append", [ o; v ] when no_class_has "append" -> eval st env o (fun env o -> eval st env v (fun env v -> match known env o with
+     | "callmethod", "append", [ o; v ] when changes_here st && no_class_has "append" -> eval st env o (fun env o -> eval st env v (fun env v -> match known env o with
          | Dyn c ->
            st.worth <- true;
            let v = any st env v in
            test st env (C.Un ("!", dyn "quick_has_room" [ c; v ])) (fun env -> change env "quick_push" [ c; v ] (fun env -> k env Nil))
          | _ -> raise No))
-     | "callmethod", "pop", [ o ] when no_class_has "pop" -> eval st env o (fun env o -> match known env o with
+     | "callmethod", "pop", [ o ] when changes_here st && no_class_has "pop" -> eval st env o (fun env o -> match known env o with
          | Dyn c ->
            st.worth <- true;
            any_given st env "item" (id "snakehead::dyn::quick_last") [ c ] (fun env v -> change env "quick_drop" [ c ] (fun env -> k env v))

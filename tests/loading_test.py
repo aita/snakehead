@@ -301,6 +301,8 @@ LIED: list[tuple[str, str, list[str]]] = [
     ("a resumption's end", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME {14;15} 8 7 | 1\nRET 0", ["a resumption's result out of range"]),
     ("an operation's window", "MOV 14 0\nMOV 15 0\nDYN 1 {14;15} 2 | 0\nRET 0", ["operands out of range"]),
     ("a list's items", "LOADI 1 4096\nBOX 2 1 | T=int\nNEWLIST 3 {2;1} 1 | 0\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["holds an int, not a value of type Any"]),
+    ("an item of an Any", "LOADI 1 4096\nBOX 2 1 | T=int\nNEWLIST 3 2 1 | 0\nNOP 3 T=list\nBOX 4 3 1 | T=list\nLOADI 5 0\nLSETV {4;1;4;4;4;4} {5;5;4;5;5;5} {1;1;1;4;1;1} | {A=int;A=int;A=int;A=int;A=str;A=int}\nLGETV 6 {4;4;4;4;4;1} 5 | A=int\nBOX 7 6 | T=int\nRET 7",
+     ["(LSETV): register 1 holds an int, not an Any", "(LSETV): register 4 holds an Any, not an int", "(LSETV): register 4 holds an Any, not a value of type int", "an item of another type than an int or a float", "(LGETV): register 1 holds an int, not an Any"]),
     ("a list's kind", "NEWLIST 3 0 1 | {0;1;4;900}\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["a list of another kind than its type's"] * 3),
 ]
 # (a module that is refused when it is loaded, what the ImportError says)

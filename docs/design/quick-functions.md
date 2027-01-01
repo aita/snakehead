@@ -65,6 +65,7 @@ The same evaluator makes a quick way
 **Lemma (nothing is done before the last test).** Until its end a quick way reads, and computes in locals of its own. What it is to store
 waits (`stores`), and is stored after the last test, right before it gives its value. So where it leaves, nothing has happened, and
 the body gives its own value, exception and traceback, from its start.
+So do the changes of a list of dynamic code, in the modules of a program that loads others (`changes`: `xs[i] = x`, `xs.append(x)` with room, `xs.pop()`), each tested to be one that cannot fail; no list is read after one, as it may be that list.
 
 **What was read once holds.** No code of the program's runs in a quick way, no collection and no other thread: a program with threads has none, and
 where a host or an interrupt waits (`quick_poll`) a loop leaves.
