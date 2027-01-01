@@ -137,10 +137,13 @@ program ends. A function can still promise to allocate nothing (`@noalloc`).
   `schedule` with the sharing checked when compiling.
 - **`atomic[u32]`, `atomic[u64]`** and spans of them (`load`, `store`, `fetch_add`, `compare_exchange`, with an order), and a
   **`ConcurrentMap[bytes, T]`** of fixed capacity, for symbols and merged strings.
-- **Not OpenMP itself.** Its runtime owns the threads, and knows neither the collector's safe points
+- **Not OpenMP itself** (but for the body of a kernel, which has neither safe points nor exceptions: decided, 2027-01-01, [kernel.md](kernel.md) section 3). Its runtime owns the threads, and knows neither the collector's safe points
   nor exceptions; and MSVC, clang and WebAssembly differ in what they have of it. A C++ host may use it.
 
 ## 8. Kernels, and the GPU
+
+**Replaced by [kernel.md](kernel.md)** (decided, 2027-01-01), which says how kernels are written (`@pragma.kernel` or `mode=kernel`, `kernel.run`),
+what they are compiled to, and in what order. What follows is the earlier sketch.
 
 `@kernel` marks a function a device can run. The compiler rejects in it: allocation, references to heap objects,
 exceptions, recursion, calls of functions that are no kernels. Its parameters are spans, records and numbers.

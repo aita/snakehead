@@ -119,7 +119,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | 言語モードの実装: 着手前に決めることと順番 | decided, not built | [docs/design/language-modes-plan.md](docs/design/language-modes-plan.md) |
 | 方言: python、snakehead、system、kernel を一つの仕組みに | decided in part, not built | [docs/design/dialects-plan.md](docs/design/dialects-plan.md) |
-| kernel: SIMD と GPU のためのコンパイル (ispc、OpenCL、CUDA、シェーダー) | decided in part, not built | [docs/design/kernel.md](docs/design/kernel.md) |
+| kernel: SIMD と GPU のためのコンパイル (ispc、OpenCL、CUDA、シェーダー) | decided, not built | [docs/design/kernel.md](docs/design/kernel.md) |
 | コンパイラの API: 道具、MIR、実行中の kernel | put off, proposed | [docs/design/compiler-api.md](docs/design/compiler-api.md) |
 | HIR を言語ごとに拡張する、最初の対象は Luau | proposed | [docs/design/hir-extension-plan.md](docs/design/hir-extension-plan.md) |
 | docstring とソース行を、実行ファイルとは別のファイルに | decided: its build number for 0.5, the rest for 0.6 | [docs/design/text-file.md](docs/design/text-file.md) |
