@@ -76,6 +76,14 @@ to be the distributed `snakehead` ([the note](../../../../docs/design/self-hosti
 | `host/snk_os.hpp`, `.cpp`, `.snkstub` | what `os` has not: processes, signals, locks, the terminal, the stack; `snk_os.py` is the same under CPython |
 | `kept_same.py` | in place of `Kept_same`, what the compiler checks of the values it keeps between modules |
 
+## A value as bytes
+
+`Marshal` writes a value of any type, by what it finds in memory; Python has no such look. A call of `Tree_bytes.to_bytes`, `of_bytes` or `digest`
+(a module of the compiler's, `driver/tree_bytes.ml`, which the OCaml has over `Marshal`) is translated to one of functions written for the
+type that the value has there, which must be known: two for each type below it. A record that may be below itself, as a statement or an expression may, is written once, as a
+node with a number, and what several values share they share again when it is read. Integers are of seven bits a byte, and strings are in a table of their own.
+Functions, lazy values and types of a library other than the lists, options, arrays and hash tables are refused.
+
 ## What it does not do
 
 - Other functors than `Set.Make`, `Map.Make` and `Hashtbl.Make`; user-defined functors, module types and

@@ -58,7 +58,44 @@ The compiler's functions call themselves as deep as what they read is nested, an
 OCaml gives its programs a stack of a gigabyte. The translated compiler's `main` runs on a thread whose stack is as large
 (`snk_os::run`, named by `runner` in `[host]`); only what is used of it is memory.
 
+## The files of the standard modules
+
+The compiler keeps what it made of the standard modules (check-cache.md, 13). The OCaml writes those values by `Marshal`, which
+knows no types. `Driver.Tree_bytes` is the one module that does so, and the translator writes, in the place of a call of it, the
+functions that write and read a value of just that type (python_of_ocaml's README, "A value as bytes"). The files of the two
+compilers are in directories of different names.
+
+## Time and memory
+
+Measured 2027-01-01 on four processors, three commands at once, nothing else running; the CPU time of whole processes over the 2,923
+programs of `tests/cases` and `tests/rejects`, against the OCaml compiler's, without the files of the standard modules
+(`SNAKEHEAD_NO_CACHE=1`):
+
+| `SNAKEHEAD_GC_PACE` | `check` | `emit cpp` | the largest peak |
+|---|---:|---:|---:|
+| OCaml | 200 s | 329 s | 252 MB |
+| the default | 1.31 | 1.41 | 727 MB |
+| 4 | 1.26 | 1.33 | 963 MB |
+| 8 | 1.18 | 1.25 | 1396 MB |
+
+Programs that take the OCaml less than 20 ms take the translated compiler 0.84 of its time; those that take it more than half a second,
+1.56. With ints of any size (`--int big`) it is 4 to 8% slower, and OCaml's ints have 63 bits: so it is built with `--int 64`.
+
+A mark of the collector waits for twice what is live, and while little is live for eight times that but no more than 64 MiB. A compiler gains by a
+larger bound (every second of the 174 programs that take the OCaml more than 0.35 s):
+
+| the bound | `check` | `emit cpp` | the largest peak |
+|---|---:|---:|---:|
+| 64 MiB | 1.53 | 1.55 | 726 MB |
+| 256 MiB | 1.38 | 1.38 | 760 MB |
+| 512 MiB, what it has (`snk_os.cpp`) | 1.33 | 1.31 | 982 MB |
+| 1024 MiB | 1.30 | 1.29 | 1437 MB |
+
+Where the rest of the time goes: [checker-speed.md](checker-speed.md).
+
+The build (four processors, 16 GB): 13 to 17 minutes; 56 MB by clang 18, 69 by GCC 13 (of an earlier state). The OCaml compiler is 32 MB.
+
 ## What is not done
 
-- **Windows**: `snk_os.cpp` has its half for Windows, which was compiled (MinGW) and not run.
 - **Link-time optimisation**: the build turns it off (`SNAKEHEAD_LTO=0`), for its link was not tried.
+- **Profile-guided optimisation**: 7 to 9% of an earlier state's checker (checker-speed.md).

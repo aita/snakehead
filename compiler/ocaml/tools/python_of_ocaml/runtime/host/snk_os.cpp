@@ -42,12 +42,12 @@ extern "C" int snakehead_shvm_main(int argc, char** argv, int own);   // (runtim
 
 namespace snk_os {
 namespace {
-// The collector waits for more garbage than in other programs: a compiler keeps much of what it makes, and ends soon
+// The collector waits for more garbage than in other programs: a compiler keeps much of what it makes, and ends soon. (Measured:
+// docs/design/self-hosting-front.md, "Time and memory")
 void wait_longer() noexcept
 {
     snakehead::gc::Settings s = snakehead::gc::settings();
-    const char* const mib = std::getenv("SNK_OS_WAIT");
-    s.small_heap_wait = std::uint64_t(mib != nullptr ? std::atoi(mib) : 256) << 20;
+    s.small_heap_wait = std::uint64_t{512} << 20;
     snakehead::gc::set_settings(s);
 }
 
