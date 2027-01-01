@@ -14,7 +14,7 @@ COUNT_LIMIT = 1 << 62  # (and so is one shifted or raised by such a count, even 
 
 
 class Ints:
-    """The program's int: of any size, held as a word of `bits` where it fits; or (`big` False: --int=native) that word,
+    """The program's int: of any size, held as a word of `bits` where it fits; or (`big` False: int = "native") that word,
     which wraps."""
 
     def __init__(self, bits: int = 64, big: bool = True) -> None:

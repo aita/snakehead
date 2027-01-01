@@ -3,7 +3,7 @@
 
     python bench/threads/measure.py [--threads N] [--cc CC]
 
-Builds scale.py and pauses.py (release, both modes of --threads) into build/threads-measure and runs them with N threads (default:
+Builds scale.py and pauses.py (release, both values of threads in [build]) into build/threads-measure and runs them with N threads (default:
 the machine's processors, and half of them). The pauses are reported by a clang build alone. docs/memory.md, "The pauses of threads", says what the lines mean.
 """
 
@@ -31,14 +31,14 @@ def main() -> int:
     for mode in ("atomic", "racy"):
         for program, extra in (("scale", os.environ), ("pauses", env)):
             out = ROOT / "build" / "threads-measure" / f"{program}-{mode}"
-            cmd = [str(args.snakehead), "build", "--release", f"--threads={mode}", str(ROOT / "bench" / "threads" / f"{program}.py"), "--build-dir", str(out)]
+            cmd = [str(args.snakehead), "build", "--release", f'--config=build.threads="{mode}"', str(ROOT / "bench" / "threads" / f"{program}.py"), "--build-dir", str(out)]
             r = subprocess.run(cmd + (["--cc", args.cc] if args.cc else []), env=dict(extra), capture_output=True, text=True)
             exes = sorted(out.glob(f"*/{program}.exe"), key=lambda p: p.stat().st_mtime)
             if r.returncode != 0 or not exes:
                 print(r.stdout + r.stderr, file=sys.stderr)
                 return 1
             for n in counts:
-                print(f"\n== {program}, --threads={mode}, {n} threads", flush=True)
+                print(f"\n== {program}, threads = {mode}, {n} threads", flush=True)
                 arguments = [str(n)] if program == "scale" else [str(n), "1000000", "2000000", "locked"]
                 code = subprocess.run([str(exes[-1]), *arguments]).returncode
                 if code != 0:

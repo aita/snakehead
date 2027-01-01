@@ -1527,7 +1527,7 @@ def _main(text, now, report, refused, regexp, import_from):
     if stop:
         others = [f.path for f in plan.files if f.error is None and not f.why]
         which = "no test of " + ", ".join(others) + " ran" if others else "no test ran"
-        print(f"Interrupted: {errors} error{'s' if errors > 1 else ''} during collection, so {which} (--continue-on-collection-errors: the other files' tests do)")
+        print(f"Interrupted: {errors} error{'s' if errors > 1 else ''} during collection, so {which} (continue-on-collection-errors = true in [test] of snakehead.toml: the other files' tests do)")
     if plan.stop_at_first and runner.bad() and at < len(items):
         print(f"Stopped at the first failure or refusal: {len(items) - at} tests did not run")
     count = runner.count

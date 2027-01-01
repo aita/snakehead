@@ -14,7 +14,7 @@ A figure is the milliseconds of one call, the fastest of all. A run is a process
 program for --seconds, after a run of three calls that says how many fit; the engines take turns.
 --before measures a second checkout of Snakehead in the same turns. A program that does not build,
 fails or gives another result than CPython has a word in the table and the reason below it.
-`no-bigint` is Snakehead with --int=native (ints of 64 bits that wrap), `VM with JIT` and `VM` the register VM.
+`no-bigint` is Snakehead with int = "native" (ints of 64 bits that wrap), `VM with JIT` and `VM` the register VM.
 """
 from __future__ import annotations
 

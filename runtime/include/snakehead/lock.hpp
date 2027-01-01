@@ -541,7 +541,7 @@ using LockedPairWrite = LockedPair;
 #define SNAKEHEAD_THREADS_TEXT "threads = \"racy\""
 #else
 #define SNAKEHEAD_THREADS_NAME snakehead_option_threads_atomic
-#define SNAKEHEAD_THREADS_TEXT "--threads=atomic"
+#define SNAKEHEAD_THREADS_TEXT "threads = \"atomic\""
 #endif
 #if defined(SNAKEHEAD_HOST_KEEPS)
 #define SNAKEHEAD_SHARES_NAME snakehead_build_without_host_shares
@@ -555,7 +555,7 @@ extern "C" const char SNAKEHEAD_THREADS_NAME;
 extern "C" const char SNAKEHEAD_SHARES_NAME;
 #endif
 #if defined(_MSC_VER)
-#pragma detect_mismatch("snakehead --threads", SNAKEHEAD_THREADS_TEXT)
+#pragma detect_mismatch("snakehead threads", SNAKEHEAD_THREADS_TEXT)
 #if defined(SNAKEHEAD_THREADS)
 #pragma detect_mismatch("snakehead shares in [host]", SNAKEHEAD_SHARES_TEXT)
 #endif
