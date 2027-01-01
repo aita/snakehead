@@ -4378,6 +4378,7 @@ and load_program_once ~first ~again ~project source : program =
       let imported = List.concat_map (fun (u : unit_) ->
           Hashtbl.fold (fun local (t, _) acc -> match t with Def (_, n) when n <> local -> (local, n) :: acc | _ -> acc) u.names []) st.order in
       Infer.waiting ~imported (Lazy.force program)) in
+    Unchanged.large := List.fold_left (fun n (u : unit_) -> match Hashtbl.find_opt parsed_files u.path with Some (src, _) -> n + String.length src | None -> n) 0 st.order >= Unchanged.large_from;
     Unchanged.start_check ();
     Init_facts.start_check ();
     let state = [ Hashtbl.length Types.mixed_mods > 0; Hashtbl.length Types.dynamic_mods > 0; Hashtbl.length Types.marked_mods > 0; !Types.identity_asked;

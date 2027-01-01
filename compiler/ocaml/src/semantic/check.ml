@@ -19636,7 +19636,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
     let typed = !Implicit.active && Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 in
-    if order_stmts <> [] && in_order then
+    if order_stmts <> [] && in_order && not (Unchanged.leaves_order ~typed) then
       Runtime_calls.keeping_classes (fun () ->
           check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars);
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;

@@ -642,9 +642,36 @@ What the time was, and what was done; the C++ is the same but for the order of a
 A function so small that its body stands in its module's header has its Python lines there, so a line more in the module compiled every importer again. A dev build leaves
 these bodies in the source (`Decls.bodies_in_headers`). A release build has them, and pays that.
 
-**Not done.** An edit still costs the whole front end: it checks, analyses (twice) and prints every module each time, and what is left is spread over all of it: parsing 11 s, checking 14,
-the analyses 24, the rewrites and the second run 15, lowering and printing 27. Below that, what was found of the modules that did not change would have to be kept
-([separate-compilation.md](separate-compilation.md)). In dev half of the machine code made is of functions that other sources make too (S4).
+**Programs of many modules** (2027-01-01). The compiler is one program, and not one like most: it has few classes that derive from others. Of the generated programs of `tools/buildbench.py`
+(`wide`: a class in each module that derives from one of `core`; `chain`: each module imports the one before it), dev, the same machine, one run a number:
+
+| seconds | lines | before | now |
+|---|---:|---:|---:|
+| `wide`, 400 modules, one function's body edited, the whole build | 29,000 | 15.0 | 5.2 |
+| `wide`, 1,000 modules, the front end alone | 73,000 | 96 | 12 |
+| `wide`, 1,000 modules, one function's body edited, the whole build | 73,000 | more than 96 | 11 |
+| `chain`, 1,000 modules, the front end alone | 73,000 | 24.5 | 14 |
+
+- **A virtual call asked each override** at each call of it: in what it may change (`Touches`), in what it keeps (`Escape.arg_escapes`) and in what it raises
+  (`Effects.callee_raises`). With a class in each module and a call in each, that is their product. It has one answer now, kept until what it rests on is another.
+- **One table of `Field_ranges` was made anew for each function**, and a worklist's order was kept in a tree.
+- **What an import reaches** was walked at each import (`Front`, for an Enum's twin), and a module's headers were looked for in lists.
+- The order of the modules' tops is followed in each run of the inference, which looks at every body that they come to. In a program of 2 MB and more (`Unchanged.large_from`)
+  it is left to the check that counts: 35 s to 3 for the compiler. Where such a program has two errors, the one that is told may be another than in a small one.
+
+### Keeping what was found of modules that did not change
+
+Looked at with these figures (2027-01-01), and **not built**. What was considered:
+
+| way | an edit of the compiler (front end, 100 to 120 s) | why not now |
+|---|---|---|
+| A. units with open borders ([separate-compilation.md](separate-compilation.md)) | the edited unit alone | it changes what is inferred and refused at a border, and what dev code costs; its step 1 is to be measured first |
+| B. a process that stays, forked at each edit, with the changed bodies put in | *est.* 25 s | the distributed compiler, which is the translated one, has no fork, and Windows none at all |
+| C. the C++ of a module kept by its HIR and the facts that its lowering read | saves at most the lowering and printing, a quarter | a fact that the record lacks is wrong code: what the lowering reads is in part of some 630 global tables of the compiler, and `Facts` has 37 kinds |
+
+- **The time was not where reuse would save it.** For a program of the usual kind the front end was quadratic, and a cache of it would have hidden that, while a clean build kept it. It takes about 0.16 s for a thousand lines now.
+- So an edit of a program of 30,000 lines takes 5 s, and one of 73,000 lines 11.
+- **When to look again:** where programs past 100,000 lines are common. Then A, whose first step says what it refuses. B would serve the compiler's own developers alone, who have the OCaml build (17 s).
 
 ## The tasks
 
