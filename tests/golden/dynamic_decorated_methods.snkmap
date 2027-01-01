@@ -183,51 +183,51 @@ f 610 627 59 <class>N
 640 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
 f 631 652 67 f
 655 83 def swap(s):
-659 84 x, y = s
-666 85 return y, x
-f 656 667 83 swap
-670 3 import functools
-697 0 
-715 30 @log
-726 35 @times(2)
-740 40 @log
-752 45 @log
-771 59 @log
-781 71 m = M(10)
-785 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
-800 73 print(f(m))
-804 74 print(f(N(1)))
-809 75 g = m.go
-814 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
-840 77 a, *b = "abc"
-858 78 print(a, b)
-860 79 for i, j in ["ab", "cd"]:
-871 80 print(j, i)
-878 88 print(swap("pq"), swap([1, 2]))
-886 89 try:
-888 90 a, b = "abc"
-l 887 893
-895 92 print(e)
-l 894 897
-f 671 898 1 <module>
-902 3 import functools
-g 1009
-1010 3 import functools
-g 1014
-1015 3 import functools
-g 1019
-1020 3 import functools
-g 1022
-1023 3 import functools
-g 1026
-1027 3 import functools
-g 1030
-1031 3 import functools
-g 1033
-1034 3 import functools
-g 1037
-1038 3 import functools
-g 1081
-1082 3 import functools
-g 1086
-1087 3 import functools
+673 84 x, y = s
+675 85 return y, x
+f 656 676 83 swap
+679 3 import functools
+706 0 
+724 30 @log
+735 35 @times(2)
+749 40 @log
+761 45 @log
+780 59 @log
+790 71 m = M(10)
+794 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
+809 73 print(f(m))
+813 74 print(f(N(1)))
+818 75 g = m.go
+823 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
+849 77 a, *b = "abc"
+867 78 print(a, b)
+869 79 for i, j in ["ab", "cd"]:
+880 80 print(j, i)
+887 88 print(swap("pq"), swap([1, 2]))
+895 89 try:
+897 90 a, b = "abc"
+l 896 902
+904 92 print(e)
+l 903 906
+f 680 907 1 <module>
+911 3 import functools
+g 1018
+1019 3 import functools
+g 1023
+1024 3 import functools
+g 1028
+1029 3 import functools
+g 1031
+1032 3 import functools
+g 1035
+1036 3 import functools
+g 1039
+1040 3 import functools
+g 1042
+1043 3 import functools
+g 1046
+1047 3 import functools
+g 1090
+1091 3 import functools
+g 1095
+1096 3 import functools

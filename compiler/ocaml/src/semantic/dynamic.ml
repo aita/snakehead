@@ -436,10 +436,10 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
   let setter = is_method && List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, "setter") -> true | _ -> false) f.decorators in
   let returns = match f.returns with
     | Some r when not more -> Some r
-    | None when setter && not (returns_value f.body) -> Some (none { A.no_loc with line = 0; col = 1 })   (* (Decl.declare_setter) *)
+    | None when setter && not (returns_value f.body) -> Some (none { A.no_loc with line = 0 })   (* (Decl.declare_setter) *)
     | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
     | _ ->
-      let loc = { A.no_loc with line = 0; col = 1 } in   (* (no place of a hint that inference writes: Types.written_ann) *)
+      let loc = { A.no_loc with line = 0 } in
       (* (a generic function's hints are gone, those of its overloads too, whose bodies say nothing of the result) *)
       let of_overload = List.exists (fun (d : A.expr) -> match d.desc with A.Name "overload" | A.Attribute (_, "overload") -> true | _ -> false) f.decorators in
       let t = match (if is_method then dunder_ret f.fname else None) with

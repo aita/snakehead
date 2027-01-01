@@ -1463,20 +1463,25 @@ Any drive(Any coro, Any answers)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any result = {};
     bool returning = false;
-    list<Any> asked = list<Any>::to_fill();  SNK_ROOTS(coro, answers, result, asked, (Any) value);
-    Any value = Any();  SNK_KEEP(value); SNK_GC();
+    list<Any> asked = list<Any>::to_fill();
+    std::variant<Int, str, std::monostate> value =
+            std::variant<Int, str, std::monostate>{std::in_place_index<2>};
+            SNK_ROOTS(coro, answers, result, asked, value);
     while (true) {  SNK_GC_POLL(55);
         SNK_TRY {
             // L57: asked.append(coro.send(value))
             Any tmp_1 = py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine>(coro)
-                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(coro)->send(value)
+                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine>(coro)->send(
+                    std::visit([](const auto& v) { return py::box(v); }, value))
                     : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::coroutine_wrapper>(coro)
-                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(coro)->send(value)
+                    ? py::dyn::as_a<::snk::_dyn_coroutines::coroutine_wrapper>(coro)->send(
+                    std::visit([](const auto& v) { return py::box(v); }, value))
                     : py::dyn::is_exactly_plainly<::snk::_dyn_coroutines::async_generator_asend>(
                     coro)
                     ? py::dyn::as_a<::snk::_dyn_coroutines::async_generator_asend>(coro)->send(
-                    value) : py::dyn::callmethod(site_send_1, coro, {value});
-                    SNK_KEEP(value); SNK_CHECK(57);
+                    std::visit([](const auto& v) { return py::box(v); }, value))
+                    : py::dyn::callmethod(site_send_1, coro,
+                    {std::visit([](const auto& v) { return py::box(v); }, value)});  SNK_CHECK(57);
             asked.append(tmp_1);  SNK_CHECK(57);
         } SNK_EXCEPT(StopIteration, e) {
             result = py::box(std::pair<Any, Any>{py::exception_value(e), py::box(asked)});
@@ -1485,8 +1490,10 @@ Any drive(Any coro, Any answers)
         } SNK_END_TRY
         if (returning)
             return result;
-        value = py::dyn::callmethod(site_pop_1, answers, {py::box(Int(0))});
-                SNK_KEEP(value); SNK_CHECK(60);
+        // L60: value = answers.pop(0)
+        Any tmp_2 = py::dyn::callmethod(site_pop_1, answers, {py::box(Int(0))});  SNK_CHECK(60);
+        value = py::dyn::to_union<std::variant<Int, str, std::monostate>>(tmp_2,
+                "int | str | None");  SNK_KEEP(value); SNK_CHECK(60);
     }
             SNK_DROP(answers, asked, coro, result, value);
     return Any();

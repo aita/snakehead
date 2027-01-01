@@ -654,15 +654,24 @@ Any f(Any o)
 // L83: def swap(s):
 SNK_SMALL Any swap(Any s)
 {
-    SNK_DEF("swap", 83, Any);
-
-    Any x = py::dyn::unbound();
-    Any y = py::dyn::unbound();  SNK_ROOTS(s, x, y, (std::pair<Any, Any>) values_1);
-    // L84: x, y = s
-    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(s, 2));
-            SNK_KEEP(values_1); SNK_DROP(s); SNK_CHECK_GC(84);
-    x = values_1.first;  SNK_KEEP(x);
-    y = values_1.second;  SNK_KEEP(y); SNK_DROP(values_1);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t size_1 = 0;
+            if (!py::dyn::quick_length(s, size_1))
+                break;
+            if (size_1 != 2)
+                break;
+            const Any part_1 = py::dyn::quick_part(s, 0);
+            const Any part_2 = py::dyn::quick_part(s, 1);
+            return py::box(std::pair<Any, Any>{part_2, part_1});
+        }
+    }
+    static constexpr py::Function fn_{"swap", snk_file_, 83};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(s, (py::shadow::ErasedWide) held);
+    auto held = py::dyn::as_pair(py::dyn::unpacked(s, 2));  SNK_KEEP(held); SNK_DROP(s); SNK_GC();
+    auto& [x, y] = held;  SNK_CHECK(84);
     return py::box(std::pair<Any, Any>{y, x});
 }
 

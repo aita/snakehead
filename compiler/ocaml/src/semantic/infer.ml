@@ -943,13 +943,7 @@ let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty
           else None in
     let tys = List.mapi express slots in
     let generic = if List.for_all Option.is_some tys then concrete (List.map Option.get tys) else None in
-    (* (what Types.type_param_bounds takes: no union) *)
-    let rec bound = function
-      | TInt | TFloat | TStr | TBool | TBytes | TByteArray | TClass _ -> true
-      | TTuple (_ :: _ as ts) -> List.for_all bound ts
-      | _ -> false in
     let constraint_text (_, _, gc) =
-      if Hashtbl.mem Types.mixed_mods u.cname && not (List.for_all bound gc) then None else
       try Some ("(" ^ String.concat ", " (List.sort_uniq compare (List.map (hint u) gc) |> fun l ->
           (* in the order first seen *)
           List.filter (fun t -> List.mem t l) (List.fold_left (fun acc x -> let h = hint u x in if List.mem h acc then acc else acc @ [ h ]) [] gc)) ^ ")")
