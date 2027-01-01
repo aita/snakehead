@@ -672,6 +672,9 @@ let everything path = Hashtbl.replace whole path ()
    the flow of types has them (Flow.holders): one of them is made an Any where a typed one would be copied to become an Any *)
 let holders : (string -> A.loc -> key list) ref = ref (fun _ _ -> [])
 
+(* Gives a name in the statement at a place of a file the hint back that was dropped (Dropped_hints.back_at): tried before more names than the error's are Anys *)
+let hint_back : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
+
 (* ... of all the program's modules taken with exceptions: what they share must be the same in each *)
 let all_of_them for_ =
   if why then prerr_endline ("every name an Any, for: " ^ for_);
@@ -820,7 +823,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
     List.exists (fun ks -> add (clean ks)) steps
     (* (a step may be of an Any and of names with the solver's hint: they lose it, or the error comes again in every load) *)
     || (!flow_first && !asked = None && (hints_too := true; Fun.protect ~finally:(fun () -> hints_too := false) (fun () -> List.exists (fun ks -> add (clean ks)) steps)))
-    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
+    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || !hint_back file l || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
 
 (* The names that an error is about, the nearest first: what widen would add for it, step after step, with none
    added; then what the calls of its statement take and give, the parameters and results of the functions,

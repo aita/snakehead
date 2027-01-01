@@ -56,5 +56,5 @@ let named what to_string all s =
   | Some x -> x
   | None -> failwith (Printf.sprintf "%S is no %s" s what)
 
-let lent : Hir.lent -> string = function LKeep -> "keep" | LRead -> "read" | LHold -> "hold" | LBack -> "back" | LRefuse -> "refuse" | LBytes -> "bytes"
-let lents : Hir.lent list = Hir.[ LKeep; LRead; LHold; LBack; LRefuse; LBytes ]
+let lent : Hir.lent -> string = function LKeep -> "keep" | LRead -> "read" | LHold -> "hold" | LBack -> "back" | LRefuse -> "refuse" | LBytes -> "bytes" | LLoop -> "loop"
+let lents : Hir.lent list = Hir.[ LKeep; LRead; LHold; LBack; LRefuse; LBytes; LLoop ]

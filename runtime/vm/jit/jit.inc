@@ -477,6 +477,9 @@ JH(h_lgetv)
     R[opA(ins)] = v;
     return 0;
 }
+// (LGETV and LSETV of an Any)
+JH(h_lget_any) { return item_of_any(R[opB(ins)], iv(R[opC(ins)]), im, ip[1] & ~any_list, &R[opA(ins)]) ? 0 : 1; }
+JH(h_lset_any) { return set_item_of_any(R[opA(ins)], iv(R[opB(ins)]), R[opC(ins)], im, ip[1] & ~any_list) ? 0 : 1; }
 JH(h_lsetv) { list_set_checked(R[opA(ins)].p, iv(R[opB(ins)]), R[opC(ins)]); return raised() ? 1 : 0; }
 JH(h_is) { R[opA(ins)] = wi(R[opB(ins)].u == R[opC(ins)].u || same_typebox(R[opB(ins)], R[opC(ins)])); return 0; }
 JH(h_newtup)
@@ -721,8 +724,8 @@ std::uint8_t boxes_of(const Func* f)
 }
 const Target* target_of(const VClass* c, const Func* f, bool box, bool convert)
 {
-    if (box)
-        (void)boxes_of(f);
+    if (box)   // (None, a str and an object are an Any's words as they are)
+        box = boxes_of(f) != box_same;
     const std::lock_guard<std::mutex> held(targets_lock);
     if (c != nullptr && snakehead::load(c->hides))   // (set by another thread since h_fill asked: hides() voids what is here, and no more after)
         return &no_target;
@@ -2083,7 +2086,10 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     DB(case DOp::Ge:, DGE)
     case DOp::Neg: by_dyn(emit(ST_DNEG, pc)); wrote_t(a); return true;
     case DOp::Int: by_dyn(emit(ST_DINT, pc)); wrote_t(a); return true;
-    case DOp::Len: by_dyn(emit(ST_DLEN, pc)); wrote_t(a); return true;
+    case DOp::Len:
+        by_dyn(emit(now.in_t(b) ? ST_DLEN_T : ST_DLEN_M, pc));
+        wrote_t(a);
+        return true;
     case DOp::Truth:
         by_dyn(emit(ST_DTRUTH, pc));
         wrote_t(a);
@@ -2101,6 +2107,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         emit(now.in_t(b) ? ST_DGETITEM_TM : now.in_t(c) ? ST_DGETITEM_MT : ST_DGETITEM_MM, pc).v[H_C] = reg(c);
         pieces.back().v[H_OFS] = align8(sizeof(VTuple));   // (tuple_class's field_offset, which the first tuple sets)
         by_dyn(pieces.back());
+        pieces.back().more = ST_LOOSE_GET;
         wrote_t(a);
         return true;
     case DOp::SetItem:
@@ -2109,6 +2116,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
             return true;
         }
         by_dyn(emit(ST_DSETITEM, pc));   // (a store while the collector marks too)
+        pieces.back().more = ST_LOOSE_SET;
         wrote_t(a);
         return true;
     case DOp::GetAttr:
@@ -2132,7 +2140,7 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         const std::string_view name = const_name(im, w >> 8);
         // (append: of a list of Anys with room; the rest is FILL's, a class's own append too)
         const bool add = name == "add" && opC(ins) == 2, got = name == "get" && (opC(ins) == 2 || opC(ins) == 3);
-        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : add || got ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
+        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : name == "pop" && opC(ins) == 1 ? ST_DPOP : add || got ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
         if (add) {
             pieces.back().v[H_P] = reinterpret_cast<std::uint64_t>(&set_class.gctype);
             pieces.back().v[H_helper] = reinterpret_cast<std::uint64_t>(&h_set_add);
@@ -2397,10 +2405,12 @@ void Compiler::instruction(std::uint32_t pc)
         break;
     }
     case RESUME:
-        if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY)
-            emit(ST_RESUME_FOR, pc).slow = ST_RESUME;
-        else
+        if (const auto mode = static_cast<ResumeMode>(fn->code[pc + 1] & 0x7f); mode == M_FOR || mode == M_FORANY) {
+            Piece& p = emit(ST_RESUME_FOR, pc);
+            p.slow = ST_RESUME;
+        } else {
             emit(ST_RESUME, pc);
+        }
         now = Cached{};
         forget_from(a);
         now.set_t(a);
@@ -2552,6 +2562,17 @@ void Compiler::instruction(std::uint32_t pc)
     case LLEN: emit(now.in_t(b) ? ST_LLEN_T : ST_LLEN_M, pc); wrote_t(a); break;
     case LGETV: {
         static constexpr StencilId s[] = {ST_LGET_I8, ST_LGET_U8, ST_LGET_I16, ST_LGET_U16, ST_LGET_I32, ST_LGET_U32, ST_LGET_F32};
+        if ((w & any_list) != 0) {
+            const bool t = now.in_t(b);
+            if (im->types[w & ~any_list].tag == T_INT) {
+                kept(emit(t ? ST_ITEM_INT_T : ST_ITEM_INT_M, pc), &h_lget_any);
+                wrote_t(a);
+            } else {
+                kept(emit(t ? ST_ITEM_FLOAT_T : ST_ITEM_FLOAT_M, pc), &h_lget_any, ST_KEEPF);
+                wrote_f(a);
+            }
+            break;
+        }
         const GcType* const type = narrow_type(w);
         if (type == nullptr) {
             helper(pc, &h_lgetv, a);
@@ -2566,6 +2587,11 @@ void Compiler::instruction(std::uint32_t pc)
     }
     case LSETV: {
         static constexpr StencilId s[] = {ST_LSET_8, ST_LSET_8, ST_LSET_16, ST_LSET_16, ST_LSET_32, ST_LSET_32, ST_LSET_F32};
+        if ((w & any_list) != 0) {
+            const bool t = now.in_t(a);
+            kept(emit(im->types[w & ~any_list].tag == T_INT ? (t ? ST_ITEM_SET_INT_T : ST_ITEM_SET_INT_M) : t ? ST_ITEM_SET_FLOAT_T : ST_ITEM_SET_FLOAT_M, pc), &h_lset_any, ST_KEEPS);
+            break;
+        }
         const GcType* const type = narrow_type(w);
         if (type == nullptr) {
             helper(pc, &h_lsetv, 256);
@@ -2767,6 +2793,9 @@ bool Compiler::run(FnCode* out)
 #endif
         case H_new: v = reinterpret_cast<std::uint64_t>(&h_new); break;
         case H_arith: v = reinterpret_cast<std::uint64_t>(&h_arith); break;
+        case H_loose_ints: v = reinterpret_cast<std::uint64_t>(&LooseList<Int>::gc_type); break;
+        case H_loose_floats: v = reinterpret_cast<std::uint64_t>(&LooseList<double>::gc_type); break;
+        case H_loose_refs: v = reinterpret_cast<std::uint64_t>(&LooseList<Object*>::gc_type); break;
         case H_holds: v = reinterpret_cast<std::uint64_t>(&h_holds); break;
         case H_resume: v = reinterpret_cast<std::uint64_t>(&h_resume); break;
         case H_suspend: v = reinterpret_cast<std::uint64_t>(&h_suspend); break;
