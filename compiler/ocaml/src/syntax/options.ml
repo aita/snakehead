@@ -75,6 +75,8 @@ let table =
     valued Machine "pgo-generate" (Flag_or "a file");
     valued Machine "jobs" (Text "a number");
     flag Machine "verbose";
+    flag Machine "quiet";
+    valued Machine "color" (One [ "auto"; "always"; "never" ]);
     flag Machine "timings" ~cpp:true;
     valued Machine "report" (Several reports);
     valued Machine "against" (Text "a file") ]

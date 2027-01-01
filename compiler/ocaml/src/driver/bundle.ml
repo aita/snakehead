@@ -134,7 +134,7 @@ let write ~shvm ~needs ~build_dir ~program image =
   if sys.os = "macos" then begin
     (* an arm64 Mac starts nothing unsigned *)
     let signed = Sys.file_exists "/usr/bin/codesign" && Toolchain.run ~quiet:true "/usr/bin/codesign" [ "--force"; "--sign"; "-"; part ] = 0 in
-    if not signed then prerr_endline (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --sign - %s" out out)
+    if not signed then Syntax.Diag.notice (Printf.sprintf "note: %s is not signed, and a Mac may refuse to start it: on a Mac, codesign --force --sign - %s" out out)
   end;
   Sys.rename part out;
   (out, dir, libraries)

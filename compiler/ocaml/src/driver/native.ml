@@ -277,7 +277,7 @@ let archive l ~store =
     let rec fetch why = function
       | [] -> raise (Not_fetched why)
       | url :: rest ->
-        prerr_endline (Printf.sprintf "note: fetching %s %s (%s)" l.name s.version url);
+        Syntax.Diag.notice (Printf.sprintf "note: fetching %s %s (%s)" l.name s.version url);
         if Toolchain.run ~quiet:true ~silent:true curl [ "-q"; "--fail"; "--silent"; "--show-error"; "--location"; "--proto"; "=https"; "--connect-timeout"; "20"; "--speed-limit"; "1000"; "--speed-time"; "30"; "--stderr"; errors; "-o"; tmp; url ] = 0
         then ()
         else fetch (match String.split_on_char '\n' (try Syntax.Parse.read_file errors with Sys_error _ -> "") with e :: _ when e <> "" -> e | _ -> "curl failed") rest in

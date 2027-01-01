@@ -258,7 +258,7 @@ let with_users ~(project : Semantic.Project.t) load =
     match load ~more with
     | result ->
       if more <> [] && not !Syntax.Diag.quiet then
-        prerr_endline ("note: compiled as dynamic code too, as what the open containers hold is used there without narrowing it: " ^ String.concat ", " (List.sort compare more));
+        Syntax.Diag.notice ("note: compiled as dynamic code too, as what the open containers hold is used there without narrowing it: " ^ String.concat ", " (List.sort compare more));
       result
     | exception (Syntax.Diag.Error _ as e) when !Syntax.Open_containers.files <> [] ->
       let at = !Syntax.Diag.file in

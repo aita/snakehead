@@ -190,7 +190,7 @@ let shvm_to_ship ?runtime ?(loading = false) ~libs ~project () =
       | None -> Filename.concat (built_in root) "vm-ship" in
     Driver.Toolchain.mkdir_p out;
     Driver.Toolchain.with_lock out @@ fun () ->
-    make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out
+    make_shvm ~building:(fun () -> Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py, once") root out
       (opts @ native_args ~runtime:(Filename.concat root "runtime") ~libs ~dir:out)
 
 (* What a program that loads modules has for them beside its own (Vmgen.beside) *)
@@ -365,7 +365,7 @@ let build_module ?out file build =
   (* (under another name first: a program that runs may have the one that is there open) *)
   if not (Sys.file_exists out && Digest.file out = Digest.file made) then begin
     if Driver.Loadable.key_of out <> Driver.Loadable.key_of made && Driver.Loadable.key_of out <> None then
-      Printf.eprintf "note: %s was for programs of another Snakehead, compiler or options, and is replaced\n%!" out;
+      Syntax.Diag.notice (Printf.sprintf "note: %s was for programs of another Snakehead, compiler or options, and is replaced" out);
     Driver.Build.copy_file_atomic made out;
     if not (Sys.file_exists out && Digest.file out = Digest.file made) then failwith (out ^ " cannot be written")
   end;
@@ -408,7 +408,7 @@ let write_glue ~(project : Semantic.Project.t) ~out glue =
    What is in it so far is the types that came (docs/design/bytecode-aot.md, 5.2) *)
 let merge_pgo ~out files =
   let types, figures = Vmgen.Seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
-  List.iter (fun d -> prerr_endline ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
+  List.iter (fun d -> Syntax.Diag.notice ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
     (List.sort_uniq compare figures.unknown);
   let text = Vmgen.Seen.to_text types in
   match out with
@@ -424,14 +424,14 @@ let recording ~path ~out go =
   let written = List.filter_map (fun f -> if String.starts_with ~prefix:(Filename.basename raw ^ ".") f then Some (Filename.concat dir f) else None)
       (List.sort compare (Array.to_list (Sys.readdir dir))) in
   if written <> [] then merge_pgo ~out:(Some path) (places_file out :: written)
-  else prerr_endline ("note: " ^ path ^ " is not written: the program did not end by itself, or its VM records nothing");
+  else Syntax.Diag.notice ("note: " ^ path ^ " is not written: the program did not end by itself, or its VM records nothing");
   List.iter Sys.remove (raw :: written);
   code
 
 (* The program's image [out] run on shvm, or on one with its host's glue: the exit status. [pgo]: where its PGO data goes *)
 let run ?runtime ?pgo ~libs ~(project : Semantic.Project.t) ~out ~args glue =
   let loading = Vmgen.loads_modules () in
-  let building () = prerr_endline "note: building the register VM with runtime/vm/build.py, once" in
+  let building () = Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py, once" in
   let exe = match glue, write_glue ~project ~out glue with
     | Some ((_, modules), program), host :: entry ->
       let entry = match entry with e :: _ -> Some (absolute e) | [] -> None in

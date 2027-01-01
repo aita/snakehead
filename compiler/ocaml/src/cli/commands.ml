@@ -81,8 +81,10 @@ let table = [
 
 let find name = List.find_opt (fun c -> c.name = name) table
 
-(* (-v is of every command) *)
-let accepts c option = option = "verbose" || List.mem option c.takes || (c.sources && List.mem option source_options)
+(* What every command takes *)
+let common = [ "verbose"; "quiet"; "color" ]
+
+let accepts c option = List.mem option common || List.mem option c.takes || (c.sources && List.mem option source_options)
 
 (* The commands that take an option, for the error of one that does not *)
 let of_option option = List.filter_map (fun c -> if accepts c option then Some c.name else None) table
@@ -129,6 +131,8 @@ let options = [
   ("dynamic", "--dynamic[=NAME,...]", "the program's modules, or those named, are dynamic code");
   ("pedantic", "--pedantic[=off]", "code that is likely broken is an error");
   ("verbose", "-v, --verbose", "print also each file compiled again");
+  ("quiet", "-q, --quiet", "print the errors and warnings alone: no notes, and not where the result is");
+  ("color", "--color WHEN", "colours in errors: auto (in a terminal; the default), always or never");
   ("timings", "--timings", "print the seconds of each stage; <program>.timings.json has the parts");
   ("objects", "--objects", "compile the library's C++ too, for --cc's compiler");
   ("jobs", "-j N, --jobs N", "compiles at a time (default SNAKEHEAD_JOBS, or the number of cores)");
@@ -136,6 +140,17 @@ let options = [
   ("bin", "--bin NAME", "the program that [bin.NAME] of the project file names, for FILE");
   ("config", "--config KEY=VALUE", "a setting of the project file for this once, as in TOML: build.int=64,\n'build.gc=\"mini\"'");
   ("manifest-path", "--manifest-path FILE", "the project file (default: snakehead.toml, or a pyproject.toml with\n[tool.snakehead], found upward from FILE)");
+]
+
+(* ... under these headings *)
+let headings = [
+  ("What is made", [ "vm"; "native"; "standalone"; "target"; "lib"; "against"; "pack"; "o" ]);
+  ("How it is optimised", [ "profile"; "release"; "pgo"; "pgo-generate" ]);
+  ("What the program is", [ "dynamic"; "pedantic"; "typed" ]);
+  ("Which tests", [ "k"; "x" ]);
+  ("The work", [ "check"; "diff"; "cc"; "objects"; "jobs"; "build-dir"; "device" ]);
+  ("What is printed", [ "report"; "verbose"; "quiet"; "timings"; "color" ]);
+  ("The project file", [ "bin"; "config"; "manifest-path" ]);
 ]
 
 (* -X's: for work on the compiler and its tests *)
@@ -173,17 +188,25 @@ let rows ~width pairs =
       let head = if String.length left > width - 2 then "  " ^ left ^ pad else "  " ^ left ^ String.make (width - String.length left) ' ' in
       head ^ String.concat pad lines ^ "\n") pairs)
 
+(* The commands of every day, which --help lists; --list has them all *)
+let everyday = [ "run"; "build"; "check"; "test"; "repl"; "fmt" ]
+
+let listed commands = rows ~width:12 (List.map (fun c -> (c.name, c.summary)) commands)
+let all () = listed table
+
 let general () =
   "usage: snakehead COMMAND FILE [options]\n\n"
-  ^ rows ~width:12 (List.map (fun c -> (c.name, c.summary)) table)
-  ^ "\nsnakehead COMMAND --help says more, with the command's options. Options may also stand in a comment at a\n\
-     file's top (# snakehead: dynamic) or in snakehead.toml: docs/options.md. What follows -- is the program's.\n\
+  ^ listed (List.filter (fun c -> List.mem c.name everyday) table)
+  ^ "\nsnakehead --list has the other commands. snakehead COMMAND --help says more, with the command's options.\n\
+     How a program is built is written in snakehead.toml, or in a comment at a file's top (# snakehead: dynamic):\n\
+     docs/options.md. What follows -- is the program's.\n\
      snakehead --version prints the version; snakehead --help internal the options for work on the compiler.\n"
 
 let of_command c =
   Printf.sprintf "usage: snakehead %s%s\n\n%s" c.name (String.concat "" (List.filter_map (fun s -> if s = "" then None else Some (" " ^ s)) [ c.args; "[options]" ])) c.about
-  ^ (match List.filter (fun (n, _, _) -> accepts c n) options with
+  ^ String.concat "" (List.map (fun (heading, names) ->
+      match List.filter (fun (n, _, _) -> List.mem n names && accepts c n) options with
       | [] -> ""
-      | os -> "\noptions:\n" ^ rows ~width:30 (List.map (fun (_, written, text) -> (written, text)) os))
+      | os -> "\n" ^ heading ^ ":\n" ^ rows ~width:30 (List.map (fun (_, written, text) -> (written, text)) os)) headings)
 
 let of_internal () = "-X NAME[=VALUE], for work on the compiler and its tests; they may change at any time.\n\n" ^ rows ~width:24 internal

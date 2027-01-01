@@ -770,7 +770,7 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
         Out_channel.with_open_bin made (fun oc -> output_string oc text);
         Sys.rename made header
       | exception (Failure why | Sys_error why) ->
-        prerr_endline ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
+        Syntax.Diag.notice ("note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md): " ^ why)
     end;
     if Sys.file_exists header then [ "-DSNAKEHEAD_VM_JIT=1"; "-I" ^ place ] else []
   | None -> []
@@ -1235,7 +1235,7 @@ let rec build (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?r
   with Runtime_header_host why when modules ->
     (* the module form imports the runtime as the module snakehead, whose entities such a header
        would declare again outside it: the program is built in the header form, as --cc gcc's is *)
-    prerr_endline ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
+    Syntax.Diag.notice ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
     build t ?loadable ~project ?runtime ~explain ~modules:false ~shipping ~libs ?jobs ~build_dir file
 
 and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ~libs ?jobs ~build_dir file =
@@ -1251,7 +1251,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
    | sps ->
      (* file times say only "maybe" (a fresh checkout sets them arbitrarily); snakehead stubgen --check is exact *)
      List.iter (fun (sp : Semantic.Project.stubspec) ->
-         prerr_endline ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
+         Syntax.Diag.notice ("note: " ^ sp.output ^ " may be older than what it describes (snakehead stubgen --check)")) sps);
   let runtime = find_runtime ?runtime () in
   (* the runtime's newest file: a key of every object, and the runtime's own; it walks three
      trees, so one build reads it once *)
@@ -1758,7 +1758,7 @@ let with_profile (t : Toolchain.t) ~build_dir ~args build =
   let files ext = List.filter_map (fun f -> if Filename.check_suffix f ext then Some (Filename.concat dir f) else None) (Array.to_list (Sys.readdir dir)) in
   let exe = build { t with pgo = Counting } in
   List.iter Sys.remove (files ".profraw");
-  prerr_endline ("note: --pgo: the training run: " ^ String.concat " " (exe :: args));
+  Syntax.Diag.notice ("note: --pgo: the training run: " ^ String.concat " " (exe :: args));
   (* (%p, %m: a file for each process and each program, where it starts others) *)
   let env = Array.append [| "LLVM_PROFILE_FILE=" ^ Filename.concat dir "%p-%m.profraw" |]
       (Array.of_list (List.filter (fun v -> not (String.starts_with ~prefix:"LLVM_PROFILE_FILE=" v)) (Array.to_list (Unix.environment ())))) in

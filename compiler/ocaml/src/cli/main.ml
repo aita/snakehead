@@ -75,6 +75,13 @@ let modules_option name = function
     | Named [] -> raise (Syntax.Options.Wrong (Printf.sprintf "%s= takes the names of modules: %s=NAME[,NAME]" name name))
     | d -> Some d
 
+(* --color: auto, always or never *)
+let paint how =
+  Syntax.Diag.painted := match how with
+    | "always" -> true
+    | "never" -> false
+    | _ -> Unix.isatty Unix.stderr && Sys.getenv_opt "NO_COLOR" = None && (match Sys.getenv_opt "TERM" with None | Some ("" | "dumb") -> Sys.win32 | Some _ -> true)
+
 (* What an option of the table does, given on the command line or, one that is not of a machine, in the main file's comment *)
 let rec take ?(comment = false) o (option : Syntax.Options.t) value =
   let text = Option.value value ~default:"" in
@@ -149,6 +156,8 @@ let rec take ?(comment = false) o (option : Syntax.Options.t) value =
     if value = Some "" then raise (Syntax.Options.Wrong "-X no-opt= takes the rewrites' names, or -X no-opt alone");
     o.no_opt <- Some text
   | "verbose" -> o.explain <- true
+  | "quiet" -> Syntax.Diag.silent := true
+  | "color" -> paint text
   | "timings" -> Syntax.Timing.enabled := true
   | "jobs" -> o.jobs <- Some (jobs_count text)
   | "cxx-modules" -> o.modules <- Some on
@@ -181,6 +190,7 @@ let parse_opts (c : Commands.command) args =
     | "-k" :: e :: rest -> accepted "k" "-k"; o.tests <- { o.tests with expression = Some e }; go rest
     | [ ("-o" | "-k" | "-j") as x ] -> wrong ~cmd:c.name (x ^ (match x with "-o" -> " takes a path" | "-k" -> " needs an expression" | _ -> " takes a number of jobs"))
     | "-v" :: rest -> go ("--verbose" :: rest)
+    | "-q" :: rest -> go ("--quiet" :: rest)
     | "-x" :: rest -> accepted "x" "-x"; o.tests <- { o.tests with stop_at_first = true }; go rest
     | "-j" :: n :: rest -> accepted "jobs" "-j"; o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> accepted "jobs" "-j"; o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
@@ -192,6 +202,7 @@ let parse_opts (c : Commands.command) args =
       | None when String.length x > 1 && x.[0] = '-' -> wrong ~cmd:c.name ("there is no option " ^ x)
       | None -> o.files <- o.files @ [ x ]; go rest in
   (try go args with Syntax.Options.Wrong why -> wrong ~cmd:c.name why);
+  if o.explain && !Syntax.Diag.silent then wrong ~cmd:c.name "--verbose and --quiet: one or the other";
   o
 
 let gives o name = List.exists (fun ((g : Syntax.Options.t), _) -> g.name = name) o.given
@@ -465,7 +476,7 @@ let prebuild o =
     end;
     if o.files = [] && o.out = None then begin
       let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
-      let building () = prerr_endline "note: building the register VM with runtime/vm/build.py" in
+      let building () = Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py" in
       print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~building ());
       print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~loading:true ~building ());
       print_endline (Lazy.force Driver.Standard.path);
@@ -474,7 +485,7 @@ let prebuild o =
     let jobs = match o.jobs with Some n -> n | None -> Driver.Jobs.default_count () in
     (* (what goes to each part: the options that are not of the whole) *)
     let words = List.concat_map (fun ((g : Syntax.Options.t), v) ->
-        if List.mem g.name [ "objects"; "jobs"; "gc" ] then []
+        if List.mem g.name [ "objects"; "jobs"; "quiet"; "verbose"; "color" ] then []
         else if g.internal then [ "-X"; Syntax.Options.shown g.name v ] else [ Syntax.Options.as_given g v ]) o.given in
     exit (if Driver.Prebuild.run ~project ~root ~jobs ~objects:o.objects ~out:o.out ~words o.files > 0 then 1 else 0)
 
@@ -549,7 +560,7 @@ let check o ~(project : Semantic.Project.t) file =
      (* (but a module made here, which is in no file: Enum_twins) *)
      let made = Hashtbl.fold (fun _ (path, _) acc -> path :: acc) Semantic.Enum_twins.made [] in
      let files = List.filter (fun f -> not (List.mem f made)) (List.map (fun (m : Hir.module_) -> Hashtbl.find Hir.mod_files m.mod_name) p.modules) in
-     let note why = prerr_endline ("note: not compared with CPython's ast (" ^ why ^ ")") in
+     let note why = Syntax.Diag.notice ("note: not compared with CPython's ast (" ^ why ^ ")") in
      (* CPython's dumps of every file, from one process *)
      match Driver.Astcheck.cpython_dumps ~root files with
      | Error why -> note why
@@ -564,7 +575,7 @@ let check o ~(project : Semantic.Project.t) file =
        in
        go (List.combine files dumps));
   if has "options" then show_options o ~project file p;
-  print_endline (file ^ ": ok");
+  if not !Syntax.Diag.silent then print_endline (file ^ ": ok");
   Driver.Check_cache.ended := Some 0
 
 let emit_hir o ?program ~project file =
@@ -591,6 +602,7 @@ let emit_cpp o ?program ~(project : Semantic.Project.t) file =
   if project.small then
     Option.iter (fun f -> Out_channel.with_open_gen [ Open_append; Open_binary ] 0o644 f (fun oc ->
         output_string oc "\n// size: small\n")) main_cpp;
+  if not !Syntax.Diag.silent then
   List.iter print_endline (List.map snd cppms @ Option.to_list main_cpp @ Option.to_list register_cpp @ [ smap ] @ spis)
 
 (* What is said of the forms on the command line and in the main file's comment, else in the project file *)
@@ -700,7 +712,7 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
   let built = match o.out with
     | Some out when form <> Image -> Kinds.deliver ~project ~form ~packs ~out file built
     | _ -> built in
-  List.iter print_endline built
+  if not !Syntax.Diag.silent then List.iter print_endline built
 
 (* snakehead run FILE [-- ARGS] *)
 let run o ?program ~libs ~(project : Semantic.Project.t) file =
@@ -751,7 +763,7 @@ let test o ~libs ~(project : Semantic.Project.t) ~given file =
     let with_re = Filename.concat build_dir "with-re" in
     if t.regexps && not (Sys.file_exists with_re) then begin
       if Sys.file_exists (Filename.concat build_dir "plan.txt") then
-        prerr_endline "note: a test file imports pytest now, so the program that runs the tests is built again, once, with `re` for pytest.raises(match=)";
+        Syntax.Diag.notice "note: a test file imports pytest now, so the program that runs the tests is built again, once, with `re` for pytest.raises(match=)";
       Driver.Toolchain.mkdir_p build_dir;
       Out_channel.with_open_bin with_re ignore
     end;
@@ -767,7 +779,7 @@ let test o ~libs ~(project : Semantic.Project.t) ~given file =
     let image, _ = Kinds.image ~host:false ~board:false ~without:"`snakehead test --native` compiles it to C++" ~project t.source in
     let out = Kinds.image_path ~build_dir t.source in
     Kinds.write_image ?runtime:o.runtime ~project ~out image;
-    let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
+    let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> Syntax.Diag.notice "note: building the register VM with runtime/vm/build.py, once") () in
     Test_cmd.run ~t ~dir:build_dir ~each:project.each_file ~options (shvm, [ out ]) ~note:None
   end
 
@@ -856,7 +868,7 @@ let of_program cmd o =
 (* snakehead emit ast FILE: the parser's differential test reads it *)
 let emit_ast o =
   let file = one_file ~cmd:"emit" o in
-  if o.given <> [] || o.out <> None then wrong ~cmd:"emit" "ast takes no options";
+  if List.exists (fun ((g : Syntax.Options.t), _) -> not (List.mem g.name Commands.common)) o.given || o.out <> None then wrong ~cmd:"emit" "ast takes no options";
   match Syntax.Dump.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file file)) with
   | text -> print_endline text
   | exception Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1
@@ -884,6 +896,7 @@ let () =
   match List.tl (Array.to_list Sys.argv) with
   | [ "--version" ] -> print_endline ("snakehead " ^ Version.number)
   | [ ("--help" | "-h") ] -> print_string (Commands.general ())
+  | [ "--list" ] -> print_string (Commands.all ())
   | [ "--help"; "internal" ] -> print_string (Commands.of_internal ())
   | [] -> prerr_string (Commands.general ()); exit 2
   | words ->
@@ -892,6 +905,7 @@ let () =
       | Some c, _ -> c
       | None, Some now -> wrong (Printf.sprintf "there is no command %s any more: %s" name now)
       | None, None -> wrong (Printf.sprintf "there is no command %s%s" name (Syntax.Options.near name (List.map (fun (c : Commands.command) -> c.name) Commands.table))) in
+    paint "auto";
     if help then print_string (Commands.of_command c) else
     let o = parse_opts c rest in
     match name with

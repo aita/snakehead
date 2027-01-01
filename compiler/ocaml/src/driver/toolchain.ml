@@ -257,17 +257,17 @@ let write_file_atomic path text =
    system without locks (ENOLCK and the like) builds unlocked, and says so, since two builds
    into one directory are then not serialised. *)
 let with_lock ?(quiet = false) dir f =
-  let prerr_endline s = if not quiet then prerr_endline s in
+  let notice s = if not quiet then Syntax.Diag.notice s in
   match Unix.openfile (Filename.concat dir "snakehead.lock") [ Unix.O_RDWR; Unix.O_CREAT; Unix.O_CLOEXEC ] 0o644 with
   | exception Unix.Unix_error _ when quiet -> f ()
   | fd ->
   Fun.protect ~finally:(fun () -> Unix.close fd) (fun () ->
       (try Unix.lockf fd Unix.F_TLOCK 0 with
        | Unix.Unix_error ((Unix.EAGAIN | Unix.EACCES | Unix.EWOULDBLOCK), _, _) ->
-         prerr_endline ("note: waiting for another build in " ^ dir);
+         notice ("note: waiting for another build in " ^ dir);
          Unix.lockf fd Unix.F_LOCK 0
        | Unix.Unix_error ((Unix.ENOLCK | Unix.EINVAL | Unix.EOPNOTSUPP | Unix.ENOSYS), _, _) ->
-         prerr_endline ("note: " ^ dir ^ " cannot be locked (its file system has no locks): builds into it at the same time are not serialised"));
+         notice ("note: " ^ dir ^ " cannot be locked (its file system has no locks): builds into it at the same time are not serialised"));
       f ())
 
 let rec mkdir_p d =
@@ -819,7 +819,7 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
       | None ->
         let lld = if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then "lld-link" else "ld.lld" in
         if note then
-          prerr_endline ("note: " ^ lld ^ " not found: linking with the platform's linker"
+          Syntax.Diag.notice ("note: " ^ lld ^ " not found: linking with the platform's linker"
                          ^ (if t.profile = Release && (match t.kind with Clang _ -> true | _ -> false)
                             then ", without link-time optimisation" else ""));
         [] in

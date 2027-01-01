@@ -68,13 +68,15 @@ WRONG = [
     (["check"], "snakehead check: it needs a FILE"),
     (["check", "x.py", "y.py"], "snakehead check: one FILE, and y.py is another (what a program is given follows --)"),
     (["run", "x.py", "--relaese"], "snakehead run: there is no option --relaese: did you mean --release?"),
-    (["run", "x.py", "-q"], "snakehead run: there is no option -q"),
+    (["run", "x.py", "-z"], "snakehead run: there is no option -z"),
+    (["check", "x.py", "-v", "-q"], "snakehead check: --verbose and --quiet: one or the other"),
+    (["check", "x.py", "--color=red"], "snakehead check: --color takes auto, always or never, not red"),
     (["check", "x.py", "--release"], "snakehead check: --release is no option of check, but of run, build or test"),
     (["check", "x.py", "--shvm", "/shvm"], "snakehead check: there is no option --shvm: it is a setting of the project file (docs/options.md), for once --config 'vm.path=\"/shvm\"'"),
     (["run", "x.py", "--pgo"], "snakehead run: --pgo is no option of run, but of build"),
     (["run", "x.py", "-o", "y"], "snakehead run: -o is no option of run, but of build, merge-pgo, prebuild or emit"),
     (["emit", "cpp", "x.py", "--jobs", "2"], "snakehead emit: --jobs is no option of emit, but of run, build, test or prebuild"),
-    (["build", "x.py", "--config=profile.release.opt-level=2"], "snakehead build: --config profile.release.opt-level=2: opt-level takes 0 (quick to compile), 3 (for speed) or \"s\" (for size)"),
+    (["build", "x.py", "--config=profile.release.opt-level=2"], "snakehead build: --config profile.release.opt-level=2: opt-level in [profile.release] takes 0 (quick to compile), 3 (for speed) or \"s\" (for size)"),
     # settings of the project file, which were options: what --config says instead
     (["build", "x.py", "--int", "64"], "snakehead build: there is no option --int: it is a setting of the project file (docs/options.md), for once --config build.int=64"),
     (["build", "x.py", "--release", "--no-debug"], "snakehead build: there is no option --no-debug: it is a setting of the project file (docs/options.md), for once --config 'profile.dev.debug=\"none\"'"),
@@ -117,11 +119,23 @@ def words(snakehead: Path) -> int:
         if r.returncode != 2 or r.stdout or not (first == want or want.endswith(", ") and first.startswith(want)) or argv and r.stderr.count("\n") != 2:
             print(f"FAIL snakehead {' '.join(argv)}: expected {want!r}, got exit {r.returncode}, {r.stderr!r}")
             failed += 1
-    general = run("--help")
-    commands = [ln.split()[0] for ln in general.stdout.split("\n\n")[1].splitlines()]
-    if general.returncode != 0 or general.stderr or "check" not in commands or len(commands) != 12:
-        print(f"FAIL --help: exit {general.returncode}, {commands}, {general.stderr!r}")
+    general, every = run("--help"), run("--list")
+    everyday = [ln.split()[0] for ln in general.stdout.split("\n\n")[1].splitlines()]
+    commands = [ln.split()[0] for ln in every.stdout.splitlines()]
+    if general.returncode != 0 or general.stderr or everyday != ["run", "build", "check", "test", "repl", "fmt"] or every.returncode != 0 or len(commands) != 12 or not set(everyday) < set(commands):
+        print(f"FAIL --help, --list: exit {general.returncode}, {every.returncode}, {everyday}, {commands}, {general.stderr!r}")
         failed += 1
+    with tempfile.TemporaryDirectory() as tmp:
+        wrong, right = Path(tmp) / "wrong.py", Path(tmp) / "right.py"
+        wrong.write_text('x: int = "a"\n', encoding="utf-8")
+        right.write_text("print(1)\n", encoding="utf-8")
+        for argv, out, err in ((["check", str(right)], f"{right}: ok\n", ""), (["check", "-q", str(right)], "", ""), (["run", "-q", str(right)], "1\n", ""),
+                               (["check", str(wrong)], "", f"{wrong}:1:10: error: expected int, got str\n"),
+                               (["check", "--color=always", str(wrong)], "", f"{wrong}:1:10: \033[1;31merror:\033[0m expected int, got str\n")):
+            r = run(*argv)
+            if (r.stdout, r.stderr) != (out, err):
+                print(f"FAIL snakehead {' '.join(argv)}: {r.stdout!r}, {r.stderr!r}")
+                failed += 1
     for command in commands:
         r, same = run(command, "--help"), run("--help", command)
         if r.returncode != 0 or r.stderr or not r.stdout.startswith(f"usage: snakehead {command}") or same.stdout != r.stdout:
