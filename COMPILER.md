@@ -122,6 +122,7 @@ experiment (made to measure, not a part of a release); dropped.
 | when a library's code is made: as the program is linked, or as a module is loaded | proposed | [docs/design/library-code.md](docs/design/library-code.md) |
 | static or dynamic linking, chosen for each thing that is linked | proposed | [docs/design/linking.md](docs/design/linking.md) |
 | the goals after 0.5: the language, the runtime, ahead of time, games | proposed | [docs/design/roadmap-06.md](docs/design/roadmap-06.md) |
+| the plan of 0.6 to 0.9: goals, conditions, items, who can work beside whom, what differs from earlier decisions | proposed | [docs/design/roadmap-0.6-0.9.md](docs/design/roadmap-0.6-0.9.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
 | Compiler options written in the source | built | [docs/design/source-options.md](docs/design/source-options.md) |
