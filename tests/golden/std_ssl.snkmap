@@ -3140,10 +3140,10 @@ g 3388
 3389 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3392
 3393 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-file _dyn_enums_snakehead_sockets.cppm ../../<snakehead_sockets.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dynamic code)
 26 25 
 34 32 
-file _dyn_enums_snakehead_sockets.impl.cpp ../../<snakehead_sockets.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
 29 0 
 43 25 
@@ -5376,14 +5376,14 @@ file snakehead_tls.impl.cpp ../../stdlib/snakehead_tls.py
 88 85 return "serverAuth" if self is Purpose.SERVER_AUTH else "clientAuth"
 92 88 def longname(self) -> str:
 94 89 return "TLS Web Server Authentication" if self is Purpose.SERVER_AUTH else "TLS Web Client Authentication"
-file _dyn_enums_snakehead_tls.cppm ../../<snakehead_tls.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_tls.cppm <snakehead_tls.py> (its Enums in dynamic code)
 25 32 
 37 41 
 45 51 
 53 57 
 62 69 
 82 104 
-file _dyn_enums_snakehead_tls.impl.cpp ../../<snakehead_tls.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_tls.impl.cpp <snakehead_tls.py> (its Enums in dynamic code)
 25 76 
 52 69 
 f 26 56 76 oid

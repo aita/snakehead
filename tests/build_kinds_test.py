@@ -41,7 +41,7 @@ FORM = {"native": ["--native"], "bytecode": ["--vm"], "bundle": ["--vm", "--stan
 
 # (the program, its arguments)
 PROGRAMS: list[tuple[str, list[str]]] = [("tests/cases/closures.py", []), ("tests/cases/formatting.py", []), ("tests/cases/notices.py", []),
-            ("tests/corpus/paths.py", []), ("tests/modules/zoo/zoo.py", [])]
+            ("tests/corpus/paths.py", []), ("tests/modules/zoo/zoo.py", []), ("tests/modules/samenames/samenames.py", [])]
 
 # (tests/vm/cases, of --vm-cases: what a system or its C library can make different)
 VM_CASES = ("basics", "classes", "containers", "errors", "fixed_width", "generator_gc", "generators", "int_big",
@@ -225,8 +225,6 @@ class Test:
         self.refused("--standalone without --vm", plain, ["--standalone"], "snakehead: error: --standalone is of the VM: write --vm --standalone. "
                      "A program compiled to C++ is one file already")
         self.refused("a library in one file with the VM", plain, ["--lib", "--vm", "--standalone"], "snakehead: error: --standalone: a library is loaded by a program, and is no program itself")
-        self.refused("a library compiled to C++", plain, ["--lib"], "snakehead: error: --lib: a library compiled to C++ is not there yet: build --lib --vm makes one for the VM, "
-                     "which a program compiled to C++ loads too")
         self.refused("two files built to one", plain, ["--vm", "--standalone", "--pack=file,app", "-o", "one"], "snakehead: error: --pack=app needs application(name=...) in snakehead.build")
 
         self.refused("--gc of an image", plain, ["--gc", "incremental", "--vm"],

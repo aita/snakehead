@@ -2725,10 +2725,10 @@ g 3386
 3387 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3390
 3391 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-file _dyn_enums_snakehead_sockets.cppm ../../<snakehead_sockets.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dynamic code)
 26 25 
 34 32 
-file _dyn_enums_snakehead_sockets.impl.cpp ../../<snakehead_sockets.py> (its Enums in dynamic code)
+file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
 29 0 
 43 25 
@@ -3974,10 +3974,10 @@ file http.impl.cpp ../../stdlib/http/__init__.py
 187 84 _DESCRIPTIONS: dict[int, str] = {
 258 149 _METHODS: dict[str, str] = {
 276 19 _PHRASES: dict[int, str] = {
-file _dyn_enums_http.cppm ../../<http.py> (its Enums in dynamic code)
+file _dyn_enums_http.cppm <http.py> (its Enums in dynamic code)
 31 162 
 61 261 
-file _dyn_enums_http.impl.cpp ../../<http.py> (its Enums in dynamic code)
+file _dyn_enums_http.impl.cpp <http.py> (its Enums in dynamic code)
 25 233 
 127 162 
 f 26 132 233 phrase
