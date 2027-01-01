@@ -121,6 +121,7 @@ let run ?(count = default_count ()) ~explain (jobs : t list) =
       let pid = int_of_string pid in
       Option.map (fun i ->
           seconds.(i) <- (float_of_string at /. 1e6) -. started.(i);
+          pids.(i) <- None;   (* (now: the next record of the same read may be of a later job with this number) *)
           (i, int_of_string code, logs.(i)))
         (* (of two with this number, the one begun first: on Windows it is a handle, free again as soon as its process was waited for, so that
            a job started before this record is read may have it too) *)
