@@ -87,7 +87,7 @@ jobs:
   compiler:
     name: Compiler (Linux)
     needs: plan
-    if: contains(fromJSON(needs.plan.outputs.systems), 'ubuntu-24.04')
+    if: contains(fromJSON(needs.plan.outputs.systems), 'ubuntu-24.04') || needs.plan.outputs.self_host != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     outputs:   # (its last step: the plan without what has passed already)
@@ -185,15 +185,14 @@ jobs:
           path: _build/default/compiler/ocaml/src/cli/main.exe
           if-no-files-found: error
           retention-days: 1
-      # the compiler as Python, of which the job self-host builds a release's compiler, without OCaml (docs/design/self-hosting-front.md)
+      # the compiler as Python, the same for every system, of which the jobs self-host-* build a release's compiler, without OCaml (docs/design/self-hosting-front.md)
       - name: The compiler, translated
-        if: contains(needs.plan.outputs.self_host, format('"{0}"', env.SYSTEM))
-        shell: bash
-        run: ${DUNE%dune}${{ runner.os == 'Windows' && 'python' || 'python3' }} tools/self_host.py --translate   # (in opam's environment where DUNE has it)
-      - if: contains(needs.plan.outputs.self_host, format('"{0}"', env.SYSTEM))
+        if: env.SYSTEM == 'ubuntu-24.04' && needs.plan.outputs.self_host != ''
+        run: python3 tools/self_host.py --translate
+      - if: env.SYSTEM == 'ubuntu-24.04' && needs.plan.outputs.self_host != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: translated-${{ env.SYSTEM }}
+          name: translated
           path: build/self-host/python
           if-no-files-found: error
           retention-days: 3
@@ -625,7 +624,7 @@ jobs:
           path: _build/default/compiler/ocaml/src/cli
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: translated-${{ matrix.os }}
+          name: translated
           path: build/self-host/python
       - run: chmod +x _build/default/compiler/ocaml/src/cli/main.exe
       - *llvm
@@ -641,7 +640,7 @@ jobs:
 
   self-host-windows:
     name: Self-hosted compiler (Windows)
-    needs: [plan, compiler-windows]
+    needs: [plan, compiler, compiler-windows]
     if: ${{ needs.plan.outputs.self_host != '' && contains(needs.plan.outputs.self_host, '"windows-2022"') }}
     strategy:
       matrix:
@@ -655,7 +654,7 @@ jobs:
 
   self-host-arm:
     name: Self-hosted compiler (Linux, arm64)
-    needs: [plan, compiler-arm]
+    needs: [plan, compiler, compiler-arm]
     if: ${{ needs.plan.outputs.self_host != '' && contains(needs.plan.outputs.self_host, '"ubuntu-24.04-arm"') }}
     strategy:
       matrix:
@@ -669,7 +668,7 @@ jobs:
 
   self-host-mac:
     name: Self-hosted compiler (macOS)
-    needs: [plan, compiler-mac]
+    needs: [plan, compiler, compiler-mac]
     if: ${{ needs.plan.outputs.self_host != '' && contains(needs.plan.outputs.self_host, '"macos-15"') }}
     strategy:
       matrix:

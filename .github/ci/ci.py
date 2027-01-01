@@ -697,7 +697,9 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
     if plan["result"] != "success":
         return False
     for system, (compiler, _) in SYSTEMS.items():
-        if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
+        # (Linux' also translates the self-hosted one, for every system)
+        there = system in json.loads(plan["outputs"]["systems"]) or system == LINUX and plan["outputs"].get("self_host")
+        if needs[compiler]["result"] != ("success" if there else "skipped"):
             print(f"{compiler}: {needs[compiler]['result']}")
             return False
     wanted = json.loads(plan["outputs"].get("self_host") or "[]")

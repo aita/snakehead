@@ -65,8 +65,9 @@ def translate(out: Path) -> None:
     run([BUILT / "tools" / "python_of_ocaml" / "src" / "main.exe", *given, "--copy", parser, *places, "--runtime", runtime / "ocaml_rt.py", "-o", out, "all"])
     for file in (runtime / "snakehead.py", runtime / "snakehead.build", *(runtime / "host").glob("snk_os.*")):
         shutil.copy(file, out)
-    # (it reads the runtime as a C++ module, which clang 20 refuses with MSVC's headers)
-    run([OCAML, "stubgen", "snk_os.snkstub", *(["--cc", "msvc"] if os.name == "nt" else [])], cwd=out, quiet=True)
+    # (it reads the runtime as a C++ module, which neither clang 20 with MSVC's headers nor Xcode's clang does: so the CI translates on Linux)
+    run([OCAML, "stubgen", "snk_os.snkstub"], cwd=out, quiet=True)
+    shutil.rmtree(out / "build", ignore_errors=True)   # (what it compiled for that)
 
 
 def main() -> None:
