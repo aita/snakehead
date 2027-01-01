@@ -355,6 +355,8 @@ the compiler in Python as well. `snakehead emit cpp`, 4 cores, seconds, **measur
 - **C++ must not depend on a variable's number.** The numbers go through the whole program, so an edit moves those of all later modules. Two orders of
   declarations were a hash table's by these numbers: modules that nobody touched were compiled again by clang. `tests/numbers_test.py` writes each program's C++ from two
   beginnings (`SNAKEHEAD_NUMBERS_FROM`). Anything that is to be kept of a module needs this.
+- **A whole dev build after an edit** of one body in a late module (`opt/spread.py`, 11 modules import it): 122 and 130 s (two edits), the first build 530 s. Some 35 s of it are
+  clang's and the linker's: the edit added a line, and the bodies of small functions stand in the module's header with their line numbers, so its importers were compiled too.
 - **What is left for the units**, of those 88 s, where one body of a late module was edited (*est.*): parsing and the check of the other modules, 15; the analyses, 45, which need the
   summaries of section 13's last list; the C++ of modules for which no fact changed, 12 to 15. No hot spot is left in any of them: the profile is flat.
 
