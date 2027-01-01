@@ -94,7 +94,7 @@
 #endif
 #define SNK_LARGE_FRAME(bytes, ...)                                                                \
     if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
-        return std::type_identity_t<__VA_ARGS__>();                                                \
+        return snakehead::ResultOf<__VA_ARGS__>();                                                 \
     return [&]() SNK_APART_ -> __VA_ARGS__ {
 // The same where the frame is large only in a build without optimisation: an optimised one's is well inside what
 // every counted entry keeps free (Semantic.Effects.large_frame_dev), so the body is the function's own.

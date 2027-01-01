@@ -1022,7 +1022,7 @@ inline Int len(const bytearray& b) { return b.size(); }
 // its header
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
-inline bool operator==(const A& a, const B& b) { return a.view() == b.view(); }   // (their lengths first)
+inline bool operator==(const A& a, const B& b) { return a.view().size() == b.view().size() && a.view().compare(b.view()) == 0; }
 template <class A, class B>
     requires(is_byte_seq<A> && is_byte_seq<B>)
 inline bool operator!=(const A& a, const B& b) { return !(a == b); }

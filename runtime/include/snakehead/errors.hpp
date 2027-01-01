@@ -684,6 +684,9 @@ constexpr std::size_t frame_room(std::size_t bytes)
 // free; else RecursionError is pending. More than half of the thread's stack is not asked for: the
 // count is an upper bound, and such a function would never run.
 [[nodiscard]] bool enter_room(std::size_t bytes);
+// (the type that SNK_LARGE_FRAME is given, as one name: a module's importer need not have <type_traits>)
+template <class T>
+using ResultOf = T;
 
 [[nodiscard]] SNAKEHEAD_INLINE bool enter()
 {
