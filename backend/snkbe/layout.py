@@ -6,7 +6,7 @@ size, an 8-bit address unit or one address space (D9). Sizes and offsets are cou
 units everywhere.
 
 A typed layout (a type, an array, a struct) describes what a pointer points at, so an address is
-an access chain (`addr [Point], %ps[%i].y`) that a target without raw pointers can still read
+an access chain (`addr::<[Point; _]>(ps[i].y)`) that a target without raw pointers can still read
 (D11).
 """
 
@@ -46,12 +46,12 @@ class DataLayout:
 
 
 def show_data_layout(d: DataLayout) -> str:
-    words = [f"unit={d.unit}", f"endian={d.endian}"]
+    words = [f"unit = {d.unit}", f'endian = "{d.endian}"']
     for space in sorted(d.ptrs):
-        words.append(f"ptr={d.ptrs[space]}" if space == DATA else f"ptr<{space}>={d.ptrs[space]}")
+        words.append(f"{'ptr' if space == DATA else space} = {d.ptrs[space]}")
     if d.logical:
         words.append("logical")
-    return "layout " + " ".join(words)
+    return f"#![layout({', '.join(words)})]"
 
 
 @dataclass
@@ -90,10 +90,9 @@ def show_layout(lay: Layout) -> str:
     match lay:
         case Leaf(t):
             return show_type(t)
-        case Array(element, None):
-            return f"[{show_layout(element)}]"
         case Array(element, count):
-            return f"[{count} x {show_layout(element)}]"
+            many = "_" if count is None else str(count)
+            return f"[{show_layout(element)}; {many}]"
         case Named(name):
             return name
 

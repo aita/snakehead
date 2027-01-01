@@ -15,8 +15,7 @@ from pathlib import Path
 import harness
 from fuzz import CALLS
 from gen import random_module
-from harness import Program, interpret
-from snkbe.ext import full_table
+from harness import Program, full_table, interpret
 from snkbe.ir import FloatConst, Inst, IntConst, Module, Operand, Value
 from snkbe.layout import MirError
 from snkbe.machine import OutOfFuel, Undefined
@@ -106,7 +105,7 @@ def main() -> None:
                     m, said, again = c, now, True
                     break
     print(show_module(m, table), end="")
-    print("; " + said)
+    print("// " + said)
 
 
 if __name__ == "__main__":

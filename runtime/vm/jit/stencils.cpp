@@ -57,6 +57,7 @@ u64 J_arith(W* R, F* fr);
 u64 J_holds(W* R, u32 ins);
 u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
 u64 J_suspend(W* R, F* fr);
+const void* J_optimise(W* R, F* fr, Loop* loop);
 extern std::int32_t J_COUNT;  // a count of the record's (runtime/vm/record.inc)
 void J_sampled(std::int32_t* count);
 extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
@@ -415,6 +416,76 @@ VARIANTS_F(JFCOMPARE, JFLEF, <=) VARIANTS_F(JFCOMPARE, JFGTF, >) VARIANTS_F(JFCO
     }
 FORSTEP(FORLT, <)
 FORSTEP(FORGT, >)
+
+// a loop's head, where the trial of MIR's JIT is on (mir.inc): the count, and the way into the loop's own code
+STENCIL(HEAD)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(--l->left < 0))
+        SLOW;
+    NEXT;
+}
+// behind an instruction that gives an Any: what it gave, for the first unit that is made of it (mir.inc, mir_gather)
+STENCIL(NOTE)
+{
+    *reinterpret_cast<i64*>(H64(J_CELL)) = REG(A).i;
+    NEXT;
+}
+STENCIL(HEAD_HOT)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(J_interrupt != 0))   // (a step of the collector it takes itself)
+        NEXT;
+    const void* code = l->code;
+    if (unlikely(code == nullptr || l->fails < 0)) {
+        code = J_optimise(R, fr, l);
+        if (code == nullptr)
+            NEXT;
+    }
+    FORGET();
+    [[clang::musttail]] return reinterpret_cast<Code>(const_cast<void*>(code))(R, fr, t, f);
+}
+// a function's entry, the same: its code does all of it, and what is left is the return (RET's stencil). Each 64th return is the
+// interpreter's, and so is one into the interpreter: these run the function as ever
+STENCIL(WHOLE)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(--l->left < 0))
+        SLOW;
+    NEXT;
+}
+STENCIL(WHOLE_HOT)
+{
+    Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
+    if (unlikely(J_interrupt != 0))   // (a step of the collector it takes itself)
+        NEXT;
+    const void* code = l->code;
+    if (unlikely(code == nullptr || l->fails < 0)) {
+        code = J_optimise(R, fr, l);
+        if (code == nullptr)
+            NEXT;
+    }
+    // (asked for all the same: a unit that leaves before a call of this one has the interpreter call it)
+    if (unlikely(fr->jret == nullptr || ((J_return_count + 1) & 63) == 0))
+        NEXT;
+    const u64 r = reinterpret_cast<Code>(const_cast<void*>(code))(R, fr, 0, 0.0);
+    if (unlikely(r != unit_done))
+        return r;
+    J_return_count++;
+    J_nframes--;
+    t = R[0].i;
+#if defined(__aarch64__)
+    __asm__("" : "=w"(f));
+#else
+    __asm__("" : "=x"(f));
+#endif
+    const auto back = reinterpret_cast<Code>(fr->jret);
+    const u64 ret = fr->ret;
+    fr--;
+    R = fr->base;
+    R[ret].i = t;
+    [[clang::musttail]] return back(R, fr, t, f);
+}
 
 // -- calls --------------------------------------------------------------------------------------
 
