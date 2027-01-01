@@ -345,7 +345,7 @@ and func r j = entry r.functions (fun j ->
     { name; floc_; fsig = signature r o; body = []; fdoc = get o "doc" (opt str); fast = definition o name;
       generator = get o "yields" (opt (ty r)); raises = []; fails = false; extern = get o "host" (opt (fun j -> obj j extern));
       noalloc = get o "noalloc" (opt loc); noraise = get o "noraise" (opt loc); unsafe = None; captures = []; captures_self = None;
-      fmod; fcname = get o "cpp_name" (opt str); mono = [] }) (int j)
+      fmod; fcname = get o "cpp_name" (opt str); mono = []; keyed = not_keyed }) (int j)
 
 and var r j = entry r.variables (fun j ->
     let o = peek j in

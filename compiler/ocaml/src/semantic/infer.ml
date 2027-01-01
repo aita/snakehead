@@ -145,8 +145,8 @@ let makes_empty (program : A.module_ list) =
 (* Whether any module leaves out a hint the checker needs: a parameter or a result, or an
    empty container bound to a name or a field. Where none does, no inference run happens and
    the program is checked exactly as written. *)
-let has_gaps (units : unit_in list) =
-  let makes_empty = makes_empty (List.map (fun (u : unit_in) -> u.ast) units) in
+let gaps (program : A.module_ list) =
+  let makes_empty = makes_empty program in
   let rec fn ~is_method (f : A.funcdef) =
     f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || body f.body
   and body (b : A.stmt list) =
@@ -161,7 +161,96 @@ let has_gaps (units : unit_in list) =
         | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
         | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
         | _ -> List.exists body (W.blocks s)) b in
+  (fn, body)
+let has_gaps (units : unit_in list) =
+  let _, body = gaps (List.map (fun (u : unit_in) -> u.ast) units) in
   List.exists (fun (u : unit_in) -> body u.ast.body) units
+
+(* Whether the name [n], as the loader writes it, has one of [names] in it: another module's is "m.x", or "m.x#2" *)
+let named names =
+  let known = Hashtbl.create 16 in
+  List.iter (fun n -> Hashtbl.replace known n ()) names;
+  fun n -> Hashtbl.mem known n || ((String.contains n '.' || String.contains n '#')
+                                   && List.exists (Hashtbl.mem known) (List.concat_map (String.split_on_char '#') (String.split_on_char '.' n)))
+
+(* Every expression and statement of the module, its functions' and classes' too: [look] and [see], given whether it is in a function *)
+let rec each_of ?(inside = false) look see (s : A.stmt) =
+  see inside s;
+  List.iter look (W.own_exprs s); List.iter (List.iter (each_of ~inside look see)) (W.blocks s);
+  match s.s with
+  | A.FunctionDef f -> List.iter (each_of ~inside:true look see) f.body
+  | A.ClassDef c -> List.iter (each_of ~inside look see) c.cbody
+  | _ -> ()
+
+(* Whether a body may come to what waits for a record, by [is], without naming it: a function of them is a value somewhere, or a variable of a
+   module's top or an attribute is given one or what is made with one. (A local given one is of the body that names it; a result has its
+   function's hint, or that function waits too.) *)
+let goes_on functions is (m : A.module_) =
+  let is_function = named (List.of_seq (Hashtbl.to_seq_keys functions)) in
+  let all = ref 0 and called = ref 0 and other = ref false in
+  let name (e : A.expr) = match e.desc with A.Name (n, _) | A.Attribute (_, n) -> Some n | _ -> None in
+  let is_named is e = Option.fold ~none:false ~some:is (name e) in
+  let look e = ignore (W.exists_expr (fun (e : A.expr) ->
+      if is_named is_function e then incr all;
+      (match e.desc with A.Call (func, _, _) when is_named is_function func -> incr called | _ -> ());
+      false) e) in
+  let see inside (s : A.stmt) = match s.s with
+    | A.Assign (ts, v) ->
+      List.iter (fun t -> if is_named is_function t then decr all) ts;
+      let local (t : A.expr) = inside && (match t.desc with A.Name _ -> true | _ -> false) in
+      if not (List.for_all local ts) && W.exists_expr (is_named is) v then other := true
+    | _ -> () in
+  List.iter (each_of look see) m.body;
+  !other || !all <> !called
+
+(* The names of the functions and variables of the modules' tops that wait for a record (Unchanged). None: a class has such a field or method,
+   which a body may come to without naming it. [imported]: the names that the modules' imports give, each with the name it has in its own module. *)
+let waiting ~(imported : (string * string) list) (program : A.module_ list) : string list option =
+  let functions = Hashtbl.create 16 in
+  let makes_empty = makes_empty program in
+  let empty v = B.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.A.desc with A.Lambda _ -> true | _ -> false) in
+  let gap (s : A.stmt) = Unchanged.declares_gaps ~constrained:constrained_fields ~empty { A.body = [ s ] } in
+  let contains_locals n = match String.index_opt n '<' with Some i -> String.starts_with ~prefix:"<locals>." (String.sub n i (String.length n - i)) | None -> false in
+  let one (m : A.module_) =
+    let rec names acc (b : A.stmt list) = List.fold_left (fun acc (s : A.stmt) -> match s.s with
+        | A.FunctionDef f ->
+          if f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method:false f) then (Hashtbl.replace functions f.fname (); f.fname :: acc) else acc
+        | A.Assign (ts, v) when empty v ->
+          if W.displays_lambda v || (match v.desc with A.Lambda _ -> true | _ -> false) then
+            List.iter (fun (t : A.expr) -> match t.desc with A.Name (n, _) -> Hashtbl.replace functions n () | _ -> ()) ts;
+          List.fold_left (fun acc (t : A.expr) -> match t.desc with A.Name (n, _) -> n :: acc | _ -> raise Exit) acc ts
+        | A.ClassDef c when gap s ->
+          (* (one made in a function, whose objects are of its base's type outside it: that function names it) *)
+          let rest = List.filter (fun (d : A.stmt) -> match d.s with A.FunctionDef f -> f.fname <> "__init__" | _ -> true) c.cbody in
+          if contains_locals c.cname && not (gap { s with s = A.ClassDef { c with cbody = rest } }) then c.cname :: acc else raise Exit
+        | A.AnnAssign (_, ann, None, _) when Late_attributes.is_mark ann -> raise Exit
+        | _ -> List.fold_left names acc (W.blocks s)) acc b in
+    names [] m.body in
+  match List.concat_map one program with
+  | exception Exit -> None
+  | [] -> Some []
+  | found ->
+    (* ... and by the names that an import gives them, or an import of such a name *)
+    let rec given found =
+      let more = List.filter_map (fun (local, n) -> if List.mem n found && not (List.mem local found) then Some local else None) imported in
+      if more = [] then found else given (List.sort_uniq compare (more @ found)) in
+    let found = given (List.sort_uniq compare found) in
+    if List.exists (goes_on functions (named found)) program then None else Some found
+
+(* The places of the functions of the module's top and of its classes' methods in which there is no gap, and none of the names [waiting] (Unchanged) *)
+let complete (program : A.module_ list) (m : A.module_) waiting =
+  let fn, _ = gaps program in
+  let is = named waiting in
+  let waits = W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name (n, _) | A.Attribute (_, n) -> is n | _ -> false) in
+  let rec names (s : A.stmt) = List.exists waits (W.stmt_exprs s) || List.exists (List.exists names) (W.blocks s) || (match s.s with
+      | A.FunctionDef f -> List.exists names f.body
+      | A.ClassDef c -> List.exists names c.cbody
+      | _ -> false) in
+  let defs ~is_method = List.filter_map (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f when not (fn ~is_method f) && not (waiting <> [] && List.exists names (s :: f.body)) -> Some s.sloc
+      | _ -> None) in
+  defs ~is_method:false m.body
+  @ List.concat_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> defs ~is_method:true c.cbody | _ -> []) m.body
 
 (* Whether what the module [m] of the [program] declares waits for no record (Unchanged) *)
 let is_settled (program : A.module_ list) (m : A.module_) =
@@ -1171,7 +1260,14 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
+      Unchanged.order_left_out := false; Unchanged.complete_left_out := false;
       let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
+      (* (an error of the order of a module's top comes before one of a later module: the run is done with it) *)
+      let order_too () =
+        let order = !Unchanged.order_left_out and complete = !Unchanged.complete_left_out in
+        if order then Unchanged.order_too := true;
+        if complete then Unchanged.complete_too := true;
+        order || complete in
       let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
@@ -1202,6 +1298,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
+    Unchanged.order_too := false; Unchanged.complete_too := false;
     (try loop 0 (Implicit.reuse_enabled ())
      with Implicit.Endless ->
        Implicit.active := false;

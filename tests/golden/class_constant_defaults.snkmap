@@ -10,7 +10,7 @@ file class_constant_defaults.impl.cpp class_constant_defaults.py
 38 16 def scale(self, n: float, by: float = RATIO, more: int = WHERE) -> float:
 40 17 return n * by + more
 44 24 w = Walk()
-52 25 print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b", "c"]), w.scale(3.0))
-56 26 print(Below().pick(["a", "b"]), Below.FIRST)
-f 45 57 1 <module>
-61 24 w = Walk()
+53 25 print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b", "c"]), w.scale(3.0))
+61 26 print(Below().pick(["a", "b"]), Below.FIRST)
+f 45 64 1 <module>
+68 24 w = Walk()

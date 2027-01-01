@@ -280,13 +280,13 @@ void main()
     py::print(whole_1, whole_2, ratio_1, ratio_2, ratio_3);  SNK_CHECK_GC(73);
     // L74: print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4,
     //         times=3))
-    str snk_u = typing_forms::item(list<str>{"a", "b"}, 1);
+    str item_1 = typing_forms::item(list<str>{"a", "b"}, 1);  SNK_CHECK(74);
     double size_1 = typing_forms::size(-3, -2.5);  SNK_CHECK(74); SNK_KEEP(scale_obj);
     double of_1 = py::init(scale_obj.make(), 2.0)->of<double>(3.9, 1);
-            SNK_CHECK(74); SNK_GC_WITH(snk_u); SNK_KEEP(scale_obj_1);
+            SNK_CHECK(74); SNK_GC_WITH(item_1); SNK_KEEP(scale_obj_1);
     double of_2 = py::init(scale_obj_1.make(), 0.5)->of<Int>(4, 3);
-            SNK_CHECK(74); SNK_GC_WITH(snk_u);
-    py::print(snk_u, size_1, of_1, of_2);  SNK_CHECK_GC(74);
+            SNK_CHECK(74); SNK_GC_WITH(item_1);
+    py::print(item_1, size_1, of_1, of_2);  SNK_CHECK_GC(74);
     SNK_TRY {
         // L76: print(ratio(1, 0.0))
         double ratio_4 = typing_forms::ratio<Int, double>(1, 0.0);  SNK_CHECK(76);

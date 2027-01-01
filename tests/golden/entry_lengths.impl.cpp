@@ -437,7 +437,7 @@ void snk_h_top()
             SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Base>) base_obj,
                     (py::stack<Below>) below_obj, (py::stack<Base>) base_obj_1, (Int) fill_1,
                     (Int) snk_u, (str) short_1, (str) drain_1, (Int) total_1, (Int) total_2,
-                    (Int) snk_u_1, (Int) snk_u_2, (str) shrunk_1, (Int) through_1, (str) of_1,
+                    (Int) ends_1, (Int) ends_2, (str) shrunk_1, (Int) through_1, (str) of_1,
                     (str) of_2, (str) of_3, (str) apply_1);
     // L171: b = Board(3)
 
@@ -459,11 +459,11 @@ void snk_h_top()
     Int total_1 = entry_lengths::total(list<Int>{1, 2, 3}, 3);  SNK_KEEP(total_1); SNK_CHECK(174);
     Int total_2 = entry_lengths::total(list<Int>{1, 2, 3, 4, 5}, 2);
             SNK_KEEP(total_2); SNK_CHECK(174);
-    Int snk_u_1 = entry_lengths::ends(list<Int>{7});  SNK_KEEP(snk_u_1);
-    Int snk_u_2 = entry_lengths::ends(list<Int>{1, 2, 3});  SNK_KEEP(snk_u_2);
+    Int ends_1 = entry_lengths::ends(list<Int>{7});  SNK_KEEP(ends_1); SNK_CHECK(174);
+    Int ends_2 = entry_lengths::ends(list<Int>{1, 2, 3});  SNK_KEEP(ends_2); SNK_CHECK(174);
     Int grown_1 = entry_lengths::grown(list<Int>{1, 2, 3});  SNK_CHECK(174);
     Int at_1 = entry_lengths::at(list<Int>{1, 2, 3, 4}, 1);  SNK_CHECK(174);
-    py::print(total_1, total_2, snk_u_1, snk_u_2, grown_1, at_1);  SNK_CHECK_GC(174);
+    py::print(total_1, total_2, ends_1, ends_2, grown_1, at_1);  SNK_CHECK_GC(174);
     SNK_TRY {
         // L176: print(total([1], 2))
         Int total_3 = entry_lengths::total(list<Int>{1}, 2);  SNK_CHECK(176);
@@ -503,10 +503,10 @@ void snk_h_top()
     py::print(of_1, of_2, of_3, apply_1, apply_2);
             SNK_DROP(apply_1, of_1, of_2, of_3); SNK_CHECK_GC(180);
     // L181: print(parts(17, 5), parts(9, 2), countdown(9, 4))
-    std::int64_t snk_u_3 = entry_lengths::parts(17, 5);
-    std::int64_t snk_u_4 = entry_lengths::parts(9, 2);
+    std::int64_t parts_1 = entry_lengths::parts(17, 5);  SNK_CHECK(181);
+    std::int64_t parts_2 = entry_lengths::parts(9, 2);  SNK_CHECK(181);
     Int countdown_1 = entry_lengths::countdown(9, 4);  SNK_CHECK(181);
-    py::print(snk_u_3, snk_u_4, countdown_1);  SNK_CHECK_GC(181);
+    py::print(parts_1, parts_2, countdown_1);  SNK_CHECK_GC(181);
 }
 
 // The module's initialisation (entry_lengths.py's top): it runs once, at the first import of the

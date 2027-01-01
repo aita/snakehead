@@ -18622,8 +18622,13 @@ let made_again =
 (* [check ()], which checks the body of the function or method [name] of the module [md], defined at [loc]: not where the inference
    runs and one of its runs before found that it leaves nothing behind but numbers (Unchanged), which are counted as if it were *)
 let checked_once md name loc check =
-  match if !Implicit.active then Hashtbl.find_opt Unchanged.stamps md else None with
-  | None -> check ()
+  let later () =
+   Hashtbl.replace Unchanged.waiting (md, name, loc) (fun () ->
+       let closures = mctx.closures and method_closures = mctx.method_closures and now = reuse_counters () in
+       check ();
+       set_counters now; mctx.closures <- closures; mctx.method_closures <- method_closures) in
+ match if !Implicit.active then Hashtbl.find_opt Unchanged.stamps md else None with
+  | None -> if !Implicit.active && Unchanged.is_complete md loc then later () else check ()
   | Some stamp ->
     let from = reuse_counters () in
     let watched () =
@@ -18639,10 +18644,8 @@ let checked_once md name loc check =
         prerr_endline (Printf.sprintf "%s:%d: internal error: the check of %s.%s is not as it was in the run before" !Syntax.Diag.file loc.line md name)
     | Some counted ->
       set_counters (Array.map2 ( + ) from counted);
-      Hashtbl.replace Unchanged.waiting (md, name, loc) (fun () ->
-          let closures = mctx.closures and method_closures = mctx.method_closures and now = reuse_counters () in
-          check ();
-          set_counters now; mctx.closures <- closures; mctx.method_closures <- method_closures)
+      later ()
+    | None when Unchanged.is_complete md loc -> later ()
     | None -> Option.iter (Hashtbl.replace Unchanged.passed (stamp, name, loc)) (watched ())
 
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
@@ -19041,22 +19044,32 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
   (* the function values made so far: their types, and the modules their makers' imports had run
      (as local_inited), which have run whenever one is called *)
   let taken : (ty * func * string list) list ref = ref [] in
-  (* ... those of each function; and those that a call of a type may run, with the list they were looked for in, which only
-     grows at its front *)
+  (* ... those of each function; and those that a call of a type may run, with how many there were when they were looked for; the new ones
+     by the outside of their types (Types.outsides), each with its number *)
+  let taken_count = ref 0 and taken_other = ref false in
+  let taken_by : (int * int * int, (int * (ty * func * string list)) list) Hashtbl.t = Hashtbl.create 64 in
   let taken_of : (string, ty * func * string list) Hashtbl.t = Hashtbl.create 64 in
-  let matching : (int, ty * ((ty * func * string list) list * (ty * func * string list) list) ref) Hashtbl.t = Hashtbl.create 64 in
+  let matching : (int, ty * (int * (ty * func * string list) list) ref) Hashtbl.t = Hashtbl.create 64 in
   let taken_as (t : ty) =
     let key = Types.shape 3 t in
     let kept = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all matching key) with
       | Some (_, k) -> k
-      | None -> let k = ref ([], []) in Hashtbl.add matching key (t, k); k in
+      | None -> let k = ref (0, []) in Hashtbl.add matching key (t, k); k in
     let upto, found = !kept in
-    let rec fresh l = if l == upto then found else match l with
-        | ((t', _, _) as x) :: rest -> let more = fresh rest in if ty_match t t' then x :: more else more
-        | [] -> found in
-    let found = fresh !taken in
-    kept := (!taken, found);
-    found in
+    if upto = !taken_count then found
+    else begin
+      let fits (t', _, _) = ty_match t t' in
+      (* (the last one made first) *)
+      let rec since n l = if n <= upto then found else match l with x :: rest -> let more = since (n - 1) rest in if fits x then x :: more else more | [] -> found in
+      let found = match if !taken_other then None else Types.alike t with
+        | None -> since !taken_count !taken
+        | Some keys ->
+          let rec fresh = function (n, x) :: rest when n > upto -> if fits x then (n, x) :: fresh rest else fresh rest | _ -> [] in
+          let all = List.concat_map (fun k -> fresh (Option.value (Hashtbl.find_opt taken_by k) ~default:[])) keys in
+          List.map snd (List.sort (fun (a, _) (b, _) -> Int.compare b a) all) @ found in
+      kept := (!taken_count, found);
+      found
+    end in
   (* the module of the code being followed *)
   let reader = ref mod_name in
   (* (the question whether a dataclass's default has a hash, at the decorator's line, which may run any __hash__: not one of a class further down) *)
@@ -19065,8 +19078,10 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
     | _ -> false in
   List.iter (fun (s : stmt) ->
       let line = s.sloc.line in
-      (* the types of the function values the statement's code calls *)
+      (* the types of the function values the statement's code calls; by the outside of each, how many values there were and what had
+         run when all that a call of it may run had been followed: a call after that, with no more of either, finds nothing that is new *)
       let calls_here = ref [] in
+      let called : (int, ty * (int * string list) ref) Hashtbl.t = Hashtbl.create 32 in
       (* the modules the imports of the function being followed have run so far, and those of its
          callers before they called it *)
       let local_inited = ref [] in
@@ -19130,8 +19145,15 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       (* a call of a function value of type [t] *)
       and value_call (t : ty) =
         rely !local_inited;   (* (what it calls is followed with all of them) *)
-        if not (List.exists (equal_ty t) !calls_here) then calls_here := t :: !calls_here;
-        List.iter (fun (_, f, ran) -> after ran (fun () -> func f)) (taken_as t)
+        let key = Types.shape 3 t in
+        let done_ = match List.find_opt (fun (u, _) -> equal_ty t u) (Hashtbl.find_all called key) with
+          | Some (_, d) -> d
+          | None -> let d = ref (-1, []) in Hashtbl.add called key (t, d); calls_here := t :: !calls_here; d in
+        let count = !taken_count and now = !local_inited in
+        if not (fst !done_ = count && List.for_all (fun md -> List.mem md now) (snd !done_)) then begin
+          List.iter (fun (_, f, ran) -> after ran (fun () -> func f)) (taken_as t);
+          done_ := (count, now)
+        end
       and after ran follow =
         let saved = !local_inited in
         local_inited := List.filter (fun md -> not (has_run md || List.mem md saved)) ran @ saved;
@@ -19143,7 +19165,13 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
         let key = func_key f in
         if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) (Hashtbl.find_all taken_of key)) then begin
           let made = (t, f, !local_inited) in
-          taken := made :: !taken; Hashtbl.add taken_of key made
+          taken := made :: !taken; Hashtbl.add taken_of key made;
+          incr taken_count;
+          match t with
+          | TFunc (ps, r) ->
+            let k = Types.outsides ps r in
+            Hashtbl.replace taken_by k ((!taken_count, made) :: Option.value (Hashtbl.find_opt taken_by k) ~default:[])
+          | _ -> taken_other := true
         end;
         if List.exists (fun t' -> ty_match t' t) !calls_here then func f
       (* one of the things that the code does, as Init_facts found them *)
@@ -19169,7 +19197,7 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
             note ~foreign:true (Printf.sprintf "%s %s of module %s before the import that runs that module's top: CPython raises NameError here (import %s before this line)"
                     what vname (py_name md) (py_name md))
         | Reads _ -> ()
-        | Calls f when is_init f && f.fmod <> mod_name -> if direct then run_init f
+        | Calls f when is_init f && f.fmod <> mod_name -> if direct then (run_init f; Hashtbl.iter (fun _ (_, d) -> d := (-1, [])) called)
         | Calls f ->
           if f.fmod = mod_name then Option.iter (later who "calls" f.name) (later_def f.name);
           func f

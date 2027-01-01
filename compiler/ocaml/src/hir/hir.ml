@@ -168,6 +168,7 @@ and cls = {
           __repr__, where it has no __format__: object.__format__, which is str(self) for an
           empty spec. In no method list; written once called ([dfmt_used]) *)
   mutable dfmt_used : bool;
+  mutable mark : int;  (** of no meaning but to the function that is joining sets of classes ([new_mark]) *)
 }
 
 (* What a class statement declares besides a plain class or dataclass (COMPILER.md, "Structural
@@ -303,6 +304,8 @@ and func = {
   mutable mono : (ty list * func) list;
       (** a constrained generic function checked once per combination of its constraints (each
           a function of those types, emitted as an explicit specialisation); empty otherwise *)
+  mutable keyed : string * string * Syntax.Ast.loc * string;
+      (** what [func_key] made of it, after the module, the name and the place it made it of: a copy with others has one of its own *)
 }
 
 and extern = { cpp : string; reenters : bool; allocates : bool  (** @allocates: on the script heap *) }
@@ -875,7 +878,15 @@ let exception_sites : (int, exception_args) Hashtbl.t = Hashtbl.create 16
 
 (* Keys of functions and methods in the analyses' tables: closures may share a name, not a
    place; two modules may have a function or class of one name. *)
-let func_key (f : func) = String.concat ":" [ "f"; f.fmod; f.name; string_of_int f.floc_.line; string_of_int f.floc_.col ]
+let func_key (f : func) =
+  let md, name, loc, key = f.keyed in
+  if key <> "" && loc.line = f.floc_.line && loc.col = f.floc_.col && String.equal name f.name && String.equal md f.fmod then key
+  else begin
+    let key = String.concat ":" [ "f"; f.fmod; f.name; string_of_int f.floc_.line; string_of_int f.floc_.col ] in
+    f.keyed <- (f.fmod, f.name, f.floc_, key);
+    key
+  end
+let not_keyed = ("", "", Syntax.Ast.no_loc, "")
 let meth_key (m : meth) = String.concat "" [ "m:"; m.mcls.cmod; ":"; m.mcls.cname; "."; m.mname ]
 
 (* The built-in exception groups, classes of stdlib/snakehead_groups.py (Syntax.Except_star). ExceptionGroup has a second base, as no
@@ -1040,6 +1051,10 @@ let or_none = function
 
 (* (a `T | Any` is the type a `T | None` is: mypy takes either for the other, inside a container
    too, and they are held alike) *)
+(* A number that no class has as its mark yet: the classes that are given it are those of one set, until the next is asked for *)
+let last_mark = ref 0
+let new_mark () = incr last_mark; !last_mark
+
 let rec equal_ty a b =
   match (a, b) with
   | TMaybe x, _ -> equal_ty (or_none x) b

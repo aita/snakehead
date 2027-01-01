@@ -48,12 +48,19 @@ void snk_h_top()
     py::stack<Below> below_obj;
 
     class_constant_defaults::w = py::stored_global<Walk*>(py::make<Walk>());
+    // L25: print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b",
+    //         "c"]), w.scale(3.0))
+    str pick_1 = class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, 0);  SNK_CHECK(25);
+    str pick_2 = class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, Walk::LAST);
+            SNK_CHECK(25);
+    str last_1 = class_constant_defaults::w->last(list<str>{"a", "b", "c"}, -1);  SNK_CHECK(25);
+    double scale_1 = class_constant_defaults::w->scale(3.0, 0.5, 3);  SNK_CHECK(25);
             SNK_ROOTS((py::stack<Below>) below_obj);
-    py::print(class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, 0),
-            class_constant_defaults::w->pick(list<str>{"a", "b", "c"}, Walk::LAST),
-            class_constant_defaults::w->last(list<str>{"a", "b", "c"}, -1),
-            class_constant_defaults::w->scale(3.0, 0.5, 3));  SNK_CHECK_GC(25); SNK_KEEP(below_obj);
-    py::print(below_obj.make()->pick(list<str>{"a", "b"}, 0), Below::FIRST);  SNK_CHECK_GC(26);
+    py::print(pick_1, pick_2, last_1, scale_1);  SNK_CHECK_GC(25); SNK_KEEP(below_obj);
+    // L26: print(Below().pick(["a", "b"]), Below.FIRST)
+    str pick_3 = below_obj.make()->pick(list<str>{"a", "b"}, 0);
+            SNK_CHECK(26); SNK_GC_WITH(pick_3);
+    py::print(pick_3, Below::FIRST);  SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (class_constant_defaults.py's top): it runs once, at the first import

@@ -246,7 +246,7 @@ and cls_row w
     { cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
       compared; host_export; cmod; two_phase; init_skipped; skips_base_init; maybe_unset; tparams; targs; origin; deq; dorder;
       dhash; drepr; dfields; classvars; subclasses; dinit; dnoinit; ordered; hashed; ckind; dslots; dstr; dstr_used; dfmt;
-      dfmt_used; cself; selfty; moved; finals } : json =
+      dfmt_used; cself; selfty; moved; finals; mark = _ } : json =
   let kind = match ckind with
     | CKPlain -> node "plain" []
     | CKNamedTuple -> node "named_tuple" []
@@ -329,7 +329,7 @@ and func w f : json = entry w w.functions func_row f
 
 and func_row w
     ({ name; fsig; body; floc_; fdoc; fast; generator; raises; fails; extern = host; noalloc; noraise; unsafe = why; captures;
-      captures_self; fmod; fcname; mono } as self) : json =
+      captures_self; fmod; fcname; mono; keyed = _ } as self) : json =
   obj ([ ("name", str name); ("module", str fmod); ("cpp_name", opt str fcname); ("loc", loc floc_) ] @ signature w (fun () -> Semantic.Given.func_lents self) fsig
           @ [ ("yields", opt (ty w) generator); ("doc", opt str fdoc) ] @ definition fast
           @ [ ("traceback_name", opt str (Syntax.Ctxmgr.source_name ?file:(Hashtbl.find_opt mod_files fmod) name floc_.line));

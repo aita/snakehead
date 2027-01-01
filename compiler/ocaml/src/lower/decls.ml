@@ -49,6 +49,16 @@ let module_names (m : module_) =
       | IConst k -> [ Semantic.Names.cpp k.kname ]
       | IEnum en -> [ enum_cpp en ]) m.items
 
+(* ... asked for each function of the module that is being lowered: as a table, from which each has its own *)
+let named_in : (item list * (string, unit) Hashtbl.t) option ref = ref None
+let names_in (m : module_) = match !named_in with
+  | Some (items, t) when items == m.items -> Hashtbl.copy t
+  | _ ->
+    let t = Hashtbl.create 64 in
+    List.iter (fun n -> Hashtbl.replace t n ()) (module_names m);
+    named_in := Some (m.items, t);
+    Hashtbl.copy t
+
 let member_names (c : cls option) =
   match c with
   | None -> []
@@ -71,13 +81,13 @@ let frameless (m : module_) name =
   Semantic.Stdmods.is_std_module m.mod_name || String.ends_with ~suffix:Syntax.Iterclass.iterate_name name
 
 let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
-  let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
+  let names = names_in m and shadow = Hashtbl.create 8 in
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
   List.iter (fun v -> Hashtbl.replace var_table v.vid v) vars;
   Lexpr.note_def_closures body;
   let members = member_names self_cls in
-  List.iter (fun n -> Hashtbl.replace names n ()) (module_names m @ members);
+  List.iter (fun n -> Hashtbl.replace names n ()) members;
   List.iter (fun (v : var) ->
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
@@ -408,10 +418,12 @@ let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SM
 let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
 
 (* Whether f's body stands in the module's header, for what calls it from outside ([called_from_outside]: not in a
-   program's first module) *)
+   program's first module). Not in a dev build: its compiler takes little of it in, and a body has its Python lines, so that one line more in
+   the module would have every module that imports it compiled again (docs/design/build-speed.md). *)
 let called_from_outside = ref false
+let bodies_in_headers = ref true
 let inline_prefix (m : module_) (f : func) =
-  if !called_from_outside && !Lctx.init_of = None && not (List.mem f.name m.private_names) && Semantic.Small.in_header f
+  if !bodies_in_headers && !called_from_outside && !Lctx.init_of = None && not (List.mem f.name m.private_names) && Semantic.Small.in_header f
   then "inline " else ""
 
 (* A literal or a variable of the module's, as the quick way through a function reads it *)
@@ -1941,6 +1953,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
   Hashtbl.reset includes;
+  named_in := None;
   called_from_outside := hand_written_main;
   Hashtbl.reset An.quiet_calls;
   Hashtbl.reset An.asked;

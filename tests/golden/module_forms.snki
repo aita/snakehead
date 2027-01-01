@@ -22,7 +22,7 @@ def $ov1_first[T](xs: tuple[T, ...]) -> T: may raise IndexError; noalloc
 def apply(f: Callable[[int], int], xs: list[int]) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def $ov1_apply(f: Callable[[int], int], xs: tuple[int, ...]) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def $ov2_apply(f: Callable[[int], int], xs: Iterator[int]) -> list[int]: may raise RuntimeError, IndexError, ValueError, KeyboardInterrupt, RecursionError; may allocate
-def shadow(t: list[int], field: int) -> int: may allocate
+def shadow(t: list[int], field: int) -> int: may raise IndexError; may allocate
 class Clock: heap
   field t: int
   def __init__(t: int) -> None: noalloc; escapes t

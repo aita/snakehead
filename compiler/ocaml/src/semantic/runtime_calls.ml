@@ -13,16 +13,15 @@ let rec generated_fields (c : cls) : field list =
    items and its type arguments, and of a dataclass's fields (which its generated __repr__,
    __eq__ and __hash__ reach). *)
 let classes_reached (t : ty) =
-  (* (by their names as well: a type of a tree with many classes reaches them all) *)
-  let seen = ref [] and names : (string, cls) Hashtbl.t = Hashtbl.create 8 in
-  let is_seen (g : cls) = List.memq g (Hashtbl.find_all names g.cname) in
+  let seen = ref [] and mark = new_mark () in
+  let is_seen (g : cls) = g.mark = mark in
   let rec go = function
     | TClass c ->
       List.iter go c.targs;
       let g = generic_of c in
       if not (is_seen g) then begin
         seen := g :: !seen;
-        Hashtbl.add names g.cname g;
+        g.mark <- mark;
         if is_protocol g then given ();   (* the objects its values are made from: type arguments of the wrapper (Types.erase) *)
         List.iter (fun (f : field) -> go f.fty) (generated_fields g)
       end

@@ -162,7 +162,7 @@ void main()
             SNK_ROOTS(deque_obj, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<C>) c_obj,
                     (py::stack<Clock>) clock_obj, (py::stack<Noted>) noted_obj,
                     (::snk::collections::deque<Int>*) e, (Color) print_arg4, (Q*) snk_u,
-                    (Int) first_1, (list<Int>) apply_1, (Int) snk_u_1,
+                    (Int) first_1, (list<Int>) apply_1, (Int) shadow_1,
                     (py::shadow::ErasedWide) held, (C*) c);
     ::snk::collections::deque<Int>* d =
             py::init_rooted(deque_obj.make(), py::iter_list(list<Int>{1, 2}),
@@ -181,9 +181,10 @@ void main()
     Int first_1 = module_forms::first<Int>(list<Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
     fn<Int(Int)> f = lambda_closure_1{};
     list<Int> apply_1 = module_forms::apply(f, list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(92);
-    Int snk_u_1 = module_forms::shadow(list<Int>{4}, 5);  SNK_KEEP(snk_u_1, c_obj);
+    Int shadow_1 = module_forms::shadow(list<Int>{4}, 5);
+            SNK_KEEP(shadow_1); SNK_CHECK(92); SNK_KEEP(c_obj);
     str go_1 = module_forms::go<C*>(c_obj.make(), 3, "t.a");  SNK_CHECK(92); SNK_GC_WITH(go_1);
-    py::print(snk_u, first_1, apply_1, snk_u_1, go_1);
+    py::print(snk_u, first_1, apply_1, shadow_1, go_1);
             SNK_DROP(apply_1, snk_u); SNK_CHECK_GC(92); SNK_KEEP(clock_obj);
     Clock* k = py::init(clock_obj.make(), 4);  SNK_GC(); SNK_KEEP(noted_obj);
     py::print(k->t, py::init(noted_obj.make())->note, Named::enum_, Named::double_);

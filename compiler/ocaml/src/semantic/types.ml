@@ -77,16 +77,51 @@ let as_base = ref false
 (* A number that types of equal_ty have in common, from their outside alone *)
 let rec shape depth = function
   | TMaybe t -> shape depth (or_none t)
-  | TClass c -> Hashtbl.hash c.cname
+  | TClass c when depth = 0 || c.targs = [] -> Hashtbl.hash c.cname
   | _ when depth = 0 -> 0
+  | TClass c -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (Hashtbl.hash c.cname) c.targs
   | TList t -> 3 + 31 * shape (depth - 1) t
   | TOptional t -> 5 + 31 * shape (depth - 1) t
   | TTuple ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 7 ts
   | TUnion ts -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) 11 ts
   | TFunc (ts, r) -> List.fold_left (fun h t -> (31 * h + shape (depth - 1) t) land max_int) (13 + shape (depth - 1) r) ts
+  | TDict (k, v) -> (43 + 31 * shape (depth - 1) k + 961 * shape (depth - 1) v) land max_int
+  | TSet t -> 47 + 31 * shape (depth - 1) t
+  | TEnum e -> Hashtbl.hash e.ename
   | TVar n -> Hashtbl.hash n
   | TInt -> 17 | TBool -> 19 | TStr -> 23 | TBytes -> 29 | TNone -> 37 | TAny -> 41
   | _ -> 1
+
+(* Which of many function types match one (ty_match), without asking each: they are kept by how many parameters they have and by
+   the outside of the first and of the result, which two that match have in common ([wild]: one that matches others). *)
+let wild = -1
+let outside = function
+  | TVar _ | TMaybe _ -> wild
+  | TClass c -> Hashtbl.hash (generic_of c).cname
+  | TList _ -> 3 | TOptional _ -> 5 | TTuple _ -> 7 | TUnion _ -> 11 | TFunc _ -> 13 | TInt -> 17 | TBool -> 19 | TStr -> 23 | TBytes -> 29 | TNone -> 37 | TAny -> 41
+  | _ -> 1
+let outsides ps r = (List.length ps, (match ps with p :: _ -> outside p | [] -> 1), outside r)
+(* What [outsides] gives for those that match [t]; None: for any *)
+let alike = function
+  | TFunc (ps, r) ->
+    (match outsides ps r with
+     | _, p, r when p = wild || r = wild -> None
+     | n, p, r -> Some [ (n, p, r); (n, wild, r); (n, p, wild); (n, wild, wild) ])
+  | _ -> None
+type 'a by_function = { all : (ty * 'a) list; kept_by : (int * int * int, int * ty * 'a) Hashtbl.t }
+let by_function (all : (ty * 'a) list) =
+  let kept_by = Hashtbl.create 64 in
+  List.iteri (fun i (t, x) -> match t with TFunc (ps, r) -> Hashtbl.add kept_by (outsides ps r) (i, t, x) | _ -> ()) all;
+  { all; kept_by }
+(* What those that match [t] have, in the order of them all *)
+let matching (b : 'a by_function) (t : ty) =
+  let all () = List.filter_map (fun (t', x) -> if ty_match t t' then Some x else None) b.all in
+  match alike t with
+  | None -> all ()
+  | Some keys ->
+    let some = List.concat_map (fun k -> Hashtbl.find_all b.kept_by k) keys in
+    List.sort (fun (i, _) (j, _) -> Int.compare i j) (List.filter_map (fun (i, t', x) -> if ty_match t t' then Some (i, x) else None) some)
+    |> List.map snd
 
 (* pctx.instances by what they are of. What is found here counts where it is among those still: a check that is given up
    puts back those there were. *)

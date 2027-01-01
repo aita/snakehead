@@ -5,7 +5,8 @@
 (SNAKEHEAD_PART_SIZE), and each must print what CPython prints.
 
 The headers of a large program's modules are precompiled together (Build.program_pch), here too by a lowered limit
-(SNAKEHEAD_PROGRAM_PCH_FROM): the unions' program is built so, edited so that a header is another, and built again.
+(SNAKEHEAD_PROGRAM_PCH_FROM): the unions' program is built so, edited so that a header is another, and built again,
+and so after the runtime is another.
 
     python tests/parts_test.py [--snakehead PATH]"""
 
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,13 +56,18 @@ CASES = ["generic_recursion", "std_json_files", "closure_cells"]
 
 
 def precompiled(snakehead: Path, d: Path, env: dict[str, str]) -> bool:
-    """Three builds in one directory: with the program's headers precompiled, again unchanged, and after an edit of a class"""
+    """Builds in one directory: with the program's headers precompiled, again unchanged, after an edit of a class, and after one of
+    the runtime, whose own precompiled header the program's goes on from (a new version of Snakehead)"""
     env = {**env, "SNAKEHEAD_PROGRAM_PCH_FROM": "1"}
-    out = d / "build" / "precompiled"
-    build = [str(snakehead), "build", "--explain", "--cpython-may-diff-warnings=off", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(d / "unions.py")]
-    for step, made in ("first", True), ("unchanged", False), ("edited", True):
+    out, runtime = d / "build" / "precompiled", d / "runtime"
+    shutil.copytree(ROOT / "runtime", runtime)
+    build = [str(snakehead), "build", "--explain", "--cpython-may-diff-warnings=off", "--runtime", str(runtime), "--build-dir", str(out), str(d / "unions.py")]
+    for step, made in ("first", True), ("unchanged", False), ("edited", True), ("the runtime edited", True):
         if step == "edited":
             (d / "shapes.py").write_text(SHAPES + "\n    def twice(self) -> int:\n        return self.n * 2\n")
+        if step == "the runtime edited":
+            source = runtime / "src" / "array.cpp"   # (no header: the base is made again, and nothing that the program's reads is another)
+            source.write_text(source.read_text(encoding="utf-8") + "\n// another version\n", encoding="utf-8")
         r = subprocess.run(build, capture_output=True, text=True, env=env, cwd=d)
         if r.returncode != 0:
             print(f"FAIL precompiled {step}: build: {r.stderr[-1500:]}")
