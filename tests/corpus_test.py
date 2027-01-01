@@ -96,7 +96,7 @@ With --assert-wrapping the programs are built so with ints of 64 bits that wrap 
 ranges are looked at: their output is CPython's only where no number passes 64 bits.
 
 With --shard K/N only the K-th of N parts of the programs is run (shard.py), in build directories of
-the part's own, so that the parts can run at once. tests/corpus_times.txt names the programs that take much
+the part's own, so that the parts can run at once; without it all are run, in as many parts at once as there are processors (-j). tests/corpus_times.txt names the programs that take much
 longer than the others under the same options, so that the parts end together; each run prints its own
 (`time:` lines); `python .github/ci/ci.py times RUN` writes the file from a run of the CI.
 
@@ -121,6 +121,7 @@ import subprocess
 import statistics
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -1470,6 +1471,18 @@ def print_times(took: dict[str, float]) -> None:
             print(f"time: {options_named()}: {program} {seconds:.1f}{' first' if program == first else ''}")
 
 
+def in_parts(n: int) -> int:
+    """This run as [n] parts at once, each a process with a build directory of its own; what each says is printed when it has ended."""
+    parts = [subprocess.Popen([sys.executable, __file__, *sys.argv[1:], "--shard", f"{k}/{n}"], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"}) for k in range(1, n + 1)]
+    with ThreadPoolExecutor(n) as pool:   # (all are read at once: none waits for a full pipe)
+        for said, _ in pool.map(lambda p: p.communicate(), parts):
+            print(said, flush=True)
+    failed = [k for k, p in enumerate(parts, 1) if p.returncode != 0]
+    print(f"{n} parts at once: " + (f"**differences found** in {', '.join(f'{k}/{n}' for k in failed)}." if failed else "all equal."))
+    return 1 if failed else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
@@ -1530,6 +1543,8 @@ def main() -> int:
                     help="the seed of the hashes of strs and bytes, CPython's and the program's (PYTHONHASHSEED, SNAKEHEAD_HASH_SEED; "
                          "default 0, which a WebAssembly build has whatever is said)")
     shard.add_option(ap)
+    ap.add_argument("-j", type=int, default=os.cpu_count() or 1, metavar="N",
+                    help="without --shard: run the programs in N parts at once (default: the processors)")
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
     ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line (tests/affected.py)")
     ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
@@ -1553,6 +1568,8 @@ def main() -> int:
         programs = [p for p in programs if (uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8"))
                     or (args.all_threads and not threaded(p))]
     require_oracle("tests/corpus_test.py")
+    if args.shard.n == 1 and not (args.passed or args.record) and min(args.j, len(programs)) > 1:
+        return in_parts(min(args.j, len(programs)))
     toolchains = args.cc or default_toolchains()
     if args.no_opt:
         os.environ["SNAKEHEAD_NO_OPT"] = "1"
