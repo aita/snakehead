@@ -736,7 +736,7 @@ with clocals (c : cnd) : list nat :=
 Fixpoint local_of (e : exp) : option nat := match e with EVar v => Some v | ESay _ a | EMeet _ a => local_of a | _ => None end.
 
 (** What [v <> n] says of a [v] in [mine]: where [n] is an end of it, the end is the next. *)
-Definition apart (mine : range) (n : Z) : range :=
+Definition cut_apart (mine : range) (n : Z) : range :=
   mkrange (match lo mine with Fin l => if l =? n then Fin (n + 1) else NegInf | _ => NegInf end)
           (match hi mine with Fin h => if h =? n then Fin (n - 1) else PosInf | _ => PosInf end).
 
@@ -746,7 +746,7 @@ Definition cut_of (o : cmp) (mine r : range) : range :=
   | CLt => mkrange NegInf (badd (hi r) (Fin (-1))) | CLe => mkrange NegInf (hi r)
   | CGt => mkrange (badd (lo r) (Fin 1)) PosInf | CGe => mkrange (lo r) PosInf
   | CEq => r
-  | CNe => match lo r, hi r with Fin l, Fin h => if l =? h then apart mine l else none | _, _ => none end
+  | CNe => match lo r, hi r with Fin l, Fin h => if l =? h then cut_apart mine l else none | _, _ => none end
   end.
 Definition turned (o : cmp) : cmp := match o with CLt => CGt | CLe => CGe | CGt => CLt | CGe => CLe | o => o end.
 Definition opposite (o : cmp) : cmp := match o with CLt => CGe | CLe => CGt | CGt => CLe | CGe => CLt | CEq => CNe | CNe => CEq end.
@@ -921,9 +921,9 @@ Proof. intros H1 H2 f z Hf. apply in_app_iff in Hf as [Hf | Hf]; [apply H1 | app
 
 Lemma holds_nil s : holds s []. Proof. intros f z []. Qed.
 
-Lemma apart_ok m n x : within m x -> x <> n -> within (apart m n) x.
+Lemma cut_apart_ok m n x : within m x -> x <> n -> within (cut_apart m n) x.
 Proof.
-  intros [L U] D. unfold apart, within; simpl. split.
+  intros [L U] D. unfold cut_apart, within; simpl. split.
   - destruct (lo m) as [| l |]; simpl in *; auto. destruct (Z.eqb_spec l n); simpl; auto. lia.
   - destruct (hi m) as [| h |]; simpl in *; auto. destruct (Z.eqb_spec h n); simpl; auto. lia.
 Qed.
@@ -938,7 +938,7 @@ Proof.
   - apply Z.eqb_eq in C. subst. split; assumption.
   - destruct (lo r) as [| l |]; try (split; exact I). destruct (hi r) as [| h |]; try (split; exact I).
     destruct (Z.eqb_spec l h); [| split; exact I]. simpl in *. apply negb_true_iff, Z.eqb_neq in C.
-    apply apart_ok; [exact M | lia].
+    apply cut_apart_ok; [exact M | lia].
 Qed.
 
 Lemma compare_turned o x y : compare (turned o) y x = compare o x y.
