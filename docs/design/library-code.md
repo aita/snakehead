@@ -137,7 +137,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 | | すること | 行 | 版 |
 |---|---|---|---|
-| 1 | `dir(m)` を正しくする。間に合わなければエラーにする | 50 から 150 | **0.5 (決定**、「それでよい」)。黙って間違うため。互換性の担当が直す |
+| 1 | `dir(m)` を正しくする。間に合わなければエラーにする | 50 から 150 | **0.5 (決定**、「それでよい」)。黙って間違うため。直した (`claude/05-pypy-differs`、取り込みはまだ)。プログラム自身が import したモジュールの `dir()` も黙って間違っていたので、`TypeError` にした |
 | 2 | 面の表: 関数ごとに引数の名前、種類、既定値、ヒント。クラスごとにメソッド、フィールド、ヒント。`.so` と `.shbc` に同じものを埋め込む | 300 から 600 | 0.6 |
 | 3 | 表を読む側: `vars`、クラスの `dir`、`__annotations__`、`__defaults__`、`__kwdefaults__`、`__doc__`、`fields` の `type`。VM と C++ の両方 | 300 から 600 | 0.6 |
 | 4 | `inspect` の一部 (`signature`、`Parameter`、`getmembers`、`isfunction`、`isclass`) と `typing.get_type_hints` | 300 から 600 | 0.6。Q5 で予定済みの `inspect` の一部と同じもの |
