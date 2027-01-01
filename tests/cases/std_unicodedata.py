@@ -45,7 +45,7 @@ try:
 except TypeError as e:
     print("TypeError", e)
 try:
-    unicodedata.normalize("NF", "é")
+    unicodedata.normalize("NF", "é")  # type: ignore[arg-type]
 except ValueError as e:
     print("ValueError", e)
 print(unicodedata.unidata_version, "".join(c for c in unicodedata.normalize("NFD", "Crème Brûlée") if not unicodedata.combining(c)))

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
-"""The line `# snakehead: dynamic` is a permission (SPEC.md 3.2): a program that compiles without it
-is the same program with it.
+"""The line `# snakehead: dynamic` is a permission where hints are read in dynamic code, as in a program that has typed code too (SPEC.md 3.2): a
+program that compiles without it is the same program with it. SNAKEHEAD_PLAIN_HINTS=0 has them read in one of dynamic code alone, which
+otherwise reads none and is another program.
 
     python tests/marker_test.py [NAME ...]
 
@@ -10,9 +11,11 @@ others are listed: in CONVERTS an int reaches a float whose type no hint gives, 
 module converts and dynamic code, as CPython, does not; in WHEN_RUN a value's type is known only when it
 runs (`2 ** k` of an int without a hint, a SystemExit's code, a struct format that is no constant, whether
 an attribute that a method other than __init__ sets first is there yet, what a function
-whose result is a TypeIs[T] says without being the test itself), which an ordinary module takes for one.
+whose result is a TypeIs[T] says without being the test itself), which an ordinary module takes for one; the other sets say
+their reasons.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -28,12 +31,23 @@ CONVERTS = {"generic_constrained_bool_int.py", "generic_constrained_default.py",
 WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "int_large_products.py", "late_attributes.py", "isinstance_members_below.py", "released_int_slots.py", "sequences.py", "std_struct_formats.py", "std_sys.py", "system_exit.py",
             "type_is.py"}
 
-# (the numbers of variables and statements start where the runs of the inference before left them)
-NUMBERS = re.compile(rb'"id":\d+')
+# (`**` of floats: a complex of a negative one, as CPython has it, in a module with the line, whose two functions for it are imported)
+COMPLEX = {"builtins_more.py", "features_operators.py", "float_pow_last_digit.py", "int_big_containers.py", "int_constants.py", "raising_operand_order.py",
+           "raising_operations.py", "recursion_leaf.py", "std_math.py", "storage_given_back.py", "value_operators.py", "values_not_read.py"}
+# (a standard module of dynamic code's own, which takes what CPython's takes)
+OWN_MODULES = {"std_colorsys.py", "std_random.py"}
+# (written in another way that does the same: a class again for each kind of contents (docs/design/flow-types.md, section 20), a default that is
+# a constant's name as its value, `except*` by a list of classes)
+REWRITTEN = {"exception_groups.py"}
+# (the name of a type alias is a value too, as in CPython; cast() says nothing of a value)
+TYPES_AS_VALUES = {"features_match_aliases.py", "features_structural.py", "type_statement.py", "typing_cast.py"}
+OTHERWISE = CONVERTS | WHEN_RUN | COMPLEX | OWN_MODULES | REWRITTEN | TYPES_AS_VALUES
+# (the numbers of variables and statements start where the runs of the inference before left them; a module's mode is the marker itself)
+NUMBERS = re.compile(rb'"id":\d+|"mode":"(?:python|snakehead)"')
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT)
+    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT, env={**os.environ, "SNAKEHEAD_PLAIN_HINTS": "0"})
 
 
 def check(path: Path) -> tuple[str, str]:
@@ -47,8 +61,8 @@ def check(path: Path) -> tuple[str, str]:
     if marked.returncode:
         return "FAIL", "refused with the marker: " + marked.stderr.decode(errors="replace").strip()
     same = plain.stdout == marked.stdout or NUMBERS.sub(b"", plain.stdout) == NUMBERS.sub(b"", marked.stdout)
-    if same == (path.name in CONVERTS | WHEN_RUN):
-        return "FAIL", "another program with the marker" if not same else "the same program now: take it out of CONVERTS or WHEN_RUN"
+    if same == (path.name in OTHERWISE):
+        return "FAIL", "another program with the marker" if not same else "the same program now: take it out of OTHERWISE"
     return "ok", ""
 
 
