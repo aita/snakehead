@@ -154,11 +154,27 @@ v2 は SSE4、v3 は AVX2、v4 は AVX-512。「一つずつ」は v3 の数字�
 
 - **V2 は gcc でも clang と同じくらい速い。** gcc のほうが、V2 の価値は大きい。
 - **gcc のループには `-O3 -fno-trapping-math` が要る。** ないと、`if` のあるループが、v2 と v3 でベクトルにならない。この指定で変わるのは小数の例外の旗だけで、kernel はそれを読まない。kernel のファイルだけに付ける。熱伝導は、どの指定でも clang より 2 倍以上遅かった。
-- 書き方の約束: clang だけの `ext_vector_type` でなく、両方にある `vector_size` を使う。ベクトルの `?:` は、gcc では C++ だけなので、C++ として書く。clang だけの関数 (`__builtin_reduce_or` など) は、小さな関数で包む。独立の約束は、clang は `#pragma clang loop`、gcc は `#pragma GCC ivdep`。
+- 書き方の約束: clang だけの `ext_vector_type` でなく、両方にある `vector_size` を使う。ベクトルの `?:` は、gcc では C++ だけなので、C++ として書く。clang だけの関数 (`__builtin_reduce_or` など) は、小さな関数で包む。独立の約束は、どちらにも `#pragma omp simd` で書ける (次の項)。
 - **MSVC にはこのベクトル型がない。** Windows で MSVC を使うときは、普通のループか ispc になる。MSVC は試していない。
 - CUDA の PTX は、gcc では作れない。clang が要る。
 
 **[決定] ispc を先に作り、その後 V1 と V2** (オーナー、2027-01-01、この設計のセッションで: 「ispcを先に、その後V1とV2で」)。V3 は決めていない。JIT で SIMD が要るときに考えることを勧める。V1 と V2 ができた後、ispc を残すかは、速さを比べて決める。
+
+### OpenMP
+
+オーナーの問い: 「openMPも使える？」。**使える。** 三つの使い道があり、答えは別になる。速さと一致は測った。
+
+| 使い道 | 判断 (提案) | 理由 |
+|---|---|---|
+| **`#pragma omp simd`** (SIMD の約束) | **使う** | clang と gcc で同じ書き方になる。`-fopenmp-simd` だけで済み、**実行時のライブラリは要らない**。clang では専用の指示と同じ速さ。gcc でも `-fno-trapping-math` は要る。結果はビットまで同じ |
+| **`#pragma omp parallel for`** (スレッド) | **`kernel.cpu(threads=)` の最初の形として、選んだときだけ** | 下 |
+| **`#pragma omp target`** (GPU) | 使わない | OpenCL、CUDA、シェーダーの出力がある。装置ごとのライブラリを、コンパイラと一緒に用意することになる |
+
+**スレッド**: 1024 × 512 のマンデルブロは、4 スレッドで clang 76 → 18 ms、gcc 62 → 18 ms。結果は同じで、空の並列を始めるのに 1 から 2 µs。
+
+- [performance.md](performance.md) 7 節は OpenMP を採らないとし、GC の安全点と例外を知らないことを理由に挙げている。**kernel の本体には、そのどちらもない** (確保も例外もない) ので、kernel の中ではこの理由は当たらない。普通のコードの `parallel.for_each` については、そのまま成り立つ。
+- **弱点**: プログラムがもう一つのライブラリに依存する (libgomp 0.35 MB、libomp 1.2 MB)。自前のスレッドの組ができると、二つの組がコアを取り合う。WebAssembly と macOS の標準の clang では、使えるかを確かめていない。
+- だから、`parallel` の自前のスレッドの組ができるまでの実装とし、できたら中身だけを替える。合計の順は決めてあるので、替えても結果は変わらない。OpenMP の `reduction` は順を約束しないので使わない。
 
 ## 4. GPU: 四つの出力
 
@@ -374,7 +390,7 @@ with gpu.buffer(x) as bx, gpu.buffer(y) as by:
 | **4** | 計算シェーダー: GLSL、SPIR-V、引数の番号の表 | 300 から 550 | `clusters.comp` を置き換える |
 | **5** | 頂点と断片、`Vec` と `Mat`、テクスチャ | 700 から 1,300 | `demos/deferred` を全部置き換える |
 | **6** | CUDA の出力と実行 | 500 から 900 | 3 と同じ試験を、NVIDIA の機械で |
-| **7** | `kernel.cpu(threads=)` | 150 から 300 | [performance.md](performance.md) 7 節のスレッドの組の上で |
+| **7** | `kernel.cpu(threads=)` | 150 から 300 | スレッドの数を変えても、結果がビットまで同じ。最初は OpenMP、後で [performance.md](performance.md) 7 節のスレッドの組 (3 節) |
 
 - 合わせて 6,600 から 11,400 行 (V3 は含まない)。2b は 2 の後。3 から 7 との前後は決めていない。[dialects-plan.md](dialects-plan.md) 8 節の 5 (1,100 から 2,000 行) は 1a と 1b に当たり、見積もりは増えた。MIR の形、`Span2`、重なりの検査、決まった順の合計を数えていなかったため。
 - 2、3、4、6 の出力は 1a だけで始められ、MIR から使える。Python から使うには 1b が要る。4 と 5 は、装置を扱う部分 (3) がなくても、ホストに渡す形なら使える。
@@ -396,6 +412,7 @@ with gpu.buffer(x) as bx, gpu.buffer(y) as by:
 | **10** | GPU のメモリ | (a) `Buffer` を書く、(b) 自動で往復 | **(a)**。(b) は黙って遅い |
 | **11** | 何を土台にするか | (a) MIR、(b) H2 の直後 | **(a)**。「MIR から使えるようにしたい」による。試作で動いた |
 | **12** | 版 | (a) 1a、1b、2 を 0.8 か 0.9、残りは後、(b) 全部 1.0 の後 | **(a)** |
+| **13** | スレッドの最初の形 | (a) OpenMP を、選んだときだけ、(b) 自前のスレッドの組ができるのを待つ | **(a)**。kernel には GC も例外もないので使える |
 
 1 から 3 は決まった。ほかは、段階 1b を始めるまででよい。**決まったら直す文書**: [dialects-plan.md](dialects-plan.md) 7 節 (K1、K2、K4、K5)、[performance.md](performance.md) 8 節。
 
