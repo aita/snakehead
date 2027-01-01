@@ -2253,7 +2253,7 @@ let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
   let fits ~target ty =
     let probe = mk (Local (new_var "probe" ty)) ty A.no_loc in
     equal_ty target ty
-    || (target = TAny && unboxable ty = None)   (* (boxed; object too) *)
+    || (target = TAny && (unboxable ty = None || dynamic && (match ty with TVar _ -> true | _ -> false)))   (* (boxed; object too) *)
     || (dynamic && ty = TAny && dyn_reads_as target)
     || (not (target = TFloat || ty = TAny || target = TAny))
        && (try Syntax.Diag.quietly (fun () -> ignore (expect_ty A.no_loc ~target probe)); true with Syntax.Diag.Error _ -> false) in
@@ -2457,12 +2457,15 @@ let overrides classes =
                 let m =
                   if fits then m
                   else if (not (is_class_level m)) && m.mast.type_params = [] && not (signature_names_self bm.msig || signature_names_self m.msig)
-                          && not (Hashtbl.mem overloads (meth_key bm)) && cls.tparams = [] && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod)
+                          && not (Hashtbl.mem overloads (meth_key bm)) && (cls.tparams = [] || Hashtbl.mem dynamic_mods cls.cmod) && widens ~dynamic:(Hashtbl.mem dynamic_mods cls.cmod)
                                 ~stars:(match m.mast.fargs.vararg with Some x -> x.annotation <> None | None -> true) seen m.msig then make_bridge cls seen m
                   else if seen.ret = TFloat && m.msig.ret = TInt && overrides_signature { seen with ret = TInt } m.msig then
                     error m.mloc "%s overrides %s.%s, which gives a float, with one that gives an int: not supported, as CPython keeps the int where the call through %s has a float here; write -> float, and float(...) of what it returns"
                       (shown_own m.mname) bm.mcls.cname (shown_own m.mname) bm.mcls.cname
-                  else error m.mloc "%s overrides %s.%s with a different signature" (shown_own m.mname) bm.mcls.cname (shown_own m.mname) in
+                  else begin
+                  (* (a bridge that only dynamic code has) *)
+                  if Hashtbl.mem marked_mods cls.cmod && not (Hashtbl.mem dynamic_mods cls.cmod) && widens ~dynamic:true seen m.msig then param_asked := true;
+                  error m.mloc "%s overrides %s.%s with a different signature" (shown_own m.mname) bm.mcls.cname (shown_own m.mname) end in
                 (* Self in an override: C++ takes another class's pointer as a result only *)
                 if List.exists (fun p -> mentions_self p.pty) (bm.msig.params @ m.msig.params) then
                   error m.mloc "%s overrides %s.%s, one of whose parameters is a Self: not supported yet" m.mname bm.mcls.cname m.mname;

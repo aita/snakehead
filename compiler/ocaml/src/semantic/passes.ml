@@ -367,6 +367,16 @@ let check_hashed (p : program) =
    __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
    printed through a __repr__ that shows values of its type parameters shows printable ones. *)
 let check_type_args (p : program) =
+  List.iter (fun (n, (file, loc)) ->
+      let fits = function
+        | TClass c | TOptional (TClass c) -> not (is_protocol c || is_typeddict c || c.value || c.chost <> None || c.cbuiltin)
+        | TInt | TFloat | TBool | TStr | TBytes | TAny -> true
+        | _ -> false in
+      match List.find_opt (fun t -> not (fits t)) (Type_args.stands_for n) with
+      | Some t ->
+        Syntax.Diag.file := file;
+        Syntax.Diag.error loc "an attribute of a value of the type parameter %s, which stands for %s here, is not supported yet: give it a bound (a class that has the attribute)" n (ty_name t)
+      | None -> ()) !Type_args.boxed;
   if !Type_args.compared then
     List.iter (fun (c : cls) ->
         if (not c.cbuiltin) && c.tparams = [] then

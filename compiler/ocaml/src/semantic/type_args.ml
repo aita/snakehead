@@ -16,6 +16,22 @@ let note (tys : ty list) =
   let add c = if not (List.memq c !classes) then classes := c :: !classes in
   List.iter (fun t -> List.iter add (classes_in_ty [] t)) tys
 
+(* The type parameters, by name, whose values dynamic code makes Anys of (Types.param_any), and what each name stands for. *)
+let boxed : (string * (string * A.loc)) list ref = ref []
+let box loc n = if not (List.mem_assoc n !boxed) then boxed := (n, (!Syntax.Diag.file, loc)) :: !boxed
+let given : (string * ty) list ref = ref []
+let give names tys = List.iter2 (fun n t -> if not (List.exists (fun (m, u) -> m = n && equal_ty t u) !given) then given := (n, t) :: !given) names tys
+(* ... through the parameters that stand for it in turn (`_Node[K, V]` in a `_RedBlackTree[K, V]`) *)
+let stands_for n =
+  let rec go seen = function
+    | [] -> []
+    | n :: rest when List.mem n seen -> go seen rest
+    | n :: rest ->
+      let tys = List.filter_map (fun (m, t) -> if m = n then Some t else None) !given in
+      List.filter (function TVar _ -> false | _ -> true) tys
+      @ go (n :: seen) (List.filter_map (function TVar m -> Some m | _ -> None) tys @ rest) in
+  go [] [ n ]
+
 (* Whether some generic code compares values of a type parameter by their __eq__. *)
 let compared = ref false
 
@@ -43,4 +59,5 @@ let printed : (string * A.loc * cls) list ref = ref []
 let print loc (c : cls) = printed := (!cur_mod, loc, c) :: !printed
 
 let reset () =
+  boxed := []; given := [];
   classes := []; compared := false; in_repr := None; showing := []; printed := []

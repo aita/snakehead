@@ -3616,12 +3616,39 @@ let on_loaded : (unit -> unit) ref = ref ignore
 exception Turned_gave_up
 let extra_loads = ref 0
 
+(* In dynamic code, `class Nodes(Set)` of a `class Set[T]` of the program: `class Nodes[T_of_Set](Set[T_of_Set])`, whose T is found
+   for each object as that of a Set is. (A type checker reads the base as a Set[Any], where the items would be boxes.) *)
+let bare_bases st =
+  List.iter (fun (u : unit_) ->
+      if Hashtbl.mem Types.dynamic_mods u.cname || Hashtbl.mem Types.marked_mods u.cname then begin
+        let generic (v : unit_) n = if Stdmods.in_dir v.path then None else
+            List.find_map (fun (s : A.stmt) -> match s.s with
+                | A.ClassDef c when c.cname = n && c.ctype_params <> [] && List.for_all (fun (t : A.type_param) -> t.tbound = None) c.ctype_params -> Some c
+                | _ -> None) v.ast.body in
+        let base n = match Hashtbl.find_opt u.names n with
+          | Some (Def (m, x), _) -> Option.bind (Hashtbl.find_opt st.units m) (fun v -> generic v x)
+          | Some (Mod _, _) -> None
+          | None -> generic u n in
+        (* (a class may derive from one above it in the module that is made generic here) *)
+        List.iter (fun (s : A.stmt) -> match s.s with
+            | A.ClassDef ({ ctype_params = []; bases = [ ({ desc = A.Name b; loc } as at) ]; _ } as c) -> (
+              match base b with
+              | None -> ()
+              | Some g ->
+                let own = List.map (fun (t : A.type_param) -> { t with tname = t.tname ^ "_of_" ^ b }) g.ctype_params in
+                let args = match List.map (fun (t : A.type_param) -> A.mk (A.Name t.tname) loc) own with [ x ] -> x | xs -> A.mk (A.Tuple xs) loc in
+                let made = { s with s = A.ClassDef { c with ctype_params = own; bases = [ A.mk (A.Subscript (at, args)) loc ] } } in
+                u.ast <- { A.body = List.map (fun x -> if x == s then made else x) u.ast.body };
+                Hashtbl.replace u.defs c.cname made)
+            | _ -> ()) u.ast.body
+      end) st.order
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Hashtbl.reset Whose.no_proof;
+  Hashtbl.reset Whose.no_proof; Types.Later_none.reset (); Types.param_asked := false;
   Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
@@ -3664,6 +3691,11 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if blamed <> [] || later <> [] then (incr waves; if !waves > Flow.waves then raise Turned_gave_up);
       blamed <> [] || later <> []
     end in
+  let param_asked () = !Types.param_asked && begin
+      Types.param_asked := false;
+      Hashtbl.length Anys.marked > 0 && (Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked; true)
+    end in
+  let later_none () = !Types.Later_none.asked && (Types.Later_none.asked := false; true) in
   let rec go again =
     (* (another form of a standard module: other functions are reached) *)
     if Hashtbl.length Anys.std_added > 0 then (last_reach := None; last_unreached := None);
@@ -3691,6 +3723,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | exception Syntax.Diag.Error (l, m) when Module_values.refuse l m -> go true
     | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> Module_values.refuse l m || any) false !Anys.failures -> go true
     | _ when !Typed_loops.dropped -> go again
+    (* (what the load found of other names may be of a local's type that is too narrow: Types.Later_none) *)
+    | _ when later_none () -> once_more (); go again
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when later_none () -> once_more (); go again
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when param_asked () -> once_more (); go false
     | _ when Late_fields.more Anys.trees -> once_more (); go false
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
@@ -3846,6 +3882,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         match load_program_once ~first:false ~again ~project source with
         | p ->
           if Hashtbl.length Anys.some > 0 then (dynamic_copies (); ignore (Anys.close ()));
+          if later_none () && n < 4 then load false (n + 1) else
           if !Typed_loops.dropped || !Anys.flow_failed || !Anys.flow_blamed <> [] then None
           (* (the program asks for an identity, a proof of who has an attribute fell: the same load again, as go has it) *)
           else if n < 4 && (!Anys.imports_asked || Whose.disproved ()) then (Anys.imports_asked := false; load false (n + 1))
@@ -4087,6 +4124,7 @@ and load_program_once ~first ~again ~project source : program =
   Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
   Syntax.Threads.alone := false;
   inner_overridden st;
+  bare_bases st;
   if !Syntax.Threads.on then Hashtbl.iter (fun _ (u : unit_) -> u.ast <- Syntax.Memo.for_threads u.ast) st.units;
   (* a class attribute some module assigns: a variable where the class is (Class_consts) *)
   if Class_consts.found_assigned () then raise Class_consts.Load_again;
@@ -4240,7 +4278,7 @@ and load_program_once ~first ~again ~project source : program =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
-    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false;
+    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_defs; Hashtbl.reset Types.Later_none.sites; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false;
     (* (the first load with the flow of types asks anew, of what it has not seen to be no tuple) *)
     if !Flow.solved && not !Types.identity_solved then (Types.identity_solved := true; Types.identity_asked := false);
     Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
