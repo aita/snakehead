@@ -38,7 +38,8 @@ WAYS: list[tuple[str, list[str], dict[str, str], str, str]] = [
     ("without link-time optimisation", [], {"SNAKEHEAD_LTO": "0"}, "c", "cache"),
     ("in a directory with a space", [], {}, "d d", "cache d"),
     ("in a directory with a letter that is not ASCII", [], {}, "\xe9", "cache"),
-    ("with such a directory for the cache", [], {}, "f", "cache \xe9")]
+    ("with such a directory for the cache", [], {}, "f", "cache \xe9"),
+    ("with both", [], {}, "\xe9 \u65e5\u672c", "cache \u65e5\u672c")]
 
 
 def ends(text: str, most: int = 3000) -> str:

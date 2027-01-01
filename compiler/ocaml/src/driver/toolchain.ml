@@ -879,11 +879,18 @@ let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t 
        runtime. lld names an entry by everything it is made from, writes it beside and renames it, and
        prunes the directory itself, at most every 20 minutes: what no link has used for 14 days, then
        the oldest past 1 GB *)
-    let cache = match cache with Some c -> c | None -> Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let beside = Filename.concat (Filename.dirname exe) "thinlto-cache" in
+    let cache = match cache with Some c -> c | None -> beside in
+    (* (lld-link reads its arguments in the system's code page and takes them for UTF-8: a directory whose name has a letter that is
+       not ASCII, as the user's own may, is another to it, and the cache's pruning then ends it. So the cache is beside the executable,
+       whose path is usually relative, or there is none) *)
+    let readable p = not Sys.win32 || String.for_all (fun c -> Char.code c < 128) p in
+    let cache = if readable cache then Some cache else if readable beside then Some beside else None in
     let policy = "prune_interval=20m:prune_after=336h:cache_size_bytes=1g" in
-    let lto_cache =
-      if Sys.win32 then [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
-      else [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
+    let lto_cache = match cache with
+      | None -> []
+      | Some cache when Sys.win32 -> [ "-Wl,/lldltocache:" ^ cache; "-Wl,/lldltocachepolicy:" ^ policy ]
+      | Some cache -> [ "-Wl,--thinlto-cache-dir=" ^ cache; "-Wl,--thinlto-cache-policy=" ^ policy ] in
     (* (LLVM's check of its own work, a twentieth of the time) *)
     let no_verify = if Sys.win32 || not (Lazy.force elf) then [] else [ "-Wl,--disable-verify" ] in
     let lto_args = if lto t then [ "-flto=thin"; "-O3" ] @ no_verify @ lto_cache @ (if t.debug then [ no_tail_merge_lld ] else []) else [] in
