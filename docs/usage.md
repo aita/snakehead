@@ -240,7 +240,10 @@ can check: like CPython's extension modules, they may do whatever the program ma
   module of the program is an `ImportError` that says so.
 - **What it gives to the program's functions** is what CPython takes there: a list, a tuple, a set, a `range`, a generator or an object of its own with `__iter__` for an
   `Iterable[T]` or an `Iterator[T]`, whose items are converted one by one as they are asked for. A `dict[str, int]` is one object on both sides, whoever made it: each finds what the
-  other puts in. What typed code holds so takes no key and no value of another type than its hint says, a `TypeError`. A list is converted: what the program keeps
+  other puts in. What typed code holds so takes no key and no value of another type than its hint says, a `TypeError`.
+- **A list is one object on both sides in dynamic code**, the module that loads others among it: whoever made it, and wherever it was put (`d[k] = xs`, `app.rows = xs`), each finds
+  what the other changes. For that a hint of dynamic code that says the items of a list (`dict[int, list[str]]`) counts as none where a loaded module may get at the list, as in CPython
+  ([no-hints.md](no-hints.md), "Hints that say nothing"). In a typed module that hint binds: a list that the module gives there is converted, what the program keeps
   is a list of its own, and a later change of the module's list is a `TypeError` that says so. One written where it is put into such a dict (`d[k] = [x]`,
   `d.setdefault(k, []).append(x)`) has no other holder, and both sides go on with it.
 - **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than

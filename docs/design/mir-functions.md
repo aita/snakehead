@@ -580,3 +580,18 @@ In code that is not left so it costs nothing. `d[k]` under an `except KeyError` 
 - **`//` by a constant was wrong** for a day's part, for ints near -2**62: a sum went beyond 64 bits (section 27's first row). A random program showed it; `test.py divided` has the ends of all sizes now. It is `~(~x // d)` below 0.
 - **Two faults of the baseline's, mended here**: `x **= p` of dynamic code gave a NaN where it is a complex number; `vm_jit_test.py`'s "functions defined anew" had a limit that was too tight.
 - The order of sets of strs is fixed in the tests (`SNAKEHEAD_HASH_SEED=0`), so no program of the corpus is known to differ any more.
+
+## 29. What a shvm with MIR's JIT costs where it is off (2027-01-01, on `claude/05-mir-objects`)
+
+- **Its compiler's runtime started before `main`**, in every run: it took a second range of 256 GiB of addresses for a heap that nothing used, and where a process may not have that much (`ulimit -v`), the second found nothing left and the program ended with "out of memory", without `SNAKEHEAD_VM_MIR` too.
+  Now what the runtime's files do before `main` stands in a section of another name (`mir_starts`: `backend/vm/build.py`), and the compiler's thread does it at its first request (`shim.cpp`, `start_runtime`). Without room for a second heap nothing is compiled, and the VM goes on with its baseline.
+  `vm_mir_test.py` runs a program with 1.5 GB of addresses, MIR's JIT off and on.
+- How it was found: `loading_test.py` runs damaged images in 1.5 GB of addresses, and with this shvm each of them "ran out of memory", which the test takes for the program's own. `vm_mir_test.py --set checks` has that test too now, with `SNAKEHEAD_VM_MIR=1`.
+
+## 30. The lists that a loaded module shares (2027-01-01; with `claude/05-module-sharing`, `d6386c873`)
+
+- **The image is version 37.** `LGETV` and `LSETV` with bit 31 of their word are of an `Any` (an int or a float is its item): only a program that loads modules, and whose lists lost their hints for that, has them. They are refused, and the baseline does them; what the first gives is known to
+  be the type in its word. Two natives more: `dyn.holds_list`, `dyn.typed_list_of`.
+- Nothing else of the code had to follow. A `LooseList` or a `FieldListW` has a type of its own, so no test for a list of `Any`s or of ints takes it for one, and the VM is asked; a list changes its type only into one of `Any`s (`loosen`). What a loop of typed code is given is a plain typed list.
+- **What it costs**: with MIR's JIT, once its units are there, the loops of `bench/loading/lists.py` take 0.5 to 0.75 of the baseline's time (a dict as before), and most of `ops.py` less too. Three of its operations take 1.3 to 1.5 ns **more** each, as the VM is asked where
+  the baseline has them in its code: `len(self.items)`, `self.items[i] = x`, a step of `for x in o.items`. Not done: these three in the code.

@@ -66,12 +66,20 @@ def main() -> int:
         run("corpus", sys.executable, "backend/vm/test.py", "--shvm", str(shvm), "--snakehead", exe, "corpus")
         for kind in RANDOM:
             run(f"random {kind}", sys.executable, "backend/vm/test.py", "--shvm", str(shvm), "--snakehead", exe, "random", kind, "--seeds", str(a.seeds))
+        # (the compiler's runtime wants a range of addresses too: without room for it the VM goes on with its baseline)
+        small = shvm.parent / "small.shbc"
+        if run("a program of its own", exe, "build", "--vm", "tests/cases/int_big.py", "-o", str(small)):
+            for env in ({}, {"SNAKEHEAD_VM_MIR": "1"}):
+                run("1.5 GB of addresses" + "".join(f", {k}={v}" for k, v in env.items()), "sh", "-c", 'ulimit -v 1500000; exec "$@"', "sh", str(shvm), str(small), env=env)
         for env in ({}, {"SNAKEHEAD_VM_MIR": "1"}):
             run("vm_jit_test.py" + "".join(f", {k}={v}" for k, v in env.items()), sys.executable, "tests/vm_jit_test.py", "--shvm", str(shvm), "--snakehead", exe, env=env)
     if a.set != "quick":
         stress = ROOT / "build" / "vm-mir-stress"
         if run("shvm under the collector's stress", *build, "--gc-stress", "--mir", exe, "-o", str(stress)):
             programs(stress / "shvm", PROGRAMS, "--patience", "60")
+        loading = ROOT / "build" / "vm-mir-loading"
+        if run("shvm that loads modules", *build, "--loading", "--mir", exe, "-o", str(loading)):
+            run("loading_test.py, SNAKEHEAD_VM_MIR=1", sys.executable, "tests/loading_test.py", "--shvm", str(loading / "shvm"), "--snakehead", exe, "--fuzz", "300", env={"SNAKEHEAD_VM_MIR": "1"})
         for kind in RANDOM:
             run(f"random {kind}, others", sys.executable, "backend/vm/test.py", "--shvm", str(shvm), "--snakehead", exe, "random", kind, "--first", "100000", "--seeds", str(4 * a.seeds))
     print("ALL OK" if not failed else f"{len(failed)} FAILED: " + "; ".join(failed))

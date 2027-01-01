@@ -365,6 +365,7 @@ let fits fn =
              | "TOSTR" -> !plain_type (List.hd i.words)
              (* (what may run the program's code, by a method of an Any's class, or a host's) *)
              | "DYN" | "DYN2" | "EQT" | "ORD" | "LIN" | "LFIND" | "REPR" | "EXCSTR" | "CALLN" -> !quiet i.op i.words
+             | "LGETV" | "LSETV" when List.hd i.words land 0x80000000 <> 0 -> false   (* (of an Any) *)
              | _ -> clobbers i = None)
           && (match i.dest with Some d -> d.k > i.k | None -> true)) fn.code)
 
