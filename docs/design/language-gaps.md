@@ -67,6 +67,12 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | the rest of `enum`: `Flag` and `IntFlag` as values of dynamic code with every boundary, `__new__`, `_missing_`, `_generate_next_value_`, `_ignore_`, `nonmember()`, `unique()`, `verify()`, members from any expression, `A = B = 1`, `A, B = 1, 2` | `semantic/dynamic.ml` (`enum_class`), `stdlib/_enum.py`, `stdlib/_flags.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
+| `# type:` comments, and int, float or bool where `complex` is expected | `syntax/type_comments.ml`, `semantic/types.ml` |
+| hints that say nothing, in a program of dynamic code alone (the first stage of the language modes): [no-hints.md](../no-hints.md), "Hints in dynamic code" | `syntax/plain_hints.ml`, `semantic/front.ml` (`load_program`) |
+| aliases of typing's forms, private names of other modules, imports in an `if`, exception classes whose `__init__` takes `*args` | `syntax/type_aliases.ml`, `syntax/decided_ifs.ml`, `semantic/check.ml` (`init_body`) |
+| `@property` and `@abstractmethod` over a decorator of the program's; `assert_never()` of any value | `syntax/small_forms.ml`, `semantic/check.ml` |
+| `warnings`, `atexit`, `builtins`, `importlib.metadata`, `unicodedata`, `queue` of any items, `math.sumprod` | `stdlib/`, `syntax/std_names.ml`, `syntax/warn_places.ml` ([stdlib.md](../stdlib.md)) |
+
 There is no event loop (`asyncio`): a program drives its coroutines and async generators by hand, with `send()`.
 
 ## Accepted, or run, with another result
@@ -102,6 +108,26 @@ There is no event loop (`asyncio`): a program drives its coroutines and async ge
 | loops and `if` in a class body | 28 | medium |
 | `__annotations__`, `__defaults__`, `__code__` of a function | 30 | medium |
 | template strings (3.14) | 3 | medium |
+
+## Packages from PyPI
+
+30 packages of pure Python, as they are, each with a small program that uses it, run as dynamic code on the register VM against CPython (2027-01-01):
+**4 give CPython's output** (`inflection`, `mdurl`, `termcolor`, `tomli_w`), where 2 did before hints said nothing. The others, by what stops each first now;
+most have more behind it:
+
+| Stops at | Packages | Size |
+|---|---|---|
+| `inspect` (`signature`, `isfunction`, `getattr_static`, `cleandoc`), `annotationlib`, `importlib.resources` | `blinker`, `attrs`, `certifi` | large, small, medium |
+| names: `contextlib.AbstractContextManager`, `pickle.load`, `threading.local`, `types.ClassType` in an `if` that is never taken | `click`, `jinja2`, `humanize`, `six` | small each |
+| a name that only hints read, imported from a module that has lost it with its hints (a `TypeVar`; `Plain_hints.without_unread`) | `itsdangerous`, `semver` | small |
+| `import msvcrt` in a `try`: a module of Windows alone, which CPython has not here either | `colorama` | small |
+| `\N{...}`; names with letters beyond ASCII | `iniconfig`, `pyparsing` | small, medium |
+| `__package__`; `next = __next__` in a class; a module as a value (`dataclasses is not None`); `startswith()` of a tuple; `suppress(x)` of a variable | `wcwidth`, `parse`, `tabulate`, `markdown_it`, `more_itertools` | small each |
+| a module's `__dir__` and `__getattr__` (PEP 562); a submodule of the name of a module's own name | `packaging`, `toolz` | medium |
+| a TypedDict as a value; a base `module.Class` among several; a tuple's subclass with `__init__`; a method given another value in the class's body | `pluggy`, `zipp`, `pygments`, `sortedcontainers` | medium each |
+| a function of more than 256 registers (the register VM) | `idna` | medium |
+| its output differs | `slugify` | not looked at |
+| the test program's own `\S` in a text, a SyntaxWarning of CPython's | `docopt` | none |
 
 ## To be supported later
 
