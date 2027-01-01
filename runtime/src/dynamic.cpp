@@ -2900,7 +2900,7 @@ Any native_bound_of(const Any& self, std::string_view name)
 // v.name by the __getattr__ of v's class, asked for what an object does not have
 bool asked_getattr(const Any& v, std::string_view name, Any& out)
 {
-    if (!has_table(v) || !has_method(v, "__getattr__"_site))
+    if (!has_table(v) || !has_method(v, "__getattr__"_site) || name.starts_with("_snk_"))   // (a name of ours)
         return false;
     // (a __getattr__ that reads what the object lacks again asks itself: the frames of a read of an attribute, large in the dev profile)
     const LargeFrame frame(1);

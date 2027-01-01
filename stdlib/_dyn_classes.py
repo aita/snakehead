@@ -206,6 +206,9 @@ class ClassDict:
             return StaticMethod(getattr(cls, name))
         if kind == "class":
             return ClassMethod(getattr(cls, name))
+        held = getattr(cls, "_snk_descr_" + name, None)
+        if held is not None and not any(getattr(c, "_snk_descr_" + name, None) is held for c in order_of(cls)[1:]):
+            return held  # (a descriptor: _dyn_descriptors.py)
         if kind == "property":
             return Slot("<property object>")
         if kind == "slot":

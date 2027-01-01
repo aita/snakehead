@@ -4978,7 +4978,7 @@ bool exception_attr(Word v, std::string_view name, Word* out)
 // v.name by the __getattr__ of v's class, asked for what an object does not have
 bool asked_getattr(Word v, std::string_view name, Word* out)
 {
-    if (!has_method(v, "__getattr__"))
+    if (!has_method(v, "__getattr__") || name.starts_with("_snk_"))   // (a name of ours)
         return false;
     Word asked = of_str(str(name));
     return dunder(v, "__getattr__", &asked, 1, out);

@@ -58,6 +58,21 @@ def set_name(d, cls, name):
         raise
 
 
+def checked(value, name):
+    """A value that a class has by then: no descriptor, whose class the compiler did not see"""
+    t = type(value)
+    if hasattr(t, "_snk_descr_get") or hasattr(t, "_snk_descr_set") or hasattr(t, "_snk_descr_delete"):
+        raise TypeError(
+            f"{name}, a descriptor of the class {t.__name__!r}, given to a class this way is not supported by Snakehead yet: write {name} = {t.__name__}(...) in the class's body"
+        )
+
+
+def checked_store(obj, name, value):
+    """What setattr(obj, name, value) is to store: the same, where obj is a class"""
+    if isinstance(obj, type):
+        checked(value, name)
+
+
 def of_class(d, cls):
     """C.x"""
     return d._snk_descr_get(None, cls) if hasattr(d, "_snk_descr_get") else d
