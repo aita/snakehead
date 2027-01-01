@@ -5185,8 +5185,9 @@ list<Any> enum_list(const Any& members)
         if (n <= std::size(few)) {
             for (std::size_t i = 0; i < n; i++) {
                 const Any m = few[i];
-                if (Any own; named_field("_name_"_site, m, own)
-                             && ((own.object() != nullptr && own.object() == names[i].object()) || equal(own, names[i])))
+                if (Any own, at; named_field("_name_"_site, m, own)
+                                 && ((own.object() != nullptr && own.object() == names[i].object()) || equal(own, names[i]))
+                                 && !(named_field("_sort_order_"_site, m, at) && is_intlike(at) && int_of(at) < 0))   // (a Flag's of several bits)
                     out.append(m);
                 if (raised())
                     return out;
@@ -12788,8 +12789,10 @@ bool ChainIter::next(Any& out)
                 return false;
             }
             const Any made = make_iter(x);
-            if (raised())
+            if (raised()) {   // (as CPython's, it has ended then)
+                its = Any();
                 return false;
+            }
             now = stored(this, made);
         }
         if (next_of(now, out))

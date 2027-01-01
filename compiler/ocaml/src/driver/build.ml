@@ -443,7 +443,12 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
       if not (Hashtbl.mem std m) then List.iter (fun n -> if List.mem n generic_containers && Hashtbl.mem std n then ignore (keep n "the program uses it, and its own is faster")) imports) g.imports;
   let rec spread () =
     let more = Hashtbl.fold (fun n () more ->
-        let bad d = Hashtbl.mem own d || (not (Hashtbl.mem std d) && needs_c d) in
+        (* (and what a module that the shared text alone imports comes to: it would be taken with it) *)
+        let seen = Hashtbl.create 8 in
+        let rec bad d =
+          Hashtbl.mem own d
+          || (not (Hashtbl.mem std d || Hashtbl.mem seen d)
+              && (Hashtbl.replace seen d (); needs_c d || List.exists bad (imports_in lib.units d @ List.filter_map (fun (m, u) -> if u = d then Some m else None) lib.members))) in
         let unit = match List.assoc_opt n g.owners with
           | Some u -> u :: List.filter_map (fun (m, u') -> if u' = u then Some m else None) g.owners
           | None -> List.filter_map (fun (m, u) -> if u = n then Some m else None) g.owners in

@@ -94,7 +94,7 @@ class chain:
         return c
 
     def __iter__(self):
-        return self if self._snk_items is None else self._snk_items   # (the runtime's own, which goes on where this does)
+        return self
 
     def __next__(self):
         if self._snk_items is not None:
@@ -363,7 +363,7 @@ class starmap:
         self._snk_it = iter(iterable) if self._snk_items is None else None
 
     def __iter__(self):
-        return self if self._snk_items is None else self._snk_items   # (the runtime's own, which goes on where this does)
+        return self
 
     def __next__(self):
         if self._snk_items is not None:
@@ -454,7 +454,7 @@ class zip_longest:
         self._snk_fill = fillvalue
 
     def __iter__(self):
-        return self if self._snk_items is None else self._snk_items   # (the runtime's own, which goes on where this does)
+        return self
 
     def __next__(self):
         if self._snk_items is not None:
