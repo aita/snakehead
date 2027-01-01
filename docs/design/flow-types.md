@@ -828,7 +828,7 @@ In code without hints, dynamic or not:
 In dynamic code the solver follows classes below `abc.ABC` as any others, and a method whose overrides, with the same parameters, give several types has the union of them as its
 result, and so has each override (`Flow.result_set`).
 
-Not done: the fields of a `namedtuple()` (the solver has no `NamedTuple`s: `_replace` and `_make` make objects that no call shows), a decorator's `def inner(*args)` that wraps functions of
+Not done: a decorator's `def inner(*args)` that wraps functions of
 several signatures (no one type but `Any` says it), `functools.partial`, `cmp_to_key`, `operator.itemgetter` and `argparse`'s namespace, whose results depend on the values given.
 
 In dynamic code, a function that gives a value on some paths and reaches its end on another gives None there, as in CPython: its result is a `str | None`.
@@ -1019,3 +1019,32 @@ Tests: `tests/import_types_test.py` checks that programs have the types with an 
 and compare them with CPython; `tests/cases/dynamic_computed_reach.py`, `dynamic_slots_followed.py`, `dynamic_narrower_override.py`, `dynamic_class_of_any.py`, `dynamic_deepcopy_lists.py`, `tests/corpus/dynamic_argparse_given.py`, `dynamic_argparse_types.py`, `dynamic_argparse_changed.py`,
 `tests/vm/cases/dynamic_argparse_action.py`, and `tests/argparse_types_random_test.py`, which writes random parsers and compares them with CPython. `tests/argparse_fills_random_test.py` does so for objects
 that `parse_args()` fills and for actions, `tests/open_forms_random_test.py` for the other forms of the table and for objects that go through a library. Two cases keep the types: `tests/flow/shape_fills.py`.
+
+## 23. The fields of a namedtuple
+
+`P = namedtuple("P", "x y")` is a class whose fields are written `Any` (`Dynamic.named_tuples`), so what is read of a `P` was an `Any`, though the solver
+or the inference knew where a `P` is. The solver takes a `NamedTuple` whose fields have no other hint as a tuple with a place for each field of the class (`tuple_of`):
+
+| what the program does | the fields |
+|---|---|
+| `P(a, b)`, `P(a, y=b)`, `P(*t)` of a known tuple, `map(P, xs, ys)` | get the arguments, or the defaults that none is given for |
+| `p._replace(y=b)`, `P._make(it)` | get those values; of a `_make()` of no known tuple, each all the items |
+| `p.x`, `p[0]`, `p[0:1]`, `a, b = p`, `for a, b in ps`, `f(*p)`, `p == q`, `p + q`, `sorted(ps)` | read, by their places |
+| `P` goes to code that is not followed; `_replace` or `_make` of what may be anything, as a value, or by a name that is computed | hold anything |
+
+An object that leaves takes what its fields hold with it; nothing can be put into it. A class below `P`, or a body with methods, is followed where no method has a
+special name (but `__repr__` and the like), a field's, or one of the tuple's own; else the class is not followed.
+
+The types are written into the class statement in the loads that try hints (`Dynamic.field_type`), under the key of a field by its name, so one that the checker does
+not take is an `Any` again as any field is. An int and a float in one field stay what they are: `int | float`, or `Any`.
+`tests/namedtuples_random_test.py` holds it against CPython. Measured (2027-01-01) on a program of 12 such names: 6 `Any`s before, none now; the tests' own programs with namedtuples
+mix types on purpose and have 15 fewer among the 2,048 of section 4.
+
+## 24. What functools makes of a function
+
+`partial(f, x)` and `wraps(f)(g)` are a standard module's, so `f` was called by anything and what they gave was anything. In the solver's own load (section 4) they are
+written as what they do (`Dynamic.function_makers`): `partial(f, x)` is a function that calls `f(x, ...)`, `wraps(f)(g)` is `g`. So
+`inc = partial(add, 1)`, `twice(inc, 5)` has types throughout. Where anything in the program may look into such an object (`.func`, `.args`, `.keywords`, `__wrapped__`, `vars()`,
+a name that is computed, `inspect`), all of them are what they were (`looked_into`). An object of `partial` is no `Callable` to the checker, so no hint says that it is one. Not
+so: a call with `*` or `**` in the `partial()`, and a decorator used for several functions, whose inner function calls any of them with what all of them are given.
+`tests/function_makers_random_test.py` holds it against CPython.

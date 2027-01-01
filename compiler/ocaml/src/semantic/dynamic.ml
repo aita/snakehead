@@ -769,8 +769,12 @@ let tuple_members (c : A.classdef) (fields : (string * A.expr) list) loc : A.stm
        [ st (A.Assign ([ name "made" ], name "cls")); st (A.Return (Some (mk (A.Call (name "made", [ mk (A.Starred (name "iterable")) ], []))))) ] [ name "classmethod" ]
   :: (if written || List.for_all (fun (_, a) -> plain a) fields then [] else [ repr () ])
 
-(* The module with its NamedTuples so, and whether a namedtuple() call is among them *)
-let named_tuples (body : A.stmt list) =
+(* The type that the flow of types has for a field of the namedtuple() whose statement is at a place of a module, by its path (Flow) *)
+let field_type : (string -> A.loc -> string -> string option) ref = ref (fun _ _ _ -> None)
+
+(* The module with its NamedTuples so, and whether a namedtuple() call is among them. [alone]: the fields and no more, for the solver, which knows
+   what a NamedTuple has beside them *)
+let named_tuples ?(alone = false) (body : A.stmt list) =
   let makers = ref [] and any = ref false and bases = ref [] in
   let body = List.map (fun (s : A.stmt) ->
       match s.s with
@@ -802,12 +806,18 @@ let named_tuples (body : A.stmt list) =
       match s.A.s with
       | A.ClassDef ({ bases = [ ({ desc = A.Name n; loc } as b) ]; _ } as c) when n = made_base || List.mem n !bases ->
         if n = made_base then any := true;
+        let c = if n <> made_base || alone then c else { c with cbody = List.map (fun (b : A.stmt) -> match b.s with
+            | A.AnnAssign (({ desc = A.Name f; _ } as t), ({ desc = A.Name "Any"; _ } as a), v, simple) ->
+              (match !field_type !path s.sloc f with
+               | Some hint -> { b with s = A.AnnAssign (t, Ast_walk.parse_string_annotation a.loc hint, v, simple) }
+               | None -> b)
+            | _ -> b) c.cbody } in
         let fields = List.filter_map (fun (b : A.stmt) -> match b.s with
             | A.AnnAssign ({ desc = A.Name n; loc }, a, _, _) ->
               if n.[0] = '_' then Syntax.Diag.error loc "Field names cannot start with an underscore: '%s' (CPython raises ValueError)" n;
               Some (n, a)
             | _ -> None) c.cbody in
-        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = c.cbody @ tuple_members c fields loc } }
+        { s with s = A.ClassDef { c with bases = [ { b with desc = A.Name "NamedTuple" } ]; cbody = (if alone then c.cbody else c.cbody @ tuple_members c fields loc) } }
       | _ -> s) body in
   (body, !any)
 
@@ -2835,6 +2845,48 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
         if List.mem n first then { A.s = A.AnnAssign (A.mk (A.Name n) loc, any_ann loc, Some (first_value loc n), true); sloc = loc }
         else (if !late_names then declaration else local_declaration) loc n) declared @ rest }
 
+(* functools.wraps and functools.partial for the solver, which has no objects of them: what they give is told by a function of the program's own.
+
+       wraps(f)(g)            <wraps>(f, g)          g, which has f as its __wrapped__
+       partial(f, x, k=y)     (lambda _f, _0, _k: <partial>(lambda *a, **b: _f(_0, *a, k=_k, **b), _f, _0, _k))(f, x, y)
+
+   The solver takes the two names as they are meant where nothing looks into such an object (Flow.looked_into). Another use is a standard module's, as
+   it was. *)
+let wraps_mark = "<wraps>"
+let partial_mark = "<partial>"
+let partial_args = "_snk_partial_args"
+let function_makers (body : A.stmt list) =
+  let named = Hashtbl.create 4 and bound = Ast_walk.assigned_names body in
+  let home m = m = "functools" || m = "_dyn_functools" in
+  let rec imports (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some m, als, 0) when home m ->
+       List.iter (fun (a : A.alias) -> let n = Option.value a.asname ~default:a.aname in
+                   if (a.aname = "wraps" || a.aname = "partial") && not (Hashtbl.mem bound n) then Hashtbl.replace named n a.aname) als
+     | _ -> ());
+    List.iter (List.iter imports) (Ast_walk.blocks s) in
+  List.iter imports body;
+  let is which (e : A.expr) = match e.desc with
+    | A.Name n -> Hashtbl.find_opt named n = Some which
+    | A.Attribute ({ desc = A.Name m; _ }, x) -> home m && x = which && not (Hashtbl.mem bound m)
+    | _ -> false in
+  let plain (x : A.expr) = match x.desc with A.Starred _ -> false | _ -> true in
+  List.map (Ctxmgr.map_stmt (fun (e : A.expr) -> match e.desc with
+      | A.Call ({ desc = A.Call (w, [ f ], []); _ }, [ g ], []) when is "wraps" w && plain f && plain g ->
+        { e with desc = A.Call (A.mk (A.Name wraps_mark) w.loc, [ f; g ], []) }
+      | A.Call (p, (_ :: _ as args), kws) when is "partial" p && List.for_all plain args && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
+        let mk d = A.mk d p.loc in
+        let name n = mk (A.Name n) and arg n = { A.name = n; annotation = None; aloc = p.loc } in
+        let none = { A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+        let ps = List.mapi (fun i _ -> Printf.sprintf "_snk_partial_%d" i) args and ks = List.map (fun (k : A.keyword) -> "_snk_partial_k_" ^ Option.get k.arg) kws in
+        let spread = { A.arg = None; value = name "_snk_partial_keywords"; kloc = p.loc } in
+        let call = mk (A.Call (name (List.hd ps), List.map name (List.tl ps) @ [ mk (A.Starred (name partial_args)) ],
+                               List.map2 (fun (k : A.keyword) n -> { k with value = name n }) kws ks @ [ spread ])) in
+        let inner = mk (A.Lambda ({ none with vararg = Some (arg partial_args); kwarg = Some (arg "_snk_partial_keywords") }, call)) in
+        let made = A.mk (A.Call (name partial_mark, inner :: List.map name (ps @ ks), [])) p.loc in
+        { e with desc = A.Call (A.mk (A.Lambda ({ none with args = List.map arg (ps @ ks) }, made)) e.loc, args @ List.map (fun (k : A.keyword) -> k.value) kws, []) }
+      | _ -> e)) body
+
 (* A module as the solver of the flow of types reads it (Flow.own_load): as it is written, but for the namedtuples, which are classes, the
    cached properties, and the methods with decorators of the program's, whose calls it then sees. A `del` of what an import binds says nothing of a type, and would be a read of a module as a value *)
 let for_solver ~path:p ~md ~package (m : A.module_) : A.module_ =
@@ -2849,7 +2901,7 @@ let for_solver ~path:p ~md ~package (m : A.module_) : A.module_ =
        | [] -> { s with s = A.Pass }
        | ts -> { s with s = A.Delete ts })
     | _ -> Ast_walk.map_blocks (List.map kept) s in
-  let body, tuples = named_tuples (cached_properties (decorated_methods (List.map kept m.body))) in
+  let body, tuples = named_tuples ~alone:true (function_makers (cached_properties (decorated_methods (List.map kept m.body)))) in
   if tuples then { A.body = Syntax.Implicit_import.add ~m:"typing" "NamedTuple" body } else { A.body }
 
 (* The dynamic operations (Hir.Dyn), numbered as snakehead::dyn::Op

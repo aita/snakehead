@@ -3950,6 +3950,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     (* (not after so many loads: few names are left that it could type) *)
     let tried = if tries > Flow.rounds || !runs > 30 then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
           (let t = Hashtbl.copy Anys.names in Hashtbl.iter (fun k () -> Hashtbl.replace t k ()) Flow.live; t) [] in
+    let tried = if tries > Flow.rounds || !runs > 30 then tried else tried @ List.filter (fun k -> not (List.mem k tried)) (Flow.tuple_fields ()) in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.support k) || Hashtbl.mem Flow.live k) tried in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.rejected k)) tried in
     (* (with them, the parameters of the classes' __init__ that have no hint: Flow.supporting) *)
@@ -4036,7 +4037,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let typed_more p =
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
       prerr_endline (Printf.sprintf "flow: solved %b, %d names are Anys, %d modules with every name an Any" !Flow.solved (Hashtbl.length Anys.names) (Hashtbl.length Anys.whole));
-    if !Flow.solved && Hashtbl.length Anys.names > 0 then typed_more 0 p else p in
+    if !Flow.solved && (Hashtbl.length Anys.names > 0 || not !turned_order && Flow.tuple_fields () <> []) then typed_more 0 p else p in
   let typed_more p =
     if not !Flow.all_names then typed_more p
     else begin
