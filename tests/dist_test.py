@@ -219,7 +219,7 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
             return r.returncode, r.stdout, r.stderr
 
         def expect_run(what: str, got: tuple[int, str, str], out: str = PRINTS) -> None:
-            expect(got[0] == 0 and got[1] == out, what + ("" if got[0] == 0 and got[1] == out else f": exit status {got[0]}\n{got[1][-1500:]}{got[2][-1500:]}"))
+            expect(got[0] == 0 and got[1] == out, what + ("" if got[0] == 0 and got[1] == out else f": exit status {got[0]}\n{got[1][-1500:]}{got[2][:1500]}\n[...]\n{got[2][-1500:]}"))
 
         expect_run("--version", run("--version"), f"snakehead {about['version']}\n")
         got = run("check", "program.py")
