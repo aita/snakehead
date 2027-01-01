@@ -28,4 +28,4 @@ class H: heap
   def __hash__() -> int: may raise TypeError, RecursionError, KeyboardInterrupt; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, BaseException, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, BaseException, UnicodeEncodeError, KeyboardInterrupt, Exception; may allocate
-cpp-interface 380a7ea3fbfb34c58a24e03d10c3073a
+cpp-interface 6bf1952a195edd014062745fcdec844b

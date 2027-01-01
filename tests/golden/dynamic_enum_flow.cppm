@@ -69,10 +69,6 @@ struct Plant : Loud {
 inline Any snk_u_Zudyncls_KindZd_text{};
 inline Any snk_u_Zudyncls_KindZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu{};
-inline Any snk_u_Zudyncls_KindZd_A{};
-inline bool snk_h_set_Zudyncls_KindZd_A{};
-inline Any snk_u_Zudyncls_KindZd_B{};
-inline bool snk_h_set_Zudyncls_KindZd_B{};
 inline Any snk_u_Zudyncls_LoudZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_LoudZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu{};
@@ -89,6 +85,10 @@ inline Any snk_u_Zudyncls_PlantZd_Zuraw_{};
 inline bool snk_h_set_Zudyncls_PlantZd_Zuraw_{};
 inline Any snk_u_Zudyncls_PlantZd_oak{};
 inline bool snk_h_set_Zudyncls_PlantZd_oak{};
+inline Kind* snk_u_Zudyncls_KindZd_A{};
+inline bool snk_h_set_Zudyncls_KindZd_A{};
+inline Kind* snk_u_Zudyncls_KindZd_B{};
+inline bool snk_h_set_Zudyncls_KindZd_B{};
 
 // L7: def inner(self, *more):
 struct inner_closure_0 {
@@ -130,8 +130,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_KindZd_text);
     py::trace(tracer, snk_u_Zudyncls_KindZd_ZuZumembers_Zu);
-    py::trace(tracer, snk_u_Zudyncls_KindZd_A);
-    py::trace(tracer, snk_u_Zudyncls_KindZd_B);
     py::trace(tracer, snk_u_Zudyncls_LoudZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_AnimalZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_AnimalZd_Zuraw_);
@@ -140,6 +138,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_PlantZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_PlantZd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_PlantZd_oak);
+    py::trace(tracer, snk_u_Zudyncls_KindZd_A);
+    py::trace(tracer, snk_u_Zudyncls_KindZd_B);
 }
 
 // dynamic_enum_flow.py's top, which the initialisation runs.

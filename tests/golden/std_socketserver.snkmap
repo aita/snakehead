@@ -3094,24 +3094,24 @@ file _dyn_enums_snakehead_sockets.cppm <snakehead_sockets.py> (its Enums in dyna
 file _dyn_enums_snakehead_sockets.impl.cpp <snakehead_sockets.py> (its Enums in dynamic code)
 25 1 # snakehead: dynamic
 29 0 
-85 25 
-120 26 
-138 27 
-156 28 
-174 29 
-199 32 
-207 33 
-224 34 
-241 35 
-257 36 
-273 37 
-291 38 
-309 39 
-325 315 
-328 310 
-349 319 
-f 26 399 1 <module>
-403 1 # snakehead: dynamic
+43 25 
+85 26 
+105 27 
+125 28 
+145 29 
+172 32 
+180 33 
+199 34 
+218 35 
+236 36 
+254 37 
+274 38 
+294 39 
+312 315 
+315 310 
+337 319 
+f 26 393 1 <module>
+397 1 # snakehead: dynamic
 file gc.cppm ../../stdlib/gc.py
 file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...

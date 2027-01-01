@@ -97,4 +97,4 @@ class IntFlag(Flag): heap
   def to_bytes(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes _dyn_args, _dyn_kwds
 class EnumCheck(_enum.Enum): heap
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
-cpp-interface 54b9266425a4b34dc8f1ef14e55ca6fe
+cpp-interface 3b2c8233987c55ec83c75636f358ac99

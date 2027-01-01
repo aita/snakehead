@@ -30,7 +30,7 @@ def a_str(n: Any) -> Any: noalloc; escapes n
 def a_node(n: N | None) -> N | None: noalloc; escapes n
 def show(v: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes v
 def one(b: bool) -> bool: noalloc; escapes b
-def member() -> SE: may raise NameError, TypeError, RecursionError; noalloc
+def member() -> SE: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; noalloc
 def words() -> str: noalloc
 def numbers() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, UnicodeEncodeError, Exception; may allocate
 def iterators() -> None: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
@@ -40,4 +40,4 @@ def calls_back() -> None: may raise UnicodeEncodeError, TypeError, AttributeErro
 def through_an_else(k: int) -> Any: may raise KeyboardInterrupt, RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
-cpp-interface c9bd027a09a91b75e713995123e6bee8
+cpp-interface 8e31f338c0f96fa9f364efc19b2a5969
