@@ -96,6 +96,8 @@ OCaml と違う値になりうるのは、63 ビットに入らない float の 
 
 ## 試験したもの、していないもの
 
-取り込みの後に通ったもの: 生成 C++ の golden (作り直し)、`runtime_test.py`、`runtime/tests/gc` 143 本 (通常、ASan と UBSan、TSan)、
-`python_of_ocaml_test.py` (`--compiled` は `--int 64` の直しの時点)、検査器の 2,923 本。取り込みの前の 6a754c6d では、corpus の stress を 20 分の 10 まで。
+取り込みの後に通ったもの: `runtime_test.py`、`runtime/tests/gc` 143 本 (通常、ASan と UBSan、TSan)、
+`python_of_ocaml_test.py --compiled`、検査器の 2,923 本、corpus の 20 分の 1 と stress の 40 分の 1。取り込みの前の 6a754c6d では、corpus の stress を 20 分の 10 まで。
+**golden は 16 ファイルが食い違う** (`_dyn_enums_http`、`_dyn_enums_snakehead_sockets`): 複数のプログラムが共有する生成モジュールの内容が、プログラムによって違う
+(`py::box(this)` の後の `SNK_GC_WITH`)。取り込み元の 2cf5a3166 でも同じ数だけ食い違う。原因は未調査。
 **していないもの**: 取り込みの後の corpus の全体、`vm_test`、gc-mini の試験、CI、MSVC、WebAssembly。ループに開く翻訳で `self_host.py` の全体 (driver と cli) を作ること。
