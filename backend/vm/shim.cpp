@@ -5,6 +5,8 @@
 
 #include "natives_sig.inc"   // (build.py: natives.sig's text)
 
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 namespace py = snakehead;
@@ -19,6 +21,22 @@ static void start()
     }
 }
 
+// What was asked, one after another, into the file that SNAKEHEAD_VM_MIR_KEEP names: replay.py does it again without the VM. 0: an image,
+// 1: a loop; then numbers of 64 bits, and before each list how long it is
+static std::FILE* kept()
+{
+    static const char* const name = std::getenv("SNAKEHEAD_VM_MIR_KEEP");
+    static std::FILE* const file = name != nullptr ? std::fopen(name, "wb") : nullptr;
+    return file;
+}
+static void keep(std::int64_t n) { std::fwrite(&n, 8, 1, kept()); }
+template <class T>
+static void keep(const T* from, std::size_t n)
+{
+    keep(static_cast<std::int64_t>(n));
+    std::fwrite(from, sizeof(T), n, kept());
+}
+
 template <class T>
 static void fill(py::list<py::Int>& to, const T* from, std::size_t n)
 {
@@ -29,6 +47,11 @@ static void fill(py::list<py::Int>& to, const T* from, std::size_t n)
 extern "C" [[gnu::visibility("default")]] long snkmir_open(const unsigned char* bytes, std::size_t size)
 {
     long n = -1;
+    if (kept() != nullptr) {
+        keep(0);
+        keep(bytes, size);
+        std::fflush(kept());
+    }
     const bool raised = snakehead::guarded_call([&] {
         SNK_DEF("open", 1, void);
         start();
@@ -48,6 +71,15 @@ extern "C" [[gnu::visibility("default")]] long snkmir_loop(long image, const cha
                                                           std::size_t said_room)
 {
     long n = 0;
+    if (kept() != nullptr) {
+        keep(1);
+        for (const long x : {image, head, fail, every, regs, lose, layout})
+            keep(std::int64_t{x});
+        keep(name, length);
+        keep(held, nregs);
+        keep(seen, nseen);
+        std::fflush(kept());
+    }
     const bool raised = snakehead::guarded_call([&] {
         SNK_DEF("loop", 1, void);
         py::list<py::Int> a, b, c, r, why;

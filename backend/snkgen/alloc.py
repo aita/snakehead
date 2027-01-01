@@ -52,7 +52,7 @@ class Allocation:
     def is_exit(self, b: int) -> bool:
         f = self.f
         some = f.insts[b]
-        return f.shapes.all[f.shape[some[-1]]].kind == RET and any([f.shapes.all[f.shape[n]].kind == CALL for n in some])
+        return f.shapes.all[f.shape[some[-1]]].kind == RET and (b in f.exits or any([f.shapes.all[f.shape[n]].kind == CALL for n in some]))
 
     def arrange(self) -> None:
         g = self.graph

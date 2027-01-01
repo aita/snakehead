@@ -332,6 +332,7 @@ class Unit(Front):
         self.pc = pc
         if not ALLOWED[op]:
             raise Refused(f"the instruction {op}")
+        held_before = self.regs[a] if a < len(self.regs) else UNSET
         if op == LOADK:
             k = self.f.code[pc] >> 16
             if self.large(k):
@@ -416,21 +417,31 @@ class Unit(Front):
             held = self.inside(self.seen_words[pc])[0]
             self.regs[a] = K_SMALL if held == K_INT else K_ANY if held in [K_BOOL, K_NONE] else held
             return
-        if op == IS:  # (of two objects of which nothing is known, both may be types: the VM compares what is in them)
-            self.words(b, c)
-        if op == DYN and self.f.code[pc + 1] & 255 != D_LEN:
-            raise Refused("a dynamic operation")
-        if op == DYN and self.k.all[self.get(b)][0] != im.LIST and self.get(b) != K_ANY:
-            raise Refused("the length of an Any")
-        if op == DYN:
-            self.regs[a] = K_SMALL
-        if op == DYN2 and not (self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT):
-            if not self.numbers(self.get(b), self.get(c)) or not D_EQ <= self.dynamic_op(pc) <= D_GE and self.regs[a] == K_ANY:
-                raise Refused("a dynamic operation on what is no number")
-        if op == UNBOX and (self.get(b) == K_ANY or self.regs[a] != self.get(b) and not (self.regs[a] <= K_INT and self.get(b) <= K_INT)):
-            raise Refused("an Any as another type")
+        if op in [IS, DYN, DYN2, UNBOX]:
+            # (by what the operands were before it: the result may go to the register of one)
+            gives, self.regs[a] = self.regs[a], held_before
+            self.regs[a] = self.checks(pc, gives)
         if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
             raise Refused("a value that is made an Any")
+
+    def checks(self, pc: int, gives: int) -> int:
+        """Whether an instruction is taken with the types of its operands; what it gives, which is `gives` or closer."""
+        op, _, b, c = self.parts(pc)
+        if op == IS:  # (of two objects of which nothing is known, both may be types: the VM compares what is in them)
+            self.words(b, c)
+        elif op == DYN:
+            if self.f.code[pc + 1] & 255 != D_LEN:
+                raise Refused("a dynamic operation")
+            if self.k.all[self.get(b)][0] != im.LIST and self.get(b) != K_ANY:
+                raise Refused("the length of an Any")
+            return K_SMALL
+        elif op == DYN2:
+            if not (self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT):
+                if not self.numbers(self.get(b), self.get(c)) or not D_EQ <= self.dynamic_op(pc) <= D_GE and gives == K_ANY:
+                    raise Refused("a dynamic operation on what is no number")
+        elif self.get(b) == K_ANY or gives != self.get(b) and not (gives <= K_INT and self.get(b) <= K_INT):
+            raise Refused("an Any as another type")
+        return gives
 
     def gives_of(self, f: Func) -> int:
         """The type of what a call gives."""
@@ -3378,6 +3389,7 @@ class Unit(Front):
                 continue
             held = m.args[m.insts[w.block].pop()]
             m.here = w.block
+            m.exits[w.block] = True
             if w.counts:
                 at = self.place(FAILS)
                 left = self.core("add", [self.core("load word", [at]), m.number(T_I64, -64)])

@@ -75,6 +75,7 @@ class Flat:
         self.insts: list[list[int]] = []
         self.takes: list[list[int]] = []  # parameters
         self.order: list[int] = []
+        self.exits: dict[int, bool] = {}  # those that whoever built it says are ways out, which are seldom taken
         # building
         self.here = -1  # the block at hand; -1: nothing leads here, and what is built is not kept
         self.at = 0  # the line

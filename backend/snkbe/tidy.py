@@ -114,6 +114,8 @@ def join_blocks(f: Flat, exits: bool = True) -> None:
             for x in range(first, first + f.ways_out(b)):
                 f.source[x] = b
             gone[to] = True
+            if to in f.exits:  # (what leads there alone is seldom done either)
+                f.exits[b] = True
     f.order = [b for b in f.order if not gone[b]]
 
 
