@@ -735,19 +735,25 @@ with clocals (c : cnd) : list nat :=
 
 Fixpoint local_of (e : exp) : option nat := match e with EVar v => Some v | ESay _ a | EMeet _ a => local_of a | _ => None end.
 
-(** What [v o w] says of [v], for a [w] of the range [r]. *)
-Definition cut_of (o : cmp) (r : range) : range :=
+(** What [v <> n] says of a [v] in [mine]: where [n] is an end of it, the end is the next. *)
+Definition apart (mine : range) (n : Z) : range :=
+  mkrange (match lo mine with Fin l => if l =? n then Fin (n + 1) else NegInf | _ => NegInf end)
+          (match hi mine with Fin h => if h =? n then Fin (n - 1) else PosInf | _ => PosInf end).
+
+(** What [v o w] says of [v], which is in [mine], for a [w] of the range [r]. *)
+Definition cut_of (o : cmp) (mine r : range) : range :=
   match o with
   | CLt => mkrange NegInf (badd (hi r) (Fin (-1))) | CLe => mkrange NegInf (hi r)
   | CGt => mkrange (badd (lo r) (Fin 1)) PosInf | CGe => mkrange (lo r) PosInf
-  | CEq => r | CNe => none
+  | CEq => r
+  | CNe => match lo r, hi r with Fin l, Fin h => if l =? h then apart mine l else none | _, _ => none end
   end.
 Definition turned (o : cmp) : cmp := match o with CLt => CGt | CLe => CGe | CGt => CLt | CGe => CLe | o => o end.
 Definition opposite (o : cmp) : cmp := match o with CLt => CGe | CLe => CGt | CGt => CLe | CGe => CLt | CEq => CNe | CNe => CEq end.
 
 Definition facts_of (o : cmp) (a b : exp) (ra rb : range) : list fact :=
-  let one x o' other r := match local_of x with Some v => [mkfact v (cut_of o' r) (v :: locals other)] | None => [] end in
-  one a o b rb ++ one b (turned o) a ra.
+  let one x o' other mine r := match local_of x with Some v => [mkfact v (cut_of o' mine r) (v :: locals other)] | None => [] end in
+  one a o b ra rb ++ one b (turned o) a rb ra.
 
 (** A local's range where it is read; a cut that leaves nothing, where it cannot be read, is not made. *)
 Definition cut (F : list fact) (v : nat) (r : range) : range :=
@@ -915,15 +921,24 @@ Proof. intros H1 H2 f z Hf. apply in_app_iff in Hf as [Hf | Hf]; [apply H1 | app
 
 Lemma holds_nil s : holds s []. Proof. intros f z []. Qed.
 
-Lemma cut_of_ok o r x y : compare o x y = true -> within r y -> within (cut_of o r) x.
+Lemma apart_ok m n x : within m x -> x <> n -> within (apart m n) x.
 Proof.
-  intros C [L U]. unfold within. destruct o; simpl in *; try apply Z.ltb_lt in C; try apply Z.leb_le in C.
+  intros [L U] D. unfold apart, within; simpl. split.
+  - destruct (lo m) as [| l |]; simpl in *; auto. destruct (Z.eqb_spec l n); simpl; auto. lia.
+  - destruct (hi m) as [| h |]; simpl in *; auto. destruct (Z.eqb_spec h n); simpl; auto. lia.
+Qed.
+
+Lemma cut_of_ok o m r x y : compare o x y = true -> within m x -> within r y -> within (cut_of o m r) x.
+Proof.
+  intros C M [L U]. unfold within. destruct o; simpl in *; try apply Z.ltb_lt in C; try apply Z.leb_le in C.
   - split; [exact I |]. destruct (hi r); simpl in *; try tauto. lia.
   - split; [exact I |]. destruct (hi r); simpl in *; try tauto. lia.
   - split; [| exact I]. destruct (lo r); simpl in *; try tauto. lia.
   - split; [| exact I]. destruct (lo r); simpl in *; try tauto. lia.
   - apply Z.eqb_eq in C. subst. split; assumption.
-  - split; exact I.
+  - destruct (lo r) as [| l |]; try (split; exact I). destruct (hi r) as [| h |]; try (split; exact I).
+    destruct (Z.eqb_spec l h); [| split; exact I]. simpl in *. apply negb_true_iff, Z.eqb_neq in C.
+    apply apart_ok; [exact M | lia].
 Qed.
 
 Lemma compare_turned o x y : compare (turned o) y x = compare o x y.
@@ -947,7 +962,7 @@ Proof.
   - destruct (local_of a) as [v |] eqn:E; [| apply holds_nil]. intros f z [<- | []] Ez. simpl in *.
     rewrite (local_of_val _ _ _ _ _ E Ha) in Ez. injection Ez as <-. eapply cut_of_ok; eassumption.
   - destruct (local_of b) as [v |] eqn:E; [| apply holds_nil]. intros f z [<- | []] Ez. simpl in *.
-    rewrite (local_of_val _ _ _ _ _ E Hb) in Ez. injection Ez as <-. eapply cut_of_ok; [rewrite compare_turned; exact C | exact Wa].
+    rewrite (local_of_val _ _ _ _ _ E Hb) in Ez. injection Ez as <-. eapply cut_of_ok; [rewrite compare_turned; exact C | exact Wb | exact Wa].
 Qed.
 
 Lemma said_app a b : said_ok a -> said_ok b -> said_ok (a ++ b). Proof. intros. apply Forall_app. auto. Qed.
