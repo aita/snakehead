@@ -625,7 +625,7 @@ let rec typed_inside (t : ty) =
 (* whether an element of type t is such a word itself *)
 and typed_word (t : ty) =
   enum_of t <> None || flag_of t <> None
-  || (match base_ty t with TTuple _ | TTupleOf _ -> true | TOptional e -> typed_word e | _ -> false)
+  || (match base_ty t with TTuple _ | TTupleOf _ | TType _ | TExcType -> true | TOptional e -> typed_word e | _ -> false)
 
 (* A dict in a value of type t whose words have no tags, which dynamic code cannot read here yet: a TypeError when it runs (docs/design/typed-tables.md); one of
    keys that are no strs and no ints is a dict of dynamic code already, as every set is *)

@@ -61,7 +61,7 @@ bool typed_inside(const Image* im, std::uint32_t t, bool in_dict)
     const TypeDesc& d = im->types[t];
     switch (d.tag) {
     case T_INT: case T_FLOAT: case T_BOOL: return in_dict;   // (a list of them knows its kind)
-    case T_ENUM: case T_TUPOF: return true;
+    case T_ENUM: case T_TUPOF: case T_TYPE: return true;
     case T_TUPLE:
         for (const std::uint32_t x : d.items)
             if (typed_inside(im, x, true))
@@ -89,6 +89,13 @@ bool typed_inside(const Image* im, std::uint32_t t, bool in_dict)
         return false;
     default: return false;
     }
+}
+// Whether a list of such items holds type objects as their descriptors, or lists of them: no Any, and the list does not say so, for
+// it is of the type that a list of Anys has
+bool bare_types(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    return d.tag == T_TYPE || ((d.tag == T_OPT || d.tag == T_LIST) && bare_types(im, d.a));
 }
 
 // Whether dynamic code would read a typed dict of ints, floats, bools... in a value of type t:
@@ -237,7 +244,7 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
     case T_TYPE: return box_type(tdesc_of(v));
     case T_FUNC: return wp(const_cast<Object*>(behind_typed(v.p)));
     case T_LIST:   // a typed list in a typed tuple: a list[Any] of its elements, a copy (boxlist)
-        if (member || v.p == nullptr || is_any_list(v.p) || is_typed_ref(v.p))
+        if (member || v.p == nullptr || is_typed_ref(v.p) || (is_any_list(v.p) && !bare_types(im, d.a)))
             return v;
         if (typed_inside(im, d.a, false)) {   // (tuples, enums' members: each by its type)
             list<Word> out;
@@ -347,7 +354,7 @@ Word box_field(Word v, const Image* im, std::uint32_t t)
     // (a list of bytes too, whose items are words of an Any as they are)
     if ((im->types[d.a].any_value() && im->types[d.a].items.empty()) || is_typed_ref(v.p))
         return v;
-    if (is_any_list(v.p) && typed_inside(im, d.a, false))   // (a union's, whose tuples dynamic code boxed)
+    if (is_any_list(v.p) && typed_inside(im, d.a, false) && !bare_types(im, d.a))   // (a union's, whose tuples dynamic code boxed)
         return v;
     if (const std::int64_t e = typed_dict_in(im, t); e >= 0)
         if ((void)box_dynamic(v, im, im->types[t].a); raised())

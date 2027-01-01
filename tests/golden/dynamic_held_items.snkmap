@@ -20,28 +20,28 @@ f 94 102 16 row
 f 106 142 19 name
 145 23 def either(h, which, k):
 150 24 return h.row(k) if which else h.name(k)
-f 146 161 23 either
-164 27 def main():
-168 28 h = Holder()
-173 29 try:
-174 30 h.row(0)
-l 174 175
-177 32 print(e)
-l 176 179
-180 33 h.fill()
-181 34 for which, k in [(True, 0), (False, "a"), (True, 1), (False, "b")]:
-191 35 r = either(h, which, k)
-196 36 r.append(9)
-199 37 r[0] += 1
-202 38 print(r, h.rows, h.names, r is either(h, which, k))
-f 165 216 27 main
-219 41 main()
-f 220 224 1 <module>
+f 146 159 23 either
+162 27 def main():
+166 28 h = Holder()
+171 29 try:
+172 30 h.row(0)
+l 172 173
+175 32 print(e)
+l 174 177
+178 33 h.fill()
+179 34 for which, k in [(True, 0), (False, "a"), (True, 1), (False, "b")]:
+189 35 r = either(h, which, k)
+194 36 r.append(9)
+197 37 r[0] += 1
+200 38 print(r, h.rows, h.names, r is either(h, which, k))
+f 163 214 27 main
+217 41 main()
+f 218 222 1 <module>
+g 293
+294 41 main()
 g 296
 297 41 main()
 g 299
 300 41 main()
-g 302
-303 41 main()
-g 307
-308 41 main()
+g 304
+305 41 main()

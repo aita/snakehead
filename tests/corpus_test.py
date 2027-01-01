@@ -275,6 +275,7 @@ PROGRAMS += [
     ("dynamic_slots_family", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", "tests/modules/dynamic_slots_family/dynamic_slots_family.py", []),
     ("dynamic_type_copies_modules", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", "tests/modules/dynamic_type_copies/dynamic_type_copies.py", []),
     ("dynamic_through_imports", "tests/modules/dynamic_through_imports/dynamic_through_imports.py", "tests/modules/dynamic_through_imports/dynamic_through_imports.py", []),
+    ("dynamic_class_lists", "tests/modules/dynamic_class_lists/dynamic_class_lists.py", "tests/modules/dynamic_class_lists/dynamic_class_lists.py", []),
     ("dynbelownames", "tests/modules/dynbelownames/dynbelownames.py", "tests/modules/dynbelownames/dynbelownames.py", []),
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
     ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),

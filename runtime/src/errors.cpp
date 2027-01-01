@@ -576,6 +576,11 @@ std::atomic<Any (*)(const Object* o, const str* name, bool* found)> dyn_extras_h
 bool (*own_text_hook)(BaseException* e, bool as_str, str& out) = nullptr;
 // The same of an object of another class
 bool (*object_text_hook)(Object* o, bool as_str, str& out) = nullptr;
+#if defined(SNAKEHEAD_MCU)
+// The text of exceptions among which a group may be: set where one is made, so that a program without any does not link it (2 KB)
+std::string (*group_text_hook)(const BaseException* top) = nullptr;
+std::string format_group_text(const BaseException* top);   // report.cpp
+#endif
 
 namespace {
 
@@ -1005,6 +1010,9 @@ void group_begin(BaseException* e, const str& message)
     list<Any> parts;
     parts.append(box(message));
     e->is_group = true;
+#if defined(SNAKEHEAD_MCU)
+    group_text_hook = format_group_text;
+#endif
     store(e->os_error_, stored(e, static_cast<Object*>(parts.object())));
 }
 

@@ -557,7 +557,7 @@ def main() -> int:
     require_oracle("tests/build_kinds_test.py")
     kinds = args.kind or list(DEFAULT)
     shvm = args.shvm
-    on_vm = any(k in ON_VM for k in kinds)
+    on_vm = any(k in ON_VM or k == "wasm" for k in kinds)   # (wasm: `snakehead run` of its programs is of the VM)
     if shvm is None and on_vm:
         # (a directory of its own: the CI runs vm_test.py at the same time)
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "--ship", "-o", str(ROOT / "build" / "vm-kinds")], capture_output=True, text=True)
