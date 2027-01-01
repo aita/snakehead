@@ -129,11 +129,10 @@ std::variant<Int, str> lambda_closure_2::operator()()
 std::variant<Int, str> lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 36, std::variant<Int, str>);
-    SNK_ROOTS((list<Any>) tmp_1, (Any) part_index, (Int) value_1, (Any) tmp_3,
-            (std::variant<Int, str>) tmp_5);
 
     // L36: [1, 2][pick(None)]
-    list<Any> tmp_1 = list<Any>{py::box(Int(1)), py::box(Int(2))};  SNK_KEEP(tmp_1); SNK_GC();
+    list<Int> tmp_1 = list<Int>{1, 2};
+            SNK_ROOTS(tmp_1, (Any) part_index, (Int) value_1, (Any) tmp_3);
     Any part_index = dynamic_object_index::pick(Any());  SNK_KEEP(part_index); SNK_GC();
     Int value_1;  SNK_KEEP(value_1);
     if (py::any_is_int(part_index)) {
@@ -147,11 +146,9 @@ std::variant<Int, str> lambda_closure_3::operator()()
     }
             SNK_DROP(part_index); SNK_GC();
     Int part_index_result = value_1;
-    Any item_1{};
-    SNK_REQUIRE(tmp_1.item(part_index_result, item_1), 36);  SNK_DROP(tmp_1);
-    std::variant<Int, str> tmp_5 = py::dyn::to_union<std::variant<Int, str>>(item_1, "int | str");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
-    return tmp_5;
+    Int item_1{};
+    SNK_REQUIRE(tmp_1.item(part_index_result, item_1), 36);
+    return std::variant<Int, str>{std::in_place_index<0>, item_1};
 }
 
 // L25: def main() -> None:

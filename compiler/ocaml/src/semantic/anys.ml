@@ -865,6 +865,9 @@ and widen_at (file, (l : A.loc), (msg : string)) =
     let builtin = function Global (p, n) -> (match Hashtbl.find_opt trees p with Some (_, m) -> not (variable p m n) | None -> true) | _ -> false in
     let no_field = function Field x -> not (is_field x) | _ -> false in
     let clean ks = List.filter (fun k -> keep k && not (builtin k) && not (no_field k) && not (has_hint k)) ks in
+    (* (not one that the compiler writes, <standard> and the adapters of the modules that a program loads: no one's types are lost there, and each
+       step is a load of the whole standard library) *)
+    let written = not (String.starts_with ~prefix:"<" file) in
     (* (not a function that a value gives: what its parameters are called, which is a *args and what their defaults are is known where it is
        made alone; nor one whose parameters have types, which is called with anything from then on. A def's own name in it, `w.calls += 1`
        where w has star parameters, is left) *)
@@ -888,7 +891,9 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         true
       end in
     (* every name of the functions around it, the nearest first, before every name in the program; what is made in them too *)
-    let wider () =
+    let wider () = if not written then (match find path None [] m.body l with
+        | Some (_, fn :: _) -> Seq.exists (fun fns -> add (clean (List.concat_map function_names fns))) (around all [ fn ])
+        | _ -> false) else
       let rec exprs (s : A.stmt) = W.own_exprs s @ List.concat_map exprs (match s.s with
           | A.FunctionDef f -> List.map (fun (d : A.expr) -> { s with s = A.Expr d }) (f.decorators @ f.fargs.defaults) @ f.body
           | A.ClassDef c -> c.cbody
@@ -911,6 +916,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         let names = List.filter_map (fun (e : A.expr) -> match e.desc with A.Name n | A.Attribute (_, n) -> Some n | _ -> None) es in
         add (clean (made s)) || grown (List.filter (fun fn -> List.mem fn.f.fname names || (match fn.cls with Some c -> List.mem c names | None -> false)) all)
       | None -> false in
+    let steps = if not written then steps else
     (* (the function whose def is there, where another statement has the place too: one that the compiler puts before it) *)
     let steps = steps @ List.map function_names (List.filter (fun fn -> fn.path = path && at fn.sloc = at l) all) in
     (* (and the other statements there: a decorator's function and the call that gives it to the decorator have one place) *)
@@ -920,10 +926,11 @@ and widen_at (file, (l : A.loc), (msg : string)) =
             W.own_exprs s @ there (match s.s with A.FunctionDef f -> f.body | A.ClassDef c -> c.cbody | _ -> List.concat (W.blocks s))) b in
       let es = there m.body in
       steps @ [ callees ~only_results:true all es; callees all es ] in
+    steps in
     List.exists (fun ks -> add (clean ks)) steps
     (* (a step may be of an Any and of names with the solver's hint: they lose it, or the error comes again in every load) *)
     || (!flow_first && !asked = None && (hints_too := true; Fun.protect ~finally:(fun () -> hints_too := false) (fun () -> List.exists (fun ks -> add (clean ks)) steps)))
-    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || !hint_back file l || leave () || leave_stmt () || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
+    || !asked = None && not !upgrading && not (!running || !went_on) && (std_error ~every:true path m l msg || !hint_back file l || (written && (leave () || leave_stmt ())) || wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
 
 (* The names that an error is about, the nearest first: what widen would add for it, step after step, with none
    added; then what the calls of its statement take and give, the parameters and results of the functions,

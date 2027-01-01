@@ -221,19 +221,66 @@ SNK_SMALL Vec* Ray::at(Optional<double> t)
     SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, (Vec*) scale_1);
 
     // L51: return self.way.scale(t)
-    Vec* scale_1 = this->way->scale(std::visit([](const auto& v) { return py::box(v); }, t));
-            SNK_KEEP(scale_1); SNK_CHECK_GC(51);
+    Vec* scale_1 = this->way->scale(t);  SNK_KEEP(scale_1); SNK_CHECK_GC(51);
     return scale_1;
 }
 
 // L50: def at(self, t):
 SNK_SMALL Vec* Ray::snk_h_ov200_at(Int t)
 {
-    SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, t, (Vec*) ov200_scale_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t t_2 = 0;
+            if (!py::quick_int(t, t_2))
+                break;
+            Vec* const way_2 = this->way;
+            const Any x_2 = py::dyn::quick_boxed(way_2->x);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_float(x_2, real_7))
+                break;
+            double real_8 = 0.0;
+            if (!py::dyn::quick_exact(t_2, real_8))
+                break;
+            const double real_9 = real_8 * real_7;
+            const Any y_2 = py::dyn::quick_boxed(way_2->y);
+            double real_10 = 0.0;
+            if (!py::dyn::quick_float(y_2, real_10))
+                break;
+            double real_11 = 0.0;
+            if (!py::dyn::quick_exact(t_2, real_11))
+                break;
+            const double real_12 = real_11 * real_10;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_9),
+                    py::dyn::quick_num(real_12));
+        }
+        while (true) {
+            std::int64_t t_3 = 0;
+            if (!py::quick_int(t, t_3))
+                break;
+            Vec* const way_3 = this->way;
+            const Any x_3 = py::dyn::quick_boxed(way_3->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(py::box(Int(t_3)), x_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(way_3->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(py::box(Int(t_3)), y_3, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                    py::dyn::quick_num(sum_2));
+        }
+    }
+    static constexpr py::Function fn_{"at", snk_file_, 50};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, (Vec*) ov200_scale_1);
     // L51: return self.way.scale(t)
-    Vec* ov200_scale_1 = this->way->snk_h_ov200_scale(py::box(t));
-            SNK_KEEP(ov200_scale_1); SNK_DROP(t); SNK_CHECK_GC(51);
+    Vec* ov200_scale_1 = this->way->snk_h_ov200_scale(t);
+            SNK_KEEP(ov200_scale_1); SNK_CHECK_GC(51);
     return ov200_scale_1;
 }
 
@@ -466,35 +513,78 @@ bool Vec::is_point()
 }
 
 // L20: def scale(self, k):
-Vec* Vec::scale(Any k)
+Vec* Vec::scale(Optional<double> k)
 {
     SNK_DEF("scale", 20, Vec*);
-    SNK_ROOTS(this, k, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3);
+    SNK_ROOTS(this, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3);
 
     // L21: return Vec(k * self.x, k * self.y)
-    Any tmp_1 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->x));
+    Any tmp_1 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, k),
+            std::visit([](const auto& v) { return py::box(v); }, this->x));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(21);
-    Any tmp_3 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->y));
-            SNK_KEEP(tmp_3); SNK_DROP(k, tmp_1); SNK_CHECK_GC(21);
+    Any tmp_3 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, k),
+            std::visit([](const auto& v) { return py::box(v); }, this->y));
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
     std::variant<double, Int> tmp_4 = py::num::read(tmp_3);  SNK_CHECK(21);
     return py::init(py::make<Vec>(), tmp_2, tmp_4);
 }
 
 // L20: def scale(self, k):
-Vec* Vec::snk_h_ov200_scale(Any k)
+Vec* Vec::snk_h_ov200_scale(Int k)
 {
-    SNK_DEF("scale", 20, Vec*);
-    SNK_ROOTS(this, k, (Any) tmp_1, (std::variant<double, Int>) tmp_2, (Any) tmp_3);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t k_2 = 0;
+            if (!py::quick_int(k, k_2))
+                break;
+            const Any x_2 = py::dyn::quick_boxed(this->x);
+            double real_7 = 0.0;
+            if (!py::dyn::quick_float(x_2, real_7))
+                break;
+            double real_8 = 0.0;
+            if (!py::dyn::quick_exact(k_2, real_8))
+                break;
+            const double real_9 = real_8 * real_7;
+            const Any y_2 = py::dyn::quick_boxed(this->y);
+            double real_10 = 0.0;
+            if (!py::dyn::quick_float(y_2, real_10))
+                break;
+            double real_11 = 0.0;
+            if (!py::dyn::quick_exact(k_2, real_11))
+                break;
+            const double real_12 = real_11 * real_10;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_9),
+                    py::dyn::quick_num(real_12));
+        }
+        while (true) {
+            std::int64_t k_3 = 0;
+            if (!py::quick_int(k, k_3))
+                break;
+            const Any x_3 = py::dyn::quick_boxed(this->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(py::box(Int(k_3)), x_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(py::box(Int(k_3)), y_3, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                    py::dyn::quick_num(sum_2));
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 20};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, k, (std::variant<double, Int>) tmp_1);
     // L21: return Vec(k * self.x, k * self.y)
-    Any tmp_1 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->x));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    std::variant<double, Int> tmp_2 = py::num::read(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(21);
-    Any tmp_3 = py::dyn::mul(k, std::visit([](const auto& v) { return py::box(v); }, this->y));
-            SNK_KEEP(tmp_3); SNK_DROP(k, tmp_1); SNK_CHECK_GC(21);
-    std::variant<double, Int> tmp_4 = py::num::read(tmp_3);  SNK_CHECK(21);
-    return py::init(py::make<Vec>(), tmp_2, tmp_4);
+    std::variant<double, Int> tmp_1 = py::num::mul(k, this->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+    std::variant<double, Int> tmp_2 = py::num::mul(k, this->y);  SNK_CHECK(21);
+    return py::init(py::make<Vec>(), tmp_1, tmp_2);
 }
 
 // L20: def scale(self, k):
@@ -552,20 +642,20 @@ Any lambda_closure_3::operator()()
 }
 
 // L73: def kind(a):
-SNK_SMALL Any kind(std::variant<Point*, Vec*> a)
+SNK_SMALL str kind(std::variant<Point*, Vec*> a)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1)) {
         while (true) {
             if (a.index() == 0) {
                 Point* const object_1 = *std::get_if<0>(&a);
-                return py::box(str("point"));
+                return str("point");
             }
             break;
         }
     }
     static constexpr py::Function fn_{"kind", snk_file_, 73};
-    SNK_FRAME(Any);
+    SNK_FRAME(str);
     SNK_ENTER();
     static constinit const py::dyn::Site site_is_point_1{"is_point"};
     // L74: if not a.is_point():
@@ -579,11 +669,11 @@ SNK_SMALL Any kind(std::variant<Point*, Vec*> a)
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
             SNK_DROP(a);
-    bool tmp_2 = py::dyn::truth(value_1);  SNK_DROP(value_1); SNK_CHECK(74);
+    bool tmp_2 = py::dyn::truth(value_1);  SNK_CHECK(74);
     if (!tmp_2) {
-        return py::box(str("vector"));
+        return "vector";
     }
-    return py::box(str("point"));
+    return "point";
 }
 
 // L79: def first_time(ts):
@@ -671,7 +761,7 @@ void snk_h_top()
     SNK_ROOTS((Ray*) ray_1, (Vec*) print_arg0, (Vec*) print_arg1, (Vec*) print_arg2,
             (Optional<double>) first_time_1, (Vec*) print_arg3, (list<Any>) comp, (Any) tmp_1,
             (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Own*) own_1, (Any) tmp_5,
-            (py::shadow::ErasedWide) held, (Any) a);
+            (py::shadow::ErasedWide) held, (Any) a, (str) kind_1);
 
     // L94: r = Ray(Point(1, 2.5), Point(4, 8))
 
@@ -730,8 +820,8 @@ void snk_h_top()
             std::variant<Point*, Vec*> tmp_6 =
                     py::dyn::to_union<std::variant<Point*, Vec*>>(a, "Point | Vec");
                     SNK_CHECK(100);
-            Any kind_1 = dynamic_class_answers::kind(tmp_6);  SNK_CHECK(100);
-            comp.append(kind_1);  SNK_CHECK(100);
+            str kind_1 = dynamic_class_answers::kind(tmp_6);  SNK_KEEP(kind_1); SNK_CHECK(100);
+            comp.append(py::box(kind_1));  SNK_DROP(kind_1); SNK_CHECK(100);
         }
     }
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(100);
@@ -865,7 +955,8 @@ static const py::dyn::Method snk_dyn_Vec_methods_[] = {
          return py::box(static_cast<Vec*>(o)->Vec::is_point()); }},
     {"scale", snk_dyn_Vec_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Vec*>(o)->scale(a[0])); }},
+         const auto a0_ = py::dyn::to_union<Optional<double>>(a[0], "float | None");
+        if (py::raised()) return Any(); return py::box(static_cast<Vec*>(o)->scale(a0_)); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Vec*>(o)->repr_()); }},

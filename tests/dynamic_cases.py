@@ -31,4 +31,8 @@ DYNAMIC = [
     *(f"def f(o):\n    return sorted({a})\n" for a in ("vars(o)", "vars(o).items()", "vars(o).keys()", "vars(o).values()", "vars(o), reverse=True", "o.__dict__",
       "k for k in vars(o)", "k for k, v in vars(o).items() if v", "(k, v) for k, v in vars(o).items()", "[k for k in vars(o)]", "v for k, v in vars(o).items()", "f(k) for k in vars(o)", "k for k in vars(o) if f(k)", "k for k in vars(o) for j in k", "g(vars(o))", "*vars(o)", "(k, 1 // v) for k, v in vars(o).items()", "(k, v.p) for k, v in vars(o).items()", "(k, (v, 1)) for k, v in vars(o).items()", "(k, a) for k, (a, b) in vars(o).items()")),
     "sorted = 1\nsorted(vars(o))\n",
+    *(f"def f(p):\n    e = 1\n    try: a\n    except E as e:\n        {b}\n" for b in (
+        "try: b\n        except F as e: c\n        print(e)", "if p:\n            try: b\n            except F as g:\n                try: c\n                except H as e: d",
+        "class C:\n            try: b\n            except F as e: c", "def g():\n            e = 2\n            try: b\n            except F as e: c", "print(e)")),
+    *(f"class C:\n    x: {h} = field(default_factory=lambda: {v})\n" for h in ("object", "Any", "list", "list[int]", "int") for v in ("[1]", "{1: 2}", "{1}", "g(2)")),
 ]

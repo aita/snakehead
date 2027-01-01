@@ -19,29 +19,37 @@ namespace snk::dynamic_and_or_mixed {
 namespace py = snakehead;
 using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
 
+constexpr const char* snk_file_ = "dynamic_and_or_mixed.py";
+
+// L6: def told(name, v):
+SNK_SMALL Any told(str name, Any v)
+{
+    SNK_DEF("told", 6, Any);
+
+    py::print_with(" ", " ", name);  SNK_CHECK(7);
+    return v;
+}
+
 // L11: def both(a, b, c):
 Any both(std::variant<Int, str> a, Optional<double> b, Any c)
 {
-    SNK_DEF("both", 11, Any);
+    SNK_DEF("both", 11, Any);  SNK_ROOTS(a, c, (Any) boolop, (Any) boolops);
 
     // L12: return told("a", a) and told("b", b) or told("c", c)
-    std::variant<Int, str> told_1 = dynamic_and_or_mixed::told<std::variant<Int, str>>("a", a);
-            SNK_CHECK(12);
-            SNK_ROOTS(a, c, told_1, (Any) boolop, (Optional<double>) told_2, (Any) boolops);
-    Any boolop = std::visit([](const auto& v) { return py::box(v); }, told_1);
-            SNK_KEEP(boolop); SNK_GC();
+    Any boolop = dynamic_and_or_mixed::told("a",
+            std::visit([](const auto& v) { return py::box(v); }, a));
+            SNK_KEEP(boolop); SNK_CHECK_GC(12);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(12);
     if (tmp_1) {
-        Optional<double> told_2 = dynamic_and_or_mixed::told<Optional<double>>("b", b);
-                SNK_KEEP(told_2); SNK_CHECK(12);
-        boolop = std::visit([](const auto& v) { return py::box(v); }, told_2);
-                SNK_KEEP(boolop); SNK_DROP(told_2); SNK_GC();
+        boolop = dynamic_and_or_mixed::told("b",
+                std::visit([](const auto& v) { return py::box(v); }, b));
+                SNK_KEEP(boolop); SNK_CHECK_GC(12);
     }
-            SNK_DROP(a, told_1);
+            SNK_DROP(a);
     Any boolops = boolop;  SNK_KEEP(boolops); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolops);  SNK_CHECK(12);
     if (!tmp_2) {
-        boolops = dynamic_and_or_mixed::told<Any>("c", c);  SNK_KEEP(boolops); SNK_CHECK(12);
+        boolops = dynamic_and_or_mixed::told("c", c);  SNK_KEEP(boolops); SNK_CHECK(12);
     }
     return boolops;
 }
@@ -49,26 +57,23 @@ Any both(std::variant<Int, str> a, Optional<double> b, Any c)
 // L15: def either(a, b, c):
 Any either(std::variant<Int, str> a, Optional<double> b, Any c)
 {
-    SNK_DEF("either", 15, Any);
+    SNK_DEF("either", 15, Any);  SNK_ROOTS(a, c, (Any) boolop, (Any) boolop_2);
 
     // L16: return (told("a", a) or told("b", b)) and told("c", c)
-    std::variant<Int, str> told_1 = dynamic_and_or_mixed::told<std::variant<Int, str>>("a", a);
-            SNK_CHECK(16);
-            SNK_ROOTS(a, c, told_1, (Any) boolop, (Optional<double>) told_2, (Any) boolop_2);
-    Any boolop = std::visit([](const auto& v) { return py::box(v); }, told_1);
-            SNK_KEEP(boolop); SNK_GC();
+    Any boolop = dynamic_and_or_mixed::told("a",
+            std::visit([](const auto& v) { return py::box(v); }, a));
+            SNK_KEEP(boolop); SNK_CHECK_GC(16);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(16);
     if (!tmp_1) {
-        Optional<double> told_2 = dynamic_and_or_mixed::told<Optional<double>>("b", b);
-                SNK_KEEP(told_2); SNK_CHECK(16);
-        boolop = std::visit([](const auto& v) { return py::box(v); }, told_2);
-                SNK_KEEP(boolop); SNK_DROP(told_2); SNK_GC();
+        boolop = dynamic_and_or_mixed::told("b",
+                std::visit([](const auto& v) { return py::box(v); }, b));
+                SNK_KEEP(boolop); SNK_CHECK_GC(16);
     }
-            SNK_DROP(a, told_1);
+            SNK_DROP(a);
     Any boolop_2 = boolop;  SNK_KEEP(boolop_2); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(16);
     if (tmp_2) {
-        boolop_2 = dynamic_and_or_mixed::told<Any>("c", c);  SNK_KEEP(boolop_2); SNK_CHECK(16);
+        boolop_2 = dynamic_and_or_mixed::told("c", c);  SNK_KEEP(boolop_2); SNK_CHECK(16);
     }
     return boolop_2;
 }
