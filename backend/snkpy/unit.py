@@ -76,7 +76,7 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_DICT, Q_DICT_STRS, Q_SET_ADD = range(QUICK, QUICK + 30)
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_DICT, Q_DICT_STRS, Q_SET_ADD, THROWN = range(QUICK, QUICK + 31)
 NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SQUARE, Q_WALK, Q_APPEND, Q_SHARE, Q_SET_ADD]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
@@ -89,6 +89,7 @@ FUNCTION = 1 << 40  # and up: its functions' records, and
 NEGATIVE = 1 << 45  # with a pc: ... that an index was negative there, or none of the list's
 AVOID = 1 << 46  # with a pc: ... that the unit was left for good there, in a body that went in
 NO_MORE = -1  # in what is known: nothing is asked for
+RAISING = 1 << 41  # where a unit was left last: by exceptions, too often (mir.inc, mir_raising)
 GENERAL = -2  # ... the unit was left for good before an operation of Anys: the VM may do them
 MET = 1 << 44  # with a pc: in what is known, a type
 MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
@@ -133,6 +134,7 @@ class Way:
         self.counts = counts  # a guard that failed, or an instruction that is not taken
         self.raises = False  # an exception is on its way
         self.asks = False  # ... for which it might be enough to know what was recorded
+        self.throws = False  # the instruction there raises: these are counted by themselves
         self.status = -1  # it leaves from a call at `pc`, whose function was left: what that said
         self.window = -1  # ... the first register of that function
         self.mode = 0  # ... its frame's
@@ -2880,7 +2882,7 @@ class Unit(Front):
 
     def raises_if(self, pc: int, raised: int) -> None:
         way = self.leaves(pc, self.regs, False)
-        way.raises = True
+        way.raises = way.throws = True
         _, on = self.b.branch(self.core("set", [raised, self.b.number(T_I64, 0)]), way.block, [], -1, [])
         self.b.enter([on] if on >= 0 else [], [], 0)
 
@@ -3780,6 +3782,7 @@ class Unit(Front):
                     self.meets_value(pc)
                 way = self.leaves(pc, self.regs, not raises)
                 way.asks = not raises
+                way.throws = self.f.code[pcs[-1]] & 255 in [RAISE, RERAISE, HALT]
                 self.b.go(way.block, [])
                 return
             was = list(self.regs)
@@ -3811,6 +3814,13 @@ class Unit(Front):
                 self.core("store word in vm", [m.number(T_I64, -1) if w.asks and self.recorded else left, at])
                 # (the VM asks: another code for this loop is of no use where an instruction is not taken)
                 self.core("store word in vm", [m.number(T_I64, -1 - w.last if w.asks else w.last), self.place(LAST)])
+            elif w.throws:
+                # (so many of them, and the VM looks whether they come too soon after each other for the code to be worth it: mir.inc, mir_pays)
+                more = self.core("add", [self.core("load word", [self.place(THROWN)]), m.number(T_I64, -1)])
+                self.core("store word in vm", [more, self.place(THROWN)])
+                goes_on = self.core("not below", [more, m.number(T_I64, 0)])
+                for at, x in [(FAILS, -1), (LAST, RAISING)]:
+                    self.core("store word in vm", [self.core("select", [goes_on, self.core("load word", [self.place(at)]), m.number(T_I64, x)]), self.place(at)])
             k = 0
             lost = self.lose
             # (a call that was left: what is read behind it)

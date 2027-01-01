@@ -395,6 +395,32 @@ def check_comparisons() -> int:
     return done
 
 
+def check_divisors() -> int:
+    """By a number: small ones, powers of two and what is beside them, and some between; of dividends at the ends and beside multiples."""
+    rng = random.Random(1)
+    a, q, r = Value("a", I64), Value("q", I64), Value("r", I64)
+    some = {1, -1, -7, -(1 << 31), (1 << 31) + 11, *range(2, 40), 100, 1000, 7919, 10**9, *[rng.randrange(3, 1 << rng.randrange(3, 32)) for _ in range(150)]}
+    some |= {d for k in range(2, 32) for d in [(1 << k) - 1, 1 << k, (1 << k) + 1]}
+    done = 0
+    for d in sorted(some):
+        for registers in [99, 0]:
+            body = [Inst("sdiv", I64, [a, IntConst(I64, d)], [q]), Inst("srem", I64, [a, IntConst(I64, d)], [r]), Inst("ret", None, [q, r])]
+            fn = Function("f", [a], [I64, I64], [Block("e", [], body)], "export")
+            code, starts, _ = compile_module(Module(DataLayout(ptrs={CODE: 64, DATA: 64}), [], [], [fn]), registers)
+            call = Code(code, starts).function(fn)
+            most = ((1 << 63) - 1) // abs(d)
+            by = [0, 1, 2, most, most - 1, *[rng.randint(0, most) for _ in range(12)], *[min(most, rng.getrandbits(47)) for _ in range(4)]]
+            for n in {s * (k * abs(d)) + e for k in by for s in [1, -1] for e in [-1, 0, 1]} | {(1 << 63) - 1, -(1 << 63) + 1, -(1 << 63)}:
+                if not -(1 << 63) <= n < 1 << 63 or n == -(1 << 63) and d == -1:
+                    continue
+                want = abs(n) // abs(d) * (1 if (n < 0) == (d < 0) else -1)
+                got = call(n)
+                done += 1
+                if (got.a, got.b) != (want, n - want * d):
+                    raise SystemExit(f"{n} by {d}: {got.a}, {got.b}, not {want}, {n - want * d}")
+    return done
+
+
 def one(seed: int, answer: "multiprocessing.queues.Queue[str]") -> None:
     try:
         answer.put(check(seed))
@@ -507,6 +533,7 @@ def main() -> None:
     for f in faults[:15]:
         print(f)
     print(f"x64: {check_comparisons()} comparisons as they should be")
+    print(f"x64: {check_divisors()} divisions by a number as they should be")
     right, left = check_functions()
     print(
         f"x64: {right} calls of functions gave what the VM gives, {left} want the runtime"

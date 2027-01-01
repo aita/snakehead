@@ -76,8 +76,8 @@ class Bench:
             source = self.pyperformance.source(name)
             return source, self.image(source, f"pyperformance-{name}", "--dynamic"), []
         suite = self.awfy.Suite({})
-        copy = suite.dynamic_copy(name, "typed" if kind == "typed" else "VM")
-        return suite.at / "Python" / "harness.py", self.image(copy, f"{kind}-{name}"), [name]
+        copy = suite.copy(name, kind == "typed", OUT / "source" / kind / name)
+        return suite.at / "Python" / "harness.py", self.image(copy, f"{kind}-{name}", "--dynamic"), [name]
 
     def names(self, kind: str) -> list[str]:
         if kind == "loops":
@@ -100,7 +100,7 @@ class Bench:
         if kind == "loops":
             more = [str(count)]
         elif kind == "pyperformance":
-            more = [str(count)]
+            more = ["--values", str(count)]
         else:
             more = [*args, str(count), str(self.awfy.PROGRAMS[name])]
         env = {**os.environ, **WAYS.get(engine, {})}

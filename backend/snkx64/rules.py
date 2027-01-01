@@ -232,10 +232,42 @@ def shift(w: X64Writer, n: int, op: int, flags: bool = False) -> None:
     w.move(to, RAX, False)
 
 
+def divide_by(w: X64Writer, n: int, op: int, d: int) -> None:
+    """By a constant from 3 to 2**31, no power of two: a product's upper half (Granlund and Montgomery). With 2**(k - 1) < d < 2**k the
+    factor is 2**(63 + k) // d + 1, between 2**63 and 2**64: as it is taken for 2**64 less, the number is added once."""
+    asm, f = w.asm, w.f
+    k = d.bit_length()
+    # (the quotient's 64 bits in parts, as the compiler's own ints may have no more: the first is 1)
+    high, rest = divmod(((1 << k) - d) << 31, d)
+    last, rest = divmod(rest << 32, d)
+    low = (high << 32) + last
+    # (the half of it, where that is near enough: no addition)
+    half = (rest if low & 1 == 0 else rest + d) // 2
+    short = d - half < 1 << k - 1
+    x = w.int_place(f.args[n][0], R11)
+    asm.set(RAX, (1 << 62) + (low >> 1) + 1 if short else low + 1 - (1 << 62) - (1 << 62))
+    asm.put(IMUL_HI, -1, x)
+    if not short:
+        asm.alu(ADD_, RDX, x)
+    asm.put(SHIFT_I[SAR_], -1, RDX, k - 2 if short else k - 1)
+    asm.mov(RAX, x)
+    asm.put(SHIFT_I[SHR_], -1, RAX, 63)
+    asm.alu(ADD_, RDX, RAX)  # (towards 0)
+    if op == RDX:
+        asm.put(IMUL_I, RAX, RDX, d)
+        asm.mov(RDX, x)
+        asm.alu(SUB_, RDX, RAX)
+    w.move(w.result(n), RDX, False)
+
+
 def divide(w: X64Writer, n: int, op: int) -> None:
     """`op`: the register that the answer is in."""
     asm, f = w.asm, w.f
     a, b = f.args[n]
+    d = f.num[b] if f.what[b] == INT else 0
+    if 2 < d < 1 << 31 and d & (d - 1) != 0:
+        divide_by(w, n, op, d)
+        return
     w.move(RAX, w.source(a), False)
     by = w.int_place(b, R11)
     if op == RDX and f.what[b] == MADE:  # (the least number by -1 has a rest, 0, but no quotient: the processor stops)

@@ -152,6 +152,22 @@ pub op try_floordiv_shift(a: py::int, by: i64) -> (py::int, i8) {
     return reinterpret::<py::int>(and(ashr(x, by), -2)), 0;
 }
 
+// ... and where it is another number above 0: `by` is its word
+#[pure]
+pub op try_mod_by(a: py::int, by: i64) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    if ne(and(x, 1), 0) { return a, 1; }
+    r = srem(x, by);
+    return reinterpret::<py::int>(add(r, and(ashr(r, 63), by))), 0;
+}
+
+#[pure]
+pub op try_floordiv_by(a: py::int, by: i64) -> (py::int, i8) {
+    x: i64 = reinterpret(a);
+    if ne(and(x, 1), 0) { return a, 1; }
+    return reinterpret::<py::int>(shl(sdiv(add(x, and(ashr(x, 63), sub(1, by))), by), 1)), 0;
+}
+
 #[pure]
 pub op fast_to_f64(a: py::int) -> f64 { stof::<f64>(ashr(reinterpret::<i64>(a), 1)) }
 """

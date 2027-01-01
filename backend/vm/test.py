@@ -3789,7 +3789,7 @@ def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
     image = t.image(src, *more)
     assert image is not None
     want = t.run(image, "off", "", d)
-    modes = [f"1,fail={k},every={e},regs={g}" for k in range(-2, 10) for e in (1, 2, 8, 64) for g in (100, 3, 1)] + ["1", "50"]
+    modes = [f"1,fail={k},every={e},regs={g}" for k in range(-2, 10) for e in (1, 2, 8, 64) for g in (100, 3, 1)] + ["1", "50", "1,throws=1", "1,throws=20", "1,throws=3,regs=3"]
     # (the compiler on its thread while the program runs; answers that come late, or are dropped. A short program may end before the first)
     modes += [f"{after},late={n}{more}" for after in (1, 50) for n in (0, 1, 5) for more in ("", ",fail=-2,every=8")]
     bad = 0
@@ -4709,7 +4709,7 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
 def corpus(t: Runner, d: Path, images: Path | None) -> int:
     t.patience = 30  # (compiling a large module takes seconds)
     programs = [p for where in ("tests/corpus", "tests/cases", "tests/vm/cases") for p in sorted((ROOT / where).glob("*.py"))]
-    modes = ["1", "1,fail=-2,every=4", "1,regs=4", "1,late=0", "1,late=1", "30"]  # (30: the baseline has notes of what it met by then)
+    modes = ["1", "1,fail=-2,every=4", "1,regs=4", "1,late=0", "1,late=1", "30", "1,throws=2"]  # (30: the baseline has notes of what it met by then)
 
     def one(p: Path) -> tuple[str, str, int]:
         out = (images or d) / (p.parent.name + "_" + p.stem + ".shbc")

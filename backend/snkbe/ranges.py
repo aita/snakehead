@@ -428,7 +428,7 @@ class Ranges:
         kind = sh.kind
         args = f.args[n]
         t = f.type[r]
-        if ADD <= kind <= LSHR or kind == SREM or ADD_OVF <= kind <= MUL_OVF:
+        if ADD <= kind <= SDIV or ADD_OVF <= kind <= MUL_OVF:
             self.fact(args[0], b)
             lo, hi, z = self.a, self.b, self.z
             self.fact(args[1], b)
@@ -512,6 +512,12 @@ class Ranges:
                 lo, hi = least, most
             else:
                 lo, hi, zeros = max(min(lo, 0), -top), min(max(hi, 0), top), min(z, z2)
+        elif kind == SDIV:
+            if lo2 == hi2 and lo2 > 0:
+                # (towards 0, which // is not below it)
+                lo, hi = lo // lo2 + (1 if lo < 0 and lo % lo2 != 0 else 0), hi // lo2 + (1 if hi < 0 and hi % lo2 != 0 else 0)
+            else:
+                lo, hi = least, most
         else:  # a shift
             n = lo2 & (size - 1) if lo2 == hi2 else -1
             if kind == SHL and n >= 0:
@@ -567,6 +573,10 @@ class Ranges:
                 for k in range(len(args)):
                     if f.what[args[k]] == MADE:
                         args[k] = self.one(args[k], b)
+                if sh.kind in [ADD, SUB, OR, XOR] and f.is_int(args[1], 0):
+                    f.same[f.first[n]] = args[0]
+                elif sh.kind in [ADD, OR, XOR] and f.is_int(args[0], 0):
+                    f.same[f.first[n]] = args[1]
                 if sh.kind == SELECT and f.what[args[0]] == INT:
                     f.same[f.first[n]] = args[1 if f.num[args[0]] else 2]
             for e in self.outs[b]:

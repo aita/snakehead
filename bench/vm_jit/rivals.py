@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 import statistics
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -35,7 +36,10 @@ def awfy(b: mir.Bench, aot: dict[str, mir.fetch.Snakehead], name: str) -> dict[s
     ways = {"JIT": ([b.shvm, str(image), name], at, env), "MIR": ([b.shvm, str(image), name], at, on)}
     typed = name in b.names("typed")
     if typed:
-        ways["MIR, hints"] = ([b.shvm, str(b.prepare("typed", name)[1]), name], at, on)
+        try:
+            ways["MIR, hints"] = ([b.shvm, str(b.prepare("typed", name)[1]), name], at, on)
+        except mir.Failed as problem:
+            print(f"{name}, with hints: {problem}", flush=True)
     if aot:
         engines = {"C++": "Snakehead", **({"C++, hints": "typed"} if typed else {}), "by hand": "C++"}
         suite = b.awfy.Suite(aot)
@@ -45,19 +49,20 @@ def awfy(b: mir.Bench, aot: dict[str, mir.fetch.Snakehead], name: str) -> dict[s
             except b.awfy.Failed as problem:
                 print(f"{name}, {w}: {problem.word}: {problem.why}", flush=True)
     ways["PyPy"] = ([mir.fetch.pypy() or "pypy3", "-B", str(source), name], at, env)
-    ways["LuaJIT"] = (["luajit", "harness.lua", name.lower()], at.parent / "Lua", env)
+    if shutil.which("luajit"):
+        ways["LuaJIT"] = (["luajit", "harness.lua", name.lower()], at.parent / "Lua", env)
     return ways
 
 
 def pyperformance(b: mir.Bench, aot: dict[str, mir.fetch.Snakehead], name: str) -> dict[str, Way]:
     source, image, _ = b.prepare("pyperformance", name)
     at, env = source.parent, dict(os.environ)
-    ways = {"JIT": ([b.shvm, str(image)], at, env), "MIR": ([b.shvm, str(image)], at, {**env, **mir.WAYS["MIR"]})}
+    ways = {"JIT": ([b.shvm, str(image), "--values"], at, env), "MIR": ([b.shvm, str(image), "--values"], at, {**env, **mir.WAYS["MIR"]})}
     if aot:
         way, out = aot["Snakehead"], b.pyperformance.OUT / "snakehead" / name
         b.pyperformance.run(way.build(source, out, "--dynamic"), "does not build")
-        ways["C++"] = (way.command(source, out), at, env)
-    ways["PyPy"] = ([mir.fetch.pypy() or "pypy3", "-B", str(source)], at, env)
+        ways["C++"] = ([*way.command(source, out), "--values"], at, env)
+    ways["PyPy"] = ([mir.fetch.pypy() or "pypy3", "-B", str(source), "--values"], at, env)
     return ways
 
 

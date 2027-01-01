@@ -569,3 +569,5 @@ That tree has `claude/05-originals-speed` in it, so the images are this branch's
 | deltablue | 0.155 | 0.255 | 1.65 |
 
 **The mean is 2.01 of PyPy, and none is behind it.** `chaos` had 5.2 ms right after the merge: the compiler asks for the number of what goes to `math.sqrt` now (`real`), which MIR's JIT refused. A `shvm` whose own part is built by GCC 13 is within 2% on four of them and 7 to 12% slower on `nqueens` and `fannkuch` (one run each).
+
+**are-we-fast-yet** without hints on the same tree, the fastest of three runs, PyPy / MIR: Richards 1.41, DeltaBlue 3.10, Json 1.47, CD 5.41, Havlak 2.45, Bounce 1.14, List 17.9, Permute 10.2, Queens 5.44, Sieve 1.93, Storage 2.04, Towers 20.1, Mandelbrot 1.08, NBody 7.15; the mean 3.59. **None is behind PyPy.** With hints three programs do not compile (`Richards`, `Havlak`, `CD`: lists of typed objects given to dynamic code); the other nine are at 4.40.

@@ -94,6 +94,9 @@ struct MirLoop : Loop {
     std::uint32_t pc = 0;
     bool asked = false, general = false;
     int tries = 0, learns = 0, turned = 0, waits = 0, avoided = 0;
+    bool elsewhere = false;           // a generator's: it was at a yield that its code does not have
+    std::int64_t thrown = 0;          // how often the code may still be left by an exception, or have a generator run by the VM, until it is looked whether it pays (mir.inc, mir_pays)
+    std::uint64_t since = 0;          // ... and since when they count
     std::int64_t last = 0;            // where the code was left last by a guard: a pc, or -1 - pc before an instruction it does not have
     std::uint32_t at = 0, size = 0;   // the code's place in the cache
     std::int64_t seen[28] = {};       // Anys' words that the code met, at the pcs `recorded`

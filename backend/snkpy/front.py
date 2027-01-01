@@ -827,6 +827,8 @@ class Front(Code):
                 if name == "py::int::mod":
                     return self.tested("py::int::try_mod_mask", [args[0], self.b.number(T_I64, n - 1)])[0]
                 return self.tested("py::int::try_floordiv_shift", [args[0], self.b.number(T_I64, n.bit_length() - 2)])[0]
+            if n > 1 and n & 1 == 0:
+                return self.tested("py::int::try_mod_by" if name == "py::int::mod" else "py::int::try_floordiv_by", args)[0]
         if self.guarded:
             home, _, word = name.rpartition("::")
             if small:

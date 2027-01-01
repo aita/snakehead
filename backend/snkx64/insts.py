@@ -105,6 +105,7 @@ TEST32_I = form("test", "r:rm32 r:i32", "F7 /0", "wf")
 IMUL = form("imul", "b:r64 r:rm64", "W 0F AF /r", "wf")
 IMUL_I = form("imul", "w:r64 r:rm64 r:i32", "W 69 /r", "wf")
 CQO = form("cqo", "", "W 99", "r:rax w:rdx")
+IMUL_HI = form("imul", "r:rm64", "W F7 /5", "b:rax w:rdx wf")
 IDIV = form("idiv", "r:rm64", "W F7 /7", "b:rax b:rdx wf")
 
 SHL_, SHR_, SAR_ = 4, 5, 7

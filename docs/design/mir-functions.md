@@ -512,7 +512,7 @@ Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In
 
 **Tried, and not kept**: an object is asked for by its high bits and a shift (`shr; jne`) instead of a comparison with a constant: 1% slower in the mean.
 
-**Known**: `Towers` is 9% slower than before this section (5.0 and 5.5 ms); not explained.
+**Known then**: `Towers` was 9% slower than before this section (5.0 and 5.5 ms), not explained; on the merged tree (27) it has 5.1.
 
 **Tested**: `test.py`'s programs in 158 ways each, with four new ones (`operators`, `truths`, which is generated, `dropped`, and `slices_bounds` among `slices`); 240 random programs; the repository's; `py_test.py`, `natives_test.py`, `alloc_test.py` with six images, `x64_test.py`, `vm_jit_test.py` with MIR's JIT and without. The stress collector was not run.
 
@@ -547,3 +547,26 @@ Only the originals count ([mir-bench.md](mir-bench.md), 17, has the figures). In
 | 7 | A `raise` that is caught in the same function, as a jump | left to the VM | none of the twelve | middle |
 
 Frames and the shadow stack are no matter here: a unit writes its frame only where it is left. 2 and 3 first: they know nothing of Python.
+
+## 27. Where its code was slower than the baseline's, and going back (2027-01-01, on `claude/05-mir-objects`)
+
+The owner (passed on): 「悪化したら戻すor最適化するようにしたい」, where it gets worse, go back or optimise; 「起動直後でも同じスレッドでコンパイルするのはおかしい」, to compile on the program's thread is odd, even right after the start.
+
+**How it was.** Code was given up when its *guards* failed too often, and never because it was slower. The programs that are compared with PyPy showed nothing of it; the 58 small loops of `bench/vm_jit` did: 23 were more than 5% slower than with the baseline's code alone, up to 2.5 times.
+
+**What was mended**, each by its cause:
+
+| | | slower by, before | now |
+|---|---|---:|---:|
+| `%` and `//` by a constant | a division of the processor's; now a product's upper half (`rules.py`, `divide_by`), and one correction for what is below 0, which goes where the number is known not to be | 1.9 | 0.8 |
+| lists that grow, in the collector's steps | a register left over from the round before had the place of a list's items, and the collector then took them for anything and looked at each (`mir_step_now`) | 1.75 | 0.7 |
+| a loop that was refused for good | the baseline's code counted its rounds on for ever: it jumps over the count now (`mir_quiet`) | 1.1 to 1.2 | 1.0 to 1.1 |
+
+**What is measured now** (`mir_pays`, `mir_give_up`): what leaves the code without a guard and costs more there than in the baseline's, an exception or a generator that the VM has to run, is counted, 4,096 times. Then the clock is asked: if they came less than 250 ns apart in the mean the code is given up for good, and the baseline's runs; else it counts anew.
+In code that is not left so it costs nothing. `d[k]` under an `except KeyError` that every other round needs was 2.5 times as slow, and is level now; a generator that gives on what another gives was 1.4. `,stats` says how many were given up, `,throws=N` is for tests.
+
+**What is left**: 12 of the 58 are more than 5% slower, 9 of them by less than 20%; ints that grow large (`factorials`) 1.29, a dict of strs that is counted in (`words`) 1.1 to 1.3, exceptions through several frames 1.17.
+
+**[Proposed], not built: to measure every unit.** The baseline's time for a round is to be had for nothing, between two questions of its count. For the unit's own a count at its loops' heads is needed for the first rounds, which is taken out of the code after them. A single comparison would throw away good code, as rounds are not alike; so the two would have to run by turns, and the unit go only if it loses twice.
+
+**Which thread**: MIR's compiler has had its own from its first request on ([mir-thread.md](mir-thread.md), 6), but with one processor, where the program waits. What compiles on the program's thread is the **baseline**, 20 to 40 µs a function.
