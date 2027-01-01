@@ -942,11 +942,16 @@ std::int64_t set_used(Object* s) { return sf(s)[SF_USED].i; }
 
 Object* new_set_table(std::uint64_t size)
 {
-    Object* t = new_words(settable_class, "settable", static_cast<std::uint32_t>(2 * size), 0);
-    Word* f = fields_of(t);
+    words_class(settable_class, "settable");
+    void* const p = snakehead::allocate(settable_class.field_offset + 2 * size * sizeof(Word));   // (zeroed)
+    const snakehead::gc::Type* const type = &settable_class.gctype;
+    std::memcpy(p, &type, sizeof type);
+    adopt_new(p);
+    static_cast<VObj*>(p)->nfields = static_cast<std::uint32_t>(2 * size);
+    Word* const f = fields_of(static_cast<Object*>(p));
     for (std::uint64_t i = 0; i < size; i++)
         f[2 * i].u = SLOT_EMPTY;
-    return t;
+    return static_cast<Object*>(p);
 }
 
 // a set made a frozenset (one no one else holds yet)
@@ -5557,8 +5562,8 @@ bool plain_word(const Image* im, std::uint32_t t, Word v, Word* out)
 // o.name and o.name = v of a script class's field from dynamic code, done in the loop (a field
 // of type Any stored as it is); false for the general path (dyn_getattr, dyn_setattr). The
 // field is found through e (null: by name). A property's function is run here too, whatever it raises then
-// pending: *ran says so, as e may be another place's after it.
-SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out, bool* ran)
+// pending: *ran says so, as e may be another place's after it. (runs: false where none may be, then the general path's too)
+SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out, bool* ran, bool runs)
 {
     const VClass* c = script_class(x[0]);
     if (c == nullptr)
@@ -5601,6 +5606,8 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
         }
     }
     if (e != nullptr && e->runs != nullptr) {
+        if (!runs)
+            return false;
         const Func* const f = e->runs;
         if (ran != nullptr)
             *ran = true;
@@ -7153,7 +7160,15 @@ Word execute(int stop);
 bool unwind(int stop);
 // g's next value; false at its end, *out then what it returned, an Any (None once it had ended before)
 // (`sent`: what g.send() passes; `thrown`: raised where it is suspended, by g.throw() and g.close())
-bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr, BaseException* thrown = nullptr)
+// (`raw`: the value as g's own registers have it, for typed code)
+#if SNAKEHEAD_VM_JIT
+}  // namespace
+namespace jit {
+int gen_run(void* gen, Word* base, const Word* sent, Word* v);   // (mir.inc)
+}
+namespace {
+#endif
+bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr, BaseException* thrown = nullptr, bool raw = false)
 {
     if (g->state == G_FINISHED) {
         out->u = 0;
@@ -7168,6 +7183,20 @@ bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr, BaseException* t
         raise_recursion();
         return false;
     }
+    const int stop = nframes;
+    Word v;
+    v.u = 0;
+#if SNAKEHEAD_VM_JIT
+    const int ran = thrown == nullptr && g->exc == nullptr && (g->state == G_SUSPENDED || sent == nullptr) ? jit::gen_run(g, base, sent, &v) : 0;
+#else
+    constexpr int ran = 0;
+#endif
+    if (ran != 0) {   // (1: to its next yield or its end; 2: left on the way; 3: ... as it raised)
+        if (ran == 3 && !unwind(stop))
+            return false;
+        if (ran != 1)
+            v = execute(stop);
+    } else {
     std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
     if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
         base[g->send_reg].u = sent != nullptr ? sent->u : 0;   // x = yield v: None, as next() sends
@@ -7176,7 +7205,6 @@ bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr, BaseException* t
         regs_used = base + g->nregs;
     g->state = G_RUNNING;
     gen_resumed(g);
-    const int stop = nframes;
     frames[nframes++] = Frame{g->fn, g->fn->code + g->pc, base, 0, M_NEXT, g};
     if (thrown != nullptr) {   // (as RESUME does: at its YIELD, with what it handles there as the context)
         frames[nframes - 1].ip--;
@@ -7187,9 +7215,14 @@ bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr, BaseException* t
         if (!unwind(stop))
             return false;
     }
-    const Word v = execute(stop);
+    v = execute(stop);
+    }
     if (raised())
         return false;
+    if (raw) {
+        *out = v;
+        return g->state != G_FINISHED;
+    }
     if (g->state == G_FINISHED) {
         const std::uint32_t t = g->fn->gtype;
         if (t == 0 || g->fn->image->types[t - 1].tag == T_NONE)
@@ -7837,7 +7870,7 @@ Word bytes_taken(Word w)
 }
 
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws);
-SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out, bool* ran = nullptr);
+SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, FieldEntry* e, Word* out, bool* ran = nullptr, bool runs = true);
 // getattr(x[0], x[1]) and setattr(x[0], x[1], x[2]) of a field that the object's class has, or of what the object was given before
 bool named_field(const Word* x, std::uint32_t n, Word* out)
 {

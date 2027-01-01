@@ -59,6 +59,9 @@
 #endif
 #if SNAKEHEAD_VM_JIT
 // (jit/jit.inc's, here before the module form's import)
+#if defined(__x86_64__)   // (jit/mir.inc)
+#include <emmintrin.h>
+#endif
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>
@@ -72,11 +75,17 @@
 #endif
 
 #include <array>
+#include <atomic>
 #include <bit>
+#include <condition_variable>
+#include <csignal>
 #include <cstdlib>
+#include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <pthread.h>
+#include <thread>
 #include <tuple>
 #endif
 #if SNAKEHEAD_VM_THREADS
@@ -952,11 +961,20 @@ struct Image;
 namespace jit {
 extern bool on;
 struct FnCode;
+struct MirLoop;
 void start();   // (jit/jit.inc)
 void forget(const Func* f);
+bool by_type(const Func* f);
 void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
 void forgotten();
 void loaded_after(const Image* before, const Image* now);
+// What MIR's code has under way on a thread's C stack (mir.inc): the last frame it may reach, and by how many frames, which are not written,
+// the limits are lowered
+struct Units {
+    void* last = nullptr;
+    int hidden = 0;
+};
+Units change_units(Units now);   // what it was; `now` is what goes on
 }
 #endif
 #if SNAKEHEAD_VM_RECORD
@@ -1086,6 +1104,13 @@ struct Func {
     // the JIT's (jit/jit.inc): its code and that code's first byte, and what counts towards it
     mutable const struct jit::FnCode* jit = nullptr;
     mutable const unsigned char* jit_code = nullptr;
+    // ... and MIR's for the whole of it, which its like call (jit/mir.inc); no_unit: there will be none
+    mutable const unsigned char* unit = nullptr;
+    mutable bool no_unit = false;
+    mutable std::uint64_t unit_form = 0;   // how the unit takes its arguments and gives its result (unit.py, form_number)
+    mutable const unsigned char* any_unit = nullptr;   // the same for a call of dynamic code, which has Anys and wants one (null: there is none)
+    mutable const unsigned char* gen_unit = nullptr;   // of a generator function: what runs a generator of it from where it is to its next yield
+    mutable struct jit::MirLoop* gen_loop = nullptr;   // ... and how that came about (jit/mir.inc)
     // (the calls and loop rounds left before it is asked for: jit::ready)
     mutable std::uint32_t countdown = 1;
     mutable bool met = false;
@@ -1290,6 +1315,10 @@ struct Image {
     Func* entry = nullptr;
     std::vector<std::uint32_t> trefs;    // a tuple type's entry in tuple_shapes, by type index
     std::vector<QSlot*> qslots;   // the quickened instructions' slots (QDYN's word)
+#if SNAKEHEAD_VM_JIT
+    const std::uint8_t* bytes = nullptr;   // as the file had it (jit/mir.inc)
+    std::size_t nbytes = 0;
+#endif
     // the source lines a traceback shows, where the image is (open point 10): each record a
     // file's name, a line's number and its text
     const std::uint8_t* src = nullptr;
@@ -1662,6 +1691,9 @@ struct VmThread {
     std::size_t nsaved = 0;
     BaseException* vm_handling = nullptr;
     const struct Image* native_image = nullptr;
+#if SNAKEHEAD_VM_JIT
+    jit::Units units;
+#endif
 #if SNAKEHEAD_VM_BORDER
     const Holding* holding = nullptr;
 #endif
@@ -1741,10 +1773,11 @@ template <class F>
 
 // A whole collection now, where one may run
 // (at_point: a safe point of the VM's loop, which holds nothing beside its registers; a loop under it may)
-void collect_now(bool at_point = false)
+void collect_now(bool at_point = false, bool beneath = false)
 {
 #if defined(SNAKEHEAD_GC_MINI)
     static_cast<void>(at_point);
+    static_cast<void>(beneath);
     (void)snakehead::gc::collect();
 #else
     if (!may_collect())
@@ -1755,7 +1788,7 @@ void collect_now(bool at_point = false)
         const auto st = snakehead::gc::collect();
         return marking && st == snakehead::gc::Status::ok ? snakehead::gc::collect() : st;
     };
-    if (const auto st = with_stack(vm_loops > (at_point ? 1 : 0), whole); st != snakehead::gc::Status::ok)
+    if (const auto st = with_stack(beneath || vm_loops > (at_point ? 1 : 0), whole); st != snakehead::gc::Status::ok)
         vm_fatal(st == snakehead::gc::Status::mark_missed ? "a store into the heap that the collector was not told of" : "the collector refused");
 #endif
 }
@@ -1771,8 +1804,13 @@ SNAKEHEAD_COLD void step_now()
     snakehead::gc::mini::set_roots_known(false);
 }
 #elif !defined(SNAKEHEAD_GC_MINI)
-SNAKEHEAD_COLD void step_now()
+// Where the registers in use end, for a step that knows it: what is above was left by frames that ended. Code that keeps its values in the
+// processor's registers writes little over it, so it stays for long, and a list or a node of a graph there keeps all that it leads to
+Word* step_end = nullptr;
+// (`units_end`: machine code is under way that holds references in its registers and on the C stack, and its VM registers end there: jit/mir.inc)
+SNAKEHEAD_COLD void step_now(Word* units_end = nullptr)
 {
+    const bool beneath = units_end != nullptr;
     if (!may_collect()) {
         snakehead::gc::postpone_step();
         return;
@@ -1781,14 +1819,14 @@ SNAKEHEAD_COLD void step_now()
         snakehead::gc::postpone_step();
         return;
     }
+    const struct Ends {
+        explicit Ends(Word* units) { step_end = nframes > 0 ? std::max(units, frames[nframes - 1].base + frames[nframes - 1].fn->nregs) : nullptr; }
+        ~Ends() { step_end = nullptr; }
+    } ends{units_end};
 #if defined(SNAKEHEAD_GC_STRESS)
-    // (what the dead registers above the top frame still name is no root: a store that was missed shows)
-    if (nframes > 0)
-        for (Word* w = frames[nframes - 1].base + frames[nframes - 1].fn->nregs; w < regs_used; w++)
-            w->u = 0;
     static const bool whole = std::getenv("SNAKEHEAD_VM_GC_STEPS") == nullptr;   // (else a step of test mode at each)
     if (whole)
-        return collect_now();
+        return collect_now(false, beneath);
 #else
     if (!snakehead::gc::step_due()) {
         snakehead::gc::decline_step();
@@ -1805,7 +1843,7 @@ SNAKEHEAD_COLD void step_now()
 #endif
         return snakehead::gc::collect_paced(100'000);
     };
-    if (const auto st = with_stack(vm_loops > 1, steps); st != snakehead::gc::Status::ok)
+    if (const auto st = with_stack(beneath || vm_loops > 1, steps); st != snakehead::gc::Status::ok)
         vm_fatal(st == snakehead::gc::Status::mark_missed ? "a store into the heap that the collector was not told of" : "the collector refused");
 }
 #endif
@@ -1865,6 +1903,10 @@ void trace_register_file(Tracer& t, void*) noexcept
 {
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
+#if !defined(SNAKEHEAD_GC_MINI)
+    if (step_end != nullptr && step_end < regs_used)   // (0, not passed over: a later frame finds them in its own registers)
+        std::memset(static_cast<void*>(step_end), 0, static_cast<std::size_t>(regs_used - step_end) * sizeof(Word));
+#endif
     if (function_dicts.p != nullptr)
         t.edge(function_dicts.p);
     if (complex_zero.p != nullptr)
@@ -2069,6 +2111,7 @@ bool less_i(const Word& a, const Word& b) { return iv(a) < iv(b); }
 
 // The image whose native runs (CALLN sets it): for a native that orders values of a type
 const struct Image* native_image = nullptr;
+BaseException* const* handling_here = nullptr;   // ctx().handling of the same
 BaseException* const* raised_here = nullptr;   // ctx().raised of the thread that runs, for compiled code (set as it is entered, and where a thread takes the turn)
 
 // A type named as a value (type.ref): a classref of the running image (n >= 0), or a built-in
@@ -6609,7 +6652,7 @@ void relink(const Image* im, std::size_t before)
 #if SNAKEHEAD_VM_JIT
         // (machine code names the function it calls: made again from the bytecode)
         for (const Func* f : i->funcs)
-            if (calls || f->again != nullptr)
+            if (calls || f->again != nullptr || jit::by_type(f))
                 jit::forget(f);
 #endif
         for (QSlot* q : i->qslots)
@@ -6694,6 +6737,10 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
     snakehead::dyn::enum_member_value = enum_value_read;
     [[maybe_unused]] const std::uint16_t form = r.u16();
     auto* im = new Image;
+#if SNAKEHEAD_VM_JIT
+    im->bytes = bytes;
+    im->nbytes = size;
+#endif
 #if SNAKEHEAD_VM_LOADING
     im->loaded = form == 1;
 #endif

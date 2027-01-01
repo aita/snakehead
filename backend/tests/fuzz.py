@@ -17,8 +17,7 @@ from pathlib import Path
 
 import harness
 from gen import random_module
-from harness import Call, Program, interpret
-from snkbe.ext import full_table
+from harness import Call, Program, full_table, interpret
 from snkbe.machine import OutOfFuel, Undefined
 from snkbe.parser import parse
 from snkbe.printer import show_module

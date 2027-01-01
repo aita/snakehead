@@ -308,6 +308,10 @@ JOBS = [
                                   py("tests/vm_inline_test.py", "--seeds", "60"),
                                   py("tests/str_grow_random_test.py"), py("tests/vm_record_test.py"), py("tests/branch_random_test.py"),
                                   py("tests/inline_test.py", "--seeds", "12")], 2),
+    # MIR's JIT, which a shvm has that is built with --mir (docs/design/mir-vm.md): one script, as its tests want the machine for themselves
+    Job("vm-mir", PUSH, LLVM, [py("tests/vm_mir_test.py")]),
+    Job("vm-mir-checks", NIGHT, LLVM, [py("tests/vm_mir_test.py", "--set", "checks")]),
+    Job("vm-mir-gcc", NIGHT, LLVM, [py("tests/vm_mir_test.py", "--cxx", "g++", "--seeds", "30")]),   # (a clang for the JIT's stencils alone)
     # (the boards' collector, whole: the VM here has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_INLINE="0", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
@@ -485,9 +489,16 @@ def requested() -> str:
     return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
 
 
-# a push has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last
-LONG = ("corpus-clang", "vm-corpus", "build-clang", "formal-corpus", "programs-clang", "front-end")
-SHORT = ("docs", "re", "loading", "runtime-clang", "expect-clang", "formal-hint-free")
+# A run has more jobs than GitHub runs at once: those of many minutes are started first, those of a few last, or a run waits at its end
+# for a long one that began late. About how many minutes a job's longest part takes (the runs of 2027-01-01); only the order is of it
+MINUTES = {
+    "selfhost": 59, "front-end-slow": 55, "loading-checks": 44, "threads-clang-builds": 42, "corpus-clang-all-threads": 41, "threads-msvc": 39, "corpus-gcc": 37,
+    "threads-clang": 35, "cpython-lib": 35, "corpus-clang-share-at-call": 31, "corpus-msvc-modules": 30, "front-end-windows": 29, "corpus-clang-one-thread": 28,
+    "corpus-clang-stress": 26, "corpus-msvc": 25, "build-msvc": 24, "corpus-clang-checks": 21, "arm64": 20, "corpus-clang-modules": 20, "corpus-wasm": 20, "dynamic-tables": 18,
+    "corpus-clang-no-opt": 16, "corpus-clang-assert-wrapping": 16, "vm-corpus-mini": 15, "front-end": 13, "vm-corpus": 13, "formal-corpus": 13, "corpus-arm64": 13,
+    "programs-clang": 11, "build-clang": 11, "corpus-clang": 11,
+    "docs": 1, "re": 8, "loading": 7, "runtime-clang": 3, "expect-clang": 6, "formal-hint-free": 7, "memory": 1, "proofs": 3, "suites": 3, "speed": 3, "build-wasm": 3}
+USUAL = 10   # (a job that is not there)
 STAGES = (*(stage for _, stage in SYSTEMS.values()), "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
 
 
@@ -507,8 +518,8 @@ def matrix() -> int:
 
     # a release: what is after the push set waits for it, and does not run if it fails
     staged = RELEASE in words.split() and any(j.set == PUSH for j in jobs)
-    first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: (j.name not in LONG, j.name in SHORT))
-    later = entries([j for j in jobs if staged and j.set != PUSH])
+    first = sorted((j for j in jobs if not staged or j.set == PUSH), key=lambda j: -MINUTES.get(j.name, USUAL))
+    later = entries(sorted((j for j in jobs if staged and j.set != PUSH), key=lambda j: -MINUTES.get(j.name, USUAL)))
     # whether a commit that passes this run may be tagged: every job of every set is in it
     whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),

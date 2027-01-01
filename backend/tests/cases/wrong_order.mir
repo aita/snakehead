@@ -1,10 +1,9 @@
-; wrong: %x is used above its definition
-fn $f() -> i32 {
-@entry:
-    br @b
-@c:
-    ret %x
-@b:
-    %x = add i32 1, 2
-    br @c
+// wrong: x is used above its definition
+fn f() -> i32 {
+    br 'b;
+    'c { return x; }
+    'b {
+        x = add(1i32, 2);
+        br 'c;
+    }
 }
