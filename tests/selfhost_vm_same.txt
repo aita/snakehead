@@ -1509,12 +1509,14 @@ vm_dynamic_class_attrs_hide
 vm_dynamic_class_body_statements
 vm_dynamic_class_body_unset
 vm_dynamic_class_defaults
+vm_dynamic_class_facts
 vm_dynamic_class_forms
 vm_dynamic_class_unpacked
 vm_dynamic_collections_hints
 vm_dynamic_compare
 vm_dynamic_compat_compare
 vm_dynamic_compat_equality
+vm_dynamic_copies_compared
 vm_dynamic_dataclass_hash
 vm_dynamic_defaults_computed
 vm_dynamic_delete_attributes
@@ -1542,6 +1544,7 @@ vm_dynamic_fractions
 vm_dynamic_frozen_post_init
 vm_dynamic_frozen_store
 vm_dynamic_frozenset
+vm_dynamic_function_class_bases
 vm_dynamic_function_class_defaults
 vm_dynamic_function_class_kinds
 vm_dynamic_function_class_runs
@@ -1653,4 +1656,5 @@ written_names
 yield_from_iterators
 yield_into_places
 zero_products
+zeros_of_used_memory
 zoo

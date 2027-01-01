@@ -313,6 +313,7 @@ protocol_prototype
 protocol_two_ways
 protocol_values_equal
 protocols
+quick_stores_of_a_field
 redirect_output
 rep_traceback_module
 repos
@@ -416,7 +417,6 @@ vm_dynamic_calls
 vm_dynamic_calls_typed_methods
 vm_dynamic_cell_yield
 vm_dynamic_class_details
-vm_dynamic_class_facts
 vm_dynamic_class_wrapped
 vm_dynamic_classes
 vm_dynamic_cmath
@@ -467,7 +467,6 @@ vm_dynamic_fast_operations
 vm_dynamic_formats_sums
 vm_dynamic_frozen
 vm_dynamic_function_attributes
-vm_dynamic_function_class_bases
 vm_dynamic_function_class_uses
 vm_dynamic_function_classes
 vm_dynamic_function_groups
