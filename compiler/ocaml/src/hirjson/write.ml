@@ -243,10 +243,10 @@ and enum_row w { ename; eloc; members; edoc; ekind; emod; emethods; ealiases; es
 and cls w c : json = entry w w.classes cls_row c
 
 and cls_row w
-    { cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
+    ({ cname; cloc; cbuiltin; chost; base; dataclass; frozen; value; fields; methods; fields_done; decorators; doc; printed;
       compared; host_export; cmod; two_phase; init_skipped; skips_base_init; maybe_unset; tparams; targs; origin; deq; dorder;
       dhash; drepr; dfields; classvars; subclasses; dinit; dnoinit; ordered; hashed; ckind; dslots; dstr; dstr_used; dfmt;
-      dfmt_used; cself; selfty; moved; finals; mark = _ } : json =
+      dfmt_used; cself; selfty; moved; finals; mark = _ } as c) : json =
   let kind = match ckind with
     | CKPlain -> node "plain" []
     | CKNamedTuple -> node "named_tuple" []
@@ -270,7 +270,8 @@ and cls_row w
            ("class_values", list (fun (n, v) -> obj [ ("name", str n); ("variable", str v) ]) moved); ("final_names", list str finals);
            ("object_values", list str (List.filter_map (fun (f : field) ->
                 if Hashtbl.mem instance_attributes (cmod, cname, f.fname) then Some f.fname else None) fields));
-           ("only_its_attributes", bool (Hashtbl.mem Semantic.Extras.without (cmod, cname))) ]
+           ("only_its_attributes", bool (Hashtbl.mem Semantic.Extras.without (cmod, cname)));
+           ("enum_members", list (fun (n, of_) -> obj [ ("name", str n); ("member", str of_) ]) (Option.value (Semantic.Dynamic.enum_members c) ~default:[])) ]
 
 and field w f : json = entry w w.fields field_row f
 

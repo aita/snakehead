@@ -682,7 +682,10 @@ let fill_class r (c : cls) o =
   c.moved <- get o "class_values" (list (fun j -> obj j (fun o -> (get o "name" str, get o "variable" str))));
   c.finals <- get o "final_names" (list str);
   List.iter (fun n -> Hashtbl.replace instance_attributes (c.cmod, c.cname, n) ()) (get o "object_values" (list str));
-  if get o "only_its_attributes" bool then Semantic.Extras.read_one (c.cmod, c.cname)
+  if get o "only_its_attributes" bool then Semantic.Extras.read_one (c.cmod, c.cname);
+  match get o "enum_members" (list (fun j -> obj j (fun o -> (get o "name" str, get o "member" str)))) with
+  | [] -> ()
+  | members -> Hashtbl.replace Semantic.Dynamic.read_enums (c.cmod, c.cname) members
 
 let fill_field r (f : field) o =
   made_from o [ "name"; "type"; "loc"; "factory_syntax"; "init"; "repr"; "compare"; "hash"; "keyword_only"; "init_var"; "tags_syntax";
@@ -781,6 +784,7 @@ let of_string s : string * program =
    | _ -> bad "no version of the HIR's format");
   reset ();
   Semantic.Extras.start_read ();
+  Hashtbl.reset Semantic.Dynamic.read_enums;
   obj j (fun o ->
       made_from o [ "format"; "version" ];
       let table tname =

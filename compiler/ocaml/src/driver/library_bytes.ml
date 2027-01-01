@@ -8,7 +8,8 @@ module W = Syntax.Ast_walk
 
 (* -- what a module's loading tells --------------------------------------------------------------------------- *)
 
-let names_of (m : A.module_) =
+(* The names that a module's tree has; [defs]: those of its defs go there *)
+let names_of ~defs (m : A.module_) =
   let t = Hashtbl.create 256 in
   let add n = Hashtbl.replace t n () in
   let expr (e : A.expr) = (match e.desc with
@@ -20,7 +21,7 @@ let names_of (m : A.module_) =
   let rec stmt (s : A.stmt) =
     ignore (Syntax.Ctxmgr.map_stmt expr s);
     match s.s with
-    | A.FunctionDef f -> add f.fname; arguments f.fargs; List.iter stmt f.body
+    | A.FunctionDef f -> add f.fname; Hashtbl.replace defs f.fname (); arguments f.fargs; List.iter stmt f.body
     | A.ClassDef c -> add c.cname; List.iter stmt c.cbody
     | A.Import l | A.ImportFrom (_, l, _) -> List.iter (fun (a : A.alias) -> add a.aname; Option.iter add a.asname) l
     | _ -> List.iter (List.iter stmt) (W.blocks s) in
@@ -42,13 +43,13 @@ let keys mine t = Hashtbl.fold (fun k () l -> if mine k then k :: l else l) t []
 
    An entry is the module's by its file, by its C++ name, or by the names that its trees have. *)
 let told ~file ~cname ~unordered (trees : A.module_ list) : told =
-  let names = Hashtbl.create 256 in
-  List.iter (fun t -> Hashtbl.iter (fun n () -> Hashtbl.replace names n ()) (names_of t)) trees;
+  let names = Hashtbl.create 256 and defs = Hashtbl.create 64 in
+  List.iter (fun t -> Hashtbl.iter (fun n () -> Hashtbl.replace names n ()) (names_of ~defs t)) trees;
   let by_file (f, _) = f = file and by_module (m, _) = m = cname and by_name n = Hashtbl.mem names n in
   Syntax.{ entries = {
       ignores = some (fun f -> f = file) Diag.ignores; own = some (fun f -> f = file) Diag.own; words = some (fun f -> f = file) Options.modules;
-      (* (the methods of hooks are of the program's classes, which stdlib/_dyn_attributes.py asks for them) *)
-      shown_names = some (fun n -> by_name n && not (List.exists (fun (_, b) -> b = n) Attribute_hooks.methods)) Diag.shown_names; constant_of = some by_name Class_consts.constant_of;
+      (* (one that the module only asks for, or has for objects of a class without it, is of the program's classes: stdlib/_dyn_attributes.py, _dyn_descriptors.py) *)
+      shown_names = some (fun n -> by_name n && not (String.starts_with ~prefix:"_snk_" n && (not (Hashtbl.mem defs n) || List.exists (fun (_, h) -> h = n) (Attribute_hooks.late :: Attribute_hooks.methods)))) Diag.shown_names; constant_of = some by_name Class_consts.constant_of;
       of_methods = some by_module Overloads.of_methods; none_params = keys by_file Overloads.none_params; of_def = some by_module Read_params.of_def;
       unhinted = keys by_file Exit_args.unhinted; generated = keys by_file Ctxmgr.generated; passes_on = keys by_file Ctxmgr.passes_on;
       source_names = some (fun (f, _, _) -> f = file) Ctxmgr.source_names; alone = keys by_name Made.alone;
