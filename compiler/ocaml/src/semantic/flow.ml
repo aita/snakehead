@@ -3276,11 +3276,6 @@ let reached_top (u : unit_in) = List.filter (fun (x : A.stmt) -> match x.s with
 
 let exprs_in f (b : A.stmt list) = every_stmt (fun x -> List.iter (every_expr f) (exprs_of x)) b
 
-(* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
-   namespace, which is its own unless the program gives it one (below), copy for what it copies (call_fn), dataclasses' functions
-   for objects of decorated classes, which are not followed. tempfile and configparser only have parameters called dir and vars *)
-let own_names = [ "argparse"; "copy"; "_dyn_dataclasses"; "tempfile"; "configparser" ]
-
 (* Whether the program gives argparse an object to write the values to, or may: a second argument of parse_args, an action
    that it calls itself. What is not one of the plain uses counts as that *)
 let gives_namespace (u : unit_in) =
@@ -3308,7 +3303,7 @@ let names_computed (units : unit_in list) =
   let parser_ = List.exists (fun (u : unit_in) -> u.std && u.py = "argparse") units in
   try
     List.iter (fun (u : unit_in) ->
-        if u.std && List.mem u.py own_names then ()
+        if u.std && List.mem u.py Types.own_names then ()
         else begin
           if parser_ && not u.std && gives_namespace u then raise Unreached.Open;
           (* (snakehead.reflect finds methods and fields by names that may be computed) *)
@@ -3941,12 +3936,11 @@ let solve_once (units : unit_in list) =
   end
 
 (* Whether getattr() or setattr() of a name that is computed may be given an object of the class [name] of the module at [path]
-   (Anys.computed_reaches). No module of a solved program has such a call but the standard ones of [own_names], for an object
-   that the program gives to code that is not followed *)
+   in one of the standard modules [Types.own_names] (Anys.computed_reaches): one that the program gives to code that is not followed *)
 let by_computed_name path name =
   match !full_state with
   | Some s when !solved && not s.copied ->
-    let gone (k : cls) = k.opaque || k.outside || k.enum || Hashtbl.mem s.left k.cid || Hashtbl.mem s.strange k.cid in
+    let gone (k : cls) = k.opaque || k.outside || k.enum || k.any_makes || Hashtbl.mem s.left k.cid || Hashtbl.mem s.strange k.cid in
     let all = List.init s.ncls (fun i -> s.classes.(i)) in
     let named = List.filter (fun k -> k.cu.path = path && k.cdef.cname = name) all in
     named = [] || List.exists (fun (k : cls) -> gone k && List.exists (fun (n : cls) -> n.cid = k.cid || List.mem n.cid k.mro) named) all

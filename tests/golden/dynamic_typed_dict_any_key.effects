@@ -1,0 +1,13 @@
+Same.__init__: noraise; noalloc
+Same.__hash__: noraise; may allocate: line 12 makes an int that has no range (`hash(self.name)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Same.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+Same.__repr__: noraise; may allocate: line 18 allocates a str
+name_of: may raise KeyError, TypeError, RuntimeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 27 allocates a list
+count_of: may raise KeyError, TypeError, RuntimeError, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 31 allocates a list
+row_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 35 runs a dynamic operation, which may do anything
+tried: may raise BaseException, AttributeError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 calls a function value, which may do anything
+made: may raise TypeError; may allocate: line 46 appends to a list, which can allocate
+key: may raise TypeError; may allocate: line 51 appends to a list, which can allocate
+main: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 56 allocates a Same object (it escapes: stored in a literal at line 56)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 21 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which allocates a list (line 21)

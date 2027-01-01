@@ -1709,6 +1709,7 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
   | _, A.Slice _ -> error loc "slices of a %s are not supported yet (str, list and tuple[T, ...] slices are)" (ty_name v.ty)
   | TDict ((TStr | TInt) as k, t), _
     when mixed_now () && !into_hinted <> Hinted && not (Stdmods.in_std_module ())
+         && (match v.e with Call (Builtin { bk = DictLit; _ }, _, _) -> false | _ -> true)   (* (a display: dynamic code's own) *)
          && (let x = check_expr fs ~expected:k i in x.ty = TAny && not (!proved !cur_mod x.loc k)) ->
     let (d, first), (key, second) = held_part fs loc "looked_in" i.loc v, held_part fs loc "looked_up" i.loc (check_expr fs ~expected:k i) in
     let found = mk (Index (check_expr fs d, equal_key fs i.loc d key k)) t loc in
@@ -9290,7 +9291,7 @@ and kept_in_any (t : ty) = match t with
    may have it with a value of another kind *)
 and whose (b : expr) attr : cls list =
   let above = match b.ty with TClass c -> Some (generic_of c) | _ -> None in
-  if !Dynamic.any_stored || !Dynamic.any_own_stored || !Dynamic.late_names || !Whose.by_dict || Hashtbl.mem Anys.reached Anys.Any_set
+  if !Dynamic.any_stored || !Dynamic.any_own_stored || !Dynamic.late_names || !Whose.by_dict || Hashtbl.mem Anys.reached Anys.Any_set || Hashtbl.mem Anys.reached Anys.Given_set
      || (match above with None -> Whose.is_built_in attr | Some c -> String.starts_with ~prefix:"__" attr || subclass c Exceptions.base_exc) then []
   else
     let names = Hashtbl.find_all Whose.definers attr in

@@ -4009,8 +4009,8 @@ and dynamic_copies () =
   List.iter (fun (c : cls) ->
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
         (* (by a name that is computed) *)
-        let any r = Hashtbl.mem Anys.reached r && !Anys.computed_reaches (path_of c.cmod) c.cname in
-        let set_any = any Anys.Any_set and read_any = any Anys.Any_read in
+        let any r given = Hashtbl.mem Anys.reached r || Hashtbl.mem Anys.reached given && !Anys.computed_reaches (path_of c.cmod) c.cname in
+        let set_any = any Anys.Any_set Anys.Given_set and read_any = any Anys.Any_read Anys.Given_read in
         (* (a field with a hint keeps its type: a list goes by reference) *)
         List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && (read_any || reached f.fname)) then
                       begin

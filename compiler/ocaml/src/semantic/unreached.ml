@@ -54,6 +54,9 @@ let rec expr use (e : A.expr) =
        | ("attrgetter" | "methodcaller"), xs -> xs
        | _, _ :: x :: _ -> [ x ]
        | _ -> raise Open in
+     (* (the dict of an object's attributes, by its name: `getattr(o, "__dict__")["n"] = 1` is `o.__dict__["n"] = 1`) *)
+     let lists (x : A.expr) = match x.desc with A.Constant (A.Str s) -> List.mem "__dict__" (String.split_on_char '.' s) | _ -> false in
+     if n <> "hasattr" && List.exists lists named then raise Open;
      if not (List.for_all (fun (x : A.expr) -> match x.desc with A.Constant _ -> true | _ -> n = "methodcaller" && x != List.hd args) named) then raise Open
    | _ -> ());
   List.iter (expr use) (W.children e)

@@ -463,7 +463,9 @@ let decide (units : unit_in list) =
       List.iter (fun fam ->
           try
             if List.compare_length_with fam 1 > 0 && differs fam then begin
-              if not (List.for_all usable fam) || Hashtbl.mem st.by_name f || Hashtbl.mem st.lib_reads f || Hashtbl.mem st.lib_stores f || Hashtbl.mem st.wild_read f
+              if not (List.for_all usable fam) || Hashtbl.mem st.by_name f || Hashtbl.mem st.wild_read f
+                 (* (a standard module that names the attribute does it of the objects that it is given) *)
+                 || (Hashtbl.mem st.lib_reads f || Hashtbl.mem st.lib_stores f) && List.exists (fun c -> Hashtbl.mem st.left c || Hashtbl.mem st.strange c) fam
                  || Hashtbl.mem st.wild_stored f || Hashtbl.mem st.deleted f || held (Wild f) <> none || written f
                  || Hashtbl.find_all st.methods_named f <> [] || Hashtbl.fold (fun k (p : place) any -> any || (match k with Cattr (_, n) -> n = f && p.v <> none | _ -> false)) st.places false
                  || List.exists (fun c -> shape c f = [] || st.classes.(c).made && not (set_first c f)) fam then raise Unsure;

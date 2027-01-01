@@ -26,6 +26,7 @@ let names : (key, unit) Hashtbl.t = Hashtbl.create 64
    set or called of an Any, functions made into Anys (their names) *)
 type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string
            | Any_read | Any_set   (* getattr(), setattr() of a name computed when the program runs *)
+           | Given_read | Given_set   (* ... in a standard module whose use of them the flow of types knows (Flow.own_names): of what it is given *)
 
 (* Why a name is in the set, for the reports (Untyped): the error it was added for, with its file; that no call of
    its function is seen; that it may be unbound (start); what a dynamic operation reached; or that it takes the
@@ -52,8 +53,8 @@ type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
-(* Whether getattr() and setattr() of a computed name may be given an object of the class, by its module's path and its name: in a program
-   whose flow of types is known (Flow.by_computed_name), only the standard modules have any such call, for what the program gives them *)
+(* Whether the getattr() and setattr() of Given_read and Given_set may be given an object of the class, by its module's path and its name
+   (Flow.by_computed_name) *)
 let computed_reaches : (string -> string -> bool) ref = ref (fun _ _ -> true)
 let new_ : reach list ref = ref []   (* (those of the questions under way) *)
 let reach r = if not (Hashtbl.mem reached r) then (Hashtbl.replace reached r (); new_ := r :: !new_)
@@ -958,7 +959,8 @@ let close () =
          | Set n -> add [ Field n ]
          | Result_of n -> add (List.concat_map result (methods n))
          | Value n -> add (given (List.filter (fun fn -> fn.f.fname = n || (fn.f.fname = "__init__" && fn.cls = Some n)) all))
-         | Any_read -> add (given (List.filter (fun fn -> match fn.cls with Some c -> !computed_reaches fn.path c | None -> false) all))
-         | Any_set -> false (* (Front.dynamic_copies names the fields) *))
+         | Any_read -> add (given (List.filter (fun fn -> fn.cls <> None) all))
+         | Given_read -> add (given (List.filter (fun fn -> match fn.cls with Some c -> !computed_reaches fn.path c | None -> false) all))
+         | Any_set | Given_set -> false (* (Front.dynamic_copies names the fields) *))
         || acc) reached false
   end

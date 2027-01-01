@@ -89,7 +89,7 @@ Where the solver stops following, it must take everything as possible:
 | a function with a decorator the compiler does not know | called with anything, its name holds anything |
 | a written hint | `Any`, `object`, a class of the program, such a class or `None` (`C \| None`, `Optional[C]`), `Callable`: the place holds what comes. In quotes it says what it says without them. A built-in type: that too, beside what comes (an int given where `float` is written is a float in the compiled program). `list[T]`, `set[T]`, `dict[K, V]`, `tuple[A, B]`, `Iterator[T]`: a container of its own with such items, in the program's code only where T is a built-in type. Any other: anything |
 | the program computes a name (`getattr(o, n)`, `vars()`, `__dict__`, `snakehead.reflect`), has a host, `register=`, or loads modules | **nothing is solved** (the conditions of `Unreached`) |
-| `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or are not followed anyway (section 9, item 2), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
+| `argparse`, `copy`, `dataclasses` compute names too | for objects that are theirs or have left (section 9, item 2; section 19), so the program is solved. Not one that gives `argparse` a namespace of its own, calls an action itself, or names such a method in a str |
 
 An Enum's members are objects of its class. Their `name` is a str, and their `value` has a type where the class's body writes each as a constant of
 one type; anything else that `Enum` itself gives them is anything. An
@@ -390,34 +390,7 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    field that every member has with one type read through the base, at most four versions of what follows a
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
-4. **For 0.5: fields in a program that imports `argparse`.** A field that is of one type in a class and of another in a class below it
-   is written as two fields (`Semantic.Apart`, section 11). Not where a standard module that is loaded names an attribute of that name (`lib_reads`,
-   `lib_stores`): the test is by the name alone, whether or not an object of the class ever goes to a library.
-
-   ```python
-   import argparse                  # without it `data` is a float in Box and a list[int] in Other
-
-
-   class Box:
-       def __init__(self, n):
-           self.width = n
-           self.data = 1.5
-
-
-   class Other(Box):
-       def __init__(self, n):
-           self.width = n
-           self.data = [n]
-
-
-   print(Box(1).data, Other(2).data)
-   ```
-
-   `snakehead check --dynamic --report=types` tells `self.data: float | list[int]`; with the field called `zqdata` it is two fields again. In
-   pyperformance's scimark (`array` in one class, a list of arrays in the one below) there is no such union: `data` is an `Any`, and with the import
-   all 7 fields of its classes are. Called directly its sor takes 10.9 ms and not 5.5, lu 7.0 and not 4.4, monte_carlo 27 and not 1.6
-   (measured 2026-12-30). That the other six fall for the same reason is a guess. What to try: ask `left` and `strange` (section 3) of the
-   classes, as `add` does for a field's values, and not the name alone.
+4. Fields in a program that imports `argparse`: done, section 19.
 5. **For 0.5: a starred target that takes values of many kinds.** `tests/vm/cases/dynamic_star_objects.py` loses every type since `f, *args = t`
    is followed into `f(*args)`: 43 of its 44 names without hints are `Any`s, 27 before, for the error "25:5: an Any value where only int was seen"
    (`Loud.__getitem__`, which overrides `Seq`'s and gives a tuple). Its results are right; it is only slower. The program gives lists, tuples, a str,
@@ -882,3 +855,25 @@ is not read as another tuple in a program that asks which object a value is (`An
 What is left is mostly not one type: a display of several kinds of values, a function given to code that the compiler does not see, a field that several kinds are stored in.
 
 Tests: `tests/flow/shape_records.py`, whose sets are written in it, and `tests/cases/dynamic_tagged_records.py`.
+
+## 19. A program that runs under `argparse`
+
+pyperformance's programs, run as they are, go through `pyperf`'s `Runner` and `argparse`. They were 2 to 4 times as slow as the same functions called by a loop of
+ours (bench/ORIGINALS.md). The call through a value was not it: the solver follows `func(*args)`. Four other things were:
+
+- **A name read through a module that only imports it** (`pyperf.perf_counter`) is an error of an ordinary module, and ended the first load before the
+  solver had its turn, so the program had no set at all. It is noted now, as a name that a module has not is (section 11, duum), and the load ends after the solver (`Front.let_through`).
+- **Names that are computed.** `setattr(namespace, self.dest, v)` in `argparse` may reach any field, as far as the checker knows, so every parameter of every
+  method and every field of the program was an `Any`. The modules that the solver knows for it (`Types.own_names`) do so to objects that they are given: where no object of a class
+  has left, and `copy` is given nothing, they reach none of that class (`Anys.Given_read`, `Flow.by_computed_name`). A name that any other module computes reaches every class, as before.
+- **`table[key]` of a `dict[str, T]` or `dict[int, T]` and an `Any`** was an error that made the table an `Any`, and what was made of it. It looks up the key's equal now, and has the type `T`
+  (`Check.equal_key`): a str goes to the typed dict as it is, anything else is asked of a dict of dynamic code with the same keys, which gives CPython's answer (`1` for `1.0`, a `KeyError`, a `TypeError` of a list).
+- **Two fields of one name** (`Apart`): a standard module that names the attribute stands in the way only where an object of one of the classes has left.
+
+Names of the program that are `Any`s, before and after: nbody 39 of 65, 6 of 86; richards 91, 7 of 134; deltablue 75, 24 of 180; chaos 68, 47 of 128.
+
+Three mistakes came to light, all older. A value kept in a hidden local for a moment (`d[k]` of a `d` that may be None) was taken for a list made anew and **copied** where it became an `Any`
+(`Types.fresh`). On the VM, a typed list in a dict that dynamic code has took no `r[0] = x`. And `getattr(o, "__dict__")["n"] = "a"` was a `TypeError` where `o.__dict__["n"] = "a"` was none:
+the solver did not count the first as a name that is computed.
+
+Tests: `tests/corpus/dynamic_argparse_classes.py`, `tests/cases/dynamic_typed_dict_any_key.py`, `dynamic_held_items.py`, `dynamic_dict_by_name.py`, `tests/modules/dynamic_through_imports`.

@@ -1072,53 +1072,53 @@ g 312
 file dynamic_tables_held.cppm dynamic_tables_held.py
 file dynamic_tables_held.impl.cpp dynamic_tables_held.py
 28 4 import json
-71 6 sizes = {3004: (20, 90), 9: (30, 91)}
-74 7 index = {}
-75 8 for i, name in enumerate(["a", "b", "c"]):
-87 9 index[name] = i
-92 10 seen = {1, 2, 3}
-95 11 frozen = frozenset(["x", "y"])
-99 12 nested = {"k": {1: 2}, "m": {}}
-104 16 held_index = [index, 1]
-108 17 held_sizes = [sizes, 1]
-112 18 held_seen = [seen, 1]
-115 19 held_frozen = [frozen, 1]
-119 20 held_nested = [nested, 1]
-124 23 raw = json.loads('{"kind": 9, "name": "b", "odd": 2.0, "none": null}')
-130 24 print(sizes.get(raw["kind"]), sizes.get(raw["odd"]), sizes.get(raw["name"]), sizes.get(raw["none"]))
-156 25 print(index.get(raw["name"]), index.get(raw["kind"]), raw["name"] in index, raw["kind"] in sizes)
-178 26 print(sizes[raw["kind"]][0] + 1)
-185 27 try:
-187 28 print(index[raw["none"]])
-l 186 193
-194 30 print("KeyError", e)
-l 194 195
-198 32 d = held_index[0]
-201 33 d["z"] = 25
-204 34 print(index, d is index, len(d), sorted(d), list(d.items()), d == index)
-217 35 index["w"] = 7
-219 36 print(d["w"], d.pop("a"), index)
-228 37 for k, v in d.items():
-240 38 print(k, v + 1)
-247 39 del d["b"]
-249 40 print(index, "b" in d)
-252 41 s = held_seen[0]
-255 42 s.add(9)
-257 43 print(sorted(seen), 9 in s, s is seen, len(s), s == seen)
-265 44 seen.discard(1)
-267 45 print(sorted(s), sorted(held_frozen[0]))
-275 46 n = held_nested[0]
-279 47 n["m"][5] = 6
-283 48 n["k"][1] += 1
-288 49 print(nested, n["m"] is nested["m"], n)
-296 50 t = held_sizes[0]
-300 51 print(t[9], t[9][1], max(t), t)
-321 52 for pair in t.values():
-326 53 print(pair[0] + 1)
-333 54 index.update({"q": 1})
-334 55 d.setdefault("r", 2)
-337 56 print(index, d.get("nope", 3))
-341 57 index.clear()
-343 58 print(d, bool(d))
-f 29 345 1 <module>
-349 4 import json
+76 6 sizes = {3004: (20, 90), 9: (30, 91)}
+79 7 index = {}
+80 8 for i, name in enumerate(["a", "b", "c"]):
+92 9 index[name] = i
+97 10 seen = {1, 2, 3}
+100 11 frozen = frozenset(["x", "y"])
+104 12 nested = {"k": {1: 2}, "m": {}}
+109 16 held_index = [index, 1]
+113 17 held_sizes = [sizes, 1]
+117 18 held_seen = [seen, 1]
+120 19 held_frozen = [frozen, 1]
+124 20 held_nested = [nested, 1]
+129 23 raw = json.loads('{"kind": 9, "name": "b", "odd": 2.0, "none": null}')
+135 24 print(sizes.get(raw["kind"]), sizes.get(raw["odd"]), sizes.get(raw["name"]), sizes.get(raw["none"]))
+161 25 print(index.get(raw["name"]), index.get(raw["kind"]), raw["name"] in index, raw["kind"] in sizes)
+183 26 print(sizes[raw["kind"]][0] + 1)
+210 27 try:
+212 28 print(index[raw["none"]])
+l 211 241
+242 30 print("KeyError", e)
+l 242 243
+246 32 d = held_index[0]
+249 33 d["z"] = 25
+252 34 print(index, d is index, len(d), sorted(d), list(d.items()), d == index)
+265 35 index["w"] = 7
+267 36 print(d["w"], d.pop("a"), index)
+276 37 for k, v in d.items():
+288 38 print(k, v + 1)
+295 39 del d["b"]
+297 40 print(index, "b" in d)
+300 41 s = held_seen[0]
+303 42 s.add(9)
+305 43 print(sorted(seen), 9 in s, s is seen, len(s), s == seen)
+313 44 seen.discard(1)
+315 45 print(sorted(s), sorted(held_frozen[0]))
+323 46 n = held_nested[0]
+327 47 n["m"][5] = 6
+331 48 n["k"][1] += 1
+336 49 print(nested, n["m"] is nested["m"], n)
+344 50 t = held_sizes[0]
+348 51 print(t[9], t[9][1], max(t), t)
+369 52 for pair in t.values():
+374 53 print(pair[0] + 1)
+381 54 index.update({"q": 1})
+382 55 d.setdefault("r", 2)
+385 56 print(index, d.get("nope", 3))
+389 57 index.clear()
+391 58 print(d, bool(d))
+f 29 393 1 <module>
+397 4 import json
