@@ -117,7 +117,8 @@ def main() -> None:
     if o.translate or o.check:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
-    compiled = ["--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", f"--int={o.int_size}", "-j", str(o.jobs)]
+    # (the seed of its hashes is fixed: SNAKEHEAD_HASH_SEED, a wrong one too, is for the program that it runs, whose VM reads it)
+    compiled = ["--hash-seed=0", "--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", f"--int={o.int_size}", "-j", str(o.jobs)]
     if not o.no_vm:
         step("the VM", lambda: with_vm(o.cc, program.parent, out / "vm"))
     step("build", lambda: run([OCAML, "build", program, *compiled, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
