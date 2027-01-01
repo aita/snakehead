@@ -18353,10 +18353,18 @@ let made_again =
       last := (then_, now, r); r
     end
 
+(* A body left out of a run is checked when another's check asks for it *)
+let checked_when_asked md name loc check =
+  Hashtbl.replace Unchanged.waiting (md, name, loc) (fun () ->
+      let closures = mctx.closures and method_closures = mctx.method_closures and now = reuse_counters () in
+      check ();
+      set_counters now; mctx.closures <- closures; mctx.method_closures <- method_closures)
+
 (* [check ()], which checks the body of the function or method [name] of the module [md], defined at [loc]: not where the inference
    runs and one of its runs before found that it leaves nothing behind but numbers (Unchanged), which are counted as if it were *)
 let checked_once md name loc check =
-  match if !Implicit.active then Hashtbl.find_opt Unchanged.stamps md else None with
+  if !Implicit.active && Unchanged.leaves_out md loc then checked_when_asked md name loc check
+  else match if !Implicit.active then Hashtbl.find_opt Unchanged.stamps md else None with
   | None -> check ()
   | Some stamp ->
     let from = reuse_counters () in
@@ -18373,10 +18381,7 @@ let checked_once md name loc check =
         prerr_endline (Printf.sprintf "%s:%d: internal error: the check of %s.%s is not as it was in the run before" !Syntax.Diag.file loc.line md name)
     | Some counted ->
       set_counters (Array.map2 ( + ) from counted);
-      Hashtbl.replace Unchanged.waiting (md, name, loc) (fun () ->
-          let closures = mctx.closures and method_closures = mctx.method_closures and now = reuse_counters () in
-          check ();
-          set_counters now; mctx.closures <- closures; mctx.method_closures <- method_closures)
+      checked_when_asked md name loc check
     | None -> Option.iter (Hashtbl.replace Unchanged.passed (stamp, name, loc)) (watched ())
 
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the

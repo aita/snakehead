@@ -134,38 +134,112 @@ let constrained_fields (c : A.classdef) =
         sets f.body
       | _ -> false) c.cbody
 
-(* An object of a generic class of the program's, made with nothing: `s = Stack()` *)
+(* An object of a generic class of the program's, made with nothing: `s = Stack()`. [m]: the module it is in, whose own classes are
+   known for what they are *)
 let makes_empty (program : A.module_ list) =
-  let generic = List.concat_map (fun (m : A.module_) -> List.filter_map (fun (s : A.stmt) -> match s.s with
-      | A.ClassDef c when c.ctype_params <> [] -> Some c.cname | _ -> None) m.body) program in
-  fun (v : A.expr) -> match v.desc with
-    | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) generic | None -> false)
-    | _ -> false
+  let classes ok (m : A.module_) = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c when ok c -> Some c.cname | _ -> None) m.body in
+  let is_generic (c : A.classdef) = c.ctype_params <> [] in
+  let generic = List.concat_map (classes is_generic) program in
+  fun (m : A.module_) ->
+    let plain = List.filter (fun n -> List.mem n generic) (classes (fun c -> not (is_generic c)) m) in
+    fun (v : A.expr) -> match v.desc with
+      | A.Call ({ desc = A.Name (n, _); _ }, [], []) when List.mem n plain -> false
+      | A.Call (f, [], []) -> (match W.dotted_name f with Some n -> List.mem (List.hd (List.rev (String.split_on_char '.' n))) generic | None -> false)
+      | _ -> false
 
-(* Whether any module leaves out a hint the checker needs: a parameter or a result, or an
-   empty container bound to a name or a field. Where none does, no inference run happens and
-   the program is checked exactly as written. *)
+(* What leaves out a hint the checker needs: a def without one for a parameter or its result, or an empty container (or an object of a
+   generic class made with nothing, [makes_empty]; a lambda) bound to a name or a field *)
+let rec def_has_gap ~makes_empty ~is_method (f : A.funcdef) =
+  f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || List.exists (has_gap ~makes_empty) f.body
+and has_gap ~makes_empty (s : A.stmt) =
+  match s.s with
+  | A.FunctionDef f -> def_has_gap ~makes_empty ~is_method:false f
+  | A.ClassDef c ->
+    List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> def_has_gap ~makes_empty ~is_method:true f | _ -> false) c.cbody
+    || List.exists (fun (m : A.stmt) -> match m.s with A.AnnAssign (_, ann, None, _) -> Late_attributes.is_mark ann | _ -> false) c.cbody
+    || constrained_fields c
+  | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when B.empty_holder v || makes_empty v -> true
+  | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
+  | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
+  | _ -> List.exists (List.exists (has_gap ~makes_empty)) (W.blocks s)
+
+(* Whether any module leaves one out. Where none does, no inference run happens and the program is checked exactly as written. *)
 let has_gaps (units : unit_in list) =
   let makes_empty = makes_empty (List.map (fun (u : unit_in) -> u.ast) units) in
-  let rec fn ~is_method (f : A.funcdef) =
-    f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || body f.body
-  and body (b : A.stmt list) =
-    List.exists (fun (s : A.stmt) ->
-        match s.s with
-        | A.FunctionDef f -> fn ~is_method:false f
-        | A.ClassDef c ->
-          List.exists (fun (m : A.stmt) -> match m.s with A.FunctionDef f -> fn ~is_method:true f | _ -> false) c.cbody
-          || List.exists (fun (m : A.stmt) -> match m.s with A.AnnAssign (_, ann, None, _) -> Late_attributes.is_mark ann | _ -> false) c.cbody
-          || constrained_fields c
-        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when B.empty_holder v || makes_empty v -> true
-        | A.Assign ([ { desc = A.Name _; _ } ], { desc = A.Lambda _; _ }) -> true
-        | A.Assign ([ { desc = A.Name _ | A.Attribute _; _ } ], v) when W.displays_lambda v -> true
-        | _ -> List.exists body (W.blocks s)) b in
-  List.exists (fun (u : unit_in) -> body u.ast.body) units
+  List.exists (fun (u : unit_in) -> List.exists (has_gap ~makes_empty:(makes_empty u.ast)) u.ast.body) units
+
+(* What the inference is for in the module [m] of typed code (Unchanged.gaps). [names]: the defs without a hint of the modules that it
+   imports. A name that is given such a def's value, or a class derived from one whose __init__ has no hint, is counted as one; None: a gap
+   whose readers are not known by a name (a field's, an operator's method) *)
+let gaps_in (program : A.module_ list) (m : A.module_) names : Unchanged.gaps option =
+  let makes_empty = makes_empty program m in
+  let empty v = B.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.A.desc with A.Lambda _ -> true | _ -> false) in
+  let known = Hashtbl.create 16 and unnamed = ref (Unchanged.declares_gaps ~defs:false ~constrained:constrained_fields ~empty m) in
+  (* (the loader writes a use of another module's as one name, "m.f"; a private member has a mark) *)
+  let plain n = Syntax.Own_member.unmarked (match String.rindex_opt n '.' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n) in
+  let add n = Hashtbl.replace known (plain n) () in
+  let is_known n = Hashtbl.length known > 0 && Hashtbl.mem known (plain n) in
+  List.iter add names;
+  let rec reads (e : A.expr) = match e.desc with
+    | A.Name (n, _) -> is_known n
+    | A.Attribute (x, n) -> is_known n || reads x
+    | _ -> List.exists reads (W.children e) in
+  let rec derived (b : S.expr) = match b.desc with
+    | S.Name n | S.Attribute (_, n) -> is_known n
+    | S.Subscript (b, _) -> derived b
+    | _ -> true in
+  let unhinted ~is_method (f : A.funcdef) =
+    f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (own_params ~is_method f) || List.exists reads f.decorators in
+  let dunder n = String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n in
+  let rec targets (e : A.expr) = match e.desc with
+    | A.Name (n, _) | A.Attribute (_, n) -> add n
+    | A.Tuple es | A.List es -> List.iter targets es
+    | _ -> unnamed := true in
+  (* (the fields that an __init__ without a hint declares have types that wait for its parameters') *)
+  let rec fields (s : A.stmt) =
+    (match s.s with
+     | A.Assign (ts, _) -> List.iter field ts
+     | A.AnnAssign (t, _, _, _) -> field t
+     | _ -> ());
+    List.iter (List.iter fields) (W.blocks s)
+  and field (t : A.expr) = match t.desc with
+    | A.Attribute ({ desc = A.Name _; _ }, n) -> add n
+    | A.Tuple es | A.List es -> List.iter field es
+    | A.Starred t -> field t
+    | _ -> () in
+  let rec declared ?cls (b : A.stmt list) =
+    List.iter (fun (s : A.stmt) -> match s.s, cls with
+        | A.FunctionDef f, Some c when unhinted ~is_method:true f && List.mem f.fname [ "__init__"; "__new__"; "__post_init__" ] ->
+          add c; add f.fname; List.iter fields f.body
+        | A.FunctionDef f, Some _ when unhinted ~is_method:true f && dunder f.fname -> unnamed := true
+        | A.FunctionDef f, _ -> if unhinted ~is_method:(cls <> None) f then add f.fname
+        | A.ClassDef c, _ -> if List.exists derived c.bases || List.exists reads c.cdecorators then add c.cname; declared ~cls:c.cname c.cbody
+        | A.ImportFrom (_, l, _), _ ->
+          List.iter (fun (a : A.alias) -> match a.asname with Some n when is_known a.aname -> add n | _ -> ()) l
+        | A.Assign (ts, v), _ -> if reads v then List.iter targets ts
+        | A.AnnAssign (t, _, Some v, _), _ -> if reads v then targets t
+        | _ -> List.iter (declared ?cls) (W.blocks s)) b in
+  (* (a name may be used above what makes it one) *)
+  let rec all n = declared m.body; if Hashtbl.length known > n then all (Hashtbl.length known) in
+  all (Hashtbl.length known);
+  if !unnamed then None
+  else begin
+    let rec uses (s : A.stmt) =
+      List.exists reads (W.stmt_exprs s) || List.exists (List.exists uses) (W.blocks s)
+      || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | A.ImportFrom (_, l, _) -> List.exists (fun (a : A.alias) -> is_known a.aname) l | _ -> false) in
+    let uses s = Hashtbl.length known > 0 && uses s in
+    let rec within ~is_method (b : A.stmt list) =
+      List.concat_map (fun (s : A.stmt) -> match s.s with
+          | A.FunctionDef f -> if unhinted ~is_method f || List.exists (has_gap ~makes_empty) f.body || List.exists uses f.body then [ s.sloc ] else []
+          | A.ClassDef c -> within ~is_method:true c.cbody
+          | _ -> List.concat_map (within ~is_method) (W.blocks s)) b in
+    let within = within ~is_method:false m.body in
+    Some { Unchanged.within; names = List.sort compare (Hashtbl.fold (fun n () l -> n :: l) known []) }
+  end
 
 (* Whether what the module [m] of the [program] declares waits for no record (Unchanged) *)
 let is_settled (program : A.module_ list) (m : A.module_) =
-  let makes_empty = makes_empty program in
+  let makes_empty = makes_empty program m in
   not (Unchanged.declares_gaps ~constrained:constrained_fields
          ~empty:(fun v -> B.empty_or_none v || W.displays_lambda v || makes_empty v || (match v.desc with A.Lambda _ -> true | _ -> false)) m)
 
@@ -1106,8 +1180,7 @@ let dynamic_notes : (string * A.loc * string) list ref = ref []
 
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). Of their trees Record.strip has taken the hints that are inferred again. *)
-let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : A.module_ list -> unit)
-    (units : unit_in list) : result * unit_in list =
+let run_once ~whole ~(stubs : Project.stubspec list) ~flow ~(check : A.module_ list -> unit) (units : unit_in list) : result * unit_in list =
   if not (has_gaps units) then (empty units, units)
   else begin
     Hashtbl.reset modules_of;
@@ -1206,7 +1279,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
-    Unchanged.order_too := false;
+    Unchanged.order_too := whole;
     (try loop 0 (Implicit.reuse_enabled ())
      with Implicit.Endless ->
        Implicit.active := false;
@@ -1380,6 +1453,16 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
     Anys.finish_run ();
     ({ fns = fills; vars = vars @ pre.vars; units; dropped = List.map (fun fi -> (fi.iu.cname, fi.istmt.sloc)) uncalled }, units)
   end
+
+let run ?(whole = false) ~stubs ?(flow = fun () -> ([], [])) ~check units =
+  let said = !notes and said_of_dynamic = !dynamic_notes in
+  Unchanged.bodies_left_out := false;
+  match run_once ~whole ~stubs ~flow ~check units with
+  | r -> r
+  (* (of the hints found, after the last run: an error in a body that the runs left out comes before it) *)
+  | exception (Syntax.Diag.Error _ | Failure _) when !Unchanged.bodies_left_out && not !Unchanged.order_too ->
+    notes := said; dynamic_notes := said_of_dynamic;
+    run_once ~whole:true ~stubs ~flow ~check units
 
 (* After the checker rejected [r]'s current form of a function at [loc] inside it: the next
    form. False when it has none left, or no function with forms left holds [loc]. *)

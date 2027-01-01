@@ -126,12 +126,12 @@ void sometimes(bool c)
 {
     SNK_DEF("sometimes", 20, void);
 
-    list<Int> l = py::unset<list<Int>>();
-    bool is_set_l = false;
-    str s;
-    bool is_set_s = false;
     std::int64_t n;
     bool is_set_n = false;
+    str s;
+    bool is_set_s = false;
+    list<Int> l = py::unset<list<Int>>();
+    bool is_set_l = false;
     if (c) {
         n = 1;
         is_set_n = true;
@@ -140,7 +140,7 @@ void sometimes(bool c)
         l = list<Int>{n};
         is_set_l = true;
     }
-            SNK_ROOTS(l, s, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
+            SNK_ROOTS(s, l, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
                     (Any) read);
     // L28: for read in [lambda: n, lambda: s, lambda: l]:
     //          try:

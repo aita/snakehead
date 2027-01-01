@@ -88,10 +88,11 @@ let body_ places (body : stmt list) =
   else begin
     let loc = (List.hd body).sloc in
     let flags = Hashtbl.create 4 in
-    Hashtbl.iter (fun id (v : var) ->
+    (* (in the variables' own order, whatever their numbers begin from) *)
+    List.iter (fun (id, (v : var)) ->
         let f = new_var (flag_name v) TBool in
         f.boxed <- v.boxed;
-        Hashtbl.replace flags id f) vars;
+        Hashtbl.replace flags id f) (List.sort (fun (a, _) (b, _) -> Int.compare a b) (Hashtbl.fold (fun id v l -> (id, v) :: l) vars []));
     iter_all (fun x -> match x.e with Closure g -> closure places flags g | _ -> ()) body;
     let need (x : expr) = match x.e with
       | Local v when Hashtbl.mem Defassign.unset_reads (v.vid, x.loc) -> (match Hashtbl.find_opt flags v.vid with Some f -> [ unbound_local v f ] | None -> [])

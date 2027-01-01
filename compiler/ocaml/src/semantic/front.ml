@@ -3605,11 +3605,16 @@ let judged_ignores (p : program) =
           (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
 
 (* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
+(* What the numbers of statements, sites and variables begin from in each load of a program (load_program) *)
+let first_ids = ref (0, 0, 0)
+
 (* What is known of a variable or a statement by its id: ids start again *)
 let reset_by_id () =
   Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check.default_locals;
   Hashtbl.reset Check.flags; Hashtbl.reset Check.typed_lambdas; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
-  Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment
+  Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;
+  Hashtbl.reset Defassign.unbound_by; Hashtbl.reset Defassign.maybe_unbound; Hashtbl.reset Defassign.unbound_first; Hashtbl.reset Check.iterable_vars;
+  Hashtbl.reset Types.dynamic_params; Hashtbl.reset Types.param_places
 
 let reset_generic_tables () =
   Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
@@ -3648,7 +3653,11 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Type_copies.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
+  (* SNAKEHEAD_NUMBERS_FROM=N: as if so many statements and variables had been before. No C++ may depend on it (tests/numbers_test.py) *)
+  Option.iter (fun n -> next_id := !next_id + n; next_site := !next_site + n; Context.pctx.var_count <- Context.pctx.var_count + n)
+    (Option.bind (Sys.getenv_opt "SNAKEHEAD_NUMBERS_FROM") int_of_string_opt);
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
+  first_ids := (first_id, first_site, first_var);
   Pools.on := false;
   Library_store.start ~files:(Project.has_files project)
     ~ordinary:(!loaded = None && not !Dynamic.late_names && !Dynamic.forced = [] && !Syntax.Open_containers.files = [] && !Context.test_names = None
@@ -4078,6 +4087,11 @@ and load_program_once ~first ~again ~project source : program =
           Option.map (fun _ -> List.assoc_opt "web" (fst (List.assoc key project.ffi_libraries))) (List.assoc_opt key project.ffi_libraries)
         else Project.ffi_library_for project ~system key in
       Option.map (Option.map (fun path -> { Ffi.key; path; beside = Ffi.is_file path })) entry);
+  (* (each load numbers from the same: how many bodies the inference of one before checked shows in no number) *)
+  (let id, site, var = !first_ids in
+   if !next_id <> id || !next_site <> site || Context.pctx.var_count <> var then begin
+     next_id := id; next_site := site; Context.pctx.var_count <- var; reset_by_id ()
+   end);
   all_classes := [];
   Hashtbl.reset found_files;
   attr_checks := [];
@@ -4298,6 +4312,8 @@ and load_program_once ~first ~again ~project source : program =
               | Mod _ -> acc) u.names [] in
           if !Implicit.active then
             Unchanged.note ~path:u.path ~cname:u.cname ~tree:u.h1 ~deps:(List.map cname_of u.deps) ~state ~stored:(bodies_known u ~state)
+              ~gaps_in:(if Hashtbl.length Types.mixed_mods + Hashtbl.length Types.marked_mods + Hashtbl.length Types.dynamic_mods > 0 then None
+                        else Some (Infer.gaps_in (List.map (fun (u : unit_) -> u.h1) st.order) u.h1))
               (if dynamic u then None else Some (fun () -> Infer.is_settled (List.map (fun (u : unit_) -> u.h1) st.order) u.h1));
           let m = Check.check_module ~mod_name:u.cname ~file:u.rel ~source:(source_of u) ~stubs:project.stubs
               ~bindings ~reachable:(reachable u) ~root:(u == root) ~imports:(List.map cname_of u.deps) ~imported:(imported u) u.h1 in
@@ -4395,6 +4411,7 @@ and load_program_once ~first ~again ~project source : program =
       (List.map (fun (h : Flow.fn_hint) -> (h.fu, h.floc, h.params, h.ret)) fns, List.map (fun (h : Flow.var_hint) -> (h.vu, h.vloc, h.target, h.hint)) vars)
     end in
   Value_classes.current := Value_classes.nothing;
+  let infer_units = units in
   let inferred, units = Syntax.Timing.phase "infer" (fun () ->
       Infer.run ~stubs:project.stubs ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
@@ -4433,7 +4450,14 @@ and load_program_once ~first ~again ~project source : program =
     if !Library_apart.building then Library_apart.all_traits ();
     Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
     p in
-  let p = checked () in
+  let p = match checked () with
+    | p -> p
+    (* (what the runs left out may have an error that they tell in other words: they are done as if nothing had been) *)
+    | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Unchanged.bodies_left_out && not !Unchanged.order_too ->
+      let file = !Syntax.Diag.file and warnings = !Syntax.Diag.warnings in
+      ignore (Infer.run ~whole:true ~stubs:project.stubs ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) infer_units);
+      Syntax.Diag.file := file; Syntax.Diag.warnings := warnings;
+      raise e in
   (* why the compiler does not see all that may be done with an object *)
   let module V = Value_classes in
   let unseen =

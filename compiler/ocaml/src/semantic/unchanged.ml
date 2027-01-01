@@ -10,6 +10,12 @@
    - that check left nothing behind but numbers: no error, no warning, no record read, no instance, nothing asked for
      (Check.checked_once compares).
 
+   And in typed code a body is checked in no run where nothing that it reads waits for a record, and it has nothing itself that the
+   inference is for ([gaps]): the check that counts says whether it is right. What waits for one is a declaration with a gap, in its module or
+   one that it imports, directly or not. A def without a hint is known by its name (Infer.gaps_in): it concerns the bodies that use
+   the name; of any other gap the names are not known, and all bodies are checked. A run that ends in an error is done once more with all of
+   them, as an error in one may come before it ([order_too]).
+
    The one thing in a run that reads the body of another function is Check.check_init_order: it asks for one left out
    ([ask]), which is checked then.
 
@@ -53,10 +59,26 @@ let from_store : (string * bool list, int) Hashtbl.t = Hashtbl.create 16
    the order is wrong in may come first ([order_too], Infer.run). *)
 let order_too = ref false
 let order_left_out = ref false
+(* Whether a run of this inference left bodies out for having no gap. Lifetime: one inference *)
+let bodies_left_out = ref false
 let leaves_order ~typed = Lazy.force enabled && not (Lazy.force verified) && typed && not !order_too && (order_left_out := true; true)
 
-let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting
-let reset () = start_check (); Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store
+(* What the inference is for in a module of typed code. [within]: where the bodies begin that it is for; [names]: of the defs without
+   a hint, its own and those of the modules that it imports *)
+type gaps = { within : A.loc list; names : string list }
+
+(* ... of the modules of this run, by their C++ names; none where a gap is another than a def's, here or in what the module imports. Lifetime:
+   one check of the program *)
+let gaps : (string, gaps) Hashtbl.t = Hashtbl.create 16
+(* ... by the module's path: its tree, and the names from the modules that it imports. Lifetime: one program *)
+let gaps_of : (string, A.module_ * string list * gaps option) Hashtbl.t = Hashtbl.create 16
+
+let leaves_out md loc =
+  Lazy.force enabled && not (Lazy.force verified) && not !order_too
+  && (match Hashtbl.find_opt gaps md with Some g -> not (List.mem loc g.within) && (bodies_left_out := true; order_left_out := true; true) | None -> false)
+
+let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting; Hashtbl.reset gaps
+let reset () = start_check (); Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store; Hashtbl.reset gaps_of
 
 let ask md name loc =
   match Hashtbl.find_opt waiting (md, name, loc) with
@@ -65,8 +87,8 @@ let ask md name loc =
 
 (* Whether what the module declares waits for a record: a def without a hint, a variable of its top or a class's that is given an empty
    container or None, or a field that an __init__ declares so. (A store of one elsewhere is into the type that the field has, and a local's
-   record is found as its body is checked.) *)
-let declares_gaps ~(empty : A.expr -> bool) ~(constrained : A.classdef -> bool) (m : A.module_) =
+   record is found as its body is checked.) Without [defs], a def's hints are not looked at. *)
+let declares_gaps ?(defs = true) ~(empty : A.expr -> bool) ~(constrained : A.classdef -> bool) (m : A.module_) =
   let hinted (a : A.arg) = a.annotation <> None in
   (* the attributes that a class's body or its methods declare with a hint *)
   let declared (c : A.classdef) =
@@ -85,8 +107,7 @@ let declares_gaps ~(empty : A.expr -> bool) ~(constrained : A.classdef -> bool) 
     let own = a.posonlyargs @ a.args in
     let static = List.exists (fun (d : A.expr) -> A.is_name "staticmethod" d) f.decorators in
     let own = if is_method && not static then (match own with _ :: r -> r | [] -> []) else own in
-    f.returns = None
-    || not (List.for_all hinted (own @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg))
+    defs && (f.returns = None || not (List.for_all hinted (own @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg)))
     || List.exists (stmt ~place) f.body
   and stmt ~place (s : A.stmt) = match s.s with
     | A.FunctionDef f -> fn ~place:`Def ~is_method:false f
@@ -121,8 +142,9 @@ let bodies_of cname = Option.map (fun stamp ->
     Hashtbl.fold (fun (s, name, loc) p l -> if s = stamp then (name, loc, p) :: l else l) passed []) (Hashtbl.find_opt stamps cname)
 
 (* The module [cname] at [path] is about to be checked with [tree]; [deps]: the C++ names of those it imports; [settled]: whether it may be
-   (None: it may not); [stored]: what is known of the bodies of a standard one *)
-let note ~path ~cname ~(tree : A.module_) ~deps ~state ~stored settled =
+   (None: it may not); [stored]: what is known of the bodies of a standard one; [gaps_in]: the gaps of a tree of typed
+   code where the modules that it imports have defs of these names without a hint, None for other code *)
+let note ~path ~cname ~(tree : A.module_) ~deps ~state ~stored ~gaps_in settled =
   if Lazy.force enabled then begin
     let stamp = match settled with
       | Some _ when stored <> None && List.for_all (Hashtbl.mem stamps) deps -> known_bodies ~path (Option.get stored)
@@ -137,5 +159,13 @@ let note ~path ~cname ~(tree : A.module_) ~deps ~state ~stored settled =
            stamp)
       | _ -> 0 in
     if stamp > 0 then Hashtbl.replace stamps cname stamp;
+    Option.iter (fun find ->
+        if List.for_all (Hashtbl.mem gaps) deps then begin
+          let names = List.sort_uniq compare (List.concat_map (fun d -> (Hashtbl.find gaps d).names) deps) in
+          let found = match Hashtbl.find_opt gaps_of path with
+            | Some (t, n, g) when t == tree && n = names -> g
+            | _ -> let g = find names in Hashtbl.replace gaps_of path (tree, names, g); g in
+          Option.iter (Hashtbl.replace gaps cname) found
+        end) gaps_in;
     so_far := (cname, stamp) :: !so_far
   end
