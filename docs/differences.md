@@ -684,7 +684,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`) and set by a name written out (`globals()["x"] = v`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
-  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `wraps`, `accumulate`, `chain`, `groupby`, `starmap`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `wraps`, `singledispatchmethod`, `partialmethod`, `ExitStack`, `string.Formatter`, `accumulate`, `chain`, `groupby`, `starmap`,
   `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,
   `string.Template`, `asdict`, `astuple`, `fields`, `replace`, `is_dataclass`, `random.choice`, `choices` and `sample`,
   and `statistics`' averages and spread

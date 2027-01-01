@@ -4027,6 +4027,7 @@ and compare_checked fs loc ops xs =
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
     let other = if x.ty = TAny then y else x in
+    if dynamic_now () && (match other.ty with TTraceback | TOptional TTraceback -> true | _ -> false) then dyn (dyn_cmpop op) TBool loc [ to_any loc x; to_any loc y ] else
     if (match other.ty with TNone | TClass _ | TOptional _ | TType _ -> false | _ -> dyn_boxable [ other ]) then dyn (dyn_cmpop op) TBool loc [ x; y ] else begin
     (match other.ty with
      | TClass c | TOptional (TClass c) when not c.value -> ()
