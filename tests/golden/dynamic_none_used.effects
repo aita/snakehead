@@ -1,0 +1,24 @@
+[../../stdlib/contextlib.py]
+suppress.__init__: noraise; noalloc
+suppress.__enter__: noraise; noalloc
+suppress.__exit__: noraise; noalloc
+[dynamic_none_used.py]
+P.__init__: noraise; noalloc
+P.more: noraise; may allocate: line 16 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+pick: noraise; may allocate: line 20 allocates a P object (it escapes: returned at line 20)
+handled: may raise AttributeError; may allocate: line 26 calls P.more, which makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates (line 16)
+swallowed: may raise AttributeError; may allocate: line 37 allocates the tuple of *args
+walked: noraise; may allocate: line 48 makes an int that has no range (`total` has no range), which may be a big int, which allocates
+until: may raise AttributeError; may allocate: line 57 makes an int that has no range (`k` has no range), which may be a big int, which allocates
+branched: may raise AttributeError; may allocate: line 67 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+changed: may raise AttributeError, BaseException; may allocate: line 73 makes a function value, which allocates
+named: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 83 runs a dynamic operation, which may do anything
+tried: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 89 runs a dynamic operation, which may do anything
+$init: may raise NameError, BaseException, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, AttributeError; may allocate: line 94 allocates a P object (it escapes: passed to P(), which keeps it at line 94)
+$start: may raise NameError, BaseException, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, AttributeError; may allocate: line 7 calls $init, which allocates a P object (it escapes: passed to P(), which keeps it at line 94) (line 94)
+lambda (line 96): may raise NameError, TypeError, AttributeError; may allocate: line 96 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 100): may raise NameError, TypeError, AttributeError, BaseException; may allocate: line 100 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)
+lambda (line 103): may raise AttributeError; may allocate: line 103 calls until, which makes an int that has no range (`k` has no range), which may be a big int, which allocates (line 57)
+lambda (line 103): may raise AttributeError; may allocate: line 103 calls until, which makes an int that has no range (`k` has no range), which may be a big int, which allocates (line 57)
+lambda (line 103): may raise AttributeError; may allocate: line 103 calls until, which makes an int that has no range (`k` has no range), which may be a big int, which allocates (line 57)
+drop (line 73): noraise; may allocate: line 75 calls pick, which allocates a P object (it escapes: returned at line 20) (line 20)

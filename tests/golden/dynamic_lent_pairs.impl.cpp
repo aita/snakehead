@@ -408,9 +408,8 @@ Any growing(Any items)
 
     static constinit const py::dyn::Site site_list_1{"list_"};
             SNK_ROOTS(items, (Grows*) grows_1, (Grows*) d, (Any) tmp_1, (Any) pair, (Any) tmp_2,
-                    (py::dyn::Loop) loop_1, (Grows*) part_none_held_93_15, (Any) aug_item93_8,
-                    (Any) tmp_3, (Int) n, (Any) other, (Any) tmp_4, (Any) tmp_5,
-                    (py::dyn::Loop) loop_2, (Grows*) part_none_held_96_16, (Any) aug_item96_8,
+                    (py::dyn::Loop) loop_1, (Any) aug_item93_8, (Any) tmp_3, (Int) n, (Any) other,
+                    (Any) tmp_4, (Any) tmp_5, (py::dyn::Loop) loop_2, (Any) aug_item96_8,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8);
     // L90: d = [Grows(), None][0]
     Grows* grows_1 = py::init_rooted(py::make<Grows>(), tuple_of<Any>(), dict<str, Any>());
@@ -425,20 +424,14 @@ Any growing(Any items)
     Any tmp_2 = py::dyn::zip_of(items, items);  SNK_KEEP(tmp_2); SNK_CHECK(92);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(92);
     while (loop_1.next(pair)) {  SNK_KEEP(pair); SNK_GC_POLL(92);
-        // L93: d[pair] += 1
-        SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not subscriptable"), 93);
-        Grows* part_none_held_93_15 = py::not_none(d);  SNK_KEEP(part_none_held_93_15);
-        Any aug_item93_8 = part_none_held_93_15->snk_u_ZuZugetitem_Zu(pair);
-                SNK_KEEP(aug_item93_8); SNK_CHECK(93);
+        Any aug_item93_8 = d->snk_u_ZuZugetitem_Zu(pair);  SNK_KEEP(aug_item93_8); SNK_CHECK(93);
         aug_item93_8 = py::dyn::iadd(aug_item93_8, py::box(Int(1)));
                 SNK_KEEP(aug_item93_8); SNK_CHECK(93);
-        part_none_held_93_15->snk_u_ZuZusetitem_Zu(pair, aug_item93_8);
-                SNK_DROP(aug_item93_8, part_none_held_93_15); SNK_CHECK(93);
+        d->snk_u_ZuZusetitem_Zu(pair, aug_item93_8);  SNK_DROP(aug_item93_8); SNK_CHECK(93);
     }
             SNK_KEEP(pair); SNK_CHECK_GC(92);
     // L94: n = len(d)
-    SNK_REQUIRE(py::not_none_or(d, "object of type 'NoneType' has no len()"), 94);  SNK_GC();
-    Any tmp_3 = py::box(py::not_none(d));  SNK_KEEP(tmp_3); SNK_CHECK_GC(94);
+    Any tmp_3 = py::box(d);  SNK_KEEP(tmp_3); SNK_CHECK_GC(94);
     Int n = py::dyn::len(tmp_3);  SNK_KEEP(n); SNK_CHECK(94);
     Any other;  SNK_KEEP(other);
     // L95: for other in zip(items[1:], items):
@@ -448,21 +441,15 @@ Any growing(Any items)
     Any tmp_5 = py::dyn::zip_of(tmp_4, items);  SNK_KEEP(tmp_5); SNK_CHECK(95);
     py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK_GC(95);
     while (loop_2.next(other)) {  SNK_KEEP(other); SNK_GC_POLL(95);
-        // L96: d[other] += 1
-        SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not subscriptable"), 96);
-        Grows* part_none_held_96_16 = py::not_none(d);  SNK_KEEP(part_none_held_96_16);
-        Any aug_item96_8 = part_none_held_96_16->snk_u_ZuZugetitem_Zu(other);
-                SNK_KEEP(aug_item96_8); SNK_CHECK(96);
+        Any aug_item96_8 = d->snk_u_ZuZugetitem_Zu(other);  SNK_KEEP(aug_item96_8); SNK_CHECK(96);
         aug_item96_8 = py::dyn::iadd(aug_item96_8, py::box(Int(1)));
                 SNK_KEEP(aug_item96_8); SNK_CHECK(96);
-        part_none_held_96_16->snk_u_ZuZusetitem_Zu(other, aug_item96_8);
-                SNK_DROP(aug_item96_8, part_none_held_96_16); SNK_CHECK(96);
+        d->snk_u_ZuZusetitem_Zu(other, aug_item96_8);  SNK_DROP(aug_item96_8); SNK_CHECK(96);
     }
             SNK_KEEP(other); SNK_CHECK_GC(95);
     // L97: return n, dict(d), items
-    Any tmp_6 = py::box(n);  SNK_KEEP(tmp_6);
-    SNK_REQUIRE(py::not_none_or(d, "'NoneType' object is not iterable"), 97);  SNK_GC(); SNK_GC();
-    Any tmp_7 = py::box(py::not_none(d));  SNK_KEEP(tmp_7); SNK_CHECK_GC(97);
+    Any tmp_6 = py::box(n);  SNK_KEEP(tmp_6); SNK_GC();
+    Any tmp_7 = py::box(d);  SNK_KEEP(tmp_7); SNK_CHECK_GC(97);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_7});
             SNK_KEEP(tmp_8); SNK_DROP(d, grows_1, loop_1, loop_2, other, pair, tmp_1, tmp_2);
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_7); SNK_CHECK_GC(97);
