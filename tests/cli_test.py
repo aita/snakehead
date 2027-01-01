@@ -592,6 +592,20 @@ __attribute__((constructor)) static void sum() {
 """
 
 
+def long_link(snakehead: Path) -> int:
+    """A link whose arguments are given in a file (on Windows, where they are too many for a command): a directory with a space in it"""
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "app.py").write_text('print("linked")\n', encoding="utf-8")
+        r = subprocess.run([str(snakehead), "build", "app.py", "--build-dir", str(t / "the out")], capture_output=True, text=True, cwd=t,
+                           stdin=subprocess.DEVNULL, env={**os.environ, "SNAKEHEAD_RESPONSE_FILES": "1"})
+        ran = subprocess.run([str(t / r.stdout.split("\n")[-2])], capture_output=True, text=True).stdout if r.returncode == 0 else r.stderr
+        if ran != "linked\n":
+            print(f"FAIL a link with its arguments in a file: {ran}")
+            return 1
+    return 0
+
+
 def no_debug_link(snakehead: Path) -> int:
     """--release --debug=none leaves the symbol table and what nothing refers to out of the program
     (Linux): not a library's registry, and the program's reports are the same."""
@@ -710,7 +724,7 @@ def main() -> int:
     failed += interrupted_at_exit(args.snakehead)
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)
-    failed += no_debug_link(args.snakehead)
+    failed += no_debug_link(args.snakehead) + long_link(args.snakehead)
     failed += release_debug_lines(args.snakehead)
     failed += small(args.snakehead)
     failed += cpu(args.snakehead)

@@ -217,8 +217,27 @@ let run ?env ?(quiet = false) ?(silent = false) ?output ?(program = false) ?(std
    | None -> ());
   code
 
+(* Windows starts no command longer than 32767 characters: the arguments of a longer one (the link of a program of hundreds of modules) are
+   given in a file, which the compilers read (@FILE). SNAKEHEAD_RESPONSE_FILES=1: of each, for the tests. *)
+let in_file prog args use =
+  let length = List.fold_left (fun n a -> n + String.length a + 3) (String.length prog) args in
+  if not (Sys.win32 && length > 30000 || Sys.getenv_opt "SNAKEHEAD_RESPONSE_FILES" = Some "1") then use args
+  else begin
+    (* (clang and GCC read a backslash as the next character's; cl, and clang-cl, only before a quotation mark) *)
+    let cl = List.mem (String.lowercase_ascii (Filename.remove_extension (Filename.basename prog))) [ "cl"; "clang-cl"; "link"; "lld-link" ] in
+    let quoted a =
+      let b = Buffer.create (String.length a + 2) in
+      Buffer.add_char b '"';
+      String.iter (fun c -> if c = '"' || (c = '\\' && not cl) then Buffer.add_char b '\\'; Buffer.add_char b c) a;
+      Buffer.add_char b '"';
+      Buffer.contents b in
+    let file = Filename.temp_file "snakehead" ".rsp" in
+    Out_channel.with_open_bin file (fun oc -> List.iter (fun a -> output_string oc (quoted a ^ "\n")) args);
+    Fun.protect ~finally:(fun () -> Sys.remove file) (fun () -> use [ "@" ^ file ])
+  end
+
 let run_exn ?env ?quiet prog args =
-  let code = run ?env ?quiet prog args in
+  let code = in_file prog args (fun args -> run ?env ?quiet prog args) in
   if code <> 0 then failwith (Printf.sprintf "%s failed (exit status %d)" (Filename.basename prog) code)
 
 (* All that [fd] gives, which is then closed *)
