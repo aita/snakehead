@@ -1404,7 +1404,7 @@ let into_hinted : place ref = ref Unknown
 let param_places : (int, string * Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 16
 let param (v : var) = Option.map (fun (m, l) -> Param (m, l)) (Hashtbl.find_opt param_places v.vid)
 (* the hint itself, or the part of it that says the type of the value being checked, and that type *)
-let hint_there : (Wider_hints.t * ty) option ref = ref None
+let hint_there : (Wider_hints.hint * ty) option ref = ref None
 let into_ ?hint h f =
   if !into_hinted = h && !hint_there = None && hint = None then f () else begin
     let saved = !into_hinted and there = !hint_there in
@@ -1451,9 +1451,9 @@ let hinted_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_rets : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_fields : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
 (* ... and the hints themselves (Wider_hints) *)
-let var_hints : (int, Wider_hints.t) Hashtbl.t = Hashtbl.create 16
-let ret_hints : (string * Syntax.Ast.loc, Wider_hints.t) Hashtbl.t = Hashtbl.create 16
-let field_hints : (string * Syntax.Ast.loc * string, Wider_hints.t) Hashtbl.t = Hashtbl.create 16
+let var_hints : (int, Wider_hints.hint) Hashtbl.t = Hashtbl.create 16
+let ret_hints : (string * Syntax.Ast.loc, Wider_hints.hint) Hashtbl.t = Hashtbl.create 16
+let field_hints : (string * Syntax.Ast.loc * string, Wider_hints.hint) Hashtbl.t = Hashtbl.create 16
 let keep_hint t k (a : Syntax.Ast.expr option) =
   if Hashtbl.length marked_mods > 0 || Hashtbl.length dynamic_mods > 0 then Option.iter (Hashtbl.replace t k) (Option.bind a (Wider_hints.of_hint !cur_mod))
 let note_var ?ann (v : var) = Hashtbl.replace hinted_vars v.vid (); keep_hint var_hints v.vid ann
@@ -1497,7 +1497,7 @@ let rec place_hint (e : expr) = match e.e with
   | _ -> None
 let with_type ty h = Option.map (fun h -> (h, ty)) h
 (* A hint that a `T | None` comes to, a T there: read with the None in the next load *)
-let widen_hint (h : Wider_hints.t) =
+let widen_hint (h : Wider_hints.hint) =
   if Hashtbl.mem marked_mods h.md || Hashtbl.mem dynamic_mods h.md then ignore (Wider_hints.add h)
 (* The parts of a hint of type [ty], each with its type *)
 let hint_parts h ty =

@@ -9,9 +9,9 @@
 open Syntax
 module A = Ast
 
-type t = { md : string; at : int * int;  (** the module, and where the whole hint is *)
-           path : int list;  (** the part of it: the last step first *)
-           part : A.expr }
+type hint = { md : string; at : int * int;  (** the module, and where the whole hint is *)
+              path : int list;  (** the part of it: the last step first *)
+              part : A.expr }
 
 (* By the module and the hint's place. Lifetime: one program *)
 let known : (string * (int * int), int list) Hashtbl.t = Hashtbl.create 8

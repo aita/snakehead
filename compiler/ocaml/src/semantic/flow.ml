@@ -4566,7 +4566,7 @@ let () =
             if s.classes.(c).cu.cname = md && List.mem_assoc x (field_sites s.classes.(c)) && may_hold_none (place (Field (c, 0, x))).v then any := true
           done;
           !any in
-      Hashtbl.iter (fun (md, _, y) (h : Wider_hints.t) ->
+      Hashtbl.iter (fun (md, _, y) (h : Wider_hints.hint) ->
           if x = y && (Hashtbl.mem Types.dynamic_mods md || Hashtbl.mem Types.marked_mods md) && not (Wider_hints.says_none h.part) && none md then ignore (Wider_hints.add h))
         Types.field_hints)
 

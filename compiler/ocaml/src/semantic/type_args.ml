@@ -29,20 +29,25 @@ let here n : key = match List.find_opt (fun (p : A.type_param) -> p.tname = n) C
 let boxed : (key * (string * A.loc)) list ref = ref []
 let unwrapped : (key * (string * A.loc)) list ref = ref []
 let note_use uses loc n = let k = here n in if not (List.mem_assoc k !uses) then uses := (k, (!Syntax.Diag.file, loc)) :: !uses
-let given : (key * ty, key option) Hashtbl.t = Hashtbl.create 32
+(* (by the parameter's name: the parameter, a type that it stands for, and the parameter that this is, if it is one) *)
+let given : (string, key * ty * key option) Hashtbl.t = Hashtbl.create 32
 let give md (ps : A.type_param list) tys =
-  List.iter2 (fun p t ->
+  List.iter2 (fun (p : A.type_param) t ->
       let of_ = match t with TVar n -> Some (here n) | TOptional (TVar n) | TUnion [ TVar n; TNone ] -> Some (here n) | _ -> None in
-      if not (List.mem of_ (Hashtbl.find_all given (key md p, t))) then Hashtbl.add given (key md p, t) of_) ps tys
+      let k = key md p in
+      if not (List.exists (fun (k', t', of') -> k' = k && equal_ty t' t && of' = of_) (Hashtbl.find_all given p.tname)) then
+        Hashtbl.add given p.tname (k, t, of_)) ps tys
 (* ... through the parameters that stand for it in turn (`_Node[K, V]` in a `_RedBlackTree[K, V]`) *)
 let stands_for (k : key) =
-  let same (m, n, l) (m', n', l') = n = n' && (l = None || l' = None || m = m' && l = l') in
+  let same (m, _, l) (m', _, l') = l = None || l' = None || m = m' && l = l' in
   let rec go seen = function
     | [] -> []
     | k :: rest when List.mem k seen -> go seen rest
     | k :: rest ->
-      let tys, next = Hashtbl.fold (fun (k', t) of_ (tys, next) -> if not (same k k') then (tys, next) else
-                                       ((match t with TVar _ -> tys | _ -> t :: tys), Option.to_list of_ @ next)) given ([], []) in
+      let (_, n, _) = k in
+      let found = List.filter (fun (k', _, _) -> same k k') (Hashtbl.find_all given n) in
+      let tys = List.filter_map (fun (_, t, _) -> match t with TVar _ -> None | _ -> Some t) found
+      and next = List.filter_map (fun (_, _, of_) -> of_) found in
       tys @ go (k :: seen) (next @ rest) in
   go [] [ k ]
 
