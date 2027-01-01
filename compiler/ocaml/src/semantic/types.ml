@@ -2245,7 +2245,9 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     expect_ty loc ~target (settle (Raises (none_where target)) e)
   (* a `T | None` of dynamic code where a hint says T: None there is found when it runs, as of an Any *)
   (* (... or where a name without one is given what the flow of types has proved to be no None) *)
-  | _ when fits_but_none ~target e && (!into_hinted = Hinted || !proved !cur_mod e.loc target) -> expect_ty loc ~target (settle (Raises (none_where target)) e)
+  | _ when fits_but_none ~target e && (!into_hinted = Hinted || !proved !cur_mod e.loc target) ->
+    (match target with TVar n -> Type_args.unwrap loc n | _ -> ());
+    expect_ty loc ~target (settle (Raises (none_where target)) e)
   | (TClass c | TOptional (TClass c)), _ when e.ty = TAny && (is_protocol c || is_typeddict c) ->
     error loc "an Any value where %s is expected: an Any cannot become a %s (isinstance() with one is not supported); narrow it to a class first"
       (ty_name target) (if is_protocol c then "Protocol" else "TypedDict")

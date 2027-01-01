@@ -21,6 +21,9 @@ let boxed : (string * (string * A.loc)) list ref = ref []
 let box loc n = if not (List.mem_assoc n !boxed) then boxed := (n, (!Syntax.Diag.file, loc)) :: !boxed
 let given : (string * ty) list ref = ref []
 let give names tys = List.iter2 (fun n t -> if not (List.exists (fun (m, u) -> m = n && equal_ty t u) !given) then given := (n, t) :: !given) names tys
+(* ... and those a `T | None` is read as, None being an error (Types.expect_ty): none may stand for a type that holds None itself *)
+let unwrapped : (string * (string * A.loc)) list ref = ref []
+let unwrap loc n = if not (List.mem_assoc n !unwrapped) then unwrapped := (n, (!Syntax.Diag.file, loc)) :: !unwrapped
 (* ... through the parameters that stand for it in turn (`_Node[K, V]` in a `_RedBlackTree[K, V]`) *)
 let stands_for n =
   let rec go seen = function
@@ -59,5 +62,5 @@ let printed : (string * A.loc * cls) list ref = ref []
 let print loc (c : cls) = printed := (!cur_mod, loc, c) :: !printed
 
 let reset () =
-  boxed := []; given := [];
+  boxed := []; unwrapped := []; given := [];
   classes := []; compared := false; in_repr := None; showing := []; printed := []
