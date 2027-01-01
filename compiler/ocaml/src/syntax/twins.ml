@@ -35,7 +35,7 @@ let names = [
                    "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
-  ("snakehead_complex", [ "make"; "imaginary" ]);
+  ("snakehead_complex", [ "make"; "pair"; "imaginary" ]);
   ("cmath", [ "acos"; "acosh"; "asin"; "asinh"; "atan"; "atanh"; "cos"; "cosh"; "exp"; "log10"; "sin"; "sinh"; "sqrt"; "tan"; "tanh"; "phase"; "polar"; "isfinite"; "isnan"; "isinf"; "log"; "rect"; "isclose" ]);
   ("typing", [ "TypeVar" ]);
   ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType";

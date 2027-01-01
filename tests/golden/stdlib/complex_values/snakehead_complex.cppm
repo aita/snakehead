@@ -211,13 +211,17 @@ SNK_SMALL str _no_zero(str s, bool point);
 
 export namespace snk::snakehead_complex {
 
-// L418: def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None =
-//         None) -> complex:
+// L418: def make(real: complex | float | int | str = 0.0) -> complex:
+// complex(real)
+SNK_SMALL complex* make(std::variant<complex*, double, Int, str> real =
+        std::variant<complex*, double, Int, str>{std::in_place_index<1>, 0.0});
+
+// L425: def pair(real: complex | float | int = 0.0, imag: complex | float | int = 0.0) -> complex:
 // complex(real, imag)
-complex* make(std::variant<complex*, double, Int, str> real =
-        std::variant<complex*, double, Int, str>{std::in_place_index<1>, 0.0},
-        std::variant<complex*, double, Int, std::monostate> imag =
-        std::variant<complex*, double, Int, std::monostate>{std::in_place_index<3>});
+complex* pair(std::variant<complex*, double, Int> real =
+        std::variant<complex*, double, Int>{std::in_place_index<1>, 0.0},
+        std::variant<complex*, double, Int> imag =
+        std::variant<complex*, double, Int>{std::in_place_index<1>, 0.0});
 
 // ../../stdlib/snakehead_complex.py's top, which the initialisation runs.
 void snk_h_top();

@@ -43,13 +43,13 @@ void show(str name, fn<::snk::snakehead_complex::complex*(::snk::snakehead_compl
                 for (double y : held_2) {  SNK_GC_POLL(12);
                     SNK_TRY {
                         // L14: row.append(repr(f(complex(x, y))))
-                        ::snk::snakehead_complex::complex* make_1 =
-                                ::snk::snakehead_complex::make(
-                                std::variant<::snk::snakehead_complex::complex*, double, Int, str>{
+                        ::snk::snakehead_complex::complex* pair_1 =
+                                ::snk::snakehead_complex::pair(
+                                std::variant<::snk::snakehead_complex::complex*, double, Int>{
                                 std::in_place_index<1>, x},
-                                std::variant<::snk::snakehead_complex::complex*, double, Int,
-                                std::monostate>{std::in_place_index<1>, y});  SNK_CHECK(14);
-                        ::snk::snakehead_complex::complex* result_1 = f(make_1);
+                                std::variant<::snk::snakehead_complex::complex*, double, Int>{
+                                std::in_place_index<1>, y});  SNK_CHECK(14);
+                        ::snk::snakehead_complex::complex* result_1 = f(pair_1);
                                 SNK_KEEP(result_1); SNK_CHECK(14);
                         str tmp_1 = str(repr_text(result_1));  SNK_DROP(result_1); SNK_CHECK(14);
                         row.append(tmp_1);

@@ -215,6 +215,42 @@ std::string why_unused(const ModuleEntry* m, const ModuleEntry::Name* n)
     return !m->about[n->at].empty() ? ": " + m->about[n->at] : "";
 }
 
+// The names that m has, a space between, for dir(m) (stdlib/_dyn_classes.py): of its variables those that have a value
+std::string names_of_module(Word w)
+{
+    const ModuleEntry* const m = entry_of(w);
+    std::string all;
+    const auto add = [&](std::string_view name) { all.append(name).push_back(' '); };
+    for (const ModuleEntry::Name& n : m->names) {
+        if (not_bound_yet(m, n))
+            continue;
+        if (n.kind == 0 || n.kind == 9) {
+            const Word x = *m->im->globals[n.at];
+            const TypeTag tag = m->im->types[m->im->global_types[n.at]].tag;
+            const bool object = tag != T_INT && tag != T_FLOAT && tag != T_BOOL && tag != T_NONE && tag != T_ENUM && tag != T_ANY && tag != T_OPT;
+            if (tag == T_ANY ? x.u == UNBOUND : object && x.u == 0)
+                continue;
+        } else if (n.kind == 6 || n.kind == 10) {
+            const Word x = given(m, n.name);
+            if (raised()) {   // (no value yet)
+                snakehead::take_raised();
+                continue;
+            }
+            if (x.u == UNBOUND)
+                continue;
+        }
+        add(n.name);
+    }
+    const std::string below = m->name + ".";   // (a package's modules, once they were imported)
+    for (const ModuleEntry* const x : module_entries())
+        if ((x->imported || (x->im == nullptr && x->shown)) && x->name.starts_with(below) && x->name.find('.', below.size()) == std::string::npos)
+            add(std::string_view(x->name).substr(below.size()));
+    if (Object* const more = fields_of(w.p)[0].p; more != nullptr)
+        for (auto [name, value] : dict<str, Word>::of_object(static_cast<VDictS*>(more)).items())
+            add(name.view());
+    return all;
+}
+
 // m.name where it exists (true too with an exception pending)
 bool module_getattr(Word w, std::string_view name, Word* out)
 {
@@ -278,6 +314,10 @@ bool module_getattr(Word w, std::string_view name, Word* out)
     }
     if (name == "__name__" || (name == "__file__" && !m->file.empty())) {
         *out = of_str(str(std::string_view(name == "__name__" ? m->name : m->file)));
+        return true;
+    }
+    if (name == "_snk_names") {
+        *out = of_str(str(std::string_view(names_of_module(w))));
         return true;
     }
     return false;

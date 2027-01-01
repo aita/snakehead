@@ -1,4 +1,4 @@
-51 programs lose every type
+55 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -31,8 +31,11 @@ vm_dynamic_below_int: an Any value where only T was seen
 vm_dynamic_below_mixins: an Any value where only T was seen
 vm_dynamic_below_str: a T made into an Any would be copied
 vm_dynamic_below_values: an Any value where only T was seen
+vm_dynamic_bytes_of_str_below: an Any value where only T was seen
 vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
+vm_dynamic_descriptor_forms: E is a type alias: it can only be used in annotations (call D itself)
 vm_dynamic_descriptor_in_function: a property's setter must be annotated -> None
+vm_dynamic_descriptor_made: a property's setter must be annotated -> None
 vm_dynamic_descriptors: a property's setter must be annotated -> None
 vm_dynamic_function_class_bases: an Any value where only T was seen
 vm_dynamic_function_class_defaults: an Any value where only T was seen
@@ -48,5 +51,6 @@ vm_dynamic_new_method: a T made into an Any would be copied
 vm_dynamic_set_comprehensions: a T made into an Any would be copied
 vm_dynamic_star_objects: an Any value where only T was seen
 vm_dynamic_std_star: an Any value must be narrowed before printing it: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)
+vm_dynamic_str_results: an Any value where only T was seen
 vm_dynamic_unset_in_loops: one_b_default may be unbound here
 vm_generator_kwargs_dynamic: an Any value where only T was seen

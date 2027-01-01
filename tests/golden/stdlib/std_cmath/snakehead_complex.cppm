@@ -187,19 +187,6 @@ complex* _pow(complex* a, complex* b);
 // L259: def _whole_pow(x: complex, n: int) -> complex:
 complex* _whole_pow(complex* x, Int n);
 
-// L275: def _number_end(s: str, i: int) -> int:
-// Where the longest float that starts at s[i] ends (i: there is none): C's strtod, with nan, inf
-//         and infinity.
-Int _number_end(str s, Int i);
-
-// L306: def _grouped(s: str) -> bool:
-// Whether each _ of s stands between two digits.
-bool _grouped(str s);
-
-// L314: def _of_text(text: str) -> complex:
-// complex(text)
-complex* _of_text(str text);
-
 // L352: def _formatted(z: complex, spec: str) -> str:
 // format(z, spec): each part as a float's, but that the alignment is of the two together
 str _formatted(complex* z, str spec);
@@ -211,13 +198,12 @@ SNK_SMALL str _no_zero(str s, bool point);
 
 export namespace snk::snakehead_complex {
 
-// L418: def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None =
-//         None) -> complex:
+// L425: def pair(real: complex | float | int = 0.0, imag: complex | float | int = 0.0) -> complex:
 // complex(real, imag)
-complex* make(std::variant<complex*, double, Int, str> real =
-        std::variant<complex*, double, Int, str>{std::in_place_index<1>, 0.0},
-        std::variant<complex*, double, Int, std::monostate> imag =
-        std::variant<complex*, double, Int, std::monostate>{std::in_place_index<3>});
+complex* pair(std::variant<complex*, double, Int> real =
+        std::variant<complex*, double, Int>{std::in_place_index<1>, 0.0},
+        std::variant<complex*, double, Int> imag =
+        std::variant<complex*, double, Int>{std::in_place_index<1>, 0.0});
 
 // ../../stdlib/snakehead_complex.py's top, which the initialisation runs.
 void snk_h_top();

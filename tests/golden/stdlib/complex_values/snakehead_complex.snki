@@ -43,6 +43,7 @@ def _grouped(s: str) -> bool: may allocate
 def _of_text(text: str) -> complex: may raise ValueError, IndexError; may allocate
 def _formatted(z: complex, spec: str) -> str: may raise IndexError, KeyboardInterrupt, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes spec
 def _no_zero(s: str, point: bool) -> str: may allocate; escapes s
-def make(real: complex | float | int | str, imag: complex | float | int | None) -> complex: may raise ValueError, IndexError, TypeError, OverflowError; may allocate; escapes real, imag
+def make(real: complex | float | int | str) -> complex: may raise ValueError, IndexError, OverflowError; may allocate; escapes real
+def pair(real: complex | float | int, imag: complex | float | int) -> complex: may raise OverflowError; may allocate; escapes real, imag
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 9594032dfcc0e22700b1aec64e7db85e
+cpp-interface 7f86f0af2d7995578d0d5086c46fd924

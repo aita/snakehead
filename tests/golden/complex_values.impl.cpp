@@ -106,13 +106,13 @@ void snk_h_top()
     complex_values::a = py::stored_global<::snk::snakehead_complex::complex*>(_rsub_1);
             SNK_CHECK(3);
     // L4: b: complex = complex(0.25, 3)
-    ::snk::snakehead_complex::complex* make_1 =
-            ::snk::snakehead_complex::make(
-            std::variant<::snk::snakehead_complex::complex*, double, Int, str>{
-            std::in_place_index<1>, 0.25},
-            std::variant<::snk::snakehead_complex::complex*, double, Int, std::monostate>{
-            std::in_place_index<2>, 3});  SNK_CHECK(4);
-    complex_values::b = py::stored_global<::snk::snakehead_complex::complex*>(make_1);
+    ::snk::snakehead_complex::complex* pair_1 =
+            ::snk::snakehead_complex::pair(
+            std::variant<::snk::snakehead_complex::complex*, double, Int>{std::in_place_index<1>,
+            0.25},
+            std::variant<::snk::snakehead_complex::complex*, double, Int>{std::in_place_index<2>,
+            3});  SNK_CHECK(4);
+    complex_values::b = py::stored_global<::snk::snakehead_complex::complex*>(pair_1);
             SNK_CHECK(4);
     complex_values::xs = py::stored_global<list<::snk::snakehead_complex::complex*>>(
             list<::snk::snakehead_complex::complex*>{complex_values::a, complex_values::b,
@@ -204,21 +204,17 @@ void snk_h_top()
     ::snk::snakehead_complex::complex* held7_10 =
             ::snk::snakehead_complex::make(
             std::variant<::snk::snakehead_complex::complex*, double, Int, str>{
-            std::in_place_index<3>, "1-2j"},
-            std::variant<::snk::snakehead_complex::complex*, double, Int, std::monostate>{
-            std::in_place_index<3>});  SNK_KEEP(held7_10); SNK_CHECK(7);
+            std::in_place_index<3>, "1-2j"});  SNK_KEEP(held7_10); SNK_CHECK(7);
     ::snk::snakehead_complex::complex* held7_11 =
             ::snk::snakehead_complex::make(
             std::variant<::snk::snakehead_complex::complex*, double, Int, str>{
-            std::in_place_index<2>, 3},
-            std::variant<::snk::snakehead_complex::complex*, double, Int, std::monostate>{
-            std::in_place_index<3>});  SNK_KEEP(held7_11); SNK_CHECK(7);
+            std::in_place_index<2>, 3});  SNK_KEEP(held7_11); SNK_CHECK(7);
     ::snk::snakehead_complex::complex* held7_12 =
-            ::snk::snakehead_complex::make(
-            std::variant<::snk::snakehead_complex::complex*, double, Int, str>{
-            std::in_place_index<1>, 1.5},
-            std::variant<::snk::snakehead_complex::complex*, double, Int, std::monostate>{
-            std::in_place_index<1>, 2.5});  SNK_KEEP(held7_12); SNK_CHECK(7);
+            ::snk::snakehead_complex::pair(
+            std::variant<::snk::snakehead_complex::complex*, double, Int>{std::in_place_index<1>,
+            1.5},
+            std::variant<::snk::snakehead_complex::complex*, double, Int>{std::in_place_index<1>,
+            2.5});  SNK_KEEP(held7_12); SNK_CHECK(7);
     py::print_in_turn(held7, held7_2, held7_3, held7_4, held7_5, held7_6, held7_7, held7_8, held7_9,
             held7_10, held7_11, held7_12);
             SNK_DROP(held7_10, held7_11, held7_12, held7_4, held7_6, held7_7, held7_8, held7_9);
@@ -238,14 +234,13 @@ void snk_h_top()
                 const std::int64_t y_end_1 = py::range_block_end(y, 40, 1);
                 for (; y < y_end_1; y++) {  SNK_GC();
 
-                    ::snk::snakehead_complex::complex* make_2 =
-                            ::snk::snakehead_complex::make(
-                            std::variant<::snk::snakehead_complex::complex*, double, Int, str>{
+                    ::snk::snakehead_complex::complex* pair_2 =
+                            ::snk::snakehead_complex::pair(
+                            std::variant<::snk::snakehead_complex::complex*, double, Int>{
                             std::in_place_index<1>, py::truediv(x, 40) - 2.0},
-                            std::variant<::snk::snakehead_complex::complex*, double, Int,
-                            std::monostate>{std::in_place_index<1>, py::truediv(y, 20) - 1.0});
-                            SNK_CHECK(19);
-                    std::int64_t mandel_1 = complex_values::mandel(make_2);  SNK_CHECK(19);
+                            std::variant<::snk::snakehead_complex::complex*, double, Int>{
+                            std::in_place_index<1>, py::truediv(y, 20) - 1.0});  SNK_CHECK(19);
+                    std::int64_t mandel_1 = complex_values::mandel(pair_2);  SNK_CHECK(19);
                     sum_of_comp += mandel_1;
                 }
             }

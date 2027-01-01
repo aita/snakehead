@@ -415,15 +415,16 @@ def _no_zero(s: str, point: bool) -> str:
     return s[:-1 if point else -2] if s.endswith(".0") else s
 
 
-def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None = None) -> complex:
-    """complex(real, imag)"""
+def make(real: complex | float | int | str = 0.0) -> complex:
+    """complex(real)"""
     if isinstance(real, str):
-        if imag is None:
-            return _of_text(real)
-        raise TypeError("complex() argument 'real' must be a real number, not str")
+        return _of_text(real)
+    return real if isinstance(real, complex) else complex(_float(real), 0.0)
+
+
+def pair(real: complex | float | int = 0.0, imag: complex | float | int = 0.0) -> complex:
+    """complex(real, imag)"""
     x = real if isinstance(real, complex) else complex(_float(real), 0.0)
-    if imag is None:
-        return x
     if isinstance(imag, complex):
         return complex(x.real - imag.imag, imag.real + x.imag)
     return complex(x.real, _float(imag) + x.imag) if isinstance(real, complex) else complex(x.real, _float(imag))

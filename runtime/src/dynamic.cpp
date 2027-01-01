@@ -2920,7 +2920,7 @@ Any native_bound_of(const Any& self, std::string_view name)
 // v.name by the __getattr__ of v's class, asked for what an object does not have
 bool asked_getattr(const Any& v, std::string_view name, Any& out)
 {
-    if (!has_table(v) || !has_method(v, "__getattr__"_site))
+    if (!has_table(v) || !has_method(v, "__getattr__"_site) || name.starts_with("_snk_"))   // (a name of ours)
         return false;
     // (a __getattr__ that reads what the object lacks again asks itself: the frames of a read of an attribute, large in the dev profile)
     const LargeFrame frame(1);
@@ -6453,25 +6453,49 @@ Spec spread_args(std::string_view spec, const Any* x, list<Any>& all, const Any*
     return s;
 }
 
+// What an error says of the function that is called, as CPython has it: "module.qualname() "; nothing where the function does not know both
+std::string called_text(const Any& f, std::string_view method)
+{
+    bool known_all = true;
+    const auto read = [&](const Any& o, std::string_view name) {
+        Any r = eval(Op::GetAttr, name, {o});
+        if (raised()) {
+            take_raised();
+            known_all = false;
+            return Any();
+        }
+        return r;
+    };
+    const Any m = method.empty() ? f : read(f, method);
+    const Any name = read(m, "__qualname__"), module = read(m, "__module__");
+    if (!known_all || name.kind() != Kind::Str || str_of(name).view() == "function")
+        return {};
+    const bool shown = module.kind() == Kind::Str && str_of(module).view() != "builtins";
+    return (shown ? std::string(str_of(module).view()) + "." : std::string()) + std::string(str_of(name).view()) + "() ";
+}
+
 // "list*01", "tuple*...", "set*...": a display, or a call's positional arguments, whose items
 // marked 1 are spread; "dict*01", "kwargs*...": a dict's, an item a key and a value (0) or a
-// mapping (1), in a call's keyword arguments a name given twice CPython's TypeError
+// mapping (1), in a call's keyword arguments a name given twice CPython's TypeError.
+// "kwargsof*...", "kwargsof:METHOD*...": those of a call of x[0], or of its METHOD, which an error names
 Any spread_display(std::string_view name, const Any* x, std::size_t n)
 {
     const std::size_t star = name.find('*');
     const std::string_view what = name.substr(0, star), mask = name.substr(star + 1);
-    if (what == "dict" || what == "kwargs") {
-        const bool call = what == "kwargs";
+    const bool named = what.starts_with("kwargsof");
+    if (what == "dict" || what == "kwargs" || named) {
+        const bool call = what != "dict";
+        const auto callee = [&] { return named ? called_text(x[0], what.size() > 9 ? what.substr(9) : std::string_view()) : std::string(); };
         const Any d = box_adict(ADict());
         auto add = [&](const Any& k, const Any& v) {
             if (call && k.kind() != Kind::Str)
                 return type_error("keywords must be strings");
             if (call && dict_find(d, k).has_value() && !raised())
-                return type_error("got multiple values for keyword argument '" + std::string(str_of(k).view()) + "'");
+                return type_error(callee() + "got multiple values for keyword argument '" + std::string(str_of(k).view()) + "'");
             if (!raised())
                 dict_set(d, k, v);
         };
-        std::size_t at = 0;
+        std::size_t at = named ? 1 : 0;
         for (const char c : mask) {
             if (c == '0') {
                 add(x[at], x[at + 1]);
@@ -6498,7 +6522,7 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                 continue;
             }
             if (!is_dict(m))
-                return type_error(call ? std::string("argument after ** must be a mapping, not ") + tp_name(m)
+                return type_error(call ? callee() + "argument after ** must be a mapping, not " + tp_name(m)
                                 : std::string("'") + tp_name(m) + "' object is not a mapping"), Any();
             if (const auto own = own_dict(m); own && !call) {   // (by the hashes it keeps)
                 own_dict(d).value().update(*own);

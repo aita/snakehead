@@ -829,11 +829,16 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
         return Any();
     auto make = [&](std::string_view raw) { return array ? box(bytearray(raw)) : box(bytes(raw)); };
     const Any* source = a.get(0, "source");
+    // (an object of a class below str: its text)
+    Any text;
+    const bool below = source != nullptr && source->kind() != Kind::Str && plain_value(*source, text) && text.kind() == Kind::Str;
     const bool encoded = a.get(1, "encoding") != nullptr || a.get(2, "errors") != nullptr;
     if (encoded) {
         const str encoding = a.codec(1, "encoding", "utf-8"), errors = raised() ? str() : a.codec(2, "errors", "strict");
         if (raised())
             return Any();
+        if (below)
+            source = &text;
         if (source == nullptr || source->kind() != Kind::Str)
             return bad_type(std::string(a.get(1, "encoding") != nullptr ? "encoding" : "errors") + " without a string argument"), Any();
         const bytes made = encode_named(text_in(*source), encoding, errors);
@@ -852,6 +857,8 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
             return bad_type(std::string("__bytes__ returned non-bytes (type ") + tp_name(own) + ")"), Any();
         return own;
     }
+    if (below)
+        return bad_type("string argument without an encoding"), Any();
     const Any n = source->type() == &ListObject<Any>::descriptor || source->type() == &tuple_type ? Any() : host.index(*source);
     if (raised())
         return Any();
@@ -898,7 +905,7 @@ Any str_decoded(const Any* args, std::size_t npos, const std::string_view* kw, s
     const Any* source = a.get(0, "object");
     if (source == nullptr)
         return box(str());
-    if (source->kind() == Kind::Str)
+    if (Any text; source->kind() == Kind::Str || (plain_value(*source, text) && text.kind() == Kind::Str))
         return bad_type("decoding str is not supported"), Any();
     if (!is_buffer(*source))
         return bad_type("decoding to str: need a bytes-like object, " + std::string(tp_name(*source)) + " found"), Any();

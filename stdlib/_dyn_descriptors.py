@@ -47,6 +47,8 @@ def delete(obj, name, d):
 
 def set_name(d, cls, name):
     """d.__set_name__(cls, name), when the class statement ends"""
+    if not hasattr(d, "_snk_descr_name"):  # (what a function gave, which may give others)
+        return
     try:
         d._snk_descr_name(cls, name)
     except BaseException as e:
@@ -54,6 +56,28 @@ def set_name(d, cls, name):
             f"Error calling __set_name__ on {type(d).__name__!r} instance {name!r} in {cls.__name__!r}"
         )
         raise
+
+
+def checked(value, name):
+    """A value that a class has by then: no descriptor, whose class the compiler did not see"""
+    t = type(value)
+    if hasattr(t, "_snk_descr_get") or hasattr(t, "_snk_descr_set") or hasattr(t, "_snk_descr_delete"):
+        raise TypeError(
+            f"{name}, a descriptor of the class {t.__name__!r}, given to a class this way is not supported by Snakehead yet: write {name} = {t.__name__}(...) in the class's body"
+        )
+
+
+def given(value, name):
+    """The value that cls.name = value stores"""
+    checked(value, name)
+    return value
+
+
+def given_store(obj, value, name):
+    """The value that setattr(obj, name, value) stores"""
+    if isinstance(obj, type):
+        checked(value, name)
+    return value
 
 
 def of_class(d, cls):
