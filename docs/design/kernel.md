@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: CPU の作り方 (ispc が先、その後 V1 と V2) と、GPU 向けの順 (OpenCL、計算シェーダー、頂点と断片、CUDA) は決定。ほかは提案。何も作っていない** (2027-01-01)。
+**Status: CPU の作り方 (ispc が先、その後 V1 と V2) と、GPU 向けの順 (OpenCL、計算シェーダー、頂点と断片、CUDA)、スレッドを OpenMP で始めることは決定。ほかは提案。何も作っていない** (2027-01-01)。
 
 オーナーの言葉: 「simd, gpuカーネルのコンパイルの設計をしたい」(中央の伝達)、「ispcなどを使うのではない？」「シェーダーやcudaやopenclにでも対応したい」「MIRから使えるようにしたい」(この設計のセッションで直接)。**OpenCL、CUDA、シェーダーの三つを対象にすることと、MIR から使えることは、オーナーの希望**として扱う。順番も決まった (1 節の 7)。最後の言葉は「MIR で書いた kernel を各出力へ書き出せる」と「MIR のプログラムから kernel を始められる」の両方に読み、両方を入れた (6 節)。
 
@@ -167,7 +167,7 @@ v2 は SSE4、v3 は AVX2、v4 は AVX-512。「一つずつ」は v3 の数字�
 | 使い道 | 判断 (提案) | 理由 |
 |---|---|---|
 | **`#pragma omp simd`** (SIMD の約束) | **使う** | clang と gcc で同じ書き方になる。`-fopenmp-simd` だけで済み、**実行時のライブラリは要らない**。clang では専用の指示と同じ速さ。gcc でも `-fno-trapping-math` は要る。結果はビットまで同じ |
-| **`#pragma omp parallel for`** (スレッド) | **`kernel.cpu(threads=)` の最初の形として、選んだときだけ** | 下 |
+| **`#pragma omp parallel for`** (スレッド) | **[決定] `kernel.cpu(threads=)` の最初の形として、選んだときだけ** | 下 |
 | **`#pragma omp target`** (GPU) | 使わない | OpenCL、CUDA、シェーダーの出力がある。装置ごとのライブラリを、コンパイラと一緒に用意することになる |
 
 **スレッド**: 1024 × 512 のマンデルブロは、4 スレッドで clang 76 → 18 ms、gcc 62 → 18 ms。結果は同じで、空の並列を始めるのに 1 から 2 µs。
@@ -412,9 +412,9 @@ with gpu.buffer(x) as bx, gpu.buffer(y) as by:
 | **10** | GPU のメモリ | (a) `Buffer` を書く、(b) 自動で往復 | **(a)**。(b) は黙って遅い |
 | **11** | 何を土台にするか | (a) MIR、(b) H2 の直後 | **(a)**。「MIR から使えるようにしたい」による。試作で動いた |
 | **12** | 版 | (a) 1a、1b、2 を 0.8 か 0.9、残りは後、(b) 全部 1.0 の後 | **(a)** |
-| **13** | スレッドの最初の形 | (a) OpenMP を、選んだときだけ、(b) 自前のスレッドの組ができるのを待つ | **(a)**。kernel には GC も例外もないので使える |
+| **13** | スレッドの最初の形 | (a) OpenMP を、選んだときだけ、(b) 自前のスレッドの組ができるのを待つ | **[決定] (a)** (オーナー、2027-01-01、同じセッションで: 「OpenMPで始めてよい」) |
 
-1 から 3 は決まった。ほかは、段階 1b を始めるまででよい。**決まったら直す文書**: [dialects-plan.md](dialects-plan.md) 7 節 (K1、K2、K4、K5)、[performance.md](performance.md) 8 節。
+1 から 3 と 13 は決まった。ほかは、段階 1b を始めるまででよい。**決まったら直す文書**: [dialects-plan.md](dialects-plan.md) 7 節 (K1、K2、K4、K5)、[performance.md](performance.md) 7 節 (OpenMP) と 8 節。
 
 ## 13. 測り方と、確かめていないこと
 
