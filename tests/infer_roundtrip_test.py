@@ -351,7 +351,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/dynamic_none_classes.py::Base.get": HINTS_NOT_MET,
     "tests/cases/dynamic_none_classes.py::Below.run": HINTS_NOT_MET,
     "tests/cases/dynamic_none_classes.py::Below.get": HINTS_NOT_MET,
-    "tests/cases/dynamic_none_classes.py::Prop.__init__": HINTS_NOT_MET,
     "tests/cases/dynamic_none_classes.py::Prop.v": HINTS_NOT_MET,
     "tests/cases/dynamic_none_classes.py::outer": HINTS_NOT_MET,
     "tests/cases/dynamic_none_classes.py::outer.inner": HINTS_NOT_MET,
