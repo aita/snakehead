@@ -273,9 +273,25 @@ struct Start {
     char** argv;
     int code;
 };
+#if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
+// Built with --no-interrupt-checks the program never looks whether a Ctrl-C came, which run_main has the runtime keep for
+// it: the signal does what it did before (it ends the process, as the OCaml's).
+struct sigaction sigint_before;
+void (*program)();
+void with_sigint()
+{
+    sigaction(SIGINT, &sigint_before, nullptr);
+    program();
+}
+#endif
 void* begin(void* p)
 {
     Start& s = *static_cast<Start*>(p);
+#if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
+    sigaction(SIGINT, nullptr, &sigint_before);
+    program = s.entry;
+    s.entry = with_sigint;
+#endif
     s.code = snakehead::run_main(s.entry, s.argc, s.argv);
     return nullptr;
 }
