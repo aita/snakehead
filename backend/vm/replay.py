@@ -77,6 +77,10 @@ def main() -> None:
         if kind == 2:  # (what the VM was given, and the time)
             kept.at += 16
             continue
+        if kind == 3:
+            number = kept.number()
+            session.note(number, kept.numbers())
+            continue
         image, head, fail, every, regs, lose, layout = [kept.number() for _ in range(7)]
         name = kept.raw().decode("utf-8", "surrogateescape")
         held, seen = kept.numbers(), kept.numbers()

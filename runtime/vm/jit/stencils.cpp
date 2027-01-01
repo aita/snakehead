@@ -425,6 +425,12 @@ STENCIL(HEAD)
         SLOW;
     NEXT;
 }
+// behind an instruction that gives an Any: what it gave, for the first unit that is made of it (mir.inc, mir_gather)
+STENCIL(NOTE)
+{
+    *reinterpret_cast<i64*>(H64(J_CELL)) = REG(A).i;
+    NEXT;
+}
 STENCIL(HEAD_HOT)
 {
     Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));

@@ -3848,7 +3848,7 @@ def randoms(t: Runner, d: Path, first: int, seeds: int, lose: bool) -> int:
 def corpus(t: Runner, d: Path, images: Path | None) -> int:
     t.patience = 30  # (compiling a large module takes seconds)
     programs = [p for where in ("tests/corpus", "tests/cases", "tests/vm/cases") for p in sorted((ROOT / where).glob("*.py"))]
-    modes = ["1", "1,fail=-2,every=4", "1,regs=4", "1,late=0", "1,late=1"]
+    modes = ["1", "1,fail=-2,every=4", "1,regs=4", "1,late=0", "1,late=1", "30"]  # (30: the baseline has notes of what it met by then)
 
     def one(p: Path) -> tuple[str, str, int]:
         out = (images or d) / (p.parent.name + "_" + p.stem + ".shbc")

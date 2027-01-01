@@ -11,6 +11,8 @@ extern "C" [[gnu::weak]] long snkmir_open(const unsigned char* bytes, std::size_
 extern "C" [[gnu::weak]] long snkmir_loop(long image, const char* name, std::size_t length, long head, const std::int64_t* held, std::size_t nregs, long fail,
                                           long every, long regs, long lose, long layout, const std::int64_t* seen, std::size_t nseen,
                                           std::int64_t* out, std::size_t room, char* said, std::size_t said_room);
+// What the baseline's code met, three numbers each: MirAsk::notes
+extern "C" [[gnu::weak]] void snkmir_note(long image, const std::int64_t* notes, std::size_t n);
 // Nobody waits for the compiler: it may clear up what it left
 extern "C" [[gnu::weak]] void snkmir_tidy();
 
@@ -54,6 +56,7 @@ struct Mir {
     std::uint32_t after = 0;   // the rounds of a loop in the baseline's code; 0: off
     long fail = -1, every = 1, regs = 99, lose = 0, only = -1, upto = -1;
     bool stats = false, why = false, code = false, wait = false;
+    bool blank = false;        // to compare: the baseline's code notes nothing
     bool anew = false;         // to compare: a unit is made again though it learnt nothing (mir_useful)
     long late = 0;             // a test: how often an answer is not taken yet; and each third is as if something had changed meanwhile
     std::uint64_t loops = 0, refused = 0, dropped = 0, learnt = 0, kept = 0, guards = 0, bytes = 0, ns = 0, first = 0, opened = 0;
@@ -1526,6 +1529,8 @@ struct MirWorker {
             return;
         }
         const std::uint64_t t1 = mir_now();
+        if (!a.notes.empty())
+            snkmir_note(image, a.notes.data(), a.notes.size());
         const long n = snkmir_loop(image, a.name.data(), a.name.size(), a.head, a.held.data(), a.held.size(), a.fail, a.every, a.regs, a.lose, a.layout, a.known.data(), a.known.size(),
                                    out.get(), mir_room, a.said, sizeof a.said);
         if (n > 0) {
@@ -1765,6 +1770,38 @@ bool mir_useful(const MirLoop* loop)
     }
     return false;
 }
+// What the baseline met that the compiler was not told yet: of this function, and of those that ran half as often as a unit takes, as they may go into it
+void mir_gather(const Func* fn, std::vector<std::int64_t>& out)
+{
+    const Image* const im = fn->image;
+    for (std::size_t i = 0; i < im->funcs.size(); i++) {
+        const Func* const f = im->funcs[i];
+        if (f->jit == nullptr || f->jit->notes.empty())
+            continue;
+        bool often = f == fn;
+        for (const auto& l : f->jit->loops)
+            often = often || l->code != nullptr || l->ask != nullptr || l->left == INT64_MAX || l->left < static_cast<std::int64_t>(mir.after / 2);
+        if (!often)
+            continue;
+        for (MirNote& n : f->jit->notes) {
+            if (n.sent)
+                continue;
+            const std::uint64_t first = n.cell != nullptr ? n.cell->place[0] : 0, second = n.cell != nullptr ? n.cell->place[1] : 0;
+            std::uint64_t word;
+            if (n.any) {   // (None and bools say little: the next is often another. Of an object it is enough that it is one)
+                if (first < 8)
+                    continue;
+                word = first >> 48 != 0 ? first : 4096;
+            } else {
+                word = n.sure != 0 && first == 0 ? n.sure : n.sure == 0 && second == 0 ? first & 0xffffffffffff : 0;
+                if (word == 0)
+                    continue;
+            }
+            n.sent = true;
+            out.insert(out.end(), {static_cast<std::int64_t>(i), n.any ? std::int64_t{n.pc} : std::int64_t{n.pc} | std::int64_t{1} << 44, static_cast<std::int64_t>(word)});
+        }
+    }
+}
 const void* mir_take(MirLoop* loop);
 const void* mir_optimise(Word* R, MirLoop* loop)
 {
@@ -1903,6 +1940,8 @@ const void* mir_optimise(Word* R, MirLoop* loop)
     ask->layout = mir_layout();
     ask->known = loop->known;
     ask->epoch = mir_epoch;
+    if (!mir.blank)
+        mir_gather(fn, ask->notes);
     if (avoids) {   // (the bodies have other places now: what is known of them is the compiler's)
         std::vector<std::int64_t> own;
         for (std::size_t i = 0; i < loop->known.size(); i += 2)
@@ -2029,6 +2068,7 @@ void mir_options(const char* v)
     mir.why = std::strstr(v, "why") != nullptr;
     mir.code = std::strstr(v, "code") != nullptr;
     mir.late = number("late=", 0);
+    mir.blank = std::strstr(v, "blank") != nullptr || snkmir_note == nullptr;
     mir.anew = std::strstr(v, "anew") != nullptr;
     mir.wait = std::strstr(v, "wait") != nullptr || std::thread::hardware_concurrency() == 1;   // (one processor: the program would wait all the same, in pieces)
     mir.lose = std::strstr(v, "lose") != nullptr ? 1 : 0;

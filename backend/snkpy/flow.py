@@ -111,7 +111,8 @@ class Flow(Code):
             return [im.DICT, -1, -1]
         if op in [LGET, LGETR, LGETV]:
             t = self.element(self.get(b))
-            return REFERENCE if t == UNKNOWN and op == LGETR else t
+            # (LGET's list holds Anys, though it was just made and nothing says so yet)
+            return REFERENCE if t == UNKNOWN and op == LGETR else T_ANY if t == UNKNOWN and op == LGET else t
         if op == LSLICE:
             return self.get(b)
         if op in [DGET, DKEYS, DVALUES, DITEMS]:

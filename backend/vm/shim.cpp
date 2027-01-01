@@ -28,7 +28,7 @@ static void start()
 }
 
 // What was asked, one after another, into the file that SNAKEHEAD_VM_MIR_KEEP names: replay.py does it again without the VM. 0: an image,
-// 1: a loop, 2: what it gave, and how many ns that took; then numbers of 64 bits, and before each list how long it is
+// 1: a loop, 2: what it gave, and how many ns that took, 3: what the baseline met; then numbers of 64 bits, and before each list how long it is
 static std::FILE* kept()
 {
     static const char* const name = std::getenv("SNAKEHEAD_VM_MIR_KEEP");
@@ -127,6 +127,22 @@ extern "C" [[gnu::visibility("default")]] long snkmir_loop(long image, const cha
         return 0;
     }
     return n;
+}
+
+extern "C" [[gnu::visibility("default")]] void snkmir_note(long image, const std::int64_t* notes, std::size_t n)
+{
+    if (kept() != nullptr) {
+        keep(3);
+        keep(std::int64_t{image});
+        keep(notes, n);
+    }
+    (void)snakehead::guarded_call([&] {
+        SNK_DEF("note", 1, void);
+        py::list<py::Int> a;
+        SNK_ROOTS(a);
+        fill(a, notes, n);
+        snk::mir_lib::note(py::Int(image), a);
+    });
 }
 
 // Called once an answer was given. What a unit took is garbage then (some MB, up to 35), and nothing else collects this heap: all of it at once, each

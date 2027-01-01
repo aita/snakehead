@@ -457,3 +457,32 @@ The 20 programs without hints (`are-we-fast-yet` and the edited `pyperformance`)
 - **5% less compiling, and not the 10% that were the most to hope for.** `Json` gains most: 16 units again before, 3 now, and a third less compiling. Others that learn nothing at one place learn something at another soon after.
 - The first ten rounds and the fastest ones are within 8% of before, either way, which is the noise (one VM, by turns, 9 and 6 runs: `,anew` makes units again as before, to compare).
 - **The noting has to end by place, not for the whole unit.** With one byte for all of it `CD` took 820 ms for its first ten rounds where it had 680: a place that the code reaches only later never learnt of its numbers.
+
+## 23. The baseline notes what it met (2027-01-01, on `claude/05-mir-objects`)
+
+Proposal 2 of section 21, built; only where MIR's JIT is on.
+
+- **Behind an instruction that gives an `Any` the baseline's code stores the word at a place of that instruction's** (the stencil `NOTE`, `jit.inc`, `note`): fields, items, globals, calls, natives, and of dynamic code attributes, items, methods and calls. What an `UNBOX` met is in its cell already.
+- **With a request the compiler gets what it was not told yet**, of the function and of those that ran half as often as a unit takes, as they may go into it (`mir_gather`, `snkmir_note`, `Session.note`): a number, that it was an object, or the one type that an `UNBOX` met. `None` and bools are left out, as the next is often another: the unit records there as before.
+- **What a unit itself met goes before a note.** A note is no proof, as all that is met: the code asks.
+
+The 20 programs of section 22, answers waited for; the last column is before sections 22 and 23:
+
+| | with notes | without (`,blank`) | before both |
+|---|---:|---:|---:|
+| units made | 336 | 392 | 417 |
+| of these again | 73 | 126 | 151 |
+| compiling, ms | 1,508 | 1,846 | 1,908 |
+| code, MB | 6.0 | 7.2 | 7.5 |
+
+**The first ten rounds**, ms, medians of nine runs by turns in one VM, with the thread, without notes and with: `Json` 633 and 590, `DeltaBlue` 655 and 570, `CD` 652 and 577, `chaos` 74 and 61, `Permute` 160 and 145, `Storage` 389 and 371; `nqueens`, `Richards`, `Towers` and `Queens` within 3%. Once warm all are as fast as before.
+
+- **What noting costs the baseline** (no unit made, three runs by turns): 3% in the mean of 20 programs, each of which is up to 20% off either way, so no more than that is known. Without MIR's JIT there is none.
+- **The types of an `UNBOX` have to be among the notes, lists too**: with the words alone units were no longer made again, but never learnt those types, and `Permute`, `Queens` and `Towers` were 25 to 40% slower once warm.
+- **21 said 39% for a full record; this is 18%.** Not looked into: what the 73 units are still made again for.
+
+**An error found by it**: an `Any` of a list that had just been made (`LGET`) had no type in `flow.py`, so where it was known to be a number and the VM had to make the call, its register got the number as it is and not as an `Any`. `LGET` gives an `Any` always now, and a register of which the types say nothing is not taken for a number.
+One program of the repository showed it (`dynamic_list_method_values.py`), by a wrong answer; a unit that had met the number itself could have had it before. `test.py corpus` has a way more, 30 rounds before a unit, so that there are notes.
+
+**Tested** (sections 22 and 23): `test.py`'s programs in 158 ways each, with notes and, six of them, without; some 800 random programs; the repository's (1,980 the same; one differs by the order of a set, as NEXT.md says); the stress collector on `mixed` and `cases`, before the last mending; `py_test.py`, `vm_jit_test.py` with MIR's JIT and without.
+`vm_test.py`: one fails, `dynamic_stored_nested.py`, which does not compile, and did not before this work.

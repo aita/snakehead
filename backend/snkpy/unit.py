@@ -430,6 +430,10 @@ class Unit(Front):
         else:
             super().step(pc)
         if (op in [CALL, CALLV, LGET, GETF, GETFC, TGET, GETG, DGET, CALLN] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
+            # (a number only where the register is known to have an Any for the VM: it would get the number as it is else; write)
+            after = self.known[self.at[pc]] if self.at[pc] < len(self.known) else []
+            if after and after[a] >= 0 and self.k.all[after[a]] == UNKNOWN:
+                return
             held = self.inside(self.seen_words[pc])[0]
             self.regs[a] = K_SMALL if held == K_INT else K_ANY if held in [K_BOOL, K_NONE] else held
             return
@@ -3738,6 +3742,18 @@ class Session:
         self.avoided: dict[tuple[int, str, int], list[str]] = {}  # ... the functions that do not go in there: the unit was always left in them
         self.laid_types: dict[tuple[int, str, int], list[list[int]]] = {}  # ... and the types there
         self.learnt: dict[tuple[int, str], dict[int, int]] = {}  # by function: by its own pc, what was met there, in whichever unit
+        self.noted: dict[tuple[int, str], dict[int, int]] = {}  # ... and what the VM's own code met there: taken where no unit knows better
+        self.learnt_some = False  # a unit met something that this one is made with
+
+    def note(self, number: int, notes: list[int]) -> None:
+        """What the VM's own code met before there was a unit: a function's place in the image, a pc (and MET), and a word or a type."""
+        names = {at: name for name, at in self.images[number].image.places.items()}
+        for i in range(0, len(notes), 3):
+            if notes[i] in names:
+                of = (number, names[notes[i]])
+                if of not in self.noted:
+                    self.noted[of] = {}
+                self.noted[of][notes[i + 1]] = notes[i + 2]
 
     def open(self, data: bytes, signatures: str) -> int:
         image = read_image(data)
@@ -3913,6 +3929,13 @@ class Session:
                 for own in some:
                     if own + start not in out:
                         out[own + start] = some[own]
+        self.learnt_some = len(out) > 0
+        for of_name, start in places:
+            some = self.noted.get((number, of_name))
+            if some is not None:
+                for own in some:
+                    if own + start not in out:
+                        out[own + start] = some[own]
         return out
 
     def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool, layout: int, seen: dict[int, int], bodies: bool) -> list[Flat]:
@@ -3953,7 +3976,7 @@ class Session:
                 for to in some:
                     if to in kinds.image.functions and to not in forms:
                         forms[to] = self.form(number, kinds.image.functions[to])
-        general = len(seen) > 0
+        general = self.learnt_some
         stopped: dict[str, bool] = {}
         wants = False
         for _ in range(4 * FEW):

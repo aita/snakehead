@@ -75,6 +75,7 @@ struct MirAsk {
     std::string name;
     long head = 0, fail = 0, every = 0, regs = 0, lose = 0, layout = 0;
     std::vector<std::int64_t> held, known;
+    std::vector<std::int64_t> notes;   // what the baseline's code met: a function's place in the image, a pc, and a word or (1 << 44 with the pc) a type
     std::uint64_t epoch = 0;
     long polls = 0;
     std::int64_t again = 0;
@@ -101,6 +102,13 @@ struct MirLoop : Loop {
     std::int64_t unit = 0, anys = 0;  // where the function's unit begins in the code, and the one for Anys (0: none)
     std::vector<std::int64_t> recorded, known;   // (`known`: a pc and the word that was met there, of the codes before)
 };
+// What the baseline's code met at an instruction, for MIR's JIT (mir.inc, mir_gather)
+struct MirNote {
+    std::uint32_t pc = 0;
+    const Cell* cell = nullptr;       // the word that it gave last (`any`), or the types that an UNBOX met beside `sure` (null: no other passes)
+    std::uint64_t sure = 0;
+    bool any = false, sent = false;
+};
 struct FnCode {
     struct Entry {
         std::uint32_t at = 0;        // the instruction's code, from the cache's start (0: none, the interpreter's)
@@ -111,6 +119,7 @@ struct FnCode {
     std::vector<std::unique_ptr<Cell>> cells;
     std::vector<std::unique_ptr<CallCell>> call_cells;
     std::vector<std::unique_ptr<MirLoop>> loops;   // (mir.inc)
+    mutable std::vector<MirNote> notes;
 };
 
 namespace {
@@ -1644,6 +1653,7 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 
 const void* optimise(Word* R, Frame* fr, MirLoop* loop);   // (mir.inc)
 std::uint32_t mir_after = 0;
+bool mir_notes_wanted = false;
 extern std::uint64_t mir_epoch;
 #if defined(SNAKEHEAD_GC_MINI)
 std::int64_t never_due = -1;
@@ -1789,6 +1799,38 @@ struct Compiler {
 #endif
         helper(pc, &h_newtup, a);
     }
+    // an Any that the instruction gave is kept for MIR's JIT, and where an UNBOX keeps what it met
+    void note(std::uint32_t pc)
+    {
+        const std::uint32_t ins = fn->code[pc];
+        switch (static_cast<Op>(ins & 0xff)) {
+        case GETF: case GETFC: case GETG: case LGET: case TGET: case CALL: case CALLV: case CALLN: break;
+        case DYN: case QDYN: case DYN2: {
+            const auto what = static_cast<DOp>(dyn_word(im, fn->code + pc) & 0xff);
+            if (what != DOp::GetAttr && what != DOp::GetItem && what != DOp::CallMethod && what != DOp::Call)
+                return;
+            break;
+        }
+        case UNBOX:
+            if (pieces.back().pc == pc) {
+                const bool cls = (opC(ins) & 1) != 0;
+                const auto* const cell = reinterpret_cast<const Cell*>(pieces.back().v[H_CELL]);
+                const auto sure = reinterpret_cast<std::uint64_t>(sure_type(cls, fn->code[pc + 1]));
+                if (cell != nullptr || sure != 0)
+                    notes.push_back({pc, cell, sure, false, false});
+            }
+            return;
+        default: return;
+        }
+        // (a register whose type is told and is no Any: of the others some are none all the same, which the compiler knows)
+        for (const Func::RegType& rt : fn->rtypes)
+            if (rt.reg == opA(ins) && im->types[rt.type()].tag != T_ANY)
+                return;
+        const std::uint64_t at = new_cell();
+        const_cast<Cell*>(reinterpret_cast<const Cell*>(at))->place[0] = 0;   // (None: nothing was met)
+        emit(ST_NOTE, pc).v[H_CELL] = at;
+        notes.push_back({pc, reinterpret_cast<const Cell*>(at), 0, true, false});
+    }
     // while the VM records: the count of the function's entry, or of the loop whose end is at pc
     void count([[maybe_unused]] std::uint32_t pc, [[maybe_unused]] bool entry)
     {
@@ -1835,6 +1877,7 @@ struct Compiler {
     void wrote_t(std::uint32_t a) { now.set_t(a); known[a] = false; }
     void wrote_f(std::uint32_t a) { now.set_f(a); known[a] = false; }
     std::vector<std::unique_ptr<Cell>> cells;
+    std::vector<MirNote> notes;
     std::vector<std::unique_ptr<CallCell>> call_cells;
     std::vector<std::unique_ptr<MirLoop>> loops;
     std::vector<std::uint8_t> head;        // by pc: a loop's (where mir.inc is on)
@@ -2711,6 +2754,8 @@ bool Compiler::run(FnCode* out)
         if (head[pc] != 0)
             counted_by_mir(pc, ST_HEAD, ST_HEAD_HOT);
         instruction(pc);
+        if (mir_notes_wanted)
+            note(pc);
     }
     {   // (a function's code never falls off its end; if it did, the interpreter would say so)
         Piece p;
@@ -2864,6 +2909,7 @@ bool Compiler::run(FnCode* out)
     out->at = static_cast<std::uint32_t>(start);
     out->size = at;
     out->cells = std::move(cells);
+    out->notes = std::move(notes);
     out->call_cells = std::move(call_cells);
     out->loops = std::move(loops);
     for (std::uint32_t pc = 0; pc < fn->ncode; pc++)
@@ -3165,7 +3211,7 @@ void start()
 {
     const char* v = std::getenv("SNAKEHEAD_VM_JIT");
     if (!asked)
-        mir_options(std::getenv("SNAKEHEAD_VM_MIR")), mir_after = mir.after;
+        mir_options(std::getenv("SNAKEHEAD_VM_MIR")), mir_after = mir.after, mir_notes_wanted = mir.after != 0 && !mir.blank;
     if (v == nullptr || asked)
         return;
     asked = true;
