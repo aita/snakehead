@@ -42,8 +42,8 @@ void main()
                     (list<Node*>) comp, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
                     (list<Node*>) empty, (Node*) x, (list<Int>) counts, (list<double>) parts,
                     (list<Node*>) again);
-    for (std::int64_t turn = 0; turn < 40; ) {  SNK_GC_POLL(14);
-        const std::int64_t turn_end_1 = py::range_block_end(turn, 40, 1);
+    for (std::int64_t turn = 0; turn < 16; ) {  SNK_GC_POLL(14);
+        const std::int64_t turn_end_1 = py::range_block_end(turn, 16, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             {
                 auto&& held = list<Int>{70, 100, 200};  SNK_KEEP(held);
@@ -133,7 +133,7 @@ void main()
                     }
                 }
             }
-            if (py::mod64(turn, 8) == 7) {
+            if (py::mod64(turn, 4) == 3) {
                 kept = kept.slice(nullptr, nullptr, 3);  SNK_KEEP(kept); SNK_CHECK(39);
             }
         }

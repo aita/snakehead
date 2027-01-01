@@ -2006,10 +2006,18 @@ private:
     static void set_apart([[maybe_unused]] F&& fill)
     {
 #if defined(SNAKEHEAD_THREADS)
+        // (the collector's own list, made while it marks: no collection comes of it, so the statement it is made in, `xs.clear()`, needs
+        // no roots for it and is still one of which nothing is said to allocate: shadow::said_quiet)
+#if defined(SNAKEHEAD_GC_STRESS)
+        const auto counted = snakehead::gc::detail::allocations;
+#endif
         const list gone;
         fill(gone.o_->items);
         snakehead::gc::publish_whole(gone.o_->items.block());
         snakehead::gc::publish_whole(gone.o_);
+#if defined(SNAKEHEAD_GC_STRESS)
+        snakehead::gc::detail::allocations = counted;
+#endif
 #endif
     }
     static constexpr bool refers = !std::is_arithmetic_v<T> && !std::is_enum_v<T> && !std::is_empty_v<T>;

@@ -103,6 +103,8 @@ struct Base : Object {
     static const py::Descriptor descriptor;
     bool flag{};
     SNK_FIELD(std::pair<Int, Int>) first{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L30: def __init__(self) -> None:
     SNK_SMALL void init_();

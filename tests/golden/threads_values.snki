@@ -39,4 +39,4 @@ def read() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, RecursionError, UnicodeEncodeError, Exception; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError, Exception; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError, Exception; may allocate
-cpp-interface a36a8f16a2fa590991dff05860103d62
+cpp-interface 7a0f0097e345e28234107df7064cdc93

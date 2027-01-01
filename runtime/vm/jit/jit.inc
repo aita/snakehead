@@ -1131,7 +1131,7 @@ JH(h_dpow)
     if (anyw::is_float(x[0]) && anyw::is_float(x[1])) [[likely]] {
         const double base = any_float(x[0]);
         if (base > 0.0) [[likely]]
-            if (const double r = std::pow(base, any_float(x[1])); std::isfinite(r)) [[likely]] {
+            if (const double r = snakehead::library_pow(base, any_float(x[1])); std::isfinite(r)) [[likely]] {
                 R[opA(ins)] = box_float(r);
                 return 0;
             }

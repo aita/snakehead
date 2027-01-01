@@ -344,6 +344,8 @@ struct HTTPPasswordMgr : Object {
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) passwd{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L791: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -402,6 +404,8 @@ struct AbstractBasicAuthHandler : BaseHandler {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     SNK_FIELD(Any) passwd{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // L940: def __init__(self, password_mgr: Any = None) -> None:
     SNK_SMALL void init_(Any password_mgr = Any());
