@@ -12743,8 +12743,10 @@ bool ChainIter::next(Any& out)
                 return false;
             }
             const Any made = make_iter(x);
-            if (raised())
+            if (raised()) {
+                its = Any();   // (an iterable that is none ends it)
                 return false;
+            }
             now = stored(this, made);
         }
         if (next_of(now, out))

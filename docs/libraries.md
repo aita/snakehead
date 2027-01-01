@@ -16,7 +16,7 @@ refuses.
 `mimetypes`, `mmap`, `ntpath`, `operator`, `os`, `pathlib`, `pickle` (built-in types and plain classes so far), `posixpath`, `pprint`, `queue`¹, `quopri`,
 `random`, `re`, `shlex`, `shutil`, `socket`², `socketserver`², `sqlite3`, `ssl`², `stat`, `statistics`, `string`, `struct`, `subprocess`
 (not on Windows or WebAssembly), `sys`, `tempfile`, `textwrap`, `threading`¹, `time`, `tomllib`,
-`traceback`, `typing`, `types`, `urllib.parse`, `urllib.request`², `wsgiref`², `xml.etree.ElementTree`, `zlib`
+`traceback`, `typing`, `types`, `unicodedata`, `urllib.parse`, `urllib.request`², `wsgiref`², `xml.etree.ElementTree`, `zlib`
 
 ¹ Compiled programs only, not the register VM.
 ² Not on WebAssembly or the consoles. `ssl`, `urllib.request` and the HTTPS classes of `http.client` and `http.server` need OpenSSL 3
@@ -35,7 +35,7 @@ and otherwise downloads the sources and compiles them.
 | `ctypes` | [`snakehead.ffi`](ffi.md) |
 | `unittest`, `doctest` | run the tests under CPython |
 | `weakref`, `inspect`, `warnings`, `signal`, `ast`, `dis` | nothing in their place |
-| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `unicodedata`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
+| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
 
 ## Packages from PyPI
 

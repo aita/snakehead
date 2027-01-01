@@ -103,6 +103,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `runtime/vm/`, `runtime/mcu/` | the register VM and `shvm` with its build; the boards: their builds and their checks |
 | `runtime/debug/`, `runtime/pack/` | the debuggers' views of an `int`; the notices of an AppImage's own runtime |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
+| `tools/unicodedata_tables.py` | writes the tables of `stdlib/unicodedata.py`, the names of the characters too |
 | `tools/number_tables.py` | writes the powers of ten the float conversions use |
 | `tools/module_names.py` | writes the names of the standard modules (`semantic/module_names.ml`), for `hasattr()` of a module, from CPython 3.14 on Linux; on Windows, those of the modules that differ there (`module_names_windows.ml`) |
 | `tools/private_names.py` | writes which private methods and fields of `stdlib/`'s classes CPython 3.14's classes have not (`semantic/private_names.ml`, and its port): a program's member of such a name is one of its own (`syntax/own_member.ml`); refuses one in a dynamic module that is not spelled `_snk_x` |
@@ -423,6 +424,7 @@ python tests/vm_record_test.py [--shvm SHVM]        # what types came, recorded 
 python tests/vm_fixed_test.py [--shvm SHVM]         # ... on fixed widths and strs compared, random programs against CPython
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
+python tools/unicodedata_tables.py --check          # ... and unicodedata's
 python tools/module_names.py --check                # the modules' names are what CPython 3.14 on Linux (or Windows, for its own) gives
 python tools/private_names.py --check               # the private names that only our standard library has are listed
 ```

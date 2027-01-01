@@ -221,6 +221,11 @@ def set_up_at_top(text: str) -> str:
     return text[:a] + textwrap.dedent(re.sub(r"(?m)^    global .*$", "", body)) + "\n\n" + text[b:]
 
 
+def without_resources(text: str) -> str:
+    """The tests that ask whether the CPU may be used for long do without."""
+    return re.sub(r"(?:support\.)?is_resource_enabled\([^)]*\)", "False", re.sub(r"^ *@(?:support\.)?requires_resource\(.*\)\n", "", text, flags=re.M))
+
+
 def of_floats(text: str) -> str:
     """test_statistics' classes of the functions that are there, which need no Fraction and no
     Decimal, and NormalDist's; the file's other classes test private helpers or number types."""
@@ -903,6 +908,26 @@ class Pieces:
     "textwrap": Suite(["test_textwrap.py"], not_run={
         "LongWordTestCase.test_nobreak_long": "passes an int where a bool is expected",
         "DedentTestCase.test_type_error": "expects a TypeError of a str parameter, which Snakehead says when compiling"}),
+    "unicodedata": Suite(["test_unicodedata.py"], rewrite=without_resources, not_run={
+        **dict.fromkeys([
+            "Unicode_3_2_0_FunctionsTest.test_function_checksum", "Unicode_3_2_0_FunctionsTest.test_name",
+            "Unicode_3_2_0_FunctionsTest.test_name_inverse_lookup", "Unicode_3_2_0_FunctionsTest.test_no_names_in_pua",
+            "Unicode_3_2_0_FunctionsTest.test_lookup_nonexistant", "Unicode_3_2_0_FunctionsTest.test_digit",
+            "Unicode_3_2_0_FunctionsTest.test_numeric", "Unicode_3_2_0_FunctionsTest.test_decimal", "Unicode_3_2_0_FunctionsTest.test_category",
+            "Unicode_3_2_0_FunctionsTest.test_bidirectional", "Unicode_3_2_0_FunctionsTest.test_decomposition",
+            "Unicode_3_2_0_FunctionsTest.test_mirrored", "Unicode_3_2_0_FunctionsTest.test_combining",
+            "Unicode_3_2_0_FunctionsTest.test_normalization", "Unicode_3_2_0_FunctionsTest.test_pr29", "Unicode_3_2_0_FunctionsTest.test_issue10254",
+            "Unicode_3_2_0_FunctionsTest.test_long_combining_mark_run", "Unicode_3_2_0_FunctionsTest.test_combining_mark_run_fast_paths",
+            "Unicode_3_2_0_FunctionsTest.test_issue29456", "Unicode_3_2_0_FunctionsTest.test_east_asian_width",
+            "Unicode_3_2_0_FunctionsTest.test_east_asian_width_unassigned", "UnicodeMiscTest.test_ucd_510",
+            "NormalizationTest.test_normalization_3_2_0"], "ucd_3_2_0, the database of Unicode 3.2"),
+        "UnicodeMethodsTest.test_method_checksum": "hashlib's C code, which this test's VM has not",
+        "UnicodeFunctionsTest.test_function_checksum": "hashlib's C code, which this test's VM has not",
+        "UnicodeFunctionsTest.test_normalization": "fetches a file",
+        "NormalizationTest.test_normalization": "fetches a file",
+        "UnicodeMiscTest.test_disallow_instantiation": "the class UCD",
+        "UnicodeMiscTest.test_failed_import_during_compiling": "runs another interpreter",
+        "UnicodeMiscTest.test_unicodedata_unload_reload": "runs another interpreter"}),
     "urllib": Suite(["test_urlparse.py"], not_run={
         **dict.fromkeys([
             "UrlParseTestCase.test_qsl",

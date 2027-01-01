@@ -33,7 +33,8 @@ import shard
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
-PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").glob("*.py"))]
+# (std_unicodedata: 1.4 MB of tables)
+PROGRAMS = ([f"tests/cases/{p.name}" for p in sorted((ROOT / "tests" / "cases").glob("*.py")) if p.stem != "std_unicodedata"]
             + ["tests/hosts/reentry/reentry.py", "tests/hosts/counter/tally.py", "tests/hosts/counter/report.py",
                "tests/hosts/tree/forest.py", "tests/hosts/regions/regions.py", "tests/hosts/tasks/tasks.py",
                "tests/modules/zoo/zoo.py", "tests/modules/arcade/arcade", "tests/modules/kinds/kinds.py", "tests/modules/finder/finder.py", "tests/modules/decorated/decorated.py", "tests/modules/decorplaces/decorplaces.py", "tests/modules/methmain/methmain.py", "tests/modules/cachemain/cachemain.py",
