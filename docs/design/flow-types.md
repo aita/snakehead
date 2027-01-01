@@ -976,6 +976,19 @@ of the object, by the names in it, goes there.
 
 Not followed, and then all that `parse_args()` gives is an `Any` and what it fills has left: a class below `ArgumentParser` or below two classes of which one is `Action`, an action that is registered or that is chosen by what is not seen to be such a class.
 
+**What is left open** (2027-01-01), each with the `Any`s that it gives a program of 35 names, which has 5 without it:
+
+| | `Any`s | why, or what it would take |
+|---|---:|---|
+| lists that argparse makes (`nargs="*"`, `"+"`, a number, `append`, `extend`) | | each is one of dynamic code's lists, so the name of the result is an `Any`. To do: a list of what `type` gives, whose type the checker takes without a copy of it |
+| `attrgetter(n)`, `methodcaller(n)` | 27 of 37 | an error of the first load, "module operator has no name attrgetter", comes before the solver; then `n` as `getattr()`'s |
+| an object of the program's given to `pickle` | 33 of 43 | pickle names every method and stores any attribute, and what it stores may be anything |
+| `getattr(*a)` | 10 of 36 | taken as any name, though the tuple's items are known |
+| a class below `ArgumentParser`; an action that is registered | | its methods may replace argparse's own |
+| a class with a `__setattr__`, `__getattribute__` or `__new__` of its own, a metaclass, a decorator that is not known | | not followed (section 3) |
+| a host, `importlib`, modules loaded as the program runs | 11 of 36 | the code that calls is not seen |
+| `setattr()` by a computed name over an Enum's member | | `tests/cases/dynamic_enum_set_member.py` has 2 `Any`s, and had none when it was not solved |
+
 **Which classes a standard module reaches** is asked for each class (`lib_of`) where `reach_of` knows it; only where anything may come to the module are its names taken as done to every class of which an object has left.
 
 **A class with `@dataclass`** is not followed itself, but what the decorator writes does nothing but with the fields of its objects. So the class is no value that may be anything, and its use opens no other class.

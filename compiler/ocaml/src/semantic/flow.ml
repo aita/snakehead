@@ -3550,7 +3550,7 @@ and call_built_in ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.ke
        | _ -> ());
     (match n, args with
      (* (`getattr( *a)`: of what may be anything, by any name) *)
-     | ("getattr" | "hasattr" | "setattr" | "delattr"), _ when star || starred || List.length args < 2 || kws <> [] ->
+     | ("getattr" | "hasattr" | "setattr" | "delattr"), _ when star || starred || kws <> [] ->
        let vs = pos () @ List.map snd (kw ()) in
        let o = match vs with o :: _ :: _ when not star -> o | _ -> Top in
        (match n with
@@ -5060,12 +5060,16 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
 (* -- which objects are kept apart ------------------------------------------------------------ *)
 
 let short n = match String.rindex_opt n '.' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n
+(* (an object of functools.partial is no function: Dynamic.function_makers) *)
+let of_partial f = match (fn_of f).body with Lam ({ vararg = Some a; _ }, _) -> a.name = Dynamic.partial_args | _ -> false
 let type_name = function
   | Int -> "int" | Float -> "float" | Bool -> "bool" | Str -> "str" | Bytes -> "bytes" | Barr -> "bytearray" | Arr _ -> "array" | None_ -> "NoneType" | Range -> "range"
   | Meth _ -> "builtin_function_or_method"
   | Exc n -> "!" ^ n | Not_impl -> "NotImplementedType" | Std (_, c) -> "~" ^ c   (* (as tests/flow/record.py names it) *)
   | Obj (c, _) -> short (cls_of c).cdef.cname
-  | Cls _ -> "type" | Fn _ -> "function" | Bound _ | Bound_cls _ -> "method"
+  | Cls _ -> "type"
+  | Fn f when of_partial f -> "~partial"
+  | Fn _ -> "function" | Bound _ | Bound_cls _ -> "method"
   | (Lst g | Dct g) when made_as g <> None -> Option.get (made_as g)
   | Lst _ -> "list" | Tup (g, _) when is_rest g -> "list" | Dct _ -> "dict" | St _ -> "set" | Tup _ | Tups _ -> "tuple" | Iter _ -> "<iterator>"
 
@@ -5536,8 +5540,6 @@ and members_text u depth (l : atom list) =
     if List.for_all (fun t -> t <> None) texts then Some (String.concat " | " (List.filter_map Fun.id texts)) else None
   | _ when all fn_of_atom ->
     let fs = List.filter_map fn_of_atom l in
-    (* (an object of functools.partial is no function: Dynamic.function_makers) *)
-    let of_partial f = match (fn_of f).body with Lam ({ vararg = Some a; _ }, _) -> a.name = Dynamic.partial_args | _ -> false in
     if !with_contexts || List.exists of_partial fs then None else
     (match plain_group (group (List.hd fs)) with
      | Some (n, ms) when List.for_all (fun m -> List.for_all (fun (x : A.arg) -> x.annotation = None) (own_params m)
