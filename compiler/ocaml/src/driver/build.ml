@@ -607,10 +607,11 @@ let gc_source runtime =
 
 (* What the runtime's files hold, by their names in it: read once in a process ([newest]: runtime_mtime, which a later build of the
    same process may find changed) *)
-let runtime_digests : (string * float, string) Hashtbl.t = Hashtbl.create 2
+let runtime_digests : (string, string) Hashtbl.t = Hashtbl.create 2
 
 let runtime_digest ~newest runtime =
-  match Hashtbl.find_opt runtime_digests (runtime, newest) with
+  let asked = Printf.sprintf "%.6f %s" newest runtime in
+  match Hashtbl.find_opt runtime_digests asked with
   | Some d -> d
   | None ->
     let rec files below =
@@ -621,7 +622,7 @@ let runtime_digest ~newest runtime =
           else [ rel ^ " " ^ Digest.to_hex (Digest.file (Filename.concat runtime rel)) ])
         (List.sort compare (Array.to_list (Sys.readdir (Filename.concat runtime below)))) in
     let d = Summary.digest (String.concat "\n" (files "")) in
-    Hashtbl.replace runtime_digests (runtime, newest) d;
+    Hashtbl.replace runtime_digests asked d;
     d
 
 (* Commands as a key holds them: what this compiler tells the C++ compiler, whichever compiler it is *)
