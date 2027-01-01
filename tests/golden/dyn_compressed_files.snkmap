@@ -2439,8 +2439,12 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1869 88 EIDRM = lib.sys_errno(67)
 1873 89 ENOMSG = lib.sys_errno(68)
 1877 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1882 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1907 21 EPERM = lib.sys_errno(0)
+1882 102 errorcode = {
+1898 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1904 102 errorcode = {
+1905 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1910 102 errorcode = {
+1915 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:

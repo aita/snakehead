@@ -95,4 +95,4 @@ class DatagramRequestHandler(BaseRequestHandler): heap
   def setup() -> None: may allocate
   def finish() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, UnicodeError, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, TimeoutError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError; may allocate
-cpp-interface a4d241ee16facde963b1bc49316a7c09
+cpp-interface 2c5c32091ecac0bddcd17c5d0b2eec93

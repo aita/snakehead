@@ -114,6 +114,12 @@ let may_share ~modules (project : Semantic.Project.t) =
   && !Semantic.Context.test_names = None && !Opt.off = Opt.in_development && (match Semantic.Value_classes.setting () with None | Some "check" -> true | Some _ -> false)
   && Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = None && not !Semantic.Ffi.web && not (Semantic.Project.has_host project) && Semantic.Project.has_files project
 
+(* What --explain says of a program that may not *)
+let explain_unshared (g : generated) =
+  let std text = match String.index_opt text '\n' with Some k -> contains (String.sub text 0 k) "stdlib/" | None -> false in
+  List.iter (fun (n, hpp, _) -> if std hpp then print_endline (n ^ ": C++ of this program's own: the program's options are not those of the shared text"))
+    (List.sort compare g.headers)
+
 (* [generate] for such a program: its own C++, the library's shared *)
 let generate_shared ?(explain = false) ~file make =
   let used = Semantic.Library_apart.used in

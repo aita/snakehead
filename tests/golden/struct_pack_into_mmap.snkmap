@@ -955,73 +955,73 @@ l 498 499
 598 405 if len(out) != length:
 600 406 raise BufferError("Existing exports of data: object cannot be re-sized")
 606 409 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
-615 410 little = not format.startswith((">", "!"))
-616 411 length = len(out)
-617 412 i = 0
-644 413 for code, count, offset, size in _groups(format)[0]:
-650 414 at = start + offset
-651 415 if code == "s":
-653 416 _write_bytes(out, at, count, _as_bytes(values[i], code))
-657 417 i += 1
-658 418 elif code == "p":
-660 419 _write_pascal(out, at, count, _as_bytes(values[i], code))
-664 420 i += 1
-665 421 elif code != "x":
-683 422 for k in range(count):
-696 423 value = values[i]
-699 424 i += 1
-700 425 if code == "c":
-702 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-705 427 elif code == "?":
-707 428 bit = 1 if _truth(value) else 0
-709 429 _unchanged(out, length)
-710 430 _write_int(out, at + k, 1, little, bit)
-711 431 elif code in "efd":
-712 432 real = _as_float(value)
-713 433 _unchanged(out, length)
-714 434 _write_float(out, at + k * size, size, little, real)
-718 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
-722 437 _unchanged(out, length)
-723 438 _write_int(out, at + k * size, size, little, whole)
-730 423 value = values[i]
-733 424 i += 1
-734 425 if code == "c":
-736 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
-741 427 elif code == "?":
-743 428 bit = 1 if _truth(value) else 0
-745 429 _unchanged(out, length)
-746 430 _write_int(out, at + k, 1, little, bit)
-747 431 elif code in "efd":
-748 432 real = _as_float(value)
-749 433 _unchanged(out, length)
-750 434 _write_float(out, at + k * size, size, little, real)
-754 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
-758 437 _unchanged(out, length)
-759 438 _write_int(out, at + k * size, size, little, whole)
-771 441 def _expected(format: str) -> int:
-775 443 n = 0
-781 444 for code, count, _offset, _size in _groups(format)[0]:
-787 445 if code in "sp":
-788 446 n += 1
-789 447 elif code != "x":
-790 448 n += count
-794 449 return n
-804 497 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-811 499 text = _text(format)
-813 500 size = _groups(text)[1]
-817 501 _count("pack_into", _expected(text), len(values))
-819 502 index = _index(offset)
-820 503 if not -sys.maxsize - 1 <= index <= sys.maxsize:
-823 504 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-829 505 at = _into_start(len(buffer), index, size)
-830 506 _write_bytes(buffer, at, size, b"")
-831 507 _fill(text, buffer, at, values)
-835 115 _AS_INT = 0  # its __index__()
-838 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-839 117 _AS_BOOL = 2  # bool() of it, and of any value
-840 118 _TYPE_NAME = 3  # the name of any value's type
-842 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
-849 115 _AS_INT = 0  # its __index__()
+613 410 little = not format.startswith((">", "!"))
+614 411 length = len(out)
+615 412 i = 0
+642 413 for code, count, offset, size in _groups(format)[0]:
+648 414 at = start + offset
+649 415 if code == "s":
+651 416 _write_bytes(out, at, count, _as_bytes(values[i], code))
+655 417 i += 1
+656 418 elif code == "p":
+658 419 _write_pascal(out, at, count, _as_bytes(values[i], code))
+662 420 i += 1
+663 421 elif code != "x":
+681 422 for k in range(count):
+694 423 value = values[i]
+697 424 i += 1
+698 425 if code == "c":
+700 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+703 427 elif code == "?":
+705 428 bit = 1 if _truth(value) else 0
+707 429 _unchanged(out, length)
+708 430 _write_int(out, at + k, 1, little, bit)
+709 431 elif code in "efd":
+710 432 real = _as_float(value)
+711 433 _unchanged(out, length)
+712 434 _write_float(out, at + k * size, size, little, real)
+716 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
+720 437 _unchanged(out, length)
+721 438 _write_int(out, at + k * size, size, little, whole)
+728 423 value = values[i]
+731 424 i += 1
+732 425 if code == "c":
+734 426 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+739 427 elif code == "?":
+741 428 bit = 1 if _truth(value) else 0
+743 429 _unchanged(out, length)
+744 430 _write_int(out, at + k, 1, little, bit)
+745 431 elif code in "efd":
+746 432 real = _as_float(value)
+747 433 _unchanged(out, length)
+748 434 _write_float(out, at + k * size, size, little, real)
+752 436 whole = _int(_as_int(value), code, size, code in "bhilqn")
+756 437 _unchanged(out, length)
+757 438 _write_int(out, at + k * size, size, little, whole)
+769 441 def _expected(format: str) -> int:
+773 443 n = 0
+779 444 for code, count, _offset, _size in _groups(format)[0]:
+785 445 if code in "sp":
+786 446 n += 1
+787 447 elif code != "x":
+788 448 n += count
+792 449 return n
+802 497 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+809 499 text = _text(format)
+811 500 size = _groups(text)[1]
+815 501 _count("pack_into", _expected(text), len(values))
+817 502 index = _index(offset)
+818 503 if not -sys.maxsize - 1 <= index <= sys.maxsize:
+821 504 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+827 505 at = _into_start(len(buffer), index, size)
+828 506 _write_bytes(buffer, at, size, b"")
+829 507 _fill(text, buffer, at, values)
+833 115 _AS_INT = 0  # its __index__()
+836 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+837 117 _AS_BOOL = 2  # bool() of it, and of any value
+838 118 _TYPE_NAME = 3  # the name of any value's type
+840 241 _known: dict[str, tuple[list[tuple[str, int, int, int]], int]] = {}
+847 115 _AS_INT = 0  # its __index__()
 file struct_pack_into_mmap.cppm struct_pack_into_mmap.py
 file struct_pack_into_mmap.impl.cpp struct_pack_into_mmap.py
 32 1 """struct.pack_into() of a mapped file writes the items before one that does not fit."""

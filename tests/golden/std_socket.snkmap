@@ -4,12 +4,12 @@ file _snakehead_pickle.cppm ../../stdlib/_snakehead_pickle.py
 file _snakehead_pickle.impl.cpp ../../stdlib/_snakehead_pickle.py
 file _enum.cppm ../../stdlib/_enum.py
 40 14 class Enum:
-106 198 class IntEnum(Enum):
-302 398 class StrEnum(Enum):
-527 189 def plain(v):
-533 191 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-544 194 def number(v) -> bool:
-546 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
+108 198 class IntEnum(Enum):
+304 398 class StrEnum(Enum):
+529 189 def plain(v):
+535 191 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
+546 194 def number(v) -> bool:
+548 195 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 34
 40 203 def _as_(value):
@@ -746,27 +746,27 @@ file io.cppm ../../stdlib/io.py
 672 382 class RawIOBase(_BinaryBase):
 689 390 class BufferedIOBase(_BinaryBase):
 723 464 class FileIO(RawIOBase):
-899 863 class BufferedFile(BufferedIOBase):
-973 957 class BufferedReader(BufferedFile):
-1026 1221 class BufferedWriter(BufferedFile):
-1070 1280 class BufferedRandom(BufferedFile):
-1121 1738 class TextIOBase(IOBase):
-1197 1924 class TextIOWrapper(TextIOBase):
-1316 2687 class _Standard(BufferedIOBase):
-1357 305 def __iter__(self) -> Iterator[bytes]:
-1383 321 def _snk_then_close_first(self) -> Iterator[bytes]:
-1408 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
-1446 313 def __next__(self) -> bytes:
-1472 978 def __iter__(self) -> Iterator[bytes]:
-1499 1309 def __iter__(self) -> Iterator[bytes]:
-1525 1813 def __iter__(self) -> Iterator[str]:
-1551 1829 def _snk_then_close_first(self) -> Iterator[str]:
-1576 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
-1614 1821 def __next__(self) -> str:
-1640 2288 def __iter__(self) -> Iterator[str]:
-1668 2308 def __next__(self) -> str:
-1822 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-1833 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
+901 863 class BufferedFile(BufferedIOBase):
+975 957 class BufferedReader(BufferedFile):
+1028 1221 class BufferedWriter(BufferedFile):
+1072 1280 class BufferedRandom(BufferedFile):
+1123 1738 class TextIOBase(IOBase):
+1199 1924 class TextIOWrapper(TextIOBase):
+1318 2687 class _Standard(BufferedIOBase):
+1359 305 def __iter__(self) -> Iterator[bytes]:
+1385 321 def _snk_then_close_first(self) -> Iterator[bytes]:
+1410 335 def _snk_then_close_iterate(self) -> Iterator[bytes]:
+1448 313 def __next__(self) -> bytes:
+1474 978 def __iter__(self) -> Iterator[bytes]:
+1501 1309 def __iter__(self) -> Iterator[bytes]:
+1527 1813 def __iter__(self) -> Iterator[str]:
+1553 1829 def _snk_then_close_first(self) -> Iterator[str]:
+1578 1843 def _snk_then_close_iterate(self) -> Iterator[str]:
+1616 1821 def __next__(self) -> str:
+1642 2288 def __iter__(self) -> Iterator[str]:
+1670 2308 def __next__(self) -> str:
+1824 2915 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1835 2918 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1665 126 def __init__(self) -> None:
 1667 127 self._closed = False
@@ -4381,8 +4381,12 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1923 88 EIDRM = lib.sys_errno(67)
 1927 89 ENOMSG = lib.sys_errno(68)
 1931 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1936 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1961 21 EPERM = lib.sys_errno(0)
+1936 102 errorcode = {
+1952 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1958 102 errorcode = {
+1959 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1964 102 errorcode = {
+1969 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:

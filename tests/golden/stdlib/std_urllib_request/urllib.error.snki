@@ -30,4 +30,4 @@ class ContentTooShortError(URLError): heap
   field content: Any
   def __init__(message: str, content: Any) -> None: may allocate; escapes message, content
 def $init() -> None: noalloc
-cpp-interface 14fb507032b261148e84f5a932aa72a1
+cpp-interface 73855be2eec8c960cdf29bdd3ccb8918

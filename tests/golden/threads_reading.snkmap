@@ -1857,8 +1857,12 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1923 88 EIDRM = lib.sys_errno(67)
 1927 89 ENOMSG = lib.sys_errno(68)
 1931 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1936 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1961 21 EPERM = lib.sys_errno(0)
+1936 102 errorcode = {
+1952 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1958 102 errorcode = {
+1959 103 lib.sys_errno(i): "WSA" + name if lib.sys_errno(i) > 10000 else name
+1964 102 errorcode = {
+1969 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 468 22 class AllowMissing:
 480 40 class stat_result:
@@ -2592,7 +2596,7 @@ l 1882 1895
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-156 34 def get_ident() -> int:
+158 34 def get_ident() -> int:
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0

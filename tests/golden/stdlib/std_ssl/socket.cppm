@@ -146,6 +146,8 @@ struct socket : ::snk::snakehead_sockets::Endpoint {
     Int _snk_type{};
     Int _snk_proto{};
     Any dyn_attrs_{};
+    virtual void snk_h_vtable_() const {}  
+            // (the header after the vtable pointer, in the classes below as here)
 
     // (object.__str__: its __repr__)
     str str_();
