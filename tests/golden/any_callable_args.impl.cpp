@@ -28,21 +28,21 @@ SNK_SMALL void Box::init_(str text)
 // L22: def show(self, g: Callable[[str], str]) -> str:
 SNK_SMALL str Box::show(fn<str(str)> g)
 {
-    SNK_DEF("show", 22, str);  SNK_ROOTS(this, g, (str) result_1);
+    SNK_DEF("show", 22, str);  SNK_ROOTS(this, g);
 
     // L23: return g(self.text)
-    str result_1 = g(this->text);  SNK_KEEP(result_1); SNK_DROP(g); SNK_CHECK_GC(23);
+    str result_1 = g(this->text);  SNK_DROP(g); SNK_CHECK(23); SNK_GC_WITH(result_1);
     return result_1;
 }
 
 // L7: def twice(f: Callable[[int], int], x: int) -> int:
 SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF("twice", 7, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
+    SNK_DEF("twice", 7, Int);  SNK_ROOTS(f);
 
     // L8: return f(f(x))
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(8);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_DROP(f); SNK_CHECK_GC(8);
+    Int result_1 = f(x);  SNK_CHECK(8); SNK_GC_WITH(result_1);
+    Int result_2 = f(result_1);  SNK_DROP(f); SNK_CHECK(8); SNK_GC_WITH(result_2);
     return result_2;
 }
 
@@ -82,19 +82,19 @@ void lambda_closure_2::operator()(str s)
 void main()
 {
     SNK_DEF("main", 26, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (fn<Int(fn<Int(Int)>, Int)>) t, (fn<str(fn<void(str)>)>) m,
-            (const py::Descriptor*) b, (fn<Int(Int)>) double_, (fn<str(str)>) show,
-            (fn<void(str)>) say, (Int) result_1, (Any) tmp_1, (str) result_2, (Any) tmp_2,
-            (str) result_3, (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) r, (Box*) tcall_value,
-            (const py::Descriptor*) tcall_type, (str) tcall_arg0);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    fn<Int(fn<Int(Int)>, Int)> t = any_callable_args::twice;  SNK_KEEP(t);
-    fn<str(fn<void(str)>)> m = any_callable_args::maybe;  SNK_KEEP(m);
-    const py::Descriptor* b = &Box::descriptor;  SNK_KEEP(b);
-    fn<Int(Int)> double_ = lambda_closure_0{};  SNK_KEEP(double_);
-    fn<str(str)> show = lambda_closure_1{};  SNK_KEEP(show);
-    fn<void(str)> say = lambda_closure_2{};  SNK_KEEP(say);
+    py::stack<Box> box_obj;
+    fn<Int(fn<Int(Int)>, Int)> t = any_callable_args::twice;
+    fn<str(fn<void(str)>)> m = any_callable_args::maybe;
+    const py::Descriptor* b = &Box::descriptor;
+            SNK_ROOTS((py::stack<Box>) box_obj, t, m, b, (fn<Int(Int)>) double_,
+                    (fn<str(str)>) show, (fn<void(str)>) say, (Int) result_1, (Any) tmp_1,
+                    (str) result_2, (Any) tmp_2, (str) result_3, (Any) tmp_3,
+                    (py::shadow::ErasedWide) held, (Any) r, (Box*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (str) tcall_arg0);
+    fn<Int(Int)> double_ = fn<Int(Int)>::anew(lambda_closure_0{});  SNK_KEEP(double_); SNK_GC();
+    fn<str(str)> show = fn<str(str)>::anew(lambda_closure_1{});  SNK_KEEP(show); SNK_GC();
+    fn<void(str)> say = fn<void(str)>::anew(lambda_closure_2{});  SNK_KEEP(say); SNK_GC();
     // L33: for r in (t(double, 5), m(None), m(say)):
     //          if isinstance(r, (int, str)):
     //              print(r)
@@ -116,7 +116,7 @@ void main()
     // L36: x: Any = b('box')
     const py::Descriptor* tcall_type = b;  SNK_KEEP(tcall_type);
     str tcall_arg0 = "box";  SNK_KEEP(tcall_arg0);
-    if (tcall_type == &Box::descriptor) {
+    if (tcall_type == &Box::descriptor) {  SNK_KEEP(box_obj);
         tcall_value = py::init(box_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
@@ -136,7 +136,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    any_callable_args::main();  SNK_CHECK_GC(42);
+    any_callable_args::main();  SNK_CHECK(42);
 }
 
 // The module's initialisation (any_callable_args.py's top): it runs once, at the first import of

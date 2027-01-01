@@ -12,10 +12,12 @@
    when the checker made it, so this ends; a file where it does not is an error), then, once
    every entry is made, its mutable fields. *)
 
+module Json = Syntax.Json
+
 module A = Syntax.Ast
 open Hir
 
-type json = Yojson.Basic.t
+type json = Json.t
 
 (* -- values ------------------------------------------------------------------------------ *)
 
@@ -25,16 +27,17 @@ let bad fmt = Printf.ksprintf failwith fmt
 let within what f = try f () with Failure m -> bad "%s: %s" what m
 
 let kind_of : json -> string = function
-  | `Assoc _ -> "an object" | `List _ -> "a list" | `String _ -> "a string" | `Int _ -> "an integer" | `Bool _ -> "a boolean"
-  | `Float _ -> "a number that is no integer" | `Null -> "null"
+  | Json.Assoc _ -> "an object" | Json.List _ -> "a list" | Json.String _ -> "a string" | Json.Int _ -> "an integer" | Json.Bool _ -> "a boolean"
+  | Json.Float _ -> "a number that is no integer" | Json.Null -> "null"
 
 let expected what j = bad "expected %s, not %s" what (kind_of j)
 
-let int : json -> int = function `Int n -> n | j -> expected "an integer" j
-let bool : json -> bool = function `Bool b -> b | j -> expected "a boolean" j
-let text : json -> string = function `String s -> s | j -> expected "a string" j
-let list f : json -> _ = function `List xs -> List.map f xs | j -> expected "a list" j
-let opt f : json -> _ = function `Null -> None | j -> Some (f j)
+let int : json -> int = function Json.Int n -> n | j -> expected "an integer" j
+let bool : json -> bool = function Json.Bool b -> b | j -> expected "a boolean" j
+let text : json -> string = function Json.String s -> s | j -> expected "a string" j
+let list f : json -> _ = function Json.List xs -> List.map f xs | j -> expected "a list" j
+let each f = function Json.List xs -> List.iter f xs | j -> expected "a list" j
+let opt f : json -> _ = function Json.Null -> None | j -> Some (f j)
 let named what to_string all j = Format.named what to_string all (text j)
 
 let int64 j = match Int64.of_string_opt (text j) with Some n -> n | None -> bad "%S is no 64-bit integer" (text j)
@@ -54,7 +57,7 @@ let float_bits j =
   Int64.float_of_bits (String.get_int64_be s 0)
 
 let loc : json -> loc = function
-  | `List [ `Int line; `Int col; `Int end_line; `Int end_col ] -> { line; col; end_line; end_col }
+  | Json.List [ Json.Int line; Json.Int col; Json.Int end_line; Json.Int end_col ] -> { line; col; end_line; end_col }
   | j -> expected "a place [line, column, end line, end column]" j
 
 (* An object being read: each key once, none left at the end. *)
@@ -67,7 +70,7 @@ let get o k =
 
 let obj (j : json) f =
   match j with
-  | `Assoc fields ->
+  | Json.Assoc fields ->
     let o = { of_ = fields; read = [] } in
     let x = f o in
     if List.compare_lengths o.read fields <> 0 then
@@ -82,7 +85,7 @@ let node j f = obj j (fun o -> let k = get o "k" text in f k o)
 let unknown what k = bad "%S is no %s" k what
 
 (* a text of the program's: a constant *)
-let constant_text j = match j with `String s -> s | j -> obj j (fun o -> get o "hex" hex)
+let constant_text j = match j with Json.String s -> s | j -> obj j (fun o -> get o "hex" hex)
 
 let str j =
   let s = constant_text j in
@@ -203,7 +206,7 @@ let entry (t : 'a table) (make : json -> 'a) i =
     x
 
 (* The keys of a row its first step reads; the second step reads the whole row. *)
-let peek (j : json) = match j with `Assoc of_ -> { of_; read = [] } | j -> expected "an object" j
+let peek (j : json) = match j with Json.Assoc of_ -> { of_; read = [] } | j -> expected "an object" j
 let made_from o keys = List.iter (fun k -> get o k ignore) keys
 
 (* The compiler's own records of the runtime's classes, which its passes know by identity. *)
@@ -342,7 +345,7 @@ and func r j = entry r.functions (fun j ->
     { name; floc_; fsig = signature r o; body = []; fdoc = get o "doc" (opt str); fast = definition o name;
       generator = get o "yields" (opt (ty r)); raises = []; fails = false; extern = get o "host" (opt (fun j -> obj j extern));
       noalloc = get o "noalloc" (opt loc); noraise = get o "noraise" (opt loc); unsafe = None; captures = []; captures_self = None;
-      fmod; fcname = get o "cpp_name" (opt str); mono = [] }) (int j)
+      fmod; fcname = get o "cpp_name" (opt str); mono = []; keyed = not_keyed }) (int j)
 
 and var r j = entry r.variables (fun j ->
     let o = peek j in
@@ -553,7 +556,7 @@ and block r j = list (stmt r) j
 (* (a function checked once per combination of its constrained types shares its statements with its
    instances: what an analysis finds of one of them, it finds of both, as in the program written) *)
 and stmt r j : stmt =
-  let id = match j with `Assoc l -> (match List.assoc_opt "id" l with Some (`Int id) -> Some id | _ -> None) | _ -> None in
+  let id = match j with Json.Assoc l -> (match List.assoc_opt "id" l with Some (Json.Int id) -> Some id | _ -> None) | _ -> None in
   let made = match id with Some id -> Option.value (Hashtbl.find_opt r.stmts id) ~default:[] | None -> [] in
   match List.find_opt (fun (j', _) -> j' = j) made with
   | Some (_, s) -> s
@@ -695,11 +698,11 @@ let fill_field r (f : field) o =
 let fill_method r (m : meth) o =
   made_from o [ "name"; "class"; "loc"; "params"; "result"; "doc"; "async"; "type_params"; "decorators"; "noalloc"; "noraise" ];
   Option.iter (fun shown -> r.shown <- ((fun () -> m.mcls.cmod), m.mname, m.mloc.line, shown) :: r.shown) (get o "traceback_name" (opt str));
-  get o "host" (fun j -> ignore (opt (fun j -> obj j (fun o ->
+  get o "host" (function Json.Null -> () | j -> obj j (fun o ->
       let h = extern o in
       made_from o [ "property" ];
       Option.iter (Hashtbl.replace host_setters h.cpp) (get o "setter" (opt (meth r)));
-      Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r))))) j));
+      Option.iter (Hashtbl.replace host_unchecked h.cpp) (get o "unchecked" (opt (meth r)))));
   m.mvirtual <- get o "virtual" bool;
   (* (a host's record of the program tells an abstract class: Dyn_tables; the check of calls was before the JSON) *)
   if m.mhost = None && List.exists (H1.Tree.is_name "abstractmethod") m.mast.decorators then
@@ -772,12 +775,12 @@ let reset () =
 
 (* The program of the text [s], and the file it was compiled from. *)
 let of_string s : string * program =
-  let j = try Yojson.Basic.from_string s with Yojson.Json_error m -> bad "not JSON: %s" m in
+  let j = try Json.of_string s with Json.Error m -> bad "not JSON: %s" m in
   let o = peek j in
-  if List.assoc_opt "format" o.of_ <> Some (`String Format.name) then bad "not a program's HIR (no \"format\": %S)" Format.name;
+  if List.assoc_opt "format" o.of_ <> Some (Json.String Format.name) then bad "not a program's HIR (no \"format\": %S)" Format.name;
   (match List.assoc_opt "version" o.of_ with
-   | Some (`Int v) when v = Format.version -> ()
-   | Some (`Int v) -> bad "version %d of the HIR's format: this compiler reads version %d" v Format.version
+   | Some (Json.Int v) when v = Format.version -> ()
+   | Some (Json.Int v) -> bad "version %d of the HIR's format: this compiler reads version %d" v Format.version
    | _ -> bad "no version of the HIR's format");
   reset ();
   Semantic.Extras.start_read ();
@@ -791,7 +794,7 @@ let of_string s : string * program =
                 fields = table "fields"; functions = table "functions"; methods = table "methods"; variables = table "variables";
                 constants = table "constants"; places = Hashtbl.create 256; stmts = Hashtbl.create 256; shown = []; passing = [] } in
       let fill t get_ f = Array.iteri (fun i row ->
-          let x = get_ r (`Int i) in
+          let x = get_ r (Json.Int i) in
           within (Printf.sprintf "%s[%d]" t.tname i) (fun () -> obj row (f r x))) t.rows in
       fill r.enums enum fill_enum;
       fill r.classes cls fill_class;
@@ -799,8 +802,8 @@ let of_string s : string * program =
       fill r.methods meth fill_method;
       fill r.functions func fill_function;
       fill r.variables var fill_variable;
-      Array.iteri (fun i _ -> ignore (const r (`Int i))) r.constants.rows;
-      Array.iteri (fun i _ -> ignore (ty r (`Int i))) r.types.rows;
+      Array.iteri (fun i _ -> ignore (const r (Json.Int i))) r.constants.rows;
+      Array.iteri (fun i _ -> ignore (ty r (Json.Int i))) r.types.rows;
       Array.iteri (fun i _ -> ignore (entry r.builtins (builtin_row r) i)) r.builtins.rows;
       let cls = cls r in
       Syntax.Int_mode.set (get o "int" (fun j -> match text j with
@@ -809,13 +812,13 @@ let of_string s : string * program =
       if get o "host_threads" bool then Semantic.Relations.host_threads := true;
       program_reflects := get o "reflects" bool;
       all_classes := List.rev (get o "declared_classes" (list cls));
-      get o "protocol_params" (fun j -> ignore (list (fun j -> obj j (fun o ->
-          Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))) j));
+      get o "protocol_params" (each (fun j -> obj j (fun o ->
+          Hashtbl.replace protocol_tvars (get o "name" str) (get o "class" cls))));
       Semantic.Ffi.read_called_by_c := Option.map (List.map (fun (f : Hir.func) -> (f.fmod, f.name))) (get o "called_by_c" (opt (list (func r))));
       Semantic.Ffi.read_in_use := get o "ffi" bool;
       ne_defaults := get o "default_ne" (list (fun j -> obj j (fun o -> (get o "class" cls, get o "method" (meth r)))));
-      get o "tuple_orders" (fun j -> ignore (list (fun j -> obj j (fun o ->
-          Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())) j));
+      get o "tuple_orders" (each (fun j -> obj j (fun o ->
+          Hashtbl.replace nt_order_used (get o "module" str, get o "class" str, get o "method" str) ())));
       Semantic.Type_args.classes := get o "type_arguments" (list cls);
       let modules = get o "modules" (list (module_ r)) in
       Semantic.Enum_twins.read modules;

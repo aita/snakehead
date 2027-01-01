@@ -288,7 +288,15 @@ SNK_SMALL list<str> format_exception(BaseException* exc,
 
 // L400: def format_exc(limit: int | None = None, chain: bool = True) -> str:
 // Like print_exc() but return a string.
-SNK_SMALL str format_exc(Optional<Int> limit = Optional<Int>{py::nothing}, bool chain = true);
+inline SNK_SMALL str format_exc(Optional<Int> limit = Optional<Int>{py::nothing}, bool chain = true)
+{
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), limit, (list<str>) format_exception_1);
+
+    // L402: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+    list<str> format_exception_1 = traceback::format_exception(py::handling(), limit, chain);
+            SNK_KEEP(format_exception_1); SNK_DROP(limit); SNK_CHECK(402);
+    return str("").join(format_exception_1);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

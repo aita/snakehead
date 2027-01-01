@@ -70,7 +70,7 @@ void echo(::snk::socket::socket* conn);
 // L40: def serve():
 struct serve_closure_0 {
     ::snk::socket::socket* srv;
-    py::Cell<Any>* seen;
+    Any seen;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;

@@ -59,78 +59,6 @@ using py::Any, py::BaseException, py::BufferError, py::Exception, py::IndexError
         py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
-// L59: def _snapshot(buffer: bytearray, /) -> bytearray:
-SNK_SMALL bytearray _snapshot(bytearray buffer)
-{
-    return py::structs::snapshot(buffer);
-}
-
-// L63: def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL Int _read_uint(bytes buffer, Int at, Int size, bool little)
-{
-    return py::structs::read_uint(buffer, at, size, little);
-}
-
-// L67: def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int:
-SNK_SMALL Int _read_int(bytes buffer, Int at, Int size, bool little)
-{
-    return py::structs::read_int(buffer, at, size, little);
-}
-
-// L71: def _read_bool(buffer: bytes, at: int, /) -> bool:
-SNK_SMALL bool _read_bool(bytes buffer, Int at)
-{
-    return py::structs::read_bool(buffer, at);
-}
-
-// L75: def _read_float(buffer: bytes, at: int, size: int, little: bool, /) -> float:
-SNK_SMALL double _read_float(bytes buffer, Int at, Int size, bool little)
-{
-    return py::structs::read_float(buffer, at, size, little);
-}
-
-// L79: def _read_bytes(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL bytes _read_bytes(bytes buffer, Int at, Int n)
-{
-    return py::structs::read_bytes(buffer, at, n);
-}
-
-// L83: def _read_pascal(buffer: bytes, at: int, n: int, /) -> bytes:
-SNK_SMALL bytes _read_pascal(bytes buffer, Int at, Int n)
-{
-    return py::structs::read_pascal(buffer, at, n);
-}
-
-// L87: def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None:
-SNK_SMALL void _write_int(bytearray out_, Int at, Int size, bool little, Int value)
-{
-    py::structs::write_int(out_, at, size, little, value);
-}
-
-// L91: def _write_float(out: bytearray, at: int, size: int, little: bool, value: float, /) -> None:
-SNK_SMALL void _write_float(bytearray out_, Int at, Int size, bool little, double value)
-{
-    SNK_LIB_FRAME(void);
-
-    py::structs::write_float(out_, at, size, little, value);  SNK_CHECK(91);
-}
-
-// L95: def _write_bytes(out: bytearray, at: int, n: int, value: bytes, /) -> None:
-SNK_SMALL void _write_bytes(bytearray out_, Int at, Int n, bytes value)
-{
-    py::structs::write_bytes(out_, at, n, value);
-}
-
-// L99: def _write_pascal(out: bytearray, at: int, n: int, value: bytes, /) -> None:
-SNK_SMALL void _write_pascal(bytearray out_, Int at, Int n, bytes value)
-{
-    py::structs::write_pascal(out_, at, n, value);
-}
-
-}  // namespace snk::struct_
-
-namespace snk::struct_ {
-
 // L103: def _native_long() -> int:
 SNK_SMALL Int _native_long()
 {
@@ -171,7 +99,6 @@ Int _int(Int value, str code, Int size, bool signed_)
     if (above == 0) {
         return value;
     }
-            SNK_ROOTS_IN(py::ctx(), code, (str) _limits_1);
     if (code == "P") {
         // L132: if above < -1 or value >> bits > 0:
         //           raise error("int too large to convert")
@@ -210,7 +137,7 @@ Int _int(Int value, str code, Int size, bool signed_)
         }
         value_2 = or_2;
     }
-    if (value_2) {
+    if (value_2) {  SNK_ROOTS_IN(py::ctx(), value, code, (str) _limits_1);
         // L136: raise error(f"'{code}' format requires {_limits(size, signed)}")
         str _limits_1 = struct_::_limits(size, signed_);  SNK_KEEP(_limits_1); SNK_CHECK(136);
         SNK_RAISE(py::exception_with<error>(
@@ -229,8 +156,8 @@ str _limits(Int size, bool signed_)
     SNK_LIB_FRAME(str);
 
     std::int64_t k = (size == 1 ? Int(0) : size == 2 ? Int(1) : size == 4 ? Int(2)
-            : Int(3)).value();  SNK_ROOTS_IN(py::ctx(), (str) half);
-    if (signed_) {
+            : Int(3)).value();
+    if (signed_) {  SNK_ROOTS_IN(py::ctx(), (str) half);
         str half =
                 py::tuple_index(std::tuple<str, str, str, str>{"128", "32768", "2147483648",
                 "9223372036854775808"}, k);  SNK_KEEP(half); SNK_CHECK(143);
@@ -301,10 +228,9 @@ SNK_SMALL str _name(Any value)
 // L172: def _index(offset: Any) -> int:
 Int _index(Any offset)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), offset, (Any) value, (str) _name_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), offset, (str) _name_1);
 
-    Any value = py::structs::number(offset, py::load_global(struct_::AS_INT_));
-            SNK_KEEP(value); SNK_CHECK(173);
+    Any value = py::structs::number(offset, py::load_global(struct_::AS_INT_));  SNK_CHECK(173);
     if (py::any_is_bool(value)) {
         // L175: return 1 if value else 0
         bool tmp_1 = py::unbox_bool(value, nullptr);  SNK_CHECK(175);
@@ -315,7 +241,6 @@ Int _index(Any offset)
         Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(177);
         return tmp_2;
     }
-            SNK_DROP(value);
     // L178: raise TypeError(f"'{_name(offset)}' object cannot be interpreted as an integer")
     str _name_1 = struct_::_name(offset);  SNK_KEEP(_name_1); SNK_DROP(offset); SNK_CHECK(178);
     SNK_RAISE(py::exception_with<TypeError>(
@@ -432,7 +357,7 @@ SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str forma
             (Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>>) known);
 
     Optional<std::pair<list<std::tuple<str, Int, Int, Int>>, Int>> known =
-            py::load_global(struct_::_known).get_or_none(format);  SNK_KEEP(known);
+            py::load_global(struct_::_known).get_or_none(format);
     if (known == none) {
         // L248: known = _read_groups(format)
         std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups_1 =
@@ -444,7 +369,6 @@ SNK_SMALL std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups(str forma
         }
         py::load_global(struct_::_known).set(format, *known);
     }
-            SNK_DROP(format);
     return *known;
 }
 
@@ -461,19 +385,19 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
         native = format.code_unchecked(0) == U'@';
         i = 1;
     }
-    Int size = 0;  SNK_ROOTS_IN(py::ctx(), format, size, (Int) count);
+    Int size = 0;
     while (i < n) {
         str c = format.unchecked(i);
         i += 1;
         if (py::text_has(" \t\n\r\014\013", c)) {
             continue;
         }
-        Int count = 1;  SNK_KEEP(count);
+        Int count = 1;
         if (py::text_has("0123456789", c)) {
             // L271: count = ord(c) - ord("0")
             Int tmp_1 = py::ord(c);  SNK_CHECK(271);
             Int tmp_2 = py::ord("0");  SNK_CHECK(271);
-            count = py::small(tmp_1.value() - tmp_2.value());  SNK_KEEP(count);
+            count = py::small(tmp_1.value() - tmp_2.value());
             while (i < n && py::text_has("0123456789", format.code_unchecked(i))) {
                 // L273: digit = ord(format[i]) - ord("0")
                 Int tmp_3 = py::ord_code(format.code_unchecked(i));  SNK_CHECK(273);
@@ -486,7 +410,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
                     SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))),
                             275);
                 }
-                count = py::own::add<1>(count * 10, py::small(digit));  SNK_KEEP(count);
+                count = py::own::add<1>(count * 10, py::small(digit));
                 i += 1;
             }
             if (i >= n) {
@@ -504,7 +428,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
         }
         if (native && item > 1) {
             size = py::own::mul<1>(py::own::floordiv<1>(py::own::sub<1>(size + item, Int(1)), item),
-                    item);  SNK_KEEP(size);
+                    item);
         }
         // L287: if count > (_MAX - size) // item:
         //           raise error("total struct size too long")
@@ -515,7 +439,7 @@ std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _read_groups(str format)
             SNK_RAISE(py::exception_with<error>(py::box(str("total struct size too long"))), 288);
         }
         groups.append(std::tuple<str, Int, Int, Int>{c, count, size, item});
-        size += count * item;  SNK_KEEP(size);
+        size += count * item;
     }
     return {groups, size};
 }
@@ -526,7 +450,7 @@ str _text(std::variant<bytes, str> format)
 {
     SNK_LIB_FRAME(str);
 
-    str text;  SNK_ROOTS_IN(py::ctx(), format, text);
+    str text;  SNK_ROOTS_IN(py::ctx(), format, (str) text);
     if (format.index() == 0) {
         text = (*std::get_if<0>(&format)).decode_latin1();  SNK_KEEP(text);
     } else if (py::load_global(struct_::_known).contains(*std::get_if<1>(&format))) {
@@ -654,7 +578,7 @@ list<Any> _items(str format, bytes buffer, Int start)
 // L340: def _as_int(value: Any) -> int:
 Int _as_int(Any value)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), value, (Any) made);
+    SNK_LIB_FRAME(Int);
 
     if (py::any_is_bool(value)) {
         // L342: return 1 if value else 0
@@ -666,14 +590,12 @@ Int _as_int(Any value)
         Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(344);
         return tmp_2;
     }
-    Any made = py::structs::number(value, py::load_global(struct_::AS_INT_));
-            SNK_KEEP(made); SNK_DROP(value); SNK_CHECK(345);
+    Any made = py::structs::number(value, py::load_global(struct_::AS_INT_));  SNK_CHECK(345);
     if (py::any_is_int(made)) {
         // L347: return made
         Int tmp_3 = py::unbox_int(made, nullptr);  SNK_CHECK(347);
         return tmp_3;
     }
-            SNK_DROP(made);
     // L348: raise error("required argument is not an integer")
     SNK_RAISE(py::exception_with<error>(py::box(str("required argument is not an integer"))), 348);
 }
@@ -753,7 +675,7 @@ bytes _as_bytes(Any value, str code)
 // L378: def _truth(value: Any) -> bool:
 bool _truth(Any value)
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), value, (Any) made);
+    SNK_LIB_FRAME(bool);
 
     if (py::any_is_bool(value)) {
         // L380: return value
@@ -765,6 +687,7 @@ bool _truth(Any value)
         Int tmp_2 = py::unbox_int(value, nullptr);  SNK_CHECK(382);
         return tmp_2 != 0;
     }
+            SNK_ROOTS_IN(py::ctx(), value);
     if (py::any_is_float(value)) {
         // L384: return value != 0.0
         double tmp_3 = py::unbox_float(value, nullptr);  SNK_CHECK(384);
@@ -799,13 +722,12 @@ bool _truth(Any value)
         return false;
     }
     Any made = py::structs::number(value, py::load_global(struct_::AS_BOOL_));
-            SNK_KEEP(made); SNK_DROP(value); SNK_CHECK(397);
+            SNK_DROP(value); SNK_CHECK(397);
     if (py::any_is_bool(made)) {
         // L399: return made
         bool tmp_9 = py::unbox_bool(made, nullptr);  SNK_CHECK(399);
         return tmp_9;
     }
-            SNK_DROP(made);
     // L400: raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
     SNK_RAISE(py::exception_with<error>(
             py::box(
@@ -993,9 +915,7 @@ Int _expected(str format)
 {
     SNK_LIB_FRAME(Int);
 
-    Int n = 0;
-            SNK_ROOTS_IN(py::ctx(), n, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+    Int n = 0;  SNK_ROOTS_IN(py::ctx(), n);
     // L444: for code, count, _offset, _size in _groups(format)[0]:
     //           if code in "sp":
     //               n += 1
@@ -1004,13 +924,13 @@ Int _expected(str format)
     std::pair<list<std::tuple<str, Int, Int, Int>>, Int> _groups_1 = struct_::_groups(format);
             SNK_CHECK(444);
     {
-        auto held = std::get<0>(_groups_1);  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+        auto held = std::get<0>(_groups_1);
+        for (auto held_2 : held) {
             auto& [code, count, _offset, _size] = held_2;
             if (py::text_has("sp", code)) {
-                n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
+                n = py::own::add<1>(n, Int(1));
             } else if (code != "x") {
-                n = py::own::add<1>(n, count);  SNK_KEEP(n);
+                n = py::own::add<1>(n, count);
             }
         }
     }

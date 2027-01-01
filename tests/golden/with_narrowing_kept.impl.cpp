@@ -140,16 +140,15 @@ namespace snk::with_narrowing_kept {
 // L5: def f(x: int | str) -> str:
 str f(std::variant<Int, str> x)
 {
-    SNK_DEF("f", 5, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("f", 5, str);
 
     if (x.index() == 0) {
         SNK_TRY {
             x = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) + 1};
-                    SNK_KEEP(x); SNK_GC();
         } SNK_EXCEPT(ValueError) {
-        } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
+        } SNK_END_GUARD  SNK_ROOTS(x); py::expect_none_left(); SNK_GC();
         // L9: return str(x + 1)
-        str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
         return tmp_1;
     }
     return *std::get_if<1>(&x);
@@ -175,14 +174,14 @@ Int use(DB* db, Optional<Int> n)
     //              raise ValueError("none")
     //          r = n + 1
     ::snk::contextlib::GeneratorContextManager_<DB*>* tx_1 = with_narrowing_kept::tx(db);
-            SNK_KEEP(tx_1); SNK_CHECK_GC(31);
+            SNK_KEEP(tx_1); SNK_CHECK(31);
     SNK_WITH(tx_1, 31, DB* d) {
                 SNK_KEEP(d);
         if (n == none) {
             // L33: raise ValueError("none")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("none"))), 33);
         }
-        py::replace(r, *n + 1);  SNK_KEEP(r); SNK_GC();
+        py::replace(r, *n + 1);  SNK_KEEP(r);
     } SNK_END_WITH  SNK_PASS();
     return r + *n;
 }
@@ -190,14 +189,13 @@ Int use(DB* db, Optional<Int> n)
 // with_narrowing_kept.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((DB*) db_1, (str) f_1, (str) f_2, (list<str>) print_arg1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) f_1, (str) f_2, (list<str>) print_arg1);
 
-    ::snk::contextlib::snk_h_init();  SNK_GC();
+    ::snk::contextlib::snk_h_init();
 
     // L38: db = DB()
-    DB* db_1 = py::init_rooted(py::make<DB>());  SNK_KEEP(db_1); SNK_CHECK_GC(38);
-    with_narrowing_kept::db = py::stored_global<DB*>(db_1);  SNK_DROP(db_1); SNK_CHECK(38);
+    DB* db_1 = py::init_rooted(py::make<DB>());  SNK_CHECK(38);
+    with_narrowing_kept::db = py::stored_global<DB*>(db_1);  SNK_CHECK(38);
     // L39: print(f(1), f("a"), use(db, 3), db.log)
     str f_1 = with_narrowing_kept::f(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(f_1); SNK_CHECK(39);

@@ -3,22 +3,22 @@ file generic_value_order.cppm generic_value_order.py
 28 10 class V:
 52 27 class Bad:
 73 42 class P:
-88 46 def less[T: Ordered](x: T, y: T) -> bool:
-93 47 return x < y
-f 89 95 46 less
-98 51 return sorted(xs)
-f 106 112 51 <lambda>
-117 50 def order[T: Ordered](xs: list[T]) -> list[T]:
-122 51 return sorted(xs)
-f 118 125 50 order
-128 55 return min(xs)
-f 136 142 55 <lambda>
-147 54 def least[T: Ordered](xs: list[T]) -> T:
-152 55 return min(xs)
-f 148 154 54 least
-157 58 def holds[T](xs: list[T], x: T) -> bool:
-161 59 return x in xs
-f 158 162 58 holds
+92 46 def less[T: Ordered](x: T, y: T) -> bool:
+97 47 return x < y
+f 93 99 46 less
+102 51 return sorted(xs)
+f 110 116 51 <lambda>
+121 50 def order[T: Ordered](xs: list[T]) -> list[T]:
+126 51 return sorted(xs)
+f 122 129 50 order
+132 55 return min(xs)
+f 140 146 55 <lambda>
+151 54 def least[T: Ordered](xs: list[T]) -> T:
+156 55 return min(xs)
+f 152 158 54 least
+161 58 def holds[T](xs: list[T], x: T) -> bool:
+165 59 return x in xs
+f 162 166 58 holds
 file generic_value_order.impl.cpp generic_value_order.py
 22 11 def __init__(self, n: int) -> None:
 24 12 self.n = n
@@ -51,14 +51,14 @@ g 94
 108 67 q = V(1)
 112 68 print(a(p, q), a(q, p), a(p, p))
 117 69 print([v.n for v in b([V(3), V(1), V(2)])], c([V(3), V(1), V(2)]).n)
-129 70 d: Callable[[Bad, Bad], bool] = less
-130 71 try:
-132 72 print(d(Bad(), Bad()))
-l 131 134
-135 74 print("caught", e)
-l 135 136
-137 75 h: Callable[[list[P], P], bool] = holds
-139 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
-f 101 144 62 main
-147 79 main()
-f 148 152 1 <module>
+128 70 d: Callable[[Bad, Bad], bool] = less
+129 71 try:
+131 72 print(d(Bad(), Bad()))
+l 130 133
+134 74 print("caught", e)
+l 134 135
+136 75 h: Callable[[list[P], P], bool] = holds
+138 76 print(h([P(1)], P(1)), h([P(1)], P(2)))
+f 101 143 62 main
+146 79 main()
+f 147 151 1 <module>

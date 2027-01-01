@@ -38,14 +38,14 @@ f 105 110 48 __ne__
 118 54 return x != y
 f 114 122 53 differ
 125 57 def main() -> None:
-139 58 a: Base = Sub(1)
-140 59 b: Base = Base(1)
-141 60 p: Base = Plain(2)
-143 61 print(a != b, a == b, b != p, p != b, b != Base(1))
-157 62 print(differ(a, b), differ(b, b), differ(p, a))
-161 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
-163 64 for x in xs:
-165 65 print(x != AnyBase(1), x != AnyBase(3))
-f 126 173 57 main
-176 68 main()
-f 177 181 1 <module>
+138 58 a: Base = Sub(1)
+139 59 b: Base = Base(1)
+140 60 p: Base = Plain(2)
+142 61 print(a != b, a == b, b != p, p != b, b != Base(1))
+156 62 print(differ(a, b), differ(b, b), differ(p, a))
+160 63 xs: list[AnyBase] = [Typed(1), AnyBase(1), Deeper(1)]
+162 64 for x in xs:
+164 65 print(x != AnyBase(1), x != AnyBase(3))
+f 126 172 57 main
+175 68 main()
+f 176 180 1 <module>

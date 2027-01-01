@@ -25,19 +25,20 @@ using py::Any, py::Int, py::list;
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held10, (Any) held10_2, (Any) held10_3, (Any) held10_4, (Any) held10_5,
-            (Any) tmp_1, (Any) held11, (list<Any>) comp, (py::shadow::ErasedWide) held, (Any) snk_u,
-            (Any) held11_2, (Any) held11_3, (Any) held12, (Any) held12_2, (Any) held12_3,
-            (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) held13, (Any) snk_u_1, (Any) tmp_5,
-            (Any) tmp_6, (Any) held13_2, (Any) snk_u_2, (Any) tmp_7, (Any) tmp_8, (Any) held13_3,
-            (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) held14, (Any) held14_2, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_14, (Any) held14_3, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-            (Any) held14_4, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) held15, (Any) held15_2);
 
     dynamic_sum_start::xs = py::stored_global<list<double>>(list<double>::filled(10, 0.1));
             SNK_GC();
-
+            SNK_ROOTS((Any) held10, (Any) held10_2, (Any) held10_3, (Any) held10_4, (Any) held10_5,
+                    (Any) tmp_1, (Any) held11, (list<Any>) comp, (Any) snk_u, (Any) held11_2,
+                    (Any) held11_3, (Any) held12, (Any) held12_2, (Any) held12_3, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4, (Any) held13, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6,
+                    (Any) held13_2, (Any) snk_u_2, (Any) tmp_7, (Any) tmp_8, (Any) held13_3,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) held14, (Any) held14_2,
+                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) held14_3, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) held14_4, (Any) tmp_18, (Any) tmp_19,
+                    (Any) tmp_20, (Any) held15, (Any) held15_2);
     // L10: print(total(xs, True), total(xs, False), total(xs, 1), total(xs, 1.0), total(xs, 0))
+
     Any held10 = dynamic_sum_start::total<bool>(dynamic_sum_start::xs, true);
             SNK_KEEP(held10); SNK_CHECK(10);
 
@@ -61,8 +62,8 @@ void snk_h_top()
             SNK_KEEP(held11); SNK_CHECK_GC(11);
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = dynamic_sum_start::xs;  SNK_KEEP(held);
-        for (double x : held) {  SNK_GC_POLL(11);
+        auto held = dynamic_sum_start::xs;
+        for (double x : held) {  SNK_GC_WITH(held); SNK_POLL(11);
             comp.append(py::box(x));  SNK_CHECK(11);
         }
     }

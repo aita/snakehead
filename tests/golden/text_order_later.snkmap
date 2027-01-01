@@ -26,31 +26,31 @@ f 59 76 25 __str__
 81 53 xs.append("c")
 82 54 return 3
 86 11 xs: list[str] = ["a"]
-115 12 fs: list[float] = [1.5]
-116 13 bs: list[bool] = [True]
-117 14 ns: list[int] = [1]
-118 15 ls: list[list[int]] = [[1]]
-119 16 ba = bytearray(b"x")
-121 17 d: dict[str, int] = {"a": 1}
-122 18 s: set[int] = {1}
-123 19 t: tuple[list[int], int] = (ns, 1)
-125 20 box = Box()
-126 21 opt: list[str] | None = xs
-130 38 print(f"{xs} {Pop()}")
-134 39 print(f"{fs} {Pop()}")
-138 40 print(f"{bs} {Pop()}")
-142 41 print(f"{ns} {Pop()}")
-146 42 print(f"{ls} {Pop()}")
-150 43 print(f"{ba} {Pop()}")
-154 44 print(f"{d} {Pop()}")
-158 45 print(f"{sorted(s)} {s} {Pop()}")
-164 46 print(f"{t} {Pop()}")
-168 47 print(f"{box} {Pop()} {box}")
-174 48 print(f"{opt} {len(xs)} {Pop()} {len(xs)}")
-181 49 print(f"{xs!r:>40} {Pop()!s:>3} {xs}")
-188 57 xs = ["a"]
-190 58 print(f"{xs} {grow()}")
-196 59 print(f"{xs} {grow() + 1:>4} {xs}")
-202 60 print(f"{xs} {grow() / 2:.2f} {xs}")
-f 87 208 1 <module>
-212 11 xs: list[str] = ["a"]
+104 12 fs: list[float] = [1.5]
+105 13 bs: list[bool] = [True]
+106 14 ns: list[int] = [1]
+107 15 ls: list[list[int]] = [[1]]
+121 16 ba = bytearray(b"x")
+123 17 d: dict[str, int] = {"a": 1}
+124 18 s: set[int] = {1}
+125 19 t: tuple[list[int], int] = (ns, 1)
+127 20 box = Box()
+128 21 opt: list[str] | None = xs
+132 38 print(f"{xs} {Pop()}")
+136 39 print(f"{fs} {Pop()}")
+140 40 print(f"{bs} {Pop()}")
+144 41 print(f"{ns} {Pop()}")
+149 42 print(f"{ls} {Pop()}")
+154 43 print(f"{ba} {Pop()}")
+158 44 print(f"{d} {Pop()}")
+163 45 print(f"{sorted(s)} {s} {Pop()}")
+170 46 print(f"{t} {Pop()}")
+175 47 print(f"{box} {Pop()} {box}")
+182 48 print(f"{opt} {len(xs)} {Pop()} {len(xs)}")
+189 49 print(f"{xs!r:>40} {Pop()!s:>3} {xs}")
+196 57 xs = ["a"]
+198 58 print(f"{xs} {grow()}")
+204 59 print(f"{xs} {grow() + 1:>4} {xs}")
+210 60 print(f"{xs} {grow() / 2:.2f} {xs}")
+f 87 216 1 <module>
+220 11 xs: list[str] = ["a"]

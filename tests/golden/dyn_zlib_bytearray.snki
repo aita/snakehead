@@ -9,4 +9,4 @@ class Png: heap
 def bad(x: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError; may allocate; escapes x
 def $init() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, KeyboardInterrupt, Exception, MemoryError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, KeyboardInterrupt, Exception, MemoryError; may allocate
-cpp-interface a46196c8862eb28b7bb6e1c6475443fa
+cpp-interface a9c9fdc1cb46176cab888d7198851de5

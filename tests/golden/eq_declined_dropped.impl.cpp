@@ -111,9 +111,9 @@ void main()
     SNK_DEF("main", 42, void);
 
     Dropped* d = py::init(py::make<Dropped>(), Optional<Int>{py::nothing});
-            SNK_ROOTS(d, (Asking*) a, (Chosen*) c, (Last*) e, (Int) tmp_1, (Int) tmp_3);
+            SNK_ROOTS(d, (Asking*) a, (Chosen*) c, (Last*) e, (Int) tmp_1);
     // L44: print(d == d, d != d, d == Dropped(1), Dropped(1) == Dropped(1))
-    bool eq_1 = d->eq_(d);  SNK_KEEP(d); SNK_CHECK_GC(44);
+    bool eq_1 = d->eq_(d);  SNK_KEEP(d); SNK_CHECK(44);
     bool ne_1 = !d->eq_(d);  SNK_KEEP(d); SNK_CHECK(44);
     bool eq_2 = d->eq_(py::init(py::make<Dropped>(), Optional<Int>{py::some, 1}));  SNK_CHECK(44);
     bool eq_3 = py::init(py::make<Dropped>(),
@@ -167,7 +167,7 @@ void main()
             a}, a);  SNK_DROP(a); SNK_CHECK_GC(51);
     Int tmp_3 =
             py::py_index(list<Draft*>{py::init(py::make<Draft>(), Optional<Int>{py::some, 1}), c},
-            c);  SNK_KEEP(tmp_3); SNK_DROP(c); SNK_CHECK_GC(51);
+            c);  SNK_DROP(c); SNK_CHECK(51); SNK_GC_WITH(tmp_3);
     py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(51);
 }
 
@@ -176,7 +176,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    eq_declined_dropped::main();  SNK_CHECK_GC(54);
+    eq_declined_dropped::main();  SNK_CHECK(54);
 }
 
 // The module's initialisation (eq_declined_dropped.py's top): it runs once, at the first import of

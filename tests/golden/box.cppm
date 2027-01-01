@@ -19,7 +19,17 @@ import snakehead;
 namespace snk::box {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+
+}  // namespace snk::box
+
+export namespace snk::box {
+
+inline constexpr const char* snk_file_ = "box.py";
+
+}  // namespace snk::box
+
+namespace snk::box {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -88,15 +98,32 @@ struct Loud : Box {
 };
 
 // L40: def store(o: Any, value: Any) -> None:
-SNK_SMALL void store(Any o, Any value);
+inline SNK_SMALL void store(Any o, Any value)
+{
+    SNK_DEF("store", 40, void);
+
+    static constinit const py::dyn::Site site_level_1{"level"};
+    py::dyn::setattr(site_level_1, o, value);  SNK_CHECK(41);
+}
 
 // L44: def by_name(o: Any, name: str, value: Any) -> None:
-SNK_SMALL void by_name(Any o, str name, Any value);
+inline SNK_SMALL void by_name(Any o, str name, Any value)
+{
+    SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
+
+    py::dyn::run(py::dyn::Op(49), "setattr", {o, py::box(name), value});
+            SNK_DROP(name, o, value); SNK_CHECK_GC(45);
+}
 
 // L48: def row(n: int) -> Any:
 Any row(Int n);
 
 // L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Int n);
+inline SNK_SMALL Any other(Int n)
+{
+    SNK_DEF("other", 52, Any);  SNK_ROOTS(n);
+
+    return n != 0 ? py::box(list<Any>{py::box(n)}) : Any();
+}
 
 }  // namespace snk::box

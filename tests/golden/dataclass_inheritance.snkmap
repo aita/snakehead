@@ -10,9 +10,9 @@ file dataclass_inheritance.cppm dataclass_inheritance.py
 153 54 class Plain(Square):
 164 61 class Custom(Polygon):
 181 71 class Base:
-204 77 class Derived(Base):
-223 82 class Node:
-243 88 class Leaf(Node):
+209 77 class Derived(Base):
+234 82 class Node:
+259 88 class Leaf(Node):
 file dataclass_inheritance.impl.cpp dataclass_inheritance.py
 0 118 main()
 30 10 def describe(self) -> str:
@@ -59,22 +59,22 @@ g 297
 318 93 print(s, s.describe())
 f 314 320 92 show
 323 96 def main() -> None:
-348 97 s = Shape("blob")
-349 98 p = Polygon("tri")
-351 99 q = Square("sq", 4, "green", 2.0, 3.0)
-353 100 t = Tagged("tag", 1, ["a"], hidden=5)
-355 101 lab = Labeled("lab", label="L")
-357 102 for x in [s, p, q, t, lab]:
-360 103 show(x)
-363 104 pl = Plain("plain", size=2.0)
-366 105 print(pl, pl.area(), pl.describe())
-370 106 c = Custom("cu", 7)
-372 107 print(c, c.depth, c.describe())
-378 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-387 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
-394 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
-407 111 print(Shape("a", 3) in shapes)
-410 112 root = Node(1)
-411 113 leaf = Leaf(2, root, 0.5)
-414 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 324 424 96 main
+337 97 s = Shape("blob")
+338 98 p = Polygon("tri")
+339 99 q = Square("sq", 4, "green", 2.0, 3.0)
+340 100 t = Tagged("tag", 1, ["a"], hidden=5)
+341 101 lab = Labeled("lab", label="L")
+351 102 for x in [s, p, q, t, lab]:
+354 103 show(x)
+358 104 pl = Plain("plain", size=2.0)
+360 105 print(pl, pl.area(), pl.describe())
+364 106 c = Custom("cu", 7)
+366 107 print(c, c.depth, c.describe())
+372 108 print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
+383 109 shapes: list[Shape] = [Shape("a", 3), Polygon("a", 3, "red")]
+388 110 print(shapes[0] == shapes[1], shapes[0] == Shape("a", 3), shapes[1] == Polygon("a", 3, "red"))
+399 111 print(Shape("a", 3) in shapes)
+401 112 root = Node(1)
+402 113 leaf = Leaf(2, root, 0.5)
+404 114 print(leaf, leaf.parent, Leaf(3, leaf))
+f 324 414 96 main

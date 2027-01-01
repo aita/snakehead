@@ -27,9 +27,9 @@ constexpr const char* snk_file_ = "std_re_walrus.py";
 // L6: def key(line: str) -> str:
 str key(str line)
 {
-    SNK_DEF("key", 6, str);  SNK_ROOTS(line, (::snk::re::Match<str>*) m, (Optional<str>) group_1);
+    SNK_DEF("key", 6, str);
 
-    ::snk::re::Match<str>* m;
+    ::snk::re::Match<str>* m = nullptr;  SNK_ROOTS(line, m, (Optional<str>) group_1);
     // L7: if m := re.match(r"(\w+)=", line):
     //         return m.group(1)
     m =
@@ -50,19 +50,19 @@ str key(str line)
 list<str> words(str s)
 {
     SNK_DEF("words", 12, list<str>);
-    SNK_ROOTS(s, (::snk::re::Pattern<str>*) p, (Int) at, (list<str>) out_,
-            (::snk::re::Match<str>*) m, (Optional<str>) _getitem_1);
+    SNK_ROOTS(s, (::snk::re::Pattern<str>*) p, (list<str>) out_, (::snk::re::Match<str>*) m,
+            (Optional<str>) _getitem_1);
 
     ::snk::re::Pattern<str>* p = ::snk::re::compile<str>(
             std::variant<::snk::re::Pattern<str>*, str>{std::in_place_index<1>, "\\s*(\\w+)"}, 0);
             SNK_KEEP(p); SNK_CHECK_GC(13);
-    Int at = 0;  SNK_KEEP(at);
+    Int at = 0;
     list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     ::snk::re::Match<str>* m;
     // L16: while m := p.match(s, at):
     //          out.append(m[1])
     //          at = m.end()
-    while (true) {  SNK_GC();
+    while (true) {  SNK_GC_WITH(at);
         m = p->match(s, at, std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(16);
         if (!(m != none))
             break;  SNK_POLL(16);
@@ -72,8 +72,7 @@ list<str> words(str s)
                 SNK_KEEP(_getitem_1); SNK_CHECK(17);
         SNK_REQUIRE(py::not_none_or(_getitem_1, "expected str, got NoneType"), 17);
         out_.append(py::not_none(_getitem_1));  SNK_DROP(_getitem_1);
-        at = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});
-                SNK_KEEP(at); SNK_CHECK(18);
+        at = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(18);
     }
     return out_;
 }
@@ -111,7 +110,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 26, void);  SNK_ROOTS((str) key_1, (str) key_2, (list<str>) words_1);
 
     // L27: print(key("a=1"), key("="), words("ab c  de"), last(["x1", "y", "z3"]))
-    str key_1 = std_re_walrus::key("a=1");  SNK_KEEP(key_1); SNK_CHECK_GC(27);
+    str key_1 = std_re_walrus::key("a=1");  SNK_KEEP(key_1); SNK_CHECK(27);
     str key_2 = std_re_walrus::key("=");  SNK_KEEP(key_2); SNK_CHECK(27);
     list<str> words_1 = std_re_walrus::words("ab c  de");  SNK_KEEP(words_1); SNK_CHECK(27);
     list<str> last_1 = std_re_walrus::last(list<str>{"x1", "y", "z3"});  SNK_CHECK(27);
@@ -123,7 +122,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::re::snk_h_init();  SNK_GC();
+    ::snk::re::snk_h_init();
 }
 
 // The module's initialisation (std_re_walrus.py's top): it runs once, at the first import of the

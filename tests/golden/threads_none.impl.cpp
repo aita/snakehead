@@ -50,13 +50,12 @@ void flips(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(20);
+                SNK_GC_WITH(i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(i_range_1, i_big_1);
+            SNK_REQUIRE(SNK_POLLED_WITH(i_range_1, i_big_1), 20);
             py::store_global(threads_none::cur,
                     py::stored_global<Node*>(py::init(py::make<Node>(), 7)));
             py::store_global(threads_none::cur, py::stored_global<Node*>(nullptr));
@@ -127,9 +126,7 @@ void main()
     list<Int> wrong = list<Int>::to_fill();
             SNK_ROOTS(kinds, wrong, (set<str>) known, (list<::snk::threading::Thread*>) comp,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) readers,
-                    (fn<void()>) _call1_1, (::snk::threading::Thread*) writer,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (::snk::threading::Thread*) t_item_2);
+                    (fn<void()>) _call1_1, (::snk::threading::Thread*) writer);
     set<str> known = py::set_constant<str>(
             {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
             "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"});
@@ -155,20 +152,22 @@ void main()
     ::snk::threading::Thread* writer =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_1,
             Optional<str>{py::nothing}, "flips");
-            SNK_KEEP(writer); SNK_DROP(_call1_1); SNK_CHECK_GC(50);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : readers) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(51);
+            SNK_KEEP(writer); SNK_DROP(_call1_1); SNK_CHECK(50);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : readers) {  SNK_GC_WITH(t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 51);
         t->start();  SNK_CHECK(52);
     }
     writer->start();  SNK_CHECK(53);
     writer->join(Optional<double>{py::nothing});  SNK_DROP(writer); SNK_CHECK(54);
     py::store_global(threads_none::stop, true);
-    for (::snk::threading::Thread* t_item_2 : readers) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(56);
+    for (::snk::threading::Thread* t_item_2 : readers) {  SNK_GC_WITH(t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 56);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(57);
     }
-            SNK_DROP(readers, t);
+            SNK_DROP(readers);
     py::print(py::len(wrong), py::len(kinds - known));  SNK_DROP(kinds, known, wrong); SNK_GC();
 }
 
@@ -177,7 +176,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_none::cur, py::stored_global<Node*>(nullptr));
     py::store_global(threads_none::stop, false);

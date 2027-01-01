@@ -105,7 +105,7 @@ struct Star;
 
 // L243: lambda e:
 struct lambda_closure_0 {
-    py::Cell<Any>* kept;
+    Any kept;
     Any operator()(Any e);
     void trace_fields(py::Tracer& t) const;
 };

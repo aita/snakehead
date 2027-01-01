@@ -20,17 +20,17 @@ f 28 37 6 check
 f 41 49 1 <module>
 53 3 import state
 file late.cppm late.py
+34 12 def count() -> int:
+39 13 return len(WORDS) + longest()
+f 35 42 12 count
 file late.impl.cpp late.py
-27 8 def longest() -> int:
-32 9 return max(len(w) for w in WORDS) + sizes.SIZE
-f 28 51 8 longest
-54 12 def count() -> int:
-59 13 return len(WORDS) + longest()
-f 55 62 12 count
-65 3 import sizes
-71 5 WORDS: list[str] = ["one", "two"]
-f 66 72 1 <module>
-76 3 import sizes
+25 8 def longest() -> int:
+30 9 return max(len(w) for w in WORDS) + sizes.SIZE
+f 26 48 8 longest
+51 3 import sizes
+57 5 WORDS: list[str] = ["one", "two"]
+f 52 58 1 <module>
+62 3 import sizes
 file initorder.cppm initorder.py
 0 114 main()
 63 29 class Box:
@@ -72,47 +72,47 @@ f 104 112 85 late_count
 120 96 return len(what)
 f 116 121 94 log
 124 99 def main() -> None:
-131 100 box = Box("field")
-133 101 print(box.show(), box.count())
-135 102 print(NEXT, PICK(NEXT))
-136 103 print(DOUBLE, TRIPLE, NOTHING, sorted(KINDS))
-140 104 print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
-152 105 try:
-153 106 load()
+129 100 box = Box("field")
+131 101 print(box.show(), box.count())
+133 102 print(NEXT, PICK(NEXT))
+134 103 print(DOUBLE, TRIPLE, NOTHING, sorted(KINDS))
+138 104 print(FROM_HANDLER, FROM_CALLBACK, BY_NAME["one"] == ONE, [p.v for p in SORTED], NO_LATER)
+150 105 try:
+151 106 load()
+l 151 152
+153 108 print("the first import failed")
 l 153 154
-155 108 print("the first import failed")
-l 155 156
-158 109 print(load(), load())
-162 110 print(LATE_COUNT, late_count())
-f 125 164 99 main
-166 22 PICK: Callable[[int], int] = lambda n: n * 2
-171 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-176 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-182 14 import sizes
-188 16 from state import Flaky
-190 18 name = "module"
-191 19 count: list[int] = [1, 2, 3]
-192 20 BASE: int = 3
-193 21 NEXT: Final = BASE + 1
-194 22 PICK: Callable[[int], int] = lambda n: n * 2
-195 23 DOUBLE: Final = SIZE * 2
-196 24 TRIPLE: Final = sizes.SIZE * 3
-197 25 NOTHING: list[int] | None = None
-198 26 KINDS: frozenset[str] = frozenset(["a", "b"])
-201 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
-203 56 CALLBACKS: list[Callable[[], int]] = [helper]
-204 57 ONE = Point(1)
-205 58 BY_NAME = {"one": ONE}
-208 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
-212 60 STATE: list[int] = [1, 2]
-213 61 LATE: list[int] = [3, 4, 5]
-214 62 ORIGIN: list[int] = [0]
-216 63 FROM_HANDLER: int = HANDLERS["a"]()
-220 64 FROM_CALLBACK: int = CALLBACKS[0]()
-224 72 NO_LATER = no_later()
-227 91 LATE_COUNT = late_count()
-230 113 if __name__ == "__main__":
-232 115 AFTER = log("after the main guard")
-f 183 234 1 <module>
-238 14 import sizes
-257 99 def main() -> None:
+156 109 print(load(), load())
+160 110 print(LATE_COUNT, late_count())
+f 125 162 99 main
+164 22 PICK: Callable[[int], int] = lambda n: n * 2
+169 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+174 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+180 14 import sizes
+185 16 from state import Flaky
+187 18 name = "module"
+188 19 count: list[int] = [1, 2, 3]
+189 20 BASE: int = 3
+190 21 NEXT: Final = BASE + 1
+191 22 PICK: Callable[[int], int] = lambda n: n * 2
+192 23 DOUBLE: Final = SIZE * 2
+193 24 TRIPLE: Final = sizes.SIZE * 3
+194 25 NOTHING: list[int] | None = None
+195 26 KINDS: frozenset[str] = frozenset(["a", "b"])
+198 55 HANDLERS: dict[str, Callable[[], int]] = {"a": lambda: len(STATE)}
+200 56 CALLBACKS: list[Callable[[], int]] = [helper]
+201 57 ONE = Point(1)
+202 58 BY_NAME = {"one": ONE}
+205 59 SORTED = sorted([Point(2), ONE], key=lambda p: p.v)
+209 60 STATE: list[int] = [1, 2]
+210 61 LATE: list[int] = [3, 4, 5]
+211 62 ORIGIN: list[int] = [0]
+213 63 FROM_HANDLER: int = HANDLERS["a"]()
+217 64 FROM_CALLBACK: int = CALLBACKS[0]()
+221 72 NO_LATER = no_later()
+224 91 LATE_COUNT = late_count()
+227 113 if __name__ == "__main__":
+229 115 AFTER = log("after the main guard")
+f 181 231 1 <module>
+235 14 import sizes
+254 99 def main() -> None:

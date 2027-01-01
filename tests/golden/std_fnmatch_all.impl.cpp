@@ -8,7 +8,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module std_fnmatch_all;
@@ -29,11 +28,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<str>) comp, (tuple_of<str>) p_2, (Iterator<tuple_of<str>>*) generator_1,
-            (Iterator<tuple_of<str>>*) generator_2, (list<str>) p_1, (Iterator<str>*) names,
-            (Int) sum_of_comp, (Int) count13_45, (list<str>) found_1, (str) counted13_45,
-            (py::shadow::ErasedWide) held, (list<bool>) comp_3, (list<str>) found_3, (str) x_2);
+            (Iterator<tuple_of<str>>*) generator_2, (list<str>) p_1, (list<bool>) comp_3,
+            (list<str>) found_3);
 
-    ::snk::fnmatch::snk_h_init();  SNK_GC();
+    ::snk::fnmatch::snk_h_init();
 
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
 
@@ -55,7 +53,6 @@ void snk_h_top()
 
                     comp.append(str("").join(p_2));
                 }
-                        SNK_KEEP(p_2);
             } SNK_FINALLY {
                 py::close_generator(generator_1);
             } SNK_END_GUARD  SNK_DROP(generator_1, p_2); SNK_CHECK(7);
@@ -91,23 +88,23 @@ void snk_h_top()
                             SNK_DROP(p_1);
                     std_fnmatch_all::snk_h_set_pattern = true;
                     // L12: found = fnmatch.filter(names, pattern)
-                    Iterator<str>* names = py::iter_list(std_fnmatch_all::names);  SNK_KEEP(names);
+                    Iterator<str>* names = py::iter_list(std_fnmatch_all::names);
                     str pattern_1 = std_fnmatch_all::pattern;
-                    list<str> filter_1 = ::snk::fnmatch::filter(names, pattern_1);
-                            SNK_DROP(names); SNK_CHECK(12);
+                    list<str> filter_1 = ::snk::fnmatch::filter(names, pattern_1);  SNK_CHECK(12);
                     std_fnmatch_all::found = py::stored_global<list<str>>(filter_1);  SNK_CHECK(12);
                     std_fnmatch_all::snk_h_set_found = true;
                     // L13: places = sum([len(x) * i for i, x in enumerate(found)])
-                    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-                    Int count13_45 = 0;  SNK_KEEP(count13_45);
-                    list<str> found_1 = std_fnmatch_all::found;  SNK_KEEP(found_1);
-                    for (str counted13_45 : found_1) {  SNK_KEEP(counted13_45); SNK_GC_POLL(13);
-                        auto held = std::pair<Int, str>{count13_45, counted13_45};  SNK_KEEP(held);
-                        auto& [i, x] = held;
-                        count13_45 += 1;  SNK_KEEP(count13_45);
-                        sum_of_comp += py::len(x) * i;  SNK_KEEP(sum_of_comp);
+                    Int sum_of_comp = 0;
+                    Int count13_45 = 0;
+                    list<str> found_1 = std_fnmatch_all::found;
+                    for (str counted13_45 : found_1) {
+                                SNK_GC_WITH(sum_of_comp, count13_45, found_1, counted13_45);
+                                SNK_POLL(13);
+                        Int i = count13_45;
+                        str x = counted13_45;
+                        count13_45 += 1;
+                        sum_of_comp += py::len(x) * i;
                     }
-                            SNK_DROP(found_1);
                     std_fnmatch_all::places = py::stored_global<Int>(sum_of_comp);
                     std_fnmatch_all::snk_h_set_places = true;
                     // L14: total = (total * 31 + len(found) + places) % 1000000007
@@ -120,7 +117,7 @@ void snk_h_top()
                     bool comp_2 = true;
                     list<bool> comp_3 = list<bool>::to_fill();  SNK_KEEP(comp_3);
                     list<str> found_3 = std_fnmatch_all::found;  SNK_KEEP(found_3);
-                    for (str x_2 : found_3) {  SNK_KEEP(x_2); SNK_GC_POLL(15);
+                    for (str x_2 : found_3) {  SNK_GC_WITH(x_2); SNK_POLL(15);
                         str pattern_2 = std_fnmatch_all::pattern;
                         bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(x_2, pattern_2);
                                 SNK_CHECK(15);

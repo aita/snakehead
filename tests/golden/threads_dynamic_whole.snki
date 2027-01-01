@@ -9,4 +9,4 @@ def look(done: Event, torn: list[list[int]]) -> None: may raise MemoryError, Key
 def whole() -> None: may raise KeyboardInterrupt, RuntimeError, BaseException, RecursionError, MemoryError, TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, BaseException, MemoryError; may allocate
-cpp-interface c901251fea0de67e3ef725fb2488afd7
+cpp-interface 1e030fed06c9acc5150d16eb457c0803

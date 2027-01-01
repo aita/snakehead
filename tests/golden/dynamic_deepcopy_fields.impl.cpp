@@ -38,8 +38,7 @@ SNK_SMALL void snk_u_KZd901::init_(Any a)
 void T::init_()
 {
     SNK_DEF("__init__", 13, void);
-    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7);
+    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
     // L14: self.ints = {"a": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
@@ -68,8 +67,8 @@ void T::init_()
     this->pair = py::stored<Any>(this, py::box(std::pair<Any, Any>{tmp_5, tmp_6}));  SNK_GC();
     // L19: self.some = {1, 2}
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(19);
-    this->some = py::stored<Any>(this, tmp_7);  SNK_DROP(tmp_7);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK(19); SNK_GC_WITH(tmp_7);
+    this->some = py::stored<Any>(this, tmp_7);
     this->plain = py::stored<Any>(this, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_GC();
 }
@@ -78,8 +77,7 @@ void T::init_()
 void snk_u_TZd901::init_()
 {
     SNK_DEF("__init__", 13, void);
-    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7);
+    SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
     // L14: self.ints = {"a": 1}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
@@ -108,8 +106,8 @@ void snk_u_TZd901::init_()
     this->pair = py::stored<Any>(this, py::box(std::pair<Any, Any>{tmp_5, tmp_6}));  SNK_GC();
     // L19: self.some = {1, 2}
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1)), py::box(Int(2))});
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(19);
-    this->some = py::stored<Any>(this, tmp_7);  SNK_DROP(tmp_7);
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_CHECK(19); SNK_GC_WITH(tmp_7);
+    this->some = py::stored<Any>(this, tmp_7);
     this->plain = py::stored<Any>(this, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_GC();
 }
@@ -131,7 +129,7 @@ void main(Any how)
                     (Any) held29_7, (Any) held30, (Any) held30_2, (Any) tmp_7, (Any) held30_3,
                     (Any) tmp_8, (Any) tmp_9, (Any) held30_4, (Any) held30_5, (Any) held30_6,
                     (Any) held30_7, (Int) held31_2, (Any) held31_3);
-    snk_u_TZd901* a = py::init_rooted(py::make<snk_u_TZd901>());  SNK_KEEP(a); SNK_CHECK_GC(24);
+    snk_u_TZd901* a = py::init_rooted(py::make<snk_u_TZd901>());  SNK_KEEP(a); SNK_CHECK(24);
     // L25: b = how(a)
     Any tmp_1 = py::dyn::call(how, {py::box(a)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     snk_u_TZd901* b = py::dyn::to_object<snk_u_TZd901>(tmp_1, false);
@@ -201,8 +199,8 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_objects_1{"objects"};
     static constinit const py::dyn::Site site_a_1{"a"};
-            SNK_ROOTS((Any) tmp_1, (T*) t_1, (Any) x, (Any) deepcopy_1, (Any) tmp_2, (Any) tmp_3);
-    ::snk::copy::snk_h_init();  SNK_GC();
+            SNK_ROOTS((Any) x, (Any) deepcopy_1, (Any) tmp_2, (Any) tmp_3);
+    ::snk::copy::snk_h_init();
 
     dynamic_deepcopy_fields::mixed =
             py::stored_global<list<std::variant<Int, str, std::monostate>>>(
@@ -220,11 +218,11 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-    dynamic_deepcopy_fields::main(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(35);
+            SNK_CHECK(35); SNK_GC_WITH(tmp_1);
+    dynamic_deepcopy_fields::main(tmp_1);  SNK_CHECK(35);
     // L36: print(copy.deepcopy(T()).objects["a"].a)
-    T* t_1 = py::init_rooted(py::make<T>());  SNK_KEEP(t_1); SNK_CHECK_GC(36);
-    Any x = py::box(t_1);  SNK_KEEP(x); SNK_DROP(t_1); SNK_GC();
+    T* t_1 = py::init_rooted(py::make<T>());  SNK_CHECK(36);
+    Any x = py::box(t_1);  SNK_KEEP(x); SNK_GC();
     Any deepcopy_1 = ::snk::copy::deepcopy(x, Any());
             SNK_KEEP(deepcopy_1); SNK_DROP(x); SNK_CHECK_GC(36);
     Any tmp_2 = py::dyn::is_exactly<T>(deepcopy_1) ? py::dyn::as_a<T>(deepcopy_1)->objects

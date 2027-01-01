@@ -4,4 +4,4 @@ imports io os.path snakehead_files snakehead_osbase
 def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def remove(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 17f27ce0c07bfbe17461ddd5149b2af0
+cpp-interface e99d2ca4b7263701fd4a18e2eb560351

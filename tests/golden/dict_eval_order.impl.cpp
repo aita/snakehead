@@ -43,17 +43,18 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict<Int, Int> comp;  SNK_ROOTS(comp, (dict<Int, list<Int>>) comp_2, (dict<str, Int>) comp_3);
-    for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(9);
+    dict<Int, Int> comp;
+    for (std::int64_t i = 0; i < 2; ) {  SNK_GC_WITH(comp); SNK_POLL(9);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
             // L9: {k(i): v(i + 10) for i in range(2)}
             std::int64_t k_1 = dict_eval_order::k(i);  SNK_CHECK(9);
             std::int64_t v_1 = dict_eval_order::v(i + 10);  SNK_CHECK(9);
             comp.set(k_1, v_1);
         }
     }
-    dict_eval_order::d = py::stored_global<dict<Int, Int>>(comp);  SNK_DROP(comp);
+    dict_eval_order::d = py::stored_global<dict<Int, Int>>(comp);
+            SNK_ROOTS((dict<str, Int>) comp_3);
     py::print(dict_eval_order::d);  SNK_CHECK_GC(10);
     // L11: e = {k(1): v(2), k(3): v(4)}
     std::int64_t k_2 = dict_eval_order::k(1);  SNK_CHECK(11);
@@ -100,13 +101,13 @@ void snk_h_top()
     Int snk_u_2 = py::max_of<Int>(k_12, v_12);
     py::print(dict_eval_order::e, dict_eval_order::xs, k_8 + v_8, k_9 < v_9, snk_u, snk_u_1,
             snk_u_2);  SNK_CHECK_GC(17);
-    dict<Int, list<Int>> comp_2;  SNK_KEEP(comp_2);
-    for (std::int64_t i_2 = 0; i_2 < 2; ) {  SNK_GC_POLL(18);
+    dict<Int, list<Int>> comp_2;
+    for (std::int64_t i_2 = 0; i_2 < 2; ) {  SNK_GC_WITH(comp_2); SNK_POLL(18);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 2, 1);
         for (; i_2 < i_end_1_2; i_2++) {
             // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
             std::int64_t v_13 = dict_eval_order::v(i_2);  SNK_CHECK(18);
-            if (v_13 >= 0) {  SNK_GC();
+            if (v_13 >= 0) {  SNK_GC_WITH(comp_2);
                 // L18: {k(i): [v(i)] for i in range(2) if v(i) >= 0}
                 std::int64_t k_13 = dict_eval_order::k(i_2);  SNK_CHECK(18);
                 std::int64_t v_14 = dict_eval_order::v(i_2);  SNK_CHECK(18);
@@ -114,7 +115,7 @@ void snk_h_top()
             }
         }
     }
-    dict_eval_order::f = py::stored_global<dict<Int, list<Int>>>(comp_2);  SNK_DROP(comp_2);
+    dict_eval_order::f = py::stored_global<dict<Int, list<Int>>>(comp_2);
     // L19: print(f, {str(k(i)): v(i) for i in range(2)})
     dict<str, Int> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t i_3 = 0; i_3 < 2; ) {  SNK_GC_POLL(19);

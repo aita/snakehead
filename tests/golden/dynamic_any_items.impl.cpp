@@ -105,10 +105,10 @@ Any total(list<Any> xs)
 {
     SNK_DEF("total", 37, Any);
 
-    Any t = py::dyn::unbound();  SNK_ROOTS(xs, t, (Any) x);
-    t = py::box(Int(0));  SNK_KEEP(t); SNK_GC();
-    for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(39);
-        t = py::dyn::iadd(t, x);  SNK_KEEP(t); SNK_CHECK(40);
+    Any t = py::dyn::unbound();
+    t = py::box(Int(0));  SNK_GC_WITH(xs, t);  SNK_ROOTS(xs);
+    for (Any x : xs) {  SNK_GC_WITH(t, x); SNK_POLL(39);
+        t = py::dyn::iadd(t, x);  SNK_CHECK(40);
     }
     return t;
 }
@@ -131,7 +131,7 @@ void snk_h_top()
 
     // L48: b = Bag()
 
-    Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK_GC(48);
+    Bag* bag_1 = py::init_rooted(py::make<Bag>());  SNK_KEEP(bag_1); SNK_CHECK(48);
     dynamic_any_items::b = py::stored_global<Bag*>(bag_1);  SNK_CHECK(48);
     dynamic_any_items::ys = py::stored_global<list<Any>>(dynamic_any_items::b->get());
     dynamic_any_items::ys.append(py::box(Int(3)));  SNK_CHECK_GC(50);

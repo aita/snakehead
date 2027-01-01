@@ -1,55 +1,55 @@
 snakehead-sourcemap 1
 file dynamic_eq_no_method.cppm dynamic_eq_no_method.py
-31 8 class Plain:
-43 13 class Below(Plain):
-51 17 class WithEq:
-68 25 class BelowEq(WithEq):
-76 29 class Loud:
-87 35 class OnlyNe:
-99 41 class Point:
-112 46 class Failed(Exception):
+30 8 class Plain:
+42 13 class Below(Plain):
+50 17 class WithEq:
+67 25 class BelowEq(WithEq):
+75 29 class Loud:
+86 35 class OnlyNe:
+98 41 class Point:
+116 46 class Failed(Exception):
 file dynamic_eq_no_method.impl.cpp dynamic_eq_no_method.py
-30 9 def __init__(self, v):
-32 10 self.v = v
-36 18 def __init__(self, v):
-38 19 self.v = v
-42 21 def __eq__(self, other):
-103 22 return isinstance(other, WithEq) and self.v == other.v
-f 43 112 21 __eq__
-115 30 def __eq__(self, other):
-119 31 print("Loud.__eq__")
-120 32 return True
-f 116 121 30 __eq__
-124 36 def __ne__(self, other):
-126 37 return False
-137 50 def eq(a, b):
-152 51 return a == b
-f 138 154 50 eq
-157 54 def ne(a, b):
-172 55 return a != b
-f 158 174 54 ne
-177 58 def main():
-182 59 p, q, r = Plain(1), Plain(1), Below(1)
-185 60 w, x, y = WithEq(1), WithEq(1), BelowEq(1)
-188 61 loud = Loud()
-197 62 things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"), Failed("a"), None, 1, "a"]
-211 63 for a in things:
-212 64 row = ""
-214 65 for b in things:
-216 66 row += ("1" if eq(a, b) else "0") + ("1" if ne(a, b) else "0") + " "
-223 67 print(row)
-228 68 print(eq(p, p), eq(p, q), ne(p, q), eq(p, r), eq(p, loud), eq(loud, p), [p, q].index(q), q in [p, r], p in [q, p])
-242 69 print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] == [x], [p] == [q])
-f 178 253 58 main
-256 72 main()
-f 257 261 1 <module>
-g 369
-370 72 main()
-g 400
-401 72 main()
-g 404
-405 72 main()
-g 428
-429 72 main()
-g 441
-442 72 main()
+29 9 def __init__(self, v):
+31 10 self.v = v
+35 18 def __init__(self, v):
+37 19 self.v = v
+41 21 def __eq__(self, other):
+102 22 return isinstance(other, WithEq) and self.v == other.v
+f 42 111 21 __eq__
+114 30 def __eq__(self, other):
+118 31 print("Loud.__eq__")
+119 32 return True
+f 115 120 30 __eq__
+123 36 def __ne__(self, other):
+125 37 return False
+136 50 def eq(a, b):
+151 51 return a == b
+f 137 153 50 eq
+156 54 def ne(a, b):
+171 55 return a != b
+f 157 173 54 ne
+176 58 def main():
+181 59 p, q, r = Plain(1), Plain(1), Below(1)
+184 60 w, x, y = WithEq(1), WithEq(1), BelowEq(1)
+187 61 loud = Loud()
+190 62 things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"), Failed("a"), None, 1, "a"]
+213 63 for a in things:
+214 64 row = ""
+216 65 for b in things:
+218 66 row += ("1" if eq(a, b) else "0") + ("1" if ne(a, b) else "0") + " "
+225 67 print(row)
+230 68 print(eq(p, p), eq(p, q), ne(p, q), eq(p, r), eq(p, loud), eq(loud, p), [p, q].index(q), q in [p, r], p in [q, p])
+244 69 print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] == [x], [p] == [q])
+f 177 255 58 main
+258 72 main()
+f 259 263 1 <module>
+g 371
+372 72 main()
+g 402
+403 72 main()
+g 406
+407 72 main()
+g 430
+431 72 main()
+g 443
+444 72 main()

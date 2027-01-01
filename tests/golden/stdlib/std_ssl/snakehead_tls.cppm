@@ -563,24 +563,70 @@ constexpr AlertDescription ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY =
         AlertDescription::ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY;
 
 // L92: def method_of(number: int) -> _SSLMethod:
-SNK_SMALL SSLMethod_ method_of(Int number);
+inline SNK_SMALL SSLMethod_ method_of(Int number)
+{
+    SNK_LIB_FRAME(SSLMethod_);
+
+    // L93: return _SSLMethod(number)
+    int member_1 = enum_index_(SSLMethod_{}, number);
+    if (member_1 < 0) {
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(SSLMethod_{}, number, 93));
+                SNK_CHECK(93);
+    }
+    return static_cast<SSLMethod_>(member_1);
+}
 
 // L96: def version_of(number: int) -> TLSVersion:
-SNK_SMALL TLSVersion version_of(Int number);
+inline SNK_SMALL TLSVersion version_of(Int number)
+{
+    SNK_LIB_FRAME(TLSVersion);
+
+    // L97: return TLSVersion(number)
+    int member_1 = enum_index_(TLSVersion{}, number);
+    if (member_1 < 0) {
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(TLSVersion{}, number, 97));
+                SNK_CHECK(97);
+    }
+    return static_cast<TLSVersion>(member_1);
+}
 
 // L100: def mode_of(number: int) -> VerifyMode:
-SNK_SMALL VerifyMode mode_of(Int number);
+inline SNK_SMALL VerifyMode mode_of(Int number)
+{
+    SNK_LIB_FRAME(VerifyMode);
+
+    // L101: return VerifyMode(number)
+    int member_1 = enum_index_(VerifyMode{}, number);
+    if (member_1 < 0) {
+        py::raise_kind(py::FaultKind::ValueError, enum_missing_(VerifyMode{}, number, 101));
+                SNK_CHECK(101);
+    }
+    return static_cast<VerifyMode>(member_1);
+}
 
 // L76: def oid(self) -> str:
-SNK_SMALL str Purpose_oid(Purpose self);
+inline SNK_SMALL str Purpose_oid(Purpose self)
+{
+    return enum_value_(self);
+}
 
 // L80: def nid(self) -> int:
-SNK_SMALL Int Purpose_nid(Purpose self);
+inline SNK_SMALL Int Purpose_nid(Purpose self)
+{
+    return self == Purpose::SERVER_AUTH ? Int(129) : Int(130);
+}
 
 // L84: def shortname(self) -> str:
-SNK_SMALL str Purpose_shortname(Purpose self);
+inline SNK_SMALL str Purpose_shortname(Purpose self)
+{
+    return self == Purpose::SERVER_AUTH ? str("serverAuth") : str("clientAuth");
+}
 
 // L88: def longname(self) -> str:
-SNK_SMALL str Purpose_longname(Purpose self);
+inline SNK_SMALL str Purpose_longname(Purpose self)
+{
+    return self == Purpose::SERVER_AUTH ? str("TLS Web Server Authentication")
+            : str("TLS Web Client Authentication");
+}
 
 }  // namespace snk::snakehead_tls

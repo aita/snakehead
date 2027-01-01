@@ -33,20 +33,20 @@ SNK_SMALL void Plugin::init_(std::int64_t n)
 // L11: def run(self) -> str:
 str Plugin::run()
 {
-    SNK_DEF("run", 11, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("run", 11, str);  SNK_ROOTS(this);
 
     // L12: return "plugin " + str(self.n)
-    str value_1 = py::format("plugin ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("plugin ", this->n);  SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 // L16: def run(self) -> str:
 SNK_SMALL str Echo::run()
 {
-    SNK_DEF("run", 16, str);  SNK_ROOTS(this, (str) value_1);
+    SNK_DEF("run", 16, str);  SNK_ROOTS(this);
 
     // L17: return "echo " + str(self.n)
-    str value_1 = py::format("echo ", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    str value_1 = py::format("echo ", this->n);  SNK_CHECK(17); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -60,28 +60,28 @@ SNK_SMALL std::int64_t helper()
 void load(str name)
 {
     SNK_DEF("load", 31, void);
-    SNK_ROOTS(name, (py::stack<Echo>) echo_obj, (py::stack<Plugin>) plugin_obj,
-            (const py::Descriptor*) t, (str) ftype_name, (str) ftype_attr, (Plugin*) tcall_value,
-            (const py::Descriptor*) tcall_type, (Plugin*) p, (str) snk_u);
 
-    py::stack<Echo> echo_obj;  SNK_KEEP(echo_obj);
-    py::stack<Plugin> plugin_obj;  SNK_KEEP(plugin_obj);
+    py::stack<Echo> echo_obj;
+    py::stack<Plugin> plugin_obj;
     bool returning = false;
-    const py::Descriptor* t;
+    const py::Descriptor* t = nullptr;
+            SNK_ROOTS(name, (py::stack<Echo>) echo_obj, (py::stack<Plugin>) plugin_obj, t,
+                    (const py::Descriptor*) ftype_value, (str) ftype_name, (Plugin*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (Plugin*) p, (str) snk_u);
     SNK_TRY {
         const py::Descriptor* ftype_value;
         // L33: t = reflect.find_type(name, Plugin)
         str ftype_name = name;  SNK_KEEP(ftype_name);
         str ftype_attr = ftype_name.slice(ftype_name.rfind(".") + 1, py::len(ftype_name));
-                SNK_KEEP(ftype_attr); SNK_GC();
+                SNK_GC_WITH(ftype_attr);
         if (py::len(ftype_attr) > 4 && ftype_attr.startswith("__") && ftype_attr.endswith("__")) {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         }
-                SNK_DROP(ftype_attr); SNK_GC();
+                SNK_GC();
         if (ftype_name == "Echo") {
-            ftype_value = &Echo::descriptor;
+            ftype_value = &Echo::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "LIMIT") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
@@ -91,9 +91,9 @@ void load(str name)
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "Plugin") {
-            ftype_value = &Plugin::descriptor;
+            ftype_value = &Plugin::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "__main__.Echo") {
-            ftype_value = &Echo::descriptor;
+            ftype_value = &Echo::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "__main__.LIMIT") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
@@ -103,7 +103,7 @@ void load(str name)
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "__main__.Plugin") {
-            ftype_value = &Plugin::descriptor;
+            ftype_value = &Plugin::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "__main__.helper") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
@@ -137,10 +137,10 @@ void load(str name)
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else {
-            ftype_value = none;
+            ftype_value = none;  SNK_KEEP(ftype_value);
         }
                 SNK_DROP(ftype_name);
-        t = ftype_value;  SNK_KEEP(t);
+        t = ftype_value;  SNK_KEEP(t); SNK_DROP(ftype_value);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(35);
         returning = true;
@@ -154,9 +154,9 @@ void load(str name)
         // L40: p = t(7)
         const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
         std::int64_t tcall_arg0 = 7;
-        if (tcall_type == &Echo::descriptor) {
+        if (tcall_type == &Echo::descriptor) {  SNK_KEEP(echo_obj);
             tcall_value = py::init(echo_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
-        } else if (tcall_type == &Plugin::descriptor) {
+        } else if (tcall_type == &Plugin::descriptor) {  SNK_KEEP(plugin_obj);
             tcall_value = py::init(plugin_obj.make(), tcall_arg0);  SNK_KEEP(tcall_value); SNK_GC();
         } else {
             SNK_RAISE(py::exception_with<TypeError>(
@@ -177,7 +177,7 @@ void load(str name)
 // L44: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 44, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (str) name);
+    SNK_DEF("main", 44, void);
 
     {
         auto&& held = [] {
@@ -194,8 +194,8 @@ void main()
                 "Plugin",
             };
             return py::of_rows<list<str>>(snk_rows_);
-        }();  SNK_KEEP(held);
-        for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(45);
+        }();  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
+        for (str name : held) {  SNK_GC_WITH(name); SNK_POLL(45);
             reflect_find_type::load(name);  SNK_CHECK(46);
         }
     }

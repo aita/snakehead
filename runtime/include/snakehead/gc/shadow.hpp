@@ -60,6 +60,13 @@ struct copied_as_bytes<std::pair<T, U>> : std::conjunction<copied_as_bytes<T>, c
 template <class... Ts>
 struct copied_as_bytes<std::variant<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
 
+// A union's or a tuple's trace, in one function for all the frames that have such a slot, not a copy in each.
+template <class T>
+SNAKEHEAD_NOINLINE void trace_apart(Tracer& t, const T& v) noexcept
+{
+    trace(t, v);
+}
+
 // A slot of a C++ type: what the collector needs of a local of that type.
 template <class T>
 struct Slot {   // a type that refers to nothing: no storage
@@ -89,7 +96,55 @@ struct Slot<T> {
         std::memcpy(bytes, static_cast<const void*>(&x), sizeof(T));
     }
     SNAKEHEAD_INLINE void clear() noexcept { std::memset(bytes, 0, sizeof(T)); }
-    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { trace(t, *std::launder(reinterpret_cast<const T*>(bytes))); }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept
+    {
+        const T& v = *std::launder(reinterpret_cast<const T*>(bytes));
+        if constexpr (sizeof(T) > sizeof(void*))
+            trace_apart(t, v);
+        else
+            trace(t, v);
+    }
+};
+
+// What a slot holds of a local that is one reference to an object, whatever its class: a T*, or a str, a list, a dict...
+// (a class of one pointer, its object()). The slots of all such locals are of this one type, so that the frames of as many
+// of them are one type too, with one function that traces them.
+struct OneObject {
+    const snakehead::gc::Object* o = nullptr;
+    SNAKEHEAD_INLINE void trace_fields(Tracer& t) const noexcept { t.mark(o); }
+};
+template <class T>
+inline constexpr bool one_object = false;
+template <class T>
+    requires std::is_base_of_v<Object, T>
+inline constexpr bool one_object<T*> = true;
+template <class T>
+    requires(std::is_class_v<T> && !is_stack<T>::value && sizeof(T) == sizeof(void*)
+             && requires(const T& v) { requires std::is_convertible_v<decltype(v.object()), const Object*>; })
+inline constexpr bool one_object<T> = true;
+template <>
+inline constexpr bool one_object<OneObject> = true;
+template <class T>
+using held_t = std::conditional_t<one_object<T>, OneObject, T>;
+SNAKEHEAD_INLINE OneObject held(std::nullptr_t) noexcept { return {}; }
+SNAKEHEAD_INLINE OneObject held(OneObject r) noexcept { return r; }
+template <class T>
+    requires one_object<T*>
+SNAKEHEAD_INLINE OneObject held(T* p) noexcept { return {p}; }
+template <class T>
+    requires(one_object<T> && !std::is_pointer_v<T>)
+SNAKEHEAD_INLINE OneObject held(const T& v) noexcept { return {v.object()}; }
+template <class T>
+    requires(!one_object<T>)
+SNAKEHEAD_INLINE const T& held(const T& v) noexcept { return v; }
+
+template <>
+struct Slot<OneObject> {
+    OneObject r;
+    template <class U>
+    SNAKEHEAD_INLINE void set(const U& v) noexcept { r = snakehead::shadow::held(v); }
+    SNAKEHEAD_INLINE void clear() noexcept { r = {}; }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { t.mark(r.o); }
 };
 
 // An object in its function's frame (SPEC.md 5.1, snakehead::stack<T>): the storage's address,
@@ -165,11 +220,30 @@ SNAKEHEAD_INLINE void trace_held(const Held<I, T>& h, Tracer& t) noexcept
 
 // A frame of slots, one per local it keeps, of the locals' C++ types (cv and references dropped).
 // Linked in at its declaration; SNK_ROOTS unlinks it (Unlink) where the function's scope ends.
+template <std::size_t N>
+void trace_words(const Frame* f, Tracer& t) noexcept
+{
+    const Object* o[N == 0 ? 1 : N];
+    std::memcpy(o, reinterpret_cast<const char*>(f) + sizeof(Frame), N * sizeof o[0]);
+    for (std::size_t i = 0; i < N; ++i)
+        t.mark(o[i]);
+}
 template <class Is, class... Ts>
 struct FrameOf;
 template <std::size_t... Is, class... Ts>
 struct FrameOf<std::index_sequence<Is...>, Ts...> : Frame, Held<Is, Ts>... {
-    SNAKEHEAD_INLINE explicit FrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}, Held<Is, Ts>{}...
+    // (a frame of pointers alone, each to an object whose header comes first, is so many words: frames of as many share one function)
+    static constexpr bool words = sizeof...(Ts) > 0 && ((plain_reference<Ts> || std::is_empty_v<Slot<Ts>>) && ...);
+    static constexpr auto tracer() noexcept
+    {
+#if defined(__GNUC__) && !defined(_MSC_VER) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_MINI)
+        if constexpr (words)
+            return &trace_words<(std::size_t{0} + ... + (plain_reference<Ts> ? 1 : 0))>;
+        else
+#endif
+            return &trace_roots;
+    }
+    SNAKEHEAD_INLINE explicit FrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), tracer()}, Held<Is, Ts>{}...
     {
         c.shadow_frames = static_cast<Frame*>(this);
     }
@@ -183,8 +257,119 @@ struct FrameOf<std::index_sequence<Is...>, Ts...> : Frame, Held<Is, Ts>... {
         [[maybe_unused]] const int each[] = {0, (trace_held<Is>(*r, t), 0)...};
     }
 };
+
+// A frame of many slots (a function of a hundred cases has kilobytes of them, and a call comes to a few): none is
+// cleared as the frame is made, and a bit for each says whether it holds anything.
+template <std::size_t I, class T>
+struct WideHeld {
+    // no value until its first store: a Slot<T> made here would be cleared
+    alignas(Slot<T>) unsigned char room[sizeof(Slot<T>)];
+    SNAKEHEAD_INLINE Slot<T>& slot() noexcept { return *std::launder(reinterpret_cast<Slot<T>*>(room)); }
+    SNAKEHEAD_INLINE const Slot<T>& slot() const noexcept { return *std::launder(reinterpret_cast<const Slot<T>*>(room)); }
+};
+template <std::size_t I, class T>
+    requires(std::is_empty_v<Slot<T>>)
+struct WideHeld<I, T> {
+};
+// 64 of the slots' bits
+template <std::size_t W>
+struct Filled {
+    std::uint64_t bits = 0;
+};
+template <std::size_t I, class T>
+SNAKEHEAD_INLINE void trace_wide(const WideHeld<I, T>& h, const Filled<I / 64>& filled, Tracer& t) noexcept
+{
+    if constexpr (!std::is_empty_v<Slot<T>>)
+        if ((filled.bits >> (I % 64) & 1) != 0)
+            h.slot().trace_slot(t);
+}
+// A wide frame's slots in a table, which one function reads (core.cpp): a function for each frame, with a test and a trace for each
+// of its hundreds of slots, was the longest there is. Where a slot is, as the bases lie in these compilers' layout (the stress
+// mode compares).
+#if defined(__GNUC__) && !defined(_MSC_VER) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_MINI)
+#define SNAKEHEAD_WIDE_BY_TABLE 1
+struct WideSlot {
+    void (*trace)(const void* slot, Tracer& t) noexcept;   // null: a pointer to an object whose header comes first
+    std::size_t offset;
+};
+template <class T>
+void trace_one(const void* slot, Tracer& t) noexcept
+{
+    static_cast<const Slot<T>*>(slot)->trace_slot(t);
+}
+inline void trace_nothing(const void*, Tracer&) noexcept {}
 template <class... Ts>
-using Roots = FrameOf<std::index_sequence_for<Ts...>, std::remove_cvref_t<Ts>...>;
+constexpr std::array<WideSlot, sizeof...(Ts)> wide_slots(std::size_t at)
+{
+    std::array<WideSlot, sizeof...(Ts)> slots{};
+    std::size_t i = 0;
+    ([&] {
+        if constexpr (std::is_empty_v<Slot<Ts>>) {
+            slots[i] = {&trace_nothing, 0};
+        } else {
+            at = (at + alignof(Slot<Ts>) - 1) / alignof(Slot<Ts>) * alignof(Slot<Ts>);
+            if constexpr (plain_reference<Ts>)
+                slots[i] = {nullptr, at};
+            else
+                slots[i] = {&trace_one<Ts>, at};
+            at += sizeof(Slot<Ts>);
+        }
+        ++i;
+    }(), ...);
+    return slots;
+}
+// The slots whose bits are set (after the head of the frame, one word for 64 of them)
+void trace_filled(const Frame* f, const WideSlot* slots, std::size_t n, Tracer& t) noexcept;
+#endif
+template <class Is, class Ws, class... Ts>
+struct WideFrameOf;
+template <std::size_t... Is, std::size_t... Ws, class... Ts>
+struct WideFrameOf<std::index_sequence<Is...>, std::index_sequence<Ws...>, Ts...> : Frame, Filled<Ws>..., WideHeld<Is, Ts>... {
+    // (the slots are left as they are, on purpose: no initialiser names them)
+    SNAKEHEAD_INLINE explicit WideFrameOf(Context& c) noexcept : Frame{static_cast<Frame*>(c.shadow_frames), &trace_roots}
+    {
+        c.shadow_frames = static_cast<Frame*>(this);
+    }
+    WideFrameOf(const WideFrameOf&) = delete;
+    WideFrameOf& operator=(const WideFrameOf&) = delete;
+
+    static void trace_roots(const Frame* f, Tracer& t) noexcept
+    {
+        const WideFrameOf* r = static_cast<const WideFrameOf*>(f);
+#if defined(SNAKEHEAD_WIDE_BY_TABLE)
+        static constexpr std::array<WideSlot, sizeof...(Ts)> slots = wide_slots<Ts...>(sizeof(Frame) + sizeof...(Ws) * sizeof(std::uint64_t));
+#if defined(SNAKEHEAD_GC_STRESS)
+        if (((!std::is_empty_v<Slot<Ts>> && reinterpret_cast<const char*>(static_cast<const WideHeld<Is, Ts>*>(r)) != reinterpret_cast<const char*>(f) + slots[Is].offset) || ...))
+            std::abort();
+#endif
+        trace_filled(f, slots.data(), slots.size(), t);
+#else
+        [[maybe_unused]] const int each[] = {0, (trace_wide<Is>(*r, *r, t), 0)...};
+#endif
+    }
+};
+
+// More bytes of slots than this are not cleared but have their bits.
+inline constexpr std::size_t cleared_slots = 192;
+template <class... Ts>
+constexpr std::size_t slot_bytes() noexcept
+{
+    // (an array, not a list: whoever imports the module has no <initializer_list>, which MSVC wants there)
+    const std::size_t each[] = {0, (std::is_empty_v<Slot<Ts>> ? std::size_t{0} : sizeof(Slot<Ts>))...};
+    std::size_t sum = 0;
+    for (const std::size_t n : each)
+        sum += n;
+    return sum;
+}
+template <class... Ts>
+using RootsOf = std::conditional_t<(slot_bytes<Ts...>() > cleared_slots),
+                                   WideFrameOf<std::index_sequence_for<Ts...>, std::make_index_sequence<(sizeof...(Ts) + 63) / 64>, Ts...>,
+                                   FrameOf<std::index_sequence_for<Ts...>, Ts...>>;
+template <class... Ts>
+using Roots = RootsOf<held_t<std::remove_cvref_t<Ts>>...>;
+// (the frame of a safe point's own, in its slow path: cleared, however many it holds)
+template <class... Ts>
+using PointRoots = FrameOf<std::index_sequence_for<Ts...>, held_t<std::remove_cvref_t<Ts>>...>;
 
 // The frame's link, also kept in a local of its own whose address does not escape, so that
 // unlinking is one store and reads nothing back. A fatal error's jump runs no
@@ -265,6 +450,44 @@ SNAKEHEAD_INLINE T&& root(Held<K, S>& f, T&& v) noexcept
     return std::forward<T>(v);
 }
 
+// The same as the generated code writes it (roots.hpp), whose frame may be a wide one: given twice, as the
+// slot and as what holds its bit.
+template <std::size_t K, class S, class T>
+SNAKEHEAD_INLINE T&& root_in(Held<K, S>& f, const Frame&, T&& v
+#if defined(SNAKEHEAD_GC_STRESS)
+                             , const char* function = __builtin_FUNCTION(), int line = __builtin_LINE()
+#endif
+                             ) noexcept
+{
+#if defined(SNAKEHEAD_GC_STRESS)
+    refuse_unset<std::remove_cvref_t<T>>(v, function, line);
+#endif
+    f.slot.set(v);
+    return std::forward<T>(v);
+}
+template <class S>
+inline constexpr bool is_erased = false;
+template <std::size_t N>
+inline constexpr bool is_erased<ErasedN<N>> = true;
+template <std::size_t K, class S, class T>
+SNAKEHEAD_INLINE T&& root_in([[maybe_unused]] WideHeld<K, S>& f, [[maybe_unused]] Filled<K / 64>& filled, T&& v
+#if defined(SNAKEHEAD_GC_STRESS)
+                             , const char* function = __builtin_FUNCTION(), int line = __builtin_LINE()
+#endif
+                             ) noexcept
+{
+    using V = std::remove_cvref_t<T>;
+#if defined(SNAKEHEAD_GC_STRESS)
+    refuse_unset<V>(v, function, line);
+#endif
+    // (a value that refers to nothing leaves a slot of any type as it was)
+    if constexpr (!std::is_empty_v<Slot<S>> && !(is_erased<S> && (!rooted<V> || is_stack<V>::value))) {
+        f.slot().set(v);
+        filled.bits |= std::uint64_t{1} << (K % 64);
+    }
+    return std::forward<T>(v);
+}
+
 // The store again of a range() loop's snakehead::RangeLoop after its next(): needed only while its
 // counter is past the small range, where it is an int made anew at each step.
 template <std::size_t K, class S, class T>
@@ -274,12 +497,30 @@ SNAKEHEAD_INLINE void root_moved(Held<K, S>& f, const T& r) noexcept
         f.slot.set(r);
 }
 
+template <std::size_t K, class F, class T>
+SNAKEHEAD_INLINE void root_moved_in(F& f, const T& r) noexcept
+{
+    if (r.past_small()) [[unlikely]]
+        root_in<K>(f, f, r);
+}
+
 // Slot k emptied: its local is not used again, so what it held is no root (the compiler writes
 // it where a collection may still run under the frame).
 template <std::size_t K, class S>
 SNAKEHEAD_INLINE void unroot(Held<K, S>& f) noexcept
 {
     f.slot.clear();
+}
+
+template <std::size_t K, class S>
+SNAKEHEAD_INLINE void unroot_in(Held<K, S>& f, const Frame&) noexcept
+{
+    f.slot.clear();
+}
+template <std::size_t K, class S>
+SNAKEHEAD_INLINE void unroot_in(WideHeld<K, S>&, Filled<K / 64>& filled) noexcept
+{
+    filled.bits &= ~(std::uint64_t{1} << (K % 64));
 }
 
 // A function the compiler gave no frame, as no collection can run while it does: a frame whose
@@ -381,44 +622,71 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 #endif
 }
 
-// The two in a function that has no frame, as no collection runs under it but at its own safe points
-// (compiler/ocaml/src/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
-// later. Only a step puts them into a frame, so that the way past the test stores none.
+// The two with the references that the function holds here, uses later and has in no slot (`live`:
+// compiler/ocaml/src/lower/shadow.ml, points_given). Only a step puts them into a frame, so that the way past the test stores none.
 template <class F, std::size_t... I, class... Ts>
 SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept
 {
-    (root<I>(f, live), ...);
+    (root_in<I>(f, f, live), ...);   // (of more than cleared_slots, a wide frame)
 }
 template <class... Ts>
 SNAKEHEAD_COLD void step_with(Ts... live)
 {
-    Roots<Ts...> roots(ctx());
+    PointRoots<Ts...> roots(ctx());
     const Unlink unlink{ctx(), roots.prev};
     if (NoStep::is(roots.prev))   // (of the function whose safe point this is)
         roots.prev = roots.prev->prev;
-    root_each(roots, std::index_sequence_for<Ts...>{}, live...);
+    snakehead::shadow::root_each(roots, std::index_sequence_for<Ts...>{}, live...);
     step();
+}
+// The same of a loop's interrupt check in a program with threads (SNK_POLLED_WITH), where the thread may stop for another's
+// collection.
+template <class... Ts>
+SNAKEHEAD_COLD bool poll_with(Ts... live)
+{
+    PointRoots<Ts...> roots(ctx());
+    const Unlink unlink{ctx(), roots.prev};
+    if (NoStep::is(roots.prev))
+        roots.prev = roots.prev->prev;
+    snakehead::shadow::root_each(roots, std::index_sequence_for<Ts...>{}, live...);
+#if defined(SNAKEHEAD_GC_STRESS)
+    step();
+#endif
+    return safepoint();
+}
+template <class... Ts>
+[[nodiscard]] SNAKEHEAD_INLINE bool polled_with(const Ts&... live)
+{
+#if !defined(SNAKEHEAD_GC_STRESS)
+    if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) == 0) [[likely]]
+        return true;
+#endif
+    return snakehead::shadow::poll_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
 }
 template <class... Ts>
 SNAKEHEAD_INLINE void safe_point_with(const Ts&... live)
 {
 #if defined(SNAKEHEAD_GC_STRESS)
-    step_with<Ts...>(live...);
+    snakehead::shadow::step_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
 #else
     if (snakehead::gc::step_wanted()) [[unlikely]]
-        step_with<Ts...>(live...);
+        snakehead::shadow::step_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
 #endif
 }
 template <class... Ts>
 SNAKEHEAD_INLINE void safe_point_big_with([[maybe_unused]] const Int& made, const Ts&... live)
 {
 #if defined(SNAKEHEAD_GC_STRESS)
-    step_with<Ts...>(live...);
+    snakehead::shadow::step_with<Ts...>(live...);
 #else
     if (!made.is_small()) [[unlikely]]
         safe_point_with(live...);
 #endif
 }
+
+// gc = "generational": no safe point takes a step between the two (compiler/ocaml/src/lower/shadow.ml, hold_still), as under an unrooted frame
+SNAKEHEAD_INLINE void hold_still() noexcept { snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() + 1); }
+SNAKEHEAD_INLINE void let_move() noexcept { snakehead::gc::set_unrooted_frames(snakehead::gc::unrooted_frames() - 1); }
 
 // A field's value that the compiler keeps from one use to the next (its pass Keep); and safe_point_big() of one that was
 // just stored, with the others that are kept: after a safe point each is read again from its field, given after it.

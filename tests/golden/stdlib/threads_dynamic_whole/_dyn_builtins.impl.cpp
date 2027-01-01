@@ -17,31 +17,3 @@ module;
 module _dyn_builtins;
 
 import snakehead;
-
-namespace snk::_dyn_builtins {
-
-namespace py = snakehead;
-using py::Any, py::str;
-
-// L144: def repr_(obj, /):
-SNK_SMALL Any snk_u_repr_(Any obj)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj);
-
-    // L145: return repr(obj)
-    str tmp_1 = py::dyn::as_str(py::dyn::repr_text(obj));  SNK_DROP(obj); SNK_CHECK(145);
-    return py::box(tmp_1);
-}
-
-// L156: def sorted_(iterable, /, *, key=None, reverse=False):
-SNK_SMALL Any sorted_(Any iterable, Any key, Any reverse)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, key, reverse);
-
-    // L157: return sorted(iterable, key=key, reverse=reverse)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {iterable, key, reverse});
-            SNK_CHECK(157);
-    return tmp_1;
-}
-
-}  // namespace snk::_dyn_builtins

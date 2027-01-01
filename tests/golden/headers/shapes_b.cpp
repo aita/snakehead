@@ -10,8 +10,6 @@
 
 namespace snk::shapes_b {
 
-constexpr const char* snk_file_ = "shapes_b.py";
-
 // L10: def __init__(self, side: int) -> None:
 SNK_SMALL void Square::init_(std::int64_t side)
 {
@@ -24,23 +22,12 @@ SNK_SMALL Int Square::area()
     return py::small(this->side * this->side);
 }
 
-// L17: def label(s: Shape) -> str:
-SNK_SMALL str label(::snk::shapes_a::Shape* s)
-{
-    SNK_DEF("label", 17, str);
-
-    // L18: return "shape #" + str(shapes_a.count)
-    str value_1 = py::format("shape #", ::snk::shapes_a::count);
-            SNK_CHECK(18); SNK_GC_WITH(value_1);
-    return value_1;
-}
-
 // shapes_b.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::shapes_a::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::shapes_a::snk_h_init();  SNK_CHECK(3);
 
     py::print("shapes_b: start");  SNK_GC();
 

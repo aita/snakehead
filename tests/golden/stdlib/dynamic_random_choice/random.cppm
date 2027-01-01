@@ -49,7 +49,7 @@
 //         take
 // a list or a str (sample() a range's start and stop through randrange()); no
 //         getstate()/setstate(),
-// SystemRandom; counts= of sample() is not there yet.  With an int of a fixed size (--int 64, 32)
+// SystemRandom; counts= of sample() is not there yet.  With an int of a fixed size (int = 64, 32)
 // getrandbits(k) raises an OverflowError for more bits than an int holds without its sign.
 //
 // This is CPython 3.14's Lib/random.py, with getrandbits() and the Mersenne Twister of
@@ -225,17 +225,18 @@ template <class T> T Random::choice(list<T> seq)
 // Shuffle list x in place, and return None.
 template <class T> void Random::shuffle(list<T> x)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, x);
 
     for (std::int64_t i = py::len(x).value() - 1; i > 0; i--) {
         Int j = _randbelow(py::small(i + 1));  SNK_CHECK(371);
         // L372: x[i], x[j] = x[j], x[i]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(x.item(j, item_1), 372);
+        T unpacked372 = item_1;
+        // L372: x[i], x[j] = x[j], x[i]
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(x.item(i, item_2), 372);
-        auto held = std::pair<T, T>{item_1, item_2};  SNK_KEEP(held);
-        auto& [unpacked372, unpacked372_2] = held;
+        T unpacked372_2 = item_2;
         x.set_unchecked(i, unpacked372);  SNK_CHECK(369);
         x.set(j, unpacked372_2);  SNK_CHECK(369);
     }
@@ -338,7 +339,10 @@ export namespace snk::random {
 
 // L81: def random() -> float:
 // random() -> x in the interval [0, 1).
-SNK_SMALL double random();
+inline SNK_SMALL double random()
+{
+    return py::random::random();
+}
 
 }  // namespace snk::random
 

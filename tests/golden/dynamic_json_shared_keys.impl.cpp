@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module dynamic_json_shared_keys;
@@ -28,10 +27,10 @@ constexpr const char* snk_file_ = "dynamic_json_shared_keys.py";
 // L8: def key(form: str, i: int) -> str:
 SNK_SMALL str key(str form, Int i)
 {
-    SNK_DEF("key", 8, str);  SNK_ROOTS(form, (str) tmp_1);
+    SNK_DEF("key", 8, str);  SNK_ROOTS(form);
 
     // L9: return form.replace("#", str(i))
-    str tmp_1 = py::to_str(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+    str tmp_1 = py::to_str(i);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
     return form.replace("#", tmp_1);
 }
 
@@ -39,15 +38,16 @@ SNK_SMALL str key(str form, Int i)
 void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2, (str) form,
-            (list<str>) comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) key_2,
-            (str) one, (Any) pairs, (Any) tmp_1, (py::shadow::ErasedWide) held_3, (Any) comp_2,
-            (Any) k, (py::dyn::Loop) loop_1, (Any) comp_3, (Any) k_2, (py::dyn::Loop) loop_2,
-            (Int) shared, (Int) held19, (Int) held19_2, (Any) held19_5, (str) key_3,
-            (Any) held19_6);
 
     {
-        auto&& held = list<Int>{1, 10, 100, 3000};  SNK_KEEP(held);
+        auto&& held = list<Int>{1, 10, 100, 3000};
+                SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2,
+                        (str) form, (list<str>) comp, (py::RangeLoop<true>) i_range_1,
+                        (Int) i_big_1, (str) key_2, (str) one, (Any) pairs, (Any) first,
+                        (Any) second, (Any) comp_2, (Any) k, (py::dyn::Loop) loop_1, (Any) comp_3,
+                        (Any) k_2, (py::dyn::Loop) loop_2, (Int) shared, (Int) held19,
+                        (Int) held19_2, (Any) held19_5, (str) key_3, (Any) held19_6);
+                SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(13);
             {
                 auto&& held_2 = list<str>{"key#", "#",
@@ -90,45 +90,42 @@ void main()
                             py::format("[", one, ", ", one, ", {\"\": 1}, {\"\": 2}]"), Any(),
                             Any(), Any(), Any(), Any(), Any(), dict<str, Any>());
                             SNK_KEEP(pairs); SNK_DROP(one); SNK_CHECK(16);
-                    // L17: first, second = pairs[0], pairs[1]
-                    Any tmp_1 = py::dyn::getitem(pairs, py::box(Int(0)));
-                            SNK_KEEP(tmp_1); SNK_CHECK(17);
-                    Any tmp_2 = py::dyn::getitem(pairs, py::box(Int(1)));  SNK_CHECK(17);
-                    auto held_3 = std::pair<Any, Any>{tmp_1, tmp_2};
-                            SNK_KEEP(held_3); SNK_DROP(tmp_1);
-                    auto& [first, second] = held_3;
+                    Any first = py::dyn::getitem(pairs, py::box(Int(0)));
+                            SNK_KEEP(first); SNK_CHECK(17);
+                    Any second = py::dyn::getitem(pairs, py::box(Int(1)));
+                            SNK_KEEP(second); SNK_CHECK(17);
                     // L18: shared = len({id(k) for k in first} | {id(k) for k in second})
                     Any comp_2 = py::dyn::empty_set();  SNK_KEEP(comp_2); SNK_CHECK(18);
                     Any k;  SNK_KEEP(k);
                     py::dyn::Loop loop_1 = py::dyn::loop(first);  SNK_KEEP(loop_1); SNK_CHECK(18);
                     while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(18);
-                        Any tmp_3 = py::dyn::id_of(k);  SNK_CHECK(18);
-                        py::dyn::include(comp_2, tmp_3);  SNK_CHECK(18);
+                        Any tmp_1 = py::dyn::id_of(k);  SNK_CHECK(18);
+                        py::dyn::include(comp_2, tmp_1);  SNK_CHECK(18);
                     }
                             SNK_DROP(loop_1, k); SNK_CHECK(18);
                     Any comp_3 = py::dyn::empty_set();  SNK_KEEP(comp_3); SNK_CHECK(18);
                     Any k_2;  SNK_KEEP(k_2);
                     py::dyn::Loop loop_2 = py::dyn::loop(second);  SNK_KEEP(loop_2); SNK_CHECK(18);
                     while (loop_2.next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(18);
-                        Any tmp_4 = py::dyn::id_of(k_2);  SNK_CHECK(18);
-                        py::dyn::include(comp_3, tmp_4);  SNK_CHECK(18);
+                        Any tmp_2 = py::dyn::id_of(k_2);  SNK_CHECK(18);
+                        py::dyn::include(comp_3, tmp_2);  SNK_CHECK(18);
                     }
                             SNK_DROP(loop_2, k_2); SNK_CHECK(18);
-                    Any tmp_5 = py::dyn::bit_or(comp_2, comp_3);
+                    Any tmp_3 = py::dyn::bit_or(comp_2, comp_3);
                             SNK_DROP(comp_2, comp_3); SNK_CHECK(18);
-                    Int shared = py::dyn::len(tmp_5);  SNK_KEEP(shared); SNK_CHECK(18);
+                    Int shared = py::dyn::len(tmp_3);  SNK_KEEP(shared); SNK_CHECK(18);
                     // L19: print(n, len(first), len(second), first == second, shared == n,
                     //         pairs[2:], first[key(form, n // 2)])
                     Int held19 = py::dyn::len(first);  SNK_KEEP(held19); SNK_CHECK(19);
                     Int held19_2 = py::dyn::len(second);  SNK_KEEP(held19_2); SNK_CHECK(19);
-                    bool held19_3 = py::dyn::eq(first, second);  SNK_CHECK(19);
+                    bool held19_3 = py::dyn::eq(first, second);  SNK_DROP(second); SNK_CHECK(19);
                     bool held19_4 = shared == n;
                     Any held19_5 = py::dyn::getslice(pairs, py::box(Int(2)), Any(), Any());
                             SNK_KEEP(held19_5); SNK_DROP(pairs); SNK_CHECK(19);
                     str key_3 = dynamic_json_shared_keys::key(form, py::floordiv(n, Int(2)));
                             SNK_KEEP(key_3); SNK_CHECK(19);
                     Any held19_6 = py::dyn::getitem(first, py::box(key_3));
-                            SNK_KEEP(held19_6); SNK_DROP(key_3); SNK_CHECK(19);
+                            SNK_KEEP(held19_6); SNK_DROP(first, key_3); SNK_CHECK(19);
                     py::print_in_turn(n, held19, held19_2, held19_3, held19_4, held19_5, held19_6);
                             SNK_DROP(held19_5, held19_6); SNK_CHECK(19);
                 }
@@ -142,7 +139,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::json::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::json::snk_h_init();  SNK_CHECK(5);
 
     dynamic_json_shared_keys::main();  SNK_CHECK(22);
 }

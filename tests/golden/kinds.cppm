@@ -65,6 +65,12 @@ struct Medal : ::snk::creatures::Badge {
 
     // (the __init__ @dataclass generates)
     void init_(str label, Int level = 1, str metal = "gold");
+    inline void init_fresh_(str label, Int level = 1, str metal = "gold")
+    {
+        this->label = py::stored_fresh<str>(this, label);
+        this->level = py::stored_fresh<Int>(this, level);
+        this->metal = py::stored_fresh<str>(this, metal);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;

@@ -21,6 +21,9 @@ using py::str;
 export namespace snk::default_ {
 
 // L1: def pick() -> str:
-SNK_SMALL str pick();
+inline SNK_SMALL str pick()
+{
+    return "default";
+}
 
 }  // namespace snk::default_

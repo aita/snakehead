@@ -8,4 +8,4 @@ def _crc_table() -> list[int]: may allocate
 def a2b_qp(data: bytes, header: bool) -> bytes: may allocate
 def b2a_qp(data: bytes, quotetabs: bool, istext: bool, header: bool) -> bytes: may allocate
 def $init() -> None: may allocate
-cpp-interface 99817bc6e828a06c8e1aef2ffc235f4b
+cpp-interface b5c69fd70f18d32c6364e14568476a17

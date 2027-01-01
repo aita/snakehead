@@ -26,8 +26,8 @@ constexpr const char* snk_file_ = "exception_context_narrowing.py";
 void chain()
 {
     SNK_DEF("chain", 3, void);
-    SNK_ROOTS((BaseException*) value_1, (str) tmp_1, (BaseException*) value_2, (str) tmp_2,
-            (str) value_3, (BaseException*) value_4, (str) tmp_3, (BaseException*) c);
+    SNK_ROOTS((BaseException*) value_1, (str) tmp_1, (BaseException*) value_2,
+            (BaseException*) value_4, (BaseException*) c);
 
     SNK_TRY {
         SNK_TRY {
@@ -53,23 +53,23 @@ void chain()
             BaseException* value_2 = py::exception_context(e);  SNK_KEEP(value_2);
             SNK_REQUIRE(py::not_none_attr_ok(value_2, "__context__"), 14);  SNK_GC();
             str tmp_2 = py::exception_repr_or_none(py::exception_context(py::not_none(value_2)));
-                    SNK_KEEP(tmp_2); SNK_DROP(value_2); SNK_CHECK_GC(14);
-            py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(14);
+                    SNK_DROP(value_2); SNK_CHECK(14); SNK_GC_WITH(tmp_2);
+            py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(14);
         }
                 SNK_GC();
         // L15: print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
-        str value_3;  SNK_KEEP(value_3);
+        str value_3;
         if (py::exception_cause(e) != none) {
             BaseException* value_4 = py::exception_cause(e);  SNK_KEEP(value_4);
             SNK_REQUIRE(py::not_none_attr_ok(value_4, "__context__"), 15);  SNK_GC();
             str tmp_3 = py::exception_repr_or_none(py::exception_context(py::not_none(value_4)));
-                    SNK_KEEP(tmp_3); SNK_DROP(value_4); SNK_CHECK_GC(15);
-            value_3 = tmp_3;  SNK_KEEP(value_3); SNK_DROP(tmp_3);
+                    SNK_DROP(value_4); SNK_CHECK(15); SNK_GC_WITH(tmp_3);
+            value_3 = tmp_3;
         } else {
-            value_3 = "none";  SNK_KEEP(value_3);
+            value_3 = "none";
         }
-                SNK_GC();
-        py::print(value_3);  SNK_DROP(value_3); SNK_CHECK_GC(15);
+                SNK_GC_WITH(value_3);
+        py::print(value_3);  SNK_CHECK_GC(15);
         BaseException* c = py::exception_cause(e);  SNK_KEEP(c); SNK_GC();
         while (c != none) {  SNK_GC_POLL(17);
             // L18: print("cause chain", repr(c))
@@ -83,19 +83,19 @@ void chain()
 // exception_context_narrowing.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((BaseException*) value_1, (str) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
     exception_context_narrowing::e =
             py::stored_global<BaseException*>(py::exception_with<ValueError>(py::box(str("a"))));
-            SNK_GC();
+            SNK_GC();  SNK_ROOTS((BaseException*) value_1);
     if (py::exception_context(exception_context_narrowing::e) != none) {
         // L24: print(repr(e.__context__.__context__))
         BaseException* value_1 = py::exception_context(exception_context_narrowing::e);
                 SNK_KEEP(value_1);
         SNK_REQUIRE(py::not_none_attr_ok(value_1, "__context__"), 24);  SNK_GC();
         str tmp_1 = py::exception_repr_or_none(py::exception_context(py::not_none(value_1)));
-                SNK_KEEP(tmp_1); SNK_DROP(value_1); SNK_CHECK_GC(24);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(24);
+                SNK_DROP(value_1); SNK_CHECK(24); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(24);
     } else {
         py::print("no context");  SNK_GC();
     }

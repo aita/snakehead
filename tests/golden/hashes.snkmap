@@ -16,7 +16,7 @@ file hashes.impl.cpp hashes.py
 87 17 print(hash(float("inf")), hash(float("-inf")), hash(True), hash(12345678901.0) == hash(12345678901))
 f 27 93 5 numbers
 96 20 def texts() -> None:
-102 22 for unit in ["a", "é", "aé", "漢", "a漢", "😀", "aé漢😀", "ÿ", "Ā", "\uffff", "\U00010000", "\x00", "\x7f"]:
+100 22 for unit in ["a", "é", "aé", "漢", "a漢", "😀", "aé漢😀", "ÿ", "Ā", "\uffff", "\U00010000", "\x00", "\x7f"]:
 106 23 for n in [0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 40]:
 127 24 s = unit * n
 130 25 print(hash(s), hash(s.encode("utf-8")))

@@ -40,7 +40,7 @@ void _tee::init_(Any iterable)
 {
     SNK_LIB_FRAME(void);
 
-    Any it = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, it);
+    Any it = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, (Any) it);
     it = py::dyn::iterator_of(iterable);  SNK_KEEP(it); SNK_CHECK(407);
     this->_snk_read = py::stored<Any>(this, Any());
     this->_snk_at = py::stored<Any>(this, Any());
@@ -178,8 +178,7 @@ Any tee(Any iterable, Any n)
             SNK_ROOTS_IN(py::ctx(), iterable, n, first, (Any) tmp_1, (str) tmp_3, (_tee*) _tee_1,
                     (list<Any>) tmp_6, (list<Any>) comp, (Int) ZuZu442_27_from_1, (Any) tmp_7,
                     (Any) tmp_8, (Int) tmp_9, (Int) ZuZu442_27_to_1,
-                    (py::RangeLoop<true>) ZuZu442_27_range_1, (Int) ZuZu442_27_big_1,
-                    (_tee*) _tee_2, (_tee*) _tee_3);
+                    (py::RangeLoop<true>) ZuZu442_27_range_1, (Int) ZuZu442_27_big_1);
     if (!py::any_is_int(n)) {
         // L434: if not hasattr(n, "__index__"):
         //           raise TypeError(f"'{type(n).__name__}' object cannot be interpreted as an
@@ -222,7 +221,7 @@ Any tee(Any iterable, Any n)
     Any tmp_7 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK(442);
     Any tmp_8 = py::box(py::dyn::index_value(tmp_7));  SNK_KEEP(tmp_8); SNK_CHECK(442);
     Int tmp_9 = py::dyn::to_int(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(442);
-    Int ZuZu442_27_to_1 = tmp_9;  SNK_KEEP(ZuZu442_27_to_1);
+    Int ZuZu442_27_to_1 = tmp_9;
     std::int64_t ZuZu442_27_a_1 = 0;
     std::int64_t ZuZu442_27_b_1 = 0;
     bool ZuZu442_27_cut_1 = false;
@@ -235,15 +234,13 @@ Any tee(Any iterable, Any n)
         Int ZuZu442_27_big_1;  SNK_KEEP(ZuZu442_27_big_1);
         for (; ZuZu442_27_range_1.next(ZuZu442_27_big_1); ) {
                     SNK_KEEP(ZuZu442_27_big_1); SNK_KEEP_MOVED(ZuZu442_27_range_1);
-            _tee* _tee_2 = py::init_rooted(py::make<_tee>(), first);
-                    SNK_KEEP(_tee_2); SNK_CHECK(442);
-            comp.append(py::box(_tee_2));  SNK_DROP(_tee_2); SNK_CHECK(442);
+            _tee* _tee_2 = py::init_rooted(py::make<_tee>(), first);  SNK_CHECK(442);
+            comp.append(py::box(_tee_2));  SNK_CHECK(442);
         }
     } else {
         for (std::int64_t ZuZu442_27 = ZuZu442_27_a_1; ZuZu442_27 < ZuZu442_27_b_1; ZuZu442_27++) {
-            _tee* _tee_3 = py::init_rooted(py::make<_tee>(), first);
-                    SNK_KEEP(_tee_3); SNK_CHECK(442);
-            comp.append(py::box(_tee_3));  SNK_DROP(_tee_3); SNK_CHECK(442);
+            _tee* _tee_3 = py::init_rooted(py::make<_tee>(), first);  SNK_CHECK(442);
+            comp.append(py::box(_tee_3));  SNK_CHECK(442);
         }
     }
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(tmp_6 + comp)});  SNK_CHECK(442);

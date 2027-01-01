@@ -32,7 +32,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 9, void);  SNK_ROOTS((Int) load_1);
 
     // L10: print("main", pc.a.LIMIT, b.load(), b.read())
-    Int load_1 = ::snk::pc::b::load();  SNK_KEEP(load_1); SNK_CHECK_GC(10);
+    Int load_1 = ::snk::pc::b::load();  SNK_KEEP(load_1); SNK_CHECK(10);
     Int read_1 = ::snk::pc::b::read();  SNK_CHECK(10);
     py::print("main", ::snk::pc::a::LIMIT, load_1, read_1);  SNK_CHECK_GC(10);
 }
@@ -42,7 +42,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::pc::a::snk_h_init();  SNK_CHECK_GC(5);
+    ::snk::pc::a::snk_h_init();  SNK_CHECK(5);
     ::snk::pc::b::snk_h_init();  SNK_CHECK(6);
 }
 

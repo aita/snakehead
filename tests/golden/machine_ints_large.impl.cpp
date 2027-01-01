@@ -116,13 +116,13 @@ SNK_SMALL std::pair<Int, list<Int>> both(bool b, std::int64_t n)
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Kept>) kept_obj, (Kept*) k, (py::shadow::ErasedWide) held,
-            (Int) greatest_1, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) greatest_2,
-            (Int) least_1, (Int) snk_u_3, (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) snk_u_5,
-            (Int) snk_u_6, (Int) loop_3, (Int) loop_4);
 
-    py::stack<Kept> kept_obj;  SNK_KEEP(kept_obj);
-    Kept* k = py::init(kept_obj.make(), 5000);  SNK_KEEP(k); SNK_GC();
+    py::stack<Kept> kept_obj;
+            SNK_ROOTS(kept_obj, (py::shadow::ErasedWide) held, (Int) greatest_1, (Int) snk_u,
+                    (Int) snk_u_1, (Int) snk_u_2, (Int) greatest_2, (Int) least_1, (Int) snk_u_3,
+                    (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) snk_u_5, (Int) snk_u_6,
+                    (Int) loop_3, (Int) loop_4);
+    Kept* k = py::init(kept_obj.make(), 5000);  SNK_GC();
     {
         auto&& held = list<bool>{true, false};  SNK_KEEP(held);
         for (bool b : held) {  SNK_GC_POLL(62);
@@ -157,7 +157,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    machine_ints_large::main();  SNK_CHECK_GC(67);
+    machine_ints_large::main();  SNK_CHECK(67);
 }
 
 // The module's initialisation (machine_ints_large.py's top): it runs once, at the first import of

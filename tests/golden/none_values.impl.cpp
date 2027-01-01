@@ -60,20 +60,17 @@ SNK_SMALL void nothing(dict<Int, py::NoneType> x, std::int64_t k)
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((py::stack<Seen>) seen_obj, (Seen*) s, (py::shadow::ErasedWide) held, (str) n,
-            (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
-            (dict<str, dict<Int, py::NoneType>>) d, (Int) snk_u, (list<Int>) comp_2,
-            (dict<Int, py::NoneType>) item_3, (Int) k_2, (Int) sum_of_comp,
-            (dict<Int, py::NoneType>) item_4, (dict<Int, py::NoneType>) item_6,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (dict<std::pair<Int, str>, py::NoneType>) c, (Int) snk_u_3,
-            (std::pair<Int, str>) item_7);
 
-    py::stack<Seen> seen_obj;  SNK_KEEP(seen_obj);
-    Seen* s = py::init_rooted(seen_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(21);
+    py::stack<Seen> seen_obj;
+            SNK_ROOTS(seen_obj, (py::shadow::ErasedWide) held, (list<str>) comp, (str) elt,
+                    (Iterator<str>*) generator_1, (dict<str, dict<Int, py::NoneType>>) d,
+                    (dict<Int, py::NoneType>) item_6, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (dict<std::pair<Int, str>, py::NoneType>) c,
+                    (Int) snk_u_3, (std::pair<Int, str>) item_7);
+    Seen* s = py::init_rooted(seen_obj.make());  SNK_CHECK_GC(21);
     {
         auto&& held = list<str>{"b", "a", "b"};  SNK_KEEP(held);
-        for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(22);
+        for (str n : held) {  SNK_GC_WITH(n); SNK_POLL(22);
             s->add(n);  SNK_CHECK(23);
         }
     }
@@ -86,11 +83,10 @@ void main()
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(24);
             comp.append(elt);
         }
-                SNK_KEEP(elt);
     } SNK_FINALLY {
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(24);
-    py::print(comp, py::len(s->names), s->last);  SNK_DROP(s, comp); SNK_CHECK_GC(24);
+    py::print(comp, py::len(s->names), s->last);  SNK_DROP(comp); SNK_CHECK_GC(24);
     SNK_TRY {
         none_values::nothing(dict<Int, py::NoneType>{{1, nullptr}}, 2);  SNK_CHECK(26);
     } SNK_EXCEPT(KeyError, e) {
@@ -106,22 +102,20 @@ void main()
     // L31: print(len(d["x"]), [k for k in d["x"]], sum(k for k in d["x"]))
     dict<Int, py::NoneType> item_2 = py::unfilled<dict<Int, py::NoneType>>();
     SNK_REQUIRE(d.item("x", item_2), 31);
-    Int snk_u = py::len(item_2);  SNK_KEEP(snk_u);
-    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
+    Int snk_u = py::len(item_2);
+    list<Int> comp_2 = list<Int>::to_fill();
     dict<Int, py::NoneType> item_3 = py::unfilled<dict<Int, py::NoneType>>();
-    SNK_REQUIRE(d.item("x", item_3), 31);  SNK_KEEP(item_3);
-    for (Int k_2 : item_3) {  SNK_KEEP(k_2); SNK_GC_POLL(31);
+    SNK_REQUIRE(d.item("x", item_3), 31);
+    for (Int k_2 : item_3) {  SNK_GC_WITH(snk_u, comp_2, item_3, k_2); SNK_POLL(31);
         comp_2.append(k_2);
     }
-            SNK_DROP(item_3);
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    Int sum_of_comp = 0;
     dict<Int, py::NoneType> item_4 = py::unfilled<dict<Int, py::NoneType>>();
-    SNK_REQUIRE(d.item("x", item_4), 31);  SNK_KEEP(item_4);
+    SNK_REQUIRE(d.item("x", item_4), 31);
     for (Int k_3 : item_4) {  SNK_POLL(31);
-        sum_of_comp += k_3;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+        sum_of_comp += k_3;  SNK_GC_BIG_WITH(sum_of_comp, snk_u, comp_2, sum_of_comp, item_4);
     }
-            SNK_DROP(item_4);
-    py::print(snk_u, comp_2, sum_of_comp);  SNK_DROP(comp_2); SNK_CHECK_GC(31);
+    py::print(snk_u, comp_2, sum_of_comp);  SNK_CHECK_GC(31);
     // L32: print(len({3: None}), {3: None}[3])
     Int snk_u_1 = py::len(dict<Int, py::NoneType>{{3, nullptr}});
     py::NoneType item_5{};
@@ -142,7 +136,7 @@ void main()
             dict<std::pair<Int, str>, py::NoneType>{{std::pair<Int, str>{1, "a"}, nullptr},
             {std::pair<Int, str>{2, "b"}, nullptr}};  SNK_KEEP(c);
     // L36: print((1, "a") in c, len(c), list(c)[0])
-    bool snk_u_2 = c.contains(std::pair<Int, str>{1, "a"});  SNK_GC();
+    bool snk_u_2 = c.contains(std::pair<Int, str>{1, "a"});
     Int snk_u_3 = py::len(c);  SNK_KEEP(snk_u_3);
     std::pair<Int, str> item_7{};
     SNK_REQUIRE(c.keys_view().list().item(0, item_7), 36);  SNK_KEEP(item_7); SNK_DROP(c); SNK_GC();
@@ -154,7 +148,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    none_values::main();  SNK_CHECK_GC(39);
+    none_values::main();  SNK_CHECK(39);
 }
 
 // The module's initialisation (none_values.py's top): it runs once, at the first import of the

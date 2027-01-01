@@ -61,6 +61,10 @@ struct Settings : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int level = 1);
+    inline void init_fresh_(Int level = 1)
+    {
+        this->level = py::stored_fresh<Int>(this, level);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

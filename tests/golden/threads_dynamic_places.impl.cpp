@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -26,22 +25,22 @@ constexpr const char* snk_file_ = "threads_dynamic_places.py";
 // L9: def __init__(self, n):
 SNK_SMALL void snk_h_type_A::init_(Any n)
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, n, (Any) tmp_1);
+    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this, n);
 
     py::store(this, this->pad, py::stored<Any>(this, Any()));  SNK_GC();
     py::store(this, this->n, py::stored<Any>(this, n));
     // L12: self.k = n + 1
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(12);
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_DROP(n); SNK_CHECK(12); SNK_GC_WITH(tmp_1);
     py::store(this, this->k, py::stored<Any>(this, tmp_1));
 }
 
 // L14: def step(self, d):
 SNK_SMALL Any snk_h_type_A::step(Any d)
 {
-    SNK_DEF("step", 14, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("step", 14, Any);  SNK_ROOTS(this);
 
     // L15: return self.n + d
-    Any tmp_1 = py::dyn::add(py::load(this->n), d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::dyn::add(py::load(this->n), d);  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -50,10 +49,10 @@ SNK_SMALL Any snk_h_type_A::operator+(Any o)
 {
     SNK_DEF("__add__", 17, Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L18: return self.n + 1
     Any tmp_1 = py::dyn::add(py::load(this->n), py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+            SNK_CHECK(18); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -66,10 +65,10 @@ SNK_SMALL Int snk_h_type_A::snk_u_ZuZulen_Zu()
 // L25: def __init__(self, n):
 SNK_SMALL void snk_h_type_B::init_(Any n)
 {
-    SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, n, (Any) tmp_1);
+    SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, n);
 
     // L26: self.k = n + 2
-    Any tmp_1 = py::dyn::add(n, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
+    Any tmp_1 = py::dyn::add(n, py::box(Int(2)));  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
     py::store(this, this->k, py::stored<Any>(this, tmp_1));
     py::store(this, this->n, py::stored<Any>(this, n));
 }
@@ -80,8 +79,8 @@ SNK_SMALL Any snk_h_type_B::step(Any d)
     SNK_DEF("step", 29, Any);
 
     // L30: return self.n + 2 * d
-    Any snk_u = py::load(this->n);  SNK_ROOTS(d, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::mul(py::box(Int(2)), d);  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(30);
+    Any snk_u = py::load(this->n);  SNK_ROOTS(d, snk_u);
+    Any tmp_1 = py::dyn::mul(py::box(Int(2)), d);  SNK_DROP(d); SNK_CHECK(30); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_CHECK(30);
     return tmp_2;
 }
@@ -91,10 +90,10 @@ SNK_SMALL Any snk_h_type_B::operator+(Any o)
 {
     SNK_DEF("__add__", 32, Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L33: return self.n + 2
     Any tmp_1 = py::dyn::add(py::load(this->n), py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+            SNK_CHECK(33); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -119,8 +118,8 @@ SNK_SMALL Any snk_h_type_C::step(Any d)
     SNK_DEF("step", 48, Any);
 
     // L49: return self.n + 3 * d
-    Any snk_u = py::load(this->n);  SNK_ROOTS(d, snk_u, (Any) tmp_1);
-    Any tmp_1 = py::dyn::mul(py::box(Int(3)), d);  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(49);
+    Any snk_u = py::load(this->n);  SNK_ROOTS(d, snk_u);
+    Any tmp_1 = py::dyn::mul(py::box(Int(3)), d);  SNK_DROP(d); SNK_CHECK(49); SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_CHECK(49);
     return tmp_2;
 }
@@ -130,10 +129,10 @@ SNK_SMALL Any snk_h_type_C::operator+(Any o)
 {
     SNK_DEF("__add__", 51, Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L52: return self.n + 3
     Any tmp_1 = py::dyn::add(py::load(this->n), py::box(Int(3)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+            SNK_CHECK(52); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -152,21 +151,20 @@ Any visit(Any o)
     static constinit const py::dyn::Site site_n_2{"n"};
     static constinit const py::dyn::Site site_k_1{"k"};
     static constinit const py::dyn::Site site_step_1{"step"};
-            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7,
-                    (Int) tmp_8, (Any) tmp_9);
+            SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7, (Int) tmp_8);
     py::dyn::setattr(site_n_1, o, py::box(Int(5)));  SNK_CHECK_GC(59);
     // L60: return o.n + o.k + o.step(10) + (o + o) + len(o)
     Any tmp_1 = py::dyn::getattr(site_n_2, o);  SNK_KEEP(tmp_1); SNK_CHECK(60);
     Any tmp_2 = py::dyn::getattr(site_k_1, o);  SNK_CHECK(60);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK(60);
     Any tmp_4 = py::dyn::callmethod(site_step_1, o, {py::box(Int(10))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(60);
-    Any tmp_5 = py::dyn::add(tmp_3, tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_3, tmp_4); SNK_CHECK(60);
+            SNK_CHECK(60); SNK_GC_WITH(tmp_4);
+    Any tmp_5 = py::dyn::add(tmp_3, tmp_4);  SNK_KEEP(tmp_5); SNK_DROP(tmp_3); SNK_CHECK(60);
     Any tmp_6 = py::dyn::add(o, o);  SNK_CHECK(60);
     Any tmp_7 = py::dyn::add(tmp_5, tmp_6);  SNK_KEEP(tmp_7); SNK_DROP(tmp_5); SNK_CHECK(60);
     Int tmp_8 = py::dyn::len(o);  SNK_KEEP(tmp_8); SNK_DROP(o); SNK_CHECK(60);
     Any tmp_9 = py::dyn::add(tmp_7, py::box(tmp_8));
-            SNK_KEEP(tmp_9); SNK_DROP(tmp_7); SNK_CHECK_GC(60);
+            SNK_DROP(tmp_7); SNK_CHECK(60); SNK_GC_WITH(tmp_9);
     return tmp_9;
 }
 
@@ -176,19 +174,20 @@ void work(Any make, Any out_, Any at)
     SNK_DEF("work", 63, void);
 
     Any total = py::dyn::unbound();
-    Any i = py::dyn::unbound();  SNK_ROOTS(make, out_, at, total, i);
-    total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
+    Any i = py::dyn::unbound();
+    total = py::box(Int(0));  SNK_GC_WITH(make, out_, at, total, i);
+            SNK_ROOTS(make, out_, at, total);
     for (std::int64_t _dyn_i_65_4 = 0; _dyn_i_65_4 < 4000; ) {  SNK_GC_POLL(65);
         const std::int64_t _dyn_i_65_4_end_1 = py::range_block_end(_dyn_i_65_4, 4000, 1);
         for (; _dyn_i_65_4 < _dyn_i_65_4_end_1; _dyn_i_65_4++) {  SNK_GC();
-            i = py::box(Int(_dyn_i_65_4));  SNK_KEEP(i);
+            i = py::box(Int(_dyn_i_65_4));
             // L66: total += visit(make(5))
             Any tmp_1 = py::dyn::call(make, {py::box(Int(5))});  SNK_CHECK(66);
             Any visit_1 = threads_dynamic_places::visit(tmp_1);  SNK_CHECK(66);
             total = py::dyn::iadd(total, visit_1);  SNK_KEEP(total); SNK_CHECK(66);
         }
     }
-            SNK_DROP(i, make);
+            SNK_DROP(make);
     py::dyn::setitem(out_, at, total);  SNK_CHECK(67);
 }
 
@@ -198,28 +197,27 @@ void main()
     SNK_DEF("main", 70, void);
 
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(out_, (list<Any>) makers, (list<Int>) value_1,
-                    (list<::snk::threading::Thread*>) comp, (Any) counted73_75,
-                    (py::shadow::ErasedWide) held, (fn<void()>) _call3_1,
-                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
     list<Any> makers{py::box(&snk_h_type_A::descriptor), py::box(&snk_h_type_B::descriptor),
             py::box(&snk_h_type_C::descriptor), py::box(&snk_h_type_A::descriptor),
             py::box(&snk_h_type_B::descriptor), py::box(&snk_h_type_C::descriptor)};
-            SNK_KEEP(makers); SNK_GC();
+            SNK_GC_WITH(out_, makers);
     // L72: out = [0] * len(makers)
-    list<Int> value_1 = list<Int>::filled(py::len(makers), 0);  SNK_KEEP(value_1); SNK_CHECK_GC(72);
-    out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_DROP(value_1); SNK_CHECK_GC(72);
+    list<Int> value_1 = list<Int>::filled(py::len(makers), 0);
+            SNK_CHECK(72); SNK_GC_WITH(out_, makers, value_1);
+            SNK_ROOTS((Any) out_, makers, (list<::snk::threading::Thread*>) comp, (Int) i, (Any) m,
+                    (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) threads);
+    out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_CHECK_GC(72);
     list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_KEEP(comp);
     std::int64_t count73_75 = 0;
-    for (Any counted73_75 : makers) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
-        auto held = std::pair<Int, Any>{count73_75, counted73_75};  SNK_KEEP(held);
-        auto& [i, m] = held;
+    for (Any counted73_75 : makers) {  SNK_GC_WITH(counted73_75);
+        SNK_REQUIRE(SNK_POLLED_WITH(counted73_75), 73);
+        Int i = py::small(count73_75);  SNK_KEEP(i);
+        Any m = counted73_75;  SNK_KEEP(m);
         count73_75 += 1;
         // L73: [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
         fn<void()> _call3_1 = ::snk::threading::_call3<Any, Any, Any>(threads_dynamic_places::work,
-                m, out_, py::box(i));  SNK_KEEP(_call3_1);
+                m, out_, py::box(i));  SNK_KEEP(_call3_1); SNK_DROP(m);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
                 Optional<str>{py::nothing}, "work");  SNK_DROP(_call3_1); SNK_CHECK(73);
@@ -227,16 +225,18 @@ void main()
     }
             SNK_DROP(makers);
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(74);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_GC_WITH(t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 74);
         t->start();  SNK_CHECK(75);
     }
-    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(76);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_GC_WITH(t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 76);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(77);
     }
-            SNK_DROP(t, threads);
+            SNK_DROP(threads);
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(78);
 }
 
@@ -245,7 +245,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     py::store_global(threads_dynamic_places::snk_u_Zudyncls_CZd_k,
             py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_places::snk_u_Zudyncls_CZd_k,

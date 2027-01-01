@@ -132,8 +132,6 @@ void Message_ZuZuiter_Zu::snk_h_release()
 // L68: def __init__(self) -> None:
 void Message::init_()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
     py::store(this, this->_headers, py::stored<Any>(this, py::box(list<Any>::to_fill())));
 }
 
@@ -160,16 +158,16 @@ str Message::as_string(bool unixfrom, Int maxheaderlen)
     Any out_ = py::dyn::unbound();
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, out_, k, v, (Any) item78_12, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_1, (Any) tmp_3, (str) tmp_5);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
-    Any item78_12;  SNK_KEEP(item78_12);
+    out_ = py::box(list<Any>::to_fill());
+    Any item78_12;
+            SNK_ROOTS_IN(py::ctx(), this, out_, k, v, item78_12, (py::dyn::Loop) loop_1,
+                    (Any) tmp_1, (Any) tmp_3);
     // L78: for k, v in self._headers:
     //          out.append(k + ": " + v + "\n")
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(78);
     while (loop_1.next(item78_12)) {  SNK_KEEP(item78_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item78_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item78_12, 2));
         auto& [_dyn_k_78_8, _dyn_v_78_8] = held;  SNK_CHECK(78);
         k = _dyn_k_78_8;  SNK_KEEP(k);
         v = _dyn_v_78_8;  SNK_KEEP(v);
@@ -183,7 +181,7 @@ str Message::as_string(bool unixfrom, Int maxheaderlen)
             SNK_DROP(loop_1, item78_12); SNK_CHECK(78);
     // L80: return "".join(out) + "\n"
     str tmp_5 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
-            SNK_KEEP(tmp_5); SNK_CHECK(80);
+            SNK_CHECK(80);
     return tmp_5 + "\n";
 }
 
@@ -266,7 +264,7 @@ void Message::snk_u_ZuZudelitem_Zu(str name)
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, name, kept, k, v, (Any) item115_12,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_1);
+                    (py::dyn::Loop) loop_1, (Any) tmp_1);
     name = name.lower();  SNK_KEEP(name);
     kept = py::box(list<Any>::to_fill());  SNK_KEEP(kept);
     Any item115_12;  SNK_KEEP(item115_12);
@@ -276,7 +274,7 @@ void Message::snk_u_ZuZudelitem_Zu(str name)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(115);
     while (loop_1.next(item115_12)) {  SNK_KEEP(item115_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item115_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item115_12, 2));
         auto& [_dyn_k_115_8, _dyn_v_115_8] = held;  SNK_CHECK(115);
         k = _dyn_k_115_8;  SNK_KEEP(k);
         v = _dyn_v_115_8;  SNK_KEEP(v);
@@ -289,7 +287,7 @@ void Message::snk_u_ZuZudelitem_Zu(str name)
                     SNK_CHECK(117);
         }
     }
-            SNK_KEEP(item115_12); SNK_CHECK(115);
+            SNK_CHECK(115);
     py::store(this, this->_headers, py::stored<Any>(this, kept));
 }
 
@@ -303,7 +301,7 @@ bool Message::snk_u_ZuZucontains_Zu(Any name)
     Any k = py::dyn::unbound();
     Any _ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, name, wanted, k, _, (str) tmp_1, (Any) item124_12,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
+                    (py::dyn::Loop) loop_1);
     if (!py::dyn::is_str(name)) {
         return false;
     }
@@ -317,7 +315,7 @@ bool Message::snk_u_ZuZucontains_Zu(Any name)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(124);
     while (loop_1.next(item124_12)) {  SNK_KEEP(item124_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item124_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item124_12, 2));
         auto& [_dyn_k_124_8, snk_u_Zudyn_ZuZu124_8] = held;  SNK_CHECK(124);
         k = _dyn_k_124_8;  SNK_KEEP(k);
         _ = snk_u_Zudyn_ZuZu124_8;  SNK_KEEP(_);
@@ -329,7 +327,7 @@ bool Message::snk_u_ZuZucontains_Zu(Any name)
             return true;
         }
     }
-            SNK_KEEP(item124_12); SNK_CHECK(124);
+            SNK_CHECK(124);
     return false;
 }
 
@@ -346,20 +344,18 @@ list<str> Message::keys()
     SNK_LIB_FRAME(list<str>);
 
     list<str> comp = list<str>::to_fill();
-    Any item135_22;
-            SNK_ROOTS_IN(py::ctx(), this, comp, item135_22, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+    Any item135_22;  SNK_ROOTS_IN(py::ctx(), this, comp, item135_22, (py::dyn::Loop) loop_1);
     // L135: [k for k, v in self._headers]
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(135);
     while (loop_1.next(item135_22)) {  SNK_KEEP(item135_22);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item135_22, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item135_22, 2));
         auto& [k, v] = held;  SNK_CHECK(135);
         // L135: [k for k, v in self._headers]
         str tmp_1 = py::dyn::to_str(k);  SNK_CHECK(135);
         comp.append(tmp_1);
     }
-            SNK_KEEP(item135_22); SNK_CHECK(135);
+            SNK_CHECK(135);
     return comp;
 }
 
@@ -370,20 +366,18 @@ list<str> Message::values()
     SNK_LIB_FRAME(list<str>);
 
     list<str> comp = list<str>::to_fill();
-    Any item139_22;
-            SNK_ROOTS_IN(py::ctx(), this, comp, item139_22, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+    Any item139_22;  SNK_ROOTS_IN(py::ctx(), this, comp, item139_22, (py::dyn::Loop) loop_1);
     // L139: [v for k, v in self._headers]
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(139);
     while (loop_1.next(item139_22)) {  SNK_KEEP(item139_22);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item139_22, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item139_22, 2));
         auto& [k, v] = held;  SNK_CHECK(139);
         // L139: [v for k, v in self._headers]
         str tmp_1 = py::dyn::to_str(v);  SNK_CHECK(139);
         comp.append(tmp_1);
     }
-            SNK_KEEP(item139_22); SNK_CHECK(139);
+            SNK_CHECK(139);
     return comp;
 }
 
@@ -394,21 +388,19 @@ list<std::pair<str, str>> Message::items()
     SNK_LIB_FRAME(list<std::pair<str, str>>);
 
     list<std::pair<str, str>> comp = list<std::pair<str, str>>::to_fill();
-    Any item143_27;
-            SNK_ROOTS_IN(py::ctx(), this, comp, item143_27, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
+    Any item143_27;  SNK_ROOTS_IN(py::ctx(), this, comp, item143_27, (py::dyn::Loop) loop_1);
     // L143: [(k, v) for k, v in self._headers]
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(143);
     while (loop_1.next(item143_27)) {  SNK_KEEP(item143_27);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item143_27, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item143_27, 2));
         auto& [k, v] = held;  SNK_CHECK(143);
         // L143: [(k, v) for k, v in self._headers]
         str tmp_1 = py::dyn::to_str(k);  SNK_CHECK(143);
         str tmp_2 = py::dyn::to_str(v);  SNK_CHECK(143);
         comp.append(std::pair<str, str>{tmp_1, tmp_2});
     }
-            SNK_KEEP(item143_27); SNK_CHECK(143);
+            SNK_CHECK(143);
     return comp;
 }
 
@@ -421,7 +413,7 @@ Any Message::get(str name, Any failobj)
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, name, failobj, k, v, (Any) item158_12,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_1);
+                    (py::dyn::Loop) loop_1, (Any) tmp_1);
     name = name.lower();  SNK_KEEP(name);
     Any item158_12;  SNK_KEEP(item158_12);
     // L158: for k, v in self._headers:
@@ -430,7 +422,7 @@ Any Message::get(str name, Any failobj)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(158);
     while (loop_1.next(item158_12)) {  SNK_KEEP(item158_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item158_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item158_12, 2));
         auto& [_dyn_k_158_8, _dyn_v_158_8] = held;  SNK_CHECK(158);
         k = _dyn_k_158_8;  SNK_KEEP(k);
         v = _dyn_v_158_8;  SNK_KEEP(v);
@@ -442,7 +434,7 @@ Any Message::get(str name, Any failobj)
             return v;
         }
     }
-            SNK_KEEP(item158_12); SNK_CHECK(158);
+            SNK_CHECK(158);
     return failobj;
 }
 
@@ -457,7 +449,7 @@ Any Message::get_all(str name, Any failobj)
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, name, failobj, values, k, v, (Any) item170_12,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_1);
+                    (py::dyn::Loop) loop_1, (Any) tmp_1);
     name = name.lower();  SNK_KEEP(name);
     values = py::box(list<Any>::to_fill());  SNK_KEEP(values);
     Any item170_12;  SNK_KEEP(item170_12);
@@ -467,7 +459,7 @@ Any Message::get_all(str name, Any failobj)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(py::load(this->_headers));
             SNK_KEEP(loop_1); SNK_CHECK(170);
     while (loop_1.next(item170_12)) {  SNK_KEEP(item170_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item170_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item170_12, 2));
         auto& [_dyn_k_170_8, _dyn_v_170_8] = held;  SNK_CHECK(170);
         k = _dyn_k_170_8;  SNK_KEEP(k);
         v = _dyn_v_170_8;  SNK_KEEP(v);
@@ -498,14 +490,13 @@ void Message::add_header(str _name, Any _value, dict<str, Any> _params)
     Any parts = py::dyn::unbound();
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
+    parts = py::box(list<Any>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, _name, _value, _params, parts, k, v,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Any) tmp_1,
-                    (str) tmp_2);
-    parts = py::box(list<Any>::to_fill());  SNK_KEEP(parts);
+                    (py::shadow::ErasedWide) held, (Any) tmp_1, (str) tmp_2);
     // L183: for k, v in _params.items():
     {
         auto held = _params.items();  SNK_KEEP(held);
-        for (auto held_2 : held) {  SNK_KEEP(held_2);
+        for (auto held_2 : held) {
             auto& [_dyn_k_183_8, _dyn_v_183_8] = held_2;
             k = py::box(_dyn_k_183_8);  SNK_KEEP(k);
             v = _dyn_v_183_8;  SNK_KEEP(v);
@@ -546,7 +537,7 @@ void Message::replace_header(str _name, Any _value)
     Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, _name, _value, wanted, i, k, (Int) _dyn_i_198_8_from_1,
                     (py::RangeLoop<true>) _dyn_i_198_8_range_1, (Int) _dyn_i_198_8_big_1,
-                    (Any) tmp_2, (str) tmp_5, (Any) tmp_6, (str) tmp_9);
+                    (Any) tmp_2, (Any) tmp_6);
     wanted = py::box(_name.lower());  SNK_KEEP(wanted);
     // L198: for i in range(len(self._headers)):
     //           k = self._headers[i][0]
@@ -581,9 +572,8 @@ void Message::replace_header(str _name, Any _value)
             bool tmp_4 = py::dyn::eq(tmp_3, wanted);  SNK_CHECK(200);
             if (tmp_4) {
                 // L201: self._headers[i] = (k, str(_value))
-                str tmp_5 = py::dyn::as_str(py::dyn::str_text(_value));
-                        SNK_KEEP(tmp_5); SNK_CHECK(201);
-                Any snk_u_1 = py::box(std::pair<Any, Any>{k, py::box(tmp_5)});  SNK_DROP(tmp_5);
+                str tmp_5 = py::dyn::as_str(py::dyn::str_text(_value));  SNK_CHECK(201);
+                Any snk_u_1 = py::box(std::pair<Any, Any>{k, py::box(tmp_5)});
                 py::dyn::setitem(py::load(this->_headers), i, snk_u_1);  SNK_CHECK(201);
                 return;
             }
@@ -604,9 +594,8 @@ void Message::replace_header(str _name, Any _value)
             bool tmp_8 = py::dyn::eq(tmp_7, wanted);  SNK_CHECK(200);
             if (tmp_8) {
                 // L201: self._headers[i] = (k, str(_value))
-                str tmp_9 = py::dyn::as_str(py::dyn::str_text(_value));
-                        SNK_KEEP(tmp_9); SNK_CHECK(201);
-                Any snk_u = py::box(std::pair<Any, Any>{k, py::box(tmp_9)});  SNK_DROP(tmp_9);
+                str tmp_9 = py::dyn::as_str(py::dyn::str_text(_value));  SNK_CHECK(201);
+                Any snk_u = py::box(std::pair<Any, Any>{k, py::box(tmp_9)});
                 py::dyn::setitem(py::load(this->_headers), i, snk_u);  SNK_CHECK(201);
                 return;
             }
@@ -744,7 +733,7 @@ Any Message::get_params(Any failobj, str header, bool unquote)
         }
         // L253: out.append((name, _unquote(val) if unquote else val))
         Any tmp_3 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_3); SNK_CHECK(253);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (unquote) {
             Any _unquote_1 = _http_message::_unquote(val);  SNK_CHECK(253);
             value_1 = _unquote_1;  SNK_KEEP(value_1);
@@ -754,7 +743,7 @@ Any Message::get_params(Any failobj, str header, bool unquote)
         py::dyn::callmethod(site_append_2, tmp_3, {py::box(std::pair<Any, Any>{name, value_1})});
                 SNK_DROP(tmp_3, value_1); SNK_CHECK(253);
     }
-            SNK_KEEP(_dyn_p_244_8); SNK_CHECK(244);
+            SNK_CHECK(244);
     return out_;
 }
 
@@ -768,7 +757,7 @@ Any Message::get_param(str param, Any failobj, str header, bool unquote)
     Any k = py::dyn::unbound();
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, param, failobj, header, k, v, (Any) item260_12,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_1);
+                    (py::dyn::Loop) loop_1, (Any) tmp_1);
     // L258: if header not in self:
     //           return failobj
     bool _contains_1 = snk_u_ZuZucontains_Zu(py::box(header));  SNK_CHECK(258);
@@ -782,7 +771,7 @@ Any Message::get_param(str param, Any failobj, str header, bool unquote)
     Any get_params_1 = get_params(Any(), header, unquote);  SNK_DROP(header); SNK_CHECK(260);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(get_params_1);  SNK_KEEP(loop_1); SNK_CHECK(260);
     while (loop_1.next(item260_12)) {  SNK_KEEP(item260_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item260_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item260_12, 2));
         auto& [_dyn_k_260_8, _dyn_v_260_8] = held;  SNK_CHECK(260);
         k = _dyn_k_260_8;  SNK_KEEP(k);
         v = _dyn_v_260_8;  SNK_KEEP(v);
@@ -794,7 +783,7 @@ Any Message::get_param(str param, Any failobj, str header, bool unquote)
             return v;
         }
     }
-            SNK_KEEP(item260_12); SNK_CHECK(260);
+            SNK_CHECK(260);
     return failobj;
 }
 
@@ -876,8 +865,7 @@ void Message::set_type(str type_, str header, bool requote)
     Any p = py::dyn::unbound();
     Any v = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, type_, header, params, text, p, v, (Any) item303_12,
-                    (Any) boolop, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (Any) snk_u);
+                    (Any) boolop, (py::dyn::Loop) loop_1, (Any) snk_u);
     if (type_.count("/") != 1) {
         // L299: raise ValueError
         SNK_RAISE(py::exception_with<ValueError>(), 299);
@@ -897,7 +885,7 @@ void Message::set_type(str type_, str header, bool requote)
             SNK_DROP(boolop); SNK_CHECK(303);
     py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(303);
     while (loop_1.next(item303_12)) {  SNK_KEEP(item303_12);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item303_12, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item303_12, 2));
         auto& [_dyn_p_303_8, _dyn_v_303_8] = held;  SNK_CHECK(303);
         p = _dyn_p_303_8;  SNK_KEEP(p);
         v = _dyn_v_303_8;  SNK_KEEP(v);
@@ -952,8 +940,7 @@ Any _unquote(Any text)
                         {py::box(str("\\\\")), py::box(str("\\"))});
                         SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(26);
                 Any tmp_8 = py::dyn::callmethod(site_replace_2, tmp_7,
-                        {py::box(str("\\\"")), py::box(str("\""))});
-                        SNK_DROP(tmp_7); SNK_CHECK(26);
+                        {py::box(str("\\\"")), py::box(str("\""))});  SNK_CHECK(26);
                 return tmp_8;
             }
         }
@@ -1116,12 +1103,12 @@ Any _quoted(Any value)
                     {py::box(str("\\")), py::box(str("\\\\"))});  SNK_KEEP(tmp_2); SNK_CHECK(55);
             Any tmp_3 = py::dyn::callmethod(site_replace_2, tmp_2,
                     {py::box(str("\"")), py::box(str("\\\""))});  SNK_DROP(tmp_2); SNK_CHECK(55);
-            Any tmp_4 = py::dyn::mod(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_CHECK(55);
+            Any tmp_4 = py::dyn::mod(snk_u, tmp_3);  SNK_CHECK(55);
             return tmp_4;
         }
                 SNK_DROP(tmp_1);
     }
-            SNK_KEEP(_dyn_c_53_4); SNK_CHECK(53);
+            SNK_CHECK(53);
     return value;
 }
 
@@ -1183,7 +1170,7 @@ Any _is_header(Any line)
             return py::box(false);
         }
     }
-            SNK_KEEP(_dyn_c_313_4); SNK_DROP(loop_1); SNK_CHECK(313);
+            SNK_CHECK(313);
     return py::box(true);
 }
 
@@ -1213,12 +1200,9 @@ Any parse(Any message, str text)
     Any value = py::dyn::unbound();
     Any line = py::dyn::unbound();
     Any rest = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), message, text, name, value, line, rest, (Any) _dyn_line_323_4,
-                    (py::dyn::Loop) loop_1, (Any) tmp_7, (str) tmp_8, (Any) tmp_17, (Any) tmp_19,
-                    (Any) tmp_20, (Any) tmp_23, (str) tmp_24);
-    name = py::box(str(""));  SNK_KEEP(name);
-    value = py::box(list<Any>::to_fill());  SNK_KEEP(value);
-    Any _dyn_line_323_4;  SNK_KEEP(_dyn_line_323_4);
+    name = py::box(str(""));
+    value = py::box(list<Any>::to_fill());
+    Any _dyn_line_323_4;
     // L323: for line in text.splitlines(True) if "\r" not in text.replace("\r\n", "") else
     //         _lines(text):
     //           if line[0] in " \t":
@@ -1237,6 +1221,9 @@ Any parse(Any message, str text)
     //           name, rest = line.split(":", 1)
     //           value = [rest.lstrip(" \t\r\n")]
     Any value_1;
+            SNK_ROOTS_IN(py::ctx(), message, text, name, value, line, rest, _dyn_line_323_4,
+                    (py::dyn::Loop) loop_1, (Any) tmp_7, (str) tmp_8, (Any) tmp_17, (Any) tmp_19,
+                    (Any) tmp_23, (str) tmp_24);
     if (!text.replace("\r\n", "").contains("\r")) {
         Any tmp_1 = py::dyn::box_copy(text.splitlines(true));  SNK_CHECK(323);
         value_1 = tmp_1;
@@ -1334,8 +1321,8 @@ Any parse(Any message, str text)
         rest = values_1.second;  SNK_KEEP(rest);
         // L338: value = [rest.lstrip(" \t\r\n")]
         Any tmp_20 = py::dyn::callmethod(site_lstrip_1, rest, {py::box(str(" \t\r\n"))});
-                SNK_KEEP(tmp_20); SNK_CHECK(338);
-        value = py::box(list<Any>{tmp_20});  SNK_KEEP(value); SNK_DROP(tmp_20);
+                SNK_CHECK(338);
+        value = py::box(list<Any>{tmp_20});  SNK_KEEP(value);
     }
             SNK_KEEP(_dyn_line_323_4); SNK_DROP(loop_1); SNK_CHECK(323);
     // L339: if name:
@@ -1373,10 +1360,10 @@ Any _lines(Any text)
     Any n = py::dyn::unbound();
     Any r = py::dyn::unbound();
     Any end = py::dyn::unbound();
+    out_ = py::box(list<Any>::to_fill());
+    at = py::box(Int(0));
             SNK_ROOTS_IN(py::ctx(), text, out_, at, n, r, end, (Int) tmp_1, (Any) tmp_10,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_16);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_);
-    at = py::box(Int(0));  SNK_KEEP(at);
     // L347: while at < len(text):
     //           n = text.find("\n", at)
     //           r = text.find("\r", at)
@@ -1470,7 +1457,7 @@ str formatdate(Any timeval, bool localtime, bool usegmt)
                     (::snk::datetime::snk_h_type_date*) self_1, (Any) snk_u, (Any) tmp_3,
                     (Any) snk_u_1, (Any) part_sliced, (Any) part_sliced_result, (Any) tmp_7,
                     (Any) part_sliced_2, (Any) tmp_8, (Any) part_sliced_result_2, (Any) tmp_10,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
     // L365: seconds = int(time() if timeval is None else timeval)
     Int tmp_1 = py::dyn::whole_of(timeval.is_none() ? py::box(py::time::time()) : timeval);
             SNK_CHECK(365);
@@ -1516,15 +1503,14 @@ str formatdate(Any timeval, bool localtime, bool usegmt)
     Any tmp_12 = py::dyn::floordiv(rest, py::box(Int(60)));  SNK_KEEP(tmp_12); SNK_CHECK(371);
     Any tmp_13 = py::dyn::mod(tmp_12, py::box(Int(60)));
             SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK(371);
-    Any tmp_14 = py::dyn::mod(rest, py::box(Int(60)));  SNK_KEEP(tmp_14); SNK_CHECK(371);
+    Any tmp_14 = py::dyn::mod(rest, py::box(Int(60)));  SNK_CHECK(371);
     Any snk_u_2 = py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any>{part_sliced_result,
             tmp_7, part_sliced_result_2,
             tmp_10,
             tmp_11,
             tmp_13,
             tmp_14, py::box(usegmt ? str("GMT") : str("-0000"))});
-            SNK_DROP(part_sliced_result, part_sliced_result_2, tmp_10, tmp_11, tmp_13, tmp_14);
-            SNK_DROP(tmp_7);
+            SNK_DROP(part_sliced_result, part_sliced_result_2, tmp_10, tmp_11, tmp_13, tmp_7);
     Any tmp_15 = py::dyn::mod(snk_u_1, snk_u_2);  SNK_CHECK(368);
     str tmp_16 = py::dyn::to_str(tmp_15);  SNK_CHECK(368);
     return tmp_16;

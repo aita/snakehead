@@ -24,11 +24,11 @@ SNK_SMALL Any A::operator+(Any other)
 {
     SNK_DEF("__add__", 6, Any);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, other, (Any) tmp_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "A.add");  SNK_GC();
     // L8: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(8);
+            SNK_DROP(other); SNK_CHECK(8); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -69,23 +69,23 @@ SNK_SMALL Any Own::snk_u_ZuZursub_Zu(Any other)
 // L32: def __radd__(self, other):
 SNK_SMALL Any Shy::snk_u_ZuZuradd_Zu(Any other)
 {
-    SNK_DEF("__radd__", 32, Any);  SNK_ROOTS(this, other, (Any) tmp_1);
+    SNK_DEF("__radd__", 32, Any);  SNK_ROOTS(this, other);
 
     py::print_with(" ", " ", "Shy.radd");  SNK_GC();
     // L34: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(34);
+            SNK_DROP(other); SNK_CHECK(34); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
 // L36: def __rsub__(self, other):
 SNK_SMALL Any Shy::snk_u_ZuZursub_Zu(Any other)
 {
-    SNK_DEF("__rsub__", 36, Any);  SNK_ROOTS(this, other, (Any) tmp_1);
+    SNK_DEF("__rsub__", 36, Any);  SNK_ROOTS(this, other);
 
     // L37: return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_DROP(other); SNK_CHECK_GC(37);
+            SNK_DROP(other); SNK_CHECK(37); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -100,11 +100,11 @@ SNK_SMALL Any Other::snk_u_ZuZuradd_Zu(Any other)
 // L45: def tried(what, f):
 void tried(Any what, Any f)
 {
-    SNK_DEF("tried", 45, void);  SNK_ROOTS(what, f, (Any) held47);
+    SNK_DEF("tried", 45, void);  SNK_ROOTS(what, (Any) held47);
 
     SNK_TRY {
         // L47: print(what, f())
-        Any held47 = py::dyn::call(f, {});  SNK_KEEP(held47); SNK_CHECK_GC(47);
+        Any held47 = py::dyn::call(f, {});  SNK_KEEP(held47); SNK_CHECK(47);
         py::print_in_turn(what, held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
     } SNK_EXCEPT(TypeError, e) {
         py::print(what, "TypeError", py::text_of_exception(e));  SNK_CHECK_GC(49);
@@ -134,20 +134,20 @@ void main()
 {
     SNK_DEF("main", 52, void);
 
-    py::Cell<Any>* a = py::make<py::Cell<Any>>();
-    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     Any vs = py::dyn::unbound();
+    py::Cell<Any>* a = py::make<py::Cell<Any>>();
     a->value = py::stored<Any>(a, py::dyn::unbound());
+    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     b->value = py::stored<Any>(b, py::dyn::unbound());
     Any names = py::dyn::unbound();
-            SNK_ROOTS(a, b, vs, names, (Any) _dyn_a_54_4, (py::dyn::Loop) loop_1, (Any) _dyn_b_55_8,
-                    (py::dyn::Loop) loop_2, (str) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5);
     vs =
             py::box(list<Any>{py::box(py::make<A>()), py::box(py::make<Same>()),
             py::box(py::make<Own>()), py::box(py::make<Shy>()), py::box(py::make<Other>()),
-            py::box(Int(3))});  SNK_KEEP(vs); SNK_GC();
-    Any _dyn_a_54_4;  SNK_KEEP(_dyn_a_54_4);
+            py::box(Int(3))});  SNK_GC_WITH(vs, a, b, names);
+    Any _dyn_a_54_4;
+            SNK_ROOTS(vs, a, b, names, _dyn_a_54_4, (py::dyn::Loop) loop_1, (Any) _dyn_b_55_8,
+                    (py::dyn::Loop) loop_2, (str) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5);
     // L54: for a in vs:
     //          for b in vs:
     //              names = type(a).__name__ + " " + type(b).__name__
@@ -199,7 +199,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_operator_order::main();  SNK_CHECK_GC(61);
+    dynamic_operator_order::main();  SNK_CHECK(61);
 }
 
 // The module's initialisation (dynamic_operator_order.py's top): it runs once, at the first import

@@ -68,6 +68,11 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any p, double q = 1.5);
+    inline void init_fresh_(Any p, double q = 1.5)
+    {
+        this->p = py::stored_fresh<Any>(this, p);
+        this->q = q;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -105,6 +110,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any u, Any v);
+    inline void init_fresh_(Any u, Any v)
+    {
+        this->u = py::stored_fresh<Any>(this, u);
+        this->v = py::stored_fresh<Any>(this, v);
+    }
 
     // L24: P = collections.namedtuple("P", "u v") class Plain:
     SNK_SMALL Any _make(Any iterable);

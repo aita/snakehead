@@ -1715,8 +1715,6 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
         Int offset)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, fileno, length, flags, prot, access, offset, (Int) how,
-            (Int) protection);
 
     if (length < 0) {
         // L88: raise OverflowError("memory mapped length must be positive")
@@ -1734,33 +1732,33 @@ void mmap::init_(Int fileno, Int length, Optional<Int> flags, Optional<Int> prot
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("mmap can't specify both access and flags, prot."))), 92);
     }
-    Int how = 1;  SNK_KEEP(how);
-    Int protection = PROT_READ_ | PROT_WRITE_;  SNK_KEEP(protection);
+    Int how = 1;
+    Int protection = PROT_READ_ | PROT_WRITE_;
     if (access == ACCESS_READ) {
-        protection = PROT_READ_;  SNK_KEEP(protection);
+        protection = PROT_READ_;
     } else if (access == ACCESS_COPY) {
-        how = 2;  SNK_KEEP(how);
+        how = 2;
     } else if (access == ACCESS_DEFAULT) {
         if (flags != none) {
-            how = 256 + *flags;  SNK_KEEP(how);
+            how = 256 + *flags;
         }
         if (prot != none) {
-            protection = *prot;  SNK_KEEP(protection);
+            protection = *prot;
         }
         if (static_cast<std::int64_t>(protection.low_bits() & 3ULL) == PROT_READ_) {
-            access = ACCESS_READ;  SNK_KEEP(access);
+            access = ACCESS_READ;
         } else if (static_cast<std::int64_t>(protection.low_bits() & 3ULL) == PROT_WRITE_) {
-            access = ACCESS_WRITE;  SNK_KEEP(access);
+            access = ACCESS_WRITE;
         }
     } else if (access != ACCESS_WRITE) {
         // L109: raise ValueError("mmap invalid access parameter.")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("mmap invalid access parameter."))),
                 109);
     }
-            SNK_DROP(flags, prot);
+            SNK_ROOTS_IN(py::ctx(), this, length, access, offset);
     // L110: self._map = ffi.gc(lib.map_new(fileno, length, how, protection, offset), lib.map_free)
     py::ffi::CData* map_new_1 = py::host_call_allocating(ffi_fn_snakehead_system_map_new_, fileno,
-            length, how, protection, offset);  SNK_DROP(fileno); SNK_CHECK(110);
+            length, how, protection, offset);  SNK_CHECK(110);
     this->_map = py::ffi::Destructor{&ffi_fn_snakehead_system_map_free_}(map_new_1);
     this->_access = py::stored<Int>(this, access);  SNK_DROP(access);
     this->_offset = py::stored<Int>(this, offset);
@@ -1951,18 +1949,19 @@ std::variant<bytes, Int> mmap::snk_u_ZuZugetitem_Zu(
         std::variant<Int, ::snk::snakehead_slice::slice*> key)
 {
     SNK_LIB_FRAME(std::variant<bytes, Int>);
-    SNK_ROOTS_IN(py::ctx(), this, key, (py::shadow::ErasedWide) held);
 
     if (key.index() == 0) {
         // L185: return self._copy(self._place(key), 1)[0]
         Int _place_1 = _place(*std::get_if<0>(&key));  SNK_CHECK(185);
+                SNK_ROOTS_IN(py::ctx(), this);
         bytes _copy_1 = _copy(_place_1, 1);  SNK_CHECK(185);
         Int item_1{};
         SNK_REQUIRE(_copy_1.item(0, item_1), 185);
         return std::variant<bytes, Int>{std::in_place_index<1>, item_1};
     }
-    auto held = _bounds(*std::get_if<1>(&key));  SNK_KEEP(held); SNK_DROP(key);
+    auto held = _bounds(*std::get_if<1>(&key));
     auto& [start, stop] = held;  SNK_CHECK(186);
+            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
     // L187: return self._copy(start, stop - start)
     bytes _copy_2 = _copy(start, stop - start);  SNK_CHECK(187);
     return std::variant<bytes, Int>{std::in_place_index<0>, _copy_2};
@@ -1976,11 +1975,11 @@ void mmap::snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*
 
     _open();  SNK_CHECK(194);
     _writable();  SNK_CHECK(195);
-            SNK_ROOTS_IN(py::ctx(), this, key, value, (Int) at, (py::shadow::ErasedWide) held);
     if (key.index() == 0) {
-        Int at = _place(*std::get_if<0>(&key));  SNK_KEEP(at); SNK_CHECK(197);
+        Int at = _place(*std::get_if<0>(&key));  SNK_CHECK(197);
         if (value.index() == 1) {
             if (*std::get_if<1>(&value) < 0 || *std::get_if<1>(&value) > 255) {
+                        SNK_ROOTS_IN(py::ctx(), this, key, value, at);
                 // L200: raise ValueError("mmap item value must be in range(0, 256)")
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("mmap item value must be in range(0, 256)"))), 200);
@@ -1994,7 +1993,7 @@ void mmap::snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*
                     203);
         }
     } else {
-        auto held = _bounds(*std::get_if<1>(&key));  SNK_KEEP(held);
+        auto held = _bounds(*std::get_if<1>(&key));
         auto& [start, stop] = held;  SNK_CHECK(205);
         if (value.index() == 0) {
             if (py::len(*std::get_if<0>(&value)) != stop - start) {
@@ -2022,8 +2021,6 @@ Iterator<bytes>* mmap::snk_u_ZuZuiter_Zu()
 Int mmap::_find(bytes sub, Int start, Int stop, Int last)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), this, sub, start, stop, last, (py::ffi::CData*) a0,
-            (py::ffi::CData*) a1, (Int) at);
 
     if (py::int_bit_length(start < 0 ? start ^ -1 : start) > 63 ||
             py::int_bit_length(stop < 0 ? stop ^ -1 : stop) > 63) {
@@ -2032,11 +2029,13 @@ Int mmap::_find(bytes sub, Int start, Int stop, Int last)
                 py::box(str("Python int too large to convert to C ssize_t"))), 222);
     }
     Int n = this->_length;
-    start = start < 0 ? py::max_of<Int>(start + n, 0) : py::min_of<Int>(start, n);  SNK_KEEP(start);
-    stop = stop < 0 ? py::max_of<Int>(stop + n, 0) : py::min_of<Int>(stop, n);  SNK_KEEP(stop);
+    start = start < 0 ? py::max_of<Int>(start + n, 0) : py::min_of<Int>(start, n);
+    stop = stop < 0 ? py::max_of<Int>(stop + n, 0) : py::min_of<Int>(stop, n);
     _pin();  SNK_CHECK(226);
     // L227: at = lib.map_find(self._map, sub, len(sub), start, stop, last)
-    py::ffi::CData* a0 = this->_map;  SNK_KEEP(a0);
+    py::ffi::CData* a0 = this->_map;
+            SNK_ROOTS_IN(py::ctx(), this, sub, start, stop, last, a0, (py::ffi::CData*) a1,
+                    (Int) at);
     py::ffi::CData* a1 = py::ffi::of_bytes(sub);  SNK_KEEP(a1);
     Int at =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_find_, a0, a1,
@@ -2111,8 +2110,7 @@ bytes mmap::read(Optional<Int> n)
 
     _open();  SNK_CHECK(257);
     Int left = py::max_of<Int>(this->_length - this->_pos, 0);
-            SNK_ROOTS_IN(py::ctx(), this, n, left, (Int) size);
-    Int size = n == none || *n < 0 || *n > left ? left : *n;  SNK_KEEP(size); SNK_DROP(n);
+    Int size = n == none || *n < 0 || *n > left ? left : *n;  SNK_ROOTS_IN(py::ctx(), this, size);
     bytes data = _copy(this->_pos, size);  SNK_CHECK(260);
     this->_pos += size;
     return data;
@@ -2123,11 +2121,12 @@ Int mmap::read_byte()
 {
     SNK_LIB_FRAME(Int);
 
-    _open();  SNK_CHECK(265);  SNK_ROOTS_IN(py::ctx(), this);
+    _open();  SNK_CHECK(265);
     if (this->_pos >= this->_length) {
         // L267: raise ValueError("read byte out of range")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("read byte out of range"))), 267);
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     // L268: x = self._copy(self._pos, 1)[0]
     bytes _copy_1 = _copy(this->_pos, 1);  SNK_CHECK(268);
     Int item_1{};
@@ -2171,7 +2170,7 @@ void mmap::write_byte(Int byte)
 {
     SNK_LIB_FRAME(void);
 
-    _open();  SNK_CHECK(290);  SNK_ROOTS_IN(py::ctx(), this, byte, (Int) at);
+    _open();  SNK_CHECK(290);
     if (byte > 255) {
         // L292: raise OverflowError("unsigned byte integer is greater than maximum")
         SNK_RAISE(py::exception_with<OverflowError>(
@@ -2188,7 +2187,7 @@ void mmap::write_byte(Int byte)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("write byte out of range"))), 297);
     }
     // L298: self._store(self._pos, bytes([byte]))
-    Int at = this->_pos;  SNK_KEEP(at);
+    Int at = this->_pos;
     bytes tmp_1 = bytes::of_ints(list<Int>{byte});  SNK_CHECK(298);
     _store(at, tmp_1);  SNK_CHECK(298);
     this->_pos += 1;
@@ -2218,9 +2217,9 @@ Int mmap::size()
 {
     SNK_LIB_FRAME(Int);
 
-    _open();  SNK_CHECK(312);  SNK_ROOTS_IN(py::ctx(), this);
+    _open();  SNK_CHECK(312);  SNK_ROOTS_IN(py::ctx(), this, (Int) n);
     Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_size_, this->_map));
-            SNK_CHECK(313);
+            SNK_KEEP(n); SNK_CHECK(313);
     if (n < 0) {
         // L315: raise os_error(n)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(n);  SNK_CHECK(315);
@@ -2234,8 +2233,8 @@ void mmap::flush(Int offset, Optional<Int> size)
 {
     SNK_LIB_FRAME(void);
 
-    _open();  SNK_CHECK(319);  SNK_ROOTS_IN(py::ctx(), this, offset, size, (Int) n, (Int) r);
-    Int n = size == none ? this->_length - offset : *size;  SNK_KEEP(n); SNK_DROP(size);
+    _open();  SNK_CHECK(319);
+    Int n = size == none ? this->_length - offset : *size;
     if (n < 0 || offset < 0 || this->_length - offset < n) {
         // L322: raise ValueError("flush values out of range")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("flush values out of range"))), 322);
@@ -2243,7 +2242,7 @@ void mmap::flush(Int offset, Optional<Int> size)
     if (this->_access == ACCESS_READ || this->_access == ACCESS_COPY) {
         return;
     }
-    _pin();  SNK_CHECK(325);
+    _pin();  SNK_CHECK(325);  SNK_ROOTS_IN(py::ctx(), this, offset, n, (Int) r);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_flush_, this->_map,
             offset, n));  SNK_KEEP(r); SNK_DROP(offset); SNK_CHECK(326);
@@ -2261,8 +2260,7 @@ void mmap::madvise(Int option, Int start, Optional<Int> length)
     SNK_LIB_FRAME(void);
 
     _open();  SNK_CHECK(332);
-            SNK_ROOTS_IN(py::ctx(), this, option, start, length, (Int) n, (Int) r);
-    Int n = length == none ? this->_length : *length;  SNK_KEEP(n);
+    Int n = length == none ? this->_length : *length;
     if (start < 0 || start >= this->_length) {
         // L335: raise ValueError("madvise start out of bounds")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("madvise start out of bounds"))), 335);
@@ -2271,8 +2269,7 @@ void mmap::madvise(Int option, Int start, Optional<Int> length)
         // L337: raise ValueError("madvise length invalid")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("madvise length invalid"))), 337);
     }
-            SNK_DROP(length);
-    _pin();  SNK_CHECK(338);
+    _pin();  SNK_CHECK(338);  SNK_ROOTS_IN(py::ctx(), this, option, start, n, (Int) r);
     Int r =
             py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_map_advise_, this->_map,
             option, start, py::min_of<Int>(n, this->_length - start)));

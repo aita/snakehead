@@ -93,11 +93,11 @@ template <class T> SNK_SMALL void Box<T>::apply(fn<T(T)> f)
 // L27: def copy(self) -> "Box[T]":
 template <class T> SNK_SMALL Box<T>* Box<T>::copy()
 {
-    SNK_DEF("copy", 27, Box<T>*);  SNK_ROOTS(this, (Box<T>*) box_1);
+    SNK_DEF("copy", 27, Box<T>*);  SNK_ROOTS(this);
 
     // L28: return Box(self.item)
     Box<T>* box_1 = py::init_rooted(py::make<Box<T>>(), this->item);
-            SNK_KEEP(box_1); SNK_CHECK_GC(28);
+            SNK_CHECK(28); SNK_GC_WITH(box_1);
     return box_1;
 }
 
@@ -188,6 +188,12 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(K key, V value, Int count = 0);
+    inline void init_fresh_(K key, V value, Int count = 0)
+    {
+        this->key = py::stored_fresh<K>(this, key);
+        this->value = py::stored_fresh<V>(this, value);
+        this->count = py::stored_fresh<Int>(this, count);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -247,6 +253,10 @@ struct Unit : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name);
+    inline void init_fresh_(str name)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -348,9 +358,9 @@ template <class T> SNK_SMALL T unbox(Box<T>* b)
 // L61: def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
 template <class T> Stack<T>* fill(Stack<T>* s, list<T> xs)
 {
-    SNK_DEF("fill", 61, Stack<T>*);  SNK_ROOTS(s, xs, (T) x);
+    SNK_DEF("fill", 61, Stack<T>*);  SNK_ROOTS(s, xs);
 
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(62);
+    for (T x : xs) {  SNK_GC_WITH(x); SNK_POLL(62);
         s->push(x);
     }
     return s;

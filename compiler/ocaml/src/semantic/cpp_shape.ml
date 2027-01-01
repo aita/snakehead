@@ -370,6 +370,13 @@ let stop_far (ranges : Ranges.result Lazy.t) (stop : expr) (step : int64) =
   && Int64.compare (Int64.abs step) (Int64.shift_left 1L 62) < 0
   && Ranges.in_small (Ranges.of_expr (Lazy.force ranges) stop)
 
+(* Whether `a, b = x, y` declares its targets, each a local of its own given its item (`a = x; b = y`): no item names one,
+   as none is bound before *)
+let declares_apart ~generator (decisions : (int, decision) Hashtbl.t) (s : stmt) (vs : var list) (xs : expr list) =
+  (not generator) && List.length xs = List.length vs
+  && List.for_all2 (fun (v : var) (x : expr) ->
+      Hashtbl.find_opt decisions v.vid = Some (Init s.id) && equal_ty v.vty x.ty && not v.boxed && v.vglobal = None) vs xs
+
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
 let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var list) : placement =
@@ -509,6 +516,7 @@ let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var l
             | Assign (v', _) when v'.vid = vid -> `Ok :: acc
             | AugLocal (v', (Syntax.Ast.Add | Sub | Mult | BitAnd | BitOr | BitXor | FloorDiv | Mod | LShift | RShift | Pow), _) when v'.vid = vid -> `Ok :: acc
             | Assign _ | AugLocal _ -> acc
+            | Unpack (vs, { e = TupleLit xs; _ }) when List.exists (fun (x : var) -> x.vid = vid) vs && declares_apart ~generator decisions s vs xs -> `Ok :: acc
             | Unpack (vs, _) when List.exists (fun (x : var) -> x.vid = vid) vs -> `Other :: acc
             | ForRange (v', _, _, _, _) | ForList (v', _, _) | ForIter (v', _, _) | With (_, Some v', _, _, _)
             | Yield (_, Some v') | YieldFrom (_, Some v') | Await (_, Some v') | Raise (_, Some v') when v'.vid = vid -> `Other :: acc
@@ -758,10 +766,22 @@ let rec checked_in_place (x : expr) =
 
 (* Whether module [md] does not export the definition the C++ names [name] (Names.cpp of a
    private name: _x, or one not in __all__). *)
+(* (asked of every class that a type names, so a large module's names are spelled once. The spelling of a name depends on the
+   marks that Syntax.Own_member has met: their number says whether it is still the same) *)
+let private_spelled : (string, string list * int * (string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 8
 let private_in md name =
   match Hashtbl.find_opt mod_private md with
-  | Some ps -> List.exists (fun p -> Names.cpp p = name) ps
-  | None -> false
+  | None | Some [] -> false
+  | Some ps ->
+    let marks = Hashtbl.length Syntax.Own_member.names + Hashtbl.length Syntax.Own_member.sought in
+    let spelled = match Hashtbl.find_opt private_spelled md with
+      | Some (of_, n, t) when of_ == ps && n = marks -> t
+      | _ ->
+        let t = Hashtbl.create (List.length ps) in
+        List.iter (fun p -> Hashtbl.replace t (Names.cpp p) ()) ps;
+        Hashtbl.replace private_spelled md (ps, marks, t);
+        t in
+    Hashtbl.mem spelled name
 
 (* A constant another module keeps private (`_K: Final = 10`), which that module's own code may
    put into this one's (a default argument): written as its value. *)

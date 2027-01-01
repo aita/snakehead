@@ -29,8 +29,7 @@ constexpr const char* snk_file_ = "dynamic_deque_match.py";
 Any m(Any x)
 {
     SNK_DEF("m", 4, Any);
-    SNK_ROOTS(x, (Any) a, (Any) b, (Any) tmp_10, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) r,
-            (Any) v);
+    SNK_ROOTS(x, (Any) a, (Any) tmp_10, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15);
 
     // L6: []
     bool or_1 = py::any_is_list(x);  SNK_GC();
@@ -72,7 +71,7 @@ Any m(Any x)
         }
         if (and_2) {
             a = py::dyn::getitem(x, py::box(Int(0)));  SNK_KEEP(a); SNK_CHECK_GC(7);
-            Any b = py::dyn::getitem(x, py::box(Int(1)));  SNK_KEEP(b); SNK_CHECK_GC(7);
+            Any b = py::dyn::getitem(x, py::box(Int(1)));  SNK_CHECK(7); SNK_GC_WITH(b);
             return py::box(std::pair<Any, Any>{a, b});
         } else {
             // L8: [1, *r, 9]
@@ -112,7 +111,7 @@ Any m(Any x)
                 Any tmp_15 = py::dyn::getslice(tmp_14, py::box(Int(1)), py::box(Int(-1)), Any());
                         SNK_KEEP(tmp_15); SNK_CHECK_GC(8);
                 Any r = py::dyn::run(py::dyn::Op(49), "list", {tmp_15});
-                        SNK_KEEP(r); SNK_DROP(tmp_14, tmp_15); SNK_CHECK_GC(8);
+                        SNK_DROP(tmp_14, tmp_15); SNK_CHECK(8); SNK_GC_WITH(r);
                 return py::box(std::pair<Any, Any>{py::box(str("r")), r});
             } else {
                 // L9: {"k": v}
@@ -129,7 +128,7 @@ Any m(Any x)
                     and_4 = tmp_17;
                 }
                 if (and_4) {
-                    Any v = py::dyn::getitem(x, py::box(str("k")));  SNK_KEEP(v); SNK_CHECK_GC(9);
+                    Any v = py::dyn::getitem(x, py::box(str("k")));  SNK_CHECK(9); SNK_GC_WITH(v);
                     return v;
                 } else {
                     // L10: [a, *_]
@@ -170,10 +169,9 @@ void snk_h_top()
             (::snk::_dyn_collections::deque*) deque_2, (Any) tmp_2,
             (::snk::_dyn_collections::deque*) deque_3, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
             (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-            (::snk::_dyn_collections::deque*) deque_4, (Any) tmp_12, (py::shadow::ErasedWide) held,
-            (Any) x_item_1);
+            (Any) tmp_12, (py::shadow::ErasedWide) held);
 
-    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
+    ::snk::_dyn_collections::snk_h_init();
     // L12: for x in [deque(), deque([1, 2]), deque([1, 5, 6, 9]), range(4), range(2), (1, 2, 9),
     //         [3, 4, 5], "ab", b"ab", {1, 2}, {"k": 3}, deque("xyz"), None, 5]: print(m(x))
     ::snk::_dyn_collections::deque* deque_1 =
@@ -207,12 +205,12 @@ void snk_h_top()
             SNK_KEEP(tmp_11); SNK_DROP(deque_1, deque_2, deque_3); SNK_CHECK_GC(12);
     ::snk::_dyn_collections::deque* deque_4 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), py::box(str("xyz")), Any());
-            SNK_KEEP(deque_4); SNK_CHECK_GC(12);
-    Any tmp_12 = py::box(deque_4);  SNK_KEEP(tmp_12); SNK_DROP(deque_4); SNK_CHECK_GC(12);
+            SNK_CHECK(12); SNK_GC_WITH(deque_4);
+    Any tmp_12 = py::box(deque_4);  SNK_KEEP(tmp_12); SNK_CHECK_GC(12);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10, tmp_11, tmp_12, Any(), py::box(Int(5))};  SNK_KEEP(held); SNK_GC();
-        for (Any x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Any x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             dynamic_deque_match::x = x_item_1;  SNK_POLL(12);
             dynamic_deque_match::snk_h_set_x = true;
             Any x_1 = dynamic_deque_match::x;

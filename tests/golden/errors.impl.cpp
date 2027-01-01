@@ -117,9 +117,10 @@ Int first_big(list<Int> xs, std::int64_t bound)
     SNK_DEF("first_big", 58, Int);
 
     Int result = 0;
-    bool returning = false;  SNK_ROOTS(xs, result, (py::shadow::ErasedWide) held, (Scope*) sc);
+    bool returning = false;
     {
-        auto&& held = py::init(py::make<Scope>(), "search");  SNK_KEEP(held);
+        auto&& held = py::init(py::make<Scope>(), "search");
+                SNK_ROOTS(xs, result, (py::shadow::ErasedWide) held, (Scope*) sc); SNK_KEEP(held);
         SNK_WITH(held, 59, Scope* sc) {
                     SNK_KEEP(sc);
             for (Int x : xs) {  SNK_POLL(60);
@@ -142,7 +143,7 @@ Int relay(Int n)
 {
     SNK_DEF("relay", 66, Int);
 
-    Int result = 0;  SNK_ROOTS(n, result);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L68: return check(n) + check(n + 1)
         Int check_1 = errors::check(n);  SNK_CHECK(68);
@@ -161,15 +162,15 @@ Int outer(Int n)
 {
     SNK_DEF("outer", 74, Int);
 
-    Int result = 0;  SNK_ROOTS(n, result, (Int) relay_1);
+    Int result = 0;  SNK_ROOTS(result);
     SNK_TRY {
         // L76: return relay(n)
-        Int relay_1 = errors::relay(n);  SNK_KEEP(relay_1); SNK_CHECK_GC(76);
-        result = relay_1;  SNK_KEEP(result);
+        Int relay_1 = errors::relay(n);  SNK_CHECK(76);
+        result = relay_1;
     } SNK_EXCEPT(Worse) {
-        result = -2;  SNK_KEEP(result);
+        result = -2;
     } SNK_EXCEPT(Oops) {
-        result = -1;  SNK_KEEP(result);
+        result = -1;
     } SNK_END_TRY
     return result;
 }
@@ -179,17 +180,16 @@ Int count_down(Int n)
 {
     SNK_DEF("count_down", 83, Int);
 
-    Int steps = 0;  SNK_ROOTS(n, steps);
-    while (n > 0) {  SNK_GC_POLL(85);
+    Int steps = 0;
+    while (n > 0) {  SNK_GC_WITH(n, steps); SNK_POLL(85);
         SNK_TRY {
             // L87: n = n - check(n) // 2 - 1
             Int check_1 = errors::check(n);  SNK_CHECK(87);
             n = py::own::sub<1>(py::own::sub<2>(n, py::floordiv(check_1, Int(2))), Int(1));
-                    SNK_KEEP(n);
         } SNK_EXCEPT(Oops) {
-            n -= 1;  SNK_KEEP(n);
+            n -= 1;
         } SNK_END_TRY
-        steps = py::own::add<1>(steps, Int(1));  SNK_KEEP(steps);
+        steps = py::own::add<1>(steps, Int(1));
     }
     return steps;
 }
@@ -198,11 +198,10 @@ Int count_down(Int n)
 void main()
 {
     SNK_DEF("main", 94, void);
-    SNK_ROOTS((Int) total_1, (py::shadow::ErasedWide) held, (Int) n,
-            (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) n, (py::shadow::ErasedWide) held_2);
 
     // L95: print("total", total(20))
-    Int total_1 = errors::total(20);  SNK_KEEP(total_1); SNK_CHECK_GC(95);
+    Int total_1 = errors::total(20);  SNK_CHECK(95);
     py::print("total", total_1);  SNK_CHECK_GC(95);
     // L96: print("first_big", first_big([1, 5, 9, 12], 8))
     Int first_big_1 = errors::first_big(list<Int>{1, 5, 9, 12}, 8);  SNK_CHECK(96);

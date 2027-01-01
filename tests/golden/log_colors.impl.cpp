@@ -38,17 +38,16 @@ SNK_SMALL Int Out::write(str s)
 void main()
 {
     SNK_DEF("main", 12, void);
-    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (py::shadow::ErasedWide) held,
-            (Int) level, (Optional<dict<str, Any>>) made_15_48_,
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) level, (Optional<dict<str, Any>>) made_15_48_,
             (Optional<dict<str, Any>>) made_23_51_);
 
     // L13: log.configure(sink=log.Text(Out(), color=True, time=False), level=0)
     fn<void(::snk::_snakehead_log::Record*)> Text_1 =
             ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            py::make<Out>()), true, false);  SNK_KEEP(Text_1); SNK_CHECK_GC(13);
+            py::make<Out>()), true, false);  SNK_CHECK(13);
     ::snk::_snakehead_log::configure(Optional<Int>{py::some, 0},
             Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Text_1); SNK_CHECK(13);
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(13);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -94,7 +93,7 @@ void main()
                         SNK_KEEP(made_23_51_); SNK_CHECK_GC(23);
                 if (made_23_51_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_23_51_, "log_colors", 40, "failed",
-                            "log_colors.py", 23, "main");  SNK_GC();
+                            "log_colors.py", 23, "main");
                 }
                         SNK_DROP(made_23_51_);
             }
@@ -108,7 +107,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK(3);
 }
 
 // The module's initialisation (log_colors.py's top): it runs once, at the first import of the

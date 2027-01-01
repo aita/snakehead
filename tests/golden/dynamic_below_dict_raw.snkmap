@@ -44,50 +44,51 @@ g 35
 328 87 def pop(self, key, *default):
 340 88 if default:
 343 89 return self._snk_d.pop(key, default[0])
-354 90 return self._snk_d.pop(key)
-362 92 def popitem(self):
-368 93 return self._snk_d.popitem()
-377 95 def clear(self):
-383 96 self._snk_d.clear()
-391 98 def update(self, /, *args, **kwds):
-399 99 self._snk_merge(self._snk_d, "update", args, kwds)
+353 90 return self._snk_d.pop(key)
+361 92 def popitem(self):
+367 93 return self._snk_d.popitem()
+376 95 def clear(self):
+382 96 self._snk_d.clear()
+390 98 def update(self, /, *args, **kwds):
+398 99 self._snk_merge(self._snk_d, "update", args, kwds)
 405 101 def _snk_merge(self, d, what, args, kwds):
 409 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-416 103 if len(args) > 1:
-419 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-429 105 for other in args:
-432 106 _fill(d, other)
-438 107 for key in kwds:
-442 108 d[key] = kwds[key]
-454 111 def _fill(d, other):
-462 113 if isinstance(other, DictBase):
-464 114 d.update(other._snk_held())
-469 116 d.update(other)
-478 0 
-484 28 _nothing = _Nothing()   # (what no dict of the program's holds)
-486 826 def update(self, other=(), /, **kwds):
-492 0 
-g 568
-g 571
-g 574
-g 577
-g 580
-g 583
-g 586
-g 589
-g 592
-g 595
-g 598
-g 601
-g 604
-g 607
-g 610
-g 615
-g 619
-g 623
-g 626
-g 629
-g 634
+415 103 if len(args) > 1:
+418 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+428 105 for other in args:
+431 106 _fill(d, other)
+437 107 for key in kwds:
+441 108 d[key] = kwds[key]
+444 107 for key in kwds:
+453 111 def _fill(d, other):
+461 113 if isinstance(other, DictBase):
+463 114 d.update(other._snk_held())
+468 116 d.update(other)
+477 0 
+483 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+485 826 def update(self, other=(), /, **kwds):
+491 0 
+g 567
+g 570
+g 573
+g 576
+g 579
+g 582
+g 585
+g 588
+g 591
+g 594
+g 597
+g 600
+g 603
+g 606
+g 609
+g 614
+g 618
+g 622
+g 625
+g 628
+g 633
 file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
 file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 29 0 
@@ -118,6 +119,7 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 148 44 made = cls()
 153 45 for key in iterable:
 157 46 made[key] = value
+159 45 for key in iterable:
 160 47 return made
 164 49 def __or__(self, other):
 169 50 if not isinstance(other, dict):
@@ -133,48 +135,48 @@ file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
 226 61 return made
 230 63 def __ior__(self, other):
 235 64 self._snk_merge(self._snk_d, "update", (other,), {})
-245 65 return self
-250 67 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
-273 68 if isinstance(other, DictBase):
-275 69 return self._snk_d != other._snk_held()
-287 70 if isinstance(other, dict):
-296 71 return self._snk_d != other
-305 72 return NotImplemented
-310 42 def fromkeys(cls, iterable, value=None, /):
-326 10 from _dyn_collections import DictBase
-331 11 from _dyn_slice import slice
-332 0 
-342 82 _EMPTY = ()   # (what list() is given where nothing is)
-343 96 def __init__(self, iterable=_EMPTY, /):
-346 269 _shown: Any = []   # (the sets whose repr() is being made)
-347 394 def __init__(self, iterable=_EMPTY, /):
-349 486 def __init__(self, iterable=_EMPTY, /):
-352 489 def _snk_start(self, iterable=_EMPTY, /):
-358 10 from _dyn_collections import DictBase
-g 403
-404 10 from _dyn_collections import DictBase
-g 408
-409 10 from _dyn_collections import DictBase
-g 411
-412 10 from _dyn_collections import DictBase
-g 414
-415 10 from _dyn_collections import DictBase
-g 417
-418 10 from _dyn_collections import DictBase
-g 420
-421 10 from _dyn_collections import DictBase
-g 423
-424 10 from _dyn_collections import DictBase
-g 426
-427 10 from _dyn_collections import DictBase
-g 431
-432 10 from _dyn_collections import DictBase
-g 434
-435 10 from _dyn_collections import DictBase
-g 437
-438 10 from _dyn_collections import DictBase
-g 440
-441 10 from _dyn_collections import DictBase
+244 65 return self
+249 67 def __ne__(self, other):   # (dict's own, whatever __eq__ the class has)
+272 68 if isinstance(other, DictBase):
+274 69 return self._snk_d != other._snk_held()
+286 70 if isinstance(other, dict):
+295 71 return self._snk_d != other
+304 72 return NotImplemented
+309 42 def fromkeys(cls, iterable, value=None, /):
+325 10 from _dyn_collections import DictBase
+330 11 from _dyn_slice import slice
+331 0 
+341 82 _EMPTY = ()   # (what list() is given where nothing is)
+342 96 def __init__(self, iterable=_EMPTY, /):
+345 269 _shown: Any = []   # (the sets whose repr() is being made)
+346 394 def __init__(self, iterable=_EMPTY, /):
+348 486 def __init__(self, iterable=_EMPTY, /):
+351 489 def _snk_start(self, iterable=_EMPTY, /):
+357 10 from _dyn_collections import DictBase
+g 402
+403 10 from _dyn_collections import DictBase
+g 407
+408 10 from _dyn_collections import DictBase
+g 410
+411 10 from _dyn_collections import DictBase
+g 413
+414 10 from _dyn_collections import DictBase
+g 416
+417 10 from _dyn_collections import DictBase
+g 419
+420 10 from _dyn_collections import DictBase
+g 422
+423 10 from _dyn_collections import DictBase
+g 425
+426 10 from _dyn_collections import DictBase
+g 430
+431 10 from _dyn_collections import DictBase
+g 433
+434 10 from _dyn_collections import DictBase
+g 436
+437 10 from _dyn_collections import DictBase
+g 439
+440 10 from _dyn_collections import DictBase
 file dynamic_below_dict_raw.cppm dynamic_below_dict_raw.py
 30 4 class D(dict):
 44 6 class Ks(dict):

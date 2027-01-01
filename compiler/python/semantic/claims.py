@@ -661,8 +661,10 @@ class Claims:
         assigned = e.sites.assigned
         e.sites.assigned = {}  # (a nested function called by its name too)
         e.unlogged = True
+        e.given_out = False
         e.calls_of(self.uncaught(body), out)
         e.unlogged = False
+        e.given_out = True
         e.sites.assigned = assigned
         types: list[Ty] = []
         generators = False

@@ -65,17 +65,17 @@ std::int64_t h()
 // except_as_leaving.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
     SNK_TRY {
-        except_as_leaving::g();  SNK_CHECK_GC(24);
+        except_as_leaving::g();  SNK_CHECK(24);
     } SNK_EXCEPT(RuntimeError, x) {
         // L26: print(x)
-        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        str tmp_1 = py::exception_str(x);  SNK_CHECK(26); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(26);
     } SNK_END_TRY
     // L27: print(h())
-    std::int64_t h_1 = except_as_leaving::h();  SNK_CHECK_GC(27);
+    std::int64_t h_1 = except_as_leaving::h();  SNK_CHECK(27);
     py::print(h_1);  SNK_CHECK_GC(27);
 }
 

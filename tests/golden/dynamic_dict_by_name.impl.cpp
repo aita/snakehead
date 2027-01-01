@@ -66,9 +66,9 @@ SNK_SMALL Any W::add(Any k)
     }
     static constexpr py::Function fn_{"add", snk_file_, 15};
     SNK_FRAME(Any);
-    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L16: return self.n + k
-    Any tmp_1 = py::dyn::add(this->n, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_1 = py::dyn::add(this->n, k);  SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -83,8 +83,8 @@ void run()
     static constinit const py::dyn::Site site_add_2{"add"};
             SNK_ROOTS((V*) v, (Any) d, (Any) tmp_1, (Any) held24, (Any) held24_2, (W*) w,
                     (Any) held26, (Any) attributes_to_sort_1, (Any) tmp_2, (Any) held26_2,
-                    (Any) snk_u, (Any) object_dict_1, (Any) tmp_3);
-    V* v = py::init_rooted(py::make<V>(), 4);  SNK_KEEP(v); SNK_CHECK_GC(20);
+                    (Any) snk_u, (Any) object_dict_1);
+    V* v = py::init_rooted(py::make<V>(), 4);  SNK_KEEP(v); SNK_CHECK(20);
     Any d = ::snk::_dyn_vars::object_dict(py::box(v));  SNK_KEEP(d); SNK_CHECK_GC(21);
     py::dyn::setitem(d, py::box(str("n")), py::box(str("text")));  SNK_CHECK_GC(22);
     // L23: d["xs"].append("b")
@@ -118,8 +118,8 @@ void run()
     Any tmp_3 = py::dyn::is_exactly_plainly<W>(py::box(w))
             ? static_cast<W*>(w)->add(py::box(Int(2)))
             : py::dyn::callmethod(site_add_2, py::box(w), {py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_DROP(w); SNK_CHECK_GC(28);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(28);
+            SNK_DROP(w); SNK_CHECK(28); SNK_GC_WITH(tmp_3);
+    py::print(tmp_3);  SNK_CHECK_GC(28);
 }
 
 // dynamic_dict_by_name.py's top, which the initialisation runs.
@@ -127,7 +127,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
 
     dynamic_dict_by_name::run();  SNK_CHECK(31);
 }

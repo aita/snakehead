@@ -92,6 +92,10 @@ struct TList : Object {
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> item);
+    inline void init_fresh_(std::variant<TFun*, TInt, TList*, TPair*, TStr> item)
+    {
+        this->item = py::stored_fresh<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, item);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -113,6 +117,13 @@ struct TFun : Object {
     // (the __init__ @dataclass generates)
     void init_(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params,
             std::variant<TFun*, TInt, TList*, TPair*, TStr> ret);
+    inline void init_fresh_(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params,
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> ret)
+    {
+        this->params = py::stored_fresh<tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>>(
+                this, params);
+        this->ret = py::stored_fresh<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, ret);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -135,6 +146,13 @@ struct TPair : Object {
     // (the __init__ @dataclass generates)
     void init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
             std::variant<TFun*, TInt, TList*, TPair*, TStr> b, Int n);
+    inline void init_fresh_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> b, Int n)
+    {
+        this->a = py::stored_fresh<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, a);
+        this->b = py::stored_fresh<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, b);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

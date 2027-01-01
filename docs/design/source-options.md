@@ -14,7 +14,7 @@ import struct
 ...
 ```
 
-`snakehead build game.py` then does what `snakehead build --int=native --gc mini game.py` does, and one file carries how it is meant to
+`snakehead build game.py` then does what `snakehead build --config 'build.int="native"' --config 'build.gc="mini"' game.py` does, and one file carries how it is meant to
 be compiled.
 
 ## 1. How it is written
@@ -39,7 +39,7 @@ be compiled.
 | **Of a module** | `dynamic`, `pedantic`, each tag's `...-warnings=` | in any module, for that module |
 | **Of the program, changing what it does** | `int=`, `threads=racy` | in the main file; in an imported module a **demand**: an error where the program is compiled otherwise |
 | **Of the program, changing only how it is built** | `gc=`, `vm`, `standalone`, `target=`, `c-libs=`, `static-cxx`, `cxx-modules`, `no-eager-free`, `assert-ranges`, `hash-seed=`, `host-threads`, `host-shares`, `host-enters` | in the main file; passed over in an imported module, which may be a program itself when it is run alone |
-| **Never: the profile** | `release`, `dev`, `size=`, `debug-checks`, `no-debug` | an error that says to give it on the command line or in the project file |
+| **Never: the profile** | `release`, `dev`, `size=`, `debug=`, `debug-checks` | an error that says to give it on the command line or in the project file |
 | **Never: the machine** | paths and tools (`cc`, `runtime`, `project`, `shvm`, `-o`, `cpu`), what a command prints (`effects`, `ranges`, `show-inferred`) | an error that says to give it on the command line or in the project file |
 
 - **Why an imported module may demand.** A module written for ints of 64 bits that wrap gives other results with ints of any
@@ -55,7 +55,7 @@ be compiled.
 
 ## 3. Which one wins
 
-The command line, then the comment, then the project file (`build(...)`), then the default. So `--int big` tries a
+The command line, then the comment, then the project file, then the default. So `int = "big"` tries a
 file another way with no edit. For `dynamic`, which only adds modules, all three add up; the opposite is not written, as
 today.
 

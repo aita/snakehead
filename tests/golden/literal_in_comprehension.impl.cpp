@@ -44,31 +44,30 @@ list<Color> reds(list<Color> cs)
 str repeated(str c, std::int64_t n)
 {
     SNK_DEF("repeated", 18, str);
-    SNK_ROOTS(c, (list<str>) comp, (list<str>) comp_2, (list<str>) both, (set<str>) comp_3,
-            (set<str>) some, (dict<str, str>) comp_4);
 
     if (c == "a") {
         // L20: return "".join([c for _ in range(n)])
-        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
-        for (std::int64_t ZuZu20_23 = 0; ZuZu20_23 < n; ) {  SNK_GC_POLL(20);
+        list<str> comp = list<str>::to_fill();
+        for (std::int64_t ZuZu20_23 = 0; ZuZu20_23 < n; ) {  SNK_GC_WITH(c, comp); SNK_POLL(20);
             const std::int64_t ZuZu20_23_end_1 = py::range_block_end(ZuZu20_23, n, 1);
-            for (; ZuZu20_23 < ZuZu20_23_end_1; ZuZu20_23++) {  SNK_GC();
+            for (; ZuZu20_23 < ZuZu20_23_end_1; ZuZu20_23++) {  SNK_GC_WITH(c, comp);
                 comp.append(c);
             }
         }
+                SNK_ROOTS(comp);
         return str("").join(comp);
     }
     if (c == "b") {
-        list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
-        for (std::int64_t ZuZu22_40 = 0; ZuZu22_40 < n; ) {  SNK_GC_POLL(22);
+        list<str> comp_2 = list<str>::to_fill();
+        for (std::int64_t ZuZu22_40 = 0; ZuZu22_40 < n; ) {  SNK_GC_WITH(c, comp_2); SNK_POLL(22);
             const std::int64_t ZuZu22_40_end_1 = py::range_block_end(ZuZu22_40, n, 1);
-            for (; ZuZu22_40 < ZuZu22_40_end_1; ZuZu22_40++) {  SNK_GC();
+            for (; ZuZu22_40 < ZuZu22_40_end_1; ZuZu22_40++) {  SNK_GC_WITH(c, comp_2);
                 comp_2.append(c);
             }
         }
-        list<str> both = comp_2;  SNK_KEEP(both); SNK_DROP(comp_2);
+        list<str> both = comp_2;
         both.append("c");
-        set<str> comp_3;  SNK_KEEP(comp_3);
+        set<str> comp_3;  SNK_ROOTS(c, both, comp_3, (set<str>) some);
         for (std::int64_t ZuZu24_39 = 0; ZuZu24_39 < n; ) {  SNK_GC_POLL(24);
             const std::int64_t ZuZu24_39_end_1 = py::range_block_end(ZuZu24_39, n, 1);
             for (; ZuZu24_39 < ZuZu24_39_end_1; ZuZu24_39++) {  SNK_GC();
@@ -77,14 +76,14 @@ str repeated(str c, std::int64_t n)
         }
         set<str> some = comp_3;  SNK_KEEP(some); SNK_DROP(comp_3);
         some.add("c");  SNK_GC();
-        dict<str, str> comp_4;  SNK_KEEP(comp_4);
-        for (std::int64_t ZuZu26_57 = 0; ZuZu26_57 < n; ) {  SNK_GC_POLL(26);
+        dict<str, str> comp_4;
+        for (std::int64_t ZuZu26_57 = 0; ZuZu26_57 < n; ) {  SNK_GC_WITH(comp_4); SNK_POLL(26);
             const std::int64_t ZuZu26_57_end_1 = py::range_block_end(ZuZu26_57, n, 1);
-            for (; ZuZu26_57 < ZuZu26_57_end_1; ZuZu26_57++) {  SNK_GC();
+            for (; ZuZu26_57 < ZuZu26_57_end_1; ZuZu26_57++) {  SNK_GC_WITH(comp_4);
                 comp_4.set(c, c);
             }
         }
-        dict<str, str> by = comp_4;  SNK_DROP(comp_4);
+        dict<str, str> by = comp_4;
         by.set("c", "a");
         // L28: return both[0] + both[-1] + str(len(some)) + by["b"] + by["c"]
         str tmp_1 = both.unchecked(0);
@@ -105,66 +104,63 @@ void main()
     SNK_DEF("main", 32, void);
 
     list<Color> cs{Color::RED, Color::BLUE, Color::RED};
-            SNK_ROOTS(cs, (list<Color>) reds_1, (list<Color>) comp, (Color) c, (list<Color>) comp_2,
-                    (Color) c_2, (list<Color>) comp_3, (Color) c_3, (set<Color>) comp_4,
-                    (Color) c_4, (set<Color>) only, (dict<Color, Color>) comp_5, (Color) c_5,
-                    (list<std::pair<Color, Int>>) comp_6, (Color) c_6, (list<list<Color>>) comp_7,
-                    (Color) c_7, (str) repeated_1, (str) repeated_2);
+            SNK_ROOTS(cs, (set<Color>) comp_4, (set<Color>) only, (str) repeated_1,
+                    (str) repeated_2);
     // L34: print(reds(cs))
-    list<Color> reds_1 = literal_in_comprehension::reds(cs);  SNK_KEEP(reds_1); SNK_CHECK_GC(34);
-    py::print(reds_1);  SNK_DROP(reds_1); SNK_CHECK_GC(34);
+    list<Color> reds_1 = literal_in_comprehension::reds(cs);  SNK_CHECK(34);
+    py::print(reds_1);  SNK_CHECK_GC(34);
     // L35: print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-    list<Color> comp = list<Color>::to_fill();  SNK_KEEP(comp);
-    for (Color c : cs) {  SNK_KEEP(c); SNK_POLL(35);
-        if (c == Color::RED) {  SNK_GC();
+    list<Color> comp = list<Color>::to_fill();
+    for (Color c : cs) {  SNK_POLL(35);
+        if (c == Color::RED) {  SNK_GC_WITH(comp, c);
             comp.append(c);
         }
     }
-    list<Color> comp_2 = list<Color>::to_fill();  SNK_KEEP(comp_2);
-    for (Color c_2 : cs) {  SNK_KEEP(c_2); SNK_POLL(35);
-        if (c_2 != Color::RED) {  SNK_GC();
+    list<Color> comp_2 = list<Color>::to_fill();
+    for (Color c_2 : cs) {  SNK_POLL(35);
+        if (c_2 != Color::RED) {  SNK_GC_WITH(comp, comp_2, c_2);
             comp_2.append(c_2);
         }
     }
-    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(35);
+    py::print(comp, comp_2);  SNK_CHECK_GC(35);
     // L36: print([c for c in cs if c == Color.BLUE])
-    list<Color> comp_3 = list<Color>::to_fill();  SNK_KEEP(comp_3);
-    for (Color c_3 : cs) {  SNK_KEEP(c_3); SNK_POLL(36);
-        if (c_3 == Color::BLUE) {  SNK_GC();
+    list<Color> comp_3 = list<Color>::to_fill();
+    for (Color c_3 : cs) {  SNK_POLL(36);
+        if (c_3 == Color::BLUE) {  SNK_GC_WITH(comp_3, c_3);
             comp_3.append(c_3);
         }
     }
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(36);
+    py::print(comp_3);  SNK_CHECK_GC(36);
     set<Color> comp_4;  SNK_KEEP(comp_4);
-    for (Color c_4 : cs) {  SNK_KEEP(c_4); SNK_POLL(37);
-        if (c_4 == Color::RED) {  SNK_GC();
+    for (Color c_4 : cs) {  SNK_POLL(37);
+        if (c_4 == Color::RED) {  SNK_GC_WITH(c_4);
             comp_4.add(c_4);
         }
     }
     set<Color> only = comp_4;  SNK_KEEP(only); SNK_DROP(comp_4);
     py::print(py::len(only), only.contains(Color::RED));  SNK_DROP(only); SNK_GC();
     // L39: print({c: c for c in cs if c is Color.BLUE})
-    dict<Color, Color> comp_5;  SNK_KEEP(comp_5);
-    for (Color c_5 : cs) {  SNK_KEEP(c_5); SNK_POLL(39);
-        if (c_5 == Color::BLUE) {  SNK_GC();
+    dict<Color, Color> comp_5;
+    for (Color c_5 : cs) {  SNK_POLL(39);
+        if (c_5 == Color::BLUE) {  SNK_GC_WITH(comp_5, c_5);
             comp_5.set(c_5, c_5);
         }
     }
-    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(39);
+    py::print(comp_5);  SNK_CHECK_GC(39);
     // L40: print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-    list<std::pair<Color, Int>> comp_6 = list<std::pair<Color, Int>>::to_fill();  SNK_KEEP(comp_6);
-    for (Color c_6 : cs) {  SNK_KEEP(c_6); SNK_POLL(40);
-        if (c_6 == Color::RED) {  SNK_GC();
+    list<std::pair<Color, Int>> comp_6 = list<std::pair<Color, Int>>::to_fill();
+    for (Color c_6 : cs) {  SNK_POLL(40);
+        if (c_6 == Color::RED) {  SNK_GC_WITH(comp_6, c_6);
             comp_6.append(std::pair<Color, Int>{c_6, 1});
         }
     }
-    list<list<Color>> comp_7 = list<list<Color>>::to_fill();  SNK_KEEP(comp_7);
-    for (Color c_7 : cs) {  SNK_KEEP(c_7); SNK_POLL(40);
-        if (c_7 == Color::BLUE) {  SNK_GC();
+    list<list<Color>> comp_7 = list<list<Color>>::to_fill();
+    for (Color c_7 : cs) {  SNK_POLL(40);
+        if (c_7 == Color::BLUE) {  SNK_GC_WITH(comp_6, comp_7, c_7);
             comp_7.append(list<Color>{c_7});
         }
     }
-    py::print(comp_6, comp_7);  SNK_DROP(comp_6, comp_7); SNK_CHECK_GC(40);
+    py::print(comp_6, comp_7);  SNK_CHECK_GC(40);
     // L41: print(len(list(c for c in cs if c is Color.RED)))
     std::int64_t len_of_comp = 0;
     for (Color c_8 : cs) {  SNK_POLL(41);
@@ -189,7 +185,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    literal_in_comprehension::main();  SNK_CHECK_GC(45);
+    literal_in_comprehension::main();  SNK_CHECK(45);
 }
 
 // The module's initialisation (literal_in_comprehension.py's top): it runs once, at the first

@@ -171,7 +171,7 @@ Iterator<Int>* snk_h_cached_cached(std::int64_t how, std::int64_t n)
 {
     SNK_LIB_FRAME(Iterator<Int>*);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
 
     if (generator_kept_by::snk_h_cache_cached.contains(key)) {
         generator_kept_by::snk_h_hits_cached += 1;
@@ -187,6 +187,7 @@ Iterator<Int>* snk_h_cached_cached(std::int64_t how, std::int64_t n)
     generator_kept_by::snk_h_misses_cached += 1;
     generator_kept_by::snk_h_misses_cached =
             py::stored_global<Int>(generator_kept_by::snk_h_misses_cached);
+            SNK_ROOTS_IN(py::ctx(), key);
 
     Iterator<Int>* result = generator_kept_by::_decorated_cached(n);  SNK_CHECK(8);
 
@@ -211,15 +212,14 @@ SNK_SMALL Iterator<Int>* cached(std::int64_t n)
     SNK_DEF("cached", 8, Iterator<Int>*);
 
     // L8: cache
-    Iterator<Int>* cached_cached_1 = generator_kept_by::snk_h_cached_cached(2, n);
-            SNK_CHECK(8); SNK_GC_WITH(cached_cached_1);
+    Iterator<Int>* cached_cached_1 = generator_kept_by::snk_h_cached_cached(2, n);  SNK_CHECK(8);
     return cached_cached_1;
 }
 
 // L8: def cached(n: int) -> Iterator[int]:
 ::snk::functools::CacheInfo* snk_h_info_cached()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             generator_kept_by::snk_h_hits_cached, generator_kept_by::snk_h_misses_cached,
             Optional<Int>{py::nothing}, py::len(generator_kept_by::snk_h_cache_cached));
 }
@@ -299,9 +299,8 @@ void snk_h_top()
             (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_11, (list<Int>) comp_7,
             (Int) elt_7, (Iterator<Int>*) generator_12, (Iterator<Int>*) generator_13,
             (list<Int>) comp_8, (Int) elt_8, (Iterator<Int>*) generator_14,
-            (Iterator<Int>*) generator_15, (fn<Int()>) item_1, (Int) result_1, (Below*) below_1,
-            (Iterator<Int>*) generator_16, (list<Int>) comp_9, (Int) elt_9,
-            (Iterator<Int>*) generator_17);
+            (Iterator<Int>*) generator_15, (fn<Int()>) item_1, (Iterator<Int>*) generator_16,
+            (list<Int>) comp_9, (Int) elt_9, (Iterator<Int>*) generator_17);
 
     generator_kept_by::snk_h_cache_cached =
             py::stored_global<dict<std::pair<Int, Int>, Iterator<Int>*>>(
@@ -336,7 +335,7 @@ void snk_h_top()
     py::print(comp);  SNK_CHECK_GC(15);
 
     // L52: p = P()
-    P* p_1 = py::init_rooted(py::make<P>());  SNK_KEEP(p_1); SNK_CHECK_GC(52);
+    P* p_1 = py::init_rooted(py::make<P>());  SNK_KEEP(p_1); SNK_CHECK(52);
     generator_kept_by::p = py::stored_global<P*>(p_1);  SNK_CHECK(52);
     // L53: for x in p.items:
     //          break
@@ -356,7 +355,7 @@ void snk_h_top()
             SNK_KEEP(elt_2); SNK_CHECK(55);
     py::print(comp_2);  SNK_CHECK_GC(55);
     // L56: p = P()
-    P* p_2 = py::init_rooted(py::make<P>());  SNK_KEEP(p_2); SNK_CHECK_GC(56);
+    P* p_2 = py::init_rooted(py::make<P>());  SNK_KEEP(p_2); SNK_CHECK(56);
     generator_kept_by::p = py::stored_global<P*>(p_2);  SNK_CHECK(56);
     // L57: for x in p:
     //          break
@@ -376,7 +375,7 @@ void snk_h_top()
             SNK_KEEP(elt_3); SNK_CHECK(59);
     py::print(comp_3);  SNK_CHECK_GC(59);
     // L60: q = Q()
-    Q* q_1 = py::init_rooted(py::make<Q>());  SNK_KEEP(q_1); SNK_CHECK_GC(60);
+    Q* q_1 = py::init_rooted(py::make<Q>());  SNK_KEEP(q_1); SNK_CHECK(60);
     generator_kept_by::q = py::stored_global<Q*>(q_1);  SNK_CHECK(60);
     generator_kept_by::use<Q*>(generator_kept_by::q);  SNK_CHECK(61);
     // L62: print(list(q.g))
@@ -499,12 +498,12 @@ void snk_h_top()
     // L110: print(steps[0]())
     fn<Int()> item_1{};
     SNK_REQUIRE(generator_kept_by::steps.item(0, item_1), 110);  SNK_KEEP(item_1);
-    Int result_1 = item_1();  SNK_KEEP(result_1); SNK_DROP(item_1); SNK_CHECK_GC(110);
+    Int result_1 = item_1();  SNK_DROP(item_1); SNK_CHECK(110); SNK_GC_WITH(result_1);
     py::print(result_1);  SNK_CHECK_GC(110);
 
     // L130: h = Below()
-    Below* below_1 = py::init_rooted(py::make<Below>());  SNK_KEEP(below_1); SNK_CHECK_GC(130);
-    generator_kept_by::h = py::stored_global<Below*>(below_1);  SNK_DROP(below_1); SNK_CHECK(130);
+    Below* below_1 = py::init_rooted(py::make<Below>());  SNK_CHECK(130);
+    generator_kept_by::h = py::stored_global<Below*>(below_1);  SNK_CHECK(130);
     generator_kept_by::b = py::stored_global<Base*>(generator_kept_by::h);
     // L132: for x in b.items():
     //           break

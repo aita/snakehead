@@ -41,7 +41,7 @@ void snk_h_top()
 
     // L14: print(g(1), f(2, []))
 
-    Int g_1 = type_statement_dynamic::g(1);  SNK_KEEP(g_1); SNK_CHECK_GC(14);
+    Int g_1 = type_statement_dynamic::g(1);  SNK_KEEP(g_1); SNK_CHECK(14);
     py::print(g_1, type_statement_dynamic::f(2, list<str>::to_fill()));  SNK_CHECK_GC(14);
 }
 

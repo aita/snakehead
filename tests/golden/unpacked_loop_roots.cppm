@@ -54,11 +54,7 @@ struct nodes final : Generator<Node*, py::NoneType, py::NoneType> {
     static constexpr bool holds_exc = false;
     list<Node*> xs;
     std::int64_t i = 0;
-    Int i_from_1;
-    Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    std::int64_t i_stop_1;
     Node* item_1 = nullptr;
 
     explicit nodes(list<Node*> xs);

@@ -12,14 +12,16 @@ let rec generated_fields (c : cls) : field list =
 (* The classes whose objects a value of type [t] may hold, itself or inside: those of its
    items and its type arguments, and of a dataclass's fields (which its generated __repr__,
    __eq__ and __hash__ reach). *)
-let classes_in (t : ty) =
-  let seen = ref [] in
+let classes_reached (t : ty) =
+  let seen = ref [] and mark = new_mark () in
+  let is_seen (g : cls) = g.mark = mark in
   let rec go = function
     | TClass c ->
       List.iter go c.targs;
       let g = generic_of c in
-      if not (List.memq g !seen) then begin
+      if not (is_seen g) then begin
         seen := g :: !seen;
+        g.mark <- mark;
         if is_protocol g then given ();   (* the objects its values are made from: type arguments of the wrapper (Types.erase) *)
         List.iter (fun (f : field) -> go f.fty) (generated_fields g)
       end
@@ -29,9 +31,26 @@ let classes_in (t : ty) =
     | TVar _ -> given ()
     | _ -> ()
   and given () =   (* any class the program gives a type parameter *)
-    List.iter (fun (c : cls) -> if not (List.memq (generic_of c) !seen) then go (TClass c)) !Type_args.classes in
+    List.iter (fun (c : cls) -> if not (is_seen (generic_of c)) then go (TClass c)) !Type_args.classes in
   go t;
   List.rev !seen
+
+(* ... kept by the type within [keeping_classes], where no class changes: the analyses ask it of every expression, again
+   at each round *)
+let kept_classes : (int, ty * cls list) Hashtbl.t option ref = ref None
+let classes_in (t : ty) = match !kept_classes with
+  | None -> classes_reached t
+  | Some table ->
+    let key = Types.shape 3 t in
+    match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all table key) with
+    | Some (_, l) -> l
+    | None -> let l = classes_reached t in Hashtbl.add table key (t, l); l
+let kept_enum_texts : (int * bool, ty * func list) Hashtbl.t = Hashtbl.create 64   (* (enum_texts below, the same) *)
+let keeping_classes f =
+  let before = !kept_classes in
+  kept_classes := Some (Hashtbl.create 256);
+  Hashtbl.reset kept_enum_texts;
+  Fun.protect ~finally:(fun () -> kept_classes := before; Hashtbl.reset kept_enum_texts) f
 
 (* Whether the text of a value of type [t] may run code of the program's: a __str__ or a __repr__ *)
 let runs_text (t : ty) =
@@ -47,7 +66,7 @@ let runs_text (t : ty) =
    besides the classes' methods: the __str__ of a member by itself, or its __repr__ for repr() ([repr]); the __repr__ of
    one inside. A type parameter's value may be a member of any, whose text to_text and repr_text find. *)
 let texted_enums : enum_ list ref = ref []   (* those of the program with one of their own (Effects sets it). Lifetime: one program *)
-let enum_texts ?(repr = false) (t : ty) : func list =
+let enum_texts_of ~repr (t : ty) : func list =
   let found = ref [] in
   let add f = if not (List.memq f !found) then found := f :: !found in
   let rec go inside = function
@@ -60,16 +79,24 @@ let enum_texts ?(repr = false) (t : ty) : func list =
     | TTuple xs -> List.iter (go true) xs
     | _ -> () in
   go repr t;
-  let seen = ref [] in
+  let seen : (string, cls) Hashtbl.t = Hashtbl.create 8 in
   let rec fields (c : cls) =
     let g = generic_of c in
-    if not (List.memq g !seen) then begin
-      seen := g :: !seen;
+    if not (List.memq g (Hashtbl.find_all seen g.cname)) then begin
+      Hashtbl.add seen g.cname g;
       List.iter (fun (f : field) -> if f.fopts.frepr then go true f.fty) (generated_fields g);
       List.iter fields g.subclasses
     end in
   List.iter (fun (c : cls) -> List.iter (go true) c.targs; fields c) (classes_in t);
   List.rev !found
+let enum_texts ?(repr = false) (t : ty) : func list =
+  (* (before the effects have looked for them, texted_enums is not the program's yet) *)
+  if !kept_classes = None then enum_texts_of ~repr t
+  else
+    let key = (Types.shape 3 t, repr) in
+    match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all kept_enum_texts key) with
+    | Some (_, l) -> l
+    | None -> let l = enum_texts_of ~repr t in Hashtbl.add kept_enum_texts key (t, l); l
 
 (* The classes whose methods [names] an operation on a value of type [t] may run: of a type parameter's order,
    those that Ordered admits *)

@@ -37,6 +37,7 @@ takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
   and each push has a part of it;
 - `--assert-wrapping`, `-X no-opt` and `--one-thread` (28, 22 and 11) run in the week's set alone: "The clang variants";
 - `boards` (3) too: programs built for the microcontroller boards change seldom, but in no set nobody saw that the smallest had grown by a third;
+- `self-host` too: it needs the self-hosted compiler, which takes an hour to build;
 - `dist-linux`, `dist-arm64` and `dist-windows` too: they make and try a release's files, which are asked for at a release, and what they are made of
   the other jobs test each night;
 - `front-end-slow` is divided between two machines, and `tests/cpython_lib_test.py`, which takes every processor, has one of its own (`cpython-lib`).
@@ -110,7 +111,7 @@ ends in a check of its own, `Release result`, with a line for each job: ran here
 ## The clang variants
 
 `-X assert-ranges`, `--assert-wrapping`, `-X no-opt`, `--poison-freed`, `--one-thread` and `--share-at-call`, in 17 to 79 runs each, **never** found
-a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `--cxx-modules` in 2, `--all-threads` in 1; GCC in 1.
+a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `cxx-modules = true` in 2, `--all-threads` in 1; GCC in 1.
 
 - `--poison-freed` was `corpus-clang` run again: the dev profile's debug checks fill freed cells already, and the runtime's preprocessed text is the same
   byte for byte. It goes. `-X assert-ranges --store-entry` become one build, `corpus-clang-checks`: 55 minutes to about 22 (*est.*).

@@ -173,7 +173,7 @@ void ErrorWrapper::writelines(Any seq)
         line = _dyn_line_241_8;  SNK_KEEP(line);
         write(line);  SNK_CHECK(242);
     }
-            SNK_KEEP(_dyn_line_241_8); SNK_CHECK(241);
+            SNK_CHECK(241);
 }
 
 // L244: def close(self):
@@ -458,7 +458,7 @@ Any InputWrapper::readlines(Any hint)
         Any cond = py::box(tmp_1);  SNK_KEEP(cond);
         validate::assert_(cond, Any());  SNK_DROP(cond); SNK_CHECK(214);
     }
-            SNK_KEEP(_dyn_line_213_8); SNK_CHECK(213);
+            SNK_CHECK(213);
     return lines;
 }
 
@@ -554,7 +554,7 @@ Any _good_name(Any name)
     bool tmp_8 = py::dyn::truth(boolop);  SNK_CHECK(125);
     if (tmp_8) {
         Any tmp_9 = py::dyn::getslice(name, Any(), py::box(Int(1)), Any());  SNK_CHECK(125);
-        boolop = py::dyn::callmethod(site_isalpha_1, tmp_9, {});  SNK_KEEP(boolop); SNK_CHECK(125);
+        boolop = py::dyn::callmethod(site_isalpha_1, tmp_9, {});  SNK_CHECK(125);
     }
     return boolop;
 }
@@ -616,8 +616,7 @@ void assert_(Any cond, Any text)
 // L147: def check_string_type(value, title):
 Any check_string_type(Any value, Any title)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), value, title, (str) arg1, (str) tmp_1, (str) formatted);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), value, title, (str) arg1, (str) tmp_1);
 
     if (py::dyn::is_str(value)) {
         return value;
@@ -627,7 +626,6 @@ Any check_string_type(Any value, Any title)
     str arg1 = py::dyn::as_str(py::dyn::repr_text(value));  SNK_KEEP(arg1); SNK_CHECK(151);
     str tmp_1 = py::dyn::as_str(py::dyn::plain_text(title));  SNK_KEEP(tmp_1); SNK_CHECK(151);
     str formatted = py::format(tmp_1, " must be of type str (got ", arg1, ")");
-            SNK_KEEP(formatted); SNK_DROP(arg1, tmp_1);
     SNK_RAISE(py::exception_with<AssertionError>(py::box(formatted)), 150);
 }
 
@@ -640,21 +638,19 @@ Any start_response_wrapper_closure_0::operator()(Any status, Any headers, Any ex
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS_IN(py::ctx(), status, headers, exc_info, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS_IN(py::ctx(), status, headers, exc_info);
     validate::check_status(status);  SNK_CHECK(173);
     validate::check_headers(headers);  SNK_CHECK(174);
     validate::check_content_type(status, headers);  SNK_CHECK(175);
     validate::check_exc_info(exc_info);  SNK_CHECK(176);
-    py::dyn::callmethod(site_append_1, py::load(started->value), {Any()});  SNK_CHECK(177);
+    py::dyn::callmethod(site_append_1, started, {Any()});  SNK_CHECK(177);
     if (exc_info.is_none()) {
         // L179: return WriteWrapper(start_response(status, headers))
-        Any tmp_1 = py::dyn::call(start_response, {status, headers});
-                SNK_KEEP(tmp_1); SNK_CHECK(179);
+        Any tmp_1 = py::dyn::call(start_response, {status, headers});  SNK_CHECK(179);
         return py::box(py::init(py::make<WriteWrapper>(), tmp_1));
     }
     // L180: return WriteWrapper(start_response(status, headers, exc_info))
-    Any tmp_2 = py::dyn::call(start_response, {status, headers, exc_info});
-            SNK_KEEP(tmp_2); SNK_CHECK(180);
+    Any tmp_2 = py::dyn::call(start_response, {status, headers, exc_info});  SNK_CHECK(180);
     return py::box(py::init(py::make<WriteWrapper>(), tmp_2));
 }
 
@@ -662,15 +658,14 @@ Any lint_app_closure_1::operator()(Any environ_, Any start_response)
 {
     SNK_LIB_FRAME(Any);
 
-    py::Cell<Any>* started = py::make<py::Cell<Any>>();
-    py::store(started->value, py::stored<Any>(started, py::dyn::unbound()));
+    Any started = py::dyn::unbound();
     Any iterator = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), environ_, start_response, started, iterator,
                     (fn<Any(Any, Any, Any)>) start_response_wrapper, (Any) tmp_1, (Any) snk_u,
                     (Any) tmp_2, (Any) snk_u_1, (Any) cond);
     validate::check_environ(environ_);  SNK_CHECK(166);
 
-    py::store(started->value, py::stored<Any>(started, py::box(list<Any>::to_fill())));
+    started = py::box(list<Any>::to_fill());  SNK_KEEP(started);
 
     fn<Any(Any, Any, Any)> start_response_wrapper =
             start_response_wrapper_closure_0{started, start_response};
@@ -715,7 +710,7 @@ Any lint_app_closure_1::operator()(Any environ_, Any start_response)
 
     validate::check_iterator(iterator);  SNK_CHECK(190);
 
-    return py::box(py::init(py::make<IteratorWrapper>(), iterator, py::load(started->value)));
+    return py::box(py::init(py::make<IteratorWrapper>(), iterator, started));
 }
 
 // L153: def validator(application: Any) -> Any:
@@ -773,9 +768,9 @@ void check_environ(Any environ_)
                     (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) snk_u_1,
                     (Any) tmp_33, (Any) tmp_34, (Any) boolop, (Any) tmp_37, (Any) snk_u_2,
                     (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) boolop_2, (Any) tmp_43,
-                    (Any) snk_u_3, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Int) tmp_49,
-                    (Any) cond_6, (Any) snk_u_4, (Any) tmp_51, (Any) tmp_52, (Any) cond_7,
-                    (Any) tmp_55, (Any) cond_8);
+                    (Any) snk_u_3, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) cond_6,
+                    (Any) snk_u_4, (Any) tmp_51, (Any) tmp_52, (Any) cond_7, (Any) tmp_55,
+                    (Any) cond_8);
     // L282: assert_(isinstance(environ, dict),
     //           "Environment is not of the right type: %r (environment: %r)"
     //           % (type(environ), environ))
@@ -1003,7 +998,7 @@ void check_environ(Any environ_)
         // L333: assert_(int(environ['CONTENT_LENGTH']) >= 0,
         //           "Invalid CONTENT_LENGTH: %r" % environ['CONTENT_LENGTH'])
         Any tmp_48 = py::dyn::getitem(environ_, py::box(str("CONTENT_LENGTH")));  SNK_CHECK(333);
-        Int tmp_49 = py::dyn::whole_of(tmp_48);  SNK_KEEP(tmp_49); SNK_CHECK(333);
+        Int tmp_49 = py::dyn::whole_of(tmp_48);  SNK_CHECK(333);
         Any cond_6 = py::box(tmp_49 >= 0);  SNK_KEEP(cond_6);
         Any snk_u_4 = py::box(str("Invalid CONTENT_LENGTH: %r"));  SNK_KEEP(snk_u_4);
         Any tmp_50 = py::dyn::getitem(environ_, py::box(str("CONTENT_LENGTH")));  SNK_CHECK(334);
@@ -1056,11 +1051,12 @@ void check_input(Any wsgi_input)
     SNK_LIB_FRAME(void);
 
     Any attr = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), wsgi_input, attr, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_attr_345_4, (Any) tmp_1, (str) tmp_2, (str) tmp_3);
     {
         auto held = list<Any>{py::box(str("read")), py::box(str("readline")),
-                py::box(str("readlines"))};  SNK_KEEP(held);
+                py::box(str("readlines"))};
+                SNK_ROOTS_IN(py::ctx(), wsgi_input, attr, (py::shadow::ErasedWide) held,
+                        (Any) _dyn_attr_345_4, (Any) tmp_1, (str) tmp_2, (str) tmp_3);
+                SNK_KEEP(held);
         for (Any _dyn_attr_345_4 : held) {  SNK_KEEP(_dyn_attr_345_4);
             attr = _dyn_attr_345_4;  SNK_KEEP(attr);
             // L346: assert_(hasattr(wsgi_input, attr),
@@ -1084,11 +1080,12 @@ void check_errors(Any wsgi_errors)
     SNK_LIB_FRAME(void);
 
     Any attr = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), wsgi_errors, attr, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_attr_351_4, (Any) tmp_1, (str) tmp_2, (str) tmp_3);
     {
         auto held = list<Any>{py::box(str("flush")), py::box(str("write")),
-                py::box(str("writelines"))};  SNK_KEEP(held);
+                py::box(str("writelines"))};
+                SNK_ROOTS_IN(py::ctx(), wsgi_errors, attr, (py::shadow::ErasedWide) held,
+                        (Any) _dyn_attr_351_4, (Any) tmp_1, (str) tmp_2, (str) tmp_3);
+                SNK_KEEP(held);
         for (Any _dyn_attr_351_4 : held) {  SNK_KEEP(_dyn_attr_351_4);
             attr = _dyn_attr_351_4;  SNK_KEEP(attr);
             // L352: assert_(hasattr(wsgi_errors, attr),
@@ -1314,7 +1311,7 @@ void check_headers(Any headers)
                 SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_20, tmp_5, tmp_6, tmp_7, tmp_9);
                 SNK_DROP(values_1);
     }
-            SNK_KEEP(_dyn_item_374_4); SNK_CHECK(374);
+            SNK_CHECK(374);
 }
 
 // L395: def check_content_type(status, headers):
@@ -1330,7 +1327,7 @@ void check_content_type(Any status, Any headers)
     Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), status, headers, code, NO_MESSAGE_BODY, name, value,
                     (Any) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) item401_8, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_4, (Any) cond, (Any) cond_1);
+                    (Any) tmp_4, (Any) cond, (Any) cond_1);
     status = validate::check_string_type(status, py::box(str("Status")));
             SNK_KEEP(status); SNK_CHECK(396);
     // L397: code = int(status.split(None, 1)[0])
@@ -1351,7 +1348,7 @@ void check_content_type(Any status, Any headers)
     //                           "which must not return content.") % code)
     py::dyn::Loop loop_1 = py::dyn::loop_apart(headers);  SNK_KEEP(loop_1); SNK_CHECK(401);
     while (loop_1.next(item401_8)) {  SNK_KEEP(item401_8);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item401_8, 2));  SNK_KEEP(held);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item401_8, 2));
         auto& [_dyn_name_401_4, _dyn_value_401_4] = held;  SNK_CHECK(401);
         name = _dyn_name_401_4;  SNK_KEEP(name);
         value = _dyn_value_401_4;  SNK_KEEP(value);

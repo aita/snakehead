@@ -58,6 +58,58 @@
 #include <ctime>
 #endif
 
+namespace snakehead {
+// -- what make<T>() and the frames share ------------------------------------------------------
+// (by the conditions of SNAKEHEAD_MAKE_IN_PLACE and SNAKEHEAD_WIDE_BY_TABLE: a unit of the module does not see its macros)
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_POISON_FRAMES) \
+    && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+namespace detail {
+void* object_cell(std::size_t bytes, const GcType* type, std::size_t offset)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, bytes);
+    char* at = static_cast<char*>(p) + offset;
+    std::memcpy(at, &type, sizeof type);
+    adopt(heap, p, reinterpret_cast<Object*>(at));
+    return p;
+}
+void* cell_in_place(std::size_t bytes, const GcType* type)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (snakehead::gc::detail::logs_new(heap.state) || type->rescan || type->finalize != nullptr) [[unlikely]]
+        return object_cell(bytes, type, 0);
+    void* p = snakehead::gc::detail::take_cell(heap, bytes);
+    if (p == nullptr) [[unlikely]]
+        return object_cell(bytes, type, 0);
+    return p;
+}
+}  // namespace detail
+#endif
+
+#if defined(__GNUC__) && !defined(_MSC_VER) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_MINI)
+namespace shadow {
+void trace_filled(const Frame* f, const WideSlot* slots, std::size_t n, Tracer& t) noexcept
+{
+    const char* const at = reinterpret_cast<const char*>(f);
+    for (std::size_t word = 0; word * 64 < n; ++word) {
+        std::uint64_t bits;
+        std::memcpy(&bits, at + sizeof(Frame) + word * sizeof bits, sizeof bits);
+        for (; bits != 0; bits &= bits - 1) {
+            const WideSlot& s = slots[word * 64 + static_cast<std::size_t>(std::countr_zero(bits))];
+            if (s.trace != nullptr) {
+                s.trace(at + s.offset, t);
+            } else {
+                const Object* o;
+                std::memcpy(&o, at + s.offset, sizeof o);
+                t.mark(o);
+            }
+        }
+    }
+}
+}  // namespace shadow
+#endif
+}  // namespace snakehead
+
 #include "message.hpp"
 
 namespace snakehead {
@@ -102,24 +154,58 @@ void detail::unseen_type(const snakehead::gc::Type* t)
 }
 
 
+#if defined(SNAKEHEAD_GC_MINI)
+void* detail::new_cell_of(snakehead::gc::Heap& heap, const GcType* type, std::size_t bytes, std::size_t offset)
+{
+    void* p = allocate(heap, bytes);
+    char* at = static_cast<char*>(p) + offset;
+    std::memcpy(at, &type, sizeof type);
+    adopt(heap, p, reinterpret_cast<Object*>(at));
+    return p;
+}
+#endif
+
 const GcType detail::Buffer::gc_type = heap_type<detail::Buffer>();
 const Descriptor detail::Buffer::descriptor = detail::runtime_descriptor<detail::Buffer>("buffer");
 
-void* detail::new_buffer(std::size_t bytes)
+namespace {
+[[gnu::noinline]] void* new_buffer_aside(std::size_t bytes, [[maybe_unused]] bool zeroed)
 {
-    if (bytes > max_own_bytes) [[unlikely]]   // (buffer_header + bytes would wrap on a 32-bit target)
+    if (bytes > detail::max_own_bytes) [[unlikely]]   // (buffer_header + bytes would wrap on a 32-bit target)
         gc_failed(snakehead::gc::Status::out_of_memory);
-    void* p = allocate(buffer_header + bytes);   // zeroed
-    Object* b = detail::typed_cell<Buffer>(p);
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY)
+    void* p = allocate(detail::buffer_header + bytes);   // zeroed (a reader beside may meet an element not written yet)
+#else
+    void* p = zeroed ? allocate(detail::buffer_header + bytes)
+                     : allocate_headed(detail::buffer_header + bytes, detail::buffer_header);   // (its owner writes an element before it counts it)
+#endif
+    Object* b = detail::typed_cell<detail::Buffer>(p);
     detail::adopt(p, b);
-    detail::construct_typed<Buffer>(p);
+    detail::construct_typed<detail::Buffer>(p);
     return p;
+}
+}  // namespace
+void* detail::new_buffer(std::size_t bytes, bool zeroed)
+{
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+    if (bytes <= snakehead::gc::small_max - buffer_header && !zeroed) [[likely]]
+        if (void* at = cell_in_place(buffer_header + bytes); at != nullptr) [[likely]] {
+            std::memset(at, 0, buffer_header);
+            ::new (at) Object(&Buffer::gc_type);
+            return at;
+        }
+#endif
+    return new_buffer_aside(bytes, zeroed);
 }
 void* detail::new_buffer_unfilled(std::size_t bytes)
 {
     if (bytes > max_own_bytes) [[unlikely]]
         gc_failed(snakehead::gc::Status::out_of_memory);
+#if defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY)
     void* p = allocate_text(buffer_header + bytes, buffer_header, bytes);
+#else
+    void* p = buffer_header + bytes <= snakehead::gc::small_max ? allocate_headed(buffer_header + bytes, buffer_header) : allocate_text(buffer_header + bytes, buffer_header, bytes);
+#endif
     Object* b = detail::typed_cell<Buffer>(p);
     detail::adopt(p, b);
     detail::construct_typed<Buffer>(p);

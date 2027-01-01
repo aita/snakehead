@@ -168,6 +168,10 @@ struct Frozen : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // L114: def __eq__(self, o: object) -> bool:
     bool eq_(Frozen* o);
@@ -239,6 +243,10 @@ struct Named : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // L213: def __eq__(self, o: object) -> bool:
     bool eq_(Named* o);
@@ -268,6 +276,11 @@ struct Holder : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Plain* p, Color c = Color::RED);
+    inline void init_fresh_(Plain* p, Color c = Color::RED)
+    {
+        this->p.fresh(p);
+        this->c = c;
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -301,6 +314,10 @@ struct Differs : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Differs* snk_h_other) const;

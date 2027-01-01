@@ -2,11 +2,12 @@ snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
-197 664 def run() -> None:
-211 665 function(a, b)
-222 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-224 664 def run() -> None:
-225 666 return run
+156 34 def get_ident() -> int:
+200 664 def run() -> None:
+214 665 function(a, b)
+225 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+227 664 def run() -> None:
+228 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -36,71 +37,70 @@ file threading.impl.cpp ../../stdlib/threading.py
 166 619 def join(self, timeout: float | None = None) -> None:
 170 626 if self._started == 0:
 172 627 raise RuntimeError("cannot join thread before it is started")
-175 628 if self._ident == get_ident():
-177 629 raise RuntimeError("cannot join current thread")
-180 630 if timeout is None:
-181 631 _thread_join(self, -1.0)
-183 633 _check_range(timeout)
-184 634 _thread_join(self, max(timeout, 0.0))
-190 637 def ident(self) -> int | None:
-192 639 ident = self._ident
-193 640 return ident if ident != 0 else None
-198 642 def is_alive(self) -> bool:
-200 644 return self._started != 0 and not _thread_done(self)
-206 34 def get_ident() -> int:
-216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-226 49 def _lock_release(lock: Lock) -> None: ...
-234 53 def _lock_locked(lock: Lock) -> bool: ...
-240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-258 70 def _thread_done(thread: Thread) -> bool: ...
-264 74 def _isnan(x: float) -> bool: ...
-270 77 def _check_range(timeout: float) -> None:
-274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-276 79 raise ValueError("Invalid value NaN (not a number)")
-279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-282 81 raise OverflowError("timestamp out of range for platform time_t")
-288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-292 85 _check_range(timeout)
-293 86 if not blocking and timeout != -1.0:
-295 87 raise ValueError("can't specify a timeout for a non-blocking call")
-298 88 if timeout < 0 and timeout != -1.0:
-300 89 raise ValueError("timeout value must be a non-negative number")
-306 567 def _newname(target: str) -> str:
-311 569 with _counter_lock:
-314 570 _counter += 1
-316 571 n = _counter
-l 313 317
-319 569 with _counter_lock:
-320 572 if target != "":
-322 573 return f"Thread-{n} ({target})"
-327 574 return f"Thread-{n}"
-336 30 TIMEOUT_MAX: float = 9223372036.0
-340 400 _counter_lock = Lock()
-342 401 _counter: int = 0
-347 30 TIMEOUT_MAX: float = 9223372036.0
-g 395
-396 30 TIMEOUT_MAX: float = 9223372036.0
+176 628 if self._ident == get_ident():
+178 629 raise RuntimeError("cannot join current thread")
+181 630 if timeout is None:
+182 631 _thread_join(self, -1.0)
+184 633 _check_range(timeout)
+185 634 _thread_join(self, max(timeout, 0.0))
+191 637 def ident(self) -> int | None:
+193 639 ident = self._ident
+194 640 return ident if ident != 0 else None
+199 642 def is_alive(self) -> bool:
+201 644 return self._started != 0 and not _thread_done(self)
+209 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+219 49 def _lock_release(lock: Lock) -> None: ...
+227 53 def _lock_locked(lock: Lock) -> bool: ...
+233 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+241 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+251 70 def _thread_done(thread: Thread) -> bool: ...
+257 74 def _isnan(x: float) -> bool: ...
+263 77 def _check_range(timeout: float) -> None:
+267 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+269 79 raise ValueError("Invalid value NaN (not a number)")
+272 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+275 81 raise OverflowError("timestamp out of range for platform time_t")
+281 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+285 85 _check_range(timeout)
+286 86 if not blocking and timeout != -1.0:
+288 87 raise ValueError("can't specify a timeout for a non-blocking call")
+291 88 if timeout < 0 and timeout != -1.0:
+293 89 raise ValueError("timeout value must be a non-negative number")
+299 567 def _newname(target: str) -> str:
+304 569 with _counter_lock:
+307 570 _counter += 1
+309 571 n = _counter
+l 306 310
+312 569 with _counter_lock:
+313 572 if target != "":
+315 573 return f"Thread-{n} ({target})"
+320 574 return f"Thread-{n}"
+329 30 TIMEOUT_MAX: float = 9223372036.0
+333 400 _counter_lock = Lock()
+335 401 _counter: int = 0
+340 30 TIMEOUT_MAX: float = 9223372036.0
+g 388
+389 30 TIMEOUT_MAX: float = 9223372036.0
+g 391
+392 30 TIMEOUT_MAX: float = 9223372036.0
 g 398
 399 30 TIMEOUT_MAX: float = 9223372036.0
-g 405
-406 30 TIMEOUT_MAX: float = 9223372036.0
-g 408
-409 30 TIMEOUT_MAX: float = 9223372036.0
-g 411
-412 30 TIMEOUT_MAX: float = 9223372036.0
-g 414
-415 30 TIMEOUT_MAX: float = 9223372036.0
-g 445
-446 30 TIMEOUT_MAX: float = 9223372036.0
-g 457
-458 30 TIMEOUT_MAX: float = 9223372036.0
-g 460
-461 30 TIMEOUT_MAX: float = 9223372036.0
-g 463
-464 30 TIMEOUT_MAX: float = 9223372036.0
-g 469
-470 30 TIMEOUT_MAX: float = 9223372036.0
+g 401
+402 30 TIMEOUT_MAX: float = 9223372036.0
+g 404
+405 30 TIMEOUT_MAX: float = 9223372036.0
+g 407
+408 30 TIMEOUT_MAX: float = 9223372036.0
+g 438
+439 30 TIMEOUT_MAX: float = 9223372036.0
+g 450
+451 30 TIMEOUT_MAX: float = 9223372036.0
+g 453
+454 30 TIMEOUT_MAX: float = 9223372036.0
+g 456
+457 30 TIMEOUT_MAX: float = 9223372036.0
+g 462
+463 30 TIMEOUT_MAX: float = 9223372036.0
 file dynamic_int_or_float_more.cppm dynamic_int_or_float_more.py
 53 8 class Node:
 70 68 def steps(start, k):
@@ -111,34 +111,34 @@ file dynamic_int_or_float_more.impl.cpp dynamic_int_or_float_more.py
 33 11 self.next = next
 37 13 def total(self):
 44 14 t, n = 0, self
-52 15 while n is not None:
-55 16 if n.value is not None:
-58 17 t += n.value
-63 18 n = n.next
-67 19 return t
-f 38 68 13 total
-83 69 x = start
-87 70 while x < 100:
-92 71 yield x
-97 72 x = x * k
-c 74 103 68 steps
-133 22 def half(x):
-137 23 if x is None:
-138 24 return None
-142 25 return x / 2 if x > 1 else x
-f 134 151 22 half
-154 28 def first_over(xs, least):
-160 29 for x in xs:
-163 30 if x > least:
-165 31 return x
-170 32 return None
-f 156 171 28 first_over
-174 28 def first_over(xs, least):
-178 29 for x in xs:
+51 15 while n is not None:
+54 16 if n.value is not None:
+57 17 t += n.value
+62 18 n = n.next
+66 19 return t
+f 38 67 13 total
+82 69 x = start
+86 70 while x < 100:
+91 71 yield x
+96 72 x = x * k
+c 73 102 68 steps
+132 22 def half(x):
+136 23 if x is None:
+137 24 return None
+141 25 return x / 2 if x > 1 else x
+f 133 150 22 half
+153 28 def first_over(xs, least):
+159 29 for x in xs:
+162 30 if x > least:
+164 31 return x
+169 32 return None
+f 155 170 28 first_over
+173 28 def first_over(xs, least):
+177 29 for x in xs:
 180 30 if x > least:
 181 31 return x
 184 32 return None
-f 175 185 28 first_over
+f 174 185 28 first_over
 188 35 def with_none(x):
 193 36 try:
 195 37 return x + 1
@@ -165,90 +165,90 @@ l 230 233
 f 223 235 35 with_none
 238 42 def spread(x):
 244 43 try:
-249 44 a, *b = x
-255 45 return a, b
-l 249 257
-260 47 return str(e)
-l 258 263
-264 43 try:
-f 239 267 42 spread
-270 42 def spread(x):
-278 43 try:
-279 44 a, *b = x
-285 45 return a, b
-l 279 287
-290 47 return str(e)
-l 288 293
-294 43 try:
-f 271 297 42 spread
-300 42 def spread(x):
-308 43 try:
-309 44 a, *b = x
-315 45 return a, b
-l 309 317
-320 47 return str(e)
-l 318 323
-324 43 try:
-f 301 327 42 spread
-330 50 def kind(x):
-334 51 if isinstance(x, int):
-336 52 return "int", x + 1
-341 53 if isinstance(x, float):
-343 54 return "float", x + 1
-348 55 return "none", x
-f 331 349 50 kind
+247 44 a, *b = x
+253 45 return a, b
+l 247 255
+258 47 return str(e)
+l 256 261
+262 43 try:
+f 239 265 42 spread
+268 42 def spread(x):
+274 43 try:
+275 44 a, *b = x
+281 45 return a, b
+l 275 283
+286 47 return str(e)
+l 284 289
+290 43 try:
+f 269 293 42 spread
+296 42 def spread(x):
+302 43 try:
+303 44 a, *b = x
+309 45 return a, b
+l 303 311
+314 47 return str(e)
+l 312 317
+318 43 try:
+f 297 321 42 spread
+324 50 def kind(x):
+328 51 if isinstance(x, int):
+330 52 return "int", x + 1
+335 53 if isinstance(x, float):
+337 54 return "float", x + 1
+342 55 return "none", x
+f 325 343 50 kind
+346 50 def kind(x):
+348 52 return "int", x + 1
 352 50 def kind(x):
-354 52 return "int", x + 1
-358 50 def kind(x):
-362 51 if isinstance(x, int):
-363 52 return "int", x + 1
-365 54 return "float", x + 1
-f 359 366 50 kind
-368 61 def more():
-373 63 n += step
-376 64 return n
-f 369 377 61 more
-380 58 def counter(step):
-385 59 n = 0
-388 61 def more():
-389 65 return more
-f 381 390 58 counter
-393 75 def work(out, i):
-401 76 kept = [2 ** (70 + i), i + 0.5, i]
-407 77 node = Node(kept[i % 3])
-409 78 for k in range(300):
-411 79 node.value = node.value + kept[k % 2 if i % 2 else 2]
-416 80 out[i] = [str(node.value)] * 3
-421 81 out[i] = node.value
-f 394 422 75 work
-425 84 def main():
-452 85 print(Node(1, Node(2.5, Node(None, Node(2**70)))).total(), Node(None).total(), Node(1, Node(2)).total())
-468 86 print([half(x) for x in (None, 1, 3, 0.5, 2.5, 2**80)])
-492 87 print(first_over([1, 2.5], 1), first_over([1, 2.5], 7), first_over([3], 0.5))
-509 88 print(with_none(1), with_none(0.5), with_none(None))
-519 89 print(spread(1), spread(1.5), spread(None))
-525 90 print(kind(1), kind(1.0), kind(None), kind(2**64))
-534 91 for step in (1, 0.5, 2**65):
-543 92 c = counter(step)
-546 93 c()
-548 94 print(c(), c())
-557 95 print(list(steps(1, 3)), list(steps(0.5, 4)))
-578 96 t = (0, 0.5)
-579 97 d = {"a": 1, "b": 1.5}
-585 98 print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1, 2.0] == [1.0, 2])
-609 99 out = [None] * 6
-610 100 threads = [threading.Thread(target=work, args=(out, i)) for i in range(6)]
-626 101 for th in threads:
-628 102 th.start()
-630 103 for th in threads:
-632 104 th.join()
-635 105 print(out)
-f 426 636 84 main
-639 5 import threading
-645 108 main()
-f 640 646 1 <module>
-650 5 import threading
-g 708
-709 5 import threading
-g 713
-714 5 import threading
+356 51 if isinstance(x, int):
+357 52 return "int", x + 1
+359 54 return "float", x + 1
+f 353 360 50 kind
+362 61 def more():
+367 63 n += step
+370 64 return n
+f 363 371 61 more
+374 58 def counter(step):
+379 59 n = 0
+382 61 def more():
+383 65 return more
+f 375 384 58 counter
+387 75 def work(out, i):
+394 76 kept = [2 ** (70 + i), i + 0.5, i]
+400 77 node = Node(kept[i % 3])
+401 78 for k in range(300):
+403 79 node.value = node.value + kept[k % 2 if i % 2 else 2]
+408 80 out[i] = [str(node.value)] * 3
+413 81 out[i] = node.value
+f 388 414 75 work
+417 84 def main():
+442 85 print(Node(1, Node(2.5, Node(None, Node(2**70)))).total(), Node(None).total(), Node(1, Node(2)).total())
+458 86 print([half(x) for x in (None, 1, 3, 0.5, 2.5, 2**80)])
+482 87 print(first_over([1, 2.5], 1), first_over([1, 2.5], 7), first_over([3], 0.5))
+499 88 print(with_none(1), with_none(0.5), with_none(None))
+509 89 print(spread(1), spread(1.5), spread(None))
+515 90 print(kind(1), kind(1.0), kind(None), kind(2**64))
+524 91 for step in (1, 0.5, 2**65):
+534 92 c = counter(step)
+537 93 c()
+539 94 print(c(), c())
+548 95 print(list(steps(1, 3)), list(steps(0.5, 4)))
+569 96 t = (0, 0.5)
+570 97 d = {"a": 1, "b": 1.5}
+576 98 print(t[0] + t[1], d["a"] + d["b"], {1: "i", 2.5: "f"}[t[1] * 5], 1 in [1.0, 2], [1, 2.0] == [1.0, 2])
+600 99 out = [None] * 6
+601 100 threads = [threading.Thread(target=work, args=(out, i)) for i in range(6)]
+617 101 for th in threads:
+620 102 th.start()
+622 103 for th in threads:
+625 104 th.join()
+628 105 print(out)
+f 418 629 84 main
+632 5 import threading
+638 108 main()
+f 633 639 1 <module>
+643 5 import threading
+g 701
+702 5 import threading
+g 706
+707 5 import threading

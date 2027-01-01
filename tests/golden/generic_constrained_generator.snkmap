@@ -74,4 +74,5 @@ l 864 865
 870 56 print(i)
 874 57 for j in sums(1.5, 0.5):
 878 58 print(j)
+880 57 for j in sums(1.5, 0.5):
 f 783 881 37 main

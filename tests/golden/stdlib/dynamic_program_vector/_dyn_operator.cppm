@@ -30,10 +30,52 @@ export namespace snk::_dyn_operator {
 
 // L54: def add(a, b, /):
 // Same as a + b.
-SNK_SMALL Any add(Any a, Any b);
+inline SNK_SMALL Any add(Any a, Any b)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 + right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_add(a, b, sum_1))
+            break;
+        return sum_1;
+    }
+    SNK_LIB_FRAME(Any);
+    // L56: return a + b
+    Any tmp_1 = py::dyn::add(a, b);  SNK_CHECK(56);
+    return tmp_1;
+}
 
 // L64: def mul(a, b, /):
 // Same as a * b.
-SNK_SMALL Any mul(Any a, Any b);
+inline SNK_SMALL Any mul(Any a, Any b)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        double left_1 = 0.0;
+        double right_1 = 0.0;
+        if (!py::dyn::quick_floats(a, b, left_1, right_1))
+            break;
+        const double real_4 = left_1 * right_1;
+        return py::box(real_4);
+    }
+    while (true) {
+        Any sum_1 = {};
+        if (!py::dyn::quick_mul(a, b, sum_1))
+            break;
+        return sum_1;
+    }
+    SNK_LIB_FRAME(Any);
+    // L66: return a * b
+    Any tmp_1 = py::dyn::mul(a, b);  SNK_CHECK(66);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_operator

@@ -28,21 +28,20 @@ constexpr const char* snk_file_ = "std_hmac.py";
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((py::stack<::snk::hmac::HMAC>) hmac_obj, (list<bytes>) keys,
-            (py::shadow::ErasedWide) held, (str) name, (bytes) key, (::snk::hmac::HMAC*) h,
-            (str) snk_u, (Int) snk_u_1, (Int) snk_u_2, (::snk::hmac::HMAC*) other,
-            (str) hexdigest_2, (bytes) digest_1, (bytes) digest_2, (::snk::hmac::HMAC*) new_1,
-            (bytes) digest_3, (bytes) key_1, (Any) tmp_1, (::snk::hmac::HMAC*) new_2,
-            (str) hexdigest_3, (bytes) key_2, (Optional<bytes>) msg, (Any) tmp_2,
-            (::snk::hmac::HMAC*) new_3, (bytes) digest_4, (bytes) digest_5, (bytes) key_3,
-            (Optional<bytes>) msg_1, (Any) tmp_3, (::snk::hmac::HMAC*) new_4, (str) snk_u_4,
-            (::snk::hmac::HMAC*) hmac_1, (bytes) digest_6, (str) print_arg0);
 
-    py::stack<::snk::hmac::HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
+    py::stack<::snk::hmac::HMAC> hmac_obj;
     list<bytes> keys{py::bytes_literal<"">(), py::bytes_literal<"key">(),
             py::bytes_literal<"k">() * 64, py::bytes_literal<"k">() * 65,
             py::bytes_literal<"k">() * 128, py::bytes_literal<"k">() * 129,
-            py::bytes_literal<"k">() * 300};  SNK_KEEP(keys); SNK_GC();
+            py::bytes_literal<"k">() * 300};  SNK_GC_WITH(keys);
+            SNK_ROOTS((py::stack<::snk::hmac::HMAC>) hmac_obj, keys, (py::shadow::ErasedWide) held,
+                    (str) name, (bytes) key, (::snk::hmac::HMAC*) h, (str) snk_u, (Int) snk_u_1,
+                    (Int) snk_u_2, (::snk::hmac::HMAC*) other, (str) hexdigest_2, (bytes) digest_1,
+                    (bytes) digest_2, (::snk::hmac::HMAC*) new_1, (bytes) digest_3, (bytes) key_1,
+                    (Any) tmp_1, (::snk::hmac::HMAC*) new_2, (str) hexdigest_3, (bytes) key_2,
+                    (Optional<bytes>) msg, (Any) tmp_2, (::snk::hmac::HMAC*) new_3,
+                    (bytes) digest_4, (bytes) digest_5, (bytes) key_3, (Optional<bytes>) msg_1,
+                    (::snk::hmac::HMAC*) new_4, (str) snk_u_4, (bytes) digest_6, (str) print_arg0);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -95,7 +94,7 @@ void main()
     }
     // L17: print(hmac.new(b"key", digestmod=hashlib.sha256).hexdigest(), hmac.new(b"key", b"m",
     //         hashlib.sha256).digest() == hmac.digest(b"key", b"m", "sha256"))
-    bytes key_1 = py::bytes_literal<"key">();  SNK_KEEP(key_1); SNK_GC();
+    bytes key_1 = py::bytes_literal<"key">();  SNK_KEEP(key_1);
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::hashlib::sha256>,
             fn<::snk::hashlib::Hash_*(bytes, bool)>>(::snk::hashlib::sha256,
@@ -114,9 +113,8 @@ void main()
     ::snk::hmac::HMAC* new_2 = ::snk::hmac::new_(key_1, Optional<bytes>{py::nothing}, tmp_1);
             SNK_KEEP(new_2); SNK_CHECK(17);
     str hexdigest_3 = new_2->hexdigest();  SNK_KEEP(hexdigest_3); SNK_CHECK(17);
-    bytes key_2 = py::bytes_literal<"key">();  SNK_KEEP(key_2); SNK_GC();
-    Optional<bytes> msg = Optional<bytes>{py::some, py::bytes_literal<"m">()};
-            SNK_KEEP(msg); SNK_GC();
+    bytes key_2 = py::bytes_literal<"key">();  SNK_KEEP(key_2);
+    Optional<bytes> msg = Optional<bytes>{py::some, py::bytes_literal<"m">()};  SNK_KEEP(msg);
     Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::hashlib::sha256>,
             fn<::snk::hashlib::Hash_*(bytes, bool)>>(::snk::hashlib::sha256,
@@ -140,9 +138,8 @@ void main()
     py::print(hexdigest_3, digest_4 == digest_5);  SNK_CHECK_GC(17);
     // L18: print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None,
     //         "md5").hexdigest())
-    bytes key_3 = py::bytes_literal<"key">();  SNK_KEEP(key_3); SNK_GC();
-    Optional<bytes> msg_1 = Optional<bytes>{py::some, py::bytes_literal<"m">()};
-            SNK_KEEP(msg_1); SNK_GC();
+    bytes key_3 = py::bytes_literal<"key">();  SNK_KEEP(key_3);
+    Optional<bytes> msg_1 = Optional<bytes>{py::some, py::bytes_literal<"m">()};  SNK_KEEP(msg_1);
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::hashlib::sha3_256>,
             fn<::snk::hashlib::Hash_*(bytes, bool)>>(::snk::hashlib::sha3_256,
@@ -158,15 +155,14 @@ void main()
             const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(true)
             : py::dyn::to_bool(a[1])); if (py::raised()) return Any(); return py::box(f(a0_, a1_));
             });
-            SNK_KEEP(tmp_3);
             SNK_DROP(digest_4, digest_5, hexdigest_3, key_1, key_2, keys, msg, new_2);
-            SNK_DROP(new_3, tmp_1, tmp_2); SNK_CHECK_GC(18);
+            SNK_DROP(new_3, tmp_1, tmp_2); SNK_CHECK(18); SNK_GC_WITH(tmp_3);
     ::snk::hmac::HMAC* new_4 = ::snk::hmac::new_(key_3, msg_1, tmp_3);
-            SNK_KEEP(new_4); SNK_DROP(key_3, msg_1, tmp_3); SNK_CHECK(18);
-    str snk_u_4 = new_4->name();  SNK_KEEP(snk_u_4); SNK_DROP(new_4);
+            SNK_KEEP(new_4); SNK_DROP(key_3, msg_1); SNK_CHECK(18);
+    str snk_u_4 = new_4->name();  SNK_KEEP(snk_u_4); SNK_DROP(new_4); SNK_KEEP(hmac_obj);
     ::snk::hmac::HMAC* hmac_1 = py::init_rooted(hmac_obj.make(), py::bytes_literal<"key">(),
-            Optional<bytes>{py::nothing}, py::box(str("md5")));  SNK_KEEP(hmac_1); SNK_CHECK_GC(18);
-    str hexdigest_4 = hmac_1->hexdigest();  SNK_DROP(hmac_1); SNK_CHECK(18);
+            Optional<bytes>{py::nothing}, py::box(str("md5")));  SNK_CHECK_GC(18);
+    str hexdigest_4 = hmac_1->hexdigest();  SNK_CHECK(18);
     py::print(snk_u_4, hexdigest_4);  SNK_DROP(snk_u_4); SNK_CHECK_GC(18);
     // L19: print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"),
     //         hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
@@ -228,7 +224,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::hashlib::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::hashlib::snk_h_init();  SNK_CHECK(3);
     ::snk::hmac::snk_h_init();  SNK_CHECK(4);
 
     std_hmac::main();  SNK_CHECK(36);

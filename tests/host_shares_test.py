@@ -87,7 +87,7 @@ def main() -> int:
                 f"[host]\nmain = '{HOST / 'shares_run.cpp'}'\ndefines = ['{macro}']\n{'shares = true' if said else ''}\n", encoding="utf-8"
             )
             b = subprocess.run(
-                [a.snakehead, "build", str(HOST / "shares.py"), "--project", str(project), "--cxx-modules", "--build-dir", tmp], capture_output=True, text=True
+                [a.snakehead, "build", str(HOST / "shares.py"), "--manifest-path", str(project), "--config=build.cxx-modules=true", "--build-dir", tmp], capture_output=True, text=True
             )
             if b.returncode != 0:
                 came, text = "build", b.stdout + b.stderr
@@ -102,7 +102,7 @@ def main() -> int:
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "snakehead.toml"
             project.write_text(f"[host]\nmain = '{ENTERS / 'enters_run.cpp'}'\ndefines = ['OUTSIDE']\nenters = true\n", encoding="utf-8")
-            b = subprocess.run([a.snakehead, "build", str(ENTERS / "enters.py"), "--project", str(project), "--cxx-modules", "--build-dir", tmp], capture_output=True, text=True)
+            b = subprocess.run([a.snakehead, "build", str(ENTERS / "enters.py"), "--manifest-path", str(project), "--config=build.cxx-modules=true", "--build-dir", tmp], capture_output=True, text=True)
             if b.returncode != 0:
                 return f"outside its entries: not built\n{b.stderr[-1500:]}"
             r = subprocess.run([b.stdout.splitlines()[-1]], capture_output=True, text=True, timeout=120)

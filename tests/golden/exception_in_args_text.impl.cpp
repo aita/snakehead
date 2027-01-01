@@ -54,21 +54,19 @@ SNK_SMALL void Wrap::init_(Exception* e, Int n)
 // L23: def show(e: Exception) -> None:
 void show(Exception* e)
 {
-    SNK_DEF("show", 23, void);
-    SNK_ROOTS(e, (str) value_1, (str) tmp_1, (str) value_2, (str) tmp_2, (str) value_4,
-            (str) tmp_3);
+    SNK_DEF("show", 23, void);  SNK_ROOTS(e, (str) value_1, (str) value_2, (str) value_4);
 
     SNK_TRY {
         // L25: print(str(e), "|", repr(e), "|", f"{e}")
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (py::is<Loud>(e)) {
             SNK_REQUIRE((py::narrowed_ok<Loud, Exception>(e, nullptr)), 25);
             value_1 = py::narrowed_cast<Loud, Exception>(e)->str_();  SNK_KEEP(value_1);
         } else {
-            str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
-            value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_1);
+            value_1 = tmp_1;  SNK_KEEP(value_1);
         }
-        str value_2;  SNK_KEEP(value_2);
+        str value_2;
         if (py::is<Loud>(e)) {
             SNK_REQUIRE((py::narrowed_ok<Loud, Exception>(e, nullptr)), 25);
             value_2 = py::narrowed_cast<Loud, Exception>(e)->repr_();  SNK_KEEP(value_2);
@@ -79,18 +77,18 @@ void show(Exception* e)
                 str _repr_1 = py::narrowed_cast<Bad, Exception>(e)->repr_();  SNK_CHECK(25);
                 value_3 = _repr_1;
             } else {
-                str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-                value_3 = tmp_2;  SNK_DROP(tmp_2);
+                str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_2);
+                value_3 = tmp_2;
             }
             value_2 = value_3;  SNK_KEEP(value_2);
         }
-        str value_4;  SNK_KEEP(value_4);
+        str value_4;
         if (py::is<Loud>(e)) {
             SNK_REQUIRE((py::narrowed_ok<Loud, Exception>(e, nullptr)), 25);
             value_4 = py::narrowed_cast<Loud, Exception>(e)->str_();  SNK_KEEP(value_4);
         } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(25);
-            value_4 = tmp_3;  SNK_KEEP(value_4); SNK_DROP(tmp_3);
+            str tmp_3 = py::exception_own_str(e);  SNK_CHECK(25); SNK_GC_WITH(tmp_3);
+            value_4 = tmp_3;  SNK_KEEP(value_4);
         }
         py::print(value_1, "|", value_2, "|", py::format(value_4));
                 SNK_DROP(value_1, value_2, value_4); SNK_CHECK_GC(25);
@@ -105,19 +103,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::traceback::snk_h_init();
-            SNK_ROOTS((ValueError*) tmp_1, (Wrap*) wrap_1, (RuntimeError*) tmp_2, (KeyError*) tmp_3,
-                    (ValueError*) tmp_4, (ValueError*) tmp_5, (ValueError*) tmp_6,
-                    (ValueError*) tmp_7, (py::shadow::ErasedWide) held, (Exception*) x_item_1,
-                    (ValueError*) snk_u, (RuntimeError*) snk_u_1,
-                    (list<str>) format_exception_only_1);
+
     // L30: errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1),
     //         RuntimeError([Loud("c")]), KeyError(Loud("d")),
     //                                 ValueError(Bad("e")), ValueError(1, Bad("f"), Loud("g")),
     //         ValueError(ValueError(Loud("h"))),
     //                                 ValueError(None, Loud("i")), Bad("j")]
-
     ValueError* tmp_1 = py::exception_with<ValueError>(
-            py::box(py::exception_with<Loud>(py::box(str("a")))));  SNK_KEEP(tmp_1); SNK_GC();
+            py::box(py::exception_with<Loud>(py::box(str("a")))));  SNK_GC_WITH(tmp_1);
+            SNK_ROOTS(tmp_1, (Wrap*) wrap_1, (RuntimeError*) tmp_2, (KeyError*) tmp_3,
+                    (ValueError*) tmp_4, (ValueError*) tmp_5, (ValueError*) tmp_6,
+                    (py::shadow::ErasedWide) held, (list<str>) format_exception_only_1);
     Wrap* wrap_1 = py::init_rooted(py::make<Wrap>(), py::exception_with<Loud>(py::box(str("b"))),
             1);  SNK_KEEP(wrap_1); SNK_CHECK_GC(30);
     RuntimeError* tmp_2 = py::exception_with<RuntimeError>(
@@ -134,15 +130,15 @@ void snk_h_top()
             py::box(py::exception_with<ValueError>(
             py::box(py::exception_with<Loud>(py::box(str("h")))))));  SNK_KEEP(tmp_6); SNK_GC();
     ValueError* tmp_7 = py::exception_with<ValueError>(Any(),
-            py::box(py::exception_with<Loud>(py::box(str("i")))));  SNK_KEEP(tmp_7); SNK_GC();
+            py::box(py::exception_with<Loud>(py::box(str("i")))));  SNK_GC_WITH(tmp_7);
     exception_in_args_text::errors =
             py::stored_global<list<Exception*>>(
             list<Exception*>{tmp_1, wrap_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7,
             py::exception_with<Bad>(py::box(str("j")))});
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, wrap_1); SNK_GC();
+            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, wrap_1); SNK_GC();
     {
         auto&& held = exception_in_args_text::errors;  SNK_KEEP(held);
-        for (Exception* x_item_1 : held) {  SNK_KEEP(x_item_1); SNK_GC();
+        for (Exception* x_item_1 : held) {  SNK_GC_WITH(x_item_1);
             exception_in_args_text::x = x_item_1;  SNK_POLL(33);
             exception_in_args_text::snk_h_set_x = true;
             // L34: show(x)
@@ -153,9 +149,9 @@ void snk_h_top()
     SNK_TRY {
         // L36: raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
         ValueError* snk_u = py::exception_with<ValueError>(
-                py::box(py::exception_with<Loud>(py::box(str("k")))));  SNK_KEEP(snk_u); SNK_GC();
+                py::box(py::exception_with<Loud>(py::box(str("k")))));  SNK_GC_WITH(snk_u);
         RuntimeError* snk_u_1 = py::exception_with<RuntimeError>(py::box(Int(1)),
-                py::box(py::exception_with<Loud>(py::box(str("l")))));  SNK_KEEP(snk_u_1); SNK_GC();
+                py::box(py::exception_with<Loud>(py::box(str("l")))));  SNK_GC_WITH(snk_u, snk_u_1);
         SNK_RAISE(py::with_cause(snk_u, snk_u_1), 36);
     } SNK_EXCEPT(ValueError, v) {
         // L38: print("".join(traceback.format_exception_only(v)), end="")

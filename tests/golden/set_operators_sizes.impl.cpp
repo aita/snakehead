@@ -192,19 +192,18 @@ set<str> words(Int n, Int start, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(start, step, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, start, step, out_, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(start, step, out_, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(30);
             // L31: out.add(f"w{start + i * step}")
             str value_1 = py::format("w", py::own::add<2>(start, i_big_1 * step));  SNK_CHECK(31);
             out_.add(value_1);
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(start, step); SNK_GC();
+    } else {  SNK_ROOTS(start, step, out_);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(30);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -232,17 +231,16 @@ set<std::pair<Int, str>> pairs(Int n, Int start, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(start, step, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, start, step, out_, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(start, step, out_, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(37);
             out_.add(std::pair<Int, str>{py::own::add<2>(start, i_big_1 * step), "x"});
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(start, step); SNK_GC();
+    } else {  SNK_ROOTS(start, step, out_);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(37);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -270,12 +268,10 @@ set<std::variant<Int, str>> both(Int n, Int start, Int step)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(start, step, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) value_1, (str) value_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, start, step, out_, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(start, step, out_, i_range_1, i_big_1, (str) value_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(44);
             if (i_big_1 % 3 == 0) {
@@ -289,8 +285,8 @@ set<std::variant<Int, str>> both(Int n, Int start, Int step)
                         py::own::add<2>(start, i_big_1 * step)});
             }
         }
-                SNK_GC();
-    } else {
+                SNK_DROP(start, step); SNK_GC();
+    } else {  SNK_ROOTS(start, step, out_, (str) value_2);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(44);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
@@ -321,13 +317,12 @@ void main()
     Int m;
     Int start;
     Int step;
-            SNK_ROOTS(n, total, k, m, start, step, (py::shadow::ErasedWide) held, (Int) n_item_1,
-                    (py::shadow::ErasedWide) held_2, (Int) counted56_24, (set<Int>) a, (set<Int>) b,
-                    (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4, (frozenset<Int>) x,
-                    (frozenset<Int>) y, (set<Int>) kept, (py::shadow::ErasedWide) held_3,
-                    (Int) n_item_2, (py::shadow::ErasedWide) held_4, (Int) counted72_20,
-                    (std::pair<Int, Int>) tmp_7, (py::shadow::ErasedWide) held_5,
-                    (std::pair<Int, Int>) item73_16, (set<str>) s, (set<str>) t,
+            SNK_ROOTS(n, total, k, m, start, step, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (set<Int>) a, (set<Int>) b, (str) tmp_1,
+                    (str) tmp_2, (str) tmp_3, (str) tmp_4, (frozenset<Int>) x, (frozenset<Int>) y,
+                    (set<Int>) kept, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (std::pair<Int, Int>) tmp_7,
+                    (py::shadow::ErasedWide) held_5, (set<str>) s, (set<str>) t,
                     (set<std::pair<Int, str>>) p, (set<std::pair<Int, str>>) q, (str) tmp_8,
                     (str) tmp_9, (set<std::variant<Int, str>>) u, (set<std::variant<Int, str>>) v,
                     (str) tmp_11, (str) tmp_12);
@@ -336,13 +331,13 @@ void main()
         for (; form < form_end_1; form++) {  SNK_GC();
             {
                 auto&& held = set_operators_sizes::SIZES;  SNK_KEEP(held);
-                for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+                for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
                     n = n_item_1;  SNK_KEEP(n); SNK_POLL(54);
                     total = 0;  SNK_KEEP(total);
                     std::int64_t count56_24 = 0;
                     {
                         auto&& held_2 = set_operators_sizes::SIZES;  SNK_KEEP(held_2);
-                        for (Int counted56_24 : held_2) {  SNK_KEEP(counted56_24); SNK_GC_POLL(56);
+                        for (Int counted56_24 : held_2) {  SNK_GC_WITH(counted56_24); SNK_POLL(56);
                             // L56: for k, m in enumerate(SIZES):
                             std::pair<Int, Int> values_1 =
                                     std::pair<Int, Int>{count56_24, counted56_24};
@@ -403,13 +398,13 @@ void main()
     }
     {
         auto&& held_3 = set_operators_sizes::SIZES.slice(0, 13);  SNK_KEEP(held_3); SNK_GC();
-        for (Int n_item_2 : held_3) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (Int n_item_2 : held_3) {  SNK_GC_WITH(n_item_2);
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(70);
             total = 0;  SNK_KEEP(total);
             std::int64_t count72_20 = 0;
             {
                 auto&& held_4 = set_operators_sizes::SIZES.slice(0, 13);  SNK_KEEP(held_4);
-                for (Int counted72_20 : held_4) {  SNK_KEEP(counted72_20); SNK_GC_POLL(72);
+                for (Int counted72_20 : held_4) {  SNK_GC_WITH(counted72_20); SNK_POLL(72);
                     // L72: for k, m in enumerate(SIZES[:13]):
                     std::pair<Int, Int> values_3 = std::pair<Int, Int>{count72_20, counted72_20};
                     k = values_3.first;  SNK_KEEP(k);
@@ -434,7 +429,7 @@ void main()
                     {
                         auto&& held_5 = list<std::pair<Int, Int>>{tmp_7};  SNK_KEEP(held_5);
                         for (std::pair<Int, Int> item73_16 : held_5) {
-                                    SNK_KEEP(item73_16); SNK_GC_POLL(73);
+                                    SNK_GC_WITH(item73_16); SNK_POLL(73);
                             // L73: for start, step in [((n // 2, 1), (n, 2))[(k + n) % 2]]:
                             std::pair<Int, Int> values_4 = item73_16;
                             start = values_4.first;  SNK_KEEP(start);
@@ -506,7 +501,7 @@ void snk_h_top()
         return py::of_rows<list<Int>>(snk_rows_);
     }());
 
-    set_operators_sizes::main();  SNK_CHECK_GC(86);
+    set_operators_sizes::main();  SNK_CHECK(86);
 }
 
 // The module's initialisation (set_operators_sizes.py's top): it runs once, at the first import of

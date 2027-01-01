@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -44,7 +44,8 @@ import snakehead;
 namespace snk::math {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Optional, py::list, py::tuple_of;
+using py::Int, py::Iterator, py::Optional, py::list, py::none, py::tuple_of;
+using py::operator*;
 
 double _log_int(Int x, Int which);
 Int _bit_length(Int n);
@@ -74,26 +75,75 @@ export namespace snk::math {
 
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.
-SNK_SMALL double sqrt(double x);
+inline SNK_SMALL double sqrt(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L54: def sqrt(x: float, /) -> float:
+    //          """Return the square root of x."""
+    //          ...
+    double tmp_1 = py::math::sqrt(x);  SNK_CHECK(54);
+    return tmp_1;
+}
 
 // L60: def cbrt(x: float, /) -> float:
 // Return the cube root of x.
-SNK_SMALL double cbrt(double x);
+inline SNK_SMALL double cbrt(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L60: def cbrt(x: float, /) -> float:
+    //          """Return the cube root of x."""
+    //          ...
+    double tmp_1 = py::math::cbrt(x);  SNK_CHECK(60);
+    return tmp_1;
+}
 
 // L66: def exp(x: float, /) -> float:
 // Return e raised to the power of x.
-SNK_SMALL double exp(double x);
+inline SNK_SMALL double exp(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L66: def exp(x: float, /) -> float:
+    //          """Return e raised to the power of x."""
+    //          ...
+    double tmp_1 = py::math::exp(x);  SNK_CHECK(66);
+    return tmp_1;
+}
 
 // L72: def exp2(x: float, /) -> float:
 // Return 2 raised to the power of x.
-SNK_SMALL double exp2(double x);
+inline SNK_SMALL double exp2(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L72: def exp2(x: float, /) -> float:
+    //          """Return 2 raised to the power of x."""
+    //          ...
+    double tmp_1 = py::math::exp2(x);  SNK_CHECK(72);
+    return tmp_1;
+}
 
 // L78: def expm1(x: float, /) -> float:
 // Return exp(x)-1.
 //
 // This function avoids the loss of precision involved in the direct evaluation of exp(x)-1 for
 //         small x.
-SNK_SMALL double expm1(double x);
+inline SNK_SMALL double expm1(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L78: def expm1(x: float, /) -> float:
+    //          """Return exp(x)-1.
+    //
+    //          This function avoids the loss of precision involved in the direct evaluation of
+    //         exp(x)-1 for small x.
+    //          """
+    //          ...
+    double tmp_1 = py::math::expm1(x);  SNK_CHECK(78);
+    return tmp_1;
+}
 
 }  // namespace snk::math
 
@@ -137,89 +187,260 @@ double log(std::variant<double, Int> x,
 
 // L153: def log2(x: int | float, /) -> float:
 // Return the base 2 logarithm of x.
-SNK_SMALL double log2(std::variant<double, Int> x);
+inline SNK_SMALL double log2(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(double);
+
+    if (x.index() == 1) {
+        // L156: return _log_int(x, 1)
+        double _log_int_1 = math::_log_int(*std::get_if<1>(&x), 1);  SNK_CHECK(156);
+        return _log_int_1;
+    }
+    // L157: return _log2(x)
+    double tmp_1 = py::math::log2(*std::get_if<0>(&x));  SNK_CHECK(157);
+    return tmp_1;
+}
 
 // L164: def log10(x: int | float, /) -> float:
 // Return the base 10 logarithm of x.
-SNK_SMALL double log10(std::variant<double, Int> x);
+inline SNK_SMALL double log10(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(double);
+
+    if (x.index() == 1) {
+        // L167: return _log_int(x, 2)
+        double _log_int_1 = math::_log_int(*std::get_if<1>(&x), 2);  SNK_CHECK(167);
+        return _log_int_1;
+    }
+    // L168: return _log10(x)
+    double tmp_1 = py::math::log10(*std::get_if<0>(&x));  SNK_CHECK(168);
+    return tmp_1;
+}
 
 // L172: def log1p(x: float, /) -> float:
 // Return the natural logarithm of 1+x (base e).
 //
 // The result is computed in a way which is accurate for x near zero.
-SNK_SMALL double log1p(double x);
+inline SNK_SMALL double log1p(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L172: def log1p(x: float, /) -> float:
+    //           """Return the natural logarithm of 1+x (base e).
+    //
+    //           The result is computed in a way which is accurate for x near zero.
+    //           """
+    //           ...
+    double tmp_1 = py::math::log1p(x);  SNK_CHECK(172);
+    return tmp_1;
+}
 
 // L181: def pow(x: float, y: float, /) -> float:
 // Return x**y (x to the power of y).
-SNK_SMALL double pow(double x, double y);
+inline SNK_SMALL double pow(double x, double y)
+{
+    SNK_LIB_FRAME(double);
+
+    // L181: def pow(x: float, y: float, /) -> float:
+    //           """Return x**y (x to the power of y)."""
+    //           ...
+    double tmp_1 = py::math::pow(x, y);  SNK_CHECK(181);
+    return tmp_1;
+}
 
 // L190: def sin(x: float, /) -> float:
 // Return the sine of x (measured in radians).
-SNK_SMALL double sin(double x);
+inline SNK_SMALL double sin(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L190: def sin(x: float, /) -> float:
+    //           """Return the sine of x (measured in radians)."""
+    //           ...
+    double tmp_1 = py::math::sin(x);  SNK_CHECK(190);
+    return tmp_1;
+}
 
 // L196: def cos(x: float, /) -> float:
 // Return the cosine of x (measured in radians).
-SNK_SMALL double cos(double x);
+inline SNK_SMALL double cos(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L196: def cos(x: float, /) -> float:
+    //           """Return the cosine of x (measured in radians)."""
+    //           ...
+    double tmp_1 = py::math::cos(x);  SNK_CHECK(196);
+    return tmp_1;
+}
 
 // L202: def tan(x: float, /) -> float:
 // Return the tangent of x (measured in radians).
-SNK_SMALL double tan(double x);
+inline SNK_SMALL double tan(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L202: def tan(x: float, /) -> float:
+    //           """Return the tangent of x (measured in radians)."""
+    //           ...
+    double tmp_1 = py::math::tan(x);  SNK_CHECK(202);
+    return tmp_1;
+}
 
 // L208: def asin(x: float, /) -> float:
 // Return the arc sine (measured in radians) of x.
 //
 // The result is between -pi/2 and pi/2.
-SNK_SMALL double asin(double x);
+inline SNK_SMALL double asin(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L208: def asin(x: float, /) -> float:
+    //           """Return the arc sine (measured in radians) of x.
+    //
+    //           The result is between -pi/2 and pi/2.
+    //           """
+    //           ...
+    double tmp_1 = py::math::asin(x);  SNK_CHECK(208);
+    return tmp_1;
+}
 
 // L217: def acos(x: float, /) -> float:
 // Return the arc cosine (measured in radians) of x.
 //
 // The result is between 0 and pi.
-SNK_SMALL double acos(double x);
+inline SNK_SMALL double acos(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L217: def acos(x: float, /) -> float:
+    //           """Return the arc cosine (measured in radians) of x.
+    //
+    //           The result is between 0 and pi.
+    //           """
+    //           ...
+    double tmp_1 = py::math::acos(x);  SNK_CHECK(217);
+    return tmp_1;
+}
 
 // L226: def atan(x: float, /) -> float:
 // Return the arc tangent (measured in radians) of x.
 //
 // The result is between -pi/2 and pi/2.
-SNK_SMALL double atan(double x);
+inline SNK_SMALL double atan(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L226: def atan(x: float, /) -> float:
+    //           """Return the arc tangent (measured in radians) of x.
+    //
+    //           The result is between -pi/2 and pi/2.
+    //           """
+    //           ...
+    double tmp_1 = py::math::atan(x);  SNK_CHECK(226);
+    return tmp_1;
+}
 
 // L235: def atan2(y: float, x: float, /) -> float:
 // Return the arc tangent (measured in radians) of y/x.
 //
 // Unlike atan(y/x), the signs of both x and y are considered.
-SNK_SMALL double atan2(double y, double x);
+inline SNK_SMALL double atan2(double y, double x)
+{
+    return py::math::atan2(y, x);
+}
 
 // L244: def sinh(x: float, /) -> float:
 // Return the hyperbolic sine of x.
-SNK_SMALL double sinh(double x);
+inline SNK_SMALL double sinh(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L244: def sinh(x: float, /) -> float:
+    //           """Return the hyperbolic sine of x."""
+    //           ...
+    double tmp_1 = py::math::sinh(x);  SNK_CHECK(244);
+    return tmp_1;
+}
 
 // L250: def cosh(x: float, /) -> float:
 // Return the hyperbolic cosine of x.
-SNK_SMALL double cosh(double x);
+inline SNK_SMALL double cosh(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L250: def cosh(x: float, /) -> float:
+    //           """Return the hyperbolic cosine of x."""
+    //           ...
+    double tmp_1 = py::math::cosh(x);  SNK_CHECK(250);
+    return tmp_1;
+}
 
 // L256: def tanh(x: float, /) -> float:
 // Return the hyperbolic tangent of x.
-SNK_SMALL double tanh(double x);
+inline SNK_SMALL double tanh(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L256: def tanh(x: float, /) -> float:
+    //           """Return the hyperbolic tangent of x."""
+    //           ...
+    double tmp_1 = py::math::tanh(x);  SNK_CHECK(256);
+    return tmp_1;
+}
 
 // L262: def asinh(x: float, /) -> float:
 // Return the inverse hyperbolic sine of x.
-SNK_SMALL double asinh(double x);
+inline SNK_SMALL double asinh(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L262: def asinh(x: float, /) -> float:
+    //           """Return the inverse hyperbolic sine of x."""
+    //           ...
+    double tmp_1 = py::math::asinh(x);  SNK_CHECK(262);
+    return tmp_1;
+}
 
 // L268: def acosh(x: float, /) -> float:
 // Return the inverse hyperbolic cosine of x.
-SNK_SMALL double acosh(double x);
+inline SNK_SMALL double acosh(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L268: def acosh(x: float, /) -> float:
+    //           """Return the inverse hyperbolic cosine of x."""
+    //           ...
+    double tmp_1 = py::math::acosh(x);  SNK_CHECK(268);
+    return tmp_1;
+}
 
 // L274: def atanh(x: float, /) -> float:
 // Return the inverse hyperbolic tangent of x.
-SNK_SMALL double atanh(double x);
+inline SNK_SMALL double atanh(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L274: def atanh(x: float, /) -> float:
+    //           """Return the inverse hyperbolic tangent of x."""
+    //           ...
+    double tmp_1 = py::math::atanh(x);  SNK_CHECK(274);
+    return tmp_1;
+}
 
 // L284: def degrees(x: float, /) -> float:
 // Convert angle x from radians to degrees.
-SNK_SMALL double degrees(double x);
+inline SNK_SMALL double degrees(double x)
+{
+    return x * RAD_TO_DEG_;
+}
 
 // L289: def radians(x: float, /) -> float:
 // Convert angle x from degrees to radians.
-SNK_SMALL double radians(double x);
+inline SNK_SMALL double radians(double x)
+{
+    return x * DEG_TO_RAD_;
+}
 
 // L294: def hypot(*coordinates: float) -> float:
 // Multidimensional Euclidean distance from the origin to a point.
@@ -259,19 +480,43 @@ export namespace snk::math {
 
 // L353: def erf(x: float, /) -> float:
 // Error function at x.
-SNK_SMALL double erf(double x);
+inline SNK_SMALL double erf(double x)
+{
+    return py::math::erf(x);
+}
 
 // L359: def erfc(x: float, /) -> float:
 // Complementary error function at x.
-SNK_SMALL double erfc(double x);
+inline SNK_SMALL double erfc(double x)
+{
+    return py::math::erfc(x);
+}
 
 // L365: def gamma(x: float, /) -> float:
 // Gamma function at x.
-SNK_SMALL double gamma(double x);
+inline SNK_SMALL double gamma(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L365: def gamma(x: float, /) -> float:
+    //           """Gamma function at x."""
+    //           ...
+    double tmp_1 = py::math::gamma(x);  SNK_CHECK(365);
+    return tmp_1;
+}
 
 // L371: def lgamma(x: float, /) -> float:
 // Natural logarithm of absolute value of Gamma function at x.
-SNK_SMALL double lgamma(double x);
+inline SNK_SMALL double lgamma(double x)
+{
+    SNK_LIB_FRAME(double);
+
+    // L371: def lgamma(x: float, /) -> float:
+    //           """Natural logarithm of absolute value of Gamma function at x."""
+    //           ...
+    double tmp_1 = py::math::lgamma(x);  SNK_CHECK(371);
+    return tmp_1;
+}
 
 }  // namespace snk::math
 
@@ -294,36 +539,84 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x);
+inline SNK_SMALL Int floor(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (x.index() == 1) {
+        return *std::get_if<1>(&x);
+    }
+    // L406: return _floor(x)
+    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
+    return tmp_1;
+}
 
 // L413: def ceil(x: int | float, /) -> int:
 // Return the ceiling of x as an Integral.
 //
 // This is the smallest integer >= x.
-SNK_SMALL Int ceil(std::variant<double, Int> x);
+inline SNK_SMALL Int ceil(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (x.index() == 1) {
+        return *std::get_if<1>(&x);
+    }
+    // L420: return _ceil(x)
+    Int tmp_1 = py::math::ceil(*std::get_if<0>(&x));  SNK_CHECK(420);
+    return tmp_1;
+}
 
 // L427: def trunc(x: int | float, /) -> int:
 // Truncates the Real x to the nearest Integral toward 0.
 //
 // Uses the __trunc__ magic method.
-SNK_SMALL Int trunc(std::variant<double, Int> x);
+inline SNK_SMALL Int trunc(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (x.index() == 1) {
+        return *std::get_if<1>(&x);
+    }
+    // L434: return _trunc(x)
+    Int tmp_1 = py::math::trunc(*std::get_if<0>(&x));  SNK_CHECK(434);
+    return tmp_1;
+}
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
-SNK_SMALL double fabs(double x);
+inline SNK_SMALL double fabs(double x)
+{
+    return py::math::fabs(x);
+}
 
 // L444: def copysign(x: float, y: float, /) -> float:
 // Return a float with the magnitude (absolute value) of x but the sign of y.
 //
 // On platforms that support signed zeros, copysign(1.0, -0.0)
 // returns -1.0.
-SNK_SMALL double copysign(double x, double y);
+inline SNK_SMALL double copysign(double x, double y)
+{
+    return py::math::copysign(x, y);
+}
 
 // L454: def fmod(x: float, y: float, /) -> float:
 // Return fmod(x, y), according to platform C.
 //
 // x % y may differ.
-SNK_SMALL double fmod(double x, double y);
+inline SNK_SMALL double fmod(double x, double y)
+{
+    SNK_LIB_FRAME(double);
+
+    // L454: def fmod(x: float, y: float, /) -> float:
+    //           """Return fmod(x, y), according to platform C.
+    //
+    //           x % y may differ.
+    //           """
+    //           ...
+    double tmp_1 = py::math::fmod(x, y);  SNK_CHECK(454);
+    return tmp_1;
+}
 
 // L463: def remainder(x: float, y: float, /) -> float:
 // Difference between x and the closest integer multiple of y.
@@ -331,13 +624,39 @@ SNK_SMALL double fmod(double x, double y);
 // Return x - n*y where n*y is the closest integer multiple of y.
 // In the case where x is exactly halfway between two multiples of
 // y, the nearest even value of n is used. The result is always exact.
-SNK_SMALL double remainder(double x, double y);
+inline SNK_SMALL double remainder(double x, double y)
+{
+    SNK_LIB_FRAME(double);
+
+    // L463: def remainder(x: float, y: float, /) -> float:
+    //           """Difference between x and the closest integer multiple of y.
+    //
+    //           Return x - n*y where n*y is the closest integer multiple of y.
+    //           In the case where x is exactly halfway between two multiples of
+    //           y, the nearest even value of n is used. The result is always exact.
+    //           """
+    //           ...
+    double tmp_1 = py::math::remainder(x, y);  SNK_CHECK(463);
+    return tmp_1;
+}
 
 // L483: def ldexp(x: float, i: int, /) -> float:
 // Return x * (2**i).
 //
 // This is essentially the inverse of frexp().
-SNK_SMALL double ldexp(double x, Int i);
+inline SNK_SMALL double ldexp(double x, Int i)
+{
+    SNK_LIB_FRAME(double);
+
+    // L483: def ldexp(x: float, i: int, /) -> float:
+    //           """Return x * (2**i).
+    //
+    //           This is essentially the inverse of frexp().
+    //           """
+    //           ...
+    double tmp_1 = py::math::ldexp(x, i);  SNK_CHECK(483);
+    return tmp_1;
+}
 
 }  // namespace snk::math
 
@@ -358,7 +677,10 @@ export namespace snk::math {
 //
 // m is a float and e is an int, such that x = m * 2.**e.
 // If x is 0, m and e are both 0.  Else 0.5 <= abs(m) < 1.0.
-SNK_SMALL std::pair<double, Int> frexp(double x);
+inline SNK_SMALL std::pair<double, Int> frexp(double x)
+{
+    return {py::math::frexp_mantissa(x), py::math::frexp_exponent(x)};
+}
 
 }  // namespace snk::math
 
@@ -378,7 +700,10 @@ export namespace snk::math {
 // Return the fractional and integer parts of x.
 //
 // Both results carry the sign of x and are floats.
-SNK_SMALL std::pair<double, double> modf(double x);
+inline SNK_SMALL std::pair<double, double> modf(double x)
+{
+    return {py::math::modf_fraction(x), py::math::modf_integer(x)};
+}
 
 }  // namespace snk::math
 
@@ -401,23 +726,46 @@ export namespace snk::math {
 //
 // Raises a TypeError, if x or y is not a double, or if steps is not an integer.
 // Raises ValueError if steps is negative.
-SNK_SMALL double nextafter(double x, double y, Optional<Int> steps = Optional<Int>{py::nothing});
+inline SNK_SMALL double nextafter(double x, double y,
+        Optional<Int> steps = Optional<Int>{py::nothing})
+{
+    SNK_LIB_FRAME(double);
+
+    if (steps == none) {
+        return py::math::nextafter(x, y);
+    }
+    // L542: return _nextafter_steps(x, y, steps)
+    double tmp_1 = py::math::nextafter_steps(x, y, *steps);  SNK_CHECK(542);
+    return tmp_1;
+}
 
 // L546: def ulp(x: float, /) -> float:
 // Return the value of the least significant bit of the float x.
-SNK_SMALL double ulp(double x);
+inline SNK_SMALL double ulp(double x)
+{
+    return py::math::ulp(x);
+}
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x);
+inline SNK_SMALL bool isnan(double x)
+{
+    return py::math::isnan(x);
+}
 
 // L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x);
+inline SNK_SMALL bool isinf(double x)
+{
+    return py::math::isinf(x);
+}
 
 // L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x);
+inline SNK_SMALL bool isfinite(double x)
+{
+    return py::math::isfinite(x);
+}
 
 // L569: def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
 // Determine whether two floating-point numbers are close in value.

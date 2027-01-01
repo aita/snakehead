@@ -34,7 +34,7 @@ f 65 77 36 t2
 f 81 93 45 t3
 96 13 f: ClassVar[Callable[[], int] | None] = one
 103 19 h: Callable[[], int] | None = one
-106 54 for t in [t1, t2, t3]:
+105 54 for t in [t1, t2, t3]:
 115 55 try:
 117 56 print(t(A()))
 l 116 121

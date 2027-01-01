@@ -49,7 +49,7 @@ void main()
             -300.5,
         };
         return py::of_rows<list<double>>(snk_rows_);
-    }();  SNK_ROOTS(xs);
+    }();
     xs += [] {
         static constexpr double snk_rows_[] = {
             1e-10,
@@ -65,7 +65,7 @@ void main()
             2.0,
         };
         return py::of_rows<list<double>>(snk_rows_);
-    }();  SNK_KEEP(xs); SNK_GC();
+    }();  SNK_GC_WITH(xs);  SNK_ROOTS(xs);
     for (double x : xs) {  SNK_GC_POLL(9);
         SNK_TRY {
             // L11: print(x, math.gamma(x), end=" ")
@@ -87,7 +87,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(3);
 
-    std_math_gamma::main();  SNK_CHECK_GC(17);
+    std_math_gamma::main();  SNK_CHECK(17);
 }
 
 // The module's initialisation (std_math_gamma.py's top): it runs once, at the first import of the

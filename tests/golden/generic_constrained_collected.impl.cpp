@@ -33,26 +33,23 @@ SNK_SMALL void Node::init_(str text, Node* next)
 // L31: def length(self, x: T, k: int) -> int:
 template <> Int Joiner<str>::length(str x, Int k)
 {
-    SNK_DEF("length", 31, Int);
-    SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
-            (py::shadow::ErasedWide) held_2, (str) y);
+    SNK_DEF("length", 31, Int);  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
 
     auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
     auto& [out_, chain] = held;  SNK_CHECK(32);
     generic_constrained_collected::churn(20);  SNK_CHECK(33);
-    Int n = 0;  SNK_KEEP(n);
-    Node* node = chain;  SNK_KEEP(node);
-    while (node != none) {  SNK_GC_POLL(36);
-        n = py::own::add<1>(n, py::len(node->text));  SNK_KEEP(n);
-        node = node->next;  SNK_KEEP(node);
+    Int n = 0;
+    Node* node = chain;
+    while (node != none) {  SNK_GC_WITH(n, node); SNK_POLL(36);
+        n = py::own::add<1>(n, py::len(node->text));
+        node = node->next;
     }
-            SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    Int sum_of_comp = 0;
     {
-        auto&& held_2 = out_;  SNK_KEEP(held_2);
-        for (str y : held_2) {  SNK_KEEP(y); SNK_GC_POLL(39);
-            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+        auto held_2 = out_;
+        for (str y : held_2) {  SNK_GC_WITH(n, sum_of_comp, held_2, y); SNK_POLL(39);
+            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
         }
     }
     return n + sum_of_comp;
@@ -61,26 +58,23 @@ template <> Int Joiner<str>::length(str x, Int k)
 // L31: def length(self, x: T, k: int) -> int:
 template <> Int Joiner<bytes>::length(bytes x, Int k)
 {
-    SNK_DEF("length", 31, Int);
-    SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Int) n, (Node*) node, (Int) sum_of_comp,
-            (py::shadow::ErasedWide) held_2, (bytes) y);
+    SNK_DEF("length", 31, Int);  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
 
     auto held = parts(x, k);  SNK_KEEP(held); SNK_GC();
     auto& [out_, chain] = held;  SNK_CHECK(32);
     generic_constrained_collected::churn(20);  SNK_CHECK(33);
-    Int n = 0;  SNK_KEEP(n);
-    Node* node = chain;  SNK_KEEP(node);
-    while (node != none) {  SNK_GC_POLL(36);
-        n = py::own::add<1>(n, py::len(node->text));  SNK_KEEP(n);
-        node = node->next;  SNK_KEEP(node);
+    Int n = 0;
+    Node* node = chain;
+    while (node != none) {  SNK_GC_WITH(n, node); SNK_POLL(36);
+        n = py::own::add<1>(n, py::len(node->text));
+        node = node->next;
     }
-            SNK_DROP(node);
     // L39: return n + sum([len(y) for y in out])
-    Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
+    Int sum_of_comp = 0;
     {
-        auto&& held_2 = out_;  SNK_KEEP(held_2);
-        for (bytes y : held_2) {  SNK_KEEP(y); SNK_GC_POLL(39);
-            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));  SNK_KEEP(sum_of_comp);
+        auto held_2 = out_;
+        for (bytes y : held_2) {  SNK_GC_WITH(n, sum_of_comp, held_2, y); SNK_POLL(39);
+            sum_of_comp = py::own::add<1>(sum_of_comp, py::len(y));
         }
     }
     return n + sum_of_comp;
@@ -105,19 +99,18 @@ std::int64_t churn(std::int64_t n)
 SNK_SMALL void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<Joiner<str>>) joiner_obj, (py::stack<Joiner<bytes>>) joiner_obj_1,
-            (Int) length_1, (Int) length_2);
 
-    py::stack<Joiner<str>> joiner_obj;  SNK_KEEP(joiner_obj);
-    py::stack<Joiner<bytes>> joiner_obj_1;  SNK_KEEP(joiner_obj_1);
+    py::stack<Joiner<str>> joiner_obj;
+    py::stack<Joiner<bytes>> joiner_obj_1;
+            SNK_ROOTS(joiner_obj, (py::stack<Joiner<bytes>>) joiner_obj_1);
     // L43: print(Joiner("-").length("abc", 12))
     Int length_1 = py::init(joiner_obj.make(), "-")->length("abc", 12);
-            SNK_KEEP(length_1); SNK_CHECK_GC(43);
-    py::print(length_1);  SNK_CHECK_GC(43);
+            SNK_CHECK(43); SNK_GC_WITH(length_1);
+    py::print(length_1);  SNK_CHECK_GC(43); SNK_KEEP(joiner_obj_1);
     // L44: print(Joiner(b"-").length(b"abc", 12))
     Int length_2 = py::init(joiner_obj_1.make(),
             py::bytes_literal<"-">())->length(py::bytes_literal<"abc">(), 12);
-            SNK_KEEP(length_2); SNK_CHECK_GC(44);
+            SNK_CHECK(44); SNK_GC_WITH(length_2);
     py::print(length_2);  SNK_CHECK_GC(44);
 }
 

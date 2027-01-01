@@ -9,11 +9,11 @@ file jobs_collect.impl.cpp jobs_collect.py
 33 9 self.name = f"n{v}"
 f 28 35 7 __init__
 38 12 def work(n: int) -> int:
-44 13 t = 0
-48 14 for i in range(n):
-60 15 t += len([i, i + 1, i + 2])
-63 16 t += N(i).v % 2
-72 15 t += len([i, i + 1, i + 2])
+43 13 t = 0
+47 14 for i in range(n):
+59 15 t += len([i, i + 1, i + 2])
+62 16 t += N(i).v % 2
+71 15 t += len([i, i + 1, i + 2])
 74 16 t += N(i).v % 2
 80 17 return t
 f 39 81 12 work

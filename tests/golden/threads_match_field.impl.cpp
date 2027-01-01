@@ -56,28 +56,26 @@ SNK_SMALL str Y::go()
     SNK_DEF("go", 27, str);
 
     std::variant<A*, B*> subject = py::load(py::load(this->x)->e);
-            SNK_ROOTS(this, (std::variant<A*, B*>) value_1, (str) value_2,
-                    (std::variant<A*, B*>) value_3);
     if (subject.index() == 0) {
         // L30: self.x.e = B("from " + str(self.x.e.n))
-        std::variant<A*, B*> value_1 = py::load(py::load(this->x)->e);  SNK_KEEP(value_1);
+        std::variant<A*, B*> value_1 = py::load(py::load(this->x)->e);
         SNK_REQUIRE(py::holds_member<0>(value_1, "field 'e' of 'X'", "A", "A|B"), 30);
+                SNK_ROOTS(this, value_1);
         str value_2 = py::format("from ", py::load((*std::get_if<0>(&value_1))->n));
-                SNK_KEEP(value_2); SNK_DROP(value_1); SNK_CHECK_GC(30);
+                SNK_DROP(value_1); SNK_CHECK(30); SNK_GC_WITH(value_2);
         py::store(py::load(this->x)->e,
                 py::stored<std::variant<A*, B*>>(py::load(this->x),
                 std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>(), value_2)}));
         return "A";
     } else {
         // L33: self.x.e = A(len(self.x.e.s))
-        std::variant<A*, B*> value_3 = py::load(py::load(this->x)->e);  SNK_KEEP(value_3);
+        std::variant<A*, B*> value_3 = py::load(py::load(this->x)->e);
         SNK_REQUIRE(py::holds_member<1>(value_3, "field 'e' of 'X'", "B", "A|B"), 33);
         py::store(py::load(this->x)->e,
                 py::stored<std::variant<A*, B*>>(py::load(this->x),
                 std::variant<A*, B*>{std::in_place_index<0>,
                 py::init(py::make<A>(),
                 py::len(py::load((*std::get_if<1>(&value_3))->s)).value())}));
-                SNK_DROP(value_3); SNK_GC();
         return "B";
     }
 }
@@ -108,9 +106,9 @@ void main()
             py::init(py::make<Y>(), py::init(py::make<X>(),
             std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>(), 5)}));
             SNK_ROOTS(y, (str) go_1, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
-                    (std::variant<A*, B*>) e, (str) go_3, (str) value_1, (str) tmp_1);
+                    (std::variant<A*, B*>) e, (str) go_3);
     // L46: print(y.go(), y.go())
-    str go_1 = y->go();  SNK_KEEP(go_1); SNK_CHECK_GC(46);
+    str go_1 = y->go();  SNK_KEEP(go_1); SNK_CHECK(46);
     str go_2 = y->go();  SNK_CHECK(46);
     py::print(go_1, go_2);  SNK_DROP(go_1); SNK_CHECK_GC(46);
     py::load_global(threads_match_field::SHARED).append(y);
@@ -118,22 +116,22 @@ void main()
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(threads_match_field::run, false);
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* t = py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-            Optional<str>{py::nothing}, "run");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(48);
+            Optional<str>{py::nothing}, "run");  SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(48);
     t->start();  SNK_CHECK(49);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(50);
     std::variant<A*, B*> e = py::load(py::load(y->x)->e);  SNK_KEEP(e);
     // L52: print(y.go(), str(e.n) if isinstance(e, A) else e.s)
     str go_3 = y->go();  SNK_KEEP(go_3); SNK_DROP(y); SNK_CHECK(52);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (e.index() == 0) {
         str tmp_1 = py::to_str(Int(py::load((*std::get_if<0>(&e))->n)));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+                SNK_CHECK(52); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = py::load((*std::get_if<1>(&e))->s);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = py::load((*std::get_if<1>(&e))->s);
     }
             SNK_DROP(e);
-    py::print(go_3, value_1);  SNK_DROP(go_3, value_1); SNK_CHECK_GC(52);
+    py::print(go_3, value_1);  SNK_DROP(go_3); SNK_CHECK_GC(52);
 }
 
 // threads_match_field.py's top, which the initialisation runs.
@@ -141,7 +139,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(threads_match_field::SHARED, py::stored_global<list<Y*>>(list<Y*>::to_fill()));
 

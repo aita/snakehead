@@ -38,7 +38,7 @@ using py::Any, py::str;
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
     ::snk::_dyn_docs::snk_h_init();  SNK_CHECK(16);
     _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
@@ -54,10 +54,8 @@ void snk_h_top()
             py::stored_global<Any>(_dyn_functools::_missing);
 
     // L38: _kwd_mark = (object(),)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(38);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(38);
     _dyn_functools::_kwd_mark = py::stored_global<Any>(py::box(std::tuple<Any>{tmp_2}));
-            SNK_DROP(tmp_2);
 
     _dyn_functools::ASSIGNED_ = py::stored_global<Any>(
             py::box(std::tuple<Any, Any, Any>{py::box(str("__name__")),

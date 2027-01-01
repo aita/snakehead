@@ -3,93 +3,93 @@ file dynamic_none.cppm dynamic_none.py
 60 16 class Vec:
 84 33 class Item:
 102 65 self.call = lambda n: n + 1
-108 42 class Box:
-405 377 tried("e0", lambda: box.e0())
-413 378 tried("e1", lambda: box.e1())
-421 379 tried("e2", lambda: box.e2())
-429 380 tried("e3", lambda: box.e3())
-437 381 tried("e4", lambda: box.e4())
-445 382 tried("e5", lambda: box.e5())
-453 383 tried("e6", lambda: box.e6())
-461 384 tried("e7", lambda: box.e7())
-469 385 tried("e8", lambda: box.e8())
-477 386 tried("e9", lambda: box.e9())
-485 387 tried("e10", lambda: box.e10())
-493 388 tried("e11", lambda: box.e11())
-501 389 tried("e12", lambda: box.e12())
-509 390 tried("e13", lambda: box.e13())
-517 391 tried("e14", lambda: box.e14())
-525 392 tried("e15", lambda: box.e15())
-533 393 tried("e16", lambda: box.e16())
-541 394 tried("e17", lambda: box.e17())
-549 395 tried("e18", lambda: box.e18())
-557 396 tried("e19", lambda: box.e19())
-565 397 tried("e20", lambda: box.e20())
-573 398 tried("e21", lambda: box.e21())
-581 399 tried("e22", lambda: box.e22())
-589 400 tried("e23", lambda: box.e23())
-597 401 tried("e24", lambda: box.e24())
-605 402 tried("e25", lambda: box.e25())
-613 403 tried("e26", lambda: box.e26())
-621 404 tried("e27", lambda: box.e27())
-629 405 tried("e28", lambda: box.e28())
-637 406 tried("e29", lambda: box.e29())
-645 407 tried("e30", lambda: box.e30())
-653 408 tried("e31", lambda: box.e31())
-661 409 tried("e32", lambda: box.e32())
-669 410 tried("e33", lambda: box.e33())
-677 411 tried("e34", lambda: box.e34())
-685 412 tried("e35", lambda: box.e35())
-693 413 tried("e36", lambda: box.e36())
-701 414 tried("e37", lambda: box.e37())
-709 415 tried("e38", lambda: box.e38())
-717 416 tried("e39", lambda: box.e39())
-725 417 tried("e40", lambda: box.e40())
-733 418 tried("e41", lambda: box.e41())
-741 419 tried("e42", lambda: box.e42())
-749 420 tried("e43", lambda: box.e43())
-757 421 tried("e44", lambda: box.e44())
-765 422 tried("e45", lambda: box.e45())
-773 423 tried("e46", lambda: box.e46())
-781 424 tried("e47", lambda: box.e47())
-789 425 tried("e48", lambda: box.e48())
-797 426 tried("e49", lambda: box.e49())
-805 427 tried("e50", lambda: box.e50())
-813 428 tried("e51", lambda: box.e51())
-821 429 tried("e52", lambda: box.e52())
-829 430 tried("e53", lambda: box.e53())
-837 431 tried("e54", lambda: box.e54())
-845 432 tried("e55", lambda: box.e55())
-853 433 tried("e56", lambda: box.e56())
-861 434 tried("e57", lambda: box.e57())
-869 435 tried("e58", lambda: box.e58())
-877 436 tried("e59", lambda: box.e59())
-885 437 tried("e60", lambda: box.e60())
-893 438 tried("s0", lambda: box.s0())
-901 439 tried("s1", lambda: box.s1())
-909 440 tried("s2", lambda: box.s2())
-917 441 tried("s3", lambda: box.s3())
-925 442 tried("s4", lambda: box.s4())
-933 443 tried("s5", lambda: box.s5())
-941 444 tried("s6", lambda: box.s6())
-949 445 tried("s7", lambda: box.s7())
-957 446 tried("s8", lambda: box.s8())
-965 447 tried("s9", lambda: box.s9())
-973 448 tried("s10", lambda: box.s10())
-981 449 tried("s11", lambda: box.s11())
-989 450 tried("s12", lambda: box.s12())
-997 451 tried("s13", lambda: box.s13())
-1005 452 tried("s14", lambda: box.s14())
-1013 453 tried("s15", lambda: box.s15())
-1021 454 tried("s16", lambda: box.s16())
-1029 455 tried("s17", lambda: box.s17())
-1037 456 tried("s18", lambda: box.s18())
-1045 457 tried("s19", lambda: box.s19())
-1053 458 tried("s20", lambda: box.s20())
-1061 459 tried("s21", lambda: box.s21())
-1069 460 tried("s22", lambda: box.s22())
-1077 461 tried("s23", lambda: box.s23())
-1085 462 tried("loop", lambda: box.loop())
+109 42 class Box:
+406 377 tried("e0", lambda: box.e0())
+414 378 tried("e1", lambda: box.e1())
+422 379 tried("e2", lambda: box.e2())
+430 380 tried("e3", lambda: box.e3())
+438 381 tried("e4", lambda: box.e4())
+446 382 tried("e5", lambda: box.e5())
+454 383 tried("e6", lambda: box.e6())
+462 384 tried("e7", lambda: box.e7())
+470 385 tried("e8", lambda: box.e8())
+478 386 tried("e9", lambda: box.e9())
+486 387 tried("e10", lambda: box.e10())
+494 388 tried("e11", lambda: box.e11())
+502 389 tried("e12", lambda: box.e12())
+510 390 tried("e13", lambda: box.e13())
+518 391 tried("e14", lambda: box.e14())
+526 392 tried("e15", lambda: box.e15())
+534 393 tried("e16", lambda: box.e16())
+542 394 tried("e17", lambda: box.e17())
+550 395 tried("e18", lambda: box.e18())
+558 396 tried("e19", lambda: box.e19())
+566 397 tried("e20", lambda: box.e20())
+574 398 tried("e21", lambda: box.e21())
+582 399 tried("e22", lambda: box.e22())
+590 400 tried("e23", lambda: box.e23())
+598 401 tried("e24", lambda: box.e24())
+606 402 tried("e25", lambda: box.e25())
+614 403 tried("e26", lambda: box.e26())
+622 404 tried("e27", lambda: box.e27())
+630 405 tried("e28", lambda: box.e28())
+638 406 tried("e29", lambda: box.e29())
+646 407 tried("e30", lambda: box.e30())
+654 408 tried("e31", lambda: box.e31())
+662 409 tried("e32", lambda: box.e32())
+670 410 tried("e33", lambda: box.e33())
+678 411 tried("e34", lambda: box.e34())
+686 412 tried("e35", lambda: box.e35())
+694 413 tried("e36", lambda: box.e36())
+702 414 tried("e37", lambda: box.e37())
+710 415 tried("e38", lambda: box.e38())
+718 416 tried("e39", lambda: box.e39())
+726 417 tried("e40", lambda: box.e40())
+734 418 tried("e41", lambda: box.e41())
+742 419 tried("e42", lambda: box.e42())
+750 420 tried("e43", lambda: box.e43())
+758 421 tried("e44", lambda: box.e44())
+766 422 tried("e45", lambda: box.e45())
+774 423 tried("e46", lambda: box.e46())
+782 424 tried("e47", lambda: box.e47())
+790 425 tried("e48", lambda: box.e48())
+798 426 tried("e49", lambda: box.e49())
+806 427 tried("e50", lambda: box.e50())
+814 428 tried("e51", lambda: box.e51())
+822 429 tried("e52", lambda: box.e52())
+830 430 tried("e53", lambda: box.e53())
+838 431 tried("e54", lambda: box.e54())
+846 432 tried("e55", lambda: box.e55())
+854 433 tried("e56", lambda: box.e56())
+862 434 tried("e57", lambda: box.e57())
+870 435 tried("e58", lambda: box.e58())
+878 436 tried("e59", lambda: box.e59())
+886 437 tried("e60", lambda: box.e60())
+894 438 tried("s0", lambda: box.s0())
+902 439 tried("s1", lambda: box.s1())
+910 440 tried("s2", lambda: box.s2())
+918 441 tried("s3", lambda: box.s3())
+926 442 tried("s4", lambda: box.s4())
+934 443 tried("s5", lambda: box.s5())
+942 444 tried("s6", lambda: box.s6())
+950 445 tried("s7", lambda: box.s7())
+958 446 tried("s8", lambda: box.s8())
+966 447 tried("s9", lambda: box.s9())
+974 448 tried("s10", lambda: box.s10())
+982 449 tried("s11", lambda: box.s11())
+990 450 tried("s12", lambda: box.s12())
+998 451 tried("s13", lambda: box.s13())
+1006 452 tried("s14", lambda: box.s14())
+1014 453 tried("s15", lambda: box.s15())
+1022 454 tried("s16", lambda: box.s16())
+1030 455 tried("s17", lambda: box.s17())
+1038 456 tried("s18", lambda: box.s18())
+1046 457 tried("s19", lambda: box.s19())
+1054 458 tried("s20", lambda: box.s20())
+1062 459 tried("s21", lambda: box.s21())
+1070 460 tried("s22", lambda: box.s22())
+1078 461 tried("s23", lambda: box.s23())
+1086 462 tried("loop", lambda: box.loop())
 file dynamic_none.impl.cpp dynamic_none.py
 34 17 def __init__(self, x):
 36 18 self.x = x
@@ -230,681 +230,681 @@ f 662 668 156 e29
 f 672 679 159 e30
 682 162 def e31(self):
 687 163 print(b"z" + self.b)
-f 683 691 162 e31
-694 165 def e32(self):
-699 166 print(self.xs + [4])
-f 695 708 165 e32
-711 168 def e33(self):
-716 169 print([0] + self.xs)
-f 712 720 168 e33
-723 171 def e34(self):
-728 172 print(self.xs * self.m)
-f 724 749 171 e34
-752 174 def e35(self):
-757 175 print(self.pt + (3,))
-f 753 769 174 e35
-772 177 def e36(self):
-777 178 print(self.n < 3)
-f 773 780 177 e36
-783 180 def e37(self):
-788 181 print(3 <= self.n)
-f 784 791 180 e37
-794 183 def e38(self):
-799 184 print(self.n > self.m)
-f 795 819 183 e38
-822 186 def e39(self):
-827 187 print(self.n >= noisy(2))
-f 823 836 186 e39
-839 189 def e40(self):
-844 190 print(self.s < "b")
-f 840 847 189 e40
-850 192 def e41(self):
-855 193 print("b" > self.s)
-f 851 858 192 e41
-861 195 def e42(self):
-866 196 print(self.f < self.n)
-f 862 886 195 e42
-889 198 def e43(self):
-893 199 print(self.n == 7, self.n != self.m, self.n is None)
-f 890 894 198 e43
-897 201 def e44(self):
-902 202 print(1 < self.n < 100)
-f 898 940 201 e44
-943 204 def e45(self):
-948 205 print(2 in self.xs)
-f 944 951 204 e45
-954 207 def e46(self):
-959 208 print("a" in self.d, "z" not in self.s)
-f 955 965 207 e46
-968 210 def e47(self):
-973 211 print(len(self.xs), len(self.s))
-f 969 977 210 e47
-980 213 def e48(self):
-985 214 print(sum(self.xs), max(self.xs), sorted(self.xs))
-f 981 993 213 e48
-996 216 def e49(self):
-1001 217 print(abs(self.n), int(self.n), float(self.n))
-f 997 1012 216 e49
-1015 219 def e50(self):
-1020 220 print(str(self.n), f"{self.n}", repr(self.s))
-f 1016 1025 219 e50
-1028 222 def e51(self):
-1033 223 print([x + 1 for x in self.xs])
-f 1029 1043 222 e51
-1046 225 def e52(self):
-1051 226 print(self.call(2))
-f 1047 1054 225 e52
-1057 228 def e53(self):
-1062 229 print(self.call(noisy(3)))
-f 1058 1071 228 e53
-1074 231 def e54(self):
-1081 232 print((self.vec + Vec(1)).x)
-f 1075 1088 231 e54
-1091 234 def e55(self):
-1098 235 print((Vec(1) + self.vec).x)
-f 1092 1105 234 e55
-1108 237 def e56(self):
-1113 238 print(self.vec < Vec(9), Vec(9) == self.vec)
-f 1109 1120 237 e56
-1123 240 def e57(self):
-1128 241 print(self.s.upper()[0])
-f 1124 1132 240 e57
-1135 243 def e58(self):
-1140 244 print(self.n if self.n and self.n > 3 else 0)
-f 1136 1158 243 e58
-1161 246 def e59(self):
-1166 247 print((self.n or 5) + 1)
-f 1162 1170 246 e59
-1173 249 def e60(self):
-1178 250 print(self.item and self.item.w)
-f 1174 1185 249 e60
-1188 252 def s0(self):
-1192 253 self.n += 1
-1200 254 print(0)
-f 1189 1201 252 s0
-1204 256 def s1(self):
-1208 257 self.n -= noisy(1)
-1215 258 print(0)
-f 1205 1216 256 s1
-1219 260 def s2(self):
-1223 261 self.f += self.n
-1252 262 print(0)
-f 1220 1253 260 s2
-1256 264 def s3(self):
-1260 265 self.s += "d"
-1272 266 print(0)
-f 1257 1273 264 s3
-1276 268 def s4(self):
-1280 269 self.b += b"z"
-1293 270 print(0)
-f 1277 1294 268 s4
-1297 272 def s5(self):
-1301 273 self.xs += [noisy(4)]
-1317 274 print(0)
-f 1298 1318 272 s5
-1321 276 def s6(self):
-1326 277 self.xs[0] += 5
-1333 278 print(0)
-f 1322 1334 276 s6
-1337 280 def s7(self):
-1341 281 self.xs[noisy(1)] *= noisy(2)
-1353 282 print(0)
-f 1338 1354 280 s7
-1357 284 def s8(self):
-1362 285 self.xs[1] = 9
-1367 286 print(0)
-f 1358 1368 284 s8
-1371 288 def s9(self):
-1375 289 self.xs[noisy(1)] = noisy(8)
-1384 290 print(0)
-f 1372 1385 288 s9
-1388 292 def s10(self):
-1392 293 self.xs[0:1] = [5, 6]
-1401 294 print(0)
-f 1389 1402 292 s10
-1405 296 def s11(self):
-1410 297 self.d["b"] = 2
-1414 298 print(0)
-f 1406 1415 296 s11
-1418 300 def s12(self):
-1422 301 self.d[said("c")] = noisy(3)
-1433 302 print(0)
-f 1419 1434 300 s12
-1437 304 def s13(self):
-1442 305 self.d["a"] += noisy(1)
-1449 306 print(0)
-f 1438 1450 304 s13
-1453 308 def s14(self):
-1458 309 del self.xs[0]
-1462 310 print(0)
-f 1454 1463 308 s14
-1466 312 def s15(self):
-1470 313 del self.xs[noisy(0)]
-1478 314 print(0)
-f 1467 1479 312 s15
-1482 316 def s16(self):
-1486 317 del self.xs[: noisy(1)]
-1494 318 print(0)
-f 1483 1495 316 s16
-1498 320 def s17(self):
-1503 321 del self.d["a"]
-1506 322 print(0)
-f 1499 1507 320 s17
-1510 324 def s18(self):
-1515 325 self.xs.append(noisy(3))
-1522 326 print(0)
-f 1511 1523 324 s18
-1526 328 def s19(self):
-1531 329 self.item.w = noisy(5)
-1534 330 print(0)
-f 1527 1535 328 s19
-1538 332 def s20(self):
-1543 333 self.item.w += noisy(6)
-1546 334 print(0)
-f 1539 1547 332 s20
-1550 336 def s21(self):
-1555 337 self.item.owner = self.item
-1558 338 print(0)
-f 1551 1559 336 s21
-1562 340 def s22(self):
-1567 341 self.item.owner.w -= 1
-1571 342 print(0)
-f 1563 1572 340 s22
-1575 344 def s23(self):
-1579 345 self.n = self.n
-1580 346 print(0)
-f 1576 1581 344 s23
-1584 348 def loop(self):
-1588 349 t = 0
-1591 350 for x in self.xs:
-1595 351 t += x
-1598 352 print(t)
-f 1585 1599 348 loop
-1602 354 def show(self):
-1617 356 self.xs,
-1618 357 self.d,
-1619 358 self.n,
-1620 359 self.m,
-1621 360 self.s,
-1622 361 self.pt,
-1623 362 self.f,
-1624 363 self.b,
-1627 364 self.item and self.item.w,
-1634 355 print(
-f 1603 1641 354 show
-1644 65 self.call = lambda n: n + 1
-1650 6 def noisy(v):
-1654 7 print("noisy", v, end="; ")
-1655 8 return v
-f 1651 1656 6 noisy
-1659 11 def said(text):
-1663 12 print("said", text, end="; ")
-1664 13 return text
-f 1660 1665 11 said
-1668 368 def tried(name, f):
-1672 369 try:
-1673 370 print(name, end=" ")
-1674 371 f()
-l 1673 1675
-1677 373 print(type(e).__name__, e)
-l 1676 1679
-f 1669 1680 368 tried
-1682 377 tried("e0", lambda: box.e0())
-f 1683 1687 377 <lambda>
-1689 378 tried("e1", lambda: box.e1())
-f 1690 1694 378 <lambda>
-1696 379 tried("e2", lambda: box.e2())
-f 1697 1701 379 <lambda>
-1703 380 tried("e3", lambda: box.e3())
-f 1704 1708 380 <lambda>
-1710 381 tried("e4", lambda: box.e4())
-f 1711 1715 381 <lambda>
-1717 382 tried("e5", lambda: box.e5())
-f 1718 1722 382 <lambda>
-1724 383 tried("e6", lambda: box.e6())
-f 1725 1729 383 <lambda>
-1731 384 tried("e7", lambda: box.e7())
-f 1732 1736 384 <lambda>
-1738 385 tried("e8", lambda: box.e8())
-f 1739 1743 385 <lambda>
-1745 386 tried("e9", lambda: box.e9())
-f 1746 1750 386 <lambda>
-1752 387 tried("e10", lambda: box.e10())
-f 1753 1757 387 <lambda>
-1759 388 tried("e11", lambda: box.e11())
-f 1760 1764 388 <lambda>
-1766 389 tried("e12", lambda: box.e12())
-f 1767 1771 389 <lambda>
-1773 390 tried("e13", lambda: box.e13())
-f 1774 1778 390 <lambda>
-1780 391 tried("e14", lambda: box.e14())
-f 1781 1785 391 <lambda>
-1787 392 tried("e15", lambda: box.e15())
-f 1788 1792 392 <lambda>
-1794 393 tried("e16", lambda: box.e16())
-f 1795 1799 393 <lambda>
-1801 394 tried("e17", lambda: box.e17())
-f 1802 1806 394 <lambda>
-1808 395 tried("e18", lambda: box.e18())
-f 1809 1813 395 <lambda>
-1815 396 tried("e19", lambda: box.e19())
-f 1816 1820 396 <lambda>
-1822 397 tried("e20", lambda: box.e20())
-f 1823 1827 397 <lambda>
-1829 398 tried("e21", lambda: box.e21())
-f 1830 1834 398 <lambda>
-1836 399 tried("e22", lambda: box.e22())
-f 1837 1841 399 <lambda>
-1843 400 tried("e23", lambda: box.e23())
-f 1844 1848 400 <lambda>
-1850 401 tried("e24", lambda: box.e24())
-f 1851 1855 401 <lambda>
-1857 402 tried("e25", lambda: box.e25())
-f 1858 1862 402 <lambda>
-1864 403 tried("e26", lambda: box.e26())
-f 1865 1869 403 <lambda>
-1871 404 tried("e27", lambda: box.e27())
-f 1872 1876 404 <lambda>
-1878 405 tried("e28", lambda: box.e28())
-f 1879 1883 405 <lambda>
-1885 406 tried("e29", lambda: box.e29())
-f 1886 1890 406 <lambda>
-1892 407 tried("e30", lambda: box.e30())
-f 1893 1897 407 <lambda>
-1899 408 tried("e31", lambda: box.e31())
-f 1900 1904 408 <lambda>
-1906 409 tried("e32", lambda: box.e32())
-f 1907 1911 409 <lambda>
-1913 410 tried("e33", lambda: box.e33())
-f 1914 1918 410 <lambda>
-1920 411 tried("e34", lambda: box.e34())
-f 1921 1925 411 <lambda>
-1927 412 tried("e35", lambda: box.e35())
-f 1928 1932 412 <lambda>
-1934 413 tried("e36", lambda: box.e36())
-f 1935 1939 413 <lambda>
-1941 414 tried("e37", lambda: box.e37())
-f 1942 1946 414 <lambda>
-1948 415 tried("e38", lambda: box.e38())
-f 1949 1953 415 <lambda>
-1955 416 tried("e39", lambda: box.e39())
-f 1956 1960 416 <lambda>
-1962 417 tried("e40", lambda: box.e40())
-f 1963 1967 417 <lambda>
-1969 418 tried("e41", lambda: box.e41())
-f 1970 1974 418 <lambda>
-1976 419 tried("e42", lambda: box.e42())
-f 1977 1981 419 <lambda>
-1983 420 tried("e43", lambda: box.e43())
-f 1984 1988 420 <lambda>
-1990 421 tried("e44", lambda: box.e44())
-f 1991 1995 421 <lambda>
-1997 422 tried("e45", lambda: box.e45())
-f 1998 2002 422 <lambda>
-2004 423 tried("e46", lambda: box.e46())
-f 2005 2009 423 <lambda>
-2011 424 tried("e47", lambda: box.e47())
-f 2012 2016 424 <lambda>
-2018 425 tried("e48", lambda: box.e48())
-f 2019 2023 425 <lambda>
-2025 426 tried("e49", lambda: box.e49())
-f 2026 2030 426 <lambda>
-2032 427 tried("e50", lambda: box.e50())
-f 2033 2037 427 <lambda>
-2039 428 tried("e51", lambda: box.e51())
-f 2040 2044 428 <lambda>
-2046 429 tried("e52", lambda: box.e52())
-f 2047 2051 429 <lambda>
-2053 430 tried("e53", lambda: box.e53())
-f 2054 2058 430 <lambda>
-2060 431 tried("e54", lambda: box.e54())
-f 2061 2065 431 <lambda>
-2067 432 tried("e55", lambda: box.e55())
-f 2068 2072 432 <lambda>
-2074 433 tried("e56", lambda: box.e56())
-f 2075 2079 433 <lambda>
-2081 434 tried("e57", lambda: box.e57())
-f 2082 2086 434 <lambda>
-2088 435 tried("e58", lambda: box.e58())
-f 2089 2093 435 <lambda>
-2095 436 tried("e59", lambda: box.e59())
-f 2096 2100 436 <lambda>
-2102 437 tried("e60", lambda: box.e60())
-f 2103 2107 437 <lambda>
-2109 438 tried("s0", lambda: box.s0())
-f 2110 2114 438 <lambda>
-2116 439 tried("s1", lambda: box.s1())
-f 2117 2121 439 <lambda>
-2123 440 tried("s2", lambda: box.s2())
-f 2124 2128 440 <lambda>
-2130 441 tried("s3", lambda: box.s3())
-f 2131 2135 441 <lambda>
-2137 442 tried("s4", lambda: box.s4())
-f 2138 2142 442 <lambda>
-2144 443 tried("s5", lambda: box.s5())
-f 2145 2149 443 <lambda>
-2151 444 tried("s6", lambda: box.s6())
-f 2152 2156 444 <lambda>
-2158 445 tried("s7", lambda: box.s7())
-f 2159 2163 445 <lambda>
-2165 446 tried("s8", lambda: box.s8())
-f 2166 2170 446 <lambda>
-2172 447 tried("s9", lambda: box.s9())
-f 2173 2177 447 <lambda>
-2179 448 tried("s10", lambda: box.s10())
-f 2180 2184 448 <lambda>
-2186 449 tried("s11", lambda: box.s11())
-f 2187 2191 449 <lambda>
-2193 450 tried("s12", lambda: box.s12())
-f 2194 2198 450 <lambda>
-2200 451 tried("s13", lambda: box.s13())
-f 2201 2205 451 <lambda>
-2207 452 tried("s14", lambda: box.s14())
-f 2208 2212 452 <lambda>
-2214 453 tried("s15", lambda: box.s15())
-f 2215 2219 453 <lambda>
-2221 454 tried("s16", lambda: box.s16())
-f 2222 2226 454 <lambda>
-2228 455 tried("s17", lambda: box.s17())
-f 2229 2233 455 <lambda>
-2235 456 tried("s18", lambda: box.s18())
-f 2236 2240 456 <lambda>
-2242 457 tried("s19", lambda: box.s19())
-f 2243 2247 457 <lambda>
-2249 458 tried("s20", lambda: box.s20())
-f 2250 2254 458 <lambda>
-2256 459 tried("s21", lambda: box.s21())
-f 2257 2261 459 <lambda>
-2263 460 tried("s22", lambda: box.s22())
-f 2264 2268 460 <lambda>
-2270 461 tried("s23", lambda: box.s23())
-f 2271 2275 461 <lambda>
-2277 462 tried("loop", lambda: box.loop())
-f 2278 2282 462 <lambda>
-2285 376 def run(box):
-2289 377 tried("e0", lambda: box.e0())
-2290 378 tried("e1", lambda: box.e1())
-2291 379 tried("e2", lambda: box.e2())
-2292 380 tried("e3", lambda: box.e3())
-2293 381 tried("e4", lambda: box.e4())
-2294 382 tried("e5", lambda: box.e5())
-2295 383 tried("e6", lambda: box.e6())
-2296 384 tried("e7", lambda: box.e7())
-2297 385 tried("e8", lambda: box.e8())
-2298 386 tried("e9", lambda: box.e9())
-2299 387 tried("e10", lambda: box.e10())
-2300 388 tried("e11", lambda: box.e11())
-2301 389 tried("e12", lambda: box.e12())
-2302 390 tried("e13", lambda: box.e13())
-2303 391 tried("e14", lambda: box.e14())
-2304 392 tried("e15", lambda: box.e15())
-2305 393 tried("e16", lambda: box.e16())
-2306 394 tried("e17", lambda: box.e17())
-2307 395 tried("e18", lambda: box.e18())
-2308 396 tried("e19", lambda: box.e19())
-2309 397 tried("e20", lambda: box.e20())
-2310 398 tried("e21", lambda: box.e21())
-2311 399 tried("e22", lambda: box.e22())
-2312 400 tried("e23", lambda: box.e23())
-2313 401 tried("e24", lambda: box.e24())
-2314 402 tried("e25", lambda: box.e25())
-2315 403 tried("e26", lambda: box.e26())
-2316 404 tried("e27", lambda: box.e27())
-2317 405 tried("e28", lambda: box.e28())
-2318 406 tried("e29", lambda: box.e29())
-2319 407 tried("e30", lambda: box.e30())
-2320 408 tried("e31", lambda: box.e31())
-2321 409 tried("e32", lambda: box.e32())
-2322 410 tried("e33", lambda: box.e33())
-2323 411 tried("e34", lambda: box.e34())
-2324 412 tried("e35", lambda: box.e35())
-2325 413 tried("e36", lambda: box.e36())
-2326 414 tried("e37", lambda: box.e37())
-2327 415 tried("e38", lambda: box.e38())
-2328 416 tried("e39", lambda: box.e39())
-2329 417 tried("e40", lambda: box.e40())
-2330 418 tried("e41", lambda: box.e41())
-2331 419 tried("e42", lambda: box.e42())
-2332 420 tried("e43", lambda: box.e43())
-2333 421 tried("e44", lambda: box.e44())
-2334 422 tried("e45", lambda: box.e45())
-2335 423 tried("e46", lambda: box.e46())
-2336 424 tried("e47", lambda: box.e47())
-2337 425 tried("e48", lambda: box.e48())
-2338 426 tried("e49", lambda: box.e49())
-2339 427 tried("e50", lambda: box.e50())
-2340 428 tried("e51", lambda: box.e51())
-2341 429 tried("e52", lambda: box.e52())
-2342 430 tried("e53", lambda: box.e53())
-2343 431 tried("e54", lambda: box.e54())
-2344 432 tried("e55", lambda: box.e55())
-2345 433 tried("e56", lambda: box.e56())
-2346 434 tried("e57", lambda: box.e57())
-2347 435 tried("e58", lambda: box.e58())
-2348 436 tried("e59", lambda: box.e59())
-2349 437 tried("e60", lambda: box.e60())
-2350 438 tried("s0", lambda: box.s0())
-2351 439 tried("s1", lambda: box.s1())
-2352 440 tried("s2", lambda: box.s2())
-2353 441 tried("s3", lambda: box.s3())
-2354 442 tried("s4", lambda: box.s4())
-2355 443 tried("s5", lambda: box.s5())
-2356 444 tried("s6", lambda: box.s6())
-2357 445 tried("s7", lambda: box.s7())
-2358 446 tried("s8", lambda: box.s8())
-2359 447 tried("s9", lambda: box.s9())
-2360 448 tried("s10", lambda: box.s10())
-2361 449 tried("s11", lambda: box.s11())
-2362 450 tried("s12", lambda: box.s12())
-2363 451 tried("s13", lambda: box.s13())
-2364 452 tried("s14", lambda: box.s14())
-2365 453 tried("s15", lambda: box.s15())
-2366 454 tried("s16", lambda: box.s16())
-2367 455 tried("s17", lambda: box.s17())
-2368 456 tried("s18", lambda: box.s18())
-2369 457 tried("s19", lambda: box.s19())
-2370 458 tried("s20", lambda: box.s20())
-2371 459 tried("s21", lambda: box.s21())
-2372 460 tried("s22", lambda: box.s22())
-2373 461 tried("s23", lambda: box.s23())
-2374 462 tried("loop", lambda: box.loop())
-2375 463 box.show()
-f 2286 2376 376 run
-2379 466 full = Box()
-2384 467 full.fill()
-2385 468 run(full)
-2386 469 run(Box())
-f 2380 2387 1 <module>
-2391 466 full = Box()
-g 2899
-2900 466 full = Box()
-g 2903
-2904 466 full = Box()
-g 2906
-2907 466 full = Box()
-g 2909
-2910 466 full = Box()
-g 2912
-2913 466 full = Box()
-g 2937
-2938 466 full = Box()
-g 2941
-2942 466 full = Box()
-g 3015
-3016 466 full = Box()
-g 3018
-3019 466 full = Box()
-g 3021
-3022 466 full = Box()
-g 3024
-3025 466 full = Box()
+f 683 690 162 e31
+693 165 def e32(self):
+698 166 print(self.xs + [4])
+f 694 706 165 e32
+709 168 def e33(self):
+714 169 print([0] + self.xs)
+f 710 718 168 e33
+721 171 def e34(self):
+726 172 print(self.xs * self.m)
+f 722 747 171 e34
+750 174 def e35(self):
+755 175 print(self.pt + (3,))
+f 751 765 174 e35
+768 177 def e36(self):
+773 178 print(self.n < 3)
+f 769 776 177 e36
+779 180 def e37(self):
+784 181 print(3 <= self.n)
+f 780 787 180 e37
+790 183 def e38(self):
+795 184 print(self.n > self.m)
+f 791 815 183 e38
+818 186 def e39(self):
+823 187 print(self.n >= noisy(2))
+f 819 832 186 e39
+835 189 def e40(self):
+840 190 print(self.s < "b")
+f 836 843 189 e40
+846 192 def e41(self):
+851 193 print("b" > self.s)
+f 847 854 192 e41
+857 195 def e42(self):
+862 196 print(self.f < self.n)
+f 858 882 195 e42
+885 198 def e43(self):
+889 199 print(self.n == 7, self.n != self.m, self.n is None)
+f 886 890 198 e43
+893 201 def e44(self):
+898 202 print(1 < self.n < 100)
+f 894 936 201 e44
+939 204 def e45(self):
+944 205 print(2 in self.xs)
+f 940 947 204 e45
+950 207 def e46(self):
+955 208 print("a" in self.d, "z" not in self.s)
+f 951 961 207 e46
+964 210 def e47(self):
+969 211 print(len(self.xs), len(self.s))
+f 965 973 210 e47
+976 213 def e48(self):
+981 214 print(sum(self.xs), max(self.xs), sorted(self.xs))
+f 977 989 213 e48
+992 216 def e49(self):
+997 217 print(abs(self.n), int(self.n), float(self.n))
+f 993 1008 216 e49
+1011 219 def e50(self):
+1016 220 print(str(self.n), f"{self.n}", repr(self.s))
+f 1012 1021 219 e50
+1024 222 def e51(self):
+1029 223 print([x + 1 for x in self.xs])
+f 1025 1038 222 e51
+1041 225 def e52(self):
+1046 226 print(self.call(2))
+f 1042 1049 225 e52
+1052 228 def e53(self):
+1057 229 print(self.call(noisy(3)))
+f 1053 1066 228 e53
+1069 231 def e54(self):
+1075 232 print((self.vec + Vec(1)).x)
+f 1070 1082 231 e54
+1085 234 def e55(self):
+1091 235 print((Vec(1) + self.vec).x)
+f 1086 1098 234 e55
+1101 237 def e56(self):
+1106 238 print(self.vec < Vec(9), Vec(9) == self.vec)
+f 1102 1114 237 e56
+1117 240 def e57(self):
+1122 241 print(self.s.upper()[0])
+f 1118 1126 240 e57
+1129 243 def e58(self):
+1134 244 print(self.n if self.n and self.n > 3 else 0)
+f 1130 1152 243 e58
+1155 246 def e59(self):
+1160 247 print((self.n or 5) + 1)
+f 1156 1163 246 e59
+1166 249 def e60(self):
+1171 250 print(self.item and self.item.w)
+f 1167 1178 249 e60
+1181 252 def s0(self):
+1185 253 self.n += 1
+1193 254 print(0)
+f 1182 1194 252 s0
+1197 256 def s1(self):
+1201 257 self.n -= noisy(1)
+1208 258 print(0)
+f 1198 1209 256 s1
+1212 260 def s2(self):
+1216 261 self.f += self.n
+1245 262 print(0)
+f 1213 1246 260 s2
+1249 264 def s3(self):
+1253 265 self.s += "d"
+1263 266 print(0)
+f 1250 1264 264 s3
+1267 268 def s4(self):
+1271 269 self.b += b"z"
+1281 270 print(0)
+f 1268 1282 268 s4
+1285 272 def s5(self):
+1289 273 self.xs += [noisy(4)]
+1305 274 print(0)
+f 1286 1306 272 s5
+1309 276 def s6(self):
+1314 277 self.xs[0] += 5
+1321 278 print(0)
+f 1310 1322 276 s6
+1325 280 def s7(self):
+1329 281 self.xs[noisy(1)] *= noisy(2)
+1341 282 print(0)
+f 1326 1342 280 s7
+1345 284 def s8(self):
+1350 285 self.xs[1] = 9
+1355 286 print(0)
+f 1346 1356 284 s8
+1359 288 def s9(self):
+1363 289 self.xs[noisy(1)] = noisy(8)
+1372 290 print(0)
+f 1360 1373 288 s9
+1376 292 def s10(self):
+1380 293 self.xs[0:1] = [5, 6]
+1389 294 print(0)
+f 1377 1390 292 s10
+1393 296 def s11(self):
+1398 297 self.d["b"] = 2
+1402 298 print(0)
+f 1394 1403 296 s11
+1406 300 def s12(self):
+1410 301 self.d[said("c")] = noisy(3)
+1421 302 print(0)
+f 1407 1422 300 s12
+1425 304 def s13(self):
+1430 305 self.d["a"] += noisy(1)
+1437 306 print(0)
+f 1426 1438 304 s13
+1441 308 def s14(self):
+1446 309 del self.xs[0]
+1450 310 print(0)
+f 1442 1451 308 s14
+1454 312 def s15(self):
+1458 313 del self.xs[noisy(0)]
+1466 314 print(0)
+f 1455 1467 312 s15
+1470 316 def s16(self):
+1474 317 del self.xs[: noisy(1)]
+1482 318 print(0)
+f 1471 1483 316 s16
+1486 320 def s17(self):
+1491 321 del self.d["a"]
+1494 322 print(0)
+f 1487 1495 320 s17
+1498 324 def s18(self):
+1503 325 self.xs.append(noisy(3))
+1510 326 print(0)
+f 1499 1511 324 s18
+1514 328 def s19(self):
+1519 329 self.item.w = noisy(5)
+1522 330 print(0)
+f 1515 1523 328 s19
+1526 332 def s20(self):
+1531 333 self.item.w += noisy(6)
+1534 334 print(0)
+f 1527 1535 332 s20
+1538 336 def s21(self):
+1543 337 self.item.owner = self.item
+1546 338 print(0)
+f 1539 1547 336 s21
+1550 340 def s22(self):
+1555 341 self.item.owner.w -= 1
+1559 342 print(0)
+f 1551 1560 340 s22
+1563 344 def s23(self):
+1567 345 self.n = self.n
+1568 346 print(0)
+f 1564 1569 344 s23
+1572 348 def loop(self):
+1576 349 t = 0
+1579 350 for x in self.xs:
+1583 351 t += x
+1586 352 print(t)
+f 1573 1587 348 loop
+1590 354 def show(self):
+1605 356 self.xs,
+1606 357 self.d,
+1607 358 self.n,
+1608 359 self.m,
+1609 360 self.s,
+1610 361 self.pt,
+1611 362 self.f,
+1612 363 self.b,
+1613 364 self.item and self.item.w,
+1624 355 print(
+f 1591 1631 354 show
+1634 65 self.call = lambda n: n + 1
+1640 6 def noisy(v):
+1644 7 print("noisy", v, end="; ")
+1645 8 return v
+f 1641 1646 6 noisy
+1649 11 def said(text):
+1653 12 print("said", text, end="; ")
+1654 13 return text
+f 1650 1655 11 said
+1658 368 def tried(name, f):
+1662 369 try:
+1663 370 print(name, end=" ")
+1664 371 f()
+l 1663 1665
+1667 373 print(type(e).__name__, e)
+l 1666 1669
+f 1659 1670 368 tried
+1672 377 tried("e0", lambda: box.e0())
+f 1673 1677 377 <lambda>
+1679 378 tried("e1", lambda: box.e1())
+f 1680 1684 378 <lambda>
+1686 379 tried("e2", lambda: box.e2())
+f 1687 1691 379 <lambda>
+1693 380 tried("e3", lambda: box.e3())
+f 1694 1698 380 <lambda>
+1700 381 tried("e4", lambda: box.e4())
+f 1701 1705 381 <lambda>
+1707 382 tried("e5", lambda: box.e5())
+f 1708 1712 382 <lambda>
+1714 383 tried("e6", lambda: box.e6())
+f 1715 1719 383 <lambda>
+1721 384 tried("e7", lambda: box.e7())
+f 1722 1726 384 <lambda>
+1728 385 tried("e8", lambda: box.e8())
+f 1729 1733 385 <lambda>
+1735 386 tried("e9", lambda: box.e9())
+f 1736 1740 386 <lambda>
+1742 387 tried("e10", lambda: box.e10())
+f 1743 1747 387 <lambda>
+1749 388 tried("e11", lambda: box.e11())
+f 1750 1754 388 <lambda>
+1756 389 tried("e12", lambda: box.e12())
+f 1757 1761 389 <lambda>
+1763 390 tried("e13", lambda: box.e13())
+f 1764 1768 390 <lambda>
+1770 391 tried("e14", lambda: box.e14())
+f 1771 1775 391 <lambda>
+1777 392 tried("e15", lambda: box.e15())
+f 1778 1782 392 <lambda>
+1784 393 tried("e16", lambda: box.e16())
+f 1785 1789 393 <lambda>
+1791 394 tried("e17", lambda: box.e17())
+f 1792 1796 394 <lambda>
+1798 395 tried("e18", lambda: box.e18())
+f 1799 1803 395 <lambda>
+1805 396 tried("e19", lambda: box.e19())
+f 1806 1810 396 <lambda>
+1812 397 tried("e20", lambda: box.e20())
+f 1813 1817 397 <lambda>
+1819 398 tried("e21", lambda: box.e21())
+f 1820 1824 398 <lambda>
+1826 399 tried("e22", lambda: box.e22())
+f 1827 1831 399 <lambda>
+1833 400 tried("e23", lambda: box.e23())
+f 1834 1838 400 <lambda>
+1840 401 tried("e24", lambda: box.e24())
+f 1841 1845 401 <lambda>
+1847 402 tried("e25", lambda: box.e25())
+f 1848 1852 402 <lambda>
+1854 403 tried("e26", lambda: box.e26())
+f 1855 1859 403 <lambda>
+1861 404 tried("e27", lambda: box.e27())
+f 1862 1866 404 <lambda>
+1868 405 tried("e28", lambda: box.e28())
+f 1869 1873 405 <lambda>
+1875 406 tried("e29", lambda: box.e29())
+f 1876 1880 406 <lambda>
+1882 407 tried("e30", lambda: box.e30())
+f 1883 1887 407 <lambda>
+1889 408 tried("e31", lambda: box.e31())
+f 1890 1894 408 <lambda>
+1896 409 tried("e32", lambda: box.e32())
+f 1897 1901 409 <lambda>
+1903 410 tried("e33", lambda: box.e33())
+f 1904 1908 410 <lambda>
+1910 411 tried("e34", lambda: box.e34())
+f 1911 1915 411 <lambda>
+1917 412 tried("e35", lambda: box.e35())
+f 1918 1922 412 <lambda>
+1924 413 tried("e36", lambda: box.e36())
+f 1925 1929 413 <lambda>
+1931 414 tried("e37", lambda: box.e37())
+f 1932 1936 414 <lambda>
+1938 415 tried("e38", lambda: box.e38())
+f 1939 1943 415 <lambda>
+1945 416 tried("e39", lambda: box.e39())
+f 1946 1950 416 <lambda>
+1952 417 tried("e40", lambda: box.e40())
+f 1953 1957 417 <lambda>
+1959 418 tried("e41", lambda: box.e41())
+f 1960 1964 418 <lambda>
+1966 419 tried("e42", lambda: box.e42())
+f 1967 1971 419 <lambda>
+1973 420 tried("e43", lambda: box.e43())
+f 1974 1978 420 <lambda>
+1980 421 tried("e44", lambda: box.e44())
+f 1981 1985 421 <lambda>
+1987 422 tried("e45", lambda: box.e45())
+f 1988 1992 422 <lambda>
+1994 423 tried("e46", lambda: box.e46())
+f 1995 1999 423 <lambda>
+2001 424 tried("e47", lambda: box.e47())
+f 2002 2006 424 <lambda>
+2008 425 tried("e48", lambda: box.e48())
+f 2009 2013 425 <lambda>
+2015 426 tried("e49", lambda: box.e49())
+f 2016 2020 426 <lambda>
+2022 427 tried("e50", lambda: box.e50())
+f 2023 2027 427 <lambda>
+2029 428 tried("e51", lambda: box.e51())
+f 2030 2034 428 <lambda>
+2036 429 tried("e52", lambda: box.e52())
+f 2037 2041 429 <lambda>
+2043 430 tried("e53", lambda: box.e53())
+f 2044 2048 430 <lambda>
+2050 431 tried("e54", lambda: box.e54())
+f 2051 2055 431 <lambda>
+2057 432 tried("e55", lambda: box.e55())
+f 2058 2062 432 <lambda>
+2064 433 tried("e56", lambda: box.e56())
+f 2065 2069 433 <lambda>
+2071 434 tried("e57", lambda: box.e57())
+f 2072 2076 434 <lambda>
+2078 435 tried("e58", lambda: box.e58())
+f 2079 2083 435 <lambda>
+2085 436 tried("e59", lambda: box.e59())
+f 2086 2090 436 <lambda>
+2092 437 tried("e60", lambda: box.e60())
+f 2093 2097 437 <lambda>
+2099 438 tried("s0", lambda: box.s0())
+f 2100 2104 438 <lambda>
+2106 439 tried("s1", lambda: box.s1())
+f 2107 2111 439 <lambda>
+2113 440 tried("s2", lambda: box.s2())
+f 2114 2118 440 <lambda>
+2120 441 tried("s3", lambda: box.s3())
+f 2121 2125 441 <lambda>
+2127 442 tried("s4", lambda: box.s4())
+f 2128 2132 442 <lambda>
+2134 443 tried("s5", lambda: box.s5())
+f 2135 2139 443 <lambda>
+2141 444 tried("s6", lambda: box.s6())
+f 2142 2146 444 <lambda>
+2148 445 tried("s7", lambda: box.s7())
+f 2149 2153 445 <lambda>
+2155 446 tried("s8", lambda: box.s8())
+f 2156 2160 446 <lambda>
+2162 447 tried("s9", lambda: box.s9())
+f 2163 2167 447 <lambda>
+2169 448 tried("s10", lambda: box.s10())
+f 2170 2174 448 <lambda>
+2176 449 tried("s11", lambda: box.s11())
+f 2177 2181 449 <lambda>
+2183 450 tried("s12", lambda: box.s12())
+f 2184 2188 450 <lambda>
+2190 451 tried("s13", lambda: box.s13())
+f 2191 2195 451 <lambda>
+2197 452 tried("s14", lambda: box.s14())
+f 2198 2202 452 <lambda>
+2204 453 tried("s15", lambda: box.s15())
+f 2205 2209 453 <lambda>
+2211 454 tried("s16", lambda: box.s16())
+f 2212 2216 454 <lambda>
+2218 455 tried("s17", lambda: box.s17())
+f 2219 2223 455 <lambda>
+2225 456 tried("s18", lambda: box.s18())
+f 2226 2230 456 <lambda>
+2232 457 tried("s19", lambda: box.s19())
+f 2233 2237 457 <lambda>
+2239 458 tried("s20", lambda: box.s20())
+f 2240 2244 458 <lambda>
+2246 459 tried("s21", lambda: box.s21())
+f 2247 2251 459 <lambda>
+2253 460 tried("s22", lambda: box.s22())
+f 2254 2258 460 <lambda>
+2260 461 tried("s23", lambda: box.s23())
+f 2261 2265 461 <lambda>
+2267 462 tried("loop", lambda: box.loop())
+f 2268 2272 462 <lambda>
+2275 376 def run(box):
+2343 377 tried("e0", lambda: box.e0())
+2345 378 tried("e1", lambda: box.e1())
+2347 379 tried("e2", lambda: box.e2())
+2349 380 tried("e3", lambda: box.e3())
+2351 381 tried("e4", lambda: box.e4())
+2353 382 tried("e5", lambda: box.e5())
+2355 383 tried("e6", lambda: box.e6())
+2357 384 tried("e7", lambda: box.e7())
+2359 385 tried("e8", lambda: box.e8())
+2361 386 tried("e9", lambda: box.e9())
+2363 387 tried("e10", lambda: box.e10())
+2365 388 tried("e11", lambda: box.e11())
+2367 389 tried("e12", lambda: box.e12())
+2369 390 tried("e13", lambda: box.e13())
+2371 391 tried("e14", lambda: box.e14())
+2373 392 tried("e15", lambda: box.e15())
+2375 393 tried("e16", lambda: box.e16())
+2377 394 tried("e17", lambda: box.e17())
+2379 395 tried("e18", lambda: box.e18())
+2381 396 tried("e19", lambda: box.e19())
+2383 397 tried("e20", lambda: box.e20())
+2385 398 tried("e21", lambda: box.e21())
+2387 399 tried("e22", lambda: box.e22())
+2389 400 tried("e23", lambda: box.e23())
+2391 401 tried("e24", lambda: box.e24())
+2393 402 tried("e25", lambda: box.e25())
+2395 403 tried("e26", lambda: box.e26())
+2397 404 tried("e27", lambda: box.e27())
+2399 405 tried("e28", lambda: box.e28())
+2401 406 tried("e29", lambda: box.e29())
+2403 407 tried("e30", lambda: box.e30())
+2405 408 tried("e31", lambda: box.e31())
+2407 409 tried("e32", lambda: box.e32())
+2408 410 tried("e33", lambda: box.e33())
+2409 411 tried("e34", lambda: box.e34())
+2410 412 tried("e35", lambda: box.e35())
+2411 413 tried("e36", lambda: box.e36())
+2412 414 tried("e37", lambda: box.e37())
+2413 415 tried("e38", lambda: box.e38())
+2414 416 tried("e39", lambda: box.e39())
+2415 417 tried("e40", lambda: box.e40())
+2416 418 tried("e41", lambda: box.e41())
+2417 419 tried("e42", lambda: box.e42())
+2418 420 tried("e43", lambda: box.e43())
+2419 421 tried("e44", lambda: box.e44())
+2420 422 tried("e45", lambda: box.e45())
+2421 423 tried("e46", lambda: box.e46())
+2422 424 tried("e47", lambda: box.e47())
+2423 425 tried("e48", lambda: box.e48())
+2424 426 tried("e49", lambda: box.e49())
+2425 427 tried("e50", lambda: box.e50())
+2426 428 tried("e51", lambda: box.e51())
+2427 429 tried("e52", lambda: box.e52())
+2428 430 tried("e53", lambda: box.e53())
+2429 431 tried("e54", lambda: box.e54())
+2430 432 tried("e55", lambda: box.e55())
+2431 433 tried("e56", lambda: box.e56())
+2432 434 tried("e57", lambda: box.e57())
+2433 435 tried("e58", lambda: box.e58())
+2434 436 tried("e59", lambda: box.e59())
+2435 437 tried("e60", lambda: box.e60())
+2436 438 tried("s0", lambda: box.s0())
+2437 439 tried("s1", lambda: box.s1())
+2438 440 tried("s2", lambda: box.s2())
+2439 441 tried("s3", lambda: box.s3())
+2440 442 tried("s4", lambda: box.s4())
+2441 443 tried("s5", lambda: box.s5())
+2442 444 tried("s6", lambda: box.s6())
+2443 445 tried("s7", lambda: box.s7())
+2444 446 tried("s8", lambda: box.s8())
+2445 447 tried("s9", lambda: box.s9())
+2446 448 tried("s10", lambda: box.s10())
+2447 449 tried("s11", lambda: box.s11())
+2448 450 tried("s12", lambda: box.s12())
+2449 451 tried("s13", lambda: box.s13())
+2450 452 tried("s14", lambda: box.s14())
+2451 453 tried("s15", lambda: box.s15())
+2452 454 tried("s16", lambda: box.s16())
+2453 455 tried("s17", lambda: box.s17())
+2454 456 tried("s18", lambda: box.s18())
+2455 457 tried("s19", lambda: box.s19())
+2456 458 tried("s20", lambda: box.s20())
+2457 459 tried("s21", lambda: box.s21())
+2458 460 tried("s22", lambda: box.s22())
+2459 461 tried("s23", lambda: box.s23())
+2460 462 tried("loop", lambda: box.loop())
+2461 463 box.show()
+f 2276 2462 376 run
+2465 466 full = Box()
+2470 467 full.fill()
+2471 468 run(full)
+2472 469 run(Box())
+f 2466 2473 1 <module>
+2477 466 full = Box()
+g 2985
+2986 466 full = Box()
+g 2989
+2990 466 full = Box()
+g 2992
+2993 466 full = Box()
+g 2995
+2996 466 full = Box()
+g 2998
+2999 466 full = Box()
+g 3023
+3024 466 full = Box()
 g 3027
 3028 466 full = Box()
-g 3030
-3031 466 full = Box()
-g 3033
-3034 466 full = Box()
-g 3036
-3037 466 full = Box()
-g 3039
-3040 466 full = Box()
-g 3042
-3043 466 full = Box()
-g 3045
-3046 466 full = Box()
-g 3048
-3049 466 full = Box()
-g 3051
-3052 466 full = Box()
-g 3054
-3055 466 full = Box()
-g 3057
-3058 466 full = Box()
-g 3060
-3061 466 full = Box()
-g 3063
-3064 466 full = Box()
-g 3066
-3067 466 full = Box()
-g 3069
-3070 466 full = Box()
-g 3072
-3073 466 full = Box()
-g 3075
-3076 466 full = Box()
-g 3078
-3079 466 full = Box()
-g 3081
-3082 466 full = Box()
-g 3084
-3085 466 full = Box()
-g 3087
-3088 466 full = Box()
-g 3090
-3091 466 full = Box()
-g 3093
-3094 466 full = Box()
-g 3096
-3097 466 full = Box()
-g 3099
-3100 466 full = Box()
-g 3102
-3103 466 full = Box()
-g 3105
-3106 466 full = Box()
-g 3108
-3109 466 full = Box()
-g 3111
-3112 466 full = Box()
-g 3114
-3115 466 full = Box()
-g 3117
-3118 466 full = Box()
-g 3120
-3121 466 full = Box()
-g 3123
-3124 466 full = Box()
-g 3126
-3127 466 full = Box()
-g 3129
-3130 466 full = Box()
-g 3132
-3133 466 full = Box()
-g 3135
-3136 466 full = Box()
-g 3138
-3139 466 full = Box()
-g 3141
-3142 466 full = Box()
-g 3144
-3145 466 full = Box()
-g 3147
-3148 466 full = Box()
-g 3150
-3151 466 full = Box()
-g 3153
-3154 466 full = Box()
-g 3156
-3157 466 full = Box()
-g 3159
-3160 466 full = Box()
-g 3162
-3163 466 full = Box()
-g 3165
-3166 466 full = Box()
-g 3168
-3169 466 full = Box()
-g 3171
-3172 466 full = Box()
-g 3174
-3175 466 full = Box()
-g 3177
-3178 466 full = Box()
-g 3180
-3181 466 full = Box()
-g 3183
-3184 466 full = Box()
-g 3186
-3187 466 full = Box()
-g 3189
-3190 466 full = Box()
-g 3192
-3193 466 full = Box()
-g 3195
-3196 466 full = Box()
-g 3198
-3199 466 full = Box()
-g 3201
-3202 466 full = Box()
-g 3204
-3205 466 full = Box()
-g 3207
-3208 466 full = Box()
-g 3210
-3211 466 full = Box()
-g 3213
-3214 466 full = Box()
-g 3216
-3217 466 full = Box()
-g 3219
-3220 466 full = Box()
-g 3222
-3223 466 full = Box()
-g 3225
-3226 466 full = Box()
-g 3228
-3229 466 full = Box()
-g 3231
-3232 466 full = Box()
-g 3234
-3235 466 full = Box()
-g 3237
-3238 466 full = Box()
-g 3240
-3241 466 full = Box()
-g 3243
-3244 466 full = Box()
-g 3246
-3247 466 full = Box()
-g 3249
-3250 466 full = Box()
-g 3252
-3253 466 full = Box()
-g 3255
-3256 466 full = Box()
-g 3258
-3259 466 full = Box()
-g 3261
-3262 466 full = Box()
-g 3264
-3265 466 full = Box()
-g 3267
-3268 466 full = Box()
-g 3270
-3271 466 full = Box()
-g 3273
-3274 466 full = Box()
-g 3276
-3277 466 full = Box()
-g 3279
-3280 466 full = Box()
+g 3101
+3102 466 full = Box()
+g 3104
+3105 466 full = Box()
+g 3107
+3108 466 full = Box()
+g 3110
+3111 466 full = Box()
+g 3113
+3114 466 full = Box()
+g 3116
+3117 466 full = Box()
+g 3119
+3120 466 full = Box()
+g 3122
+3123 466 full = Box()
+g 3125
+3126 466 full = Box()
+g 3128
+3129 466 full = Box()
+g 3131
+3132 466 full = Box()
+g 3134
+3135 466 full = Box()
+g 3137
+3138 466 full = Box()
+g 3140
+3141 466 full = Box()
+g 3143
+3144 466 full = Box()
+g 3146
+3147 466 full = Box()
+g 3149
+3150 466 full = Box()
+g 3152
+3153 466 full = Box()
+g 3155
+3156 466 full = Box()
+g 3158
+3159 466 full = Box()
+g 3161
+3162 466 full = Box()
+g 3164
+3165 466 full = Box()
+g 3167
+3168 466 full = Box()
+g 3170
+3171 466 full = Box()
+g 3173
+3174 466 full = Box()
+g 3176
+3177 466 full = Box()
+g 3179
+3180 466 full = Box()
+g 3182
+3183 466 full = Box()
+g 3185
+3186 466 full = Box()
+g 3188
+3189 466 full = Box()
+g 3191
+3192 466 full = Box()
+g 3194
+3195 466 full = Box()
+g 3197
+3198 466 full = Box()
+g 3200
+3201 466 full = Box()
+g 3203
+3204 466 full = Box()
+g 3206
+3207 466 full = Box()
+g 3209
+3210 466 full = Box()
+g 3212
+3213 466 full = Box()
+g 3215
+3216 466 full = Box()
+g 3218
+3219 466 full = Box()
+g 3221
+3222 466 full = Box()
+g 3224
+3225 466 full = Box()
+g 3227
+3228 466 full = Box()
+g 3230
+3231 466 full = Box()
+g 3233
+3234 466 full = Box()
+g 3236
+3237 466 full = Box()
+g 3239
+3240 466 full = Box()
+g 3242
+3243 466 full = Box()
+g 3245
+3246 466 full = Box()
+g 3248
+3249 466 full = Box()
+g 3251
+3252 466 full = Box()
+g 3254
+3255 466 full = Box()
+g 3257
+3258 466 full = Box()
+g 3260
+3261 466 full = Box()
+g 3263
+3264 466 full = Box()
+g 3266
+3267 466 full = Box()
+g 3269
+3270 466 full = Box()
+g 3272
+3273 466 full = Box()
+g 3275
+3276 466 full = Box()
+g 3278
+3279 466 full = Box()
+g 3281
+3282 466 full = Box()
+g 3284
+3285 466 full = Box()
+g 3287
+3288 466 full = Box()
+g 3290
+3291 466 full = Box()
+g 3293
+3294 466 full = Box()
+g 3296
+3297 466 full = Box()
+g 3299
+3300 466 full = Box()
+g 3302
+3303 466 full = Box()
+g 3305
+3306 466 full = Box()
+g 3308
+3309 466 full = Box()
+g 3311
+3312 466 full = Box()
+g 3314
+3315 466 full = Box()
+g 3317
+3318 466 full = Box()
+g 3320
+3321 466 full = Box()
+g 3323
+3324 466 full = Box()
+g 3326
+3327 466 full = Box()
+g 3329
+3330 466 full = Box()
+g 3332
+3333 466 full = Box()
+g 3335
+3336 466 full = Box()
+g 3338
+3339 466 full = Box()
+g 3341
+3342 466 full = Box()
+g 3344
+3345 466 full = Box()
+g 3347
+3348 466 full = Box()
+g 3350
+3351 466 full = Box()
+g 3353
+3354 466 full = Box()
+g 3356
+3357 466 full = Box()
+g 3359
+3360 466 full = Box()
+g 3362
+3363 466 full = Box()
+g 3365
+3366 466 full = Box()

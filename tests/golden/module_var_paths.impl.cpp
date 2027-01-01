@@ -58,7 +58,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 36, void);
 
     // L37: print(report(), CFG)
-    str report_1 = module_var_paths::report();  SNK_CHECK(37); SNK_GC_WITH(report_1);
+    str report_1 = module_var_paths::report();  SNK_CHECK(37);
     py::print(report_1, module_var_paths::CFG);  SNK_CHECK_GC(37);
 }
 
@@ -74,10 +74,9 @@ void snk_h_top()
         module_var_paths::OTHER = py::stored_global<str>("long");
         module_var_paths::snk_h_set_OTHER = true;
     }
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) ITEM_item_1);
     {
-        auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
-        for (Int ITEM_item_1 : held) {  SNK_KEEP(ITEM_item_1); SNK_GC();
+        auto held = list<Int>{1, 2, 3};
+        for (Int ITEM_item_1 : held) {  SNK_GC_WITH(held, ITEM_item_1);
             module_var_paths::ITEM = ITEM_item_1;  SNK_POLL(21);
             module_var_paths::snk_h_set_ITEM = true;
         }
@@ -94,7 +93,7 @@ void snk_h_top()
         module_var_paths::WHOLE.append(1);
     }
     module_var_paths::CFG = 3;
-    module_var_paths::main();  SNK_CHECK_GC(42);
+    module_var_paths::main();  SNK_CHECK(42);
 }
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the

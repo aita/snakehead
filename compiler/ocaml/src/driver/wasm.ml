@@ -5,6 +5,8 @@
    emsymbolizer reads the DWARF of the -g build) and the Python line (the source map
    beside the program), so the report reads as on the native toolchains. *)
 
+module Unix = Host_unix
+
 let node () =
   match Sys.getenv_opt "EMSDK_NODE" with
   | Some n when Sys.file_exists n -> n
@@ -62,16 +64,36 @@ let symbolize em wasm offset =
         | line :: file_rev when int_of_string_opt line <> None -> Some (String.concat ":" (List.rev file_rev), int_of_string line)
         | _ -> None) (String.split_on_char '\n' out)
 
+(* The first "  in f (wasm offset 0x..,0x..)" at [from] or after: where it is, all of it, and the offsets *)
+let rec offset_line report from =
+  let mark = " (wasm offset " in
+  match Syntax.Find.first mark report from with
+  | None -> None
+  | Some k ->
+    let first = k + String.length mark in
+    let hex c = Syntax.Find.digit c || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F') in
+    let rec offsets i =
+      if not (Syntax.Find.at "0x" report i) then None
+      else
+        let e = Syntax.Find.run hex report (i + 2) in
+        if e = i + 2 || e >= String.length report then None
+        else if report.[e] = ',' then offsets (e + 1)
+        else if report.[e] = ')' then Some e
+        else None in
+    (* the "  in " before it, on its line: the first *)
+    let line = match String.rindex_from_opt report k '\n' with Some i when i + 1 > from -> i + 1 | _ -> from in
+    match offsets first, Syntax.Find.first "  in " report line with
+    | Some e, Some start when start + 5 <= k -> Some (start, String.sub report start (e + 1 - start), String.sub report first (e - first))
+    | _ -> offset_line report (k + 1)
+
 (* The report with each "  in f (wasm offset 0x..)" replaced by the Python and C++ lines (a
    error in a cleanup has two tracebacks: its context's, then its own). [frames] gives an
    offset's frames, innermost first (emsymbolizer's; a test passes its own); a frame in no
    generated file, or a program without a source map, leaves the line as it was. *)
 let rec rewrite_with ?(from = 0) ~frames ~smap report =
-  let re = Str.regexp "  in \\(.*\\) (wasm offset \\(0x[0-9a-fA-F]+\\(,0x[0-9a-fA-F]+\\)*\\))" in
-  match Str.search_forward re report from with
-  | exception Not_found -> report
-  | start ->
-    let whole = Str.matched_string report and offset = Str.matched_group 2 report in
+  match offset_line report from with
+  | None -> report
+  | Some (start, whole, offset) ->
     let replacement =
       match smap with
       | [] -> None
@@ -122,17 +144,20 @@ let run ~em exe args =
   let wasm, smap_file = program_files exe in
   let smap = read_smap smap_file in
   let frames = symbolize em wasm in
-  let r, w = Unix.pipe ~cloexec:true () in
+  let r, w = Unix.pipe () in
   let pid = Unix.create_process node (Array.of_list (node :: exe :: args)) Unix.stdin Unix.stdout w in
   Unix.close w;
-  let ic = Unix.in_channel_of_descr r in
-  (try
-     while true do
-       let line = input_line ic in
-       prerr_string (rewrite_with ~frames ~smap line);
-       prerr_newline ()
-     done
-   with End_of_file -> ());
-  close_in ic;
+  (* a line at a time, as it comes *)
+  let show line = prerr_string (rewrite_with ~frames ~smap line); prerr_newline () in
+  let part = Bytes.create 4096 in
+  let rec go line = match Unix.read r part 0 4096 with
+    | 0 -> if line <> "" then show line
+    | n ->
+      (match List.rev (String.split_on_char '\n' (line ^ Bytes.sub_string part 0 n)) with
+       | rest :: whole -> List.iter show (List.rev whole); go rest
+       | [] -> go "")
+    | exception Unix.Unix_error (Unix.EINTR, _, _) -> go line in
+  go "";
+  Unix.close r;
   let _, status = Unix.waitpid [] pid in
   match status with Unix.WEXITED c -> c | Unix.WSIGNALED _ | Unix.WSTOPPED _ -> 255

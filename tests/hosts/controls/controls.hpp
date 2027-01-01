@@ -1,5 +1,5 @@
 // The controls test's host API as a header (hand-written host code): host functions that take several
-// values, each a std::span<const T>: an *args (controls.snkstub: args=), or `T | list[T]`, one value or
+// values, each a std::span<const T>: an *args (controls.stubgen.py: args=), or `T | list[T]`, one value or
 // a list of them; and keyword-only parameters. `snakehead stubgen` writes controls.pyi and
 // controls_trace.cpp, and controls.py is the CPython twin.
 #pragma once
@@ -28,7 +28,7 @@ struct Button : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // (a constructor's parameters are the .snkstub's init)
+    // (a constructor's parameters are the stub file's init)
     Button(std::string_view name = "", Texts keys = {}, double hold = 0.0) noexcept { init(name, keys, hold); }
     void init(std::string_view name, Texts keys, double hold) noexcept
     {

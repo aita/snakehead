@@ -73,8 +73,7 @@ template <class T, class U> Any product(T n, U m);
 template <> inline Any product<Num*, Int>(Num* n, Int m)
 {
     SNK_DEF_RECURSIVE("product", 35, Any);
-    SNK_ROOTS(n, m, (Any) tmp_1, (Any) tmp_3, (Num*) _add_1, (Num*) _floordiv_1, (Any) product_2,
-            (Num*) _add_2, (Num*) _floordiv_2, (Num*) _add_3);
+    SNK_ROOTS(n, m, (Any) tmp_1, (Num*) _add_1, (Any) product_2, (Num*) _add_2, (Num*) _floordiv_2);
 
     // L36: if n > m:
     //          return product(m, n)
@@ -100,23 +99,23 @@ template <> inline Any product<Num*, Int>(Num* n, Int m)
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(m));  SNK_DROP(tmp_1); SNK_CHECK_GC(40);
         if (tmp_2) {
             // L41: return n
-            Any tmp_3 = py::box(n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
+            Any tmp_3 = py::box(n);  SNK_CHECK(41); SNK_GC_WITH(tmp_3);
             return tmp_3;
         } else {
             // L43: return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
             Num* _add_1 = n->operator+(py::box(m));  SNK_KEEP(_add_1); SNK_CHECK_GC(43);
             Num* _floordiv_1 = _add_1->snk_u_ZuZufloordiv_Zu(py::box(Int(2)));
-                    SNK_KEEP(_floordiv_1); SNK_DROP(_add_1); SNK_CHECK_GC(43);
+                    SNK_DROP(_add_1); SNK_CHECK(43); SNK_GC_WITH(_floordiv_1);
             Any product_2 = dynamic_recursive_of_two_types::product<Num*, Num*>(n, _floordiv_1);
-                    SNK_KEEP(product_2); SNK_DROP(_floordiv_1); SNK_CHECK(43);
+                    SNK_KEEP(product_2); SNK_CHECK(43);
             Num* _add_2 = n->operator+(py::box(m));  SNK_KEEP(_add_2); SNK_CHECK_GC(43);
             Num* _floordiv_2 = _add_2->snk_u_ZuZufloordiv_Zu(py::box(Int(2)));
                     SNK_KEEP(_floordiv_2); SNK_DROP(_add_2); SNK_CHECK_GC(43);
             Num* _add_3 = _floordiv_2->operator+(py::box(Int(1)));
-                    SNK_KEEP(_add_3); SNK_DROP(_floordiv_2); SNK_CHECK_GC(43);
+                    SNK_DROP(_floordiv_2); SNK_CHECK(43); SNK_GC_WITH(_add_3);
             Any product_3 = dynamic_recursive_of_two_types::product<Num*, Int>(_add_3, m);
-                    SNK_DROP(_add_3); SNK_CHECK(43);
-            Any tmp_4 = py::dyn::mul(product_2, product_3);  SNK_DROP(product_2); SNK_CHECK(43);
+                    SNK_CHECK(43);
+            Any tmp_4 = py::dyn::mul(product_2, product_3);  SNK_CHECK(43);
             return tmp_4;
         }
     }
@@ -126,9 +125,6 @@ template <> inline Any product<Num*, Int>(Num* n, Int m)
 template <> inline Any product<Num*, Num*>(Num* n, Num* m)
 {
     SNK_DEF_RECURSIVE("product", 35, Any);
-    SNK_ROOTS(n, m, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Num*) _add_1,
-            (Num*) _floordiv_1, (Any) product_2, (Any) tmp_6, (Num*) _add_2, (Num*) _floordiv_2,
-            (Num*) _add_3);
 
     // L36: if n > m:
     //          return product(m, n)
@@ -138,8 +134,10 @@ template <> inline Any product<Num*, Num*>(Num* n, Num* m)
     //          return n
     //      else:
     //          return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-    Any tmp_1 = py::box(m);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    bool _gt_1 = n->snk_u_ZuZugt_Zu(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(36);
+    Any tmp_1 = py::box(m);  SNK_CHECK(36); SNK_GC_WITH(n, m, tmp_1);
+            SNK_ROOTS(n, m, (Any) tmp_2, (Num*) _add_1, (Any) product_2, (Num*) _add_2,
+                    (Num*) _floordiv_2);
+    bool _gt_1 = n->snk_u_ZuZugt_Zu(tmp_1);  SNK_CHECK(36);
     if (_gt_1) {
         // L37: return product(m, n)
         Any product_1 = dynamic_recursive_of_two_types::product<Num*, Num*>(m, n);  SNK_CHECK(37);
@@ -163,27 +161,25 @@ template <> inline Any product<Num*, Num*>(Num* n, Num* m)
             bool eq_1 = n->eq_(py::box(m));  SNK_CHECK_GC(40);
             if (eq_1) {
                 // L41: return n
-                Any tmp_4 = py::box(n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
+                Any tmp_4 = py::box(n);  SNK_CHECK(41); SNK_GC_WITH(tmp_4);
                 return tmp_4;
             } else {
                 // L43: return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-                Any tmp_5 = py::box(m);  SNK_KEEP(tmp_5); SNK_CHECK_GC(43);
-                Num* _add_1 = n->operator+(tmp_5);
-                        SNK_KEEP(_add_1); SNK_DROP(tmp_5); SNK_CHECK(43);
+                Any tmp_5 = py::box(m);  SNK_CHECK(43); SNK_GC_WITH(tmp_5);
+                Num* _add_1 = n->operator+(tmp_5);  SNK_KEEP(_add_1); SNK_CHECK(43);
                 Num* _floordiv_1 = _add_1->snk_u_ZuZufloordiv_Zu(py::box(Int(2)));
-                        SNK_KEEP(_floordiv_1); SNK_DROP(_add_1); SNK_CHECK_GC(43);
+                        SNK_DROP(_add_1); SNK_CHECK(43); SNK_GC_WITH(_floordiv_1);
                 Any product_2 = dynamic_recursive_of_two_types::product<Num*, Num*>(n, _floordiv_1);
-                        SNK_KEEP(product_2); SNK_DROP(_floordiv_1); SNK_CHECK(43);
-                Any tmp_6 = py::box(m);  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
-                Num* _add_2 = n->operator+(tmp_6);
-                        SNK_KEEP(_add_2); SNK_DROP(tmp_6); SNK_CHECK(43);
+                        SNK_KEEP(product_2); SNK_CHECK(43);
+                Any tmp_6 = py::box(m);  SNK_CHECK(43); SNK_GC_WITH(tmp_6);
+                Num* _add_2 = n->operator+(tmp_6);  SNK_KEEP(_add_2); SNK_CHECK(43);
                 Num* _floordiv_2 = _add_2->snk_u_ZuZufloordiv_Zu(py::box(Int(2)));
                         SNK_KEEP(_floordiv_2); SNK_DROP(_add_2); SNK_CHECK_GC(43);
                 Num* _add_3 = _floordiv_2->operator+(py::box(Int(1)));
-                        SNK_KEEP(_add_3); SNK_DROP(_floordiv_2); SNK_CHECK_GC(43);
+                        SNK_DROP(_floordiv_2); SNK_CHECK(43); SNK_GC_WITH(_add_3);
                 Any product_3 = dynamic_recursive_of_two_types::product<Num*, Num*>(_add_3, m);
-                        SNK_DROP(_add_3); SNK_CHECK(43);
-                Any tmp_7 = py::dyn::mul(product_2, product_3);  SNK_DROP(product_2); SNK_CHECK(43);
+                        SNK_CHECK(43);
+                Any tmp_7 = py::dyn::mul(product_2, product_3);  SNK_CHECK(43);
                 return tmp_7;
             }
         }
@@ -193,24 +189,25 @@ template <> inline Any product<Num*, Num*>(Num* n, Num* m)
 
 template <> inline Any product<Int, Int>(Int n, Int m)
 {
-    SNK_DEF_RECURSIVE("product", 35, Any);  SNK_ROOTS(n, m, (Any) product_1, (Any) product_2);
+    SNK_DEF_RECURSIVE("product", 35, Any);
 
     if (n > m) {
         // L37: return product(m, n)
         Any product_1 = dynamic_recursive_of_two_types::product<Int, Int>(m, n);
-                SNK_KEEP(product_1); SNK_CHECK_GC(37);
+                SNK_CHECK(37); SNK_GC_WITH(product_1);
         return product_1;
     } else if (m == 0) {
         return py::box(Int(1));
     } else if (n == m) {
         return py::box(n);
-    } else {
+    } else {  SNK_ROOTS(n, m, (Any) product_2);
         // L43: return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
         Any product_2 = dynamic_recursive_of_two_types::product<Int, Int>(n,
                 py::own::floordiv<1>(n + m, Int(2)));  SNK_KEEP(product_2); SNK_CHECK_GC(43);
         Any product_3 = dynamic_recursive_of_two_types::product<Int, Int>(
-                py::own::add<1>(py::own::floordiv<1>(n + m, Int(2)), Int(1)), m);  SNK_CHECK(43);
-        Any tmp_1 = py::dyn::mul(product_2, product_3);  SNK_DROP(product_2); SNK_CHECK(43);
+                py::own::add<1>(py::own::floordiv<1>(n + m, Int(2)), Int(1)), m);
+                SNK_DROP(m, n); SNK_CHECK(43);
+        Any tmp_1 = py::dyn::mul(product_2, product_3);  SNK_CHECK(43);
         return tmp_1;
     }
     return Any();
@@ -219,8 +216,8 @@ template <> inline Any product<Int, Int>(Int n, Int m)
 template <> inline Any product<Int, Num*>(Int n, Num* m)
 {
     SNK_DEF_RECURSIVE("product", 35, Any);
-    SNK_ROOTS(n, m, (Any) tmp_1, (Any) snk_u, (Any) tmp_3, (Num*) _radd_1, (Num*) _floordiv_1,
-            (Any) product_2, (Num*) _radd_2, (Num*) _floordiv_2, (Num*) _add_1);
+    SNK_ROOTS(n, m, (Any) tmp_1, (Num*) _radd_1, (Any) product_2, (Num*) _radd_2,
+            (Num*) _floordiv_2);
 
     // L36: if n > m:
     //          return product(m, n)
@@ -251,9 +248,9 @@ template <> inline Any product<Int, Num*>(Int n, Num* m)
             //          return n
             //      else:
             //          return product(n, (n + m) // 2) * product((n + m) // 2 + 1, m)
-            Any snk_u = py::box(n);  SNK_KEEP(snk_u); SNK_GC();
-            Any tmp_3 = py::box(m);  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);
-            bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_DROP(snk_u, tmp_3); SNK_CHECK(40);
+            Any snk_u = py::box(n);  SNK_GC_WITH(snk_u);
+            Any tmp_3 = py::box(m);  SNK_CHECK(40); SNK_GC_WITH(snk_u, tmp_3);
+            bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_CHECK(40);
             if (tmp_4) {
                 return py::box(n);
             } else {
@@ -261,18 +258,18 @@ template <> inline Any product<Int, Num*>(Int n, Num* m)
                 Num* _radd_1 = m->snk_u_ZuZuradd_Zu(py::box(n));
                         SNK_KEEP(_radd_1); SNK_CHECK_GC(43);
                 Num* _floordiv_1 = _radd_1->snk_u_ZuZufloordiv_Zu(py::box(Int(2)));
-                        SNK_KEEP(_floordiv_1); SNK_DROP(_radd_1); SNK_CHECK_GC(43);
+                        SNK_DROP(_radd_1); SNK_CHECK(43); SNK_GC_WITH(_floordiv_1);
                 Any product_2 = dynamic_recursive_of_two_types::product<Int, Num*>(n, _floordiv_1);
-                        SNK_KEEP(product_2); SNK_DROP(_floordiv_1); SNK_CHECK(43);
+                        SNK_KEEP(product_2); SNK_CHECK(43);
                 Num* _radd_2 = m->snk_u_ZuZuradd_Zu(py::box(n));
                         SNK_KEEP(_radd_2); SNK_CHECK_GC(43);
                 Num* _floordiv_2 = _radd_2->snk_u_ZuZufloordiv_Zu(py::box(Int(2)));
                         SNK_KEEP(_floordiv_2); SNK_DROP(_radd_2); SNK_CHECK_GC(43);
                 Num* _add_1 = _floordiv_2->operator+(py::box(Int(1)));
-                        SNK_KEEP(_add_1); SNK_DROP(_floordiv_2); SNK_CHECK_GC(43);
+                        SNK_DROP(_floordiv_2); SNK_CHECK(43); SNK_GC_WITH(_add_1);
                 Any product_3 = dynamic_recursive_of_two_types::product<Num*, Num*>(_add_1, m);
-                        SNK_DROP(_add_1); SNK_CHECK(43);
-                Any tmp_5 = py::dyn::mul(product_2, product_3);  SNK_DROP(product_2); SNK_CHECK(43);
+                        SNK_CHECK(43);
+                Any tmp_5 = py::dyn::mul(product_2, product_3);  SNK_CHECK(43);
                 return tmp_5;
             }
         }

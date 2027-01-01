@@ -119,43 +119,44 @@ file itertools.cppm ../../stdlib/itertools.py
 1541 44 return items
 1565 377 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
 1569 392 count = len(args)
-1572 393 if count < 1:
-1574 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-1577 395 if count > 3:
-1579 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-1582 397 start: int | None = None if count == 1 else args[0]
-1583 398 stop: int | None = args[0] if count == 1 else args[1]
-1584 399 step: int | None = None if count < 3 else args[2]
-1585 400 if stop is not None and (stop < 0 or not _fits(stop)):
-1586 402 if stop == -1 or not _fits(stop):
-1589 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1570 393 if count < 1:
+1572 394 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+1575 395 if count > 3:
+1577 396 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+1580 397 start: int | None = None if count == 1 else args[0]
+1581 398 stop: int | None = args[0] if count == 1 else args[1]
+1582 399 step: int | None = None if count < 3 else args[2]
+1583 400 if stop is not None and (stop < 0 or not _fits(stop)):
+1584 402 if stop == -1 or not _fits(stop):
+1588 403 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 1597 404 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
 1602 405 first = 0 if start is None else start
 1603 406 by = 1 if step is None else step
 1604 407 if first < 0 or not _fits(first):
-1607 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-1612 409 if by < 1 or not _fits(by):
-1614 410 raise ValueError("Step for islice() must be a positive integer or None.")
-1618 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-1626 452 def _advance[T](it: Iterator[T]) -> bool:
-1633 453 for _ in it:
-1635 454 return True
-1638 455 return False
-1659 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-1665 588 if _size(repeat) < 0:
-1670 589 raise ValueError("repeat argument cannot be negative")
-1673 590 pools: list[list[T]] = []
-1674 591 for it in iterables:
-1676 592 pools.append([x for x in it])
-1685 593 return _product(pools, repeat)
-1690 630 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
-1696 632 return _product_2([x for x in a], [y for y in b])
-1717 641 def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
-1724 642 return _product_3([x for x in a], [y for y in b], [z for z in c])
-1753 652 def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
-1760 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
-1798 714 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1804 719 if _size(r) < 0:
+1608 408 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+1613 409 if by < 1 or not _fits(by):
+1616 410 raise ValueError("Step for islice() must be a positive integer or None.")
+1619 411 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+1627 452 def _advance[T](it: Iterator[T]) -> bool:
+1634 453 for _ in it:
+1636 454 return True
+1638 453 for _ in it:
+1639 455 return False
+1660 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+1666 588 if _size(repeat) < 0:
+1669 589 raise ValueError("repeat argument cannot be negative")
+1672 590 pools: list[list[T]] = []
+1675 591 for it in iterables:
+1677 592 pools.append([x for x in it])
+1686 593 return _product(pools, repeat)
+1691 630 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
+1697 632 return _product_2([x for x in a], [y for y in b])
+1718 641 def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
+1725 642 return _product_3([x for x in a], [y for y in b], [z for z in c])
+1754 652 def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
+1761 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
+1799 714 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1805 719 if _size(r) < 0:
 1808 720 raise ValueError("r must be non-negative")
 1811 721 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
@@ -201,36 +202,36 @@ f 134 138 51 <lambda>
 f 141 145 51 <lambda>
 148 2 import itertools
 153 36 print(list(Color), tuple(Color), len(Color))
-254 37 print(list(zip(Color, "abc")), list(zip(Level, Color)))
-311 38 for i, c in enumerate(Color, 1):
-323 39 print(i, c, end=" ")
-329 40 print(sorted(Color, key=lambda c: c.value), sorted(Level, key=lambda v: -v))
-347 41 for c, n in zip(Color, [7, 8, 9]):
-374 42 print(c.name, n, end=" ")
-381 43 for c in reversed(Color):
-398 44 print(c.name, end=" ")
-403 45 print(list(reversed(Color)), list(enumerate(Level)))
-436 46 print(list(map(lambda c: c.name.lower(), Color)), list(filter(lambda c: c.value > 1, Color)))
-468 47 print(max(Color, key=lambda c: c.value), min(Color, key=lambda c: c.value))
-488 48 print(len(set(Color)), Color.RED in set(Color), len(frozenset(Color)))
-518 49 print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
-553 50 print(sorted(Level), sorted(Level, reverse=True), min(Level), max(Level), sorted(Word), min(Word), max(Word))
-616 51 print(sorted([Level.HIGH, Level.LOW, Level.HIGH]), max([Level.LOW, Level.MID]))
-624 52 it = iter(Color)
-634 53 print(next(it), next(it), next(it, None), next(it, None))
-643 54 xs = [Color.BLUE]
-644 55 print(xs)
-646 56 members = list(Color)
-655 57 members.pop()
-657 58 print(members, list(Color))
-666 59 print(list(Perm), len(Perm), list(zip(Perm, "xyz")))
-700 60 print(list(map(pair, Color, [1, 2, 3])))
-721 61 print({c: i for i, c in enumerate(Color)}, dict(zip(Color, [7, 8, 9])))
-762 62 print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
-l 787 791
-l 792 793
-l 809 813
-l 814 815
-818 63 print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
-f 149 858 1 <module>
-862 2 import itertools
+214 37 print(list(zip(Color, "abc")), list(zip(Level, Color)))
+271 38 for i, c in enumerate(Color, 1):
+283 39 print(i, c, end=" ")
+289 40 print(sorted(Color, key=lambda c: c.value), sorted(Level, key=lambda v: -v))
+307 41 for c, n in zip(Color, [7, 8, 9]):
+334 42 print(c.name, n, end=" ")
+341 43 for c in reversed(Color):
+358 44 print(c.name, end=" ")
+363 45 print(list(reversed(Color)), list(enumerate(Level)))
+396 46 print(list(map(lambda c: c.name.lower(), Color)), list(filter(lambda c: c.value > 1, Color)))
+428 47 print(max(Color, key=lambda c: c.value), min(Color, key=lambda c: c.value))
+448 48 print(len(set(Color)), Color.RED in set(Color), len(frozenset(Color)))
+477 49 print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
+512 50 print(sorted(Level), sorted(Level, reverse=True), min(Level), max(Level), sorted(Word), min(Word), max(Word))
+575 51 print(sorted([Level.HIGH, Level.LOW, Level.HIGH]), max([Level.LOW, Level.MID]))
+583 52 it = iter(Color)
+593 53 print(next(it), next(it), next(it, None), next(it, None))
+602 54 xs = [Color.BLUE]
+603 55 print(xs)
+605 56 members = list(Color)
+614 57 members.pop()
+616 58 print(members, list(Color))
+625 59 print(list(Perm), len(Perm), list(zip(Perm, "xyz")))
+659 60 print(list(map(pair, Color, [1, 2, 3])))
+680 61 print({c: i for i, c in enumerate(Color)}, dict(zip(Color, [7, 8, 9])))
+720 62 print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
+l 745 748
+l 749 750
+l 765 768
+l 769 770
+773 63 print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
+f 149 812 1 <module>
+816 2 import itertools

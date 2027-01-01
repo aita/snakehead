@@ -197,74 +197,74 @@ f 482 489 295 neverlist
 f 493 501 300 nevertuple
 503 369 make: Callable[[int], Made] = Made
 509 305 def main() -> None:
-543 306 s = Stored(1)
-544 307 t = s
-545 308 set_x(t, 5)
-546 309 print(s.x, t.x)
-549 311 for c in each(3):
-552 312 c.x += 1
-553 313 print(c.x, end=" ")
-556 314 print()
-558 316 o = Looped(0)
-559 317 p = o
-560 318 for j in range(4):
-561 319 o.x += j
-564 320 print(p.x)
-566 322 u = Unpacked(1, 2)
-567 323 v = u
-568 324 u.x, u.y = u.y, u.x
-572 325 print(v.x, v.y)
-574 327 h = Holds(ByField(1))
-575 328 b = h.b
-576 329 h.b.x = 7
-577 330 print(b.x)
-579 332 x = Same(1)
-580 333 y = Same(1)
-581 334 print(x is x, x is y, x is not y)
-584 336 i = InList(1)
-587 337 print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] == [InList(1)])
-595 339 neverin()
-596 340 neverindex()
-597 341 nevercount()
-598 342 neverremoved()
-599 343 neverkey()
-600 344 nevermember()
-601 345 neverlist()
-602 346 nevertuple()
-604 348 k = Key(1)
-605 349 d = {k: "one"}
-607 350 print(k in d, Key(1) in d, d[k])
-612 351 m = Member(1)
-613 352 print(len({m, m}), len({m, Member(1)}))
-616 354 q = Seen(3)
-618 355 print(named(q), q.x)
-620 356 a = Anything(1)
-622 357 print(through(a))
-624 358 r = Generic1(1)
-625 359 pick(r, Generic1(1)).x = 6
-626 360 print(r.x)
-627 361 w = Typed(1)
-628 362 print(type(w).__name__, type(w) is Typed)
-631 364 z = SetByName(1)
-632 365 z2 = z
-633 366 setattr(z, "x", 9)
-634 367 print(z2.x, getattr(z, "x"))
-636 369 make: Callable[[int], Made] = Made
-637 370 print(make(4).x)
-639 372 bs: list[Base] = [Base(1), Below(2)]
-641 373 print([j.who() for j in bs])
-649 375 s1 = Self1(1)
-650 376 s2 = s1.grow()
-652 377 print(s1.x, s1.grow() is s2)
-656 378 al = Aliased(1)
-657 379 al2 = al
-658 380 al.grow()
-659 381 print(al2.x)
-661 383 chain = Next(1, Next(2, None))
-663 384 if chain.after is not None:
-665 385 chain.after.x = 5
-668 386 print(chain.after.x)
-672 387 print(Text("a").x)
-f 510 673 305 main
-676 390 main()
-f 677 681 1 <module>
+541 306 s = Stored(1)
+542 307 t = s
+543 308 set_x(t, 5)
+544 309 print(s.x, t.x)
+547 311 for c in each(3):
+550 312 c.x += 1
+551 313 print(c.x, end=" ")
+554 314 print()
+556 316 o = Looped(0)
+557 317 p = o
+558 318 for j in range(4):
+559 319 o.x += j
+561 320 print(p.x)
+563 322 u = Unpacked(1, 2)
+564 323 v = u
+565 324 u.x, u.y = u.y, u.x
+569 325 print(v.x, v.y)
+571 327 h = Holds(ByField(1))
+572 328 b = h.b
+573 329 h.b.x = 7
+574 330 print(b.x)
+576 332 x = Same(1)
+577 333 y = Same(1)
+578 334 print(x is x, x is y, x is not y)
+580 336 i = InList(1)
+583 337 print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] == [InList(1)])
+591 339 neverin()
+592 340 neverindex()
+593 341 nevercount()
+594 342 neverremoved()
+595 343 neverkey()
+596 344 nevermember()
+597 345 neverlist()
+598 346 nevertuple()
+600 348 k = Key(1)
+601 349 d = {k: "one"}
+603 350 print(k in d, Key(1) in d, d[k])
+608 351 m = Member(1)
+609 352 print(len({m, m}), len({m, Member(1)}))
+613 354 q = Seen(3)
+615 355 print(named(q), q.x)
+617 356 a = Anything(1)
+619 357 print(through(a))
+621 358 r = Generic1(1)
+622 359 pick(r, Generic1(1)).x = 6
+623 360 print(r.x)
+624 361 w = Typed(1)
+625 362 print(type(w).__name__, type(w) is Typed)
+628 364 z = SetByName(1)
+629 365 z2 = z
+630 366 setattr(z, "x", 9)
+631 367 print(z2.x, getattr(z, "x"))
+633 369 make: Callable[[int], Made] = Made
+634 370 print(make(4).x)
+636 372 bs: list[Base] = [Base(1), Below(2)]
+638 373 print([j.who() for j in bs])
+645 375 s1 = Self1(1)
+646 376 s2 = s1.grow()
+648 377 print(s1.x, s1.grow() is s2)
+652 378 al = Aliased(1)
+653 379 al2 = al
+654 380 al.grow()
+655 381 print(al2.x)
+657 383 chain = Next(1, Next(2, None))
+659 384 if chain.after is not None:
+661 385 chain.after.x = 5
+664 386 print(chain.after.x)
+668 387 print(Text("a").x)
+f 510 669 305 main
+672 390 main()
+f 673 677 1 <module>

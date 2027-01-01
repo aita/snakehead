@@ -22,7 +22,7 @@ f 45 53 14 double
 64 20 return d
 f 57 65 16 count
 68 21 b = Bag([1, 2])
-77 22 b.seen["a"] = 1
-79 23 print(total([1, 2, 3]), double([1, 2]), count(["a", "b", "a"]), b.items, b.seen)
-f 69 87 1 <module>
-91 21 b = Bag([1, 2])
+75 22 b.seen["a"] = 1
+77 23 print(total([1, 2, 3]), double([1, 2]), count(["a", "b", "a"]), b.items, b.seen)
+f 69 85 1 <module>
+89 21 b = Bag([1, 2])

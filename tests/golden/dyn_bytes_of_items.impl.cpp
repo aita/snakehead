@@ -77,8 +77,7 @@ void f(Any row)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) bad_item_1,
-            (str) print_arg0);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (str) print_arg0);
 
     dyn_bytes_of_items::f(py::box(list<Any>{py::box(Int(65)), py::box(Int(66))}));
             SNK_CHECK_GC(10);
@@ -91,7 +90,7 @@ void snk_h_top()
     Any tmp_2 = py::dyn::box_copy(list<str>{"a"});  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
     {
         auto&& held = list<Any>{tmp_1, tmp_2};  SNK_KEEP(held);
-        for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
+        for (Any bad_item_1 : held) {  SNK_GC_WITH(bad_item_1);
             dyn_bytes_of_items::bad = bad_item_1;  SNK_POLL(11);
             dyn_bytes_of_items::snk_h_set_bad = true;
             SNK_TRY {

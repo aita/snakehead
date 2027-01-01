@@ -35,7 +35,6 @@ module;
 
 #include <cstdint>
 #include <tuple>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -69,7 +68,7 @@ SNK_SMALL IndexError* _bad_index(Int i)
     SNK_ROOTS_IN(py::ctx(), i);
 
     bool fits = (-std::int64_t{9223372036854775807} - 1) <= i &&
-            i <= std::int64_t{9223372036854775807};  SNK_DROP(i);
+            i <= std::int64_t{9223372036854775807};
     return py::exception_with<IndexError>(
             py::box(fits ? str("deque index out of range")
             : str("cannot fit 'int' into an index-sized integer")));

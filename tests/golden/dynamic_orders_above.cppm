@@ -89,6 +89,10 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // L20: def __ge__(self, o):
     SNK_SMALL bool snk_u_ZuZuge_Zu(Any o);

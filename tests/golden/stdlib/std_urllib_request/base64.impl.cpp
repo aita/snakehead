@@ -39,12 +39,13 @@ using py::Int, py::ValueError, py::bytearray, py::bytes, py::list, py::none, py:
 // s with the bytes a and b changed to to_a and to_b
 SNK_SMALL bytes _swap(bytes s, Int a, Int b, Int to_a, Int to_b)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), s, a, b, to_a, to_b, (bytes) tmp_1);
+    SNK_LIB_FRAME(bytes);
 
     // L25: return s.translate(bytes.maketrans(bytes([b, a]), bytes([to_b, to_a])))
-    bytes tmp_1 = bytes::of_ints(list<Int>{b, a});  SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK(25);
-    bytes tmp_2 = bytes::of_ints(list<Int>{to_b, to_a});  SNK_DROP(to_a, to_b); SNK_CHECK(25);
-    bytes tmp_3 = py::bytes_maketrans(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(25);
+    bytes tmp_1 = bytes::of_ints(list<Int>{b, a});  SNK_CHECK(25);
+    bytes tmp_2 = bytes::of_ints(list<Int>{to_b, to_a});  SNK_CHECK(25);
+            SNK_ROOTS_IN(py::ctx(), s);
+    bytes tmp_3 = py::bytes_maketrans(tmp_1, tmp_2);  SNK_CHECK(25);
     bytes tmp_4 = s.translate(tmp_3);  SNK_CHECK(25);
     return tmp_4;
 }
@@ -52,17 +53,15 @@ SNK_SMALL bytes _swap(bytes s, Int a, Int b, Int to_a, Int to_b)
 // L28: def _plain(s: bytes | bytearray) -> bytes:
 SNK_SMALL bytes _plain(std::variant<bytearray, bytes> s)
 {
-    SNK_ROOTS_IN(py::ctx(), s);
-
     return s.index() == 0 ? bytes::of_view(*std::get_if<0>(&s)) : *std::get_if<1>(&s);
 }
 
 // L32: def _bytes_from_decode_data(s: str | bytes | bytearray) -> bytes:
 bytes _bytes_from_decode_data(std::variant<bytearray, bytes, str> s)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), s);
+    SNK_LIB_FRAME(bytes);
 
-    if (s.index() == 2) {
+    if (s.index() == 2) {  SNK_ROOTS_IN(py::ctx(), s);
         if (!(*std::get_if<2>(&s)).isascii_()) {
             // L35: raise ValueError("string argument should contain only ASCII characters")
             SNK_RAISE(py::exception_with<ValueError>(
@@ -120,10 +119,10 @@ bytes b64decode(std::variant<bytearray, bytes, str> s,
         }
         if (others.unchecked(0) == others.unchecked(1)) {
             data = base64::_swap(data, others.unchecked(0), others.unchecked(1), 47, 47);
-                    SNK_KEEP(data); SNK_CHECK(58);
+                    SNK_CHECK(58);
         } else {
             data = base64::_swap(data, others.unchecked(0), others.unchecked(1), 43, 47);
-                    SNK_KEEP(data); SNK_CHECK(60);
+                    SNK_CHECK(60);
         }
                 SNK_DROP(others);
     }
@@ -175,7 +174,7 @@ void snk_h_top()
     py::store_global(base64::_z85alphabet,
             py::stored_global<bytes>(
             py::bytes_literal<"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*\?&<>()[]{}@%$#">(
-            )));  SNK_DROP(comp, snk_u, tmp_1, tmp_2);
+            )));
     py::store_global(base64::A85START_, py::stored_global<bytes>(py::bytes_literal<"<~">()));
     py::store_global(base64::A85END_, py::stored_global<bytes>(py::bytes_literal<"~>">()));
     py::store_global(base64::A85SPACE_,

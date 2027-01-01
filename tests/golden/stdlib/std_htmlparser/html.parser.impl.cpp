@@ -107,9 +107,9 @@ Int HTMLParser::updatepos(Int i, Int j)
 // as you want (may include '\n').
 void HTMLParser::feed(str data)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, data);
+    SNK_LIB_FRAME(void);
 
-    this->rawdata = py::stored<str>(this, this->rawdata + data);  SNK_DROP(data);
+    this->rawdata = py::stored<str>(this, this->rawdata + data);  SNK_ROOTS_IN(py::ctx(), this);
     goahead(false);  SNK_CHECK(209);
 }
 
@@ -194,8 +194,7 @@ void HTMLParser::goahead(bool end)
     Int i = 0;
     std::int64_t n = py::len(rawdata).value();
             SNK_ROOTS_IN(py::ctx(), this, rawdata, i, (Int) j, (::snk::re::Match<str>*) match,
-                    (Int) amppos, (::snk::re::Pattern<str>*) compile_1, (Int) k,
-                    (py::shadow::ErasedWide) held, (str) suffix, (str) name,
+                    (Int) amppos, (::snk::re::Pattern<str>*) compile_1, (Int) k, (str) name,
                     (Optional<str>) group_1);
     while (i < py::small(n)) {
         Int j;  SNK_KEEP(j);
@@ -379,8 +378,8 @@ void HTMLParser::goahead(bool end)
                 } else if (rawdata.startswith("<!--", i)) {
                     j = py::small(n);  SNK_KEEP(j);
                     {
-                        auto&& held = list<str>{"--!", "--", "-"};  SNK_KEEP(held);
-                        for (str suffix : held) {  SNK_KEEP(suffix);
+                        auto&& held = list<str>{"--!", "--", "-"};
+                        for (str suffix : held) {
                             if (rawdata.endswith(suffix, i + 4)) {
                                 j -= py::len(suffix);  SNK_KEEP(j);
                                 break;
@@ -410,7 +409,7 @@ void HTMLParser::goahead(bool end)
                 match = parser::charref->match(rawdata, i, std::int64_t{4611686018427387903});
                         SNK_KEEP(match); SNK_CHECK(338);
                 if (match != none) {
-                    name = match->_whole().slice(2, -1);  SNK_KEEP(name);
+                    name = match->_whole().slice(2, -1);
                     handle_charref(name);  SNK_CHECK(341);
                     k = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
                             SNK_KEEP(k); SNK_CHECK(342);
@@ -421,7 +420,7 @@ void HTMLParser::goahead(bool end)
                     continue;
                 }
                 match = parser::incomplete_charref->match(rawdata, i,
-                        std::int64_t{4611686018427387903});  SNK_KEEP(match); SNK_CHECK(347);
+                        std::int64_t{4611686018427387903});  SNK_CHECK(347);
                 if (match != none) {
                     if (end) {
                         handle_charref(rawdata.slice(i + 2, py::len(rawdata)));  SNK_CHECK(350);
@@ -444,7 +443,7 @@ void HTMLParser::goahead(bool end)
                             std::variant<Int, str>{std::in_place_index<0>, 1});
                             SNK_KEEP(group_1); SNK_CHECK(365);
                     SNK_REQUIRE(py::not_none_or(group_1, "expected str, got NoneType"), 365);
-                    name = py::not_none(group_1);  SNK_KEEP(name); SNK_DROP(group_1);
+                    name = py::not_none(group_1);  SNK_DROP(group_1);
                     handle_entityref(name);  SNK_CHECK(366);
                     k = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});
                             SNK_KEEP(k); SNK_CHECK(367);
@@ -455,7 +454,7 @@ void HTMLParser::goahead(bool end)
                     continue;
                 }
                 match = parser::incomplete->match(rawdata, i, std::int64_t{4611686018427387903});
-                        SNK_KEEP(match); SNK_CHECK(372);
+                        SNK_CHECK(372);
                 if (match != none) {
                     if (end) {
                         handle_entityref(rawdata.slice(i + 1, py::len(rawdata)));  SNK_CHECK(375);
@@ -484,7 +483,7 @@ void HTMLParser::goahead(bool end)
         } else {
             handle_data(rawdata.slice(i, n));  SNK_CHECK(394);
         }
-        i = updatepos(i, py::small(n));  SNK_KEEP(i); SNK_CHECK(395);
+        i = updatepos(i, py::small(n));  SNK_CHECK(395);
     }
     this->rawdata = py::stored<str>(this, rawdata.slice(i, py::len(rawdata)));
 }
@@ -589,7 +588,7 @@ Int HTMLParser::parse_pi(Int i)
     Int j = match->start(std::variant<Int, str>{std::in_place_index<0>, 0});
             SNK_KEEP(j); SNK_CHECK(459);
     handle_pi(rawdata.slice(i + 2, j));  SNK_CHECK(460);
-    j = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_KEEP(j); SNK_CHECK(461);
+    j = match->end(std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_CHECK(461);
     return j;
 }
 
@@ -602,8 +601,7 @@ Int HTMLParser::parse_starttag(Int i)
             SNK_ROOTS_IN(py::ctx(), this, i, (Int) endpos, (str) rawdata,
                     (list<std::pair<str, Optional<str>>>) attrs, (::snk::re::Match<str>*) match,
                     (Int) k, (Optional<str>) group_1, (str) tag, (::snk::re::Match<str>*) m,
-                    (Optional<str>) group_2, (py::shadow::ErasedWide) held,
-                    (Optional<str>) attrvalue, (str) end);
+                    (Optional<str>) attrname, (Optional<str>) rest, (Optional<str>) attrvalue);
     Int endpos = check_for_whole_start_tag(i);  SNK_KEEP(endpos); SNK_CHECK(469);
     if (endpos < 0) {
         return endpos;
@@ -634,18 +632,14 @@ Int HTMLParser::parse_starttag(Int i)
         if (!(m != none)) {
             break;
         }
-        // L485: attrname, rest = m.group(1), m.group(2)
-        Optional<str> group_2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
-                SNK_KEEP(group_2); SNK_CHECK(485);
-        Optional<str> group_3 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
-                SNK_CHECK(485);
-        auto held = std::pair<Optional<str>, Optional<str>>{group_2, group_3};
-                SNK_KEEP(held); SNK_DROP(group_2);
-        auto& [attrname, rest] = held;
+        Optional<str> attrname = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
+                SNK_KEEP(attrname); SNK_CHECK(485);
+        Optional<str> rest = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
+                SNK_KEEP(rest); SNK_CHECK(485);
         // L486: attrvalue: str | None = m.group(3)
-        Optional<str> group_4 = m->group(std::variant<Int, str>{std::in_place_index<0>, 3});
+        Optional<str> group_2 = m->group(std::variant<Int, str>{std::in_place_index<0>, 3});
                 SNK_CHECK(486);
-        Optional<str> attrvalue = group_4;  SNK_KEEP(attrvalue);
+        Optional<str> attrvalue = group_2;  SNK_KEEP(attrvalue);
         if (!py::truthy(rest)) {
             attrvalue = Optional<str>{py::nothing};  SNK_KEEP(attrvalue);
         } else if (attrvalue != none &&
@@ -657,6 +651,7 @@ Int HTMLParser::parse_starttag(Int i)
                 py::int_constant<std::int64_t{9223372036854775807}>()))) {
             attrvalue = Optional<str>{py::some, (*attrvalue).slice(1, -1)};  SNK_KEEP(attrvalue);
         }
+                SNK_DROP(rest);
         if (py::truthy(attrvalue)) {
             // L493: attrvalue = _unescape_attrvalue(attrvalue)
             str _unescape_attrvalue_1 = parser::_unescape_attrvalue(*attrvalue);  SNK_CHECK(493);
@@ -665,12 +660,12 @@ Int HTMLParser::parse_starttag(Int i)
         // L494: attrs.append((attrname.lower(), attrvalue))
         SNK_REQUIRE(py::not_none_attr_ok(attrname, "lower"), 494);
         attrs.append(std::pair<str, Optional<str>>{py::not_none(attrname).lower(), attrvalue});
-                SNK_DROP(attrvalue);
+                SNK_DROP(attrname, attrvalue);
         k = m->end(std::variant<Int, str>{std::in_place_index<0>, 0});
                 SNK_KEEP(k); SNK_DROP(m); SNK_CHECK(495);
     }
 
-    str end = rawdata.slice(k, endpos).strip();  SNK_KEEP(end);
+    str end = rawdata.slice(k, endpos).strip();
     if (end != ">" && end != "/>") {
         handle_data(rawdata.slice(i, endpos));  SNK_CHECK(499);
         return endpos;
@@ -719,11 +714,11 @@ Int HTMLParser::parse_endtag(Int i)
     SNK_LIB_FRAME(Int);
 
     str rawdata = this->rawdata;
-            SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match, (Int) j,
-                    (Optional<str>) group_1);
     if (!(rawdata.slice(i, i + 2) == "</")) {
         py::raise_assertion(str("unexpected call to parse_endtag"));  SNK_CHECK(530);
     }
+            SNK_ROOTS_IN(py::ctx(), this, i, rawdata, (::snk::re::Match<str>*) match, (Int) j,
+                    (Optional<str>) group_1);
     if (rawdata.find(">", i + 2) < 0) {
         return -1;
     }
@@ -819,9 +814,9 @@ namespace snk::html::parser {
 // L103: def _replace_attr_charref(match: re.Match[str]) -> str:
 str _replace_attr_charref(::snk::re::Match<str>* match)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), match, (str) ref);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), match);
 
-    str ref = match->_whole();  SNK_KEEP(ref); SNK_DROP(match);
+    str ref = match->_whole();  SNK_DROP(match);
     if (ref.startswith("&#")) {
         // L107: return unescape(ref)
         str unescape_1 = ::snk::html::unescape(ref);  SNK_CHECK(107);

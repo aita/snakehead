@@ -64,6 +64,10 @@ struct Some : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T v);
+    inline void init_fresh_(T v)
+    {
+        this->v = py::stored_fresh<T>(this, v);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

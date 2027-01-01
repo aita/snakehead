@@ -2,6 +2,8 @@
 (* The C++ of the standard modules that all development builds share (docs/design/check-cache.md, 7), as files: four texts, each made
    once by this compiler (Shared_library.make) and kept in the user's cache, or shipped beside the compiler. *)
 
+module Unix = Host_unix
+
 (* Of a program with dynamic code, whose classes have tables for it, and of one that imports threading, whose shared objects have a lock *)
 type kind = { dynamic : bool; threads : bool }
 
@@ -10,7 +12,7 @@ let kind_name k = (if k.dynamic then "dynamic" else "typed") ^ if k.threads then
 let kind_of_name n = List.find_opt (fun k -> kind_name k = n) kinds
 
 (* What the text is made of: the compiler, stdlib/ and the system it is for (Syntax.Implicit_import.target; the sources read sys.platform) *)
-let key = lazy (Standard.key () ^ "-" ^ String.lowercase_ascii Sys.os_type)
+let key = lazy (Standard.key () ^ "-" ^ (if Sys.win32 then "win32" else "unix"))
 
 type t = {
   dir : string;
@@ -68,9 +70,9 @@ let get ?(quiet = false) k =
         match read_dir dir with
         | Some t -> Some t
         | None ->
-          if not quiet then prerr_endline "note: compiling the standard library to the C++ that all development builds share, once";
+          if not quiet then Syntax.Diag.notice "note: compiling the standard library to the C++ that all development builds share, once";
           let argv = [| Sys.executable_name; "prebuild"; "-X"; "library-cpp=" ^ kind_name k; "-o"; dir |] in
           let pid = Unix.create_process Sys.executable_name argv Unix.stdin Unix.stderr Unix.stderr in
           (match Unix.waitpid [] pid with
            | _, Unix.WEXITED 0 -> Cache.mark_used root; read_dir dir
-           | _ -> prerr_endline "note: that failed: the program's own C++ of the library is compiled"; None))
+           | _ -> Syntax.Diag.notice "note: that failed: the program's own C++ of the library is compiled"; None))

@@ -13,21 +13,3 @@ module;
 module _snakehead_pickle;
 
 import snakehead;
-
-namespace snk::_snakehead_pickle {
-
-namespace py = snakehead;
-using py::Any;
-
-// L19: def blank(cls: Any, /) -> Any:
-// An object of the class with no field set: it is to be reached by no code of the program before
-//         they are.
-// None: none can be made
-SNK_SMALL Any blank(Any cls)
-{
-    SNK_ROOTS_IN(py::ctx(), cls);
-
-    return py::pickle::blank(cls);
-}
-
-}  // namespace snk::_snakehead_pickle

@@ -17,6 +17,7 @@
 #include <new>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #if defined(__SANITIZE_ADDRESS__)
 #define GC_TEST_ASAN 1
@@ -187,7 +188,8 @@ TEST(gc_allocates_zeroed_aligned_cells)
             zero = zero && static_cast<unsigned char *>(cells[i])[k] == 0;
         CHECK(zero);
         std::memset(cells[i], 0xab, sizes[i]);  /* dirty it: a reused cell must come back zeroed */
-        total += sizes[i];
+        /* (a small object counts as its cell) */
+        total += sizes[i] <= snakehead::gc::small_max ? (snakehead::gc::class_of(sizes[i]) + 1) * snakehead::gc::alignment : sizes[i];
     }
     CHECK_EQ(snakehead::gc::allocated_bytes() - before, total);
     for (std::size_t i = 0; i < sizeof sizes / sizeof sizes[0]; ++i)
@@ -682,15 +684,15 @@ const Type Dropped::info{sizeof(Dropped), &trace_dropped, &count_dropped, true, 
 constexpr std::size_t many_dropped = 10000;
 
 /* many_dropped dropped generators, each holding a node, then garbage enough for a mark to be
- * due (at least 1 MiB allocated). */
+ * due (a small heap waits for 8 MiB). */
 void drop_many() noexcept
 {
+    const std::uint64_t before = snakehead::gc::allocated_bytes();
     for (std::size_t i = 0; i < many_dropped; ++i) {
         Dropped *d = make<Dropped>();
         d->held = make<Node>();
     }
-    /* (more than 8 MiB, which a small heap waits for before a mark) */
-    for (std::size_t i = 0; i < 300000; ++i)
+    while (snakehead::gc::allocated_bytes() - before < (std::uint64_t{9} << 20))
         (void)make<Node>();
 }
 
@@ -971,7 +973,7 @@ TEST(gc_step_wanted_paces_safe_points)
     while (!snakehead::gc::step_wanted())
         keep.node = make<Node>();
     const std::uint64_t until_due = snakehead::gc::allocated_bytes() - start;
-    CHECK(until_due >= (std::uint64_t{1} << 20) - 64 && until_due <= (std::uint64_t{1} << 20) + 64);
+    CHECK(until_due >= (std::uint64_t{1} << 20) - snakehead::gc::detail::run_most - 64 && until_due <= (std::uint64_t{1} << 20) + 64);
     CHECK(snakehead::gc::collect_step() == Status::ok);
     CHECK(snakehead::gc::marking() || snakehead::gc::sweeping());
     CHECK(!snakehead::gc::step_wanted());
@@ -979,12 +981,12 @@ TEST(gc_step_wanted_paces_safe_points)
     while (!snakehead::gc::step_wanted())
         keep.node = make<Node>();
     const std::uint64_t until_step = snakehead::gc::allocated_bytes() - marked_at;
-    CHECK(until_step >= 64 * 1024 && until_step <= 64 * 1024 + 64);
+    CHECK(until_step >= 64 * 1024 - snakehead::gc::detail::run_most - 64 && until_step <= 64 * 1024 + snakehead::gc::detail::run_most + 64);
     finish_cycle();
 }
 
 /* A safe point that may take no step (a frame under way is not rooted) lowers the flag alone
- * (decline_step()): the step stays due, and the next allocation and the end of an unrooted frame ask for it
+ * (decline_step()): the step stays due, and the next run of cells and the end of an unrooted frame ask for it
  * again; request_mark() asks at once; the flag follows a switch of heaps. */
 TEST(gc_a_step_put_off_is_asked_for_again)
 {
@@ -995,7 +997,8 @@ TEST(gc_a_step_put_off_is_asked_for_again)
     for (int i = 0; i < 3; ++i) {
         snakehead::gc::decline_step();
         CHECK(!snakehead::gc::step_wanted() && snakehead::gc::step_due());
-        keep.node = make<Node>();
+        for (std::size_t n = 0; n <= snakehead::gc::detail::run_most && !snakehead::gc::step_wanted(); n += sizeof(Node))
+            keep.node = make<Node>();
         CHECK(snakehead::gc::step_wanted());
         /* with no allocation between: as the unrooted frame ends */
         snakehead::gc::set_unrooted_frames(1);
@@ -1010,7 +1013,7 @@ TEST(gc_a_step_put_off_is_asked_for_again)
         while (!snakehead::gc::step_wanted())
             keep.node = make<Node>();
         const std::uint64_t n = snakehead::gc::allocated_bytes() - before;
-        CHECK(n >= 16 * 1024 && n <= 16 * 1024 + 64);
+        CHECK(n >= 16 * 1024 - snakehead::gc::detail::run_most - 64 && n <= 16 * 1024 + snakehead::gc::detail::run_most + 64);
     }
     CHECK(snakehead::gc::collect_step() == Status::ok);
     finish_cycle();
@@ -1145,4 +1148,83 @@ TEST(gc_runs_taken_again_are_zero_and_apart)
                 own = own && at[i][k] == i + 1;
         CHECK(own);
     }
+}
+
+/* An object of Bytes bytes, filled with its number: a cell given out twice shows. */
+template <std::size_t Bytes>
+struct Filled : Object {
+    static const Type info;
+    std::uint64_t at[(Bytes - sizeof(Object)) / 8];
+    explicit Filled(std::uint64_t n) noexcept
+    {
+        for (std::uint64_t &w : at)
+            w = n;
+    }
+};
+void trace_nothing(Object *, Tracer &) noexcept {}
+template <std::size_t Bytes>
+const Type Filled<Bytes>::info{sizeof(Filled<Bytes>), &trace_nothing, nullptr, false, 9};
+
+struct Kept {
+    Object *o;
+    std::uint64_t *at;
+    std::size_t words;
+    std::uint64_t n;
+};
+void trace_kept(Tracer &t, void *kept) noexcept
+{
+    for (const Kept &k : *static_cast<std::vector<Kept> *>(kept))
+        t.mark(k.o);
+}
+template <std::size_t Bytes>
+Kept filled(std::uint64_t n) noexcept
+{
+    auto *o = make<Filled<Bytes>>(n);
+    return {o, o->at, sizeof o->at / 8, n};
+}
+
+/* Pages go from a size to another as they empty, while cells of theirs were in the free lists and runs of the
+ * first: no cell is of two objects. (Few survivors, scattered: short runs, which are what the free lists have.) */
+TEST(gc_pages_that_change_size_give_no_cell_twice)
+{
+    std::vector<Kept> kept;
+    CHECK(snakehead::gc::add_root_tracer(&trace_kept, &kept) == Status::ok);
+    unsigned seed = 7;
+    const auto random = [&seed](unsigned below) {
+        seed = seed * 1103515245u + 12345u;
+        return (seed >> 8) % below;
+    };
+    constexpr Kept (*make_one[])(std::uint64_t) = {&filled<24>, &filled<48>, &filled<96>, &filled<176>, &filled<400>};
+    std::uint64_t n = 0;
+    bool own = true;
+    for (int round = 0; round < 1500 && own; ++round) {
+        const unsigned size = random(5), one_in = 1 + random(4);
+        for (int i = 0; i < 600; ++i) {
+            const Kept k = make_one[random(8) == 0 ? random(5) : size](++n);
+            if (random(one_in) == 0)
+                kept.push_back(k);
+            if (snakehead::gc::step_wanted())
+                CHECK(snakehead::gc::collect_step() == Status::ok);
+        }
+        for (const Kept &k : kept)
+            for (std::size_t w = 0; w < k.words; ++w)
+                own = own && k.at[w] == k.n;
+        /* most of a size goes at once, or some of all */
+        const unsigned leaves = random(3);
+        if (leaves == 0)
+            kept.clear();
+        else
+            std::erase_if(kept, [&](const Kept &) { return random(8) >= leaves; });
+        const unsigned collections = random(4);
+        if (collections != 0)
+            full_collection();
+        if (collections == 2) {   /* (pages listed by the one, empty at the next, with nothing made between) */
+            kept.clear();
+            full_collection();
+        }
+    }
+    CHECK(own);
+    kept.clear();
+    snakehead::gc::remove_root_tracer(&trace_kept, &kept);
+    full_collection();
 }

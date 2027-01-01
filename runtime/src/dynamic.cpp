@@ -6152,7 +6152,7 @@ bool contains_any(const Any& c, const Any& x)
             if (item_equal(v, x) || raised())
                 return !raised();
             if (polls)
-                shadow::safe_point();
+                shadow::safe_point_with(c, x);
         }
         return false;
     }
@@ -8497,7 +8497,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         for (Any v; !raised() && next_of(it, v);) {
             if (polls)
-                shadow::safe_point_with(acc, v);
+                shadow::safe_point_with(acc, v, it);   // (it: walked()'s list keeps it alive, not in its place)
             if (stage == SumStage::Floats) {
                 if (v.type() == &float_type) {
                     floats.add(v.float_value());
@@ -8551,7 +8551,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const bool polls = std::exchange(above_rooted, false) && npos == 1;   // (of several arguments `it` is new, and in no root)
         for (Any v; !raised() && next_of(it, v);) {   // (a step at a time: key may change what is walked)
             if (polls)
-                shadow::safe_point_with(best, best_key, v);
+                shadow::safe_point_with(best, best_key, v, it, key);
             const Any k = key_of(key, v);
             if (!raised() && (!any || order(is("min") ? Op::Lt : Op::Gt, k, best_key)) && !raised()) {
                 best = v;
@@ -13104,7 +13104,10 @@ bool set_vars(Any of, Any d)
         const list<Any> keys = dict_list(d, 0);
         const Any held = list_any(keys);
         shadow::root<2>(roots, held);   // (setattr() may collect, and run a setter of the program's)
-        for (const Any& k : keys) {
+        // (by index: a collection in a setter may move the list's block, docs/design/moving_young.md)
+        const Int n = keys.size();
+        for (Int i = 0; i < n; i += 1) {
+            const Any k = keys[i];
             const std::optional<Any> value = dict_find(d, k);
             if (value)   // (a setter may have taken it out)
                 (void)run(Op::Builtin, "setattr", {of, k, *value});

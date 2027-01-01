@@ -31,6 +31,10 @@ struct A : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;
@@ -47,6 +51,11 @@ struct E : A {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int w = 1);
+    inline void init_fresh_(Int x, Int w = 1)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->w = py::stored_fresh<Int>(this, w);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,6 +77,10 @@ struct I : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x);
+    inline void init_fresh_(Int x)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

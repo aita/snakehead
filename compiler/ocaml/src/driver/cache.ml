@@ -1,6 +1,8 @@
 (* SPDX-License-Identifier: MIT *)
 (* The user's cache of what builds made: the runtime's objects, shvm, the standard modules' image. *)
 
+module Unix = Host_unix
+
 (* SNAKEHEAD_CACHE_DIR: where the cache is; the user's cache directory otherwise. None with
    SNAKEHEAD_NO_CACHE (set to anything but "" or "0"), and where there is no such directory and none
    can be made. *)

@@ -42,8 +42,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
     Int x;
     Int y;
     if (a.index() == 0 && b.index() == 0) {
-        x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y);
-        y = (*std::get_if<0>(&b))->n;  SNK_GC_WITH(a, b, x, y);
+        x = (*std::get_if<0>(&a))->n;
+        y = (*std::get_if<0>(&b))->n;
         if (x == 0 && y == 0) {
             matched = true;
             return "0";
@@ -52,8 +52,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
     if (!matched) {
         str s;
         if (a.index() == 0 && b.index() == 1) {
-            x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-            s = (*std::get_if<1>(&b))->s;  SNK_GC_WITH(a, b, x, y, s);
+            x = (*std::get_if<0>(&a))->n;
+            s = (*std::get_if<1>(&b))->s;
             if (x == 1) {
                 matched = true;
                 return s + "1";
@@ -61,8 +61,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
         }
         if (!matched) {
             if (a.index() == 0 && b.index() == 0) {
-                x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-                y = (*std::get_if<0>(&b))->n;  SNK_GC_WITH(a, b, x, y, s);
+                x = (*std::get_if<0>(&a))->n;
+                y = (*std::get_if<0>(&b))->n;
                 if (x == 2 && y == 4) {
                     matched = true;
                     return "2";
@@ -70,8 +70,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
             }
             if (!matched) {
                 if (a.index() == 0 && b.index() == 1) {
-                    x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-                    s = (*std::get_if<1>(&b))->s;  SNK_GC_WITH(a, b, x, y, s);
+                    x = (*std::get_if<0>(&a))->n;
+                    s = (*std::get_if<1>(&b))->s;
                     if (x == 3) {
                         matched = true;
                         return s + "3";
@@ -79,8 +79,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                 }
                 if (!matched) {
                     if (a.index() == 0 && b.index() == 0) {
-                        x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-                        y = (*std::get_if<0>(&b))->n;  SNK_GC_WITH(a, b, x, y, s);
+                        x = (*std::get_if<0>(&a))->n;
+                        y = (*std::get_if<0>(&b))->n;
                         if (x == 4 && y == 16) {
                             matched = true;
                             return "4";
@@ -88,8 +88,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                     }
                     if (!matched) {
                         if (a.index() == 0 && b.index() == 1) {
-                            x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-                            s = (*std::get_if<1>(&b))->s;  SNK_GC_WITH(a, b, x, y, s);
+                            x = (*std::get_if<0>(&a))->n;
+                            s = (*std::get_if<1>(&b))->s;
                             if (x == 5) {
                                 matched = true;
                                 return s + "5";
@@ -97,8 +97,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                         }
                         if (!matched) {
                             if (a.index() == 0 && b.index() == 0) {
-                                x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-                                y = (*std::get_if<0>(&b))->n;  SNK_GC_WITH(a, b, x, y, s);
+                                x = (*std::get_if<0>(&a))->n;
+                                y = (*std::get_if<0>(&b))->n;
                                 if (x == 6 && y == 36) {
                                     matched = true;
                                     return "6";
@@ -106,8 +106,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                             }
                             if (!matched) {
                                 if (a.index() == 0 && b.index() == 1) {
-                                    x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-                                    s = (*std::get_if<1>(&b))->s;  SNK_GC_WITH(a, b, x, y, s);
+                                    x = (*std::get_if<0>(&a))->n;
+                                    s = (*std::get_if<1>(&b))->s;
                                     if (x == 7) {
                                         matched = true;
                                         return s + "7";
@@ -115,8 +115,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                 }
                                 if (!matched) {
                                     if (a.index() == 0 && b.index() == 0) {
-                                        x = (*std::get_if<0>(&a))->n;  SNK_GC_WITH(a, b, x, y, s);
-                                        y = (*std::get_if<0>(&b))->n;  SNK_GC_WITH(a, b, x, y, s);
+                                        x = (*std::get_if<0>(&a))->n;
+                                        y = (*std::get_if<0>(&b))->n;
                                         if (x == 8 && y == 64) {
                                             matched = true;
                                             return "8";
@@ -125,9 +125,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                     if (!matched) {
                                         if (a.index() == 0 && b.index() == 1) {
                                             x = (*std::get_if<0>(&a))->n;
-                                                    SNK_GC_WITH(a, b, x, y, s);
                                             s = (*std::get_if<1>(&b))->s;
-                                                    SNK_GC_WITH(a, b, x, y, s);
                                             if (x == 9) {
                                                 matched = true;
                                                 return s + "9";
@@ -136,9 +134,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                         if (!matched) {
                                             if (a.index() == 0 && b.index() == 0) {
                                                 x = (*std::get_if<0>(&a))->n;
-                                                        SNK_GC_WITH(a, b, x, y, s);
                                                 y = (*std::get_if<0>(&b))->n;
-                                                        SNK_GC_WITH(a, b, x, y, s);
                                                 if (x == 10 && y == 100) {
                                                     matched = true;
                                                     return "10";
@@ -147,9 +143,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                             if (!matched) {
                                                 if (a.index() == 0 && b.index() == 1) {
                                                     x = (*std::get_if<0>(&a))->n;
-                                                            SNK_GC_WITH(a, b, x, y, s);
                                                     s = (*std::get_if<1>(&b))->s;
-                                                            SNK_GC_WITH(a, b, x, y, s);
                                                     if (x == 11) {
                                                         matched = true;
                                                         return s + "11";
@@ -158,9 +152,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                 if (!matched) {
                                                     if (a.index() == 0 && b.index() == 0) {
                                                         x = (*std::get_if<0>(&a))->n;
-                                                                SNK_GC_WITH(a, b, x, y, s);
                                                         y = (*std::get_if<0>(&b))->n;
-                                                                SNK_GC_WITH(a, b, x, y, s);
                                                         if (x == 12 && y == 144) {
                                                             matched = true;
                                                             return "12";
@@ -169,9 +161,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                     if (!matched) {
                                                         if (a.index() == 0 && b.index() == 1) {
                                                             x = (*std::get_if<0>(&a))->n;
-                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                             s = (*std::get_if<1>(&b))->s;
-                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                             if (x == 13) {
                                                                 matched = true;
                                                                 return s + "13";
@@ -180,9 +170,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                         if (!matched) {
                                                             if (a.index() == 0 && b.index() == 0) {
                                                                 x = (*std::get_if<0>(&a))->n;
-                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                 y = (*std::get_if<0>(&b))->n;
-                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                 if (x == 14 && y == 196) {
                                                                     matched = true;
                                                                     return "14";
@@ -192,9 +180,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                 if (a.index() == 0 &&
                                                                         b.index() == 1) {
                                                                     x = (*std::get_if<0>(&a))->n;
-                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                     s = (*std::get_if<1>(&b))->s;
-                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                     if (x == 15) {
                                                                         matched = true;
                                                                         return s + "15";
@@ -204,9 +190,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                     if (a.index() == 0 &&
                                                                             b.index() == 0) {
                                                                         x = (*std::get_if<0>(&a))->n;
-                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                         y = (*std::get_if<0>(&b))->n;
-                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                         if (x == 16 && y == 256) {
                                                                             matched = true;
                                                                             return "16";
@@ -216,9 +200,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                         if (a.index() == 0 &&
                                                                                 b.index() == 1) {
                                                                             x = (*std::get_if<0>(&a))->n;
-                                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                                             s = (*std::get_if<1>(&b))->s;
-                                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                                             if (x == 17) {
                                                                                 matched = true;
                                                                                 return s + "17";
@@ -228,9 +210,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                             if (a.index() == 0 &&
                                                                                     b.index() == 0) {
                                                                                 x = (*std::get_if<0>(&a))->n;
-                                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                                 y = (*std::get_if<0>(&b))->n;
-                                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                                 if (x == 18 && y == 324) {
                                                                                     matched = true;
                                                                                     return "18";
@@ -240,9 +220,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                 if (a.index() == 0 &&
                                                                                         b.index() == 1) {
                                                                                     x = (*std::get_if<0>(&a))->n;
-                                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                                     s = (*std::get_if<1>(&b))->s;
-                                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                                     if (x == 19) {
                                                                                         matched = true;
                                                                                         return s + "19";
@@ -252,9 +230,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                     if (a.index() == 0 &&
                                                                                             b.index() == 0) {
                                                                                         x = (*std::get_if<0>(&a))->n;
-                                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                                         y = (*std::get_if<0>(&b))->n;
-                                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                                         if (x == 20 && y == 400) {
                                                                                             matched = true;
                                                                                             return "20";
@@ -264,9 +240,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                         if (a.index() == 0 &&
                                                                                                 b.index() == 1) {
                                                                                             x = (*std::get_if<0>(&a))->n;
-                                                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                                                             s = (*std::get_if<1>(&b))->s;
-                                                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                                                             if (x == 21) {
                                                                                                 matched = true;
                                                                                                 return s + "21";
@@ -276,9 +250,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                             if (a.index() == 0 &&
                                                                                                     b.index() == 0) {
                                                                                                 x = (*std::get_if<0>(&a))->n;
-                                                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                                                 y = (*std::get_if<0>(&b))->n;
-                                                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                                                 if (x == 22 && y == 484) {
                                                                                                     matched = true;
                                                                                                     return "22";
@@ -288,9 +260,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                 if (a.index() == 0 &&
                                                                                                         b.index() == 1) {
                                                                                                     x = (*std::get_if<0>(&a))->n;
-                                                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                                                     s = (*std::get_if<1>(&b))->s;
-                                                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                                                     if (x == 23) {
                                                                                                         matched = true;
                                                                                                         return s + "23";
@@ -300,9 +270,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                     if (a.index() == 0 &&
                                                                                                             b.index() == 0) {
                                                                                                         x = (*std::get_if<0>(&a))->n;
-                                                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                                                         y = (*std::get_if<0>(&b))->n;
-                                                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                                                         if (x == 24 && y == 576) {
                                                                                                             matched = true;
                                                                                                             return "24";
@@ -312,9 +280,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                         if (a.index() == 0 &&
                                                                                                                 b.index() == 1) {
                                                                                                             x = (*std::get_if<0>(&a))->n;
-                                                                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                                                                             s = (*std::get_if<1>(&b))->s;
-                                                                                                                    SNK_GC_WITH(a, b, x, y, s);
                                                                                                             if (x == 25) {
                                                                                                                 matched = true;
                                                                                                                 return s + "25";
@@ -324,9 +290,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                             if (a.index() == 0 &&
                                                                                                                     b.index() == 0) {
                                                                                                                 x = (*std::get_if<0>(&a))->n;
-                                                                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                                                                 y = (*std::get_if<0>(&b))->n;
-                                                                                                                        SNK_GC_WITH(a, b, x, y, s);
                                                                                                                 if (x == 26 && y == 676) {
                                                                                                                     matched = true;
                                                                                                                     return "26";
@@ -336,9 +300,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                                 if (a.index() == 0 &&
                                                                                                                         b.index() == 1) {
                                                                                                                     x = (*std::get_if<0>(&a))->n;
-                                                                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                                                                     s = (*std::get_if<1>(&b))->s;
-                                                                                                                            SNK_GC_WITH(a, b, x, y, s);
                                                                                                                     if (x == 27) {
                                                                                                                         matched = true;
                                                                                                                         return s + "27";
@@ -348,9 +310,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                                     if (a.index() == 0 &&
                                                                                                                             b.index() == 0) {
                                                                                                                         x = (*std::get_if<0>(&a))->n;
-                                                                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                                                                         y = (*std::get_if<0>(&b))->n;
-                                                                                                                                SNK_GC_WITH(a, b, x, y, s);
                                                                                                                         if (x == 28 && y == 784) {
                                                                                                                             matched = true;
                                                                                                                             return "28";
@@ -360,9 +320,7 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                                         if (a.index() == 0 &&
                                                                                                                                 b.index() == 1) {
                                                                                                                             x = (*std::get_if<0>(&a))->n;
-                                                                                                                                    SNK_GC_WITH(a, b, x, s);
                                                                                                                             s = (*std::get_if<1>(&b))->s;
-                                                                                                                                    SNK_GC_WITH(a, b, x, s);
                                                                                                                             if (x == 29) {
                                                                                                                                 matched = true;
                                                                                                                                 return s + "29";
@@ -372,10 +330,8 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
                                                                                                                             if (a.index() == 1 &&
                                                                                                                                     b.index() == 1) {
                                                                                                                                 s = (*std::get_if<1>(&a))->s;
-                                                                                                                                        SNK_GC_WITH(b, s);
                                                                                                                                 str t =
                                                                                                                                         (*std::get_if<1>(&b))->s;
-                                                                                                                                        SNK_GC_WITH(s, t);
                                                                                                                                 return s + t;
                                                                                                                             } else {
                                                                                                                                 return "none";
@@ -410,28 +366,29 @@ str which(std::variant<Num*, Text*> a, std::variant<Num*, Text*> b)
             }
         }
     }
-    py::unreachable();  SNK_GC();
+    py::unreachable();
 }
 
 // match_many_tuples.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Num>) num_obj, (py::stack<Num>) num_obj_1, (py::stack<Num>) num_obj_2,
-            (py::stack<Text>) text_obj, (py::stack<Text>) text_obj_1, (py::stack<Text>) text_obj_2,
-            (py::stack<Text>) text_obj_3, (py::stack<Num>) num_obj_3, (Int) k_1,
-            (std::variant<Num*, Text*>) a, (Int) k_2, (Int) k_3, (str) which_1, (Int) k_4,
-            (str) which_2, (std::variant<Num*, Text*>) a_1, (str) tmp_1, (str) which_3,
-            (std::variant<Num*, Text*>) a_2, (Int) k_6);
 
-    py::stack<Num> num_obj;  SNK_KEEP(num_obj);
-    py::stack<Num> num_obj_1;  SNK_KEEP(num_obj_1);
-    py::stack<Num> num_obj_2;  SNK_KEEP(num_obj_2);
-    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    py::stack<Text> text_obj_1;  SNK_KEEP(text_obj_1);
-    py::stack<Text> text_obj_2;  SNK_KEEP(text_obj_2);
-    py::stack<Text> text_obj_3;  SNK_KEEP(text_obj_3);
-    py::stack<Num> num_obj_3;  SNK_KEEP(num_obj_3);
+    py::stack<Num> num_obj;
+    py::stack<Num> num_obj_1;
+    py::stack<Num> num_obj_2;
+    py::stack<Text> text_obj;
+    py::stack<Text> text_obj_1;
+    py::stack<Text> text_obj_2;
+    py::stack<Text> text_obj_3;
+    py::stack<Num> num_obj_3;
+            SNK_ROOTS((py::stack<Num>) num_obj, (py::stack<Num>) num_obj_1,
+                    (py::stack<Num>) num_obj_2, (py::stack<Text>) text_obj,
+                    (py::stack<Text>) text_obj_1, (py::stack<Text>) text_obj_2,
+                    (py::stack<Text>) text_obj_3, (py::stack<Num>) num_obj_3,
+                    (std::variant<Num*, Text*>) a, (Int) k_2, (Int) k_3, (str) which_1, (Int) k_4,
+                    (str) which_2, (std::variant<Num*, Text*>) a_1, (str) tmp_1, (str) which_3,
+                    (std::variant<Num*, Text*>) a_2, (Int) k_6);
 
     for (std::int64_t k_i_1 = -1; k_i_1 < 31; ) {  SNK_GC_POLL(85);
 
@@ -442,37 +399,38 @@ void snk_h_top()
             match_many_tuples::snk_h_set_k = true;
             // L86: print(which(Num(k), Num(k * k)), which(Num(k), Text("t")), which(Text("a"),
             //         Text(str(k))), which(Text("a"), Num(k)))
-            Int k_1 = match_many_tuples::k;  SNK_KEEP(k_1);
+            Int k_1 = match_many_tuples::k;  SNK_KEEP(num_obj);
             std::variant<Num*, Text*> a = std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj.make(), k_1)};  SNK_KEEP(a);
+                    py::init_fresh(num_obj.make(), k_1)};  SNK_KEEP(a);
             Int k_2 = match_many_tuples::k;  SNK_KEEP(k_2);
-            Int k_3 = match_many_tuples::k;  SNK_KEEP(k_3);
+            Int k_3 = match_many_tuples::k;  SNK_KEEP(k_3, num_obj_1);
             str which_1 = match_many_tuples::which(a,
                     std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj_1.make(), k_2 * k_3)});
+                    py::init_fresh(num_obj_1.make(), k_2 * k_3)});
                     SNK_KEEP(which_1); SNK_CHECK(86);
-            Int k_4 = match_many_tuples::k;  SNK_KEEP(k_4);
+            Int k_4 = match_many_tuples::k;  SNK_KEEP(k_4, num_obj_2, text_obj);
             str which_2 = match_many_tuples::which(
                     std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj_2.make(), k_4)},
+                    py::init_fresh(num_obj_2.make(), k_4)},
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj.make(), "t")});  SNK_KEEP(which_2); SNK_CHECK(86);
+                    py::init_fresh(text_obj.make(), "t")});
+                    SNK_KEEP(which_2); SNK_CHECK(86); SNK_KEEP(text_obj_1);
             std::variant<Num*, Text*> a_1 =
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj_1.make(), "a")};  SNK_KEEP(a_1);
+                    py::init_fresh(text_obj_1.make(), "a")};  SNK_KEEP(a_1);
             Int k_5 = match_many_tuples::k;
-            str tmp_1 = py::to_str(k_5);  SNK_KEEP(tmp_1); SNK_CHECK(86);
+            str tmp_1 = py::to_str(k_5);  SNK_KEEP(tmp_1); SNK_CHECK(86); SNK_KEEP(text_obj_2);
             str which_3 = match_many_tuples::which(a_1,
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj_2.make(), tmp_1)});
-                    SNK_KEEP(which_3); SNK_DROP(a_1, tmp_1); SNK_CHECK(86);
+                    py::init_fresh(text_obj_2.make(), tmp_1)});
+                    SNK_KEEP(which_3); SNK_DROP(a_1, tmp_1); SNK_CHECK(86); SNK_KEEP(text_obj_3);
             std::variant<Num*, Text*> a_2 =
                     std::variant<Num*, Text*>{std::in_place_index<1>,
-                    py::init_rooted(text_obj_3.make(), "a")};  SNK_KEEP(a_2); SNK_DROP(a);
-            Int k_6 = match_many_tuples::k;  SNK_KEEP(k_6);
+                    py::init_fresh(text_obj_3.make(), "a")};  SNK_KEEP(a_2); SNK_DROP(a);
+            Int k_6 = match_many_tuples::k;  SNK_KEEP(k_6, num_obj_3);
             str which_4 = match_many_tuples::which(a_2,
                     std::variant<Num*, Text*>{std::in_place_index<0>,
-                    py::init_rooted(num_obj_3.make(), k_6)});  SNK_DROP(a_2); SNK_CHECK(86);
+                    py::init_fresh(num_obj_3.make(), k_6)});  SNK_DROP(a_2); SNK_CHECK(86);
             py::print(which_1, which_2, which_3, which_4);
                     SNK_DROP(which_1, which_2, which_3); SNK_CHECK(86);
         }

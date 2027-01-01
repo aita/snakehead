@@ -44,8 +44,8 @@ f 41 46 74 show
 59 69 return f(*args, **kwargs)
 f 54 61 74 inner
 64 82 def main() -> None:
-75 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
-83 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
+72 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
+82 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
 89 85 b = Box(3)
 90 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
 98 87 print(show(1, "z"))

@@ -164,7 +164,7 @@ def main() -> int:
         count = 0
         for app in ("derive", "given"):
             out = d / f"{app}.shbc"
-            code, said = run("build", "--vm", str(LOADING / f"{app}_app.py"), "--project", str(LOADING / f"{app}.toml"), "-o", str(out), cwd=ROOT)
+            code, said = run("build", "--vm", str(LOADING / f"{app}_app.py"), "--manifest-path", str(LOADING / f"{app}.toml"), "-o", str(out), cwd=ROOT)
             if code != 0:
                 failed.append(f"{app}_app.py: {said}")
                 continue

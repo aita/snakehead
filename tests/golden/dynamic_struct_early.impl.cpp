@@ -30,24 +30,24 @@ constexpr const char* snk_file_ = "dynamic_struct_early.py";
 SNK_SMALL std::tuple<Int> field()
 {
     SNK_DEF("field", 9, std::tuple<Int>);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (::snk::struct_::Struct*) struct_1,
-            (tuple_of<Any>) unpack_from_1, (std::tuple<Int>) tmp_1);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj,
+                    (tuple_of<Any>) unpack_from_1);
     // L10: return struct.Struct(LAST).unpack_from(D)
     SNK_REQUIRE(py::var_is_set(dynamic_struct_early::snk_h_set_LAST, py::FaultKind::NameError,
-            "name 'LAST' is not defined"), 10);  SNK_GC();
+            "name 'LAST' is not defined"), 10);  SNK_GC(); SNK_KEEP(struct_obj);
     ::snk::struct_::Struct* struct_1 =
             py::init_rooted(struct_obj.make(),
             std::variant<bytes, str>{std::in_place_index<1>, dynamic_struct_early::LAST});
-            SNK_KEEP(struct_1); SNK_CHECK_GC(10);
+            SNK_CHECK_GC(10);
     tuple_of<Any> unpack_from_1 = struct_1->unpack_from(
             std::variant<bytearray, bytes>{std::in_place_index<1>, dynamic_struct_early::D},
             py::box(Int(0)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(10);
     std::tuple<Int> tmp_1 = [](const Any& v) -> std::tuple<Int> {
              return [](const Any& t) { return std::tuple<Int>{py::dyn::to_int(py::dyn::item(t, 0))};
             }(py::dyn::tuple_sized(v, 1, "tuple[int]")); }(py::box(unpack_from_1));
-            SNK_KEEP(tmp_1); SNK_DROP(struct_1, unpack_from_1); SNK_CHECK_GC(10);
+            SNK_DROP(unpack_from_1); SNK_CHECK(10); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -57,17 +57,17 @@ Any tried(fn<std::tuple<Int>()> f)
     SNK_DEF("tried", 13, Any);
 
     Any result = {};
-    bool returning = false;  SNK_ROOTS(f, result, (std::tuple<Int>) result_1, (str) tmp_1);
+    bool returning = false;  SNK_ROOTS(f, result);
     SNK_TRY {
         // L15: return f()
-        std::tuple<Int> result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(15);
-        result = py::box(result_1);  SNK_KEEP(result); SNK_DROP(result_1); SNK_GC();
+        std::tuple<Int> result_1 = f();  SNK_CHECK(15); SNK_GC_WITH(result_1);
+        result = py::box(result_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(NameError, e) {
         returning = false;
         // L17: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(17); SNK_GC_WITH(tmp_1);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
     if (returning)
@@ -80,9 +80,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::struct_::snk_h_init();  SNK_GC();
+    ::snk::struct_::snk_h_init();
 
-    dynamic_struct_early::D = py::stored_global<bytes>(py::bytes_literal<"\001\000">());  SNK_GC();
+    dynamic_struct_early::D = py::stored_global<bytes>(py::bytes_literal<"\001\000">());
 
     // L20: print(tried(field))
     Any tried_1 = dynamic_struct_early::tried(dynamic_struct_early::field);  SNK_CHECK(20);

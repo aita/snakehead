@@ -19,21 +19,21 @@ f 56 63 22 paths
 75 9 return n if n < 2 else fib(n - 1) + fib(n - 2)
 f 71 85 7 fib
 92 7 @cache
-f 132 139 7 fib
+f 133 139 7 fib
 164 12 @lru_cache(maxsize=2)
 168 14 print("made", a, b)
 169 15 return a + b
 f 165 170 12 join
 177 12 @lru_cache(maxsize=2)
-f 226 233 12 join
+f 227 233 12 join
 254 22 @cache
-315 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
-321 7 @cache
-329 12 @lru_cache(maxsize=2)
-337 22 @cache
-346 29 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
-361 30 print(Grid(3).paths(3, 4))
-364 31 print(fib.cache_info(), join.cache_info().hits)
-366 32 fib.cache_clear()
-f 316 367 1 <module>
-371 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
+314 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""
+320 7 @cache
+328 12 @lru_cache(maxsize=2)
+336 22 @cache
+345 29 print(fib(50), join("a"), join("a"), join("b", "c"), join("d"), join("a"))
+360 30 print(Grid(3).paths(3, 4))
+363 31 print(fib.cache_info(), join.cache_info().hits)
+365 32 fib.cache_clear()
+f 315 366 1 <module>
+370 3 """functools.cache and lru_cache on functions and methods without hints, in dynamic code."""

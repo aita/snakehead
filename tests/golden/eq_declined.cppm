@@ -7,7 +7,6 @@ module;
 
 #include <cstdint>
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -149,6 +148,11 @@ struct Pen : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Animal* animal, Int number);
+    inline void init_fresh_(Animal* animal, Int number)
+    {
+        this->animal.fresh(animal);
+        this->number = py::stored_fresh<Int>(this, number);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Pen* snk_h_other) const;

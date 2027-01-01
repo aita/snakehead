@@ -44,11 +44,11 @@ void snk_h_top()
     field_ranges_computed_name::b = py::stored_global<Box*>(py::init(py::make<Box>()));
     // L16: print(b.turn())
     Int turn_1 = field_ranges_computed_name::b->turn();
-            SNK_ROOTS((py::shadow::ErasedWide) held, (str) n_item_1, (str) n_1, (str) n_2);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) n_1, (str) n_2);
     py::print(turn_1);  SNK_CHECK_GC(16);
     {
         auto&& held = list<str>{"plain", "other"};  SNK_KEEP(held);
-        for (str n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (str n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             field_ranges_computed_name::n = n_item_1;  SNK_POLL(17);
             field_ranges_computed_name::snk_h_set_n = true;
             // L18: setattr(b, n, 2**70 + len(n))

@@ -65,34 +65,34 @@ f 70 75 41 nested
 83 44 return g(self.x)
 f 79 84 41 nested
 87 46 def from_self(self) -> T:
-91 47 h: Callable[[], T] = lambda: self.x + 1
-92 48 return h()
-f 88 93 46 from_self
-96 46 def from_self(self) -> T:
-100 47 h: Callable[[], T] = lambda: self.x + 1
-101 48 return h()
-f 97 102 46 from_self
-105 38 f: Callable[[T], T] = lambda v: v * 3
-117 42 def g(v: T) -> T:
-119 43 return v * 2
-123 42 def g(v: T) -> T:
-125 43 return v * 2
-129 47 h: Callable[[], T] = lambda: self.x + 1
-140 11 f: Callable[[T], T] = lambda v: v * 2
-150 16 def by(k: int) -> int:
-152 17 return k * 2
-155 16 def by(k: int) -> int:
-157 17 return k * 2
-161 51 def main() -> None:
-169 52 print(doubled([1, 2, 3]))
-173 53 print(doubled([0.5, 1.5]))
-177 54 print(scaled(2), scaled(1.5))
-180 55 c = Calc()
-182 56 print(c.scaled(2), c.scaled(1.5))
-186 57 print(c.tripled([1, 2]))
-189 58 print(c.tripled([0.5, 1.0]))
-192 59 b = Box(2)
-194 60 print(b.scaled(), b.nested(), b.from_self())
-198 61 d: Box[float] = Box(1.5)
-200 62 print(d.scaled(), d.nested(), d.from_self())
-f 162 204 51 main
+92 47 h: Callable[[], T] = lambda: self.x + 1
+93 48 return h()
+f 88 94 46 from_self
+97 46 def from_self(self) -> T:
+103 47 h: Callable[[], T] = lambda: self.x + 1
+104 48 return h()
+f 98 105 46 from_self
+108 38 f: Callable[[T], T] = lambda v: v * 3
+120 42 def g(v: T) -> T:
+122 43 return v * 2
+126 42 def g(v: T) -> T:
+128 43 return v * 2
+132 47 h: Callable[[], T] = lambda: self.x + 1
+143 11 f: Callable[[T], T] = lambda v: v * 2
+153 16 def by(k: int) -> int:
+155 17 return k * 2
+158 16 def by(k: int) -> int:
+160 17 return k * 2
+164 51 def main() -> None:
+172 52 print(doubled([1, 2, 3]))
+176 53 print(doubled([0.5, 1.5]))
+180 54 print(scaled(2), scaled(1.5))
+183 55 c = Calc()
+185 56 print(c.scaled(2), c.scaled(1.5))
+189 57 print(c.tripled([1, 2]))
+192 58 print(c.tripled([0.5, 1.0]))
+194 59 b = Box(2)
+196 60 print(b.scaled(), b.nested(), b.from_self())
+200 61 d: Box[float] = Box(1.5)
+202 62 print(d.scaled(), d.nested(), d.from_self())
+f 165 206 51 main

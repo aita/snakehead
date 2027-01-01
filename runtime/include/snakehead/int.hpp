@@ -18,7 +18,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // -- snakehead::Int: Python's int ------------------------------------------------------------
 //
 // Of any size (the word below, SNAKEHEAD_INT_BITS 0, the default), or with SNAKEHEAD_INT_BITS N
-// (--int 64, --int 32) N bits whose arithmetic wraps modulo 2**N as iN's does (the specification,
+// (int = 64, int = 32) N bits whose arithmetic wraps modulo 2**N as iN's does (the specification,
 // sections 3.3 and 8.1 item 20). Where the compiler proves a value's range it writes
 // a machine integer instead. There is no implicit conversion back to std::int64_t, so no signed C++
 // arithmetic, whose overflow is undefined, happens by accident.
@@ -130,7 +130,7 @@ SNAKEHEAD_INLINE constexpr std::int64_t i128_hi(i128 v) { return static_cast<std
 // is the word. One form per value: a result in the small range is always the small word, so a
 // small Int never equals a big one (two Bigs compare by their digits). The fast paths below work on small words; every
 // other case goes to the library (bigint.hpp, bigint.cpp). With SNAKEHEAD_BIGINT 0 an Int is
-// SNAKEHEAD_INT_BITS bits that wrap (the build option --int; the specification, sections 3.3 and 8.1 item 20).
+// SNAKEHEAD_INT_BITS bits that wrap (int in [build]; the specification, sections 3.3 and 8.1 item 20).
 
 namespace bigint {
 using word = std::int64_t;
@@ -304,8 +304,21 @@ public:
     // value, and xs[i] = v on it would store nothing (set() stores; SPEC.md 5.3 T7).
     Int(const Int&) = default;
     Int(Int&&) = default;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    // (a field takes a result past the small ints by an assignment that names no holder, `self.n = self.n + k`: this place is noted, which
+    // is in the holder; of a variable it says nothing. The copy constructor stays the default one: an Int is passed in a register)
+    SNAKEHEAD_INLINE constexpr Int& operator=(const Int& v) &
+    {
+        w_ = v.w_;
+        if (!is_small()) [[unlikely]]
+            if (!std::is_constant_evaluated())
+                snakehead::gc::changed(this);
+        return *this;
+    }
+#else
     Int& operator=(const Int&) & = default;
     Int& operator=(Int&&) & = default;
+#endif
     Int& operator=(const Int&) && = delete;
     Int& operator=(Int&&) && = delete;
     // A value of any 64-bit size: the small word, or a Big made for it (outside the small range).
@@ -1951,7 +1964,7 @@ SNAKEHEAD_INLINE std::int64_t host_int(Int n)
 SNAKEHEAD_INLINE std::int64_t host_int(Int n) { return n.value(); }
 #endif
 
-// An int a host function gave: one that the program's int (--int 32) does not hold is an OverflowError,
+// An int a host function gave: one that the program's int (int = 32) does not hold is an OverflowError,
 // pending as what the host raises is.
 SNAKEHEAD_INLINE Int host_int_result(Int v) { return v; }
 SNAKEHEAD_INLINE Int host_int_result(std::int64_t v)
@@ -2141,12 +2154,17 @@ SNAKEHEAD_INLINE bool count_fits(Int v, std::int64_t& out)
 #endif
 extern "C" const char SNAKEHEAD_INT_SIZE_NAME;
 #if defined(_MSC_VER)
-#if SNAKEHEAD_INT_BITS == 0
-#pragma detect_mismatch("snakehead int", "of any size")
-#elif SNAKEHEAD_INT_BITS == 64
-#pragma detect_mismatch("snakehead int", "64 bits")
+#if defined(SNAKEHEAD_VM_EMBEDDED)   // (a VM beside a program's own runtime, each with its ints and threads: a check of its own)
+#define SNAKEHEAD_INT_CHECK "snakehead_vm int"
 #else
-#pragma detect_mismatch("snakehead int", "32 bits")
+#define SNAKEHEAD_INT_CHECK "snakehead int"
+#endif
+#if SNAKEHEAD_INT_BITS == 0
+#pragma detect_mismatch(SNAKEHEAD_INT_CHECK, "of any size")
+#elif SNAKEHEAD_INT_BITS == 64
+#pragma detect_mismatch(SNAKEHEAD_INT_CHECK, "64 bits")
+#else
+#pragma detect_mismatch(SNAKEHEAD_INT_CHECK, "32 bits")
 #endif
 #else
 #if defined(__ELF__) && defined(__has_attribute)

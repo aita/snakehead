@@ -754,7 +754,10 @@ SNK_SMALL Connection* connect(str database, double timeout = 5.0,
 
 // L1090: def complete_statement(statement: str) -> bool:
 // Checks if a string contains a complete SQL statement.
-SNK_SMALL bool complete_statement(str statement);
+inline SNK_SMALL bool complete_statement(str statement)
+{
+    return py::sqlite3::complete(statement);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

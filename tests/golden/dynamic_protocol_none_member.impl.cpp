@@ -79,9 +79,9 @@ void snk_h_top()
     std::tuple<No*, Yes*, Below*> values_1 =
             std::tuple<No*, Yes*, Below*>{py::make<No>(), py::make<Yes>(), py::make<Below>()};
             SNK_KEEP(values_1);
-    dynamic_protocol_none_member::n = py::stored_global<No*>(std::get<0>(values_1));  SNK_GC();
-    dynamic_protocol_none_member::y = py::stored_global<Yes*>(std::get<1>(values_1));  SNK_GC();
-    dynamic_protocol_none_member::b = py::stored_global<Below*>(std::get<2>(values_1));  SNK_GC();
+    dynamic_protocol_none_member::n = py::stored_global<No*>(std::get<0>(values_1));
+    dynamic_protocol_none_member::y = py::stored_global<Yes*>(std::get<1>(values_1));
+    dynamic_protocol_none_member::b = py::stored_global<Below*>(std::get<2>(values_1));
     // L33: print(isinstance(n, Goes), isinstance(y, Goes), isinstance(b, Goes))
     bool tmp_1 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance",

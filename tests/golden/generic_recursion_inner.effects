@@ -1,0 +1,5 @@
+fold: noraise; may allocate: line 6 makes a function value, which allocates
+$init: noraise; may allocate: line 14 makes a function value, which allocates
+$start: noraise; may allocate: line 14 calls $init, which makes a function value, which allocates (line 14)
+lambda (line 14): noraise; may allocate: line 14 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+step (line 6): noraise; may allocate: line 7 calls fold, which makes a function value, which allocates (line 6)

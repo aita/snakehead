@@ -25,21 +25,21 @@ constexpr const char* snk_file_ = "expandtabs_overflow.py";
 // L4: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 4, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
+    SNK_DEF("main", 4, void);
 
     SNK_TRY {
         // L6: print("a\tb".expandtabs(2**63 - 1))
         str tmp_1 = str("a\tb").expandtabs(py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(6);
+                SNK_CHECK(6); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(6);
     } SNK_EXCEPT(OverflowError, e) {
         py::print("OverflowError", py::text_of_exception(e));  SNK_CHECK_GC(8);
     } SNK_END_TRY
     SNK_TRY {
         // L10: print("ab".expandtabs(-2**31 - 1))
         str tmp_2 = str("ab").expandtabs(std::int64_t{-2147483649});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(10);
+                SNK_CHECK(10); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(10);
     } SNK_EXCEPT(OverflowError, e) {
         py::print("OverflowError", py::text_of_exception(e));  SNK_CHECK_GC(12);
     } SNK_END_TRY
@@ -51,7 +51,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    expandtabs_overflow::main();  SNK_CHECK_GC(16);
+    expandtabs_overflow::main();  SNK_CHECK(16);
 }
 
 // The module's initialisation (expandtabs_overflow.py's top): it runs once, at the first import of

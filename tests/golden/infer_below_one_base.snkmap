@@ -56,18 +56,18 @@ f 129 141 81 opt
 144 36 table = {"c": Circle(2), "s": Square(2), "b": Big(9)}
 151 37 nums = {"a": 0.5, "b": 2.5}
 154 38 print(pick(True, 2), pick(False, 5), ret(True).area(), ret(False).area())
-164 39 for k, v in table.items():
-174 40 print(k, v.area())
-180 39 for k, v in table.items():
-182 43 print(nums)
-185 91 s = Scene()
-187 92 s.add(B())
-188 93 s.add(C())
-189 94 s.name("b", B())
-190 95 s.name("c", C())
-191 96 d = {}
-192 97 d["x"] = B()
-193 98 d["y"] = C()
-196 99 print(mixed(1), len(s.items), [i.go() for i in s.items], len(s.names), len(d), opt([1, 2]))
-f 145 210 1 <module>
-214 36 table = {"c": Circle(2), "s": Square(2), "b": Big(9)}
+162 39 for k, v in table.items():
+172 40 print(k, v.area())
+178 39 for k, v in table.items():
+180 43 print(nums)
+183 91 s = Scene()
+185 92 s.add(B())
+186 93 s.add(C())
+187 94 s.name("b", B())
+188 95 s.name("c", C())
+189 96 d = {}
+190 97 d["x"] = B()
+191 98 d["y"] = C()
+194 99 print(mixed(1), len(s.items), [i.go() for i in s.items], len(s.names), len(d), opt([1, 2]))
+f 145 208 1 <module>
+212 36 table = {"c": Circle(2), "s": Square(2), "b": Big(9)}

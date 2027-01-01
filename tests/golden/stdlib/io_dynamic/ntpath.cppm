@@ -471,7 +471,12 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
 
 // L150: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
-SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
+inline SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p)
+{
+    SNK_ROOTS_IN(py::ctx(), p);
+
+    return std::get<1>(ntpath::split(p));
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

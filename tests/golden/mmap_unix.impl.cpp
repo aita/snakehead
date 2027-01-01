@@ -56,7 +56,7 @@ SNK_SMALL std::int64_t put(::snk::mmap::mmap* m, std::int64_t i, std::int64_t x)
 
     m->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, i}, std::variant<bytes, Int>{std::in_place_index<1>, x});
-            SNK_CHECK_GC(17);
+            SNK_CHECK(17);
     return 0;
 }
 
@@ -127,21 +127,37 @@ Any lambda_closure_5::operator()()
 // L21: def made(fd: int) -> None:
 void made(Int fd)
 {
-    SNK_DEF("made", 21, void);  SNK_ROOTS(fd, (::snk::mmap::mmap*) mmap_1, (::snk::mmap::mmap*) m);
+    SNK_DEF("made", 21, void);
 
-    mmap_unix::error("longer", lambda_closure_0{fd});  SNK_CHECK_GC(22);
-    mmap_unix::error("offset", lambda_closure_1{fd});  SNK_CHECK(23);
-    mmap_unix::error("odd offset", lambda_closure_2{fd});  SNK_CHECK(24);
-    mmap_unix::error("empty", lambda_closure_3{});  SNK_CHECK(25);
-    mmap_unix::error("access and flags", lambda_closure_4{fd});  SNK_DROP(fd); SNK_CHECK(26);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_3;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_4;
+            SNK_ROOTS(fd, lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_4,
+                    (::snk::mmap::mmap*) mmap_1, (::snk::mmap::mmap*) m);
+    mmap_unix::error("longer", py::in_frame(lambda_frame.make(lambda_closure_0{fd})));
+            SNK_CHECK(22); SNK_KEEP(lambda_frame_1);
+    mmap_unix::error("offset", py::in_frame(lambda_frame_1.make(lambda_closure_1{fd})));
+            SNK_CHECK(23); SNK_KEEP(lambda_frame_2);
+    mmap_unix::error("odd offset", py::in_frame(lambda_frame_2.make(lambda_closure_2{fd})));
+            SNK_CHECK(24);
+    mmap_unix::error("empty", lambda_closure_3{});  SNK_CHECK(25); SNK_KEEP(lambda_frame_3);
+    mmap_unix::error("access and flags", py::in_frame(lambda_frame_3.make(lambda_closure_4{fd})));
+            SNK_DROP(fd); SNK_CHECK(26);
     // L27: with mmap.mmap(-1, 10) as m:
     //          error("size", lambda: m.size())
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), -1, 10,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
-            SNK_KEEP(mmap_1); SNK_CHECK_GC(27);
+            SNK_KEEP(mmap_1); SNK_CHECK(27);
     SNK_WITH(mmap_1, 27, ::snk::mmap::mmap* m) {
-                SNK_KEEP(m);
-        mmap_unix::error("size", lambda_closure_5{m});  SNK_CHECK(28);
+                SNK_KEEP(m, lambda_frame_4);
+        mmap_unix::error("size", py::in_frame(lambda_frame_4.make(lambda_closure_5{m})));
+                SNK_CHECK(28);
     } SNK_END_WITH  SNK_PASS();
 }
 
@@ -149,22 +165,21 @@ void made(Int fd)
 void dropped(Int fd)
 {
     SNK_DEF("dropped", 31, void);
-    SNK_ROOTS(fd, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
-            (::snk::mmap::mmap*) mmap_1, (::snk::snakehead_memoryview::memoryview*) parts,
-            (::snk::snakehead_memoryview::memoryview*) _part_1,
-            (::snk::snakehead_memoryview::memoryview*) cast_1, (Int) _item_1,
-            (::snk::snakehead_memoryview::memoryview*) _part_2);
 
-    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
+            SNK_ROOTS(fd, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+                    (::snk::mmap::mmap*) mmap_1, (::snk::snakehead_memoryview::memoryview*) _part_1,
+                    (::snk::snakehead_memoryview::memoryview*) cast_1, (Int) _item_1,
+                    (::snk::snakehead_memoryview::memoryview*) _part_2);
     // L32: parts = memoryview(mmap.mmap(fd, 0))   # (never closed: parts of it are let go of)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
-            SNK_KEEP(mmap_1); SNK_DROP(fd); SNK_CHECK_GC(32);
+            SNK_KEEP(mmap_1); SNK_DROP(fd); SNK_CHECK(32); SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* parts =
             py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, mmap_1});
-            SNK_KEEP(parts); SNK_DROP(mmap_1); SNK_CHECK_GC(32);
+            SNK_DROP(mmap_1); SNK_CHECK_GC(32);
     // L33: parts[4:12].cast("I")[1] = 0x41424344
     ::snk::snakehead_memoryview::memoryview* _part_1 =
             parts->_part(Optional<Int>{py::some, 4}, Optional<Int>{py::some, 12});
@@ -197,16 +212,15 @@ Any lambda_closure_6::operator()()
 void main()
 {
     SNK_DEF("main", 37, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (py::stack<::snk::mmap::mmap>) mmap_obj,
-            (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d, (str) path,
-            (::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) out_,
-            (::snk::io::BufferedRandom*) tmp_2, (::snk::io::BufferedRandom*) f, (Int) fd,
-            (::snk::mmap::mmap*) m, (::snk::mmap::mmap*) p, (Int) tmp_3);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
-    py::stack<::snk::mmap::mmap> mmap_obj;  SNK_KEEP(mmap_obj);
+    py::stack<::snk::mmap::mmap> mmap_obj;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame;
+            SNK_ROOTS(temporarydirectory_obj, (py::stack<::snk::mmap::mmap>) mmap_obj,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame, (str) d,
+                    (str) path, (::snk::io::BufferedWriter*) tmp_1,
+                    (::snk::io::BufferedWriter*) out_, (::snk::io::BufferedRandom*) tmp_2,
+                    (::snk::io::BufferedRandom*) f, (Int) fd, (::snk::mmap::mmap*) p);
     // L38: with tempfile.TemporaryDirectory() as d:
     //          path = os.path.join(d, "x")
     //          with open(path, "wb") as out:
@@ -227,8 +241,7 @@ void main()
             py::init_rooted(temporarydirectory_obj.make(), Optional<str>{py::nothing},
             Optional<str>{py::nothing},
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>}, false, true);
-            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(38);
+            std::in_place_index<2>}, false, true);  SNK_CHECK_GC(38);
     SNK_WITH(temporarydirectory_1, 38, str d) {
                 SNK_KEEP(d);
         str path = ::snk::os::path::join(
@@ -250,7 +263,7 @@ void main()
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
         SNK_WITH(tmp_1, 40, ::snk::io::BufferedWriter* out_) {
                     SNK_KEEP(out_);
-            out_->write(py::bytes_literal<"hello\012world\012abc">());  SNK_CHECK_GC(41);
+            out_->write(py::bytes_literal<"hello\012world\012abc">());  SNK_CHECK(41);
         } SNK_END_WITH  SNK_PASS();
         // L42: with open(path, "r+b") as f:
         //          fd = f.fileno()
@@ -278,16 +291,17 @@ void main()
         SNK_WITH(tmp_2, 42, ::snk::io::BufferedRandom* f) {
                     SNK_KEEP(f);
             Int fd = f->fileno();  SNK_KEEP(fd); SNK_CHECK(43);
-            mmap_unix::made(fd);  SNK_CHECK(44);
+            mmap_unix::made(fd);  SNK_CHECK(44); SNK_KEEP(mmap_obj);
             ::snk::mmap::mmap* m = py::init_rooted(mmap_obj.make(), fd, 0,
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
-                    ::snk::mmap::ACCESS_DEFAULT, 0);  SNK_KEEP(m); SNK_CHECK_GC(45);
+                    ::snk::mmap::ACCESS_DEFAULT, 0);  SNK_CHECK_GC(45);
             m->madvise(::snk::mmap::MADV_WILLNEED_, 0, Optional<Int>{py::nothing});  SNK_CHECK(46);
             ::snk::mmap::mmap* p = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 0,
                     Optional<Int>{py::some, ::snk::mmap::MAP_PRIVATE_},
                     Optional<Int>{py::some, ::snk::mmap::PROT_READ_}, ::snk::mmap::ACCESS_DEFAULT,
-                    0);  SNK_KEEP(p); SNK_CHECK_GC(47);
-            mmap_unix::error("store", lambda_closure_6{p});  SNK_CHECK(48);
+                    0);  SNK_KEEP(p); SNK_CHECK(47); SNK_KEEP(lambda_frame);
+            mmap_unix::error("store", py::in_frame(lambda_frame.make(lambda_closure_6{p})));
+                    SNK_CHECK(48);
             p->close();  SNK_CHECK(49);
             mmap_unix::dropped(fd);  SNK_CHECK(50);
             m->snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
@@ -298,7 +312,7 @@ void main()
                     m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
                     std::in_place_index<0>, 0});  SNK_CHECK(52);
             Int tmp_3 = py::overload_member<1>(_getitem_1, "mmap.__getitem__", "int", "bytes|int");
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
+                    SNK_CHECK(52); SNK_GC_WITH(tmp_3);
             py::print(tmp_3);  SNK_CHECK_GC(52);
             m->close();  SNK_CHECK(53);
         } SNK_END_WITH  SNK_PASS();
@@ -310,7 +324,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::snakehead_memoryview::snk_h_init();  SNK_GC();
+    ::snk::snakehead_memoryview::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::mmap::snk_h_init();  SNK_CHECK(2);
     ::snk::os::snk_h_init();  SNK_CHECK(3);

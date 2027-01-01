@@ -170,10 +170,9 @@ void inspect_rows(Drone* obj)
 void load(Drone* obj, dict<str, Any> saved)
 {
     SNK_DEF("load", 84, void);
-    SNK_ROOTS(obj, saved, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     // L85: for k, v in saved.items():
-    {
+    {  SNK_ROOTS(obj, saved, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
         auto&& held = saved.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
             auto& [k, v] = held_2;  SNK_POLL(85);
@@ -227,19 +226,16 @@ void names(Point* p)
 void main()
 {
     SNK_DEF("main", 100, void);
-    SNK_ROOTS((Drone*) d, (py::shadow::ErasedWide) held, (str) n, (Any) lim, (Int) tmp_2,
-            (str) absent_name, (Any) missing, (str) tmp_3, (str) key, (Any) hp_box, (Int) tmp_4,
-            (list<py::reflect::DcField*>) tmp_5, (py::reflect::DcField*) f, (Any) doc, (str) snk_u,
-            (Int) snk_u_5, (Scout*) s, (list<str>) comp, (list<py::reflect::DcField*>) tmp_7,
-            (py::reflect::DcField*) f_2, (list<py::reflect::FieldInfo*>) tmp_8, (Int) snk_u_6,
-            (Drone*) t, (Drone*) tmp_10, (Int) tmp_11, (Drone*) base, (list<bool>) comp_2,
-            (py::shadow::ErasedWide) held_2, (str) n_2, (Any) rk, (Secret*) sc, (list<bool>) comp_3,
-            (py::shadow::ErasedWide) held_3, (str) n_3, (Any) pin, (Int) tmp_16, (list<Int>) xs,
-            (Int) total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) cargo,
-            (list<Any>) tmp_17);
 
-    Drone* d = py::init_rooted(py::make<Drone>(), 100.0, "drone", 3, Team::RED,
-            static_cast<std::int32_t>(5), list<Any>::to_fill());  SNK_KEEP(d); SNK_GC();
+    Drone* d = py::init(py::make<Drone>(), 100.0, "drone", 3, Team::RED,
+            static_cast<std::int32_t>(5), list<Any>::to_fill());
+            SNK_ROOTS(d, (py::shadow::ErasedWide) held, (str) n, (str) absent_name, (Any) missing,
+                    (str) key, (Int) tmp_4, (list<py::reflect::DcField*>) tmp_5,
+                    (py::reflect::DcField*) f, (Any) doc, (str) snk_u, (Int) snk_u_5, (Scout*) s,
+                    (list<str>) comp, (Int) snk_u_6, (Drone*) t, (Drone*) tmp_10, (Int) tmp_11,
+                    (Drone*) base, (list<bool>) comp_2, (py::shadow::ErasedWide) held_2, (Any) rk,
+                    (Secret*) sc, (list<bool>) comp_3, (py::shadow::ErasedWide) held_3, (Any) pin,
+                    (list<Int>) xs, (Int) total, (Any) cargo);
     reflect_fields::inspect_rows(d);  SNK_CHECK(102);
     reflect_fields::load(d, dict<str, Any>{{"speed", py::box(Int(3))}, {"hp", py::box(Int(4))},
             {"colour", py::box(str("red"))}, {"label", py::box(str("x1"))}});  SNK_CHECK_GC(103);
@@ -256,32 +252,30 @@ void main()
         }
     }
     Any lim = py::reflect::getattr(d, list<str>{"LIMIT"}.unchecked(0));
-            SNK_KEEP(lim); SNK_CHECK_GC(109);
+            SNK_CHECK(109); SNK_GC_WITH(lim);
     if (py::any_is_int(lim)) {
         // L111: print("LIMIT", lim)
-        Int tmp_2 = py::unbox_int(lim, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
+        Int tmp_2 = py::unbox_int(lim, nullptr);  SNK_CHECK(111); SNK_GC_WITH(tmp_2);
         py::print("LIMIT", tmp_2);  SNK_CHECK_GC(111);
     }
-            SNK_DROP(lim); SNK_GC();
     str absent_name = "nothing";  SNK_KEEP(absent_name);
     Any missing = py::reflect::getattr_or(d, absent_name, py::box(str("fallback")));
             SNK_KEEP(missing); SNK_DROP(absent_name); SNK_CHECK_GC(113);
     if (py::any_is_str(missing)) {
         // L115: print("default", missing)
-        str tmp_3 = py::unbox_str(missing, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(115);
-        py::print("default", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(115);
+        str tmp_3 = py::unbox_str(missing, nullptr);  SNK_CHECK(115); SNK_GC_WITH(tmp_3);
+        py::print("default", tmp_3);  SNK_CHECK_GC(115);
     }
             SNK_DROP(missing); SNK_GC();
     str key = "hp";  SNK_KEEP(key);
     py::reflect::setattr(d, key, py::box(Int(7)));  SNK_CHECK_GC(117);
     py::print("hp", d->hp);  SNK_CHECK_GC(118);
-    Any hp_box = py::reflect::getattr(d, key);  SNK_KEEP(hp_box); SNK_CHECK_GC(119);
+    Any hp_box = py::reflect::getattr(d, key);  SNK_CHECK(119); SNK_GC_WITH(hp_box);
     if (py::any_is_int(hp_box)) {
         // L121: print("hp boxed", hp_box + 1)
         Int tmp_4 = py::unbox_int(hp_box, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(121);
         py::print("hp boxed", tmp_4 + 1);  SNK_CHECK_GC(121);
     }
-            SNK_DROP(hp_box); SNK_GC();
 
     // L124: for f in fields(Drone):
     //           doc: Any = f.metadata.get("doc", "-")
@@ -307,21 +301,20 @@ void main()
                 SNK_DROP(doc);
     }
             SNK_DROP(tmp_5);
-    Scout* s = py::init_rooted(py::make<Scout>(), 100.0, "drone", 3, Team::RED,
-            static_cast<std::int32_t>(5), list<Any>::to_fill(), 2.5, d);  SNK_KEEP(s); SNK_GC();
+    Scout* s = py::init(py::make<Scout>(), 100.0, "drone", 3, Team::RED,
+            static_cast<std::int32_t>(5), list<Any>::to_fill(), 2.5, d);  SNK_KEEP(s);
     // L129: print([f.name for f in fields(s)])
     list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<py::reflect::DcField*> tmp_7 = py::reflect::dc_fields(s);
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(129);
-    for (py::reflect::DcField* f_2 : tmp_7) {  SNK_KEEP(f_2); SNK_GC_POLL(129);
+            SNK_CHECK(129); SNK_GC_WITH(tmp_7);
+    for (py::reflect::DcField* f_2 : tmp_7) {  SNK_GC_WITH(tmp_7, f_2); SNK_POLL(129);
         comp.append(f_2->name);
     }
-            SNK_DROP(tmp_7);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(129);
     // L130: print(len(reflect.fields(Scout)), reflect.get(s, "range_km", float))
     list<py::reflect::FieldInfo*> tmp_8 = py::reflect::fields_of(&Scout::descriptor);
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(130);
-    Int snk_u_6 = py::len(tmp_8);  SNK_KEEP(snk_u_6); SNK_DROP(tmp_8);
+            SNK_CHECK(130); SNK_GC_WITH(tmp_8);
+    Int snk_u_6 = py::len(tmp_8);  SNK_KEEP(snk_u_6);
     double tmp_9 = py::reflect::get<double, double>(s, "range_km", &py::float_type);
             SNK_CHECK_GC(130);
     py::print(snk_u_6, tmp_9);  SNK_GC();
@@ -350,7 +343,7 @@ void main()
     list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_2 = list<str>{"range_km", "fuel"};  SNK_KEEP(held_2);
-        for (str n_2 : held_2) {  SNK_KEEP(n_2); SNK_GC_POLL(142);
+        for (str n_2 : held_2) {  SNK_GC_WITH(n_2); SNK_POLL(142);
             bool tmp_13 = py::reflect::hasattr(base, n_2);  SNK_CHECK(142);
             comp_2.append(tmp_13);
         }
@@ -376,7 +369,7 @@ void main()
     list<bool> comp_3 = list<bool>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_3 = list<str>{"_Secret__pin", "__pin", "_hint", "pin"};  SNK_KEEP(held_3);
-        for (str n_3 : held_3) {  SNK_KEEP(n_3); SNK_GC_POLL(154);
+        for (str n_3 : held_3) {  SNK_GC_WITH(n_3); SNK_POLL(154);
             bool tmp_15 = py::reflect::hasattr(sc, n_3);  SNK_CHECK(154);
             comp_3.append(tmp_15);
         }
@@ -386,39 +379,21 @@ void main()
             SNK_KEEP(pin); SNK_DROP(sc); SNK_CHECK_GC(155);
     if (py::any_is_int(pin)) {
         // L157: print("pin", pin)
-        Int tmp_16 = py::unbox_int(pin, nullptr);  SNK_KEEP(tmp_16); SNK_CHECK_GC(157);
+        Int tmp_16 = py::unbox_int(pin, nullptr);  SNK_CHECK(157); SNK_GC_WITH(tmp_16);
         py::print("pin", tmp_16);  SNK_CHECK_GC(157);
     }
-            SNK_GC();
 
     list<Int> xs{10, 20, 30};  SNK_KEEP(xs);
     Int total = 0;  SNK_KEEP(total);
     // L162: for i in range(len(xs)):
     //           setattr(d, key, xs[i])
     //           total += xs[i] + d.hp
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(162);
-            py::reflect::setattr(d, key, py::box(xs.unchecked(i_big_1.value())));  SNK_CHECK(163);
-            total += xs.unchecked(i_big_1.value()) + d->hp;  SNK_KEEP(total);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(162);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                py::reflect::setattr(d, key, py::box(xs.unchecked(i)));  SNK_CHECK(163);
-                total += xs.unchecked(i) + d->hp;  SNK_KEEP(total);
-            }
+    std::int64_t i_stop_1 = py::len(xs).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(162);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            py::reflect::setattr(d, key, py::box(xs.unchecked(i)));  SNK_CHECK(163);
+            total += xs.unchecked(i) + d->hp;  SNK_KEEP(total);
         }
     }
             SNK_DROP(key, xs);
@@ -427,8 +402,8 @@ void main()
     Any cargo = py::box(d->cargo);  SNK_KEEP(cargo); SNK_GC();
     if (py::any_is_list(cargo)) {
         // L169: cargo.append(1)
-        list<Any> tmp_17 = py::unbox_list(cargo, nullptr);  SNK_KEEP(tmp_17); SNK_CHECK_GC(169);
-        tmp_17.append(py::box(Int(1)));  SNK_DROP(tmp_17); SNK_GC();
+        list<Any> tmp_17 = py::unbox_list(cargo, nullptr);  SNK_CHECK(169); SNK_GC_WITH(tmp_17);
+        tmp_17.append(py::box(Int(1)));  SNK_GC();
     }
             SNK_GC();
     py::print("cargo", py::len(d->cargo));  SNK_DROP(cargo, d); SNK_GC();

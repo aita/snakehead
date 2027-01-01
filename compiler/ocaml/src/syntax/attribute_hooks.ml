@@ -217,9 +217,9 @@ let module_ (m : A.module_) : A.module_ =
                 if List.exists (above h) (Hashtbl.find_all parents c) || rooted c then call_method e o h args else plain e h (A.mk (A.Name me) e.loc :: args)
               | _ -> e
             else if n = arity h + 1 then
-              (match (), class_named o with
+              (match class_named o with
                | _ when is_builtin o -> plain e h args
-               | _, Some c -> of_class c o args
+               | Some c -> of_class c o args
                | _ -> e)
             else if n = arity h && not (is_builtin o) then
               (match asked at_ h o with
@@ -228,9 +228,9 @@ let module_ (m : A.module_) : A.module_ =
             else e
           (* (as a value) *)
           | A.Attribute (o, h) when List.mem_assoc h methods && not (is_super o) ->
-            (match (), class_named o with
+            (match class_named o with
              | _ when is_builtin o -> plain_value e h
-             | _, Some c -> if above h c then { e with desc = A.Attribute (o, List.assoc h methods) } else plain_value e h
+             | Some c -> if above h c then { e with desc = A.Attribute (o, List.assoc h methods) } else plain_value e h
              | _ -> e)
           | A.Call ({ desc = A.Name "setattr"; _ }, ([ o; n; v ] as args), []) when sets ->
             (match asked at_ "__setattr__" o with Always -> call_method e o "__setattr__" [ n; v ] | Maybe -> own e.loc "store" args | Never -> e)

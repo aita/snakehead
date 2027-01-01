@@ -3,4 +3,4 @@ module math (../../../stdlib/math.py)
 imports 
 def sqrt(x: float) -> float: may raise ValueError, OverflowError; noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 4df7e81ba55591f8cf9ecfada18ff7a1
+cpp-interface 356811c4464e0f503c2289d8ed6af115

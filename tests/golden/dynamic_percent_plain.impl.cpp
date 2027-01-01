@@ -37,20 +37,17 @@ str of(str text, Any args)
 {
     SNK_DEF("of", 11, str);
 
-    str result = {};
-            SNK_ROOTS(text, args, result, (Any) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4);
+    str result = {};  SNK_ROOTS(text, args, result, (str) tmp_3);
     SNK_TRY {
         // L13: return text % args
-        Any tmp_1 = py::dyn::mod(py::box(text), args);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        str tmp_2 = py::unbox_str(tmp_1, nullptr);
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+        Any tmp_1 = py::dyn::mod(py::box(text), args);  SNK_CHECK(13); SNK_GC_WITH(tmp_1);
+        str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_CHECK(13); SNK_GC_WITH(tmp_2);
         result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         // L15: return type(e).__name__ + ": " + str(e)
         str tmp_3 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_3); SNK_GC();
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
-        result = py::format(tmp_3, ": ", tmp_4);
-                SNK_KEEP(result); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(15); SNK_GC_WITH(tmp_4);
+        result = py::format(tmp_3, ": ", tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -68,9 +65,8 @@ void snk_h_top()
                     (list<Any>) comp, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (py::shadow::ErasedWide) held_2, (Any) a, (str) of_1, (Any) held20_2,
-                    (Int) snk_u, (str) value_1, (Any) snk_u_3, (Any) tmp_15, (Any) tmp_16,
-                    (str) snk_u_4, (bytes) tmp_17);
+                    (py::shadow::ErasedWide) held_2, (Any) held20_2, (Int) snk_u, (str) value_1,
+                    (Any) snk_u_3, (Any) tmp_16, (str) snk_u_4);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -126,10 +122,10 @@ void snk_h_top()
                         py::box(std::pair<Any, Any>{py::box(str("%s")), py::box(str("%d"))}),
                         py::box(std::pair<Any, Any>{py::box(Int(-5)),
                         py::box(Int(-std::int64_t{4611686018427387904}))})};  SNK_KEEP(held_2);
-                for (Any a : held_2) {  SNK_KEEP(a); SNK_GC_POLL(20);
+                for (Any a : held_2) {  SNK_GC_WITH(a); SNK_POLL(20);
                     str text_2 = dynamic_percent_plain::text;
-                    str of_1 = dynamic_percent_plain::of(text_2, a);  SNK_KEEP(of_1); SNK_CHECK(20);
-                    comp.append(py::box(of_1));  SNK_DROP(of_1); SNK_CHECK(20);
+                    str of_1 = dynamic_percent_plain::of(text_2, a);  SNK_CHECK(20);
+                    comp.append(py::box(of_1));  SNK_CHECK(20);
                 }
             }
             Any held20_2 = py::box(comp);  SNK_KEEP(held20_2); SNK_DROP(comp);
@@ -149,13 +145,12 @@ void snk_h_top()
     Any snk_u_3 = py::box(str("%(a)s %(b)d"));  SNK_KEEP(snk_u_3); SNK_GC();
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(str("x")), py::box(str("b")), py::box(Int(2))});
-            SNK_KEEP(tmp_15); SNK_DROP(value_1); SNK_CHECK_GC(22);
-    Any tmp_16 = py::dyn::mod(snk_u_3, tmp_15);
-            SNK_KEEP(tmp_16); SNK_DROP(snk_u_3, tmp_15); SNK_CHECK(22);
+            SNK_DROP(value_1); SNK_CHECK(22); SNK_GC_WITH(tmp_15);
+    Any tmp_16 = py::dyn::mod(snk_u_3, tmp_15);  SNK_KEEP(tmp_16); SNK_DROP(snk_u_3); SNK_CHECK(22);
     str snk_u_4 = py::format("100%");  SNK_KEEP(snk_u_4); SNK_GC();
     bytes tmp_17 = py::encode_named(py::format("\355\240\200"), "utf-8", "surrogatepass");
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(22);
-    py::print(tmp_16, snk_u_4, tmp_17);  SNK_DROP(snk_u_4, tmp_16, tmp_17); SNK_CHECK_GC(22);
+            SNK_CHECK(22); SNK_GC_WITH(tmp_17);
+    py::print(tmp_16, snk_u_4, tmp_17);  SNK_DROP(snk_u_4, tmp_16); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_percent_plain.py's top): it runs once, at the first import

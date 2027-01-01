@@ -49,6 +49,16 @@ let module_names (m : module_) =
       | IConst k -> [ Semantic.Names.cpp k.kname ]
       | IEnum en -> [ enum_cpp en ]) m.items
 
+(* ... asked for each function of the module that is being lowered: as a table, from which each has its own *)
+let named_in : (item list * (string, unit) Hashtbl.t) option ref = ref None
+let names_in (m : module_) = match !named_in with
+  | Some (items, t) when items == m.items -> Hashtbl.copy t
+  | _ ->
+    let t = Hashtbl.create 64 in
+    List.iter (fun n -> Hashtbl.replace t n ()) (module_names m);
+    named_in := Some (m.items, t);
+    Hashtbl.copy t
+
 let member_names (c : cls option) =
   match c with
   | None -> []
@@ -71,13 +81,13 @@ let frameless (m : module_) name =
   Semantic.Stdmods.is_std_module m.mod_name || String.ends_with ~suffix:Syntax.Iterclass.iterate_name name
 
 let make_fctx ?(captured = []) ?(frameless = false) (m : module_) src ~ret ~self_cls ~(params : param list) ~(body : stmt list) ~gen ~is_exit =
-  let names = Hashtbl.create 32 and shadow = Hashtbl.create 8 in
+  let names = names_in m and shadow = Hashtbl.create 8 in
   let pvars = List.map (fun p -> p.pvar) params in
   let vars = collect_vars pvars body in
   List.iter (fun v -> Hashtbl.replace var_table v.vid v) vars;
   Lexpr.note_def_closures body;
   let members = member_names self_cls in
-  List.iter (fun n -> Hashtbl.replace names n ()) (module_names m @ members);
+  List.iter (fun n -> Hashtbl.replace names n ()) members;
   List.iter (fun (v : var) ->
       Hashtbl.replace names v.cname_ ();
       if List.mem v.cname_ members then Hashtbl.replace shadow v.cname_ ()) vars;
@@ -133,6 +143,31 @@ let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = 
 
 let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false; miss = no_miss; clause = no_miss }
 
+(* The cells of the locals that closures share, each made in the innermost block that has all that names it, right before
+   the first that does: the branches of a long function that do without one make none. Not in a loop, whose rounds would
+   each make their own: a call has one. *)
+let sink_cells (decls : C.stmt list) (body : C.stmt list) =
+  let named v x = Shadow.mentioned v (Shadow.mentions_of x) in
+  let rec place d v (xs : C.stmt list) = match xs with
+    | [] -> [ d ]
+    | x :: rest when not (named v x) -> x :: place d v rest
+    | x :: rest ->
+      let alone = not (List.exists (named v) rest) in
+      (match x.C.st with
+       | C.If (c, a, e) when alone && not (Shadow.mentioned v (Shadow.mentions_in [ c ])) ->
+         let into b = if List.exists (named v) b then place d v b else b in
+         { x with C.st = C.If (c, into a, into e) } :: rest
+       | C.Block a when alone -> { x with C.st = C.Block (place d v a) } :: rest
+       | _ -> d :: xs) in
+  let rec go = function
+    | [] -> body
+    | (d : C.stmt) :: rest ->
+      let later = go rest in
+      (match d.st with
+       | C.Decl (_, v, C.Eq (C.Call (C.Id f, []))) when String.starts_with ~prefix:"snakehead::make<snakehead::Cell<" f -> place d v later
+       | _ -> d :: later) in
+  go decls
+
 (* The body with the flow variables it needs. *)
 let finish_body fx (body : C.stmt list) =
   let flow =
@@ -141,7 +176,8 @@ let finish_body fx (body : C.stmt list) =
      else [])
     @ (if fx.need_returning then [ C.s (C.Decl ("bool", fx.returning_name, C.Eq (C.Id "false"))) ] else [])
   in
-  let body = !(fx.frame_decls) @ flow @ renumber_temps fx body in
+  let body = flow @ renumber_temps fx body in
+  let body = if fx.gen = None then sink_cells !(fx.frame_decls) body else !(fx.frame_decls) @ body in
   (* a function that returns a value, whose C++ does not visibly end in a return: the checker
      found every path returns or raises (a try whose except and else clauses return, an
      assert_never()), which the C++ compiler cannot see through the flags and the tests
@@ -297,7 +333,7 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(room = 0) (m
     let macro name args = C.s (C.ExprS (C.Call (C.Id name, args))) in
     let enter = if enter then [ C.s (C.ExprS (C.Call (C.Id (if poll then "SNK_ENTER_POLL" else "SNK_ENTER"), []))) ] else [] in
     let body = fn @ (if enter <> [] || direct_test body then [ frame_line ~lib ret ] else []) @ enter @ body in
-    if large then macro "SNK_LARGE_FRAME" [ C.Id (string_of_int room); C.Id ret ] :: body @ [ macro "SNK_LARGE_FRAME_END" [] ] else body
+    if large then macro (if room <= Semantic.Effects.large_frame_dev then "SNK_LARGE_FRAME_DEV" else "SNK_LARGE_FRAME") [ C.Id (string_of_int room); C.Id ret ] :: body @ [ macro "SNK_LARGE_FRAME_END" [] ] else body
 
 (* Whether no object of class [c] refers to another: its fields, its bases' too, are floats, bools, enums. The collector is
    told so (a type without a trace function): it puts none of them in line to be traced, and a thread that shares one
@@ -350,7 +386,7 @@ let meth_head (me : meth) = template_head ~by_type:(Semantic.Direct_fns.types me
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
    that is not a value. *)
-let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params : param list) body =
+let shadow_frame ?this ?(by_name = false) ~recursive ~allocates ~enter ~(hir : stmt list) (params : param list) body =
   if not (Shadow.enabled ()) then body
   else
     (* SNK_ROOTS is a macro of snakehead/check.hpp too, which a module then includes *)
@@ -364,7 +400,8 @@ let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params :
       List.iter (fun (v : var) -> match v.vty with
           | (TClass c | TOptional (TClass c)) when not v.boxed && List.for_all Twin.plain_class (c :: Twin.above c) -> Hashtbl.replace Shadow.objects v.cname_ ()
           | _ -> ()) vars;
-      Fun.protect ~finally:(fun () -> Hashtbl.reset Shadow.objects) (fun () -> Shadow.frame ~owned ~recursive ~allocates ~enter ~params body) in
+      Fun.protect ~finally:(fun () -> Hashtbl.reset Shadow.objects) (fun () -> Shadow.frame ~owned ~by_name ~recursive ~allocates ~enter ~params body) in
+    Shadow.Moves.place := Printf.sprintf "%s:%d" !Syntax.Diag.file (match hir with s :: _ -> s.sloc.line | [] -> 0);
     let body = match this with
       | None -> frame ps
       | Some (c : cls) ->
@@ -381,6 +418,15 @@ let small_prefix size = if size = None then "" else (uses_tests := true; "SNK_SM
    one writes none: a call passes every argument, so they only tell the reader. *)
 let prototyped : (string, func) Hashtbl.t ref = ref (Hashtbl.create 1)
 
+(* Whether f's body stands in the module's header, for what calls it from outside ([called_from_outside]: not in a
+   program's first module). Not in a dev build: its compiler takes little of it in, and a body has its Python lines, so that one line more in
+   the module would have every module that imports it compiled again (docs/design/build-speed.md). *)
+let called_from_outside = ref false
+let bodies_in_headers = ref true
+let inline_prefix (m : module_) (f : func) =
+  if !bodies_in_headers && !called_from_outside && !Lctx.init_of = None && not (List.mem f.name m.private_names) && Semantic.Small.in_header f
+  then "inline " else ""
+
 (* A literal or a variable of the module's, as the quick way through a function reads it *)
 let quick_name fx (x : expr) = match Lexpr.lexpr_k fx top_sx x with [], c, _ -> Some c | _ -> None
 
@@ -396,7 +442,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || template_prefix f <> "" then []
     else Twin.before fx m ~global:(quick_name fx) ~self:None ~static:true ~counts:(Semantic.Effects.counts_func f) ~recursive:(Semantic.Effects.is_recursive_func f) f.fsig f.body in
   let body = finish_body fx (with_quick m ~quick ~once:(!Lctx.init_of <> None) (fun () -> lblock fx top_sx f.body)) in
-  let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
+  let body = shadow_frame ~by_name:(Semantic.Effects.called_by_name f) ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
   let name, line = if !Lctx.init_of <> None then ("<module>", 1) else (f.name, f.floc_.line) in
   let hidden = !Lctx.init_of = None && Semantic.Names.is_made f.name in
   let room = if !Lctx.init_of <> None then 0 else Semantic.Effects.frame_bytes f.fsig.params f.body in
@@ -407,7 +453,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
                 ~defaults:(template_prefix f = "" || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
-            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ small_prefix (Semantic.Small.func_size f) }
+            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ inline_prefix m f ^ small_prefix (Semantic.Small.func_size f) }
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
@@ -497,6 +543,8 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
     | Some c -> [ C.MField ((if c.value then cls_cpp c else cls_cpp c ^ "*"), "self_", C.NoInit) ]
     | None -> [] in
   let fields = self_field @ List.map (fun (v : var) -> C.MField (var_ty v, v.cname_, C.NoInit)) f.captures in
+  (* (one that captures nothing is one object each time, which no typed code can tell; dynamic code compares functions) *)
+  let fields = if fields = [] && Hashtbl.length Semantic.Types.dynamic_mods > 0 then [ C.MText "static constexpr bool made_anew = true;" ] else fields in
   (* in a method, the class and the closure need each other: operator() is defined after
      the class *)
   if out_of_line then
@@ -1109,6 +1157,17 @@ let dc_init_method (c : cls) =
   { C.comment = [ "(the __init__ @dataclass generates)" ]; ret = "void"; name = "init_";
     params = dc_params c; qual = ""; inits = []; body = order @ List.concat_map set (chain_members c) @ post_init_call c; fields = []; fsrc = None; prefix = "" }
 
+(* The same for an object that was just made and that nothing else has yet (Lexpr.fresh_init): the stores alone. *)
+let dc_fresh_method (c : cls) =
+  let set (f : field) =
+    let n = Semantic.Names.cpp f.fname in
+    let field = C.Arrow (C.Id "this", n) and v = dc_value c f.fname in
+    C.s (C.ExprS (
+      if is_member_field f.fty then C.Call (C.Dot (field, "fresh"), [ v ])
+      else C.Bin ("=", field, if barrier_needed f.fty v then C.Call (C.Id ("snakehead::stored_fresh<" ^ cty f.fty ^ ">"), [ C.Id "this"; v ]) else v))) in
+  let own (f : field) = List.exists (fun (g : field) -> g.fname = f.fname) (generic_of c).dfields in
+  { (dc_init_method c) with C.comment = []; name = "init_fresh_"; prefix = "inline "; body = List.map set (List.filter own (chain_members c)) }
+
 (* A method a dataclass generates, on a cycle of the recursion test (a dataclass nested through
    its fields, item 1): it counts its depth, as the program's functions do with SNK_ENTER, and
    returns [failed] with the RecursionError pending past the limit. *)
@@ -1508,6 +1567,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | Some { chost = Some q; cbuiltin = false; _ } -> [ C.MText (Printf.sprintf "using snk_host_ = %s;" q) ]
         | _ -> [])
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
+    @ (match ctor, fresh_init c with Some _, Some d when d == generic_of c -> [ C.MFunc (dc_fresh_method c) ] | _ -> [])
     @ reflects_marker c
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])
@@ -1876,6 +1936,15 @@ let split_cpp_name s =
    gives run_main a <module> frame at it (E3), CPython's outermost frame of an exception
    that main leaves, since the call itself is the generated main's and passes no test. *)
 let guard_call_line (m : module_) =
+  (* (most modules have none: a large one is not parsed again to find that) *)
+  let named =
+    let w = "__main__" and t = m.source in
+    let rec at i = match String.index_from_opt t i '_' with
+      | Some i when i + String.length w > String.length t -> false
+      | Some i -> String.sub t i (String.length w) = w || at (i + 1)
+      | None -> false in
+    at 0 in
+  if not named then None else
   match Syntax.Parse.module_ m.source with
   | exception _ -> None
   | ast ->
@@ -1891,6 +1960,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
      lowering cache's key can include them (Semantic.Facts). *)
   if !Syntax.Timing.enabled then Semantic.Facts.start ();
   Hashtbl.reset includes;
+  named_in := None;
+  called_from_outside := hand_written_main;
   Hashtbl.reset An.quiet_calls;
   Hashtbl.reset An.asked;
   Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
@@ -1970,7 +2041,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                                   (String.concat ", " (param_decls ~by_value:(assigned_params f.fsig.params f.body) ~defaults:false f.fsig.params))))) in
                    (* the explicit specialisations of a constrained one too (lower_mono): C++ takes none
                       after the call that would instantiate it *)
-                   proto (template_prefix g) g (func_decl_cpp g)
+                   proto (template_prefix g ^ inline_prefix m g) g (func_decl_cpp g)
                    :: List.filter_map (fun (tys, (i : func)) ->
                        if i.fast.type_params <> [] then None
                        else Some (proto "template <> inline " i (func_decl_cpp g ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"))) g.mono) in
@@ -2211,7 +2282,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
                  (* an int of a fixed size: the program and the runtime's headers must agree on it (runtime/mcu/build.py
                     reads the size here) *)
                  (if !Syntax.Int_mode.bigint then [] else
-                    [ C.DText (Printf.sprintf "static_assert(snakehead::int_bits == %d, \"the program was compiled with --int %d\");"
+                    [ C.DText (Printf.sprintf "static_assert(snakehead::int_bits == %d, \"the program was compiled with int = %d\");"
                                  !Syntax.Int_mode.bits !Syntax.Int_mode.bits); C.DBlank ])
                  (* the main guard's <module> frame (guard_call_line) *)
                  @ (match guard with

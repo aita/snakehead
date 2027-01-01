@@ -178,7 +178,7 @@ print(lib.tiny_add(1, 2))
   program's first frame.
 - **An unsigned 64-bit result** above 2**63 - 1 is that
   int, made after the call (`snakehead::ffi::int_result`), as CPython gives it; with
-  an int of a fixed size (`--int`) one that does not fit is an OverflowError at the call.
+  an int of a fixed size (`int = 64`) one that does not fit is an OverflowError at the call.
 - **cdata** : a
   pointer or an array of C's, or a number `ffi.cast` made.
   - *What a program writes*, with cffi's meaning, messages and `repr()`: `ffi.new("T *", init)`,

@@ -46,12 +46,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::http::server::HTTPServer*) httpserver_1,
-            (::snk::socketserver::BaseServer*) self_result,
-            (::snk::http::server::HTTPServer*) tmp_1, (fn<void()>) _call0_1,
-            (::snk::threading::Thread*) thread_1,
-            (::snk::http::client::HTTPConnection*) httpconnection_1, (Int) snk_u, (str) snk_u_1);
+            (::snk::socketserver::BaseServer*) self_result, (fn<void()>) _call0_1, (Int) snk_u,
+            (str) snk_u_1);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
     ::snk::http::snk_h_init();
     ::snk::http::client::snk_h_init();  SNK_CHECK(1);
     ::snk::http::server::snk_h_init();  SNK_CHECK(2);
@@ -74,10 +72,9 @@ void snk_h_top()
 
         ::snk::http::server::HTTPServer* tmp_1 =
                 py::narrow_object<::snk::http::server::HTTPServer, ::snk::socketserver::BaseServer>(
-                self_result);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
+                self_result);  SNK_CHECK(18); SNK_GC_WITH(tmp_1);
         py::store_global(std_http_typed::server,
-                py::stored_global<::snk::http::server::HTTPServer*>(tmp_1));
-                SNK_DROP(tmp_1); SNK_CHECK(18);
+                py::stored_global<::snk::http::server::HTTPServer*>(tmp_1));  SNK_CHECK(18);
         // L19: t = threading.Thread(target=server.handle_request)
         fn<void()> _call0_1 = ::snk::threading::_call0<bool>(
                 py::bind_method(py::load_global(std_http_typed::server),
@@ -85,10 +82,9 @@ void snk_h_top()
                 SNK_KEEP(_call0_1); SNK_GC();
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call0_1,
-                Optional<str>{py::nothing}, "handle_request");
-                SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(19);
+                Optional<str>{py::nothing}, "handle_request");  SNK_DROP(_call0_1); SNK_CHECK(19);
         py::store_global(std_http_typed::t, py::stored_global<::snk::threading::Thread*>(thread_1));
-                SNK_DROP(thread_1); SNK_CHECK(19);
+                SNK_CHECK(19);
         py::load_global(std_http_typed::t)->start();  SNK_CHECK(20);
         // L21: c = http.client.HTTPConnection("127.0.0.1", server.server_port)
         ::snk::http::client::HTTPConnection* httpconnection_1 =
@@ -97,10 +93,10 @@ void snk_h_top()
                 py::load(py::load_global(std_http_typed::server)->server_port)},
                 py::load_global(
                 ::snk::http::client::snk_h_default_HTTPConnectionZd_ZuZuinit_ZuZd_timeout), Any(),
-                8192);  SNK_KEEP(httpconnection_1); SNK_CHECK_GC(21);
+                8192);  SNK_CHECK(21); SNK_GC_WITH(httpconnection_1);
         py::store_global(std_http_typed::c,
                 py::stored_global<::snk::http::client::HTTPConnection*>(httpconnection_1));
-                SNK_DROP(httpconnection_1); SNK_CHECK(21);
+                SNK_CHECK(21);
         py::load_global(std_http_typed::c)->request("GET", "/x", Any(), Any(), false);
                 SNK_CHECK_GC(22);
         // L23: r = c.getresponse()

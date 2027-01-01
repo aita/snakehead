@@ -99,23 +99,23 @@ Int b(Int w)
 // L36: def c(w: int) -> int:
 Int c(Int w)
 {
-    SNK_DEF("c", 36, Int);  SNK_ROOTS((py::stack<N>) n_obj, (N*) o, (Int) t);
+    SNK_DEF("c", 36, Int);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
+    py::stack<N> n_obj;
     global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
-    N* o = py::init(n_obj.make(), 2);  SNK_KEEP(o); SNK_GC();
-    Int t = 0;  SNK_KEEP(t);
+            SNK_ROOTS(n_obj);
+    N* o = py::init(n_obj.make(), 2);  SNK_GC();
+    Int t = 0;
     if (global_narrowed_loops::cur != none) {
-        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(42);
+        for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(t); SNK_POLL(42);
             const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
+            for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
                 // L43: t += cur.n
                 SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 43);
                 t = py::own::add<1>(t, Int(py::not_none(global_narrowed_loops::cur)->n));
-                        SNK_KEEP(t);
                 // L44: t += o.p
                 Int p_1 = o->p();
-                t = py::own::add<1>(t, p_1);  SNK_KEEP(t);
+                t = py::own::add<1>(t, p_1);
             }
         }
     }
@@ -203,14 +203,14 @@ Int g(Int w)
     SNK_DEF("g", 112, Int);
 
     global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
-            SNK_ROOTS((Loud*) loud_1, (Loud*) loud_2, (list<Loud*>) louds, (Loud*) i);
+            SNK_ROOTS((Loud*) loud_1, (list<Loud*>) louds);
     // L115: louds = [Loud(), Loud()]
     Loud* loud_1 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_1); SNK_CHECK_GC(115);
-    Loud* loud_2 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_2); SNK_CHECK_GC(115);
-    list<Loud*> louds{loud_1, loud_2};  SNK_KEEP(louds); SNK_DROP(loud_1, loud_2);
+    Loud* loud_2 = py::init_rooted(py::make<Loud>());  SNK_CHECK(115);
+    list<Loud*> louds{loud_1, loud_2};  SNK_KEEP(louds); SNK_DROP(loud_1);
     std::int64_t t = 0;
     if (global_narrowed_loops::cur != none) {
-        for (Loud* i : louds) {  SNK_KEEP(i); SNK_GC_POLL(118);
+        for (Loud* i : louds) {  SNK_GC_WITH(i); SNK_POLL(118);
             // L119: t += cur.n
             SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_loops::cur, "n"), 119);
             t += py::not_none(global_narrowed_loops::cur)->n;
@@ -250,10 +250,10 @@ Int k(Int w)
     SNK_DEF("k", 136, Int);
 
     global_narrowed_loops::cur = py::stored_global<N*>(py::init(py::make<N>(), 1));
-            SNK_ROOTS((Loud*) loud_1, (list<Loud*>) xs, (Int) t);
+            SNK_ROOTS((list<Loud*>) xs, (Int) t);
     // L139: xs = [Loud()]
-    Loud* loud_1 = py::init_rooted(py::make<Loud>());  SNK_KEEP(loud_1); SNK_CHECK_GC(139);
-    list<Loud*> xs{loud_1};  SNK_KEEP(xs); SNK_DROP(loud_1);
+    Loud* loud_1 = py::init_rooted(py::make<Loud>());  SNK_CHECK(139); SNK_GC_WITH(loud_1);
+    list<Loud*> xs{loud_1};  SNK_KEEP(xs);
     Int t = 0;  SNK_KEEP(t);
     if (global_narrowed_loops::cur != none) {
         while (t < 3) {  SNK_GC_POLL(142);
@@ -275,9 +275,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     global_narrowed_loops::cur = py::stored_global<N*>(nullptr);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::fn<Int(Int)>) fn_item_1,
-                    (py::fn<Int(Int)>) fn_1, (Int) result_1, (py::fn<Int(Int)>) fn_2,
-                    (py::shadow::ErasedWide) held_2, (py::fn<Int(Int)>) fn_item_2,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (py::fn<Int(Int)>) fn_1, (Int) result_1,
+                    (py::fn<Int(Int)>) fn_2, (py::shadow::ErasedWide) held_2,
                     (py::fn<Int(Int)>) fn_3);
 
     {
@@ -285,7 +284,7 @@ void snk_h_top()
                 global_narrowed_loops::d, global_narrowed_loops::e, global_narrowed_loops::f};
                 SNK_KEEP(held);
 
-        for (py::fn<Int(Int)> fn_item_1 : held) {  SNK_KEEP(fn_item_1); SNK_GC();
+        for (py::fn<Int(Int)> fn_item_1 : held) {  SNK_GC_WITH(fn_item_1);
             global_narrowed_loops::fn = fn_item_1;  SNK_POLL(92);
 
 
@@ -309,7 +308,7 @@ void snk_h_top()
         auto&& held_2 = list<py::fn<Int(Int)>>{global_narrowed_loops::g, global_narrowed_loops::h,
                 global_narrowed_loops::k};  SNK_KEEP(held_2);
 
-        for (py::fn<Int(Int)> fn_item_2 : held_2) {  SNK_KEEP(fn_item_2); SNK_GC();
+        for (py::fn<Int(Int)> fn_item_2 : held_2) {  SNK_GC_WITH(fn_item_2);
             global_narrowed_loops::fn = fn_item_2;  SNK_POLL(149);
 
 

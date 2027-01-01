@@ -207,10 +207,12 @@ inline constexpr bool Lendable = std::is_same_v<T, Any>;
 
 template <class T>
 struct ListObject : ContainerObject {
+    static constexpr bool made_plainly = true;
     static const GcType gc_type;
     static constexpr bool made_of_zeros = true;   // (make_larger)
     static const Descriptor descriptor;
     detail::HeapVec<typename detail::ListSlot<T>::type, true> items;
+    void relocated(std::ptrdiff_t by) noexcept { items.relocated(by); }
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_THREADS_RACY)
     void hide() noexcept { items.hide(); }   // (promoted: HeapVec, Hides)
 #endif
@@ -381,7 +383,8 @@ public:
             o_->items.push_back_unshared(x);
     }
     // A new list with room for n items, which a short one has in its own cell (HeapVec::start_inside)
-    static list with_room(std::size_t n)
+    // (`zeroed`: the place of the items is all 0, for fill_new())
+    static list with_room(std::size_t n, [[maybe_unused]] bool zeroed = false)
     {
 #if defined(SNAKEHEAD_ITEMS_INSIDE)
         using Item = typename Slot::type;
@@ -393,7 +396,7 @@ public:
             }
 #endif
         list out;
-        out.o_->items.reserve(n);
+        out.o_->items.reserve(n, zeroed);
         return out;
     }
 
@@ -1204,7 +1207,8 @@ public:
                 i = std::max<std::int64_t>(i + n, 0);
             return std::min(i, n);
         };
-        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
+        // (xs[a:] has the largest index for its stop, an int past the small ones: past any list too)
+        const std::int64_t a = clamp(start.clamped()), b = stop.is_small() ? clamp(stop.clamped()) : stop.sign() < 0 ? 0 : n;
         if (a < b)
             out.o_->items.assign(o_->items.begin() + a, o_->items.begin() + b);
         return out;
@@ -1395,6 +1399,22 @@ public:
 
     // del xs[start:stop] and del xs[start:stop:step]
     void erase_slice(Bound start, Bound stop) const { erase_stepped(start, stop, 1); }
+    // del xs[start:]: the end cut off
+    void erase_slice(Bound start, std::nullptr_t) const
+    {
+        if (!changing()) [[unlikely]]
+            return;
+        const Locked hold(o_);
+        const std::size_t size = o_->items.size();
+        const std::int64_t n = static_cast<std::int64_t>(size);
+        const std::int64_t from = !start.given ? 0 : start.value < 0 ? std::max<std::int64_t>(start.value + n, 0) : start.value;
+        if (from >= n)
+            return;
+        const auto lo = static_cast<std::size_t>(from);
+        moving_down(lo, size - lo);
+        dropping_all(lo, size - lo);
+        o_->items.erase(lo, size - lo);
+    }
     SNAKEHEAD_INLINE void erase_slice(Bound start, Bound stop, Int step) const
     {
         if (step_ok(step)) [[likely]]
@@ -1569,7 +1589,9 @@ public:
             return modified;
         };
         keys.reserve(items.size());
-        for (auto& x : items) {
+        // (by number: a collection under the key function may move the block, where the collector moves)
+        for (std::size_t at = 0, n_items = items.size(); at < n_items; ++at) {
+            auto x = items[at];   // (a host's key may take a T&)
             if constexpr (requires(Tracer& t, const K& k) { trace(t, k); })
                 keys.push_back(stored(scratch, key(Slot::get(x))));
             else
@@ -1638,7 +1660,7 @@ public:
         std::uint64_t count;
         if (!checked_repeat(1, n, times, count)) [[unlikely]]
             return unfilled<list>();
-        list out = with_room(static_cast<std::size_t>(count));
+        list out = with_room(static_cast<std::size_t>(count), true);
         if (count != 0)
             out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
@@ -1660,7 +1682,7 @@ public:
         const std::int64_t count = n.is_small() ? std::min(n.value(), most) : Int(0) < n ? most : 0;
         if (count <= 0)
             return list();
-        list out = with_room(static_cast<std::size_t>(count));
+        list out = with_room(static_cast<std::size_t>(count), true);
         out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }
@@ -2075,10 +2097,10 @@ public:
     ListObject<T>* object() const { return o_; }
     // (what a function apart is called on: this handle's own address, given away, would keep it in memory)
     SNAKEHEAD_INLINE list itself() const { return list(o_, detail::Adopt{}); }
-    static list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
+    static constexpr list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
 
 private:
-    list(ListObject<T>* o, detail::Adopt) : o_(o) {}
+    constexpr list(ListObject<T>* o, detail::Adopt) : o_(o) {}
     ListObject<T>* o_;
 };
 
@@ -2453,7 +2475,7 @@ class tuple_of : public list<T> {
 public:
     tuple_of() = default;
     tuple_of(std::initializer_list<T> items) : list<T>(items) {}
-    explicit tuple_of(const list<T>& items) : list<T>(items) {}   // takes that list's object
+    explicit constexpr tuple_of(const list<T>& items) : list<T>(items) {}   // takes that list's object
 
     // the items in order, each spread one (snakehead::spread) by its elements
     template <class... Parts>

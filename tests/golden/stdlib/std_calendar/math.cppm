@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -69,11 +69,24 @@ export namespace snk::math {
 // Return the floor of x as an Integral.
 //
 // This is the largest integer <= x.
-SNK_SMALL Int floor(std::variant<double, Int> x);
+inline SNK_SMALL Int floor(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (x.index() == 1) {
+        return *std::get_if<1>(&x);
+    }
+    // L406: return _floor(x)
+    Int tmp_1 = py::math::floor(*std::get_if<0>(&x));  SNK_CHECK(406);
+    return tmp_1;
+}
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
-SNK_SMALL double fabs(double x);
+inline SNK_SMALL double fabs(double x)
+{
+    return py::math::fabs(x);
+}
 
 }  // namespace snk::math
 
@@ -94,7 +107,10 @@ export namespace snk::math {
 //
 // m is a float and e is an int, such that x = m * 2.**e.
 // If x is 0, m and e are both 0.  Else 0.5 <= abs(m) < 1.0.
-SNK_SMALL std::pair<double, Int> frexp(double x);
+inline SNK_SMALL std::pair<double, Int> frexp(double x)
+{
+    return {py::math::frexp_mantissa(x), py::math::frexp_exponent(x)};
+}
 
 }  // namespace snk::math
 
@@ -114,19 +130,31 @@ export namespace snk::math {
 // Return the fractional and integer parts of x.
 //
 // Both results carry the sign of x and are floats.
-SNK_SMALL std::pair<double, double> modf(double x);
+inline SNK_SMALL std::pair<double, double> modf(double x)
+{
+    return {py::math::modf_fraction(x), py::math::modf_integer(x)};
+}
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x);
+inline SNK_SMALL bool isnan(double x)
+{
+    return py::math::isnan(x);
+}
 
 // L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x);
+inline SNK_SMALL bool isinf(double x)
+{
+    return py::math::isinf(x);
+}
 
 // L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x);
+inline SNK_SMALL bool isfinite(double x)
+{
+    return py::math::isfinite(x);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

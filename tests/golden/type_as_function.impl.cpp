@@ -69,9 +69,7 @@ bool lambda_closure_3::operator()(str shorter_arg0)
 
 Name* lambda_closure_4::operator()(str shorter_arg0)
 {
-    SNK_ROOTS_IN(py::ctx(), shorter_arg0);
-
-    return py::init_rooted(py::make<Name>(), shorter_arg0);
+    return py::init_fresh(py::make<Name>(), shorter_arg0);
 }
 
 Int lambda_closure_5::operator()(str shorter_arg0)
@@ -215,16 +213,15 @@ Int lambda_closure_22::operator()(str shorter_arg0)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1,
-            (list<Int>) read_all_1, (list<double>) read_all_2, (list<str>) read_all_3,
-            (list<bool>) read_all_4, (list<Name*>) read_all_5, (Int) best_1, (str) best_2,
-            (list<Int>) convert_1, (list<double>) convert_2, (list<bool>) convert_3,
-            (list<str>) convert_4, (Int) first_1, (str) first_3, (Int) make_1, (str) make_3,
-            (Int) of_1, (Optional<Int>) maybe_1, (fn<Int()>) default_factory,
-            (::snk::collections::defaultdict<str, Int>*) defaultdict_1, (str) tmp_1);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<double>> box_obj_1;
+            SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1,
+                    (list<Int>) read_all_1, (list<double>) read_all_2, (list<str>) read_all_3,
+                    (list<bool>) read_all_4, (list<Name*>) read_all_5, (Int) best_1, (str) best_2,
+                    (list<Int>) convert_1, (list<double>) convert_2, (list<bool>) convert_3,
+                    (list<str>) convert_4, (Int) first_1, (str) first_3, (Int) make_1, (str) make_3,
+                    (Int) of_1, (Optional<Int>) maybe_1, (fn<Int()>) default_factory);
     // L47: print(
     //          read_all(int, "1 2 3"),
     //          read_all(float, "1 2.5"),
@@ -232,7 +229,7 @@ void snk_h_top()
     //          read_all(bool, "x"),
     //      )
     list<Int> read_all_1 = type_as_function::read_all<Int>(lambda_closure_0{}, "1 2 3");
-            SNK_KEEP(read_all_1); SNK_CHECK_GC(48);
+            SNK_KEEP(read_all_1); SNK_CHECK(48);
     list<double> read_all_2 = type_as_function::read_all<double>(lambda_closure_1{}, "1 2.5");
             SNK_KEEP(read_all_2); SNK_CHECK(49);
     list<str> read_all_3 = type_as_function::read_all<str>(lambda_closure_2{}, "a b");
@@ -317,10 +314,10 @@ void snk_h_top()
             py::line_arg(first_3),
             py::line_arg(make_1),
             py::line_arg(make_2),
-            make_3 == "");  SNK_DROP(first_3, make_3); SNK_CHECK_GC(65);
+            make_3 == "");  SNK_DROP(first_3, make_3); SNK_CHECK_GC(65); SNK_KEEP(box_obj);
     // L73: print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
     Int of_1 = py::init(box_obj.make(), lambda_closure_18{})->of("12");
-            SNK_KEEP(of_1); SNK_CHECK_GC(73);
+            SNK_KEEP(of_1); SNK_CHECK_GC(73); SNK_KEEP(box_obj_1);
     double of_2 = py::init(box_obj_1.make(), lambda_closure_19{})->of("1e3");  SNK_CHECK_GC(73);
     Optional<Int> maybe_1 = type_as_function::maybe<Int>("4", lambda_closure_20{});
             SNK_KEEP(maybe_1); SNK_CHECK(73);
@@ -331,9 +328,9 @@ void snk_h_top()
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(), default_factory,
             nullptr, Optional<dict<str, Int>>{py::some, dict<str, Int>{{"a", 1}}}, "<class 'int'>");
-            SNK_KEEP(defaultdict_1); SNK_DROP(default_factory); SNK_CHECK_GC(74);
+            SNK_DROP(default_factory); SNK_CHECK(74);
     type_as_function::counts = py::stored_global<::snk::collections::defaultdict<str, Int>*>(
-            defaultdict_1);  SNK_DROP(defaultdict_1); SNK_CHECK(74);
+            defaultdict_1);  SNK_CHECK(74);
     Int aug_item75_0 = type_as_function::counts->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(75);
     aug_item75_0 += 2;
     type_as_function::counts->snk_u_ZuZusetitem_Zu("b", aug_item75_0);
@@ -342,8 +339,8 @@ void snk_h_top()
         type_as_function::read_all<Int>(lambda_closure_22{}, "1 x");  SNK_CHECK(78);
     } SNK_EXCEPT(ValueError, e) {
         // L80: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(80);
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 

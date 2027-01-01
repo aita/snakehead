@@ -8,6 +8,6 @@ def _contextmanager_logged(name: str) -> Generator[str, None, None]: generator; 
 def logged(name: str) -> _GeneratorContextManager[str]: may raise RecursionError; may allocate; escapes name
 def c(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError; may allocate; escapes n
 def d(n: int) -> int: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError; may allocate; escapes n
-def $init() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise RecursionError, ValueError, RuntimeError, BaseException, NameError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError, NameError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, RuntimeError, BaseException, ValueError, NameError, KeyboardInterrupt; may allocate
 cpp-interface 5a1a7d6316dee85a3580506582377fb4

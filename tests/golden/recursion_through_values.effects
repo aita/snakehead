@@ -1,0 +1,26 @@
+each: noraise; may allocate: line 9 calls a function value, which may do anything
+twice: noraise; may allocate: line 13 calls each, which calls a function value, which may do anything (line 9)
+a: noraise; may allocate: line 18 allocates a list
+named: noraise; may allocate: line 22 allocates a list
+apply: noraise; may allocate: line 26 calls a function value, which may do anything
+b: noraise; may allocate: line 30 makes a function value, which allocates
+c: noraise; may allocate: line 36 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+stored: noraise; may allocate: line 45 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+choose: noraise; may allocate: line 50 calls a function value, which may do anything
+replaced: noraise; may allocate: line 56 makes a function value, which allocates
+wrap: noraise; may allocate: line 63 makes a function value, which allocates
+d: noraise; may allocate: line 69 makes a function value, which allocates
+deep: noraise; may allocate: line 74 calls a function value, which may do anything
+none: noraise; noalloc
+run: noraise; may allocate: line 85 makes a function value, which allocates
+$init: noraise; may allocate: line 96 calls run, which makes a function value, which allocates (line 85)
+$start: noraise; may allocate: line 96 calls $init, which calls run, which makes a function value, which allocates (line 85)
+lambda (line 18): noraise; may allocate: line 18 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+inner (line 30): noraise; may allocate: line 31 makes a function value, which allocates
+lambda (line 52): noraise; may allocate: line 52 calls choose, which calls a function value, which may do anything (line 50)
+again (line 56): noraise; may allocate: line 57 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+go (line 63): noraise; may allocate: line 64 calls a function value, which may do anything
+lambda (line 69): noraise; may allocate: line 69 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 89): noraise; may allocate: line 89 calls stored, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 45)
+lambda (line 91): noraise; may allocate: line 91 calls choose, which calls a function value, which may do anything (line 50)
+lambda (line 92): noraise; may allocate: line 92 makes a function value, which allocates

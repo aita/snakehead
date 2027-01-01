@@ -68,13 +68,13 @@ Int Total::snk_h_own_5_visit_Total(Int value, Int depth)
 // L20: def size(self, n: int, *more: int) -> int:
 SNK_SMALL Int Total::size(Int n)
 {
-    SNK_LIB_DEF(Int);  SNK_ROOTS(this, n, (Int) own_4_size_Total_1);
+    SNK_LIB_DEF(Int);  SNK_ROOTS(this, n);
 
     // L20: def size(self, n: int, *more: int) -> int:
     //          return n + sum(more)
 
     Int own_4_size_Total_1 = snk_h_own_4_size_Total(n, tuple_of<Int>());
-            SNK_KEEP(own_4_size_Total_1); SNK_DROP(n); SNK_CHECK_GC(20);
+            SNK_DROP(n); SNK_CHECK(20); SNK_GC_WITH(own_4_size_Total_1);
     return own_4_size_Total_1;
 }
 
@@ -172,23 +172,23 @@ Int Twice::snk_h_dflt_own_5_visit_Total(Int mask, Int value, Int depth)
 // L36: def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
 SNK_SMALL Int Loud::size(Int n)
 {
-    SNK_LIB_DEF(Int);  SNK_ROOTS(this, n, (Int) own_4_size_Loud_1);
+    SNK_LIB_DEF(Int);  SNK_ROOTS(this, n);
 
     // L36: def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
     //          if loud:
     //              print("size", n, step, more)
     //          return n + step
     Int own_4_size_Loud_1 = snk_h_own_4_size_Loud(n, 3, tuple_of<Int>(), false);
-            SNK_KEEP(own_4_size_Loud_1); SNK_DROP(n); SNK_CHECK_GC(36);
+            SNK_DROP(n); SNK_CHECK(36); SNK_GC_WITH(own_4_size_Loud_1);
     return own_4_size_Loud_1;
 }
 
 // L36: def size(self, n: int, step: int = 3, *more: int, loud: bool = False) -> int:
 SNK_SMALL Int Loud::snk_h_own_4_size_Loud(Int n, std::int64_t step, tuple_of<Int> more, bool loud)
 {
-    SNK_DEF("size", 36, Int);  SNK_ROOTS(n);
+    SNK_DEF("size", 36, Int);
 
-    if (loud) {
+    if (loud) {  SNK_ROOTS(n);
         py::print("size", n, step, more);  SNK_CHECK_GC(38);
     }
     return n + py::small(step);
@@ -201,21 +201,20 @@ str through(Node* node)
 
     Any v = node->visit(4);  SNK_CHECK(43);
     // L44: seen = v if isinstance(v, int) else -1
-    Int value_1;  SNK_ROOTS(node, v, value_1, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) value_2);
+    Int value_1;  SNK_ROOTS(node, (Int) tmp_2, (Int) tmp_3);
     if (py::any_is_int(v)) {
-        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(44); SNK_GC_WITH(tmp_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = Int(-1);  SNK_KEEP(value_1);
+        value_1 = Int(-1);
     }
-            SNK_DROP(v); SNK_GC();
     Int seen = value_1;
     // L45: return f"{seen} {node.size(2)} {node.text(7)}"
     Int tmp_2 = py::int_text(seen);  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
     Int size_1 = node->size(2);  SNK_CHECK(45);
     Int tmp_3 = py::int_text(size_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
     str text_1 = node->text(7);  SNK_DROP(node); SNK_CHECK(45);
-    str value_2 = py::format(tmp_2, " ", tmp_3, " ", text_1);  SNK_KEEP(value_2); SNK_CHECK_GC(45);
+    str value_2 = py::format(tmp_2, " ", tmp_3, " ", text_1);  SNK_CHECK(45); SNK_GC_WITH(value_2);
     return value_2;
 }
 
@@ -223,25 +222,23 @@ str through(Node* node)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Total>) total_obj, (py::stack<Twice>) twice_obj,
-            (py::stack<Total>) total_obj_1, (py::stack<Total>) total_obj_2,
-            (py::stack<Twice>) twice_obj_1, (py::stack<Loud>) loud_obj,
-            (py::shadow::ErasedWide) held, (Node*) node_item_1, (Int) own_4_size_Total_1,
-            (Int) own_4_size_Total_2, (str) own_4_text_Total_1, (Int) own_5_visit_Total_1,
-            (Int) own_5_visit_Total_2, (Int) own_4_size_Loud_1);
 
-    py::stack<Total> total_obj;  SNK_KEEP(total_obj);
-    py::stack<Twice> twice_obj;  SNK_KEEP(twice_obj);
-    py::stack<Total> total_obj_1;  SNK_KEEP(total_obj_1);
-    py::stack<Total> total_obj_2;  SNK_KEEP(total_obj_2);
-    py::stack<Twice> twice_obj_1;  SNK_KEEP(twice_obj_1);
-    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
+    py::stack<Total> total_obj;
+    py::stack<Twice> twice_obj;
+    py::stack<Total> total_obj_1;
+    py::stack<Total> total_obj_2;
+    py::stack<Twice> twice_obj_1;
+    py::stack<Loud> loud_obj;
 
     override_more_forms::nodes = py::stored_global<list<Node*>>(
             list<Node*>{py::make<Node>(), py::make<Total>(), py::make<Twice>(), py::make<Loud>()});
+            SNK_ROOTS((py::stack<Total>) total_obj, (py::stack<Twice>) twice_obj,
+                    (py::stack<Total>) total_obj_1, (py::stack<Total>) total_obj_2,
+                    (py::stack<Twice>) twice_obj_1, (py::stack<Loud>) loud_obj,
+                    (py::shadow::ErasedWide) held);
     {
         auto&& held = override_more_forms::nodes;  SNK_KEEP(held);
-        for (Node* node_item_1 : held) {  SNK_KEEP(node_item_1); SNK_GC();
+        for (Node* node_item_1 : held) {  SNK_GC_WITH(node_item_1);
             override_more_forms::node = node_item_1;  SNK_POLL(49);
             override_more_forms::snk_h_set_node = true;
             // L50: print(through(node))
@@ -250,23 +247,31 @@ void snk_h_top()
             py::print(through_1);  SNK_CHECK(50);
         }
     }
+            SNK_KEEP(total_obj);
     // L51: print(Total().size(1, 2, 3), Twice().size(1, 2, 3), Total().text("x"), Total().visit(3,
     //         3), Twice().visit(3))
     Int own_4_size_Total_1 = total_obj.make()->snk_h_own_4_size_Total(1, tuple_of<Int>{2, 3});
-            SNK_KEEP(own_4_size_Total_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(own_4_size_Total_1); SNK_KEEP(twice_obj);
     Int own_4_size_Total_2 = twice_obj.make()->snk_h_own_4_size_Total(1, tuple_of<Int>{2, 3});
-            SNK_KEEP(own_4_size_Total_2); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(own_4_size_Total_1, own_4_size_Total_2);
+            SNK_KEEP(total_obj_1);
     str own_4_text_Total_1 = total_obj_1.make()->snk_h_own_4_text_Total(py::box(str("x")));
-            SNK_KEEP(own_4_text_Total_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51); SNK_GC_WITH(own_4_size_Total_1, own_4_size_Total_2, own_4_text_Total_1);
+            SNK_KEEP(total_obj_2);
     Int own_5_visit_Total_1 = total_obj_2.make()->snk_h_own_5_visit_Total(3, 3);
-            SNK_KEEP(own_5_visit_Total_1); SNK_CHECK_GC(51);
+            SNK_CHECK(51);
+            SNK_GC_WITH(own_4_size_Total_1, own_4_size_Total_2, own_4_text_Total_1,
+                    own_5_visit_Total_1);
+            SNK_KEEP(twice_obj_1);
     Int own_5_visit_Total_2 = twice_obj_1.make()->snk_h_own_5_visit_Total(3, 5);
-            SNK_KEEP(own_5_visit_Total_2); SNK_CHECK_GC(51);
+            SNK_CHECK(51);
+            SNK_GC_WITH(own_4_size_Total_1, own_4_size_Total_2, own_4_text_Total_1,
+                    own_5_visit_Total_1, own_5_visit_Total_2);
     py::print(own_4_size_Total_1, own_4_size_Total_2, own_4_text_Total_1, own_5_visit_Total_1,
-            own_5_visit_Total_2);  SNK_DROP(own_4_text_Total_1); SNK_CHECK_GC(51);
+            own_5_visit_Total_2);  SNK_CHECK_GC(51); SNK_KEEP(loud_obj);
     // L52: print(Loud().size(1, 2, 9, loud=True))
     Int own_4_size_Loud_1 = loud_obj.make()->snk_h_own_4_size_Loud(1, 2, tuple_of<Int>{9}, true);
-            SNK_KEEP(own_4_size_Loud_1); SNK_CHECK_GC(52);
+            SNK_CHECK(52); SNK_GC_WITH(own_4_size_Loud_1);
     py::print(own_4_size_Loud_1);  SNK_CHECK_GC(52);
 }
 

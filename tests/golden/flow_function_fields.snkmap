@@ -3,20 +3,20 @@ file flow_function_fields.cppm flow_function_fields.py
 33 7 class Record:
 45 12 class Task:
 65 26 def add(record, step):
-72 30 def double(record, step):
-84 39 def each(xs, f):
-89 40 out = []
-91 41 for x in xs:
-93 42 out.append(f(x))
-97 43 return out
-f 86 98 39 each
-100 39 def each(xs, f):
-105 40 out = []
-107 41 for x in xs:
-109 42 out.append(f(x))
-113 43 return out
-f 102 114 39 each
-117 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+73 30 def double(record, step):
+86 39 def each(xs, f):
+91 40 out = []
+93 41 for x in xs:
+95 42 out.append(f(x))
+99 43 return out
+f 88 100 39 each
+102 39 def each(xs, f):
+107 40 out = []
+109 41 for x in xs:
+111 42 out.append(f(x))
+115 43 return out
+f 104 116 39 each
+119 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
 file flow_function_fields.impl.cpp flow_function_fields.py
 28 8 def __init__(self):
 30 9 self.count = 0
@@ -30,29 +30,29 @@ f 43 51 18 run
 54 21 def fn_of(self):
 56 22 return self.fn
 59 26 def add(record, step):
-68 27 record.count = record.count + step
-73 28 return record.count
-f 60 77 26 add
-79 30 def double(record, step):
-88 31 record.count = record.count * 2 + step
-95 32 return record.count
-f 80 99 30 double
-102 25 def chain():
-106 26 def add(record, step):
-109 30 def double(record, step):
-112 34 t = Task(None, Record(), add)
-g 119
-120 34 t = Task(None, Record(), add)
-123 35 t = Task(t, Record(), double)
-g 130
-131 35 t = Task(t, Record(), double)
-135 36 return t
-f 103 136 25 chain
-138 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 139 149 55 <lambda>
-f 152 162 55 <lambda>
-165 46 def main():
-175 47 t = chain()
+67 27 record.count = record.count + step
+72 28 return record.count
+f 60 76 26 add
+78 30 def double(record, step):
+87 31 record.count = record.count * 2 + step
+94 32 return record.count
+f 79 98 30 double
+101 25 def chain():
+105 26 def add(record, step):
+111 30 def double(record, step):
+115 34 t = Task(None, Record(), add)
+g 120
+121 34 t = Task(None, Record(), add)
+124 35 t = Task(t, Record(), double)
+g 131
+132 35 t = Task(t, Record(), double)
+136 36 return t
+f 102 137 25 chain
+139 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 140 149 55 <lambda>
+f 152 161 55 <lambda>
+164 46 def main():
+174 47 t = chain()
 180 48 total = 0
 181 49 while t is not None:
 182 50 for i in range(3):
@@ -61,14 +61,14 @@ f 152 162 55 <lambda>
 203 53 t = t.link
 209 54 print(total)
 211 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 166 220 46 main
-223 58 main()
-f 224 228 1 <module>
-g 287
-288 58 main()
-g 312
-313 58 main()
-g 317
-318 58 main()
+f 165 224 46 main
+227 58 main()
+f 228 232 1 <module>
+g 291
+292 58 main()
+g 316
+317 58 main()
 g 321
 322 58 main()
+g 325
+326 58 main()

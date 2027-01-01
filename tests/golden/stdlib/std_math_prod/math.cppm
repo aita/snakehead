@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -71,7 +71,7 @@ template <class T> T prod(Iterator<T>* iterable, T start = 1)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         start = start * x;  SNK_KEEP(start);
     }
-            SNK_KEEP(x); SNK_CHECK(607);
+            SNK_CHECK(607);
     return start;
 }
 

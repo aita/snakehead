@@ -333,6 +333,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;

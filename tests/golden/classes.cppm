@@ -58,6 +58,11 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int count, double weight = 1.0);
+    inline void init_fresh_(Int count, double weight = 1.0)
+    {
+        this->count = py::stored_fresh<Int>(this, count);
+        this->weight = weight;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

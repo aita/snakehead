@@ -107,6 +107,7 @@ struct Own;
 
 // L146: lambda x:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
     void trace_fields(py::Tracer&) const;
 };
@@ -206,6 +207,7 @@ void reuse(Quiet* q);
 
 // L139: lambda x:
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -219,6 +221,7 @@ void others();
 
 // L154: lambda self, x:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, Any x);
 
     void trace_fields(py::Tracer&) const;

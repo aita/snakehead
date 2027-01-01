@@ -125,7 +125,7 @@ let int_hi () = if Syntax.Int_mode.narrow () then B.pred (B.pow2 31) else i64_hi
    half of what the rule says holds. *)
 let wrapping r =
   if !Syntax.Int_mode.bigint || within (int_lo ()) (int_hi ()) r then r
-  else none (Option.value r.why ~default:(Printf.sprintf "it may leave %d bits, where an int wraps (--int %d)" (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ())))
+  else none (Option.value r.why ~default:(Printf.sprintf "it may leave %d bits, where an int wraps (int = %d)" (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ())))
 
 (* -- 2.3 operations (rule 2) --------------------------------------------------------- *)
 
@@ -1000,7 +1000,7 @@ let rule3 (ds : def list) : (range, string) result =
         in
         let r = make lo hi in
         if not (is_full r) then Error "the sum its counts give leaves 128 bits"
-        else if not (is_full (wrapping r)) then Error (Printf.sprintf "the sum its counts give may leave %d bits, where an int wraps (--int %d)" (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()))
+        else if not (is_full (wrapping r)) then Error (Printf.sprintf "the sum its counts give may leave %d bits, where an int wraps (int = %d)" (Syntax.Int_mode.word_bits ()) (Syntax.Int_mode.word_bits ()))
         else Ok r)
 
 (* 2.6: a local that only goes one way, whatever the number of rounds: every `+=` and `-=` of it moves it up (or every one
@@ -1281,6 +1281,9 @@ let source_text (source : string) =
       let s = String.trim s in
       if String.ends_with ~suffix:":" s then String.sub s 0 (String.length s - 1) else s
     else Printf.sprintf "the expression on line %d" l.line
+
+(* ... of each module's, by the module's name: its source is taken apart into lines once *)
+let source_texts (p : program) = List.map (fun (m : module_) -> (m.mod_name, source_text m.source)) p.modules
 
 let report (m : module_) : string list =
   let text = source_text m.source in

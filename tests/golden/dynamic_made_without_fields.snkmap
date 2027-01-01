@@ -28,19 +28,19 @@ f 90 101 27 other
 f 119 142 31 pick
 145 37 kinds = [Shape, Square, Unit]
 158 38 print([k.make().name() for k in kinds], [type(k.make()).__name__ for k in kinds])
-193 39 print([pick(n).name() for n in range(3)], [type(pick(n).other()).__name__ for n in range(3)])
-219 40 print(Shape.make() is Shape.make())
-f 146 222 1 <module>
-226 37 kinds = [Shape, Square, Unit]
-g 287
-288 37 kinds = [Shape, Square, Unit]
-g 290
-291 37 kinds = [Shape, Square, Unit]
-g 293
-294 37 kinds = [Shape, Square, Unit]
-g 305
-306 37 kinds = [Shape, Square, Unit]
-g 317
-318 37 kinds = [Shape, Square, Unit]
-g 320
-321 37 kinds = [Shape, Square, Unit]
+192 39 print([pick(n).name() for n in range(3)], [type(pick(n).other()).__name__ for n in range(3)])
+218 40 print(Shape.make() is Shape.make())
+f 146 221 1 <module>
+225 37 kinds = [Shape, Square, Unit]
+g 286
+287 37 kinds = [Shape, Square, Unit]
+g 289
+290 37 kinds = [Shape, Square, Unit]
+g 292
+293 37 kinds = [Shape, Square, Unit]
+g 304
+305 37 kinds = [Shape, Square, Unit]
+g 316
+317 37 kinds = [Shape, Square, Unit]
+g 319
+320 37 kinds = [Shape, Square, Unit]

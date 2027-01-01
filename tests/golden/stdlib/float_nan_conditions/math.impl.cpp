@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -44,27 +44,6 @@ namespace snk::math {
 
 namespace py = snakehead;
 using py::Int;
-
-// L552: def isnan(x: float, /) -> bool:
-// Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x)
-{
-    return py::math::isnan(x);
-}
-
-// L558: def isinf(x: float, /) -> bool:
-// Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x)
-{
-    return py::math::isinf(x);
-}
-
-// L564: def isfinite(x: float, /) -> bool:
-// Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x)
-{
-    return py::math::isfinite(x);
-}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top()

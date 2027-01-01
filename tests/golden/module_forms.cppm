@@ -151,6 +151,11 @@ struct Q : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Optional<Int> b);
+    inline void init_fresh_(Int a, Optional<Int> b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Optional<Int>>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

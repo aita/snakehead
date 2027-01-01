@@ -37,6 +37,11 @@ struct Name : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str first, str last);
+    inline void init_fresh_(str first, str last)
+    {
+        this->first = py::stored_fresh<str>(this, first);
+        this->last = py::stored_fresh<str>(this, last);
+    }
 
     // (object.__format__: str(self), for an empty spec)
     str format_(str);
@@ -119,8 +124,8 @@ template <> inline str total<Int>(list<Int> xs)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "of ";  SNK_ROOTS(xs, out_, (Int) x);
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
+    str out_ = "of ";  SNK_ROOTS(xs, out_);
+    for (Int x : xs) {  SNK_GC_WITH(x); SNK_POLL(105);
         // L106: out = out + str(x) + " "
         str tmp_1 = py::to_str(x);  SNK_CHECK(106);
         out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_);
@@ -134,10 +139,11 @@ template <> inline str total<str>(list<str> xs)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "of ";  SNK_ROOTS(xs, out_, (str) x);
-    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(105);
-        out_ = py::own::append(out_, out_room, x, " ");  SNK_KEEP(out_);
+    str out_ = "of ";
+    for (str x : xs) {  SNK_GC_WITH(xs, out_, x); SNK_POLL(105);
+        out_ = py::own::append(out_, out_room, x, " ");
     }
+            SNK_ROOTS(xs, out_);
     return py::format("(", out_, ")", py::len(xs));
 }
 

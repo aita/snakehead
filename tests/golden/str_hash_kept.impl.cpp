@@ -6,7 +6,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module str_hash_kept;
@@ -68,11 +67,10 @@ str grown(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, s, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS(s, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(8);
             s = py::own::append(s, s_room, py::to_str(i_big_1 % 10));  SNK_KEEP(s);
@@ -81,7 +79,7 @@ str grown(Int n)
             }
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS(s);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(8);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -106,11 +104,9 @@ void main()
     str s = "alphabet";
             SNK_ROOTS(d, s, (Int) first, (Int) snk_u, (Int) snk_u_1, (str) item_1,
                     (py::shadow::ErasedWide) held, (str) t, (Int) h,
-                    (py::shadow::ErasedWide) held_2, (str) counted39_16,
-                    (py::shadow::ErasedWide) held_3, (Any) tmp_1, (Any) tmp_2, (Any) snk_u_2,
-                    (Any) tmp_3, (Any) held43, (Any) tmp_4, (Any) held43_2, (Int) held43_3,
-                    (Any) tmp_5, (set<str>) tmp_6, (set<str>) tmp_7,
-                    (::snk::io::TextIOWrapper*) _sys_stdout_1);
+                    (py::shadow::ErasedWide) held_2, (Int) i, (str) w, (Any) tmp_1, (Any) tmp_2,
+                    (Any) held43, (Any) held43_2, (Int) held43_3, (set<str>) tmp_6,
+                    (set<str>) tmp_7, (::snk::io::TextIOWrapper*) _sys_stdout_1);
     Int first = py::hash_str(s);  SNK_KEEP(first); SNK_GC();
     py::print(first == py::hash_str(s), first == py::hash_str(str("alpha") + str("bet")),
             py::hash_str(s.slice(0, 5)) == py::hash_str("alpha"),
@@ -141,30 +137,31 @@ void main()
     {
         auto&& held_2 = str("one two three two one naïve naïve").split();
                 SNK_KEEP(held_2); SNK_GC();
-        for (str counted39_16 : held_2) {  SNK_KEEP(counted39_16); SNK_GC_POLL(39);
-            auto held_3 = std::pair<Int, str>{count39_16, counted39_16};  SNK_KEEP(held_3);
-            auto& [i, w] = held_3;
+        for (str counted39_16 : held_2) {  SNK_GC_WITH(counted39_16); SNK_POLL(39);
+            Int i = py::small(count39_16);  SNK_KEEP(i);
+            str w = counted39_16;  SNK_KEEP(w);
             count39_16 += 1;
             // L40: d[w] = d.get(w, 0) + i
             Any tmp_1 = py::dyn::callmethod(site_get_1, d, {py::box(w), py::box(Int(0))});
                     SNK_KEEP(tmp_1); SNK_CHECK(40);
             Any tmp_2 = py::dyn::add(tmp_1, py::box(i));
                     SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(40);
-            py::dyn::setitem(d, py::box(w), tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(40);
+            py::dyn::setitem(d, py::box(w), tmp_2);  SNK_DROP(tmp_2, w); SNK_CHECK(40);
         }
     }
     py::print(d);  SNK_CHECK_GC(41);
     // L42: d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
-    Any snk_u_2 = py::box(Int(100));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_3 = py::box(py::init(py::make<Same>(), "two"));  SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
-    py::dyn::setitem(d, tmp_3, snk_u_2);  SNK_DROP(snk_u_2, tmp_3); SNK_CHECK(42);
+    Any snk_u_2 = py::box(Int(100));  SNK_GC_WITH(snk_u_2);
+    Any tmp_3 = py::box(py::init(py::make<Same>(), "two"));
+            SNK_CHECK(42); SNK_GC_WITH(snk_u_2, tmp_3);
+    py::dyn::setitem(d, tmp_3, snk_u_2);  SNK_CHECK(42);
     // L43: print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
     Any held43 = py::dyn::getitem(d, py::box(str("two")));  SNK_KEEP(held43); SNK_CHECK_GC(43);
-    Any tmp_4 = py::box(py::init(py::make<Same>(), "one"));  SNK_KEEP(tmp_4); SNK_CHECK_GC(43);
-    Any held43_2 = py::dyn::getitem(d, tmp_4);  SNK_KEEP(held43_2); SNK_DROP(tmp_4); SNK_CHECK(43);
+    Any tmp_4 = py::box(py::init(py::make<Same>(), "one"));  SNK_CHECK(43); SNK_GC_WITH(tmp_4);
+    Any held43_2 = py::dyn::getitem(d, tmp_4);  SNK_KEEP(held43_2); SNK_CHECK(43);
     Int held43_3 = py::dyn::len(d);  SNK_KEEP(held43_3); SNK_CHECK(43);
-    Any tmp_5 = py::box(py::init(py::make<Same>(), "naïve"));  SNK_KEEP(tmp_5); SNK_CHECK_GC(43);
-    bool held43_4 = py::dyn::is_in(tmp_5, d);  SNK_DROP(tmp_5); SNK_CHECK(43);
+    Any tmp_5 = py::box(py::init(py::make<Same>(), "naïve"));  SNK_CHECK(43); SNK_GC_WITH(tmp_5);
+    bool held43_4 = py::dyn::is_in(tmp_5, d);  SNK_CHECK(43);
     bool held43_5 = py::dyn::is_in(py::box(str("tw") + str("o")), d);  SNK_CHECK_GC(43);
     py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5);
             SNK_DROP(held43, held43_2); SNK_CHECK_GC(43);
@@ -189,7 +186,7 @@ void snk_h_top()
 
     ::snk::io::snk_h_init();
 
-    str_hash_kept::main();  SNK_CHECK_GC(48);
+    str_hash_kept::main();  SNK_CHECK(48);
 }
 
 // The module's initialisation (str_hash_kept.py's top): it runs once, at the first import of the

@@ -22,9 +22,9 @@ file generic_optional_generators.impl.cpp generic_optional_generators.py
 22 5 def __init__(self, n: int) -> None:
 24 6 self.n = n
 28 27 b: Box[Ref] = Box()
-40 28 b.items.append(Ref(1))
-41 29 b.items.append(None)
-43 30 print([0 if x is None else x.n for x in b.walk()])
-54 31 print([0 if x is None else x.n for x in latest([Ref(4), Ref(5)])])
-f 29 65 1 <module>
-69 27 b: Box[Ref] = Box()
+38 28 b.items.append(Ref(1))
+39 29 b.items.append(None)
+41 30 print([0 if x is None else x.n for x in b.walk()])
+52 31 print([0 if x is None else x.n for x in latest([Ref(4), Ref(5)])])
+f 29 63 1 <module>
+67 27 b: Box[Ref] = Box()

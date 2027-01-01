@@ -311,9 +311,10 @@ let derived ?(twin = false) (c : A.classdef) at =
   let base = if twin then name c.cname at else match bases with [ b ] -> b | _ -> A.mk (A.Tuple bases) at in
   List.iter (fun (k : A.keyword) -> if not (k.arg = Some "metaclass" && last k.value = "ABCMeta") then no "a keyword beside the base" k.value.loc) c.keywords;
   let c, data = match List.find_opt (fun (d : A.expr) -> last (match d.desc with A.Call (f, _, _) -> f | _ -> d) = "dataclass") c.cdecorators with
-    | None -> (c, Fun.id)
+    | None -> (c, None)
     | Some d ->
-      data_class ~at ?of_:(if twin then Some (name c.cname at) else None) c (if not twin then base else match bases with [ b ] -> b | [] -> A.mk (A.Constant A.None_) at | _ -> no "@dataclass and several bases" at) d in
+      let c, data = data_class ~at ?of_:(if twin then Some (name c.cname at) else None) c (if not twin then base else match bases with [ b ] -> b | [] -> A.mk (A.Constant A.None_) at | _ -> no "@dataclass and several bases" at) d in
+      (c, Some data) in
   (* (a second form's class attributes are the first's) *)
   let c = if not twin then c else
       { c with cbody = List.filter (fun (s : A.stmt) -> match s.s with
@@ -398,11 +399,11 @@ let derived ?(twin = false) (c : A.classdef) at =
   let after = { at with col = at.col + 1 } in
   let st s = { A.s; sloc = after } in
   let made = call derive [ name (own_class c.cname) at; base; text (if twin then "" else c.cname) at; text (String.concat " " (List.rev !abstract)) at ] at in
-  let made = if twin then made else data made in
+  let made = if twin then made else match data with Some data -> data made | None -> made in
   let decorated = List.fold_right (fun (d : A.expr) x -> if last d = "final" then x else A.mk (A.Call (d, [ x ], [])) d.loc) c.cdecorators (cls at) in
   [ { A.s = A.ClassDef { cname = own_class c.cname; bases = []; keywords = []; cbody; cdecorators = []; ctype_params = [] }; sloc = at };
     st (if twin then A.Expr made else A.Assign ([ name (made_class c.cname) at ], made)) ]
-  @ if twin then (if data == Fun.id then [] else [ st (A.Expr (data (own at))) ]) else [ st (A.Assign ([ name c.cname at ], decorated)) ]
+  @ if twin then (match data with None -> [] | Some data -> [ st (A.Expr (data (own at))) ]) else [ st (A.Assign ([ name c.cname at ], decorated)) ]
 
 (* -- the second form of a class ------------------------------------------------------- *)
 

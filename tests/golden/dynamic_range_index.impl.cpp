@@ -27,15 +27,15 @@ Any index(Any r, Any x)
     SNK_DEF("index", 6, Any);
 
     static constinit const py::dyn::Site site_index_1{"index"};
-    Any result = {};  SNK_ROOTS(r, x, result, (Any) tmp_1, (str) tmp_2);
+    Any result = {};  SNK_ROOTS(result);
     SNK_TRY {
         // L8: return r.index(x)
-        Any tmp_1 = py::dyn::callmethod(site_index_1, r, {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+        Any tmp_1 = py::dyn::callmethod(site_index_1, r, {x});  SNK_CHECK(8);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, e) {
         // L10: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(10); SNK_GC_WITH(tmp_2);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }

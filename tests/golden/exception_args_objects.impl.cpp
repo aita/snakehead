@@ -32,9 +32,9 @@ str K::repr_()
 {
     SNK_DEF("__repr__", 11, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L12: return f"K<{self.n}>"
-    str value_1 = py::format("K<", this->n, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(12);
+    str value_1 = py::format("K<", this->n, ">");  SNK_CHECK(12); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -55,9 +55,9 @@ SNK_SMALL str SK::repr_()
 {
     SNK_DEF("__repr__", 22, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L23: return f"SK<{self.n}>"
-    str value_1 = py::format("SK<", this->n, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(23);
+    str value_1 = py::format("SK<", this->n, ">");  SNK_CHECK(23); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -72,9 +72,9 @@ SNK_SMALL str T::str_()
 {
     SNK_DEF("__str__", 30, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L31: return f"T:{self.n}"
-    str value_1 = py::format("T:", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(31);
+    str value_1 = py::format("T:", this->n);  SNK_CHECK(31); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -83,9 +83,9 @@ str T::repr_()
 {
     SNK_DEF("__repr__", 33, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS(this);
     // L34: return f"T<{self.n}>"
-    str value_1 = py::format("T<", this->n, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(34);
+    str value_1 = py::format("T<", this->n, ">");  SNK_CHECK(34); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -128,14 +128,14 @@ str Bad::repr_()
 {
     SNK_DEF("__repr__", 51, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;
     if (this->n > 1) {
         // L53: raise LookupError("no text")
         SNK_RAISE(py::exception_with<LookupError>(py::box(str("no text"))), 53);
     }
-    exception_args_objects::KEPT.append(this);
+    exception_args_objects::KEPT.append(this);  SNK_ROOTS(this);
     // L55: return f"Bad{self.n}"
-    str value_1 = py::format("Bad", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(55);
+    str value_1 = py::format("Bad", this->n);  SNK_CHECK(55); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -145,35 +145,34 @@ str bad(std::int64_t n, std::int64_t how)
     SNK_DEF("bad", 71, str);
 
     str result = {};
-            SNK_ROOTS(result, (Exception*) e, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
-                    (str) tmp_5);
     Exception* e = py::exception_with<ValueError>(py::box(py::init(py::make<Bad>(), n)));
-            SNK_KEEP(e); SNK_GC();
+            SNK_GC_WITH(result, e);
     if (how >= 3) {
         e = py::exception_with<RuntimeError>(py::box(str("a")),
-                py::box(py::init(py::make<Bad>(), n)));  SNK_KEEP(e); SNK_GC();
+                py::box(py::init(py::make<Bad>(), n)));  SNK_GC_WITH(result, e);
     }
+            SNK_ROOTS(result, e, (str) tmp_3);
     SNK_TRY {
         if (how == 0 || how == 3) {
             // L77: return str(e)
-            str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
-            result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+            str tmp_1 = py::exception_own_str(e);  SNK_CHECK(77); SNK_GC_WITH(tmp_1);
+            result = tmp_1;  SNK_KEEP(result);
             return;
         }
         if (how == 1 || how == 4) {
             // L79: return repr(e)
-            str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
-            result = tmp_2;  SNK_KEEP(result); SNK_DROP(tmp_2);
+            str tmp_2 = py::exception_own_repr(e);  SNK_CHECK(79); SNK_GC_WITH(tmp_2);
+            result = tmp_2;  SNK_KEEP(result);
             return;
         }
         // L80: return f"{e} {e!r}"
         str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(80);
-        str tmp_4 = py::exception_own_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
-        result = py::format(tmp_3, " ", tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_3, tmp_4); SNK_GC();
+        str tmp_4 = py::exception_own_repr(e);  SNK_CHECK(80); SNK_GC_WITH(tmp_4);
+        result = py::format(tmp_3, " ", tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
     } SNK_EXCEPT(LookupError, x) {
         // L82: return f"raised {x}"
-        str tmp_5 = py::exception_own_str(x);  SNK_KEEP(tmp_5); SNK_CHECK_GC(82);
-        result = py::format("raised ", tmp_5);  SNK_KEEP(result); SNK_DROP(tmp_5); SNK_GC();
+        str tmp_5 = py::exception_own_str(x);  SNK_CHECK(82); SNK_GC_WITH(tmp_5);
+        result = py::format("raised ", tmp_5);  SNK_KEEP(result); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -202,14 +201,6 @@ list<MyErr*> held(list<Int> xs)
 void main()
 {
     SNK_DEF("main", 93, void);
-    SNK_ROOTS((KeyError*) tmp_1, (ValueError*) tmp_2, (ValueError*) tmp_3, (MyErr*) myerr_1,
-            (MyErr*) myerr_2, (ValueError*) tmp_4, (ValueError*) tmp_5, (KeyError*) tmp_6,
-            (ValueError*) tmp_7, (ValueError*) tmp_8, (ValueError*) tmp_9, (MyErr*) myerr_3,
-            (K*) arg_1, (Own*) own_1, (SK*) arg_2, (Own*) own_2, (MyErr*) myerr_4,
-            (Exception*) maybe_1, (list<BaseException*>) es, (BaseException*) e, (str) tmp_10,
-            (str) tmp_11, (str) tmp_12, (str) tmp_13, (list<MyErr*>) held_1, (MyErr*) h,
-            (str) print_arg1, (dict<K*, Int>) d, (Int) item_1, (str) print_arg1_2, (list<Int>) comp,
-            (py::shadow::ErasedWide) held, (Bad*) b);
 
     // L94: es: list[BaseException] = [KeyError(K(1)), ValueError(K(2)), ValueError(K(3), 4),
     //         MyErr(SK(5)), MyErr(P(6, K(7)), "z"),
@@ -218,33 +209,43 @@ void main()
     //          ValueError(Deep(11)), MyErr(Deep(12), 0), Own(K(13), 1), Own(SK(14), 1),
     //         MyErr(ValueError(K(15))), maybe(None), maybe(SK(16))]
     KeyError* tmp_1 = py::exception_with<KeyError>(py::box(py::init(py::make<K>(), 1)));
-            SNK_KEEP(tmp_1); SNK_GC();
+            SNK_GC_WITH(tmp_1);
     ValueError* tmp_2 = py::exception_with<ValueError>(py::box(py::init(py::make<K>(), 2)));
-            SNK_KEEP(tmp_2); SNK_GC();
+            SNK_GC_WITH(tmp_1, tmp_2);
     ValueError* tmp_3 = py::exception_with<ValueError>(py::box(py::init(py::make<K>(), 3)),
-            py::box(Int(4)));  SNK_KEEP(tmp_3); SNK_GC();
+            py::box(Int(4)));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3);
     MyErr* myerr_1 = py::exception_with<MyErr>(py::box(py::init(py::make<SK>(), 5)));
-            SNK_KEEP(myerr_1); SNK_GC();
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1);
     MyErr* myerr_2 = py::exception_with<MyErr>(
-            py::box(py::init_rooted(py::make<P>(), 6, py::init(py::make<K>(), 7))),
-            py::box(str("z")));  SNK_KEEP(myerr_2); SNK_GC();
+            py::box(py::init_fresh(py::make<P>(), 6, py::init(py::make<K>(), 7))),
+            py::box(str("z")));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2);
     ValueError* tmp_4 = py::exception_with<ValueError>(py::box(py::init(py::make<T>(), 1)));
-            SNK_KEEP(tmp_4); SNK_GC();
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4);
     ValueError* tmp_5 = py::exception_with<ValueError>(py::box(py::init(py::make<T>(), 2)),
-            py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_GC();
+            py::box(Int(1)));  SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5);
     KeyError* tmp_6 = py::exception_with<KeyError>(py::box(py::init(py::make<T>(), 3)));
-            SNK_KEEP(tmp_6); SNK_GC();
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5, tmp_6);
     ValueError* tmp_7 = py::exception_with<ValueError>(
             py::box(list<Any>{py::box(py::init(py::make<K>(), 8)),
-            py::box(py::init(py::make<SK>(), 9))}));  SNK_KEEP(tmp_7); SNK_GC();
+            py::box(py::init(py::make<SK>(), 9))}));
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5, tmp_6, tmp_7);
     ValueError* tmp_8 = py::exception_with<ValueError>(
             py::box(dict<str, Any>{{"k", py::box(py::init(py::make<K>(), 10))}}));
-            SNK_KEEP(tmp_8); SNK_GC();
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
     ValueError* tmp_9 = py::exception_with<ValueError>(py::box(py::init(py::make<Deep>(), 11)));
-            SNK_KEEP(tmp_9); SNK_GC();
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
+                    tmp_9);
     MyErr* myerr_3 = py::exception_with<MyErr>(py::box(py::init(py::make<Deep>(), 12)),
-            py::box(Int(0)));  SNK_KEEP(myerr_3); SNK_GC();
-    K* arg_1 = py::init(py::make<K>(), 13);  SNK_KEEP(arg_1);
+            py::box(Int(0)));
+            SNK_GC_WITH(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
+                    tmp_9, myerr_3);
+    K* arg_1 = py::init(py::make<K>(), 13);
+            SNK_ROOTS(tmp_1, tmp_2, tmp_3, myerr_1, myerr_2, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
+                    tmp_9, myerr_3, arg_1, (Own*) own_1, (SK*) arg_2, (Own*) own_2,
+                    (MyErr*) myerr_4, (Exception*) maybe_1, (list<BaseException*>) es,
+                    (BaseException*) e, (str) tmp_10, (str) tmp_11, (str) tmp_12, (str) tmp_13,
+                    (list<MyErr*>) held_1, (MyErr*) h, (str) print_arg1, (dict<K*, Int>) d,
+                    (Int) item_1, (str) print_arg1_2);
     Own* own_1 = py::init(py::exception_new(py::make<Own>(), py::box(arg_1), py::box(Int(1))),
             arg_1, 1);  SNK_KEEP(own_1); SNK_DROP(arg_1); SNK_GC();
     SK* arg_2 = py::init(py::make<SK>(), 14);  SNK_KEEP(arg_2);
@@ -311,14 +312,13 @@ void main()
     }
     // L109: print([b.n for b in KEPT])
     list<Int> comp = list<Int>::with_room(py::room_of(exception_args_objects::KEPT));
-            SNK_KEEP(comp);
     {
-        auto&& held = exception_args_objects::KEPT;  SNK_KEEP(held);
-        for (Bad* b : held) {  SNK_KEEP(b); SNK_GC_POLL(109);
+        auto held = exception_args_objects::KEPT;
+        for (Bad* b : held) {  SNK_GC_WITH(comp, held, b); SNK_POLL(109);
             comp.append(py::small(b->n));
         }
     }
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(109);
+    py::print(comp);  SNK_CHECK_GC(109);
 }
 
 // exception_args_objects.py's top, which the initialisation runs.
@@ -328,7 +328,7 @@ void snk_h_top()
 
     exception_args_objects::KEPT = py::stored_global<list<Bad*>>(list<Bad*>::to_fill());
 
-    exception_args_objects::main();  SNK_CHECK_GC(112);
+    exception_args_objects::main();  SNK_CHECK(112);
 }
 
 // The module's initialisation (exception_args_objects.py's top): it runs once, at the first import

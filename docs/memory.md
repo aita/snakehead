@@ -30,14 +30,14 @@ and a job run it in steps at the safe points of their compiled code, whose refer
 0: an idle point, where no compiled frame is live. The C++ stack is never scanned.
 
 A second implementation of the same API, the mini collector, is selected with
-`-DSNAKEHEAD_GC_MINI` (`snakehead run --native --gc mini`). It is for microcontrollers. At a safe point of compiled
+`-DSNAKEHEAD_GC_MINI` (`snakehead run --native --config 'build.gc="mini"'`). It is for microcontrollers. At a safe point of compiled
 code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
 an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
 the rest of this section, but for the comparison that follows, describes the default collector, a compiled program's.
 
 ### The two collectors
 
-A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead run`,
+A program compiled to C++ has the default one, `incremental`, unless `gc = "mini"` is given; so has the register VM on this machine (`snakehead run`,
 `repl`, a bundle) ([usage.md](usage.md), "The register VM and the REPL"). A board's VM has `mini`. The answers of a program are the same with both.
 
 `gc.disable()` holds the automatic collections off with both. The mini collector's memory has an end: an allocation that finds no room takes more where there is some, and where there
@@ -106,7 +106,7 @@ every heap class
 - Script depth is the collector's unrooted frames (`snakehead::gc::unrooted_frames()`): host entries
   count them, and a fatal error puts the count back.
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
-  (the dev profile, and `--release --debug-checks`).
+  (the dev profile, and `--release --config profile.release.debug-checks=true`).
 
 - A mark starts once twice as much was allocated as is live, and at least 8 MiB ("When a mark starts", below), and advances a part
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
@@ -161,8 +161,11 @@ every heap class
 
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
-  (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 2048 bytes) come from pages of a
+  (`make<T>` notes it). The sweep only writes the bitmaps: it touches no dead cell. Allocation is in a run of free cells next to
+  each other, 4 KiB at most: their bits are set and their bytes counted as the run is taken, so that the inline allocation is a
+  comparison and an addition, and a step comes due by a run too early at most. Runs of fewer than four cells go to a free list,
+  which the call out of line looks at. A page left with no object serves any class, and what the program will not fill before the
+  next mark goes back to the system, a few pages a slice. Large objects (over 2048 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the
@@ -206,7 +209,7 @@ every heap class
   finalized once and dropped from the record, so the sweep never visits a dead object's type.
   A script class deriving from a host class inherits its finalizer. A
   finalizer may only free what its object owns outside the heap: in debug builds
-  (`SNAKEHEAD_DEBUG`: the dev profile, and `--debug-checks`) allocating, faulting, making a Handle or
+  (`SNAKEHEAD_DEBUG`: the dev profile, and `debug-checks = true`) allocating, faulting, making a Handle or
   running script code there stops the program (`tests/expect/finalizer`). `tests/hosts/churn`
   counts the releases of its host's `pool::Resource` and of a script subclass.
 
@@ -226,7 +229,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
 - **May stop.** A loop's interrupt check is a stopping point, so the effects pass computes which
   functions reach one, and gives those that hold references a frame, also where nothing allocates.
   A function's entry check is not one: its arguments may be in no slot there.
-- **Synchronisation points for the analyses** (SPEC.md 5.3 T3; under `--threads=racy`
+- **Synchronisation points for the analyses** (SPEC.md 5.3 T3; under `threads = "racy"`
   only, T7's rule below holds otherwise). The compiler may
   assume a race-free program, so between two synchronisation points no other thread changes an
   object this thread uses. A call that may synchronise (a `threading` primitive, a host call not
@@ -339,7 +342,7 @@ The same program with each part of the table under a lock of its own (`locked`),
 | racy | 3 | 0.20–0.21 | 0.36–0.46 | 0.14 | 0.04–0.06 |
 | racy | 4 | 0.21–0.24 | 0.59–0.72 | 0.16–0.20 | 0.04–0.05 |
 
-The full stop takes 218 to 234 ms with 1 million nodes. `--threads=racy` marks beside the threads too, with stops as
+The full stop takes 218 to 234 ms with 1 million nodes. `threads = "racy"` marks beside the threads too, with stops as
 short (design/threads-gc.md section 12). Not measured: 8 threads on 8 cores.
 
 What makes them so:
@@ -375,9 +378,9 @@ inner loop without its safe points takes the same time.
 
 **What threads cost the work of one thread** (clang 18, Linux, 4 cores; the least of several runs, which move by several per cent). A
 stand-alone program that imports `threading` and makes no `Thread` is built as one of one thread. Here a thread that
-does nothing was started and ended first, and shares nothing (`--release --no-debug`):
+does nothing was started and ended first, and shares nothing (`--release --config 'profile.release.debug="none"'`):
 
-| program | default (T7) | `--threads=racy` |
+| program | default (T7) | `threads = "racy"` |
 |---|---|---|
 | nbody, 3 million steps | +6% | +1% |
 | aobench, 256 by 2 | +35 to +41% | +14 to +16% |
@@ -540,13 +543,14 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   allocate and counts its depth (below): `snakehead::shadow::safe_point()`, written `SNK_GC()`, at the head of each
   loop's body that calls anything, before its statements (step 4), and outside loops after the
   first statement on each path that makes a call which may come back to the function (a call of
-  the program's code), which covers a recursion with no loop. A later one follows only a statement
+  the program's code), which covers a recursion with no loop. A function on no cycle of calls has none for that reason
+  alone, unless a loop of the runtime may call it (sorted()'s, of its key: `Effects.called_by_name`): it runs a bounded number of times between two. A later one follows only a statement
   that calls something of the runtime which may allocate any amount (a list built, a string
   formatted). None follows a statement that only makes an object of a fixed size or does int
   arithmetic, so a leaf that makes one node has none: what calls it does. It goes after the
   tests that follow the call (an exception the call left pending is tested first), and none
   after a return or a raise. They are put in before the liveness,
-  which counts each as a call, so a reference live across one is in a slot. A safe point tests
+  so that a reference live across one is in a slot, or given to it (below). A safe point tests
   one thread-local flag, `snakehead::gc::step_wanted()`. The heap keeps how far the bytes allocated are from
   the mark the last step set (`State::due_at`: 16 KiB on while a mark, a sweep or the walk is
   under way, down to 2 KiB when that falls behind, otherwise the allocation that makes a mark due) as one number, negative
@@ -609,19 +613,27 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   call that may raise, its own statement in its body). An audit of the generated C++ of every
   case and corpus program found no call of the program's code inside a larger expression but
   those.
-- **No frame where only the function's own safe points step** (`without_frame`): a function that calls nothing
-  a collection may run in (no function of the program that steps, no function value, no host; the
-  runtime's functions that run no code of the program's are listed), and has no try, with or object in its frame,
-  gives each safe point the references it holds there and uses later: `safe_point_with(xs, ys)`. Only a step puts
-  them into a frame (`shadow::step_with`), so a loop stores nothing on its way round and its locals stay in
-  registers. Not in a program with threads, where a loop's interrupt check may stop too. Instructions,
-  release profile: fannkuch -13.6%, `bench/host_frames` pool -3.0%, tiles -1.9%, entities -1.2%, others 0.
-- **The frame is pushed where a collection may first run**: before the first statement of the
-  body that makes a call which may reach a safe point. The parameters and the locals declared by
-  then are stored as it is pushed, and a path that returns before (a recursion's leaf) pushes
-  none. A collection runs only at a safe point, never at an allocation, so making an object
+- **A safe point is given what has no slot** (`points_given`): a local has a slot only where it is used after a call under
+  which a collection may run (a function of the program that steps, a function value, a host; the runtime's functions that
+  run no code of the program's are listed). A safe point of the function's own, and a loop's interrupt check in a program with
+  threads, is given the other references that are used after it: `safe_point_with(xs, ys)`, `SNK_POLLED_WITH`. Only a step
+  puts them into a frame (`shadow::step_with`), so a loop stores nothing on its way round, `return f(x)` keeps nothing, and
+  a function with no such call has no frame. A local without a slot is mentioned after no such call, so at every safe point
+  since it got its value it was given: it never names an object that is gone.
+- **A frame where it is needed, with what is needed there** (`place`, in `Shadow.frame_`): before the first statement of a
+  block that makes a call under which a collection may run, with the locals of that part of the block alone. Where that
+  statement is an `if` and nothing after it makes such a call (or the branches that do leave the function), each branch
+  has its own frame or none: the arms of a `match` that return at once push nothing, and share no slots with the others.
+  The storage of an object in the function's frame goes into the one branch that names it, if that branch leaves. The
+  locals declared by then are stored as the frame is pushed. A collection runs only at a safe point, never at an allocation, so making an object
   whose `__init__` allocates nothing and int arithmetic (`bounded`) count as no call here and in
   the liveness: a local used after them alone needs no slot.
+- **Stores that no collection sees are left out** (`unobserved`): backwards through the frame's block, a store of a local is
+  dropped where no collection may run before the slot is written again or the frame ends, and where the local is not used
+  after the next one. Without such a store the slot has null, or what it has kept alive since: but a local whose old value is
+  freed by hand (an exclusive int) is stored all the same, as its slot would name a cell that is gone.
+- **One slot type for every reference** (`shadow::OneObject`): a `T*`, a str, a list, a dict are one pointer to an object, and
+  a slot holds that, whatever the class. Frames of as many of them are one C++ type with one function that traces them.
 - **What a loop runs over, and a with's manager**, are held by C++ alone while the body runs. The
   pass binds one to a local of its own, with a slot, when an expression makes it, and also when
   the body may let go of it: a local the body assigns (`for e in q: q = [...]`), and anything
@@ -852,7 +864,7 @@ what is live from one collection's end to the next, whatever the clock says
 (`tests/runtime/steps_in_pieces.cpp`); in practice the peak is two to two and a half times what is live
 (`tests/memory_rounds_test.py`).
 
-Measured on a virtual machine of 4 cores, clang 18, `--release --no-debug`: a list of N nodes of which one
+Measured on a virtual machine of 4 cores, clang 18, `--release --config 'profile.release.debug="none"'`: a list of N nodes of which one
 after another is replaced (three runs or more), then other programs (one run). Longest step in ms
 of CPU time, before and after:
 
@@ -879,7 +891,8 @@ host that calls `collect_step()` are the same within the noise.
 **When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
 heap grows to three times what lives, and a program that keeps much has fewer marks of it. While little is live in the program's own
 heap it waits longer, for eight times what is live but no more than 64 MiB (from 32 MiB live on that is the twice above): so the wait
-adds less than 64 MiB, whatever the program. A heap with next to nothing in it waits for 8 MiB (2 MiB until 0.4:
+adds less than 64 MiB, whatever the program. (`snakehead::gc::Settings::small_heap_wait`: a host may say
+more before the program runs, as the compiler compiled by itself does.) A heap with next to nothing in it waits for 8 MiB (2 MiB until 0.4:
 are-we-fast-yet's Storage takes 13% less time with 8, its DeltaBlue 7%, and a process a few MB more); a
 thread's or a job's own for twice what is live and at least 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
 `SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
@@ -940,6 +953,33 @@ never the same one. The one recorded in detail had as much CPU time as wall time
 thread, so it was not the scheduler's or the memory's doing as the program sees it. The machine is a virtual one: 40 runs of plain arithmetic cut in pieces of the
 same length had pieces up to 0.3 ms too long, but none of milliseconds.
 
+#### Generations
+
+`gc = "generational"` in `[build]` of `snakehead.toml` (native builds; the program's own heap, where it has no threads) collects mostly what was made last, and copies what lives of it
+into pages of old objects, so that the next ones are made in empty pages again. The roots stay exact. It is for a program that keeps much and makes much that dies at
+once, a compiler or a checker: a checker took 0.7 times the default collector's time and memory. Small programs that keep little took 1.3 times its time.
+
+- **What a root refers to stays where it is**: a slot of the shadow stack is a copy that the program never reads back. So do large objects, those with a
+  finalizer, generators, closures and tracebacks. Everything else that is young and reached is copied, and the field it was reached through is changed
+  (`Tracer::edge`, as for the mini collector's compaction).
+- **A collection of the young** begins at the roots and at the old objects that were stored into since the last one. It is due every 8 MiB (`SNAKEHEAD_GC_NURSERY`, in
+  MiB; 0 turns generations off), and done at once: the program stands still for some milliseconds (the longest seen: 14 ms). For short pauses take the default collector.
+- **One of the whole heap** moves nothing and is in steps, of 0.1 ms. It comes once what lives is three times what it was after the last, or three
+  times 8 MiB where that was less (`SNAKEHEAD_GC_OLD_FROM`). What is made while its mark is under way is not marked, or it would be old before its time:
+  it comes from pages the sweep passes by, and is traced once it is built.
+- **The barrier** notes the holder of each store, one word in a buffer, whatever it is (`snakehead::gc::changed`); the collection looks at which of them are old.
+  It is paid by every store of a reference, so a program that stores much and keeps little is slower with it.
+- **Every function's C++ is checked** as it is made (`Moves` in `compiler/ocaml/src/lower/shadow.ml`): no local is read after a collection may have run that it was in no
+  slot over, and no collection runs while a reference read from an object stands beside a call in one expression. `tests/moves_test.py` runs the check over all of `tests/cases` and the
+  library it uses. The runtime's own C++ has no such check: what holds a reference over a safe point there has to keep it in a slot itself, or read it again.
+- **An object whose address C has** (what a cdata points to, a bytearray or an array that is lent) stays where it is. So does one that a table of the runtime
+  knows by its address; a new such table has to call `gc::keep_still()`.
+- `SNAKEHEAD_GC_REPORT=1` prints what it did at the program's end; `SNAKEHEAD_GC_VERIFY=1` holds each mark against one of the whole heap,
+  and ends the program where one missed an object. `tests/corpus_test.py --gc-generational` does so every 2 KiB or so.
+- A program with threads, a job's heap and the register VM have the incremental collector.
+
+Measurements, the ways it was compared with and what had to change: [design/moving_young.md](design/moving_young.md), [design/short-lived.md](design/short-lived.md).
+
 #### The cost of 0.2's collection
 
 Where bintrees' time went, and what was taken out of it. Another machine than the table above
@@ -984,16 +1024,26 @@ instructions are callgrind's at depth 14, which repeat from run to run.
     header, not a division: 4% of the marks' time (0.522 s to 0.499 s).
 - **The allocation path costs what it did under 0.1** (about 56 instructions an object, a few more while a
   sweep is under way).
-- **Rejected: prefetching the grey objects.** A queue of 8 objects between the grey stack and their
-  tracing, each prefetched as it enters: marks 0.542 s to 0.693 s on bintrees (+28%), and no gain
-  on words or interp. The stack visits a tree in the order it was allocated, which the
-  caches and the hardware's prefetcher already follow; the queue only breaks that order.
+- **Runs of free cells.** The sweep of a page of small cells only writes its bitmaps: no dead cell is touched. Allocation takes
+  the free cells that stand next to each other as one run, whose bits it sets at once, and moves a cursor over it; runs of fewer than
+  4 cells go to the class's free list, as every cell did. The measurements are in
+  the branch claude/05-gc-experiment (docs/design/gc-experiment.md there): are-we-fast-yet's Storage -7%, Havlak -1%, DeltaBlue the same; the
+  checker compiled from Python (python_of_ocaml), whose heap is in the hundreds of MB, -3 to -14%, its sweeps a tenth.
+- **Small cells in steps of 8 bytes** (`alignment`; the least is `least_cell`, 16), not 16: an object of 24 bytes (a list's link of a value and the next) has a cell
+  of 24, where it had one of 32. The checker compiled from Python: 427 to 372 MB and 385 to 336 MB, the time within the noise.
+- **The grey objects are asked of memory 8 ahead** (`Ahead`). In 0.2 a queue of 8 cost bintrees 28% and was
+  rejected: the stack visits a tree in the order it was allocated. A heap of many kinds of object, most of them in no cache, is
+  different: the checker's marks take 20 to 40% less.
 - **Large objects: fewer system calls, hardly any time.** Each run of pages past the range's
   frontier was made writable by an `mprotect` of its own. It is now done 4 MiB at a time
   (`commit_frontier`, POSIX). A program that keeps 12,000 strs of
   up to 96 KB (591 MB): 10,033 calls to 231, the time within the noise (1.680 s to 1.651 s; system
   0.29 to 0.32 s), as here the system's time is the first touch of each page, 150,000 faults, which
   memory that is kept must pay.
+- **Large pages.** Past the heap's first 4 MiB the range is committed in pieces of 2 MiB, for which Linux is asked for
+  large pages (`MADV_HUGEPAGE`; where the system's setting refuses them nothing changes). The checker compiled from
+  Python (python_of_ocaml), whose heap reaches 440 MB: 3.44 s to 3.20 s and 2.68 s to 2.39 s, 41,500 page faults to 2,300, and
+  as much memory. A heap that stays small keeps to small pages, which take memory only as they are touched: 73 ms before and after.
 - **Rejected: a longer released run cut to serve a shorter object.** Up to twice as long as what is
   asked, the rest kept for another: pixels' peak went from 222 to 240 MB, as the pieces fit no later
   run and are not joined while they are kept. A released run serves its own length only, as before.

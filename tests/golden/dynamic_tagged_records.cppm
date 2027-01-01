@@ -79,6 +79,7 @@ SNK_SMALL Int one(std::tuple<str, std::variant<Int, str>, std::variant<Int, str>
 
 // L53: lambda e:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any e);
 
     void trace_fields(py::Tracer&) const;

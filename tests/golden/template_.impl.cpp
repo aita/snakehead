@@ -11,15 +11,3 @@ module;
 module template_;
 
 import snakehead;
-
-namespace snk::template_ {
-
-namespace py = snakehead;
-
-// L1: def number() -> int:
-SNK_SMALL std::int64_t number()
-{
-    return 17;
-}
-
-}  // namespace snk::template_

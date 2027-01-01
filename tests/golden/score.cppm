@@ -67,10 +67,18 @@ struct ticker final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L10: def add(n: int) -> None:
-SNK_SMALL void add(std::int64_t n);
+inline SNK_SMALL void add(std::int64_t n)
+{
+    score::SCORE += n;
+    score::SCORE = py::stored_global<Int>(score::SCORE);
+    score::HISTORY.append(score::SCORE);
+}
 
 // L16: def rename(s: str) -> None:
-SNK_SMALL void rename(str s);
+inline SNK_SMALL void rename(str s)
+{
+    score::NAME = py::stored_global<str>(s);
+}
 
 // L29: def bump() -> None:
 struct bump_closure_0 {

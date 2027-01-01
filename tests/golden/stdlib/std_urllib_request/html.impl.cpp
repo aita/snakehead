@@ -43,7 +43,7 @@ str escape(str s, bool quote)
     s = s.replace(">", "&gt;");  SNK_KEEP(s);
     if (quote) {
         s = s.replace("\"", "&quot;");  SNK_KEEP(s);
-        s = s.replace("'", "&#x27;");  SNK_KEEP(s);
+        s = s.replace("'", "&#x27;");
     }
     return s;
 }

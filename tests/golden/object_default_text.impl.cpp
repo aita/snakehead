@@ -38,19 +38,19 @@ SNK_SMALL str Value::show()
     SNK_DEF("show", 6, str);
 
     // L7: return str(self)
-    str _str_1 = str_();  SNK_CHECK(7);
+    str _str_1 = str_();  SNK_CHECK(7); SNK_GC_WITH(_str_1);
     return _str_1;
 }
 
 // L9: def both(self) -> tuple[str, str]:
 SNK_SMALL std::pair<str, str> Value::both()
 {
-    SNK_DEF("both", 9, std::pair<str, str>);
+    SNK_DEF("both", 9, std::pair<str, str>);  SNK_ROOTS(this, (str) tmp_1);
 
     // L10: return f"{self}", repr(self)
-    str _format_1 = format_("");  SNK_CHECK(10);  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
+    str _format_1 = format_("");  SNK_CHECK(10); SNK_GC_WITH(_format_1);
     str tmp_1 = py::format(_format_1);  SNK_KEEP(tmp_1); SNK_GC();
-    str tmp_2 = str(repr_text(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+    str tmp_2 = str(repr_text(this));  SNK_CHECK(10); SNK_GC_WITH(tmp_2);
     return {tmp_1, tmp_2};
 }
 
@@ -134,50 +134,51 @@ str D::str_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Number>) number_obj, (py::stack<Named>) named_obj,
-            (py::stack<Number>) number_obj_1, (py::stack<Number>) number_obj_2,
-            (py::stack<Named>) named_obj_1, (py::stack<Value>) value_obj, (py::stack<D>) d_obj,
-            (py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (str) show_1, (str) show_2,
-            (std::pair<str, str>) both_1, (str) snk_u, (std::pair<str, str>) both_2, (str) snk_u_1,
-            (std::pair<str, str>) both_3, (str) show_3, (str) snk_u_2, (str) tmp_1, (str) snk_u_3,
-            (str) _str_1, (str) snk_u_4, (str) tmp_2, (str) snk_u_5, (str) _str_2, (str) tmp_3,
-            (str) tmp_4, (str) tmp_5, (str) _str_4, (str) _str_5);
 
-    py::stack<Number> number_obj;  SNK_KEEP(number_obj);
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Number> number_obj_1;  SNK_KEEP(number_obj_1);
-    py::stack<Number> number_obj_2;  SNK_KEEP(number_obj_2);
-    py::stack<Named> named_obj_1;  SNK_KEEP(named_obj_1);
-    py::stack<Value> value_obj;  SNK_KEEP(value_obj);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
-
+    py::stack<Number> number_obj;
+    py::stack<Named> named_obj;
+    py::stack<Number> number_obj_1;
+    py::stack<Number> number_obj_2;
+    py::stack<Named> named_obj_1;
+    py::stack<Value> value_obj;
+    py::stack<D> d_obj;
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;
+            SNK_ROOTS(number_obj, (py::stack<Named>) named_obj, (py::stack<Number>) number_obj_1,
+                    (py::stack<Number>) number_obj_2, (py::stack<Named>) named_obj_1,
+                    (py::stack<Value>) value_obj, (py::stack<D>) d_obj, (py::stack<V>) v_obj,
+                    (py::stack<V>) v_obj_1, (str) show_1, (str) show_2, (str) snk_u, (str) snk_u_1,
+                    (str) snk_u_2, (str) snk_u_3, (str) snk_u_4, (str) snk_u_5, (str) _str_2,
+                    (str) tmp_3, (str) tmp_5, (str) _str_4, (str) _str_5);
     // L36: print(Number("7").show(), Named().show(), Number("8").both()[0],
     //         Number("8").both()[1][:27], Named().both())
-    str show_1 = py::init(number_obj.make(), "7")->show();  SNK_KEEP(show_1); SNK_CHECK_GC(36);
-    str show_2 = named_obj.make()->show();  SNK_KEEP(show_2); SNK_CHECK_GC(36);
+
+    str show_1 = py::init(number_obj.make(), "7")->show();
+            SNK_KEEP(show_1); SNK_CHECK_GC(36); SNK_KEEP(named_obj);
+    str show_2 = named_obj.make()->show();
+            SNK_KEEP(show_2); SNK_CHECK_GC(36); SNK_KEEP(number_obj_1);
     std::pair<str, str> both_1 = py::init(number_obj_1.make(), "8")->both();
-            SNK_KEEP(both_1); SNK_CHECK_GC(36);
-    str snk_u = std::get<0>(both_1);  SNK_KEEP(snk_u); SNK_DROP(both_1); SNK_GC();
+            SNK_CHECK(36); SNK_GC_WITH(both_1);
+    str snk_u = std::get<0>(both_1);  SNK_KEEP(snk_u, number_obj_2);
     std::pair<str, str> both_2 = py::init(number_obj_2.make(), "8")->both();
-            SNK_KEEP(both_2); SNK_CHECK_GC(36);
-    str snk_u_1 = std::get<1>(both_2).slice(0, 27);  SNK_KEEP(snk_u_1); SNK_DROP(both_2); SNK_GC();
-    std::pair<str, str> both_3 = named_obj_1.make()->both();  SNK_KEEP(both_3); SNK_CHECK_GC(36);
+            SNK_CHECK(36); SNK_GC_WITH(both_2);
+    str snk_u_1 = std::get<1>(both_2).slice(0, 27);
+            SNK_KEEP(snk_u_1); SNK_GC(); SNK_KEEP(named_obj_1);
+    std::pair<str, str> both_3 = named_obj_1.make()->both();  SNK_CHECK(36); SNK_GC_WITH(both_3);
     py::print(show_1, show_2, snk_u, snk_u_1, both_3);
-            SNK_DROP(both_3, show_1, show_2, snk_u, snk_u_1); SNK_CHECK_GC(36);
+            SNK_DROP(show_1, show_2, snk_u, snk_u_1); SNK_CHECK_GC(36); SNK_KEEP(value_obj);
     // L37: print(Value().show()[:26], repr([V()])[:23], str(D(V()))[:26], str({1: V()})[:26],
     //         len(str(V())) > 24)
-    str show_3 = value_obj.make()->show();  SNK_KEEP(show_3); SNK_CHECK_GC(37);
-    str snk_u_2 = show_3.slice(0, 26);  SNK_KEEP(snk_u_2); SNK_DROP(show_3); SNK_GC();
-    str tmp_1 = str(repr_text(list<V*>{py::make<V>()}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-    str snk_u_3 = tmp_1.slice(0, 23);  SNK_KEEP(snk_u_3); SNK_DROP(tmp_1); SNK_GC();
-    str _str_1 = py::init_rooted(d_obj.make(), py::make<V>(), 1)->str_();
-            SNK_KEEP(_str_1); SNK_CHECK_GC(37);
-    str snk_u_4 = _str_1.slice(0, 26);  SNK_KEEP(snk_u_4); SNK_DROP(_str_1); SNK_GC();
+    str show_3 = value_obj.make()->show();  SNK_CHECK(37); SNK_GC_WITH(show_3);
+    str snk_u_2 = show_3.slice(0, 26);  SNK_KEEP(snk_u_2); SNK_GC();
+    str tmp_1 = str(repr_text(list<V*>{py::make<V>()}));  SNK_CHECK(37); SNK_GC_WITH(tmp_1);
+    str snk_u_3 = tmp_1.slice(0, 23);  SNK_KEEP(snk_u_3); SNK_GC(); SNK_KEEP(d_obj);
+    str _str_1 = py::init_fresh(d_obj.make(), py::make<V>(), 1)->str_();
+            SNK_CHECK(37); SNK_GC_WITH(_str_1);
+    str snk_u_4 = _str_1.slice(0, 26);  SNK_KEEP(snk_u_4); SNK_GC();
     str tmp_2 = str(repr_text(dict<Int, V*>{{1, py::make<V>()}}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-    str snk_u_5 = tmp_2.slice(0, 26);  SNK_KEEP(snk_u_5); SNK_DROP(tmp_2); SNK_GC();
+            SNK_CHECK(37); SNK_GC_WITH(tmp_2);
+    str snk_u_5 = tmp_2.slice(0, 26);  SNK_KEEP(snk_u_5); SNK_GC(); SNK_KEEP(v_obj);
     str _str_2 = v_obj.make()->str_();  SNK_KEEP(_str_2); SNK_CHECK_GC(37);
     py::print(snk_u_2, snk_u_3, snk_u_4, snk_u_5, py::len(_str_2) > 24);
             SNK_DROP(_str_2, snk_u_2, snk_u_3, snk_u_4, snk_u_5); SNK_CHECK_GC(37);
@@ -186,15 +187,16 @@ void snk_h_top()
     str _str_3 = object_default_text::v->str_();  SNK_CHECK(39);
     str tmp_3 = _str_3;  SNK_KEEP(tmp_3);
     bool chain_1 = false;
-    str tmp_4 = str(repr_text(object_default_text::v));  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
-    str tmp_5 = tmp_4;  SNK_KEEP(tmp_5); SNK_DROP(tmp_4);
+    str tmp_4 = str(repr_text(object_default_text::v));  SNK_CHECK(39); SNK_GC_WITH(tmp_4);
+    str tmp_5 = tmp_4;  SNK_KEEP(tmp_5);
     chain_1 = tmp_3 == tmp_5;  SNK_DROP(tmp_3);
     if (chain_1) {
         str _format_1 = object_default_text::v->format_("");  SNK_CHECK(39);
         chain_1 = tmp_5 == py::format(_format_1);  SNK_GC();
     }
             SNK_DROP(tmp_5);
-    str _str_4 = object_default_text::v->str_();  SNK_KEEP(_str_4); SNK_CHECK(39);
+    str _str_4 = object_default_text::v->str_();
+            SNK_KEEP(_str_4); SNK_CHECK(39); SNK_KEEP(v_obj_1);
     str _str_5 = v_obj_1.make()->str_();  SNK_KEEP(_str_5); SNK_CHECK_GC(39);
     py::print(chain_1, _str_4 == _str_5);  SNK_DROP(_str_4, _str_5); SNK_GC();
 }

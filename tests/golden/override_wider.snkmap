@@ -67,45 +67,45 @@ f 371 375 28 note
 394 76 def through_shape(s: Shape) -> None:
 403 77 g = s.grown(1)
 405 78 print(g.label(), (s + 2).label(), s.label(), s.label(":"), s.find(2), s.find(0))
-418 79 p = s.parent
-420 80 print("none" if p is None else p.label())
-428 81 s.note(Square(9))
-f 395 429 76 through_shape
-432 84 def through_square(s: Square) -> None:
-446 86 s.grown(1).side(),
-448 85 print(
-449 86 s.grown(1).side(),
+417 79 p = s.parent
+419 80 print("none" if p is None else p.label())
+427 81 s.note(Square(9))
+f 395 428 76 through_shape
+431 84 def through_square(s: Square) -> None:
+445 86 s.grown(1).side(),
+446 85 print(
+447 86 s.grown(1).side(),
+448 87 s.grown(1, twice=True).side(),
+449 85 print(
 450 87 s.grown(1, twice=True).side(),
-451 85 print(
-452 87 s.grown(1, twice=True).side(),
+451 88 (s + 1).side(),
+452 85 print(
 453 88 (s + 1).side(),
-454 85 print(
-455 88 (s + 1).side(),
-456 89 s.label(),
-458 90 s.label(end="?"),
-460 85 print(
-461 89 s.label(),
-462 90 s.label(end="?"),
-465 92 print(s.find(3) + 1, s.parent.side())
-470 93 s.note(s, loud=True)
-f 433 471 84 through_square
-474 5 from abc import ABC, abstractmethod
-483 96 for s in [Square(1), Tile(2), Mosaic(3)]:
-493 97 through_shape(s)
-496 98 through_square(s)
-500 99 m = Mosaic(5)
-508 101 m.grown(1, thrice=True).grown(2).n,
-512 100 print(
-513 101 m.grown(1, thrice=True).grown(2).n,
-514 102 (m + 1).grown(1).n,
-518 100 print(
-519 102 (m + 1).grown(1).n,
-520 100 print(
-522 105 Tile(1).grown(1).n,
-524 100 print(
-525 105 Tile(1).grown(1).n,
-526 100 print(
-528 107 m += 2
-531 108 print(m.n)
-f 475 532 1 <module>
-536 5 from abc import ABC, abstractmethod
+454 89 s.label(),
+456 90 s.label(end="?"),
+458 85 print(
+459 89 s.label(),
+460 90 s.label(end="?"),
+463 92 print(s.find(3) + 1, s.parent.side())
+468 93 s.note(s, loud=True)
+f 432 469 84 through_square
+472 5 from abc import ABC, abstractmethod
+482 96 for s in [Square(1), Tile(2), Mosaic(3)]:
+492 97 through_shape(s)
+495 98 through_square(s)
+499 99 m = Mosaic(5)
+507 101 m.grown(1, thrice=True).grown(2).n,
+511 100 print(
+512 101 m.grown(1, thrice=True).grown(2).n,
+513 102 (m + 1).grown(1).n,
+517 100 print(
+518 102 (m + 1).grown(1).n,
+519 100 print(
+521 105 Tile(1).grown(1).n,
+523 100 print(
+524 105 Tile(1).grown(1).n,
+525 100 print(
+527 107 m += 2
+530 108 print(m.n)
+f 473 531 1 <module>
+535 5 from abc import ABC, abstractmethod

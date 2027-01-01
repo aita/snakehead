@@ -62,7 +62,7 @@ void note(Any module_, Any docs)
                     SNK_DROP(attribute_of_5, tmp_3); SNK_CHECK(15);
         }
     }
-            SNK_KEEP(_dyn_name_12_4); SNK_CHECK(12);
+            SNK_CHECK(12);
 }
 
 // L47: def module_of(x):

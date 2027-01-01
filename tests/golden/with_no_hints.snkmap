@@ -22,21 +22,21 @@ f 41 53 11 __exit__
 f 63 72 19 __exit__
 75 28 def f():
 80 29 with M(3) as m:
-83 30 v = m.n
-84 31 return v + 1
-l 82 85
-87 29 with M(3) as m:
-f 76 89 28 f
-92 34 print(f())
-105 35 with Swallow() as k:
-110 36 print(k + 1)
-112 37 raise ValueError("x")
-l 107 113
-115 35 with Swallow() as k:
-116 38 with Sub(4) as s, Swallow() as z:
-126 39 print(s.n + z)
-l 123 127
-129 38 with Sub(4) as s, Swallow() as z:
-l 118 130
-f 93 133 1 <module>
-137 34 print(f())
+85 30 v = m.n
+86 31 return v + 1
+l 83 87
+89 29 with M(3) as m:
+f 76 91 28 f
+94 34 print(f())
+106 35 with Swallow() as k:
+111 36 print(k + 1)
+113 37 raise ValueError("x")
+l 108 114
+116 35 with Swallow() as k:
+117 38 with Sub(4) as s, Swallow() as z:
+127 39 print(s.n + z)
+l 124 128
+130 38 with Sub(4) as s, Swallow() as z:
+l 119 131
+f 95 134 1 <module>
+138 34 print(f())

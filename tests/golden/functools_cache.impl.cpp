@@ -31,10 +31,10 @@ Int _decorated_fib(Int n)
     SNK_DEF_RECURSIVE("fib", 7, Int);
 
     // L9: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(n, (Int) cached_fib_1);
+    Int value_1;
     if (n < 2) {
         value_1 = n;
-    } else {
+    } else {  SNK_ROOTS(n, (Int) cached_fib_1);
         Int cached_fib_1 = functools_cache::snk_h_cached_fib(2, n - 1);
                 SNK_KEEP(cached_fib_1); SNK_CHECK_GC(9);
         Int cached_fib_2 = functools_cache::snk_h_cached_fib(2, n - 2);  SNK_CHECK(9);
@@ -52,7 +52,7 @@ Int snk_h_cached_fib(std::int64_t how, Int n)
 {
     SNK_LIB_FRAME(Int);
 
-    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
+    std::pair<Int, Int> key = std::pair<Int, Int>{how, n};
 
     if (functools_cache::snk_h_cache_fib.contains(key)) {
         functools_cache::snk_h_hits_fib += 1;
@@ -66,6 +66,7 @@ Int snk_h_cached_fib(std::int64_t how, Int n)
 
     functools_cache::snk_h_misses_fib += 1;
     functools_cache::snk_h_misses_fib = py::stored_global<Int>(functools_cache::snk_h_misses_fib);
+            SNK_ROOTS_IN(py::ctx(), key);
 
     Int result = functools_cache::_decorated_fib(n);  SNK_CHECK(7);
 
@@ -90,15 +91,14 @@ SNK_SMALL Int fib(std::int64_t n)
     SNK_DEF("fib", 7, Int);
 
     // L7: cache
-    Int cached_fib_1 = functools_cache::snk_h_cached_fib(2, py::small(n));
-            SNK_CHECK(7); SNK_GC_WITH(cached_fib_1);
+    Int cached_fib_1 = functools_cache::snk_h_cached_fib(2, py::small(n));  SNK_CHECK(7);
     return cached_fib_1;
 }
 
 // L7: def fib(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_fib()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_fib,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_fib,
             functools_cache::snk_h_misses_fib, Optional<Int>{py::nothing},
             py::len(functools_cache::snk_h_cache_fib));
 }
@@ -120,11 +120,11 @@ namespace snk::functools_cache {
 // L12: @lru_cache(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 SNK_SMALL str _decorated_small(Int x, str y, double z)
 {
-    SNK_DEF("small", 12, str);  SNK_ROOTS(x, y, (str) value_1);
+    SNK_DEF("small", 12, str);  SNK_ROOTS(x, y);
 
     py::print("small", x, y, z);  SNK_CHECK_GC(14);
     // L15: return f"{x}{y}{z}"
-    str value_1 = py::format(x, y, z);  SNK_KEEP(value_1); SNK_DROP(x, y); SNK_CHECK_GC(15);
+    str value_1 = py::format(x, y, z);  SNK_DROP(x, y); SNK_CHECK(15); SNK_GC_WITH(value_1);
     return value_1;
 }
 
@@ -138,14 +138,15 @@ str snk_h_cached_small(std::int64_t how, Int x, str y, double z)
     SNK_LIB_FRAME(str);
 
     std::tuple<Int, Int, str, double> key = std::tuple<Int, Int, str, double>{how, x, y, z};
-    str result;  SNK_ROOTS_IN(py::ctx(), x, y, key, result);
+    str result;
 
     if (functools_cache::snk_h_cache_small.contains(key)) {
         functools_cache::snk_h_hits_small += 1;
         functools_cache::snk_h_hits_small =
                 py::stored_global<Int>(functools_cache::snk_h_hits_small);
+                SNK_ROOTS_IN(py::ctx(), key);
 
-        result = functools_cache::snk_h_cache_small.pop(key);  SNK_KEEP(result); SNK_CHECK(12);
+        result = functools_cache::snk_h_cache_small.pop(key);  SNK_CHECK(12);
 
         functools_cache::snk_h_cache_small.set(key, result);
 
@@ -155,9 +156,9 @@ str snk_h_cached_small(std::int64_t how, Int x, str y, double z)
     functools_cache::snk_h_misses_small += 1;
     functools_cache::snk_h_misses_small =
             py::stored_global<Int>(functools_cache::snk_h_misses_small);
+            SNK_ROOTS_IN(py::ctx(), key, (str) result);
 
-    result = functools_cache::_decorated_small(x, y, z);
-            SNK_KEEP(result); SNK_DROP(x, y); SNK_CHECK(12);
+    result = functools_cache::_decorated_small(x, y, z);  SNK_KEEP(result); SNK_CHECK(12);
 
     if (!functools_cache::snk_h_cache_small.contains(key)) {
         if (py::len(functools_cache::snk_h_cache_small) >= 2) {
@@ -184,19 +185,18 @@ str snk_h_value_small(std::int64_t x, str y, double z)
 // L12: che(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 SNK_SMALL str small(std::int64_t x, str y, double z)
 {
-    SNK_DEF("small", 12, str);  SNK_ROOTS(y, (str) cached_small_1);
+    SNK_DEF("small", 12, str);  SNK_ROOTS(y);
 
     // L12: lru_cache(maxsize=2)
 
-    str cached_small_1 = functools_cache::snk_h_cached_small(4, py::small(x), y, z);
-            SNK_KEEP(cached_small_1); SNK_DROP(y); SNK_CHECK_GC(12);
+    str cached_small_1 = functools_cache::snk_h_cached_small(4, py::small(x), y, z);  SNK_CHECK(12);
     return cached_small_1;
 }
 
 // L12: he(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 ::snk::functools::CacheInfo* snk_h_info_small()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache::snk_h_hits_small, functools_cache::snk_h_misses_small,
             Optional<Int>{py::some, 2}, py::len(functools_cache::snk_h_cache_small));
 }
@@ -233,11 +233,12 @@ void snk_h_cached_say(std::int64_t how, str s)
     SNK_LIB_FRAME(void);
 
     std::pair<Int, str> key = std::pair<Int, str>{how, s};
-    bool result;  SNK_ROOTS_IN(py::ctx(), s, key);
+    bool result;
 
     if (functools_cache::snk_h_cache_say.contains(key)) {
         functools_cache::snk_h_hits_say += 1;
         functools_cache::snk_h_hits_say = py::stored_global<Int>(functools_cache::snk_h_hits_say);
+                SNK_ROOTS_IN(py::ctx(), key);
 
         result = functools_cache::snk_h_cache_say.pop(key);  SNK_CHECK(18);
 
@@ -249,12 +250,13 @@ void snk_h_cached_say(std::int64_t how, str s)
     functools_cache::snk_h_misses_say += 1;
     functools_cache::snk_h_misses_say = py::stored_global<Int>(functools_cache::snk_h_misses_say);
 
-    functools_cache::_decorated_say(s);  SNK_DROP(s); SNK_CHECK(18);
+    functools_cache::_decorated_say(s);  SNK_CHECK(18);
 
     result = true;
 
     if (!functools_cache::snk_h_cache_say.contains(key)) {
-        if (py::len(functools_cache::snk_h_cache_say) >= 128) {
+        if (py::len(functools_cache::snk_h_cache_say) >= 128) {  SNK_ROOTS_IN(py::ctx(), key);
+
             functools_cache::snk_h_cache_say.drop_first();
         }
 
@@ -275,13 +277,13 @@ SNK_SMALL void say(str s)
 {
     SNK_DEF("say", 18, void);
 
-    functools_cache::snk_h_cached_say(2, s);  SNK_CHECK_GC(18);
+    functools_cache::snk_h_cached_say(2, s);  SNK_CHECK(18);
 }
 
 // L18: ls.lru_cache def say(s: str) -> None:
 ::snk::functools::CacheInfo* snk_h_info_say()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_say,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_say,
             functools_cache::snk_h_misses_say, Optional<Int>{py::some, 128},
             py::len(functools_cache::snk_h_cache_say));
 }
@@ -349,9 +351,9 @@ SNK_SMALL std::int64_t zero(std::int64_t x)
 // L23: he(maxsize=0) def zero(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_zero()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
-            functools_cache::snk_h_hits_zero, functools_cache::snk_h_misses_zero,
-            Optional<Int>{py::some, 0}, py::len(functools_cache::snk_h_cache_zero));
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_zero,
+            functools_cache::snk_h_misses_zero, Optional<Int>{py::some, 0},
+            py::len(functools_cache::snk_h_cache_zero));
 }
 
 // L23: e(maxsize=0) def zero(x: int) -> int:
@@ -390,7 +392,7 @@ double snk_h_cached_bad(std::int64_t how, double x)
 {
     SNK_LIB_FRAME(double);
 
-    std::pair<Int, double> key = std::pair<Int, double>{how, x};  SNK_ROOTS_IN(py::ctx(), key);
+    std::pair<Int, double> key = std::pair<Int, double>{how, x};
 
     if (functools_cache::snk_h_cache_bad.contains(key)) {
         functools_cache::snk_h_hits_bad += 1;
@@ -428,14 +430,14 @@ SNK_SMALL double bad(double x)
     SNK_DEF("bad", 29, double);
 
     // L29: cache
-    double cached_bad_1 = functools_cache::snk_h_cached_bad(2, x);  SNK_CHECK_GC(29);
+    double cached_bad_1 = functools_cache::snk_h_cached_bad(2, x);  SNK_CHECK(29);
     return cached_bad_1;
 }
 
 // L29: def bad(x: float) -> float:
 ::snk::functools::CacheInfo* snk_h_info_bad()
 {
-    return py::init_rooted(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_bad,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_bad,
             functools_cache::snk_h_misses_bad, Optional<Int>{py::nothing},
             py::len(functools_cache::snk_h_cache_bad));
 }
@@ -456,9 +458,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Int) cached_fib_1, (str) cached_small_1, (str) cached_small_2, (str) cached_small_3,
             (str) cached_small_4, (str) cached_small_5, (str) cached_small_6, (str) cached_small_7,
-            (py::shadow::ErasedWide) held, (Int) i_item_1, (py::shadow::ErasedWide) held_2,
-            (Int) result_1, (list<Int>) comp, (list<Int>) from2_elt, (Int) now1_elt,
-            (list<Int>) comp_2, (Int) cached_fib_3);
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) result_1,
+            (list<Int>) comp, (list<Int>) from2_elt, (list<Int>) comp_2, (Int) cached_fib_3);
 
     functools_cache::snk_h_cache_fib =
             py::stored_global<dict<std::pair<Int, Int>, Int>>(dict<std::pair<Int, Int>, Int>());
@@ -540,7 +541,7 @@ void snk_h_top()
     py::print(functools_cache::snk_h_info_small());  SNK_CHECK_GC(49);
     {
         auto&& held = list<Int>{1, 2, 1, 3, 1, 2};  SNK_KEEP(held);
-        for (Int i_item_1 : held) {  SNK_KEEP(i_item_1); SNK_GC();
+        for (Int i_item_1 : held) {  SNK_GC_WITH(i_item_1);
             functools_cache::i = i_item_1;  SNK_POLL(50);
             functools_cache::snk_h_set_i = true;
             // L51: small(i)
@@ -579,7 +580,7 @@ void snk_h_top()
     Int result_1 = functools_cache::g(Int(10));  SNK_KEEP(result_1); SNK_CHECK(67);
     list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     list<Int> from2_elt{5, 6};  SNK_KEEP(from2_elt);
-    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(67);
+    for (Int now1_elt : from2_elt) {  SNK_GC_WITH(now1_elt); SNK_POLL(67);
         Int elt = functools_cache::snk_h_value_fib(now1_elt);  SNK_CHECK(67);
         comp.append(elt);
     }

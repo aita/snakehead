@@ -75,13 +75,13 @@ list<Int> g(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a_item_1, (Int) snk_u, (Int) a_2,
-            (py::shadow::ErasedWide) held_2, (Int) n_item_1);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) snk_u, (Int) a_2,
+            (py::shadow::ErasedWide) held_2);
 
     {
         auto&& held = list<Int>{1, 3};  SNK_KEEP(held);
 
-        for (Int a_item_1 : held) {  SNK_KEEP(a_item_1); SNK_GC();
+        for (Int a_item_1 : held) {  SNK_GC_WITH(a_item_1);
             int_negate_constants::a = a_item_1;  SNK_POLL(14);
 
 
@@ -99,7 +99,7 @@ void snk_h_top()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 32u}}; return py::bigint::constant_int(k);
                 }())};  SNK_KEEP(held_2);
-        for (Int n_item_1 : held_2) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held_2) {  SNK_GC_WITH(n_item_1);
             int_negate_constants::n = n_item_1;  SNK_POLL(16);
             int_negate_constants::snk_h_set_n = true;
             // L17: print(g(n))

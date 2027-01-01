@@ -45,26 +45,12 @@ void Sys::adv(double dt)
     // L16: for i in range(0, len(self.bodies)):
     //          a = self.bodies[i]
     //          a.x = a.x + dt * a.m
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(this->bodies);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(16);
-            Body* a = this->bodies.unchecked(i_big_1.value());
+    std::int64_t i_stop_1 = py::len(this->bodies).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_POLL(16);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {
+            Body* a = this->bodies.unchecked(i);
             a->x = a->x + dt * a->m;
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(16);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                Body* a = this->bodies.unchecked(i);
-                a->x = a->x + dt * a->m;
-            }
         }
     }
 }
@@ -82,11 +68,9 @@ bool Base::loop(Int n)
 bool NB::loop(Int n)
 {
     SNK_DEF("loop", 30, bool);
-    SNK_ROOTS(this, n, (py::stack<Sys>) sys_obj, (Sys*) s, (py::RangeLoop<true>) _range_1,
-            (Int) _big_1);
 
-    py::stack<Sys> sys_obj;  SNK_KEEP(sys_obj);
-    Sys* s = py::init_rooted(sys_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(31);
+    py::stack<Sys> sys_obj;  SNK_ROOTS(this, n, sys_obj);
+    Sys* s = py::init_rooted(sys_obj.make());  SNK_CHECK_GC(31);
     // L32: for _ in range(n):
     //          s.adv(0.5)
     Int _from_1 = Int(0);
@@ -97,10 +81,9 @@ bool NB::loop(Int n)
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1); SNK_GC();
-        Int _big_1;  SNK_KEEP(_big_1);
-        for (; _range_1.next(_big_1); ) {
-                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(32);
+                SNK_GC_WITH(_range_1);
+        Int _big_1;
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(_range_1, _big_1); SNK_POLL(32);
             s->adv(0.5);  SNK_CHECK(33);
         }
                 SNK_GC();
@@ -127,11 +110,11 @@ SNK_SMALL bool NB::_ok(double r, Int n)
 // dyn_fields_typed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<NB>) nb_obj);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<NB> nb_obj;  SNK_KEEP(nb_obj);
-
+    py::stack<NB> nb_obj;  SNK_ROOTS(nb_obj);
     // L40: print(NB().loop(3))
+
     bool loop_1 = nb_obj.make()->loop(3);  SNK_CHECK_GC(40);
     py::print(loop_1);  SNK_GC();
 }

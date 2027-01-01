@@ -10,4 +10,4 @@ def squares() -> list[int]: may raise RecursionError; may allocate
 def main() -> None: may raise ValueError, RecursionError; may allocate
 def $init() -> None: noalloc
 def $start() -> None: may raise ValueError, RecursionError; may allocate
-cpp-interface bc207b27fcf2ebac48211f51c25e9b27
+cpp-interface a00d841eabaf82cb4b925bffaf8256ba

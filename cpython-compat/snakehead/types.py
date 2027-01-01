@@ -80,7 +80,7 @@ class Seekable(Protocol):
 # -- fixed-width types ------------------------------------------------------------------
 
 # Whether compiled code's int is Python's of any size (the default) or 64 bits that wrap
-# (snakehead build --int=native): SNAKEHEAD_BIGINT=0 in the environment says the latter.
+# (snakehead build int = "native"): SNAKEHEAD_BIGINT=0 in the environment says the latter.
 _BIGINT = os.environ.get("SNAKEHEAD_BIGINT", "1") != "0"
 
 
@@ -202,7 +202,7 @@ class _FixedInt(int):
         return type(self)(~int.__index__(self))
 
     def __int__(self) -> int:
-        """int(x) as compiled code gives it: the value; with big integers off (--int=native,
+        """int(x) as compiled code gives it: the value; with big integers off (int = "native",
         SNAKEHEAD_BIGINT=0 here), a u64 above 2**63 - 1 does not fit an int (3.3)."""
         v = int.__index__(self)
         if not _BIGINT and not self.signed and v >= 1 << 63:

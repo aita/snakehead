@@ -216,8 +216,8 @@ SNK_SMALL bool RLock::_is_owned()
 SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock)
 {
     py::store(this, this->_lock, nullptr);
-    py::store(this, this->_rlock, nullptr);  SNK_ROOTS_IN(py::ctx(), this, lock);
-    if (lock == none) {
+    py::store(this, this->_rlock, nullptr);
+    if (lock == none) {  SNK_ROOTS_IN(py::ctx(), this);
         py::store(this, this->_rlock, py::init_rooted(py::make<RLock>()));
     } else if (lock.index() == 0) {
         py::store(this, this->_lock, *std::get_if<0>(&lock));
@@ -233,13 +233,13 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);
     if (lock != none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
         return acquire_1;
     }
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
+    RLock* rlock = py::load(this->_rlock);  SNK_ROOTS_IN(py::ctx(), rlock);
     if (!(rlock != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(221);
     }
@@ -308,8 +308,8 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), lock, (RLock*) rlock);
-    if (lock != none) {
+    Lock* lock = py::load(this->_lock);
+    if (lock != none) {  SNK_ROOTS_IN(py::ctx(), lock);
         // L253: if lock.acquire(False):
         //           lock.release()
         //           return False
@@ -320,9 +320,8 @@ bool Condition::_is_owned()
         }
         return true;
     }
-            SNK_DROP(lock);
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
-    if (!(rlock != none)) {
+    RLock* rlock = py::load(this->_rlock);
+    if (!(rlock != none)) {  SNK_ROOTS_IN(py::ctx(), rlock);
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(258);
     }
     return rlock->_is_owned();
@@ -485,10 +484,11 @@ SNK_SMALL bool Event::is_set()
 // that call wait() once the flag is true will not block at all.
 void Event::set()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 371, bool) {
             py::store(this->_flag, true);
             py::load(this->_cond)->notify_all();  SNK_CHECK(373);
@@ -504,10 +504,11 @@ void Event::set()
 // set the internal flag to true again.
 void Event::clear()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    SNK_LIB_FRAME(void);
 
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 381, bool) {
             py::store(this->_flag, false);
         } SNK_END_WITH
@@ -527,9 +528,10 @@ bool Event::wait(Optional<double> timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
+    bool result = false;
     {
-        auto held = py::load(this->_cond);  SNK_KEEP(held);
+        auto held = py::load(this->_cond);
+                SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         SNK_WITH(held, 393, bool) {
             bool signaled = py::load(this->_flag);
             if (!signaled) {
@@ -557,8 +559,8 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
 
     py::store(this, this->_target, py::stored<fn<void()>>(this, target));
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
-    str value_1;  SNK_ROOTS_IN(py::ctx(), this, name, _target_name);
-    if (name == none || *name == "") {
+    str value_1;
+    if (name == none || *name == "") {  SNK_ROOTS_IN(py::ctx(), this);
         str _newname_1 = threading::_newname(_target_name);  SNK_CHECK(595);
         value_1 = _newname_1;
     } else {
@@ -593,9 +595,9 @@ void Thread::run()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    fn<void()> target = py::load(this->_target);  SNK_ROOTS(target);
-    if (target != none) {
-        target();  SNK_CHECK_GC(617);
+    fn<void()> target = py::load(this->_target);
+    if (target != none) {  SNK_ROOTS(target);
+        target();  SNK_DROP(target); SNK_CHECK_GC(617);
     }
 }
 
@@ -607,13 +609,14 @@ void Thread::run()
 // or until the optional timeout occurs.
 void Thread::join(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     if (py::load(this->_started) == 0) {
         // L627: raise RuntimeError("cannot join thread before it is started")
         SNK_RAISE(py::exception_with<RuntimeError>(
                 py::box(str("cannot join thread before it is started"))), 627);
     }
+            SNK_ROOTS_IN(py::ctx(), this);
     if (py::load(this->_ident) == py::threading::get_ident()) {
         // L629: raise RuntimeError("cannot join current thread")
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("cannot join current thread"))),
@@ -640,14 +643,6 @@ SNK_SMALL Optional<Int> Thread::ident()
 SNK_SMALL bool Thread::is_alive()
 {
     return py::load(this->_started) != 0 && !py::threading::thread_done(this);
-}
-
-// L34: def get_ident() -> int:
-// Return a non-zero integer that uniquely identifies the current thread
-// amongst other threads that exist simultaneously.
-SNK_SMALL Int get_ident()
-{
-    return py::threading::get_ident();
 }
 
 }  // namespace snk::threading

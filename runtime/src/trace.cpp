@@ -112,7 +112,7 @@ std::string object_value(const Object* o, bool from_host)
         return "o:" + std::to_string(n);
     const snakehead::gc::Type* t = o->type;
     const auto* d = t != nullptr ? static_cast<const Descriptor*>(t->extension) : nullptr;
-    return "h:" + std::to_string(n) + ":" + (d != nullptr && d->type == t ? escaped(d->name) : std::string("?"));
+    return "h:" + std::to_string(n) + ":" + (d != nullptr && detail::describes(d, t) ? escaped(d->name) : std::string("?"));
 }
 
 void raised_event()

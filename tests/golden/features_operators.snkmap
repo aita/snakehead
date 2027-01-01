@@ -8,45 +8,45 @@ file features_operators.impl.cpp features_operators.py
 f 31 36 8 noisy
 39 13 def arithmetic() -> None:
 43 14 a, b = 17, 5
-45 15 print(a + b, a - b, a * b, a / b, a // b, a % b, a ** 2, -a, abs(-a))
-52 16 print(7 // -2, 7 % -2, -7 // 2, -7 % 2, 7.5 // 2.0, 7.5 % 2.0, 7.5 % -2.0, 2 ** -2, 2.0 ** 0.5)
-58 17 x = 10
-59 18 x += 5
-60 19 x -= 3
-61 20 x *= 2
-62 21 x //= 4
-63 22 x %= 5
-64 23 x **= 3
-65 24 f = 10.0
-66 25 f %= 3.0
-67 26 f //= 0.25
-68 27 f **= 2.0
-71 28 print(x, f)
-f 40 72 13 arithmetic
-75 31 def comparisons() -> None:
-79 32 x, y = 3, 4
-80 33 print(x == 3, x != y, x < y, x <= 3, y > x, y >= 5)
-81 34 print((1 < 2) and (3 < 4), (1 > 2) or (3 < 4), not (1 > 2))
-83 35 print(1 < noisy(2) < 3, 1 < 5 < 3, 4 > 3 > 2 > 1)
-91 36 print("yes" if 3 else "no", 0 if 0 else 1, None is None)
-f 76 92 31 comparisons
-95 39 def slices() -> None:
-99 40 xs = [0, 1, 2, 3, 4, 5, 6]
+46 15 print(a + b, a - b, a * b, a / b, a // b, a % b, a ** 2, -a, abs(-a))
+53 16 print(7 // -2, 7 % -2, -7 // 2, -7 % 2, 7.5 // 2.0, 7.5 % 2.0, 7.5 % -2.0, 2 ** -2, 2.0 ** 0.5)
+59 17 x = 10
+60 18 x += 5
+61 19 x -= 3
+62 20 x *= 2
+63 21 x //= 4
+64 22 x %= 5
+65 23 x **= 3
+66 24 f = 10.0
+67 25 f %= 3.0
+68 26 f //= 0.25
+69 27 f **= 2.0
+72 28 print(x, f)
+f 40 73 13 arithmetic
+76 31 def comparisons() -> None:
+80 32 x, y = 3, 4
+82 33 print(x == 3, x != y, x < y, x <= 3, y > x, y >= 5)
+83 34 print((1 < 2) and (3 < 4), (1 > 2) or (3 < 4), not (1 > 2))
+85 35 print(1 < noisy(2) < 3, 1 < 5 < 3, 4 > 3 > 2 > 1)
+93 36 print("yes" if 3 else "no", 0 if 0 else 1, None is None)
+f 77 94 31 comparisons
+97 39 def slices() -> None:
+101 40 xs = [0, 1, 2, 3, 4, 5, 6]
 103 41 print(xs[1:4], xs[::2], xs[::-1], xs[-2:], xs[10:])
-110 42 xs[1:3] = [9, 8, 7]
-111 43 print(xs)
-112 44 xs[::2] = [100, 200, 300, 400]
-113 45 print(xs)
-114 46 del xs[1:3]
-115 47 print(xs)
-116 48 del xs[::2]
-117 49 print(xs)
-118 50 s = "abcdef"
-120 51 print(s[1:4], s[::-1], s[::2])
-f 96 124 39 slices
-126 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
-142 54 def builtins() -> None:
-146 55 a, b = 17, 5
+112 42 xs[1:3] = [9, 8, 7]
+113 43 print(xs)
+114 44 xs[::2] = [100, 200, 300, 400]
+115 45 print(xs)
+116 46 del xs[1:3]
+117 47 print(xs)
+118 48 del xs[::2]
+119 49 print(xs)
+120 50 s = "abcdef"
+122 51 print(s[1:4], s[::-1], s[::2])
+f 98 126 39 slices
+128 61 print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb", "a"], key=len))
+144 54 def builtins() -> None:
+148 55 a, b = 17, 5
 155 56 print(divmod(a, b), divmod(a, -b), pow(2, 10), pow(3, 4, 5), pow(2, -1, 5))
 161 57 print(round(2.5), round(3.5), round(2.675, 2), round(-2.5), round(1234, -2), abs(-2.5))
 167 58 print(hex(255), bin(10), oct(8), format(42, ">6"), format(255, "x"), format(1234.5, ".2f"))
@@ -56,7 +56,7 @@ f 96 124 39 slices
 189 62 print("%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
 196 63 print("{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
 208 64 print([n for n in range(5)], [n for n in range(2, 10, 3)], [n for n in range(5, 0, -2)], sum(n for n in range(4)))
-f 143 216 54 builtins
+f 145 216 54 builtins
 219 67 def fixed_width() -> None:
 223 68 a = u8(250)
 224 69 a += 10

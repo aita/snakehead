@@ -1,124 +1,124 @@
 snakehead-sourcemap 1
 file dynamic_target_types.cppm dynamic_target_types.py
-28 6 class Kind(object):
-36 13 class Late(object):
-44 17 class Shape:
-59 28 class Round(Shape):
-82 115 for t in (x for x in shapes):
-127 68 def get():
-148 115 for t in (x for x in shapes):
+27 6 class Kind(object):
+35 13 class Late(object):
+43 17 class Shape:
+58 28 class Round(Shape):
+81 115 for t in (x for x in shapes):
+126 68 def get():
+147 115 for t in (x for x in shapes):
 file dynamic_target_types.impl.cpp dynamic_target_types.py
-27 18 def __init__(self, name):
-42 19 self.name = name
-44 20 self.kind = Kind.NONE
-47 21 self.next = None
-f 28 48 18 __init__
-51 23 def grow(self):
-69 24 self.kind = Kind.SOME
-73 25 return self.kind != Kind.NONE
-f 52 77 23 grow
-80 29 def __init__(self, name):
-98 30 super().__init__(name)
-100 31 self.kind = Kind.NONE
-f 81 103 29 __init__
-119 115 for t in (x for x in shapes):
-c 113 142 115 <genexpr>
-c 146 177 115 <genexpr>
-215 34 def chain(n):
-232 35 prev, first, last = None, None, None
-243 36 for i in range(n):
-256 37 s = Round(str(i)) if i % 2 else Shape(str(i))
-267 38 if prev is not None:
-268 39 prev.next = s
-273 40 if i == 0:
-274 41 first = s
-276 42 last = s
-277 43 prev = s
-281 44 if first is not None:
-283 45 first.grow()
-289 46 print(first.name, first.kind, last.name, last.kind, first is last, first.next and first.next.name)
-315 48 print(first, last)
-318 49 try:
-320 50 last.grow()
-l 319 323
-325 52 print(e)
-l 324 327
-f 216 328 34 chain
-331 55 def two_types(n):
-337 56 a, b = None, None
-339 57 if n:
-341 58 a = Shape("a")
-343 59 b = "text"
-347 60 print(a if a is None else a.name, b)
-357 61 a = 3
-358 62 print(a, b)
-f 332 359 55 two_types
-361 68 def get():
-366 69 return x, y
-f 362 369 68 get
-372 65 def captured():
-382 66 x, y = None, None
-387 68 def get():
-390 71 x = Shape("x")
-393 72 print(get()[0].name, get()[1])
-402 73 y = Round("y")
-405 74 print(get()[1].name)
-f 373 409 65 captured
-412 80 def of_module():
-419 82 top, other = Shape("top"), Round("other")
-429 83 print(top.name, other.name)
-f 413 438 80 of_module
-441 86 def swapped():
-456 87 a, b = None, None
-459 88 a, b = Shape("a"), Round("b")
-467 89 a, b = b, a
-471 90 print(a.name, b.name, type(a).__name__)
-479 91 (a, b), c = (b, a), None
-489 92 print(a.name, b.name, c)
-496 93 for a, (b, c) in [(Shape("p"), (1, None))]:
-511 95 print(a.name, b, c)
-f 442 514 86 swapped
-517 98 def numbers():
-528 99 print(Kind.NONE == 0, Kind.HALF + Kind.SOME, Kind.TEXT, Kind.SOME is Kind.SOME, type(Kind.HALF).__name__)
-546 100 Late.COUNT += 1
-551 101 print(Late.COUNT, Late().COUNT)
-555 102 Late.COUNT = 2.5
-557 103 print(Late.COUNT)
-558 104 Late.COUNT = "done"
-561 105 print(Late.COUNT, Late().COUNT)
-f 518 565 98 numbers
-567 115 for t in (x for x in shapes):
-f 568 572 115 <genexpr>
-575 108 def items(shapes):
-582 109 for s in shapes:
-592 110 s.grow()
-596 111 for s in list(shapes):
-601 112 print(s.name, end=" ")
-609 113 for s in dict.fromkeys(["k"]):
-615 114 print(s)
-622 115 for t in (x for x in shapes):
-635 116 t.kind += 1
-636 117 print(t.kind)
-f 576 639 108 items
-642 0 
-652 7 NONE = 0
-654 8 SOME = 1
-656 9 HALF = 0.5
-658 10 TEXT = "text"
-660 14 COUNT = 0
-664 77 top, other = None, None
-668 120 chain(0)
-669 121 chain(1)
-670 122 chain(4)
-671 123 two_types(0)
-672 124 two_types(1)
-673 125 captured()
-674 126 of_module()
-675 127 swapped()
-676 128 numbers()
-678 129 items([Shape("1"), Round("2")])
-f 643 681 1 <module>
-685 0 
-g 827
-g 831
-g 846
+26 18 def __init__(self, name):
+41 19 self.name = name
+43 20 self.kind = Kind.NONE
+46 21 self.next = None
+f 27 47 18 __init__
+50 23 def grow(self):
+68 24 self.kind = Kind.SOME
+72 25 return self.kind != Kind.NONE
+f 51 76 23 grow
+79 29 def __init__(self, name):
+97 30 super().__init__(name)
+99 31 self.kind = Kind.NONE
+f 80 102 29 __init__
+118 115 for t in (x for x in shapes):
+c 112 141 115 <genexpr>
+c 145 176 115 <genexpr>
+214 34 def chain(n):
+230 35 prev, first, last = None, None, None
+241 36 for i in range(n):
+254 37 s = Round(str(i)) if i % 2 else Shape(str(i))
+265 38 if prev is not None:
+266 39 prev.next = s
+271 40 if i == 0:
+272 41 first = s
+274 42 last = s
+275 43 prev = s
+280 44 if first is not None:
+282 45 first.grow()
+288 46 print(first.name, first.kind, last.name, last.kind, first is last, first.next and first.next.name)
+312 48 print(first, last)
+315 49 try:
+317 50 last.grow()
+l 316 320
+322 52 print(e)
+l 321 324
+f 215 325 34 chain
+328 55 def two_types(n):
+333 56 a, b = None, None
+335 57 if n:
+337 58 a = Shape("a")
+339 59 b = "text"
+343 60 print(a if a is None else a.name, b)
+353 61 a = 3
+354 62 print(a, b)
+f 329 355 55 two_types
+357 68 def get():
+362 69 return x, y
+f 358 365 68 get
+368 65 def captured():
+378 66 x, y = None, None
+385 68 def get():
+388 71 x = Shape("x")
+391 72 print(get()[0].name, get()[1])
+399 73 y = Round("y")
+402 74 print(get()[1].name)
+f 369 406 65 captured
+409 80 def of_module():
+416 82 top, other = Shape("top"), Round("other")
+425 83 print(top.name, other.name)
+f 410 434 80 of_module
+437 86 def swapped():
+450 87 a, b = None, None
+453 88 a, b = Shape("a"), Round("b")
+461 89 a, b = b, a
+465 90 print(a.name, b.name, type(a).__name__)
+473 91 (a, b), c = (b, a), None
+482 92 print(a.name, b.name, c)
+489 93 for a, (b, c) in [(Shape("p"), (1, None))]:
+504 95 print(a.name, b, c)
+f 438 507 86 swapped
+510 98 def numbers():
+521 99 print(Kind.NONE == 0, Kind.HALF + Kind.SOME, Kind.TEXT, Kind.SOME is Kind.SOME, type(Kind.HALF).__name__)
+539 100 Late.COUNT += 1
+544 101 print(Late.COUNT, Late().COUNT)
+548 102 Late.COUNT = 2.5
+550 103 print(Late.COUNT)
+551 104 Late.COUNT = "done"
+554 105 print(Late.COUNT, Late().COUNT)
+f 511 558 98 numbers
+560 115 for t in (x for x in shapes):
+f 561 565 115 <genexpr>
+568 108 def items(shapes):
+575 109 for s in shapes:
+582 110 s.grow()
+586 111 for s in list(shapes):
+591 112 print(s.name, end=" ")
+599 113 for s in dict.fromkeys(["k"]):
+605 114 print(s)
+612 115 for t in (x for x in shapes):
+623 116 t.kind += 1
+624 117 print(t.kind)
+f 569 627 108 items
+630 0 
+639 7 NONE = 0
+641 8 SOME = 1
+643 9 HALF = 0.5
+645 10 TEXT = "text"
+647 14 COUNT = 0
+651 77 top, other = None, None
+655 120 chain(0)
+656 121 chain(1)
+657 122 chain(4)
+658 123 two_types(0)
+659 124 two_types(1)
+660 125 captured()
+661 126 of_module()
+662 127 swapped()
+663 128 numbers()
+665 129 items([Shape("1"), Round("2")])
+f 631 668 1 <module>
+672 0 
+g 814
+g 818
+g 833

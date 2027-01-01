@@ -49,6 +49,10 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(K* k);
+    inline void init_fresh_(K* k)
+    {
+        this->k.fresh(k);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const F* snk_h_other) const;
@@ -72,6 +76,11 @@ struct G : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n, F* f);
+    inline void init_fresh_(Int n, F* f)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+        this->f.fresh(f);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const G* snk_h_other) const;

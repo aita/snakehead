@@ -45,7 +45,7 @@ void main()
 {
     SNK_DEF("main", 32, void);
     SNK_ROOTS((A*) a, (B*) b, (str) snk_u, (str) snk_u_1, (A*) tmp_1, (str) snk_u_2, (A*) tmp_2,
-            (Int) tmp_3, (str) tmp_4, (str) tmp_5);
+            (Int) tmp_3, (str) tmp_4);
 
     A* a =
             py::overload_member<0>(overload_keyword_only::op("x", "r",
@@ -75,8 +75,8 @@ void main()
             "must", "str", "int|str");  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
     str tmp_5 = py::overload_member<1>(
             overload_keyword_only::must(std::variant<Int, str>{std::in_place_index<1>, "s"}, 4),
-            "must", "str", "int|str");  SNK_KEEP(tmp_5); SNK_CHECK_GC(36);
-    py::print(tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK_GC(36);
+            "must", "str", "int|str");  SNK_CHECK(36); SNK_GC_WITH(tmp_5);
+    py::print(tmp_3, tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK_GC(36);
 }
 
 // overload_keyword_only.py's top, which the initialisation runs.
@@ -84,7 +84,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    overload_keyword_only::main();  SNK_CHECK_GC(39);
+    overload_keyword_only::main();  SNK_CHECK(39);
 }
 
 // The module's initialisation (overload_keyword_only.py's top): it runs once, at the first import

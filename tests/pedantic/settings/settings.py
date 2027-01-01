@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-# pedantic_test: --cpython-diff-warnings=warn
-# pedantic_test: --cpython-diff-warnings=off --cpython-may-diff-warnings=warn --always-raises-warnings=error
+# pedantic_test: --config=lints.cpython-diff="warn"
+# pedantic_test: --config=lints.cpython-diff="off" --config=lints.cpython-may-diff="warn" --config=lints.always-raises="error"
 # [lints] of the project file: a tag's own mode there wins over --pedantic too, and the command line over it
 
 

@@ -1627,17 +1627,15 @@ list<str> _candidate_tempdir_list()
     SNK_LIB_FRAME(list<str>);
 
     list<str> dirlist = list<str>::to_fill();
-            SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (Optional<str>) dirname,
-                    (str) expanduser_1, (str) expandvars_1);
+            SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (str) expanduser_1,
+                    (str) expandvars_1);
     {
         auto&& held = list<str>{"TMPDIR", "TEMP", "TMP"};  SNK_KEEP(held);
         for (str envname : held) {
             Optional<str> dirname = ::snk::os::getenv(envname, Optional<str>{py::nothing});
-                    SNK_KEEP(dirname);
             if (py::truthy(dirname)) {
                 dirlist.append(*dirname);
             }
-                    SNK_DROP(dirname);
         }
     }
     if (::snk::os::name == "nt") {
@@ -1711,7 +1709,7 @@ bool _usable(str directory)
         } SNK_END_TRY
         ::snk::os::close(fd);  SNK_CHECK(90);
         ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, str>{
-                std::in_place_index<1>, filename});  SNK_DROP(filename); SNK_CHECK(91);
+                std::in_place_index<1>, filename});  SNK_CHECK(91);
         return written;
     }
     return false;
@@ -1728,11 +1726,10 @@ str gettempdir()
     SNK_LIB_FRAME(str);
 
     Optional<str> known = tempfile::tempdir;
-            SNK_ROOTS_IN(py::ctx(), known, (list<str>) dirlist, (str) name, (str) directory);
     if (known != none) {
         return *known;
     }
-            SNK_DROP(known);
+            SNK_ROOTS_IN(py::ctx(), (list<str>) dirlist, (str) name, (str) directory);
     list<str> dirlist = tempfile::_candidate_tempdir_list();  SNK_KEEP(dirlist); SNK_CHECK(102);
     for (str name : dirlist) {  SNK_KEEP(name);
         // L104: directory = name if name == os.curdir else os.path.abspath(name)

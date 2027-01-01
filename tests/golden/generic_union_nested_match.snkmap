@@ -1,0 +1,43 @@
+snakehead-sourcemap 1
+file generic_union_nested_match.cppm generic_union_nested_match.py
+34 7 class Nil:
+42 12 class Cons[T]:
+81 18 class Text[T]:
+116 23 class Part[T]:
+160 39 def in_generic[B](l: Cons[Text[str] | Part[B]] | Nil, other: B) -> tuple[str, B]:
+165 40 match l:
+166 41 case Nil():
+167 42 return ("none", other)
+169 43 case Cons(Text(s), Nil()) if s != "":
+178 44 return (s, other)
+183 43 case Cons(Text(s), Nil()) if s != "":
+184 45 case Cons(Part(b), _):
+189 46 return ("part", b)
+192 45 case Cons(Part(b), _):
+193 48 return ("else", other)
+197 40 match l:
+f 162 198 39 in_generic
+file generic_union_nested_match.impl.cpp generic_union_nested_match.py
+27 27 def one(l: Cons[Text[str] | Part[int]] | Nil) -> str:
+31 28 match l:
+33 29 case Cons(Text(s), Nil()):
+41 30 return "one text " + s
+45 29 case Cons(Text(s), Nil()):
+46 31 case Cons(Part(n), Cons(Text(s), _)):
+59 32 return f"part {n + 1} then {s}"
+66 31 case Cons(Part(n), Cons(Text(s), _)):
+67 33 case Cons(_, rest):
+71 34 return "more, " + one(rest)
+75 36 return "none"
+79 28 match l:
+f 28 80 27 one
+83 51 empty = Nil()
+88 52 a = Cons[Text[str] | Part[int]](Text("a"), empty)
+94 53 b = Cons[Text[str] | Part[int]](Part(4), a)
+100 54 c = Cons[Text[str] | Part[int]](Text(""), b)
+108 55 for x in (a, b, c):
+116 56 print(one(x), in_generic(x, 9))
+130 57 print(one(empty))
+135 58 print(in_generic(Cons[Text[str] | Part[str]](Part("p"), empty), "q"))
+f 84 144 1 <module>
+148 51 empty = Nil()

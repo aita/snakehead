@@ -42,6 +42,14 @@ struct Pixel : Object {
     // (the __init__ @dataclass generates)
     void init_(std::uint8_t r, std::uint8_t g, std::uint8_t b,
             float alpha = static_cast<float>(1.0));
+    inline void init_fresh_(std::uint8_t r, std::uint8_t g, std::uint8_t b,
+            float alpha = static_cast<float>(1.0))
+    {
+        this->r = r;
+        this->g = g;
+        this->b = b;
+        this->alpha = alpha;
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -151,6 +151,11 @@ struct Name : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int line);
+    inline void init_fresh_(str name, Int line)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->line = py::stored_fresh<Int>(this, line);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -179,6 +184,13 @@ struct Bin : Object {
     // (the __init__ @dataclass generates)
     void init_(Op op, std::variant<Bin*, Call*, Name*, Num> left,
             std::variant<Bin*, Call*, Name*, Num> right);
+    inline void init_fresh_(Op op, std::variant<Bin*, Call*, Name*, Num> left,
+            std::variant<Bin*, Call*, Name*, Num> right)
+    {
+        this->op = op;
+        this->left = py::stored_fresh<std::variant<Bin*, Call*, Name*, Num>>(this, left);
+        this->right = py::stored_fresh<std::variant<Bin*, Call*, Name*, Num>>(this, right);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -210,6 +222,15 @@ struct Call : Object {
     void init_(std::variant<Bin*, Call*, Name*, Num> fn,
             tuple_of<std::variant<Bin*, Call*, Name*, Num>> args,
             std::variant<Bin*, Call*, Name*, Num, std::monostate> star);
+    inline void init_fresh_(std::variant<Bin*, Call*, Name*, Num> fn,
+            tuple_of<std::variant<Bin*, Call*, Name*, Num>> args,
+            std::variant<Bin*, Call*, Name*, Num, std::monostate> star)
+    {
+        this->fn = py::stored_fresh<std::variant<Bin*, Call*, Name*, Num>>(this, fn);
+        this->args = py::stored_fresh<tuple_of<std::variant<Bin*, Call*, Name*, Num>>>(this, args);
+        this->star = py::stored_fresh<std::variant<Bin*, Call*, Name*, Num, std::monostate>>(this,
+                star);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -237,6 +258,10 @@ struct Cell : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int v);
+    inline void init_fresh_(Int v)
+    {
+        this->v = py::stored_fresh<Int>(this, v);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Cell* snk_h_other) const;
@@ -253,6 +278,10 @@ struct Row : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<std::variant<Cell*, Row*>> cells);
+    inline void init_fresh_(list<std::variant<Cell*, Row*>> cells)
+    {
+        this->cells = py::stored_fresh<list<std::variant<Cell*, Row*>>>(this, cells);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Row* snk_h_other) const;

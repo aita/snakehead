@@ -5,7 +5,7 @@ file dynamic_index_apart_scopes.cppm dynamic_index_apart_scopes.py
 50 28 class Yields(object):
 67 29 def __getitem__(self, i):
 95 43 tried(lambda: binds[1, 2])
-102 44 tried(lambda: binds[1])
+103 44 tried(lambda: binds[1])
 file dynamic_index_apart_scopes.impl.cpp dynamic_index_apart_scopes.py
 26 10 def __getitem__(self, i):
 31 11 if isinstance(i, tuple):

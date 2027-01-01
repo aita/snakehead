@@ -33,18 +33,16 @@ SNK_SMALL void D::init_(std::int64_t n)
 Int f(std::int64_t k)
 {
     SNK_DEF("f", 4, Int);
-    SNK_ROOTS((list<D*>) value_1, (list<D*>) xs, (list<Optional<Int>>) comp,
-            (list<Optional<Int>>) ys, (list<Optional<str>>) zs, (list<Optional<Int>>) ws);
 
     // L5: xs: list[D | None] = [None] * k
-    list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_KEEP(value_1); SNK_CHECK_GC(5);
-    list<D*> xs = value_1;  SNK_KEEP(xs); SNK_DROP(value_1);
+    list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_CHECK(5); SNK_GC_WITH(value_1);
+    list<D*> xs = value_1;  SNK_ROOTS(xs);
     list<Optional<Int>> comp = list<Optional<Int>>::same(k, Optional<Int>{py::nothing});
-            SNK_KEEP(comp); SNK_GC();
-    list<Optional<Int>> ys = comp;  SNK_KEEP(ys); SNK_DROP(comp);
-    list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};  SNK_KEEP(zs);
+            SNK_GC_WITH(comp);
+    list<Optional<Int>> ys = comp;
+    list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};
     list<Optional<Int>> ws = list<Optional<Int>>::filled(3, Optional<Int>{py::nothing});
-            SNK_KEEP(ws); SNK_GC();
+            SNK_GC_WITH(ys, zs, ws);
     xs.set_unchecked(0, py::init(py::make<D>(), 3));
     ys.set_unchecked(1, Optional<Int>{py::some, 5});
     zs.set_unchecked(0, Optional<str>{py::some, "a"});
@@ -60,7 +58,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L12: print(f(3))
-    Int f_1 = none_lists_hinted::f(3);  SNK_CHECK(12); SNK_GC_WITH(f_1);
+    Int f_1 = none_lists_hinted::f(3);  SNK_CHECK(12);
     py::print(f_1);  SNK_CHECK_GC(12);
 }
 

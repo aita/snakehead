@@ -43,8 +43,7 @@ void work(Int n)
     SNK_DEF("work", 22, void);
 
     list<Node*> comp = list<Node*>::to_fill();
-            SNK_ROOTS(n, comp, (list<Node*>) mine, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (::snk::_snakehead_heap::HeapInfo) h, (Node*) m);
+            SNK_ROOTS(n, comp, (list<Node*>) mine, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     for (std::int64_t i_2 = 0; i_2 < 100; ) {  SNK_GC_POLL(23);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 100, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -92,12 +91,13 @@ void work(Int n)
         }
     }
             SNK_DROP(n);
-    ::snk::_snakehead_heap::HeapInfo h = ::snk::_snakehead_heap::heap_info();  SNK_KEEP(h);
+    ::snk::_snakehead_heap::HeapInfo h = ::snk::_snakehead_heap::heap_info();
     // L32: OK.append(all(m.xs[1] == m.xs[0] + 1 for m in mine) and 0.0 <= h.last_pause_us <=
     //         h.longest_pause_us)
     bool comp_2 = true;
     py::ListNote mine_own_1 = mine.look();
-    for (Node* m : mine.each_asked(mine_own_1)) {  SNK_KEEP(m); SNK_GC_POLL(32);
+    for (Node* m : mine.each_asked(mine_own_1)) {  SNK_GC_WITH(h, m);
+        SNK_REQUIRE(SNK_POLLED_WITH(h, m), 32);
         Int item_1{};
         SNK_REQUIRE(py::load(m->xs).item(1, item_1), 32);
         Int item_2{};
@@ -114,24 +114,24 @@ void work(Int n)
 // L35: def late(n: int) -> str:
 SNK_SMALL str late(std::int64_t n)
 {
-    SNK_DEF("late", 35, str);  SNK_ROOTS((py::stack<Node>) node_obj, (Node*) kept, (str) value_1);
+    SNK_DEF("late", 35, str);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    Node* kept = py::init_rooted(node_obj.make(), py::small(n));  SNK_KEEP(kept); SNK_CHECK_GC(37);
+    py::stack<Node> node_obj;  SNK_ROOTS(node_obj);
+    Node* kept = py::init_rooted(node_obj.make(), py::small(n));  SNK_CHECK_GC(37);
     // L39: return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
     Int bisect_left_1 = ::snk::bisect::bisect_left<Int>(list<Int>{1, 2, 3}, 2, 0,
             Optional<Int>{py::nothing});  SNK_CHECK(39);
     str value_1 = py::format(bisect_left_1, " ", py::load(kept->xs));
-            SNK_KEEP(value_1); SNK_DROP(kept); SNK_CHECK_GC(39);
+            SNK_CHECK(39); SNK_GC_WITH(value_1);
     return value_1;
 }
 
 void lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 45, void);  SNK_ROOTS((str) late_1);
+    SNK_DEF("<lambda>", 45, void);
 
     // L45: texts.append(late(4))
-    str late_1 = heap_figures_threads::late(4);  SNK_KEEP(late_1); SNK_CHECK_GC(45);
+    str late_1 = heap_figures_threads::late(4);  SNK_CHECK(45); SNK_GC_WITH(late_1);
     texts.append(late_1);
 }
 
@@ -139,16 +139,14 @@ void lambda_closure_0::operator()()
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((list<Int>) comp, (list<str>) texts, (list<::snk::threading::Thread*>) comp_2,
-            (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call0_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (::snk::_snakehead_heap::HeapInfo) h, (Int) snk_u, (py::shadow::ErasedWide) held,
-            (Node*) n);
+    SNK_ROOTS((list<str>) texts, (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call1_1,
+            (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call0_1,
+            (list<::snk::threading::Thread*>) ts, (::snk::_snakehead_heap::HeapInfo) h,
+            (Int) snk_u);
 
     // L43: LONG.extend([i for i in range(20000)])
-    list<Int> comp = py::range_list(0, 20000, 1);  SNK_KEEP(comp); SNK_GC();
-    py::load_global(heap_figures_threads::LONG).extend(comp);  SNK_DROP(comp); SNK_GC();
+    list<Int> comp = py::range_list(0, 20000, 1);  SNK_GC_WITH(comp);
+    py::load_global(heap_figures_threads::LONG).extend(comp);  SNK_GC();
     list<str> texts = list<str>::to_fill();  SNK_KEEP(texts);
     // L45: ts = [Thread(target=work, args=(40,)) for _ in range(3)] + [Thread(target=lambda:
     //         texts.append(late(4))) for _ in range(3)]
@@ -180,25 +178,28 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp_2 + comp_3;
             SNK_KEEP(ts); SNK_DROP(comp_3, comp_2); SNK_GC();
-    ::snk::threading::Thread* t;
-    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(46);
+    ::snk::threading::Thread* t = nullptr;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_GC_WITH(t_item_1);
+        t = t_item_1;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 46);
         t->start();  SNK_CHECK(47);
     }
     py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.02});  SNK_CHECK_GC(48);
-    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
-        t = t_item_2;  SNK_KEEP(t); SNK_POLL(49);
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_GC_WITH(t_item_2);
+        t = t_item_2;
+        SNK_REQUIRE(SNK_POLLED_WITH(t), 49);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(50);
     }
-            SNK_DROP(t, ts);
+            SNK_DROP(ts);
     ::snk::_snakehead_heap::HeapInfo h = ::snk::_snakehead_heap::heap_info();  SNK_KEEP(h);
     // L52: print(OK, len(SHARED), all(n.xs[1] == n.xs[0] + 1 for n in SHARED), len(LONG),
     //         sum(LONG[20:30]))
     Int snk_u = py::len(py::load_global(heap_figures_threads::SHARED));  SNK_KEEP(snk_u);
     bool comp_4 = true;
     {
-        auto held = py::load_global(heap_figures_threads::SHARED);  SNK_KEEP(held);
-        for (Node* n : held) {  SNK_KEEP(n); SNK_GC_POLL(52);
+        auto held = py::load_global(heap_figures_threads::SHARED);
+        for (Node* n : held) {  SNK_GC_WITH(held, n);
+            SNK_REQUIRE(SNK_POLLED_WITH(held, n), 52);
             Int item_1{};
             SNK_REQUIRE(py::load(n->xs).item(1, item_1), 52);
             Int item_2{};
@@ -222,7 +223,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::threading::snk_h_init();
 
     py::store_global(heap_figures_threads::LONG,
             py::stored_global<list<Int>>(list<Int>::to_fill()));

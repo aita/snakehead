@@ -229,7 +229,7 @@ let first_load ~project ~view file =
   Syntax.Diag.warning_view := (fun w -> if !Front.loads then None else view w);
   Front.load_program ~project file
 
-(* ... with the project to load it with. With --open-exports a module that a loaded one may import is dynamic code, as the one that loads is, where
+(* ... with the project to load it with. With open = true in [exports] a module that a loaded one may import is dynamic code, as the one that loads is, where
    it has containers that such a module may put anything in, so that they take what CPython's do. [more]: the modules that are too, as they do
    not compile otherwise *)
 let first_opened ~more ~(project : Semantic.Project.t) ~view file =
@@ -242,7 +242,7 @@ let first_opened ~more ~(project : Semantic.Project.t) ~view file =
     let loads = match first with Ok _ -> !Front.loads | Error _ -> Front.may_load () in
     if project.register = Reg_none || not loads then begin
       ignore (as_it_is ());
-      failwith "--open-exports (open in [exports] of snakehead.toml) is of a program that loads modules (importlib.import_module), and of what they may import: modules in [exports]"
+      failwith "open in [exports] of snakehead.toml is of a program that loads modules (importlib.import_module), and of what they may import: modules in [exports]"
     end;
     match Front.open_exports project with
     | [] -> as_it_is ()
@@ -259,7 +259,7 @@ let with_users ~(project : Semantic.Project.t) load =
     match load ~more with
     | result ->
       if more <> [] && not !Syntax.Diag.quiet then
-        prerr_endline ("note: compiled as dynamic code too, as what the open containers hold is used there without narrowing it: " ^ String.concat ", " (List.sort compare more));
+        Syntax.Diag.notice ("note: compiled as dynamic code too, as what the open containers hold is used there without narrowing it: " ^ String.concat ", " (List.sort compare more));
       result
     | exception (Syntax.Diag.Error _ as e) when !Syntax.Open_containers.files <> [] ->
       let at = !Syntax.Diag.file in
@@ -365,7 +365,7 @@ let load ~project file = with_users ~project @@ fun ~more ->
               ^ Printf.sprintf "\n\nfrom importlib import _standard\n_standard(%S, %S)\n" (String.concat " " names) (String.concat " " refused) in
     let cs = classes shares in
     let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
-    fun () -> with_adapters cs load
+    { Settable.load = (fun () -> with_adapters cs load) }
   end
 
 (* The module or the package that Front.loaded names, compiled alone to be loaded as C++ (Loadable): [file] is a program that imports each of its
@@ -380,7 +380,7 @@ let load_module ~(project : Semantic.Project.t) file =
   Settable.loading @@ fun chosen ->
   let own = text chosen in
   let load = with_made ~alone:true ~project ~view file (fun _ -> own) in
-  fun () -> load []
+  { Settable.load = (fun () -> load []) }
 
 (* The program of [file] for the register VM, which finds the names of its own modules itself, and the image and the names of the
    standard ones beside it (Vmgen.beside): [settable module name] says which variables a loaded module may set *)
@@ -397,6 +397,6 @@ let load_vm ~project file = with_users ~project @@ fun ~more ->
         let own = "# snakehead: dynamic\nfrom __future__ import annotations\nfrom importlib import _provide\n" ^ steps ^ Semantic.Given_std.text shares in
         let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
         fun () -> with_adapters cs load in
-    fun () ->
-    let p = again () in
-    (p, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)
+    { Settable.load = (fun () ->
+          let p = again () in
+          (p, fun python n -> List.exists (fun (c : Settable.chosen) -> c.python = python && List.mem_assoc n c.settable) chosen)) }

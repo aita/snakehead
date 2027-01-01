@@ -73,10 +73,10 @@ std::int64_t hashing(str s)
 {
     SNK_DEF("hashing", 28, std::int64_t);
 
-    std::int64_t h = 0;  SNK_ROOTS(s, (py::shadow::ErasedWide) held, (str) c);
-    {
-        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
-        for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(31);
+    std::int64_t h = 0;
+    {  SNK_ROOTS(s);
+        auto held = s.each_char();  SNK_GC_WITH(held);
+        for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(31);
             // L32: h = (h * 31 + ord(c)) % 4294967291
             Int tmp_1 = py::ord(c);  SNK_CHECK(32);
             h = py::mod64(h * 31 + tmp_1.value(), std::int64_t{4294967291});
@@ -218,7 +218,7 @@ str updates(Int n)
 
     std::uint64_t out_room = 0;
     out_room = 0;
-    str out_ = "";  SNK_ROOTS(n, out_, (str) tmp_1, (Int) g);
+    str out_ = "";  SNK_ROOTS(n, out_, (Int) g);
     for (std::int64_t a = 1; a < 40; a++) {  SNK_GC();
         std::int64_t h = a * 1000;
         h = py::floordiv64(h, 7);
@@ -243,10 +243,10 @@ str updates(Int n)
     SNK_REQUIRE(py::mod(m, n, r_2), 106);  SNK_DROP(n);
     m = r_2;
     // L107: out += str(m) + " "
-    str tmp_1 = py::to_str(m);  SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
-    out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::to_str(m);  SNK_CHECK(107); SNK_GC_WITH(tmp_1);
+    out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_); SNK_GC();
     for (std::int64_t b = -1; b < 1; b++) {  SNK_GC();
-        Int g = 100;  SNK_KEEP(g);
+        Int g = 100;
         g = py::rshift(g, Int(0));  SNK_KEEP(g);
         SNK_TRY {
             Int r_3{};
@@ -278,7 +278,7 @@ void main()
     SNK_DEF("main", 124, void);
 
     // L125: print(floors())
-    Int floors_1 = int_machine_ops::floors();  SNK_CHECK(125); SNK_GC_WITH(floors_1);
+    Int floors_1 = int_machine_ops::floors();  SNK_CHECK(125);
     py::print(floors_1);  SNK_CHECK_GC(125);
     // L126: print(by_constant())
     std::int64_t by_constant_1 = int_machine_ops::by_constant();  SNK_CHECK(126);
@@ -327,7 +327,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_machine_ops::main();  SNK_CHECK_GC(137);
+    int_machine_ops::main();  SNK_CHECK(137);
 }
 
 // The module's initialisation (int_machine_ops.py's top): it runs once, at the first import of the

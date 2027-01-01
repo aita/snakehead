@@ -35,7 +35,7 @@
 #endif
 
 // On a small function (compiler/ocaml/src/semantic/small.ml), which an optimised build inlines although its
-// slow paths count against it. Not in a build for size (--size=small); nor in one with no
+// slow paths count against it. Not in a build for size (opt-level = "s"); nor in one with no
 // optimisation, whose stack frames a debugger shows as written; nor on WebAssembly, where a fatal
 // error's traceback is read from the engine's stack of functions: in a release build it lost the callers
 // inlined. clang only, as SNK_ALWAYS_INLINE.
@@ -43,6 +43,15 @@
 #define SNK_SMALL __attribute__((always_inline))
 #else
 #define SNK_SMALL
+#endif
+// fma = true in [build]: from the one to the other x * y + z may be computed with one rounding (docs/options.md). GCC has no pragma for it,
+// and the driver refuses it there
+#if defined(__clang__)
+#define SNK_FMA_ON _Pragma("STDC FP_CONTRACT ON")
+#define SNK_FMA_OFF _Pragma("STDC FP_CONTRACT OFF")
+#elif defined(_MSC_VER)
+#define SNK_FMA_ON __pragma(fp_contract(on))
+#define SNK_FMA_OFF __pragma(fp_contract(off))
 #endif
 // A field of several words in a class whose objects threads may share (snakehead::field_align): its type
 #define SNK_FIELD(...) alignas(snakehead::field_align<__VA_ARGS__>) __VA_ARGS__
@@ -94,8 +103,18 @@
 #endif
 #define SNK_LARGE_FRAME(bytes, ...)                                                                \
     if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
-        return __VA_ARGS__();                                                                      \
+        return snakehead::ResultOf<__VA_ARGS__>();                                                 \
     return [&]() SNK_APART_ -> __VA_ARGS__ {
+// The same where the frame is large only in a build without optimisation: an optimised one's is well inside what
+// every counted entry keeps free (Semantic.Effects.large_frame_dev), so the body is the function's own.
+#if defined(__clang__) && defined(__OPTIMIZE__)
+#if !__has_feature(address_sanitizer)
+#define SNK_LARGE_FRAME_DEV(bytes, ...) return [&]() __attribute__((always_inline)) -> __VA_ARGS__ {
+#endif
+#endif
+#if !defined(SNK_LARGE_FRAME_DEV)
+#define SNK_LARGE_FRAME_DEV(bytes, ...) SNK_LARGE_FRAME(bytes, __VA_ARGS__)
+#endif
 #define SNK_LARGE_FRAME_END()                                                                      \
     }                                                                                              \
     ()
@@ -133,12 +152,15 @@
 #if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
 #define SNK_ENTER_POLL() SNK_ENTER()
 #define SNK_POLLED() true
+#define SNK_POLLED_WITH(...) true
 #else
 #define SNK_ENTER_POLL()                                                                           \
     if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 #define SNK_POLLED() snakehead::safepoint()
+// (in a program with threads: with the references that are used after it and have no slot, as SNK_GC_WITH)
+#define SNK_POLLED_WITH(...) snakehead::shadow::polled_with(__VA_ARGS__)
 #endif
 
 // After a call, and after an operation whose failure only the flag shows.

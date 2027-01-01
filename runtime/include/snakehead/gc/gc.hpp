@@ -96,8 +96,8 @@
  * **Macros.** The collector's debug checks are on with SNAKEHEAD_GC_DEBUG; it
  * changes nothing the headers declare, so a library built either way links
  * with code built either way. SNAKEHEAD_DEBUG implies it, in gc.cpp as in the
- * runtime's headers: Snakehead's dev builds (unless given `--no-debug`), and its
- * `--release` builds given `--debug-checks`, have the checks and the poisoning.
+ * runtime's headers: Snakehead's dev builds (unless given `debug = "none"`), and its
+ * `--release` builds given `debug-checks`, have the checks and the poisoning.
  *   - SNAKEHEAD_GC_DEBUG: the debug checks (a heap destroyed while current,
  *     allocating in a finalizer, ...), and the poisoning of freed cells below.
  *     Implied by SNAKEHEAD_DEBUG.
@@ -105,6 +105,10 @@
  *     5). On with SNAKEHEAD_GC_DEBUG; =0 turns it off there, =1 on in a
  *     release build; defined as nothing, it is an error. Off, none of it is
  *     compiled.
+ *   - SNAKEHEAD_GC_AHEAD=N: a mark asks memory for the N objects it traces next (8). Read by gc.cpp alone.
+ *   - SNAKEHEAD_GC_GENERATIONAL: the process's default heap is collected by generations (gc.cpp, "generations";
+ *     gc = "generational" in [build]), in a program without threads: a store then also notes its holder
+ *     (changed()). All that link together are built with it or without it.
  *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
  *     leave out, to show that it fails without them (tests/gc/
  *     test_gc_promotion.cpp).
@@ -186,6 +190,10 @@
 #ifndef SNAKEHEAD_GC_GC_HPP
 #define SNAKEHEAD_GC_GC_HPP
 
+/* (the generational collector is of a program's own heap that no other thread reaches) */
+#if defined(SNAKEHEAD_GC_GENERATIONAL) && (defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_MINI))
+#undef SNAKEHEAD_GC_GENERATIONAL
+#endif
 /* A program with threads promotes at every store into a shared holder (SPEC.md 5.3 T7). */
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 #define SNAKEHEAD_GC_STORE_ENTRY 1
@@ -300,10 +308,18 @@ struct Type {
      * gives what was there, to be shaded while a cycle marks: so the shared cycle traces it with no lock, and
      * two tracers at once do no harm. (Read for a type with `trace` and neither `trace_range` nor an own lock.) */
     bool by_words = false;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    /* Not null: called of an object's copy when it was moved, `by` bytes up, for its pointers into its own cell. */
+    void (*moved)(Object *, std::ptrdiff_t by) noexcept = nullptr;
+    /* Its objects are never moved: their own code runs, which has their address in no slot (a closure's). */
+    bool stays = false;
+#endif
 };
 
 /* The heap's layout. */
-inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
+inline constexpr std::size_t alignment = 8;    /* of every object; also the step between cell sizes. (A cell whose size is a multiple of 16 is at
+                                                 * one: a page's cells begin at a multiple of 16, and field_align asks no more) */
+inline constexpr std::size_t least_cell = 16;  /* so that a page has no more cells, and its bitmaps no more words, than with a step of 16 */
 inline constexpr std::size_t small_max = 2048;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
@@ -313,7 +329,9 @@ inline constexpr std::size_t medium_max = 15984;
 inline constexpr std::size_t medium_classes = 44;
 inline constexpr std::size_t size_classes = small_max / alignment;
 inline constexpr std::size_t page_size = 64 * 1024;
-inline constexpr std::size_t bitmap_words = page_size / alignment / 64;
+inline constexpr std::size_t bitmap_words = page_size / least_cell / 64;
+/* The size class of an object of `bytes` bytes (1 to small_max): its cells are of (class + 1) * alignment bytes. */
+constexpr std::size_t class_of(std::size_t bytes) noexcept { return ((bytes > least_cell ? bytes : least_cell) - 1) / alignment; }
 
 /* How much the heap holds, after the last collection. */
 struct Stats {
@@ -413,11 +431,14 @@ struct PageHeader {
     std::uint8_t handed;       /* a page an ended region handed to the shared heap */
     std::uint32_t used;        /* a page of medium cells: the cells taken (as objects or as spares) */
     std::uint32_t inverse;     /* 2^32 / cell, rounded up (0 for a run): cell_index() */
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    std::uint64_t held_cells;  /* whether the move under way is to leave some of its cells where they are (Generations::stay) */
+#endif
     std::uint64_t alloc[bitmap_words];
     std::uint64_t mark[bitmap_words];
     std::uint64_t shifted[bitmap_words];
 };
-inline constexpr std::size_t page_header = (sizeof(PageHeader) + alignment - 1) / alignment * alignment;
+inline constexpr std::size_t page_header = (sizeof(PageHeader) + 15) / 16 * 16;
 
 /* The index of the cell that the byte `offset` after a page's header is in: offset / cell, by a
  * multiplication (a mark computes it for each reference, and a division of a size read from
@@ -449,22 +470,26 @@ SNAKEHEAD_GC_INLINE void clear_cell(void *p, std::size_t bytes, std::size_t cell
     }
     char *at = static_cast<char *>(p);
     char *const end = at + cell;
-    if ((cell & alignment) != 0) {
-        std::memset(at, 0, alignment);
-        at += alignment;
-    }
+    for (std::size_t odd = alignment; odd < 32; odd *= 2)
+        if ((cell & odd) != 0) {
+            std::memset(at, 0, odd);
+            at += odd;
+        }
     while (at != end) {
-        std::memset(at, 0, alignment);
-        std::memset(at + alignment, 0, alignment);
-        at += 2 * alignment;
+        std::memset(at, 0, 16);
+        std::memset(at + 16, 0, 16);
+        at += 32;
 #if defined(__GNUC__)
         __asm__("" : "+r"(at));  /* (else the compiler makes it the call again) */
 #endif
     }
 }
 
-/* One size class: the unused cells at the end of its current page, and the
- * cells the last sweep freed. */
+/* One size class: the run of cells next to each other that allocation is in, from the cursor to the limit (equal: none),
+ * and cells that are free by themselves (gc.cpp, "runs of free cells"). */
+/* A run is this many bytes at most (or a few cells). Its cells are counted as allocated when it is taken: a step comes due
+ * by as much too early at most, and asks for itself again (decline_step()) with the next run, not with the next object. */
+inline constexpr std::size_t run_most = 4096;
 struct SizeClass {
     char *cursor = nullptr;
     char *limit = nullptr;
@@ -480,6 +505,7 @@ struct State {
      * says by its sign that a step is due. */
     std::int64_t to_step = 0;
     std::uint64_t due_at = 0;
+    std::uint64_t made = 0;   /* how many cells were asked for: to_step counts the bytes of a run as it is found */
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
     /* The heap's id in the side table (0 until its first use). */
@@ -502,6 +528,11 @@ struct State {
      * logged. */
     Object **log_cursor = nullptr;
     Object **log_limit = nullptr;
+    /* The holders of stores, one after another (changed()): the generational collector's. */
+    const void **stored_cursor = nullptr;
+    const void **stored_limit = nullptr;
+    const void **stored_base = nullptr;
+    bool generational = false;
 };
 
 inline std::uint64_t allocated(const State &s) noexcept { return s.due_at + static_cast<std::uint64_t>(s.to_step); }
@@ -534,7 +565,7 @@ using ThreadAtomic = std::atomic<T>;
 /* What a safe point tests (step_wanted()): a step of the thread's current heap may
  * be due. Raised by the allocation that makes one due and by set_step_at(), lowered by
  * settle_step() and decline_step(). A hint: raised for a heap whose step is not due it costs a
- * call, and while a step is due every allocation raises it. */
+ * call, and while a step is due every run of cells that allocation takes raises it. */
 #if defined(SNAKEHEAD_THREADS)
 /* (A thread that asks all others to stop raises theirs, ask_to_stop(): so a safe point is one test. Who
  * lowers its own looks at the request after, and the one who asks writes that before the flags: one of
@@ -658,8 +689,13 @@ SNAKEHEAD_GC_INLINE void set_marking(Heap &h, bool marking) noexcept
 #if !defined(SNAKEHEAD_GC_MINI)
     if (marking && !h.state.marking)
         heaps_marking.fetch_add(1, std::memory_order_relaxed);
-    else if (!marking && h.state.marking)
-        heaps_marking.fetch_sub(1, std::memory_order_relaxed);
+    else if (!marking && h.state.marking) {
+        [[maybe_unused]] const std::uint32_t before = heaps_marking.fetch_sub(1, std::memory_order_relaxed);
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+        if (before == 0) [[unlikely]]   /* (its mark began with a write past this function: the stores were not told) */
+            mark_not_counted();
+#endif
+    }
 #endif
     h.state.marking = marking;
 }
@@ -699,6 +735,7 @@ std::size_t partial_from(Heap &h) noexcept;
 void restart_partial(Heap &h) noexcept;
 void settle(const Object *o) noexcept;
 void log_slow(Heap &h, const Object *o) noexcept;
+void stored_slow(State &s, const void *holder) noexcept;
 #if defined(_MSC_VER)
 __declspec(noinline)
 #else
@@ -880,7 +917,7 @@ public:
      * object to a function (a visiting tracer, below); or is the write barrier
      * (above); or rewrites each field given to edge() with where its object
      * moves (the mini collector's compaction, docs/design/moving_gc.md). */
-    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier, update };
+    enum class Mode : std::uint8_t { mark, settle, shared, collect, shade, visit, barrier, update, move };
     /* What a visiting tracer hands each object to. */
     using VisitFn = void (*)(const Object *o, void *data) noexcept;
 
@@ -926,6 +963,14 @@ public:
     void edge(T *&&) = delete;
 #if defined(SNAKEHEAD_GC_MINI)
     void edge_at(void *field, const Object *o) noexcept;
+#elif defined(SNAKEHEAD_GC_GENERATIONAL)
+    void edge_at(void *field, const Object *o) noexcept
+    {
+        if (mode_ == Mode::move) [[likely]]
+            move_edge(field, o);
+        else
+            mark(o);
+    }
 #else
     void edge_at(void *, const Object *o) noexcept
     {
@@ -954,6 +999,12 @@ public:
 #else
     void tagged_edge_at(std::uint64_t &field, std::uint64_t tag) noexcept
     {
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+        if (mode_ == Mode::move) [[likely]] {
+            move_edge(&field, reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
+            return;
+        }
+#endif
         mark(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
     }
 #endif
@@ -975,6 +1026,12 @@ public:
         (void)t;  /* (its release() does nothing) */
         tagged_edge_at(word, tag);
 #else
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+        if (mode_ == Mode::move) {
+            move_as(&field, reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(word - tag)), t);
+            return;
+        }
+#endif
         mark_as(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(word - tag)), t);
 #endif
     }
@@ -983,6 +1040,10 @@ public:
 
 private:
     void other(const Object *o) noexcept;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    void move_edge(void *field, const Object *o) noexcept;
+    void move_as(void *field, const Object *o, const Type *t) noexcept;
+#endif
 
     Heap *heap_;
     std::uint64_t marks_ = 0;
@@ -1033,6 +1094,10 @@ inline void step_within(std::uint64_t bytes) noexcept
  * that nothing reads the object again: freeing early is never needed for
  * correctness, only for memory. One mutator thread per heap (S1). */
 void release(const void *p) noexcept;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+/* C has the address p from here on: the object of the heap that it is in, if any, is not moved any more. */
+void keep_still(const void *p) noexcept;
+#endif
 
 /* -- allocation ------------------------------------------------------------ */
 
@@ -1049,27 +1114,57 @@ inline constinit thread_local std::uint64_t allocations = 0;
 #endif
 
 namespace detail {
-/* What PageHeader::inverse is for the cells of each size class: 2**32 / the size, rounded up */
-struct CellInverses {
-    std::uint32_t of[size_classes];
-    constexpr CellInverses() noexcept : of{}
-    {
-        for (std::size_t k = 0; k < size_classes; ++k) {
-            const std::uint64_t cell = (k + 1) * alignment;
-            of[k] = static_cast<std::uint32_t>(((std::uint64_t{1} << 32) + cell - 1) / cell);
-        }
-    }
-    constexpr std::uint32_t operator[](std::size_t k) const noexcept { return of[k]; }
-};
-inline constexpr CellInverses cell_inverses;
+/* Whether a new object has to be told to the mark under way (adopt()). */
+SNAKEHEAD_GC_INLINE bool logs_new(const State &s) noexcept
+{
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    return s.marking && !s.generational;  /* (that one finds them by the runs they were made in) */
+#else
+    return s.marking;
+#endif
 }
+}  // namespace detail
+
+#if !defined(SNAKEHEAD_GC_MINI)
+namespace detail {
+/* The common case of allocate(): the next cell of the run that the class of `bytes` (1 to small_max) allocates from, its
+ * contents what they were; null where allocate_slow() has to find a run. The run's cells were marked taken, and their bytes
+ * counted, as it was found: nothing else is written here. */
+SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
+{
+    const std::size_t k = class_of(bytes);
+    SizeClass &c = heap.state.classes[k];
+    char *const p = c.cursor;
+    if (p == c.limit) [[unlikely]]
+        return nullptr;
+#if defined(__clang__)
+    __builtin_assume(p != nullptr);  /* (with no run both are null: the caller's test is this one) */
+#endif
+    c.cursor = p + (k + 1) * alignment;
+    heap.state.made += 1;
+    return p;
+}
+
+/* Whether a mark or a sweep is under way, in one test. */
+SNAKEHEAD_GC_INLINE bool collecting(const State &s) noexcept
+{
+    static_assert(offsetof(State, sweeping) == offsetof(State, marking) + 1);
+    std::uint16_t both;
+    std::memcpy(&both, reinterpret_cast<const char *>(&s) + offsetof(State, marking), sizeof both);
+    return both != 0;
+}
+}  // namespace detail
+#endif
 
 /* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
  * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
  * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
  * size the class is chosen at compile time, and the common case takes a freed
- * cell or bumps a pointer. The object built in it is then given to adopt(). */
-[[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
+ * cell or bumps a pointer. The object built in it is then given to adopt().
+ * Zeroed false: only its first `head` bytes are, and the caller writes the rest, before the collector can
+ * read it. */
+template <bool Zeroed = true>
+[[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out, [[maybe_unused]] std::size_t head = 0) noexcept
 {
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::allocations += 1;
@@ -1077,37 +1172,21 @@ inline constexpr CellInverses cell_inverses;
 #if defined(SNAKEHEAD_GC_MINI)
     return detail::mini_allocate(heap, bytes, out);
 #else
-    detail::State &s = heap.state;
 #if defined(SNAKEHEAD_GC_DEBUG)
-    if (s.in_finalizer) [[unlikely]]
+    if (heap.state.in_finalizer) [[unlikely]]
         return Status::in_finalizer;
 #endif
     if (bytes == 0)
         bytes = 1;
     if (bytes > small_max)
         return detail::allocate_slow(heap, bytes, out);
-    const std::size_t k = (bytes - 1) / alignment;
-    const std::size_t cell = (k + 1) * alignment;
-    detail::SizeClass &h = s.classes[k];
-    void *p;
-    if (h.free != nullptr) {
-        p = h.free;
-        h.free = *static_cast<void **>(p);
-    } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
-        p = h.cursor;
-        h.cursor += cell;
-    } else {
+    void *p = detail::take_cell(heap, bytes);
+    if (p == nullptr) [[unlikely]]
         return detail::allocate_slow(heap, bytes, out);
-    }
-    detail::PageHeader *pg = detail::page_of(p);
-    /* (a division by the cell's size, as cell_index() has it) */
-    const auto at = static_cast<std::uint64_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header);
-    const std::size_t i = static_cast<std::size_t>((at * detail::cell_inverses[k]) >> 32);
-    pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
-    if (s.sweeping) [[unlikely]]
-        detail::taken_while_sweeping(heap, pg, i);
-    detail::clear_cell(p, bytes, cell);
-    detail::count_allocated(heap, bytes);
+    if constexpr (Zeroed)
+        detail::clear_cell(p, bytes, (class_of(bytes) + 1) * alignment);
+    else
+        std::memset(p, 0, head);
     *out = p;
     return Status::ok;
 #endif
@@ -1144,9 +1223,17 @@ inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.co
 {
     const auto offset = static_cast<std::size_t>(reinterpret_cast<char *>(o) - static_cast<char *>(cell));
     if (offset != 0) {
-        const Status st = detail::note_shifted(heap, cell, offset);
-        if (st != Status::ok)
-            return st;
+#if !defined(SNAKEHEAD_GC_MINI)
+        if (detail::PageHeader *pg = detail::page_of(cell); pg->kind == detail::PageKind::small && offset == header_after_vtable) [[likely]] {
+            const std::size_t i = detail::cell_index(pg, static_cast<std::size_t>(static_cast<char *>(cell) - reinterpret_cast<char *>(pg)) - detail::page_header);
+            pg->shifted[i >> 6] |= std::uint64_t{1} << (i & 63);
+        } else
+#endif
+        {
+            const Status st = detail::note_shifted(heap, cell, offset);
+            if (st != Status::ok)
+                return st;
+        }
     }
     const Type *t = o->type;
     if (t->rescan) {
@@ -1159,7 +1246,7 @@ inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.co
         if (st != Status::ok)
             return st;
     }
-    if (heap.state.marking) [[unlikely]]
+    if (detail::logs_new(heap.state)) [[unlikely]]
         detail::log_store(heap, o);
     return Status::ok;
 }
@@ -1252,6 +1339,22 @@ SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
 {
     if (detail::any_frozen) [[unlikely]]
         detail::changed_slow(holder);
+}
+#elif defined(SNAKEHEAD_GC_GENERATIONAL)
+/* The generational collector (gc.cpp, "generations"): the holder is noted, whatever it is; the collection
+ * of what was made since the last one looks at the old ones among them. */
+SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
+{
+    detail::State &s = detail::current->state;
+    const void **at = s.stored_cursor;
+    if (at == s.stored_limit) [[unlikely]] {
+        detail::stored_slow(s, holder);
+        return;
+    }
+    if (at[-1] == holder)
+        return;
+    *at = holder;
+    s.stored_cursor = at + 1;
 }
 #else
 SNAKEHEAD_GC_INLINE void changed(const void *) noexcept {}
@@ -1531,7 +1634,7 @@ inline bool sweeping() noexcept { return detail::current->state.sweeping; }
 Stats stats() noexcept;
 
 /* Bytes allocated so far (what paces the collector). */
-inline std::uint64_t allocated_bytes() noexcept { return detail::allocated(detail::current->state); }
+std::uint64_t allocated_bytes() noexcept;
 
 /* Bytes allocated since the last mark ended (what over_heap_limit() adds to
  * what was live then). */
@@ -1602,6 +1705,7 @@ struct Settings {
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
     std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
     std::uint32_t log_entries = 1 << 20; /* the most entries the barrier's log holds (at least 1; rounded up to whole chunks) */
+    std::uint64_t small_heap_wait = std::uint64_t{64} << 20; /* the most bytes that a mark of the program's own heap waits for past its pace (docs/memory.md); not one of generations */
 };
 
 Settings settings() noexcept;

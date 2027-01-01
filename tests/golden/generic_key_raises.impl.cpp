@@ -58,7 +58,7 @@ bool quiet(Key* k)
 {
     SNK_DEF("quiet", 32, bool);
 
-    bool r = false;  SNK_ROOTS(k);
+    bool r = false;
     SNK_TRY {
         // L36: r = holds({Key(3): 1}, k)
         dict<Key*, Int> tmp_1 = dict<Key*, Int>{{py::init(py::make<Key>(), 3), 1}};  SNK_CHECK(36);
@@ -66,7 +66,7 @@ bool quiet(Key* k)
         r = holds_1;
     } SNK_EXCEPT(ValueError) {
         py::print("value");  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
+    } SNK_END_TRY
     py::print("done");  SNK_GC();
     return r;
 }
@@ -75,19 +75,20 @@ bool quiet(Key* k)
 void main()
 {
     SNK_DEF("main", 43, void);
-    SNK_ROOTS((py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1, (py::stack<Key>) key_obj_2,
-            (Int) n, (py::shadow::ErasedWide) held, (Int) n_item_1, (dict<Key*, Int>) d,
-            (set<Key*>) s, (py::shadow::ErasedWide) held_2, (Int) n_item_2);
 
-    py::stack<Key> key_obj;  SNK_KEEP(key_obj);
-    py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
-    py::stack<Key> key_obj_2;  SNK_KEEP(key_obj_2);
-    Int n;  SNK_KEEP(n);
+    py::stack<Key> key_obj;
+    py::stack<Key> key_obj_1;
+    py::stack<Key> key_obj_2;
+    Int n;
+            SNK_ROOTS((py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
+                    (py::stack<Key>) key_obj_2, n, (py::shadow::ErasedWide) held,
+                    (dict<Key*, Int>) d, (set<Key*>) s, (py::shadow::ErasedWide) held_2);
     {
         auto&& held = list<Int>{1, 4};  SNK_KEEP(held);
-        for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
+        for (Int n_item_1 : held) {  SNK_GC_WITH(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(44);
             SNK_TRY {
+                        SNK_KEEP(key_obj);
                 // L46: print(quiet(Key(n)))
                 bool quiet_1 = generic_key_raises::quiet(py::init(key_obj.make(), n));
                         SNK_CHECK(46);
@@ -103,9 +104,10 @@ void main()
             SNK_KEEP(s); SNK_CHECK(50);
     {
         auto&& held_2 = list<Int>{1, 3, 4};  SNK_KEEP(held_2);
-        for (Int n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
+        for (Int n_item_2 : held_2) {  SNK_GC_WITH(n_item_2);
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(51);
             SNK_TRY {
+                        SNK_KEEP(key_obj_1);
                 // L53: print(holds(d, Key(n)))
                 bool holds_1 = generic_key_raises::holds<Key*>(d, py::init(key_obj_1.make(), n));
                         SNK_CHECK(53);
@@ -116,6 +118,7 @@ void main()
                 py::print("key", py::text_of_exception(e));  SNK_CHECK(57);
             } SNK_END_TRY
             SNK_TRY {
+                        SNK_KEEP(key_obj_2);
                 // L59: print(member(s, Key(n)))
                 bool member_1 = generic_key_raises::member<Key*>(s, py::init(key_obj_2.make(), n));
                         SNK_CHECK(59);

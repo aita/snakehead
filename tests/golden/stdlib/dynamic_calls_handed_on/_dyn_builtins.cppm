@@ -28,9 +28,29 @@ using py::Any, py::dict, py::str, py::tuple_of;
 export namespace snk::_dyn_builtins {
 
 // L73: def max_(*args, **kwds):
-SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+inline SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any args = py::box(_dyn_args);
+
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1);
+    // L74: return max(*args, **kwds)
+    Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(74);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
+    return tmp_2;
+}
 
 // L156: def sorted_(iterable, /, *, key=None, reverse=False):
-SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false));
+inline SNK_SMALL Any sorted_(Any iterable, Any key = Any(), Any reverse = py::box(false))
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), iterable, key, reverse);
+
+    // L157: return sorted(iterable, key=key, reverse=reverse)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {iterable, key, reverse});
+            SNK_CHECK(157);
+    return tmp_1;
+}
 
 }  // namespace snk::_dyn_builtins

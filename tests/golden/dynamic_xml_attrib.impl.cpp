@@ -30,13 +30,13 @@ constexpr const char* snk_file_ = "dynamic_xml_attrib.py";
 // L8: def attempt(f):
 void attempt(fn<void()> f)
 {
-    SNK_DEF("attempt", 8, void);  SNK_ROOTS(f, (Any) part_none, (str) print_arg0);
+    SNK_DEF("attempt", 8, void);  SNK_ROOTS(f, (str) print_arg0);
 
     SNK_TRY {
         // L10: print(f())
         f();  SNK_CHECK_GC(10);
-        Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
-        py::print(part_none);  SNK_DROP(part_none); SNK_CHECK_GC(10);
+        Any part_none = Any();  SNK_GC_WITH(part_none);
+        py::print(part_none);  SNK_CHECK_GC(10);
     } SNK_EXCEPT(Exception, e) {
         // L12: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
@@ -80,11 +80,10 @@ void snk_h_top()
                     (Any) held23_3, (Any) tmp_1, (Any) SubElement_1, (Any) SubElement_2,
                     (Any) held28, (Any) held28_2, (Any) held28_3, (Any) tmp_2, (Any) held30_2,
                     (Any) held32, (Any) held32_2, (Int) held32_3, (Any) copy_1, (Any) deepcopy_1,
-                    (Any) held44, (Any) held44_2, (Any) held44_3, (Any) held44_4, (Mine*) mine_1,
-                    (Any) tostring_1, (Any) fromstring_1, (list<Any>) comp, (Any) x,
-                    (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (Any) snk_u, (Any) tmp_8, (Any) tmp_9, (Any) tostring_2);
-    ::snk::copy::snk_h_init();  SNK_GC();
+                    (Any) held44, (Any) held44_2, (Any) held44_3, (Any) held44_4, (list<Any>) comp,
+                    (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) snk_u, (Any) tmp_9);
+    ::snk::copy::snk_h_init();
     ::snk::xml::etree::ElementTree::snk_h_init();  SNK_CHECK(5);
     dynamic_xml_attrib::d = py::stored_global<Any>(py::dyn::unbound());
     dynamic_xml_attrib::given = py::stored_global<Any>(py::dyn::unbound());
@@ -204,8 +203,8 @@ void snk_h_top()
             SNK_DROP(held44_2, held44_3, held44_4, held44); SNK_CHECK_GC(44);
     // L45: m = Mine("m")
     Mine* mine_1 = py::init_rooted(py::make<Mine>(), py::box(str("m")), py::dyn::omitted_value(),
-            dict<str, Any>());  SNK_KEEP(mine_1); SNK_CHECK_GC(45);
-    dynamic_xml_attrib::m = py::stored_global<Mine*>(mine_1);  SNK_DROP(mine_1); SNK_CHECK(45);
+            dict<str, Any>());  SNK_CHECK(45); SNK_GC_WITH(mine_1);
+    dynamic_xml_attrib::m = py::stored_global<Mine*>(mine_1);  SNK_CHECK(45);
     // L46: print(m.attrib)
     Any attrib_3 = dynamic_xml_attrib::m->attrib();  SNK_CHECK(46);
     py::print(attrib_3);  SNK_CHECK_GC(46);
@@ -213,14 +212,13 @@ void snk_h_top()
     dynamic_xml_attrib::m->append(py::box(dynamic_xml_attrib::e));  SNK_CHECK_GC(48);
     // L49: print(ET.tostring(m))
     Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(py::box(dynamic_xml_attrib::m), Any(),
-            Any(), Any(), Any(), py::box(true));  SNK_KEEP(tostring_1); SNK_CHECK_GC(49);
-    py::print(tostring_1);  SNK_DROP(tostring_1); SNK_CHECK_GC(49);
+            Any(), Any(), Any(), py::box(true));  SNK_CHECK(49); SNK_GC_WITH(tostring_1);
+    py::print(tostring_1);  SNK_CHECK_GC(49);
     // L50: root = ET.fromstring("<r><s t='u'/>text<v/>tail</r>")
     Any fromstring_1 = ::snk::xml::etree::ElementTree::fromstring(
             py::box(str("<r><s t='u'/>text<v/>tail</r>")), Any());
-            SNK_KEEP(fromstring_1); SNK_CHECK_GC(50);
-    dynamic_xml_attrib::root = py::stored_global<Any>(fromstring_1);
-            SNK_DROP(fromstring_1); SNK_CHECK(50);
+            SNK_CHECK(50); SNK_GC_WITH(fromstring_1);
+    dynamic_xml_attrib::root = py::stored_global<Any>(fromstring_1);  SNK_CHECK(50);
     // L51: print([(x.tag, x.attrib, x.text, x.tail) for x in root.iter()])
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
@@ -234,23 +232,22 @@ void snk_h_top()
         Any tmp_6 = py::dyn::getattr(site_text_1, x);  SNK_KEEP(tmp_6); SNK_CHECK(51);
         Any tmp_7 = py::dyn::is_a<::snk::xml::etree::ElementTree::Element>(x)
                 ? py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(x)->tail
-                : py::dyn::getattr(site_tail_1, x);  SNK_KEEP(tmp_7); SNK_CHECK(51);
+                : py::dyn::getattr(site_tail_1, x);  SNK_CHECK(51);
         comp.append(py::box(std::tuple<Any, Any, Any, Any>{tmp_4, tmp_5, tmp_6, tmp_7}));
-                SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK(51);
+                SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK(51);
     }
             SNK_DROP(loop_1, x); SNK_CHECK_GC(51);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(51);
     // L52: root[1].attrib["w"] = "&"
     Any snk_u = py::box(str("&"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_8 = py::dyn::getitem(dynamic_xml_attrib::root, py::box(Int(1)));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
-    Any tmp_9 = py::dyn::getattr(site_attrib_9, tmp_8);
-            SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(52);
+            SNK_CHECK(52); SNK_GC_WITH(tmp_8);
+    Any tmp_9 = py::dyn::getattr(site_attrib_9, tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK(52);
     py::dyn::setitem(tmp_9, py::box(str("w")), snk_u);  SNK_DROP(snk_u, tmp_9); SNK_CHECK_GC(52);
     // L53: print(ET.tostring(root))
     Any tostring_2 = ::snk::xml::etree::ElementTree::tostring(dynamic_xml_attrib::root, Any(),
-            Any(), Any(), Any(), py::box(true));  SNK_KEEP(tostring_2); SNK_CHECK_GC(53);
-    py::print(tostring_2);  SNK_DROP(tostring_2); SNK_CHECK_GC(53);
+            Any(), Any(), Any(), py::box(true));  SNK_CHECK(53); SNK_GC_WITH(tostring_2);
+    py::print(tostring_2);  SNK_CHECK_GC(53);
 }
 
 // The module's initialisation (dynamic_xml_attrib.py's top): it runs once, at the first import of

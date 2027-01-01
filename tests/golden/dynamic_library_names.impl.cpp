@@ -31,8 +31,8 @@ constexpr const char* snk_file_ = "dynamic_library_names.py";
 SNK_SMALL Any first(Int n)
 {
     SNK_DEF("first", 14, Any);
-    SNK_ROOTS(n, (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable, (Any) islice_1,
-            (Any) tmp_1);
+    SNK_ROOTS(n, (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable,
+            (Any) islice_1);
 
     // L15: return list(islice(icount(3), n))
     ::snk::_dyn_itertools::snk_h_type_count* count_1 =
@@ -42,7 +42,7 @@ SNK_SMALL Any first(Int n)
     Any islice_1 = ::snk::_dyn_itertools::islice(iterable, tuple_of<Any>{py::box(n)});
             SNK_KEEP(islice_1); SNK_CHECK_GC(15);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {islice_1});
-            SNK_KEEP(tmp_1); SNK_DROP(count_1, islice_1, iterable, n); SNK_CHECK_GC(15);
+            SNK_DROP(count_1, islice_1, iterable, n); SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     return tmp_1;
 }
 
@@ -56,7 +56,7 @@ Any snk_h_called_sqrt_of_math(Any x)
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
 
     // L11: math.sqrt
-    Any tmp_1 = py::box(py::dyn::real_value(x));  SNK_DROP(x); SNK_CHECK(11);
+    Any tmp_1 = py::box(py::dyn::real_value(x));  SNK_CHECK(11);
     double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(11);
     double tmp_3 = py::math::sqrt(tmp_2);  SNK_CHECK(11);
     return py::box(tmp_3);
@@ -78,11 +78,10 @@ void snk_h_top()
     SNK_ROOTS((Any) tmp_1, (Any) first_1, (list<Int>) comp, (list<Int>) from1_elt,
             (list<str>) comp_2, (list<str>) from2_elt, (::snk::_dyn_itertools::chain*) chain_1,
             (Any) held19, (Any) held19_2, (list<Int>) from3_reduced, (Int) value_1,
-            (fn<Int(Int, Int)>) function, (Int) reduce_1, (Int) total3_reduced, (Int) held19_3,
-            (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable, (Any) islice_1,
-            (Any) tmp_2);
+            (fn<Int(Int, Int)>) function, (Int) total3_reduced, (Int) held19_3,
+            (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Any) iterable, (Any) islice_1);
 
-    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(10);
     dynamic_library_names::root = py::stored_global<Any>(py::dyn::unbound());
@@ -144,9 +143,10 @@ void snk_h_top()
     list<Int> from3_reduced{1, 2, 3};  SNK_KEEP(from3_reduced);
     Int value_1;  SNK_KEEP(value_1);
     if (py::len(from3_reduced) == 0) {
-        fn<Int(Int, Int)> function = lambda_closure_0{};  SNK_KEEP(function);
+        fn<Int(Int, Int)> function = fn<Int(Int, Int)>::anew(lambda_closure_0{});
+                SNK_KEEP(function); SNK_GC();
         Int reduce_1 = ::snk::functools::reduce<Int>(function, py::iter_list(list<Int>::to_fill()),
-                tuple_of<Int>());  SNK_KEEP(reduce_1); SNK_DROP(function); SNK_CHECK_GC(19);
+                tuple_of<Int>());  SNK_DROP(function); SNK_CHECK(19); SNK_GC_WITH(reduce_1);
         value_1 = reduce_1;  SNK_KEEP(value_1);
     } else {
         value_1 = from3_reduced.unchecked(0);  SNK_KEEP(value_1);
@@ -171,10 +171,10 @@ void snk_h_top()
     Any islice_1 = ::snk::_dyn_itertools::islice(iterable, tuple_of<Any>{py::box(Int(2))});
             SNK_KEEP(islice_1); SNK_CHECK_GC(20);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {islice_1});
-            SNK_KEEP(tmp_2);
             SNK_DROP(chain_1, count_1, first_1, islice_1, iterable, comp, comp_2, from1_elt);
-            SNK_DROP(from2_elt, from3_reduced, held19_2, held19, tmp_1); SNK_CHECK_GC(20);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(20);
+            SNK_DROP(from2_elt, from3_reduced, held19_2, held19, tmp_1); SNK_CHECK(20);
+            SNK_GC_WITH(tmp_2);
+    py::print(tmp_2);  SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (dynamic_library_names.py's top): it runs once, at the first import

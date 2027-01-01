@@ -14,7 +14,7 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// argument checks and results. With an int of a fixed size (`int`) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
 //         where
@@ -77,19 +77,31 @@ export namespace snk::math {
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.
-SNK_SMALL double fabs(double x);
+inline SNK_SMALL double fabs(double x)
+{
+    return py::math::fabs(x);
+}
 
 // L552: def isnan(x: float, /) -> bool:
 // Return True if x is a NaN (not a number), and False otherwise.
-SNK_SMALL bool isnan(double x);
+inline SNK_SMALL bool isnan(double x)
+{
+    return py::math::isnan(x);
+}
 
 // L558: def isinf(x: float, /) -> bool:
 // Return True if x is a positive or negative infinity, and False otherwise.
-SNK_SMALL bool isinf(double x);
+inline SNK_SMALL bool isinf(double x)
+{
+    return py::math::isinf(x);
+}
 
 // L564: def isfinite(x: float, /) -> bool:
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
-SNK_SMALL bool isfinite(double x);
+inline SNK_SMALL bool isfinite(double x)
+{
+    return py::math::isfinite(x);
+}
 
 // L598: def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
 // Calculate the product of all the elements in the input iterable.
@@ -110,7 +122,7 @@ template <class T> T prod(Iterator<T>* iterable, T start = 1)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         start = start * x;  SNK_KEEP(start);
     }
-            SNK_KEEP(x); SNK_CHECK(607);
+            SNK_CHECK(607);
     return start;
 }
 
