@@ -42,9 +42,9 @@ struct NativeRule {
 };
 constexpr NativeRule native_rules[] = {
     {"pickle.blank", "a>a"}, {"types.about", "a>a"}, {"types.attributes", "a>a"},   // (pickle_blank: None for a class that has more than Anys)
-    // (the last argument of the "b." ones: which of their other arguments are left out)
+    // (the last argument of the "b." ones: which of their other arguments are left out; a loop over a bytearray gives none)
     {"b.add", "BBi>B"}, {"b.contains", "BBi>b"}, {"b.contains_i", "Bii>b"}, {"b.decode_ascii", "Bi>s"}, {"b.decode_latin1", "Bi>s"},
-    {"b.decode_named", "Bssi>s"}, {"b.decode_utf8", "Bi>s"}, {"b.eq", "BBi>b"}, {"b.get", "Bii>i"}, {"b.hex", "Bi>s"}, {"b.len", "Bi>i"},
+    {"b.decode_named", "Bssi>s"}, {"b.decode_utf8", "Bi>s"}, {"b.eq", "BBi>b"}, {"b.get", "Bi?i>i"}, {"b.hex", "Bi>s"}, {"b.len", "B?i>i"}, {"b.cmp", "BB>i"},
     {"b.lower", "Bi>B"}, {"b.mul", "Bii>B"}, {"b.to_list", "Bi>J"}, {"b.upper", "Bi>B"}, {"bytearray.fromhex", "s>A"},
     {"bytearray.new", ">A"}, {"bytearray.of_count", "i>A"}, {"bytearray.of_ints", "J>A"}, {"bytearray.of_view", "B>A"},
     {"bytes.fromhex", "s>M"}, {"bytes.new", ">M"}, {"bytes.of_count", "i>M"}, {"bytes.of_ints", "J>M"}, {"bytes.of_view", "B>M"},
