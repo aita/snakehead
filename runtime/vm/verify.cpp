@@ -48,7 +48,7 @@ constexpr NativeRule native_rules[] = {
     {"bytearray.new", ">A"}, {"bytearray.of_count", "i>A"}, {"bytearray.of_ints", "J>A"}, {"bytearray.of_view", "B>A"},
     {"bytes.fromhex", "s>M"}, {"bytes.new", ">M"}, {"bytes.of_count", "i>M"}, {"bytes.of_ints", "J>M"}, {"bytes.of_view", "B>M"},
     {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"},
-    {"dyn.hand", "ai>a"}, {"dyn.handed", "a>a"}, {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"},
+    {"dyn.hand", "ai>a"}, {"dyn.holds_list", "ai>b"}, {"dyn.typed_list_of", "ai>a"}, {"dyn.handed", "a>a"}, {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"},
     {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"}, {"dyn.bump", "aaa>n"},
     {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
     {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"}, {"dyn.chain", "a>a"}, {"dyn.heap_down", "aiib>b"}, {"dyn.heap_up", "aib>b"},

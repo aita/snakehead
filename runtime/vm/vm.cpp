@@ -1341,6 +1341,8 @@ void close_dropped_now();   // (below)
 void scrub_stack();
 
 Word hand_word(Word x, Int levels);   // (dynamic.inc)
+bool holds_list_word(Word x, Int items);   // (dyn.holds_list, dyn.typed_list_of)
+Word typed_list_word(Word x, Int items);
 // Whether field i of o is set: always, but in an object that records its fields' writes (item
 // 6), where its "<set>" bit says
 bool field_is_set(Object* o, std::uint32_t i);
@@ -2931,6 +2933,8 @@ constexpr NativeEntry native_table[] = {
     {"dyn.starmap", NV(x) *r = wp(nullptr); NE},
     {"dyn.chain", NV(x) *r = wp(nullptr); NE},
     {"dyn.zip_longest", NV(x) *r = wp(nullptr); NE},
+    {"dyn.holds_list", NV(x) *r = to_w(holds_list_word(a[0], iv(a[1]))); NE},
+    {"dyn.typed_list_of", NV(x) *r = typed_list_word(a[0], iv(a[1])); NE},
     {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
     {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
     {"list.own", NV(x) if (a[0].p != nullptr) (void)snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},

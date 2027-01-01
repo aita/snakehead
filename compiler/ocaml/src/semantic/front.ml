@@ -3667,6 +3667,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       not (Stdmods.in_dir u.path) && not (made u) && (List.mem u.path !Dynamic.forced || Hashtbl.mem Anys.some u.path || Hashtbl.mem Anys.whole u.path || Hashtbl.mem Types.marked_mods u.cname) in
     let ask goes =
       Hashtbl.fold (fun _ (u : unit_) any ->
+          if not (Stdmods.in_dir u.path) then Dropped_hints.note_properties u.parsed;
           (own u && begin
               let globals = Hashtbl.find_opt Context.pctx.module_globals u.cname in
               let alias n = match Option.bind globals (fun g -> Hashtbl.find_opt g n) with Some (Context.GAlias t) -> Some t | _ -> None in

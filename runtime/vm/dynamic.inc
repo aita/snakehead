@@ -375,6 +375,40 @@ Word hand_word(Word x, Int levels)
         snakehead::dyn::hand_list(x.p, static_cast<int>(levels.value()), nframes);
     return x;
 }
+// dyn.holds_list and dyn.typed_list_of (dynamic.hpp): of the items' kind with a number there
+constexpr TypeTag listed_items[] = {T_INT, T_FLOAT, T_BOOL, T_STR};
+bool holds_list_word(Word x, Int items)
+{
+    if (any_kind(x) != A_OBJ || x.p == nullptr || !is_typed_ref(x.p))
+        return false;
+    const auto* const f = static_cast<const FieldListW*>(x.p);
+    return f->im->types[f->im->types[f->t].a].tag == listed_items[items.value() - 1];
+}
+Word typed_list_word(Word x, Int items)
+{
+    if (any_kind(x) != A_OBJ || x.p == nullptr || x.p->type != &ListObject<Word>::gc_type || nframes == 0)
+        return x;
+    const TypeTag e = listed_items[items.value() - 1];
+    // (the image has the type where a loop is written for it)
+    const Image* const im = frames[nframes - 1].fn->image;
+    std::uint32_t t = 0;
+    while (t < im->types.size() && !(im->types[t].tag == T_LIST && im->types[im->types[t].a].tag == e))
+        t++;
+    if (t == im->types.size())
+        return x;
+    const AnyKind k = e == T_INT ? A_INT : e == T_FLOAT ? A_FLOAT : e == T_BOOL ? A_BOOL : A_OBJ;
+    const std::int64_t n = list_size(x.p);
+    for (std::int64_t i = 0; i < n; i++)
+        if (const Word v = list_get(x.p, i); any_kind(v) != k || (e == T_STR && (v.p == nullptr || v.p->type != &StrObject::gc_type)))
+            return x;
+    Object* const l = new_list(static_cast<std::uint32_t>(e == T_INT ? K_I : e == T_FLOAT ? K_F : e == T_BOOL ? K_B : K_R));
+    for (std::int64_t i = 0; i < n; i++) {
+        Word v = list_get(x.p, i);
+        (void)dyn_to(v, im, im->types[t].a, &v);
+        list_append(l, v);
+    }
+    return box_field(wp(l), im, t);
+}
 // x as an item of the typed list f, or the TypeError
 Word item_for(const FieldListW* f, Word x)
 {

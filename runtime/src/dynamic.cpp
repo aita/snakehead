@@ -9842,6 +9842,42 @@ HandedItems::HandedItems(int levels) : before(handed_inside)
         handed_inside = levels;
 }
 HandedItems::~HandedItems() { handed_inside = before; }
+bool holds_list(Any x, Int items)
+{
+    switch (items.value()) {
+    case 1: return typed_list<Int>(x) != nullptr;
+    case 2: return typed_list<double>(x) != nullptr;
+    case 3: return typed_list<bool>(x) != nullptr;
+    case 4: return typed_list<str>(x) != nullptr;
+    default: return false;
+    }
+}
+namespace {
+template <class T, class Is, class To>
+Any typed_list_by(const Any& x, const char* text, Is is, To to)
+{
+    const list<Any> from = unbox_list(x);
+    for (const Any& v : from)
+        if (!is(v))
+            return x;
+    list<T> made;
+    for (const Any& v : from)
+        made.append(to(v));
+    return box_list(made, text);
+}
+}  // namespace
+Any typed_list_of(Any x, Int items)
+{
+    if (x.type() != list_desc() || is_lent(x.object()))
+        return x;
+    switch (items.value()) {
+    case 1: return typed_list_by<Int>(x, "list[int]", [](const Any& v) { return v.type() == &int_type; }, [](const Any& v) { return to_int(v); });
+    case 2: return typed_list_by<double>(x, "list[float]", [](const Any& v) { return v.type() == &float_type; }, [](const Any& v) { return to_float(v); });
+    case 3: return typed_list_by<bool>(x, "list[bool]", [](const Any& v) { return v.type() == &bool_type; }, [](const Any& v) { return to_bool(v); });
+    case 4: return typed_list_by<str>(x, "list[str]", [](const Any& v) { return any_is_str(v); }, [](const Any& v) { return to_str(v); });
+    default: return x;
+    }
+}
 Any hand(Any x, Int levels)
 {
     if (is_list(x) && !is_field_list(x))

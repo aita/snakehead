@@ -26,11 +26,12 @@ type owner =
   | Attribute of string
   | Gives of string  (** the result of a function or a method *)
 let owners : (string * (int * int), owner) Hashtbl.t = Hashtbl.create 4
+let items : (string * (int * int), Typed_loops.kind) Hashtbl.t = Hashtbl.create 4   (* of what a list of plain values is *)
 let of_function : (string * (int * int), string) Hashtbl.t = Hashtbl.create 4   (* the function whose parameter or result it is *)
 let callables : (string * (int * int), A.expr) Hashtbl.t = Hashtbl.create 4   (* those of Callables, and what stands for one *)
 (* Those of class attributes with a value (`kinds: list[str] = ["k"]` in a class whose hints are not its fields): no class has one with such a hint *)
 let class_values : (string * (int * int), unit) Hashtbl.t = Hashtbl.create 4
-let reset () = Hashtbl.reset dropped; Hashtbl.reset trees; Hashtbl.reset in_place; Hashtbl.reset kept; Hashtbl.reset owners; Hashtbl.reset callables; Hashtbl.reset of_function; Hashtbl.reset class_values
+let reset () = Hashtbl.reset dropped; Hashtbl.reset trees; Hashtbl.reset in_place; Hashtbl.reset kept; Hashtbl.reset owners; Hashtbl.reset callables; Hashtbl.reset items; Typed_loops.forget_expected (); Hashtbl.reset of_function; Hashtbl.reset class_values
 
 (* what a wrapper holds: `ClassVar[T]` *)
 let inner (h : A.expr) = match h.desc with
@@ -81,6 +82,21 @@ let without path (m : A.module_) : A.module_ =
   if not (Hashtbl.fold (fun (p, _) _ any -> any || p = path) dropped false) then m
   else begin
     let other h = Hashtbl.find_opt in_place (key path h) in
+    Hashtbl.iter (fun ((q, _) as k) kind ->
+        if q = path && Hashtbl.mem dropped k then match Hashtbl.find_opt owners k with
+          | Some (Attribute n) -> Hashtbl.replace Typed_loops.expected_attrs (path, n) kind
+          | Some (Variable (n, _)) -> Hashtbl.replace Typed_loops.expected_names (path, n) kind
+          | _ -> ()) items;
+    (* (a list made where its name gets it: one of such items, for the loops that are written for them. Typed_loops) *)
+    let typed (t : A.expr) (v : A.expr) =
+      let kind = match t.desc with
+        | A.Attribute ({ desc = A.Name "self"; _ }, n) -> Hashtbl.find_opt Typed_loops.expected_attrs (path, n)
+        | A.Name n -> Hashtbl.find_opt Typed_loops.expected_names (path, n)
+        | _ -> None in
+      match kind with
+      | Some k when !Typed_loops.enabled && Typed_loops.makes_list v ->
+        { v with desc = A.Call (A.mk (A.Name Typed_loops.typed_list) v.loc, [ v; A.mk (A.Constant (A.Int (string_of_int (Typed_loops.number_of k)))) v.loc ], []) }
+      | _ -> v in
     let hint = function Some h when gone path h -> other h | h -> h in
     let any (h : A.expr) = { h with desc = A.Name "Any" } in
     let arg (a : A.arg) = { a with annotation = hint a.annotation } in
@@ -121,7 +137,8 @@ let without path (m : A.module_) : A.module_ =
         | _ when not (gone path h) -> s
         | _ when other h <> None -> { s with s = A.AnnAssign (t, Option.get (other h), v, simple) }
         | _ when in_class = `Fields || (in_class = `Attributes && v = None) -> { s with s = A.AnnAssign (t, any h, v, simple) }
-        | _ -> { s with s = (match v with Some v -> A.Assign ([ t ], v) | None -> A.Pass) })
+        | _ -> { s with s = (match v with Some v -> A.Assign ([ t ], typed t v) | None -> A.Pass) })
+      | A.Assign ([ t ], v) -> { s with s = A.Assign ([ t ], typed t v) }
       | _ -> W.map_blocks (stmts ?within ~in_class) s in
     { A.body = List.map (fun s -> stmt ~in_class:`No (alias s)) m.body }
   end
@@ -225,6 +242,14 @@ let rec callable gone (h : A.expr) : A.expr option =
   | A.BinOp (a, A.BitOr, ({ desc = A.Constant A.None_; _ } as n)) -> Option.map (fun a -> { h with A.desc = A.BinOp (a, A.BitOr, n) }) (callable gone a)
   | _ -> None
 
+(* The names that classes of a module have a property, or another thing by a decorator, by *)
+let note_properties (m : A.module_) =
+  let rec stmt in_class (s : A.stmt) = match s.s with
+    | A.FunctionDef f -> if in_class then Hashtbl.replace Typed_loops.properties f.fname (); List.iter (stmt false) f.body
+    | A.ClassDef c -> List.iter (stmt true) c.cbody
+    | _ -> List.iter (List.iter (stmt in_class)) (W.blocks s) in
+  List.iter (stmt false) m.body
+
 (* The names of the type parameters in a module *)
 let type_params (m : A.module_) =
   let rec stmt (s : A.stmt) =
@@ -262,6 +287,20 @@ let owned path (m : A.module_) =
 let without_lists path ~alias ~goes (m : A.module_) =
   let params = type_params m in
   let all, values = owned path m in
+  let rec plain (h : A.expr) = match h.desc with
+    | A.Subscript ({ desc = A.Name ("list" | "List"); _ }, { desc = A.Name n; _ }) -> List.assoc_opt n Typed_loops.item_kinds
+    | A.BinOp (a, A.BitOr, { desc = A.Constant A.None_; _ }) | A.Subscript ({ desc = A.Name "Optional"; _ }, a) -> plain a
+    | A.Name n | A.Attribute (_, n) -> (match alias n with
+        | Some (Hir.TList TInt) -> Some Int | Some (TList TFloat) -> Some Float | Some (TList TBool) -> Some Bool | Some (TList TStr) -> Some Text | _ -> None)
+    | _ -> None in
+  let others = Hashtbl.create 8 in
+  List.iter (fun ((h : A.expr), o) ->
+      Option.iter (Hashtbl.replace items (key path h)) (plain h);
+      match o, h.desc with
+      | Attribute n, A.Name ("int" | "float" | "bool") -> Hashtbl.replace Typed_loops.number_attrs (path, n) ()
+      | Attribute n, _ -> Hashtbl.replace others n ()
+      | _ -> ()) all;
+  Hashtbl.iter (fun n () -> Hashtbl.remove Typed_loops.number_attrs (path, n)) others;
   List.iter (fun h -> Hashtbl.replace class_values (key path h) ()) values;
   List.iter (fun (h, o) -> if gives_items ~alias ~params h then begin
       Hashtbl.replace owners (key path h) o;
@@ -560,7 +599,7 @@ let given_to_typed ~(file_of : string -> string option) (p : Hir.program) =
           (match xs with y :: _ -> source y | [] -> ())
         | _ -> List.iter source (children x) in
       let converted (x : expr) = match x.e with
-        | Call (Builtin { bk = DynTo (t, _); _ }, [ from ], _) when holds_list t && t <> TList TAny -> Some from
+        | Call (Builtin { bk = DynTo (t, _); _ }, [ from ], _) when holds_list t && t <> TList TAny && not (A.in_loop_copy x.loc) -> Some from
         | _ -> None in
       let given (x : expr) = Option.iter source (converted x) in
       let rec look (x : expr) =

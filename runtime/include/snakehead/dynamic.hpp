@@ -1325,6 +1325,10 @@ void give_back(const Any& a, const Any& typed);
 // the operation is at, not for those of the code it calls, which may hold the list. levels: 1, the list alone; 2, the
 // lists in it too, and so on; -1, each list that the operation converts (rows += [[1], [2]]), -2, and those in it.
 Any hand(Any x, Int levels);
+// The lists of dynamic code whose items a hint says, where a loaded module may set the name to a list of its own (Typed_loops): whether x holds a typed one
+// by reference, of ints, floats, bools or strs (1 to 4); and x, a list that nothing else has, as such a one where each of its items is just that
+bool holds_list(Any x, Int items);
+Any typed_list_of(Any x, Int items);
 Any handed_over(Any r);
 // (of both engines, whose levels of calls are numbers of their own)
 void hand_list(const Object* list, int levels, std::int64_t at);
