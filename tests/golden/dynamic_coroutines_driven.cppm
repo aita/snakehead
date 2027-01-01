@@ -41,7 +41,7 @@ struct Wait : Object {
     std::variant<Int, str> what{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(std::variant<Int, str> what);
+    SNK_SMALL void init_(Any what);
 
     SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZuawait_Zu();
 
@@ -137,6 +137,7 @@ struct _dyn_co_ask final : Generator<Any, Any, Any> {
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
     str value_1;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -170,9 +171,11 @@ struct _dyn_co_careful final : Generator<Any, Any, Any> {
     str operand_1;
     Any returned_1;
     str tmp_3;
+    Wait* wait_2 = nullptr;
     Any awaited_2;
     Any tmp_4;
     bool tmp_5;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -315,6 +318,7 @@ struct Service_Zudyn_co_Service_price final : Generator<Any, Any, Any> {
     str item;
     Any snk_h_from_it;
     Any rate;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -371,6 +375,7 @@ struct Service_Zudyn_co_Service_named final : Generator<Any, Any, Any> {
     str operand_1;
     Any snk_h_from_it;
     Any returned_1;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
@@ -441,6 +446,7 @@ struct _dyn_co_inner_gen final : Generator<Any, Any, Any> {
     Int k;
     Any snk_h_from_it;
     Any returned_1;
+    Wait* wait_1 = nullptr;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;

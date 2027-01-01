@@ -10592,98 +10592,98 @@ f 117 122 35 do_FAIL
 141 39 lines.append(format % args)
 f 135 143 38 log_message
 146 42 def shown(r):
-158 43 out = []
-167 44 for k, v in r.getheaders():
-175 45 if k not in ("Date", "Last-Modified"):
-181 46 out.append((k, v.replace(http.server.BaseHTTPRequestHandler.sys_version, "Python/x")))
-198 47 return r.status, r.reason, out
+156 43 out = []
+165 44 for k, v in r.getheaders():
+173 45 if k not in ("Date", "Last-Modified"):
+179 46 out.append((k, v.replace(http.server.BaseHTTPRequestHandler.sys_version, "Python/x")))
+196 47 return r.status, r.reason, out
 f 147 202 42 shown
 205 50 def ask(c, method, path, body=None, headers=None):
 212 51 c.request(method, path, body, headers or {})
-227 52 r = c.getresponse()
-233 53 print(method, path, shown(r))
-235 54 data = r.read()
-237 55 print("   ", data if len(data) < 900 else (len(data), data[:20]))
-248 56 return r
-f 206 249 50 ask
-252 59 def running(server):
-259 60 t = threading.Thread(target=server.serve_forever)
-268 61 t.start()
-269 62 return t
-f 253 270 59 running
-273 65 def own():
-282 66 with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
-323 67 t = running(server)
-326 68 print(server.server_port == server.server_address[1], server.server_name != "")
-332 69 c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
-338 70 ask(c, "GET", "/one?x=1", headers={"X-Test": "yes"})
+230 52 r = c.getresponse()
+236 53 print(method, path, shown(r))
+238 54 data = r.read()
+240 55 print("   ", data if len(data) < 900 else (len(data), data[:20]))
+251 56 return r
+f 206 252 50 ask
+255 59 def running(server):
+262 60 t = threading.Thread(target=server.serve_forever)
+271 61 t.start()
+272 62 return t
+f 256 273 59 running
+276 65 def own():
+285 66 with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+325 67 t = running(server)
+328 68 print(server.server_port == server.server_address[1], server.server_name != "")
+334 69 c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
+340 70 ask(c, "GET", "/one?x=1", headers={"X-Test": "yes"})
 343 71 ask(c, "POST", "/p", b"0123456789")
 345 72 ask(c, "POST", "/q", "text")
-347 73 ask(c, "FAIL", "/")
-349 74 ask(c, "NONE", "/")
-351 75 c.close()
-353 76 c = http.client.HTTPConnection("127.0.0.1", server.server_port)
-360 77 c.putrequest("GET", "/raw", skip_host=True, skip_accept_encoding=True)
-364 78 c.putheader("X-Test", "a", "b")
-366 79 c.endheaders()
-368 80 r = c.getresponse()
-373 81 print(r.read())
-375 82 c.close()
-376 83 server.shutdown()
-377 84 t.join()
-l 316 378
-379 85 print(lines)
-f 274 380 65 own
-383 93 def files():
-392 94 folder = tempfile.mkdtemp()
-425 95 with open(os.path.join(folder, "a.txt"), "w") as f:
-442 96 f.write("text here")
-l 439 443
-446 97 with open(os.path.join(folder, "big.bin"), "wb") as f:
-464 98 f.write(b"z" * 300000)
-l 460 467
-468 99 os.mkdir(os.path.join(folder, "sub"))
-474 100 os.mkdir(os.path.join(folder, "page"))
-482 101 with open(os.path.join(folder, "page", "index.html"), "w") as f:
-500 102 f.write("<p>index</p>")
-l 497 501
-519 103 with http.server.HTTPServer(("127.0.0.1", 0), functools.partial(Files, directory=folder)) as server:
-536 104 t = running(server)
-538 105 when = ""
-542 106 for method, path in (("GET", "/a.txt"), ("HEAD", "/a.txt"), ("GET", "/big.bin"), ("GET", "/none"), ("GET", "/sub"), ("GET", "/page/"), ("GET", "/"),
-561 108 c = http.client.HTTPConnection("127.0.0.1", server.server_port)
-569 109 r = ask(c, method, path)
-573 110 when = r.getheader("Last-Modified") or when
-580 111 c.close()
-584 112 c = http.client.HTTPConnection("127.0.0.1", server.server_port)
-592 113 ask(c, "GET", "/a.txt", headers={"If-Modified-Since": when})
-600 114 c.close()
-601 115 server.shutdown()
-602 116 t.join()
-l 530 603
-606 117 shutil.rmtree(folder)
-f 384 608 93 files
-611 3 import functools
-619 4 import http.client
-622 5 import http.server
-623 6 import os
-624 7 import shutil
-625 8 import tempfile
-626 0 
-629 11 lines = []
-630 15 protocol_version = "HTTP/1.1"
-633 120 own()
-634 121 files()
-636 122 print(http.server.BaseHTTPRequestHandler.responses[404])
-f 612 642 1 <module>
-646 3 import functools
+346 73 ask(c, "FAIL", "/")
+347 74 ask(c, "NONE", "/")
+348 75 c.close()
+350 76 c = http.client.HTTPConnection("127.0.0.1", server.server_port)
+357 77 c.putrequest("GET", "/raw", skip_host=True, skip_accept_encoding=True)
+360 78 c.putheader("X-Test", "a", "b")
+362 79 c.endheaders()
+364 80 r = c.getresponse()
+369 81 print(r.read())
+371 82 c.close()
+372 83 server.shutdown()
+373 84 t.join()
+l 318 374
+375 85 print(lines)
+f 277 376 65 own
+379 93 def files():
+388 94 folder = tempfile.mkdtemp()
+421 95 with open(os.path.join(folder, "a.txt"), "w") as f:
+438 96 f.write("text here")
+l 435 439
+442 97 with open(os.path.join(folder, "big.bin"), "wb") as f:
+460 98 f.write(b"z" * 300000)
+l 456 463
+464 99 os.mkdir(os.path.join(folder, "sub"))
+470 100 os.mkdir(os.path.join(folder, "page"))
+478 101 with open(os.path.join(folder, "page", "index.html"), "w") as f:
+496 102 f.write("<p>index</p>")
+l 493 497
+515 103 with http.server.HTTPServer(("127.0.0.1", 0), functools.partial(Files, directory=folder)) as server:
+532 104 t = running(server)
+534 105 when = ""
+538 106 for method, path in (("GET", "/a.txt"), ("HEAD", "/a.txt"), ("GET", "/big.bin"), ("GET", "/none"), ("GET", "/sub"), ("GET", "/page/"), ("GET", "/"),
+557 108 c = http.client.HTTPConnection("127.0.0.1", server.server_port)
+565 109 r = ask(c, method, path)
+569 110 when = r.getheader("Last-Modified") or when
+576 111 c.close()
+580 112 c = http.client.HTTPConnection("127.0.0.1", server.server_port)
+588 113 ask(c, "GET", "/a.txt", headers={"If-Modified-Since": when})
+594 114 c.close()
+595 115 server.shutdown()
+596 116 t.join()
+l 526 597
+600 117 shutil.rmtree(folder)
+f 380 602 93 files
+605 3 import functools
+613 4 import http.client
+616 5 import http.server
+617 6 import os
+618 7 import shutil
+619 8 import tempfile
+620 0 
+623 11 lines = []
+624 15 protocol_version = "HTTP/1.1"
+627 120 own()
+628 121 files()
+630 122 print(http.server.BaseHTTPRequestHandler.responses[404])
+f 606 636 1 <module>
+640 3 import functools
+g 701
+702 3 import functools
+g 704
+705 3 import functools
 g 707
 708 3 import functools
 g 710
 711 3 import functools
-g 713
-714 3 import functools
-g 716
-717 3 import functools
-g 743
-744 3 import functools
+g 737
+738 3 import functools

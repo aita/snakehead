@@ -24,8 +24,8 @@ using py::Any, py::dict, py::str;
 
 export namespace snk::dynamic_groupindex {
 
-inline Any g{};
 inline Any p{};
+inline Any g{};
 inline Any c{};
 inline Any m{};
 inline bool snk_h_set_m{};
@@ -77,8 +77,8 @@ struct lambda_closure_3 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, g);
     py::trace(tracer, p);
+    py::trace(tracer, g);
     py::trace(tracer, c);
     py::trace(tracer, m);
 }

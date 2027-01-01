@@ -53,9 +53,12 @@ let is_built_in n = String.starts_with ~prefix:"__" n || Hashtbl.mem built_in n
 
 (* The classes of the program that define a name, in their bodies or by a store to self: one entry a definition of a class *)
 let definers : (string, string) Hashtbl.t = Hashtbl.create 256
+(* ... and those of the standard modules, with the module's C++ name *)
+let definers_std : (string, string * string) Hashtbl.t = Hashtbl.create 256
 
 (* Whether the program may reach an object's attributes by no name written there: vars(o), o.__dict__ *)
 let by_dict = ref false
+let by_dict_std : string list ref = ref []   (* (the standard modules whose code does, by their C++ names) *)
 
 (* The names that a store may put on an object of a class that does not define them (Types.note_reach), and those whose read was
    taken for a proof of the object's class (Check.prove), in this load; and those that were both in one, in all the loads
@@ -71,15 +74,15 @@ let disproved () =
 (* The files and places of the reads and calls by name whose value the compiler checks itself (Unchecked does not report the check) *)
 let checked : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 64
 
-let reset () = List.iter Hashtbl.reset [ given; proofs ]; Hashtbl.reset checked; Hashtbl.reset definers; by_dict := false
+let reset () = List.iter Hashtbl.reset [ given; proofs ]; Hashtbl.reset checked; Hashtbl.reset definers; Hashtbl.reset definers_std; by_dict := false; by_dict_std := []
 
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
 
-(* Of a module of the program *)
-let note (body : A.stmt list) =
+(* Of a module of the program, or of the standard module [std] *)
+let note ?std (body : A.stmt list) =
   let rec expr (e : A.expr) =
-    (match e.desc with A.Attribute (_, "__dict__") | A.Name "vars" -> by_dict := true | _ -> ());
+    (match e.desc with A.Attribute (_, "__dict__") | A.Name "vars" -> (match std with None -> by_dict := true | Some m -> if not (List.mem m !by_dict_std) then by_dict_std := m :: !by_dict_std) | _ -> ());
     List.iter expr (W.children e) in
   let rec stores add (s : A.stmt) =
     let rec target (t : A.expr) = match t.desc with
@@ -101,8 +104,8 @@ let note (body : A.stmt list) =
        let add n = Hashtbl.replace own n () in
        Hashtbl.iter (fun n () -> add n) (W.assigned_names c.cbody);
        List.iter (fun (b : A.stmt) -> stores add b; match b.s with A.ClassDef k -> add (Syntax.Nested.own_name k.cname) | _ -> ()) c.cbody;
-       Hashtbl.iter (fun n () -> Hashtbl.add definers n c.cname) own;
-       Option.iter (fun o -> Hashtbl.add definers (Syntax.Nested.own_name c.cname) o) (Syntax.Nested.outer c.cname)
+       Hashtbl.iter (fun n () -> match std with None -> Hashtbl.add definers n c.cname | Some m -> Hashtbl.add definers_std n (c.cname, m)) own;
+       Option.iter (fun o -> let n = Syntax.Nested.own_name c.cname in match std with None -> Hashtbl.add definers n o | Some m -> Hashtbl.add definers_std n (o, m)) (Syntax.Nested.outer c.cname)
      | _ -> ());
     List.iter (List.iter stmt) (match s.s with A.FunctionDef f -> [ f.body ] | A.ClassDef c -> [ c.cbody ] | _ -> W.blocks s) in
   List.iter stmt body

@@ -20,6 +20,20 @@ namespace snk::dynamic_enum_set_member {
 namespace py = snakehead;
 using py::Any, py::AttributeError, py::Int, py::Object, py::str;
 
+constexpr const char* snk_file_ = "dynamic_enum_set_member.py";
+
+// L13: def put(c, n, v):
+void put(const py::Descriptor* c, Any n, Any v)
+{
+    SNK_DEF("put", 13, void);  SNK_ROOTS(n, v);
+
+    SNK_TRY {
+        py::dyn::run(py::dyn::Op(49), "setattr", {py::box(c), n, v});  SNK_CHECK_GC(15);
+    } SNK_EXCEPT(AttributeError, e) {
+        py::print("AttributeError", py::text_of_exception(e));  SNK_CHECK_GC(17);
+    } SNK_END_TRY
+}
+
 // dynamic_enum_set_member.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -67,11 +81,13 @@ void snk_h_top()
             SNK_CHECK(10);
     dynamic_enum_set_member::snk_h_set_Zudyncls_ColorZd_BLUE = true;
 
-    dynamic_enum_set_member::put<Int>(&Color::descriptor, "RED", 5);  SNK_CHECK(20);
+    dynamic_enum_set_member::put(&Color::descriptor, py::box(str("RED")), py::box(Int(5)));
+            SNK_CHECK_GC(20);
     // L21: put(Color, "BLUE", Color.RED)
+    Any n = py::box(str("BLUE"));  SNK_GC_WITH(n);
     Color* _dyncls_Color_RED_1 = dynamic_enum_set_member::snk_u_Zudyncls_ColorZd_RED;
-    dynamic_enum_set_member::put<Color*>(&Color::descriptor, "BLUE", _dyncls_Color_RED_1);
-            SNK_CHECK(21);
+    Any tmp_6 = py::box(_dyncls_Color_RED_1);  SNK_CHECK(21); SNK_GC_WITH(n, tmp_6);
+    dynamic_enum_set_member::put(&Color::descriptor, n, tmp_6);  SNK_CHECK(21);
     SNK_TRY {
         // L23: Color.RED = 7
         SNK_RAISE(py::exception_with<AttributeError>(py::box(str("cannot reassign member 'RED'"))),
@@ -87,9 +103,9 @@ void snk_h_top()
     py::print(print_arg0, py::text_of(print_arg1));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(26);
     // L27: print(getattr(Color, "RED"))
-    Any tmp_6 = py::dyn::getattr(site_RED_1, py::box(&Color::descriptor));
-            SNK_CHECK(27); SNK_GC_WITH(tmp_6);
-    py::print(tmp_6);  SNK_CHECK_GC(27);
+    Any tmp_7 = py::dyn::getattr(site_RED_1, py::box(&Color::descriptor));
+            SNK_CHECK(27); SNK_GC_WITH(tmp_7);
+    py::print(tmp_7);  SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (dynamic_enum_set_member.py's top): it runs once, at the first import

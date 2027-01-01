@@ -66,7 +66,7 @@ inline list<Any> lines = list<Any>::of_object(nullptr);
 Any shown(Any r);
 
 // L50: def ask(c, method, path, body=None, headers=None):
-Any ask(Any c, Any method, Any path, Any body = Any(), Any headers = Any());
+Any ask(Any c, str method, str path, Any body = Any(), Any headers = Any());
 
 // L59: def running(server):
 SNK_SMALL ::snk::threading::Thread* running(Any server);

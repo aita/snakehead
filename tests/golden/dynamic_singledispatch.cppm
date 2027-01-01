@@ -13,6 +13,7 @@ module;
 export module dynamic_singledispatch;
 
 import snakehead;
+import _dyn_functools;
 
 namespace snk::dynamic_singledispatch {
 
@@ -27,9 +28,8 @@ export namespace snk::dynamic_singledispatch {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L17: class B(A):
@@ -53,7 +53,6 @@ struct Sq : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any a{};
-    Any dyn_attrs_{};
 
     // L34: def __init__(self, a):
     SNK_SMALL void init_(Any a);
@@ -61,16 +60,16 @@ struct Sq : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline ::snk::_dyn_functools::singledispatch* show{};
+inline Any _{};
 inline Any snk_u_Zudecorated_show_seqZd_2{};
 inline bool snk_h_set_Zudecorated_show_seqZd_2{};
 inline Any snk_u_Zudecorated_show_seqZd_3{};
 inline bool snk_h_set_Zudecorated_show_seqZd_3{};
 inline Any snk_u_Zudecorated_show_seqZd_4{};
 inline bool snk_h_set_Zudecorated_show_seqZd_4{};
-inline Any show{};
-inline Any _{};
 inline Any show_seq{};
-inline Any area{};
+inline ::snk::_dyn_functools::singledispatch* area{};
 
 }  // namespace snk::dynamic_singledispatch
 
@@ -113,6 +112,10 @@ struct _genexpr_15_50_gen final : Generator<Any, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
+}  // namespace snk::dynamic_singledispatch
+
+export namespace snk::dynamic_singledispatch {
+
 // L5: @singledispatch def show(x, sep=","):
 // generic
 SNK_SMALL Any _decorated_show(Any x, Any sep = py::box(str(",")));
@@ -146,10 +149,6 @@ void _decorated_area(Any s);
 // L35: @area.register def _(s: Sq):
 SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s);
 
-}  // namespace snk::dynamic_singledispatch
-
-export namespace snk::dynamic_singledispatch {
-
 // L25: lambda x, sep=",":
 struct lambda_closure_0 {
     static constexpr bool made_anew = true;
@@ -161,11 +160,11 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, show);
+    py::trace(tracer, _);
     py::trace(tracer, snk_u_Zudecorated_show_seqZd_2);
     py::trace(tracer, snk_u_Zudecorated_show_seqZd_3);
     py::trace(tracer, snk_u_Zudecorated_show_seqZd_4);
-    py::trace(tracer, show);
-    py::trace(tracer, _);
     py::trace(tracer, show_seq);
     py::trace(tracer, area);
 }

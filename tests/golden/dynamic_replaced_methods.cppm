@@ -327,9 +327,6 @@ void patch(Task* t, Int v);
 // L112: def put(o, name, v):
 SNK_SMALL void put(Kept* o, str name, Int v);
 
-// L135: def other(self):
-SNK_SMALL Any other(Any self);
-
 // L138: def go(x):
 SNK_SMALL Any go(A* x);
 

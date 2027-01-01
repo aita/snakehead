@@ -3,7 +3,7 @@ module dynamic_await_known (dynamic_await_known.py)
 imports _dyn_coroutines _dyn_builtins
 class Wait: heap
   field what: str
-  def __init__(what: str) -> None: noalloc; escapes what
+  def __init__(what: Any) -> None: may raise TypeError, AttributeError; noalloc; escapes what
   def __await__() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
 def _dyn_co_ask(what: str) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes what
 def _dyn_co_plain(a: Any, b: int) -> Generator[Any, Any, Any]: generator; may raise RecursionError; may allocate; escapes a, b
@@ -32,4 +32,4 @@ def drive(coro: Any, answers: Any) -> Any: may raise TypeError, AttributeError, 
 def Wait___await__(self: Wait) -> Generator[Any, Any, Any]: generator; may raise RecursionError; noalloc; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface c3e4c595be6be206bef66818981b6df5
+cpp-interface cabf69fd56e4fe54240654d99e42517f

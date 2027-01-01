@@ -30,204 +30,204 @@ f 134 139 16 __call__
 142 17 def __float__(self): raise ValueError("float")
 f 143 148 17 __float__
 151 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 193
-194 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 213
-214 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 233
-234 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 253
-254 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 273
-274 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 293
-294 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 313
-314 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 333
-334 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 353
-354 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 387
-388 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 407
-408 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 427
-428 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 447
-448 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 467
-468 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 489
-490 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 509
-510 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 529
-530 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 549
-550 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 191
+192 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 215
+216 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 239
+240 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 263
+264 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 287
+288 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 311
+312 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 335
+336 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 359
+360 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 383
+384 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 425
+426 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 449
+450 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 473
+474 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 497
+498 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 521
+522 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 545
+546 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
 g 569
 570 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 589
-590 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 609
-610 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 629
-630 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 649
-650 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 669
-670 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 593
+594 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 617
+618 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 641
+642 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 665
+666 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
 g 689
 690 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 709
-710 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 729
-730 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 749
-750 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 769
-770 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 789
-790 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 713
+714 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 737
+738 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 761
+762 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 785
+786 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
 g 809
 810 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 829
-830 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 849
-850 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-g 888
-889 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-l 158 1046
-l 1047 1048
-f 152 1056 81 _dyn_global
-1059 18 def t(name, g, *a):
-1065 19 try: r = g(*a)
-l 1066 1072
-1074 20 except Exception as e: print(name, type(e).__name__, e)
-l 1073 1077
-1079 21 else: print(name, "no error", type(r).__name__)
-l 1078 1082
-f 1060 1083 18 t
-1086 23 def a1(x):
-1104 24 if x: return 1
-1109 25 raise KeyError("wrong")
-f 1087 1110 23 a1
-1113 26 def a2(x):
-1131 27 if not x: raise KeyError("wrong")
-1135 28 return 1
-f 1114 1136 26 a2
-1139 29 def a3(x, y): return x and y
-f 1140 1163 29 a3
-1166 30 def a4(x, y): return x or y
-f 1167 1190 30 a4
-1193 31 def a5(x): return 1 if x else 2
-f 1194 1213 31 a5
-1216 32 def a6(x):
-1245 33 while x: return 3
-1252 34 raise KeyError("wrong")
-f 1217 1253 32 a6
-1256 35 def a7(x):
-1274 36 assert x, "wrong"
-f 1257 1278 35 a7
-1281 37 def a8(x): return [i for i in [1, 2] if x]
-f 1282 1298 37 a8
-1301 38 def a9(x): return bool(x)
-f 1302 1318 38 a9
-1321 39 def b1(x):
-1339 40 if len(x) == 0: raise KeyError("wrong")
-f 1322 1343 39 b1
-1346 41 def b2(x, y):
-1351 42 if x == y: raise KeyError("wrong")
-1356 43 raise KeyError("wrong2")
-f 1347 1357 41 b2
-1360 44 def b3(x, y):
-1365 45 if y in x: raise KeyError("wrong")
-1370 46 raise KeyError("wrong2")
-f 1361 1371 44 b3
-1374 47 def b4(x):
-1380 48 for i in x: raise KeyError("wrong")
-1386 49 raise KeyError("wrong2")
-f 1375 1387 47 b4
-1390 50 def b5(x): return f"{x}" + "a"
-f 1391 1398 50 b5
-1401 51 def b6(x): return [1, 2][x]
-f 1402 1420 51 b6
-1423 52 def b7(x): return {x: 1, B(): 2}
-f 1424 1434 52 b7
-1437 53 def b8(x): return {x: 1}[B()]
-f 1438 1447 53 b8
-1450 54 def b9(x):
-1454 55 print("before", x)
-1456 56 raise KeyError("wrong")
-f 1451 1457 54 b9
-1460 57 def c1(x): return -x or 1
-f 1461 1485 57 c1
-1488 58 def c2(x): return sorted([x, B()])
-f 1489 1497 58 c2
-1500 59 def c3(x): return max(x, B())
-f 1501 1508 59 c3
-1511 60 def c4(x): return x() or 1
-f 1512 1522 60 c4
-1525 61 def c5(x): return float(x) + 1
-f 1526 1532 61 c5
-1535 62 def c6(x): return [1] == [x] or 5
-f 1536 1548 62 c6
-1551 63 def c7(x): return range(x)
-f 1552 1559 63 c7
-1562 64 def c8(x): return "a" * x
-f 1563 1569 64 c8
-1572 65 def c9(x): return x in [B()]
-f 1573 1581 65 c9
-1584 66 def d1(x): return any([x]) or all([x])
-f 1585 1617 66 d1
-1620 67 def d2(x, y):
-1625 68 if (x and y) or y: raise KeyError("wrong")
-1640 69 raise KeyError("wrong")
-f 1621 1641 67 d2
-1644 70 def d3(x): return not (x or 0)
-f 1645 1667 70 d3
-1670 71 def d4(x): return [1, 2, 3][x:]
-f 1671 1692 71 d4
-1695 72 def d5(x):
-1700 74 case 1: raise KeyError("wrong")
-1706 75 raise KeyError("wrong2")
-f 1696 1707 72 d5
-1710 76 def d6(x):
-1714 77 y = 5
-1717 78 y = x if y > 3 and x else 0
-1724 79 return y
-f 1711 1725 76 d6
-1728 22 b = B()
-1735 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-1784 82 for n in ["a3", "a4", "b2", "b3", "d2"]: t(n, globals()[n], b, 1)
-f 1729 1801 1 <module>
-1805 22 b = B()
-g 1854
-1855 22 b = B()
-g 1857
-1858 22 b = B()
-g 1860
-1861 22 b = B()
-g 1863
-1864 22 b = B()
-g 1866
+g 833
+834 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 857
+858 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 881
+882 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 905
+906 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 929
+930 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 953
+954 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 977
+978 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+g 1024
+1025 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+l 158 1183
+l 1184 1185
+f 152 1195 81 _dyn_global
+1198 18 def t(name, g, *a):
+1204 19 try: r = g(*a)
+l 1205 1211
+1213 20 except Exception as e: print(name, type(e).__name__, e)
+l 1212 1216
+1218 21 else: print(name, "no error", type(r).__name__)
+l 1217 1221
+f 1199 1222 18 t
+1225 23 def a1(x):
+1243 24 if x: return 1
+1248 25 raise KeyError("wrong")
+f 1226 1249 23 a1
+1252 26 def a2(x):
+1270 27 if not x: raise KeyError("wrong")
+1274 28 return 1
+f 1253 1275 26 a2
+1278 29 def a3(x, y): return x and y
+f 1279 1302 29 a3
+1305 30 def a4(x, y): return x or y
+f 1306 1329 30 a4
+1332 31 def a5(x): return 1 if x else 2
+f 1333 1352 31 a5
+1355 32 def a6(x):
+1384 33 while x: return 3
+1391 34 raise KeyError("wrong")
+f 1356 1392 32 a6
+1395 35 def a7(x):
+1413 36 assert x, "wrong"
+f 1396 1417 35 a7
+1420 37 def a8(x): return [i for i in [1, 2] if x]
+f 1421 1437 37 a8
+1440 38 def a9(x): return bool(x)
+f 1441 1457 38 a9
+1460 39 def b1(x):
+1478 40 if len(x) == 0: raise KeyError("wrong")
+f 1461 1482 39 b1
+1485 41 def b2(x, y):
+1490 42 if x == y: raise KeyError("wrong")
+1495 43 raise KeyError("wrong2")
+f 1486 1496 41 b2
+1499 44 def b3(x, y):
+1504 45 if y in x: raise KeyError("wrong")
+1509 46 raise KeyError("wrong2")
+f 1500 1510 44 b3
+1513 47 def b4(x):
+1519 48 for i in x: raise KeyError("wrong")
+1525 49 raise KeyError("wrong2")
+f 1514 1526 47 b4
+1529 50 def b5(x): return f"{x}" + "a"
+f 1530 1537 50 b5
+1540 51 def b6(x): return [1, 2][x]
+f 1541 1559 51 b6
+1562 52 def b7(x): return {x: 1, B(): 2}
+f 1563 1573 52 b7
+1576 53 def b8(x): return {x: 1}[B()]
+f 1577 1586 53 b8
+1589 54 def b9(x):
+1593 55 print("before", x)
+1595 56 raise KeyError("wrong")
+f 1590 1596 54 b9
+1599 57 def c1(x): return -x or 1
+f 1600 1624 57 c1
+1627 58 def c2(x): return sorted([x, B()])
+f 1628 1636 58 c2
+1639 59 def c3(x): return max(x, B())
+f 1640 1647 59 c3
+1650 60 def c4(x): return x() or 1
+f 1651 1661 60 c4
+1664 61 def c5(x): return float(x) + 1
+f 1665 1671 61 c5
+1674 62 def c6(x): return [1] == [x] or 5
+f 1675 1687 62 c6
+1690 63 def c7(x): return range(x)
+f 1691 1698 63 c7
+1701 64 def c8(x): return "a" * x
+f 1702 1708 64 c8
+1711 65 def c9(x): return x in [B()]
+f 1712 1720 65 c9
+1723 66 def d1(x): return any([x]) or all([x])
+f 1724 1756 66 d1
+1759 67 def d2(x, y):
+1764 68 if (x and y) or y: raise KeyError("wrong")
+1779 69 raise KeyError("wrong")
+f 1760 1780 67 d2
+1783 70 def d3(x): return not (x or 0)
+f 1784 1806 70 d3
+1809 71 def d4(x): return [1, 2, 3][x:]
+f 1810 1831 71 d4
+1834 72 def d5(x):
+1839 74 case 1: raise KeyError("wrong")
+1845 75 raise KeyError("wrong2")
+f 1835 1846 72 d5
+1849 76 def d6(x):
+1853 77 y = 5
+1856 78 y = x if y > 3 and x else 0
+1863 79 return y
+f 1850 1864 76 d6
 1867 22 b = B()
-g 1869
-1870 22 b = B()
-g 1872
-1873 22 b = B()
-g 1875
-1876 22 b = B()
-g 1878
-1879 22 b = B()
-g 1881
-1882 22 b = B()
-g 1884
-1885 22 b = B()
-g 1887
-1888 22 b = B()
-g 1890
-1891 22 b = B()
-g 1893
-1894 22 b = B()
+1874 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+1923 82 for n in ["a3", "a4", "b2", "b3", "d2"]: t(n, globals()[n], b, 1)
+f 1868 1940 1 <module>
+1944 22 b = B()
+g 1990
+1991 22 b = B()
+g 1993
+1994 22 b = B()
+g 1996
+1997 22 b = B()
+g 1999
+2000 22 b = B()
+g 2002
+2003 22 b = B()
+g 2005
+2006 22 b = B()
+g 2008
+2009 22 b = B()
+g 2011
+2012 22 b = B()
+g 2014
+2015 22 b = B()
+g 2017
+2018 22 b = B()
+g 2020
+2021 22 b = B()
+g 2023
+2024 22 b = B()
+g 2026
+2027 22 b = B()
+g 2029
+2030 22 b = B()

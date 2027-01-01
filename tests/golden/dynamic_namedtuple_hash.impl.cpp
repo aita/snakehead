@@ -453,7 +453,6 @@ const py::Descriptor Typed::descriptor{"Typed", nullptr, &Typed::gc_type, "__mai
 void Below::trace_fields(py::Tracer& t) const
 {
     Point::trace_fields(t);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Point::gc_type.finalize,
@@ -465,7 +464,6 @@ const py::Descriptor Below::descriptor{"Below", &Point::descriptor, &Below::gc_t
 void Renamed::trace_fields(py::Tracer& t) const
 {
     Point::trace_fields(t);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Renamed::gc_type{sizeof(Renamed), &py::trace_object<Renamed>,
@@ -477,7 +475,6 @@ const py::Descriptor Renamed::descriptor{"Renamed", &Point::descriptor, &Renamed
 void Own::trace_fields(py::Tracer& t) const
 {
     Point::trace_fields(t);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Point::gc_type.finalize, false,
@@ -489,7 +486,6 @@ const py::Descriptor Own::descriptor{"Own", &Point::descriptor, &Own::gc_type, "
 void Key::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
-    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
@@ -627,8 +623,7 @@ static const bool snk_dyn_Typed_registered_ = py::dyn::register_class(&snk_dyn_T
 // the names of class Below for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Below_init_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Below*>(o)->dyn_attrs_; },
-        snk_dyn_Below_init_, 2,
+        0, nullptr, snk_dyn_Below_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a[0], a[1])));
         }, "Point.__new__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
@@ -636,8 +631,7 @@ static const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_B
 // the names of class Renamed for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Renamed_init_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Renamed_{&Renamed::descriptor, nullptr, 0, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Renamed*>(o)->dyn_attrs_; },
-        snk_dyn_Renamed_init_, 2,
+        nullptr, 0, nullptr, snk_dyn_Renamed_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
         py::init_rooted(py::make<Renamed>(), a[0], a[1]))); }, "Point.__new__", 0, nullptr, 0,
@@ -651,8 +645,7 @@ static const py::dyn::Method snk_dyn_Own_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Own_init_[] = {{"x", 0, false}, {"y", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; },
-        snk_dyn_Own_init_, 2,
+        nullptr, 0, nullptr, snk_dyn_Own_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init_rooted(py::make<Own>(), a[0], a[1])));
         }, "Point.__new__", 0, nullptr, 0, &py::dyn::clone_object<Own>};
@@ -679,8 +672,7 @@ static const py::dyn::Method snk_dyn_Key_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Key_init_[] = {{"n", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fields_, 1,
-        snk_dyn_Key_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1,
+        snk_dyn_Key_methods_, 3, nullptr, 0, nullptr, snk_dyn_Key_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Key>(), a0_))); },

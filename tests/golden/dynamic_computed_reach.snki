@@ -1,0 +1,46 @@
+snakehead-interface 1
+module dynamic_computed_reach (dynamic_computed_reach.py)
+imports functools _dyn_functools
+class Visitor: heap
+  field depth: Any
+  field log: Any
+  def __init__(depth: Any) -> None: may raise RecursionError; may allocate; escapes depth
+  def visit(node: Any) -> int | str | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, node
+  def visit_num(node: Any) -> int | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes node
+  def visit_add(node: Any) -> int | str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, node
+  def other(node: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes node
+class Node: heap
+  field kind: str
+  field value: int | None
+  field left: Node | None
+  field right: Node | None
+  def __init__(kind: str, value: int | None, left: Node | None, right: Node | None) -> None: noalloc; escapes kind, value, left, right
+class Bag: heap
+  field count: Any
+  def __init__(_dyn_given: dict[str, Any]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self, _dyn_given
+  def size() -> Any: noalloc
+  def twice() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def $set_twice(v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes v
+class Plain: heap
+  field x: Any
+  field name: Any
+  def __init__(x: Any, name: Any) -> None: noalloc; escapes x, name
+  def move(d: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes d
+class Base: heap
+  field a: int
+  def __init__() -> None: noalloc
+  def set(n: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, n, v
+  def get(n: Any) -> float | int | str | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, n
+class Below(Base): heap
+  field opt_a: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+class Holder: heap
+  field it: Any
+  field n: Any
+  def __init__() -> None: may raise RecursionError; may allocate
+def fields(o: Any, names: Any) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes o, names
+def both(o: Any, n: Any, v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, n, v
+def tries(f: Any, _dyn_a: tuple[Any, ...]) -> Any: may raise ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_a
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt, MemoryError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, BaseException, KeyboardInterrupt, MemoryError; may allocate
+cpp-interface f69b93718d3e6eaefbac55bbc0899cb0

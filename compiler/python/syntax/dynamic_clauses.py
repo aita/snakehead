@@ -6,7 +6,7 @@ starred_lambdas in compiler/ocaml/src/semantic/dynamic.ml)."""
 from __future__ import annotations
 
 from syntax.ast_map import Mapper, map_block, map_blocks
-from syntax.ast_names import Names, assigned_names
+from syntax.ast_names import Names, assigned_names, handler_names
 from syntax.ast_walk import blocks, children, own_exprs, present, target_names
 from syntax.ctxmgr import after_future, import_at, import_one
 from syntax.dynamic_forms import Bound, hidden_builtin
@@ -379,6 +379,13 @@ class ComputedHandlers:
         return hs[:k] + [Handler(every, own, test, first.loc)]
 
 
+def bound_in(n: str, ss: list[Stmt]) -> bool:
+    """Whether the body of a clause binds the name n again, by an assignment or a clause of its own."""
+    names = assigned_names(ss)
+    handler_names(ss, names)
+    return n in names
+
+
 class ExceptNames:
     """except X as e, where the function (or the module's top) binds e elsewhere too: the clause has a name of its own, which e is
     given first and which unbinds e as it ends."""
@@ -386,6 +393,7 @@ class ExceptNames:
     def __init__(self, top: bool, params: list[str], ss: list[Stmt]) -> None:
         self.top = top
         self.bound: dict[str, int] = {n: 0 for n in params}  # each name, by the first line that binds it
+        self.inside: list[str] = []  # the names of the clauses around a statement that are given so
         self.binds(ss)
 
     def targets(self, line: int, x: Expr) -> None:
@@ -420,7 +428,10 @@ class ExceptNames:
                 inner = ExceptNames(False, [a.name for a in f.args.all_args()], f.body)
                 return with_body(s, f, inner.block(f.body))
             case ClassDef(name, bases, keywords, body, decorators, type_params):
-                return Stmt(ClassDef(name, bases, keywords, self.block(body), decorators, type_params), s.loc)
+                around, self.inside = self.inside, []
+                own = self.block(body)
+                self.inside = around
+                return Stmt(ClassDef(name, bases, keywords, own, decorators, type_params), s.loc)
             case Try(body, hs, orelse, final):
                 handlers = [self.handler(h) for h in hs]
                 return Stmt(Try(self.block(body), handlers, self.block(orelse), self.block(final)), s.loc)
@@ -429,12 +440,12 @@ class ExceptNames:
 
     def handler(self, h: Handler) -> Handler:
         n = h.name
+        # (in a function, the checker does the same for a name bound before the clause, and not again in it, by a clause there neither)
+        if n is None or n not in self.bound or not (self.top or self.bound[n] > h.loc.line or n in self.inside or bound_in(n, h.body)):
+            return Handler(h.type, n, self.block(h.body), h.loc)
+        self.inside.append(n)
         body = self.block(h.body)
-        if n is None or n not in self.bound:
-            return Handler(h.type, n, body, h.loc)
-        # (in a function, the checker does the same for a name bound before the clause, and not again in it)
-        if not (self.top or self.bound[n] > h.loc.line or n in assigned_names(h.body)):
-            return Handler(h.type, n, body, h.loc)
+        self.inside.pop()
         own = f"_snk_except_{h.loc.line}_{h.loc.col}"
         return Handler(h.type, own, clause_name(n, own, start_of(h), body), h.loc)
 

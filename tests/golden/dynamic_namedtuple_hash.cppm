@@ -136,7 +136,6 @@ inline std::tuple<Int, str, std::pair<Int, str>> as_tuple_(const Typed* o) {
 struct Below : Point {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -145,7 +144,6 @@ struct Below : Point {
 struct Renamed : Point {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -154,7 +152,6 @@ struct Renamed : Point {
 struct Own : Point {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
     // L30: def __hash__(self):
     SNK_SMALL Int hash_();
@@ -169,7 +166,6 @@ struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    Any dyn_attrs_{};
 
     // L35: def __init__(self, n):
     SNK_SMALL void init_(Int n);

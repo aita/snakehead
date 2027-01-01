@@ -330,29 +330,29 @@ f 348 371 23 look
 405 48 return t
 f 375 406 43 ring
 409 0 
-441 9 one = [A]; two = [A, B]
-445 10 show(one); show(two); show([ValueError]); show([int]); show([int, str]); show([[A], [B]]); show([[A]]); show(([A], [B, A])); show([None, A])
-471 11 print(one == [A], [A] in [[A], [B]], [[A]] == [[A]], one.index(A), A in one, B in one)
-488 12 for k in ([A], [A, B], [B]): print(make(k, 2), k[0].__name__, k[-1] is A, len(k))
-519 13 d = {"a": [A], "b": [A, B]}
-526 14 for n, k in d.items(): print(n, make(k, 3), k)
-549 16 print(grow(one, B), one, grow([A], int))
-558 20 print(pick([KeyError]), pick([ValueError, KeyError]))
-565 22 print(types([int]), types([int, float, str]))
-578 24 t1 = (A, B); t2 = [(A, 1), (B, 2)]; d1 = {"a": A, "b": B}; d2 = {1: A}; d3 = {"k": [A]}; d4 = {"k": (A, 1)}; d5 = {A: 1}
-609 25 for x, k in ((t1, 0), (t2, 1), (d1, "a"), (d2, 1), (d3, "k"), (d4, "k"), (d5, A), ([None, A], 1)): print(look(x, k), x)
-644 29 for h in (H([A]), H([A, B])): print(h.mk(1), h.__dict__, getattr(h, "one"), look(h.m, "a"))
-671 49 for kinds in ([RA], [RA, RB], [RA, RD, RE]):
-682 50 print(ring(kinds))
-f 410 687 1 <module>
-691 0 
-g 811
-g 840
-g 843
-g 862
-g 865
-g 882
-g 885
-g 902
-g 905
-g 919
+442 9 one = [A]; two = [A, B]
+446 10 show(one); show(two); show([ValueError]); show([int]); show([int, str]); show([[A], [B]]); show([[A]]); show(([A], [B, A])); show([None, A])
+472 11 print(one == [A], [A] in [[A], [B]], [[A]] == [[A]], one.index(A), A in one, B in one)
+489 12 for k in ([A], [A, B], [B]): print(make(k, 2), k[0].__name__, k[-1] is A, len(k))
+520 13 d = {"a": [A], "b": [A, B]}
+527 14 for n, k in d.items(): print(n, make(k, 3), k)
+550 16 print(grow(one, B), one, grow([A], int))
+559 20 print(pick([KeyError]), pick([ValueError, KeyError]))
+566 22 print(types([int]), types([int, float, str]))
+579 24 t1 = (A, B); t2 = [(A, 1), (B, 2)]; d1 = {"a": A, "b": B}; d2 = {1: A}; d3 = {"k": [A]}; d4 = {"k": (A, 1)}; d5 = {A: 1}
+612 25 for x, k in ((t1, 0), (t2, 1), (d1, "a"), (d2, 1), (d3, "k"), (d4, "k"), (d5, A), ([None, A], 1)): print(look(x, k), x)
+654 29 for h in (H([A]), H([A, B])): print(h.mk(1), h.__dict__, getattr(h, "one"), look(h.m, "a"))
+681 49 for kinds in ([RA], [RA, RB], [RA, RD, RE]):
+692 50 print(ring(kinds))
+f 410 697 1 <module>
+701 0 
+g 821
+g 850
+g 853
+g 872
+g 875
+g 892
+g 895
+g 912
+g 915
+g 929

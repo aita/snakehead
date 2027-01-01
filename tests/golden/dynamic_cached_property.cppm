@@ -10,6 +10,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_cached_property;
@@ -19,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_cached_property {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "x\000_snk_compute_v\000v\000";
@@ -35,9 +36,9 @@ struct A : Object {
     Any x{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any x);
+    SNK_SMALL void init_(std::variant<Int, str> x);
 
-    SNK_SMALL list<Any> _snk_compute_v();
+    SNK_SMALL Any _snk_compute_v();
 
     Any v();
 

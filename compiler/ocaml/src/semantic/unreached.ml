@@ -18,9 +18,12 @@ type unit_in = {
   inferred : bool;  (** a dynamic module whose types are looked for: its functions may be left out *)
   reached : string list;  (** the names of its top that the program reaches *)
   means : string -> string;  (** what a name of an import is called where it is defined: f of `from m import f as g`, of m.f *)
+  std : bool;  (** a standard module: it may call a method of an object that it is given, and knows no function or class of the program by name *)
+  given : bool;  (** ... one that some object of the program may come to (Flow.may_come) *)
+  own : bool;  (** ... and the names that it computes are of its own objects (Types.own_names) *)
 }
 
-exception Open   (* a name may be computed *)
+exception Open of string   (* a name may be computed: what does it, and where *)
 
 (* What gives the names an object or a module has, or takes one that is computed *)
 let listing = [ "dir"; "vars"; "_dyn_vars_of"; "_dyn_vars_to_sort"; "globals"; "locals"; "eval"; "exec"; "__dict__"; "getmembers"; "find_type" ]
@@ -42,43 +45,74 @@ let words s =
   let parts = String.split_on_char '.' s in
   if List.for_all word parts then parts else []
 
-(* The computed names that the flow of types follows by itself (Flow.of_any_name), while it asks whether there is another: of an
-   attribute of one object, `setattr(o, n, v)`, `vars(o)`. Not `setattr` as a value *)
-let is_followed (e : A.expr) = match e.desc with
-  | A.Call ({ desc = A.Name n; _ }, args, []) ->
-    List.mem (n, List.length args) [ ("setattr", 3); ("getattr", 2); ("getattr", 3); ("hasattr", 2); ("vars", 1) ]
-    && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args)
-  | A.Attribute (_, "__dict__") -> true
-  | _ -> false
-let follows = ref false
-let following on f = let was = !follows in follows := on; Fun.protect ~finally:(fun () -> follows := was) f
+let open_at what (l : A.loc) = raise (Open (Printf.sprintf "%s:%d: %s" (Filename.basename !Syntax.Diag.file) (A.written l).line what))
+
+(* What an expression that computes a name of an attribute may give, as far as its own text says: names that begin with a text (`"visit_" + x`) *)
+let rec begins (e : A.expr) = match e.desc with
+  | A.Constant (A.Str t) -> t
+  | A.BinOp (a, A.Add, _) -> begins a
+  | A.BinOp ({ desc = A.Constant (A.Str t); _ }, A.Mod, _) -> (match String.index_opt t '%' with Some i -> String.sub t 0 i | None -> t)
+  | A.JoinedStr (x :: _) -> begins x
+  | A.Call ({ desc = A.Attribute ({ desc = A.Constant (A.Str t); _ }, "format"); _ }, _, _) -> (match String.index_from_opt t 0 '{' with Some i -> String.sub t 0 i | None -> t)
+  | _ -> ""
+
+(* What is done where a name is computed, by the function that computes it and its arguments; where the names of an object are listed *)
+(* (setattr(o, n, v) reads nothing by the name: it may run a property's setter alone) *)
+let only_stores n args = n = "setattr" && List.compare_length_with args 3 = 0 && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) args)
+let computed : (string -> A.expr list -> A.loc -> unit) ref = ref (fun n args l -> if not (only_stores n args) then open_at (n ^ "() of a name that is computed") l)
+let listed : (string -> A.loc -> unit) ref = ref (fun n l -> open_at (n ^ ", which names an object's attributes") l)
+let with_rules ~computed:c ~listed:l f =
+  let was = (!computed, !listed) in
+  computed := c; listed := l;
+  Fun.protect ~finally:(fun () -> computed := fst was; listed := snd was) f
+
+(* The names that the functions, lambdas and comprehensions around bind: `for dir in DIRS` is no built-in's dir *)
+let scopes : (string -> bool) list ref = ref []
+let inside own f =
+  let was = !scopes in
+  scopes := own :: was;
+  Fun.protect ~finally:(fun () -> scopes := was) f
+let all_args (a : A.arguments) = a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg
+let of_args (a : A.arguments) n = List.exists (fun (x : A.arg) -> x.name = n) (all_args a)
+let in_function (f : A.funcdef) body =
+  let assigned = lazy (W.assigned_names f.body) in
+  inside (fun n -> (of_args f.fargs n || Hashtbl.mem (Lazy.force assigned) n) && not (List.mem_assoc n (W.global_decls f.body))) body
 
 let rec expr use (e : A.expr) =
   (match e.desc with
-   | A.Name ("setattr" | "getattr" | "delattr") when !follows -> raise Open   (* (a value, called elsewhere) *)
-   | A.Call ({ desc = A.Attribute (_, ("__setattr__" | "__getattribute__" | "__delattr__")); _ }, args, _)
-     when !follows && not (List.exists (fun (a : A.expr) -> match a.desc with A.Constant (A.Str _) -> true | _ -> false) args) -> raise Open
-   | _ when !follows && is_followed e -> ()
-   | A.Name n when List.mem n listing -> raise Open
-   | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise Open
+   | A.Name n when List.mem n listing && not (List.exists (fun own -> own n) !scopes) -> use n; !listed n e.loc
+   | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> use n; !listed n e.loc
    (* (a copy of a method, for a constant or for a type, is called by the method's own name on an object whose class is not known) *)
    | A.Attribute (_, n) when Names.is_hidden n -> use n; Option.iter use (Hashtbl.find_opt Syntax.Diag.shown_names n)
    | A.Name n | A.Attribute (_, n) -> use n
    | A.Constant (A.Str s) -> List.iter use (words s)
+   (* (what isinstance() looks for in a Protocol, by names that the statement after its class has in a text) *)
+   | A.Call ({ desc = A.Name n; _ }, args, _) when n = Syntax.Dyn_protocols.noted ->
+     List.iter (fun (x : A.expr) -> match x.desc with A.Constant (A.Str s) -> List.iter use (String.split_on_char ' ' s) | _ -> ()) args
    | A.Call (f, args, _) when (match f.desc with A.Name n | A.Attribute (_, n) -> List.mem n by_name | _ -> false) ->
      let n = match f.desc with A.Name n | A.Attribute (_, n) -> n | _ -> "" in
      let named = match n, args with
-       | ("attrgetter" | "methodcaller"), xs -> xs
-       | _, _ :: x :: _ -> [ x ]
-       | _ -> raise Open in
+       | ("attrgetter" | "methodcaller"), xs -> Some xs
+       | _, _ :: x :: _ when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) args) -> Some [ x ]
+       | _ -> None in
      (* (the dict of an object's attributes, by its name: `getattr(o, "__dict__")["n"] = 1` is `o.__dict__["n"] = 1`) *)
      let lists (x : A.expr) = match x.desc with A.Constant (A.Str s) -> List.mem "__dict__" (String.split_on_char '.' s) | _ -> false in
-     if n <> "hasattr" && List.exists lists named then raise Open;
-     if not (List.for_all (fun (x : A.expr) -> match x.desc with A.Constant _ -> true | _ -> n = "methodcaller" && x != List.hd args) named) then raise Open
+     (match named with
+      | None -> !computed n args e.loc
+      | Some named ->
+        if n <> "hasattr" && List.exists lists named then !listed "__dict__" e.loc;
+        if not (List.for_all (fun (x : A.expr) -> match x.desc with A.Constant _ -> true | _ -> n = "methodcaller" && x != List.hd args) named) then !computed n args e.loc)
    | _ -> ());
-  (* (the function's own name is no value there) *)
-  let called = match e.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> !follows && (List.mem n by_name || is_followed e) | _ -> false in
-  List.iter (expr use) (if called then List.tl (W.children e) else W.children e)
+  match e.desc with
+  | A.Lambda (a, body) ->
+    List.iter (expr use) (a.defaults @ List.filter_map Fun.id a.kw_defaults);
+    inside (of_args a) (fun () -> expr use body)
+  | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
+    (match gs with g :: _ -> expr use g.iter | [] -> ());
+    let first = match gs with g :: _ -> Some g.iter | [] -> None in
+    inside (fun n -> List.exists (fun (g : A.comprehension) -> List.mem n (W.target_names g.target)) gs) (fun () ->
+        List.iter (fun x -> if not (match first with Some y -> x == y | None -> false) then expr use x) (W.children e))
+  | _ -> List.iter (expr use) (W.children e)
 
 let rec pattern use (p : A.pattern) = match p.p with
   | A.MatchClass (_, ps, names, qs) -> List.iter use names; List.iter (pattern use) (ps @ qs)
@@ -89,7 +123,7 @@ let rec pattern use (p : A.pattern) = match p.p with
 
 let defaults (f : A.funcdef) = f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults
 
-type fn = { place : string * A.loc; name : string; cls : string option; body : A.stmt list; use : string -> unit }
+type fn = { place : string * A.loc; name : string; cls : string option; body : A.stmt list; use : string -> unit; std : bool; rules : (unit -> unit) -> unit }
 
 (* The names that [body] mentions, those of the functions [own] takes left out: [own s f] says whether it does *)
 let rec stmts use own cls (body : A.stmt list) = List.iter (stmt use own cls) body
@@ -99,7 +133,7 @@ and stmt use own cls (s : A.stmt) =
   | A.Expr { desc = A.Call ({ desc = A.Name n; _ }, _, _); _ } when n = Names.copied -> ()
   | A.FunctionDef f ->
     List.iter (expr use) (f.decorators @ defaults f);
-    if not (own cls s f) then stmts use (fun _ _ _ -> false) None f.body
+    if not (own cls s f) then in_function f (fun () -> stmts use (fun _ _ _ -> false) None f.body)
   | A.ClassDef c ->
     List.iter (expr use) (c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords @ c.cdecorators);
     stmts use own (Some c.cname) c.cbody
@@ -125,16 +159,46 @@ let unhinted ~is_method (f : A.funcdef) =
   (f.returns = None && f.fname <> "__init__")
   || List.exists (fun (x : A.arg) -> x.annotation = None) (ps @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg)
 
-(* The places of those functions, by file; none of a program that is not seen whole *)
-let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
+(* The places of those functions, by file; none of a program that is not seen whole. [never_run]: a function by its module's path and its place
+   that the flow of types came to from nowhere, in an earlier load *)
+let find ?(never_run = fun _ _ -> false) (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
   let out = Hashtbl.create 16 in
   let live = Hashtbl.create 256 and todo = Queue.create () in
   let use n = if not (Hashtbl.mem live n) then (Hashtbl.replace live n (); Queue.add n todo) in
+  (* (what the standard modules name: methods. One that computes a name may call any, and so may `getattr(o, "visit_" + n)` each that begins so) *)
+  let any_method = ref false and prefixes = ref [] and any_setter = ref false and setters = Hashtbl.create 4 in
+  let live_lib = Hashtbl.create 256 and live_std = Hashtbl.create 256 in
+  let use_lib ~given n =
+    if not (Hashtbl.mem live_std n) then (Hashtbl.replace live_std n (); Queue.add n todo);
+    if given && not (Hashtbl.mem live_lib n) then (Hashtbl.replace live_lib n (); Queue.add n todo) in
   let fns = ref [] in
   let nothing _ _ _ = false in
+  (* (the classes of a module that computes names of its own objects, and the program's below them: it may compute any method's) *)
+  let computing = Hashtbl.create 16 in
+  let classes f (b : A.stmt list) = List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> f c | _ -> ()) b in
+  List.iter (fun (u : unit_in) -> if u.own then classes (fun c -> Hashtbl.replace computing c.cname ()) u.ast.body) units;
+  let below (u : unit_in) (c : A.classdef) = Hashtbl.length computing > 0 && List.exists (fun b -> W.exists_expr (fun (e : A.expr) -> match e.desc with
+      | A.Name n | A.Attribute (_, n) -> Hashtbl.mem computing n || Hashtbl.mem computing (u.means n) | _ -> false) b) c.bases in
+  let rec close () =
+    let n = Hashtbl.length computing in
+    List.iter (fun (u : unit_in) -> classes (fun c -> if below u c then Hashtbl.replace computing c.cname ()) u.ast.body) units;
+    if Hashtbl.length computing > n then close () in
+  if Hashtbl.length computing > 0 then close ();
+  let again () = Queue.add "" todo in
+  let rule u n args l =
+    if u.own then ()
+    else if u.std then (if u.given && not !any_method then (any_method := true; again ()))
+    else match args with
+      | _ when only_stores n args -> if not !any_setter then (any_setter := true; again ())
+      | [ _; x ] | [ _; x; _ ] when begins x <> "" -> if not (List.mem (begins x) !prefixes) then (prefixes := begins x :: !prefixes; again ())
+      | _ -> open_at (n ^ "() of a name that is computed") l in
+  let list u n l = if u.own then () else if u.std && not (List.mem n [ "globals"; "locals"; "eval"; "exec"; "find_type" ]) then (if u.given && not !any_method then (any_method := true; again ()))
+    else open_at n l in
   try
-    List.iter (fun u ->
+    List.iter (fun (u : unit_in) ->
+        let use = if u.std then use_lib ~given:u.given else use in
         let use n = use n; let m = u.means n in if m <> n then use m in
+        with_rules ~computed:(rule u) ~listed:(list u) @@ fun () ->
         if not u.inferred then
           (* another module: all that it may run, and the methods its classes have, which another's may override *)
           List.iter (fun (s : A.stmt) ->
@@ -147,9 +211,11 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
               end) u.ast.body
         else begin
           let own protocol cls (s : A.stmt) (f : A.funcdef) =
+            if List.exists (fun (d : A.expr) -> match d.desc with A.Attribute (_, "setter") -> true | _ -> false) f.decorators then Hashtbl.replace setters f.fname ();
             if protocol || f.fname = Syntax.Iterclass.iterate_name || special f.fname && f.fname <> "__init__" && cls = None || List.mem f.fname called_by_runtime
                || not (List.for_all plain_decorator f.decorators) then (use f.fname; false)
-            else (fns := { place = (u.path, s.sloc); name = f.fname; cls; body = f.body; use } :: !fns; true) in
+            else if u.own || (match cls with Some c -> Hashtbl.mem computing c | None -> false) then (use f.fname; false)
+            else (fns := { place = (u.path, s.sloc); name = f.fname; cls; body = f.body; use; std = u.std; rules = (fun g -> in_function f (fun () -> with_rules ~computed:(rule u) ~listed:(list u) g)) } :: !fns; true) in
           List.iter (fun (s : A.stmt) ->
               let protocol = match s.s with
                 | A.ClassDef c -> List.exists (fun (b : A.expr) -> W.exists_expr (fun (e : A.expr) -> match e.desc with
@@ -160,15 +226,24 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
     (* (a special method is its class's: called without its name) *)
     let by = Hashtbl.create 64 in
     List.iter (fun fn -> Hashtbl.add by (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name) fn) !fns;
+    (* (a method that only a standard module names: what is given to one says whether any calls it, where that is known) *)
+    let by_lib fn = (!any_method || Hashtbl.mem live_lib fn.name) && not fn.std && not (never_run (fst fn.place) (snd fn.place)) in
+    let lives fn = fn.cls <> None && not (unnamed fn.name) && by_lib fn || List.exists (fun prefix -> String.starts_with ~prefix fn.name) !prefixes
+                   || !any_setter && fn.cls <> None && Hashtbl.mem setters fn.name || match fn.cls with
+      | Some c when unnamed fn.name -> Hashtbl.mem live c || fn.std && Hashtbl.mem live_std c
+      | None when not fn.std -> Hashtbl.mem live fn.name
+      | _ -> Hashtbl.mem live fn.name || fn.std && Hashtbl.mem live_std fn.name in
+    let looked = Hashtbl.create 64 in
     while not (Queue.is_empty todo) do
       let n = Queue.pop todo in
-      List.iter (fun fn -> stmts fn.use nothing None fn.body) (Hashtbl.find_all by n)
+      let look fn = if lives fn && not (Hashtbl.mem looked fn.place) then (Hashtbl.replace looked fn.place (); fn.rules (fun () -> stmts fn.use nothing None fn.body)) in
+      if n = "" then List.iter look !fns else List.iter look (Hashtbl.find_all by n)
     done;
     let functions = Hashtbl.create 16 in
     List.iter (fun fn ->
-        if not (Hashtbl.mem live (match fn.cls with Some c when unnamed fn.name -> c | _ -> fn.name)) then Hashtbl.replace functions fn.place ()) !fns;
+        if not (lives fn) then Hashtbl.replace functions fn.place ()) !fns;
     functions
-  with Open -> out
+  with Open _ -> out
 
 (* The functions that [without] leaves out of a module's tree, with their names *)
 let left_out found path (ast : A.module_) =
@@ -249,7 +324,7 @@ let replaced (bodies : (string * A.stmt list) list) : (string * A.loc, unit) Has
                   | _ -> ()) c.cbody) classes
       end;
       out
-    with Open -> Hashtbl.create 1
+    with Open _ -> Hashtbl.create 1
   end
   else out
 
@@ -314,7 +389,7 @@ let tables (bodies : (string * A.stmt list) list) : (string * A.loc, unit) Hasht
            stmts use (fun _ _ _ -> false) None body) bodies;
        if not (Hashtbl.mem mentioned "*") then
          List.iter (fun ((s : A.stmt), (path, n)) -> if not (Hashtbl.mem mentioned n) then Hashtbl.replace out (path, s.sloc) ()) found
-     with Open -> ());
+     with Open _ -> ());
     out
 
 let without_tables found path (body : A.stmt list) =

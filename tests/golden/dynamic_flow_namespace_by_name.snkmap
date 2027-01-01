@@ -9647,25 +9647,25 @@ g 13562
 g 13565
 13566 5 """Command-line parsing library.
 file dynamic_flow_namespace_by_name.cppm dynamic_flow_namespace_by_name.py
-31 11 class NS:
+57 11 class NS:
 file dynamic_flow_namespace_by_name.impl.cpp dynamic_flow_namespace_by_name.py
-26 12 def __init__(self):
-30 13 self.n = 1
-31 14 self.m = None
-f 27 32 12 __init__
-35 7 def show(x):
-40 8 print(repr(x), type(x).__name__)
-f 36 44 7 show
-47 17 def parser():
-52 18 p = argparse.ArgumentParser(prog="x")
-57 19 p.add_argument("--n")
-58 20 return p
-f 48 59 17 parser
-62 4 import argparse
-71 23 ns = NS()
-74 24 getattr(parser(), "parse_args")(["--n", "ab"], ns)
-83 25 show(ns.n)
-f 63 84 1 <module>
-88 4 import argparse
-g 135
-136 4 import argparse
+29 12 def __init__(self):
+33 13 self.n = 1
+34 14 self.m = None
+f 30 35 12 __init__
+38 7 def show(x):
+45 8 print(repr(x), type(x).__name__)
+f 39 51 7 show
+54 17 def parser():
+59 18 p = argparse.ArgumentParser(prog="x")
+64 19 p.add_argument("--n")
+65 20 return p
+f 55 66 17 parser
+69 4 import argparse
+78 23 ns = NS()
+81 24 getattr(parser(), "parse_args")(["--n", "ab"], ns)
+91 25 show(ns.n)
+f 70 94 1 <module>
+98 4 import argparse
+g 145
+146 4 import argparse

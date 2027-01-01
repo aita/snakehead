@@ -1,0 +1,9 @@
+Task.__init__: noraise; noalloc
+Task.fn: may raise NotImplementedError; noalloc
+Task.run: may raise NotImplementedError; noalloc
+Task.me: noraise; noalloc
+A.fn: noraise; noalloc
+B.fn: noraise; noalloc
+B.$own_2_fn_B: noraise; noalloc
+$init: may raise NotImplementedError; may allocate: line 31 allocates a A object (it escapes: stored in a literal at line 31)
+$start: may raise NotImplementedError; may allocate: line 31 calls $init, which allocates a A object (it escapes: stored in a literal at line 31) (line 31)

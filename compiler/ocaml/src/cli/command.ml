@@ -509,7 +509,9 @@ let check o ~(project : Semantic.Project.t) file =
   Semantic.Value_classes.enabled := has "values";
   (* (the certificates are those of what is built) *)
   if !Semantic.Certificates.file = None then Semantic.Typed_loops.enabled := false;
+  if has "types" then Semantic.Untyped.asked := true;
   let p = Semantic.Front.load_program ~project file in
+  if has "types" then List.iter print_endline !Semantic.Untyped.worst;
   let several = List.length p.modules > 1 in
   (match !Semantic.Infer.last with
    | Some r ->
@@ -522,7 +524,7 @@ let check o ~(project : Semantic.Project.t) file =
         | [] -> ())
    | None -> ());
   if has "types" && Semantic.Anys_list.on then Semantic.Anys_list.print p;
-  if has "types" then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
+  if has "types" then List.iter print_endline (Semantic.Anys_report.lines p @ Semantic.Flow.reach_lines () @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
   if o.emit_annotated then (Driver.Check_cache.ended := Some 0; exit 0);
   (* a program of several modules: each module's lines under its name *)
   if has "values" then List.iter print_endline (Semantic.Value_classes.lines ());
