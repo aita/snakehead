@@ -1734,21 +1734,33 @@ let rec is_never e = match (plain_call e).exp_desc with
 
 (* A function that does something between its parameters and the function it gives (let save () = let was = !x in
    fun () -> x := was) is one of its own parameters alone, whose result is a function: how many they are *)
-let staged_function e = match peel e with
-  | (_ :: _ as ps), Expr b when is_arrow b.exp_type ->
-    let rec does e = match e.exp_desc with
-      | Texp_let _ | Texp_sequence _ | Texp_letmodule _ | Texp_letexception _ -> true
-      | Texp_open (_, b) -> does b
-      | _ -> false in
-    if does b then Some (List.length ps) else None
+let staged_function ?(calls = fun _ -> false) e =
+  (* (if !on then report x else fun _ -> false. One whose result is of a type that only the result has is no value of a type that
+     Python's Callable says: it is taken as one that is given all at once, which all of them are) *)
+  let rec does e = match e.exp_desc with
+    | Texp_let _ | Texp_sequence _ | Texp_letmodule _ | Texp_letexception _ -> true
+    | (Texp_ifthenelse _ | Texp_match _ | Texp_try _) when tvars e.exp_type [] <> [] -> false
+    | Texp_ifthenelse (_, a, b) -> does a || Option.fold ~none:false ~some:does b
+    | Texp_match (_, cs, _, _) -> List.exists (fun c -> does c.c_rhs) cs
+    | Texp_try (b, cs, _) -> does b || List.exists (fun c -> does c.c_rhs) cs
+    | Texp_apply (g, _) -> calls g   (* (of another such function, [calls]: let f x = g x) *)
+    | Texp_open (_, b) -> does b
+    | _ -> false in
+  match peel e with
+  | (_ :: _ as ps), Expr b when is_arrow b.exp_type && does b -> Some (List.length ps)
+  | ps, Cases (c :: _ as cs, _) when is_arrow c.c_rhs.exp_type && tvars c.c_rhs.exp_type [] = [] && List.exists (fun c -> does c.c_rhs) cs -> Some (List.length ps)
   | _ -> None
 
 (* those of a module, by the idents and by the names of its values; 0: a function that is none. It is what a function is as
    the source has it that counts: what was a [let] in it may be written where it is used by the time it is translated *)
 let staged_of_module : (string, (string, int) Hashtbl.t) Hashtbl.t = Hashtbl.create 64
+let calls_staged t g = match g.exp_desc with
+  | Texp_ident (Path.Pident i, _, _) -> (match Hashtbl.find_opt t (Ident.unique_name i) with Some n -> n > 0 | None -> false)
+  | Texp_ident _ -> !is_staged g
+  | _ -> false
 let note_staged t vb = match vb.vb_pat.pat_desc with
   | Tpat_var (id, _, _) when not (Hashtbl.mem t (Ident.unique_name id)) ->
-    Hashtbl.replace t (Ident.unique_name id) (Option.value (staged_function vb.vb_expr) ~default:0)
+    Hashtbl.replace t (Ident.unique_name id) (Option.value (staged_function ~calls:(calls_staged t) vb.vb_expr) ~default:0)
   | _ -> ()
 let staged_in m = match Hashtbl.find_opt staged_of_module m.mname with
   | Some t -> t
@@ -1756,7 +1768,7 @@ let staged_in m = match Hashtbl.find_opt staged_of_module m.mname with
     let t = Hashtbl.create 8 in
     let it = { Tast_iterator.default_iterator with value_binding = (fun self vb ->
         note_staged t vb;
-        (match vb.vb_pat.pat_desc, staged_function vb.vb_expr with
+        (match vb.vb_pat.pat_desc, staged_function ~calls:(calls_staged t) vb.vb_expr with
          | Tpat_var (id, _, _), Some n -> Option.iter (fun py -> Hashtbl.replace t ("." ^ py) n) (Hashtbl.find_opt m.stamps (Ident.unique_name id))
          | _ -> ());
         Tast_iterator.default_iterator.value_binding self vb) } in

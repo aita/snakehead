@@ -128,6 +128,10 @@ def make_opened(n: int) -> int:
     return id
 
 
+def deep(n: int) -> int:
+    return n if n == 0 else deep(n - 1) + 1
+
+
 def dropped() -> None:
     log()
     want = 0
@@ -135,8 +139,10 @@ def dropped() -> None:
         want += make_new(i) + make_opened(100 + i)
     spare: list[list[int]] = []
     rounds = 0
-    # CPython's went at once; a collection finds them after a while
+    # CPython's went at once; a collection finds them after a while (the mini collector's reads the stack as it is: deep()
+    # leaves no old word of the calls above there)
     while lib.log_len() < 100 and rounds < 200000:
+        deep(50)
         spare = [[k] for k in range(100)]
         rounds += 1
     print("dropped", lib.log_len(), lib.log_sum() == want, len(spare) % 100)
