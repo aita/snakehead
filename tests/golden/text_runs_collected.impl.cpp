@@ -193,7 +193,7 @@ void snk_h_top()
     // L43: print(both(three))
     list<str> both_1 = text_runs_collected::both(text_runs_collected::three);  SNK_CHECK(43);
     py::print(both_1);  SNK_CHECK_GC(43);
-    // L44: print(f"{xs} {three} {(xs[0], xs[1])} { {1: xs[2], 2: xs[0]} }")
+    // L44: print(f"{xs} {three} {(xs[0], xs[1])} {[{1: xs[2], 2: xs[0]}]}")
     str value_1 = py::format(text_runs_collected::xs);  SNK_KEEP(value_1); SNK_CHECK_GC(44);
     str _format_1 = text_runs_collected::three->format_("");  SNK_KEEP(_format_1); SNK_CHECK(44);
     Shown* item_8 = nullptr;
@@ -205,7 +205,8 @@ void snk_h_top()
     Shown* item_10 = nullptr;
     SNK_REQUIRE(text_runs_collected::xs.item(2, item_10), 44);  SNK_KEEP(item_10);
     str value_3 = py::format(value_1, " ", _format_1, " ", value_2, " ",
-            dict<Int, Shown*>{{1, item_10}, {2, text_runs_collected::xs.unchecked(0)}});
+            list<dict<Int, Shown*>>{dict<Int, Shown*>{{1, item_10},
+            {2, text_runs_collected::xs.unchecked(0)}}});
             SNK_DROP(_format_1, item_10, value_1, value_2); SNK_CHECK(44); SNK_GC_WITH(value_3);
     py::print(value_3);  SNK_CHECK_GC(44);
     // L45: print("%s %r %s" % (xs[1], xs[1], three), "{} {!r}".format(three, xs[0]))
