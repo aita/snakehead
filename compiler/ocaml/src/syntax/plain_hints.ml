@@ -38,12 +38,42 @@ let is names (e : A.expr) = match e.desc with A.Name _ | A.Attribute _ -> List.m
 let guessed : (string * A.expr * string) list ref = ref []
 let no_guess = ref false   (* (none of them any more: a program that they leave without types, which the others would find) *)
 
+(* A fixed width as a hint (`x: i32`) says what is computed, and CPython computes another thing: an error in python mode *)
+let fixed = [ "i8"; "i16"; "i32"; "i64"; "u8"; "u16"; "u32"; "u64"; "f32"; "f64" ]
+let refuse_fixed (m : A.module_) =
+  let names = Hashtbl.create 4 in
+  let rec imports (s : A.stmt) =
+    (match s.s with
+     | A.ImportFrom (Some ("snakehead" | "snakehead.types"), als, 0) ->
+       List.iter (fun (a : A.alias) -> if List.mem a.aname fixed then Hashtbl.replace names (Option.value a.asname ~default:a.aname) a.aname) als
+     | _ -> ());
+    List.iter (List.iter imports) (W.blocks s) in
+  List.iter imports m.body;
+  if Hashtbl.length names > 0 then begin
+    let hint (h : A.expr) = ignore (W.exists_expr (fun (e : A.expr) -> match e.desc with
+        | A.Name n when Hashtbl.mem names n ->
+          Diag.error e.loc "%s is a hint that changes what is computed, and in python mode a hint is a comment: write int or float here, or the module in mode=snakehead" n
+        | _ -> false) h) in
+    let arg (a : A.arg) = Option.iter hint a.annotation in
+    let rec stmt (s : A.stmt) =
+      (match s.s with
+       | A.FunctionDef { fargs = a; returns; body; _ } ->
+         List.iter arg (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg); Option.iter hint returns; List.iter stmt body
+       | A.ClassDef c -> List.iter stmt c.cbody
+       | A.AnnAssign (_, h, _, _) -> hint h
+       | _ -> ());
+      match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter stmt) (W.blocks s) in
+    List.iter stmt m.body
+  end
+
 (* What a field keeps of its hint; a ClassVar is none, but a name of the class's *)
 let class_var (a : A.expr) = is [ "ClassVar" ] a || (match a.desc with A.Subscript (b, _) -> is [ "ClassVar" ] b | _ -> false)
-let field name (a : A.expr) = match a.desc with
+let rec field name (a : A.expr) = match a.desc with
+  | A.Subscript (b, i) when is [ "Final" ] b -> field name i
   | _ when is [ "KW_ONLY"; "InitVar" ] a -> a
   | A.Subscript (b, i) when is [ "InitVar" ] b -> { a with desc = A.Subscript (b, any i.loc) }
-  | _ when is [ "Any" ] a || a.desc = A.Constant A.None_ -> any a.loc
+  (* (a Final is held to by no one here) *)
+  | _ when is [ "Any"; "Final" ] a || a.desc = A.Constant A.None_ -> any a.loc
   | _ -> guessed := (!Diag.file, a, name) :: !guessed; a
 (* (`x: "ClassVar[int]"`: dataclasses reads the text) *)
 let written (a : A.expr) = match a.desc with
@@ -157,6 +187,11 @@ let module_ (m : A.module_) : A.module_ =
       { e with desc = A.Call (c, xs, kws) }
     | A.Subscript (({ desc = A.Name n; _ } as c), _) when Hashtbl.mem generic n -> c | _ -> e in
   let reads names (body : A.stmt list) = List.exists (fun (t : A.type_param) -> Implicit_import.reads t.tname body) names in
+  (* (typing's @final holds no one to anything) *)
+  let unheld ds = List.filter (fun (d : A.expr) -> not (match d.desc with
+      | A.Name n -> Hashtbl.find_opt origins (!Diag.file, n) = Some ("typing", "final") || Hashtbl.find_opt origins (!Diag.file, n) = Some ("typing_extensions", "final")
+      | A.Attribute ({ desc = A.Name "typing"; _ }, "final") -> true
+      | _ -> false)) ds in
   let rec block ?within ~fields body = match List.concat_map (stmt ?within ~fields) body, body with
     | [], s :: _ -> [ { s with A.s = A.Pass } ]
     | ss, _ -> ss
@@ -164,7 +199,7 @@ let module_ (m : A.module_) : A.module_ =
     | A.FunctionDef f when List.exists (fun d -> Hashtbl.mem own (root d)) f.decorators -> [ s ]
     | A.FunctionDef f ->
       let body = block ~within:f ~fields:false f.body in
-      [ { s with s = A.FunctionDef { f with type_params = (if reads f.type_params body then f.type_params else []); fargs = arguments f.fargs; returns = hint f.returns; body } } ]
+      [ { s with s = A.FunctionDef { f with decorators = unheld f.decorators; type_params = (if reads f.type_params body then f.type_params else []); fargs = arguments f.fargs; returns = hint f.returns; body } } ]
     | A.ClassDef c ->
       let c = with_order c s.sloc in
       (* (@f.register on a method, of a functools.singledispatchmethod: the class that its hint names) *)
@@ -174,7 +209,7 @@ let module_ (m : A.module_) : A.module_ =
           let decorator (d : A.expr) = match d.desc, by with A.Attribute (_, "register"), Some h -> { d with desc = A.Call (d, [ h ], []) } | _ -> d in
           { x with s = A.FunctionDef { f with decorators = List.map decorator f.decorators } }
         | _ -> x in
-      let c = { c with cbody = List.map registered c.cbody } in
+      let c = { c with cdecorators = unheld c.cdecorators; cbody = List.map registered c.cbody } in
       let cbody_params = if reads c.ctype_params c.cbody then c.ctype_params else [] in
       [ { s with s = A.ClassDef { c with ctype_params = cbody_params; bases = bases c.bases; cbody = block ~fields:(c.cdecorators <> [] || Loaded.reads_hints c) c.cbody } } ]
     | A.AnnAssign (_, h, _, _) when special h -> [ s ]
@@ -193,18 +228,23 @@ let module_ (m : A.module_) : A.module_ =
   let body = if !used_any && not (Implicit_import.binds "Any" body) then Implicit_import.add ~m:"typing" "Any" body else body in
   { A.body = if !used_order then Implicit_import.add ~m:"_dyn_dataclasses" ~as_:"_snk_dataclass_order" "_order" body else body }
 
-(* The names that a module imports of typing and its like and reads nowhere now, by the name errors give the module: one that Snakehead does not have
+(* The TypeVars that only hints read, by the file as errors name it: a module that imports one from there finds none (Front), and reads it in hints alone.
+   Lifetime: one program *)
+let gone : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+
+(* The names that a module imports and reads nowhere now, by the name errors give the module: one of typing and its like that Snakehead does not have
    is no error there (Check.import_names). A TypeVar that only hints read goes. Lifetime: one program *)
 let unread : (string * string, unit) Hashtbl.t = Hashtbl.create 16
 let without_unread (m : A.module_) : A.module_ =
   let body = List.filter (fun (s : A.stmt) -> match s.s with
       | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Call (f, _, _); _ }) when is [ "TypeVar"; "ParamSpec"; "TypeVarTuple" ] f ->
         List.length (List.filter (fun s -> Implicit_import.reads n [ s ]) m.body) > (if Implicit_import.reads n [ s ] then 1 else 0)
+        || (Hashtbl.replace gone (!Diag.file, n) (); false)
       | _ -> true) m.body in
   let body = if body = [] then m.body else body in
   let rec imports (s : A.stmt) =
     (match s.s with
-     | A.ImportFrom (Some ("typing" | "typing_extensions" | "collections.abc" | "types" | "contextlib" | "re"), als, 0) ->
+     | A.ImportFrom (_, als, _) ->
        List.iter (fun (a : A.alias) -> let n = Option.value a.asname ~default:a.aname in
                    if not (Implicit_import.reads n body) then Hashtbl.replace unread (!Diag.file, n) ()) als
      | _ -> ());

@@ -17446,8 +17446,8 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
       one (ExprStmt (mk (Call (Method setter, [ obj; x ], [ 1; 0 ])) TNone loc))   (* v, then obj *)
     | _ -> assert false in
   match t.e with
-  (* a named tuple's (but in the __init__ written for it): refused when it runs, as CPython's *)
-  | Field (obj, c, _) when is_namedtuple c && dynamic_now () && not (fs.in_init && obj.e = Self) ->
+  (* a named tuple's or a frozen dataclass's (but in the __init__ written for it): refused when it runs, as CPython's *)
+  | Field (obj, c, _) when (is_namedtuple c || c.frozen) && dynamic_now () && not (fs.in_init && obj.e = Self) ->
     let x = as_bound (check_expr fs value) in
     one (ExprStmt (for_dynamic (fun () -> dyn_ordered ("setattr:" ^ f) TNone loc [ obj; x ] [ 1; 0 ])))
   | Field (obj, c, fld) ->

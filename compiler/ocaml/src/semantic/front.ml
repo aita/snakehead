@@ -1164,6 +1164,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
         let parsed = if Stdmods.in_dir u.path || in_loaded u.path then parsed else Syntax.Implicit_import.on_some_systems (Syntax.Network_names.module_ parsed) in
         let parsed = if Stdmods.in_dir u.path then parsed else
             let dynamic = is_dynamic st.dialects ~name:u.pyname u.path src parsed in
+            if dynamic && not (Enum_twins.is_twin u.pyname) then Syntax.Plain_hints.refuse_fixed parsed;
             (* (a typed module's Enums as dynamic code has them, Enum_twins, keep its hints) *)
             let plain = !Syntax.Plain_hints.on && dynamic && not (Enum_twins.is_twin u.pyname) in
             if !Syntax.Plain_hints.on && not dynamic then Syntax.Plain_hints.typed_code := true;
@@ -1432,6 +1433,13 @@ and load_unit_anew ~again ~may st (u : unit_) =
           if missing then error s.sloc "no module %s beside the program (%s)" absolute (rel_path absolute false);
           let above = List.map (fun p -> ignore (require st u p s.sloc); marker s p) (parent_packages st absolute) in
           let src = if find_file st absolute <> None && not (submodules_of_loading st u absolute names) then Some (require st u absolute s.sloc) else None in
+          (* (a TypeVar that hints alone read, there and here: Plain_hints) *)
+          let names = match src with
+            | None -> names
+            | Some v -> List.filter (fun (a : A.alias) ->
+                let local = Option.value a.asname ~default:a.aname in
+                not (Hashtbl.mem Syntax.Plain_hints.gone (v.display, a.aname) && Hashtbl.mem Syntax.Plain_hints.unread (u.display, local)
+                     && (Hashtbl.replace Syntax.Plain_hints.gone (u.display, local) (); true))) names in
           let own = above @ if src <> None then [ marker s absolute ] else [] in
           (* the submodules it imports (from pkg import sub), each after the package *)
           let subs () = List.filter_map (fun (a : A.alias) ->
@@ -4610,7 +4618,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   else
     let warnings = !Syntax.Diag.warnings in
     let module P = Syntax.Plain_hints in
-    Hashtbl.reset P.unread; P.guessed := []; P.no_guess := false; P.typed_code := false;
+    Hashtbl.reset P.unread; Hashtbl.reset P.gone; P.guessed := []; P.no_guess := false; P.typed_code := false;
     let plain () =
       Hashtbl.reset P.shown; Hashtbl.reset P.origins;
       Fun.protect ~finally:(fun () -> P.on := false) (fun () -> P.on := true; load_as_hinted ~project source) in
