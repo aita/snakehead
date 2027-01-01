@@ -23,6 +23,8 @@ class Base:
         self.table = {str(i): Node(i) for i in range(40)}
         self.pairs = [(Node(i), str(i) * 20) for i in range(40)]
         self.names = [str(i) * 30 for i in range(40)]
+        self.fixed: tuple[Node, ...] = tuple([Node(i) for i in range(40)])
+        self.one: tuple[list[Node], int] = ([Node(i) for i in range(40)], 1)
 
 
 class Holder(Base):
@@ -31,6 +33,8 @@ class Holder(Base):
         self.table = {}
         self.pairs = []
         self.names = []
+        self.fixed = ()
+        self.one = ([], 0)
         churn()
 
     def walk(self) -> int:
@@ -94,6 +98,64 @@ class Holder(Base):
 
     def built(self) -> list[int]:
         return [self.seen(c) for c in self.data]
+
+    def built_dict(self) -> dict[int, int]:
+        return {self.seen(c): c.v * 2 for c in self.data}
+
+    def built_set(self) -> int:
+        return len({self.seen(c) for c in self.data})
+
+    def built_if(self) -> list[int]:
+        return [c.v for c in self.data if self.seen(c) % 2 == 0]
+
+    def summed(self) -> int:
+        return sum(self.seen(c) for c in self.data)
+
+    def all_any(self) -> tuple[bool, bool]:
+        return all(self.seen(c) >= 0 for c in self.data), any(self.seen(c) > 50 for c in self.fixed)
+
+    def most(self) -> int:
+        return max(self.seen(c) for c in self.fixed)
+
+    def joined(self) -> str:
+        return ",".join(str(self.seen(c)) for c in self.data)
+
+    def walk_fixed(self) -> int:
+        t = 0
+        for c in self.fixed:
+            t += self.seen(c) + c.v
+        return t
+
+    def walk_inner(self) -> int:
+        t = 0
+        for c in self.one[0]:
+            t += self.seen(c) + c.v
+        return t
+
+    def walk_reversed(self) -> int:
+        t = 0
+        for c in reversed(self.data):
+            if c.v == 39:
+                self.drop()
+            t += c.v
+        return t
+
+    def walk_other(self, other: "Holder") -> int:
+        t = 0
+        for c in other.data:
+            if c.v == 0:
+                other.drop()
+            t += c.v
+        return t
+
+    def walk_twice(self) -> int:
+        t = 0
+        for c in self.data:
+            for d in self.fixed:
+                if c.v == 0 and d.v == 0:
+                    self.drop()
+                t += c.v * d.v
+        return t
 
     def seen(self, c: Node) -> int:
         if c.v == 0:
@@ -165,6 +227,10 @@ def main() -> None:
     print(Holder().walk(), Holder().walk_index(), Holder().walk_table(), Holder().walk_pairs())
     print(Holder().walk_names(), Holder().walk_local(), Holder().first(), Holder().built())
     print(Holder().zipped(), Holder().given(), walk_global(), walk_closure(), sum(Holder().each()))
+
+    print(Holder().built_dict(), Holder().built_set(), Holder().built_if(), Holder().summed(), Holder().all_any(), Holder().most())
+    print(Holder().joined(), Holder().walk_fixed(), Holder().walk_inner(), Holder().walk_reversed(), Holder().walk_other(Holder()))
+    print(Holder().walk_twice())
 
 
 main()

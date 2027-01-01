@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::loop_over_replaced {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::list, py::str;
+using py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::loop_over_replaced
 
@@ -51,6 +51,8 @@ struct Base : Object {
     dict<str, Node*> table = py::unfilled<dict<str, Node*>>();
     list<std::pair<Node*, str>> pairs = py::unfilled<list<std::pair<Node*, str>>>();
     list<str> names = py::unfilled<list<str>>();
+    tuple_of<Node*> fixed{};
+    std::pair<list<Node*>, Int> one{};
 
     // L21: def __init__(self) -> None:
     void init_();
@@ -58,7 +60,7 @@ struct Base : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L28: class Holder(Base):
+// L30: class Holder(Base):
 struct Holder : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -83,6 +85,30 @@ struct Holder : Base {
 
     list<Int> built();
 
+    dict<Int, Int> built_dict();
+
+    std::int64_t built_set();
+
+    list<Int> built_if();
+
+    Int summed();
+
+    std::pair<bool, bool> all_any();
+
+    Int most();
+
+    str joined();
+
+    Int walk_fixed();
+
+    Int walk_inner();
+
+    Int walk_reversed();
+
+    Int walk_other(Holder* other);
+
+    Int walk_twice();
+
     SNK_SMALL std::int64_t seen(Node* c);
 
     Int zipped();
@@ -96,7 +122,7 @@ struct Holder : Base {
 
 inline list<Node*> held = list<Node*>::of_object(nullptr);
 
-// L111: def each(self) -> Iterator[int]:
+// L173: def each(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Holder_each final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -126,16 +152,16 @@ struct Holder_each final : Generator<Int, py::NoneType, py::NoneType> {
 // L12: def churn() -> None:
 void churn();
 
-// L121: def total(xs: list[Node], h: Holder) -> int:
+// L183: def total(xs: list[Node], h: Holder) -> int:
 Int total(list<Node*> xs, Holder* h);
 
-// L133: def drop_held() -> None:
+// L195: def drop_held() -> None:
 SNK_SMALL void drop_held();
 
-// L139: def walk_global() -> int:
+// L201: def walk_global() -> int:
 Int walk_global();
 
-// L151: def drop() -> None:
+// L213: def drop() -> None:
 struct drop_closure_0 {
     py::Cell<list<Node*>>* xs;
     void operator()();
@@ -143,10 +169,10 @@ struct drop_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L148: def walk_closure() -> int:
+// L210: def walk_closure() -> int:
 Int walk_closure();
 
-// L164: def main() -> None:
+// L226: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
@@ -162,7 +188,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L130: held = [Node(i) for i in range(40)] def drop_held() -> None:
+// L192: held = [Node(i) for i in range(40)] def drop_held() -> None:
 void snk_h_start();
 
 }  // namespace snk::loop_over_replaced

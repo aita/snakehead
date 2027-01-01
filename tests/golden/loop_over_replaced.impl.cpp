@@ -20,7 +20,8 @@ import snakehead;
 namespace snk::loop_over_replaced {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::list, py::str;
+using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "loop_over_replaced.py";
 
@@ -37,7 +38,7 @@ void Base::init_()
 
     list<Node*> comp = list<Node*>::to_fill();
             SNK_ROOTS(this, comp, (dict<str, Node*>) comp_2, (list<std::pair<Node*, str>>) comp_3,
-                    (Node*) node_1, (list<str>) comp_4);
+                    (Node*) node_1, (list<str>) comp_4, (list<Node*>) comp_5, (list<Node*>) comp_6);
     for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(22);
         const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -70,7 +71,27 @@ void Base::init_()
         str value_2 = py::to_str(Int(i_4)) * 30;  SNK_CHECK(25);
         comp_4.append(value_2);
     }
-    this->names = py::stored<list<str>>(this, comp_4);
+    this->names = py::stored<list<str>>(this, comp_4);  SNK_DROP(comp_4);
+    // L26: self.fixed: tuple[Node, ...] = tuple([Node(i) for i in range(40)])
+    list<Node*> comp_5 = list<Node*>::to_fill();  SNK_KEEP(comp_5);
+    for (std::int64_t i_5 = 0; i_5 < 40; ) {  SNK_GC_POLL(26);
+        const std::int64_t i_end_1_4 = py::range_block_end(i_5, 40, 1);
+        for (; i_5 < i_end_1_4; i_5++) {  SNK_GC();
+            comp_5.append(py::init(py::make<Node>(), i_5));
+        }
+    }
+    this->fixed = py::stored<tuple_of<Node*>>(this, py::to_tuple(comp_5));
+            SNK_DROP(comp_5); SNK_GC();
+    // L27: self.one: tuple[list[Node], int] = ([Node(i) for i in range(40)], 1)
+    list<Node*> comp_6 = list<Node*>::to_fill();  SNK_KEEP(comp_6);
+    for (std::int64_t i_6 = 0; i_6 < 40; ) {  SNK_GC_POLL(27);
+        const std::int64_t i_end_1_5 = py::range_block_end(i_6, 40, 1);
+        for (; i_6 < i_end_1_5; i_6++) {  SNK_GC();
+            comp_6.append(py::init(py::make<Node>(), i_6));
+        }
+    }
+    this->one = py::stored<std::pair<list<Node*>, Int>>(this,
+            std::pair<list<Node*>, Int>{comp_6, 1});
 }
 
 Holder_each::Holder_each(Holder* self) : self(self) {}
@@ -78,7 +99,7 @@ Holder_each::Holder_each(Holder* self) : self(self) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool Holder_each::snk_h_step(Int& out)
 {
-    SNK_PART_OF("Holder_each", 111);
+    SNK_PART_OF("Holder_each", 173);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -92,13 +113,13 @@ bool Holder_each::snk_h_step(Int& out)
             c = *c_it_1;
             ++c_it_1;  SNK_LEAVE_POLL();
             if (c->v == 0) {
-                self->drop();  SNK_LEAVE_CHECK(114);
+                self->drop();  SNK_LEAVE_CHECK(176);
             }
-            // L115: yield c.v
+            // L177: yield c.v
             out = c->v;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_CHECK(115);
+        case 1:;  SNK_LEAVE_CHECK(177);
         }
                 SNK_GC();
     }
@@ -130,30 +151,33 @@ bool Holder_each::next(Int& out)
     return yielded_;
 }
 
-// L29: def drop(self) -> None:
+// L31: def drop(self) -> None:
 void Holder::drop()
 {
-    SNK_DEF("drop", 29, void);
+    SNK_DEF("drop", 31, void);
 
     this->data = py::stored<list<Node*>>(this, list<Node*>::to_fill());  SNK_ROOTS(this);
     this->table = py::stored<dict<str, Node*>>(this, dict<str, Node*>());  SNK_GC();
     this->pairs = py::stored<list<std::pair<Node*, str>>>(this,
             list<std::pair<Node*, str>>::to_fill());
     this->names = py::stored<list<str>>(this, list<str>::to_fill());
-    loop_over_replaced::churn();  SNK_CHECK(34);
+    this->fixed = py::stored<tuple_of<Node*>>(this, tuple_of<Node*>());  SNK_GC();
+    this->one = py::stored<std::pair<list<Node*>, Int>>(this,
+            std::pair<list<Node*>, Int>{list<Node*>::to_fill(), 0});
+    loop_over_replaced::churn();  SNK_CHECK(38);
 }
 
-// L36: def walk(self) -> int:
+// L40: def walk(self) -> int:
 Int Holder::walk()
 {
-    SNK_DEF("walk", 36, Int);
+    SNK_DEF("walk", 40, Int);
 
     std::int64_t t = 0;  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) c);
     {
         auto&& held = this->data;  SNK_KEEP(held);
-        for (Node* c : held) {  SNK_KEEP(c); SNK_POLL(38);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_POLL(42);
             if (c->v == 0) {  SNK_GC();
-                drop();  SNK_CHECK(40);
+                drop();  SNK_CHECK(44);
             }
             t += c->v;
         }
@@ -161,23 +185,23 @@ Int Holder::walk()
     return py::small(t);
 }
 
-// L44: def walk_index(self) -> int:
+// L48: def walk_index(self) -> int:
 Int Holder::walk_index()
 {
-    SNK_DEF("walk_index", 44, Int);
+    SNK_DEF("walk_index", 48, Int);
 
     Int t = 0;
-    std::int64_t count46_20 = 0;
-            SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Node*) counted46_20,
+    std::int64_t count50_20 = 0;
+            SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Node*) counted50_20,
                     (py::shadow::ErasedWide) held_2);
     {
         auto&& held = this->data;  SNK_KEEP(held);
-        for (Node* counted46_20 : held) {  SNK_KEEP(counted46_20); SNK_GC_POLL(46);
-            auto held_2 = std::pair<Int, Node*>{count46_20, counted46_20};  SNK_KEEP(held_2);
+        for (Node* counted50_20 : held) {  SNK_KEEP(counted50_20); SNK_GC_POLL(50);
+            auto held_2 = std::pair<Int, Node*>{count50_20, counted50_20};  SNK_KEEP(held_2);
             auto& [i, c] = held_2;
-            count46_20 += 1;
+            count50_20 += 1;
             if (i == 0) {
-                drop();  SNK_CHECK(48);
+                drop();  SNK_CHECK(52);
             }
             t = py::own::add<1>(t, Int(c->v + i.value()));  SNK_KEEP(t);
         }
@@ -185,50 +209,50 @@ Int Holder::walk_index()
     return t;
 }
 
-// L52: def walk_table(self) -> int:
+// L56: def walk_table(self) -> int:
 Int Holder::walk_table()
 {
-    SNK_DEF("walk_table", 52, Int);
+    SNK_DEF("walk_table", 56, Int);
 
     Int t = 0;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
-    // L54: for k, c in self.table.items():
+    // L58: for k, c in self.table.items():
     {
         auto&& held = this->table.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
-            auto& [k, c] = held_2;  SNK_POLL(54);
+            auto& [k, c] = held_2;  SNK_POLL(58);
             if (t == 0) {
                 py::replace(t, Int(1));  SNK_KEEP(t);
-                give();  SNK_CHECK(57);
+                give();  SNK_CHECK(61);
             }
             t = py::own::add<1>(t, Int(c->v + py::len(k).value()));  SNK_KEEP(t);
         }
     }
-            SNK_CHECK(54);
+            SNK_CHECK(58);
     return t;
 }
 
-// L61: def give(self) -> None:
+// L65: def give(self) -> None:
 void Holder::give()
 {
-    SNK_DEF("give", 61, void);  SNK_ROOTS(this);
+    SNK_DEF("give", 65, void);  SNK_ROOTS(this);
 
     this->table = py::stored<dict<str, Node*>>(this, this->table.copy());  SNK_GC();
-    loop_over_replaced::churn();  SNK_CHECK(63);
+    loop_over_replaced::churn();  SNK_CHECK(67);
 }
 
-// L65: def walk_pairs(self) -> int:
+// L69: def walk_pairs(self) -> int:
 Int Holder::walk_pairs()
 {
-    SNK_DEF("walk_pairs", 65, Int);
+    SNK_DEF("walk_pairs", 69, Int);
 
     Int t = 0;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
-    // L67: for c, n in self.pairs:
+    // L71: for c, n in self.pairs:
     {
         auto&& held = this->pairs;  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
-            auto& [c, n] = held_2;  SNK_POLL(67);
+            auto& [c, n] = held_2;  SNK_POLL(71);
             if (t == 0) {
-                drop();  SNK_CHECK(69);
+                drop();  SNK_CHECK(73);
             }
             t = py::own::add<1>(t, Int(c->v + py::len(n).value()));  SNK_KEEP(t);
         }
@@ -236,135 +260,386 @@ Int Holder::walk_pairs()
     return t;
 }
 
-// L73: def walk_names(self) -> str:
+// L77: def walk_names(self) -> str:
 str Holder::walk_names()
 {
-    SNK_DEF("walk_names", 73, str);
+    SNK_DEF("walk_names", 77, str);
 
     std::uint64_t s_room = 0;
     s_room = 0;
     str s = "";  SNK_ROOTS(this, s, (py::shadow::ErasedWide) held, (str) n);
     {
         auto&& held = this->names;  SNK_KEEP(held);
-        for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(75);
+        for (str n : held) {  SNK_KEEP(n); SNK_GC_POLL(79);
             if (s == "") {
-                drop();  SNK_CHECK(77);
+                drop();  SNK_CHECK(81);
             }
-            // L78: s += n[0]
+            // L82: s += n[0]
             str item_1{};
-            SNK_REQUIRE(n.item(0, item_1), 78);
+            SNK_REQUIRE(n.item(0, item_1), 82);
             s = py::own::append(s, s_room, item_1);  SNK_KEEP(s);
         }
     }
     return py::own::share(s, s_room);
 }
 
-// L81: def walk_local(self) -> int:
+// L85: def walk_local(self) -> int:
 Int Holder::walk_local()
 {
-    SNK_DEF("walk_local", 81, Int);
+    SNK_DEF("walk_local", 85, Int);
 
     list<Node*> xs = this->data;
     std::int64_t t = 0;  SNK_ROOTS(this, xs, (Node*) c);
-    for (Node* c : xs) {  SNK_KEEP(c); SNK_POLL(84);
+    for (Node* c : xs) {  SNK_KEEP(c); SNK_POLL(88);
         if (c->v == 0) {  SNK_GC();
-            drop();  SNK_CHECK(86);
+            drop();  SNK_CHECK(90);
         }
         t += c->v;
     }
     return py::small(t);
 }
 
-// L90: def first(self) -> int:
+// L94: def first(self) -> int:
 std::int64_t Holder::first()
 {
-    SNK_DEF("first", 90, std::int64_t);
+    SNK_DEF("first", 94, std::int64_t);
 
-    // L91: c = self.data[0]
+    // L95: c = self.data[0]
     Node* item_1 = nullptr;
-    SNK_REQUIRE(this->data.item(0, item_1), 91);
+    SNK_REQUIRE(this->data.item(0, item_1), 95);
     Node* c = item_1;  SNK_ROOTS(this, c);
-    drop();  SNK_CHECK_GC(92);
+    drop();  SNK_CHECK_GC(96);
     return c->v;
 }
 
-// L95: def built(self) -> list[int]:
+// L99: def built(self) -> list[int]:
 list<Int> Holder::built()
 {
-    SNK_DEF("built", 95, list<Int>);
+    SNK_DEF("built", 99, list<Int>);
 
     list<Int> comp = list<Int>::with_room(py::room_of(this->data));
             SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Node*) c);
     {
         auto&& held = this->data;  SNK_KEEP(held);
-        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(96);
-            // L96: [self.seen(c) for c in self.data]
-            std::int64_t seen_1 = seen(c);  SNK_CHECK(96);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(100);
+            // L100: [self.seen(c) for c in self.data]
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(100);
             comp.append(py::small(seen_1));
         }
     }
     return comp;
 }
 
-// L98: def seen(self, c: Node) -> int:
+// L102: def built_dict(self) -> dict[int, int]:
+dict<Int, Int> Holder::built_dict()
+{
+    SNK_DEF("built_dict", 102, dict<Int, Int>);
+
+    dict<Int, Int> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(103);
+            // L103: {self.seen(c): c.v * 2 for c in self.data}
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(103);
+            comp.set(seen_1, c->v * 2);
+        }
+    }
+    return comp;
+}
+
+// L105: def built_set(self) -> int:
+std::int64_t Holder::built_set()
+{
+    SNK_DEF("built_set", 105, std::int64_t);
+
+    // L106: return len({self.seen(c) for c in self.data})
+    set<Int> comp;  SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(106);
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(106);
+            comp.add(seen_1);
+        }
+    }
+    return py::len(comp).value();
+}
+
+// L108: def built_if(self) -> list[int]:
+list<Int> Holder::built_if()
+{
+    SNK_DEF("built_if", 108, list<Int>);
+
+    list<Int> comp = list<Int>::to_fill();
+            SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(109);
+            // L109: [c.v for c in self.data if self.seen(c) % 2 == 0]
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(109);
+            if (py::mod64(seen_1, 2) == 0) {
+                comp.append(py::small(c->v));
+            }
+        }
+    }
+    return comp;
+}
+
+// L111: def summed(self) -> int:
+Int Holder::summed()
+{
+    SNK_DEF("summed", 111, Int);
+
+    // L112: return sum(self.seen(c) for c in self.data)
+    std::int64_t sum_of_comp = 0;  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(112);
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(112);
+            sum_of_comp += seen_1;
+        }
+    }
+    return py::small(sum_of_comp);
+}
+
+// L114: def all_any(self) -> tuple[bool, bool]:
+std::pair<bool, bool> Holder::all_any()
+{
+    SNK_DEF("all_any", 114, std::pair<bool, bool>);
+
+    // L115: return all(self.seen(c) >= 0 for c in self.data), any(self.seen(c) > 50 for c in
+    //         self.fixed)
+    bool comp = true;
+            SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) c,
+                    (py::shadow::ErasedWide) held_2, (Node*) c_2);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(115);
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(115);
+            if (!(seen_1 >= 0)) {
+                comp = false;
+                break;
+            }
+        }
+    }
+    bool comp_2 = false;
+    {
+        auto&& held_2 = this->fixed;  SNK_KEEP(held_2);
+        for (Node* c_2 : held_2) {  SNK_KEEP(c_2); SNK_GC_POLL(115);
+            std::int64_t seen_2 = seen(c_2);  SNK_CHECK(115);
+            if (seen_2 > 50) {
+                comp_2 = true;
+                break;
+            }
+        }
+    }
+    return {comp, comp_2};
+}
+
+// L117: def most(self) -> int:
+Int Holder::most()
+{
+    SNK_DEF("most", 117, Int);
+
+    // L118: return max(self.seen(c) for c in self.fixed)
+    Int max_of_comp = 0;
+    bool seen_of_comp = false;
+            SNK_ROOTS(this, max_of_comp, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = this->fixed;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(118);
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(118);
+            std::int64_t item_of_comp = seen_1;
+            if (!seen_of_comp) {
+                max_of_comp = py::small(item_of_comp);  SNK_KEEP(max_of_comp);
+                seen_of_comp = true;
+            } else if (max_of_comp < py::small(item_of_comp)) {
+                max_of_comp = py::small(item_of_comp);  SNK_KEEP(max_of_comp);
+            }
+        }
+    }
+    if (!seen_of_comp) {
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(118);
+    }
+    return max_of_comp;
+}
+
+// L120: def joined(self) -> str:
+str Holder::joined()
+{
+    SNK_DEF("joined", 120, str);
+
+    // L121: return ",".join(str(self.seen(c)) for c in self.data)
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS(this, comp, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(121);
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(121);
+            str tmp_1 = py::to_str(Int(seen_1));  SNK_CHECK(121);
+            comp.append(tmp_1);
+        }
+    }
+    return str(",").join(comp);
+}
+
+// L123: def walk_fixed(self) -> int:
+Int Holder::walk_fixed()
+{
+    SNK_DEF("walk_fixed", 123, Int);
+
+    std::int64_t t = 0;  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = this->fixed;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(125);
+            // L126: t += self.seen(c) + c.v
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(126);
+            t += seen_1 + c->v;
+        }
+    }
+    return py::small(t);
+}
+
+// L129: def walk_inner(self) -> int:
+Int Holder::walk_inner()
+{
+    SNK_DEF("walk_inner", 129, Int);
+
+    std::int64_t t = 0;  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = std::get<0>(this->one);  SNK_KEEP(held); SNK_GC();
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(131);
+            // L132: t += self.seen(c) + c.v
+            std::int64_t seen_1 = seen(c);  SNK_CHECK(132);
+            t += seen_1 + c->v;
+        }
+    }
+    return py::small(t);
+}
+
+// L135: def walk_reversed(self) -> int:
+Int Holder::walk_reversed()
+{
+    SNK_DEF("walk_reversed", 135, Int);
+
+    std::int64_t t = 0;
+    list<Node*> from1_c = this->data;
+    std::int64_t n1_c = py::len(from1_c).value();  SNK_ROOTS(this, from1_c, (Node*) c);
+    for (std::int64_t k1_c = 0; k1_c < n1_c; k1_c++) {  SNK_POLL(137);
+        std::int64_t i1_c = n1_c - 1 - k1_c;
+        if (py::small(i1_c) >= py::len(from1_c)) {
+            break;
+        }
+        Node* c = from1_c.unchecked(i1_c);  SNK_KEEP(c);
+        if (c->v == 39) {  SNK_GC();
+            drop();  SNK_CHECK(139);
+        }
+        t += c->v;  SNK_DROP(c);
+    }
+    return py::small(t);
+}
+
+// L143: def walk_other(self, other: "Holder") -> int:
+Int Holder::walk_other(Holder* other)
+{
+    SNK_DEF("walk_other", 143, Int);
+
+    std::int64_t t = 0;  SNK_ROOTS(other, (py::shadow::ErasedWide) held, (Node*) c);
+    {
+        auto&& held = other->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_POLL(145);
+            if (c->v == 0) {  SNK_GC();
+                other->drop();  SNK_CHECK(147);
+            }
+            t += c->v;
+        }
+    }
+    return py::small(t);
+}
+
+// L151: def walk_twice(self) -> int:
+Int Holder::walk_twice()
+{
+    SNK_DEF("walk_twice", 151, Int);
+
+    Int t = 0;
+            SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Node*) c,
+                    (py::shadow::ErasedWide) held_2, (Node*) d);
+    {
+        auto&& held = this->data;  SNK_KEEP(held);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_GC_POLL(153);
+            {
+                auto&& held_2 = this->fixed;  SNK_KEEP(held_2);
+                for (Node* d : held_2) {  SNK_KEEP(d); SNK_GC_POLL(154);
+                    if (c->v == 0 && d->v == 0) {
+                        drop();  SNK_CHECK(156);
+                    }
+                    t = py::own::add<1>(t, Int(c->v * d->v));  SNK_KEEP(t);
+                }
+            }
+        }
+    }
+    return t;
+}
+
+// L160: def seen(self, c: Node) -> int:
 std::int64_t Holder::seen(Node* c)
 {
-    SNK_DEF("seen", 98, std::int64_t);  SNK_ROOTS(this, c);
+    SNK_DEF("seen", 160, std::int64_t);  SNK_ROOTS(this, c);
 
     if (c->v == 0) {
-        drop();  SNK_CHECK_GC(100);
+        drop();  SNK_CHECK_GC(162);
     }
     return c->v;
 }
 
-// L103: def zipped(self) -> int:
+// L165: def zipped(self) -> int:
 Int Holder::zipped()
 {
-    SNK_DEF("zipped", 103, Int);
+    SNK_DEF("zipped", 165, Int);
 
     Int t = 0;
-    list<Node*> from0_1_item105_12 = this->data;
-    list<str> from1_1_item105_12 = this->names;
-            SNK_ROOTS(this, t, from0_1_item105_12, from1_1_item105_12,
+    list<Node*> from0_1_item167_12 = this->data;
+    list<str> from1_1_item167_12 = this->names;
+            SNK_ROOTS(this, t, from0_1_item167_12, from1_1_item167_12,
                     (py::shadow::ErasedWide) held);
-    for (std::int64_t k1_item105_12 = 0; k1_item105_12 < std::int64_t{1152921504606846975};
-            k1_item105_12++) {  SNK_GC_POLL(105);
-        if (py::small(k1_item105_12) >= py::len(from0_1_item105_12)) {
+    for (std::int64_t k1_item167_12 = 0; k1_item167_12 < std::int64_t{1152921504606846975};
+            k1_item167_12++) {  SNK_GC_POLL(167);
+        if (py::small(k1_item167_12) >= py::len(from0_1_item167_12)) {
             break;
         }
-        Node* now0_1_item105_12 = from0_1_item105_12.unchecked(k1_item105_12);
-        if (py::small(k1_item105_12) >= py::len(from1_1_item105_12)) {
+        Node* now0_1_item167_12 = from0_1_item167_12.unchecked(k1_item167_12);
+        if (py::small(k1_item167_12) >= py::len(from1_1_item167_12)) {
             break;
         }
-        str now1_1_item105_12 = from1_1_item105_12.unchecked(k1_item105_12);
-        std::pair<Node*, str> item105_12 =
-                std::pair<Node*, str>{now0_1_item105_12, now1_1_item105_12};
-        auto held = item105_12;  SNK_KEEP(held);
+        str now1_1_item167_12 = from1_1_item167_12.unchecked(k1_item167_12);
+        std::pair<Node*, str> item167_12 =
+                std::pair<Node*, str>{now0_1_item167_12, now1_1_item167_12};
+        auto held = item167_12;  SNK_KEEP(held);
         auto& [c, n] = held;
         if (t == 0) {
-            drop();  SNK_CHECK(107);
+            drop();  SNK_CHECK(169);
         }
         t = py::own::add<1>(t, Int(c->v + py::len(n).value()));  SNK_KEEP(t);
     }
     return t;
 }
 
-// L111: def each(self) -> Iterator[int]:
+// L173: def each(self) -> Iterator[int]:
 Iterator<Int>* Holder::each()
 {
-    SNK_DEF("each", 111, Iterator<Int>*);
+    SNK_DEF("each", 173, Iterator<Int>*);
 
     return py::make<loop_over_replaced::Holder_each>(this);
 }
 
-// L117: def given(self) -> int:
+// L179: def given(self) -> int:
 Int Holder::given()
 {
-    SNK_DEF("given", 117, Int);
+    SNK_DEF("given", 179, Int);
 
-    // L118: return total(self.data, self)
+    // L180: return total(self.data, self)
     Int total_1 = loop_over_replaced::total(this->data, this);
-            SNK_CHECK(118); SNK_GC_WITH(total_1);
+            SNK_CHECK(180); SNK_GC_WITH(total_1);
     return total_1;
 }
 
@@ -386,41 +661,41 @@ void churn()
     }
 }
 
-// L121: def total(xs: list[Node], h: Holder) -> int:
+// L183: def total(xs: list[Node], h: Holder) -> int:
 Int total(list<Node*> xs, Holder* h)
 {
-    SNK_DEF("total", 121, Int);
+    SNK_DEF("total", 183, Int);
 
     std::int64_t t = 0;  SNK_ROOTS(xs, h, (Node*) c);
-    for (Node* c : xs) {  SNK_KEEP(c); SNK_POLL(123);
+    for (Node* c : xs) {  SNK_KEEP(c); SNK_POLL(185);
         if (c->v == 0) {  SNK_GC();
-            h->drop();  SNK_CHECK(125);
+            h->drop();  SNK_CHECK(187);
         }
         t += c->v;
     }
     return py::small(t);
 }
 
-// L133: def drop_held() -> None:
+// L195: def drop_held() -> None:
 SNK_SMALL void drop_held()
 {
-    SNK_DEF("drop_held", 133, void);
+    SNK_DEF("drop_held", 195, void);
 
     loop_over_replaced::held = py::stored_global<list<Node*>>(list<Node*>::to_fill());
-    loop_over_replaced::churn();  SNK_CHECK_GC(136);
+    loop_over_replaced::churn();  SNK_CHECK_GC(198);
 }
 
-// L139: def walk_global() -> int:
+// L201: def walk_global() -> int:
 Int walk_global()
 {
-    SNK_DEF("walk_global", 139, Int);
+    SNK_DEF("walk_global", 201, Int);
 
     std::int64_t t = 0;  SNK_ROOTS((py::shadow::ErasedWide) held, (Node*) c);
     {
         auto&& held = loop_over_replaced::held;  SNK_KEEP(held);
-        for (Node* c : held) {  SNK_KEEP(c); SNK_POLL(141);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_POLL(203);
             if (c->v == 0) {  SNK_GC();
-                loop_over_replaced::drop_held();  SNK_CHECK(143);
+                loop_over_replaced::drop_held();  SNK_CHECK(205);
             }
             t += c->v;
         }
@@ -430,21 +705,21 @@ Int walk_global()
 
 void drop_closure_0::operator()()
 {
-    SNK_DEF("drop", 151, void);
+    SNK_DEF("drop", 213, void);
 
     xs->value = py::stored<list<Node*>>(xs, list<Node*>::to_fill());
-    loop_over_replaced::churn();  SNK_CHECK_GC(154);
+    loop_over_replaced::churn();  SNK_CHECK_GC(216);
 }
 
-// L148: def walk_closure() -> int:
+// L210: def walk_closure() -> int:
 Int walk_closure()
 {
-    SNK_DEF("walk_closure", 148, Int);
+    SNK_DEF("walk_closure", 210, Int);
 
     py::Cell<list<Node*>>* xs = py::make<py::Cell<list<Node*>>>();
     list<Node*> comp = list<Node*>::to_fill();
             SNK_ROOTS(xs, comp, (fn<void()>) drop, (py::shadow::ErasedWide) held, (Node*) c);
-    for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(149);
+    for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(211);
         const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             comp.append(py::init(py::make<Node>(), i));
@@ -457,9 +732,9 @@ Int walk_closure()
     std::int64_t t = 0;
     {
         auto&& held = xs->value;  SNK_KEEP(held);
-        for (Node* c : held) {  SNK_KEEP(c); SNK_POLL(157);
+        for (Node* c : held) {  SNK_KEEP(c); SNK_POLL(219);
             if (c->v == 0) {  SNK_GC();
-                drop();  SNK_CHECK(159);
+                drop();  SNK_CHECK(221);
             }
             t += c->v;
         }
@@ -467,80 +742,127 @@ Int walk_closure()
     return py::small(t);
 }
 
-// L164: def main() -> None:
+// L226: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 164, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
-            (py::stack<Holder>) holder_obj_2, (py::stack<Holder>) holder_obj_3,
-            (py::stack<Holder>) holder_obj_4, (py::stack<Holder>) holder_obj_5,
-            (py::stack<Holder>) holder_obj_6, (py::stack<Holder>) holder_obj_7,
-            (py::stack<Holder>) holder_obj_8, (py::stack<Holder>) holder_obj_9, (Holder*) holder_1,
-            (Int) walk_1, (Holder*) holder_2, (Int) walk_index_1, (Holder*) holder_3,
-            (Int) walk_table_1, (Holder*) holder_4, (Holder*) holder_5, (str) walk_names_1,
-            (Holder*) holder_6, (Int) walk_local_1, (Holder*) holder_7, (Holder*) holder_8,
-            (Holder*) holder_9, (Int) zipped_1, (Holder*) holder_10, (Int) given_1,
-            (Int) walk_global_1, (Int) walk_closure_1, (Int) sum_of_comp, (Int) elt,
-            (Holder*) holder_11, (loop_over_replaced::Holder_each*) Holder_each_1);
+    SNK_DEF("main", 226, void);
+    SNK_ROOTS((Holder*) holder_1, (Int) walk_1, (Holder*) holder_2, (Int) walk_index_1,
+            (Holder*) holder_3, (Int) walk_table_1, (Holder*) holder_4, (Holder*) holder_5,
+            (str) walk_names_1, (Holder*) holder_6, (Int) walk_local_1, (Holder*) holder_7,
+            (Holder*) holder_8, (Holder*) holder_9, (Int) zipped_1, (Holder*) holder_10,
+            (Int) given_1, (Int) walk_global_1, (Int) walk_closure_1, (Int) sum_of_comp, (Int) elt,
+            (Holder*) holder_11, (loop_over_replaced::Holder_each*) Holder_each_1,
+            (Holder*) holder_12, (dict<Int, Int>) built_dict_1, (Holder*) holder_13,
+            (Holder*) holder_14, (list<Int>) built_if_1, (Holder*) holder_15, (Int) summed_1,
+            (Holder*) holder_16, (std::pair<bool, bool>) all_any_1, (Holder*) holder_17,
+            (Holder*) holder_18, (str) joined_1, (Holder*) holder_19, (Int) walk_fixed_1,
+            (Holder*) holder_20, (Int) walk_inner_1, (Holder*) holder_21, (Int) walk_reversed_1,
+            (Holder*) holder_22, (Holder*) self_1, (Holder*) holder_23, (Holder*) holder_24);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
-    py::stack<Holder> holder_obj_2;  SNK_KEEP(holder_obj_2);
-    py::stack<Holder> holder_obj_3;  SNK_KEEP(holder_obj_3);
-    py::stack<Holder> holder_obj_4;  SNK_KEEP(holder_obj_4);
-    py::stack<Holder> holder_obj_5;  SNK_KEEP(holder_obj_5);
-    py::stack<Holder> holder_obj_6;  SNK_KEEP(holder_obj_6);
-    py::stack<Holder> holder_obj_7;  SNK_KEEP(holder_obj_7);
-    py::stack<Holder> holder_obj_8;  SNK_KEEP(holder_obj_8);
-    py::stack<Holder> holder_obj_9;  SNK_KEEP(holder_obj_9);
-    // L165: print(Holder().walk(), Holder().walk_index(), Holder().walk_table(),
+    // L227: print(Holder().walk(), Holder().walk_index(), Holder().walk_table(),
     //         Holder().walk_pairs())
-    Holder* holder_1 = py::init_rooted(holder_obj.make());  SNK_KEEP(holder_1); SNK_CHECK_GC(165);
-    Int walk_1 = holder_1->walk();  SNK_KEEP(walk_1); SNK_DROP(holder_1); SNK_CHECK(165);
-    Holder* holder_2 = py::init_rooted(holder_obj_1.make());  SNK_KEEP(holder_2); SNK_CHECK_GC(165);
+    Holder* holder_1 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_1); SNK_CHECK_GC(227);
+    Int walk_1 = holder_1->walk();  SNK_KEEP(walk_1); SNK_DROP(holder_1); SNK_CHECK(227);
+    Holder* holder_2 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_2); SNK_CHECK_GC(227);
     Int walk_index_1 = holder_2->walk_index();
-            SNK_KEEP(walk_index_1); SNK_DROP(holder_2); SNK_CHECK(165);
-    Holder* holder_3 = py::init_rooted(holder_obj_2.make());  SNK_KEEP(holder_3); SNK_CHECK_GC(165);
+            SNK_KEEP(walk_index_1); SNK_DROP(holder_2); SNK_CHECK(227);
+    Holder* holder_3 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_3); SNK_CHECK_GC(227);
     Int walk_table_1 = holder_3->walk_table();
-            SNK_KEEP(walk_table_1); SNK_DROP(holder_3); SNK_CHECK(165);
-    Holder* holder_4 = py::init_rooted(holder_obj_3.make());  SNK_KEEP(holder_4); SNK_CHECK_GC(165);
-    Int walk_pairs_1 = holder_4->walk_pairs();  SNK_DROP(holder_4); SNK_CHECK(165);
-    py::print(walk_1, walk_index_1, walk_table_1, walk_pairs_1);  SNK_CHECK_GC(165);
-    // L166: print(Holder().walk_names(), Holder().walk_local(), Holder().first(), Holder().built())
-    Holder* holder_5 = py::init_rooted(holder_obj_4.make());  SNK_KEEP(holder_5); SNK_CHECK_GC(166);
+            SNK_KEEP(walk_table_1); SNK_DROP(holder_3); SNK_CHECK(227);
+    Holder* holder_4 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_4); SNK_CHECK_GC(227);
+    Int walk_pairs_1 = holder_4->walk_pairs();  SNK_DROP(holder_4); SNK_CHECK(227);
+    py::print(walk_1, walk_index_1, walk_table_1, walk_pairs_1);  SNK_CHECK_GC(227);
+    // L228: print(Holder().walk_names(), Holder().walk_local(), Holder().first(), Holder().built())
+    Holder* holder_5 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_5); SNK_CHECK_GC(228);
     str walk_names_1 = holder_5->walk_names();
-            SNK_KEEP(walk_names_1); SNK_DROP(holder_5); SNK_CHECK(166);
-    Holder* holder_6 = py::init_rooted(holder_obj_5.make());  SNK_KEEP(holder_6); SNK_CHECK_GC(166);
+            SNK_KEEP(walk_names_1); SNK_DROP(holder_5); SNK_CHECK(228);
+    Holder* holder_6 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_6); SNK_CHECK_GC(228);
     Int walk_local_1 = holder_6->walk_local();
-            SNK_KEEP(walk_local_1); SNK_DROP(holder_6); SNK_CHECK(166);
-    Holder* holder_7 = py::init_rooted(holder_obj_6.make());  SNK_KEEP(holder_7); SNK_CHECK_GC(166);
-    std::int64_t first_1 = holder_7->first();  SNK_DROP(holder_7); SNK_CHECK(166);
-    Holder* holder_8 = py::init_rooted(holder_obj_7.make());  SNK_KEEP(holder_8); SNK_CHECK_GC(166);
-    list<Int> built_1 = holder_8->built();  SNK_DROP(holder_8); SNK_CHECK(166);
+            SNK_KEEP(walk_local_1); SNK_DROP(holder_6); SNK_CHECK(228);
+    Holder* holder_7 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_7); SNK_CHECK_GC(228);
+    std::int64_t first_1 = holder_7->first();  SNK_DROP(holder_7); SNK_CHECK(228);
+    Holder* holder_8 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_8); SNK_CHECK_GC(228);
+    list<Int> built_1 = holder_8->built();  SNK_DROP(holder_8); SNK_CHECK(228);
     py::print(walk_names_1, walk_local_1, first_1, built_1);
-            SNK_DROP(walk_names_1); SNK_CHECK_GC(166);
-    // L167: print(Holder().zipped(), Holder().given(), walk_global(), walk_closure(),
+            SNK_DROP(walk_names_1); SNK_CHECK_GC(228);
+    // L229: print(Holder().zipped(), Holder().given(), walk_global(), walk_closure(),
     //         sum(Holder().each()))
-    Holder* holder_9 = py::init_rooted(holder_obj_8.make());  SNK_KEEP(holder_9); SNK_CHECK_GC(167);
-    Int zipped_1 = holder_9->zipped();  SNK_KEEP(zipped_1); SNK_DROP(holder_9); SNK_CHECK(167);
-    Holder* holder_10 = py::init_rooted(holder_obj_9.make());
-            SNK_KEEP(holder_10); SNK_CHECK_GC(167);
-    Int given_1 = holder_10->given();  SNK_KEEP(given_1); SNK_DROP(holder_10); SNK_CHECK(167);
-    Int walk_global_1 = loop_over_replaced::walk_global();  SNK_KEEP(walk_global_1); SNK_CHECK(167);
+    Holder* holder_9 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_9); SNK_CHECK_GC(229);
+    Int zipped_1 = holder_9->zipped();  SNK_KEEP(zipped_1); SNK_DROP(holder_9); SNK_CHECK(229);
+    Holder* holder_10 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_10); SNK_CHECK_GC(229);
+    Int given_1 = holder_10->given();  SNK_KEEP(given_1); SNK_DROP(holder_10); SNK_CHECK(229);
+    Int walk_global_1 = loop_over_replaced::walk_global();  SNK_KEEP(walk_global_1); SNK_CHECK(229);
     Int walk_closure_1 = loop_over_replaced::walk_closure();
-            SNK_KEEP(walk_closure_1); SNK_CHECK(167);
+            SNK_KEEP(walk_closure_1); SNK_CHECK(229);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt;  SNK_KEEP(elt);
     Holder* holder_11 = py::init_rooted(py::make<Holder>());
-            SNK_KEEP(holder_11); SNK_CHECK_GC(167);
+            SNK_KEEP(holder_11); SNK_CHECK_GC(229);
     loop_over_replaced::Holder_each* Holder_each_1 =
             py::make<loop_over_replaced::Holder_each>(holder_11);
             SNK_KEEP(Holder_each_1); SNK_DROP(holder_11);
-    while (Holder_each_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(167);
+    while (Holder_each_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(229);
         sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(elt); SNK_DROP(Holder_each_1); SNK_CHECK(167);
-    py::print(zipped_1, given_1, walk_global_1, walk_closure_1, sum_of_comp);  SNK_CHECK_GC(167);
+            SNK_KEEP(elt); SNK_DROP(Holder_each_1); SNK_CHECK(229);
+    py::print(zipped_1, given_1, walk_global_1, walk_closure_1, sum_of_comp);  SNK_CHECK_GC(229);
+
+    // L231: print(Holder().built_dict(), Holder().built_set(), Holder().built_if(),
+    //         Holder().summed(), Holder().all_any(), Holder().most())
+    Holder* holder_12 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_12); SNK_CHECK_GC(231);
+    dict<Int, Int> built_dict_1 = holder_12->built_dict();
+            SNK_KEEP(built_dict_1); SNK_DROP(holder_12); SNK_CHECK(231);
+    Holder* holder_13 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_13); SNK_CHECK_GC(231);
+    std::int64_t built_set_1 = holder_13->built_set();  SNK_DROP(holder_13); SNK_CHECK(231);
+    Holder* holder_14 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_14); SNK_CHECK_GC(231);
+    list<Int> built_if_1 = holder_14->built_if();
+            SNK_KEEP(built_if_1); SNK_DROP(holder_14); SNK_CHECK(231);
+    Holder* holder_15 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_15); SNK_CHECK_GC(231);
+    Int summed_1 = holder_15->summed();  SNK_KEEP(summed_1); SNK_DROP(holder_15); SNK_CHECK(231);
+    Holder* holder_16 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_16); SNK_CHECK_GC(231);
+    std::pair<bool, bool> all_any_1 = holder_16->all_any();
+            SNK_KEEP(all_any_1); SNK_DROP(holder_16); SNK_CHECK(231);
+    Holder* holder_17 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_17); SNK_CHECK_GC(231);
+    Int most_1 = holder_17->most();  SNK_DROP(holder_17); SNK_CHECK(231);
+    py::print(built_dict_1, built_set_1, built_if_1, summed_1, all_any_1, most_1);
+            SNK_DROP(all_any_1, built_dict_1, built_if_1); SNK_CHECK_GC(231);
+    // L232: print(Holder().joined(), Holder().walk_fixed(), Holder().walk_inner(),
+    //         Holder().walk_reversed(), Holder().walk_other(Holder()))
+    Holder* holder_18 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_18); SNK_CHECK_GC(232);
+    str joined_1 = holder_18->joined();  SNK_KEEP(joined_1); SNK_DROP(holder_18); SNK_CHECK(232);
+    Holder* holder_19 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_19); SNK_CHECK_GC(232);
+    Int walk_fixed_1 = holder_19->walk_fixed();
+            SNK_KEEP(walk_fixed_1); SNK_DROP(holder_19); SNK_CHECK(232);
+    Holder* holder_20 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_20); SNK_CHECK_GC(232);
+    Int walk_inner_1 = holder_20->walk_inner();
+            SNK_KEEP(walk_inner_1); SNK_DROP(holder_20); SNK_CHECK(232);
+    Holder* holder_21 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_21); SNK_CHECK_GC(232);
+    Int walk_reversed_1 = holder_21->walk_reversed();
+            SNK_KEEP(walk_reversed_1); SNK_DROP(holder_21); SNK_CHECK(232);
+    Holder* holder_22 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_22); SNK_CHECK_GC(232);
+    Holder* self_1 = holder_22;  SNK_KEEP(self_1); SNK_DROP(holder_22);
+    Holder* holder_23 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_23); SNK_CHECK_GC(232);
+    Int walk_other_1 = self_1->walk_other(holder_23);  SNK_DROP(holder_23, self_1); SNK_CHECK(232);
+    py::print(joined_1, walk_fixed_1, walk_inner_1, walk_reversed_1, walk_other_1);
+            SNK_DROP(joined_1); SNK_CHECK_GC(232);
+    // L233: print(Holder().walk_twice())
+    Holder* holder_24 = py::init_rooted(py::make<Holder>());
+            SNK_KEEP(holder_24); SNK_CHECK_GC(233);
+    Int walk_twice_1 = holder_24->walk_twice();  SNK_DROP(holder_24); SNK_CHECK(233);
+    py::print(walk_twice_1);  SNK_CHECK_GC(233);
 }
 
 // loop_over_replaced.py's top, which the initialisation runs.
@@ -550,7 +872,7 @@ void snk_h_top()
 
     list<Node*> comp = list<Node*>::to_fill();
 
-    for (std::int64_t i = 0; i < 40; ) {  SNK_GC_WITH(comp); SNK_POLL(130);
+    for (std::int64_t i = 0; i < 40; ) {  SNK_GC_WITH(comp); SNK_POLL(192);
 
         const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
@@ -561,7 +883,7 @@ void snk_h_top()
 
     loop_over_replaced::held = py::stored_global<list<Node*>>(comp);
 
-    loop_over_replaced::main();  SNK_CHECK_GC(170);
+    loop_over_replaced::main();  SNK_CHECK_GC(236);
 }
 
 // The module's initialisation (loop_over_replaced.py's top): it runs once, at the first import of
@@ -584,12 +906,12 @@ void snk_h_init()
     }
 }
 
-// L130: held = [Node(i) for i in range(40)] def drop_held() -> None:
+// L192: held = [Node(i) for i in range(40)] def drop_held() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    loop_over_replaced::snk_h_init();  SNK_CHECK(130);
+    loop_over_replaced::snk_h_init();  SNK_CHECK(192);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -607,6 +929,8 @@ void Base::trace_fields(py::Tracer& t) const
     py::trace(t, this->table);
     py::trace(t, this->pairs);
     py::trace(t, this->names);
+    py::trace(t, this->fixed);
+    py::trace(t, this->one);
 }
 
 SNK_CLASS_TABLES(Base, "Base", "__main__");
