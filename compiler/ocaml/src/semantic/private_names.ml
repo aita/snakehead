@@ -271,11 +271,11 @@ let names = [
     "_queue _ready"));
   (("random", "Random"),
    ("_bytes_of_bits _choice_of_range _choices_of_range _index_below _init_by_array _next _sample_indices _start _step_below \
-     _triangular _weighted",
+     _weighted",
     "_index _state"));
   (("random", "_Shared"),
    ("_bytes_of_bits _choice_of_range _choices_of_range _index_below _init_by_array _next _randbelow _sample_indices _start \
-     _step_below _triangular _weighted",
+     _step_below _weighted",
     "_index _state"));
   (("re", "Match"),
    ("_expand _from _index _mark _part _several _to _whole",
