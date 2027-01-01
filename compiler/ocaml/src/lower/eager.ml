@@ -401,6 +401,8 @@ let grow ~generator ~(name : var -> string) (body : stmt list) =
         List.iter (List.iter (walk inner)) (stmt_blocks s);
         List.iter (fun x -> List.iter (List.iter (walk true)) (comp_blocks x)) (stmt_exprs s) in
       List.iter (walk false) body;
-      Hashtbl.iter (fun vid v -> if not (Hashtbl.mem bad vid) then Hashtbl.replace rooms vid (name v)) grown
+      (* (in the locals' order: a table's own follows their numbers, which depend on what was compiled before) *)
+      List.iter (fun (vid, v) -> if not (Hashtbl.mem bad vid) then Hashtbl.replace rooms vid (name v))
+        (List.sort (fun (a, _) (b, _) -> compare a b) (List.of_seq (Hashtbl.to_seq grown)))
     end
   end
