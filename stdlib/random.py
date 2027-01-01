@@ -406,7 +406,7 @@ class Random:
     @overload
     def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float: ...
     @overload
-    def triangular(self, low: int | float, high: int | float, mode: int | float | None) -> int | float: ...  # type: ignore[overload-cannot-match]  (to mypy an int is a float)
+    def triangular(self, low: int | float, high: int | float, mode: int | float | None) -> int | float: ...  # type: ignore[overload-cannot-match]  # (to mypy an int is a float)
     def triangular(self, low: int | float = 0.0, high: int | float = 1.0, mode: int | float | None = None) -> int | float:
         """Triangular distribution."""
         if mode is not None and _float(low) == _float(high):   # (the argument as it is given)
